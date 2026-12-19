@@ -5,6 +5,22 @@ import XCTest
 /// On the fixtures main's player browser tests play (`@zoonk/testing/fixtures/activity-contents`),
 /// each renderer's grade must agree with core's `checkActivityAnswer`.
 final class ActivityRenderersTests: XCTestCase {
+  func testTypedLengthDoesNotRequireMovingTheGuide() throws {
+    let json = """
+      {"id":"cell","position":0,"kind":"activity","content":{"template":"formulaModel","prompt":"Measure the cell",
+      "practice":{"bridge":{"title":"Length","text":"Measure"},"hints":[{"text":"Look"}]},
+      "fields":{"outputs":[{"formula":"length * guide","id":"reading","label":"Length"}],
+      "events":[{"name":"guide","label":"Guide"}],
+      "variables":[{"control":"answer","initial":0,"label":"Length","max":30,"min":0,"name":"length","step":1}]},
+      "check":{"answer":20,"kind":"numeric","explanation":"20 microns",
+      "inputs":[{"name":"length","value":20},{"name":"guide","value":1}],"output":"reading","question":"Length?",
+      "tolerance":{"kind":"absolute","value":0}}}}
+      """
+    let step = try JSONDecoder().decode(LessonStep.self, from: Data(json.utf8))
+    let answer = LessonAnswer.activity(.controls(["length": 20, "guide": 0]))
+    XCTAssertEqual(LessonGrading.grade(answer, step: step)?.isCorrect, true)
+  }
+
   func testBudgetChoicesHaveNoNumericGrade() {
     XCTAssertNil(ActivityRenderer.sheet.reading)
   }
@@ -37,6 +53,27 @@ final class ActivityRenderersTests: XCTestCase {
     returned.repeatPractice(round: -1)
     XCTAssertNil(returned.place())
     XCTAssertNil(returned.showingAttemptInView().currentAnswer)
+  }
+
+  func testUnfinishedVoluntaryRetryReopensWithoutChangingTheFirstResult() throws {
+    let step = try lampPractice()
+    let miss = LessonAnswer.activity(.controls(["R": 20]))
+    let hit = LessonAnswer.activity(.controls(["R": 12]))
+    let first = LessonRunAnswer(
+      stepId: step.id, answeredAt: .now, answer: miss,
+      result: LessonStepResult(try XCTUnwrap(LessonGrading.grade(miss, step: step))))
+    var lesson = LessonPlayerState(lessonId: "lesson", steps: [step])
+    lesson.resume(from: [first])
+    let prior = lesson.place()
+    lesson.repeatPractice(round: -1)
+    lesson.select(hit, for: step.id)
+    lesson.editPractice(work: ["state": "changed"])
+    var reopened = LessonPlayerState(lessonId: "lesson", steps: [step])
+    reopened.resume(from: [first], place: lesson.place(after: prior))
+    XCTAssertEqual(reopened.currentAnswer, miss)
+    reopened.repeatPractice(round: -1)
+    XCTAssertEqual(reopened.currentAnswer, hit)
+    XCTAssertEqual(reopened.drafts[step.id]?.work["state"], "changed")
   }
 
   @MainActor

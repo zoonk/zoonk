@@ -71,7 +71,8 @@ export function useLessonPlace({
             deviceStorage.remove(key);
           }
 
-          return outcome?.status === "updated" || (!outcome && input.place.draft)
+          return outcome?.status === "updated" ||
+            (!outcome && (input.place.draft || input.place.retry))
             ? input.place
             : undefined;
         });
@@ -109,7 +110,7 @@ export function useLessonPlace({
 
     // The learner can leave while Start is in flight. Save against the run it gives this visit.
     void started.then((run) => {
-      if (place.draft && last.current !== place) {
+      if ((place.draft || place.retry) && last.current !== place) {
         return;
       }
 

@@ -43,6 +43,10 @@ export const categorizeTemplate = defineActivityTemplate({
   fields: categorizeFields,
   id: "categorize",
   needsData: false,
+  presentation: {
+    exercise: "Unsorted item texts and groups with labels and rules.",
+    result: "Placements, correct groups and reasons. groupId and why are hidden during sorting.",
+  },
   verify: (fields) => {
     const groupIds = new Set(fields.groups.map((group) => group.id));
     const used = new Set(fields.items.map((item) => item.groupId));
@@ -97,6 +101,10 @@ export const matchPairsTemplate = defineActivityTemplate({
   fields: matchPairsFields,
   id: "matchPairs",
   needsData: false,
+  presentation: {
+    exercise: "Two unpaired sets of texts, with the partners shuffled.",
+    result: "Pair matches and corrections.",
+  },
   verify: (fields) => [
     ...duplicateIssues(
       fields.pairs.map((pair) => pair.left),
@@ -139,6 +147,10 @@ export const argumentBuilderTemplate = defineActivityTemplate({
   fields: argumentFields,
   id: "argumentBuilder",
   needsData: false,
+  presentation: {
+    exercise: "Claim and unselected evidence and reasoning options with citations.",
+    result: "Strength and why for the selections.",
+  },
   verify: (fields) =>
     [
       fields.evidence.filter((item) => item.isStrong).length !== 1 &&
@@ -219,5 +231,9 @@ export const findErrorTemplate = defineActivityTemplate({
   fields: findErrorFields,
   id: "findError",
   needsData: false,
+  presentation: {
+    exercise: "Problem and ordered steps with no selection.",
+    result: "Error location, why and correction.",
+  },
   verify: (fields) => findErrorIssues(fields),
 });

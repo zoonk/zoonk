@@ -65,6 +65,10 @@ export const distributionExplorerTemplate = defineActivityTemplate({
     .strict(),
   id: "distributionExplorer",
   needsData: true,
+  presentation: {
+    exercise: "Distribution with handles at their starting bounds and live share.",
+    result: "Target interval and share.",
+  },
   value: ({ distribution, target }) => intervalValue(distribution, target),
   verify: (fields) =>
     [
@@ -184,6 +188,10 @@ export const chartReaderTemplate = defineActivityTemplate({
   fields: chartReaderFields,
   id: "chartReader",
   needsData: true,
+  presentation: {
+    exercise: "Chart with selectable spans, none selected. Measurements appear on selection.",
+    result: "Target span and measurement.",
+  },
   value: (fields, target) => measureSpan(fields, target.output),
   verify: (fields) => chartIssues(fields),
 });

@@ -81,7 +81,7 @@ fun LessonPlayerState.editPractice(
 
 fun LessonPlayerState.nextDraft(previous: PracticeDraft?): PracticeDraft? {
     val step = currentStep ?: return null
-    if (step.practice == null || bridge || phase != LessonPhase.Playing || original != null) return null
+    if (step.practice == null || bridge || phase != LessonPhase.Playing) return null
     val answer = (answers[step.id] as? LessonAnswer.Activity)?.answer
     if (answer.isRevealed) return null
     val draft = PracticeDraft(answer, (previous?.revision ?: 0) + 1, (revealed[step.id] ?: 0).toLong(), practiceWork)

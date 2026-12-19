@@ -103,11 +103,21 @@ class LessonPlayerFlowTest {
         rule.runOnIdle {
             viewModel.dispatch(LessonAction.TryAgain)
             viewModel.dispatch(LessonAction.SelectAnswer(id, hit))
+            viewModel.dispatch(LessonAction.GoBack)
+            viewModel.dispatch(LessonAction.TryAgain)
+            assertEquals(
+                hit,
+                viewModel.state.value
+                    ?.answers
+                    ?.get(id),
+            )
             viewModel.check()
         }
         rule.waitUntil { viewModel.state.value?.phase == LessonPhase.Feedback }
+        assertEquals(listOf(id), viewModel.state.value?.queue)
         harness.viewModel = openAgain()
         rule.waitUntil { viewModel.state.value?.run is LessonRun.Started }
+        assertEquals(listOf(id), viewModel.state.value?.queue)
         assertEquals(
             hit,
             viewModel.state.value

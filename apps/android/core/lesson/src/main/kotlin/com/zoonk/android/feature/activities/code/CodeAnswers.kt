@@ -15,10 +15,18 @@ import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActiv
 fun outputAnswer(
     output: String,
     runId: String? = null,
+    source: String? = null,
 ): ActivityAnswer =
     OutputAnswerValue(
-        LessonStepAnswerActivityAnswerOutput(LessonStepAnswerActivityAnswerOutput.Kind.OUTPUT, output, runId?.let(UUID::fromString)),
+        LessonStepAnswerActivityAnswerOutput(
+            LessonStepAnswerActivityAnswerOutput.Kind.OUTPUT,
+            output,
+            runId?.let(UUID::fromString),
+            source,
+        ),
     )
+
+val ActivityAnswer?.source: String? get() = (this as? OutputAnswerValue)?.value?.source
 
 val ActivityAnswer?.output: String? get() = (this as? OutputAnswerValue)?.value?.output
 

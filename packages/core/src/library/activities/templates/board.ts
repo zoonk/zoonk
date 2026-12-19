@@ -213,6 +213,11 @@ export const boardTemplate = defineActivityTemplate({
   fields: z.union([placement, run]),
   id: "board",
   needsData: false,
+  presentation: {
+    exercise:
+      "Placement starts with unplaced cards and named columns. Simulation starts on day zero at the high limit with live counts.",
+    result: "Placement checks against hidden accepts, or readings for the two limits.",
+  },
   preview: true,
   read: (fields, inputs) => ("mode" in fields ? null : readRun(fields, inputs)),
   readAnswer: (fields, answer) => {

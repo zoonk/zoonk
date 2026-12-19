@@ -70,6 +70,10 @@ export const markTextTemplate = defineActivityTemplate({
   fields,
   id: "markText",
   needsData: false,
+  presentation: {
+    exercise: "Unmarked excerpt with selectable passages.",
+    result: "Targets, sides and reasons.",
+  },
   preview: true,
   readAnswer: (input, answer) =>
     answer.kind === "selection" ? readMarks(input, answer.ids) : null,

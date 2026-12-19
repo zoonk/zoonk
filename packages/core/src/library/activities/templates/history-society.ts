@@ -67,6 +67,11 @@ export const timelineTemplate = defineActivityTemplate({
   fields: timelineFields,
   id: "timeline",
   needsData: false,
+  presentation: {
+    exercise:
+      "Axis with anchors and events to place without dates. Revealing dates ends the attempt.",
+    result: "Actual years compared with placements.",
+  },
   verify: (fields) => timelineIssues(fields),
 });
 
@@ -152,6 +157,10 @@ export const causeEffectChainTemplate = defineActivityTemplate({
   fields: causeEffectFields,
   id: "causeEffectChain",
   needsData: false,
+  presentation: {
+    exercise: "Nodes to connect, without links.",
+    result: "Correct links and reasons.",
+  },
   verify: (fields) => causeEffectIssues(fields),
 });
 
@@ -209,5 +218,9 @@ export const sourceComparisonTemplate = defineActivityTemplate({
     .strict(),
   id: "sourceComparison",
   needsData: false,
+  presentation: {
+    exercise: "Both sources, attribution and selectable unmarked passages with markPrompt.",
+    result: "Target markings and explanation.",
+  },
   verify: (fields) => passageIssues(fields),
 });

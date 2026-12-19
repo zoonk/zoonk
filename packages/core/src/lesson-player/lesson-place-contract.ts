@@ -50,6 +50,19 @@ export const lessonPlaceSchema = z
     examples: z.array(example).max(MAX_SCREENS),
     guesses: z.array(guess).max(MAX_SCREENS),
     missing: z.array(missing).max(MAX_SCREENS),
+    retry: z
+      .strictObject({
+        draft: practiceDraftSchema.optional(),
+        revision: z.int().positive(),
+        round: z.int().min(0).max(1),
+        stepId: uuidSchema(),
+      })
+      .meta({
+        description:
+          "Voluntary retry, independent of the furthest screen. A higher revision without a draft clears submitted edits.",
+        id: "LessonPracticeRetry",
+      })
+      .optional(),
     round: z
       .int()
       .min(0)

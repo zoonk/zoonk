@@ -113,6 +113,26 @@ describe(updateLessonPlace, () => {
 
     expect(visit.place?.draft).toBeUndefined();
 
+    const retry = { draft: draft(1), revision: 1, round: 0, stepId };
+    const place = { ...lessonPlace(stepId), retry };
+    await updateLessonPlace({ input: { place, runId }, lessonId });
+
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({
+      place: { retry, view: "debrief" },
+      resume: [],
+    });
+
+    const cleared = { ...place, retry: { revision: 2, round: 0, stepId } };
+    await updateLessonPlace({ input: { place: cleared, runId }, lessonId });
+
+    await expect(updateLessonPlace({ input: { place, runId }, lessonId })).resolves.toStrictEqual({
+      status: "ignored",
+    });
+
+    const reopened = await getLessonVisit({ lessonId });
+
+    expect(reopened.place?.retry?.draft).toBeUndefined();
+
     await expect(
       completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
     ).resolves.toMatchObject({ status: "invalid" });

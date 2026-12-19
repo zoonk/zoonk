@@ -38,6 +38,21 @@ public struct LessonPlace: Codable, Hashable, Sendable {
     }
   }
 
+  public struct Retry: Codable, Hashable, Sendable {
+    public let draft: PracticeDraft?
+    public let revision, round: Int
+    public let stepId: String
+
+    package init(draft: PracticeDraft?, revision: Int, round: Int, stepId: String) {
+      self.draft = draft
+      self.revision = revision
+      self.round = round
+      self.stepId = stepId
+    }
+  }
+
+  public var retry: Retry?
+
   public enum PracticeView: String, Codable, Sendable {
     case bridge, exercise, debrief
   }

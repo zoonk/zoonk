@@ -171,6 +171,13 @@ export type LessonPlayerAction =
   | { type: "completionFailed" }
   | { type: "completionRetried" }
   | { type: "practiceStarted" }
+  | {
+      type: "retryEdited";
+      stepId: string;
+      answer: LessonPlayerAnswer | null;
+      shown: number;
+      edit?: { key: string; value: string };
+    }
   | { type: "practiceEdited"; stepId: string; key: string; value: string }
   | { type: "continue" }
   | { type: "engaged" }

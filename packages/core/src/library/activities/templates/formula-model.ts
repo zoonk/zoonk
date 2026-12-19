@@ -165,10 +165,15 @@ export const formulaModelTemplate = defineActivityTemplate({
         ? inputs.filter(({ name }) => parsed.expression.variables.includes(name))
         : inputs;
     },
-    submit: (fields, inputs, check) =>
-      Object.keys(inputs).length === fields.variables.length + (fields.events?.length ?? 0)
-        ? modelValue(fields, { inputs, output: check.output ?? null })
-        : null,
+    submit: (fields, inputs, check) => {
+      if (Object.keys(inputs).length !== fields.variables.length + (fields.events?.length ?? 0)) {
+        return null;
+      }
+
+      const value = modelValue(fields, { inputs, output: check.output ?? null });
+      const entry = fields.variables.find(({ control }) => control === "answer");
+      return entry && value !== null ? (inputs[entry.name] ?? null) : value;
+    },
   },
   description:
     "Operate a physical or quantitative model and watch it respond. For arranging or sorting independent pieces use a dedicated tool. With `shapes`, use named positions for movable parts, a stepper for small counts or a slider for a continuous guide. On/off switches (`events`) can change which parts appear. Show the effect in the drawing, with states in words and quantities in units. A numeric practice grades the final reading from the controls. For a measurement or count the learner types their result. No free drawing, recorded sequence or picking conclusions. For a relationship between numbers use a plot instead.",
@@ -185,6 +190,11 @@ export const formulaModelTemplate = defineActivityTemplate({
     }),
   id: "formulaModel",
   needsData: (fields) => !fields.shapes,
+  presentation: {
+    exercise:
+      "Variables at initial, events off. Live drawing or plot and readings. An answer box starts empty and hides its graded output.",
+    result: "Submitted settings and reading. Solution inputs are for reveal only.",
+  },
   preview: true,
   value: modelValue,
   verify: (fields) => [
@@ -196,7 +206,7 @@ export const formulaModelTemplate = defineActivityTemplate({
   writtenFields: formulaModelFields.describe(
     "Give each variable a short label, initial value, range and step. Events start at 0 and toggle to 1. For practice use a numeric check with one reachable solution in inputs and the graded output id in output. Every setting giving that reading passes. Start outside tolerance. Every output is visible live except the one replaced by a typed answer. For a drawing with a configuration goal use just one output, the raw setting the learner controls. Even if the brief requests a meter, omit any output that computes the result for them, announces success or names the desired state. Ask about the effect in words. Grade the controlling variable directly. Never add a typed answer to repeat it. Ask for the observable outcome, never a code. Keep solution settings out of hints. Start the explanation with what the successful state shows and why. " +
       "For drawings choose by meaning, even when the plan says slider. For named positions give the variable choices, one {label,value} for each stop including both ends. For a small whole-number range use control 'stepper' (up to 20 steps). Otherwise omit both for a slider. Use states on each categorical output, one {label,value} for each possible result. Give positions and states short names in words, never a numbered key or a unit. A measured quantity keeps its unit as a symbol or abbreviation that reads the same after any number (L, min, Ω). A count of things takes no unit, and its label names what is counted. " +
-      "When the learner must supply a count or measurement, make the last variable control 'answer' with the measurement unit. Omit units for a count, including on the check. For an answer field the active title is check.question. Keep it short and include any required condition. This one blank numeric field replaces the graded readout. Include its value in check.inputs and use it directly in the graded formula, gated by every required control setting. With the correct typed value and the controls unchanged, a required change must still fail. Use an initial placeholder outside tolerance. Never use it in the drawing or other readings. Leave counting and arithmetic to the learner. Keep a separate control that changes the drawing. " +
+      "When the learner must supply a count or measurement, make the last variable control 'answer' with the measurement unit. Omit units for a count, including on the check. For an answer field the active title is check.question. Keep it short and include any required condition. This one blank numeric field replaces the graded readout. Include its value in check.inputs and make the graded formula just the answer variable name. Guides help the learner measure. The right value passes at any guide setting. Use an initial placeholder outside tolerance. Never use it in the drawing or other readings. Leave counting and arithmetic to the learner. Keep a separate control that changes the drawing. " +
       "For a setup use shapes alone, without plot, compareAt, image or data. Draw the actual parts and their response in 320 × 200 from top left, y down. Keep the drawing simple. Use unlabeled marks with names in the controls, especially for moving parts. For independently positioned parts put each in its own row and use just a line or dot at each chosen position. A numeric formula can combine required positions. Use a separate row per part even if two can share a position. Put labels on separate rows outside all moving paths. Each text starts at its left baseline and needs at least 0.55 × max(11, size) units per character. Draw a container before its label and fit the entire label inside at every position. Never place independently moving labels in the same lane. Coordinates, sizes and opacity (0 to 1) are expression strings even for constants. Use variable and event names directly, never output ids. Use when with one control name and its visible values for alternate states. Lines end at (x2, y2), with an optional arrow there. A spectral line takes its wavelength in nm. Rectangles start at the top left, ellipses at their center. Keep sizes positive and everything within bounds at every setting (up to 4096 combinations). Trace every path and its endpoints, including crossings and gaps. Keep labels out of its way. Check alignment, scale and direction at both extremes and each switch state. In alt identify the initial state explicitly. Describe what changes in each item. " +
       "For a plot, plot.x names a slider and plot.y an output (default first of each), and compareAt marks an optional x value.",
   ),

@@ -2,6 +2,7 @@ import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { logWarning } from "@zoonk/utils/logger";
+import { countWords } from "@zoonk/utils/string";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { runMetered } from "../../entitlements/run-metered";
 import { type ActivityReadings } from "../../library/activities/activity-readings";
@@ -30,15 +31,40 @@ async function assess({ content, language, readings, userId }: Input) {
     original ? [`${label}: ${original}`] : [],
   );
 
+  if (content.check.kind !== "explore") {
+    return null;
+  }
+
+  const { explanation } = content.check;
+
+  const lengths = parts.map(({ label }, index) => {
+    const text = readings.parts[index]?.text ?? "";
+    return `${label} = ${countWords(text)} words, ${text.length} characters`;
+  });
+
+  const suggestions = [stretch, ...criteria.map(({ suggestion }) => suggestion)];
+
   const { data } = await gradeTypedAnswer({
     analytics: { contentScope: "personal", distinctId: userId },
     answer: parts.map(({ label }, index) => `${label}: ${readings.parts[index]?.text}`).join("\n"),
     keyPoints: [
       ...criteria.map(({ observed }) => observed),
-      `The learner has already done what this suggestion asks in their answer: ${stretch}`,
+      ...suggestions.map((text, index) =>
+        index === 0 && /\p{N}/u.test(text)
+          ? `The measured length of the part targeted by this suggestion already meets its limit: ${text}`
+          : `The answer already attempts this, even if the reasoning is incorrect: ${text}`,
+      ),
+      "No explicit factual error about the lesson. Missing details are fine.",
     ],
     language,
-    question: [situation, ...originals, content.prompt].join("\n"),
+    question: [
+      situation,
+      ...originals,
+      content.prompt,
+      `Lesson explanation: ${explanation}`,
+      `Measured lengths (exclude labels): ${lengths.join("; ")}`,
+      "Resolve references in context before assessing facts. In ‘A resembles X. Both do Y. B does Z’, both means A and X.",
+    ].join("\n"),
     sampleAnswer: parts.map(({ label, sample }) => `${label}: ${sample}`).join("\n"),
   });
 
@@ -52,12 +78,21 @@ async function assess({ content, language, readings, userId }: Input) {
     points[index]?.met ? [observed] : [],
   );
 
-  const missing = criteria.find((_, index) => !points[index]?.met);
-  const alreadyTried = points[criteria.length]?.met;
+  const missing = criteria.findIndex((_, index) => !points[index]?.met);
+  const suggestion = missing + 1;
+
+  const alreadyTried =
+    points[criteria.length + suggestion]?.met || (missing === -1 && /\p{N}/u.test(stretch));
+
+  const consistent = points[criteria.length + suggestions.length]?.met;
+
+  if (consistent === false || (missing !== -1 && alreadyTried)) {
+    return { observation: null, suggestion: explanation };
+  }
 
   return {
     observation: observation ?? null,
-    suggestion: missing?.suggestion ?? (alreadyTried ? alsoMet.join(" ") : stretch),
+    suggestion: alreadyTried ? alsoMet.join(" ") : (suggestions[suggestion] ?? explanation),
   };
 }
 

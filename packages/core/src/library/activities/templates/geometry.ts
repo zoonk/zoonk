@@ -167,6 +167,10 @@ export const geometryBoardTemplate = defineActivityTemplate({
   fields: geometryBoardFields,
   id: "geometryBoard",
   needsData: false,
+  presentation: {
+    exercise: "Points at given coordinates, movable corners and live measurements.",
+    result: "Result and invariant.",
+  },
   value: (fields) => invariantMeasure(fields),
   verify: (fields) =>
     [
@@ -261,6 +265,10 @@ export const unitCircleTemplate = defineActivityTemplate({
   fields: unitCircleFields,
   id: "unitCircle",
   needsData: false,
+  presentation: {
+    exercise: "Point at startAngle with live trigonometric readings.",
+    result: "Result and explanation.",
+  },
   value: circleValue,
   verify: (fields) => [
     ...duplicateIssues(fields.show, "fields.show", "Value"),

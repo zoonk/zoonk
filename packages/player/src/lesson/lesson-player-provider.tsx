@@ -311,7 +311,7 @@ export function LessonPlayerProvider({
     [actions, screen, shown, state],
   );
 
-  const presented = usePracticeReplay({ runtime, submitRetry });
+  const presented = usePracticeReplay({ dispatch, runtime, submitRetry });
 
   return (
     <LessonPlayerConfigContext value={config}>

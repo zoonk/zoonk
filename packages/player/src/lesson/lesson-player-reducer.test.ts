@@ -166,6 +166,34 @@ describe(lessonPlayerReducer, () => {
       },
     };
 
+    const hit = {
+      ...miss,
+      answer: {
+        ...miss.answer,
+        answer: { ...miss.answer.answer, inputs: [{ name: "rate", value: 8 }] },
+      },
+      result: stepResult(true),
+    };
+
+    const corrected = play(steps, [
+      runStarted({ answers: [miss], held: [] }),
+      {
+        answer: hit.answer,
+        position: 0,
+        result: hit.result,
+        stepId: step.id,
+        type: "practiceRetried",
+      },
+    ]);
+
+    const reopened = play(steps, [runStarted({ answers: [hit], held: [] })]);
+
+    for (const state of [corrected, reopened]) {
+      expect(state.queue).toStrictEqual(["rate", "next"]);
+      expect(state.firstVerdicts.rate).toBe(false);
+      expect(state.results.rate?.isCorrect).toBe(true);
+    }
+
     const answers = [miss, runAnswer("next", true)];
 
     const place = {

@@ -6,7 +6,11 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { type LessonWritingContext, formatLessonPlan } from "../lesson-writer/format-lesson-plan";
+import {
+  type LessonWritingContext,
+  formatLesson,
+  formatLessonPlan,
+} from "../lesson-writer/format-lesson-plan";
 import { type LessonMap } from "../lesson-writer/written-lesson-schema";
 import { getLessonCheckModels } from "./lesson-check-models";
 import { lessonIssuesSchema, toLessonIssue } from "./lesson-issues";
@@ -27,11 +31,6 @@ export type CheckLessonQualityParams = LessonWritingContext & {
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
-
-function formatLesson(lesson: ReviewedLesson): string {
-  const screens = lesson.screens.map((screen, index) => ({ screen: index + 1, ...screen }));
-  return JSON.stringify({ screens, summary: lesson.summary }, null, 1);
-}
 
 const practiceReview = z.object({
   advice: z.string().trim().min(1).nullable(),
@@ -70,7 +69,14 @@ function practiceIssues({
       const problem = review[question];
 
       return problem
-        ? [{ fix: "Resolve the practice finding.", practice: question, problem, screen }]
+        ? [
+            {
+              fix: "Correct the cited failure in the phase where it occurs.",
+              practice: question,
+              problem,
+              screen,
+            },
+          ]
         : [];
     });
   });

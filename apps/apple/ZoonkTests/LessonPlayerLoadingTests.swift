@@ -717,6 +717,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let reopened = openingPlayer(
       lesson, transport: OpeningStartTransport(holds: false, runAnswers: answers))
     await reopened.load()
+    XCTAssertEqual(store.state?.queue, [step.id])
+    XCTAssertEqual(reopened.state?.queue, [step.id])
     XCTAssertEqual(reopened.state?.currentAnswer, hit)
     XCTAssertEqual(reopened.state?.currentResult?.isCorrect, true)
     XCTAssertEqual(reopened.state?.firstVerdicts[step.id], false)

@@ -2,6 +2,7 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { namedValueSchema } from "./activity-schemas";
 import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT } from "./answer-limits";
+import { MAX_CODE_BYTES } from "./programs/program-languages";
 import { MAX_PROGRAM_OUTPUT_LENGTH, MAX_QUERY_ROWS } from "./programs/program-limits";
 import { MAX_DEVICE_DELAY_MS, MIN_DEVICE_DELAY_MS } from "./templates/_utils/music";
 
@@ -70,6 +71,7 @@ export const activityAnswerSchema = z
         kind: z.literal("output"),
         output: programTextSchema,
         runId: uuidSchema().optional(),
+        source: z.string().max(MAX_CODE_BYTES).optional(),
       })
       .strict(),
     z.object({ kind: z.literal("pattern"), pattern: answerTextSchema }).strict(),

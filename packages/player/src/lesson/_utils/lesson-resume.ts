@@ -61,7 +61,8 @@ function getMissedOnce({
       isRetryStep(step) &&
       tries.length === 1 &&
       (tries[0]?.counted ?? tries[0]?.result.checked) &&
-      !tries[0].isCorrect
+      !tries[0].isCorrect &&
+      !(step.kind === "activity" && tries[0].result.isCorrect)
     );
   });
 }

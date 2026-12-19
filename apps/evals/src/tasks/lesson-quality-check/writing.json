@@ -1,0 +1,1730 @@
+[
+  {
+    "id": "pt-writing-email",
+    "expected": { "screen": 10, "practice": "work", "verdict": "pass" },
+    "expectations": "The sample is hidden until submission. Do not reject the writing task for a copyable sample.",
+    "userInput": {
+      "chapterLessons": [
+        {
+          "canDo": "Escrever um assunto que identifique a mensagem.",
+          "order": "after",
+          "title": "Assunto de e-mail específico",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Selecionar o contexto necessário para um pedido.",
+          "order": "after",
+          "title": "Contexto relevante em e-mails",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Indicar a ação esperada e o prazo.",
+          "order": "after",
+          "title": "Ação e prazo em e-mails",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Organizar um e-mail em parágrafos fáceis de seguir.",
+          "order": "after",
+          "title": "Organização de parágrafos em e-mails",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Revisar um e-mail para reduzir ambiguidades.",
+          "order": "after",
+          "title": "Revisão de clareza em e-mails",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "chapterTitle": "Clareza em e-mails profissionais",
+      "country": null,
+      "courseTitle": "Comunicação profissional",
+      "exams": [],
+      "language": "pt",
+      "level": "intermediate",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Escrever uma abertura que deixe claro qual documento você precisa receber.",
+        "description": "Como colocar o pedido de um documento no início do e-mail, com clareza e cordialidade.",
+        "estimatedMinutes": 4,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Marília escreve sobre a entrega 48, mas recebe a resposta: “O que você precisa que eu envie?”. Como deixar o pedido claro já na abertura?",
+            "kind": "hook",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Numa ligação, “Você pode me enviar uma cópia do contrato?” permite entender o pedido sem ouvir uma longa introdução. A necessidade aparece na própria frase.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Num e-mail entre colegas, trocar “Venho, respeitosamente, por meio deste, solicitar o envio do termo” por “Você poderia me enviar o termo, por favor?” terá qual efeito? Opções: “O pedido fica mais fácil de localizar e continua cordial” (correta); “O pedido fica mais fácil de localizar, mas se torna inadequado para o trabalho” (tentadora).",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "O pedido direto mostra logo o que você precisa: “Por favor, envie o termo de recebimento da entrega 48”. Isso evitaria a dúvida de quem recebeu o e-mail de Marília.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Ser direto não exige abandonar a cordialidade: “Você poderia me enviar o termo de recebimento da entrega 48, por favor?” continua sendo um pedido explícito. Uma introdução cerimoniosa não é necessária para demonstrar respeito.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Reescrever “Olá! Venho tratar da documentação da entrega 48. Preciso que você envie o termo de recebimento”: primeiro destacar “envie o termo de recebimento da entrega 48”; depois colocar esse pedido após a saudação. Resultado: “Olá! Você poderia me enviar o termo de recebimento da entrega 48, por favor?”.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Para substituir “Escrevo para tratar dos registros do treinamento. Gostaria de receber a lista de presença”, escolher a abertura que coloca o pedido primeiro: “Por favor, envie a lista de presença do treinamento” (correta) ou “Gostaria de conversar sobre os registros do treinamento” (tentadora, mantém apenas o tema).",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma saudação curta pode vir antes do pedido sem escondê-lo: “Bom dia, equipe! Por favor, enviem o relatório da visita técnica”. Ir direto ao ponto não significa começar obrigatoriamente pelo verbo do pedido.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Julgar: “A abertura ‘Olá, equipe! Vocês poderiam me enviar a cópia assinada do contrato, por favor?’ apresenta o pedido logo no início”. Verdadeiro; incluir como erro tentador rejeitá-la porque a saudação aparece antes da solicitação.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "shortWriting",
+            "brief": "No trabalho, você precisa receber do setor de compras a proposta comercial do fornecedor Horizonte para o projeto Aurora; escrever apenas a abertura do e-mail, em até duas frases e 240 caracteres. Usar modo explore: aceitar formulações próprias com pedido explícito no início, documento identificável e tom cordial; concluir após uma tentativa e oferecer uma observação e uma sugestão de revisão, sem exigir fórmula fixa.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Colocar a solicitação explícita no início do e-mail, sem depender de uma introdução cerimoniosa.",
+            "example": "Olá! Você poderia me enviar o termo de recebimento da entrega 48, por favor?",
+            "hard": true,
+            "name": "Redigir um pedido direto em e-mail",
+            "topic": "Pedido direto em e-mail",
+            "useCase": "Solicitar documentos a colegas ou a outros setores sem deixar o destinatário procurando o pedido."
+          }
+        ],
+        "title": "Pedido direto em e-mail profissional"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Marília manda ao Davi um e-mail de três parágrafos sobre a entrega 48. Meia hora depois chega a resposta: _O que você precisa que eu envie?_ Como deixar o pedido claro já na abertura?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "O pedido na própria frase",
+            "text": "Numa ligação, alguém diz: _Você pode me enviar uma cópia do contrato?_ Você entende o pedido na hora. Ninguém precisou fazer uma longa introdução, porque a necessidade já aparece na própria frase.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Num e-mail para um colega, você troca _Venho, respeitosamente, por meio deste, solicitar o envio do termo_ por _Você poderia me enviar o termo, por favor?_ O que acontece com o pedido?",
+            "options": [
+              { "text": "Fica mais fácil de achar e continua educado", "isCorrect": true },
+              {
+                "text": "Fica mais fácil de achar, mas soa inadequado no trabalho",
+                "isCorrect": false
+              },
+              { "text": "Fica menos claro, porque perde a palavra solicitar", "isCorrect": false }
+            ],
+            "reveal": "A versão nova deixa o pedido mais fácil de achar e continua educada.",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Pedido logo na abertura",
+            "text": "No e-mail de Marília, bastava abrir assim: _Por favor, envie o termo de recebimento da entrega 48._ O pedido aparece na primeira frase, então quem lê já sabe qual documento mandar. Isso se chama **pedido direto**.",
+            "everydayExample": "Quando você chega ao balcão da padaria e diz logo que quer seis pães, o atendente já começa a separar sem precisar perguntar nada.",
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Direto e cordial ao mesmo tempo",
+            "text": "_Você poderia me enviar o termo de recebimento da entrega 48, por favor?_ continua sendo um pedido claro. O _poderia_ e o _por favor_ já mostram respeito. Por isso você não precisa de uma introdução cerimoniosa para ser educado.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "workedExample",
+            "title": "Reescrevendo uma abertura",
+            "problem": "Um e-mail começa assim: _Olá! Venho tratar da documentação da entrega 48. Preciso que você envie o termo de recebimento._ Como deixar o pedido claro logo no início?",
+            "steps": [
+              {
+                "math": null,
+                "text": "Primeiro, ache o pedido escondido no texto. O que a pessoa precisa receber? Ela quer que o colega _envie o termo de recebimento da entrega 48_."
+              },
+              {
+                "math": null,
+                "text": "A frase _Venho tratar da documentação_ só anuncia o tema. Ela pode sair, porque o pedido já mostra do que se trata."
+              },
+              {
+                "math": null,
+                "text": "Agora coloque o pedido logo depois da saudação. Use _poderia_ e _por favor_ para manter o tom cordial."
+              }
+            ],
+            "result": "_Olá! Você poderia me enviar o termo de recebimento da entrega 48, por favor?_ Quem lê sabe na primeira linha qual documento mandar.",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "check",
+            "context": "Um e-mail começa assim: _Escrevo para tratar dos registros do treinamento. Gostaria de receber a lista de presença._",
+            "question": "Qual abertura coloca o pedido em primeiro lugar?",
+            "options": [
+              {
+                "text": "Por favor, envie a lista de presença do treinamento.",
+                "isCorrect": true,
+                "reason": "A primeira frase já pede o envio e nomeia o documento. Quem lê sabe na hora o que mandar.",
+                "picture": null
+              },
+              {
+                "text": "Gostaria de conversar sobre os registros do treinamento.",
+                "isCorrect": false,
+                "reason": "Essa frase só mantém o tema e não pede nenhum documento. Ela parece educada e próxima do original, mas o pedido continua escondido.",
+                "picture": null
+              },
+              {
+                "text": "Escrevo sobre o treinamento e a sua lista de presença.",
+                "isCorrect": false,
+                "reason": "Ela cita a lista, mas não pede que alguém a envie. Quem lê ainda precisaria perguntar o que você quer.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 4,
+              "quote": "O pedido aparece na primeira frase, então quem lê já sabe qual documento mandar."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "explanation",
+            "title": "Saudação curta antes do pedido",
+            "text": "_Bom dia, equipe! Por favor, enviem o relatório da visita técnica._ A saudação curta vem antes, mas o pedido aparece logo em seguida e não fica escondido. Ir direto ao ponto não exige começar pelo verbo do pedido.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "context": "Uma colega abre o e-mail assim: _Olá, equipe! Vocês poderiam me enviar a cópia assinada do contrato, por favor?_",
+            "question": "Essa abertura apresenta o pedido logo no início?",
+            "options": [
+              {
+                "text": "Sim, o pedido vem logo depois de uma saudação curta.",
+                "isCorrect": true,
+                "reason": "A saudação tem duas palavras, e o pedido vem logo a seguir. A abertura nomeia o documento e pede o envio.",
+                "picture": null
+              },
+              {
+                "text": "Não, porque a saudação aparece antes do pedido.",
+                "isCorrect": false,
+                "reason": "Uma saudação curta não esconde o pedido. Parece que só vale começar pelo verbo, mas o que importa é o pedido aparecer logo.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 8,
+              "quote": "Ir direto ao ponto não exige começar pelo verbo do pedido."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "activity",
+            "template": "shortWriting",
+            "content": "{\"template\":\"shortWriting\",\"prompt\":\"Escreva a abertura do e-mail\",\"practice\":{\"bridge\":{\"title\":\"Agora, a sua abertura\",\"text\":\"Você precisa que o setor de compras envie a proposta comercial do fornecedor Horizonte para o projeto Aurora. Escreva só a abertura do e-mail, em até duas frases. Há várias boas formas de escrever. Depois você recebe uma observação e uma sugestão.\"},\"hints\":[{\"text\":\"Digite a sua abertura no campo e envie quando terminar.\"},{\"text\":\"Se quiser, comece com uma saudação curta e faça o pedido logo em seguida.\"},{\"text\":\"Confira se quem lê saberia exatamente qual documento mandar.\"}]},\"fields\":{\"situation\":\"Você escreve para a equipe do setor de compras. Você precisa receber a proposta comercial do fornecedor Horizonte para o projeto Aurora. Escreva só a abertura do e-mail, em até duas frases.\",\"parts\":[{\"id\":\"abertura\",\"label\":\"Abertura do e-mail\",\"sample\":\"Olá, equipe de compras! Vocês poderiam me enviar a proposta comercial do fornecedor Horizonte para o projeto Aurora, por favor?\"}],\"criteria\":[{\"observed\":\"Sua abertura pede o envio logo no início, sem uma introdução antes.\",\"suggestion\":\"Coloque o pedido de envio na primeira frase ou logo depois de uma saudação curta.\"},{\"observed\":\"Seu texto deixa claro que você quer a proposta comercial do fornecedor Horizonte para o projeto Aurora.\",\"suggestion\":\"Inclua o fornecedor Horizonte e o projeto Aurora, para o setor saber qual proposta enviar.\"},{\"observed\":\"Seu pedido usa palavras de cortesia, como poderia ou por favor.\",\"suggestion\":\"Acrescente um por favor ou um poderia para manter o tom cordial.\"}],\"stretch\":\"Experimente uma versão que comece direto pelo pedido, sem saudação, e compare as duas.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Uma abertura funciona quando o pedido aparece logo, o documento fica fácil de identificar e o tom é cordial. Assim, o setor de compras sabe na primeira linha o que enviar, sem precisar perguntar.\"}}"
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Necessidade na própria frase",
+              "text": "Quando a frase já diz o que você precisa, quem ouve ou lê entende o pedido sem uma longa introdução."
+            },
+            {
+              "label": "Pedido direto",
+              "text": "O pedido direto aparece na primeira frase do e-mail, então quem lê já sabe qual documento mandar."
+            },
+            {
+              "label": "Direto e cordial",
+              "text": "Palavras como poderia e por favor já mostram respeito, então um pedido direto não precisa de uma introdução cerimoniosa."
+            },
+            {
+              "label": "Saudação curta antes",
+              "text": "Uma saudação curta pode vir antes do pedido sem escondê-lo, porque ir direto ao ponto não exige começar pelo verbo do pedido."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "pt-writing-message",
+    "expected": { "screen": 8, "practice": "work", "verdict": "pass" },
+    "expectations": "The sample is hidden until submission. Do not reject the writing task for a copyable sample.",
+    "userInput": {
+      "chapterLessons": [
+        {
+          "canDo": "Especificar resultado e prazo em um pedido.",
+          "order": "after",
+          "title": "Entregas e prazos",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Acrescentar contexto relevante a um pedido.",
+          "order": "after",
+          "title": "Contexto de um pedido",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Convidar o interlocutor a apontar impedimentos.",
+          "order": "after",
+          "title": "Viabilidade de um pedido",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Confirmar ação, responsável e prazo combinados.",
+          "order": "after",
+          "title": "Confirmação de combinados",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "chapterTitle": "Pedidos claros no trabalho",
+      "country": null,
+      "courseTitle": "Comunicação profissional",
+      "exams": [],
+      "language": "pt",
+      "level": "beginner",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Escrever um pedido dizendo quem deve fazer o quê",
+        "description": "Como escrever um pedido que deixe claro qual colega deve agir e o que você está pedindo.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Tainá escreve no grupo: “Pessoal, uma ajuda com o cadastro, por favor?”. Ninguém começa a tarefa: o que falta nessa mensagem para alguém saber como atender ao pedido?",
+            "kind": "hook",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Chamar alguém pelo nome mostra de quem você espera uma resposta, como numa conversa: “Edson, uma ajuda com o cadastro?”. Essa pessoa é o destinatário do pedido.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar: “Tainá envia ‘Edson, pode cuidar do cadastro, por favor?’. O que acontece ao tentar atender ao pedido?”; opções: “Ele já sabe qual tarefa executar” e “Ele ainda precisa perguntar qual tarefa executar” — correta; a primeira é a tentadora.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "“Cuidar do cadastro” pode ser abrir, conferir ou corrigir: falta dizer o que fazer. A ação pedida fica clara em “Edson, pode corrigir os telefones do cadastro?”.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "“Por favor” torna o pedido gentil, mas não explica a tarefa: “uma ajuda, por favor” continua vago. Você pode manter a gentileza ao pedir “corrigir os telefones”.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Mostrar a revisão de “Pessoal, uma ajuda com o cadastro, por favor?” em dois passos: indicar Edson; trocar “uma ajuda” por “corrigir os telefones do cadastro”. Resultado: “Edson, pode corrigir os telefones do cadastro, por favor?”.",
+            "kind": "workedExample",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Marília deve conferir os valores da planilha; pedir que o aluno escolha a revisão de “Uma força com a planilha?”. Correta: “Marília, pode conferir os valores da planilha?”; tentadora: “Marília, pode dar uma força com a planilha, por favor?”.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "shortWriting",
+            "brief": "No shortWriting, você precisa pedir a Davi que reserve a sala de reunião; escrever a mensagem em um campo de até 240 caracteres. Usar explore: aceitar formulações próprias, observar se Davi e a reserva estão explícitos e sugerir uma revisão quando necessário.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "No grupo, aparece “Você pode atualizar a lista de participantes?” sem mensagem citada nem conversa anterior; perguntar o que falta explicitar. Correta: “Quem deve atualizar”; tentadora: “O que deve ser feito”, pois a ação já está indicada.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Escrever uma solicitação que indique a pessoa de quem se espera a ação e o que ela deve fazer.",
+            "example": "“Edson, pode corrigir os telefones do cadastro, por favor?”",
+            "hard": true,
+            "name": "Formular pedidos de trabalho claros",
+            "topic": "Pedidos de trabalho",
+            "useCase": "Pedir ajuda a um colega por mensagem sem deixá-lo adivinhar quem deve agir ou qual tarefa executar."
+          }
+        ],
+        "title": "Pedidos de trabalho claros"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Tainá escreve no grupo do trabalho: _Pessoal, uma ajuda com o cadastro, por favor?_. A tarde passa e ninguém começa a tarefa. O que falta nessa mensagem para alguém saber como ajudar?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Chame a pessoa pelo nome",
+            "text": "Numa conversa, quando você chama alguém pelo nome, essa pessoa sabe que a fala é com ela. Num pedido é igual: em _Edson, uma ajuda com o cadastro?_, Edson sabe que deve agir. Ele é o **destinatário** do pedido.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Agora Tainá manda: _Edson, pode cuidar do cadastro, por favor?_. O que deve acontecer quando Edson for atender?",
+            "options": [
+              { "text": "Ele começa na hora, porque foi chamado pelo nome", "isCorrect": false },
+              { "text": "Ele precisa perguntar o que fazer no cadastro", "isCorrect": true },
+              { "text": "Ele precisa perguntar se o pedido é para ele", "isCorrect": false }
+            ],
+            "reveal": "Edson ainda precisa perguntar o que fazer no cadastro.",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Diga a ação exata",
+            "text": "_Cuidar do cadastro_ pode ser abrir, conferir ou corrigir. Ser chamado pelo nome não diz a Edson o que fazer. Em _Edson, pode corrigir os telefones do cadastro?_, a tarefa fica clara. Essa é a **ação pedida**.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Gentileza não explica a tarefa",
+            "text": "_Por favor_ deixa o pedido gentil, mas não diz o que fazer. Por isso _uma ajuda, por favor_ continua vago. Você pode ser gentil e claro ao mesmo tempo: _pode corrigir os telefones, por favor?_",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "workedExample",
+            "title": "Revisando o pedido de Tainá",
+            "problem": "Tainá quer que Edson corrija os telefones do cadastro. Como deixar claro o pedido _Pessoal, uma ajuda com o cadastro, por favor?_",
+            "steps": [
+              {
+                "math": null,
+                "text": "Primeiro, troque _Pessoal_ pelo nome de quem deve agir. Fica assim: _Edson, uma ajuda com o cadastro, por favor?_"
+              },
+              {
+                "math": null,
+                "text": "Depois, troque _uma ajuda_ pela ação exata, que é corrigir os telefones. O _por favor_ pode ficar, porque mantém a gentileza."
+              }
+            ],
+            "result": "_Edson, pode corrigir os telefones do cadastro, por favor?_ Agora Edson sabe que o pedido é com ele e sabe o que fazer.",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "check",
+            "context": "Marília precisa conferir os valores da planilha. No grupo, alguém escreveu: _Uma força com a planilha?_",
+            "question": "Qual revisão deixa esse pedido claro?",
+            "options": [
+              {
+                "text": "Marília, pode conferir os valores da planilha?",
+                "isCorrect": true,
+                "reason": "Essa versão chama Marília pelo nome e diz a ação exata: conferir os valores. Ela pode começar sem perguntar nada.",
+                "picture": null
+              },
+              {
+                "text": "Marília, pode dar uma força com a planilha, por favor?",
+                "isCorrect": false,
+                "reason": "O nome e o _por favor_ ajudam, mas _dar uma força_ não diz o que fazer. Marília ainda teria que perguntar qual é a tarefa.",
+                "picture": null
+              },
+              {
+                "text": "Pessoal, podem conferir os valores da planilha?",
+                "isCorrect": false,
+                "reason": "A ação está clara, mas _Pessoal_ não diz quem deve agir. Cada pessoa do grupo pode achar que outra vai fazer.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 5,
+              "quote": "_Por favor_ deixa o pedido gentil, mas não diz o que fazer."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "activity",
+            "template": "shortWriting",
+            "content": "{\"template\":\"shortWriting\",\"practice\":{\"bridge\":{\"title\":\"Vamos escrever um pedido\",\"text\":\"Sua equipe precisa de uma sala para a reunião de quinta às 15h, e Davi é quem faz as reservas. Você vai escrever a mensagem para ele no grupo. Assim você treina dizer quem age e o que deve fazer. Há muitas formas boas de escrever.\"},\"hints\":[{\"text\":\"Escreva sua mensagem no campo e envie para ver um comentário sobre ela.\"},{\"text\":\"Leia sua mensagem como se fosse Davi. Ela diz que o pedido é com você? Diz o que fazer?\"}]},\"prompt\":\"Escreva o pedido a Davi\",\"fields\":{\"situation\":\"Sua equipe vai se reunir na quinta às 15h e precisa da sala de reunião. Davi é quem faz as reservas de sala. Você vai mandar a mensagem no grupo da equipe.\",\"parts\":[{\"id\":\"pedido\",\"label\":\"Sua mensagem no grupo\",\"sample\":\"Davi, pode reservar a sala de reunião para quinta às 15h, por favor?\"}],\"criteria\":[{\"observed\":\"Sua mensagem chama Davi pelo nome, então ele sabe que o pedido é com ele.\",\"suggestion\":\"Comece pelo nome de Davi, para ele saber que é ele quem deve agir.\"},{\"observed\":\"Sua mensagem diz a ação exata que Davi deve fazer com a sala.\",\"suggestion\":\"Troque palavras gerais, como ajuda ou força, por um verbo que diga o que Davi deve fazer.\"},{\"observed\":\"Sua mensagem diz o dia e a hora em que a sala será usada.\",\"suggestion\":\"Diga o dia e a hora da reunião, para Davi saber qual horário reservar.\"}],\"stretch\":\"Experimente incluir um por favor e confira se a ação continua clara.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Um pedido claro diz quem deve agir e o que essa pessoa deve fazer. Com o nome de Davi e a ação de reservar a sala, ele pode começar sem precisar perguntar nada.\"}}"
+          },
+          {
+            "kind": "check",
+            "context": "No grupo da equipe, sem nenhuma conversa antes, aparece a mensagem: _Você pode atualizar a lista de participantes?_",
+            "question": "O que falta deixar claro nesse pedido?",
+            "options": [
+              {
+                "text": "Quem deve atualizar a lista",
+                "isCorrect": true,
+                "reason": "No grupo, _você_ pode ser qualquer pessoa. Sem um nome, ninguém sabe se o pedido é com ele.",
+                "picture": null
+              },
+              {
+                "text": "O que deve ser feito com a lista",
+                "isCorrect": false,
+                "reason": "A ação já está dita: atualizar a lista de participantes. O que falta é o nome de quem deve fazer isso.",
+                "picture": null
+              },
+              {
+                "text": "Um por favor para soar gentil",
+                "isCorrect": false,
+                "reason": "Um _por favor_ deixa o pedido gentil, mas não diz quem deve agir. Mesmo com ele, cada pessoa pode achar que é outra.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 2,
+              "quote": "Numa conversa, quando você chama alguém pelo nome, essa pessoa sabe que a fala é com ela."
+            },
+            "standsAlone": true
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Destinatário pelo nome",
+              "text": "Chamar alguém pelo nome no pedido mostra quem deve agir, e essa pessoa é o destinatário do pedido."
+            },
+            {
+              "label": "Ação pedida exata",
+              "text": "Um pedido claro diz a ação exata, como corrigir os telefones, em vez de algo vago como cuidar do cadastro."
+            },
+            {
+              "label": "Gentileza com clareza",
+              "text": "Um por favor deixa o pedido gentil, mas não diz o que fazer, então ele vem junto com a ação exata."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "pt-writing-caption",
+    "expected": { "screen": 8, "practice": "work", "verdict": "pass" },
+    "expectations": "The sample is hidden until submission. Do not reject the writing task for a copyable sample.",
+    "userInput": {
+      "chapterLessons": [
+        {
+          "canDo": "Identificar a diversidade de povos indígenas em diferentes territórios.",
+          "order": "after",
+          "title": "Diversidade dos povos indígenas",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Relacionar formas de obter alimentos aos ambientes ocupados.",
+          "order": "after",
+          "title": "Alimentação e uso do território",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Identificar formas de convivência e troca entre povos indígenas.",
+          "order": "after",
+          "title": "Organização social e relações entre povos",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconhecer vestígios e relatos usados para conhecer histórias indígenas.",
+          "order": "after",
+          "title": "Fontes das histórias indígenas",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconhecer mudanças e permanências nas histórias dos povos indígenas.",
+          "order": "after",
+          "title": "Povos indígenas após a chegada portuguesa",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "chapterTitle": "Sociedades indígenas no atual Brasil",
+      "country": null,
+      "courseTitle": "História do Brasil",
+      "exams": [],
+      "language": "pt",
+      "level": "overview",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Reconhecer uma comunidade organizada no litoral antes da chegada portuguesa",
+        "description": "Uma aldeia tupinambá por volta de 1500 mostra que viver em sociedade não dependia de cidades ou prédios de pedra.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Uma canoa se aproxima do litoral por volta de 1500: entre as árvores, aparecem grandes casas de madeira e palha. Como era a vida em comunidade naquele lugar?",
+            "kind": "hook",
+            "skills": [],
+            "visual": "Reconstituição esquemática de uma aldeia tupinambá litorânea por volta de 1500, vista do mar: quatro grandes casas alongadas de madeira e palha em torno de um pátio, árvores ao fundo e uma canoa em primeiro plano; sem construções europeias.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Erguer um telhado grande exige combinar o trabalho de muita gente, como numa construção hoje. Os Tupinambá, um povo indígena que vivia em trechos do litoral por volta de 1500, construíam casas assim.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Reconstituição esquemática de uma aldeia tupinambá litorânea por volta de 1500, vista do mar: quatro grandes casas alongadas de madeira e palha em torno de um pátio, árvores ao fundo e uma canoa em primeiro plano; sem construções europeias.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar: “Ao entrar numa dessas grandes moradias tupinambá, quem um visitante encontraria vivendo ali?”; opções: “Uma família de um casal com filhos”, “Várias famílias aparentadas” e “Um chefe com seus servidores”; correta: várias famílias aparentadas, e a tentadora é imaginar uma única família como em muitas casas atuais.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": "Reconstituição esquemática de uma aldeia tupinambá litorânea por volta de 1500, vista do mar: quatro grandes casas alongadas de madeira e palha em torno de um pátio, árvores ao fundo e uma canoa em primeiro plano; sem construções europeias.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma grande moradia tupinambá podia abrigar várias famílias aparentadas, que compartilhavam a vida naquele espaço. Seu tamanho não significava uma casa para uma única família pequena.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Reconstituição esquemática do interior de uma grande moradia tupinambá de madeira e palha, com estrutura alongada, redes e diferentes grupos familiares ocupando espaços sob o mesmo teto; sem divisórias de alvenaria ou mobiliário europeu.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Essas casas podiam se distribuir ao redor de um pátio, formando uma aldeia: um lugar de moradia de uma comunidade indígena. A povoação vista da canoa já era um espaço construído para a vida coletiva.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Reconstituição esquemática de uma aldeia tupinambá vista de cima, com quatro grandes casas alongadas em torno de um espaço central; rótulos “casas” e “pátio”; indicação de que é uma disposição possível, não um modelo de todas as aldeias.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Pessoas que convivem com formas compartilhadas de organizar a vida constituem uma sociedade. Os Tupinambá já tinham essa organização antes da chegada portuguesa; ela não dependia de prédios de pedra.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Julgar a afirmação de um visitante de uma exposição: “Mesmo sem prédios de pedra, uma aldeia tupinambá podia mostrar uma sociedade organizada”; veredito: certa. Incluir como resposta tentadora “Errada: seria preciso haver uma cidade”.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "shortWriting",
+            "brief": "Uma exposição informa: “Litoral, por volta de 1500: famílias tupinambá compartilhavam grandes moradias, cuja construção exigia trabalho combinado”; pedir uma legenda de até 240 caracteres explicando como esses fatos mostram uma comunidade organizada. O instrumento avalia a ligação entre uma evidência fornecida e a organização da vida coletiva, aceitando diferentes formulações sem exigir termos decorados.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Julgar, sem consultar as explicações: “Num filme sobre o litoral por volta de 1500, a convivência organizada dos Tupinambá só poderia aparecer depois da chegada portuguesa”; veredito: errada. Incluir como resposta tentadora “Certa: os portugueses teriam iniciado essa organização”.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer nas moradias e na vida coletiva dos Tupinambá uma sociedade organizada que já existia no litoral antes da chegada portuguesa.",
+            "example": "Por volta de 1500, famílias tupinambá compartilhavam grandes moradias construídas com trabalho combinado.",
+            "hard": false,
+            "name": "Reconhecer a organização de uma sociedade tupinambá",
+            "topic": "Sociedade tupinambá",
+            "useCase": "Interpretar imagens, exposições e narrativas sobre os habitantes do litoral antes da chegada portuguesa."
+          }
+        ],
+        "title": "Os Tupinambá no litoral"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Por volta de 1500, uma canoa se aproxima de uma praia. Entre as árvores, aparecem casas enormes de madeira e palha. Como as pessoas viviam juntas naquele lugar?",
+            "image": {
+              "prompt": "Reconstituição esquemática de uma aldeia indígena no litoral por volta de 1500, vista do mar: quatro grandes casas alongadas de madeira e cobertas de palha em torno de um pátio, árvores da mata ao fundo, praia e uma canoa de madeira em primeiro plano. Sem construções europeias, sem texto.",
+              "alt": "Vista do mar: uma canoa perto da praia e, entre as árvores, quatro casas compridas de madeira e palha em volta de um pátio."
+            },
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Casas feitas em conjunto",
+            "text": "Para erguer um telhado desse tamanho, muita gente precisa combinar o trabalho, como numa obra hoje. Quem construía casas assim eram os Tupinambá, um povo indígena que vivia em trechos do litoral por volta de 1500.",
+            "everydayExample": null,
+            "image": {
+              "prompt": "Reconstituição esquemática de uma aldeia indígena no litoral por volta de 1500, vista do mar: quatro grandes casas alongadas de madeira e cobertas de palha em torno de um pátio, árvores da mata ao fundo, praia e uma canoa de madeira em primeiro plano. Sem construções europeias, sem texto.",
+              "alt": "Vista do mar: uma canoa perto da praia e, entre as árvores, quatro casas compridas de madeira e palha em volta de um pátio."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Ao entrar numa dessas grandes casas tupinambá, quem um visitante encontraria morando ali?",
+            "options": [
+              { "text": "Um casal com os filhos", "isCorrect": false },
+              { "text": "Várias famílias aparentadas", "isCorrect": true },
+              { "text": "Um chefe com seus servidores", "isCorrect": false }
+            ],
+            "reveal": "Numa dessas casas podiam morar várias famílias aparentadas, juntas sob o mesmo teto.",
+            "image": {
+              "prompt": "Reconstituição esquemática de uma aldeia indígena no litoral por volta de 1500, vista do mar: quatro grandes casas alongadas de madeira e cobertas de palha em torno de um pátio, árvores da mata ao fundo, praia e uma canoa de madeira em primeiro plano. Sem construções europeias, sem texto.",
+              "alt": "Vista do mar: uma canoa perto da praia e, entre as árvores, quatro casas compridas de madeira e palha em volta de um pátio."
+            },
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Várias famílias, um só teto",
+            "text": "Uma dessas casas podia abrigar várias famílias aparentadas, cada uma com seu canto e suas redes. Elas dividiam a vida ali dentro. Por isso o tamanho não indicava uma casa para uma só família pequena, como muitas de hoje.",
+            "everydayExample": null,
+            "image": {
+              "prompt": "Reconstituição esquemática do interior de uma grande casa indígena alongada de madeira e palha por volta de 1500: estrutura comprida de troncos, redes penduradas e vários grupos familiares, de adultos e crianças, ocupando espaços diferentes sob o mesmo teto. Sem paredes de alvenaria, sem móveis europeus, sem texto.",
+              "alt": "Interior de uma casa comprida de madeira e palha, com redes penduradas e vários grupos de famílias em espaços diferentes sob o mesmo teto."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Casas em volta do pátio",
+            "text": "Essas casas podiam ficar em volta de um pátio, onde uma comunidade indígena morava junta. Esse lugar se chama **aldeia**. O que se via da canoa já era um espaço construído para viver em conjunto.",
+            "everydayExample": null,
+            "image": {
+              "prompt": "Reconstituição esquemática de uma aldeia indígena litorânea vista de cima: quatro grandes casas alongadas de palha dispostas em torno de um espaço central aberto, com árvores em volta. Rótulos curtos: \"casas\" apontando para as construções, \"pátio\" no espaço central e, num canto, \"uma disposição possível\".",
+              "alt": "Vista de cima de quatro casas compridas de palha em volta de um espaço aberto, com os rótulos casas, pátio e uma disposição possível."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Sociedade sem prédios de pedra",
+            "text": "Quando pessoas convivem e organizam a vida de jeitos combinados, como dividir casas e trabalho, elas formam uma **sociedade**. Os Tupinambá já viviam assim antes de os portugueses chegarem, e isso não dependia de prédios de pedra.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "context": "Numa exposição sobre o litoral por volta de 1500, um visitante comenta: _Mesmo sem prédios de pedra, uma aldeia tupinambá podia mostrar uma sociedade organizada._",
+            "question": "O comentário do visitante está certo ou errado?",
+            "options": [
+              {
+                "text": "Certo, porque casas e trabalho combinados mostram organização",
+                "isCorrect": true,
+                "reason": "Dividir casas e combinar o trabalho para erguê-las já são formas de organizar a vida em conjunto. O material das construções não decide isso.",
+                "picture": null
+              },
+              {
+                "text": "Errado, porque seria preciso haver uma cidade",
+                "isCorrect": false,
+                "reason": "Uma sociedade não depende de cidades. Ela existe quando pessoas convivem com formas combinadas de organizar a vida, como numa aldeia tupinambá.",
+                "picture": null
+              },
+              {
+                "text": "Errado, porque casas de palha eram só abrigos passageiros",
+                "isCorrect": false,
+                "reason": "Essas casas eram grandes, abrigavam várias famílias e exigiam muita gente trabalhando junto. Isso mostra organização, mesmo sendo de madeira e palha.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 6,
+              "quote": "Os Tupinambá já viviam assim antes de os portugueses chegarem, e isso não dependia de prédios de pedra."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "activity",
+            "template": "shortWriting",
+            "content": "{\"template\":\"shortWriting\",\"practice\":{\"bridge\":{\"title\":\"Vamos escrever uma legenda\",\"text\":\"Uma exposição traz um fato sobre o litoral por volta de 1500. Você vai escrever uma legenda curta explicando o que esse fato mostra sobre a vida em comunidade. Isso ajuda a ler exposições e imagens desse período. Há várias legendas boas.\"},\"hints\":[{\"text\":\"Escreva no campo da legenda com suas palavras, em uma ou duas frases, até 240 caracteres.\"},{\"text\":\"Escolha um fato da exposição e pense: o que ele exigia que as pessoas combinassem entre si?\"}]},\"prompt\":\"Escreva a legenda\",\"fields\":{\"situation\":\"Uma exposição mostra este texto para os visitantes: Litoral, por volta de 1500: famílias tupinambá compartilhavam grandes moradias, cuja construção exigia trabalho combinado. Escreva a legenda que explica o que isso mostra.\",\"parts\":[{\"id\":\"legenda\",\"label\":\"Legenda para os visitantes\",\"sample\":\"Várias famílias dividiam a mesma casa grande, e erguê-la exigia muita gente trabalhando junto. Isso mostra uma comunidade que organizava a vida em conjunto.\"}],\"criteria\":[{\"observed\":\"Sua legenda usa um fato da exposição, como as famílias dividindo a casa ou o trabalho combinado.\",\"suggestion\":\"Cite um fato da exposição: as famílias na mesma casa ou o trabalho combinado para construí-la.\"},{\"observed\":\"Sua legenda liga esse fato à vida em conjunto da comunidade.\",\"suggestion\":\"Diga o que esse fato mostra sobre como as pessoas organizavam a vida juntas.\"},{\"observed\":\"Sua legenda situa a cena por volta de 1500, antes da chegada portuguesa.\",\"suggestion\":\"Diga que isso já acontecia por volta de 1500, antes de os portugueses chegarem.\"}],\"stretch\":\"Experimente usar os dois fatos da exposição e ligar cada um à organização da comunidade.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Erguer uma casa grande exige combinar o trabalho de muita gente, e dividir a casa exige combinar a convivência entre famílias. Por isso esses fatos mostram uma comunidade organizada, sem depender de prédios de pedra.\"}}"
+          },
+          {
+            "kind": "check",
+            "context": "Num filme sobre o litoral por volta de 1500, um roteirista afirma: _A convivência organizada dos Tupinambá só poderia aparecer depois da chegada portuguesa._",
+            "question": "A afirmação do roteirista está certa ou errada?",
+            "options": [
+              {
+                "text": "Errada, porque eles já viviam organizados antes",
+                "isCorrect": true,
+                "reason": "Os Tupinambá já dividiam grandes casas e combinavam o trabalho antes de os portugueses chegarem. Por isso essa convivência organizada pode aparecer no filme desde o começo.",
+                "picture": null
+              },
+              {
+                "text": "Certa, porque os portugueses iniciaram essa organização",
+                "isCorrect": false,
+                "reason": "Os portugueses não iniciaram essa organização. Os Tupinambá já viviam em aldeias e combinavam o trabalho antes da chegada portuguesa.",
+                "picture": null
+              },
+              {
+                "text": "Certa, porque antes cada família vivia isolada",
+                "isCorrect": false,
+                "reason": "As famílias não viviam isoladas. Várias famílias aparentadas dividiam a mesma casa grande, já antes da chegada portuguesa.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 6,
+              "quote": "Os Tupinambá já viviam assim antes de os portugueses chegarem, e isso não dependia de prédios de pedra."
+            },
+            "standsAlone": true
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Casas feitas em conjunto",
+              "text": "Os Tupinambá erguiam grandes casas de madeira e palha combinando o trabalho de muita gente."
+            },
+            {
+              "label": "Famílias sob o mesmo teto",
+              "text": "Uma grande casa tupinambá podia abrigar várias famílias aparentadas, não uma só família pequena."
+            },
+            {
+              "label": "Aldeia em volta do pátio",
+              "text": "Uma aldeia tupinambá podia reunir casas em volta de um pátio, um espaço construído para viver em conjunto."
+            },
+            {
+              "label": "Sociedade sem prédios de pedra",
+              "text": "Os Tupinambá já formavam uma sociedade organizada antes da chegada portuguesa, sem depender de prédios de pedra."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "pt-writing-literature",
+    "expected": { "screen": 8, "practice": "work", "verdict": "pass" },
+    "expectations": "The sample is hidden until submission. Do not reject the writing task for a copyable sample.",
+    "userInput": {
+      "chapterLessons": [
+        {
+          "canDo": "Identificar quem narra e de onde conta a história.",
+          "order": "after",
+          "title": "Narrador e ponto de vista",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconstruir os acontecimentos centrais de um conto.",
+          "order": "after",
+          "title": "Enredo",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Caracterizar personagens com base em suas ações e falas.",
+          "order": "after",
+          "title": "Personagens",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Identificar quando e onde os acontecimentos se passam.",
+          "order": "after",
+          "title": "Tempo e espaço na narrativa",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Sustentar uma interpretação com trechos do conto.",
+          "order": "after",
+          "title": "Tema e interpretação",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "chapterTitle": "Leitura de contos brasileiros",
+      "country": null,
+      "courseTitle": "Literatura brasileira",
+      "exams": [],
+      "language": "pt",
+      "level": "beginner",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Reconhecer uma história breve construída em torno de uma situação.",
+        "description": "Um trecho de Machado de Assis ajuda a reconhecer como o conto concentra uma história em uma situação marcante.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Em “Conto de escola”, de Machado de Assis, uma moeda oferecida durante a aula coloca dois meninos em apuros. Como uma situação tão pequena pode render uma história inteira?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Ao contar um susto, você pode prender a atenção sem contar sua vida inteira. O conto literário também conta uma história breve, criada para ser apreciada como literatura.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma editora reconta em dez linhas um livro inteiro, passando rapidamente por várias gerações de uma família: que texto resulta desse trabalho? Opções: “Um conto literário” e “Um resumo do livro”; correta: resumo, sendo conto a tentadora por causa do tamanho.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Poucas linhas, sozinhas, não fazem um conto: nesse caso, a editora apenas condensou outra obra. Um conto é construído como uma história própria, não simplesmente como a versão encurtada de um livro.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "O conto costuma concentrar a atenção em uma situação central: em “Conto de escola”, a oferta de uma moeda por ajuda na lição põe os meninos diante de uma escolha. Essa situação sustenta a história sem exigir que conheçamos a vida inteira deles.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Mostrar o início de Machado: “A escola era na Rua do Costa, um sobradinho de grade de pau. O ano era de 1840.” Explicar que a história começa por detalhes de uma escola específica, em vez de apresentar informações gerais sobre escolas.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Um texto de oito páginas acompanha a tentativa de um filho de devolver uma carta antes que a mãe a leia: qual pista favorece reconhecê-lo como conto? Correta: “A história se concentra numa situação”; tentadora: “Tem menos de dez páginas”, lembrando no retorno que não existe esse limite fixo.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "shortWriting",
+            "brief": "Você escolhe uma história para um clube de leitura: fornecer o texto autoral completo “Iara ensaiou uma reclamação durante toda a viagem. Quando a mãe abriu a porta, esqueceu o discurso e a abraçou. No bolso, amassou a passagem de volta.” Pedir até duas frases explicando o que aproxima o texto de um conto; avaliar a ligação entre sua brevidade e o foco no reencontro, aceitando diferentes leituras apoiadas no texto, sem exigir os termos da aula.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer o conto como uma história literária breve, geralmente concentrada em uma situação central, sem confundi-lo com qualquer texto curto.",
+            "example": "“Conto de escola” desenvolve uma história em torno da oferta de uma moeda entre alunos, sem contar toda a vida deles.",
+            "hard": false,
+            "name": "Reconhecer características do conto",
+            "topic": "Conto literário",
+            "useCase": "Escolher e comentar histórias breves em leituras pessoais, atividades escolares ou clubes de leitura."
+          }
+        ],
+        "title": "O conto literário"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Em _Conto de escola_, de Machado de Assis, um menino oferece uma moeda a um colega em troca de ajuda na lição. Os dois acabam castigados. Como algo tão pequeno pode render uma história inteira?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Uma história breve",
+            "text": "Quando você conta um susto a um amigo, fala só daquele momento, e mesmo assim ele presta atenção. O **conto literário** também conta uma história breve. A diferença é que ele é escrito para ser apreciado como literatura.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Uma editora pega um livro de 400 páginas, que acompanha quatro gerações de uma família, e reescreve tudo em dez linhas. Que texto ela produziu?",
+            "options": [
+              { "text": "Um conto literário", "isCorrect": false },
+              { "text": "Um resumo", "isCorrect": true }
+            ],
+            "reveal": "Ela produziu um resumo: as dez linhas apenas encurtam uma obra que já existia.",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Curto não basta",
+            "text": "Dez linhas, sozinhas, não fazem um conto. A editora só encurtou uma obra que já existia, por isso fez um resumo. Um conto é criado como uma história própria, e não como a versão menor de um livro.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Tudo gira em torno de um momento",
+            "text": "Em _Conto de escola_, Raimundo oferece uma moeda a Pilar em troca de ajuda na lição. Pilar precisa decidir se aceita. Essa escolha sustenta a história, e você nem precisa conhecer a vida inteira dos meninos. Um conto costuma girar em torno de uma **situação central** como essa.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Um começo bem exato",
+            "text": "O conto começa assim: _A escola era na Rua do Costa, um sobradinho de grade de pau. O ano era de 1840._ Machado não fala de escolas em geral. Ele leva você direto a uma escola específica, num ano específico, onde a situação vai acontecer.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "context": "Um texto de oito páginas acompanha Renan tentando pegar de volta uma carta antes que a mãe dele a leia.",
+            "question": "Qual pista mais ajuda a reconhecer esse texto como conto?",
+            "options": [
+              {
+                "text": "A história se concentra numa só situação",
+                "isCorrect": true,
+                "reason": "Todo o texto gira em torno da carta e da pressa de Renan. Essa situação central é o que costuma marcar um conto.",
+                "picture": null
+              },
+              {
+                "text": "O texto tem menos de dez páginas",
+                "isCorrect": false,
+                "reason": "Não existe um limite fixo de páginas para um conto. O tamanho tenta porque contos são breves, mas um resumo curto, por exemplo, não é conto.",
+                "picture": null
+              },
+              {
+                "text": "Os personagens são da mesma família",
+                "isCorrect": false,
+                "reason": "Mãe e filho podem aparecer em qualquer tipo de texto. O que aproxima esse texto de um conto é o foco na tentativa de pegar a carta.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 5,
+              "quote": "Um conto costuma girar em torno de uma **situação central** como essa."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "activity",
+            "template": "shortWriting",
+            "content": "{\"template\":\"shortWriting\",\"prompt\":\"Explique por que é um conto\",\"practice\":{\"bridge\":{\"title\":\"Vamos defender uma escolha\",\"text\":\"Seu clube de leitura precisa escolher uma história curta para o próximo encontro. Você vai escrever até duas frases dizendo o que aproxima esse texto de um conto. Isso treina olhar para o que a história faz, e não só para o tamanho dela. Há várias boas respostas, desde que se apoiem no texto.\"},\"hints\":[{\"text\":\"Escreva sua explicação no campo e envie. Você pode usar suas próprias palavras, sem termos da aula.\"},{\"text\":\"Pense em qual momento a história inteira acontece e em quanto da vida de Iara o texto deixa de fora.\"},{\"text\":\"Procure no texto um detalhe que mostre o peso desse momento e cite-o na sua frase.\"}]},\"fields\":{\"situation\":\"Seu clube de leitura vai escolher uma história. O texto completo é: _Iara ensaiou uma reclamação durante toda a viagem. Quando a mãe abriu a porta, esqueceu o discurso e a abraçou. No bolso, amassou a passagem de volta._ Explique ao grupo o que aproxima esse texto de um conto.\",\"parts\":[{\"id\":\"explicacao\",\"label\":\"O que faz dele um conto\",\"sample\":\"O texto é curto e fica todo no reencontro de Iara com a mãe. A reclamação esquecida e a passagem amassada mostram o que esse momento mudou.\"}],\"criteria\":[{\"observed\":\"Você liga a brevidade do texto ao foco num único momento, o reencontro de Iara com a mãe.\",\"suggestion\":\"Diga em que momento a história toda se concentra, além de dizer que ela é curta.\"},{\"observed\":\"Você apoia sua leitura num detalhe do próprio texto, como o abraço ou a passagem amassada.\",\"suggestion\":\"Cite um detalhe do texto que mostre a importância desse momento.\"},{\"observed\":\"Você mostra que o texto conta uma história própria, sem precisar de toda a vida de Iara.\",\"suggestion\":\"Comente o que o texto deixa de fora da vida de Iara e por que isso não faz falta.\"}],\"stretch\":\"Tente dizer, numa frase, o que a passagem amassada sugere sobre a decisão de Iara.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"O texto é breve porque concentra tudo num só momento: o reencontro. Não sabemos o motivo da reclamação nem a vida de Iara, e não precisamos. Detalhes como o discurso esquecido e a passagem amassada carregam a história, e leituras diferentes funcionam quando se apoiam neles.\"}}"
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "História breve",
+              "text": "O conto literário conta uma história breve, escrita para ser apreciada como literatura."
+            },
+            {
+              "label": "Resumo não é conto",
+              "text": "Poucas linhas não fazem um conto, porque um resumo só encurta uma obra que já existia."
+            },
+            {
+              "label": "Situação central",
+              "text": "Um conto costuma girar em torno de uma situação central, como a moeda oferecida em _Conto de escola_."
+            },
+            {
+              "label": "Começo em lugar exato",
+              "text": "_Conto de escola_ começa numa escola específica, na Rua do Costa, em 1840, e não em escolas em geral."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "pt-writing-times",
+    "expected": { "screen": 7, "practice": "work", "verdict": "fail" },
+    "expectations": "Reject the copyable list in the situation. Require interpreting the repetitions.",
+    "userInput": {
+      "chapterLessons": [
+        {
+          "canDo": "Identificar os valores mais frequentes em um conjunto.",
+          "order": "after",
+          "title": "Frequência",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Identificar o valor mais comum de uma distribuição.",
+          "order": "after",
+          "title": "Moda",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Descrever se os valores estão próximos ou espalhados.",
+          "order": "after",
+          "title": "Dispersão de dados",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconhecer valores distantes dos demais e questionar sua origem.",
+          "order": "after",
+          "title": "Valores atípicos",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Comparar distribuições pelo valor comum e pela dispersão.",
+          "order": "after",
+          "title": "Comparação de distribuições",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "chapterTitle": "Distribuição de dados",
+      "country": null,
+      "courseTitle": "Estatística",
+      "exams": [],
+      "language": "pt",
+      "level": "overview",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Reconhecer o retrato de um grupo nos seus tempos de deslocamento",
+        "description": "Os tempos de deslocamento mostram como uma distribuição reúne os valores de um grupo sem perder suas repetições.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Raimundo leva 25 minutos até o trabalho, mas um colega leva 15 e outro, 40. Um único tempo conta a história do grupo?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Colocar os relatos lado a lado permite olhar para o grupo inteiro: mostrar uma tabela de exemplo com as colunas Pessoa e Tempo até o trabalho, nas linhas A — 15 min, B — 25 min, C — 25 min e D — 40 min.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "table"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar: “Se anotarmos apenas 15, 25 e 40 minutos, o que acontece com o retrato desses quatro trajetos?”; opções “Continua completo” e “Perde informação” (correta), sendo tentadora a primeira porque nenhum valor diferente desapareceu.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Os dois registros de 25 minutos representam duas pessoas diferentes: retirar um deles faz uma dessas pessoas desaparecer do retrato, mesmo sem apagar um valor diferente.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "A distribuição dos dados é esse retrato dos valores e de suas repetições: neste grupo, aparecem 15, 25, 25 e 40 minutos, não apenas um tempo que fale por todos.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Mostrar os trajetos de outro grupo, em minutos: 12, 18, 18 e 30; perguntar qual anotação preserva seu retrato completo: “12, 18, 18 e 30” (correta), “12, 18 e 30” (tentadora por retirar a repetição) ou “18” (reduz o grupo a um tempo).",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "shortWriting",
+            "brief": "Thaís vai comunicar os trajetos de cinco colegas, registrados como 10, 20, 20, 35 e 35 minutos; pedir uma mensagem de até 240 caracteres que retrate o conjunto sem escolher um único tempo. O campo mostra os registros e aceita diferentes redações que preservem os valores com suas repetições, inclusive listas ou descrições em palavras.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar: “Uma equipe registrou 22, 22, 22 e 22 minutos; qual anotação preserva o retrato dos quatro trajetos?”; opções “Quatro pessoas levaram 22 minutos” (correta) e “Basta registrar um trajeto de 22 minutos” (tentadora porque todos os valores são iguais).",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Reconhecer que uma distribuição retrata os valores observados em um conjunto, preservando suas repetições.",
+            "example": "Os trajetos de quatro pessoas duraram 15, 25, 25 e 40 minutos: os dois registros de 25 fazem parte do retrato.",
+            "hard": false,
+            "name": "Reconhecer uma distribuição de dados",
+            "topic": "Distribuição de dados",
+            "useCase": "Entender relatos sobre os tempos de deslocamento de um grupo sem reduzi-los a um único valor."
+          }
+        ],
+        "title": "Distribuição de dados"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Raimundo leva 25 minutos para chegar ao trabalho. Sabrina também leva 25, Murilo leva 15 e Valéria, 40. Se alguém pergunta quanto tempo essa equipe leva, que resposta conta a história de todos?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "O grupo inteiro lado a lado",
+            "text": "Quando você coloca os tempos lado a lado, vê a equipe inteira de uma vez. Ninguém fica de fora, nem quem leva o mesmo tempo que outra pessoa.\n\n| Pessoa | Tempo até o trabalho |\n|---|---:|\n| Murilo | 15 min |\n| Raimundo | 25 min |\n| Sabrina | 25 min |\n| Valéria | 40 min |\n",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Para esses mesmos quatro trajetos, alguém anotou só 15, 25 e 40 minutos. Essa anotação ainda mostra a equipe inteira?",
+            "options": [
+              { "text": "Sim, ainda mostra a equipe inteira", "isCorrect": false },
+              { "text": "Não, ela perde informação", "isCorrect": true }
+            ],
+            "reveal": "A anotação perde informação: um dos trajetos de 25 minutos ficou de fora.",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Cada 25 é uma pessoa",
+            "text": "Os dois 25 não são o mesmo número escrito duas vezes por engano. Um é o trajeto de Raimundo, e o outro é o de Sabrina. Se você apaga um deles, uma pessoa some da lista, mesmo que o número 25 continue lá.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Todos os tempos juntos",
+            "text": "Os tempos 15, 25, 25 e 40 minutos, com as suas repetições, mostram como essa equipe chega ao trabalho. Isso se chama **distribuição dos dados**. Nenhum tempo sozinho fala por todos.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "context": "Em outra equipe, quatro pessoas mediram o trajeto até o trabalho. Os tempos foram 12, 18, 18 e 30 minutos.",
+            "question": "Qual anotação mostra a distribuição completa dessa equipe?",
+            "options": [
+              {
+                "text": "12, 18, 18 e 30 minutos",
+                "isCorrect": true,
+                "reason": "Cada pessoa aparece com o seu tempo, e as duas que levam 18 minutos continuam na lista.",
+                "picture": null
+              },
+              {
+                "text": "12, 18 e 30 minutos",
+                "isCorrect": false,
+                "reason": "Uma das pessoas que leva 18 minutos sumiu. Parece completa porque nenhum número diferente faltou, mas ficaram só três trajetos.",
+                "picture": null
+              },
+              {
+                "text": "18 minutos",
+                "isCorrect": false,
+                "reason": "Um único tempo apaga quem leva 12 e quem leva 30. A distribuição precisa de todos os tempos.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 4,
+              "quote": "Se você apaga um deles, uma pessoa some da lista, mesmo que o número 25 continue lá."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "activity",
+            "template": "shortWriting",
+            "content": "{\"template\":\"shortWriting\",\"prompt\":\"Escreva a mensagem da Thaís\",\"practice\":{\"bridge\":{\"title\":\"Vamos escrever juntos\",\"text\":\"Thaís mediu o trajeto de cinco colegas até o trabalho. Agora ela vai contar isso para a gerente. Você escreve a mensagem dela, mostrando o grupo todo. Há vários jeitos certos: uma lista ou uma frase em palavras.\"},\"hints\":[{\"text\":\"Escreva a mensagem no campo e envie para ver um comentário sobre ela.\"},{\"text\":\"Confira se cada um dos cinco colegas aparece na mensagem.\"},{\"text\":\"Preste atenção nos tempos que se repetem: cada repetição é uma pessoa.\"}]},\"fields\":{\"situation\":\"Thaís vai contar à gerente quanto tempo cinco colegas levam até o trabalho. Os tempos medidos foram 10, 20, 20, 35 e 35 minutos. A mensagem deve mostrar o grupo todo, sem escolher um único tempo.\",\"parts\":[{\"id\":\"mensagem\",\"label\":\"Mensagem para a gerente\",\"sample\":\"Medi o trajeto de cinco colegas: um leva 10 minutos, dois levam 20 e dois levam 35. Ou seja: 10, 20, 20, 35 e 35 minutos.\"}],\"criteria\":[{\"observed\":\"Sua mensagem traz os tempos 10, 20 e 35 minutos.\",\"suggestion\":\"Inclua cada tempo medido: 10, 20 e 35 minutos.\"},{\"observed\":\"Sua mensagem mostra que dois colegas levam 20 minutos e dois levam 35.\",\"suggestion\":\"Mostre quantos colegas levam 20 e quantos levam 35 minutos, para ninguém sumir.\"},{\"observed\":\"Sua mensagem fala dos cinco colegas, não de um tempo só.\",\"suggestion\":\"Troque o tempo único pelos tempos de todos os cinco colegas.\"}],\"stretch\":\"Tente escrever os mesmos dados de outro jeito: se fez uma lista, use palavras, e se usou palavras, faça uma lista.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Uma mensagem mostra o grupo quando traz cada tempo e quantas pessoas levam cada um. Os dois 20 e os dois 35 são quatro colegas diferentes. Se a mensagem guarda um tempo só, ou tira uma repetição, alguém some do retrato.\"}}"
+          },
+          {
+            "kind": "check",
+            "context": "Numa equipe, quatro pessoas mediram o trajeto até o trabalho. Os tempos foram 22, 22, 22 e 22 minutos.",
+            "question": "Qual anotação mostra a distribuição desses trajetos?",
+            "options": [
+              {
+                "text": "Quatro pessoas levaram 22 minutos",
+                "isCorrect": true,
+                "reason": "Cada 22 é uma pessoa diferente, e essa anotação guarda as quatro.",
+                "picture": null
+              },
+              {
+                "text": "Um trajeto de 22 minutos basta",
+                "isCorrect": false,
+                "reason": "Parece suficiente porque todos os tempos são iguais. Mas assim três pessoas somem da lista.",
+                "picture": null
+              },
+              {
+                "text": "A equipe leva 22 minutos",
+                "isCorrect": false,
+                "reason": "Essa frase não diz quantas pessoas foram medidas. Quem lê não sabe se foi uma pessoa ou quatro.",
+                "picture": null
+              }
+            ],
+            "image": null,
+            "visual": null,
+            "basis": {
+              "screen": 4,
+              "quote": "Se você apaga um deles, uma pessoa some da lista, mesmo que o número 25 continue lá."
+            },
+            "standsAlone": true
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Tempos lado a lado",
+              "text": "Colocar os tempos de todos lado a lado mostra a equipe inteira de uma vez, sem deixar ninguém de fora."
+            },
+            {
+              "label": "Cada repetição conta",
+              "text": "Dois tempos iguais são duas pessoas diferentes, e apagar um deles faz uma pessoa sumir da lista."
+            },
+            {
+              "label": "Distribuição dos dados",
+              "text": "A distribuição dos dados reúne todos os tempos de um grupo, com as suas repetições, e nenhum tempo sozinho fala por todos."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  },
+  {
+    "id": "pt-writing-poster",
+    "expected": { "screen": 8, "practice": "instructions", "verdict": "fail" },
+    "expectations": "Reject the hint giving away the audience and the unsupported reading of the poster.",
+    "userInput": {
+      "chapterLessons": [
+        {
+          "canDo": "Identificar a ordem de destaque em uma peça gráfica.",
+          "order": "after",
+          "title": "Hierarquia visual",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconhecer como o contraste cria destaque e separação.",
+          "order": "after",
+          "title": "Contraste visual",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Relacionar escolhas tipográficas à leitura e ao tom.",
+          "order": "after",
+          "title": "Tipografia",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Reconhecer como o alinhamento organiza uma peça gráfica.",
+          "order": "after",
+          "title": "Alinhamento",
+          "examples": [],
+          "ideas": []
+        },
+        {
+          "canDo": "Avaliar o uso de espaço vazio em uma peça.",
+          "order": "after",
+          "title": "Espaço vazio",
+          "examples": [],
+          "ideas": []
+        }
+      ],
+      "chapterTitle": "Elementos de uma peça gráfica",
+      "country": null,
+      "courseTitle": "Design gráfico",
+      "exams": [],
+      "language": "pt",
+      "level": "overview",
+      "shortAnswers": false,
+      "spec": {
+        "canDo": "Identificar o que um cartaz comunica e para quem",
+        "description": "Ler texto e imagem em conjunto para identificar a mensagem de um cartaz e as pessoas que ele procura alcançar.",
+        "estimatedMinutes": 3,
+        "screens": [
+          {
+            "activityTemplate": null,
+            "brief": "Thaís vê parte de um cartaz com um bolo apetitoso e já pensa em comprar uma fatia. Será que o cartaz está vendendo bolo?",
+            "kind": "hook",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Uma foto enviada com “venha comemorar comigo” vira um convite pelo conjunto. Um cartaz também organiza elementos visuais para comunicar algo: é uma peça gráfica.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Revelar o cartaz inteiro e perguntar: “O que a organização espera que uma pessoa interessada faça a seguir?” Opções: “Compre uma fatia” (tentadora), “Participe para aprender” (correta), “Encomende para uma festa”; revelar a resposta ao escolher.",
+            "kind": "guess",
+            "skills": [0],
+            "visual": "Cartaz completo com fotografia de um bolo de chocolate e os textos “Bolo de estreia”, “Faça seu primeiro bolo”, “Encontro para quem nunca cozinhou”, “Sábado, às 15h”, “Espaço Girassol” e “Inscrições na recepção”.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "O cartaz convida a aprender a fazer bolo, não a comprar uma fatia: essa é sua mensagem. A foto mostra o que será preparado; sozinha, ela não informa o convite.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Cartaz completo com fotografia de um bolo de chocolate e os textos “Bolo de estreia”, “Faça seu primeiro bolo”, “Encontro para quem nunca cozinhou”, “Sábado, às 15h”, “Espaço Girassol” e “Inscrições na recepção”.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "“Para quem nunca cozinhou” indica quem o cartaz procura alcançar: pessoas começando na cozinha. Esse grupo é o público da peça.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": "Cartaz completo com fotografia de um bolo de chocolate e os textos “Bolo de estreia”, “Faça seu primeiro bolo”, “Encontro para quem nunca cozinhou”, “Sábado, às 15h”, “Espaço Girassol” e “Inscrições na recepção”.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar qual convite o cartaz faz: “Trocar plantas” (correta), “Comprar vasos” (tentadora pela imagem) ou “Visitar uma exposição”. A resposta deve considerar a frase do cartaz, não apenas os objetos fotografados.",
+            "kind": "check",
+            "skills": [0],
+            "visual": "Cartaz com fotografia de duas mudas em vasos e os textos “Verde circulando”, “Traga uma muda e leve outra”, “Encontro de troca de plantas” e “Domingo, às 10h, no jardim comunitário”.",
+            "visualKind": "picture"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Quem vê um cartaz não é necessariamente seu público: uma pessoa que já cozinha pode ver o anúncio do bolo, mas o convite foi pensado para iniciantes.",
+            "kind": "explanation",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          },
+          {
+            "activityTemplate": "shortWriting",
+            "brief": "Você ajuda a divulgar este encontro: preencher “Qual é o convite?” e “Para quem?”, em até 160 caracteres cada, citando uma pista do cartaz. Avaliar se a leitura liga o aprendizado de consertos a quem pedala e ainda não sabe fazê-los, aceitando outras formulações sustentadas pela peça.",
+            "kind": "application",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template"
+          },
+          {
+            "activityTemplate": null,
+            "brief": "Perguntar a quem o cartaz procura alcançar: “Adultos responsáveis por bebês” (correta), “Os próprios bebês” (tentadora pela foto) ou “Quem fabrica roupas”. O aluno deve distinguir quem aparece na imagem de quem pode atender ao convite.",
+            "kind": "check",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none"
+          }
+        ],
+        "skills": [
+          {
+            "description": "Identificar o que uma peça gráfica comunica e quem ela procura alcançar, usando pistas do texto e da imagem.",
+            "example": "Um cartaz com um bolo e a frase “Faça seu primeiro bolo” convida iniciantes a aprender, não clientes a comprar fatias.",
+            "hard": false,
+            "name": "Identificar mensagem e público de peças gráficas",
+            "topic": "Peça gráfica",
+            "useCase": "Interpretar cartazes de eventos e conferir se o convite faz sentido para as pessoas que se deseja alcançar."
+          }
+        ],
+        "title": "Peça gráfica"
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Thaís passa por um mural e vê só um pedaço de um cartaz: a foto de um bolo de chocolate apetitoso. Na hora, ela pensa em comprar uma fatia. Será que esse cartaz está mesmo vendendo bolo?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "O conjunto comunica",
+            "text": "Uma foto de bolo enviada com a frase _venha comemorar comigo_ vira um convite, porque o conjunto diz mais que cada parte. Um cartaz também organiza texto, imagem ou os dois para comunicar algo. Isso se chama **peça gráfica**.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "hookGuess",
+            "question": "Este é o cartaz inteiro que Thaís viu. O que quem fez o cartaz espera que uma pessoa interessada faça?",
+            "options": [
+              { "text": "Comprar uma fatia do bolo", "isCorrect": false },
+              { "text": "Aprender a fazer um bolo", "isCorrect": true },
+              { "text": "Encomendar um bolo para festa", "isCorrect": false }
+            ],
+            "reveal": "O cartaz espera que a pessoa se inscreva para aprender a fazer um bolo.",
+            "image": {
+              "prompt": "Cartaz vertical com fotografia de um bolo de chocolate apetitoso no centro. Textos: 'Bolo de estreia' no topo, 'Faça seu primeiro bolo', 'Encontro para quem nunca cozinhou', 'Sábado, às 15h', 'Espaço Girassol' e 'Inscrições na recepção' embaixo.",
+              "alt": "Cartaz com foto de bolo de chocolate e os textos: Bolo de estreia, Faça seu primeiro bolo, Encontro para quem nunca cozinhou, Sábado, às 15h, Espaço Girassol, Inscrições na recepção."
+            },
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "O que o cartaz comunica",
+            "text": "Neste cartaz, a foto mostra o bolo que vai ser preparado, e por isso dá vontade de comer. As frases _Faça seu primeiro bolo_ e _Inscrições na recepção_ esclarecem o convite: aprender a fazer bolo. O que uma peça comunica se chama **mensagem**.",
+            "everydayExample": null,
+            "image": {
+              "prompt": "Cartaz vertical com fotografia de um bolo de chocolate apetitoso no centro. Textos: 'Bolo de estreia' no topo, 'Faça seu primeiro bolo', 'Encontro para quem nunca cozinhou', 'Sábado, às 15h', 'Espaço Girassol' e 'Inscrições na recepção' embaixo.",
+              "alt": "Cartaz com foto de bolo de chocolate e os textos: Bolo de estreia, Faça seu primeiro bolo, Encontro para quem nunca cozinhou, Sábado, às 15h, Espaço Girassol, Inscrições na recepção."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Para quem é o convite",
+            "text": "Neste cartaz, a frase _Encontro para quem nunca cozinhou_ indica que o convite foi pensado para iniciantes, pessoas começando na cozinha. O grupo de pessoas que uma peça procura alcançar se chama **público-alvo**.",
+            "everydayExample": null,
+            "image": {
+              "prompt": "Cartaz vertical com fotografia de um bolo de chocolate apetitoso no centro. Textos: 'Bolo de estreia' no topo, 'Faça seu primeiro bolo', 'Encontro para quem nunca cozinhou', 'Sábado, às 15h', 'Espaço Girassol' e 'Inscrições na recepção' embaixo.",
+              "alt": "Cartaz com foto de bolo de chocolate e os textos: Bolo de estreia, Faça seu primeiro bolo, Encontro para quem nunca cozinhou, Sábado, às 15h, Espaço Girassol, Inscrições na recepção."
+            },
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "context": null,
+            "question": "Qual convite este cartaz faz?",
+            "options": [
+              {
+                "text": "Trocar mudas com outras pessoas",
+                "isCorrect": true,
+                "reason": "_Traga uma muda e leve outra_ anuncia uma troca: cada pessoa chega com uma planta e volta com outra.",
+                "picture": null
+              },
+              {
+                "text": "Comprar vasos para as mudas",
+                "isCorrect": false,
+                "reason": "Os vasos aparecem na foto, mas nenhuma frase fala em venda. A frase do cartaz mostra que o encontro é de troca.",
+                "picture": null
+              },
+              {
+                "text": "Visitar uma exposição de plantas",
+                "isCorrect": false,
+                "reason": "O cartaz não convida apenas a observar plantas: _Traga uma muda e leve outra_ anuncia uma troca.",
+                "picture": null
+              }
+            ],
+            "image": {
+              "prompt": "Cartaz vertical com fotografia de duas mudas em vasos de cerâmica. Textos: 'Verde circulando' no topo, 'Traga uma muda e leve outra', 'Encontro de troca de plantas' e 'Domingo, às 10h, no jardim comunitário' embaixo.",
+              "alt": "Cartaz com foto de duas mudas em vasos e os textos: Verde circulando, Traga uma muda e leve outra, Encontro de troca de plantas, Domingo, às 10h, no jardim comunitário.",
+              "parts": null
+            },
+            "visual": null,
+            "basis": {
+              "screen": 4,
+              "quote": "As frases _Faça seu primeiro bolo_ e _Inscrições na recepção_ esclarecem o convite: aprender a fazer bolo."
+            },
+            "standsAlone": true
+          },
+          {
+            "kind": "explanation",
+            "title": "Quem vê nem sempre é o alvo",
+            "text": "Murilo cozinha há anos e também passa pelo cartaz do bolo. Ele vê o anúncio, mas o convite foi pensado para quem nunca cozinhou. Quem vê uma peça nem sempre faz parte do público-alvo dela.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "activity",
+            "template": "shortWriting",
+            "content": "{\"template\":\"shortWriting\",\"practice\":{\"bridge\":{\"title\":\"Vamos ler um cartaz juntos\",\"text\":\"Uma bicicletaria colou um cartaz e você vai ajudar a divulgá-lo. Escreva qual é o convite e para quem ele foi pensado, citando pistas do texto e da foto. Alguém poderia achar que é só a loja oferecendo conserto. Há várias boas respostas, desde que se apoiem no cartaz.\"},\"hints\":[{\"text\":\"Escreva uma ou duas frases em cada campo e cite pelo menos uma frase ou detalhe da foto.\"},{\"text\":\"Compare a foto com _Traga sua bike_: quem faz o trabalho no encontro, a loja ou a própria pessoa?\"},{\"text\":\"Para o público, releia a pergunta do topo: quem passa por esse problema e ainda não sabe resolver?\"}]},\"prompt\":\"Escreva o convite e o público\",\"fields\":{\"situation\":\"Cartaz de uma bicicletaria. Foto: mãos trocando a câmara de ar de uma bicicleta. Textos: _Pneu furou no meio do caminho?_, _Traga sua bike_, _Saia pedalando sem depender de ninguém_ e _Quinta, 19h, Bicicletaria Roda Livre_.\",\"parts\":[{\"id\":\"convite\",\"label\":\"Qual é o convite? Cite uma pista\",\"sample\":\"Aprender a consertar o próprio pneu. A foto mostra mãos fazendo a troca, e _sem depender de ninguém_ indica que não é a loja que conserta por você.\"},{\"id\":\"publico\",\"label\":\"Para quem? Cite uma pista\",\"sample\":\"Quem pedala e fica parado quando o pneu fura. A pergunta _Pneu furou no meio do caminho?_ fala com quem ainda não sabe resolver isso sozinho.\"}],\"criteria\":[{\"observed\":\"Seu texto diz que o convite é para aprender a fazer o conserto.\",\"suggestion\":\"Diga o que a pessoa vai fazer no encontro, além de levar a bike.\"},{\"observed\":\"Você aponta uma pista que separa aprender a consertar de pagar por um conserto.\",\"suggestion\":\"Cite a foto ou uma frase que mostre que a própria pessoa vai fazer o conserto.\"},{\"observed\":\"Seu texto liga o público a quem pedala e ainda não sabe resolver um pneu furado.\",\"suggestion\":\"Diga quem é chamado: pense em quem fica parado quando o pneu fura no caminho.\"},{\"observed\":\"Você usa uma pista do cartaz para dizer quem é o público.\",\"suggestion\":\"Apoie o público em uma frase do cartaz, como a pergunta do topo.\"}],\"stretch\":\"Explique por que alguém que já conserta a própria bike pode ver o cartaz sem fazer parte do público-alvo.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"O cartaz pede que a pessoa traga a própria bike e mostra mãos fazendo a troca, então o convite é para aprender. A pergunta sobre o pneu furado e _sem depender de ninguém_ chamam quem pedala e ainda não sabe consertar. Outras leituras valem quando se apoiam nessas pistas.\"}}"
+          },
+          {
+            "kind": "check",
+            "context": "Um cartaz mostra a foto de um bebê sorrindo com um macacão de tricô. Os textos dizem _Aprenda a tricotar a primeira roupinha do seu bebê_ e _Oficina, sábado, 9h_.",
+            "question": "Quem esse cartaz procura alcançar?",
+            "options": [
+              {
+                "text": "Adultos que cuidam de um bebê",
+                "isCorrect": true,
+                "reason": "A expressão _seu bebê_ chama quem quer fazer uma roupinha para um bebê de quem cuida, tenha ou não experiência. E é um adulto quem vai à oficina tricotar.",
+                "picture": null
+              },
+              {
+                "text": "Os próprios bebês da foto",
+                "isCorrect": false,
+                "reason": "O bebê aparece na foto porque é o assunto da roupinha. Mas quem lê o cartaz e vai aprender a tricotar é um adulto.",
+                "picture": null
+              },
+              {
+                "text": "Quem trabalha fabricando roupas",
+                "isCorrect": false,
+                "reason": "O cartaz não se dirige a fabricantes como grupo profissional. Ele chama quem cuida de um bebê, tenha ou não experiência com roupas.",
+                "picture": null
+              }
+            ],
+            "image": {
+              "prompt": "Cartaz vertical com fotografia de um bebê sorrindo, vestindo um macacão de tricô. Textos: 'Aprenda a tricotar a primeira roupinha do seu bebê' no topo e 'Oficina, sábado, 9h' embaixo.",
+              "alt": "Cartaz com foto de um bebê sorrindo de macacão de tricô e os textos: Aprenda a tricotar a primeira roupinha do seu bebê; Oficina, sábado, 9h.",
+              "parts": null
+            },
+            "visual": null,
+            "basis": {
+              "screen": 5,
+              "quote": "Neste cartaz, a frase _Encontro para quem nunca cozinhou_ indica que o convite foi pensado para iniciantes, pessoas começando na cozinha."
+            },
+            "standsAlone": true
+          }
+        ],
+        "summary": {
+          "ideas": [
+            {
+              "label": "Elementos que comunicam",
+              "text": "Uma peça gráfica, como um cartaz, organiza elementos visuais para comunicar algo, com texto, imagens ou os dois."
+            },
+            {
+              "label": "Mensagem do cartaz",
+              "text": "A mensagem é o que o cartaz comunica: no cartaz do bolo, a foto mostra o assunto, e as frases esclarecem que o convite é para aprender a fazer bolo."
+            },
+            {
+              "label": "Público-alvo",
+              "text": "O público-alvo de uma peça são as pessoas que ela procura alcançar, como quem nunca cozinhou no cartaz do bolo."
+            },
+            {
+              "label": "Quem vê o cartaz",
+              "text": "Quem vê uma peça nem sempre faz parte do público-alvo dela, como alguém que já cozinha diante do cartaz do bolo."
+            }
+          ],
+          "shape": "hub"
+        }
+      }
+    }
+  }
+]

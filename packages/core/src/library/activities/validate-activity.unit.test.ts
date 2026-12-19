@@ -10,6 +10,7 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { parseStepContent } from "../steps/contract/step-contract";
+import { checkActivityAnswer } from "./activity-answers";
 import { type ActivityTemplateId, activityTemplates } from "./activity-templates";
 import { exploreActivitySchema } from "./explore-activity-schema";
 import { DEFAULT_PROCESS_ICON } from "./process-icons";
@@ -144,6 +145,26 @@ describe(validateActivity, () => {
     };
 
     expect(issueCodes(typed)).toStrictEqual([]);
+
+    const gated = {
+      ...typed,
+      fields: {
+        ...typed.fields,
+        outputs: [{ formula: "length * guide", id: "reading", label: "Length" }],
+      },
+    };
+
+    expect(
+      checkActivityAnswer(parseStepContent("activity", gated), {
+        inputs: [
+          { name: "length", value: 2 },
+          { name: "guide", value: 0 },
+        ],
+        kind: "inputs",
+      }),
+    ).toBe(true);
+
+    expect(issueCodes(gated)).toContain("answerMismatch");
 
     expect(
       issueCodes({ ...typed, check: { ...check, inputs: [{ name: "guide", value: 1 }] } }),

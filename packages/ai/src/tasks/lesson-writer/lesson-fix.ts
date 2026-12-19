@@ -13,6 +13,7 @@ import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
   type LessonWritingContext,
+  formatLesson,
   formatLessonPlan,
   formatLessonProblems,
 } from "./format-lesson-plan";
@@ -74,16 +75,6 @@ function practiceIndexes({ lesson, problems, spec }: FixLessonDraftParams) {
   }
 
   return indexes.size > 0 ? indexes : null;
-}
-
-function formatLesson(lesson: WrittenLesson, only: ReadonlySet<number> | null): string {
-  const screens = lesson.screens.map((screen, index) => ({ screen: index + 1, ...screen }));
-
-  if (only) {
-    return JSON.stringify({ screens: screens.filter((_, index) => only.has(index)) });
-  }
-
-  return JSON.stringify({ screens, summary: lesson.summary }, null, 1);
 }
 
 /** A fix may fill a planned screen the draft left out, but never adds one the plan doesn't have. */
@@ -183,7 +174,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
   const userPrompt = `${formatLessonPlan({ ...params, activityTemplates, spec: plan })}
 ${checkInstead.length > 0 ? `CHECK_INSTEAD: ${checkInstead.map((index) => index + 1).join(", ")}` : ""}
 LESSON:
-${formatLesson(lesson, only)}
+${formatLesson(lesson)}
 
 PROBLEMS:
 ${formatLessonProblems(params.problems)}

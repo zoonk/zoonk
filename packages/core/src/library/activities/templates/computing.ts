@@ -13,7 +13,13 @@ import { aimForItems, codeSchema, identifierSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { PROGRAM_LANGUAGES, PROGRAM_LANGUAGE_IDS } from "../programs/program-languages";
 import { enabledRunnerIds } from "../runner-languages";
-import { INPUT_RULES, inputIssues, inputSchema, lineCount } from "./_utils/program-fields";
+import {
+  INPUT_RULES,
+  inputIssues,
+  inputSchema,
+  lineCount,
+  solutionIssues,
+} from "./_utils/program-fields";
 import { answerCapacityIssues, duplicateIssues, issue } from "./_utils/template-helpers";
 
 const EDITABLE_LINES_TARGET = 10;
@@ -61,42 +67,6 @@ const codeRunnerFields = z
   })
   .strict();
 
-type CodeRunnerFields = z.output<typeof codeRunnerFields>;
-
-function sameLine(first: string | undefined, second: string | undefined): boolean {
-  return first?.trimEnd() === second?.trimEnd();
-}
-
-function solutionIssues(fields: CodeRunnerFields) {
-  const starter = fields.starterCode.split("\n");
-  const solution = fields.solution.split("\n");
-  const editable = new Set(fields.editableLines);
-
-  const changesOtherLines =
-    solution.length !== starter.length ||
-    starter.some((line, index) => !editable.has(index + 1) && !sameLine(line, solution[index]));
-
-  if (changesOtherLines) {
-    return [
-      issue(
-        "inconsistentFields",
-        "fields.solution",
-        "The solution must be the starter code with only the editable lines changed",
-      ),
-    ];
-  }
-
-  return fields.editableLines.some((line) => !sameLine(starter[line - 1], solution[line - 1]))
-    ? []
-    : [
-        issue(
-          "missingInteraction",
-          "fields.solution",
-          "The starter code is already the solution; leave the learner a line to fix",
-        ),
-      ];
-}
-
 export const codeRunnerTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description: `Edit a line in a working program and run it to change what it prints, even on first use. Supply the surrounding syntax. Name the editable line and expected output in the brief. Every requested change must affect that output, and the starter must give a different result. Use a single file, the standard library and no network. Runnable languages: ${runnerLanguageConventions.join(", ")}. ${INPUT_RULES} Other languages read \`input\` on standard input (Scanner, scanf, readLine and the like), and what they read doesn't appear in the output. The learner's program output must equal the expected output. \`solution\` is the starter code with only the editable lines fixed. The checker runs it before publishing, and \`expectedOutput\` must be exactly what it prints. Keep output the same on every run and every device: no randomness, clock, time zone or locale formatting. Fills: the language, starter code, editable lines, the input it reads if any, solution, expected output and, for the output each likely mistake prints, feedback that says what that output shows (another program can print the same output, so never what the code must contain).`,
@@ -104,6 +74,11 @@ export const codeRunnerTemplate = defineActivityTemplate({
   fields: codeRunnerFields,
   id: "codeRunner",
   needsData: false,
+  presentation: {
+    exercise:
+      "Starter code with editable lines, input, expected output and actual output on Run. Mistake feedback can appear after a run.",
+    result: "Submitted run and explanation. A solution reveal ends the attempt.",
+  },
   verify: (fields) => [
     ...[
       fields.editableLines.some((line) => line > lineCount(fields.starterCode)) &&
@@ -219,6 +194,11 @@ export const codeTracerTemplate = defineActivityTemplate({
   fields: codeTracerFields,
   id: "codeTracer",
   needsData: false,
+  presentation: {
+    exercise:
+      "Code and input. Execution reveals trace values progressively, pausing for predictions before revealing those values.",
+    result: "Prediction results and explanation.",
+  },
   verify: (fields) => tracerIssues(fields),
 });
 
@@ -326,5 +306,9 @@ export const sqlPlaygroundTemplate = defineActivityTemplate({
   fields: sqlFields,
   id: "sqlPlayground",
   needsData: true,
+  presentation: {
+    exercise: "Tables, blank query editor, expected rows and results on Run.",
+    result: "Query feedback and solution.",
+  },
   verify: (fields) => sqlIssues(fields),
 });

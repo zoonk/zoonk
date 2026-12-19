@@ -69,5 +69,9 @@ export const labeledDiagramTemplate = defineActivityTemplate({
   fields: labeledDiagramFields,
   id: "labeledDiagram",
   needsData: false,
+  presentation: {
+    exercise: "Numbered picture and unplaced label choices including distractors.",
+    result: "Correct mapping and mix-up feedback.",
+  },
   verify: (fields) => labeledDiagramIssues(fields),
 });

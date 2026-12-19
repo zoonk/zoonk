@@ -183,8 +183,11 @@ extension CodeRunHint {
 
 extension ActivityAnswer {
   /// A run on our servers names its `runID`, so the server grades the output it measured.
-  static func output(_ output: String, runID: String? = nil) -> ActivityAnswer {
+  static func output(_ output: String, runID: String? = nil, source: String? = nil)
+    -> ActivityAnswer
+  {
     var answer: [String: JSONValue] = ["kind": .string("output"), "output": .string(output)]
+    answer["source"] = source.map(JSONValue.string)
     answer["runId"] = runID.map(JSONValue.string)
     return ActivityAnswer(value: .object(answer))
   }
@@ -265,6 +268,9 @@ private struct CodeRunnerCanvas: View {
   }
 
   private var ownLines: [String] {
+    if isChecked, case .string(let source) = context.answer?.value["source"] {
+      return source.components(separatedBy: "\n")
+    }
     let reopenedRight = isChecked && context.answer?.kind == "output" && matches && edits.isEmpty
     return (isExploring || reopenedRight ? fields.solution : fields.starterCode)
       .components(separatedBy: "\n").enumerated()
@@ -695,7 +701,7 @@ private struct CodeRunnerCanvas: View {
     guard !isStale, result.stop != .unavailable, !isExploring, !isChecked else { return }
     let comparable = result.stop == .done && !isOwnInput
     if comparable && ProgramOutput.same(result.output, fields.expectedOutput) {
-      context.complete(.output(result.output, runID: result.runID))
+      context.complete(.output(result.output, runID: result.runID, source: program))
       if let hints { UsageAnalytics.track(.activitySelfChecked(lessonID: hints.lessonID)) }
       return
     }

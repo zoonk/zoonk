@@ -91,13 +91,12 @@ export function PracticeView(props: Props) {
     )
   );
 
-  const work =
-    checked || screen.practicingAgain
-      ? null
-      : {
-          edit: (key: string, value: string) => actions.editPractice?.(stepId, key, value),
-          work: exerciseDraft(state, stepId)?.work,
-        };
+  const work = checked
+    ? null
+    : {
+        edit: (key: string, value: string) => actions.editPractice?.(stepId, key, value),
+        work: exerciseDraft(state, stepId)?.work,
+      };
 
   return (
     <PracticeWorkContext value={work}>

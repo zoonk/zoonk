@@ -11,7 +11,8 @@ private fun LessonPlayerState.missedOnce(answers: List<RunAnswer>): List<String>
     queue.filter { stepId ->
         val step = steps[stepId]
         val tries = answers.filter { it.stepId == stepId }
-        step != null && step.isRetryStep && tries.size == 1 && tries.first().counted && !tries.first().isCorrect
+        step != null && step.isRetryStep && tries.size == 1 && tries.first().counted && !tries.first().isCorrect &&
+            (step.practice == null || !tries.first().result.isCorrect)
     }
 
 private fun retriedIn(answers: List<RunAnswer>): List<String> {
@@ -122,7 +123,7 @@ internal fun LessonPlayerState.fillUntouched(
             .groupBy(RunAnswer::stepId)
             .filter { (id, tries) ->
                 steps[id]?.isRetryStep == true && tries.size == 1 && tries.first().counted &&
-                    !tries.first().isCorrect
+                    !tries.first().isCorrect && (steps[id]?.practice == null || !tries.first().result.isCorrect)
             }.keys
             .filter { id -> lessonQueue.count { it == id } == 1 }
     val filled = saved.map(RunAnswer::stepId).toSet()

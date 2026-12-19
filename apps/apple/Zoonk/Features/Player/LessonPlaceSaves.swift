@@ -67,7 +67,11 @@ final class LessonPlaceSaves {
       }
       return place
     }.max { ($0.draft?.revision ?? 0) < ($1.draft?.revision ?? 0) }
-    return local ?? server
+    let latest = pending.map(\.input.place).filter { order.contains($0.stepId) }
+      .max { ($0.retry?.revision ?? 0) < ($1.retry?.revision ?? 0) }
+    var kept = local ?? server ?? (latest?.retry == nil ? nil : latest)
+    kept?.retry = [server?.retry, latest?.retry].compactMap { $0 }.max { $0.revision < $1.revision }
+    return kept
   }
 
   func keep(_ place: LessonPlace, runId: String) {
