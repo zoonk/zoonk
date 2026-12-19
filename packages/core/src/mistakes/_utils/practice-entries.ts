@@ -1,10 +1,10 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
-import { getMistakeSkillIds, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { type MistakePracticeFinishInput } from "../contract";
 import { listReadyMistakes } from "../mistake-availability";
 import { loadMistakeReplays } from "../mistake-replay";
+import { loadNotebookSkillIds } from "../notebook-skills";
 import { narrowToSkill } from "./mistake-scope";
 import { mockMistakeWhere } from "./mock-practice";
 import { openVisibleMistakeWhere } from "./visible-mistake";
@@ -66,10 +66,8 @@ export async function hasPracticeRemaining({
     return false;
   }
 
-  const plan = goal && !mockId ? await loadGoalPlan(goal.id) : null;
-
   const skillIds = narrowToSkill({
-    scopeSkillIds: plan && getMistakeSkillIds(plan.skills),
+    scopeSkillIds: goal && !mockId ? await loadNotebookSkillIds({ goalId: goal.id, userId }) : null,
     skillId,
   });
 
