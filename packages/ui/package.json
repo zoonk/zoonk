@@ -14,7 +14,6 @@
     "./hooks/use-first-value": "./src/hooks/use-first-value.ts",
     "./hooks/use-hide-element": "./src/hooks/use-hide-element.ts",
     "./hooks/use-hug-lines": "./src/hooks/use-hug-lines.ts",
-    "./hooks/use-infinite-list": "./src/hooks/use-infinite-list.ts",
     "./hooks/use-is-mounted": "./src/hooks/use-is-mounted.ts",
     "./hooks/use-kept-typing": "./src/hooks/use-kept-typing.ts",
     "./hooks/use-keyboard": "./src/hooks/use-keyboard.ts",
@@ -38,7 +37,6 @@
     "./lib/scroll-behavior": "./src/lib/scroll-behavior.ts",
     "./lib/scroll-overflow": "./src/lib/scroll-overflow.ts",
     "./lib/shortcuts": "./src/lib/shortcuts.ts",
-    "./lib/sound-score": "./src/lib/sound-score.ts",
     "./lib/sounds": "./src/lib/sounds.ts",
     "./lib/utils": "./src/lib/utils.ts",
     "./patterns/buttons/submit-button": "./src/patterns/buttons/submit-button.tsx",
@@ -63,8 +61,7 @@
     "flag-icons": "7.9.0",
     "input-otp": "1.5.0",
     "oxc-parser": "0.163.0",
-    "oxc-resolver": "11.25.0",
-    "react-infinite-scroll-hook": "6.0.1"
+    "oxc-resolver": "11.25.0"
   },
   "devDependencies": {
     "@tailwindcss/typography": "0.5.20",

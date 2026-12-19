@@ -6,7 +6,6 @@
     "./_test-utils/failure-reports": "./src/_test-utils/failure-reports.ts",
     "./after-first-input": "./src/after-first-input.ts",
     "./after-page-load": "./src/after-page-load.ts",
-    "./aggregation": "./src/aggregation.ts",
     "./android-apps": "./src/android-apps.ts",
     "./apportion": "./src/apportion.ts",
     "./bare-latex": "./src/bare-latex.ts",

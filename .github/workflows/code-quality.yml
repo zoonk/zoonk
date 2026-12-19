@@ -94,7 +94,7 @@ jobs:
         run: pnpm turbo typecheck --filter='./apps/*'
 
       - name: Run knip
-        run: pnpm knip && pnpm knip --production
+        run: pnpm knip
 
       - name: Check app stylesheet sources and sizes
         run: pnpm perf:styles

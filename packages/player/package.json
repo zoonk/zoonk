@@ -31,12 +31,10 @@
     "./questions/item-tutor": "./src/questions/item-tutor.tsx",
     "./questions/lesson-question-markdown": "./src/questions/lesson-question-markdown.tsx",
     "./questions/lesson-question-refusal": "./src/questions/lesson-question-refusal.ts",
-    "./questions/lesson-question-usage": "./src/questions/lesson-question-usage.ts",
     "./questions/sources.css": "./src/questions/sources.css",
     "./questions/streamdown.css": "./src/questions/streamdown.css",
     "./questions/styles.css": "./src/questions/styles.css",
     "./questions/tutor-conversation": "./src/questions/tutor-conversation.tsx",
-    "./questions/tutor-dock": "./src/questions/tutor-dock.tsx",
     "./questions/tutor-suggestion-words": "./src/questions/tutor-suggestion-words.ts"
   },
   "scripts": {

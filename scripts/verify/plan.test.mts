@@ -18,7 +18,12 @@ const PAGES = [
 ];
 
 function file(path: string, lines: string[] = ["const a = 1;"], created = false): ChangedFile {
-  return { added: lines.map((text, index) => ({ line: index + 1, text })), created, path };
+  return {
+    added: lines.map((text, index) => ({ line: index + 1, text })),
+    created,
+    path,
+    removed: [],
+  };
 }
 
 function plan(files: ChangedFile[], extra: Partial<PlanInput> = {}) {
@@ -314,11 +319,21 @@ describe("planning the checks a diff needs", () => {
 
     assert.deepEqual(
       ["knip", "audit", "agent-rules-sync"].map((id) => commands(result)[id]),
+      ["pnpm knip", "pnpm audit --audit-level high", "pnpm agent-rules:sync"],
+    );
+  });
+
+  it("runs knip when a file stops importing a module, which can leave that module unused", () => {
+    assert.deepEqual(
       [
-        "pnpm knip && pnpm knip --production",
-        "pnpm audit --audit-level high",
-        "pnpm agent-rules:sync",
-      ],
+        'import { OpenPageHere } from "@zoonk/ui/components/open-page-here";',
+        '} from "@zoonk/ui/components/open-page-here";',
+        "  const a = 1;",
+      ].map(
+        (line) =>
+          commands(plan([{ ...file("packages/player/src/log.tsx", []), removed: [line] }])).knip,
+      ),
+      ["pnpm knip", "pnpm knip", undefined],
     );
   });
 

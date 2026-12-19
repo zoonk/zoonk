@@ -9,6 +9,7 @@ export type ChangedFile = {
   added: { line: number; text: string }[];
   created: boolean;
   path: string;
+  removed: string[];
 };
 
 export type Flag = { lines: number[]; path: string; rule: Rule; sample: string };
@@ -32,7 +33,7 @@ export function parseDiff(diff: string): ChangedFile[] {
     const hunk = HUNK.exec(text);
 
     if (text.startsWith("diff --git ")) {
-      files.push({ added: [], created: false, path: "" });
+      files.push({ added: [], created: false, path: "", removed: [] });
       position.inHunk = false;
     } else if (hunk) {
       position.inHunk = true;
@@ -40,6 +41,8 @@ export function parseDiff(diff: string): ChangedFile[] {
     } else if (current && position.inHunk && text.startsWith("+")) {
       current.added.push({ line: position.line, text: text.slice(1) });
       position.line += 1;
+    } else if (current && position.inHunk && text.startsWith("-")) {
+      current.removed.push(text.slice(1));
     } else if (current && text.startsWith("new file mode")) {
       current.created = true;
     } else if (current && text.startsWith("+++ ")) {

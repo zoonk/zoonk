@@ -36,6 +36,7 @@ function added(path: string, source: string, lines?: number[]): ChangedFile {
     })),
     created: lines === undefined,
     path,
+    removed: [],
   };
 }
 

@@ -12,6 +12,7 @@ function added(path: string, source: string): ChangedFile {
     added: source.split("\n").map((text, index) => ({ line: index + 1, text })),
     created: true,
     path,
+    removed: [],
   };
 }
 

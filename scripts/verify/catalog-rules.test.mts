@@ -162,7 +162,7 @@ describe("catalog wording checks", () => {
   });
 
   it("asks about a string a change adds, as a lead", () => {
-    const flags = auditStrings([{ added: [], created: false, path: WEB }], {
+    const flags = auditStrings([{ added: [], created: false, path: WEB, removed: [] }], {
       read: (path) => (path === WEB ? po([['msgid "See Plus"'], ['msgid "Keep going"']]) : ""),
       readBase: (path) => (path === WEB ? po([['msgid "Keep going"']]) : ""),
     });

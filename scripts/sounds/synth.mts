@@ -1,12 +1,8 @@
-import {
-  type SoundNote as Note,
-  SOUNDS,
-  SOUND_SAMPLE_RATE,
-  type Sound,
-  type SoundName,
-} from "../../packages/ui/src/lib/sound-score.ts";
+import { SOUNDS, type Sound, type SoundName } from "../../packages/ui/src/lib/sound-score.ts";
 
-const RATE = SOUND_SAMPLE_RATE;
+type Note = Sound["notes"][number];
+
+export const SAMPLE_RATE = 44_100;
 const SIXTY_DB = Math.log(1000);
 const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 const A4_INDEX = 57;
@@ -52,7 +48,7 @@ function decayAt(decay: number, time: number): number {
 }
 
 function lengthOf(decay: number): number {
-  return Math.ceil(decay * 1.05 * RATE);
+  return Math.ceil(decay * 1.05 * SAMPLE_RATE);
 }
 
 function partials({
@@ -77,7 +73,7 @@ function partials({
   const phases = spectrum.map(() => 0);
 
   for (let index = 0; index < out.length; index += 1) {
-    const time = index / RATE;
+    const time = index / SAMPLE_RATE;
     const slide = glideSeconds > 0 ? Math.min(1, time / glideSeconds) : 1;
     const eased = 1 - (1 - slide) * (1 - slide);
 
@@ -89,7 +85,7 @@ function partials({
     let sample = 0;
 
     spectrum.forEach((partial, which) => {
-      phases[which] = (phases[which] ?? 0) + (2 * Math.PI * base * partial.ratio) / RATE;
+      phases[which] = (phases[which] ?? 0) + (2 * Math.PI * base * partial.ratio) / SAMPLE_RATE;
       sample += partial.amplitude * decayAt(partial.decay, time) * Math.sin(phases[which] ?? 0);
     });
 
@@ -100,7 +96,7 @@ function partials({
 }
 
 function lowpass(samples: Float64Array, cutoff: number): Float64Array {
-  const factor = 1 - Math.exp((-2 * Math.PI * cutoff) / RATE);
+  const factor = 1 - Math.exp((-2 * Math.PI * cutoff) / SAMPLE_RATE);
   const out = new Float64Array(samples.length);
   let previous = 0;
 
@@ -113,7 +109,7 @@ function lowpass(samples: Float64Array, cutoff: number): Float64Array {
 }
 
 function bandpass(samples: Float64Array, center: number, resonance: number): Float64Array {
-  const omega = (2 * Math.PI * center) / RATE;
+  const omega = (2 * Math.PI * center) / SAMPLE_RATE;
   const alpha = Math.sin(omega) / (2 * resonance);
   const norm = 1 + alpha;
   const b0 = alpha / norm;
@@ -152,10 +148,10 @@ function burst({
   seed: number;
 }): Float64Array {
   const random = noise(seed);
-  const raw = new Float64Array(Math.ceil(seconds * RATE));
+  const raw = new Float64Array(Math.ceil(seconds * SAMPLE_RATE));
 
   for (let index = 0; index < raw.length; index += 1) {
-    raw[index] = random() * decayAt(decay, index / RATE);
+    raw[index] = random() * decayAt(decay, index / SAMPLE_RATE);
   }
 
   return bandpass(raw, center, resonance);
@@ -265,7 +261,7 @@ function pluck(note: Note): Float64Array {
 }
 
 function crack(note: Note): Float64Array {
-  const out = new Float64Array(Math.ceil(0.06 * RATE));
+  const out = new Float64Array(Math.ceil(0.06 * SAMPLE_RATE));
 
   const ticks = [
     { at: 0, gain: 1 },
@@ -283,7 +279,7 @@ function crack(note: Note): Float64Array {
       seed: 21 + index,
     });
 
-    mix(out, click, Math.round(tick.at * RATE), tick.gain * 3);
+    mix(out, click, Math.round(tick.at * SAMPLE_RATE), tick.gain * 3);
   });
 
   const tock = partials({
@@ -297,7 +293,7 @@ function crack(note: Note): Float64Array {
 }
 
 function shards(note: Note): Float64Array {
-  const out = new Float64Array(Math.ceil((note.decay + 0.25) * RATE));
+  const out = new Float64Array(Math.ceil((note.decay + 0.25) * SAMPLE_RATE));
   const random = noise(42);
 
   const hiss = burst({
@@ -314,11 +310,11 @@ function shards(note: Note): Float64Array {
     const spread = (index / 13) ** 1.6;
     const at = spread * note.decay + random() * 0.008;
     const pitch = 1800 + (random() + 1) * 800;
-    const ping = new Float64Array(Math.ceil(0.14 * RATE));
+    const ping = new Float64Array(Math.ceil(0.14 * SAMPLE_RATE));
     const decay = 0.06 + (random() + 1) * 0.03;
 
     for (let sample = 0; sample < ping.length; sample += 1) {
-      const time = sample / RATE;
+      const time = sample / SAMPLE_RATE;
 
       ping[sample] =
         decayAt(decay, time) *
@@ -326,7 +322,7 @@ function shards(note: Note): Float64Array {
         (Math.sin(2 * Math.PI * pitch * time) + 0.18 * Math.sin(2 * Math.PI * pitch * 2 * time));
     }
 
-    mix(out, ping, Math.round(at * RATE), 0.22 * (1 - 0.6 * spread));
+    mix(out, ping, Math.round(at * SAMPLE_RATE), 0.22 * (1 - 0.6 * spread));
   }
 
   return lowpass(lowpass(out, 6000), 8000);
@@ -363,7 +359,7 @@ function room(dry: Float64Array, amount: number): Float64Array {
     return dry;
   }
 
-  const tail = Math.ceil(0.35 * RATE);
+  const tail = Math.ceil(0.35 * SAMPLE_RATE);
   const length = dry.length + tail;
   const wet = new Float64Array(length);
 
@@ -414,7 +410,7 @@ function blockDc(samples: Float64Array): Float64Array {
   return out;
 }
 
-const WINDOW = Math.round(0.05 * RATE);
+const WINDOW = Math.round(0.05 * SAMPLE_RATE);
 
 /** The loudest 50 ms, as RMS: how loud a short sound feels. */
 function loudness(samples: Float64Array): number {
@@ -442,13 +438,13 @@ function peak(samples: Float64Array): number {
 function referenceChime(): Float64Array {
   const notes = [659.25, 880];
   const noteSeconds = 0.12;
-  const out = new Float64Array(Math.ceil((noteSeconds * (notes.length + 1) + 0.01) * RATE));
+  const out = new Float64Array(Math.ceil((noteSeconds * (notes.length + 1) + 0.01) * SAMPLE_RATE));
 
   notes.forEach((hz, which) => {
-    const start = Math.round(which * noteSeconds * RATE);
+    const start = Math.round(which * noteSeconds * SAMPLE_RATE);
 
-    for (let index = 0; index < noteSeconds * 2 * RATE; index += 1) {
-      const time = index / RATE;
+    for (let index = 0; index < noteSeconds * 2 * SAMPLE_RATE; index += 1) {
+      const time = index / SAMPLE_RATE;
 
       const gain =
         time < 0.03
@@ -474,7 +470,7 @@ function trim(samples: Float64Array): Float64Array {
   }
 
   const out = samples.slice(0, end);
-  const fadeLength = Math.min(out.length, Math.round(0.02 * RATE));
+  const fadeLength = Math.min(out.length, Math.round(0.02 * SAMPLE_RATE));
 
   for (let index = 0; index < fadeLength; index += 1) {
     const position = out.length - fadeLength + index;
@@ -489,13 +485,13 @@ export function renderSound(name: SoundName): Float64Array {
   const parts = sound.notes.map((note) => ({ note, samples: voice(note) }));
 
   const length = Math.max(
-    ...parts.map(({ note, samples }) => Math.round(note.at * RATE) + samples.length),
+    ...parts.map(({ note, samples }) => Math.round(note.at * SAMPLE_RATE) + samples.length),
   );
 
   const dry = new Float64Array(length);
 
   for (const { note, samples } of parts) {
-    mix(dry, samples, Math.round(note.at * RATE), note.gain ?? 1);
+    mix(dry, samples, Math.round(note.at * SAMPLE_RATE), note.gain ?? 1);
   }
 
   const shaped = blockDc(lowpass(room(dry, sound.room), 9000));
@@ -520,8 +516,8 @@ export function toWav(samples: Float64Array): Buffer {
   header.writeUInt32LE(16, 16);
   header.writeUInt16LE(1, 20);
   header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(RATE, 24);
-  header.writeUInt32LE(RATE * 2, 28);
+  header.writeUInt32LE(SAMPLE_RATE, 24);
+  header.writeUInt32LE(SAMPLE_RATE * 2, 28);
   header.writeUInt16LE(2, 32);
   header.writeUInt16LE(16, 34);
   header.write("data", 36, "ascii");
