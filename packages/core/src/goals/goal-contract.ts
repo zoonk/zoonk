@@ -84,13 +84,23 @@ export function onlyCoreDetails<Value>(details: Record<string, Value>): Record<s
 
 const detailsSchema = z
   .record(z.string(), z.json())
-  .overwrite((details) => withoutCoreDetails(details))
   .refine((details) => JSON.stringify(details).length <= MAX_GOAL_DETAILS_LENGTH, {
     error: `Details are at most ${MAX_GOAL_DETAILS_LENGTH} characters as JSON`,
   })
   .meta({
     description: `What onboarding understood: exam, date, target score, course or position, level, reason, purpose, role. At most ${MAX_GOAL_DETAILS_LENGTH} characters as JSON`,
   });
+
+/** A request's details: what only core writes is dropped, while a card read back keeps it. */
+const requestDetailsSchema = detailsSchema.overwrite((details) => withoutCoreDetails(details));
+
+export function withoutDraftsCoreDetails<Draft extends { details?: Record<string, unknown> }>(
+  drafts: Draft[],
+): Draft[] {
+  return drafts.map((draft) =>
+    draft.details ? { ...draft, details: withoutCoreDetails(draft.details) } : draft,
+  );
+}
 
 export const goalDraftFields = z
   .object({
@@ -164,7 +174,11 @@ export const goalDraftSchema = goalDraftFields
 
 export const goalCreateInputSchema = z
   .object({
-    goals: z.array(goalDraftSchema).min(1).max(MAX_GOALS_AT_ONCE),
+    goals: z
+      .array(goalDraftSchema)
+      .min(1)
+      .max(MAX_GOALS_AT_ONCE)
+      .overwrite((drafts) => withoutDraftsCoreDetails(drafts)),
     pauseGoalId: uuidSchema()
       .optional()
       .meta({
@@ -203,7 +217,7 @@ export const goalUpdateInputSchema = z
         description:
           "The content country for a non-exam, non-language goal, or null for its language’s own country. Changing a country-dependent goal rebuilds the same goal, keeps finished lessons, and leaves its current plan usable until the new graph saves. Refused for exam and language goals.",
       }),
-    details: detailsSchema.optional(),
+    details: requestDetailsSchema.optional(),
     displayName: z.string().trim().min(1).max(MAX_SAVED_GOAL_TITLE_LENGTH).optional(),
     status: z
       .enum(["active", "paused", "archived", "completed"])

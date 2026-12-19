@@ -1,7 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { getCertificateLanguage } from "../exams/language-exam";
-import { readStoredUnderstanding } from "./_utils/goal-content-country";
+import { type CardReading, readStoredUnderstanding } from "./_utils/goal-content-country";
 import { type GoalDraft } from "./goal-contract";
 
 /**
@@ -11,10 +11,10 @@ import { type GoalDraft } from "./goal-contract";
 export async function resolveNewGoalExamName({
   draft,
   examName,
+  card,
   tx,
   userId,
-}: {
-  draft: GoalDraft;
+}: CardReading & {
   /** A name core read itself, such as the exam a language goal's reason named. */
   examName?: string;
   tx: TransactionClient;
@@ -28,7 +28,7 @@ export async function resolveNewGoalExamName({
     return { examName };
   }
 
-  const understood = await readStoredUnderstanding({ draft, tx, userId });
+  const understood = await readStoredUnderstanding({ card, draft, tx, userId });
 
   const details =
     isJsonObject(understood) && isJsonObject(understood.draft) ? understood.draft.details : null;

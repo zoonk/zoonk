@@ -6,18 +6,33 @@ import { type GoalDraft } from "../goal-contract";
 
 type CountrySource = "said" | "home" | "picked" | "default";
 
-function readStoredGoal({ draft, understanding }: { draft: GoalDraft; understanding: unknown }) {
+/** A new goal's draft and, from a card, its place there. */
+export type CardReading = { card?: { place: number }; draft: GoalDraft };
+
+function isStoredGoal(goal: unknown, draft: GoalDraft): boolean {
+  return (
+    isJsonObject(goal) &&
+    isJsonObject(goal.draft) &&
+    goal.draft.kind === draft.kind &&
+    goal.draft.title === draft.title
+  );
+}
+
+/** Two of a card's goals can share a title, so the goal's place on the card picks first. */
+function readStoredGoal({
+  draft,
+  card,
+  understanding,
+}: CardReading & { understanding: unknown }): unknown {
   if (!isJsonObject(understanding) || !Array.isArray(understanding.goals)) {
     return null;
   }
 
-  return understanding.goals.find((goal) => {
-    if (!isJsonObject(goal) || !isJsonObject(goal.draft)) {
-      return false;
-    }
+  const placed: unknown = card ? understanding.goals[card.place] : undefined;
 
-    return goal.draft.kind === draft.kind && goal.draft.title === draft.title;
-  });
+  return isStoredGoal(placed, draft)
+    ? placed
+    : understanding.goals.find((goal) => isStoredGoal(goal, draft));
 }
 
 function requestedCountrySource({
@@ -125,35 +140,32 @@ function resolveExamCountry({
 /** The goal as the onboarding card the learner confirmed read it, kept on the server. */
 export async function readStoredUnderstanding({
   draft,
+  card,
   tx,
   userId,
-}: {
-  draft: GoalDraft;
-  tx: TransactionClient;
-  userId: string;
-}) {
+}: CardReading & { tx: TransactionClient; userId: string }) {
   const onboardingId = getOnboardingId(draft);
 
   const stored = onboardingId
     ? await tx.onboardingDraft.findFirst({ where: { id: onboardingId, userId } })
     : null;
 
-  return readStoredGoal({ draft, understanding: stored?.understanding });
+  return readStoredGoal({ card, draft, understanding: stored?.understanding });
 }
 
 export async function resolveNewGoalCountry({
   courseCountry,
   draft,
+  card,
   tx,
   userId,
-}: {
+}: CardReading & {
   courseCountry?: string | null;
-  draft: GoalDraft;
   tx: TransactionClient;
   userId: string;
 }): Promise<NewGoalCountry> {
   if (draft.kind === "exam" && courseCountry === undefined) {
-    const understood = await readStoredUnderstanding({ draft, tx, userId });
+    const understood = await readStoredUnderstanding({ card, draft, tx, userId });
     return resolveExamCountry({ draft, understood });
   }
 
@@ -170,7 +182,7 @@ export async function resolveNewGoalCountry({
   }
 
   const [understood, profile] = await Promise.all([
-    readStoredUnderstanding({ draft, tx, userId }),
+    readStoredUnderstanding({ card, draft, tx, userId }),
     tx.userLearningProfile.findUnique({ where: { userId } }),
   ]);
 

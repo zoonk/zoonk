@@ -63,6 +63,42 @@ describe("an exam goal's name", () => {
     expect(JSON.stringify(saved.details)).not.toContain("Lucas");
   });
 
+  it("is the name of the goal at its own place when two of the card's exams share a title", async () => {
+    const user = await userFixture();
+    const title = "Pass the language exam";
+
+    const card = await onboardingDraftFixture({
+      understanding: {
+        goals: [
+          { draft: { details: { examName: "DELE B2" }, kind: "exam", title } },
+          { draft: { details: { examName: "DELF B2" }, kind: "exam", title } },
+        ],
+        status: "goals",
+      },
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+
+    const draft = {
+      details: { onboardingId: card.id },
+      kind: "exam" as const,
+      language: "en",
+      prompt: "I need DELE and DELF",
+      title,
+    };
+
+    const created = await createPathGoals({ goals: [draft, draft] });
+
+    if (created.status !== "created" || created.goals.length !== 2) {
+      throw new Error("Expected both exam goals to start");
+    }
+
+    const names = await Promise.all(created.goals.map((goal) => examIdentity(goal.id)));
+
+    expect(names).toStrictEqual(["DELE B2", "DELF B2"]);
+  });
+
   it("keeps the stored name when an update sends another", async () => {
     const user = await userFixture();
 

@@ -2,7 +2,7 @@ import "server-only";
 import { type GoalUnderstanding } from "@zoonk/ai/tasks/goals/understand-goal";
 import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
 import { getLanguageCountry } from "@zoonk/utils/countries";
-import { getString, isJsonObject } from "@zoonk/utils/json";
+import { isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { after } from "next/server";
@@ -19,7 +19,6 @@ import {
   loadRecentCountries,
 } from "../../../goals/_utils/country-suggestions";
 import { defaultDisplayName } from "../../../goals/_utils/goal-display-name";
-import { type GoalDraft } from "../../../goals/goal-contract";
 import { unchanged, writeLearnerChange } from "../../../learner/_utils/write-learner-change";
 import { getRequestInstant } from "../../../learner/facts/request-instant";
 import { toIsoDate } from "../../../plans/path/plan-date";
@@ -93,21 +92,11 @@ function readStoredGoal(goal: unknown): unknown {
   };
 }
 
-/** The draft's contract drops the exam's name as it drops one a request sends; the card's is core's own reading. */
-function withStoredExamName(draft: GoalDraft, stored: unknown): GoalDraft {
-  const details = isJsonObject(stored) && isJsonObject(stored.draft) ? stored.draft.details : null;
-  const examName = getString(details, "examName");
-
-  return examName ? { ...draft, details: { ...draft.details, examName } } : draft;
-}
-
 /** A stored understanding is read back through its contract, so an old shape can't leak out. */
 export function parseStoredUnderstanding(value: unknown): GoalUnderstandingView | null {
-  const storedGoals = isJsonObject(value) && Array.isArray(value.goals) ? value.goals : [];
-
   const stored =
     isJsonObject(value) && value.status === "goals" && Array.isArray(value.goals)
-      ? { ...value, goals: storedGoals.map((goal) => readStoredGoal(goal)) }
+      ? { ...value, goals: value.goals.map(readStoredGoal) }
       : value;
 
   const parsed = goalUnderstandingViewSchema.safeParse(stored).data;
@@ -118,14 +107,13 @@ export function parseStoredUnderstanding(value: unknown): GoalUnderstandingView 
 
   return {
     ...parsed,
-    goals: parsed.goals.map((goal, index) => {
-      const draft = withStoredExamName(goal.draft, storedGoals[index]);
-
-      return {
-        ...goal,
-        draft: { ...draft, displayName: draft.displayName ?? defaultDisplayName(draft) },
-      };
-    }),
+    goals: parsed.goals.map((goal) => ({
+      ...goal,
+      draft: {
+        ...goal.draft,
+        displayName: goal.draft.displayName ?? defaultDisplayName(goal.draft),
+      },
+    })),
   };
 }
 

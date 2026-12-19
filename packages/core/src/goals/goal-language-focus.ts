@@ -2,19 +2,15 @@ import { type TransactionClient } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type LanguageFocus, isLanguageFocus } from "@zoonk/utils/language-focus";
 import { canHaveLanguageFocus } from "../language/aims/language-focus";
-import { readStoredUnderstanding } from "./_utils/goal-content-country";
-import { type GoalDraft } from "./goal-contract";
+import { type CardReading, readStoredUnderstanding } from "./_utils/goal-content-country";
 
 export async function readCardLanguageFocus({
   draft,
+  card,
   tx,
   userId,
-}: {
-  draft: GoalDraft;
-  tx: TransactionClient;
-  userId: string;
-}): Promise<LanguageFocus> {
-  const understood = await readStoredUnderstanding({ draft, tx, userId });
+}: CardReading & { tx: TransactionClient; userId: string }): Promise<LanguageFocus> {
+  const understood = await readStoredUnderstanding({ card, draft, tx, userId });
 
   return isJsonObject(understood) && isLanguageFocus(understood.languageFocus)
     ? understood.languageFocus
@@ -28,17 +24,16 @@ export async function readCardLanguageFocus({
  */
 export async function resolveNewGoalLanguageFocus({
   draft,
+  card,
   tx,
   userId,
-}: {
-  draft: GoalDraft;
-  tx: TransactionClient;
-  userId: string;
-}): Promise<{ languageFocus?: "conversation" }> {
+}: CardReading & { tx: TransactionClient; userId: string }): Promise<{
+  languageFocus?: "conversation";
+}> {
   if (!canHaveLanguageFocus({ details: draft.details ?? {}, kind: draft.kind })) {
     return {};
   }
 
-  const focus = await readCardLanguageFocus({ draft, tx, userId });
+  const focus = await readCardLanguageFocus({ card, draft, tx, userId });
   return focus === "conversation" ? { languageFocus: focus } : {};
 }

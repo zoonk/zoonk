@@ -101,21 +101,14 @@ export async function insertGoalRecords(
 ): Promise<void> {
   const { examSubjects, ...details } = draft.details ?? {};
   const { audience, audienceChoice, id: replacesGoalId } = replacesGoal ?? {};
-  const exam = await resolveNewGoalExamName({ draft, examName, tx, userId });
-
-  const country = await resolveNewGoalCountry({
-    courseCountry: courseStart?.country,
-    draft,
-    tx,
-    userId,
-  });
+  const reading = { card, draft, tx, userId };
+  const exam = await resolveNewGoalExamName({ ...reading, examName });
+  const country = await resolveNewGoalCountry({ ...reading, courseCountry: courseStart?.country });
 
   const { breadth, subjectIsDiscipline } = await resolveNewGoalReading({
+    ...reading,
     courseStart,
-    draft,
     keptReading,
-    tx,
-    userId,
   });
 
   const examBlueprintId = await findCountryExamId(tx, {
@@ -133,7 +126,7 @@ export async function insertGoalRecords(
       ...getCountryDetails(country, details),
       ...(breadth && { breadth }),
       ...exam,
-      ...(await resolveNewGoalLanguageFocus({ draft, tx, userId })),
+      ...(await resolveNewGoalLanguageFocus(reading)),
       ...(courseStart && { courseStart: courseStart.details }),
     },
     kind: draft.kind,

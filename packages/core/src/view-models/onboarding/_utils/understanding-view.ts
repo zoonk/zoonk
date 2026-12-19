@@ -118,7 +118,6 @@ function getCardLanguageFocus({
     : {};
 }
 
-/** Beside the draft, not in its details: a stored card's details lose core-only keys when read back. */
 function withExamCountries({ examCountries }: UnderstoodGoal): { examCountries?: string[] } {
   return examCountries && examCountries.length > 0 ? { examCountries } : {};
 }
