@@ -193,11 +193,6 @@ export const mistakePracticeFinishInputSchema = z
       .optional()
       .meta({ description: "Match the practice run's format filter" }),
     mockId: mistakePracticeInputSchema.shape.mockId,
-    resumePractice: z
-      .enum(["true", "false"])
-      .transform((value) => value === "true")
-      .optional()
-      .describe("Include the last submitted activity until its result is acknowledged"),
     roundId: uuidSchema().optional(),
     skillId: mistakePracticeInputSchema.shape.skillId,
     timeZone: answerTimeZoneSchema,
