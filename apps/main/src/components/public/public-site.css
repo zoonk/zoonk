@@ -1404,7 +1404,7 @@
   }
 }
 
-/* The marks sit on the course's line, so rows of two and three lines share one line of marks. */
+/* The kind sits on the course's line, so rows of two and three lines share one line of marks. */
 .st-try-row {
   display: flex;
   align-items: flex-start;
@@ -1457,13 +1457,6 @@
     letter-spacing: -0.015em;
     color: var(--st-ink);
   }
-}
-
-.st-try-play {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
 }
 
 /* ================= sections ================= */
