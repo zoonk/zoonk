@@ -1,7 +1,7 @@
 import "server-only";
 import { type CourseChapter, type CourseLevel, type TransactionClient, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { getCourseCurriculumCacheTag } from "../../cache/tags";
+import { getCourseCurriculumCacheTag, getLibraryChapterCacheTag } from "../../cache/tags";
 import { assertPlacementVisibility } from "../_utils/placement-visibility";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
@@ -61,7 +61,10 @@ export async function attachChapterToCourse({
     return { ...attached, kept };
   });
 
-  revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
+  revalidateCourseContent([
+    getCourseCurriculumCacheTag(courseId),
+    ...(skillIds.length > 0 ? [getLibraryChapterCacheTag(chapterId)] : []),
+  ]);
 
   return placement;
 }

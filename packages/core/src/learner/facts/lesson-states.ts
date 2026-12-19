@@ -1,5 +1,5 @@
 import "server-only";
-import { cacheTag } from "next/cache";
+import { cacheTagEach } from "../../cache/cache-tag-each";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { toIdKey } from "../../library/_utils/shared-rows";
 import {
@@ -10,7 +10,7 @@ import {
 async function readStateEntries(lessonIds: string[]): Promise<[string, LessonGenerationState][]> {
   "use cache: private";
 
-  cacheTag(...lessonIds.map((lessonId) => getLibraryLessonCacheTag(lessonId)));
+  cacheTagEach(lessonIds, getLibraryLessonCacheTag);
 
   return [...(await getLessonGenerationStates(lessonIds))];
 }

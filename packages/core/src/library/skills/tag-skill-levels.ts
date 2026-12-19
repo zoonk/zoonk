@@ -7,6 +7,8 @@ import {
 } from "@zoonk/ai/tasks/language/skill-levels";
 import { type CourseLevel, prisma, sql } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
+import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { getSkillCacheTag } from "../../cache/tags";
 import { BAND_LEVELS } from "../../language/levels/skill-level-rules";
 
 type Analytics = Parameters<typeof classifySkillLevels>[0]["analytics"];
@@ -145,6 +147,8 @@ export async function tagSkillLevels({
     ...writeEmptyLevels(data.levels),
     ...writeEmptyModes(data.modes),
   ]);
+
+  revalidateCourseContent(data.levels.map((skill) => getSkillCacheTag(skill.id)));
 
   return written.reduce((sum, { count }) => sum + count, 0);
 }

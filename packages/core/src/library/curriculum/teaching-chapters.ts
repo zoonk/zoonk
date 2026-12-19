@@ -2,7 +2,7 @@ import "server-only";
 import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline-areas";
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { getCourseCurriculumCacheTag } from "../../cache/tags";
+import { getCourseCurriculumCacheTag, getLibraryChapterCacheTag } from "../../cache/tags";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { needsTool } from "../chapters/chapter-tools";
@@ -136,5 +136,8 @@ export async function tagTeachingChapters({
     });
   });
 
-  revalidateCourseContent([getCourseCurriculumCacheTag(courseId)]);
+  revalidateCourseContent([
+    getCourseCurriculumCacheTag(courseId),
+    ...tags.map((tag) => getLibraryChapterCacheTag(tag.chapterId)),
+  ]);
 }

@@ -1,5 +1,13 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { cacheLife } from "next/cache";
+import { cacheTagEach } from "../../cache/cache-tag-each";
+import {
+  getCourseCacheTag,
+  getLibraryChapterCacheTag,
+  getLibraryLessonCacheTag,
+  getSkillCacheTag,
+} from "../../cache/tags";
 
 /** Use for shared-row cache arguments so equivalent id sets share a cache entry. */
 export function toIdKey(ids: Iterable<string | null | undefined>): string[] {
@@ -8,6 +16,8 @@ export function toIdKey(ids: Iterable<string | null | undefined>): string[] {
 
 export async function getLessonSkillRows(lessonIds: string[]) {
   "use cache";
+  cacheLife("catalog");
+  cacheTagEach(lessonIds, getLibraryLessonCacheTag);
 
   if (lessonIds.length === 0) {
     return [];
@@ -22,6 +32,8 @@ export async function getLessonSkillRows(lessonIds: string[]) {
 
 export async function getLessonHomeChapterRows(lessonIds: string[]) {
   "use cache";
+  cacheLife("catalog");
+  cacheTagEach(lessonIds, getLibraryLessonCacheTag);
 
   if (lessonIds.length === 0) {
     return [];
@@ -35,6 +47,8 @@ export async function getLessonHomeChapterRows(lessonIds: string[]) {
 
 export async function getChapterSkillRows(chapterIds: string[]) {
   "use cache";
+  cacheLife("catalog");
+  cacheTagEach(chapterIds, getLibraryChapterCacheTag);
 
   if (chapterIds.length === 0) {
     return [];
@@ -51,6 +65,8 @@ export type LessonSkillRow = Awaited<ReturnType<typeof getLessonSkillRows>>[numb
 
 export async function getSkillPrerequisiteRows(skillIds: string[]) {
   "use cache";
+  cacheLife("catalog");
+  cacheTagEach(skillIds, getSkillCacheTag);
 
   if (skillIds.length === 0) {
     return [];
@@ -64,6 +80,8 @@ export async function getSkillPrerequisiteRows(skillIds: string[]) {
 
 export async function getSkillLevelRows(skillIds: string[]) {
   "use cache";
+  cacheLife("catalog");
+  cacheTagEach(skillIds, getSkillCacheTag);
 
   if (skillIds.length === 0) {
     return [];
@@ -77,6 +95,8 @@ export async function getSkillLevelRows(skillIds: string[]) {
 
 export async function getChapterTitleRows(chapterIds: string[]) {
   "use cache";
+  cacheLife("catalog");
+  cacheTagEach(chapterIds, getLibraryChapterCacheTag);
 
   if (chapterIds.length === 0) {
     return [];
@@ -90,6 +110,8 @@ export async function getChapterTitleRows(chapterIds: string[]) {
 
 export async function getCourseCardRows(courseIds: string[]) {
   "use cache";
+  cacheLife("catalog");
+  cacheTagEach(courseIds, getCourseCacheTag);
 
   if (courseIds.length === 0) {
     return [];
