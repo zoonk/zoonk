@@ -65,34 +65,41 @@ async function afterWrites(): Promise<void> {
   }
 }
 
+function checkRelease(own: string): Promise<boolean> {
+  checking ??= isReleaseGone(own).finally(() => {
+    checking = null;
+  });
+
+  return checking;
+}
+
 /**
  * Reloads at the same address once the tab's writes settle, which keeps the learner's place: the
  * screens keep their place and sent answers, as they must for a phone that discards the tab. Once
- * per release, so a reload that came back on the same deployment doesn't repeat.
+ * per release, so a reload that came back on the same deployment doesn't repeat. `whenIdle` skips a
+ * page busy with work only it keeps, which the next return tries again.
  */
-function reloadIfReleaseGone(): Promise<boolean> {
+async function reloadIfReleaseGone({ whenIdle }: { whenIdle: boolean }): Promise<void> {
   const own = getRelease();
 
   if (!own || readReloadedFrom() === own) {
-    return Promise.resolve(false);
+    return;
   }
 
   lastCheck = Date.now();
 
-  checking ??= isReleaseGone(own)
-    .then((gone) => {
-      if (gone) {
-        noteReloadedFrom(own);
-        void afterWrites().then(() => location.reload());
-      }
+  if (!(await checkRelease(own))) {
+    return;
+  }
 
-      return gone;
-    })
-    .finally(() => {
-      checking = null;
-    });
+  await afterWrites();
 
-  return checking;
+  if ((whenIdle && isBusy()) || readReloadedFrom() === own) {
+    return;
+  }
+
+  noteReloadedFrom(own);
+  location.reload();
 }
 
 /** Text typed and not yet sent, such as a question to the study buddy, lives only in the page. */
@@ -120,14 +127,13 @@ export function holdReload(): () => void {
   };
 }
 
+function isBusy(): boolean {
+  return holds > 0 || holdsTypedText();
+}
+
 function checkOnReturn() {
-  if (
-    document.visibilityState === "visible" &&
-    Date.now() - lastCheck >= RECHECK_MS &&
-    holds === 0 &&
-    !holdsTypedText()
-  ) {
-    void reloadIfReleaseGone();
+  if (document.visibilityState === "visible" && Date.now() - lastCheck >= RECHECK_MS && !isBusy()) {
+    void reloadIfReleaseGone({ whenIdle: true });
   }
 }
 
@@ -141,20 +147,25 @@ function isWrite(input: RequestInfo | URL, init: RequestInit | undefined) {
   );
 }
 
-async function sendWrite(request: Promise<Response>): Promise<Response> {
-  writes.add(request);
+/** A streamed answer, such as a code run's result, is still on its way after its headers arrive. */
+async function arrivesWhole(response: Response): Promise<void> {
+  await response.clone().body?.pipeTo(new WritableStream());
+}
 
-  try {
-    const response = await request;
+function sendWrite(request: Promise<Response>): Promise<Response> {
+  const settled = request.then(arrivesWhole);
+  const settle = () => writes.delete(settled);
 
+  writes.add(settled);
+  void settled.then(settle, settle);
+
+  return request.then((response) => {
     if (!response.ok) {
-      void reloadIfReleaseGone();
+      void reloadIfReleaseGone({ whenIdle: false });
     }
 
     return response;
-  } finally {
-    writes.delete(request);
-  }
+  });
 }
 
 /**

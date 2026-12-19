@@ -15,11 +15,13 @@ function settle() {
 async function openTab({
   reloadedFrom,
   served,
+  stream,
   typed = "",
   write = Promise.resolve(200),
 }: {
   reloadedFrom?: string;
   served: string;
+  stream?: ReadableStream;
   typed?: string;
   write?: Promise<number>;
 }) {
@@ -62,7 +64,7 @@ async function openTab({
 
     return url === "/api/release"
       ? new Response(served)
-      : new Response(null, { status: await write });
+      : new Response(stream ?? null, { status: await write });
   });
 
   vi.resetModules();
@@ -163,6 +165,40 @@ describe("an open tab after a release", () => {
     await saving;
 
     expect(tab.reload).toHaveBeenCalledOnce();
+  });
+
+  it("waits for a streamed answer, such as a code run's result, to finish", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const body = Promise.withResolvers<ReadableStreamDefaultController>();
+    const stream = new ReadableStream({ start: (controller) => body.resolve(controller) });
+    const tab = await openTab({ served: LIVE, stream });
+
+    await tab.save(`${API_URL}/v1/code-runs`);
+    vi.advanceTimersByTime(60_000);
+    await tab.returnToTab();
+
+    expect(tab.reload).not.toHaveBeenCalled();
+
+    const controller = await body.promise;
+    controller.close();
+    await settle();
+
+    expect(tab.reload).toHaveBeenCalledOnce();
+  });
+
+  it("keeps work the learner starts while the release is checked", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const answer = Promise.withResolvers<number>();
+    const tab = await openTab({ served: LIVE, write: answer.promise });
+
+    const saving = tab.save();
+    vi.advanceTimersByTime(60_000);
+    await tab.returnToTab();
+    tab.holdReload();
+    answer.resolve(200);
+    await saving;
+
+    expect(tab.reload).not.toHaveBeenCalled();
   });
 
   it("doesn't reload again when the reload came back on the same deployment", async () => {
