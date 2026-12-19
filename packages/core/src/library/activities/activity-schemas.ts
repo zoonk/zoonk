@@ -57,7 +57,9 @@ export const toleranceSchema = z
   .object({ kind: z.enum(["absolute", "relative"]), value: z.number().nonnegative() })
   .strict();
 
-export const namedValueSchema = z.object({ name: identifierSchema, value: z.number() }).strict();
+export const namedValueSchema = z
+  .strictObject({ name: identifierSchema, value: z.number() })
+  .meta({ id: "ActivityNamedValue" });
 
 /** The confirmed table and cells an activity's values were drawn from, in the template's order. */
 const activityDrawnFromSchema = z
@@ -133,8 +135,29 @@ const interactionCheckSchema = z
   .object({ explanation: explanationSchema, kind: z.literal("interaction") })
   .strict();
 
+const exploreCheckSchema = z.strictObject({
+  explanation: explanationSchema,
+  kind: z.literal("explore"),
+});
+export const activityReadingsSchema = z
+  .strictObject({
+    amounts: z.array(namedValueSchema),
+    derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
+    kind: z.literal("sheet"),
+    remainder: z.number(),
+    total: z.number(),
+    unit: z.string(),
+  })
+  .meta({ id: "ActivityReadings" });
+export type ActivityReadings = z.infer<typeof activityReadingsSchema>;
+
 export const activityCheckSchema = z
-  .discriminatedUnion("kind", [choiceCheckSchema, interactionCheckSchema, numericCheckSchema])
+  .discriminatedUnion("kind", [
+    choiceCheckSchema,
+    exploreCheckSchema,
+    interactionCheckSchema,
+    numericCheckSchema,
+  ])
   .meta({ id: "ActivityCheck" });
 
 export type ActivityCheck = z.infer<typeof activityCheckSchema>;

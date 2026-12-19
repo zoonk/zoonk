@@ -3,6 +3,7 @@ import { cellLabelNumbers } from "../../quality/_utils/table-cells";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
 import { aimForItems, unitSchema } from "../activity-schemas";
 import { type DrawnCells, defineActivityTemplate } from "../define-activity-template";
+import { canSetInterval } from "../distribution-controls";
 import { normalCdf } from "./_utils/probability";
 import { issue } from "./_utils/template-helpers";
 
@@ -17,7 +18,8 @@ const distributionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("uniform"), max: z.number(), min: z.number() }).strict(),
 ]);
 
-type Distribution = z.output<typeof distributionSchema>;
+export type Distribution = z.output<typeof distributionSchema>;
+export type Interval = z.output<typeof intervalSchema>;
 
 function cumulative(distribution: Distribution, value: number): number {
   if (distribution.kind === "normal") {
@@ -52,6 +54,8 @@ export const distributionExplorerTemplate = defineActivityTemplate({
     [
       fields.handles.from >= fields.handles.to &&
         issue("inconsistentFields", "fields.handles", "The handles must go from low to high"),
+      !canSetInterval(fields, fields.target) &&
+        issue("answerMismatch", "fields.target", "The handles must reach both ends of the target"),
       fields.target.from >= fields.target.to &&
         issue("inconsistentFields", "fields.target", "The target must go from low to high"),
       fields.distribution.kind === "uniform" &&

@@ -109,5 +109,7 @@ export async function activityFixtures() {
     ),
   );
 
-  return Object.fromEntries(entries);
+  return Object.fromEntries(
+    entries.filter(([, fixture]) => fixture.content.check.kind !== "explore"),
+  );
 }

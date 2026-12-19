@@ -4,6 +4,7 @@ import { promptSchema, stepImageRequestSchema } from "../steps/contract/content-
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
 import {
   type ActivityCheckKind,
+  type ActivityReadings,
   type ActivityTolerance,
   activityCheckSchema,
   activityDataSchema,
@@ -39,7 +40,10 @@ export type ActivityFormula = {
   ranges: readonly ExpressionRange[];
 };
 
+type Exploration = { readings: ActivityReadings; valid: boolean; complete: boolean };
+
 type ActivityTemplateHooks<TFields> = {
+  read?: (fields: TFields, inputs: Readonly<Record<string, number>>) => Exploration | null;
   expected?: (fields: TFields) => ActivityExpectedAnswer | null;
   formulas?: (fields: TFields) => ActivityFormula[];
   value?: (fields: TFields, target: ActivityCheckTarget) => number | null;
@@ -124,6 +128,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     fields,
     formulas,
     needsData,
+    read,
     value,
     verify,
     writtenFields = fields,
@@ -180,6 +185,10 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return parsed === null || !formulas ? [] : formulas(parsed);
     },
     mayShowData: needsData !== false,
+    read: (input: unknown, inputs: Readonly<Record<string, number>>): Exploration | null => {
+      const parsed = parseFields(input);
+      return parsed && read ? read(parsed, inputs) : null;
+    },
     showsData: (input: unknown): boolean => applyRule(needsData, parseFields(input)),
     verifyFields: (input: unknown): ActivityIssue[] => {
       const parsed = parseFields(input);
@@ -211,6 +220,7 @@ export type ActivityTemplate = {
   listFormulas: (fields: unknown) => ActivityFormula[];
   mayShowData: boolean;
   minTolerance?: ActivityTolerance;
+  read: (fields: unknown, inputs: Readonly<Record<string, number>>) => Exploration | null;
   showsData: (fields: unknown) => boolean;
   verifyFields: (fields: unknown) => ActivityIssue[];
   writtenContent: z.ZodType;

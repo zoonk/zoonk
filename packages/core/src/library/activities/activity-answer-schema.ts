@@ -1,5 +1,6 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { namedValueSchema } from "./activity-schemas";
 import { MAX_ANSWER_ITEMS, MAX_ANSWER_TEXT } from "./answer-limits";
 import { MAX_PROGRAM_OUTPUT_LENGTH, MAX_QUERY_ROWS } from "./programs/program-limits";
 import { MAX_DEVICE_DELAY_MS, MIN_DEVICE_DELAY_MS } from "./templates/_utils/music";
@@ -46,6 +47,10 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
     })
     .strict(),
   z.object({ kind: z.literal("notes"), notes: answerIdsSchema }).strict(),
+  z.strictObject({
+    inputs: z.array(namedValueSchema).min(1).max(MAX_ANSWER_ITEMS),
+    kind: z.literal("inputs"),
+  }),
   z.object({ kind: z.literal("numeric"), value: z.number() }).strict(),
   z.object({ ids: answerIdsSchema, kind: z.literal("order") }).strict(),
   z
@@ -61,7 +66,7 @@ export const activityAnswerSchema = z.discriminatedUnion("kind", [
     .strict()
     .meta({
       description:
-        "The learner asked for the working solution of a code runner or SQL playground instead of answering; graded as a miss",
+        "The learner requested a solution. Unscored on a practice, a miss on older code and SQL activities.",
     }),
   z
     .object({

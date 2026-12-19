@@ -6,6 +6,7 @@ import {
   uniqueIdsSchema,
 } from "../../steps/contract/content-schemas";
 import { aimForItems } from "../activity-schemas";
+import { angleStep } from "../angle-step";
 import { defineActivityTemplate } from "../define-activity-template";
 import { trigFunctions } from "../expression/expression-functions";
 import { duplicateIssues, isClose, issue } from "./_utils/template-helpers";
@@ -214,6 +215,15 @@ function trigValue(params: {
   return trigFunctions[params.name](radians);
 }
 
+export function onAngleGrid(fields: UnitCircleFields, target: number, angle: number) {
+  const degrees = (value: number) =>
+    fields.angleUnit === "degrees" ? value : (value * HALF_TURN_DEGREES) / Math.PI;
+
+  const step = angleStep([degrees(fields.startAngle), degrees(target)]);
+  const ticks = degrees(angle) / step;
+  return isWithinTurn(fields, angle) && isClose(ticks, Math.round(ticks));
+}
+
 export const unitCircleTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
@@ -225,7 +235,10 @@ export const unitCircleTemplate = defineActivityTemplate({
     const name = trigNames.find((item) => item === (target.output ?? fields.show[0]));
     const angle = target.inputs.angle ?? fields.startAngle;
 
-    return name && fields.show.includes(name) && isWithinTurn(fields, angle)
+    return name &&
+      fields.show.includes(name) &&
+      Object.keys(target.inputs).every((key) => key === "angle") &&
+      onAngleGrid(fields, angle, angle)
       ? trigValue({ angle, fields, name })
       : null;
   },

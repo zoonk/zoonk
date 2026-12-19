@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toleranceSchema } from "./activity-schemas";
+import { namedValueSchema, toleranceSchema } from "./activity-schemas";
 
 const cellSchema = z.union([z.string(), z.number(), z.null()]);
 
@@ -140,7 +140,11 @@ export const activityExpectedSchema = z
       .object({ answer: activityExpectedAnswerSchema, kind: z.literal("interaction") })
       .meta({ id: "ActivityExpectedInteraction" }),
     z
-      .object({ kind: z.literal("numeric"), value: z.number() })
+      .object({
+        inputs: z.array(namedValueSchema).optional(),
+        kind: z.literal("numeric"),
+        value: z.number(),
+      })
       .meta({ id: "ActivityExpectedNumeric" }),
   ])
   .meta({ id: "ActivityExpected" });

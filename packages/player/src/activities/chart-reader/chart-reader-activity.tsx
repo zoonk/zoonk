@@ -53,7 +53,7 @@ function useFormatMeasure({ check, fields }: ChartReaderProps["content"]) {
 
 /** Core's target: the span the check names, or the first when a number is asked of none. */
 function askedSpan({ check, fields }: ChartReaderProps["content"]): string | null {
-  if (check.kind === "interaction") {
+  if (check.kind === "interaction" || check.kind === "explore") {
     return null;
   }
 

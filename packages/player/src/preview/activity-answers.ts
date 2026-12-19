@@ -58,6 +58,10 @@ function interactionAnswer({
 export function activityAnswer(content: ActivityStepContent): ActivityAnswer | null {
   const expected = getActivityExpected(content);
 
+  if (expected?.kind === "numeric" && expected.inputs) {
+    return { inputs: expected.inputs, kind: "inputs" };
+  }
+
   return expected?.kind === "interaction"
     ? interactionAnswer({ content, expected: expected.answer })
     : expected;
@@ -117,6 +121,7 @@ function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
     case "molecule":
       return weakerMolecule(answer);
     case "choice":
+    case "inputs":
     case "revealed":
       return null;
     default:

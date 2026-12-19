@@ -26,7 +26,10 @@ type Content = CombinationGridProps["content"];
 
 function checkOutput({ check, fields }: Content): string | null {
   const fallback = fields.rule === "alleles" ? "recessive" : null;
-  return check.kind === "interaction" ? fallback : (check.output ?? fallback);
+
+  return check.kind === "interaction" || check.kind === "explore"
+    ? fallback
+    : (check.output ?? fallback);
 }
 
 function expectedCells(content: Content): string[] {

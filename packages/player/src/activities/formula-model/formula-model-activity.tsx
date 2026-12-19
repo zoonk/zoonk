@@ -31,7 +31,7 @@ type Fields = Content["fields"];
 const THUMB_RADIUS = 14;
 
 function chartedOutput({ check, fields }: Content): Output | undefined {
-  const asked = check.kind === "interaction" ? undefined : check.output;
+  const asked = check.kind === "interaction" || check.kind === "explore" ? undefined : check.output;
   const id = asked ?? fields.plot?.y;
 
   return fields.outputs.find((output) => output.id === id) ?? fields.outputs[0];

@@ -40,6 +40,7 @@ import {
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
+import { sheetTemplate } from "./templates/sheet";
 
 export const activityTemplates = [
   formulaModelTemplate,
@@ -75,6 +76,7 @@ export const activityTemplates = [
   notationPlayerTemplate,
   rhythmTapperTemplate,
   beforeAfterTemplate,
+  sheetTemplate,
 ] as const;
 
 export type ActivityTemplateId = (typeof activityTemplates)[number]["id"];
@@ -113,6 +115,7 @@ export const activityContentSchema = z.discriminatedUnion("template", [
   notationPlayerTemplate.content,
   rhythmTapperTemplate.content,
   beforeAfterTemplate.content,
+  sheetTemplate.content,
 ]);
 
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;
