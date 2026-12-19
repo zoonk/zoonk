@@ -32,9 +32,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.hasContent
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.reminders.StudyReminderStore
@@ -164,9 +166,12 @@ fun RemindersScreen(
     val scope = rememberCoroutineScope()
 
     ResourceScaffold(
-        state = state,
+        state = pageState(state, newsletter),
         onBack = { navigator.back() },
-        onRetry = { scope.launch { app.reminders.reminder.refresh() } },
+        onRetry = {
+            scope.launch { app.reminders.reminder.refresh() }
+            scope.launch { app.newsletter.subscribed.refresh() }
+        },
         onGoHome = { navigator.showRoot(AppTab.Today) },
     ) { value ->
         PageScaffold(onBack = {
@@ -200,6 +205,19 @@ fun RemindersScreen(
         }
     }
 }
+
+/** The newsletter's switch comes with the page, never after it; only a guest's or an unverified account's empty answer leaves it out. */
+private fun pageState(
+    reminder: LoadState<StudyReminder>,
+    newsletter: LoadState<Boolean>,
+): LoadState<StudyReminder> =
+    if (reminder !is LoadState.Loaded || newsletter.hasContent) {
+        reminder
+    } else if (newsletter is LoadState.Failed) {
+        newsletter
+    } else {
+        LoadState.Loading
+    }
 
 @Composable
 private fun ReminderSettings(
