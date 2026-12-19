@@ -8,12 +8,30 @@ const SCALABLE = 10_000;
 
 type Element = DefaultTreeAdapterMap["element"];
 
+/** What the site's owner writes to say what a page is, never an entry or a comment on it. */
+export type PageHeading = {
+  description: string;
+  /** The first paragraph after the first heading. */
+  intro: string;
+  title: string;
+  topHeading: string;
+};
+
 export type PageTags = {
+  heading: PageHeading;
   /** Absolute addresses of the page's links, without their fragment. */
   links: string[];
+  /** Each link with the words that name it: its text, its label and the nearest heading before it. */
+  namedLinks: { name: string; url: string }[];
   iconUrl: string | null;
   imageUrl: string | null;
+  /** Words a reader sees in the page's body; a script-drawn shell has almost none. */
+  words: number;
 };
+
+const HEADINGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+const SPACES = /\s+/gu;
+const MAX_FIELD_LENGTH = 300;
 
 function toAbsoluteUrl({ base, href }: { base: string; href: string | undefined }): string | null {
   if (!href || !URL.canParse(href.trim(), base)) {
@@ -39,18 +57,96 @@ function listElements(html: string): Element[] {
   const pending: DefaultTreeAdapterMap["parentNode"][] = [parse(html)];
 
   for (let node = pending.pop(); node; node = pending.pop()) {
+    if ("tagName" in node) {
+      elements.push(node);
+    }
+
     const children = node.childNodes.filter((child): child is Element => "tagName" in child);
     // One at a time: spreading a directory's 100,000 siblings into `push` overflows the stack.
     for (const child of children.toReversed()) {
       pending.push(child);
     }
-
-    for (const child of children) {
-      elements.push(child);
-    }
   }
 
   return elements;
+}
+
+type Node = DefaultTreeAdapterMap["childNode"];
+
+function collectText(node: Node, parts: string[]): void {
+  if (node.nodeName === "#text" && "value" in node) {
+    parts.push(node.value);
+  }
+
+  if ("childNodes" in node && node.nodeName !== "script" && node.nodeName !== "style") {
+    for (const child of node.childNodes) {
+      collectText(child, parts);
+    }
+  }
+}
+
+function readFullText(element: Element | undefined): string {
+  const parts: string[] = [];
+
+  if (element) {
+    collectText(element, parts);
+  }
+
+  return parts.join(" ").replaceAll(SPACES, " ").trim();
+}
+
+function readText(element: Element | undefined): string {
+  return readFullText(element).slice(0, MAX_FIELD_LENGTH);
+}
+
+function countWords(elements: Element[]): number {
+  const body = readFullText(elements.find((element) => element.tagName === "body"));
+  return body === "" ? 0 : body.split(" ").length;
+}
+
+/** Pairs each link with the nearest heading before it, in document order. */
+function nameLinks({
+  elements,
+  resolve,
+}: {
+  elements: Element[];
+  resolve: (href: string | undefined) => string | null;
+}): PageTags["namedLinks"] {
+  let heading = "";
+
+  return elements.flatMap((element) => {
+    if (HEADINGS.has(element.tagName)) {
+      heading = readText(element);
+    }
+
+    const url = element.tagName === "a" ? resolve(readAttribute(element, "href")) : null;
+    const label = [readAttribute(element, "aria-label"), readAttribute(element, "title")];
+    const name = [readText(element), ...label, heading].filter(Boolean).join(" ");
+
+    return url ? [{ name, url }] : [];
+  });
+}
+
+function readHeading(elements: Element[]): PageHeading {
+  const topIndex = elements.findIndex((element) => element.tagName === "h1");
+
+  const description = elements.find(
+    (element) =>
+      element.tagName === "meta" && readAttribute(element, "name")?.toLowerCase() === "description",
+  );
+
+  return {
+    description: description
+      ? (readAttribute(description, "content") ?? "").trim().slice(0, MAX_FIELD_LENGTH)
+      : "",
+    intro: readText(
+      topIndex === -1
+        ? undefined
+        : elements.slice(topIndex).find((element) => element.tagName === "p"),
+    ),
+    title: readText(elements.find((element) => element.tagName === "title")),
+    topHeading: readText(elements[topIndex]),
+  };
 }
 
 function readAttribute(element: Element, name: string): string | undefined {
@@ -103,8 +199,11 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
   const icon = pickIcon(byName("link"));
 
   return {
+    heading: readHeading(elements),
     iconUrl: icon ? resolve(readAttribute(icon, "href")) : null,
     imageUrl: shareImage ? resolve(readAttribute(shareImage, "content")) : null,
     links: [...new Set(links)],
+    namedLinks: nameLinks({ elements, resolve }),
+    words: countWords(elements),
   };
 }

@@ -17,7 +17,7 @@ describe(readPageTags, () => {
     <a href="../docs#start">Docs</a><a href="https://lumen.example">Lumen</a>
     <a href="mailto:hi@orbit.example">Mail</a><a href=/pricing>Pricing</a></body></html>`;
 
-    expect(readHtml(html)).toStrictEqual({
+    expect(readHtml(html)).toMatchObject({
       iconUrl: "https://orbit.example/touch.png",
       imageUrl: "https://cdn.orbit.example/share.png?a=1&b=2",
       links: [
@@ -48,5 +48,31 @@ describe(readPageTags, () => {
     expect(
       readHtml(`<base href="https://cdn.orbit.example/"><a href="docs">Docs</a>`).links,
     ).toStrictEqual(["https://cdn.orbit.example/docs"]);
+  });
+
+  it("reads what the owner writes to say what the page is, never an entry on it", () => {
+    const html = `<html><head><title>Our products | Lumen</title>
+      <meta name="description" content="Everything Lumen makes."></head><body>
+      <nav><a href="/">Home</a></nav>
+      <h1>Lumen products</h1><p>Tools we build and run.</p>
+      <h2>Orbit Notes</h2><p>Take notes.</p><a href="https://orbit.example/">Visit</a>
+      <a href="https://lumen.example/beam"><h3>Beam</h3></a>
+      <a href="https://glow.example/" aria-label="Glow website"></a></body></html>`;
+
+    expect(readHtml(html)).toMatchObject({
+      heading: {
+        description: "Everything Lumen makes.",
+        intro: "Tools we build and run.",
+        title: "Our products | Lumen",
+        topHeading: "Lumen products",
+      },
+      namedLinks: [
+        { name: "Home", url: "https://orbit.example/" },
+        { name: "Visit Orbit Notes", url: "https://orbit.example/" },
+        { name: "Beam Orbit Notes", url: "https://lumen.example/beam" },
+        { name: "Glow website Beam", url: "https://glow.example/" },
+      ],
+      words: 14,
+    });
   });
 });
