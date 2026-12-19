@@ -100,8 +100,19 @@ export function GoalFieldLabel({
   );
 }
 
-/** The example keeps its line wraps in the grid even after the field holds words. */
-export function GoalFieldExample({ children, id }: { children: React.ReactNode; id: string }) {
+/**
+ * The example keeps its line wraps in the grid even after the field holds words. `said` is what a
+ * screen reader hears when the drawn example is more than its words.
+ */
+export function GoalFieldExample({
+  children,
+  id,
+  said,
+}: {
+  children: React.ReactNode;
+  id: string;
+  said?: React.ReactNode;
+}) {
   const t = useExtracted("goalField");
 
   return (
@@ -118,7 +129,7 @@ export function GoalFieldExample({ children, id }: { children: React.ReactNode; 
         {children}
       </span>
       <span className="sr-only" id={id}>
-        {t.rich("For example: <example></example>", { example: () => children })}
+        {t.rich("For example: <example></example>", { example: () => said ?? children })}
       </span>
     </>
   );
