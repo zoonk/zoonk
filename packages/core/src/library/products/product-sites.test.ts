@@ -76,19 +76,6 @@ describe(inspectProductSites, () => {
     });
   });
 
-  it("ties when a page the product links to, one hop from the brand's homepage, links back", async () => {
-    serve({
-      "https://lumen.example/": ["/careers", "/open-source"],
-      "https://lumen.example/open-source": ["https://orbit.example/"],
-      "https://orbit.example/": ["https://lumen.example/open-source"],
-    });
-
-    await expect(inspect("https://lumen.example/")).resolves.toMatchObject({
-      brand: { domain: "lumen.example" },
-      product: { domain: "orbit.example" },
-    });
-  });
-
   it("takes a homepage at a path when the brand's root redirects to it", async () => {
     serve({
       "https://lumen.example/": { redirect: "https://lumen.example/en-us/home" },
@@ -149,18 +136,6 @@ describe(inspectProductSites, () => {
     ).resolves.toBeNull();
   });
 
-  it("follows a brand whose homepage moved to another domain", async () => {
-    serve({
-      "https://lumen.example/": ["https://orbit.example/"],
-      "https://lumenworks.example/": { redirect: "https://lumen.example/" },
-      "https://orbit.example/": ["https://lumen.example/"],
-    });
-
-    await expect(inspect("https://lumenworks.example/")).resolves.toMatchObject({
-      brand: { domain: "lumen.example" },
-    });
-  });
-
   it("gives a project on a code host with no brand page no brand", async () => {
     serve({ "https://code.example/": [], "https://code.example/someone/orbit": [] });
 
@@ -180,9 +155,18 @@ describe(inspectProductSites, () => {
   it("refuses a vouching page the brand's homepage doesn't link to", async () => {
     serve({
       "https://lumen.example/": ["/careers"],
-      "https://lumen.example/partners": ["https://orbit.example/"],
       "https://lumen.example/products/orbit-notes": ["https://orbit.example/"],
-      "https://orbit.example/": ["https://lumen.example/", "https://lumen.example/partners"],
+      "https://orbit.example/": ["https://lumen.example/"],
+    });
+
+    await expect(inspect("https://lumen.example/")).resolves.toBeNull();
+  });
+
+  it("refuses a partner the brand's partner directory lists", async () => {
+    serve({
+      "https://lumen.example/": ["/partners"],
+      "https://lumen.example/partners": ["https://orbit.example/"],
+      "https://orbit.example/": ["https://lumen.example/partners"],
     });
 
     await expect(inspect("https://lumen.example/")).resolves.toBeNull();

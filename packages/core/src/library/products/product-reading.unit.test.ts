@@ -33,12 +33,7 @@ const PRODUCT = {
 
 function reading(overrides: Partial<ProductReading> = {}): ProductReading {
   return {
-    brand: {
-      description: "A software company.",
-      document: 1,
-      name: "Lumen Works",
-      steward: false,
-    },
+    brand: { description: "A software company.", document: 1, name: "Lumen Works", steward: false },
     learnerRelease: null,
     product: PRODUCT,
     releases: [release()],
@@ -127,8 +122,8 @@ describe(checkProductReading, () => {
     expect(checked.product).toBeNull();
   });
 
-  it("keeps a brand and product the page writes into a dash or a hyphenated word", () => {
-    const text = "Welcome to lumenworks—the studio behind Orbit-powered notes for every team.";
+  it("keeps a brand and product the page writes against a dash", () => {
+    const text = "Welcome to lumenworks—the studio behind Orbit–notes for every team.";
 
     const checked = checkProductReading({
       pages: [{ language: "en", text }],

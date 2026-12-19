@@ -30,6 +30,10 @@ function toHost(url: string): string {
   return new URL(url).hostname.replace(WWW, "");
 }
 
+function isSamePage(a: string, b: string): boolean {
+  return toHost(a) === toHost(b) && toPath(a) === toPath(b);
+}
+
 /** The path after `base`'s on the same host ("" for `base` itself); null when `url` isn't under it. */
 function readPathUnder({ base, url }: { base: string; url: string }): string | null {
   const [basePath, path] = [toPath(base), toPath(url)];
@@ -59,16 +63,12 @@ function linksToProduct({ page, product }: { page: InspectedPage; product: Inspe
   return page.tags.links.some((link) => isOnProductSite({ productUrl: product.url, url: link }));
 }
 
-/** Enough for a homepage's menu entry, a footer link and the page the product links back to. */
-const MAX_VOUCHING_PAGES = 3;
-
-function isSamePage(a: string, b: string): boolean {
-  return toHost(a) === toHost(b) && toPath(a) === toPath(b);
-}
+/** Enough for a homepage's menu entry and a footer link about the product. */
+const MAX_PRODUCT_LINKS = 3;
 
 /**
- * The brand links to the product's site from its homepage, or from one of its own pages one hop
- * away that the product links to or whose address carries the product's name, as many brands do.
+ * The brand links to the product's site from its homepage, or from one of its own pages about the
+ * product (an address carrying the product's name) one hop away, as many brands do.
  */
 async function vouchesFor({
   brand,
@@ -85,19 +85,15 @@ async function vouchesFor({
 
   const nameKey = toNameKey(productName);
 
-  const ownPages = brand.tags.links.filter(
-    (link) => !isSamePage(link, brand.url) && toRegistrableDomain(link) === brand.domain,
-  );
-
-  const linkedBack = ownPages.filter((link) =>
-    product.tags.links.some((productLink) => isSamePage(productLink, link)),
-  );
-
-  const named = ownPages.filter(
-    (link) => nameKey !== "" && toNameKey(new URL(link).pathname).includes(nameKey),
-  );
-
-  const pages = [...new Set([...linkedBack, ...named])].slice(0, MAX_VOUCHING_PAGES);
+  const pages = brand.tags.links
+    .filter(
+      (link) =>
+        link !== brand.url &&
+        toRegistrableDomain(link) === brand.domain &&
+        nameKey !== "" &&
+        toNameKey(new URL(link).pathname).includes(nameKey),
+    )
+    .slice(0, MAX_PRODUCT_LINKS);
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- A brand's page that doesn't answer just isn't evidence that it links to the product.
   const visited = await Promise.allSettled(pages.map((url) => inspectPage(url)));
@@ -183,13 +179,12 @@ async function inspectPage(url: string): Promise<InspectedPage | null> {
 }
 
 /**
- * A brand is a site, named by its homepage: a root that redirects to another domain's root is a
- * brand that moved there, and a redirect to a page with a path on another domain names none. A
- * homepage at a path ("/en-us/home") counts when its site's root redirects to it; any other page
- * with a path, such as an organization on a code host, names no brand. With no brand page found, a
- * product site at its own domain's root is its maker's site, and a product on a subdomain
- * ("developer.lumen.example") belongs to its domain's homepage, but a product under a path on a host
- * of its own has no brand.
+ * A brand is a site, named by its homepage; one that redirects to another domain names none. A
+ * homepage at a path ("/en-us/home") counts when its site's root redirects to it. With no brand page
+ * found, a product site at its own domain's root is its maker's site, and a product on a subdomain
+ * ("developer.lumen.example") belongs to its domain's homepage. Any other page with a path, such as
+ * an organization on a code host, names no brand, nor does a product under a path on a host of its
+ * own.
  */
 async function inspectBrand({
   brandUrl,
@@ -204,17 +199,9 @@ async function inspectBrand({
 
   const home = brandUrl ?? `https://${product.domain}/`;
   const brand = await inspectPage(new URL("/", home).href);
+  const isHome = toPath(home) === "" || (brand !== null && isSamePage(brand.url, home));
 
-  if (!brand) {
-    return null;
-  }
-
-  const isHome =
-    toPath(home) === ""
-      ? brand.domain === toRegistrableDomain(home) || toPath(brand.url) === ""
-      : isSamePage(brand.url, home);
-
-  return isHome ? brand : null;
+  return isHome && brand?.domain === toRegistrableDomain(home) ? brand : null;
 }
 
 /**

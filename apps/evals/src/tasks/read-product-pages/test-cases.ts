@@ -41,15 +41,14 @@ Orbit Notes 4 shipped in 2024.`,
 };
 
 const TERRAVA_HOME = {
-  text: `terrava webshop
+  text: `Webshop
 - Our products
     - Field survey design FieldCAD
         - FieldCAD 4.2 Oslo
         - FieldCAD 4.1 Bergen
     - Drone mapping SkyPlot
 Welcome to terrava—the CAD software for land surveyors
-Since our foundation in 2012, our team of engineers has built hardware-neutral software for surveying offices.
-© 2012-2026 terrava GmbH`,
+Since our foundation in 2012, our team of engineers has built hardware-neutral software for surveying offices.`,
   title: "terrava.example",
   url: "https://terrava.example/",
 };
