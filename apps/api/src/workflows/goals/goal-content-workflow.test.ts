@@ -2324,6 +2324,7 @@ describe(goalContentWorkflow, () => {
       details: { examName: "Immunology board exam" },
       kind: "exam",
     });
+
     const suffix = crypto.randomUUID().slice(0, 8);
     const line = `the complement system, its pathways and how they end in cell lysis ${suffix}`;
     const name = `Explain the complement system ${suffix}`;
