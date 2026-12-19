@@ -1347,6 +1347,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
     expected: {
       facts: [
         { compulsory: true, kind: "subject", name: "Русский язык" },
+        { kind: "subject", name: "Математика" },
         {
           fewest: 0,
           kind: "choice",
@@ -1368,6 +1369,7 @@ export const TEST_CASES: TestCase<ExtractionExpected, ExtractionEvalInput>[] = [
           take: 13,
         },
       ],
+      usable: true,
     },
     id: "ege-whole-exam-electives",
     language: "ru",
