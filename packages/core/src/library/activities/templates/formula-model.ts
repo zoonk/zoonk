@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
 import { aimForItems, identifierSchema, outputSchema, variableSchema } from "../activity-schemas";
-import { defineActivityTemplate } from "../define-activity-template";
+import { type ActivityCheckTarget, defineActivityTemplate } from "../define-activity-template";
 import { parseExpression } from "../expression/parse-expression";
 import { computeOutput, formulaModelIssues, outputFormulas } from "./_utils/formula-model";
 import { duplicateIssues, issue } from "./_utils/template-helpers";
@@ -81,8 +81,33 @@ function plotIssues(fields: FormulaModelFields) {
   ].filter((item) => item !== false);
 }
 
+function modelValue(fields: FormulaModelFields, target: ActivityCheckTarget) {
+  return computeOutput({
+    ...fields,
+    defaultOutput: defaultOutputId(fields),
+    fixed: eventsOff(fields),
+    target,
+  });
+}
 export const formulaModelTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
+  controls: {
+    solution: (fields, check) => {
+      const target = new Map(check.inputs?.map(({ name, value }) => [name, value]));
+
+      return [
+        ...fields.variables.map(({ name, initial }) => ({
+          name,
+          value: target.get(name) ?? initial,
+        })),
+        ...(fields.events ?? []).map(({ name }) => ({ name, value: target.get(name) ?? 0 })),
+      ];
+    },
+    submit: (fields, inputs, check) =>
+      Object.keys(inputs).length === fields.variables.length + (fields.events?.length ?? 0)
+        ? modelValue(fields, { inputs, output: check.output ?? null })
+        : null,
+  },
   description:
     "Move sliders to reach a target output and observe how each input affects it. Choose a reachable setting away from the starting point. Use shapes instead of a plot for a drawing: leave out `plot` and `compareAt`. A line with `arrow: true` points toward (x2, y2). A spectral line takes its wavelength in nm. Draw in 320 × 200 with expressions for coordinates, sizes and opacity. Keep them defined, legible and inside the frame at every slider value. Use `when` for special cases. Describe the drawing in alt and what changes in each item's description. The controls must change the drawing and outputs within 4096 stepped combinations. A model of formulas to play with: sliders drive outputs computed from formulas, with one output drawn across one slider's range, like money growing at a rate, where a thrown ball lands, an extra mortgage payment or a coffee cart's profit. Optional what-if `events` are 0/1 names the formulas use, off at the start; a check turns one on with an input of 1. `plot` names the slider on the x axis and the output on the y axis (default: the first of each), and `compareAt` marks one x value to compare with. A numeric check reads `output` (default: the plotted output) with the sliders at `inputs`. Fills: the formulas, the sliders with ranges and units, the outputs, any what-ifs, a short `title` for a named model (\"Projectile\") and the check question.",
   fields: formulaModelFields,
@@ -98,13 +123,8 @@ export const formulaModelTemplate = defineActivityTemplate({
     }),
   id: "formulaModel",
   needsData: (fields) => !fields.shapes,
-  value: (fields, target) =>
-    computeOutput({
-      ...fields,
-      defaultOutput: defaultOutputId(fields),
-      fixed: eventsOff(fields),
-      target,
-    }),
+  preview: true,
+  value: modelValue,
   verify: (fields) => [
     ...formulaModelIssues(fields),
     ...eventIssues(fields),

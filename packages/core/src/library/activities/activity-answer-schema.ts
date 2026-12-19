@@ -127,3 +127,12 @@ export function firstAssignments({
     pairs: Object.fromEntries(links.toReversed().map(({ from, to }) => [from, to])),
   };
 }
+
+export function submittedControls(answer: ActivityAnswer | null) {
+  if (answer?.kind !== "inputs") {
+    return null;
+  }
+
+  const inputs = Object.fromEntries(answer.inputs.map(({ name, value }) => [name, value]));
+  return Object.keys(inputs).length === answer.inputs.length ? inputs : null;
+}

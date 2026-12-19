@@ -2614,7 +2614,7 @@ msgid "{amount} left to allocate."
 msgstr "아직 {amount} 남았어요."
 
 #: src/activities/sheet/sheet-activity.tsx
-#: src/lesson/steps/practice-view.tsx
+#: src/activities/sheet/sheet-result.tsx
 msgctxt "0_RRxd"
 msgid "You’ve allocated the full amount."
 msgstr "전부 나눴어요."
@@ -2643,6 +2643,20 @@ msgstr "내 답"
 msgctxt "lZZnLn"
 msgid "In your own words"
 msgstr "내 말로 설명하기"
+
+#: src/activities/short-writing/writing-result.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "결과"
+
+#. Label on the dashed frame around the sentences of a lesson screen that give an example.
+#: src/activities/short-writing/writing-result.tsx
+#: src/lesson/_components/marked-text.tsx
+msgctxt "xrCRnH"
+msgid "Example"
+msgstr "예시"
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
@@ -3132,13 +3146,6 @@ msgctxt "ct0jk_"
 msgid "Drawing the picture…"
 msgstr "그림을 그리고 있어요…"
 
-#. Label on the dashed frame around the sentences of a lesson screen that give an example.
-#: src/lesson/_components/marked-text.tsx
-#: src/lesson/steps/practice-view.tsx
-msgctxt "xrCRnH"
-msgid "Example"
-msgstr "예시"
-
 #. Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'.
 #: src/lesson/_components/opening-map.tsx
 #: src/lesson/_components/orientation-strip.tsx
@@ -3433,13 +3440,6 @@ msgstr "다시 들어 보세요"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "답을 바꾼 다음 다시 확인해 보세요."
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/practice-view.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "결과"
 
 #. Heading of the panel that recaps the lesson, not a button.
 #: src/lesson/lesson-aside.tsx

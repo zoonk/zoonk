@@ -4,8 +4,10 @@ import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { logWarning } from "@zoonk/utils/logger";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { runMetered } from "../../entitlements/run-metered";
-import { type ActivityReadings } from "../../library/activities/activity-schemas";
-import { type ActivityContentFor } from "../../library/activities/activity-templates";
+import {
+  type ActivityContentFor,
+  type ActivityReadings,
+} from "../../library/activities/activity-templates";
 
 const FEEDBACK_TIMEOUT_MS = 12_000;
 

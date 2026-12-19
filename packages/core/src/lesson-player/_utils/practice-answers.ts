@@ -2,7 +2,7 @@ import "server-only";
 import { type LearningEvent } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
-import { writingFeedbackSchema } from "../../library/activities/activity-schemas";
+import { writingFeedbackSchema } from "../../library/activities/templates/short-writing";
 import { lessonStepAnswerSchema } from "../contract";
 
 const completion = z.strictObject({

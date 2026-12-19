@@ -2,6 +2,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { type z } from "zod";
 import {
   type ActivityStepContent,
+  type ActivityTemplate,
   type ExploreActivityContent,
   activityContentSchema,
   exploreActivitySchema,
@@ -10,7 +11,7 @@ import {
   isExploreTemplate,
   showsActivityData,
 } from "./activity-templates";
-import { type ActivityIssue, type ActivityTemplate } from "./define-activity-template";
+import { type ActivityIssue } from "./define-activity-template";
 import { sampleExpression } from "./expression/sample-expression";
 import { runnerLanguageProblem } from "./runner-languages";
 import { modelProof } from "./templates/_utils/model-proof";

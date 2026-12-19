@@ -14,6 +14,15 @@ function Comparison({ answer, content }: Pick<Props, "answer" | "content">) {
   const { readings } = readWriting(content.fields, answer);
   const rewrite = parts.some(({ original }) => original);
 
+  if (!rewrite && parts.length === 1) {
+    return (
+      <div className="flex flex-col gap-2 border-y py-3">
+        <p className="text-muted-foreground text-sm">{parts[0]?.label}</p>
+        <p className="font-medium whitespace-pre-wrap">{readings.parts[0]?.text}</p>
+      </div>
+    );
+  }
+
   return (
     <table className="w-full table-fixed text-start wrap-anywhere">
       {rewrite && (

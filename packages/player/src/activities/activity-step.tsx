@@ -198,8 +198,7 @@ function expectedInputs(content: ActivityStepProps["content"]) {
 function canvasKey(content: ActivityStepProps["content"], answer: ActivityStepProps["answer"]) {
   return answer?.kind === "revealed" &&
     content.practice &&
-    content.template !== "codeRunner" &&
-    content.template !== "sqlPlayground"
+    !activityRenderers[content.template].sandbox
     ? "solution"
     : "task";
 }
@@ -207,6 +206,16 @@ function canvasKey(content: ActivityStepProps["content"], answer: ActivityStepPr
 function renderer(content: ActivityStepProps["content"]) {
   const tool = activityRenderers[content.template];
   return content.practice ? { ...tool, badge: () => null } : tool;
+}
+
+function ActivityTitle({
+  title,
+  id,
+}: {
+  title: NonNullable<ActivityStepProps["title"]>;
+  id: string;
+}) {
+  return typeof title === "string" ? <LessonQuestion id={id}>{title}</LessonQuestion> : title(id);
 }
 
 export function ActivityStep({
@@ -262,7 +271,6 @@ export function ActivityStep({
 
   const shownAnswer = phase === "checked" ? displayedAnswer(answer, maximumFractionDigits) : answer;
 
-  // The formula chart uses the submitted number to format its label, just like feedback.
   const canvasAnswer = answerOnCanvas({ answer, content, expected, shownAnswer });
   const onCanvas = answersOnCanvas || expectedInputs(content);
 
@@ -283,7 +291,7 @@ export function ActivityStep({
         data-bar-anchor={answer?.kind === "revealed" ? "" : undefined}
       >
         {badgeKind && <ActivityBadge kind={badgeKind} over={[content.prompt]} />}
-        <LessonQuestion id={labelId}>{title}</LessonQuestion>
+        <ActivityTitle title={title} id={labelId} />
         {before}
       </div>
 

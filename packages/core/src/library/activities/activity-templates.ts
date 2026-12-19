@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { type ActivityTemplate } from "./define-activity-template";
 import { beforeAfterTemplate } from "./templates/any-subject";
 import { balanceTemplate } from "./templates/balance";
 import { combinationGridTemplate } from "./templates/combination-grid";
@@ -81,45 +80,32 @@ export const activityTemplates = [
   shortWritingTemplate,
 ] as const;
 
-export type ActivityTemplateId = (typeof activityTemplates)[number]["id"];
+export type ActivityTemplate = (typeof activityTemplates)[number];
+export type ActivityTemplateId = ActivityTemplate["id"];
 
-export const activityContentSchema = z.discriminatedUnion("template", [
-  formulaModelTemplate.content,
-  numberLineTemplate.content,
-  areaModelTemplate.content,
-  balanceTemplate.content,
-  stepSolverTemplate.content,
-  guessRevealTemplate.content,
-  geometryBoardTemplate.content,
-  unitCircleTemplate.content,
-  randomSimulationTemplate.content,
-  distributionExplorerTemplate.content,
-  chartReaderTemplate.content,
-  labeledDiagramTemplate.content,
-  processOrderTemplate.content,
-  moleculeBuilderTemplate.content,
-  combinationGridTemplate.content,
-  lineCrossingTemplate.content,
-  codeRunnerTemplate.content,
-  codeTracerTemplate.content,
-  sqlPlaygroundTemplate.content,
-  patternTesterTemplate.content,
-  patternTableTemplate.content,
-  timelineTemplate.content,
-  mapExplorerTemplate.content,
-  causeEffectChainTemplate.content,
-  sourceComparisonTemplate.content,
-  categorizeTemplate.content,
-  matchPairsTemplate.content,
-  argumentBuilderTemplate.content,
-  findErrorTemplate.content,
-  keyboardFretboardTemplate.content,
-  notationPlayerTemplate.content,
-  rhythmTapperTemplate.content,
-  beforeAfterTemplate.content,
-  sheetTemplate.content,
-  shortWritingTemplate.content,
-]);
+function nonempty<T>([first, ...rest]: T[]): [T, ...T[]] {
+  if (!first) {
+    throw new Error("An activity registry needs at least one schema");
+  }
+
+  return [first, ...rest];
+}
+
+export const activityContentSchema = z.discriminatedUnion(
+  "template",
+  nonempty(activityTemplates.map((template) => template.content)),
+);
+export const activityReadingsSchema = z
+  .discriminatedUnion(
+    "kind",
+    nonempty(
+      activityTemplates
+        .map((template) => template.readings)
+        .filter((schema) => schema !== undefined),
+    ),
+  )
+  .meta({ id: "ActivityReadings" });
+export type ActivityReadings = z.output<typeof activityReadingsSchema>;
 
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;
 

@@ -3,10 +3,11 @@ import { type DataObservation } from "@zoonk/ai/tasks/data-tables/confirmed-data
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { promptSchema, stepImageRequestSchema } from "../steps/contract/content-schemas";
+import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
 import {
+  type ActivityCheck,
   type ActivityCheckKind,
-  type ActivityReadings,
   type ActivityTolerance,
   activityCheckSchema,
   activityDataSchema,
@@ -42,10 +43,28 @@ export type ActivityFormula = {
   ranges: readonly ExpressionRange[];
 };
 
-type Exploration = { readings: ActivityReadings; valid: boolean; complete: boolean };
+type NumericCheck = Extract<ActivityCheck, { kind: "numeric" }>;
 
-type ActivityTemplateHooks<TFields> = {
-  read?: (fields: TFields, inputs: Readonly<Record<string, number>>) => Exploration | null;
+export type CheckContent<TFields> = {
+  fields: TFields;
+  check: ActivityCheck;
+  practice?: z.output<typeof practiceSchema>;
+  prompt: string;
+};
+
+type Exploration<T> = { answerText?: string; readings: T; valid: boolean; complete: boolean };
+
+type ActivityTemplateHooks<TFields, T> = {
+  controls?: {
+    exact?: boolean;
+    solution: (fields: TFields, check: NumericCheck) => { name: string; value: number }[];
+    submit: (fields: TFields, inputs: Record<string, number>, check: NumericCheck) => number | null;
+  };
+  preview?: FieldsRule<TFields>;
+  retry?: (fields: TFields, answer: ActivityAnswer) => ActivityAnswer | null;
+  verifyCheck?: (content: CheckContent<TFields>) => ActivityIssue[];
+  readAnswer?: (fields: TFields, answer: ActivityAnswer) => Exploration<T> | null;
+  read?: (fields: TFields, inputs: Readonly<Record<string, number>>) => Exploration<T> | null;
   expected?: (fields: TFields) => ActivityExpectedAnswer | null;
   formulas?: (fields: TFields) => ActivityFormula[];
   value?: (fields: TFields, target: ActivityCheckTarget) => number | null;
@@ -69,7 +88,10 @@ type DataDrawing<TFields> = {
 type ActivityTemplateDefinition<
   TId extends string,
   TFields extends z.ZodType,
-> = ActivityTemplateHooks<z.output<TFields>> & {
+  TReadings extends z.ZodObject,
+> = ActivityTemplateHooks<z.output<TFields>, z.output<TReadings>> & {
+  readings?: TReadings;
+  requiresPractice?: boolean;
   checks: readonly ActivityCheckKind[];
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];
   choicesNeedValues?: FieldsRule<z.output<TFields>>;
@@ -119,11 +141,18 @@ function buildExploreSchema<TId extends string, TFields extends z.ZodType>(
     .strict();
 }
 
-export function defineActivityTemplate<const TId extends string, TFields extends z.ZodType>(
-  definition: ActivityTemplateDefinition<TId, TFields>,
-) {
+export function defineActivityTemplate<
+  const TId extends string,
+  TFields extends z.ZodType,
+  TReadings extends z.ZodObject = never,
+>(definition: ActivityTemplateDefinition<TId, TFields, TReadings>) {
   const {
     checksFor,
+    controls,
+    preview = false,
+    retry,
+    readAnswer,
+    verifyCheck,
     choicesNeedValues = false,
     drawsData,
     expected,
@@ -159,6 +188,17 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return parsed === null || !value ? null : value(parsed, target);
     },
     content: buildContentSchema(definition.id, fields),
+    controls: controls && {
+      exact: controls.exact,
+      solution: (input: unknown, check: NumericCheck) => {
+        const parsed = parseFields(input);
+        return parsed ? controls.solution(parsed, check) : undefined;
+      },
+      submit: (input: unknown, inputs: Record<string, number>, check: NumericCheck) => {
+        const parsed = parseFields(input);
+        return parsed ? controls.submit(parsed, inputs, check) : null;
+      },
+    },
     drawData: (input: unknown, drawn: DrawnCells): DrawnFields | null => {
       const parsed = parseFields(input);
 
@@ -187,11 +227,45 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return parsed === null || !formulas ? [] : formulas(parsed);
     },
     mayShowData: needsData !== false,
-    read: (input: unknown, inputs: Readonly<Record<string, number>>): Exploration | null => {
+    preview: (input: unknown) =>
+      typeof preview === "boolean" ? preview : applyRule(preview, parseFields(input)),
+    read: (
+      input: unknown,
+      inputs: Readonly<Record<string, number>>,
+    ): Exploration<z.output<TReadings>> | null => {
       const parsed = parseFields(input);
       return parsed && read ? read(parsed, inputs) : null;
     },
+    readAnswer: (
+      input: unknown,
+      answer: ActivityAnswer,
+    ): Exploration<z.output<TReadings>> | null | undefined => {
+      if (!read && !readAnswer) {
+        return;
+      }
+
+      const parsed = parseFields(input);
+
+      if (!parsed) {
+        return null;
+      }
+
+      if (readAnswer) {
+        return readAnswer(parsed, answer);
+      }
+
+      const inputs = submittedControls(answer);
+      return read && inputs ? read(parsed, inputs) : null;
+    },
+    retry: (input: unknown, answer: ActivityAnswer) => {
+      const parsed = retry && parseFields(input);
+      return parsed && retry ? retry(parsed, answer) : null;
+    },
     showsData: (input: unknown): boolean => applyRule(needsData, parseFields(input)),
+    verifyCheck: (content: CheckContent<unknown>) => {
+      const parsed = verifyCheck && parseFields(content.fields);
+      return parsed && verifyCheck ? verifyCheck({ ...content, fields: parsed }) : [];
+    },
     verifyFields: (input: unknown): ActivityIssue[] => {
       const parsed = parseFields(input);
       return parsed === null || !verify ? [] : verify(parsed);
@@ -205,26 +279,3 @@ export function defineActivityTemplate<const TId extends string, TFields extends
 }
 
 type DrawnFields = { fields: unknown; problems: string[] };
-
-export type ActivityTemplate = {
-  allowedChecks: (fields: unknown) => readonly ActivityCheckKind[];
-  checks: readonly ActivityCheckKind[];
-  choicesNeedValues: (fields: unknown) => boolean;
-  computeExpected: (fields: unknown) => ActivityExpectedAnswer | null;
-  computeValue: (fields: unknown, target: ActivityCheckTarget) => number | null;
-  content: z.ZodType;
-  description: string;
-  /** Null when the fields don't parse or the template can't show a table. */
-  drawData: (fields: unknown, drawn: DrawnCells) => DrawnFields | null;
-  drawsData: boolean;
-  explore: z.ZodType;
-  fields: z.ZodType;
-  id: string;
-  listFormulas: (fields: unknown) => ActivityFormula[];
-  mayShowData: boolean;
-  minTolerance?: ActivityTolerance;
-  read: (fields: unknown, inputs: Readonly<Record<string, number>>) => Exploration | null;
-  showsData: (fields: unknown) => boolean;
-  verifyFields: (fields: unknown) => ActivityIssue[];
-  writtenContent: z.ZodType;
-};

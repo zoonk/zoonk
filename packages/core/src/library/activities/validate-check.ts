@@ -1,14 +1,9 @@
 import { type ActivityExpectedAnswer } from "./activity-expected-answer";
 import { type ActivityCheck } from "./activity-schemas";
-import { type ActivityStepContent } from "./activity-templates";
-import {
-  type ActivityCheckTarget,
-  type ActivityIssue,
-  type ActivityTemplate,
-} from "./define-activity-template";
+import { type ActivityStepContent, type ActivityTemplate } from "./activity-templates";
+import { type ActivityCheckTarget, type ActivityIssue } from "./define-activity-template";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
 import { answerCapacityIssues, issue } from "./templates/_utils/template-helpers";
-import { writingIssues } from "./templates/short-writing";
 
 const CHOICE_VALUE_TOLERANCE = 0.2;
 const MIN_CHOICE_GAP = 1e-9;
@@ -32,22 +27,6 @@ function numericIssues(
     new Set(check.inputs.map((input) => input.name)).size !== check.inputs.length
   ) {
     return [issue("answerMismatch", "check.inputs", "Name each control only once")];
-  }
-
-  if (
-    content.template === "sheet" &&
-    (check.tolerance.value !== 0 ||
-      check.inputs ||
-      check.output ||
-      check.answer !== template.computeValue(content.fields, checkTarget(check)))
-  ) {
-    return [
-      issue(
-        "answerMismatch",
-        "check",
-        "Use the exact missing amount with zero tolerance and no other inputs or output.",
-      ),
-    ];
   }
 
   const computed = template.computeValue(content.fields, checkTarget(check));
@@ -126,8 +105,8 @@ export function checkIssues(
 ): ActivityIssue[] {
   const { check } = content;
 
-  if (content.template === "sheet" && !content.practice) {
-    return [issue("invalidSchema", "practice", "A sheet needs its bridge and hints")];
+  if (template.requiresPractice && !content.practice) {
+    return [issue("invalidSchema", "practice", "A practice needs its bridge and hints")];
   }
 
   if (!template.allowedChecks(content.fields).includes(check.kind)) {
@@ -138,6 +117,12 @@ export function checkIssues(
         `"${template.id}" doesn't support ${check.kind} checks here`,
       ),
     ];
+  }
+
+  const issues = template.verifyCheck(content);
+
+  if (issues.length > 0) {
+    return issues;
   }
 
   if (check.kind === "numeric") {
@@ -153,7 +138,7 @@ export function checkIssues(
       return [issue("invalidSchema", "practice", "An exploration needs its bridge and hints")];
     }
 
-    return content.template === "shortWriting" ? writingIssues(content) : [];
+    return [];
   }
 
   const expected = template.computeExpected(content.fields);

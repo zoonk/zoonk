@@ -6,9 +6,13 @@ import {
   uniqueIdsSchema,
 } from "../../steps/contract/content-schemas";
 import { type ActivityAnswer } from "../activity-answer-schema";
-import { type ActivityContentFor } from "../activity-templates";
-import { defineActivityTemplate } from "../define-activity-template";
+import { type CheckContent, defineActivityTemplate } from "../define-activity-template";
 import { issue } from "./_utils/template-helpers";
+
+export const writingFeedbackSchema = z.strictObject({
+  observation: z.string().nullable(),
+  suggestion: z.string(),
+});
 
 export const WRITING_LIMIT = 240;
 const MAX_CRITERIA = 4;
@@ -79,7 +83,7 @@ export function readWriting(fields: Fields, answer: ActivityAnswer | null) {
   };
 }
 
-export function writingIssues({ fields, practice, prompt }: ActivityContentFor<"shortWriting">) {
+function writingIssues({ fields, practice, prompt }: CheckContent<Fields>) {
   const visible = [
     ...sources(fields),
     ...fields.parts.map((item) => item.label),
@@ -113,6 +117,17 @@ export const shortWritingTemplate = defineActivityTemplate({
   fields: fieldsSchema,
   id: "shortWriting",
   needsData: false,
+  preview: true,
+  readAnswer: (fields, answer) => {
+    const state = readWriting(fields, answer);
+    return { ...state, answerText: state.readings.parts.map(({ text }) => text).join("\n") };
+  },
+  readings: z.strictObject({
+    feedback: writingFeedbackSchema.optional(),
+    kind: z.literal("shortWriting"),
+    parts: z.array(z.strictObject({ id: z.string(), text: z.string() })),
+  }),
+  retry: (_, answer) => answer,
   verify: (fields) => {
     const { parts, criteria } = fields;
 
@@ -148,4 +163,5 @@ export const shortWritingTemplate = defineActivityTemplate({
 
     return [];
   },
+  verifyCheck: writingIssues,
 });

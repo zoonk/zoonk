@@ -2614,7 +2614,7 @@ msgid "{amount} left to allocate."
 msgstr "{amount} left to allocate."
 
 #: src/activities/sheet/sheet-activity.tsx
-#: src/lesson/steps/practice-view.tsx
+#: src/activities/sheet/sheet-result.tsx
 msgctxt "0_RRxd"
 msgid "You’ve allocated the full amount."
 msgstr "You’ve allocated the full amount."
@@ -2643,6 +2643,20 @@ msgstr "Your answer"
 msgctxt "lZZnLn"
 msgid "In your own words"
 msgstr "In your own words"
+
+#: src/activities/short-writing/writing-result.tsx
+#: src/lesson/lesson-aside.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "Result"
+
+#. Label on the dashed frame around the sentences of a lesson screen that give an example.
+#: src/activities/short-writing/writing-result.tsx
+#: src/lesson/_components/marked-text.tsx
+msgctxt "xrCRnH"
+msgid "Example"
+msgstr "Example"
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
@@ -3132,13 +3146,6 @@ msgctxt "ct0jk_"
 msgid "Drawing the picture…"
 msgstr "Drawing the picture…"
 
-#. Label on the dashed frame around the sentences of a lesson screen that give an example.
-#: src/lesson/_components/marked-text.tsx
-#: src/lesson/steps/practice-view.tsx
-msgctxt "xrCRnH"
-msgid "Example"
-msgstr "Example"
-
 #. Above a lesson screen: which of the lesson map's ideas the screen teaches, such as 'Idea 2 of 4'.
 #: src/lesson/_components/opening-map.tsx
 #: src/lesson/_components/orientation-strip.tsx
@@ -3433,13 +3440,6 @@ msgstr "Listen again"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Change your answer, then check it again."
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/practice-view.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "Result"
 
 #. Heading of the panel that recaps the lesson, not a button.
 #: src/lesson/lesson-aside.tsx

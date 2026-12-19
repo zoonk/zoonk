@@ -1,5 +1,6 @@
 "use client";
 
+import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { Button } from "@zoonk/ui/components/button";
 import { RotateCcwIcon } from "lucide-react";
@@ -7,6 +8,7 @@ import { useExtracted } from "next-intl";
 import { useId, useLayoutEffect } from "react";
 import { PracticeHintsContext, usePracticeHints } from "../../activities/_sandbox/practice-hints";
 import { PracticeWorkContext } from "../../activities/_utils/use-practice-state";
+import { activityRenderers } from "../../activities/activity-registry";
 import { type ActivityStepProps } from "../../activities/activity-renderer";
 import { ActivityStep } from "../../activities/activity-step";
 import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
@@ -34,9 +36,7 @@ function PracticeBridge({ content }: { content: Props["content"] }) {
         <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
       </div>
       <LessonBody>{bridge.text}</LessonBody>
-      {(content.template === "shortWriting" ||
-        content.template === "sheet" ||
-        content.template === "formulaModel") && (
+      {getActivityTemplate(content.template)?.preview(content.fields) && (
         <CanvasBoundary>
           <BrowserCanvas
             preview
@@ -53,34 +53,30 @@ function PracticeBridge({ content }: { content: Props["content"] }) {
   );
 }
 
-function Debrief({ content, stepId }: Props) {
+function Debrief({
+  content,
+  stepId,
+  feedback,
+}: Props & { feedback?: (explanation: React.ReactNode) => React.ReactNode }) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
   const { check } = content;
 
   const result = state.results[stepId];
 
-  const feedback = result?.readings?.kind === "shortWriting" && result.readings.feedback;
-
   const explanation =
     check.kind === "choice"
       ? check.options.find((option) => option.isCorrect)?.reason
       : check.explanation;
 
+  const body =
+    explanation && (!result?.checked || result.feedback !== explanation) ? (
+      <LessonBody>{explanation}</LessonBody>
+    ) : null;
+
   return (
     <>
-      {feedback && <LessonBody>{feedback.suggestion}</LessonBody>}
-      {content.template === "shortWriting" && !feedback && (
-        <div className="flex flex-col gap-1 wrap-anywhere">
-          <p className="text-muted-foreground text-sm">{t("Example")}</p>
-          {content.fields.parts.map(({ id, sample }) => (
-            <p key={id}>{sample}</p>
-          ))}
-        </div>
-      )}
-      {!feedback && explanation && (!result?.checked || result.feedback !== explanation) && (
-        <LessonBody>{explanation}</LessonBody>
-      )}
+      {feedback ? feedback(body) : body}
       {!screen.notebook && !result?.checked && (
         <Button
           className="text-muted-foreground self-start"
@@ -101,35 +97,17 @@ function PracticeTask(props: Props) {
   const { actions, screen, state } = useLessonPlayer();
   const { answer, content, stepId, phase } = props;
   const hints = usePracticeHints({ answer, content, locked: Boolean(props.isLocked), stepId });
-  const sandbox = content.template === "codeRunner" || content.template === "sqlPlayground";
+  const renderer = activityRenderers[content.template];
   const checked = phase === "checked";
+  const solution = checked && answer?.kind === "revealed";
 
-  const title = () => {
-    if (!checked) {
-      return content.prompt;
-    }
-
-    if (answer?.kind === "revealed") {
-      return t("Solution");
-    }
-
-    if (content.template === "shortWriting") {
-      const readings = state.results[stepId]?.readings;
-
-      return (readings?.kind === "shortWriting" && readings.feedback?.observation) || t("Result");
-    }
-
-    if (content.check.kind === "explore") {
-      return t("You’ve allocated the full amount.");
-    }
-
-    return content.prompt;
-  };
+  const result =
+    checked && !solution ? renderer.result(content, state.results[stepId]?.readings) : undefined;
 
   const after = checked ? (
-    <Debrief {...props} />
+    <Debrief {...props} feedback={result?.feedback} />
   ) : (
-    !sandbox && (
+    !renderer.sandbox && (
       <>
         {hints.note}
         {hints.button}
@@ -151,7 +129,7 @@ function PracticeTask(props: Props) {
         <ActivityStep
           {...props}
           isLocked={props.isLocked || state.phase === "checking"}
-          title={title()}
+          title={solution ? t("Solution") : result?.title}
           before={
             screen.notebook &&
             !checked && <LessonContext>{content.practice?.bridge.text}</LessonContext>

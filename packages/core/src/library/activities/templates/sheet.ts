@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
-import { identifierSchema } from "../activity-schemas";
+import { identifierSchema, namedValueSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { issue } from "./_utils/template-helpers";
 
@@ -137,56 +137,91 @@ function sheetIssues(fields: Fields) {
   ].filter((item) => item !== false);
 }
 
+function readSheet(fields: Fields, inputs: Readonly<Record<string, number>>) {
+  const editable = fields.rows.filter((row) => row.edit);
+
+  if (
+    editable.length !== Object.keys(inputs).length ||
+    !editable.every(
+      (row) => Object.hasOwn(inputs, row.id) && fits(row, inputs[row.id] ?? Number.NaN),
+    )
+  ) {
+    return null;
+  }
+
+  const amounts = fields.rows.map((row) => ({
+    name: row.id,
+    value: row.edit ? (inputs[row.id] ?? 0) : row.initial,
+  }));
+
+  const total = amounts.reduce((sum, item) => sum + cents(item.value), 0);
+  const byId = new Map(amounts.map((item) => [item.name, item.value]));
+
+  const derived = (fields.derived ?? []).map((line) => ({
+    label: line.label,
+    value: (cents(byId.get(line.row) ?? 0) * line.periods) / SCALE,
+  }));
+
+  return {
+    complete: total === cents(fields.total),
+    readings: {
+      amounts,
+      derived,
+      kind: "sheet" as const,
+      remainder: (cents(fields.total) - total) / SCALE,
+      total: total / SCALE,
+      unit: fields.unit,
+    },
+    valid: total <= cents(fields.total),
+  };
+}
+
+function missingAmount(fields: Fields) {
+  const editable = fields.rows.find((row) => row.edit);
+  return editable ? (remainder(fields) + cents(editable.initial)) / SCALE : null;
+}
+
 export const sheetTemplate = defineActivityTemplate({
   checks: ["explore", "numeric"],
   checksFor: (fields) =>
     fields.rows.filter((row) => row.edit).length === 1 ? ["numeric", "explore"] : ["explore"],
+  controls: {
+    exact: true,
+    solution: (fields, check) =>
+      fields.rows.filter((row) => row.edit).map((row) => ({ name: row.id, value: check.answer })),
+    submit: (fields, inputs) =>
+      readSheet(fields, inputs) ? (Object.values(inputs)[0] ?? null) : null,
+  },
   description:
     "Build a plan by adjusting amounts across rows until a total is allocated. Start below the total. Keep commitments fixed and let the learner decide where to put the remainder, with multiple editable rows for trade-offs. Give every row an initial amount and editable rows a min, max and step in edit. Use explore for any split that spends the total, numeric for one missing amount with one editable row and zero tolerance. A derived line multiplies one row by a number of periods.",
   fields: fieldsSchema,
   id: "sheet",
   needsData: false,
-  read: (fields, inputs) => {
-    const editable = fields.rows.filter((row) => row.edit);
-
-    if (
-      editable.length !== Object.keys(inputs).length ||
-      !editable.every(
-        (row) => Object.hasOwn(inputs, row.id) && fits(row, inputs[row.id] ?? Number.NaN),
-      )
-    ) {
-      return null;
-    }
-
-    const amounts = fields.rows.map((row) => ({
-      name: row.id,
-      value: row.edit ? (inputs[row.id] ?? 0) : row.initial,
-    }));
-
-    const total = amounts.reduce((sum, item) => sum + cents(item.value), 0);
-    const byId = new Map(amounts.map((item) => [item.name, item.value]));
-
-    const derived = (fields.derived ?? []).map((line) => ({
-      label: line.label,
-      value: (cents(byId.get(line.row) ?? 0) * line.periods) / SCALE,
-    }));
-
-    return {
-      complete: total === cents(fields.total),
-      readings: {
-        amounts,
-        derived,
-        kind: "sheet",
-        remainder: (cents(fields.total) - total) / SCALE,
-        total: total / SCALE,
-        unit: fields.unit,
-      },
-      valid: total <= cents(fields.total),
-    };
-  },
-  value: (fields) => {
-    const editable = fields.rows.find((row) => row.edit);
-    return editable ? (remainder(fields) + cents(editable.initial)) / SCALE : null;
-  },
+  preview: true,
+  read: readSheet,
+  readings: z.strictObject({
+    amounts: z.array(namedValueSchema),
+    derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
+    kind: z.literal("sheet"),
+    remainder: z.number(),
+    total: z.number(),
+    unit: z.string(),
+  }),
+  requiresPractice: true,
+  value: missingAmount,
   verify: sheetIssues,
+  verifyCheck: ({ fields, check }) =>
+    check.kind === "numeric" &&
+    (check.tolerance.value !== 0 ||
+      check.inputs ||
+      check.output ||
+      check.answer !== missingAmount(fields))
+      ? [
+          issue(
+            "answerMismatch",
+            "check",
+            "Use the exact missing amount with zero tolerance and no other inputs or output.",
+          ),
+        ]
+      : [],
 });

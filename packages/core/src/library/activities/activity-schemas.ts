@@ -139,30 +139,6 @@ const exploreCheckSchema = z.strictObject({
   explanation: explanationSchema,
   kind: z.literal("explore"),
 });
-export const writingFeedbackSchema = z.strictObject({
-  observation: z.string().nullable(),
-  suggestion: z.string(),
-});
-
-export const activityReadingsSchema = z
-  .discriminatedUnion("kind", [
-    z.strictObject({
-      feedback: writingFeedbackSchema.optional(),
-      kind: z.literal("shortWriting"),
-      parts: z.array(z.strictObject({ id: z.string(), text: z.string() })),
-    }),
-    z.strictObject({
-      amounts: z.array(namedValueSchema),
-      derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),
-      kind: z.literal("sheet"),
-      remainder: z.number(),
-      total: z.number(),
-      unit: z.string(),
-    }),
-  ])
-  .meta({ id: "ActivityReadings" });
-export type ActivityReadings = z.infer<typeof activityReadingsSchema>;
-
 export const activityCheckSchema = z
   .discriminatedUnion("kind", [
     choiceCheckSchema,

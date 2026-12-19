@@ -1,5 +1,6 @@
 import {
   type ActivityContentFor,
+  type ActivityReadings,
   type ActivityStepContent,
   type ActivityTemplateId,
 } from "@zoonk/core/library/activities/activity-templates";
@@ -9,12 +10,31 @@ import { type ActivityBadgeKind } from "../_components/activity-badge";
 import {
   type ActivityCheckedProps,
   type ActivityRenderer,
+  type ActivityStepProps,
   type AnyActivityCheckedProps,
   type AnyActivityRendererProps,
 } from "../activity-renderer";
 
+type Answer = ActivityStepProps["answer"];
+
+type ResultPresentation = {
+  title: (id: string) => React.ReactNode;
+  feedback?: (explanation: React.ReactNode) => React.ReactNode;
+};
+
 export type ActivityRendererEntry<TId extends ActivityTemplateId> = {
   answersOnCanvas: boolean;
+  sandbox: boolean;
+  distance: (content: ActivityStepContent, answer: Answer) => number | undefined;
+  result: (
+    content: ActivityStepContent,
+    readings?: ActivityReadings,
+  ) => ResultPresentation | undefined;
+  canvasAnswer: (
+    content: ActivityStepContent,
+    answer: Answer,
+    shownAnswer: Answer,
+  ) => Answer | undefined;
   badge: (content: ActivityStepContent) => ActivityBadgeKind | null;
   Canvas: (props: AnyActivityRendererProps) => React.ReactNode;
   Explain: (props: AnyActivityCheckedProps) => React.ReactNode;
@@ -50,12 +70,27 @@ function isTemplate<TId extends ActivityTemplateId>(
  */
 export function defineActivityRenderer<TId extends ActivityTemplateId>({
   answersOnCanvas = false,
+  sandbox = false,
+  distance,
+  result,
+  canvasAnswer,
   badge,
   explain,
   load,
   template,
 }: {
   answersOnCanvas?: boolean;
+  sandbox?: boolean;
+  distance?: (content: ActivityContentFor<TId>, answer: Answer) => number | undefined;
+  result?: (
+    content: ActivityContentFor<TId>,
+    readings?: ActivityReadings,
+  ) => ResultPresentation | undefined;
+  canvasAnswer?: (
+    content: ActivityContentFor<TId>,
+    answer: Answer,
+    shownAnswer: Answer,
+  ) => Answer | undefined;
   badge?: ActivityBadgeKind | ((content: ActivityContentFor<TId>) => ActivityBadgeKind | null);
   explain?: {
     load: () => Promise<ComponentType<ActivityCheckedProps<TId>>>;
@@ -109,9 +144,16 @@ export function defineActivityRenderer<TId extends ActivityTemplateId>({
     Explain,
     answersOnCanvas,
     badge: badgeFor,
+    canvasAnswer: (content, answer, shownAnswer) =>
+      isTemplate(content, template) ? canvasAnswer?.(content, answer, shownAnswer) : undefined,
+    distance: (content, answer) =>
+      isTemplate(content, template) ? distance?.(content, answer) : undefined,
     explains,
     load: renderer.load,
     loadExplain: () => void explainPiece?.load(),
+    result: (content, readings) =>
+      isTemplate(content, template) ? result?.(content, readings) : undefined,
+    sandbox,
     template,
   };
 }

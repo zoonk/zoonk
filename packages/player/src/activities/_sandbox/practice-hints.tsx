@@ -7,6 +7,7 @@ import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-play
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { distanceToGoal } from "../_utils/practice-controls";
+import { activityRenderers } from "../activity-registry";
 import { HintButton, HintNote } from "./hint-surface";
 import { useHintOffer } from "./use-hint-offer";
 
@@ -35,7 +36,7 @@ export function usePracticeProgress(count: number, failed: boolean) {
 }
 
 function canAsk(content: ActivityStepContent, repeating?: boolean) {
-  return !repeating && (content.template === "codeRunner" || content.template === "sqlPlayground");
+  return !repeating && activityRenderers[content.template].sandbox;
 }
 
 export function usePracticeHints({

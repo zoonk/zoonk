@@ -1,6 +1,10 @@
 import { z } from "zod";
-import { activityTemplates, getActivityTemplate, isExploreTemplate } from "./activity-templates";
-import { type ActivityTemplate } from "./define-activity-template";
+import {
+  type ActivityTemplate,
+  activityTemplates,
+  getActivityTemplate,
+  isExploreTemplate,
+} from "./activity-templates";
 
 function describeRules(template: ActivityTemplate): string {
   return [

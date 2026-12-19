@@ -1,23 +1,8 @@
-import { type ActivityAnswer } from "../../library/activities/activity-answer-schema";
-import { submittedControls } from "../../library/activities/activity-answers";
 import { getActivityExpected } from "../../library/activities/activity-expected";
-import {
-  type ActivityStepContent,
-  getActivityTemplate,
-} from "../../library/activities/activity-templates";
-import { readWriting } from "../../library/activities/templates/short-writing";
+import { getActivityTemplate } from "../../library/activities/activity-templates";
 import { type LessonStepAnswer } from "../contract";
 import { type GradedStepAnswer } from "../grade-step-answer";
 import { type PlayableTeachingStepOf } from "../playable-lesson";
-
-function readExploration(content: ActivityStepContent, answer: ActivityAnswer) {
-  if (content.template === "shortWriting") {
-    return readWriting(content.fields, answer);
-  }
-
-  const inputs = submittedControls(answer);
-  return inputs ? getActivityTemplate(content.template)?.read(content.fields, inputs) : null;
-}
 
 export function gradeExploration({
   answer,
@@ -33,17 +18,14 @@ export function gradeExploration({
     return null;
   }
 
-  const state = readExploration(content, answer.answer);
+  const state = getActivityTemplate(content.template)?.readAnswer(content.fields, answer.answer);
 
   if (!state?.valid || !state.complete) {
     return null;
   }
 
   return {
-    answerText:
-      state.readings.kind === "shortWriting"
-        ? state.readings.parts.map(({ text }) => text).join("\n")
-        : null,
+    answerText: state.answerText ?? null,
     checked: false,
     correctAnswer: null,
     expected: null,

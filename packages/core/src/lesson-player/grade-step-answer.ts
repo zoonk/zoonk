@@ -9,7 +9,7 @@ import {
 } from "../library/activities/activity-answers";
 import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
-import { type ActivityReadings } from "../library/activities/activity-schemas";
+import { type ActivityReadings } from "../library/activities/activity-templates";
 import { matchActivityCredit } from "../library/activities/match-attempts";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";

@@ -13,34 +13,7 @@ function solutionInputs(content: ActivityStepContent) {
     return;
   }
 
-  const target = new Map(check.inputs?.map(({ name, value }) => [name, value]));
-
-  if (template === "sheet") {
-    return fields.rows
-      .filter((row) => row.edit)
-      .map((row) => ({ name: row.id, value: check.answer }));
-  }
-
-  if (template === "formulaModel") {
-    return [
-      ...fields.variables.map(({ name, initial }) => ({
-        name,
-        value: target.get(name) ?? initial,
-      })),
-      ...(fields.events ?? []).map(({ name }) => ({ name, value: target.get(name) ?? 0 })),
-    ];
-  }
-
-  if (template === "unitCircle") {
-    return [{ name: "angle", value: target.get("angle") ?? fields.startAngle }];
-  }
-
-  if (template === "distributionExplorer") {
-    return [
-      { name: "from", value: fields.target.from },
-      { name: "to", value: fields.target.to },
-    ];
-  }
+  return getActivityTemplate(template)?.controls?.solution(fields, check);
 }
 
 export function getActivityExpected(content: ActivityStepContent): ActivityExpected | null {

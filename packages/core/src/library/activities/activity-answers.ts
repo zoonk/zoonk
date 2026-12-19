@@ -5,70 +5,13 @@ import {
   parseLocalizedNumber,
 } from "@zoonk/utils/localized-number";
 import { countDecimalPlaces, isRoundedAnswer } from "@zoonk/utils/rounded-answer";
-import { type ActivityAnswer } from "./activity-answer-schema";
+import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
 import { type ActivityTolerance } from "./activity-schemas";
 import { type ActivityStepContent, getActivityTemplate } from "./activity-templates";
-import { canSetInterval } from "./distribution-controls";
 import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
 import { withinTolerance } from "./templates/_utils/pattern-checks";
 import { onGrid } from "./templates/_utils/template-helpers";
-import { onAngleGrid } from "./templates/geometry";
-
-function controlValue(content: ActivityStepContent, inputs: Record<string, number>) {
-  const { fields, template, check } = content;
-
-  if (check.kind !== "numeric") {
-    return null;
-  }
-
-  const count = Object.keys(inputs).length;
-  const tool = getActivityTemplate(template);
-
-  if (!tool) {
-    return null;
-  }
-
-  if (template === "sheet") {
-    const state = tool.read(fields, inputs);
-    return state ? (Object.values(inputs)[0] ?? null) : null;
-  }
-
-  if (template === "distributionExplorer") {
-    return distributionValue(fields, inputs);
-  }
-
-  if (
-    template === "unitCircle" &&
-    (count !== 1 ||
-      inputs.angle === undefined ||
-      !onAngleGrid(
-        fields,
-        check.inputs?.find((item) => item.name === "angle")?.value ?? fields.startAngle,
-        inputs.angle,
-      ))
-  ) {
-    return null;
-  }
-
-  if (
-    template === "formulaModel" &&
-    count !== fields.variables.length + (fields.events?.length ?? 0)
-  ) {
-    return null;
-  }
-
-  return tool.computeValue(fields, { inputs, output: check.output ?? null });
-}
-
-export function submittedControls(answer: ActivityAnswer | null) {
-  if (answer?.kind !== "inputs") {
-    return null;
-  }
-
-  const inputs = Object.fromEntries(answer.inputs.map(({ name, value }) => [name, value]));
-  return Object.keys(inputs).length === answer.inputs.length ? inputs : null;
-}
 
 /** Control-driven practices submit positions, never a claimed output. */
 export function numericSubmission(
@@ -81,15 +24,11 @@ export function numericSubmission(
     return null;
   }
 
-  if (
-    content.practice &&
-    (template === "formulaModel" ||
-      template === "unitCircle" ||
-      template === "distributionExplorer" ||
-      template === "sheet")
-  ) {
+  const controls = content.practice && getActivityTemplate(template)?.controls;
+
+  if (controls) {
     const inputs = submittedControls(answer);
-    return inputs ? controlValue(content, inputs) : null;
+    return inputs ? controls.submit(fields, inputs, check) : null;
   }
 
   if (answer.kind !== "numeric") {
@@ -123,7 +62,7 @@ export function checkActivityAnswer(content: ActivityStepContent, answer: Activi
       return false;
     }
 
-    if (content.template === "sheet") {
+    if (template?.controls?.exact) {
       return value === check.answer;
     }
 
@@ -256,26 +195,4 @@ export function getCheckedAnswerDigits({
   );
 
   return candidates.find((places) => keepsGrade(places)) ?? Math.max(from, ownDigits);
-}
-
-function distributionValue(
-  fields: Extract<ActivityStepContent, { template: "distributionExplorer" }>["fields"],
-  inputs: Record<string, number>,
-) {
-  const tool = getActivityTemplate("distributionExplorer");
-  const count = Object.keys(inputs).length;
-  const { from, to } = inputs;
-
-  if (
-    count !== 2 ||
-    from === undefined ||
-    to === undefined ||
-    !canSetInterval(fields, { from, to })
-  ) {
-    return null;
-  }
-
-  return (
-    tool?.computeValue({ ...fields, target: { from, to } }, { inputs: {}, output: null }) ?? null
-  );
 }

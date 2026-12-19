@@ -1,17 +1,15 @@
 import {
   type ActivityAnswer,
   activityAnswerSchema,
-} from "@zoonk/core/library/activities/activity-answer-schema";
-import {
-  numericSubmission,
   submittedControls,
-} from "@zoonk/core/library/activities/activity-answers";
+} from "@zoonk/core/library/activities/activity-answer-schema";
+import { numericSubmission } from "@zoonk/core/library/activities/activity-answers";
 import { type getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import {
   type ActivityStepContent,
   getActivityTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
-import { readWriting } from "@zoonk/core/library/activities/templates/short-writing";
+import { activityRenderers } from "../activity-registry";
 import { type ActivityStepProps } from "../activity-renderer";
 
 export function controlAnswer(values: Record<string, number>): ActivityAnswer {
@@ -26,43 +24,27 @@ export function controlPositions(answer: ActivityAnswer | null): Record<string, 
 }
 
 export function practiceReady(content: ActivityStepContent, answer: ActivityAnswer) {
-  if (content.template === "shortWriting") {
-    const state = readWriting(content.fields, answer);
-    return state.valid && state.complete;
-  }
-
   if (answer.kind === "revealed") {
-    return true;
+    return content.check.kind !== "explore";
   }
 
-  if (content.template === "sheet") {
-    const state = getActivityTemplate(content.template)?.read(
-      content.fields,
-      controlPositions(answer),
-    );
+  const state = getActivityTemplate(content.template)?.readAnswer(content.fields, answer);
 
+  if (state !== undefined) {
     return Boolean(state?.valid && state.complete);
   }
 
-  return content.check.kind !== "numeric" || numericSubmission(content, answer) !== null;
+  return (
+    content.check.kind !== "explore" &&
+    (content.check.kind !== "numeric" || numericSubmission(content, answer) !== null)
+  );
 }
 
 export function distanceToGoal(content: ActivityStepContent, answer: ActivityAnswer | null) {
-  if (content.template === "shortWriting") {
-    return readWriting(content.fields, answer).remaining;
-  }
+  const distance = activityRenderers[content.template].distance(content, answer);
 
-  if (content.template === "sheet") {
-    const initial = Object.fromEntries(
-      content.fields.rows.filter((row) => row.edit).map((row) => [row.id, row.initial]),
-    );
-
-    const state = getActivityTemplate("sheet")?.read(content.fields, {
-      ...initial,
-      ...controlPositions(answer),
-    });
-
-    return state?.readings.kind === "sheet" ? Math.abs(state.readings.remainder) : Infinity;
+  if (distance !== undefined) {
+    return distance;
   }
 
   if (content.check.kind === "numeric") {
@@ -96,20 +78,22 @@ export function answerOnCanvas({
       : { kind: "numeric" as const, value: expected.value };
   }
 
+  const renderer = activityRenderers[content.template];
+  const custom = renderer.canvasAnswer(content, answer, shownAnswer);
+
+  if (custom !== undefined) {
+    return custom;
+  }
+
   if (
     content.practice &&
     answer?.kind === "revealed" &&
     expected?.kind === "interaction" &&
-    content.template !== "codeRunner" &&
-    content.template !== "sqlPlayground"
+    !renderer.sandbox
   ) {
-    if (content.template === "patternTester") {
-      return { kind: "pattern" as const, pattern: content.fields.solution };
-    }
-
     const solution = activityAnswerSchema.safeParse(expected.answer);
     return solution.success ? solution.data : null;
   }
 
-  return content.template === "formulaModel" ? shownAnswer : answer;
+  return answer;
 }

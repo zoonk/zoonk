@@ -1,4 +1,9 @@
-import { type ActivityTemplateId } from "@zoonk/core/library/activities/activity-templates";
+import { submittedControls } from "@zoonk/core/library/activities/activity-answer-schema";
+import {
+  type ActivityTemplateId,
+  getActivityTemplate,
+} from "@zoonk/core/library/activities/activity-templates";
+import { readWriting } from "@zoonk/core/library/activities/templates/short-writing";
 import {
   type ActivityRendererEntry,
   defineActivityRenderer,
@@ -7,6 +12,8 @@ import { languageRenderers } from "./activity-registry-languages";
 import { musicRenderers } from "./activity-registry-music";
 import { scienceRenderers } from "./activity-registry-science";
 import { societyMoneyRenderers } from "./activity-registry-society-money";
+import { sheetResult } from "./sheet/sheet-result";
+import { writingResult } from "./short-writing/writing-result";
 
 export const activityRenderers: {
   [TId in ActivityTemplateId]: ActivityRendererEntry<TId>;
@@ -62,6 +69,7 @@ export const activityRenderers: {
   codeRunner: defineActivityRenderer({
     load: () =>
       import("./code-runner/code-runner-activity").then((module) => module.CodeRunnerActivity),
+    sandbox: true,
     template: "codeRunner",
   }),
   codeTracer: defineActivityRenderer({
@@ -93,6 +101,7 @@ export const activityRenderers: {
     template: "findError",
   }),
   formulaModel: defineActivityRenderer({
+    canvasAnswer: (_, __, shown) => shown,
     load: () =>
       import("./formula-model/formula-model-activity").then(
         (module) => module.FormulaModelActivity,
@@ -142,6 +151,10 @@ export const activityRenderers: {
     template: "numberLine",
   }),
   patternTester: defineActivityRenderer({
+    canvasAnswer: ({ fields, practice }, answer) =>
+      practice && answer?.kind === "revealed"
+        ? { kind: "pattern", pattern: fields.solution }
+        : undefined,
     explain: {
       load: () =>
         import("./pattern-tester/pattern-tester-explain").then(
@@ -172,15 +185,30 @@ export const activityRenderers: {
   }),
   sheet: defineActivityRenderer({
     answersOnCanvas: true,
+    distance: ({ fields }, answer) => {
+      const initial = Object.fromEntries(
+        fields.rows.filter((row) => row.edit).map((row) => [row.id, row.initial]),
+      );
+
+      const state = getActivityTemplate("sheet")?.read(fields, {
+        ...initial,
+        ...submittedControls(answer),
+      });
+
+      return state?.readings.kind === "sheet" ? Math.abs(state.readings.remainder) : Infinity;
+    },
     load: () => import("./sheet/sheet-activity").then((module) => module.SheetActivity),
+    result: sheetResult,
     template: "sheet",
   }),
   shortWriting: defineActivityRenderer({
     answersOnCanvas: true,
+    distance: ({ fields }, answer) => readWriting(fields, answer).remaining,
     load: () =>
       import("./short-writing/short-writing-activity").then(
         (module) => module.ShortWritingActivity,
       ),
+    result: writingResult,
     template: "shortWriting",
   }),
   sqlPlayground: defineActivityRenderer({
@@ -195,6 +223,7 @@ export const activityRenderers: {
       import("./sql-playground/sql-playground-activity").then(
         (module) => module.SqlPlaygroundActivity,
       ),
+    sandbox: true,
     template: "sqlPlayground",
   }),
   stepSolver: defineActivityRenderer({

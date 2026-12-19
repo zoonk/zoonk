@@ -3,7 +3,7 @@ import { z } from "zod";
 import { answerDurationSchema, answerTimeZoneSchema } from "../learner/contract";
 import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { activityExpectedSchema } from "../library/activities/activity-expected-answer";
-import { activityReadingsSchema } from "../library/activities/activity-schemas";
+import { activityReadingsSchema } from "../library/activities/activity-templates";
 import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
 import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";

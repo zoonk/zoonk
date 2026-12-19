@@ -1,6 +1,7 @@
 "use client";
 
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
+import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { useState } from "react";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { getScreenPlace } from "./_utils/lesson-place";
@@ -50,11 +51,18 @@ export function usePracticeReplay({
     return runtime;
   }
 
-  const writing = step.content.template === "shortWriting";
+  const { content } = step;
+  const tool = getActivityTemplate(content.template);
   const previous = replay?.position === state.position ? replay.answer : state.answers[step.id];
 
   function start() {
-    setReplay({ answer: writing ? (previous ?? null) : null, position: state.position });
+    const next =
+      previous?.kind === "activity" ? tool?.retry(content.fields, previous.answer) : null;
+
+    setReplay({
+      answer: next ? { answer: next, kind: "activity" } : null,
+      position: state.position,
+    });
   }
 
   if (!replay || replay.position !== state.position) {
@@ -98,7 +106,7 @@ export function usePracticeReplay({
       const fallback = fromLocalGrade(grade);
       const { run } = state;
 
-      if (!writing || run.status !== "started") {
+      if (!grade.answerText || run.status !== "started") {
         setReplay({ ...replay, result: fallback });
         return;
       }

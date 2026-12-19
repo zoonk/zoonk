@@ -215,7 +215,7 @@ function trigValue(params: {
   return trigFunctions[params.name](radians);
 }
 
-export function onAngleGrid(fields: UnitCircleFields, target: number, angle: number) {
+function onAngleGrid(fields: UnitCircleFields, target: number, angle: number) {
   const degrees = (value: number) =>
     fields.angleUnit === "degrees" ? value : (value * HALF_TURN_DEGREES) / Math.PI;
 
@@ -224,24 +224,44 @@ export function onAngleGrid(fields: UnitCircleFields, target: number, angle: num
   return isWithinTurn(fields, angle) && isClose(ticks, Math.round(ticks));
 }
 
+function circleValue(
+  fields: UnitCircleFields,
+  target: { inputs: Readonly<Record<string, number>>; output: string | null },
+) {
+  const name = trigNames.find((item) => item === (target.output ?? fields.show[0]));
+  const angle = target.inputs.angle ?? fields.startAngle;
+
+  return name &&
+    fields.show.includes(name) &&
+    Object.keys(target.inputs).every((key) => key === "angle") &&
+    onAngleGrid(fields, angle, angle)
+    ? trigValue({ angle, fields, name })
+    : null;
+}
 export const unitCircleTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
+  controls: {
+    solution: (fields, check) => [
+      {
+        name: "angle",
+        value: check.inputs?.find((item) => item.name === "angle")?.value ?? fields.startAngle,
+      },
+    ],
+    submit: (fields, inputs, check) => {
+      const target =
+        check.inputs?.find((item) => item.name === "angle")?.value ?? fields.startAngle;
+
+      return inputs.angle !== undefined && onAngleGrid(fields, target, inputs.angle)
+        ? circleValue(fields, { inputs, output: check.output ?? null })
+        : null;
+    },
+  },
   description:
     "Turn a point around a circle of radius 1 and watch sine (height), cosine (sideways distance) and tangent draw themselves, with the wave each one traces. The learner turns once around, so angles go from 0 to 360° (or 0 to 2π). A numeric check reads `output` (sin, cos or tan, one of the values shown) at the `angle` input. Fills: the start angle, degrees or radians, which values to show, the real-world frame and the check question.",
   fields: unitCircleFields,
   id: "unitCircle",
   needsData: false,
-  value: (fields, target) => {
-    const name = trigNames.find((item) => item === (target.output ?? fields.show[0]));
-    const angle = target.inputs.angle ?? fields.startAngle;
-
-    return name &&
-      fields.show.includes(name) &&
-      Object.keys(target.inputs).every((key) => key === "angle") &&
-      onAngleGrid(fields, angle, angle)
-      ? trigValue({ angle, fields, name })
-      : null;
-  },
+  value: circleValue,
   verify: (fields) => [
     ...duplicateIssues(fields.show, "fields.show", "Value"),
     ...(isWithinTurn(fields, fields.startAngle)
