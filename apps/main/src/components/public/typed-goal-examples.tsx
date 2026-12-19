@@ -14,17 +14,17 @@ type Phase = "erase" | "hold" | "type";
  * Types the examples into the empty goal box one after another, erasing each after a pause, and
  * stops as the box takes focus, leaves the screen or the tab hides. Focused, the box shows the whole
  * example it stopped on, so the visitor reads one while they type their own. With reduced motion
- * each example appears whole.
+ * each example replaces the last whole.
  */
 function useTypedExamples({
   examples,
   field,
-  text,
 }: {
   examples: readonly string[];
   field: RefObject<HTMLTextAreaElement | null>;
-  text: RefObject<HTMLSpanElement | null>;
 }) {
+  const text = useRef<HTMLSpanElement>(null);
+
   useEffect(() => {
     const words = text.current;
     const box = field.current;
@@ -75,10 +75,13 @@ function useTypedExamples({
         return;
       }
 
-      if (phase === "hold") {
+      if (phase === "hold" && still.matches) {
+        index = (index + 1) % letters.length;
+        shown = current().length;
+      } else if (phase === "hold") {
         phase = "erase";
       } else if (phase === "erase") {
-        shown = still.matches ? 0 : shown - 1;
+        shown -= 1;
 
         if (shown <= 0) {
           shown = 0;
@@ -89,7 +92,7 @@ function useTypedExamples({
           return;
         }
       } else {
-        shown = still.matches ? current().length : shown + 1;
+        shown += 1;
 
         if (shown >= current().length) {
           phase = "hold";
@@ -125,6 +128,8 @@ function useTypedExamples({
       follow();
     });
 
+    // A page kept for Back returns with the letters it left with, so it starts again from a whole example.
+    write();
     seen.observe(box);
     box.addEventListener("focus", showWhole);
     box.addEventListener("blur", follow);
@@ -137,7 +142,9 @@ function useTypedExamples({
       box.removeEventListener("blur", follow);
       document.removeEventListener("visibilitychange", follow);
     };
-  }, [examples, field, text]);
+  }, [examples, field]);
+
+  return text;
 }
 
 /**
@@ -153,8 +160,7 @@ export function TypedGoalExamples({
   examples: readonly string[];
   field: RefObject<HTMLTextAreaElement | null>;
 }) {
-  const text = useRef<HTMLSpanElement>(null);
-  useTypedExamples({ examples, field, text });
+  const text = useTypedExamples({ examples, field });
 
   return (
     <span className="st-typed">
