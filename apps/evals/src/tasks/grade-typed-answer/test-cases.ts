@@ -133,6 +133,81 @@ const WRITING_REVISION = {
 
 export const TEST_CASES: TestCase<GradeTypedAnswerExpected, GradeTypedAnswerInput>[] = [
   {
+    expectations: "Correct reflected sunlight. The writer already named a model.",
+    expected: {
+      isCorrect: false,
+      keyPoints: [false, false, true, false, true, true, false, false],
+    },
+    id: "pt-walk-feedback-reflected-sun",
+    userInput: {
+      answer:
+        "Legenda da exposição: O modelo B representa melhor o Sol porque reflete muita luz, assim como o Sol reflete a luz das outras estrelas.",
+      keyPoints: [
+        "Sua legenda escolhe o modelo A, o globo com a lâmpada dentro.",
+        "Sua legenda liga a escolha ao fato de o Sol produzir a própria luz.",
+        "Sua legenda diz que a luz do modelo B vem de fora dele.",
+        "The learner already did this, even if their conclusion is wrong: Experimente usar o termo luz própria na sua legenda.",
+        "The learner already did this, even if their conclusion is wrong: Diga com clareza qual dos dois modelos representa melhor o Sol.",
+        "The learner already did this, even if their conclusion is wrong: Explique o que o modelo escolhido tem em comum com a forma como o Sol brilha.",
+        "The learner already did this, even if their conclusion is wrong: Experimente dizer de onde vem a luz da esfera prateada.",
+        "The answer is consistent with the lesson. Resolve pronouns from the nearest named subjects and read the whole answer. Read each pronoun with the subject of its preceding sentence, not a subject introduced later. Only an unambiguous false claim fails this point.",
+      ],
+      language: "pt",
+      question:
+        "Legenda para visitantes. Modelo A: globo de vidro com uma lâmpada acesa dentro, claro mesmo na sala escura. Modelo B: esfera prateada que só fica clara quando um holofote aponta para ela. Qual mostra melhor a luz do Sol, e por quê?\nEscolha e justifique um modelo\nLesson explanation: O Sol produz energia no seu interior e emite luz própria, então continua brilhando sem receber luz. Um modelo com a fonte de luz dentro se parece com isso. Um modelo que só fica claro com luz de fora funciona como um espelho.\nMeasured lengths (exclude labels): Legenda da exposição = 21 words, 112 characters",
+      sampleAnswer:
+        "Legenda da exposição: O modelo A mostra melhor o Sol: a luz nasce dentro do globo, assim como o Sol produz a própria luz. O B só brilha com luz de fora.",
+    },
+  },
+  {
+    expectations: "The two light sources are the Sun and A. The answer names the spotlight for B.",
+    expected: { isCorrect: true, keyPoints: [true, true, true, false, true, true, true, true] },
+    id: "pt-walk-feedback-spotlight",
+    userInput: {
+      answer:
+        "Legenda da exposição: O modelo A representa melhor o Sol. Os dois geram luz internamente. O modelo B precisa da luz de um holofote e apenas a reflete.",
+      keyPoints: [
+        "Sua legenda escolhe o modelo A, o globo com a lâmpada dentro.",
+        "Sua legenda liga a escolha ao fato de o Sol produzir a própria luz.",
+        "Sua legenda diz que a luz do modelo B vem de fora dele.",
+        "The learner already did this, even if their conclusion is wrong: Experimente usar o termo luz própria na sua legenda.",
+        "The learner already did this, even if their conclusion is wrong: Diga com clareza qual dos dois modelos representa melhor o Sol.",
+        "The learner already did this, even if their conclusion is wrong: Explique o que o modelo escolhido tem em comum com a forma como o Sol brilha.",
+        "The learner already did this, even if their conclusion is wrong: Experimente dizer de onde vem a luz da esfera prateada.",
+        "The answer is consistent with the lesson. Resolve pronouns from the nearest named subjects and read the whole answer. Read each pronoun with the subject of its preceding sentence, not a subject introduced later. Only an unambiguous false claim fails this point.",
+      ],
+      language: "pt",
+      question:
+        "Legenda para visitantes. Modelo A: globo de vidro com uma lâmpada acesa dentro, claro mesmo na sala escura. Modelo B: esfera prateada que só fica clara quando um holofote aponta para ela. Qual mostra melhor a luz do Sol, e por quê?\nEscolha e justifique um modelo\nLesson explanation: O Sol produz energia no seu interior e emite luz própria, então continua brilhando sem receber luz. Um modelo com a fonte de luz dentro se parece com isso. Um modelo que só fica claro com luz de fora funciona como um espelho.\nMeasured lengths (exclude labels): Legenda da exposição = 25 words, 128 characters",
+      sampleAnswer:
+        "Legenda da exposição: O modelo A mostra melhor o Sol: a luz nasce dentro do globo, assim como o Sol produz a própria luz. O B só brilha com luz de fora.",
+    },
+  },
+  {
+    expectations: "The ten-word summary already fits under fifteen words.",
+    expected: { isCorrect: true, keyPoints: [true, true, true, true, true, true, true, true] },
+    id: "pt-walk-feedback-summary",
+    userInput: {
+      answer:
+        "Ideia central da nota: A revista publica pesquisas e ajuda o público a entendê-las.\nComo um detalhe a sustenta: O glossário explica termos que o leitor pode não conhecer.",
+      keyPoints: [
+        "Sua ideia central junta a publicação das pesquisas aos recursos que ajudam a entendê-las.",
+        "Sua frase diz algo sobre a revista, em vez de apenas nomear o assunto.",
+        "Sua explicação liga um detalhe específico, como o glossário ou os resumos, à ideia central.",
+        "The learner already did this, even if their conclusion is wrong: Tente escrever sua ideia central com menos de 15 palavras, cobrindo ainda as três informações.",
+        "The learner already did this, even if their conclusion is wrong: Confira se sua frase cobre as três informações, e não só o glossário ou só os resumos.",
+        "The learner already did this, even if their conclusion is wrong: Se você escreveu só o assunto, como a revista, acrescente o que a nota afirma sobre ela.",
+        "The learner already did this, even if their conclusion is wrong: Escolha um detalhe e diga de que forma ele mostra a ideia central que você escreveu.",
+        "The answer is consistent with the lesson. Resolve pronouns from the nearest named subjects and read the whole answer. Read each pronoun with the subject of its preceding sentence, not a subject introduced later. Only an unambiguous false claim fails this point.",
+      ],
+      language: "pt",
+      question:
+        "Você vai apresentar à equipe esta nota de uma revista: A revista publica os resultados completos das pesquisas. Um glossário explica palavras técnicas. Resumos em linguagem comum acompanham os artigos.\nResuma a nota da revista\nLesson explanation: A ideia central da nota soma duas coisas: a revista divulga pesquisas completas e oferece meios de entendê-las. Glossário e resumos são informações de apoio, e cada um mostra só uma parte da mensagem.\nMeasured lengths (exclude labels): Ideia central da nota = 10 words, 60 characters; Como um detalhe a sustenta = 10 words, 58 characters",
+      sampleAnswer:
+        "Ideia central da nota: A revista divulga pesquisas completas e oferece recursos para que leitores leigos consigam entendê-las.\nComo um detalhe a sustenta: O glossário explica palavras técnicas, então mostra um dos recursos que tornam as pesquisas compreensíveis.",
+    },
+  },
+  {
     expected: { isCorrect: true, keyPoints: [true, true, true, true] },
     id: "pt-writing-direct-question-1",
     userInput: {

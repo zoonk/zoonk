@@ -1430,6 +1430,36 @@ describe("short writing feedback", () => {
     );
   });
 
+  it("explains a contradiction instead of asking for a choice already made", async () => {
+    const setup = await setupRun({ steps });
+    const grade = typedGrade({ feedback: "", isCorrect: false, score: 0 });
+
+    vi.mocked(gradeTypedAnswer).mockImplementationOnce(async ({ keyPoints }) => ({
+      ...grade,
+      data: {
+        ...grade.data,
+        keyPoints: keyPoints.map((text, index) => ({ met: index === 3, text })),
+      },
+    }));
+
+    await expect(
+      check({
+        answer: writtenMessage("Lee, send me the price list."),
+        attemptId: randomUUID(),
+        runId: setup.run.id,
+        stepId: stepOfKind(setup.steps, "activity").id,
+      }),
+    ).resolves.toMatchObject({
+      result: {
+        readings: { feedback: { observation: null, suggestion: content.check.explanation } },
+      },
+    });
+
+    expect(gradeTypedAnswer).toHaveBeenCalledWith(
+      expect.objectContaining({ question: expect.stringContaining("6 words") }),
+    );
+  });
+
   it("admits original work once, ignores the model’s verdict and wording, and reopens the same unscored result", async () => {
     const setup = await setupRun({ steps });
     const stepId = stepOfKind(setup.steps, "activity").id;

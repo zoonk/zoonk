@@ -200,6 +200,15 @@ describe("short writing", () => {
     });
   });
 
+  it("keeps emphasis delimiters out of the plain-text writing case", () => {
+    expect(
+      validateActivity({
+        ...shortWriting,
+        fields: { ...fields, situation: "Note: _A glossary explains terms._" },
+      }),
+    ).toMatchObject({ content: { fields: { situation: "Note: A glossary explains terms." } } });
+  });
+
   it("refuses an impossible or revealed sample and any scored check", () => {
     const sample = "Sam, could you send me the price list?";
 

@@ -1,3 +1,4 @@
+import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { z } from "zod";
 import {
   labelSchema,
@@ -12,21 +13,30 @@ import { issue } from "./_utils/template-helpers";
 export const WRITING_LIMIT = 240;
 const MAX_CRITERIA = 4;
 
+function plainText(text: string) {
+  return text
+    .split("\n")
+    .map((line) => toPlainLine(line))
+    .join("\n");
+}
+
+const writingText = optionTextSchema.overwrite(plainText);
+
 const part = z.strictObject({
   id: z.string().regex(/^[a-z][a-zA-Z0-9]{0,39}$/u),
-  label: labelSchema,
-  original: optionTextSchema.optional(),
-  sample: optionTextSchema,
+  label: labelSchema.overwrite(plainText),
+  original: writingText.optional(),
+  sample: writingText,
 });
 
 const fieldsSchema = z.strictObject({
   criteria: z
-    .array(z.strictObject({ observed: optionTextSchema, suggestion: optionTextSchema }))
+    .array(z.strictObject({ observed: writingText, suggestion: writingText }))
     .min(2)
     .max(MAX_CRITERIA),
   parts: uniqueIdsSchema(part, { max: 2, min: 1 }),
-  situation: promptSchema,
-  stretch: optionTextSchema,
+  situation: promptSchema.overwrite(plainText),
+  stretch: writingText,
 });
 
 type Fields = z.output<typeof fieldsSchema>;
