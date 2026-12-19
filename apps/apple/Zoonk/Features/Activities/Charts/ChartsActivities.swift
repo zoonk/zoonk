@@ -55,6 +55,7 @@ enum ChartsActivities {
     },
     ActivityRenderer(
       template: "patternTable",
+      expected: { .assignment($0.expected) },
       grade: { content, answer in
         (try? content.fields(as: PatternTableFields.self))?.grade(answer) ?? false
       },

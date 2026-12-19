@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let labeledDiagram = ActivityRenderer(
     template: "labeledDiagram",
-    grade: ActivityExpectedAnswer.grader(LabeledDiagramFields.self) { $0.expected },
+    expected: { $0.expected },
     explain: { (checked: ActivityChecked, fields: LabeledDiagramFields) in
       let mixUps = fields.mixUps(checked.answer?.pairs ?? [:])
       return mixUps.isEmpty ? nil : AnyView(LabeledDiagramExplain(mixUps: mixUps))

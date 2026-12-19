@@ -22,6 +22,8 @@ typeOverrides:
     LessonPlaceExample: ZoonkWire.LessonPlace.Example
     LessonPlaceGuess: ZoonkWire.LessonPlace.Guess
     LessonPlaceMissing: ZoonkWire.LessonPlace.Missing
+    PracticeDraft: ZoonkWire.PracticeDraft
+    MistakePlaceInput: ZoonkWire.JSONValue
     LessonStepAnswer: ZoonkWire.LessonAnswer
     LessonStepAnswerOutput: ZoonkWire.LessonAnswer
     # A visual of a kind this build doesn't know draws nothing instead of failing the response.
@@ -284,6 +286,7 @@ filter:
     - updateGoalFocusTest
     - updateLibraryLessonClock
     - updateLibraryLessonPlace
+    - updateMistakePracticePlace
     - updateMemoryFact
     - updateOwnLevel
     - updateSaying

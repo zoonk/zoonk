@@ -8,15 +8,27 @@ struct FormulaModelCanvas: View {
 
   @State private var axisStart: CGFloat = 0
   private let thumbRadius: CGFloat = 14
-  @ActivityState private var sliders: [String: Double]
-  @ActivityState private var events: [String: Double]
+  @ActivityState private var localSliders: [String: Double]
+  @ActivityState private var localEvents: [String: Double]
+
+  private var sliders: [String: Double] {
+    guard let values = context.answer?.positions else { return localSliders }
+    return fields.startingValues.merging(values.filter { fields.startingValues[$0.key] != nil }) {
+      $1
+    }
+  }
+
+  private var events: [String: Double] {
+    guard let values = context.answer?.positions else { return localEvents }
+    return fields.eventsOff.merging(values.filter { fields.eventsOff[$0.key] != nil }) { $1 }
+  }
 
   init(context: ActivityCanvasContext, fields: FormulaModelFields) {
     self.context = context
     self.fields = fields
     let start = fields.opening(check: context.check, phase: context.phase)
-    _sliders = ActivityState(wrappedValue: start.sliders, "sliders")
-    _events = ActivityState(wrappedValue: start.events, "events")
+    _localSliders = ActivityState(wrappedValue: start.sliders, "sliders")
+    _localEvents = ActivityState(wrappedValue: start.events, "events")
   }
 
   private var isChecked: Bool {
@@ -136,7 +148,7 @@ struct FormulaModelCanvas: View {
 
   private func chart(_ view: FormulaModelView) -> some View {
     let current = view.curve(view.now)
-    let expected = expectedPoint(view)
+    let expected = context.isPractice ? nil : expectedPoint(view)
     let domain = view.yDomain
     let change = view.change(in: domain, showsAnswer: expected != nil)
     let now = view.chartedNow
@@ -154,6 +166,13 @@ struct FormulaModelCanvas: View {
       }
 
       ForEach(current, id: \.x) { point in
+        if context.isPractice {
+          AreaMark(
+            x: .value(verbatim: "x", point.x), yStart: .value(verbatim: "y", domain.lowerBound),
+            yEnd: .value(verbatim: "y", point.y)
+          )
+          .foregroundStyle(.vizAccent.opacity(0.15))
+        }
         LineMark(
           x: .value(verbatim: "x", point.x), y: .value(verbatim: "y", point.y),
           series: .value(verbatim: "curve", "now")
@@ -325,7 +344,7 @@ struct FormulaModelCanvas: View {
               update(sliders.merging([variable.name: snapped]) { $1 }, events)
             }
           }),
-        in: variable.min...variable.max
+        in: variable.min...variable.max, step: variable.step
       ) {
         Text(verbatim: variable.label)
       }
@@ -346,8 +365,12 @@ struct FormulaModelCanvas: View {
   }
 
   private func update(_ nextSliders: [String: Double], _ nextEvents: [String: Double]) {
-    sliders = nextSliders
-    events = nextEvents
+    if context.isPractice, case .numeric = context.check {
+      context.setAnswer(.controls(nextSliders.merging(nextEvents) { $1 }))
+      return
+    }
+    localSliders = nextSliders
+    localEvents = nextEvents
 
     guard case .numeric(_, _, _, _, _, _, let output) = context.check else {
       return

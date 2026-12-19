@@ -25,7 +25,7 @@ struct DistributionExplorerFields: Decodable, Hashable, Sendable {
     }
   }
 
-  struct Interval: Decodable, Hashable, Sendable {
+  struct Interval: Codable, Hashable, Sendable {
     var from: Double
     var to: Double
   }
@@ -158,7 +158,11 @@ struct DistributionExplorerCanvas: View {
   init(context: ActivityCanvasContext, fields: DistributionExplorerFields) {
     self.context = context
     self.fields = fields
-    _handles = ActivityState(wrappedValue: fields.handles, "handles")
+    var start = context.answer?.kind == "revealed" ? fields.target : fields.handles
+    if let values = context.answer?.positions, let from = values["from"], let to = values["to"] {
+      start = .init(from: from, to: to)
+    }
+    _handles = ActivityState(wrappedValue: start, "handles")
   }
 
   private var isChecked: Bool {
@@ -362,7 +366,10 @@ struct DistributionExplorerCanvas: View {
     handles = next
 
     if case .numeric = context.check {
-      context.setAnswer(.numeric(DistributionModel.percent(fields.distribution, next)))
+      context.setAnswer(
+        context.isPractice
+          ? .controls(["from": next.from, "to": next.to])
+          : .numeric(DistributionModel.percent(fields.distribution, next)))
     }
   }
 

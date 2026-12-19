@@ -3,12 +3,14 @@ import SwiftUI
 /// The answer lives in the player's state, never in the canvas: the canvas shows `answer` and
 /// reports changes with `setAnswer`.
 struct ActivityCanvasContext {
+  var preview = false
+  var isPractice: Bool { payload["practice"] != nil }
   let template: String
   let payload: JSONValue
   /// Nil while exploring.
   let check: ActivityCheck?
   let phase: ActivityPhase
-  let answer: ActivityAnswer?
+  var answer: ActivityAnswer?
   let setAnswer: @MainActor (ActivityAnswer?) -> Void
   /// Sets a finished answer and checks it once, for a canvas whose last move ends it (a match
   /// board's last pair), so there's no Check to press.
@@ -67,6 +69,7 @@ struct ActivityRenderer: Sendable {
     badge: ActivityBadge.Rule? = nil,
     showsCheckFirst: @escaping @Sendable (ActivityStepContent) -> Bool = { _ in false },
     answersOnCanvas: Bool = false,
+    expected: (@Sendable (Fields) -> ActivityExpectedAnswer?)? = nil,
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canAnswer: @escaping @Sendable (Fields) -> Bool = { _ in true },
     explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
@@ -76,7 +79,7 @@ struct ActivityRenderer: Sendable {
     self.badge = badge
     self.showsCheckFirst = showsCheckFirst
     self.answersOnCanvas = answersOnCanvas
-    self.grade = grade
+    self.grade = grade ?? expected.map { ActivityExpectedAnswer.grader(Fields.self, expected: $0) }
     self.canAnswer = { content in
       (try? content.fields(as: Fields.self)).map(canAnswer) ?? false
     }
@@ -89,13 +92,18 @@ struct ActivityRenderer: Sendable {
     }
     self.canvas = { context in
       guard let fields = try? context.fields(as: Fields.self) else { return AnyView(EmptyView()) }
-      return AnyView(
-        VStack(alignment: .leading, spacing: 12) {
-          canvas(context, fields)
-          ActivityDataNote(data: context.data)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .activityPanel())
+      var context = context
+      if context.isPractice, context.answer?.kind == "revealed", case .interaction = context.check,
+        let solution = expected?(fields)
+      {
+        context.answer = solution.answer
+      }
+      let body = VStack(alignment: .leading, spacing: 12) {
+        canvas(context, fields)
+        ActivityDataNote(data: context.data)
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      return template == "sheet" ? AnyView(body) : AnyView(body.activityPanel())
     }
   }
 }
@@ -123,6 +131,9 @@ struct ActivityRendererRegistry: Sendable {
     guard case .activity(let content) = step.content else { return false }
     let renderer = renderer(for: content.template)
     switch content.check {
+    case .explore:
+      return content.practice == nil || content.template != "sheet"
+        || renderer?.canAnswer(content) != true
     case .interaction:
       return renderer?.canAnswer(content) != true
     case .numeric where renderer?.answersOnCanvas == true:

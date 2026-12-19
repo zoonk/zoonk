@@ -208,6 +208,7 @@ private struct CodeRunnerCanvas: View {
   let fields: CodeRunnerFields
   let language: CodeRunnerLanguage
 
+  @Environment(ActivityWork.self) private var work: ActivityWork?
   @Environment(CodeHints.self) private var hints: CodeHints?
   @Environment(\.codeRuns) private var codeRuns
   @State private var runner: CodeProgramRunner?
@@ -376,7 +377,7 @@ private struct CodeRunnerCanvas: View {
         revealed: revealed, showsSolution: showsWorkingCode,
         status: phaseLine, problem: problem)
 
-      CodeHintNote(checked: isChecked, authored: runHint?.text)
+      if !context.isPractice { CodeHintNote(checked: isChecked, authored: runHint?.text) }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -698,6 +699,7 @@ private struct CodeRunnerCanvas: View {
       if let hints { UsageAnalytics.track(.activitySelfChecked(lessonID: hints.lessonID)) }
       return
     }
+    if !isOwnInput || result.stop != .done { work?.progress(0, failed: true) }
     hints?.progress.finish(
       error: result.stop != .done,
       matches: comparable

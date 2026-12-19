@@ -46,6 +46,7 @@ public struct LessonStepResult: Hashable, Sendable {
   public var isDisputed = false
 
   public init(_ grade: LocalGrade, attemptId: String? = nil) {
+    checked = grade.unscored != true
     isCorrect = grade.isCorrect
     answerText = grade.answerText
     correctAnswer = grade.correctAnswer
@@ -116,7 +117,7 @@ public struct LessonRunAnswer: Hashable, Sendable {
 
   public var isCorrect: Bool { result.isCorrect }
   /// False for a take "I said it right" took back.
-  public var counts: Bool { !result.isDisputed }
+  public var counts: Bool { result.checked && !result.isDisputed }
 }
 
 public enum LessonRunRefusal: Hashable, Sendable, Error {

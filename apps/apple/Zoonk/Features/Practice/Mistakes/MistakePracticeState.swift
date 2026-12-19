@@ -93,7 +93,7 @@ struct MistakePracticeState: Equatable {
 
   init(entries: [MistakePracticeEntry], progress: [Components.Schemas.MistakePracticeProgress] = [])
   {
-    resumed = progress.count
+    resumed = max(0, progress.count - (entries.first?.submitted == nil ? 0 : 1))
     index = resumed
     fixed = progress.reduce(0) { $0 + $1.fixed }
     answerIds = progress.compactMap(\.answerId)
@@ -155,6 +155,7 @@ struct MistakePracticeState: Equatable {
   /// A content gap's first question waits behind its idea.
   private static func opening(_ step: MistakePracticeStep?) -> MistakePracticePhase {
     guard let step else { return .ending }
+    if step.entry.submitted != nil { return .lessonFeedback }
     if step.isFirstOfEntry, step.entry.ideasFirst, step.entry.drill.isIdeaFirst { return .idea }
     return .answering
   }

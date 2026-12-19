@@ -39,7 +39,7 @@ public struct BalanceFields: Decodable, Hashable, Sendable {
 
 /// Mirrors main's `balance-model.ts`.
 public enum BalanceModel {
-  public struct Pan: Hashable, Sendable {
+  public struct Pan: Codable, Hashable, Sendable {
     public var units: Double
     public var x: Double
 
@@ -49,7 +49,7 @@ public enum BalanceModel {
     }
   }
 
-  public struct State: Hashable, Sendable {
+  public struct State: Codable, Hashable, Sendable {
     public var left: Pan
     public var right: Pan
 

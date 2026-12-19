@@ -5,6 +5,66 @@ import XCTest
 /// On the fixtures main's player browser tests play (`@zoonk/testing/fixtures/activity-contents`),
 /// each renderer's grade must agree with core's `checkActivityAnswer`.
 final class ActivityRenderersTests: XCTestCase {
+  func testTargetGradesTheLearnersControlsAndKeepsTheGradedRetrySeparate() throws {
+    let json = """
+      {"id":"lamp","position":0,"kind":"activity","content":{
+        "practice":{"bridge":{"title":"Lamp","text":"Adjust it"},"hints":[{"text":"Look"}]},
+        "template":"formulaModel","prompt":"Get 0.5 A",
+        "fields":{"outputs":[{"formula":"6 / R","id":"current","label":"Current","unit":"A"}],
+          "variables":[{"initial":30,"label":"Resistance","max":30,"min":6,"name":"R","step":2}]},
+        "check":{"answer":0.5,"kind":"numeric","explanation":"Divide 6 by 12",
+          "inputs":[{"name":"R","value":12}],"output":"current","question":"Current?",
+          "tolerance":{"kind":"absolute","value":0}}}}
+      """
+    let step = try JSONDecoder().decode(LessonStep.self, from: Data(json.utf8))
+    let miss = LessonAnswer.activity(.controls(["R": 20]))
+    let hit = LessonAnswer.activity(.controls(["R": 12]))
+    let grade = try XCTUnwrap(LessonGrading.grade(miss, step: step))
+    XCTAssertFalse(grade.isCorrect)
+    XCTAssertEqual(LessonGrading.grade(hit, step: step)?.isCorrect, true)
+    let reveal = try XCTUnwrap(LessonGrading.grade(.activity(.solution), step: step))
+    XCTAssertFalse(LessonStepResult(reveal).checked)
+    let first = LessonRunAnswer(
+      stepId: step.id, answeredAt: .now, answer: miss, result: LessonStepResult(grade))
+    var lesson = LessonPlayerState(lessonId: "lesson", steps: [step])
+    lesson.resume(from: [first])
+    XCTAssertEqual(lesson.practiceView, .debrief)
+    lesson.continueLesson()
+    XCTAssertEqual(lesson.practiceView, .exercise)
+    lesson.select(hit, for: step.id)
+    let place = try XCTUnwrap(lesson.place())
+    XCTAssertEqual(place.round, 1)
+    var returned = LessonPlayerState(lessonId: "lesson", steps: [step])
+    returned.resume(from: [first], place: place)
+    XCTAssertEqual(returned.currentAnswer, hit)
+    XCTAssertEqual(returned.practiceView, .exercise)
+    returned.goBack()
+    XCTAssertEqual(returned.showingAttemptInView().currentAnswer, miss)
+    returned.repeatPractice(round: -1)
+    XCTAssertNil(returned.place())
+    XCTAssertNil(returned.showingAttemptInView().currentAnswer)
+  }
+
+  @MainActor
+  func testPartialSortSurvivesReopeningOnAnotherClientWithUndoAndNoAnswer() throws {
+    let state = ActivityWork(
+      template: "categorize", fields: ["state": #"{"placements":{"tea":"hot"},"history":["tea"]}"#])
+    var sorting: CategorizeSorting = try XCTUnwrap(state.value("sorting"))
+    sorting.sort("ice", into: "cold")
+    state.set(sorting, for: "sorting")
+    let draft = try XCTUnwrap(PracticeDraft(answer: nil, revision: 2, shown: 1, work: state.fields))
+    let bytes = try JSONEncoder().encode(draft)
+    XCTAssertTrue(String(decoding: bytes, as: UTF8.self).contains(#""answer":null"#))
+    let restored = try JSONDecoder().decode(PracticeDraft.self, from: bytes)
+    let other = ActivityWork(template: "categorize", fields: restored.work)
+    var resumed: CategorizeSorting = try XCTUnwrap(other.value("sorting"))
+    XCTAssertEqual(resumed.undo(), "ice")
+    XCTAssertEqual(resumed.placements, ["tea": "hot"])
+    XCTAssertNil(
+      PracticeDraft(
+        answer: nil, revision: 3, shown: 0, work: ["query": String(repeating: "é", count: 25000)]))
+  }
+
   func testReadsWrittenMathWithoutChangingCodeStyleExpressions() throws {
     let cases: [(String, [String: Double], Double)] = [
       ("5(p + 2)", ["p": 3], 25),
@@ -484,6 +544,9 @@ final class ActivityRenderersTests: XCTestCase {
       picks, ["discount": ["a"], "tax": ["a", "b"]], "a wrong first pick, then the fix")
     XCTAssertEqual(StepSolver.firstPicks(steps, picks: picks), ["discount": "a", "tax": "a"])
     XCTAssertEqual(StepSolver.picks(steps, answer: .numeric(3.6)), [:])
+    let typed = StepSolver.numeric(3.6, picks: ["discount": ["a"], "tax": ["a"]])
+    XCTAssertEqual(typed.number, 3.6)
+    XCTAssertEqual(StepSolver.currentIndex(steps, picks: StepSolver.picks(steps, answer: typed)), 1)
   }
 
   private func stepSolver() throws -> ActivityStepContent {

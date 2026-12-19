@@ -34,7 +34,7 @@ public struct CategorizeFields: Decodable, Hashable, Sendable {
 }
 
 /// Where each card is, and the cards sorted while dealing (last one last) for Undo.
-public struct CategorizeSorting: Equatable, Sendable {
+public struct CategorizeSorting: Codable, Equatable, Sendable {
   public private(set) var placements: [String: String]
   public private(set) var history: [String] = []
 

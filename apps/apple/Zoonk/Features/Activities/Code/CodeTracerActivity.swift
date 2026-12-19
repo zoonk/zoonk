@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let codeTracer = ActivityRenderer(
     template: "codeTracer", badge: .always(.stepThrough),
-    grade: ActivityExpectedAnswer.grader(CodeTracerFields.self) { .assignment($0.expectedPairs) },
+    expected: { .assignment($0.expectedPairs) },
     explain: { (checked: ActivityChecked, fields: CodeTracerFields) in
       checked.isCorrect
         ? nil

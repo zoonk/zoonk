@@ -19,6 +19,7 @@ extension ActivityRendererRegistry {
       .notationPlayer,
       .processOrder,
       .rhythmTapper,
+      .sheet,
       .sourceComparison,
       .sqlPlayground,
       .stepSolver,

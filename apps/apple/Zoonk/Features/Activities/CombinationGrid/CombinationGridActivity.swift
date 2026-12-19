@@ -3,12 +3,12 @@ import SwiftUI
 extension ActivityRenderer {
   static let combinationGrid = ActivityRenderer(
     template: "combinationGrid",
-    grade: ActivityExpectedAnswer.grader(CombinationGridFields.self) {
+    expected: {
       .grid(CombinationGrid.cells($0))
-    }
-  ) { context, fields in
-    CombinationGridCanvas(fields: fields, context: context)
-  }
+    },
+    canvas: { context, fields in
+      CombinationGridCanvas(fields: fields, context: context)
+    })
 }
 
 private struct CombinationGridCanvas: View {
@@ -29,7 +29,7 @@ private struct CombinationGridCanvas: View {
     let isReadOnly = context.phase == .explore || !CombinationGrid.isFillable(fields)
     let answered = context.answer?.cells.flatMap { $0.count == right.count ? $0 : nil }
     let fill: [String?] = isReadOnly ? right : answered ?? Array(repeating: nil, count: right.count)
-    _fill = ActivityState(wrappedValue: fill, "fill")
+    _fill = ActivityState(wrappedValue: fill, "fill", accepts: { $0.count == right.count })
     _activeCell = ActivityState(
       wrappedValue: CombinationGrid.nextEmpty(fill, after: nil), "activeCell")
   }
@@ -365,7 +365,7 @@ private struct CombinationGridCanvas: View {
   }
 
   private func pick(_ value: String) {
-    guard !isChecked, let activeCell else {
+    guard !isChecked, let activeCell, fill.indices.contains(activeCell) else {
       return
     }
 

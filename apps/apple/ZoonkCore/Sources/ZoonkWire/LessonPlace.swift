@@ -38,7 +38,14 @@ public struct LessonPlace: Codable, Hashable, Sendable {
     }
   }
 
-  package let atMap: Bool
+  public enum PracticeView: String, Codable, Sendable {
+    case bridge, exercise, debrief
+  }
+  public package(set) var view: PracticeView?
+  public package(set) var round: Int?
+  public package(set) var draft: PracticeDraft?
+
+  public let atMap: Bool
   package var examples: [Example] = []
   package var guesses: [Guess] = []
   package var missing: [Missing] = []
@@ -48,5 +55,31 @@ public struct LessonPlace: Codable, Hashable, Sendable {
   package init(atMap: Bool, stepId: String) {
     self.atMap = atMap
     self.stepId = stepId
+  }
+}
+
+public struct PracticeDraft: Codable, Hashable, Sendable {
+  public let answer: ActivityAnswer?
+  public let revision, shown: Int
+  public let work: [String: String]
+
+  public init?(answer: ActivityAnswer?, revision: Int, shown: Int, work: [String: String]) {
+    self.answer = answer
+    self.revision = revision
+    self.shown = shown
+    self.work = work
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.withoutEscapingSlashes]
+    guard revision > 0, revision <= 9_007_199_254_740_991, (0...100).contains(shown),
+      let encoded = try? encoder.encode(self), encoded.count <= 49_152
+    else { return nil }
+  }
+
+  public func encode(to encoder: Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(answer, forKey: .answer)
+    try container.encode(revision, forKey: .revision)
+    try container.encode(shown, forKey: .shown)
+    try container.encode(work, forKey: .work)
   }
 }
