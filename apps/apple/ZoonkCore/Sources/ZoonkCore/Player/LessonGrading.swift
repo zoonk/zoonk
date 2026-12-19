@@ -119,9 +119,10 @@ public enum LessonGrading {
         return nil
       }
 
-      let value = controlValue.flatMap { number in
-        content.roundedAnswer?.places.map { roundToPlaces(number, $0) }
-      } ?? raw
+      let value =
+        controlValue.flatMap { number in
+          content.roundedAnswer?.places.map { roundToPlaces(number, $0) }
+        } ?? raw
       let isCorrect =
         if controlValue != nil {
           ([tolerance] + [content.minTolerance].compactMap { $0 }).contains {

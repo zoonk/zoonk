@@ -3,12 +3,14 @@ package com.zoonk.android.feature.player.steps
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.math.formatModelOutput
+import com.zoonk.android.feature.activities.sheetRenderer
 import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import com.zoonk.api.models.ActivityRoundedAnswer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
@@ -22,6 +24,11 @@ class NumericAnswersTest {
     private fun check(activity: StepContent.Activity) = (activity.frame.check as NumericCheckValue).value
 
     private fun absolute(value: Double) = ActivityExpectedFormulaTolerance(ActivityExpectedFormulaTolerance.Kind.ABSOLUTE, value)
+
+    @Test
+    fun budgetChoicesHaveNoNumericGrade() {
+        assertNull(sheetRenderer.practice.numeric)
+    }
 
     @Test
     fun aCheckedAnswerShowsTheFewestDigitsThatKeepItsGrade() {
