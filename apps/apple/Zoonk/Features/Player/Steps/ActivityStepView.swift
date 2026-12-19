@@ -280,8 +280,7 @@ struct NumericAnswerField: View {
   }
 }
 
-/// Main's quiet "Try again" under a practice's result on the page: a small muted ghost button with
-/// its arrow, at the start edge. In a bar it's the bar's second action (`PracticeRetry.title`).
+/// On the page; in a bar, "Try again" is the bar's second action with `title`.
 struct PracticeRetry: View {
   static let title = LocalizedStringResource(
     "Try again", table: "Player",

@@ -61,9 +61,8 @@ struct BarBandView: View {
   }
 }
 
-/// Words in a bar: as tall as they are up to `cap`, scrolling past it under a fade where more waits,
-/// and never squeezed under `floor` or their own height, whichever is less. One copy of the words,
-/// so what they decide about themselves (a verdict leaving its reason to Explain) decides their height.
+/// One copy of the words, never one measured and another drawn: what they decide about themselves,
+/// such as a verdict leaving its reason to Explain, must decide their height.
 private struct ScrollsPast<Content: View>: View {
   var cap: CGFloat?
   var floor: CGFloat = 0
