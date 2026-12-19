@@ -192,8 +192,6 @@
   "onboarding_purpose_career_change_description": "7546427feaea9a40484408777d73bc7d2dc83d5284f03a5cf73f0e65b797268d",
   "onboarding_purpose_deep": "89f99e4aef25065b205aecf5077af9c6377e6464024dcd87f473845ad6e21a92",
   "onboarding_purpose_deep_description": "74b2d9e4e9aebf15ccc7725814c2c36aace63ef5936491b0be5b338b7fce1eea",
-  "onboarding_purpose_label": "6ac4c360116a93de20445ae57fd9598e5503e40ae06344caf718a31ba6a053c0",
-  "onboarding_purpose_other": "daf3d13e13a4d2d53391d22d0ddb01b897686f1bd678be9b133bb383c0a0c806",
   "onboarding_purpose_overview": "5340f74cfb1270e8d68ecd20943b6f7c0a25dbdbd50e517fde6e12763b57b7ae",
   "onboarding_purpose_overview_description": "b04033c7c44d00c09267ea6f9effc9c90b616a40d7cd0f9bfc0be8da10da23ff",
   "onboarding_purpose_refresh": "90dd33baa0e14583a2f869a57916dafd3f1e49427ace805b3f74e47c340e6885",
@@ -238,12 +236,6 @@
   "onboarding_reveal_start": "cf1d5489f55a69dd4bdb49074cd7f86fea3e95334cf0a01bd5ea86ec1101ca3c",
   "onboarding_reveal_start_here": "20cba9a08a3fc5766740dc7acc8e8792ae16714d8e11dc901de88b8df3d36449",
   "onboarding_rewrite_hint": "2af415ea69ca1cfd259146bc336d242a098feb34fa1355d824ea1660b11b6803",
-  "onboarding_role_now_placeholder": "3763786292dc1fd75d43163458014668dd878f67b6efed84b476b7a3d5d7e61c",
-  "onboarding_role_placeholder": "6d21ca39184a25826ce383dd46918e29c2ed629af13b5ed48e06041410881038",
-  "onboarding_role_tasks": "c67d7a3632c46e4c4b3602eab12b90376edfc41e4058f47a6cf37ea3dfb30f4f",
-  "onboarding_role_tasks_placeholder": "e13615dcce78b579e65f01a41415946b39a4f8b908be3faa333cc3b85cbe363d",
-  "onboarding_role_wanted_placeholder": "2405bf28fcaf151d352235c9c87481763bd13fe440a4ee3ab5e52609a8730c7a",
-  "onboarding_role_work_title": "a6add58090435895fe9f143c582c4e30338493065c1cd3cd1cedad714702b738",
   "onboarding_row_course": "78d7359ff111ffaf05389fd3093fbd4d256f6a77ea464ce9dfe86b9dec14d96f",
   "onboarding_row_cutoff_score": "0058d0d7ffd1eb5d5b2a59b0a0d5b105e714d4f47b9b0825aa7fca16ef779462",
   "onboarding_row_date_not_out_guide": "71ec1b0ec127394a869f8bb8303a56ea00c28fe5241dbca24c52c9742a9455f8",
@@ -305,9 +297,6 @@
   "onboarding_test_question_progress": "0681a4ae9cb2a39daf4152dcea487dfc687f1322dab14f0d72b6ac9c1c3504b6",
   "onboarding_to_add_material": "f718c98e736571c3db21a990dca33e3e9d46dccc3fbb097666bfc4f92ab6cd9d",
   "onboarding_try_another_goal": "dd62984eb51eba5953599d3b473d10dfdddbe982719ec376db0ceabfdff1cb06",
-  "onboarding_unclear_description": "baacb930f02845475aefe34ff1fe8493f91189f894db340408a55ea2022cdba8",
-  "onboarding_unclear_exam_description": "b5f72cbdc8cad2d142c8400bb6ec88e3542a7d42b63992cb20b99155c91ec1ed",
-  "onboarding_unclear_exam_title": "7af570bfdf43762a6c39e961f4b7736bc03404ed5b8ade35e0cde08f3a9b008e",
   "onboarding_understanding_title": "79e393f8d450a926dfa7341b48a92c0ebcfe8b18a995a5f52607115b06b5ad63",
   "onboarding_understood_free_account_title": "36f6bf89ee6e45ad775bd03c8c9cdca3095eb2953fdb906f7fd31c39e08adf57",
   "onboarding_understood_locked_line_more": "fadd44adeabfa4591b70639c14f64f5df69547a9274dac767e2b1ee85dff2f96",
@@ -327,10 +316,8 @@
   "onboarding_why_country_exam": "ebc6c2fd0d13f78d3503c589e860e7d477ab7d2797948a038b7e42bc4c115686",
   "onboarding_why_exam_choice": "82dfc22648f601b81f6bba98d3439ea362f4695196d1aa9f140aeb3d05752f96",
   "onboarding_why_level": "2ce7043dd8fadeeff3a6fa22d1dd76ab839d2c55fe77aa47b9654ea3dfb9f945",
-  "onboarding_why_purpose": "92519cf91660efebb5b9613bc90e1e67165c130970043666ee6d2336b2615178",
   "onboarding_why_reason": "96e6a0797c8a40ebbd313ae149af74f79e680e67c3c29cb36408efbc230cc5ce",
   "onboarding_you_picked": "080551822c9fff78b6e74b67707fad11bb9256470dbdf734cf01041bc2bfde0b",
-  "onboarding_your_answer": "17cb2aba66ff04830c9eda17fb6b58996b491b78e7abef66a2eabed722c5caa3",
   "onboarding_your_question": "7563094f5373d315b127feabc4d76d11af6473c9ad16772dfcad516a05f199e6",
   "onboarding_your_text": "86b1ebc425210bc039b55d1fe8bf687f253656355db7afd05f1d2a0ea1335c5f"
 }
@@ -456,9 +443,6 @@
     <string name="onboarding_declined_description">Zoonk sana ya da başkalarına zarar verebilecek şeyleri, kumar oynamayı veya hile yapmayı öğretmez. Öğrenmek istediğin başka bir şey var mı?</string>
     <string name="onboarding_try_another_goal">Yeni hedef</string>
     <string name="onboarding_learn_title">Ne öğrenmek istiyorsun?</string>
-    <string name="onboarding_unclear_description">Örneğin “seyahatimde Fransızca konuşmak” veya “ehliyet sınavını geçmek”.</string>
-    <string name="onboarding_unclear_exam_title">Hangi sınava gireceksin?</string>
-    <string name="onboarding_unclear_exam_description">Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”.</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Henüz %1$s dersleri veremiyoruz</string>
     <string name="onboarding_instrument_description">Bugün müziğin temelleriyle başlayabilirsin: nota okuma, ritim ve kulak eğitimi.</string>
@@ -576,7 +560,6 @@
     <string name="onboarding_continue">Devam et</string>
     <string name="onboarding_skip">Atla</string>
     <string name="onboarding_purpose_title">Bunu öğrenmekten ne bekliyorsun?</string>
-    <string name="onboarding_purpose_label">Bunu öğrenmekten beklentin</string>
     <string name="onboarding_purpose_overview">Genel bir fikir edinmek</string>
     <string name="onboarding_purpose_overview_description">Temel kavramlara kısaca göz atmak istiyorum</string>
     <string name="onboarding_purpose_deep">İyice anlamak</string>
@@ -586,7 +569,6 @@
     <string name="onboarding_purpose_career_change_description">Yeni bir pozisyon için gerekenleri öğrenip portfolyo hazırlamak istiyorum</string>
     <string name="onboarding_purpose_refresh">Çalıştığım konuları tekrar etmek</string>
     <string name="onboarding_purpose_refresh_description">Eski seviyeme dönmek istiyorum</string>
-    <string name="onboarding_purpose_other">Başka bir şey</string>
     <string name="onboarding_level_title">Şu an ne kadar bilgin var?</string>
     <string name="onboarding_level_label">Seviyen</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
@@ -635,13 +617,6 @@
     <string name="onboarding_reason_title">Bu dili neden öğreniyorsun?</string>
     <string name="onboarding_score_title">Kaç puan alman gerekiyor?</string>
     <string name="onboarding_score_placeholder">Örn. 7 puan, 100 puan</string>
-    <string name="onboarding_your_answer">Cevabın</string>
-    <string name="onboarding_role_work_title">İşinde neler yapıyorsun?</string>
-    <string name="onboarding_role_wanted_placeholder">Örn. veri analisti, hemşire</string>
-    <string name="onboarding_role_now_placeholder">Örn. öğretmen, öğrenci</string>
-    <string name="onboarding_role_placeholder">Örn. hemşire, öğretmen</string>
-    <string name="onboarding_role_tasks">Ne için kullanacağın</string>
-    <string name="onboarding_role_tasks_placeholder">Örn. raporlar, A/B testleri</string>
     <string name="onboarding_exam_expected">Bu tarih, ilanla kesinleşene kadar tahminidir.</string>
     <string name="onboarding_another_date">Başka bir tarih</string>
     <string name="onboarding_date_title_booked">Sınavın ne zaman?</string>
@@ -787,7 +762,6 @@
     <string name="onboarding_why_exam_choice">Her biri farklı bir sınav. Planını hazırlayabilmem için seninkini bilmem gerekiyor.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">Bu, derslerine nereden başlamam gerektiğini gösterir.</string>
-    <string name="onboarding_why_purpose">Bu, derslerinin ne kadar derinlemesine olması gerektiğini anlamama yardımcı oluyor.</string>
     <string name="onboarding_why_reason">Bu, önce hangi durumlarda pratik yapmam gerektiğini gösteriyor.</string>
     <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
     <string name="onboarding_level_offer_title">%1$s dilinin bir kısmını zaten biliyor musun?</string>
@@ -823,4 +797,5 @@
     <string name="onboarding_lesson_one_done">1. ders tamamlandı</string>
     <string name="onboarding_lesson_one_why_plan">İlk dersinden sonra neler olduğuna bakalım.</string>
     <string name="onboarding_lesson_one_why_personalize">İlerideki dersleri düzenleyebilmem için bana bildiklerini söyle.</string>
+    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
 </resources>

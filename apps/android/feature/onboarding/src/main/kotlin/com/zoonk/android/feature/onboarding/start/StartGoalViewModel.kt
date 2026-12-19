@@ -34,6 +34,7 @@ import com.zoonk.android.feature.onboarding.sendAttempt
 import com.zoonk.android.feature.onboarding.startError
 import com.zoonk.api.models.Buddy
 import com.zoonk.api.models.BuddyInput
+import com.zoonk.api.models.GoalClarificationAnswer
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.MaterialQuestionAnswer
 import com.zoonk.api.models.OnboardingFirstLesson
@@ -72,9 +73,11 @@ sealed interface StartScreen {
         val words: String = goal,
     ) : StartScreen
 
+    /** [turn]: an earlier question the learner went back to, by its place among the draft's answers. */
     @Serializable
     data class Draft(
         val id: String,
+        val turn: Int? = null,
     ) : StartScreen
 }
 
@@ -641,6 +644,74 @@ class StartGoalViewModel(
     }
 
     fun backToEntry(words: String) = showEntry(words)
+
+    /** An answer on its way: its question stays, busy, until the next reading comes back. */
+    var isAnswering by mutableStateOf(false)
+        private set
+
+    /**
+     * Main's `clarify`: an earlier answer kept as it was moves on to the question after it; any other answer is read with
+     * the goal's words and the answers before it, as a new draft.
+     */
+    fun clarify(
+        draft: PathOnboardingDraft,
+        answer: String,
+        language: String,
+    ) {
+        val screen = flow.screen as? StartScreen.Draft ?: return
+        if (isAnswering || isCreating || screen.id != draft.id.toString()) return
+        val turn = screen.turn
+        val turns = draft.clarifications.orEmpty()
+        creationFailure.clear()
+        if (turn != null && turns.getOrNull(turn)?.answer == answer) {
+            update { it.copy(screen = screen.copy(turn = (turn + 1).takeIf { next -> next < turns.size })) }
+            return
+        }
+        isAnswering = true
+        val asked = visit.number
+        val sentBy = sessionKey
+        val attempt = AnalyticsEvent.GoalTyped(hasAttachment = false)
+        val answering = GoalClarificationAnswer(answer, draft.id, turn?.toLong())
+        viewModelScope.launch {
+            val outcome = store.sendAttempt(attempt, analytics, draft.prompt, language, answering = answering)
+            isAnswering = false
+            if (asked != visit.number || flow.screen != screen || (sentBy != null && sessionKey != sentBy)) {
+                if (outcome is WriteOutcome.Done) store.forgetSent(outcome.value.id.toString())
+                return@launch
+            }
+            when (outcome) {
+                is WriteOutcome.Done -> {
+                    store.forgetSent(screen.id)
+                    update { it.copy(waitStartedAt = attempt.submittedAt, attemptId = attempt.attemptId) }
+                    showDraft(outcome.value, submittedMaterial = false)
+                }
+
+                WriteOutcome.Obsolete -> {}
+
+                else -> {
+                    creationFailure.send(asked, outcome.startError())
+                }
+            }
+        }
+    }
+
+    /** Main's start bar: Back reopens the question answered before this one, with its answer, then the learner's words. */
+    fun backFrom(draft: PathOnboardingDraft) {
+        val screen = flow.screen as? StartScreen.Draft
+        val history =
+            draft.clarifications
+                .orEmpty()
+                .takeIf { draft.goalId == null && draft.status == PathOnboardingDraft.Status.UNDERSTOOD }
+                .orEmpty()
+        val previous = screen?.turn ?: history.size
+        if (screen != null && previous > 0 && previous <= history.size) {
+            creationFailure.clear()
+            editCard(false)
+            update { it.copy(screen = screen.copy(turn = previous - 1)) }
+        } else {
+            editDraft(draft)
+        }
+    }
 
     fun editDraft(draft: PathOnboardingDraft) {
         restoreDraftMaterial(draft)

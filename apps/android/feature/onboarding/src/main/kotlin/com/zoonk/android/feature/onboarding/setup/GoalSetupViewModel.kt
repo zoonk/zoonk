@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.onboarding.setup
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
@@ -37,12 +36,9 @@ import kotlinx.serialization.json.contentOrNull
 internal val QUESTION_SCREENS =
     setOf(
         PathOnboardingStep.CONTENT_COUNTRY,
-        PathOnboardingStep.PURPOSE,
-        PathOnboardingStep.ROLE,
         PathOnboardingStep.REASON,
         PathOnboardingStep.TARGET,
         PathOnboardingStep.TARGET_DATE,
-        PathOnboardingStep.FOLLOW_UPS,
         PathOnboardingStep.EXAM_CHOICE,
         PathOnboardingStep.LEVEL,
         PathOnboardingStep.BUDDY,
@@ -61,27 +57,14 @@ internal data class SetupProgress(
  * screen keeps its place, and the screen it was opened from is still ahead. A question an answer adds gets its dash
  * then.
  */
-internal fun setupProgress(
-    flow: SetupFlow,
-    followUpCount: Int,
-    followUpIndex: Int,
-): SetupProgress? {
+internal fun setupProgress(flow: SetupFlow): SetupProgress? {
     val steps = flow.stepsAhead
     val current = flow.current?.takeIf(::countsAsQuestion) ?: return null
     val ahead = steps.filter(::countsAsQuestion)
     val behind = flow.history.filter { countsAsQuestion(it) && (it == current || it !in ahead) }
     val order = (behind + current + ahead).map { if (it.profileQuestion != null) PathOnboardingStep.WORK else it }.distinct()
     val index = order.indexOf(if (current.profileQuestion != null) PathOnboardingStep.WORK else current)
-    val followUps = order.indexOf(PathOnboardingStep.FOLLOW_UPS)
-    if (followUps < 0 || followUpCount < 2) return SetupProgress(index, order.size)
-    val extra = followUpCount - 1
-    val offset =
-        when {
-            index < followUps -> 0
-            index == followUps -> followUpIndex
-            else -> extra
-        }
-    return SetupProgress(index + offset, order.size + extra)
+    return SetupProgress(index, order.size)
 }
 
 internal enum class SetupExit { Back, FinishLater, CloseTest }
@@ -405,29 +388,9 @@ internal class GoalSetupViewModel(
         if (flow.queue.answers.isEmpty()) leaving?.let { readyToLeave.send(visit.number, it) }
     }
 
-    var followUpIndex by mutableIntStateOf(0)
-        private set
-
-    fun nextFollowUp() {
-        if (!answerPending && flow.current == PathOnboardingStep.FOLLOW_UPS) followUpIndex++
-    }
-
     fun back() {
         if (answerPending) return
-        if (flow.current == PathOnboardingStep.FOLLOW_UPS && followUpIndex > 0) {
-            followUpIndex--
-            return
-        }
         val previous = flow.goingBack() ?: return
-        if (previous.current == PathOnboardingStep.FOLLOW_UPS) {
-            val view = (store.onboarding(goalId, tailor).state.value as? LoadState.Loaded)?.value
-            followUpIndex =
-                view
-                    ?.followUps
-                    .orEmpty()
-                    .lastIndex
-                    .coerceAtLeast(0)
-        }
         exitRequested.clear()
         clearFailure()
         update(previous)
@@ -471,7 +434,6 @@ internal class GoalSetupViewModel(
     private fun clearFailure() = failure.clear()
 
     private fun update(next: SetupFlow) {
-        if (next.current != PathOnboardingStep.FOLLOW_UPS) followUpIndex = 0
         flow = next
         saved = next
     }
