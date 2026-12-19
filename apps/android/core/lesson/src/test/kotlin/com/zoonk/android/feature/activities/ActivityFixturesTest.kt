@@ -24,7 +24,7 @@ class ActivityFixturesTest {
             assertNotNull("$name: incorrect answer", encodeWithKnownEnums(ActivityAnswer.serializer(), missed))
         }
         val activityKinds = ActivityFixtures.names.mapTo(mutableSetOf()) { it.substringBefore('.') }
-        assertEquals(34, activityKinds.size)
+        assertEquals(35, activityKinds.size)
 
         for (name in ActivityFixtures.exploreNames) {
             val explanation = ActivityFixtures.exploreStep(name).content as? StepContent.Explanation
