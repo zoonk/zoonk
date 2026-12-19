@@ -2,7 +2,7 @@ import { CatalogAsideBlock } from "@/components/catalog/catalog-aside";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { HERO_CLASS, HERO_LEAD_CLASS } from "@/components/public/landing-styles";
 import { NotFoundMessage } from "@/components/public/not-found-message";
-import { PublicHeroSkeleton, PublicPage } from "@/components/public/public-page";
+import { PublicPage } from "@/components/public/public-page";
 import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { Link, redirect } from "@/i18n/navigation";
@@ -23,6 +23,7 @@ import { UsersIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
+import { PlanLinkHeroSkeleton } from "./plan-link-skeleton";
 import { PlanLinkStartBar } from "./plan-link-start-bar";
 import { PlanLinkTracker } from "./plan-link-tracker";
 import { SharedPlanAtLimit } from "./shared-plan-at-limit";
@@ -212,7 +213,7 @@ export default function PlanLinkPage({ params }: Props) {
       hideStart
       rootClassName="max-sm:pb-[calc(--spacing(15)+1px+max(--spacing(4),env(safe-area-inset-bottom)))]"
     >
-      <Suspense fallback={<PublicHeroSkeleton />}>
+      <Suspense fallback={<PlanLinkHeroSkeleton />}>
         {params.then(({ lang, planId }) => (
           <PlanLinkBody lang={lang} planId={planId} />
         ))}

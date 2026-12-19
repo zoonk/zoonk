@@ -45,7 +45,12 @@ async function loadChallenge(planItemId: string) {
 
 async function ChallengeContent({ params, searchParams }: Props) {
   const [{ lang, planItemId }, query] = await Promise.all([params, searchParams]);
-  const result = await loadChallenge(planItemId);
+
+  const [result, skip, profile] = await Promise.all([
+    loadChallenge(planItemId),
+    readStopSkip((stop) => stop.planItemId === planItemId),
+    getLearningProfile(),
+  ]);
 
   if (result.status === "unauthorized") {
     return <AuthGateScreen next={{ pathname: `/challenge/${planItemId}`, query }} />;
@@ -67,11 +72,6 @@ async function ChallengeContent({ params, searchParams }: Props) {
       locale: lang,
     });
   }
-
-  const [skip, profile] = await Promise.all([
-    readStopSkip((stop) => stop.planItemId === planItemId),
-    getLearningProfile(),
-  ]);
 
   return (
     <MainLearnProvider>

@@ -1,9 +1,10 @@
 import { AuthGateScreen } from "@/components/auth-gate";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { ReadyLessons } from "@/components/learn/ready-lessons";
+import { type QuestionTutorViewer } from "@/components/learn/use-question-tutor";
 import { StoryHostView } from "@/components/session/story-host-view";
 import { redirect } from "@/i18n/navigation";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
+import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
 import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
@@ -63,17 +64,35 @@ async function leaveToToday() {
   return null;
 }
 
-/** A link that names only the block finds its session in what the goal has next. */
-function findNamedBlock({ next, search }: { next: GoalNext | null; search: Search }) {
+/**
+ * The block the address names, read beside what's next: the lesson player and Today name its
+ * session too. A link that names only the block finds its session in what the goal has next.
+ */
+async function readNamedBlock({
+  next,
+  search,
+}: {
+  next: Promise<GoalNext | null>;
+  search: Search;
+}) {
   const blockId = readSessionBlockParam(search[SESSION_BLOCK_PARAM]);
+
+  if (!blockId) {
+    return null;
+  }
 
   const sessionId =
     readSessionBlockParam(search[STUDY_SESSION_PARAM]) ??
-    (next && blockId
-      ? getNextStops(next).find((stop) => stop.blockId === blockId)?.sessionId
-      : null);
+    (await next.then((goalNext) =>
+      goalNext ? getNextStops(goalNext).find((stop) => stop.blockId === blockId)?.sessionId : null,
+    ));
 
-  return blockId && sessionId ? { blockId, sessionId } : null;
+  if (!sessionId) {
+    return null;
+  }
+
+  const ids = { blockId, sessionId };
+  return { block: await getStudyBlock(ids), ids };
 }
 
 async function loadLessonFacts({
@@ -117,11 +136,13 @@ async function loadLessonFacts({
 
 /** Up next on its own, or after the story of the task the address names. */
 async function NextView({
+  buddy,
   finished,
   goalId,
   next,
   search,
 }: {
+  buddy: LearnerBuddy;
   /** The finished task the address names: its story is read back before what's next. */
   finished: NamedBlock | null;
   goalId: string;
@@ -137,12 +158,11 @@ async function NextView({
     return leaveToToday();
   }
 
-  const [{ facts, readyLessons }, told, buddy] = await Promise.all([
+  const [{ facts, readyLessons }, told] = await Promise.all([
     loadLessonFacts({ goalId, search, stop }),
     finished
       ? getStudyTimeZone().then((timeZone) => getStudyBlockStory({ ...finished, timeZone }))
       : null,
-    getLearnerBuddy(),
   ]);
 
   const { generation } = search;
@@ -168,18 +188,20 @@ async function NextView({
   );
 }
 
-async function BlockView({
+function BlockView({
   detail,
   goalId,
   next,
   search,
   sessionId,
+  tutor,
 }: {
   detail: StudyBlockDetail;
   goalId: string;
   next: GoalNext | null;
   search: Search;
   sessionId: string;
+  tutor: QuestionTutorViewer;
 }) {
   const { block } = detail;
 
@@ -208,7 +230,7 @@ async function BlockView({
           offer={stop?.canSkip ? { goalId, stop } : null}
           sessionId={sessionId}
           stop={stop}
-          tutor={await getQuestionTutorViewer()}
+          tutor={tutor}
         />
       </DrawnMath>
     </SessionMain>
@@ -225,10 +247,11 @@ function isPlayedHere({ block }: StudyBlockDetail): boolean {
 }
 
 async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
-  const [session, search, activeGoalId] = await Promise.all([
+  const [session, search, activeGoalId, timeZone] = await Promise.all([
     getSession(),
     searchParams,
     getActiveGoalId(),
+    getStudyTimeZone(),
   ]);
 
   if (!session) {
@@ -242,10 +265,18 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
     return null;
   }
 
-  const result = await getGoalNext({ goalId, timeZone: await getStudyTimeZone() });
-  const next = result.status === "ready" ? result.next : null;
-  const named = findNamedBlock({ next, search });
-  const block = named ? await getStudyBlock(named) : null;
+  const nextRead = getGoalNext({ goalId, timeZone }).then((result) =>
+    result.status === "ready" ? result.next : null,
+  );
+
+  // Every screen but a map's review draws the buddy, so its reads start beside the block's.
+  const [next, named, tutor] = await Promise.all([
+    nextRead,
+    readNamedBlock({ next: nextRead, search }),
+    getQuestionTutorViewer(),
+  ]);
+
+  const block = named?.block ?? null;
 
   if (named && block?.status === "ready" && isPlayedHere(block.detail)) {
     return (
@@ -254,7 +285,8 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
         goalId={goalId}
         next={next}
         search={search}
-        sessionId={named.sessionId}
+        sessionId={named.ids.sessionId}
+        tutor={tutor}
       />
     );
   }
@@ -264,7 +296,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   if (!next || (next.status !== "study" && !next.datedMock)) {
     return storyId ? (
       <SessionMain>
-        <SessionNextClient buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />
+        <SessionNextClient buddy={tutor.buddy} goalId={goalId} storyId={storyId} />
       </SessionMain>
     ) : (
       leaveToToday()
@@ -274,7 +306,13 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   const finished = block?.status === "ready" && block.detail.block.status === "completed";
 
   return (
-    <NextView finished={finished ? named : null} goalId={goalId} next={next} search={search} />
+    <NextView
+      buddy={tutor.buddy}
+      finished={finished && named ? named.ids : null}
+      goalId={goalId}
+      next={next}
+      search={search}
+    />
   );
 }
 
