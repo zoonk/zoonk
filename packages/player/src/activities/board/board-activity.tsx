@@ -2,6 +2,7 @@
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { getActivityTemplate } from "@zoonk/core/library/activities/activity-templates";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted, useFormatter } from "next-intl";
 import { useRef } from "react";
 import { flushSync } from "react-dom";
@@ -13,7 +14,7 @@ import { ActivityStepper } from "../_components/activity-stepper";
 import { controlAnswer, controlPositions } from "../_utils/practice-controls";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { type Card, Cards, Columns } from "./board-columns";
+import { type Card, Cards, Columns, useBoardFit } from "./board-columns";
 
 type Props = ActivityRendererProps<"board">;
 type Fields = Props["content"]["fields"];
@@ -86,7 +87,7 @@ function PlacementBoard({
   return (
     <div ref={board} className="flex flex-col gap-3 wrap-anywhere" aria-live="polite">
       <ActivityCanvas className="bg-transparent p-0 tabular-nums" labelId={labelId}>
-        <Columns groups={groups} />
+        <Columns groups={groups} labels={fields.cards.map((card) => card.label)} marked />
         {selected && picked !== null && pairs[picked] && (
           <p className="text-muted-foreground text-sm">{selected.state}</p>
         )}
@@ -117,19 +118,28 @@ function Result({ fields, runs }: { fields: Simulation; runs: Reading["runs"] })
   const t = useExtracted();
   const format = useFormatter();
 
+  const titles = runs.map(({ limit }) =>
+    limit === fields.cards.length
+      ? t("No limit")
+      : t("Limit of {count}", { count: format.number(limit) }),
+  );
+
+  const { ref, stacked } = useBoardFit({
+    columns: 2,
+    gap: 0.75,
+    headings: titles,
+    labels: fields.cards.map((card) => card.label),
+  });
+
   return (
-    <div className="@container border-t pt-3 text-sm">
-      <dl className="grid grid-cols-2 gap-3 @max-[13em]:grid-cols-1 @max-[13em]:gap-4">
-        {runs.map(({ limit, done }) => (
+    <div className="border-t pt-3 text-sm" ref={ref}>
+      <dl className={cn("grid gap-3", stacked ? "grid-cols-1 gap-4" : "grid-cols-2")}>
+        {runs.map(({ limit, done }, index) => (
           <div key={limit} className="flex flex-col gap-2">
-            <dt className="text-muted-foreground text-sm wrap-anywhere">
-              {limit === fields.cards.length
-                ? t("No limit")
-                : t("Limit of {count}", { count: format.number(limit) })}
-            </dt>
+            <dt className="text-muted-foreground text-sm wrap-anywhere">{titles[index]}</dt>
             <dd className="flex flex-col gap-3">
               <BigQuantity>{format.number(done.length)}</BigQuantity>
-              <Cards cards={fields.cards.filter((_, index) => done.includes(index))} />
+              <Cards cards={fields.cards.filter((_, cardIndex) => done.includes(cardIndex))} />
             </dd>
           </div>
         ))}
@@ -172,7 +182,11 @@ function RunColumns({
           })}
         </p>
       )}
-      <Columns groups={groups} height={`calc(${cards.length} * 3rem - 0.5rem)`} />
+      <Columns
+        groups={groups}
+        height={`calc(${cards.length} * 3rem - 0.5rem)`}
+        labels={cards.map((card) => card.label)}
+      />
     </div>
   );
 }

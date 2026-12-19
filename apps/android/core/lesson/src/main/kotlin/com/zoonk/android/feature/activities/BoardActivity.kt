@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -170,25 +172,30 @@ private fun RunBoard(
     val unlimited = stringResource(R.string.player_board_unlimited)
     if (props.isChecked) {
         val runs = listOfNotNull(run.previous, run.limit)
-        val outcome: @Composable (Long, Modifier) -> Unit = { limit, modifier ->
-            val finished = fields.progress(fields.days, limit)
+        val titles = runs.map { if (it == fields.cards.size.toLong()) unlimited else stringResource(R.string.player_board_limit, it) }
+        val outcome: @Composable (Int, Modifier) -> Unit = { index, modifier ->
+            val finished = fields.progress(fields.days, runs[index])
             val done = finished.indices.filter { finished[it] == 1.0 }
             Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val title =
-                    if (limit == fields.cards.size.toLong()) unlimited else stringResource(R.string.player_board_limit, limit)
-                Text(title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Text(titles[index], color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Text(formatNumber(done.size.toDouble(), locale), style = MaterialTheme.typography.displaySmall)
                 Cards(fields, done, finished)
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             HorizontalDivider()
-            FitColumns(count = 2, gap = 12.dp) { stacked ->
+            FitColumns(
+                count = 2,
+                gap = 12.dp,
+                labels = fields.cards.map { it.label },
+                headings = titles,
+                cardInset = CARD_INSET,
+            ) { stacked ->
                 if (stacked) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { runs.forEach { outcome(it, Modifier) } }
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { runs.indices.forEach { outcome(it, Modifier) } }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        runs.forEach { outcome(it, Modifier.weight(1f)) }
+                        runs.indices.forEach { outcome(it, Modifier.weight(1f)) }
                         if (run.previous == null) Spacer(Modifier.weight(1f))
                     }
                 }
@@ -208,7 +215,7 @@ private fun RunBoard(
             val style = MaterialTheme.typography.bodyMedium
             val muted = MaterialTheme.colorScheme.onSurfaceVariant
             if (!props.preview) Text(stringResource(R.string.player_board_day, run.day, fields.days), color = muted, style = style)
-            Columns(groups, (fields.cards.size * 48 - 8).dp) { jobs -> Cards(fields, jobs, progress) }
+            Columns(groups, fields.cards.map { it.label }, (fields.cards.size * 48 - 8).dp) { jobs -> Cards(fields, jobs, progress) }
         }
         if (!props.preview) {
             val change = { props.onAnswerChange(run.switch(fields).answer()) }
@@ -283,7 +290,7 @@ private fun PlacementBoard(
         }
     }
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Columns(groups, move = place, cards = cards)
+        Columns(groups, fields.cards.map { it.label }, move = place, marked = true, cards = cards)
         if (current != null && "$current" in pairs) {
             Text(
                 fields.cards[current].state,
@@ -313,15 +320,25 @@ private fun PlacementBoard(
 @Composable
 private fun Columns(
     groups: List<Pair<String, List<Int>>>,
+    labels: List<String>,
     height: Dp? = null,
     move: ((Int) -> Unit)? = null,
+    marked: Boolean = false,
     cards: @Composable (List<Int>) -> Unit,
 ) {
     val heading: @Composable (Int, Modifier) -> Unit = { index, modifier ->
         val (label, jobs) = groups[index]
         ColumnHeading(label, jobs.size, modifier, padded = height == null, move = move?.let { { it(index) } })
     }
-    FitColumns(count = groups.size, gap = 8.dp) { stacked ->
+    FitColumns(
+        count = groups.size,
+        gap = 8.dp,
+        labels = labels,
+        headings = groups.map { it.first },
+        cardInset = if (marked) CARD_INSET + MARK else CARD_INSET,
+        headingInset = if (height == null) CARD_INSET else 0.dp,
+        countText = formatNumber(labels.size.toDouble(), currentLocale()),
+    ) { stacked ->
         if (stacked) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 groups.forEachIndexed { index, (_, jobs) ->
@@ -346,20 +363,39 @@ private fun Columns(
     }
 }
 
-/** A column narrower than about 6em of its cards' text breaks their words, so the columns stack below that. */
+private val CARD_INSET = 16.dp
+private val MARK = 20.dp
+private val COUNT_GAP = 4.dp
+private val SPACES = Regex("\\s+")
+
+/** Columns sit side by side only while the board's widest word fits one, at the learner's text size. */
 @Composable
 private fun FitColumns(
     count: Int,
     gap: Dp,
+    labels: List<String>,
+    headings: List<String>,
+    cardInset: Dp,
+    headingInset: Dp = 0.dp,
+    countText: String? = null,
     content: @Composable (stacked: Boolean) -> Unit,
 ) {
-    BoxWithConstraints {
-        val em =
-            with(LocalDensity.current) {
-                MaterialTheme.typography.bodyMedium.fontSize
-                    .toDp()
+    val style = MaterialTheme.typography.bodyMedium
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val widest =
+        remember(labels, headings, countText, style, density) {
+            fun width(text: String) = measurer.measure(text, style, softWrap = false, maxLines = 1).size.width
+
+            fun widestOf(texts: List<String>) = texts.flatMap { it.split(SPACES) }.filter { it.isNotEmpty() }.maxOfOrNull(::width) ?: 0
+            with(density) {
+                val reserved = countText?.let { width(it).toDp() + COUNT_GAP } ?: 0.dp
+                widestOf(labels).toDp() to widestOf(headings).toDp() + reserved
             }
-        content((maxWidth - gap * (count - 1)) / count < em * 6)
+        }
+    BoxWithConstraints {
+        val column = (maxWidth - gap * (count - 1)) / count
+        content(widest.first > column - cardInset || widest.second > column - headingInset)
     }
 }
 
