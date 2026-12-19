@@ -3,13 +3,13 @@
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
-import { LessonSummaryIdeas } from "../_components/lesson-summary-ideas";
 import { MainActionSlot, usePlacedSound } from "../_components/main-action-slot";
 import { checksEachPair } from "../_components/match-board-state";
 import {
   QuestionActions,
   QuestionDontKnow,
   QuestionMainAction,
+  QuestionSecondAction,
 } from "../_components/question-actions";
 import { VerdictBarSave } from "../_components/verdict-bar";
 import {
@@ -26,15 +26,15 @@ import {
 } from "../session/question-block/question-feedback";
 import { type SpokenDispute, type SpokenTakeRequests } from "../speech/spoken-dispute";
 import { BankPracticeQuestion } from "./bank-practice-question";
-import { DrillAnswerNotes, hasDrillAnswerNotes } from "./drill/drill-answer-notes";
 import { DrillIdeas, DrillLessonLink, DrillNote, DrillStartButton } from "./drill/drill-intro";
-import { type Drill, type LessonHref, isIdeaFirst, offersNotSure } from "./drill/drill-types";
+import { type LessonHref, isIdeaFirst, offersNotSure } from "./drill/drill-types";
 import {
   type MistakePracticeFeedback,
   type PracticeAnswer,
   type PracticeStep as Step,
   getPracticeAnswer,
 } from "./mistake-practice-state";
+import { getNotes } from "./practice-notes";
 import { type useMistakePractice } from "./use-mistake-practice";
 
 type Run = ReturnType<typeof useMistakePractice>;
@@ -114,7 +114,14 @@ export function PracticeStepActions({
 
   const answering =
     phase.kind !== "feedback" &&
+    !run.practiceRetry &&
     offersNotSure({ drill: step.entry.drill, question: step.question, step: step.lesson?.step });
+
+  const canRetry =
+    phase.kind === "feedback" &&
+    phase.feedback.answerId &&
+    step.lesson?.step.kind === "activity" &&
+    step.lesson.step.content.practice;
 
   const sender = phase.kind === "checking" ? phase.sender : null;
   const checking = sender !== null;
@@ -135,10 +142,16 @@ export function PracticeStepActions({
     <QuestionActions
       ask={ask}
       secondary={
-        answering && (
-          <QuestionDontKnow busy={sender === "notSure"} disabled={checking} onPress={run.notSure}>
-            {step.entry.drill.kind === "noGuessing" && t("I’m not sure")}
-          </QuestionDontKnow>
+        canRetry ? (
+          <QuestionSecondAction onClick={() => run.select(null)}>
+            {t("Try again")}
+          </QuestionSecondAction>
+        ) : (
+          answering && (
+            <QuestionDontKnow busy={sender === "notSure"} disabled={checking} onPress={run.notSure}>
+              {step.entry.drill.kind === "noGuessing" && t("I’m not sure")}
+            </QuestionDontKnow>
+          )
         )
       }
     >
@@ -156,63 +169,9 @@ type Graded = Extract<Run["state"]["phase"], { kind: "feedback" }>;
 const EXPLAIN_MAIN_ACTION_ID = "practice-explain-main-action";
 
 function getVerdictEnd({ feedback }: Graded): React.ReactNode {
-  return feedback.fixedMistakeIds.length > 0 ? <VerdictBarSave save="fixed" /> : null;
-}
-
-function hasNotebookNote({ feedback }: Graded): boolean {
-  return feedback.fixedMistakeIds.length > 1 || feedback.requiresLaterDay;
-}
-
-/** What the mark can't say: how many entries one answer fixed, or why a right answer fixed none yet. */
-function NotebookNote({ feedback }: { feedback: NonNullable<MistakePracticeFeedback> }) {
-  const t = useExtracted();
-  const count = feedback.fixedMistakeIds.length;
-
-  if (count > 1) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        {t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", { count })}
-      </p>
-    );
-  }
-
-  if (feedback.requiresLaterDay) {
-    return (
-      <p className="text-muted-foreground text-sm">
-        {t({
-          description:
-            "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.",
-          message: "This question comes back another day to make sure.",
-        })}
-      </p>
-    );
-  }
-
-  return null;
-}
-
-/** What the notebook adds to Explain; null when it has nothing, so Explain isn't offered for it. */
-function getNotes({ drill, graded }: { drill: Drill; graded: Graded }): React.ReactNode {
-  const answer = { drill, notSure: "dontKnow" in graded.answer, trap: graded.feedback.trap };
-
-  const lesson = isIdeaFirst(drill) ? drill.lesson : null;
-
-  if (!lesson && !hasDrillAnswerNotes(answer) && !hasNotebookNote(graded)) {
-    return null;
-  }
-
-  return (
-    <>
-      <DrillAnswerNotes {...answer} />
-      <NotebookNote feedback={graded.feedback} />
-      {lesson && (
-        <section>
-          <h3 className="text-sm font-medium">{lesson.title}</h3>
-          <LessonSummaryIdeas ideas={lesson.ideas} />
-        </section>
-      )}
-    </>
-  );
+  return feedback.lessonResult?.isCorrect !== false && feedback.fixedMistakeIds.length > 0 ? (
+    <VerdictBarSave save="fixed" />
+  ) : null;
 }
 
 function ExplainBar({ ask, run }: { ask: React.ReactNode; run: Run }) {
@@ -282,7 +241,7 @@ function ReplayQuestion({
     answer: getPracticeAnswer(run.state),
     disabled: phase.kind === "checking",
     dispute: graded?.dispute ?? null,
-    draft: step.entry.draft,
+    draft: run.practiceRetry ? undefined : step.entry.draft,
     explainBar: <ExplainBar ask={ask} run={run} />,
     lesson: step.lesson,
     notes: graded && getNotes({ drill: step.entry.drill, graded }),
@@ -295,7 +254,7 @@ function ReplayQuestion({
     onRecord: run.record,
     recordIssue: run.recordIssue,
     result: graded?.feedback.lessonResult ?? null,
-    savePlace: run.savePlace,
+    savePlace: run.practiceRetry ? undefined : run.savePlace,
     spoken: graded?.spoken,
     spokenTakes: run.spokenTakes,
     verdictEnd: graded && getVerdictEnd(graded),
@@ -333,7 +292,17 @@ export function PracticeStepView({
         <DrillNote drill={drill} lessonHref={lessonHref} />
       )}
 
-      <ReplayQuestion ask={ask} run={run} step={step} renderLesson={renderLesson} />
+      <ReplayQuestion
+        key={
+          step.lesson?.step.kind === "activity" && step.lesson.step.content.practice && graded
+            ? "result"
+            : "task"
+        }
+        ask={ask}
+        run={run}
+        step={step}
+        renderLesson={renderLesson}
+      />
 
       {question && (
         <BankPracticeQuestion question={question} run={run} trueFalseLabels={trueFalseLabels} />

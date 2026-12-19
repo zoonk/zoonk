@@ -110,7 +110,8 @@ struct MistakeLessonQuestionView: View {
     return BarBand(tone: tone, arrives: true, dispute: dispute) {
       LessonBarVerdict(
         shown: shown, language: nil,
-        save: grade?.fixedMistakeIds.isEmpty == false ? .fixed : nil, dispute: dispute,
+        save: grade?.fixedMistakeIds.isEmpty == false && grade?.lessonResult?.isCorrect != false
+          ? .fixed : nil, dispute: dispute,
         explain: explains(shown) ? { isExplaining = true } : nil)
     }
   }
@@ -259,7 +260,19 @@ struct MistakeLessonQuestionView: View {
 
   private var actionRow: some View {
     PracticeActionRow {
-      if grade == nil, replay.step.practice != nil {
+      if grade?.answerId != nil, case .activity(let content) = replay.step.content,
+        content.practice != nil
+      {
+        PracticeRetry {
+          isExplaining = false
+          state.repeatPractice(round: (state.rounds[replay.step.id] ?? 0) + 1)
+          work = ActivityWork(template: content.template, fields: [:])
+          grade = nil
+          attemptId = UUID().uuidString.lowercased()
+          sentDuration = nil
+          failures = 0
+        }
+      } else if grade == nil, replay.step.practice != nil {
         PracticeHintAction(state: state, next: { state.nextHint() }) {
           state.usedHint(on: replay.step.id)
           state.select(.activity(.solution), for: replay.step.id)
@@ -337,6 +350,7 @@ struct MistakeLessonQuestionView: View {
         if busy { checking() } else if grade == nil { failed() }
       }
     )
+    .id(state.rounds[replay.step.id])
     .environment(\.isLanguageLesson, replay.targetLanguage != nil)
   }
 
@@ -380,7 +394,8 @@ struct MistakeLessonQuestionView: View {
           token: identity.bearerToken, mistakeId: entry.mistakeId, stepId: replay.step.id,
           answer: answer, durationMs: sentDuration ?? 0,
           attemptId: attemptId, run: run,
-          usedHelp: state.helped.contains(replay.step.id) ? true : nil)
+          usedHelp: state.helped.contains(replay.step.id) ? true : nil,
+          practiceRetry: state.practicingAgain ? true : nil)
       })
     {
     case .done(let result):

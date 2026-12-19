@@ -83,17 +83,10 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     return loaded;
   }
 
-  const { answer, step, attemptId, saved } = loaded;
+  const { answer, step, attemptId, isRecorded, saved } = loaded;
 
-  const isRecorded =
-    !saved &&
-    (await findClosingAnswer({
-      attemptId,
-      lessonId: row.lessonId,
-      stepId: row.id,
-      until: run.startedAt,
-      userId,
-    })) === null;
+  const { retryRound } = input;
+  const retry = retryRound !== undefined;
 
   const graded = await gradeRunAnswer({
     answer,
@@ -113,9 +106,10 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
 
   const ready = graded.status === "ready" ? graded.grade : null;
 
-  const excused = saved
-    ? null
-    : await excuseFixedAnswer({ run, screen: row, verdict: ready?.verdict ?? null });
+  const excused =
+    saved || retry
+      ? null
+      : await excuseFixedAnswer({ run, screen: row, verdict: ready?.verdict ?? null });
 
   if (excused || !ready) {
     return excused
@@ -137,11 +131,12 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     };
   }
 
-  if (isRecorded && !verdict.checked && step.kind === "activity") {
+  if (retry || (isRecorded && !verdict.checked && step.kind === "activity")) {
     return recordCompletion({
       answer: ready.answer,
       attemptId,
       receivedAt,
+      retryRound,
       row,
       run,
       userId,
@@ -178,16 +173,25 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
   // it leaves the lesson's held takes to the run still open.
   const completed = practiceAnswers([run]).find((item) => item.id === attemptId);
 
+  if (
+    completed &&
+    (completed.stepId !== stepId || Boolean(completed.retryOf) !== (input.retryRound !== undefined))
+  ) {
+    return { status: "invalid" as const };
+  }
+
   if (run.endedAt && !saved && !completed) {
     return { status: "runEnded" as const };
   }
 
-  await countLessonTakesMovedPast({
-    lessonId: row.lessonId,
-    receivedAt,
-    replayed: saved !== null || Boolean(completed),
-    userId,
-  });
+  if (input.retryRound === undefined) {
+    await countLessonTakesMovedPast({
+      lessonId: row.lessonId,
+      receivedAt,
+      replayed: saved !== null || Boolean(completed),
+      userId,
+    });
+  }
 
   const loaded = await loadStepToCheck({ row, saved });
 
@@ -196,6 +200,13 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
   }
 
   const { step } = loaded;
+
+  if (
+    input.retryRound !== undefined &&
+    (step.kind !== "activity" || !step.content.practice || saved)
+  ) {
+    return { status: "invalid" as const };
+  }
 
   const answer = await resolveMeasuredOutput({
     answer:
@@ -210,5 +221,16 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
     return { status: "invalid" as const };
   }
 
-  return { answer, attemptId, saved, step };
+  const isRecorded =
+    input.retryRound === undefined &&
+    !saved &&
+    (await findClosingAnswer({
+      attemptId,
+      lessonId: row.lessonId,
+      stepId: row.id,
+      until: run.startedAt,
+      userId,
+    })) === null;
+
+  return { answer, attemptId, isRecorded, saved, step };
 }

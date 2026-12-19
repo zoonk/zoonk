@@ -28861,6 +28861,12 @@
             "maximum": 9007199254740991,
             "description": "Milliseconds from showing the question to the answer; anything over an hour counts as an hour"
           },
+          "retryRound": {
+            "description": "A voluntary retry of a submitted practice. Zero identifies the initial exercise and one the end-of-lesson exercise. Only the displayed work changes.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1
+          },
           "runId": {
             "type": "string",
             "format": "uuid",
@@ -47343,8 +47349,13 @@
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
             "description": "Before the run's `startedAt` for an answer from an earlier sitting"
           },
-          "isCorrect": {
+          "counted": {
+            "description": "Whether the original submission was graded, when a voluntary practice retry replaces the displayed work.",
             "type": "boolean"
+          },
+          "isCorrect": {
+            "type": "boolean",
+            "description": "The original verdict for scoring, independent of a voluntary retry."
           },
           "result": {
             "$ref": "#/components/schemas/LessonRunAnswerResult"
@@ -47483,7 +47494,7 @@
           "answerText"
         ],
         "additionalProperties": false,
-        "description": "The saved answer's result, built again from what was saved, so a resumed run needs no new check. Its `isCorrect` and `score` are the saved verdict. `savedMistake` is false, and a typed answer has no model feedback, key points or corrections, since those aren't saved"
+        "description": "The saved answer's result, built again from what was saved, so a resumed run needs no new check. After a voluntary practice retry, this describes the latest work. The enclosing answer keeps its original grade. `savedMistake` is false, and a typed answer has no model feedback, key points or corrections, since those aren't saved"
       },
       "LessonTutorSuggestion": {
         "type": "object",
@@ -69878,6 +69889,10 @@
                 "$ref": "#/components/schemas/MistakePracticeAnswerInputStepAnswerDontKnow"
               }
             ]
+          },
+          "practiceRetry": {
+            "description": "Replace the work on this round's open practice result without recording another answer.",
+            "type": "boolean"
           },
           "stepId": {
             "type": "string",

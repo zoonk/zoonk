@@ -160,39 +160,103 @@ export async function restoreRunAnswers({
   takes,
   userId,
 }: {
-  attempts: readonly ProgressAttempt[];
+  attempts: readonly (ProgressAttempt & { id?: string })[];
   completions?: ReturnType<typeof practiceAnswers>;
   lesson: RestoringLesson | null;
   takes: readonly LessonTake[];
   userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
+  const retries = new Map(
+    completions.filter((item) => item.retryOf).map((item) => [item.retryOf, item]),
+  );
+
+  async function retried(
+    id: string | undefined,
+    original: Pick<LibraryLessonRun["answers"][number], "answeredAt" | "isCorrect" | "stepId">,
+    counted: boolean,
+  ) {
+    const retry = retries.get(id);
+    const step = retry && lesson?.steps.find((item) => item.id === original.stepId);
+
+    if (!retry || !lesson || step?.kind !== "activity" || !step.content.practice) {
+      return null;
+    }
+
+    const answer = inReaderScript(retry.answer, {
+      language: lesson.targetLanguage,
+      learnerText,
+      script: lesson.readingScript,
+    });
+
+    const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
+
+    return (
+      verdict && {
+        ...original,
+        answer,
+        counted,
+        result: {
+          ...toCheckResult({ savedMistake: false, verdict }),
+          answerText: verdict.answerText,
+        },
+      }
+    );
+  }
+
   const [answers, unscored] = await Promise.all([
-    Promise.all(attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId }))),
     Promise.all(
-      completions.map(async ({ answer, answeredAt, stepId }) => {
-        const step = lesson?.steps.find((item) => item.id === stepId);
+      attempts.map(
+        async (attempt) =>
+          (await retried(
+            attempt.id,
+            {
+              answeredAt: attempt.answeredAt.toISOString(),
+              isCorrect: attempt.isCorrect,
+              stepId: attempt.stepId,
+            },
+            true,
+          )) ?? restoreRunAnswer({ attempt, lesson, userId }),
+      ),
+    ),
+    Promise.all(
+      completions
+        .filter((item) => !item.retryOf)
+        .map(async ({ answer, answeredAt, id, stepId }) => {
+          const latest = await retried(id, { answeredAt, isCorrect: false, stepId }, false);
 
-        if (step?.kind !== "activity" || !lesson) {
-          return null;
-        }
+          if (latest) {
+            return latest;
+          }
 
-        const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
+          const step = lesson?.steps.find((item) => item.id === stepId);
 
-        if (!verdict || verdict.checked) {
-          return null;
-        }
+          if (step?.kind !== "activity" || !lesson) {
+            return null;
+          }
 
-        return {
-          answer,
-          answeredAt,
-          isCorrect: false,
-          result: {
-            ...toCheckResult({ savedMistake: false, verdict }),
-            answerText: verdict.answerText,
-          },
-          stepId,
-        };
-      }),
+          const verdict = await gradeLessonAnswer({
+            answer,
+            lesson,
+            step,
+            useModel: false,
+            userId,
+          });
+
+          if (!verdict || verdict.checked) {
+            return null;
+          }
+
+          return {
+            answer,
+            answeredAt,
+            isCorrect: false,
+            result: {
+              ...toCheckResult({ savedMistake: false, verdict }),
+              answerText: verdict.answerText,
+            },
+            stepId,
+          };
+        }),
     ),
   ]);
 

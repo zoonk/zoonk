@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.activities
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.zoonk.android.feature.activities.code.pattern
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.api.encodeWithKnownEnums
@@ -13,18 +12,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ActivityFixturesTest {
-    @Test
-    fun tryingAgainAcceptsTheSameAnswersAsTheOriginalActivity() {
-        for (name in ActivityFixtures.names) {
-            val task = ActivityFixtures.step(name).content as StepContent.Activity
-            val expected = ActivityFixtures.expected(name)
-            val right = requireNotNull(ActivityFixtures.rightAnswer(name))
-            val miss = requireNotNull(ActivityFixtures.missed(name))
-            assertTrue("$name: right", task.replay(right, expected, right.pattern).isCorrect)
-            assertTrue("$name: miss", !task.replay(miss, expected, right.pattern).isCorrect)
-        }
-    }
-
     @Test
     fun everyBundledActivityAndAnswerCanBePlayed() {
         for (name in ActivityFixtures.names) {

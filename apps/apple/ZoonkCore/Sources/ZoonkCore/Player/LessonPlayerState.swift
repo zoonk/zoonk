@@ -190,6 +190,20 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     stepStartedAt = .now
   }
 
+  public mutating func replacePracticeResult(
+    _ answer: LessonAnswer, result: LessonStepResult, round: Int
+  ) {
+    guard let step = currentStep, step.practice != nil, phase == .feedback else { return }
+    let id = step.id
+    if firstAttempts[id] != nil, isEarlierCopy(position) {
+      firstAttempts[id] = Attempt(answer: answer, result: result, round: round)
+    } else {
+      rounds[id] = round
+      answers[id] = answer
+      results[id] = result
+    }
+  }
+
   public mutating func nextHint() {
     guard let step = currentStep, let practice = step.practice, practiceView == .exercise,
       phase == .playing, revealed[step.id, default: 0] < practice.hints.count

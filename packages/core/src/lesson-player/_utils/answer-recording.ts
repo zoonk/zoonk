@@ -31,7 +31,7 @@ export async function findClosingAnswer({
   userId: string;
 }): Promise<string | null> {
   const runs = await loadProgressRuns({ client, lessonId, until, userId });
-  const completion = practiceAnswers(runs).find((item) => item.stepId === stepId);
+  const completion = practiceAnswers(runs).find((item) => !item.retryOf && item.stepId === stepId);
 
   if (completion) {
     return completion.id;
@@ -107,12 +107,55 @@ export async function finishPractice(
   `;
 }
 
+async function retryTarget(
+  tx: TransactionClient,
+  {
+    lessonId,
+    run,
+    stepId,
+    userId,
+    round,
+  }: {
+    lessonId: string;
+    run: Pick<LearningEvent, "startedAt">;
+    stepId: string;
+    userId: string;
+    round: number;
+  },
+) {
+  const runs = await loadProgressRuns({ client: tx, lessonId, until: run.startedAt, userId });
+  const since = runs[0]?.startedAt;
+
+  if (!since) {
+    return null;
+  }
+
+  const answers = practiceAnswers(runs).filter((item) => item.stepId === stepId);
+
+  const attempts = await tx.attempt.findMany({
+    orderBy: [{ answeredAt: "asc" }, { id: "asc" }],
+    select: { id: true },
+    take: 2,
+    where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+  });
+
+  const original = [...attempts, ...answers.filter((item) => !item.retryOf)][round];
+
+  if (!original) {
+    return null;
+  }
+
+  return { id: original.id, previous: answers.findLast((item) => item.retryOf === original.id) };
+}
+
 export async function savePracticeAnswer({
   lessonId,
   run,
   submission,
+  retryRound,
   userId,
 }: {
+  retryRound?: number;
   lessonId: string;
   run: Pick<LearningEvent, "id" | "startedAt">;
   submission: PracticeAnswer;
@@ -123,19 +166,33 @@ export async function savePracticeAnswer({
       return unchanged("runEnded");
     }
 
-    const closing = await findClosingAnswer({
-      client: tx,
-      lessonId,
-      stepId: submission.stepId,
-      until: run.startedAt,
-      userId,
-    });
+    const scope = { lessonId, stepId: submission.stepId, userId };
+    let retryOf: string | undefined;
 
-    if (closing) {
-      return unchanged("closed");
+    if (retryRound === undefined) {
+      const closing = await findClosingAnswer({ ...scope, client: tx, until: run.startedAt });
+
+      if (closing) {
+        return unchanged("closed");
+      }
+
+      await finishPractice(tx, { ...scope, run });
+    } else {
+      const target = await retryTarget(tx, { ...scope, round: retryRound, run });
+
+      if (!target || target.id === submission.id) {
+        return unchanged("invalid");
+      }
+
+      if (
+        target.previous &&
+        (target.previous.id === submission.id || target.previous.answeredAt > submission.answeredAt)
+      ) {
+        return unchanged("closed");
+      }
+
+      retryOf = target.id;
     }
-
-    await finishPractice(tx, { lessonId, run, stepId: submission.stepId, userId });
 
     const current = await tx.learningEvent.findUniqueOrThrow({
       select: { contentIds: true },
@@ -144,9 +201,14 @@ export async function savePracticeAnswer({
 
     const ids = isJsonObject(current.contentIds) ? current.contentIds : {};
 
+    const kept = practiceAnswers([current]).filter((item) => !retryOf || item.retryOf !== retryOf);
+
     await tx.learningEvent.update({
       data: {
-        contentIds: { ...ids, practiceAnswers: [...practiceAnswers([current]), submission] },
+        contentIds: {
+          ...ids,
+          practiceAnswers: [...kept, retryOf ? { ...submission, retryOf } : submission],
+        },
       },
       where: { id: run.id },
     });

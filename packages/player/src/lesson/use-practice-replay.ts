@@ -1,26 +1,26 @@
 "use client";
 
-import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { useState } from "react";
 import { practiceReady } from "../activities/_utils/practice-controls";
 import { getScreenPlace } from "./_utils/lesson-place";
-import { fromLocalGrade } from "./_utils/lesson-results";
 import { omitKeys } from "./_utils/records";
 import { type LessonPlayerActions } from "./lesson-player-context";
 import { type LessonScreen, getLessonScreen } from "./lesson-player-screen";
 import { type LessonPlayerState } from "./lesson-player-state";
-import { type LessonPlayerAnswer, type LessonStepResult } from "./lesson-player-types";
+import { type LessonPlayerAnswer } from "./lesson-player-types";
+import { type CheckContext } from "./use-step-grading";
 
 type Replay = {
   shown?: number;
   answer: LessonPlayerAnswer | null;
-  result?: LessonStepResult;
+  checking?: boolean;
+  failed?: boolean;
   position: number;
 };
 
 export function usePracticeReplay({
   runtime,
-  language,
+  submitRetry,
 }: {
   runtime: {
     state: LessonPlayerState;
@@ -28,7 +28,7 @@ export function usePracticeReplay({
     screen: LessonScreen;
     actions: LessonPlayerActions;
   };
-  language: string;
+  submitRetry: (check: CheckContext) => Promise<boolean>;
 }) {
   const [replay, setReplay] = useState<Replay | null>(null);
   const { screen, actions, state } = runtime;
@@ -50,13 +50,14 @@ export function usePracticeReplay({
     return { ...runtime, actions: { ...actions, tryAgain: start } };
   }
 
-  const { answer, result } = replay;
+  const { answer, checking } = replay;
 
   const attempt: LessonPlayerState = {
     ...state,
     answers: answer ? { ...state.answers, [step.id]: answer } : omitKeys(state.answers, [step.id]),
-    phase: result ? "feedback" : "playing",
-    results: result ? { ...state.results, [step.id]: result } : omitKeys(state.results, [step.id]),
+    checkFailed: Boolean(replay.failed),
+    phase: checking ? "checking" : "playing",
+    results: omitKeys(state.results, [step.id]),
     revealed: { ...state.revealed, [step.id]: replay.shown ?? 0 },
     reviewing: true,
   };
@@ -67,24 +68,33 @@ export function usePracticeReplay({
   const local: LessonPlayerActions = {
     ...actions,
     check: () => {
-      if (result || answer?.kind !== "activity" || !practiceReady(step.content, answer.answer)) {
+      if (checking || answer?.kind !== "activity" || !practiceReady(step.content, answer.answer)) {
         return;
       }
 
-      const grade = gradeStepAnswer({ answer, language, step });
+      const pending = { ...replay, checking: true, failed: false };
+      setReplay(pending);
 
-      if (grade) {
-        setReplay({ ...replay, result: fromLocalGrade(grade) });
+      void submitRetry({ answer, step })
+        .catch(() => false)
+        .then((saved) => {
+          setReplay((current) => {
+            if (current !== pending) {
+              return current;
+            }
+
+            return saved ? null : { ...replay, failed: true };
+          });
+        });
+    },
+    goBack: () => {
+      if (!checking) {
+        setReplay(null);
       }
     },
-    continue: () => {
-      setReplay(null);
-      actions.continue();
-    },
-    goBack: () => setReplay(null),
     hintShown: (_, count) => setReplay({ ...replay, shown: count }),
     selectAnswer: (_, value) => {
-      if (!result) {
+      if (!checking) {
         setReplay({ ...replay, answer: value });
       }
     },
@@ -96,7 +106,7 @@ export function usePracticeReplay({
     actions: local,
     screen: {
       ...next,
-      canGoBack: true,
+      canGoBack: !checking,
       hyperdriveStreak: null,
       practicingAgain: true,
       progress: screen.progress,

@@ -1211,34 +1211,6 @@ final class LessonPlayerStore {
       return
     }
 
-    if state.practicingAgain {
-      var grader = gradeActivity
-      if case .activity(let content) = step.content, content.template == "patternTester",
-        let fields = try? content.fields(as: PatternTesterFields.self),
-        case .activity(let submission) = answer,
-        let pattern = try? submission.decode(as: PatternTesterAnswer.self).pattern
-      {
-        let passed: Bool
-        switch fields {
-        case .formula(let formula):
-          passed = PatternFormula.test(pattern, formula: formula).allSatisfy(\.passes)
-        case .regex(let regex):
-          let preview = PatternRegexPreview()
-          defer { preview.close() }
-          let results = await preview.test(pattern, regex: regex).results
-          guard self.state?.rounds[step.id] == state.rounds[step.id],
-            self.state?.currentAnswer == answer
-          else { return }
-          passed =
-            results.map { ($0.shouldMatch + $0.shouldNotMatch).allSatisfy(\.passes) } ?? false
-        }
-        grader = { _, _ in passed }
-      }
-      if let grade = LessonGrading.grade(answer, step: step, gradeActivity: grader) {
-        self.state?.showReplayResult(step.id, result: LessonStepResult(grade))
-      }
-      return
-    }
     act()
     writeExampleLinesOnce()
     let durationMs = Int(Date.now.timeIntervalSince(state.stepStartedAt) * 1000)
@@ -1253,7 +1225,9 @@ final class LessonPlayerStore {
       UsageAnalytics.track(.hookAnswered(lessonID: state.lessonId))
     }
 
-    if let grade = LessonGrading.grade(answer, step: step, gradeActivity: gradeActivity) {
+    if !state.practicingAgain,
+      let grade = LessonGrading.grade(answer, step: step, gradeActivity: gradeActivity)
+    {
       if case .activity(let content) = step.content {
         UsageAnalytics.track(.activityUsed(lessonID: state.lessonId, template: content.template))
       }
@@ -1292,8 +1266,14 @@ final class LessonPlayerStore {
 
     let identity = identity
     let canAnswer = await ensureRunForAnswer()
+    if state.practicingAgain {
+      sendUnsaved()
+      await heldAnswersSent()
+    }
     guard isCurrent(identity) else { return }
-    guard canAnswer, let runId = self.state?.runId else {
+    guard canAnswer, let runId = self.state?.runId,
+      !state.practicingAgain || !held.contains(where: { $0.stepId == step.id })
+    else {
       self.state?.failChecking()
       return
     }
@@ -1305,12 +1285,22 @@ final class LessonPlayerStore {
     let checked = await write(invalidating: [.lessonProgress(lessonId)]) { token in
       try await api.checkStep(
         stepId: step.id, answer: answer, attemptId: attemptId, durationMs: durationMs, runId: runId,
-        usedHelp: usedHelp, token: token)
+        usedHelp: usedHelp, retryRound: state.practicingAgain ? (state.isSecondTry ? 1 : 0) : nil,
+        token: token)
     }
 
+    guard self.state?.currentStep?.id == step.id,
+      self.state?.rounds[step.id] == state.rounds[step.id]
+    else { return }
     switch checked {
     case .done(.checked(var result)):
       result.answerText = answer.text
+      if state.practicingAgain {
+        originalPractice?.replacePracticeResult(answer, result: result, round: replayRound)
+        self.state = originalPractice
+        originalPractice = nil
+        return
+      }
       self.state?.resolve(step.id, result: result, counts: result.checked)
       if step.practice != nil { savePlace() }
       sendUnsaved()

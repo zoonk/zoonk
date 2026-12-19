@@ -350,12 +350,12 @@ struct PracticeAPI: Sendable {
 
   func answerLessonMistake(
     token: String, mistakeId: String, stepId: String, answer: LessonAnswer?, durationMs: Int,
-    attemptId: String, run: MistakeRun, usedHelp: Bool? = nil
+    attemptId: String, run: MistakeRun, usedHelp: Bool? = nil, practiceRetry: Bool? = nil
   ) async throws -> MistakePracticeGrade {
     let request = MistakeAnswerRequest(
       answer: LessonMistakeAnswer(answer), durationMs: min(durationMs, 3_600_000),
       itemId: nil, showing: nil, stepId: stepId, attemptId: attemptId,
-      run: run, timeZone: timeZone, usedHelp: usedHelp)
+      run: run, timeZone: timeZone, usedHelp: usedHelp, practiceRetry: practiceRetry)
     return try await submitMistake(token: token, mistakeId: mistakeId, request: request)
   }
 
@@ -688,6 +688,7 @@ private struct MistakeAnswerRequest<Answer: Encodable>: Encodable {
   let run: MistakeRun
   let timeZone: String
   var usedHelp: Bool? = nil
+  var practiceRetry: Bool? = nil
 }
 
 /// Why a say-it was answered by listening instead of out loud.

@@ -98,7 +98,7 @@ function BottomBar({
       <div
         className={cn(
           ROW_CLASS,
-          "col-start-1 row-start-2 flex flex-col gap-2 self-end lg:items-end @max-[12rem]/bottom-bar:pt-[16px] @max-[12rem]/bottom-bar:pb-[max(16px,var(--page-safe-bottom))] @[70rem]/bottom-bar:row-start-1",
+          "col-start-1 row-start-2 flex flex-col gap-2 self-end lg:items-end @max-[12rem]/bottom-bar:pt-[16px] @max-[12rem]/bottom-bar:pb-[max(16px,var(--page-safe-bottom))] @[70rem]/bottom-bar:not-has-data-[slot=question-second-action]:row-start-1",
           BOTTOM_BAR_ROOM_CLASS,
           className,
         )}

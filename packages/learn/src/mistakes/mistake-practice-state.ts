@@ -27,6 +27,7 @@ export type MistakePracticeAnswer = {
   mistakeId: string;
   roundId: string;
   runAnswerIds: string[];
+  practiceRetry?: boolean;
   usedHelp?: boolean;
 } & ({ itemId: string; showing: string } | { stepId: string });
 
@@ -207,13 +208,9 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
     return state;
   }
 
-  return {
+  const checked: PracticeState = {
     ...state,
-    answerIds: action.feedback.answerId
-      ? [...state.answerIds, action.feedback.answerId]
-      : state.answerIds,
     failures: 0,
-    fixed: state.fixed + action.feedback.fixedMistakeIds.length,
     phase: {
       ...phase,
       answer: action.spoken
@@ -227,13 +224,23 @@ function answered(state: PracticeState, action: Extract<PracticeAction, { type: 
       kind: "feedback" as const,
       spoken: action.spoken,
     },
-    verdicts: [
-      ...state.verdicts,
-      action.feedback.lessonResult?.checked === false
-        ? "read"
-        : getPracticeVerdict({ ...phase, isCorrect: action.feedback.isCorrect }),
-    ],
   };
+
+  return state.index < state.verdicts.length
+    ? checked
+    : {
+        ...checked,
+        answerIds: action.feedback.answerId
+          ? [...state.answerIds, action.feedback.answerId]
+          : state.answerIds,
+        fixed: state.fixed + action.feedback.fixedMistakeIds.length,
+        verdicts: [
+          ...state.verdicts,
+          action.feedback.lessonResult?.checked === false
+            ? "read"
+            : getPracticeVerdict({ ...phase, isCorrect: action.feedback.isCorrect }),
+        ],
+      };
 }
 
 /**
@@ -327,11 +334,7 @@ export function canPracticeAgain(state: PracticeState): boolean {
 }
 
 /** The run's own score, from its answers: a batch whose answers earn nothing new still has one. */
-export function getPracticeScore(state: PracticeState): {
-  answered: number;
-  correct: number;
-  fixed: number;
-} {
+export function getPracticeScore(state: PracticeState) {
   return {
     answered: state.answerIds.filter((id) => !state.disputedIds.includes(id)).length,
     correct: state.verdicts.filter((verdict) => verdict === "right").length,

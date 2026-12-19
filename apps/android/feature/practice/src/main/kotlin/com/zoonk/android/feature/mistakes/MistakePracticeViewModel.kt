@@ -475,10 +475,31 @@ class MistakePracticeViewModel(
     private fun savePractice() {
         val current = mutableState.value ?: return
         val task = current.read.tasks.getOrNull(current.run.index) as? MistakePracticeTask.Lesson ?: return
+        if (current.run.index in current.run.answers) return
         val draft = current.lesson?.nextDraft(practiceDraft) ?: return
         if (practiceDraft?.copy(revision = draft.revision) == draft) return
         practiceDraft = draft
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) { store.place(key, current.read.roundId, task.mistakeId, draft) }
+    }
+
+    fun repeatPractice() {
+        val state = mutableState.value ?: return
+        val lesson = state.lesson ?: return
+        val step = lesson.currentStep ?: return
+        if (step.practice == null || state.lessonGrade?.answerId == null || state.run.phase !is RunPhase.Checked) return
+        mutableState.value =
+            state.copy(
+                run = state.run.copy(phase = RunPhase.Answering),
+                lesson =
+                    lesson.copy(
+                        answers = emptyMap(),
+                        results = emptyMap(),
+                        revealed = emptyMap(),
+                        rounds = mapOf(step.id to (lesson.rounds[step.id] ?: 0) + 1),
+                        phase = LessonPhase.Playing,
+                    ),
+                lessonGrade = null,
+            )
     }
 
     fun retryLesson() = checkLesson(dontKnow = lessonSent != null && lessonSent?.first == null)
@@ -528,6 +549,7 @@ class MistakePracticeViewModel(
                         task.step.id,
                         input,
                         current.lesson?.helped?.contains(task.step.id) == true,
+                        current.run.index in current.run.answers,
                         duration,
                         attemptId,
                         current.answerIds,
@@ -636,7 +658,7 @@ class MistakePracticeViewModel(
                     state.run.answered(
                         Answer.DontKnow,
                         feedback.recode<MistakePracticeFeedback, AnswerFeedback>(),
-                        blank = feedback.lessonResult?.checked == false,
+                        blank = state.run.answers[state.run.index]?.blank ?: (feedback.lessonResult?.checked == false),
                     ),
                 lesson =
                     state.lesson?.copy(
@@ -644,7 +666,14 @@ class MistakePracticeViewModel(
                         practiceWork = emptyMap(),
                         results = result?.let { state.lesson.results + (task.step.id to it) } ?: state.lesson.results,
                     ),
-                answerIds = state.answerIds + listOfNotNull(feedback.answerId),
+                answerIds =
+                    if (feedback.answerId in
+                        state.answerIds
+                    ) {
+                        state.answerIds
+                    } else {
+                        state.answerIds + listOfNotNull(feedback.answerId)
+                    },
                 reached = state.reached.then(ReachedFacts(feedback.reached.level, feedback.reached.energy)),
                 lessonGrade = feedback,
             )

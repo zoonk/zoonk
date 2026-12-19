@@ -189,6 +189,10 @@ struct MistakePracticeState: Equatable {
   mutating func lessonFailed() { phase = .answering }
 
   mutating func answeredLesson(_ grade: MistakePracticeGrade) {
+    if let id = grade.answerId, answerIds.contains(id) {
+      phase = .lessonFeedback
+      return
+    }
     record(
       grade,
       verdict: grade.lessonResult?.checked == false

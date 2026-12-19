@@ -246,7 +246,9 @@ export async function completeLibraryLesson({
   const { completionSteps, sittings, skippedWritingStepIds } = ready;
   const attempts = await loadLessonAttempts({ sittings, steps: completionSteps.steps, userId });
 
-  const completedStepIds = new Set(practiceAnswers(sittings).map((item) => item.stepId));
+  const completedStepIds = new Set(
+    practiceAnswers(sittings).flatMap((item) => (item.retryOf ? [] : [item.stepId])),
+  );
 
   const { missingTimeline, tally } = tallyCompletion({
     attempts,

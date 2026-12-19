@@ -13,7 +13,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,7 +52,6 @@ import kotlin.time.Duration.Companion.nanoseconds
 
 internal class PracticeHelp(
     val personal: Boolean,
-    val recordPattern: ((String) -> Unit)?,
     val progress: (Int, Boolean) -> Unit,
 )
 
@@ -99,15 +97,7 @@ internal fun rememberPracticeHelp(
     }
     val personal = state.original == null && shown >= practice.hints.size
     return remember(step.id, state.round(step.id), personal) {
-        val recordPattern: ((String) -> Unit)? =
-            if (state.original !=
-                null
-            ) {
-                { text -> currentActions.editPractice(step.id, "passingPattern", text) }
-            } else {
-                null
-            }
-        PracticeHelp(personal, recordPattern) { count, failed ->
+        PracticeHelp(personal) { count, failed ->
             if (active && count > 0 && -count.toDouble() < best) best = -count.toDouble()
             if (active && failed) currentActions.hint(step.id)
         }

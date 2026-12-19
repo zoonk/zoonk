@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +29,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,8 +70,6 @@ import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
-import com.zoonk.android.feature.activities.LineMarker
-import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.PracticeProgress
 import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.rememberWorkText
@@ -169,17 +165,13 @@ private fun PatternTesterActivity(props: ActivityProps) {
             if (formula != null && reading == FormulaReading.Readable) testFormula(pattern, formula.examples, formula.tolerance) else null
         }
     val canAnswer = !props.isExploring && !props.isChecked && !props.isLocked
-    val record = LocalPracticeHelp.current?.recordPattern
     val regexResults =
         if (regex == null) {
             null
         } else {
             regexResults(regex, pattern) { tested ->
                 if (canAnswer && pattern == value.text.toString() && !isEmpty) {
-                    val results = tested as? RegexTest.Tested
-                    val passing = results?.let { (it.shouldMatch + it.shouldNotMatch).all(SampleResult::passes) }
-                    if (passing != null) record?.invoke(if (passing) pattern else "")
-                    val ready = results != null || (tested == RegexTest.Unavailable && record == null)
+                    val ready = tested is RegexTest.Tested || tested == RegexTest.Unavailable
                     onAnswerChange(if (ready) patternAnswer(pattern) else null)
                 }
             }

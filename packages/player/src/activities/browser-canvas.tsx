@@ -7,12 +7,30 @@ import { ActivityDataNote } from "./_components/activity-data-note";
 import { activityRenderers } from "./activity-registry";
 import { type AnyActivityRendererProps } from "./activity-renderer";
 
-export function CanvasBoundary({ children }: { children: React.ReactNode }) {
-  return <Suspense fallback={<ActivityCanvasSkeleton />}>{children}</Suspense>;
+function InBrowser({ children }: { children: React.ReactNode }) {
+  use(browser());
+  return children;
+}
+
+export function CanvasBoundary({
+  children,
+  restored,
+}: {
+  children: React.ReactNode;
+  restored?: boolean;
+}) {
+  if (restored) {
+    return children;
+  }
+
+  return (
+    <Suspense fallback={<ActivityCanvasSkeleton />}>
+      <InBrowser>{children}</InBrowser>
+    </Suspense>
+  );
 }
 
 export function BrowserCanvas(props: AnyActivityRendererProps) {
-  use(browser());
   const { Canvas } = activityRenderers[props.content.template];
 
   return (

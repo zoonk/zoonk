@@ -33,7 +33,8 @@ private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer
 
   return LessonRunAnswer(
     stepId: answer.stepId, answeredAt: answer.answeredAt,
-    answer: answer.answer?.value1 == .unsupported ? nil : answer.answer?.value1, result: result)
+    answer: answer.answer?.value1 == .unsupported ? nil : answer.answer?.value1, result: result,
+    isCorrect: answer.isCorrect, counted: answer.counted)
 }
 
 struct LessonOutline: Hashable, Sendable {
@@ -263,10 +264,12 @@ struct LessonPlayerAPI: Sendable {
     durationMs: Int,
     runId: String,
     usedHelp: Bool,
+    retryRound: Int? = nil,
     token: String
   ) async throws -> LessonCheckOutcome {
     let body = Components.Schemas.LessonStepCheckInput(
-      answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000), runId: runId,
+      answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000),
+      retryRound: retryRound, runId: runId,
       timeZone: TimeZone.current.identifier, usedHelp: usedHelp)
 
     let output = try await clients.perform(

@@ -92,6 +92,35 @@ describe(updateMistakePracticePlace, () => {
       roundId,
     });
 
+    const retry = await answerMistakePractice({
+      input: {
+        answer,
+        attemptId: randomUUID(),
+        durationMs: 1000,
+        practiceRetry: true,
+        run: { answerIds: [], roundId },
+        stepId,
+        timeZone,
+      },
+      mistakeId: mistake.id,
+    });
+
+    expect(retry).toMatchObject({
+      feedback: { isCorrect: true, lessonResult: { isCorrect: false } },
+    });
+
+    await expect(read()).resolves.toMatchObject({
+      practice: [
+        {
+          submitted: {
+            answer: answer.answer,
+            feedback: { isCorrect: true, lessonResult: { isCorrect: false } },
+          },
+        },
+      ],
+      progress: [{ verdict: "right" }],
+    });
+
     await updateMistakePracticePlace({ ...scope, draft: null });
 
     await expect(read()).resolves.toMatchObject({

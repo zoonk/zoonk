@@ -19,7 +19,7 @@ function button(name: string | RegExp) {
 }
 
 describe("Hands-on practice", () => {
-  it("waits for a valid allocation and lets a learner explore another split without a verdict or another save", async () => {
+  it("reopens the last complete allocation without giving a grade", async () => {
     const sheet = activityContentFixtures.sheet;
 
     const rows = sheet.fields.rows.map((row) =>
@@ -29,7 +29,7 @@ describe("Hands-on practice", () => {
     const content = { ...sheet, fields: { ...sheet.fields, rows } };
     const lesson = buildLesson([activityStep({ content }), teachingStep("check")]);
     const adapters = buildAdapters(lesson);
-    renderLessonPlayer({ adapters, lesson });
+    const first = renderLessonPlayer({ adapters, lesson });
     await button(/^Start/u).click();
     const result = button(/^See result/u);
 
@@ -49,6 +49,10 @@ describe("Hands-on practice", () => {
     await expect.element(page.getByText("Savings after six months")).toBeVisible();
     expect(page.getByLabelText("Answer feedback").query()).toBeNull();
 
+    expect(adapters.checkStep).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ usedHelp: true }),
+    );
+
     await button(/^Continue/u).click();
     await button("Previous screen").click();
     await button("Try again").click();
@@ -57,9 +61,35 @@ describe("Hands-on practice", () => {
 
     await expect.element(page.getByText("Savings after six months")).toBeVisible();
 
-    expect(adapters.checkStep).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ usedHelp: true }),
-    );
+    first.unmount();
+    localStorage.clear();
+    const submitted = vi.mocked(adapters.checkStep).mock.calls.at(-1)?.[0];
+
+    if (!submitted) {
+      throw new Error("No allocation was submitted");
+    }
+
+    const checked = await vi.mocked(adapters.checkStep).mock.results.at(-1)?.value;
+
+    if (checked?.status !== "checked") {
+      throw new Error("No allocation result");
+    }
+
+    const saved = runAnswer({ ...submitted, isCorrect: false });
+
+    renderLessonPlayer({
+      adapters,
+      lesson,
+      resume: [{ ...saved, result: { ...saved.result, ...checked.result } }],
+    });
+
+    await expect.element(page.getByText("Savings after six months")).toBeVisible();
+
+    expect(
+      page.getByText("Savings after six months").element().nextElementSibling?.textContent,
+    ).toBe("R$0");
+
+    expect(submitted.retryRound).toBe(0);
   });
 
   it("resumes unfinished sorting from the last sync on another device", async () => {

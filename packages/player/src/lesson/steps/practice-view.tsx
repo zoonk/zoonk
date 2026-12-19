@@ -132,6 +132,11 @@ function PracticeTask(props: Props) {
         <ActivityStep
           {...props}
           isLocked={props.isLocked || state.phase === "checking"}
+          restored={
+            screen.notebook &&
+            checked &&
+            (content.template === "formulaModel" || content.template === "sheet")
+          }
           title={title()}
           before={
             screen.notebook &&

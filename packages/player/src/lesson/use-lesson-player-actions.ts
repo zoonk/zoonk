@@ -156,7 +156,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
   const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
 
-  const { gradeOnServer, recordInBackground, submitSpokenAnswer } = useStepGrading({
+  const { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer } = useStepGrading({
     ...lessonRun,
     adapters,
     dispatch,
@@ -322,5 +322,5 @@ export function useLessonPlayerActions(options: ActionsInput) {
     ],
   );
 
-  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces };
+  return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces, submitRetry };
 }

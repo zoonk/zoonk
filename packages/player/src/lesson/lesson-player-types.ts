@@ -172,6 +172,7 @@ export type LessonPlayerAdapters = {
     answer: LessonStepAnswer;
     attemptId: string;
     durationMs: number;
+    retryRound?: number;
     runId: string;
     stepId: string;
     usedHelp: boolean;

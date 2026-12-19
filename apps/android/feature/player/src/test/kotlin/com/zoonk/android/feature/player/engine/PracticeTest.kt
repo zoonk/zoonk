@@ -72,7 +72,7 @@ class PracticeTest {
     }
 
     @Test
-    fun restoresAnUnfinishedSplitAndHelpThenKeepsOnlyTheFirstResult() {
+    fun restoresAnUnfinishedSplitAndHelpThenKeepsTheLastResult() {
         val initial = LessonPlayerState.initial("lesson", listOf(budget, checkStep("after")), 0)
         val start = initial.act(LessonAction.Continue)
         assertTrue(initial.bridge)
@@ -105,7 +105,7 @@ class PracticeTest {
         val second = result.act(LessonAction.TryAgain).allocate(0.0, 300.0).act(LessonAction.CheckResolved(id, neutral, false))
         assertEquals(result.localPlace, second.localPlace)
         val back = second.act(LessonAction.Continue).act(LessonAction.GoBack)
-        assertEquals(ready.answers, back.answers)
+        assertEquals(second.answers, back.answers)
         assertTrue(back.firstVerdicts.isEmpty())
         assertEquals(initial.queue, back.queue)
     }
