@@ -38,6 +38,16 @@ function defaultOutputId(fields: FormulaModelFields): string | undefined {
 function eventIssues(fields: FormulaModelFields) {
   const events = fields.events ?? [];
 
+  const duplicates = duplicateIssues(
+    [...fields.variables.map((variable) => variable.name), ...events.map((event) => event.name)],
+    "fields.events",
+    "Name",
+  );
+
+  if (fields.shapes) {
+    return duplicates;
+  }
+
   const used = new Set(
     fields.outputs.flatMap((output) => {
       const parsed = parseExpression(output.formula);
@@ -46,11 +56,7 @@ function eventIssues(fields: FormulaModelFields) {
   );
 
   return [
-    ...duplicateIssues(
-      [...fields.variables.map((variable) => variable.name), ...events.map((event) => event.name)],
-      "fields.events",
-      "Name",
-    ),
+    ...duplicates,
     ...events
       .filter((event) => !used.has(event.name))
       .map((event) =>
@@ -84,7 +90,7 @@ function plotIssues(fields: FormulaModelFields) {
 export const formulaModelTemplate = defineActivityTemplate({
   checks: ["choice", "numeric"],
   description:
-    "Move sliders to reach a target output and observe how each input affects it. Choose a reachable setting away from the starting point. Use shapes instead of a plot for a drawing: leave out `plot` and `compareAt`. A line with `arrow: true` points toward (x2, y2). A spectral line takes its wavelength in nm. Draw in 320 × 200 with expressions for coordinates, sizes and opacity. Keep them defined, legible and inside the frame at every slider value. Use `when` for special cases. Describe the drawing in alt and what changes in each item's description. The controls must change the drawing and outputs within 4096 stepped combinations. A model of formulas to play with: sliders drive outputs computed from formulas, with one output drawn across one slider's range, like money growing at a rate, where a thrown ball lands, an extra mortgage payment or a coffee cart's profit. Optional what-if `events` are 0/1 names the formulas use, off at the start; a check turns one on with an input of 1. `plot` names the slider on the x axis and the output on the y axis (default: the first of each), and `compareAt` marks one x value to compare with. A numeric check reads `output` (default: the plotted output) with the sliders at `inputs`. Fills: the formulas, the sliders with ranges and units, the outputs, any what-ifs, a short `title` for a named model (\"Projectile\") and the check question.",
+    "Operate a setup and watch it respond. With `shapes`, a stepped slider can move a part between positions or slide a measuring guide over an exact drawing. Optional on/off switches (`events`) can change which parts appear. Show the effect in the drawing and a live reading, even for a discrete state or count. A numeric practice grades the final reading from the controls, accepting every setting that produces it. The learner can also set their own measured or calculated value on a slider. No free drawing, recorded sequence or option picking as a substitute for operating the setup. For a relationship between numbers use a plot instead.",
   fields: formulaModelFields,
   formulas: (fields) =>
     outputFormulas({
@@ -110,4 +116,9 @@ export const formulaModelTemplate = defineActivityTemplate({
     ...eventIssues(fields),
     ...plotIssues(fields),
   ],
+  writtenFields: formulaModelFields.describe(
+    "Use at least one meaningful slider, with a label, initial value, range and step. Events start at 0 and toggle to 1. For practice use a numeric check with one reachable solution in inputs and the graded output id in output. Every setting giving that reading passes. Start outside the tolerance. Ask for the observable outcome in the prompt. Put the meaning of each setting on the controls or drawing, never list solution settings in hints or tell the learner which control position to use. For observation or calculation, let the learner enter the result. Never compute it for them or give it away at a control's limit. If the task requires a test condition, make it necessary for the graded reading. Start the explanation with what the successful state shows and why. " +
+      "For a setup use shapes alone, without plot, compareAt, image or data. Draw the actual parts and their response in 320 × 200 from top left, y down. Use short labels clear of lines, with space on the right. Coordinates, sizes and opacity (0 to 1) are expression strings even for constants. Use slider and event names directly, never output ids. Use when with one control name and its visible values for alternate states. Lines end at (x2, y2), with an optional arrow there. A spectral line takes its wavelength in nm. Rectangles start at the top left, ellipses at their center. Keep sizes positive and everything within bounds at every setting (up to 4096 combinations). Trace every path and its endpoints, including crossings and gaps. Keep labels out of its way. Check alignment, scale and direction at both extremes and each switch state. In alt identify the initial state explicitly. Describe what changes in each item. " +
+      "For a plot, plot.x names a slider and plot.y an output (default first of each), and compareAt marks an optional x value.",
+  ),
 });

@@ -41,12 +41,30 @@ const PYTHON_CHAPTER = {
 } as const;
 
 export const PRACTICE_TEST_CASES: PracticeCase[] = [
-  ...PRACTICE_WALKS.map(({ expectations, id, input, templates }): PracticeCase => ({
-    expectations: `${expectations} ${templates.length > 0 ? "Keep a real practice using the available tool." : "Keep a check and record the skill, intended action, nearest tool and its limitation."} Reject any practice solvable by surface cues alone.`,
-    expected: { practiceTemplates: templates },
-    id,
-    userInput: { ...input, activityTemplates: ACTIVITY_TEMPLATES },
-  })),
+  ...PRACTICE_WALKS.map(
+    ({ expectations, id, input, templates, plannerTemplates = templates }): PracticeCase => ({
+      expectations: `${expectations} ${plannerTemplates.length > 0 ? "Keep a real practice using the available tool." : "Keep a check and record the skill, intended action, nearest tool and its limitation."} Reject any practice solvable by surface cues alone.`,
+      expected: { practiceTemplates: plannerTemplates },
+      id,
+      userInput: { ...input, activityTemplates: ACTIVITY_TEMPLATES },
+    }),
+  ),
+  practiceCase({
+    chapterTitle: "Circuitos elétricos simples",
+    country: null,
+    courseTitle: "Física",
+    expectations:
+      "Complete a drawn circuit and see the lamp respond. Let the learner make the connections that matter and accept both orientations. A question about a static drawing does not count.",
+    expected: { practiceTemplates: ["formulaModel"] },
+    id: "pt-closed-circuit",
+    language: "pt",
+    lessonCanDo: "Completar as ligações entre pilha e lâmpada para acendê-la.",
+    lessonDescription:
+      "Como ligar pilha, fios e lâmpada em um caminho completo, sem unir diretamente as pontas da pilha.",
+    lessonTitle: "Circuito elétrico fechado",
+    level: "beginner",
+    skills: ["Montar e interpretar circuitos elétricos simples"],
+  }),
   practiceCase({
     chapterTitle: "Orçamento pessoal mensal",
     country: null,

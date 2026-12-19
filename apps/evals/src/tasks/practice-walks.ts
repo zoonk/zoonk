@@ -19,6 +19,7 @@ type Walk = {
     | "skills"
   >;
   lesson: CheckLessonQualityParams["lesson"];
+  plannerTemplates?: string[];
   question: "work" | "grading";
   spec: LessonSpec;
   templates: string[];

@@ -1,6 +1,7 @@
 import { parseLocalizedNumber } from "@zoonk/utils/localized-number";
 import { getActivityExpected } from "../../activities/activity-expected";
 import { type ActivityStepContent } from "../../activities/activity-templates";
+import { parseExpression } from "../../activities/expression/parse-expression";
 import { practicePromptProblem } from "../../quality/_utils/reading-level";
 
 function numbers(text: string, locale: string) {
@@ -61,6 +62,19 @@ function choiceProblem(content: ActivityStepContent, locale: string): string | n
   return null;
 }
 
+function gradedControls({ template, fields, check }: ActivityStepContent) {
+  if (template !== "formulaModel" || !fields.shapes || check.kind !== "numeric") {
+    return null;
+  }
+
+  const output = check.output
+    ? fields.outputs.find((item) => item.id === check.output)
+    : fields.outputs[0];
+
+  const parsed = output && parseExpression(output.formula);
+  return parsed?.ok ? new Set(parsed.expression.variables) : null;
+}
+
 export function practiceAnswerProblem({
   content,
   locale,
@@ -104,7 +118,11 @@ export function practiceAnswerProblem({
   const correct = check.kind === "choice" ? choice?.value : check.answer;
   const inputs = expected?.kind === "numeric" ? expected.inputs : check.inputs;
   const stated = numbers(`${content.prompt} ${check.question}`, locale);
-  const solution = new Set(inputs?.map((input) => input.value));
+  const graded = gradedControls(content);
+
+  const solution = new Set(
+    inputs?.filter(({ name }) => !graded || graded.has(name)).map((input) => input.value),
+  );
 
   if (correct !== undefined && (!inputs || !stated.includes(correct))) {
     solution.add(correct);

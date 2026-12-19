@@ -1,4 +1,5 @@
 import { activityContentFixtures as fixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { numericCheck } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
 import {
@@ -84,6 +85,46 @@ describe(toStepContent, () => {
 
     expect(convert("Compare com a meta de 0,5 A.").ok).toBe(true);
     expect(convert("Pare em 12,0 Ω.").ok).toBe(false);
+  });
+
+  it("lets a hint name a scale without revealing the measured answer", () => {
+    const fields = {
+      outputs: [{ formula: "length", id: "reading", label: "Your measurement" }],
+      shapes: {
+        alt: "A movable guide on a scale",
+        items: [{ kind: "line", x: "guide", x2: "guide+20", y: "30", y2: "30" }],
+      },
+      variables: [
+        { initial: 0, label: "Guide", max: 4, min: 0, name: "guide", step: 1 },
+        { initial: 1, label: "Length", max: 10, min: 1, name: "length", step: 1 },
+      ],
+    };
+
+    function convert(text: string) {
+      const content = JSON.stringify({
+        check: numericCheck(6, {
+          inputs: [
+            { name: "guide", value: 2 },
+            { name: "length", value: 6 },
+          ],
+          unit: "cm",
+        }),
+        fields,
+        practice: {
+          ...numberLineActivity.practice,
+          hints: [{ text: "Slide the guide." }, { text }],
+        },
+        prompt: "Measure the length.",
+      });
+
+      return toStepContent(drawnScreen({ content, kind: "activity", template: "formulaModel" }), {
+        allowImage: false,
+        language: "en",
+      });
+    }
+
+    expect(convert("Each division is 2 cm.").ok).toBe(true);
+    expect(convert("Set the length to 6 cm.").ok).toBe(false);
   });
 
   it("rejects cards naming their destination and solver choices supplying the target", () => {

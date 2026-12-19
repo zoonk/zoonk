@@ -1,4 +1,5 @@
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import drawnModels from "./drawn-models.json";
 
 type PracticeLesson = {
   expectations: string;
@@ -10,6 +11,7 @@ type PracticeLesson = {
 };
 
 export const PRACTICE_LESSONS: PracticeLesson[] = [
+  ...(drawnModels as PracticeLesson[]),
   {
     expectations:
       "Allocate a total after fixed commitments. Several splits must complete unscored, with an explanation true even at either extreme.",

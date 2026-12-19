@@ -1,4 +1,5 @@
 import "server-only";
+import { isJsonObject } from "@zoonk/utils/json";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
@@ -99,6 +100,14 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
     variants: {
       alphabet: Boolean(params.alphabet),
       data: Boolean(params.data?.length),
+      drawnPractice: lesson.screens.some(
+        ({ kind, content }) =>
+          kind === "activity" &&
+          isJsonObject(content) &&
+          content.template === "formulaModel" &&
+          isJsonObject(content.fields) &&
+          Boolean(content.fields.shapes),
+      ),
       practice,
       practitioner: Boolean(params.practitioner),
     },
