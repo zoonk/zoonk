@@ -12032,6 +12032,11 @@ msgid "Email reminders"
 msgstr "Rappels par e-mail"
 
 #: src/reminders/reminders-screen.tsx
+msgctxt "mmPYWx"
+msgid "Newsletter"
+msgstr "Lettre d’information"
+
+#: src/reminders/reminders-screen.tsx
 msgctxt "Awq32I"
 msgid "Push notifications"
 msgstr "Notifications push"

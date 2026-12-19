@@ -68,7 +68,7 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
         <EmailSignupForm
           action={subscribeToNewsletterAction.bind(null, locale)}
           done={t("Thanks for subscribing.")}
-          failed={t("Couldn't subscribe. Try again.")}
+          failed={t("Couldn’t subscribe. Try again.")}
           label={t("Newsletter")}
           placeholder={t("Email")}
           submit={t("Subscribe")}

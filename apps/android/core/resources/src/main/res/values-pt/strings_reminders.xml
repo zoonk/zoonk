@@ -8,6 +8,7 @@
   "reminders_email": "bc4cce1659c44d32293fe78634fb7557c4d9dd3249f36558d7b9af964b6ab4af",
   "reminders_email_needs_account": "a0745da4e851bf445f7f614167326885c1a5e3e97234652c78fe06d21dc009fd",
   "reminders_every_day": "3da9cba9f353985214f504b22436f25b243fa543d40e8ef40262fac08abcff4d",
+  "reminders_newsletter": "28c1e9b987384ef972337421c3f47ec6e8548cf5d2c0d0d89243488215476d13",
   "reminders_not_now": "7f6c6418c0c282f276b3e743a921159390c28f16b8c1f003b65052d27e526d91",
   "reminders_notifications_off": "0449fbca6f01900fde6b92b2de8441609169726251f828bb23cad77d01eeb17e",
   "reminders_open_settings": "8a3a7968e523382a8c5d7c46c669f297b01cc3a18f1381e6e7d6f5e6adcff3da",
@@ -60,6 +61,8 @@
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">Usar este aparelho</string>
     <string name="reminders_quiet">Pausados enquanto você não está por aqui. Voltam quando você estudar.</string>
+    <!-- A switch for Zoonk's newsletter, sent to the account's email address. -->
+    <string name="reminders_newsletter">Newsletter</string>
     <string name="reminders_save_failed">Não deu para salvar. Tente de novo.</string>
     <!-- Under the time a study reminder goes out: how often it does. -->
     <string name="reminders_every_day">Todos os dias</string>

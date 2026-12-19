@@ -2394,6 +2394,7 @@ msgstr "이 계획"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
+#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
@@ -8396,6 +8397,26 @@ msgstr "{words} 검색"
 msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "솔루션"
+
+#: src/components/public/public-footer.tsx
+msgctxt "cowXuh"
+msgid "Thanks for subscribing."
+msgstr "뉴스레터를 구독해 주셔서 감사해요."
+
+#: src/components/public/public-footer.tsx
+msgctxt "gbmq_x"
+msgid "Couldn’t subscribe. Try again."
+msgstr "구독할 수 없어요. 다시 시도해 보세요."
+
+#: src/components/public/public-footer.tsx
+msgctxt "mmPYWx"
+msgid "Newsletter"
+msgstr "뉴스레터"
+
+#: src/components/public/public-footer.tsx
+msgctxt "sy-pv5"
+msgid "Email"
+msgstr "이메일"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"

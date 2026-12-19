@@ -49,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <EmailSignupForm
                   action={subscribeToNewsletterAction}
                   done="Thanks for subscribing."
-                  failed="Couldn't subscribe. Try again."
+                  failed="Couldn’t subscribe. Try again."
                   inputId="newsletter-email"
                   label="Newsletter"
                   placeholder="Email"

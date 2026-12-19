@@ -8,6 +8,7 @@
   "reminders_email": "e80751a0f7d2ce50a79a70d431866711641ddc0d5630ccedc7312a37742259a3",
   "reminders_email_needs_account": "57b9b279656645a9ca12103d0e8e38d2992cb43095fc871a47759d178a4f3f6a",
   "reminders_every_day": "098777daaf56ec5673d7804a6c669aa26207660d3c08182c538a8d13d92a7999",
+  "reminders_newsletter": "6ddb1f16ee5ef86d7d675b8b0a535c6a9eb8978000926c98fb4702cb15e01698",
   "reminders_not_now": "d4e6fcaab6e0a3c41516edf0d91f31e29d35d2f5666ed73d396d9c7c6c8bfb58",
   "reminders_notifications_off": "a364ef3049c189ed0a9ff69f9e9a957cf7fda314905ad8ecdae7354af058315b",
   "reminders_open_settings": "572584dd9d8a88219eb7ed6f47d236e2f7d42f11783d5b63eb5bda3b2bbd9fc0",
@@ -60,6 +61,8 @@
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">이 기기로 받기</string>
     <string name="reminders_quiet">쉬는 동안 알림을 일시 중지했어요. 다시 공부하면 켜져요.</string>
+    <!-- A switch for Zoonk's newsletter, sent to the account's email address. -->
+    <string name="reminders_newsletter">뉴스레터</string>
     <string name="reminders_save_failed">저장되지 않았어요. 다시 시도해 보세요.</string>
     <!-- Under the time a study reminder goes out: how often it does. -->
     <string name="reminders_every_day">매일</string>

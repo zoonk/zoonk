@@ -2394,6 +2394,7 @@ msgstr "Este plan"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
+#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Suscribirte"
@@ -8396,6 +8397,26 @@ msgstr "Buscar {words}"
 msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "Soluciones"
+
+#: src/components/public/public-footer.tsx
+msgctxt "cowXuh"
+msgid "Thanks for subscribing."
+msgstr "Gracias por suscribirte."
+
+#: src/components/public/public-footer.tsx
+msgctxt "gbmq_x"
+msgid "Couldn’t subscribe. Try again."
+msgstr "No se pudo completar la suscripción. Inténtalo de nuevo."
+
+#: src/components/public/public-footer.tsx
+msgctxt "mmPYWx"
+msgid "Newsletter"
+msgstr "Boletín"
+
+#: src/components/public/public-footer.tsx
+msgctxt "sy-pv5"
+msgid "Email"
+msgstr "Correo electrónico"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"

@@ -294,6 +294,65 @@
         }
       }
     },
+    "Newsletter" : {
+      "comment" : "Switch for getting Zoonk's newsletter at the account's email",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newsletter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boletín"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lettre d’information"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newsletter"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ニュースレター"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뉴스레터"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newsletter"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newsletter"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bülten"
+          }
+        }
+      }
+    },
     "Notifications are off for Zoonk." : {
       "comment" : "The system blocks the app's notifications, so push reminders can't show",
       "localizations" : {
@@ -823,9 +882,6 @@
           }
         }
       }
-    },
-    "Newsletter" : {
-      "comment" : "Switch for getting Zoonk's newsletter at the account's email"
     }
   },
   "version" : "1.0"

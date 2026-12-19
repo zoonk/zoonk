@@ -12032,6 +12032,11 @@ msgid "Email reminders"
 msgstr "이메일 학습 알림"
 
 #: src/reminders/reminders-screen.tsx
+msgctxt "mmPYWx"
+msgid "Newsletter"
+msgstr "뉴스레터"
+
+#: src/reminders/reminders-screen.tsx
 msgctxt "Awq32I"
 msgid "Push notifications"
 msgstr "푸시 알림"

@@ -8,6 +8,7 @@
   "reminders_email": "bc70b547b552e74910673a401b86100569023564ac1a6cd35d2a35c162b13ed9",
   "reminders_email_needs_account": "302aa96fb48872f869b69852c51bb9dd7351c87930da6daf740ddb6973880278",
   "reminders_every_day": "3900812a0d2c3d3c4d521163e9208152211a87f0706ab144f890b17fbf2fccf8",
+  "reminders_newsletter": "13967fd5c6c46fef9c85a9f6baa4359cf787144d18b95f435ecfa3ef85f9e323",
   "reminders_not_now": "c0612919546667f562aa7b6094166177ed641c6c152af275fadadf4678828f1f",
   "reminders_notifications_off": "32be369b080205c739ae60b588ec55e9ecba9bb98adb4adae80bbaf7ef512306",
   "reminders_open_settings": "b97f6e9116c5fb6643758a77b28c7bac92fa827f8f49cc94fcdba806b4ae54ff",
@@ -60,6 +61,8 @@
     <!-- Push reminders go to another of the learner's devices; this one can take over. -->
     <string name="reminders_use_this_device">このデバイスで受け取る</string>
     <string name="reminders_quiet">学習をお休みしている間は一時停止しています。学習を再開すると、リマインダーも再開します。</string>
+    <!-- A switch for Zoonk's newsletter, sent to the account's email address. -->
+    <string name="reminders_newsletter">ニュースレター</string>
     <string name="reminders_save_failed">保存できませんでした。もう一度お試しください。</string>
     <!-- Under the time a study reminder goes out: how often it does. -->
     <string name="reminders_every_day">毎日</string>
