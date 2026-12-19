@@ -1,4 +1,5 @@
 import { type ProfileQuestion } from "@zoonk/db/enums";
+import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import {
@@ -86,14 +87,7 @@ const ownLevelSchema = z.enum(["none", "basic", "intermediate", "advanced"]);
 
 export type OnboardingOwnLevel = z.infer<typeof ownLevelSchema>;
 
-export const ONBOARDING_PURPOSES = [
-  "overview",
-  "deep",
-  "work",
-  "careerChange",
-  "refresh",
-  "other",
-] as const;
+export const ONBOARDING_PURPOSES = [...GOAL_PURPOSES, "other"] as const;
 
 export type OnboardingPurpose = (typeof ONBOARDING_PURPOSES)[number];
 
