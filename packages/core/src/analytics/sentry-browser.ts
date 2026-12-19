@@ -12,23 +12,38 @@ type Report = (sdk: SentrySdk) => void;
 const importSdk = createSharedImport<SentrySdk>();
 const held: Report[] = [];
 let started: SentrySdk | null = null;
-let userId: string | null = null;
 
-/**
- * Once it starts, Sentry's own handlers sit on `onerror` and `onunhandledrejection`, so an early
- * error reaches them as if it were thrown then.
- */
+/** Undefined until the page says whose reports these are; null for a visitor. */
+let user: { id: string } | null | undefined;
+const userKnown = Promise.withResolvers<null>();
+
+/** A page that never says, such as the API's sign-in pages, still sends its reports after this. */
+const USER_WAIT_MS = 5000;
+
+function waitForUser(): Promise<null> {
+  return Promise.race([
+    userKnown.promise,
+    new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), USER_WAIT_MS);
+    }),
+  ]);
+}
+
+/** Sentry's own handlers listen once it starts; one held from before is captured as they would. */
 function holdUncaughtError(event: ErrorEvent) {
-  hold(() => {
-    // oxlint-disable-next-line typescript/no-unsafe-argument -- Whatever was thrown goes as it was; Sentry's handler reads values that aren't Errors too.
-    globalThis.onerror?.(event.message, event.filename, event.lineno, event.colno, event.error);
-  });
+  hold((sdk) =>
+    sdk.captureException(event.error ?? event.message, {
+      mechanism: { handled: false, type: "auto.browser.global_handlers.onerror" },
+    }),
+  );
 }
 
 function holdUnhandledRejection(event: PromiseRejectionEvent) {
-  hold(() => {
-    globalThis.window.onunhandledrejection?.(event);
-  });
+  hold((sdk) =>
+    sdk.captureException(event.reason, {
+      mechanism: { handled: false, type: "auto.browser.global_handlers.onunhandledrejection" },
+    }),
+  );
 }
 
 function startWhenBackOnline() {
@@ -36,11 +51,12 @@ function startWhenBackOnline() {
   void loadSdk().catch(() => null);
 }
 
+/** Starts once the page says whose reports these are, so none goes out without its account. */
 function loadSdk(): Promise<SentrySdk> {
   return importSdk(async () => {
-    const sdk = await importSentrySdk();
+    const [sdk] = await Promise.all([importSentrySdk(), waitForUser()]);
     sdk.startSentry();
-    sdk.setUser(userId ? { id: userId } : null);
+    sdk.setUser(user ?? null);
     globalThis.removeEventListener("error", holdUncaughtError);
     globalThis.removeEventListener("unhandledrejection", holdUnhandledRejection);
     globalThis.removeEventListener("online", startWhenBackOnline);
@@ -84,8 +100,9 @@ export function startSentryAfterPageLoad() {
 
 /** Reports name the account the page shows, a guest's included, or none for a visitor. */
 export function setReportedUser(id: string | null) {
-  userId = id;
-  started?.setUser(id ? { id } : null);
+  user = id ? { id } : null;
+  userKnown.resolve(null);
+  started?.setUser(user);
 }
 
 export function reportError(error: unknown) {

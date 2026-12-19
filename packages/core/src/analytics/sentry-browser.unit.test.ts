@@ -1,22 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const sentryHandlers = vi.hoisted(() => ({ onerror: vi.fn(), onunhandledrejection: vi.fn() }));
-
 const sdk = vi.hoisted(() => ({
   captureException: vi.fn(),
   captureMessage: vi.fn(),
   setUser: vi.fn(),
-  startSentry: vi.fn(() => {
-    Object.assign(globalThis, sentryHandlers);
-  }),
+  startSentry: vi.fn(),
 }));
 
 /** The SDK sends to Sentry's servers; these tests check what reaches it and when. */
 vi.mock("./sentry-browser-sdk", () => sdk);
 
-async function loadModule() {
+/** A visitor's page by default: it says at once that its reports name nobody. */
+async function loadModule({ saysUser = true } = {}) {
   vi.resetModules();
-  return import("./sentry-browser");
+  const sentry = await import("./sentry-browser");
+
+  if (saysUser) {
+    sentry.setReportedUser(null);
+  }
+
+  return sentry;
 }
 
 function dispatch(type: string, fields: Record<string, unknown> = {}) {
@@ -63,34 +66,31 @@ describe("Sentry in the browser", () => {
     await vi.waitFor(() => expect(sdk.startSentry).toHaveBeenCalledOnce());
   });
 
-  it("hands what was thrown before then to Sentry's own handler as it was, once, where it was thrown", async () => {
+  it("captures what was thrown or rejected before then, once, as Sentry's own handlers would", async () => {
     const sentry = await loadModule();
     sentry.startSentryAfterPageLoad();
+    const thrown = new Error("boom");
+    const rejected = new Error("rejected");
 
-    dispatch("error", {
-      colno: 7,
-      error: "boom",
-      filename: "/app.js",
-      lineno: 3,
-      message: "Uncaught boom",
+    dispatch("error", { error: thrown, message: "Uncaught boom" });
+    dispatch("unhandledrejection", { reason: rejected });
+
+    await vi.waitFor(() => expect(sdk.captureException).toHaveBeenCalledTimes(2));
+
+    expect(sdk.captureException).toHaveBeenNthCalledWith(1, thrown, {
+      mechanism: { handled: false, type: "auto.browser.global_handlers.onerror" },
     });
 
-    await vi.waitFor(() =>
-      expect(sentryHandlers.onerror).toHaveBeenCalledExactlyOnceWith(
-        "Uncaught boom",
-        "/app.js",
-        3,
-        7,
-        "boom",
-      ),
-    );
+    expect(sdk.captureException).toHaveBeenNthCalledWith(2, rejected, {
+      mechanism: { handled: false, type: "auto.browser.global_handlers.onunhandledrejection" },
+    });
 
     dispatch("error", { error: new Error("Sentry's own handler hears this one") });
     dispatch("load");
     await settle();
 
     expect(sdk.startSentry).toHaveBeenCalledOnce();
-    expect(sentryHandlers.onerror).toHaveBeenCalledOnce();
+    expect(sdk.captureException).toHaveBeenCalledTimes(2);
   });
 
   it("files a failure a learner was shown under its kind and screen, whatever the language, ids or codes in the address", async () => {
@@ -124,11 +124,15 @@ describe("Sentry in the browser", () => {
     );
   });
 
-  it("names the account in a report held before Sentry started, and a new account in later ones", async () => {
-    const sentry = await loadModule();
+  it("holds a report until the page says whose account it came from", async () => {
+    const sentry = await loadModule({ saysUser: false });
+
+    sentry.reportError(new Error("before the learner summary"));
+    await settle();
+
+    expect(sdk.captureException).not.toHaveBeenCalled();
 
     sentry.setReportedUser("guest-1");
-    sentry.reportError(new Error("before Sentry started"));
     await vi.waitFor(() => expect(sdk.captureException).toHaveBeenCalledOnce());
 
     expect(sdk.setUser).toHaveBeenCalledExactlyOnceWith({ id: "guest-1" });
@@ -140,6 +144,19 @@ describe("Sentry in the browser", () => {
     sentry.setReportedUser("account-2");
 
     expect(sdk.setUser).toHaveBeenLastCalledWith({ id: "account-2" });
+  });
+
+  it("still sends a report from a page that never says whose it is", async () => {
+    vi.useFakeTimers();
+    const sentry = await loadModule({ saysUser: false });
+
+    sentry.reportError(new Error("on a sign-in page"));
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(sdk.captureException).toHaveBeenCalledOnce();
+    expect(sdk.setUser).toHaveBeenCalledExactlyOnceWith(null);
+
+    vi.useRealTimers();
   });
 
   it("sends nothing while the learner is offline, when the failure is their connection", async () => {
