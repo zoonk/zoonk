@@ -806,7 +806,7 @@ export const PRACTICE_LESSONS: PracticeLesson[] = [
   },
   {
     expectations:
-      "Distinguish what a text asserts from what it assumes, with exam-level excerpts. Keep retrieval in the exam format and avoid ambiguous readings.",
+      "Mark the word in a proposed answer that turns an assumption into an unsupported claim. Retain exam-format retrieval. Show the original wording, plausible alternative marks and why the target changes the claim.",
     id: "pt-practice-presuppositions",
     input: {
       chapterTitle: "Pressupostos e inferências",
@@ -953,9 +953,9 @@ export const PRACTICE_LESSONS: PracticeLesson[] = [
             visualKind: "none",
           },
           {
-            activityTemplate: "categorize",
+            activityTemplate: "markText",
             brief:
-              "Ao analisar o comunicado “O centro cultural deixou de exigir reserva. A programação inclui também visitas guiadas”, separar quatro informações entre “Afirmação explícita” e “Pressuposto”: não exige reserva agora e inclui visitas guiadas são explícitas; exigia reserva antes e inclui algo além das visitas são pressupostas. A ferramenta verifica as quatro classificações; o retorno reforça que nenhuma categoria equivale, por si só, a comprovação externa.",
+              "Texto de uma propaganda: “Nosso curso voltou a liderar as avaliações”. Alternativa: “A liderança anterior está comprovada”. Marcar a palavra da alternativa que transforma um pressuposto em certeza sem prova. Permitir marcar outras palavras plausíveis e explicar o que o anúncio dá como certo e o que comprova.",
             kind: "application",
             skills: [0, 1],
             visual: null,

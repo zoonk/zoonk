@@ -10,7 +10,7 @@ import {
   UNNUMBERED_PLAN,
   WRONG_PARAGRAPH_PLAN,
 } from "../lesson-fix/wrong-paragraph-plan";
-import { PRACTICE_WALKS } from "../practice-walks";
+import { PRACTICE_PLANS } from "../practice-walks";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
 import { BUDGET_LESSON_SPECS } from "./budget-lesson-specs";
@@ -172,7 +172,7 @@ const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
 ];
 
 export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
-  ...PRACTICE_WALKS.map(({ expectations, id, input, spec, templates }) => ({
+  ...PRACTICE_PLANS.map(({ expectations, id, input, spec, templates }) => ({
     expectations: `${expectations} ${templates.length > 0 ? "Preserve the hands-on task." : "Decline the unsuitable tool with a check and a specific practiceGap naming the action and limitation."}\n${SHARED_EXPECTATIONS}`,
     id,
     userInput: toInput({ ...input, spec }),

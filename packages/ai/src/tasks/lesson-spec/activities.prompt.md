@@ -4,6 +4,7 @@ Keep the lesson's exact goal. Start with an ordinary check. Replace it only when
 
 - Making, measuring, writing, playing or observing needs a control for that action. A static picture has no measuring controls. A tool that computes results for the learner cannot test calculation.
 - Matching and sorting earn their place when the learner must inspect an actual object, derive counts from raw observations or distinguish easily confused cases by evidence. Try grouping by a repeated phrase, its synonyms or its negation. If that works, keep a check. Descriptions saying whether something happened cannot stand in for observing it. Reject familiar names and contrasts obvious from format or common sense.
+- When the skill is locating decisive words in one text, use `markText`. Give the writer a fresh text and a precise effect or claim with one defensible set of words to find. Keep other words plausible. If several readings are equally sound, do not grade one as the only answer.
 - Reserve `findError` for a skill that calls for auditing a process and `argumentBuilder` for one that calls for weighing evidence for a claim. Do not turn a fact into a faulty argument, or an interpretation into a claim with a choice of quotes, to make a tool fit. If picking one supplied statement settles the task, keep the check.
 
 Use the `application` for practice. Its brief gives the object, the learner's move, what it shows and what the tool checks. Accept every sound choice. For trade-offs use a tool with unscored `explore` and specify what completes the task.

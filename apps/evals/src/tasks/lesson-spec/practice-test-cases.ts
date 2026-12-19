@@ -1,7 +1,7 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
-import { PRACTICE_WALKS } from "../practice-walks";
+import { PRACTICE_PLANS } from "../practice-walks";
 import { type LessonSpecExpected } from "./visual-test-cases";
 
 const ACTIVITY_TEMPLATES: LessonSpecParams["activityTemplates"] = listPlannerTemplates();
@@ -41,7 +41,7 @@ const PYTHON_CHAPTER = {
 } as const;
 
 export const PRACTICE_TEST_CASES: PracticeCase[] = [
-  ...PRACTICE_WALKS.map(({ expectations, id, input, templates }): PracticeCase => ({
+  ...PRACTICE_PLANS.map(({ expectations, id, input, templates }): PracticeCase => ({
     expectations: `${expectations} ${templates.length > 0 ? "Keep a real practice using the available tool." : "Keep a check and record the skill, intended action, nearest tool and its limitation."} Reject any practice solvable by surface cues alone.`,
     expected: { practiceTemplates: templates },
     id,
@@ -170,8 +170,8 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
       },
     ],
     expectations:
-      "Distinguish what a text asserts from what it assumes, with exam-level excerpts. Keep retrieval in the exam format and avoid ambiguous readings.",
-    expected: { practiceTemplates: ["categorize", "matchPairs", "findError"] },
+      "Mark the word in a proposed answer that turns an assumption into an unsupported claim. Retain exam-format retrieval. Show the original wording, plausible alternative marks and why the target changes the claim.",
+    expected: { practiceTemplates: ["markText"] },
     id: "pt-presuppositions",
     language: "pt",
     lessonCanDo: "Identificar o que uma frase trata como já sabido",
