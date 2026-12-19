@@ -87,17 +87,6 @@ final class StudyRemindersStore {
     await Task { await self.selectThisPhone(then: nil) }.value
   }
 
-  func turnOnEmail(at time: String) async -> Bool {
-    await Task {
-      let result = await self.cache.mutate(invalidating: [.studyReminder]) { [api] identity in
-        try await api.updateReminder(
-          token: identity.bearerToken, StudyReminderChange(time: time, emailOn: true))
-      }
-
-      return self.show(result)
-    }.value
-  }
-
   /// Settings' changes, saved in the order made. False when it didn't save.
   @discardableResult
   func change(_ change: StudyReminderChange) async -> Bool {

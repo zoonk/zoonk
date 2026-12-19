@@ -81,16 +81,16 @@ export const mistakeListResponseSchema = z
     availability: mistakeAvailabilitySchema,
     counts: z.object({
       byCause: z.object({
-        gap: z.number().int().min(0),
-        guess: z.number().int().min(0),
-        misread: z.number().int().min(0),
-        time: z.number().int().min(0),
-        trap: z.number().int().min(0),
-        unsorted: z.number().int().min(0),
+        gap: z.int().min(0),
+        guess: z.int().min(0),
+        misread: z.int().min(0),
+        time: z.int().min(0),
+        trap: z.int().min(0),
+        unsorted: z.int().min(0),
       }),
-      fixed: z.number().int().min(0),
-      open: z.number().int().min(0),
-      unavailable: z.number().int().min(0),
+      fixed: z.int().min(0),
+      open: z.int().min(0),
+      unavailable: z.int().min(0),
     }),
     data: z.array(mistakeSchema),
     pagination: paginationSchema,
@@ -159,7 +159,7 @@ export const mistakePracticeCompletionSchema = z
     goalNext: goalNextSchema.optional(),
     ...progressCelebrationShape,
     brainPower: activityBrainPowerSchema,
-    correct: z.number().int().min(0),
+    correct: z.int().min(0),
     hasMorePractice: z
       .boolean()
       .meta({
@@ -167,8 +167,8 @@ export const mistakePracticeCompletionSchema = z
           "After the run ends, a playable mistake from an earlier local day remains open in its scope. Always false for day blocks.",
       }),
     ...activityMissionsShape,
-    seconds: z.number().int().min(0).meta({ description: "Learning time the run added to today" }),
+    seconds: z.int().min(0).meta({ description: "Learning time the run added to today" }),
     story: completionStorySchema,
-    total: z.number().int().min(0).meta({ description: "Answers the run counted" }),
+    total: z.int().min(0).meta({ description: "Answers the run counted" }),
   })
   .meta({ id: "MistakePracticeCompletion" });

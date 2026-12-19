@@ -9,16 +9,16 @@ import {
 } from "../schemas/content-generation";
 import { goalPathParamsSchema, lessonPathParamsSchema } from "../schemas/paths";
 import {
-  conflictResponse,
+  authenticatedErrors,
+  authenticatedResourceErrors,
+  errorResponse,
   guestRefusalResponse,
+  jsonResponse,
   notFoundResponse,
   paymentRequiredResponse,
   serviceUnavailableResponse,
   tooManyRequestsResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 const TAG = "Content generation";
 
@@ -36,15 +36,9 @@ export const contentGenerationPaths = {
       operationId: "getGoalGeneration",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: goalGenerationRunSchema } },
-          description: "The goal's run, if one was saved",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(goalGenerationRunSchema, "The goal's run, if one was saved"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get the run writing a goal's curriculum or explanation",
       tags: [TAG],
     },
@@ -59,14 +53,12 @@ export const contentGenerationPaths = {
           description: "The run writing the goal's content",
           headers: location,
         },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        ...authenticatedErrors,
         "402": paymentRequiredResponse,
         "403": guestRefusalResponse,
         "404": notFoundResponse,
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Write a goal's curriculum or explanation",
       tags: [TAG],
     },
@@ -78,27 +70,21 @@ export const contentGenerationPaths = {
       operationId: "createLibraryLessonGeneration",
       requestParams: { path: lessonPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: lessonGenerationSchema } },
-          description: "The lesson is ready",
-        },
+        "200": jsonResponse(lessonGenerationSchema, "The lesson is ready"),
         "202": {
           content: { "application/json": { schema: lessonGenerationSchema } },
           description: "A run is writing the lesson",
           headers: location,
         },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        ...authenticatedErrors,
         "402": paymentRequiredResponse,
         "403": guestRefusalResponse,
         "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `Every draft the lesson gets was held back by its checks, so nothing writes it again and plans moved on without it. Error code: ${LESSON_PLAYER_ERROR_CODES.lessonSetAside}.`,
-        },
+        "409": errorResponse(
+          `Every draft the lesson gets was held back by its checks, so nothing writes it again and plans moved on without it. Error code: ${LESSON_PLAYER_ERROR_CODES.lessonSetAside}.`,
+        ),
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Write a Library lesson now",
       tags: [TAG],
     },
@@ -110,16 +96,10 @@ export const contentGenerationPaths = {
       operationId: "getLibraryLessonReadiness",
       requestParams: { path: lessonPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: lessonReadinessSchema } },
-          description: "Where the lesson's content stands",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(lessonReadinessSchema, "Where the lesson's content stands"),
+        ...authenticatedResourceErrors,
         "503": serviceUnavailableResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get whether a lesson is ready",
       tags: [TAG],
     },

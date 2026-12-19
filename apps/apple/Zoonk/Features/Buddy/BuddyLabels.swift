@@ -39,31 +39,6 @@ extension BuddyStatus {
   var choice: BuddyChoice {
     BuddyChoice(kind: buddy.kind, name: buddy.name, glasses: buddy.glasses)
   }
-
-  var growthLine: Text {
-    guard let next = nextStage, let belt = ProgressBelt(rawValue: next.belt) else {
-      return Text("Fully grown", tableName: "Buddy", comment: "The buddy reached its last stage")
-    }
-
-    return Text(
-      "Grows when you reach \(String(localized: belt.localizedTitle))", tableName: "Buddy",
-      comment: "When the buddy grows next; the argument is a belt, such as \"Orange belt\"")
-  }
-
-  /// Nothing to say once the learner studied today.
-  func energyLine(name: String) -> Text? {
-    if energy.state == .napping {
-      return Text(
-        "\(name) is napping. Study to wake it up.", tableName: "Buddy",
-        comment: "The buddy naps; the argument is its name")
-    }
-
-    return energy.studiedToday
-      ? nil
-      : Text(
-        "Study today to keep Energy up.", tableName: "Buddy",
-        comment: "The buddy's Energy drops without studying today")
-  }
 }
 
 extension BuddyChoice {

@@ -79,13 +79,6 @@ final class GoalNextTests: XCTestCase {
     XCTAssertNil(views["finished"]?.next.open)
   }
 
-  func testTheBlockKeepsItsPlaceWhileTheReviewComesNext() throws {
-    let next = try study("review-next")
-
-    XCTAssertNotEqual(next.placeKey, next.nextKey)
-    XCTAssertEqual(next.placeKey, next.block.stops.first(where: \.isOpen)?.key)
-  }
-
   func testEveryStopOfABlockIsFreeToStartAndADaysReviewWaitsForItsLesson() throws {
     let next = try study("mid-block-review-later")
 

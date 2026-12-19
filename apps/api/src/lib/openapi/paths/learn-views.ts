@@ -3,13 +3,11 @@ import { studySessionErrorCodes } from "../../study-session-errors";
 import { areaPracticeResponseSchema, goalProgressResponseSchema } from "../schemas/learn-views";
 import { goalPathParamsSchema } from "../schemas/paths";
 import {
-  conflictResponse,
-  notFoundResponse,
-  unauthorizedResponse,
-  unprocessableEntityResponse,
-  validationErrorResponse,
+  authenticatedErrors,
+  authenticatedResourceErrors,
+  errorResponse,
+  jsonResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 export const learnViewPaths = {
   "/goals/{goalId}/area-practice": {
@@ -20,23 +18,16 @@ export const learnViewPaths = {
       requestBody: { content: { "application/json": { schema: areaPracticeInputSchema } } },
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "201": {
-          content: { "application/json": { schema: areaPracticeResponseSchema } },
-          description: "The practice block and its session",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": { ...notFoundResponse, description: "The goal or the area doesn't exist" },
-        "409": {
-          ...conflictResponse,
-          description: `The goal is paused or finished (${studySessionErrorCodes.goalNotActive}).`,
-        },
-        "422": {
-          ...unprocessableEntityResponse,
-          description: `Nothing studied in this area to practice yet. Error code: ${studySessionErrorCodes.nothingToPractice}.`,
-        },
+        "201": jsonResponse(areaPracticeResponseSchema, "The practice block and its session"),
+        ...authenticatedErrors,
+        "404": errorResponse("The goal or the area doesn't exist"),
+        "409": errorResponse(
+          `The goal is paused or finished (${studySessionErrorCodes.goalNotActive}).`,
+        ),
+        "422": errorResponse(
+          `Nothing studied in this area to practice yet. Error code: ${studySessionErrorCodes.nothingToPractice}.`,
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Practice an area",
       tags: ["Study sessions"],
     },
@@ -48,15 +39,9 @@ export const learnViewPaths = {
       operationId: "getGoalProgress",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: goalProgressResponseSchema } },
-          description: "The goal's progress",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(goalProgressResponseSchema, "The goal's progress"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a goal's progress",
       tags: ["Learner"],
     },

@@ -1,8 +1,14 @@
 import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { type TaskId } from "@zoonk/ai/provider-options";
 import z from "zod";
-import { type Projection, getCallsCost, getRunCost, priceAtProductionTier } from "../cost";
-import { evalTier, isProductionWait, outputWait } from "../eval-tier";
+import {
+  type Projection,
+  getCallsCost,
+  getRunCost,
+  priceAtEvalTier,
+  priceAtProductionTier,
+} from "../cost";
+import { isProductionWait, outputWait } from "../eval-tier";
 import { evalImageDigest, readEvalImage } from "../image-files";
 import { DEFAULT_REASONING, getModelById } from "../models";
 import { loadModelOutputs } from "../output-loader";
@@ -158,7 +164,7 @@ function savedForecastCosts({
     }) + getCallsCost({ calls: run.extraCalls ?? [], prices: GATEWAY_PRICES });
 
   return runs.map((run) => ({
-    eval: price(run, evalTier),
+    eval: price(run, priceAtEvalTier),
     production: price(run, priceAtProductionTier(taskId)),
     testCaseId: run.testCaseId,
   }));

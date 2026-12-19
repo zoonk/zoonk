@@ -6,8 +6,9 @@ import { choosePathExamOption } from "@zoonk/core/exams/choices/choose-exam-opti
 import { examChoiceInputSchema } from "@zoonk/core/exams/choices/exam-choice-contract";
 import { addBackToPlan } from "@zoonk/core/plans/add-back-to-plan";
 import { changeGoalPath } from "@zoonk/core/plans/change-goal-plan";
-import { decidePathChange } from "@zoonk/core/plans/decide-plan-change";
 import { pathChangeInputSchema } from "@zoonk/core/plans/path-plan-contract";
+import { decidePathChange } from "@zoonk/core/plans/path/decide-path-change";
+import { previewPathChange } from "@zoonk/core/plans/path/edit-path";
 import { planAdditionSchema } from "@zoonk/core/plans/plan-addition-contract";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
 import {
@@ -15,7 +16,6 @@ import {
   pathChangeDecisionInputSchema,
 } from "@zoonk/core/plans/plan-decision-contract";
 import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
-import { previewPathChange } from "@zoonk/core/plans/preview-plan-change";
 import {
   type PathChangePreview,
   type PlanChangeReply,

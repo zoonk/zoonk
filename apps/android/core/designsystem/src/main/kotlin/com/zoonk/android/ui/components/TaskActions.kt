@@ -27,12 +27,10 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.ui.scaffold.BAR_GAP
 import com.zoonk.android.ui.scaffold.isOnBookPage
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.spreadShows
-import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 
 /**
  * Main's `TaskActionBar`: as wide as the task's column ([taskColumn]) on a narrow layout, across it on a wide one
@@ -256,11 +254,6 @@ internal val LocalInTaskActions = compositionLocalOf { false }
 
 /** An action that takes a full line in [TaskActions] even next to just one other labeled button. */
 fun Modifier.taskOption(): Modifier = barItem(BarRole.OwnLine)
-
-/** An expanded window with room to show a task at once, except on a book's page. */
-@Composable
-fun isWideLayout(): Boolean =
-    windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND) && !isOnBookPage()
 
 /** Main's `TASK_COLUMN_CLASS`: a task's one column, centered at a readable measure with the page’s margins. */
 @Composable

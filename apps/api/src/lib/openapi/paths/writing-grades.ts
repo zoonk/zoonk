@@ -1,11 +1,6 @@
 import { writingAttemptSchema } from "@zoonk/core/exams/essays/essay-contract";
 import { writingAttemptPathParamsSchema } from "../schemas/essays";
-import {
-  notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
+import { authenticatedResourceErrors, jsonResponse } from "../schemas/responses";
 
 export const writingGradePaths = {
   "/essays/attempts/{attemptId}": {
@@ -13,17 +8,13 @@ export const writingGradePaths = {
       operationId: "getWritingAttempt",
       requestParams: { path: writingAttemptPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: writingAttemptSchema } },
-          description: "The learner's submitted text, question criteria and saved feedback",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(
+          writingAttemptSchema,
+          "The learner's submitted text, question criteria and saved feedback",
+        ),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a graded writing attempt",
-      tags: ["Exams"],
     },
   },
 };

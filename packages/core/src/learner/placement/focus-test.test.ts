@@ -13,8 +13,8 @@ import { pickInPlacement } from "../../_test-utils/shown-choice";
 import { analytics } from "../../_test-utils/test-boundaries";
 import { isGoalFocusTestAsking } from "../../lookahead/focus-test-asking";
 import { changeGoalPath } from "../../plans/change-goal-plan";
-import { decidePathChange } from "../../plans/decide-plan-change";
 import { getGoalPath } from "../../plans/get-goal-plan";
+import { decidePathChange } from "../../plans/path/decide-path-change";
 import {
   PLAN_SHOWN,
   type TestPlacement,

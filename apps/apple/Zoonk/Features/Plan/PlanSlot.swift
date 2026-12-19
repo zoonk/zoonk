@@ -514,37 +514,6 @@ struct PlanSuggestionSection: View {
   }
 }
 
-/// A suggestion whose answers are the page's bottom bar: it says what's so and opens nothing. In
-/// the page's column it's a suggestion line with no "View"; beside the page, the card's words.
-struct PlanStatement: View {
-  let mark: SuggestionMark.Kind
-  let title: Text
-  let description: Text
-  var isLine = false
-
-  var body: some View {
-    if isLine {
-      SuggestionLine(alignment: .firstTextBaseline) {
-        SuggestionMark(kind: mark)
-      } summary: {
-        VStack(alignment: .leading, spacing: 2) {
-          title
-          SuggestionDescription(description)
-        }
-        .accessibilityElement(children: .combine)
-      } action: {
-        EmptyView()
-      }
-    } else {
-      VStack(alignment: .leading, spacing: 8) {
-        SuggestionHeader(title)
-
-        SuggestionDescription(description)
-      }
-    }
-  }
-}
-
 /// Writes the certificates of the plan's finished levels or plan; the Plan plays their moment.
 /// Where it sits says whether it's the main answer and where a claim that didn't save says so.
 struct CertificateClaimButton: View {

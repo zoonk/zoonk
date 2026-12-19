@@ -15,13 +15,12 @@ import { endPlanSetupTask, endPlanSetupTaskWith } from "./_utils/plan-setup-task
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { revalidatePlanTags } from "./_utils/replan";
 import { applyNoticeGraph } from "./apply-notice-graph";
-import { applyPathEdit } from "./path/edit-path";
+import { applyPathEdit, proposePathChange } from "./path/edit-path";
 import { toIsoDate } from "./path/plan-date";
 import { parsePlanSettings, planGraphSchema } from "./path/plan-state";
 import { NOTICE_SOURCE } from "./plan-change-contract";
 import { withPlanRetry } from "./plan-conflict";
 import { type NoticeDay } from "./plan-view-contract";
-import { proposePathChange } from "./propose-plan-change";
 
 const NOTICE_GOALS_PAGE = 50;
 

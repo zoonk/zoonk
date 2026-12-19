@@ -12,22 +12,14 @@ import { essayPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
 import { planChangeResultSchema } from "../schemas/plan-change-results";
 import { planChangeInvalidResponse, planChangedWhileSavingResponse } from "../schemas/plan-errors";
 import {
-  conflictResponse,
-  notFoundResponse,
-  unauthorizedResponse,
-  unprocessableEntityResponse,
-  validationErrorResponse,
+  authenticatedResourceErrors,
+  errorResponse,
+  jsonBody,
+  jsonResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 import { writingGradePaths } from "./writing-grades";
 
 const TAGS = ["Exams"];
-
-const commonErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-};
 
 export const examPaths = {
   ...writingGradePaths,
@@ -38,13 +30,9 @@ export const examPaths = {
       operationId: "getEssay",
       requestParams: { path: essayPathParamsSchema, query: studySessionTimeZoneInputSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: essayViewResponseSchema } },
-          description: "The writing block",
-        },
-        ...commonErrors,
+        "200": jsonResponse(essayViewResponseSchema, "The writing block"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a writing block",
       tags: TAGS,
     },
@@ -54,23 +42,15 @@ export const examPaths = {
       description:
         "Grades an admitted draft against its assigned prompt and returns the answer it saved. Sending the same admission again returns that same answer, by its attempt: the text sent first and its grade, even when the retry carries later edits.",
       operationId: "submitEssay",
-      requestBody: {
-        content: { "application/json": { schema: essaySubmissionInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(essaySubmissionInputSchema),
       requestParams: { path: essayPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: essayDraftSchema } },
-          description: "The saved answer and its grade",
-        },
-        ...commonErrors,
-        "409": {
-          ...conflictResponse,
-          description: `The block is finished or can't start. Error code: ${studySessionErrorCodes.blockNotActive}.`,
-        },
+        "200": jsonResponse(essayDraftSchema, "The saved answer and its grade"),
+        ...authenticatedResourceErrors,
+        "409": errorResponse(
+          `The block is finished or can't start. Error code: ${studySessionErrorCodes.blockNotActive}.`,
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Send an essay for grading",
       tags: TAGS,
     },
@@ -82,14 +62,10 @@ export const examPaths = {
       operationId: "getExam",
       requestParams: { path: goalPathParamsSchema, query: studySessionTimeZoneInputSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: examViewResponseSchema } },
-          description: "The exam screen",
-        },
-        ...commonErrors,
-        "422": { ...unprocessableEntityResponse, description: "The goal isn't an exam" },
+        "200": jsonResponse(examViewResponseSchema, "The exam screen"),
+        ...authenticatedResourceErrors,
+        "422": errorResponse("The goal isn't an exam"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get the exam screen",
       tags: TAGS,
     },
@@ -99,21 +75,14 @@ export const examPaths = {
       description:
         '"How did it go?": the official result after the exam (a score on its scale, whether the learner passed, or both), stored next to the estimate shown before so future estimates for the exam can be calibrated. Reporting again replaces it. It opens on the first exam day.',
       operationId: "reportExamResult",
-      requestBody: {
-        content: { "application/json": { schema: examResultInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(examResultInputSchema),
       requestParams: { path: goalPathParamsSchema, query: studySessionTimeZoneInputSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: examResultResponseSchema } },
-          description: "The stored result",
-        },
-        ...commonErrors,
-        "409": { ...conflictResponse, description: "The exam hasn't happened yet" },
-        "422": { ...unprocessableEntityResponse, description: "The goal isn't an exam" },
+        "200": jsonResponse(examResultResponseSchema, "The stored result"),
+        ...authenticatedResourceErrors,
+        "409": errorResponse("The exam hasn't happened yet"),
+        "422": errorResponse("The goal isn't an exam"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Report the official exam result",
       tags: TAGS,
     },
@@ -123,21 +92,14 @@ export const examPaths = {
       description:
         "The option the learner takes of one of their exam's choices, such as ENEM's foreign language (English or Spanish), from `examChoices` on the plan or onboarding. The plan, practice and mocks then study that option and no other of the choice; until the learner picks, they study none. It re-plans from today, the server prepares the lessons it brings in soon, and it can be undone like any plan change; picking the option they already take changes nothing (`change` is null, as it is while the plan is being built). 422 PLAN_CHANGE_INVALID with reason unknownOption when the exam has no such choice or option.",
       operationId: "createPlanExamChoice",
-      requestBody: {
-        content: { "application/json": { schema: examChoiceInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(examChoiceInputSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...commonErrors,
-        "200": {
-          content: { "application/json": { schema: planChangeResultSchema } },
-          description: "The applied change",
-        },
+        ...authenticatedResourceErrors,
+        "200": jsonResponse(planChangeResultSchema, "The applied change"),
         "409": planChangedWhileSavingResponse,
         "422": planChangeInvalidResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Choose an option of an exam's choice",
       tags: ["Plans"],
     },

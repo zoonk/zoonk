@@ -11,7 +11,7 @@ import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-lib
 import * as planSnapshot from "./_utils/plan-snapshot";
 import { changeOwnLevel } from "./change-own-level";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
 import { parsePlanGraph } from "./path/plan-state";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates don't move dates. */

@@ -2,12 +2,7 @@ import {
   completedLessonListQuerySchema,
   completedLessonListResponseSchema,
 } from "../schemas/completed-lessons";
-import {
-  notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
+import { authenticatedResourceErrors, jsonResponse } from "../schemas/responses";
 
 export const completedLessonPaths = {
   "/me/completed-lessons": {
@@ -17,17 +12,10 @@ export const completedLessonPaths = {
       operationId: "listCurrentUserCompletedLessons",
       requestParams: { query: completedLessonListQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: completedLessonListResponseSchema } },
-          description: "A page of completed lessons",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(completedLessonListResponseSchema, "A page of completed lessons"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List the current learner's completed lessons",
-      tags: ["Library lessons"],
     },
   },
 };

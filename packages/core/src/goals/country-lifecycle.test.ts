@@ -28,7 +28,7 @@ import { getMissingQuestions } from "../view-models/onboarding/onboarding-steps"
 import { createPathGoals } from "./create-goals";
 import { readSavedGoalOpening } from "./goal-opening";
 import { finishGoalRebuild } from "./goal-rebuild-follow-up";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 describe("country boundaries for reused chapters", () => {
   it("excludes a Brazilian home chapter from a Portugal course's ranked candidates", async () => {

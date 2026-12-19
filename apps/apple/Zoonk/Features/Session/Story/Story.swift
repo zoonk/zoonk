@@ -206,8 +206,6 @@ struct Story: View {
     .modifier(StoryMenu(options: menu?(beat)))
   }
 
-  // MARK: - Bar
-
   /// What a screen asks the learner, with "Not now" beside its yes.
   fileprivate enum Choice: Equatable {
     case glasses(BuddyGlasses)
@@ -399,8 +397,6 @@ struct Story: View {
     LocalizedStringResource(
       "That didn’t save. Try again.", table: "Today", comment: "A change couldn't be saved"))
 
-  // MARK: - Reminder
-
   /// The system asks for permission only here, after the learner's yes.
   private func remind(then leave: @escaping () -> Void) {
     guard let time = ask?.time else { return }
@@ -423,8 +419,6 @@ struct Story: View {
       }
     }
   }
-
-  // MARK: - Walk
 
   private func go(to index: Int) {
     wearing.leave()

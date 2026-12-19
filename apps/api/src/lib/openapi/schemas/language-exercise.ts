@@ -67,7 +67,7 @@ const serializedStepResourceShape = {
     }),
   id: uuidSchema(),
   matchColumnsRightItems: z.array(z.string()),
-  position: z.number().int().min(0),
+  position: z.int().min(0),
   readingPromptWords: z.array(readingPromptWordSchema),
   sentence: serializedSentenceSchema.nullable(),
   sentenceWordOptions: z.array(wordBankOptionSchema),

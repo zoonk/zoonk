@@ -1,12 +1,7 @@
 import { planChangedSinceSchema } from "@zoonk/core/plans/plan-changed-since-contract";
 import { goalPathParamsSchema } from "../schemas/paths";
 import { planChangedSinceQuerySchema } from "../schemas/plan-changed-since";
-import {
-  notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
-} from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
+import { authenticatedResourceErrors, jsonResponse } from "../schemas/responses";
 
 export const planChangedSincePaths = {
   "/goals/{goalId}/plan/changed-since": {
@@ -16,17 +11,10 @@ export const planChangedSincePaths = {
       operationId: "getPlanChangedSince",
       requestParams: { path: goalPathParamsSchema, query: planChangedSinceQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: planChangedSinceSchema } },
-          description: "Whether it changed",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(planChangedSinceSchema, "Whether it changed"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Check whether a plan changed since a read",
-      tags: ["Plans"],
     },
   },
 };

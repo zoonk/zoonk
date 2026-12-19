@@ -370,10 +370,6 @@ val WHOLE_HEADLINE = Dp.Infinity
 @Composable
 fun listRowWordsStart(): Dp = LIST_ITEM_INSET + rowMarkSize() + LEADING_GAP
 
-/** The center line of a row's mark, from the row's start, for what's drawn through a list's marks (the Plan's path). */
-@Composable
-fun listRowMarkCenter(): Dp = LIST_ITEM_INSET + rowMarkSize() / 2 - MARK_NUDGE * glyphScale()
-
 /**
  * A mark and words that aren't a list row, in a row's leading slot and gap so their words start where
  * rows' do. The mark centers on the first line of [firstLine].

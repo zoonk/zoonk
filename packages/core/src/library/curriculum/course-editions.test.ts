@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getCourseCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import { startCoursePath } from "../../goals/start-course-goal";
-import { updatePathGoal } from "../../goals/update-goal";
+import { updatePathGoal } from "../../goals/update-path-goal";
 import { createGoalPath } from "../../plans/create-goal-plan";
 import { getPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { claimCourseOutline, finishCourseOutline } from "./course-outline-state";

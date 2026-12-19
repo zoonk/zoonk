@@ -3,7 +3,7 @@ import { generateWholeSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph-
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
-import { updatePathGoal } from "@zoonk/core/goals/update-goal";
+import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { answerPathOnboardingQuestion } from "@zoonk/core/view-models/onboarding/answer-onboarding-question";
 import { prisma } from "@zoonk/db";

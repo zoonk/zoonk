@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getUserProgressCacheTag } from "../../cache/tags";
+import { findSittingVersion } from "../../lesson-player/_utils/lesson-rows";
 import {
   findLastLessonFinish,
   loadProgressAnswers,
@@ -32,20 +33,38 @@ async function readLessonProgressRuns(userId: string, lessonId: string) {
   return loadVisitRuns({ finishedAt, lessonId, until, userId });
 }
 
-/** What the learner answered in the lesson's unfinished sittings. */
+/** The lesson version the learner's unfinished sittings play; null plays the current one. */
+export async function readOpenedLessonVersion(userId: string, lessonId: string) {
+  "use cache: private";
+
+  cacheTag(getUserProgressCacheTag(userId));
+
+  const { runs } = await readLessonProgressRuns(userId, lessonId);
+  const [first] = runs;
+
+  return first
+    ? findSittingVersion({ lessonId, places: readPlaces(runs), since: first.startedAt, userId })
+    : null;
+}
+
+/** What the learner answered in the lesson's unfinished sittings, on the version they play. */
 export async function readLessonProgressAnswers(userId: string, lessonId: string) {
   "use cache: private";
 
   cacheTag(getUserProgressCacheTag(userId));
 
-  const { guestRuns, runs } = await readLessonProgressRuns(userId, lessonId);
+  const [{ guestRuns, runs }, version] = await Promise.all([
+    readLessonProgressRuns(userId, lessonId),
+    readOpenedLessonVersion(userId, lessonId),
+  ]);
+
   const [first] = runs;
 
   if (!first) {
     return { attempts: [], guestRuns, places: [], takes: [], uncheckedStepIds: [] };
   }
 
-  const progress = { lessonId, since: first.startedAt, userId };
+  const progress = { lessonId, since: first.startedAt, userId, version };
 
   // A held take can become an attempt between reads. Read takes first and prefer the
   // recorded attempt if both reads found it.

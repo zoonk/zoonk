@@ -1,23 +1,5 @@
 import SwiftUI
 
-extension GoalPlan.ExamChoice {
-  var pickedNames: String? {
-    let names = options.filter { subjects.contains($0.name) }.map { $0.shortName ?? $0.name }
-    return names.isEmpty ? nil : names.formatted(.list(type: .and))
-  }
-
-  /// Main's `PlanChoiceLines`: "Foreign language: Spanish".
-  var followingLine: String? {
-    pickedNames.map { names in
-      String(
-        localized: "\(group): \(names)", table: "Plan",
-        comment:
-          "An exam's choice, such as its foreign language, then the options the learner's plan studies, listed as the exam's notice names them"
-      )
-    }
-  }
-}
-
 /// Main's `toggleExamOption` for a choice whose candidates take several options: up to `take`
 /// that combine, or one fixed pick whole, which a tap swaps for the rest; kept in the notice's
 /// order.

@@ -16,7 +16,7 @@ export const estimatedScoreSchema = z
       .meta({ description: "Adjusted by official results other learners reported" }),
     high: z.number().min(0).max(MAX_ESTIMATE),
     low: z.number().min(0).max(MAX_ESTIMATE),
-    mocks: z.number().int().min(1),
+    mocks: z.int().min(1),
     scale: z
       .enum(["irt", "percent", ...EXAM_SCALES])
       .meta({
@@ -30,17 +30,13 @@ const componentsSchema = z
   .object({
     coverage: z.object({
       heaviest: z
-        .object({
-          studiedSkills: z.number().int().min(0),
-          totalSkills: z.number().int().min(0),
-          value: shareSchema,
-        })
+        .object({ studiedSkills: z.int().min(0), totalSkills: z.int().min(0), value: shareSchema })
         .meta({
           description:
             "The goal's globally heavier part (its hardest and most asked skills) and the share of it studied. Solid eligibility uses this goal-level coverage with the goal's quality evidence; it caps `stage`, never the weighted `value`",
         }),
-      studiedSkills: z.number().int().min(0),
-      totalSkills: z.number().int().min(0),
+      studiedSkills: z.int().min(0),
+      totalSkills: z.int().min(0),
       value: shareSchema.meta({
         description:
           "Share of the goal studied, each skill counting by the exam's weight on it and how hard it is",
@@ -48,8 +44,8 @@ const componentsSchema = z
     }),
     mastery: z
       .object({
-        answered: z.number().int().min(0),
-        correct: z.number().int().min(0),
+        answered: z.int().min(0),
+        correct: z.int().min(0),
         evidence: z
           .number()
           .min(0)
@@ -80,7 +76,7 @@ const componentsSchema = z
             description:
               "fullReviews: an exam goal whose plan has no mock exams (free) counts its all-topic tests in the exam's format (study blocks with `fullReview`), which its plan gives it where a mock would come. weeklyChallenges: another goal counts the Trickster's fights (the name is kept from an older plan)",
           }),
-        taken: z.number().int().min(0),
+        taken: z.int().min(0),
         value: shareSchema.nullable().meta({ description: "Recent results" }),
       })
       .meta({
@@ -88,7 +84,7 @@ const componentsSchema = z
           "The fourth part: an exam goal's mock exams (or its full reviews when its plan has no mocks), or another goal's Trickster fights (it has no exam to rehearse). Preparation stays under 75% until one is taken, never for a test the learner's plan can't take",
       }),
     retention: z.object({
-      studiedSkills: z.number().int().min(0),
+      studiedSkills: z.int().min(0),
       value: shareSchema
         .nullable()
         .meta({ description: "How much of what was studied is still remembered" }),
@@ -119,7 +115,7 @@ export const goalPreparationResponseSchema = z
       .array(
         z.object({
           mastery: z
-            .object({ answered: z.number().int().min(0), correct: z.number().int().min(0) })
+            .object({ answered: z.int().min(0), correct: z.int().min(0) })
             .nullable()
             .meta({
               description:

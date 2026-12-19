@@ -11,21 +11,13 @@ import { z } from "zod";
 import { mindMapGenerationSchema } from "../schemas/mind-maps";
 import { goalChapterPathParamsSchema, goalPathParamsSchema } from "../schemas/paths";
 import {
+  authenticatedResourceErrors,
+  errorResponse,
   guestRefusalResponse,
-  notFoundResponse,
-  paymentRequiredResponse,
+  jsonBody,
+  jsonResponse,
   tooManyRequestsResponse,
-  unauthorizedResponse,
-  unprocessableEntityResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
-
-const readErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-} as const;
 
 export const mindMapPaths = {
   "/goals/{goalId}/chapters/{chapterId}/lesson-maps": {
@@ -35,15 +27,10 @@ export const mindMapPaths = {
       operationId: "listChapterLessonMaps",
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: chapterLessonMapsSchema } },
-          description: "The chapter's lesson maps",
-        },
-        ...readErrors,
+        "200": jsonResponse(chapterLessonMapsSchema, "The chapter's lesson maps"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List a chapter's lesson maps",
-      tags: ["Learner"],
     },
   },
   "/goals/{goalId}/chapters/{chapterId}/mind-map": {
@@ -53,15 +40,10 @@ export const mindMapPaths = {
       operationId: "getChapterMindMap",
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: chapterMindMapSchema } },
-          description: "The chapter's mind map",
-        },
-        ...readErrors,
+        "200": jsonResponse(chapterMindMapSchema, "The chapter's mind map"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a chapter's mind map",
-      tags: ["Learner"],
     },
   },
   "/goals/{goalId}/chapters/{chapterId}/mind-map/generations": {
@@ -71,10 +53,7 @@ export const mindMapPaths = {
       operationId: "createChapterMindMapGeneration",
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: mindMapGenerationSchema } },
-          description: "The chapter has its map",
-        },
+        "200": jsonResponse(mindMapGenerationSchema, "The chapter has its map"),
         "202": {
           content: { "application/json": { schema: mindMapGenerationSchema } },
           description: "A run is making the map",
@@ -88,23 +67,17 @@ export const mindMapPaths = {
               }),
           }),
         },
-        ...readErrors,
-        "402": {
-          ...paymentRequiredResponse,
-          description:
-            "The free plan's mind maps or lessons are used up (`USAGE_LIMIT_REACHED`; Plus has more)",
-        },
+        ...authenticatedResourceErrors,
+        "402": errorResponse(
+          "The free plan's mind maps or lessons are used up (`USAGE_LIMIT_REACHED`; Plus has more)",
+        ),
         "403": guestRefusalResponse,
-        "422": {
-          ...unprocessableEntityResponse,
-          description:
-            "The chapter has no mind map: it's a language's unit, or its outline has nothing to draw from",
-        },
+        "422": errorResponse(
+          "The chapter has no mind map: it's a language's unit, or its outline has nothing to draw from",
+        ),
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Make a chapter's mind map",
-      tags: ["Learner"],
     },
   },
   "/goals/{goalId}/chapters/{chapterId}/mind-map/status": {
@@ -114,15 +87,10 @@ export const mindMapPaths = {
       operationId: "getChapterMindMapStatus",
       requestParams: { path: goalChapterPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: chapterMindMapStatusSchema } },
-          description: "The map's live status",
-        },
-        ...readErrors,
+        "200": jsonResponse(chapterMindMapStatusSchema, "The map's live status"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Read a chapter's mind map status",
-      tags: ["Learner"],
     },
   },
   "/goals/{goalId}/mind-maps": {
@@ -132,15 +100,10 @@ export const mindMapPaths = {
       operationId: "listGoalMindMaps",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: goalMindMapsSchema } },
-          description: "The goal's mind maps",
-        },
-        ...readErrors,
+        "200": jsonResponse(goalMindMapsSchema, "The goal's mind maps"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "List a goal's mind maps",
-      tags: ["Learner"],
     },
   },
   "/goals/{goalId}/mind-maps/generations": {
@@ -150,15 +113,13 @@ export const mindMapPaths = {
       operationId: "createGoalMindMapGenerations",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "202": {
-          content: { "application/json": { schema: goalMindMapGenerationsSchema } },
-          description: "What the request started, joined and left",
-        },
-        ...readErrors,
+        "202": jsonResponse(
+          goalMindMapGenerationsSchema,
+          "What the request started, joined and left",
+        ),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Make all of a goal's chapter maps",
-      tags: ["Learner"],
     },
   },
   "/goals/{goalId}/mind-maps/saved": {
@@ -166,21 +127,13 @@ export const mindMapPaths = {
       description:
         "Saves a map to study again (`saved: true`) or removes it (`saved: false`). It's the state the learner wants, so sending it again changes nothing. Saving needs a map the learner can open now in this goal's scope: a `ready` chapter map, or a lesson map from `GET .../lesson-maps`; otherwise 404. Removing needs only the learner's own save, from any goal. Saves belong to the learner's account and are free on every plan; a save never opens a map the learner couldn't open.",
       operationId: "saveMindMap",
-      requestBody: {
-        content: { "application/json": { schema: saveMindMapSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(saveMindMapSchema),
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: savedMindMapStateSchema } },
-          description: "The map's saved state now",
-        },
-        ...readErrors,
+        "200": jsonResponse(savedMindMapStateSchema, "The map's saved state now"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Save or remove a map",
-      tags: ["Learner"],
     },
   },
 };

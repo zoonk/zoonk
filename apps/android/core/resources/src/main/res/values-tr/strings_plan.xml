@@ -145,7 +145,6 @@
   "plan_choose_by_subject": "1e1e7676fced84504e710f6ac498f34bab4676916a6c5397cd466eacbdfeb9b9",
   "plan_continue": "abd240b4b4dc0678a7f12ba7ccf345aa786403dff53c8e8dc4daeb74f59773c7",
   "plan_continue_setup": "55e2bf91cc08694ab80a5a82af86a57fdfb020eeb2eb9d49bbe5e7e30dec1a25",
-  "plan_couldnt_check_changes": "853e3d95f816b19580f7602989ae145e14010a2c3ab29f2e4b62098dea7a8ed9",
   "plan_course_complete": "d294c11d5f831abd524fd34ba246294c6e9cbd19ac08263b7a1a2c1d2b393007",
   "plan_date_estimate": "e6cd4ccd47abb578af5f7bf6a73f8a9942c489e923508e2d737094e2e2311770",
   "plan_date_estimate_spoken": "311c1f1e5e65296f49cc290200e8bc8c4c98916902d948eef6d51c41917c6f0b",
@@ -294,7 +293,6 @@
   "plan_test_result": "bf6c397f554041b2fd7cc6947fdb380116e6729d4ffa7aa870575a70cc299bb4",
   "plan_tests_taken": "ef3aa72320b9afd898788202dd6ef72e1e27275522346c4d2da34b3eabeddd9f",
   "plan_title": "f2fe19825d17f9dc0a051657f3b639875fcb4e0ead2701e248610686feed6abf",
-  "plan_today": "b82ed4ee79a6e1d912c4b06c7b0939c2469704efeb51bea104daad1cef05c157",
   "plan_topic_quoted": "426ca6bd617584a523f32917a3a30f7a33d37b9a849290b4c644a908c2716e06",
   "plan_topics_studied": "e1a300fa446e01cda154edd09207bd1c4b5bc82b48bea23d161e46ad4144bf7b",
   "plan_try_again": "50e02d0d3e47d8caa6a659dc55954ac010d31d3325bb5159c45e4891d509fb84",
@@ -375,7 +373,6 @@
     <!-- When a learner resumes a paused goal while studying as many goals at once as they can. Pausing a goal keeps its progress. -->
     <string name="plan_goal_limit_reached">Aynı anda çalışabileceğin hedef sınırına ulaştın. Bu hedefe devam etmek için başka bir hedefi duraklat.</string>
     <string name="plan_save_failed">Kaydedilemedi. Tekrar dene.</string>
-    <string name="plan_today">Bugün</string>
     <!-- The exam preparation readout at the Plan's top, big over its phases: "14% study progress". -->
     <string name="plan_readout_study">%1$s çalışma ilerlemesi</string>
     <string name="plan_study_progress">Çalışma ilerlemesi</string>
@@ -677,7 +674,6 @@
     <string name="plan_focus_refused">Bu ekran açıkken planın değişti, bu yüzden hiçbir şey kaydedilmedi. Güncel hâli burada.</string>
     <!-- The focus sheet's button with no subject ticked: the plan stops giving any subject more time. -->
     <string name="plan_remove_focus">Odağı kaldır</string>
-    <string name="plan_couldnt_check_changes">Nelerin değişeceğini kontrol edemedik.</string>
     <string name="plan_apply">Planımı değiştir</string>
     <string name="plan_extra_offer_title">Sınav stratejisini de çalışmak ister misin?</string>
     <string name="plan_not_now">Şimdi değil</string>

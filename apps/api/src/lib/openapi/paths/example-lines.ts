@@ -1,11 +1,9 @@
 import {
-  notFoundResponse,
+  authenticatedResourceErrors,
+  jsonResponse,
   smallAiHelpRefusalResponses,
-  unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
 import { stepExampleLineSchema, stepPathParamsSchema } from "../schemas/steps";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 export const exampleLinePaths = {
   "/me/example-lines/{stepId}": {
@@ -15,17 +13,10 @@ export const exampleLinePaths = {
       operationId: "getCurrentUserStepExampleLine",
       requestParams: { path: stepPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: stepExampleLineSchema } },
-          description: "The learner's saved example line, or null",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(stepExampleLineSchema, "The learner's saved example line, or null"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Read the learner's saved example line for a screen",
-      tags: ["Lessons"],
     },
     post: {
       description:
@@ -33,18 +24,11 @@ export const exampleLinePaths = {
       operationId: "requestCurrentUserStepExampleLine",
       requestParams: { path: stepPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: stepExampleLineSchema } },
-          description: "The learner's example line, or null",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(stepExampleLineSchema, "The learner's example line, or null"),
+        ...authenticatedResourceErrors,
         ...smallAiHelpRefusalResponses,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Request the learner's example line for a screen",
-      tags: ["Lessons"],
     },
   },
 };
