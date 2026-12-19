@@ -30,7 +30,7 @@ export async function getLessonVisit({
 
   const userId = session.user.id;
 
-  const [{ attempts, guestRuns, places, takes, uncheckedStepIds }, played, saved] =
+  const [{ attempts, completions, guestRuns, places, takes, uncheckedStepIds }, played, saved] =
     await Promise.all([
       readLessonProgressAnswers(userId, lessonId.toLowerCase()),
       getPlayableLibraryLesson({ lessonId }),
@@ -39,7 +39,7 @@ export async function getLessonVisit({
 
   const lesson = played?.status === "ready" ? played.lesson : null;
 
-  const resume = await restoreRunAnswers({ attempts, lesson, takes, userId });
+  const resume = await restoreRunAnswers({ attempts, completions, lesson, takes, userId });
   const optionalStepIds = readExcusedStepIds({ answers: attempts, uncheckedStepIds });
 
   return {
@@ -63,12 +63,12 @@ export async function hasStartedLesson({ lessonId }: { lessonId: string }): Prom
     return false;
   }
 
-  const { attempts, places, takes } = await readLessonProgressAnswers(
+  const { attempts, completions, places, takes } = await readLessonProgressAnswers(
     session.user.id,
     lessonId.toLowerCase(),
   );
 
-  if (attempts.length + takes.length > 0) {
+  if (attempts.length + completions.length + takes.length > 0) {
     return true;
   }
 

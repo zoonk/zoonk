@@ -1,9 +1,13 @@
 import "server-only";
 import { type LearningEvent, type TransactionClient, prisma } from "@zoonk/db";
-import { getString } from "@zoonk/utils/json";
+import { getString, isJsonObject } from "@zoonk/utils/json";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
+import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-import { loadProgressSince } from "./lesson-runs";
+import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
+import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 
 /** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
 const MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW = 3;
@@ -26,7 +30,14 @@ export async function findClosingAnswer({
   until: Date;
   userId: string;
 }): Promise<string | null> {
-  const since = await loadProgressSince({ client, lessonId, until, userId });
+  const runs = await loadProgressRuns({ client, lessonId, until, userId });
+  const completion = practiceAnswers(runs).find((item) => item.stepId === stepId);
+
+  if (completion) {
+    return completion.id;
+  }
+
+  const since = runs[0]?.startedAt ?? until;
 
   const answers = await client.attempt.findMany({
     orderBy: [{ isCorrect: "desc" }, { answeredAt: "desc" }, { id: "desc" }],
@@ -72,4 +83,56 @@ export async function findRunAttempt({
   });
 
   return { attemptId, saved: key ? await findSavedAttempt({ attemptId, userId }) : null };
+}
+
+export async function savePracticeAnswer({
+  lessonId,
+  run,
+  submission,
+  userId,
+}: {
+  lessonId: string;
+  run: Pick<LearningEvent, "id" | "startedAt">;
+  submission: PracticeAnswer;
+  userId: string;
+}) {
+  const status = await writeLearnerChange({ userId }, async (tx) => {
+    if (!(await lockOpenRun(tx, run.id))) {
+      return unchanged("runEnded");
+    }
+
+    const closing = await findClosingAnswer({
+      client: tx,
+      lessonId,
+      stepId: submission.stepId,
+      until: run.startedAt,
+      userId,
+    });
+
+    if (closing) {
+      return unchanged("closed");
+    }
+
+    const current = await tx.learningEvent.findUniqueOrThrow({
+      select: { contentIds: true },
+      where: { id: run.id },
+    });
+
+    const ids = isJsonObject(current.contentIds) ? current.contentIds : {};
+
+    await tx.learningEvent.update({
+      data: {
+        contentIds: { ...ids, practiceAnswers: [...practiceAnswers([current]), submission] },
+      },
+      where: { id: run.id },
+    });
+
+    return "saved" as const;
+  });
+
+  if (status === "saved") {
+    revalidateCacheTags([getUserProgressCacheTag(userId)]);
+  }
+
+  return status;
 }

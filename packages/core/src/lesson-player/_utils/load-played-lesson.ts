@@ -1,6 +1,7 @@
 import { type LearningEvent, prisma } from "@zoonk/db";
 import { findCompletionLesson, findOpenedVersion } from "./lesson-rows";
 import { loadProgressRuns } from "./lesson-runs";
+import { practiceAnswers } from "./practice-answers";
 import { readUncheckedStepIds } from "./unchecked-answers";
 
 /** Skipped writing, unchecked answers and screens the app couldn't show identify the opened version when no recorded answer does. */
@@ -26,6 +27,7 @@ export async function loadPlayedLesson({
   const excusedStepIds = [
     ...skippedWritingStepIds,
     ...readUncheckedStepIds([run]),
+    ...practiceAnswers([run]).map((item) => item.stepId),
     ...unplayableStepIds,
   ];
 

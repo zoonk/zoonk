@@ -9,6 +9,7 @@ import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
 import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answer";
 import { type ProgressAttempt } from "./lesson-runs";
 import { type LessonTake } from "./lesson-takes";
+import { type practiceAnswers } from "./practice-answers";
 
 /** Its steps are written in `readingScript`, the learner's script for its `targetLanguage`. */
 type RestoringLesson = Pick<PlayableLibraryLesson, "language" | "steps" | "targetLanguage"> & {
@@ -154,20 +155,50 @@ function restoreLessonTake(take: LessonTake): LibraryLessonRun["answers"][number
  */
 export async function restoreRunAnswers({
   attempts,
+  completions = [],
   lesson,
   takes,
   userId,
 }: {
   attempts: readonly ProgressAttempt[];
+  completions?: ReturnType<typeof practiceAnswers>;
   lesson: RestoringLesson | null;
   takes: readonly LessonTake[];
   userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
-  const answers = await Promise.all(
-    attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId })),
-  );
+  const [answers, unscored] = await Promise.all([
+    Promise.all(attempts.map((attempt) => restoreRunAnswer({ attempt, lesson, userId }))),
+    Promise.all(
+      completions.map(async ({ answer, answeredAt, stepId }) => {
+        const step = lesson?.steps.find((item) => item.id === stepId);
 
-  return [...answers, ...takes.map((take) => restoreLessonTake(take))].toSorted((a, b) =>
-    a.answeredAt.localeCompare(b.answeredAt),
-  );
+        if (step?.kind !== "activity" || !lesson) {
+          return null;
+        }
+
+        const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
+
+        if (!verdict || verdict.checked) {
+          return null;
+        }
+
+        return {
+          answer,
+          answeredAt,
+          isCorrect: false,
+          result: {
+            ...toCheckResult({ savedMistake: false, verdict }),
+            answerText: verdict.answerText,
+          },
+          stepId,
+        };
+      }),
+    ),
+  ]);
+
+  return [
+    ...answers,
+    ...unscored.filter((item) => item !== null),
+    ...takes.map((take) => restoreLessonTake(take)),
+  ].toSorted((a, b) => a.answeredAt.localeCompare(b.answeredAt));
 }

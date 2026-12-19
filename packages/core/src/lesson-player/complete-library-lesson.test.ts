@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { builtPlanFixture } from "@zoonk/testing/fixtures/built-plan";
 import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { attemptFixture } from "@zoonk/testing/fixtures/learner";
@@ -865,6 +866,156 @@ describe(completeLibraryLesson, () => {
       }),
     ]);
   });
+
+  it("finishes an exploration with no graded questions or attempts", async () => {
+    const { lesson, steps } = await setupPlayableLesson({
+      steps: [{ content: activityContentFixtures.sheet, kind: "activity" }],
+    });
+
+    const runId = await startRun(lesson.id);
+    const stepId = stepOfKind(steps, "activity").id;
+
+    await answer({
+      runId,
+      stepId,
+      value: {
+        answer: {
+          inputs: [
+            { name: "leisure", value: 0 },
+            { name: "savings", value: 300 },
+          ],
+          kind: "inputs",
+        },
+        kind: "activity",
+      },
+    });
+
+    await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
+      completion: { correctCount: 0, incorrectCount: 0 },
+      status: "completed",
+    });
+  });
+
+  it("saves only completed allocations, replays their readings and gives no credit from a different skill", async () => {
+    const skill = await skillFixture();
+
+    const { user, lesson, steps } = await setupPlayableLesson({
+      steps: [
+        { content: activityContentFixtures.sheet, kind: "activity", skillId: skill.id },
+        "check",
+      ],
+    });
+
+    const goal = await goalFixture({ timezone: TIME_ZONE, userId: user.id });
+    await planFixture({ goalId: goal.id, items: [{ lessonId: lesson.id, skillId: skill.id }] });
+    const runId = await startRun(lesson.id);
+    const stepId = stepOfKind(steps, "activity").id;
+
+    const submit = (leisure: number, savings: number) =>
+      answer({
+        runId,
+        stepId,
+        value: {
+          answer: {
+            inputs: [
+              { name: "leisure", value: leisure },
+              { name: "savings", value: savings },
+            ],
+            kind: "inputs",
+          },
+          kind: "activity",
+        },
+      });
+
+    await expect(submit(50, 100)).resolves.toStrictEqual({ status: "invalid" });
+    await expect(submit(200, 200)).resolves.toStrictEqual({ status: "invalid" });
+    await expect(submit(175, 125)).resolves.toStrictEqual({ status: "invalid" });
+
+    await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
+      status: "invalid",
+    });
+
+    const result = {
+      checked: false,
+      feedback: activityContentFixtures.sheet.check.explanation,
+      readings: { derived: [{ value: 1200 }], remainder: 0, total: 2400 },
+      savedMistake: false,
+      score: null,
+    };
+
+    await expect(submit(100, 200)).resolves.toMatchObject({ result, status: "checked" });
+
+    await submit(300, 0);
+
+    await expect(
+      startLibraryLesson({ input: { runId, timeZone: TIME_ZONE }, lessonId: lesson.id }),
+    ).resolves.toMatchObject({ run: { answers: [{ result, stepId }] } });
+
+    await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(0);
+
+    await answer({
+      runId,
+      stepId: stepOfKind(steps, "check").id,
+      value: { kind: "check", optionId: "likely" },
+    });
+
+    await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
+      completion: { correctCount: 1, incorrectCount: 0 },
+      status: "completed",
+    });
+
+    await expect(
+      prisma.learnerSkill.findFirst({ where: { skillId: skill.id, userId: user.id } }),
+    ).resolves.toBeNull();
+  });
+
+  it.each(["formulaModel", "sqlPlayground", "codeRunner"] as const)(
+    "finishes a revealed %s practice without a grade or subsequent credit",
+    async (template) => {
+      const content = {
+        ...activityContentFixtures[template],
+        practice: activityContentFixtures.sheet.practice,
+      };
+
+      const { lesson, steps, user } = await setupPlayableLesson({
+        steps: [{ content, kind: "activity" }],
+      });
+
+      const runId = await startRun(lesson.id);
+      const stepId = stepOfKind(steps, "activity").id;
+      const value = { answer: { kind: "revealed" }, kind: "activity" } as const;
+
+      await expect(answer({ runId, stepId, value })).resolves.toMatchObject({
+        result: {
+          checked: false,
+          ...("solution" in content.fields
+            ? { correctAnswer: content.fields.solution, expected: { kind: "interaction" } }
+            : { expected: { inputs: [{ name: "rate", value: 7 }], kind: "numeric" } }),
+          savedMistake: false,
+          score: null,
+        },
+        status: "checked",
+      });
+
+      if (template === "formulaModel") {
+        await answer({
+          runId,
+          stepId,
+          value: {
+            answer: { inputs: [{ name: "rate", value: 7 }], kind: "inputs" },
+            kind: "activity",
+          },
+        });
+      }
+
+      await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
+        completion: { correctCount: 0, incorrectCount: 0 },
+        status: "completed",
+      });
+
+      await expect(prisma.attempt.count({ where: { stepId, userId: user.id } })).resolves.toBe(0);
+    },
+  );
 
   it("never reviews a quick explanation's plan skill, since nothing reviews it", async () => {
     const setup = await setupPlayableLesson({ steps: ["explanation", "check"] });

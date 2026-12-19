@@ -24,6 +24,7 @@ export function toCheckResult({
   verdict: LessonAnswerVerdict;
 }): LessonStepCheckResult {
   return {
+    ...(verdict.readings && { readings: verdict.readings }),
     checked: verdict.checked,
     correctAnswer: verdict.correctAnswer,
     corrections: verdict.corrections,

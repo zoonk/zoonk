@@ -7,6 +7,7 @@ import {
   loadVisitRuns,
 } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
+import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { readPlaces } from "../../lesson-player/_utils/saved-place";
 import { readUncheckedStepIds } from "../../lesson-player/_utils/unchecked-answers";
 import { getRequestInstant } from "./request-instant";
@@ -42,7 +43,14 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
   const [first] = runs;
 
   if (!first) {
-    return { attempts: [], guestRuns, places: [], takes: [], uncheckedStepIds: [] };
+    return {
+      attempts: [],
+      completions: [],
+      guestRuns,
+      places: [],
+      takes: [],
+      uncheckedStepIds: [],
+    };
   }
 
   const progress = { lessonId, since: first.startedAt, userId };
@@ -55,6 +63,7 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
 
   return {
     attempts,
+    completions: practiceAnswers(runs),
     guestRuns,
     places: readPlaces(runs),
     takes: takes.filter((take) => !countedIds.has(take.id)),

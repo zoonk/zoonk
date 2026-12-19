@@ -2,6 +2,7 @@ import { type Step } from "@zoonk/db";
 import { filterSkippedSteps } from "../../language/activities/language-activities";
 import { loadProgressAnswers, loadProgressRuns } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
+import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { readPlaces, savedPlace } from "../../lesson-player/_utils/saved-place";
 import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { isAnswerableStep, isRetryStep } from "../../lesson-player/lesson-run";
@@ -74,16 +75,20 @@ export async function lessonStopProgress({
 
   const ids = new Set(steps.filter((step) => isAnswerableStep(step)).map((step) => step.id));
 
+  const completed = new Set(practiceAnswers(runs).map((item) => item.stepId));
+
   const answered = new Set(
-    [...answers.map((answer) => answer.stepId), ...takes.map((take) => take.questionId)].filter(
-      (id) => ids.has(id),
-    ),
+    [
+      ...completed,
+      ...answers.map((answer) => answer.stepId),
+      ...takes.map((take) => take.questionId),
+    ].filter((id) => ids.has(id)),
   );
 
   const passed = passedScreens({ answered, place, steps });
 
   const retries = steps.filter((step) => {
-    if (!isRetryStep(step)) {
+    if (completed.has(step.id) || !isRetryStep(step)) {
       return false;
     }
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { answerDurationSchema, answerTimeZoneSchema } from "../learner/contract";
 import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { activityExpectedSchema } from "../library/activities/activity-expected-answer";
+import { activityReadingsSchema } from "../library/activities/activity-schemas";
 import { MAX_STEP_ID_LENGTH } from "../library/steps/contract/content-schemas";
 import { onboardingMissionsSchema } from "../onboarding-missions/onboarding-missions-contract";
 import { selectedAnswerSchema } from "../player/contracts/_utils/selected-answer-schema";
@@ -44,9 +45,7 @@ export const lessonStepCheckInputSchema = z
     usedHelp: z
       .boolean()
       .optional()
-      .meta({
-        description: 'The learner saw the explanation first ("Explain first") before answering',
-      }),
+      .meta({ description: "The learner saw a hint or explanation before answering" }),
   })
   .strict()
   .meta({ id: "LessonStepCheckInput" });
@@ -83,7 +82,7 @@ export const lessonStepCheckResultSchema = z
       .boolean()
       .meta({
         description:
-          "False when no answer was graded. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded.",
+          "False when no answer was graded. A completed exploration or revealed practice is saved without a score. In mistake practice an explicit reveal counts as a practice step with an answerId. A typed answer past the grading limit (with a sample answer) or an answer to a screen corrected during the run (without a sample answer) is not recorded.",
       }),
     correctAnswer: z
       .string()
@@ -124,6 +123,7 @@ export const lessonStepCheckResultSchema = z
         description:
           "Each key point of a typed answer and whether the answer stated it, judged by meaning",
       }),
+    readings: activityReadingsSchema.optional(),
     savedMistake: z.boolean().meta({ description: "A wrong answer went to the mistakes notebook" }),
     score: z
       .number()

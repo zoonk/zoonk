@@ -22,7 +22,8 @@ import {
 } from "./_utils/lesson-study-block";
 import { loadPlayedLesson } from "./_utils/load-played-lesson";
 import { findOwedPlanReveal } from "./_utils/owed-plan-reveal";
-import { loadLessonAttempts } from "./_utils/plan-skill-review";
+import { fallbackSkillIds, loadLessonAttempts } from "./_utils/plan-skill-review";
+import { practiceAnswers } from "./_utils/practice-answers";
 import { type LibraryLessonCompletionInput } from "./completion-input-contract";
 import { type LibraryLessonCompletion } from "./contract";
 import { tallyLessonRun } from "./lesson-run";
@@ -137,13 +138,21 @@ async function prepareCompletion({
 
 function tallyCompletion({
   attempts,
+  completedStepIds,
   completionSteps,
 }: {
   attempts: Awaited<ReturnType<typeof loadLessonAttempts>>;
+  completedStepIds: ReadonlySet<string>;
   completionSteps: NonNullable<Awaited<ReturnType<typeof loadCompletionSteps>>>;
 }) {
   const optionalStepIds = findOptionalStepIds({ answers: attempts, completionSteps });
-  const tally = tallyLessonRun({ attempts, optionalStepIds, steps: completionSteps.steps });
+
+  const tally = tallyLessonRun({
+    attempts,
+    completedStepIds,
+    optionalStepIds,
+    steps: completionSteps.steps,
+  });
 
   const missingTimeline =
     !tally.isComplete &&
@@ -237,7 +246,13 @@ export async function completeLibraryLesson({
   const { completionSteps, sittings, skippedWritingStepIds } = ready;
   const attempts = await loadLessonAttempts({ sittings, steps: completionSteps.steps, userId });
 
-  const { missingTimeline, tally } = tallyCompletion({ attempts, completionSteps });
+  const completedStepIds = new Set(practiceAnswers(sittings).map((item) => item.stepId));
+
+  const { missingTimeline, tally } = tallyCompletion({
+    attempts,
+    completedStepIds,
+    completionSteps,
+  });
 
   if (!tally.isComplete) {
     return missingTimeline
@@ -257,7 +272,12 @@ export async function completeLibraryLesson({
     answers: attempts,
     identityKey: ready.lesson.identityKey,
     lessonId,
-    planSkillIds: heldSkillIds.get(lessonId) ?? [],
+    planSkillIds: fallbackSkillIds({
+      completedStepIds,
+      firstSkillId: ready.lesson.skills[0]?.skillId,
+      planSkillIds: heldSkillIds.get(lessonId) ?? [],
+      steps: completionSteps.steps,
+    }),
     run,
     skippedWritingStepIds,
     tally,

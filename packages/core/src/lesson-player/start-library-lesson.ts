@@ -27,6 +27,7 @@ import {
 import { loadLessonTakes } from "./_utils/lesson-takes";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
+import { practiceAnswers } from "./_utils/practice-answers";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { readPlaces, savedPlace } from "./_utils/saved-place";
 import { getLatePictureStepIds } from "./_utils/screen-pictures";
@@ -51,7 +52,12 @@ async function loadRunProgress({
 }) {
   const runs = await loadProgressRuns({ lessonId, until: run.startedAt, userId });
   const since = runs[0]?.startedAt ?? run.startedAt;
-  const version = await findOpenedVersion({ lessonId, since, userId });
+  const completions = practiceAnswers(runs);
+  const stepIds = completions.map((item) => item.stepId);
+
+  const version =
+    (await findOpenedVersion({ lessonId, since, userId })) ??
+    (stepIds.length > 0 ? await findOpenedVersion({ lessonId, stepIds, userId }) : null);
 
   const [attempts, lesson, takes, scripts] = await Promise.all([
     loadProgressAnswers({ lessonId, since, userId, version }),
@@ -64,7 +70,7 @@ async function loadRunProgress({
     return null;
   }
 
-  const answeredIds = new Set(attempts.map((attempt) => attempt.stepId));
+  const answeredIds = new Set([...stepIds, ...attempts.map((attempt) => attempt.stepId)]);
 
   const steps = await loadPlayableSteps({
     lesson,
@@ -79,6 +85,7 @@ async function loadRunProgress({
   const [answers, hyperdrive] = await Promise.all([
     restoreRunAnswers({
       attempts,
+      completions,
       lesson: {
         ...lesson,
         readingScript,

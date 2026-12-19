@@ -79,7 +79,7 @@ export async function findCompletionLesson({
       language: true,
       planItems: ownExplanationItems(userId),
       sentenceOrdersAttempts: true,
-      skills: { select: { skillId: true } },
+      skills: { orderBy: [{ createdAt: "asc" }, { skillId: "asc" }], select: { skillId: true } },
       steps: {
         ...query.steps,
         include: { mediaAsset: true },
