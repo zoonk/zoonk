@@ -333,24 +333,31 @@ private struct GuitarOnlyBoard: View {
     _cantListen = cantListen
 
     let initial = KeyboardFretboardState(fields: fields, context: context).initialPitches
-    let notes = context.answer?.notes ?? KeyboardFretboard.notes(of: initial)
-    _melody = ActivityState(wrappedValue: notes.compactMap { MusicNotes.noteToMidi($0) }, "melody")
-    let source = context.phase == .explore ? fields.target : fields.start
-    let single: String?
+    let source = context.phase == .explore ? fields.target : (fields.start ?? fields.target)
+    let notes: [String]
     if let saved = context.answer?.notes {
-      single = saved.first
-    } else if case .notes(let names) = source {
-      single = names.first
+      notes = saved
+    } else if case .notes(let names) = source, !initial.isEmpty {
+      notes = names
     } else {
-      single = nil
+      notes = KeyboardFretboard.notes(of: initial)
     }
+    let melody = notes.compactMap { MusicNotes.noteToMidi($0) }
+    _melody = ActivityState(wrappedValue: melody, "melody")
     let voicing =
-      fields.isMelody
-      ? Guitar.unplayed
-      : (KeyboardFretboard.voicing(for: initial, single: single) ?? Guitar.unplayed)
+      fields.isMelody && context.answer?.notes != nil
+      ? Self.lastFret(melody)
+      : (KeyboardFretboard.voicing(for: initial, single: notes.first)
+        ?? (fields.isMelody ? Self.lastFret(melody) : Guitar.unplayed))
     _voicing = ActivityState(wrappedValue: voicing, "voicing")
     _firstFret = ActivityState(
       wrappedValue: KeyboardFretboard.fretWindowStart(voicing), "firstFret")
+  }
+
+  private static func lastFret(_ midis: [Int]) -> GuitarVoicing {
+    guard let last = midis.last else { return Guitar.unplayed }
+    return KeyboardFretboard.voicing(
+      for: [last % MusicNotes.octave], single: MusicNotes.midiToNote(last)) ?? Guitar.unplayed
   }
 
   var body: some View {
@@ -368,8 +375,10 @@ private struct GuitarOnlyBoard: View {
         heading: state.heading(shown: played, isAnswering: false), notes: played.map(spell)),
       onPlayTarget: cantListen ? nil : { playTarget() },
       onUndo: {
-        voicing = Guitar.unplayed
-        update(Array(melody.dropLast()))
+        let next = Array(melody.dropLast())
+        voicing = Self.lastFret(next)
+        firstFret = KeyboardFretboard.fretWindowStart(voicing)
+        update(next)
       },
       onHear: {
         if fields.isMelody {

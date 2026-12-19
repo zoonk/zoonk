@@ -245,6 +245,11 @@ private fun pianoLabel(
     }
 }
 
+private fun lastFret(midis: List<Int>): GuitarVoicing {
+    val last = midis.lastOrNull() ?: return Guitar.unplayed
+    return KeyboardFretboard.voicing(listOf(last % MusicNotes.OCTAVE), MusicNotes.midiToNote(last)) ?: Guitar.unplayed
+}
+
 @Composable
 private fun GuitarOnlyBoard(
     props: ActivityProps,
@@ -252,16 +257,24 @@ private fun GuitarOnlyBoard(
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
+    val source = if (props.isExploring) board.target else board.start ?: board.target
+    val written = (source as? NoteTarget.Notes)?.notes?.takeIf { board.initialPitches.isNotEmpty() }
+    val notes = props.answer.notes ?: written
     var melody by rememberSaveable {
         mutableStateOf(
-            props.answer.notes?.mapNotNull { MusicNotes.noteToMidi(it) }
+            notes?.mapNotNull { MusicNotes.noteToMidi(it) }
                 ?: board.initialPitches.map { KeyboardFretboard.KEYBOARD_FROM + it },
         )
     }
     var voicing by rememberSaveable {
-        val initial = if (props.isExploring) board.target else board.start
-        val note = props.answer.notes?.firstOrNull() ?: (initial as? NoteTarget.Notes)?.notes?.firstOrNull()
-        mutableStateOf(if (board.isMelody) Guitar.unplayed else KeyboardFretboard.voicing(board.initialPitches, note) ?: Guitar.unplayed)
+        mutableStateOf(
+            if (board.isMelody && props.answer.notes != null) {
+                lastFret(melody)
+            } else {
+                KeyboardFretboard.voicing(board.initialPitches, notes?.firstOrNull())
+                    ?: if (board.isMelody) lastFret(melody) else Guitar.unplayed
+            },
+        )
     }
     var firstFret by rememberSaveable { mutableIntStateOf(KeyboardFretboard.fretWindowStart(voicing)) }
     val played = if (board.isMelody) melody.map { it % MusicNotes.OCTAVE } else KeyboardFretboard.pitches(voicing)
@@ -306,8 +319,10 @@ private fun GuitarOnlyBoard(
         labels = labels,
         onPlayTarget = { audio.playTarget(board, MusicInstrument.Guitar) }.takeIf { board.playsTarget },
         onUndo = {
-            voicing = Guitar.unplayed
-            update(melody.dropLast(1))
+            val next = melody.dropLast(1)
+            voicing = lastFret(next)
+            firstFret = KeyboardFretboard.fretWindowStart(voicing)
+            update(next)
         },
         onHear = {
             when {

@@ -195,6 +195,38 @@ describe("music activities", () => {
     await expect.element(page.getByText("C, D, E, D, C", { exact: true })).toBeVisible();
   });
 
+  it("shows and plays the marked low F in a guitar question before any fret is pressed", async () => {
+    openActivity({
+      content: {
+        check: {
+          kind: "choice",
+          options: [
+            {
+              id: "first",
+              isCorrect: true,
+              reason: "F is a half step above open E.",
+              text: "First",
+            },
+            { id: "third", isCorrect: false, reason: "The third fret gives G.", text: "Third" },
+          ],
+          question: "Which fret is marked?",
+        },
+        fields: { instruments: ["guitar"], target: { kind: "notes", notes: ["F2"] } },
+        prompt: "Look at the low E string.",
+        template: "keyboardFretboard",
+      },
+      template: "keyboardFretboard",
+    });
+
+    const low = page.getByRole("group", { name: "Low E string" });
+
+    await expect.element(low.getByText("F", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Play the sound" }).click();
+
+    await expect.poll(() => start.mock.calls.map(([event]) => event.note)).toStrictEqual([41]);
+  });
+
   it("moves the open low E to F at the first fret without leaving E behind", async () => {
     openActivity({
       content: {
@@ -229,7 +261,16 @@ describe("music activities", () => {
     });
 
     const low = page.getByRole("group", { name: "Low E string" });
+    const mark = low.getByText("G", { exact: true });
+
+    await expect.element(mark).not.toBeInTheDocument();
+
     await low.getByRole("button", { name: "Fret 3, G" }).click();
+    await low.getByRole("button", { name: "Fret 1, F" }).click();
+    await page.getByRole("button", { name: "Undo" }).click();
+
+    await expect.element(mark).toBeVisible();
+
     await low.getByRole("button", { name: "Fret 1, F" }).click();
     await low.getByRole("button", { name: "Fret 1, F" }).click();
     await low.getByRole("button", { name: "Open, E" }).click();

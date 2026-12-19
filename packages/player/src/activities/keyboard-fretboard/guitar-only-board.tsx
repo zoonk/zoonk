@@ -43,6 +43,14 @@ function withFret(voicing: GuitarVoicing, stringIndex: number, fret: number | nu
   return voicing.map((current, index) => (index === stringIndex ? fret : current));
 }
 
+function lastFret(midis: readonly number[]): GuitarVoicing {
+  const last = midis.at(-1);
+
+  return last === undefined
+    ? NO_STRINGS
+    : (voicingFor([last % OCTAVE], midiToNote(last)) ?? NO_STRINGS);
+}
+
 export function GuitarOnlyBoard({
   answer,
   content,
@@ -61,24 +69,22 @@ export function GuitarOnlyBoard({
 
   const isMelody = isKeyboardMelody(fields);
 
+  const initial = initialPitches({ answer, content, phase });
+  const source = phase === "explore" ? fields.target : (fields.start ?? fields.target);
+  const written = source.kind === "notes" && initial.length > 0 ? source.notes : [];
+  const notes = answer?.kind === "notes" ? answer.notes : written;
+
   const [melody, setMelody] = useState(() =>
-    answer?.kind === "notes"
-      ? answer.notes.map((note) => noteToMidi(note) ?? KEYBOARD_FROM)
-      : initialPitches({ answer, content, phase }).map((pitch) => KEYBOARD_FROM + pitch),
+    notes.length > 0
+      ? notes.map((note) => noteToMidi(note) ?? KEYBOARD_FROM)
+      : initial.map((pitch) => KEYBOARD_FROM + pitch),
   );
 
-  const [voicing, setVoicing] = useState<GuitarVoicing>(() => {
-    if (isMelody) {
-      return NO_STRINGS;
-    }
-
-    const initial = phase === "explore" ? fields.target : fields.start;
-
-    const first = initial?.kind === "notes" ? initial.notes[0] : undefined;
-    const note = answer?.kind === "notes" ? answer.notes[0] : first;
-
-    return voicingFor(initialPitches({ answer, content, phase }), note) ?? NO_STRINGS;
-  });
+  const [voicing, setVoicing] = useState<GuitarVoicing>(() =>
+    isMelody && answer?.kind === "notes"
+      ? lastFret(melody)
+      : (voicingFor(initial, notes[0]) ?? (isMelody ? lastFret(melody) : NO_STRINGS)),
+  );
 
   const [firstFret, setFirstFret] = useState(() => fretWindowStart(voicing, FRETBOARD_SPAN));
   const played = isMelody ? melody.map((midi) => midi % OCTAVE) : voicingPitches(voicing);
@@ -177,8 +183,11 @@ export function GuitarOnlyBoard({
           notes={played.map((pitch) => spell(pitch))}
           onHear={hearNotes}
           onUndo={() => {
-            setVoicing(NO_STRINGS);
-            updateMelody(melody.slice(0, -1));
+            const next = melody.slice(0, -1);
+            const previous = lastFret(next);
+            setVoicing(previous);
+            setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
+            updateMelody(next);
           }}
           start={fields.start}
           target={fields.target}
