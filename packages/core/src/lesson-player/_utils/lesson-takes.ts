@@ -1,7 +1,7 @@
 import "server-only";
 import { type SpokenTake, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { stepsForVersion } from "../../library/lessons/lesson-versions";
 
 export type LessonTake = Pick<
   SpokenTake,
@@ -14,13 +14,13 @@ export async function loadLessonTakes({
   onlyDisputed = false,
   since,
   userId,
-  version = null,
+  version,
 }: {
   lessonId: string;
   onlyDisputed?: boolean;
   since: Date;
   userId: string;
-  version?: number | null;
+  version: number | null;
 }): Promise<LessonTake[]> {
   const takes = await prisma.spokenTake.findMany({
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -51,7 +51,7 @@ export async function loadLessonTakes({
     where: {
       id: { in: takes.map((take) => take.questionId) },
       lessonId,
-      ...(version === null ? CURRENT_STEPS : { version }),
+      ...stepsForVersion(version),
     },
   });
 

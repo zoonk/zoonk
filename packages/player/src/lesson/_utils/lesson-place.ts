@@ -11,8 +11,8 @@ import {
 } from "../lesson-player-state";
 import { type PlayableLibraryStep } from "../lesson-player-types";
 import { revealGuess } from "./lesson-results";
+import { isWritingStep } from "./lesson-steps";
 import { fromSampleAnswer } from "./sample-answer";
-import { isWritingStep } from "./today-skips";
 
 function restoreMissing(
   state: LessonPlayerState,

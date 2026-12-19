@@ -133,7 +133,7 @@ const solverStepSchema = z
 export const stepSolverTemplate = defineActivityTemplate({
   checks: ["interaction", "numeric"],
   description:
-    "Solve a problem one step at a time: the learner picks each next move and sees it as a picture and as math. Each step's value is computed from its expression. A numeric check reads the last step, or the step named in `output`. Fills: the problem, each step's math and expression, the choice at each step and the why for each answer.",
+    "Choose the next operation, then see the math. Only for choosing operations. No measuring or number entry: the tool computes every result itself. Use interaction, never numeric, for practice. Do not supply completed calculations. Each step needs math, an expression, choices and feedback.",
   expected: (fields) => ({
     kind: "assignment",
     pairs: Object.fromEntries(

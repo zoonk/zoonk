@@ -19,12 +19,12 @@ import { type ReaderScriptView } from "../language/reading-script/reading-script
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import {
   readLastLessonFinish,
-  readLessonProgressVersion,
+  readLessonProgressRuns,
 } from "../learner/facts/lesson-progress-runs";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { appliedFigures } from "../lesson-questions/figures/applied-figures";
 import { canViewLibraryRow } from "../library/_utils/library-visibility";
-import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
+import { CURRENT_STEPS, stepsForVersion } from "../library/lessons/lesson-versions";
 import { getSession } from "../users/get-session";
 import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
@@ -50,7 +50,7 @@ type LoadedPlayableLesson = {
   targetLanguage: string | null;
 };
 
-function findPlayableLessonRow(lessonId: string, opened: number | null) {
+function findPlayableLessonRow({ lessonId, opened }: { lessonId: string; opened: number | null }) {
   return prisma.lesson.findUnique({
     include: {
       homeChapter: { select: { id: true, title: true } },
@@ -61,7 +61,10 @@ function findPlayableLessonRow(lessonId: string, opened: number | null) {
       steps: {
         include: playableStepInclude,
         orderBy: { position: "asc" },
-        where: opened === null ? CURRENT_STEPS : { staged: false, version: opened },
+        where:
+          opened === null
+            ? CURRENT_STEPS
+            : { lesson: { steps: { some: CURRENT_STEPS } }, ...stepsForVersion(opened) },
       },
     },
     omit: { spec: true },
@@ -130,7 +133,7 @@ async function getCachedPlayableLesson({
   "use cache";
   cacheTag(getLibraryLessonCacheTag(lessonId));
 
-  const lesson = await findPlayableLessonRow(lessonId, opened);
+  const lesson = await findPlayableLessonRow({ lessonId, opened });
 
   if (!lesson) {
     return null;
@@ -145,15 +148,18 @@ async function getCachedPlayableLesson({
   return toLoadedPlayableLesson(lesson);
 }
 
-async function findLessonVersion(lessonId: string, opened: number | null): Promise<string | null> {
+async function findLessonVersion({
+  lessonId,
+  opened,
+}: {
+  lessonId: string;
+  opened: number | null;
+}): Promise<string | null> {
   const [lesson, steps] = await Promise.all([
     prisma.lesson.findUnique({ select: { updatedAt: true }, where: { id: lessonId } }),
     prisma.step.aggregate({
       _max: { updatedAt: true },
-      where: {
-        lessonId,
-        ...(opened === null ? CURRENT_STEPS : { staged: false, version: opened }),
-      },
+      where: { lessonId, ...stepsForVersion(opened) },
     }),
   ]);
 
@@ -161,11 +167,14 @@ async function findLessonVersion(lessonId: string, opened: number | null): Promi
 }
 
 /** Each app has separate caches, so fresh version keys must detect publication changes made elsewhere. */
-async function getCachedVersion(
-  lessonId: string,
-  opened: number | null = null,
-): Promise<LoadedPlayableLesson | null> {
-  const version = await findLessonVersion(lessonId, opened);
+async function getSharedPlayableLesson({
+  lessonId,
+  opened = null,
+}: {
+  lessonId: string;
+  opened?: number | null;
+}): Promise<LoadedPlayableLesson | null> {
+  const version = await findLessonVersion({ lessonId, opened });
   return version ? getCachedPlayableLesson({ lessonId, opened, version }) : null;
 }
 
@@ -186,7 +195,7 @@ export async function getLibraryLessonOutline({
     return null;
   }
 
-  const cached = await getCachedVersion(lessonId.toLowerCase());
+  const cached = await getSharedPlayableLesson({ lessonId: lessonId.toLowerCase() });
 
   if (!cached || !(await canViewLibraryRow(cached.access))) {
     return null;
@@ -230,8 +239,8 @@ export async function getPlayableLibraryLesson({
 
   const session = await getSession();
   const id = lessonId.toLowerCase();
-  const opened = session ? await readLessonProgressVersion(session.user.id, id) : null;
-  const cached = await getCachedVersion(id, opened);
+  const progress = session ? await readLessonProgressRuns(session.user.id, id) : null;
+  const cached = await getSharedPlayableLesson({ lessonId: id, opened: progress?.version });
 
   if (!cached || !(await canViewLibraryRow(cached.access))) {
     return null;

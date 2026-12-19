@@ -1,5 +1,5 @@
-import "server-only";
 import { type LearningEvent, prisma } from "@zoonk/db";
+import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type UsageDecision } from "../entitlements/contract";
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
@@ -12,11 +12,7 @@ import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { trackLessonStarted } from "./_utils/lesson-events";
 import { findLessonStudySessionId, getRunHyperdrive } from "./_utils/lesson-hyperdrive";
-import {
-  findPlayableLessonRow,
-  findProgressVersion,
-  findStartableLesson,
-} from "./_utils/lesson-rows";
+import { findPlayableLessonRow, findStartableLesson } from "./_utils/lesson-rows";
 import {
   findLessonRun,
   getRunStudySessionId,
@@ -28,6 +24,7 @@ import { loadLessonTakes } from "./_utils/lesson-takes";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { openLessonRun, reopenRunClock } from "./_utils/open-lesson-run";
 import { practiceAnswers } from "./_utils/practice-answers";
+import { findProgressVersion } from "./_utils/progress-version";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
 import { readPlaces, savedPlace } from "./_utils/saved-place";
 import { getLatePictureStepIds } from "./_utils/screen-pictures";

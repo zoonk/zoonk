@@ -38,6 +38,29 @@ const templateIds = new Set(["slider-graph", "number-line", "find-error"]);
 const exploreIds = new Set(["slider-graph", "number-line"]);
 
 describe(normalizeLessonSpec, () => {
+  it("keeps a check and its missing tool even if the planner also named that tool on the screen", () => {
+    const practiceFit = {
+      action: "Enter the percentage",
+      limitation: "The line only shows a position",
+      template: "number-line",
+    };
+
+    const spec = normalizeLessonSpec({
+      exploreIds,
+      raw: {
+        ...rawSpec([rawScreen({ activityTemplate: "number-line", kind: "application" })]),
+        practiceFit,
+      },
+      templateIds,
+    });
+
+    expect(spec.screens[0]).toMatchObject({ activityTemplate: null, kind: "application" });
+
+    expect(spec.practiceLosses).toStrictEqual([
+      { ...practiceFit, reason: "missingTool", screen: 0, skill: "Calculate a percent change" },
+    ]);
+  });
+
   it("trims text, falls back to the skill name as its topic and computes minutes", () => {
     const spec = normalizeLessonSpec({
       exploreIds,

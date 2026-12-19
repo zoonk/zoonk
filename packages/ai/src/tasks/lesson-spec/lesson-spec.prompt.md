@@ -96,6 +96,8 @@ A guess, a check or the application gets a picture when the learner has to see s
 
 {{ACTIVITIES}}
 
+For each lesson give `practiceFit` in the language of the plan. In `action` name the work required by the original skill before choosing a tool. Give the nearest catalog id in `template`. Set `limitation` to null only when the learner can submit that work itself and the brief says how. Otherwise say precisely what it cannot let the learner do in `limitation`, leave the application's `activityTemplate` null and brief a concrete check with one defensible answer.
+
 # Level
 
 - `overview`: the big idea in plain words, shown in everyday scenes. Supply unfamiliar notation or code ready to use, so the learner can try one change without learning syntax. At most two short checks before the application.

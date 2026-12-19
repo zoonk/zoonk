@@ -40,8 +40,7 @@ export function withLessonReason(
 
 /**
  * The lesson's own screen as the notebook's entry for a miss. An answer that names a step counts as
- * the lesson's, so the screen travels with the mistake instead. Null once the screen is gone: a
- * lesson's replaced screens are deleted a day later, and a practice can stay open longer.
+ * the lesson's, so the screen travels with the mistake instead. A practice can outlast the screen.
  */
 export async function loadLessonMiss({
   graded,

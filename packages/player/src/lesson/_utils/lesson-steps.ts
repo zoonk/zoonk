@@ -3,6 +3,13 @@ import {
   type PlayableLanguageStep,
   type PlayableLibraryStep,
 } from "../lesson-player-types";
+import { isNumberAnswer } from "./number-answer";
+
+export function isWritingStep(
+  step: PlayableLibraryStep | undefined,
+): step is Extract<PlayableLibraryStep, { kind: "typedAnswer" }> {
+  return step?.kind === "typedAnswer" && !isNumberAnswer(step.content.acceptedAnswers);
+}
 
 type StepKind = PlayableLibraryStep["kind"];
 

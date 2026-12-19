@@ -3,7 +3,12 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { sortCard, valueInput } from "../_test-utils/activity-player";
-import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import {
+  buildAdapters,
+  renderLessonPlayer,
+  runAnswer,
+  startedRun,
+} from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, teachingStep } from "../preview/preview-steps";
 
@@ -81,6 +86,44 @@ describe("Hands-on practice", () => {
       .toBeVisible();
 
     await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("keeps the resumed allocation when reviewing a previous result and continuing", async () => {
+    const check = teachingStep("check");
+    const sheet = activityStep({ content: activityContentFixtures.sheet });
+    const lesson = buildLesson([check, sheet]);
+    const resume = [runAnswer({ answer: { kind: "check", optionId: "likely" }, stepId: check.id })];
+
+    const place: LessonPlaceInput["place"] = {
+      atMap: false,
+      draft: {
+        answer: { inputs: [{ name: "savings", value: 100 }], kind: "inputs" },
+        revision: 3,
+        shown: 0,
+        work: {},
+      },
+      examples: [],
+      guesses: [],
+      missing: [],
+      round: 0,
+      samples: [],
+      stepId: sheet.id,
+      view: "exercise",
+    };
+
+    const adapters = buildAdapters(lesson, {
+      startLesson: async () => ({ ...startedRun({ answers: resume }), place }),
+      updateLessonPlace,
+    });
+
+    renderLessonPlayer({ adapters, lesson, place, resume });
+
+    await expect.element(page.getByText("R$200 left to allocate.")).toBeVisible();
+
+    await button("Previous screen").click();
+    await button(/^Continue/u).click();
+
+    await expect.element(page.getByText("R$200 left to allocate.")).toBeVisible();
   });
 
   it("grades a typed number without crediting skipped operations or replacing the entry", async () => {

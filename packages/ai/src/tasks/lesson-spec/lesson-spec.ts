@@ -30,6 +30,7 @@ import {
 import specTemplate from "./lesson-spec.prompt.md";
 import { LESSON_VISUAL_KINDS } from "./lesson-visuals";
 import { normalizeLessonSpec } from "./normalize-lesson-spec";
+import { missingToolSchema } from "./practice-gap";
 import quickLessonPrompt from "./quick-lesson.prompt.md";
 import {
   SECOND_TAKE_SCREENS,
@@ -85,6 +86,9 @@ const screenSchema = z.object({
 const lessonSchema = z.object({
   canDo: z.string(),
   description: z.string(),
+  practiceFit: missingToolSchema.extend({
+    limitation: missingToolSchema.shape.limitation.nullable(),
+  }),
   screens: z.array(screenSchema),
   skills: z.array(skillSchema),
   title: z.string(),

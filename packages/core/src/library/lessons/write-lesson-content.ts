@@ -4,7 +4,11 @@ import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { type WrittenLesson } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { logWarning } from "@zoonk/utils/logger";
 import { holdBackLessonDraft } from "../generation/hold-back-lesson";
-import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
+import {
+  recordDraftChecks,
+  recordPracticeLosses,
+  writtenPracticeLosses,
+} from "../quality/lesson-quality-decision";
 import { type LessonGateProblem, runLessonQualityGate } from "../quality/lesson-quality-gate";
 import { repairWrittenLesson } from "../quality/lesson-repairs";
 import {
@@ -105,12 +109,16 @@ export async function writeLessonContent({
     speed,
   });
 
+  await recordPracticeLosses({
+    lessonId,
+    losses: writtenPracticeLosses({ lesson: draft.data, spec: inputs.spec, stage: "write" }),
+    runId: draft.provenance.runId,
+  });
+
   const writerModel = draft.provenance.model;
   const sources = readLessonSources(inputs);
   const cite = getLessonDocuments(inputs).length > 0;
-  const reusable = inputs.ownerId === null;
-
-  const review = reusable;
+  const review = inputs.ownerId === null;
 
   return {
     draft: {
@@ -150,7 +158,7 @@ export async function fixLessonContent({
   return { ...draft, attempted: first.blocking.map((problem) => problem.screen), version };
 }
 
-/** Internal workflow bridge; checks and persistence are separate from the paid model calls. */
+/** Internal workflow bridge; one review call for a playable practice, including a repaired draft. */
 export async function checkLessonContent({
   draft,
   lessonId,
@@ -163,20 +171,17 @@ export async function checkLessonContent({
   const { cite, gate, inputs, attempted, review, version: written } = draft;
 
   const checked = attempted
-    ? await checkFixedLesson({ fixed: written.lesson, gate, review: false })
-    : await runLessonQualityGate({ ...gate, lesson: written.lesson, review: false });
+    ? await checkFixedLesson({ fixed: written.lesson, gate, review: "practice" })
+    : await runLessonQualityGate({ ...gate, lesson: written.lesson, review: "practice" });
 
   const writerRunId = draft.writerRunId ?? written.provenanceByScreen[0]?.runId;
 
-  if (!attempted) {
-    await recordLessonQualityDecision({
-      blocking: checked.blocking,
-      lessonId,
-      minor: checked.minor,
-      phase: "codeCheck",
-      writerRunId,
-    });
-  }
+  await recordDraftChecks({
+    checked,
+    fixed: Boolean(attempted),
+    lessonId,
+    writerRunId: written.fixRunId ?? writerRunId,
+  });
 
   if (checked.blocking.length > 0) {
     const nextGate = attempted
@@ -221,7 +226,7 @@ export async function checkLessonContent({
           cite,
           lesson: written.lesson,
           repairBase: review ? await readLessonRepairBase({ lessonId, version }) : null,
-          review,
+          review: review && !checked.reviewerRunId,
           version,
           writerModel: gate.writerModel,
           writerRunId,

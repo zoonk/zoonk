@@ -26,5 +26,5 @@ export const numberLineActivity = {
       { text: "Count the degrees up to zero first." },
     ],
   },
-  prompt: "At 7 am it's −3 °C. By noon it's 8 degrees warmer.",
+  prompt: "Show the rise of 8 degrees.",
 };

@@ -1,12 +1,9 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { CURRENT_STEPS, stepsForVersion } from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
-import { type loadProgressRuns } from "./lesson-runs";
-import { practiceAnswers } from "./practice-answers";
-import { readPlaces } from "./saved-place";
 
 export const playableStepInclude = {
   mediaAsset: true,
@@ -57,10 +54,7 @@ function lessonVersion({
   version: number | null;
 }) {
   return {
-    steps: {
-      orderBy: { position: "asc" as const },
-      where: version === null ? CURRENT_STEPS : { version },
-    },
+    steps: { orderBy: { position: "asc" as const }, where: stepsForVersion(version) },
     where: {
       id: lessonId,
       ...(version === null && { contentStatus: "completed" as const }),
@@ -120,22 +114,24 @@ export async function findPlayableLessonRow({
 
 export async function findOpenedVersion({
   lessonId,
+  client = prisma,
   since,
   stepIds = [],
   userId,
 }: {
   lessonId: string;
+  client?: TransactionClient;
   since?: Date;
   stepIds?: readonly string[];
   userId: string;
 }): Promise<number | null> {
   const opened =
     stepIds.length > 0
-      ? await prisma.step.findFirst({
+      ? await client.step.findFirst({
           select: { version: true },
           where: { id: { in: [...stepIds] }, lessonId, staged: false },
         })
-      : await prisma.attempt
+      : await client.attempt
           .findFirst({
             orderBy: { answeredAt: "desc" },
             select: { step: { select: { version: true } } },
@@ -201,29 +197,4 @@ export function getAnswerSkillId({
   stepSkillId: string | null;
 }): string | null {
   return stepSkillId ?? lessonSkillIds[0] ?? null;
-}
-
-export async function findProgressVersion({
-  lessonId,
-  runs,
-  userId,
-}: {
-  lessonId: string;
-  runs: Awaited<ReturnType<typeof loadProgressRuns>>;
-  userId: string;
-}) {
-  const since = runs[0]?.startedAt;
-
-  if (!since) {
-    return null;
-  }
-
-  const completed = practiceAnswers(runs).at(-1);
-  const place = readPlaces(runs).findLast((item) => item.view);
-  const stepId = completed?.stepId ?? place?.stepId;
-
-  return (
-    (await findOpenedVersion({ lessonId, since, userId })) ??
-    (stepId ? findOpenedVersion({ lessonId, stepIds: [stepId], userId }) : null)
-  );
 }
