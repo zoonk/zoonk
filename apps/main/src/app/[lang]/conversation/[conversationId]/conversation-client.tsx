@@ -162,9 +162,10 @@ export function ConversationClient({
     () => ({
       checkObjectives: (input) => checkObjectivesAction(id, input),
       complete: async (input) => {
-        const saved = await noteAppWrite(
-          completeConversationAction(id, { ...input, timeZone: getLocalTimeZone() }),
-        );
+        const saved = await completeConversationAction(id, {
+          ...input,
+          timeZone: getLocalTimeZone(),
+        });
 
         if (saved.status === "completed") {
           readLearnerSummaryAgain();

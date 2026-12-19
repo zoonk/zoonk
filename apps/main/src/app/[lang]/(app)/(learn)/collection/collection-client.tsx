@@ -1,6 +1,7 @@
 "use client";
 
 import { wearBuddyGlassesAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
+import { useRouter } from "@/i18n/navigation";
 import { getFromBrowser } from "@/lib/api/browser-api";
 import { useOpenStop } from "@/lib/session/use-stop-taps";
 import {
@@ -66,12 +67,25 @@ export function CollectionClient({
   /** The learner the page was drawn for, so a door tapped for someone who left does nothing. */
   learner: string;
 }) {
+  const router = useRouter();
   const openStop = useOpenStop(learner);
   const links: CollectionLinks = { hrefOf, openStop };
 
   return (
     <CollectionScreen
-      actions={{ links, readWins, wear: wearBuddyGlassesAction }}
+      actions={{
+        links,
+        readWins,
+        wear: async (glasses) => {
+          const saved = await wearBuddyGlassesAction(glasses);
+
+          if (saved) {
+            router.refresh();
+          }
+
+          return saved;
+        },
+      }}
       buddy={buddy}
       collection={collection}
       firstWins={firstWins}
