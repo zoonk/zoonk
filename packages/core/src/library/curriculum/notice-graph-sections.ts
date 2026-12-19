@@ -15,12 +15,10 @@ import { normalizeString } from "@zoonk/utils/string";
 import { matchNoticeAreas } from "../../exams/_utils/match-areas";
 import { applyGraphCoverage } from "./add-coverage-skills";
 import { type PlannedSkillGraph } from "./goal-plan-graph";
-import { isScoredSubject } from "./prune-notice-skills";
+import { isAskedSubject } from "./prune-notice-skills";
 
 type Frame = SkillsPart["frame"];
 type WrittenSection = Parameters<typeof normalizeNoticeSections>[0]["written"][number];
-
-const MAX_NEW_NOTICE_COURSES = 6;
 
 export function listMissingNoticeSubjects({
   graph,
@@ -35,7 +33,7 @@ export function listMissingNoticeSubjects({
 
   return outline.subjects.flatMap((subject, index) =>
     !taught.has(index) &&
-    (subject.topics.length > 0 || subject.writtenTasks?.length || isScoredSubject(subject))
+    (subject.topics.length > 0 || subject.writtenTasks?.length || isAskedSubject(subject))
       ? [`S${index + 1}`]
       : [],
   );
@@ -160,19 +158,13 @@ export function extendNoticeFrame({
   }
 
   const missing = sections.filter((section) => subjects.includes(section.subject));
-  const existing = new Set(graph.courses.map((course) => course.key));
-  const requested = new Set(missing.map((section) => section.course));
 
-  const admitted = new Set([
-    ...existing,
-    ...[...requested].filter((key) => !existing.has(key)).slice(0, MAX_NEW_NOTICE_COURSES),
+  const used = new Set([
+    ...graph.courses.map((course) => course.key),
+    ...missing.map((section) => section.course),
   ]);
 
-  return {
-    courses: courses.filter((course) => admitted.has(course.key)),
-    phases,
-    sections: missing.filter((section) => admitted.has(section.course)),
-  };
+  return { courses: courses.filter((course) => used.has(course.key)), phases, sections: missing };
 }
 
 function nextCourseKey(courses: readonly { key: string }[]): string {
