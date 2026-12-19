@@ -42,7 +42,22 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 import com.zoonk.api.models.PlayableLibraryStepActivityContentSheetFields as Fields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentSheetFieldsRowsInner as SheetRow
 
-val sheetRenderer = ActivityRenderer(badge = { null }, canvas = { SheetActivity(it) })
+val sheetRenderer =
+    ActivityRenderer(
+        badge = { null },
+        canvas = { SheetActivity(it) },
+        practice =
+            PracticeTool(
+                preview = { true },
+                read = { task, answer ->
+                    val fields = (task.content as Sheet).value.fields
+                    val inputs = answer.controls
+                    PracticeReading(inputs != null && fields.complete(inputs), abs(fields.remaining(inputs.orEmpty()).toDouble()))
+                },
+                numeric = { _, inputs, _ -> inputs.values.singleOrNull() },
+                title = { stringResource(R.string.player_full) },
+            ),
+    )
 
 private val Double.cents get() = (this * 100).roundToLong()
 

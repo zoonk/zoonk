@@ -41,6 +41,7 @@ import com.zoonk.android.feature.activities.ActivityReadout
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySlider
 import com.zoonk.android.feature.activities.PLOT_RIGHT
+import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.SnapRange
 import com.zoonk.android.feature.activities.controlAnswer
@@ -67,6 +68,19 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 
 val formulaModelRenderer =
     ActivityRenderer(
+        practice =
+            PracticeTool(
+                preview = { true },
+                numeric = { content, inputs, output ->
+                    val fields = (content as FormulaModelContent).value.fields
+                    val names = fields.variables.map { it.name } + fields.events.orEmpty().map { it.name }
+                    if (inputs.isNotEmpty() && inputs.keys != names.toSet()) {
+                        null
+                    } else {
+                        formulaValue(fields, inputs, output)
+                    }
+                },
+            ),
         badge = { null },
         canvas = { FormulaModelActivity(it) },
         showsData = { true },

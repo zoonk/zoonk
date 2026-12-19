@@ -71,6 +71,7 @@ import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.PracticeProgress
+import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.ui.components.AnswerResult
@@ -96,6 +97,14 @@ import com.zoonk.api.models.TutorActivityPatternTesterFieldsRegexHintsInner as P
 
 val patternTesterRenderer =
     ActivityRenderer(
+        practice =
+            PracticeTool(solution = { content ->
+                when (val fields = (content as PatternTesterContent).value.fields) {
+                    is FormulaFieldsValue -> patternAnswer(fields.value.solution)
+                    is RegexFieldsValue -> patternAnswer(fields.value.solution)
+                    else -> null
+                }
+            }),
         badge = { null },
         canvas = { PatternTesterActivity(it) },
         explain = ActivityExplain({ !it.isCorrect }) { PatternTesterExplain(it) },

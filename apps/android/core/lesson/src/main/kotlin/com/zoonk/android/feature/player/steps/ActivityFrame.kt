@@ -55,6 +55,7 @@ import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
 import com.zoonk.android.feature.activities.rememberPracticeHelp
 import com.zoonk.android.feature.activities.sheetRenderer
+import com.zoonk.android.feature.activities.shortWritingRenderer
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
 import com.zoonk.android.feature.activities.sorting.causeEffectChainRenderer
 import com.zoonk.android.feature.activities.sorting.labeledDiagramRenderer
@@ -140,6 +141,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "sqlPlayground" to sqlPlaygroundRenderer,
         "stepSolver" to stepSolverRenderer,
         "sheet" to sheetRenderer,
+        "shortWriting" to shortWritingRenderer,
         "timeline" to timelineRenderer,
         "unitCircle" to unitCircleRenderer,
     )
@@ -221,6 +223,7 @@ internal fun ActivityView(
             stepId = step.id,
             navigator = navigator,
             codeLanguage = content.codeLanguage,
+            readings = result?.readings,
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
@@ -251,7 +254,7 @@ internal fun ActivityView(
                     when {
                         preview && practice != null -> practice.bridge.title
                         solution -> stringResource(R.string.activities_code_solution)
-                        step.exploration && result != null -> stringResource(R.string.player_full)
+                        step.exploration && result != null -> renderer?.practice?.title?.invoke(props) ?: frame.prompt
                         practice != null -> frame.prompt
                         else -> numericQuestion ?: frame.prompt
                     }
@@ -271,7 +274,7 @@ internal fun ActivityView(
 
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
-            if (!canvasOnScreen && (!preview || frame.template in setOf("sheet", "formulaModel"))) canvas()
+            if (!canvasOnScreen && (!preview || renderer?.practice?.preview?.invoke(content.content) == true)) canvas()
             if (!preview) check()
             if (!preview && practice != null) {
                 if (result == null) {
@@ -302,10 +305,8 @@ internal fun ActivityView(
                             }
                         }
                     if (why != null && (!result.checked || result.feedback != why)) {
-                        RichText(
-                            why,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
+                        val explanation: @Composable () -> Unit = { RichText(why, style = MaterialTheme.typography.bodyLarge) }
+                        renderer?.practice?.feedback?.invoke(props, explanation) ?: explanation()
                     }
                     if (!state.notebook && !result.checked) {
                         OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }

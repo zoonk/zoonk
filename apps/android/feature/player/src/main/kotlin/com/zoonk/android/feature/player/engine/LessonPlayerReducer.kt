@@ -183,10 +183,11 @@ fun reduce(
             val step = state.currentStep
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 val id = step.id
+                val retry = step.retryAnswer(state.answers[id])
                 state.copy(
                     original = state.original ?: state,
                     phase = LessonPhase.Playing,
-                    answers = state.answers - id,
+                    answers = if (retry == null) state.answers - id else state.answers + (id to retry),
                     results = state.results - id,
                     revealed = state.revealed - id,
                     reviewing = true,
