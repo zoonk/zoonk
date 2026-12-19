@@ -147,7 +147,7 @@ export async function writeSection({ out, repository }: { out: string; repositor
     ...(await alignmentReport(out)),
     ...(markdown.length > 0
       ? [
-          "Check the text and every file before sharing (.agents/guides/public-github.md). Describe the behavior and omit private data.",
+          "Show the performance measurements. Keep user data, analytics and catalog totals in chat (.agents/guides/public-github.md).",
           `Draft proof section: ${relative(repository, path)}${media.attachments.length === 0 || (before.length > 0 && after.length > 0) ? "" : " (one side so far)"}`,
           pages
             ? "Write the line that shows the difference above it, in the learner's words, and paste it under ## Proof."

@@ -19,7 +19,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 
 ## Public GitHub
 
-This repository is public, including draft PRs. Before creating or editing a PR, issue, comment, review or reply, check the exact title, body, links and attachments against [what can go public](.agents/guides/public-github.md). The same rule covers commits and CI output. Keep user data, business metrics, internal dashboards and sensitive operational details out, even when a proof or reporting rule asks for them. Describe the behavior you verified. A local sample that looks like business reporting stays private too.
+**Show performance improvements in the PR description** with before → after measurements. Keep user data, analytics and inventory totals (users, courses, lessons and other content) in private chat. [Check what can go public](.agents/guides/public-github.md) before posting, including draft PRs, issues, comments, reviews, replies and uploads. The same rule covers commits and CI output.
 
 ## Scope and completion
 
@@ -63,7 +63,7 @@ This repository is public, including draft PRs. Before creating or editing a PR,
 
 - **A task ends with one pull request,** however many areas it spans; only the user can ask for more than one. The agent that owns the task opens it and hands it back ready, green and reviewed ([zoonk-pull-request](.agents/skills/zoonk-pull-request/SKILL.md)). **Merging is the user's call:** never merge it or bring merging up, and when they ask, say what has settled and what's still open. Green says only that checks and reviews settled, not that the change is the right one.
 - Commit each change's own paths as it lands ([zoonk-commit](.agents/skills/zoonk-commit/SKILL.md)). A command guard blocks the git and `gh` commands we never run (staging everything, amend, force-push, skipping hooks, merging) and says why.
-- The PR shows [public evidence](#public-github) of what changed for a learner. `pnpm pr:prove` runs both sides the same way ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
+- The PR shows what changed for a learner with screenshots before and after, a video for a flow or a wait, and [numbers for performance](#public-github). `pnpm pr:prove` runs both sides the same way ([show the change](.agents/skills/zoonk-commit/references/show-the-change.md)).
 
 ## Where to read
 

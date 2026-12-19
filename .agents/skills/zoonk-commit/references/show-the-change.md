@@ -1,6 +1,6 @@
 # Show the change
 
-These requirements apply only to [evidence safe to publish](../../../guides/public-github.md). When the evidence must stay private, describe what happened on each side in words. Measure both sides the same way. `pnpm pr:prove` runs both sides for you, before or after you edit ([capturing screens](capture.md)); a reviewer can't check a before you describe from memory.
+For performance work, put the measured change in the PR description, even when the data behind it is [private](../../../guides/public-github.md). For example, show the median time and SQL statements per catalog load and leave out the catalog totals. Measure both sides the same way. `pnpm pr:prove` runs both sides for you, before or after you edit ([capturing screens](capture.md)); a reviewer can't check a before you describe from memory.
 
 | The change                                                                                                    | The PR shows                                                                              |
 | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
