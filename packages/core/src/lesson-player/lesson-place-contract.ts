@@ -32,6 +32,12 @@ export const lessonPlaceSchema = z
     examples: z.array(example).max(MAX_SCREENS),
     guesses: z.array(guess).max(MAX_SCREENS),
     missing: z.array(missing).max(MAX_SCREENS),
+    round: z
+      .int()
+      .min(0)
+      .max(1)
+      .optional()
+      .describe("Zero for a first visit, one for the end-of-lesson retry."),
     samples: z
       .array(uuidSchema())
       .max(MAX_SCREENS)
@@ -39,6 +45,10 @@ export const lessonPlaceSchema = z
         "Writing screens where the learner requested a sample instead of submitting an answer",
       ),
     stepId: uuidSchema().describe("The furthest screen reached in the lesson"),
+    view: z
+      .enum(["bridge", "exercise", "debrief"])
+      .optional()
+      .describe("The view within a practice. A debrief needs a saved submission."),
   })
   .meta({
     additionalProperties: false,

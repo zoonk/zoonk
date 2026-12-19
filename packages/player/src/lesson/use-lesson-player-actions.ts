@@ -133,15 +133,8 @@ function useCompletionSave({
   });
 }
 
-export function useLessonPlayerActions({
-  adapters,
-  dispatch,
-  lesson,
-  learnerId,
-  state,
-  track,
-  writeExampleLines,
-}: ActionsInput) {
+export function useLessonPlayerActions(options: ActionsInput) {
+  const { adapters, dispatch, lesson, learnerId, state, track, writeExampleLines } = options;
   const lessonRun = useLessonRun({ adapters, dispatch, learnerId, lesson, state });
   const { ensureRun, keepDispute, resendUnsaved } = lessonRun;
 
@@ -197,7 +190,7 @@ export function useLessonPlayerActions({
     const attemptId = crypto.randomUUID();
 
     dispatch({
-      counts: true,
+      counts: graded.checked ?? true,
       result: { ...fromLocalGrade(graded), attemptId, savePending: true },
       stepId: step.id,
       type: "checkResolved",
@@ -283,6 +276,10 @@ export function useLessonPlayerActions({
       skipWriting: () => {
         setChosenToday(CANT_WRITE_TODAY, true);
         dispatch({ type: "skipWriting" });
+      },
+      startPractice: () => {
+        void ensureRun();
+        dispatch({ type: "practiceStarted" });
       },
       startRecording: () => dispatch({ type: "recordingStarted" }),
       submitSpokenAnswer: (input) => void submitSpokenAnswer(input),

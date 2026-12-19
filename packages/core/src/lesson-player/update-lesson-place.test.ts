@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -12,6 +13,35 @@ import { startLibraryLesson } from "./start-library-lesson";
 import { updateLessonPlace } from "./update-lesson-place";
 
 describe(updateLessonPlace, () => {
+  it("keeps a practice exercise ahead of a late bridge, without treating a place as an answer", async () => {
+    const { lesson, user, steps } = await setupPlayableLesson({
+      steps: [{ content: activityContentFixtures.sheet, kind: "activity" }],
+    });
+
+    const lessonId = lesson.id;
+    const { id: runId } = await lessonRunFixture({ lessonId, userId: user.id });
+    const stepId = stepOfKind(steps, "activity").id;
+
+    const save = (view: "exercise" | "bridge" | "debrief") =>
+      updateLessonPlace({
+        input: { place: { ...lessonPlace(stepId), round: 0, view }, runId },
+        lessonId,
+      });
+
+    await Promise.all([save("exercise"), save("bridge")]);
+
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({
+      place: { round: 0, stepId, view: "exercise" },
+      resume: [],
+    });
+
+    await save("debrief");
+
+    await expect(
+      completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
+    ).resolves.toMatchObject({ status: "invalid" });
+  });
+
   it("keeps the guess and reading across concurrent saves and a new sitting without claiming a grade", async () => {
     const { lesson, user, steps } = await setupPlayableLesson({
       guest: true,

@@ -211,6 +211,7 @@ const LEARNER_WORK = new Set<LessonPlayerAction["type"]>([
   "explainFirst",
   "hintShown",
   "knowThis",
+  "practiceStarted",
   "selectAnswer",
   "skipRestored",
   "skipSpeaking",
@@ -239,6 +240,10 @@ function markActedOn({
   return { ...next, actedOn: [...next.actedOn, stepId] };
 }
 
+function markHelped(state: LessonPlayerState, stepId: string) {
+  return state.helped.includes(stepId) ? state : { ...state, helped: [...state.helped, stepId] };
+}
+
 function reduceLearnerAction(
   state: LessonPlayerState,
   action: Exclude<LessonPlayerAction, ServerAction | { type: "engaged" }>,
@@ -246,6 +251,8 @@ function reduceLearnerAction(
   switch (action.type) {
     case "selectAnswer":
       return selectAnswer(state, action);
+    case "practiceStarted":
+      return { ...state, stepStartedAt: Date.now() };
     case "continue":
       return dropLeftTake(state, continueFrom(state));
     case "skipWriting":
@@ -261,9 +268,7 @@ function reduceLearnerAction(
     case "explainFirst":
       return explainFirst(state);
     case "hintShown":
-      return state.helped.includes(action.stepId)
-        ? state
-        : { ...state, helped: [...state.helped, action.stepId] };
+      return markHelped(state, action.stepId);
     case "knowThis":
       return startQuickCheck(state);
     case "checkStarted":
@@ -312,5 +317,5 @@ export function lessonPlayerReducer(
 
   return action.type === "navigate" && action.direction === "prev"
     ? changed
-    : rememberPlace(state, changed);
+    : rememberPlace(state, changed, action.type === "practiceStarted");
 }

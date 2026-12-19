@@ -232,6 +232,7 @@ export function LessonPracticeStep(props: Props) {
     skipSpeaking: idle,
     skipSteps: idle,
     skipWriting: onDontKnow,
+    startPractice: idle,
     startRecording: idle,
     submitSpokenAnswer: onRecord ?? idle,
     tryAgain: idle,

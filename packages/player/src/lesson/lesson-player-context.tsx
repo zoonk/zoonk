@@ -39,6 +39,7 @@ export type LessonPlayerActions = {
   /** Leaves out speaking screens the learner can't answer while they can't talk, with a way to undo it. */
   skipSpeaking: (stepIds: string[], options: { opening: boolean }) => void;
   skipSteps: (stepIds: string[]) => void;
+  startPractice: () => void;
   startRecording: () => void;
   /** Hands back a missed answer the learner fixes themselves, its verdict put away. */
   tryAgain: () => void;

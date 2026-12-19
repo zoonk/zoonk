@@ -77,6 +77,10 @@ export function isServerGradedAnswer({
 
   // A reply no listed answer matches may still be right where it was sent, which only the server judges.
   return (
+    (step.kind === "activity" &&
+      step.content.practice !== undefined &&
+      answer.kind === "activity" &&
+      (step.content.check.kind === "explore" || answer.answer.kind === "revealed")) ||
     step.kind === "typedAnswer" ||
     (step.kind === "spokenAnswer" && answer.kind === "spokenAnswer") ||
     (isCorrect === false && answer.kind === "reply") ||

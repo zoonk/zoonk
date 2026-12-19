@@ -11,7 +11,8 @@ import {
 export function fromLocalGrade(graded: GradedStepAnswer): LessonStepResult {
   return {
     answerText: graded.answerText,
-    checked: true,
+    ...(graded.readings && { readings: graded.readings }),
+    checked: graded.checked ?? true,
     correctAnswer: graded.correctAnswer,
     corrections: [],
     expected: graded.expected,

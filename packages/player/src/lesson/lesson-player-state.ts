@@ -163,6 +163,7 @@ export type LessonPlayerAction =
   | { type: "allSaved" }
   | { type: "completionFailed" }
   | { type: "completionRetried" }
+  | { type: "practiceStarted" }
   | { type: "continue" }
   | { type: "engaged" }
   | { type: "explainFirst" }

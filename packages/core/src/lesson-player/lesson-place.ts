@@ -28,14 +28,25 @@ export function mergeLessonPlaces({
 }): LessonPlace | undefined {
   const ids = new Set(stepIds);
   const known = places.filter((place) => ids.has(place.stepId));
-  const reached = new Set(known.map((place) => place.stepId));
+  const round = Math.max(0, ...known.map((place) => place.round ?? 0));
+  const current = known.filter((place) => (place.round ?? 0) === round);
+  const reached = new Set(current.map((place) => place.stepId));
   const stepId = stepIds.findLast((id) => reached.has(id));
 
   if (!stepId) {
     return;
   }
 
+  const views = ["bridge", "exercise", "debrief"];
+
+  const view = current
+    .filter((place) => place.stepId === stepId)
+    .flatMap((place) => place.view ?? [])
+    .toSorted((a, b) => views.indexOf(b) - views.indexOf(a))[0];
+
   return {
+    ...((round || view) && { round }),
+    ...(view && { view }),
     atMap: known.some((place) => place.atMap),
     examples: byStep(
       known.flatMap((place) => place.examples),

@@ -85,15 +85,44 @@ export function restorePlace(
   };
 }
 
-function getScreenPlace(state: LessonPlayerState, step: PlayableLibraryStep): LessonPlace {
+export function practicePlace(
+  state: LessonPlayerState,
+  step: PlayableLibraryStep,
+  started = false,
+): Required<Pick<LessonPlace, "view" | "round">> | undefined {
+  if (step.kind !== "activity" || !step.content.practice || state.phase === "map") {
+    return;
+  }
+
+  const round = state.queue.indexOf(step.id) === state.position ? 0 : 1;
+
+  if (state.results[step.id]) {
+    return { round, view: "debrief" };
+  }
+
+  const prior = state.localPlace ?? state.resumedPlace;
+
+  const entered = prior?.stepId === step.id && prior.view !== "bridge" && prior.view !== undefined;
+
+  return { round, view: started || entered || round > 0 ? "exercise" : "bridge" };
+}
+
+function getScreenPlace(
+  state: LessonPlayerState,
+  step: PlayableLibraryStep,
+  started: boolean,
+): LessonPlace {
   const stepId = step.id;
   const answer = state.answers[stepId];
   const shown = state.revealed[stepId];
   const atMap = state.phase === "map";
+  const practice = practicePlace(state, step, started);
   const guess = step.kind === "hook" && state.results[stepId];
   const sample = state.skippedWritingStepIds.includes(stepId) && state.results[stepId];
 
   return {
+    ...(state.queue.indexOf(stepId) !== state.position && { round: 1 }),
+    ...practice,
     atMap,
     examples: step.kind === "workedExample" ? [{ shown: shown ?? 1, stepId }] : [],
     guesses: guess ? [{ optionId: answer?.kind === "hook" ? answer.optionId : null, stepId }] : [],
@@ -106,37 +135,51 @@ function getScreenPlace(state: LessonPlayerState, step: PlayableLibraryStep): Le
   };
 }
 
-/** Only the mark made on this screen is new. Back, a quick check and a retry never move the saved place. */
-export function rememberPlace(
+function changedPlace(
   before: LessonPlayerState,
   state: LessonPlayerState,
-): LessonPlayerState {
-  const step = getCurrentStep(state);
+  step: PlayableLibraryStep,
+  started: boolean,
+) {
+  const stepId = step.id;
   const atMap = state.phase === "map";
 
-  if (
-    !step ||
-    state.quickCheck ||
-    before.quickCheck ||
-    state.phase === "completed" ||
-    (!atMap && state.queue.indexOf(step.id) !== state.position)
-  ) {
-    return state;
-  }
+  const entered =
+    getCurrentStep(before)?.id !== stepId || atMap || before.position !== state.position;
 
-  const stepId = step.id;
-  const shown = state.revealed[stepId];
-  const entered = getCurrentStep(before)?.id !== stepId || atMap;
   const newlyRevealed = state.results[stepId] && !before.results[stepId];
   const guess = newlyRevealed && step.kind === "hook";
   const sample = newlyRevealed && state.skippedWritingStepIds.includes(stepId);
   const recovered = before.missing !== state.missing;
 
-  if (!entered && !guess && !sample && !recovered && shown === before.revealed[stepId]) {
+  const practice = step.kind === "activity" && step.content.practice && (started || newlyRevealed);
+
+  return (
+    practice ||
+    entered ||
+    guess ||
+    sample ||
+    recovered ||
+    state.revealed[stepId] !== before.revealed[stepId]
+  );
+}
+
+export function rememberPlace(
+  before: LessonPlayerState,
+  state: LessonPlayerState,
+  started = false,
+): LessonPlayerState {
+  const step = getCurrentStep(state);
+
+  if (!step || state.quickCheck || before.quickCheck || state.phase === "completed") {
     return state;
   }
 
-  const next = getScreenPlace(state, step);
+  if (!changedPlace(before, state, step, started)) {
+    return state;
+  }
+
+  const next = getScreenPlace(state, step, started);
   const prior = state.localPlace ?? state.resumedPlace;
 
   const localPlace = mergeLessonPlaces({

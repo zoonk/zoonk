@@ -5,6 +5,7 @@ import { canGoBack } from "./_utils/lesson-back";
 import { isAtEnd } from "./_utils/lesson-end";
 import { continueStopsAt } from "./_utils/lesson-flow";
 import { getHyperdriveStreak } from "./_utils/lesson-hyperdrive";
+import { practicePlace } from "./_utils/lesson-place";
 import {
   getExplanationsAfter,
   getQuickCheckQueue,
@@ -32,6 +33,7 @@ export type LessonScreen = {
   canGoForward: boolean;
   canKnowThis: boolean;
   hyperdriveStreak: number | null;
+  practice: ReturnType<typeof practicePlace>;
   primary: LessonPrimaryAction | null;
   progress: { current: number; total: number };
   segments: TaskSegment[];
@@ -191,7 +193,7 @@ function getDoneSegment(state: LessonPlayerState, index: number): TaskSegment {
   const shown = isFirstCopy ? (state.firstAttempts[stepId]?.result ?? result) : result;
   const verdict = isFirstCopy ? state.firstVerdicts[stepId] : result?.isCorrect;
 
-  if (verdict === undefined) {
+  if (verdict === undefined || shown?.checked === false) {
     return "done";
   }
 
@@ -283,6 +285,7 @@ export function getLessonScreen(state: LessonPlayerState): LessonScreen {
       getQuickCheckQueue(state).length > 0,
     hyperdriveStreak:
       state.phase === "feedback" && step ? getHyperdriveStreak({ state, stepId: step.id }) : null,
+    practice: step ? practicePlace(state, step) : undefined,
     progress: getProgress(segments),
     quickCheck: state.quickCheck ? { current: state.position, total: state.queue.length } : null,
     secondTry: !state.quickCheck && step !== null && state.queue.indexOf(step.id) < state.position,

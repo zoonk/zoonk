@@ -138,6 +138,7 @@ export function startRun(
   }
 
   if (
+    answers.some((answer) => !answer.result.checked) ||
     state.missedTry ||
     action.place ||
     state.resumedPlace ||
