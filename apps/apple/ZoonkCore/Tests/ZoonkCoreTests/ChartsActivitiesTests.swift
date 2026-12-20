@@ -245,6 +245,11 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(LineCrossingModel.restoredOffsets(fields, answer: right), ["supply": -2])
     XCTAssertEqual(LineCrossingModel.restoredOffsets(fields, answer: wrongWay), ["supply": 2])
     XCTAssertEqual(LineCrossingModel.restoredOffsets(fields, answer: .numeric(4)), [:])
+    XCTAssertEqual(
+      LineCrossingModel.restoredOffsets(fields, answer: .numeric(14.0 / 3)), ["supply": -2])
+    XCTAssertEqual(
+      LineCrossingModel.restoredOffsets(fields, answer: .numeric(16.0 / 3), readsX: true),
+      ["supply": -2])
   }
 
   func testDrawingFollowsTheControlsAndDropsAnInvalidFrame() throws {

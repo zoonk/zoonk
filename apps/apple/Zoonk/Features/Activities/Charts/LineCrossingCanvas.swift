@@ -15,8 +15,13 @@ struct LineCrossingCanvas: View {
   init(context: ActivityCanvasContext, fields: LineCrossingFields) {
     self.context = context
     self.fields = fields
+    let readsX =
+      if case .numeric(_, _, _, _, _, _, let output) = context.check { output == "x" } else {
+        false
+      }
     _offsets = ActivityState(
-      wrappedValue: LineCrossingModel.restoredOffsets(fields, answer: context.answer), "offsets")
+      wrappedValue: LineCrossingModel.restoredOffsets(
+        fields, answer: context.answer, readsX: readsX), "offsets")
   }
 
   private var axis: LineCrossingModel.Axis { fields.axis }

@@ -88,11 +88,14 @@ public enum LineCrossingModel {
     direction == .right || direction == .up ? amount : -amount
   }
 
-  /// A saved answer keeps only which line moved and which way, so its line goes back as far as the
-  /// real move.
   public static func restoredOffsets(
-    _ fields: LineCrossingFields, answer: ActivityAnswer?
+    _ fields: LineCrossingFields, answer: ActivityAnswer?, readsX: Bool = false
   ) -> [String: Double] {
+    if answer?.kind == "numeric", let value = answer?.number, fields.lines.count == 2 {
+      let point = realCrossing(fields)
+      return abs(value - (readsX ? point.x : point.y)) < 1e-9
+        ? [fields.shift.line: fields.realOffset] : [:]
+    }
     guard let shift = try? answer?.decode(as: LineShiftAnswer.self) else {
       return [:]
     }
@@ -168,12 +171,7 @@ public enum LineCrossingModel {
         crossing(lines[0], moved(lines[1], by: offset, axis: axis)),
       ]
     }
-    let real = realOffsets(fields)
-    let kept = [
-      crossing(lines[0], lines[1]),
-      crossing(
-        moved(lines[0], by: real[0], axis: axis), moved(lines[1], by: real[1], axis: axis)),
-    ]
+    let kept = [crossing(lines[0], lines[1]), realCrossing(fields)]
     let upper = Point(
       x: (reachable.map(\.x).max() ?? 1) * headroom,
       y: ((reachable.map(\.y) + lines.map(\.intercept)).max() ?? 1) * headroom)
@@ -186,6 +184,13 @@ public enum LineCrossingModel {
         x: lowerBound(kept.map(\.x).min() ?? 0, upper.x),
         y: lowerBound(kept.map(\.y).min() ?? 0, upper.y)),
       max: upper)
+  }
+
+  private static func realCrossing(_ fields: LineCrossingFields) -> Point {
+    let shifted = zip(fields.lines, realOffsets(fields)).map { field, amount in
+      moved(line(field), by: amount, axis: fields.axis)
+    }
+    return crossing(shifted[0], shifted[1])
   }
 
   private static func realOffsets(_ fields: LineCrossingFields) -> [Double] {

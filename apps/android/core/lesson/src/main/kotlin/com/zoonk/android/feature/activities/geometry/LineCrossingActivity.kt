@@ -120,8 +120,26 @@ private fun LineCrossingActivity(props: ActivityProps) {
         remember(
             fields,
         ) { LineCrossingModel.slides(fields.shift.amount, axis, fields.lines.map { it.line() }, fields.lines.map(realOffsetOf)) }
+    val crossingWith = { offset: (FieldLine) -> Double ->
+        LineCrossingModel.crossing(
+            LineCrossingModel.moved(first.line(), offset(first), axis),
+            LineCrossingModel.moved(second.line(), offset(second), axis),
+        )
+    }
+    val numeric = content.check as? NumericCheckValue
+    val readsX = numeric?.value?.output == "x"
     val given = props.answer.curveShift
-    val offsets = restoredWork("offsets") { emptyMap<String, Double>() }
+    val offsets =
+        restoredWork("offsets") {
+            val reading = props.answer.numericValue
+            if (numeric == null || reading == null) {
+                emptyMap()
+            } else {
+                val point = crossingWith(realOffsetOf)
+                val value = if (readsX) point.x else point.y
+                if (kotlin.math.abs(value - reading) < 1e-9) mapOf(fields.shift.line to realOffset) else emptyMap()
+            }
+        }
     var movedId by rememberSaveable { mutableStateOf(offsets.keys.firstOrNull() ?: given?.curve) }
     var movedBy by rememberSaveable {
         mutableDoubleStateOf(
@@ -134,12 +152,6 @@ private fun LineCrossingActivity(props: ActivityProps) {
     }
     ReportWork("offsets", movedId?.let { mapOf(it to movedBy) }.orEmpty())
     val offsetOf = { line: FieldLine -> if (line.id == movedId) movedBy else 0.0 }
-    val crossingWith = { offset: (FieldLine) -> Double ->
-        LineCrossingModel.crossing(
-            LineCrossingModel.moved(first.line(), offset(first), axis),
-            LineCrossingModel.moved(second.line(), offset(second), axis),
-        )
-    }
     val before = crossingWith { 0.0 }
     val after = crossingWith(offsetOf)
     val moved = movedBy != 0.0
@@ -147,8 +159,6 @@ private fun LineCrossingActivity(props: ActivityProps) {
     val xChange = LineCrossingModel.change(before.x, after.x)
     val shifted = fields.lines.firstOrNull { it.id == fields.shift.line }
     val showsAnswer = props.isChecked && fields.lines.any { offsetOf(it) != realOffsetOf(it) }
-    val numeric = content.check as? NumericCheckValue
-    val readsX = numeric?.value?.output == "x"
     // Each change is a label and a value, not a sentence, so TalkBack pauses between them on a line of its own.
     val changes = listOf(changeText(fields.yLabel, yChange), changeText(fields.xLabel, xChange)).joinToString("\n")
     val locale = currentLocale()
