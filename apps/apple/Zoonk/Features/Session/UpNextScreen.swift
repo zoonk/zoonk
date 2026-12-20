@@ -27,7 +27,6 @@ struct UpNextScreen: View {
   @State private var lessonRead: LessonRead?
   @State private var writingSteps: StopSteps?
   @State private var ended: EndedRun?
-  /// The stop whose run's updates were lost, until Reconnect follows it again.
   @State private var lost: String?
   @State private var connections = 0
   @State private var waitedFor: String?

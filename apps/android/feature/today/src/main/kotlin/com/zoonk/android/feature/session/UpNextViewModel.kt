@@ -261,7 +261,6 @@ class UpNextViewModel(
         }
     }
 
-    /** Follows the stop's run again after its updates were lost. */
     fun reconnectStop() {
         reconnect?.invoke()
     }
