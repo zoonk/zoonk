@@ -1,0 +1,133 @@
+.st-store [data-frame]:not([data-selected]) .st-display {
+  font-size: min(6vw, 24px);
+  line-height: 1.2;
+
+  & em {
+    white-space: nowrap;
+  }
+}
+
+.st-store:has([data-selected]) {
+  & [data-frame]:not([data-selected]) {
+    display: none;
+  }
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  padding: 0 5.5vw;
+  height: 100dvh;
+  max-width: none;
+
+  & section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: min(51vw, 27vh) minmax(0, 1fr);
+    gap: 0;
+    height: 100dvh;
+    padding-bottom: 5.5vh;
+  }
+
+  & section > header {
+    display: grid;
+    align-content: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5vw;
+  }
+
+  & section > header p {
+    color: var(--st-muted);
+    font-size: 3.8vw;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+  }
+
+  & .st-display {
+    font-size: min(11.5vw, 7.7vh);
+    line-height: 1.06;
+    letter-spacing: -0.048em;
+    white-space: pre;
+    hyphens: none;
+
+    &:lang(ko) {
+      letter-spacing: -0.02em;
+    }
+  }
+
+  & .st-display em {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  & .st-said {
+    flex: none;
+    font-size: min(5.2vw, 32px);
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+
+    & span {
+      display: inline-block;
+    }
+  }
+
+  & .st-map {
+    flex: none;
+    align-self: center;
+    border-radius: 0;
+    width: min(100%, var(--map-width, 100%));
+  }
+
+  & [data-frame="feature"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5vw;
+    text-align: center;
+  }
+
+  & [data-frame="feature"] svg {
+    margin: auto;
+    width: 13vw;
+    height: 13vw;
+  }
+
+  & [data-frame="feature"] h1 {
+    font-size: 7vw;
+  }
+
+  & section[data-tablet] {
+    grid-template-rows: minmax(0, 1fr);
+    padding-top: 5.5vh;
+  }
+
+  & [data-tablet] .st-scene {
+    justify-content: center;
+  }
+
+  & [data-tablet] > header {
+    display: none;
+  }
+
+  @media (orientation: landscape) {
+    & :is([data-frame="map"], [data-frame="plan"]) .st-scene {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    & :is([data-frame="map"], [data-frame="plan"]) .st-plate {
+      flex: 1;
+    }
+
+    & .st-said {
+      align-self: center;
+      max-width: 32%;
+    }
+
+    & .st-stem {
+      width: 48px;
+      height: 1px;
+      margin: 0;
+    }
+  }
+}

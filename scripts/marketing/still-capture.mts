@@ -86,6 +86,7 @@ export async function openScreen({
   base,
   browser,
   locale,
+  scale = SCALE,
   screen,
   size,
   theme,
@@ -93,6 +94,7 @@ export async function openScreen({
   base: string;
   browser: Browser;
   locale: string;
+  scale?: number;
   screen: string;
   size: Size;
   theme: Theme;
@@ -100,7 +102,7 @@ export async function openScreen({
   // A phone's touch screen: its controls' sizes, and no keycaps, which only a keyboard shows.
   const context = await browser.newContext({
     colorScheme: theme,
-    deviceScaleFactor: SCALE,
+    deviceScaleFactor: scale,
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",

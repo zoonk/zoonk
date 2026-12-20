@@ -2031,6 +2031,76 @@ msgctxt "marketing.KeiV4d"
 msgid "Back to {page}"
 msgstr "Torna a {page}"
 
+#. Store screenshot headline. Mock exams have the same time limit as the real exam. Two very short lines, ending with the highlighted phrase.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.rJZS4Y"
+msgid "Mock exams, <em>timed like the real one</em>"
+msgstr "Simulazioni con gli stessi <em>tempi dell’esame</em>"
+
+#. Store screenshot headline. Two short lines, ending with the highlighted phrase.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.hkCmaZ"
+msgid "Learn in <em>short lessons</em>"
+msgstr "Impara con <em>lezioni brevi</em>"
+
+#. Store screenshot headline. Two short lines, ending with the highlighted phrase.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.Wyl-1w"
+msgid "A mind map of <em>any topic</em>"
+msgstr "Una mappa mentale su <em>qualsiasi argomento</em>"
+
+#. Store screenshot headline. You get to try questions you missed again. Two short lines, ending with the highlighted phrase.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.2gRoAk"
+msgid "Your mistakes <em>come back</em>"
+msgstr "I tuoi errori <em>tornano a galla</em>"
+
+#. Store screenshot headline about using your class notes to study. Two short lines, ending with the highlighted phrase.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.t1jbpk"
+msgid "Learn from <em>your own notes</em>"
+msgstr "Impara usando <em>i tuoi appunti</em>"
+
+#. Store screenshot headline. Two short sentences on two lines. End the second with the highlighted phrase, including its punctuation.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.dwdrhq"
+msgid "Type a goal. Get your <em>study plan.</em>"
+msgstr "Scrivi un obiettivo. Ottieni il tuo <em>piano di studio.</em>"
+
+#. Store screenshot headline for spoken language practice. Two short lines, ending with the highlighted phrase.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.xAYTLM"
+msgid "Practice <em>speaking out loud</em>"
+msgstr "Esercitati a parlare <em>ad alta voce</em>"
+
+#. Store screenshot headline. Two short lines, ending with the highlighted phrase.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.HEawCY"
+msgid "Ask your tutor <em>anything</em>"
+msgstr "Chiedi al tuo tutor <em>qualsiasi cosa</em>"
+
+#. Google Play feature graphic. One short line ending with the highlighted phrase.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.6MPX3v"
+msgid "A study plan for <em>any goal</em>"
+msgstr "Un piano di studio per <em>ogni obiettivo</em>"
+
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.JoN8Mn"
+msgid "Requires Zoonk Plus"
+msgstr "Richiede Zoonk Plus"
+
+#: src/app/[lang]/demo/store/page.tsx
+#: src/components/marketing/pages/skip-what-you-know.tsx
+#: src/components/marketing/pages/study-plan.tsx
+#: src/components/marketing/solutions/career-change.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+#: src/components/marketing/solutions/grow-your-business.tsx
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.lnZvgd"
+msgid "I want to"
+msgstr "Voglio"
+
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.v_s6ET"
 msgid "Check that it matches the code in your terminal."
@@ -6679,16 +6749,6 @@ msgstr "Ciò che già sai viene saltato"
 msgctxt "marketing.jAv9O7"
 msgid "Where you start"
 msgstr "Da dove inizi"
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
-#: src/components/marketing/pages/study-plan.tsx
-#: src/components/marketing/solutions/career-change.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-#: src/components/marketing/solutions/grow-your-business.tsx
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.lnZvgd"
-msgid "I want to"
-msgstr "Voglio"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.L110w1"
