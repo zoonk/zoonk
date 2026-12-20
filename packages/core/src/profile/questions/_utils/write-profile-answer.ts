@@ -16,16 +16,18 @@ const SUPPORT_SAYING = { source: "onboarding", sourceRef: "learningSupport" } as
 
 async function saveSupportSaying(
   tx: TransactionClient,
-  { text, userId }: { text: string; userId: string },
+  { text, userId }: { text: string | null; userId: string },
 ) {
   const saved = await tx.learnerSaying.findFirst({
     select: { id: true },
     where: { ...SUPPORT_SAYING, removedAt: null, userId },
   });
 
-  await (saved
-    ? changeSaying(tx, { id: saved.id, text, userId })
-    : writeSaying(tx, { ...SUPPORT_SAYING, goalId: null, text, userId }));
+  if (saved) {
+    await changeSaying(tx, { id: saved.id, text, userId });
+  } else if (text) {
+    await writeSaying(tx, { ...SUPPORT_SAYING, goalId: null, text, userId });
+  }
 }
 
 async function saveSettings({
@@ -47,8 +49,8 @@ async function saveSettings({
     }
   }
 
-  if (input.question === "learningSupport" && input.answer.text) {
-    await saveSupportSaying(tx, { text: input.answer.text, userId });
+  if (input.question === "learningSupport") {
+    await saveSupportSaying(tx, { text: input.answer.text || null, userId });
   }
 
   if (input.question === "addressForm") {

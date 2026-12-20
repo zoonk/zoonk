@@ -1083,26 +1083,6 @@
         "status": "declined",
         "version": 1
       }
-    },
-    {
-      "answer": {
-        "answer": {
-          "declined": false,
-          "text": "Use diagrams for me"
-        },
-        "question": "learningSupport"
-      },
-      "view": {
-        "id": "learningSupport",
-        "options": [],
-        "saved": {
-          "picks": [],
-          "studies": [],
-          "text": "Use diagrams for me"
-        },
-        "status": "declined",
-        "version": 1
-      }
     }
   ]
 }

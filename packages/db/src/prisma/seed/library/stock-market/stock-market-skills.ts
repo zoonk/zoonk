@@ -11,10 +11,10 @@ export const stockMarketSkills = [
   }),
   skill("write-notice", "overview", {
     description: t(
-      "Tell a group what changed and what to do.",
-      "Dizer ao grupo o que mudou e o que fazer.",
+      "Write a notice saying what changed and what to do.",
+      "Escrever um aviso com a mudança e o que fazer.",
     ),
-    name: t("Draft an announcement", "Preparar um aviso"),
+    name: t("Write a notice", "Escrever um aviso"),
   }),
   skill("monthly-budget", "overview", {
     description: t(

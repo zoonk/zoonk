@@ -19,7 +19,7 @@ vi.mock("./lesson-spec.prompt.md", () => ({
     "Plan it from the sources.",
     "{{/sources}}",
     "{{#shortAnswers}}",
-    "Ask it in their own words.",
+    "Ask for a specific value.",
     "{{/shortAnswers}}",
     "{{#novice}}",
     "Show it before asking.",

@@ -1597,7 +1597,7 @@ export const stockMarketPlacementItems: SeedItem[] = [
       pairs: [
         {
           left: t("Shareholders", "Acionistas"),
-          right: t("Who should listen?", "Quem deve prestar atenção?"),
+          right: t("Who is the notice for?", "A quem se destina o aviso?"),
         },
         {
           left: t("Room 2 is closed", "A sala 2 está fechada"),
@@ -1670,7 +1670,7 @@ export const stockMarketPlacementItems: SeedItem[] = [
         "Ligue cada mudança à orientação de que o público precisa.",
       ),
       reason: t(
-        "The instruction should let people act on the change they just heard.",
+        "The instruction should let people act on the change they just read about.",
         "A orientação deve ajudar as pessoas a agir de acordo com a mudança anunciada.",
       ),
     },
