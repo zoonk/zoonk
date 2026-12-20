@@ -312,7 +312,10 @@ private fun NumericCheckField(
                 },
             mark = isCorrect?.let { if (it) AnswerMark.Correct else AnswerMark.Wrong },
             enabled = !locked,
-            onAnswer = { onAnswerChange((it as? Answer.Numeric)?.let { typed -> numericAnswer(typed.value) }) },
+            onAnswer = {
+                val typed = (it as? Answer.Numeric)?.value
+                if (typed != value) onAnswerChange(typed?.let(::numericAnswer))
+            },
             // An edit's observer runs a dispatch later, so the answer goes to the player again as Done is pressed.
             onSubmit = {
                 (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value)) }
