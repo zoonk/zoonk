@@ -37,7 +37,7 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 - Onboarding is a page of the frame for everyone, visitors included (`OnboardingPage`), with no tab bar and no tab marked. Each screen's question is the page's title, and its answer and next step read down one column.
 - **Its bar** is the page top (`OnboardingPageBar`): "‹ Back", the dashes in the middle while personalizing, and one "⋯" with "Finish later" and "Start over" (asks first). The first screen holds ✕ ("Leave").
 - **A test** (placement, a level test, the Focus test) is a task from its first question to its result (`OnboardingTask`), with the lesson player's top.
-- **The bottom bar on a phone:** the main action full width and last, the one other action (Skip, "Later, in Settings", "Play lesson 1", "Wait for lesson 1", "See plan") quiet text above it, never side by side. On a laptop the two sit side by side, the main one last. Space between a title and the buddy's sentence is 20px on every screen that has both.
+- **The bottom bar** holds the main action and at most one quiet other action, drawn one way on every way into a goal: [the other action](other-action.md). Space between a title and the buddy's sentence is 20px on every screen that has both.
 
 ## Lesson 1's end and the plan
 

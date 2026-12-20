@@ -6,8 +6,10 @@ import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.app.shell.HeldGoals
 import com.zoonk.android.feature.onboarding.GoalLimitReason
+import com.zoonk.android.feature.onboarding.start.GoalLimitButtons
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.StackedTaskActions
 import com.zoonk.android.ui.components.TaskActions
 import java.util.UUID
 
@@ -22,29 +24,26 @@ internal class PlanLinkRoom(
     val pause: suspend (UUID) -> Boolean,
 )
 
-/** The free way to make room leads, with Subscribe beside it. */
+/** The free way to make room is the main action; Subscribe is quiet over it on a phone, as onboarding's other actions are. */
 @Composable
 internal fun AtLimitBar(
     onSubscribe: () -> Unit,
     onMakeRoom: () -> Unit,
 ) {
-    TaskActions { main ->
-        OutlinedButton(onClick = onSubscribe) { Text(stringResource(R.string.subscription_subscribe)) }
-        Button(onClick = onMakeRoom, modifier = main) { Text(stringResource(R.string.planlink_make_room)) }
+    StackedTaskActions {
+        TaskActions { main ->
+            QuietAction(onClick = onSubscribe) { Text(stringResource(R.string.subscription_subscribe)) }
+            Button(onClick = onMakeRoom, modifier = main) { Text(stringResource(R.string.planlink_make_room)) }
+        }
     }
 }
 
-/** Main's `CourseStartFailureNote` under a shared plan: the Plan, where a goal can be paused, beside Subscribe. */
+/** Main's `CourseStartFailureNote` under a shared plan: onboarding's goal-limit actions, stacked as onboarding's are. */
 @Composable
 internal fun LimitBar(
     limit: GoalLimitReason,
     onSubscribe: () -> Unit,
     onOpenPlan: () -> Unit,
 ) {
-    TaskActions { main ->
-        if (limit == GoalLimitReason.ActiveGoals) {
-            OutlinedButton(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
-        }
-        Button(onClick = onSubscribe, modifier = main) { Text(stringResource(R.string.subscription_subscribe)) }
-    }
+    StackedTaskActions { GoalLimitButtons(limit, onSubscribe, onOpenPlan) }
 }

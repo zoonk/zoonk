@@ -247,13 +247,26 @@ type ActionsProps = { children: ReactNode; failed?: boolean; note?: ReactNode };
 export function OnboardingActions({ children, ...props }: ActionsProps) {
   return (
     <OnboardingBottomBar {...props}>
-      <TaskActions
-        className="max-lg:flex-col max-lg:flex-nowrap max-lg:items-stretch"
-        data-stacked=""
-      >
-        {children}
-      </TaskActions>
+      <StackedActions>{children}</StackedActions>
     </OnboardingBottomBar>
+  );
+}
+
+/**
+ * The one way a screen with one decision lays out its two actions in a bar: on a phone the other
+ * action (`OnboardingSecondaryButton`, `ONBOARDING_ACTION_LINK_CLASS.other`) is quiet words on its
+ * own line over the main one, which is full width and last, nearest the thumb; on a computer they
+ * sit side by side, the main one at the end. `OnboardingActions` holds it; a bar drawn by another
+ * host, such as a lesson's end or a shared plan, puts it in its own.
+ */
+export function StackedActions({ children }: { children: ReactNode }) {
+  return (
+    <TaskActions
+      className="max-lg:flex-col max-lg:flex-nowrap max-lg:items-stretch"
+      data-stacked=""
+    >
+      {children}
+    </TaskActions>
   );
 }
 
@@ -305,7 +318,7 @@ const OTHER_ACTION_CLASS = cn(
   "text-muted-foreground max-lg:[[data-stacked]>&:first-child:not(:last-child)]:-mt-[calc(max(16px,var(--page-gutter))-0.5rem)]",
 );
 
-/** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1. */
+/** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1, See plan. Never outlined. */
 export function OnboardingSecondaryButton({
   className,
   ...props

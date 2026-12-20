@@ -198,7 +198,7 @@ internal fun PlanLinkScreen(
                             ).padding(horizontal = pageMargin(), vertical = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
-                        Heading(shown.value)
+                        Heading(shown.value, describes = room == null)
                         if (room != null) {
                             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 SectionHeader(stringResource(R.string.goal_switcher_your_goals))
@@ -262,7 +262,10 @@ internal fun PlanLinkScreen(
 private fun PlanLink.title(): String = outline.subject?.title ?: stringResource(R.string.planlink_study_plan)
 
 @Composable
-private fun Heading(link: PlanLink) {
+private fun Heading(
+    link: PlanLink,
+    describes: Boolean,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Eyebrow(stringResource(R.string.planlink_eyebrow), icon = R.drawable.ic_group)
         Text(
@@ -271,7 +274,7 @@ private fun Heading(link: PlanLink) {
             style = MaterialTheme.typography.displaySmall,
         )
         SharedPlanReadout(link.outline, Modifier.padding(top = 16.dp).widthIn(max = READOUT_WIDTH))
-        link.outline.subject?.description?.let {
+        link.outline.subject?.description?.takeIf { describes }?.let {
             ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
         }
     }

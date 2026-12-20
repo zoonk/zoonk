@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -77,7 +78,7 @@ export function StartPlanForm({
           actionClassName={buttonVariants({ size: "lg" })}
           failure={failure}
           onRetry={() => form.current?.requestSubmit()}
-          secondaryActionClassName={buttonVariants({ size: "lg", variant: "outline" })}
+          secondaryActionClassName={ONBOARDING_ACTION_LINK_CLASS.other}
         />
       )}
       {failure && failure.status !== "limitReached" && (

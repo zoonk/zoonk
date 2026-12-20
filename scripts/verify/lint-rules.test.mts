@@ -491,6 +491,20 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'export const A = <OnboardingActions><Button variant="outline">See plan</Button><Main /></OnboardingActions>;',
+      'export const B = <TaskActions><Link className={buttonVariants({ variant: "outline" })} href="/plan">x</Link></TaskActions>;',
+      'export const C = <Column bar={<Row><Button variant="secondary">Later</Button></Row>} />;',
+      'export const D = <TaskActions className="max-lg:flex-col max-lg:items-stretch"><Main /></TaskActions>;',
+    ],
+    good: [
+      "export const A = <OnboardingActions><OnboardingSecondaryButton>Skip</OnboardingSecondaryButton><Main /></OnboardingActions>;",
+      'export const B = <Card><Button variant="outline">Undo</Button></Card>;',
+      'export const C = <StackedActions><Link className={ONBOARDING_ACTION_LINK_CLASS.other} href="/plan">x</Link></StackedActions>;',
+    ],
+    rule: "quiet-other-action",
+  },
+  {
+    bad: [
       "export const A = <Badge>Plus</Badge>;",
       'export const B = <FactChip>{t("Plus")}</FactChip>;',
       'export const C = <ProfileChip><PlusIcon /><span>{"Plus"}</span></ProfileChip>;',

@@ -4,11 +4,12 @@ import { pauseGoal } from "@/app/[lang]/(app)/(learn)/_components/pause-goal";
 import { Link, useRouter } from "@/i18n/navigation";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { type GoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSlots, type SlotGoal } from "@zoonk/learn/shell/goal-slots";
 import { useMakeRoom } from "@zoonk/learn/shell/make-room";
 import { MakeRoomSheet } from "@zoonk/learn/shell/make-room-sheet";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
 import { PlanLinkStartBar } from "./plan-link-start-bar";
@@ -74,15 +75,19 @@ export function SharedPlanAtLimit({
       <GoalSlots goals={goals} waiting={{ label: t("This plan"), name: title }} />
 
       <PlanLinkStartBar>
-        <div className="flex w-full gap-3 sm:mt-4 sm:max-w-sm">
+        {/* A bar on a phone, Subscribe quiet over Make room; in the page from `sm`, side by side. */}
+        <div
+          className="flex w-full flex-col gap-2 sm:mt-4 sm:max-w-sm sm:flex-row sm:*:mt-0!"
+          data-stacked=""
+        >
           <Link
-            className={buttonVariants({ className: "flex-1", size: "lg", variant: "outline" })}
+            className={cn(ONBOARDING_ACTION_LINK_CLASS.other, "sm:flex-1")}
             href="/subscription"
           >
             {t("Subscribe")}
           </Link>
           <EnterButton
-            className="flex-2"
+            className="sm:flex-2"
             onClick={() => room.open({ ...plan, locked: false })}
             size="lg"
             type="button"
