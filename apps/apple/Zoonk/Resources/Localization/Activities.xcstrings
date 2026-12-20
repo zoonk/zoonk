@@ -3898,64 +3898,6 @@
         }
       }
     },
-    "Every square is filled. Choose one to change it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedes Kästchen ist ausgefüllt. Wähle eines aus, um es zu ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los cuadros están llenos. Elige uno para cambiarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les cases sont remplies. Choisis-en une pour la modifier."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutte le caselle sono piene. Scegline una per modificarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのマスが埋まっています。変更するマスを選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 칸이 채워졌어요. 바꿀 칸을 선택하세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Każde pole jest wypełnione. Wybierz jedno, aby je zmienić."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os quadrados estão preenchidos. Escolha um para alterar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm kareler dolu. Değiştirmek için birini seç."
-          }
-        }
-      }
-    },
     "Evidence" : {
       "localizations" : {
         "de" : {
@@ -9436,65 +9378,6 @@
         }
       }
     },
-    "What goes in square %lld?" : {
-      "comment" : "Above the values to put in a grid's square",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was gehört in Feld %lld?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué va en la casilla %lld?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Que faut-il mettre dans la case %lld ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa va nella casella %lld?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld番のマスに入る数は何ですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld번 칸에는 어떤 값이 들어가나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co pasuje do pola %lld?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que vai no quadrado %lld?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld. kareye ne gelmeli?"
-          }
-        }
-      }
-    },
     "What to mark" : {
       "localizations" : {
         "de" : {
@@ -9607,65 +9490,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İşaretlenmesi gereken yerler: %@."
-          }
-        }
-      }
-    },
-    "Which genotype goes in square %lld?" : {
-      "comment" : "Above the genotypes to put in a Punnett square's square",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welcher Genotyp gehört in Feld %lld?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué genotipo va en la casilla %lld?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quel génotype va dans la case %lld ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quale genotipo va nella casella %lld?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld番のマスに入る遺伝子型はどれですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld번 칸에는 어떤 유전자형이 들어가나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Który genotyp pasuje do pola %lld?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qual genótipo vai no quadrado %lld?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld. kareye hangi genotip gelmeli?"
           }
         }
       }
@@ -10661,6 +10485,9 @@
           }
         }
       }
+    },
+    "What goes in the highlighted square?" : {
+      "comment" : "Above the values to put in a grid's highlighted square"
     }
   },
   "version" : "1.0"
