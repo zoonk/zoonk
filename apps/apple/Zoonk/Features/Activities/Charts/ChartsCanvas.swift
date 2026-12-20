@@ -12,6 +12,20 @@ struct ChartsCanvas<Content: View>: View {
   }
 }
 
+/// Main's plot dot: a filled mark on a ring of the background, so a line under it never cuts it.
+struct ChartsDot: View {
+  let color: Color
+  let radius: CGFloat
+
+  var body: some View {
+    Circle()
+      .fill(color)
+      .padding(1.25)
+      .background(Color(.background), in: .circle)
+      .frame(width: radius * 2 + 2.5, height: radius * 2 + 2.5)
+  }
+}
+
 struct ChartsReadout: View {
   let text: String
   var style: Color = .primary
