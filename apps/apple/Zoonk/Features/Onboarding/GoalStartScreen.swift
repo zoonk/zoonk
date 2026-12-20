@@ -415,10 +415,12 @@ private struct GoalStartFlow: View {
     }
   }
 
-  /// The questions a draft asked before the one it shows: one page each, so Back opens them in turn.
-  /// A confirmed card's answers stay as they are.
+  /// The questions a draft asked before the one it shows, or before the one it's still reading: one
+  /// page each, so Back opens them in turn. A confirmed card's answers stay as they are.
   private func questionsBehind(_ draft: OnboardingDraft) -> [StartPage] {
-    guard visit.confirmation == nil, draft.goalId == nil, draft.status == .understood else {
+    guard visit.confirmation == nil, draft.goalId == nil,
+      draft.status == .understood || draft.status == .understanding
+    else {
       return []
     }
 
