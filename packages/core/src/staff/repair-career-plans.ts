@@ -6,7 +6,7 @@ import { oweGoalCurriculumRebuild } from "../goals/goal-rebuild-follow-up";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getRepairActor } from "./_utils/repair-actor";
 
-const MAX_GOALS = 100;
+const PAGE_SIZE = 25;
 
 const RESEARCHED_SYLLABI = {
   origin: "research" as const,
@@ -19,6 +19,8 @@ export type CareerPlansRepair =
       status: "ready";
       goals: { goalId: string; references: number; revealed: boolean }[];
       rebuilt: number;
+      /** The id to pass as `after` for the next page, or null after the last one. */
+      next: string | null;
     };
 
 /**
@@ -26,13 +28,19 @@ export type CareerPlansRepair =
  * change stopped researching them: the coverage check added a field's academic topics to the path,
  * some ahead of the role's own work. Applying needs the repair scope; it drops each goal's
  * researched references and writes its plan again, free for its learner, keeping the courses it
- * teaches in. Running it again finds nothing left.
+ * teaches in. A page at a time after the `after` id; running it again finds nothing left.
  */
-export async function repairCareerPlans({ apply }: { apply: boolean }): Promise<CareerPlansRepair> {
+export async function repairCareerPlans({
+  after,
+  apply,
+}: {
+  after?: string;
+  apply: boolean;
+}): Promise<CareerPlansRepair> {
   const { actor, audit } = await getRepairActor({
     apply,
     event: "staff.career-plans-repair",
-    target: {},
+    target: { after: after ?? null },
   });
 
   if (actor.status !== "ready") {
@@ -41,17 +49,18 @@ export async function repairCareerPlans({ apply }: { apply: boolean }): Promise<
   }
 
   const found = await prisma.goal.findMany({
-    orderBy: { createdAt: "asc" },
+    orderBy: { id: "asc" },
     select: {
       _count: { select: { goalSources: { where: RESEARCHED_SYLLABI } } },
       id: true,
       planRevealedAt: true,
       userId: true,
     },
-    take: MAX_GOALS,
+    take: PAGE_SIZE,
     where: {
       details: { equals: "careerChange", path: ["purpose"] },
       goalSources: { some: RESEARCHED_SYLLABI },
+      id: after ? { gt: after } : undefined,
       kind: "learn",
     },
   });
@@ -62,9 +71,11 @@ export async function repairCareerPlans({ apply }: { apply: boolean }): Promise<
     revealed: goal.planRevealedAt !== null,
   }));
 
+  const next = found.length === PAGE_SIZE ? (found.at(-1)?.id ?? null) : null;
+
   if (!apply) {
     audit({ apply, goals: goals.length, status: "ready" });
-    return { goals, rebuilt: 0, status: "ready" };
+    return { goals, next, rebuilt: 0, status: "ready" };
   }
 
   // A repair that ran at the same time already dropped the goal's syllabi and owed its rebuild.
@@ -91,5 +102,5 @@ export async function repairCareerPlans({ apply }: { apply: boolean }): Promise<
 
   const count = rebuilt.filter(Boolean).length;
   audit({ apply, goals: goals.length, rebuilt: count, status: "ready" });
-  return { goals, rebuilt: count, status: "ready" };
+  return { goals, next, rebuilt: count, status: "ready" };
 }

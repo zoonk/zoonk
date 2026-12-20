@@ -47,14 +47,38 @@ async function researchedGoal(purpose: string) {
   return { goal, kept: [regulation.id, upload.id].toSorted(), user };
 }
 
+async function listGoals() {
+  const goals: { goalId: string; references: number; revealed: boolean }[] = [];
+  let after: string | undefined;
+
+  do {
+    // oxlint-disable-next-line no-await-in-loop -- Each page starts after the one before.
+    const page = await repairCareerPlans({ after, apply: false });
+
+    if (page.status !== "ready") {
+      throw new Error(`The repair refused the login: ${page.status}`);
+    }
+
+    goals.push(...page.goals);
+    after = page.next ?? undefined;
+  } while (after);
+
+  return goals;
+}
+
+async function applyAll() {
+  let after: string | undefined;
+
+  do {
+    // oxlint-disable-next-line no-await-in-loop -- Each page starts after the one before.
+    const page = await repairCareerPlans({ after, apply: true });
+    after = page.status === "ready" ? (page.next ?? undefined) : undefined;
+  } while (after);
+}
+
 async function listedGoals() {
-  const result = await repairCareerPlans({ apply: false });
-
-  if (result.status !== "ready") {
-    throw new Error(`The repair refused the login: ${result.status}`);
-  }
-
-  return result.goals.map((goal) => goal.goalId);
+  const goals = await listGoals();
+  return goals.map((goal) => goal.goalId);
 }
 
 describe(repairCareerPlans, () => {
@@ -66,11 +90,7 @@ describe(repairCareerPlans, () => {
 
     await signInStaff([STAFF_READ_SCOPE]);
 
-    const preview = await repairCareerPlans({ apply: false });
-
-    expect(preview).toMatchObject({ rebuilt: 0, status: "ready" });
-
-    expect(preview.status === "ready" && preview.goals).toContainEqual({
+    await expect(listGoals()).resolves.toContainEqual({
       goalId: career.goal.id,
       references: 1,
       revealed: true,
@@ -84,14 +104,7 @@ describe(repairCareerPlans, () => {
 
     await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
 
-    const [applied, again] = await Promise.all([
-      repairCareerPlans({ apply: true }),
-      repairCareerPlans({ apply: true }),
-    ]);
-
-    const rebuilt = [applied, again].map((result) => result.status === "ready" && result.rebuilt);
-
-    expect(rebuilt.filter((count) => count !== false && count > 0)).toHaveLength(1);
+    await Promise.all([applyAll(), applyAll()]);
 
     const links = await prisma.goalSource.findMany({
       select: { sourceId: true },
@@ -113,6 +126,8 @@ describe(repairCareerPlans, () => {
     const followUp = await prisma.followUp.findFirstOrThrow({
       where: { key: career.goal.id, kind: "rebuildGoalCurriculum" },
     });
+
+    expect(followUp.revision).toBe(0);
 
     await expect(admitGoalRebuild({ followUp, goalId: career.goal.id })).resolves.toMatchObject({
       graphSaved: false,
