@@ -8,6 +8,7 @@ import com.zoonk.api.models.ActivityNamedValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFields
 import com.zoonk.api.models.TutorActivityFormulaModelFieldsOutputsInner
 import com.zoonk.api.models.TutorActivityFormulaModelFieldsVariablesInner
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -34,7 +35,6 @@ internal data class ModelReadout(
     val output: ModelOutput,
     val value: Double?,
     val before: Double?,
-    val change: Change?,
 )
 
 /** Main's `ModelView`: what the chart, the readouts and the text alternative show for the sliders and what-ifs. */
@@ -47,7 +47,6 @@ internal data class ModelView(
     val compared: Pair<Double, Double>?,
     val current: PlotPoints,
     val delta: Change?,
-    val readoutBaseline: Baseline?,
     val readouts: List<ModelReadout>,
     val x: Double,
     val yDomain: ClosedFloatingPointRange<Double>,
@@ -58,6 +57,18 @@ internal fun answerX(
     inputs: List<ActivityNamedValue>?,
     axis: ModelVariable,
 ): Double = inputs?.lastOrNull { it.name == axis.name }?.`value` ?: axis.initial
+
+internal fun PlotPoints.targetX(
+    y: Double,
+    near: Double,
+): Double? =
+    zipWithNext { (x1, y1), (x2, y2) ->
+        when {
+            y !in min(y1, y2)..max(y1, y2) -> null
+            y1 == y2 -> x1
+            else -> x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+        }
+    }.filterNotNull().minByOrNull { abs(it - near) }
 
 internal fun startingValues(variables: List<ModelVariable>): ModelValues = variables.associate { it.name to it.initial }
 
@@ -142,7 +153,6 @@ internal fun modelView(
     rounded: String? = null,
     places: Int? = null,
 ): ModelView {
-    val placesOf = { output: ModelOutput -> places.takeIf { output.id == rounded } }
     val now = sliders + events
     val x = sliders[axis.name] ?: axis.initial
     val anyEventOn = events.values.any { it == 1.0 }
@@ -155,12 +165,6 @@ internal fun modelView(
             fields.variables.any { it.name != axis.name && sliders[it.name] != it.initial } -> startWithEvents
             else -> null
         }
-    val readoutBaseline =
-        when {
-            baseline?.kind == BaselineKind.WhatIf -> baseline
-            fields.variables.any { sliders[it.name] != it.initial } -> startWithEvents
-            else -> null
-        }
     val baselineCurve = baseline?.let { curveAt(it.values) }
     val chartedNow = outputAt(charted, now)
     val chartedBefore = baseline?.let { outputAt(charted, it.values + (axis.name to x)) }
@@ -168,8 +172,8 @@ internal fun modelView(
     val readouts =
         fields.outputs.map { output ->
             val value = outputAt(output, now)
-            val before = readoutBaseline?.let { outputAt(output, it.values) }
-            ModelReadout(output, value, before, shownChange(output, value, before, placesOf(output)))
+            val before = baseline?.takeIf { it.kind == BaselineKind.WhatIf }?.let { outputAt(output, it.values) }
+            ModelReadout(output, value, before)
         }
     val compared = fields.compareAt?.let { at -> outputAt(charted, now + (axis.name to at))?.let { at to it } }
 
@@ -185,8 +189,14 @@ internal fun modelView(
         chartedNow = chartedNow,
         compared = compared,
         current = curveAt(now),
-        delta = if (baseline?.kind == BaselineKind.WhatIf) shownChange(charted, chartedNow, chartedBefore, placesOf(charted)) else null,
-        readoutBaseline = readoutBaseline,
+        delta =
+            if (baseline?.kind ==
+                BaselineKind.WhatIf
+            ) {
+                shownChange(charted, chartedNow, chartedBefore, places.takeIf { charted.id == rounded })
+            } else {
+                null
+            },
         readouts = readouts,
         x = x,
         yDomain = niceDomain((everyCurve + listOfNotNull(baselineCurve)).flatMap { curve -> curve.map { it.second } }),

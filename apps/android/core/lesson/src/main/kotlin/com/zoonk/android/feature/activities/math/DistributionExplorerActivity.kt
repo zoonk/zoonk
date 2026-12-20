@@ -69,7 +69,6 @@ val distributionExplorerRenderer =
             }),
         badge = { null },
         canvas = { DistributionExplorerActivity(it) },
-        showsData = { true },
     )
 
 /** The handles' place is the learner's; a numeric check's answer is the percent between them. */

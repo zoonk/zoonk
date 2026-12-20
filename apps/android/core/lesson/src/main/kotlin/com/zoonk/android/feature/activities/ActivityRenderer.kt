@@ -90,16 +90,10 @@ class ActivityExplain(
     val content: @Composable (ActivityChecked) -> Unit,
 )
 
-/**
- * Main's `ActivityRenderer`: a template's canvas, its badge, whether its check comes before the
- * canvas, whether it shows its data's source, what a number key picks on its canvas (picking
- * the current answer again clears it), and what its check says in Explain ([explain]). The frame
- * draws everything else.
- */
 class ActivityRenderer(
     val badge: (ActivityStepContent) -> ActivityBadge?,
     val canvas: @Composable (ActivityProps) -> Unit,
-    val showsData: (ActivityStepContent) -> Boolean = { false },
+    /** Picking the current answer again with a number key clears it. */
     val keyPick: ((ActivityStepContent, Int) -> ActivityAnswer?)? = null,
     val explain: ActivityExplain? = null,
     val practice: PracticeTool = PracticeTool(),

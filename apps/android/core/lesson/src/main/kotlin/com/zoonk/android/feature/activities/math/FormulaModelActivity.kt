@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
@@ -103,7 +104,6 @@ val formulaModelRenderer =
         numericQuestionAsTitle = { (it as FormulaModelContent).value.fields.entry != null },
         badge = { null },
         canvas = { FormulaModelActivity(it) },
-        showsData = { true },
     )
 
 private class Readout(
@@ -165,6 +165,13 @@ private fun FormulaModelBoard(
     val controlled = content.practice != null && numeric != null
     if (!controlled) ReportWork("local", mapOf("sliders" to localSliders, "events" to localEvents))
     val entry = fields.entry
+    val graded = props.isCorrect?.takeIf { props.isChecked && controlled && entry == null }
+    val readingColor =
+        when (graded) {
+            true -> MaterialTheme.colorScheme.onTertiaryContainer
+            false -> MaterialTheme.colorScheme.error
+            null -> MaterialTheme.zoonk.vizAccent
+        }
     val sliders =
         if (controlled) {
             startingValues(fields.variables).mapValues { (k, v) -> if (k == entry?.name) v else answered[k] ?: v }
@@ -205,7 +212,7 @@ private fun FormulaModelBoard(
                 update(sliders, events + (name to if (events[name] == 1.0) 0.0 else 1.0))
             }
         }
-        if (readouts.isNotEmpty()) OutputReadouts(readouts)
+        if (readouts.isNotEmpty()) OutputReadouts(readouts, readingColor, hasEvents = !fields.events.isNullOrEmpty())
         val left =
             if (shapes != null) {
                 ModelShapes(shapes.items, sliders + events)
@@ -226,19 +233,36 @@ private fun FormulaModelBoard(
                 val inset = plotStart(ticks.map(formatY))
                 FormulaChart(
                     practice = controlled,
+                    readingColor = readingColor,
                     ticks = ticks,
                     formatY = formatY,
                     axis = axis,
                     charted = charted,
                     view = view,
                     expected =
-                        numeric?.let { check ->
-                            props.expected.numericValue?.takeIf { props.isChecked && !controlled }?.let { y ->
-                                AnswerPoint(
-                                    x = answerX(check.inputs, axis),
-                                    y = y,
-                                    label = formatModelOutput(y, locale, charted.unit ?: check.unit, places),
-                                )
+                        when {
+                            numeric == null || !props.isChecked -> {
+                                null
+                            }
+
+                            graded == false -> {
+                                view.current.targetX(numeric.answer, view.x)?.let { x ->
+                                    AnswerPoint(x, numeric.answer, formatOutput(charted, numeric.answer))
+                                }
+                            }
+
+                            controlled -> {
+                                null
+                            }
+
+                            else -> {
+                                props.expected.numericValue?.let { y ->
+                                    AnswerPoint(
+                                        x = answerX(numeric.inputs, axis),
+                                        y = numeric.answer,
+                                        label = formatModelOutput(y, locale, charted.unit ?: numeric.unit, places),
+                                    )
+                                }
                             }
                         },
                     formatX = formatX,
@@ -296,7 +320,7 @@ private fun FormulaModelBoard(
                     }
                     return@forEach
                 }
-                val start = formatInput(view.readoutBaseline?.values?.get(variable.name) ?: value)
+                val start = formatInput(if (view.baseline?.kind == BaselineKind.WhatIf) value else variable.initial)
                 val current = formatInput(value)
                 val reading = if (start == current) current else "$start → $current"
                 ActivitySlider(
@@ -380,29 +404,13 @@ private fun readouts(
     charted: ModelOutput,
     view: ModelView,
     formatOutput: (ModelOutput, Double?) -> String,
-): List<Readout> {
-    val locale = currentLocale()
-    return view.readouts.map { (output, value, before, change) ->
-        val note =
-            when {
-                change == null || output.states != null -> {
-                    null
-                }
-
-                view.readoutBaseline?.kind == BaselineKind.WhatIf -> {
-                    stringResource(R.string.activities_math_formula_before, formatOutput(output, before))
-                }
-
-                else -> {
-                    stringResource(
-                        R.string.activities_math_formula_from_start,
-                        formatChange(change, locale, output.unit),
-                    )
-                }
-            }
-        Readout(output, output.id == charted.id, formatOutput(output, value), note)
+): List<Readout> =
+    view.readouts.map { (output, value, before) ->
+        val reading = formatOutput(output, value)
+        val prior = before?.takeIf { output.states == null && value != null }?.let { formatOutput(output, it) }
+        val note = if (prior != null && prior != reading) stringResource(R.string.activities_math_formula_before, prior) else null
+        Readout(output, output.id == charted.id, reading, note)
     }
-}
 
 private fun formatChange(
     change: Change,
@@ -481,7 +489,11 @@ private fun ModelEvents(
 }
 
 @Composable
-private fun OutputReadouts(readouts: List<Readout>) {
+private fun OutputReadouts(
+    readouts: List<Readout>,
+    readingColor: Color,
+    hasEvents: Boolean,
+) {
     val columns = if (readouts.size > 1) 2 else 1
     Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         readouts.chunked(columns).forEach { row ->
@@ -503,10 +515,9 @@ private fun OutputReadouts(readouts: List<Readout>) {
                         }
                         ActivityReadout(
                             readout.value,
-                            color = if (readout.isPrimary) MaterialTheme.zoonk.vizAccent else MaterialTheme.colorScheme.onSurface,
+                            color = if (readout.isPrimary) readingColor else MaterialTheme.colorScheme.onSurface,
                         )
-                        if (readout.output.states == null) {
-                            // The note's line is there before a slider adds one, so nothing under it moves.
+                        if (hasEvents && readout.output.states == null) {
                             Text(
                                 readout.note ?: "\u00A0",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -531,6 +542,7 @@ private data class AnswerPoint(
 @Composable
 private fun FormulaChart(
     practice: Boolean,
+    readingColor: Color,
     ticks: List<Double>,
     formatY: (Double) -> String,
     axis: ModelVariable,
@@ -545,7 +557,7 @@ private fun FormulaChart(
     val highlight = MaterialTheme.zoonk.vizHighlight
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val ring = MaterialTheme.colorScheme.surface
-    val right = MaterialTheme.colorScheme.tertiary
+    val right = MaterialTheme.colorScheme.onTertiaryContainer
     val delta = view.delta?.let { formatChange(it, locale, charted.unit) }
     val before = view.chartedBefore
     val now = view.chartedNow
@@ -573,12 +585,12 @@ private fun FormulaChart(
         before?.let { dot(view.x, it, ring, muted, radius = MARK_INNER) }
         view.compared?.let { (x, y) -> dot(x, y, soft, accent, radius = MARK_INNER) }
         now?.let {
-            guide(view.x, it, accent.copy(alpha = GUIDE_ALPHA))
-            dot(view.x, it, accent, ring, radius = CURRENT_INNER)
+            guide(view.x, it, readingColor.copy(alpha = GUIDE_ALPHA))
+            dot(view.x, it, readingColor, ring, radius = CURRENT_INNER)
         }
         expected?.let { (x, y, label) ->
             dot(x, y, right, ring, radius = EXPECTED_INNER)
-            label(label, x, y, right, lift = EXPECTED_LIFT, halo = ring)
+            label(label, x, y, right, halo = ring, avoid = listOfNotNull(view.current, view.baselineCurve))
         }
     }
 }
@@ -653,8 +665,7 @@ private const val MAX_CHART_GROWTH = 1.5f
 private val BASELINE_DASH = 5.dp
 private val MIN_DELTA = 12.dp
 private val MARK_INNER = 3.25.dp
-private val EXPECTED_INNER = 5.75.dp
-private val EXPECTED_LIFT = 20.dp
+private val EXPECTED_INNER = 7.dp
 private val CURRENT_INNER = 4.75.dp
 
 /** A model's output as its readouts write it: the asked output at its answer's rounding [places], every other output as numbers are. */

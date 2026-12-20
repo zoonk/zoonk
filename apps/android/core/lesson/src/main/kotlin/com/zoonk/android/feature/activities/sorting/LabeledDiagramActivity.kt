@@ -38,7 +38,6 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -53,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
-import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityDragDrop
 import com.zoonk.android.feature.activities.ActivityDragDropState
@@ -71,7 +69,6 @@ import com.zoonk.android.feature.activities.seededShuffle
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.wrappedLine
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -167,42 +164,29 @@ private fun DiagramBoard(props: ActivityProps) {
             val bank = unplacedNames(names, placements)
             // Checked, the names left over stay where they were, dimmed, so the spots under them hold still.
             if (bank.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val hint =
-                        active?.let { stringResource(R.string.activities_sorting_tap_a_name, it.number) }
-                            ?: stringResource(R.string.activities_sorting_every_spot_named)
-                    val extra =
-                        fields.distractors.size.takeIf { it > 0 }?.let {
-                            pluralStringResource(R.plurals.activities_sorting_names_dont_belong, it, it)
-                        }
-                    ActivityCanvasLabel(
-                        listOfNotNull(hint, extra).joinToString(" "),
-                        Modifier.then(if (props.isChecked) Modifier.reservesRoom() else Modifier),
+                val namesLabel =
+                    stringResource(
+                        if (props.isChecked) R.string.activities_sorting_names_left_over else R.string.activities_sorting_names,
                     )
-                    val namesLabel =
-                        stringResource(
-                            if (props.isChecked) R.string.activities_sorting_names_left_over else R.string.activities_sorting_names,
-                        )
-                    FlowRow(
-                        Modifier.semantics { contentDescription = namesLabel },
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        bank.forEach { name ->
-                            if (props.isChecked) {
-                                LeftOverName(name)
-                                return@forEach
-                            }
-                            NameChip(
-                                name = name,
-                                activeNumber = active?.number,
-                                enabled = editable,
-                                dragDrop = dragDrop,
-                                actions = slots.map { stringResource(R.string.activities_sorting_put_on_spot, name, it.number) to it.key },
-                                onPlace = { active?.let { place(name, it.key) } },
-                                modifier = Modifier.focusRequester(focus.getValue(name)),
-                            )
+                FlowRow(
+                    Modifier.semantics { contentDescription = namesLabel },
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    bank.forEach { name ->
+                        if (props.isChecked) {
+                            LeftOverName(name)
+                            return@forEach
                         }
+                        NameChip(
+                            name = name,
+                            activeNumber = active?.number,
+                            enabled = editable,
+                            dragDrop = dragDrop,
+                            actions = slots.map { stringResource(R.string.activities_sorting_put_on_spot, name, it.number) to it.key },
+                            onPlace = { active?.let { place(name, it.key) } },
+                            modifier = Modifier.focusRequester(focus.getValue(name)),
+                        )
                     }
                 }
             }
