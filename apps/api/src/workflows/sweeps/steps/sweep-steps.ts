@@ -12,8 +12,8 @@ import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibra
 import { listOwedSentenceOrders } from "@zoonk/core/library/language/write-owed-sentence-orders";
 import { deleteRetiredSteps } from "@zoonk/core/library/lessons/lesson-versions";
 import {
-  type ReopenedLesson,
-  reopenRemovedPictures,
+  type RemovedPictures,
+  listRemovedPictures,
 } from "@zoonk/core/library/media/removed-pictures";
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
@@ -94,10 +94,10 @@ export async function listOwedLevelTestAudioStep(): Promise<
   return listOwedLevelTestAudio();
 }
 
-export async function reopenRemovedPicturesStep(): Promise<ReopenedLesson[]> {
+export async function listRemovedPicturesStep(): Promise<RemovedPictures[]> {
   "use step";
 
-  return reopenRemovedPictures();
+  return listRemovedPictures();
 }
 
 export async function listOwedSentenceOrdersStep(): Promise<string[]> {

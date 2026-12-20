@@ -17,7 +17,7 @@ const LOST_SCORE = 0;
 /** The workflow runtime's default `maxRetries`, which a redraw step code refuses spends. */
 const REDRAW_STEP_TRIES = 4;
 
-type Attempt = { imagePath: string | null; problems: string[]; scene: string };
+type Attempt = { imagePath: string | null; problems: string[]; scene: string; usable: boolean };
 
 type LessonPictureOutput = { attempts: Attempt[]; kept: boolean };
 
@@ -28,6 +28,8 @@ type Draw = { model: string; runId: string } & Pick<
 
 type DrawScene = Omit<Draw, "model" | "runId"> & {
   corrections: readonly string[];
+  /** A first drawing code refuses is drawn again told what was wrong; a redraw step's retry isn't. */
+  learnsFromFlaws: boolean;
   scene: ImageScene;
   tries: number;
 };
@@ -39,6 +41,7 @@ async function drawUsable({
   corrections,
   flaws = [],
   language,
+  learnsFromFlaws,
   scene,
   tries,
 }: DrawScene & { flaws?: string[] }): Promise<{ image: Uint8Array } | { flaws: string[] }> {
@@ -46,7 +49,7 @@ async function drawUsable({
     alt,
     analytics: SHARED_LIBRARY_IMAGE,
     canvas: "landscape",
-    corrections: [...corrections, ...flaws],
+    corrections: learnsFromFlaws ? [...corrections, ...flaws] : corrections,
     language,
     palette: getImagePalette(category),
     scene,
@@ -59,7 +62,16 @@ async function drawUsable({
   const seen = [...flaws, drawn.flaw];
 
   return seen.length < tries
-    ? drawUsable({ alt, category, corrections, flaws: seen, language, scene, tries })
+    ? drawUsable({
+        alt,
+        category,
+        corrections,
+        flaws: seen,
+        language,
+        learnsFromFlaws,
+        scene,
+        tries,
+      })
     : { flaws: seen };
 }
 
@@ -69,7 +81,7 @@ async function drawAndCheck({ model, runId, ...input }: Draw & DrawScene): Promi
   const drawn = await drawUsable(input);
 
   if ("flaws" in drawn) {
-    return { imagePath: null, problems: drawn.flaws, scene };
+    return { imagePath: null, problems: drawn.flaws, scene, usable: false };
   }
 
   const imagePath = await saveEvalImage({
@@ -88,7 +100,7 @@ async function drawAndCheck({ model, runId, ...input }: Draw & DrawScene): Promi
     scene: input.scene,
   });
 
-  return { imagePath, problems: review.usable ? [] : review.problems, scene };
+  return { imagePath, problems: review.problems, scene, usable: review.usable };
 }
 
 /**
@@ -122,10 +134,17 @@ async function generate({
     useFallback,
   });
 
-  const first = await drawAndCheck({ ...draw, corrections: [], scene, tries: 2 });
+  const first = await drawAndCheck({
+    ...draw,
+    corrections: [],
+    learnsFromFlaws: true,
+    scene,
+    tries: 2,
+  });
+
   const attempts = [first];
 
-  if (first.imagePath && first.problems.length === 0) {
+  if (first.usable) {
     return result({ attempts, kept: true });
   }
 
@@ -146,12 +165,13 @@ async function generate({
   const second = await drawAndCheck({
     ...draw,
     corrections: first.problems,
+    learnsFromFlaws: false,
     scene: replanned,
     tries: REDRAW_STEP_TRIES,
   });
 
   attempts.push(second);
-  return result({ attempts, kept: Boolean(second.imagePath) && second.problems.length === 0 });
+  return result({ attempts, kept: second.usable });
 }
 
 function result(data: LessonPictureOutput) {

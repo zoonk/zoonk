@@ -1,61 +1,90 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type ImageScope, getImageScope } from "../lessons/image-scope";
 
 /**
- * A picture whose drawings all failed their check is drawn again a day later, from a fresh plan, at
+ * A picture whose drawings all failed their check is drawn again from a fresh plan, a day apart, at
  * most this many times. Most losses are a drawing that came out wrong by chance, which a later try
- * gets right; one that keeps failing isn't paid for again.
+ * gets right; one that keeps failing isn't paid for again. A picture staff took off has none left.
  */
-const PICTURE_REDRAWS = 2;
+export const PICTURE_REDRAWS = 2;
 
 const SCREENS_PER_SWEEP = 100;
 
-export type ReopenedLesson = { contentScope: NonNullable<ImageScope>; lessonId: string };
+export type RemovedPictures = {
+  contentScope: NonNullable<ImageScope>;
+  lessonId: string;
+  stepIds: string[];
+};
 
 /**
- * Internal bridge for the daily sweep: clears the mark on screens whose picture was taken out and
- * counts the try, so the lesson's picture workflow draws them again. Each screen is claimed in its
- * own write, from the values read, so two sweeps never both redraw it.
+ * A day after its removal no learner's lesson still waits for the picture, so drawing it again can
+ * only add it to a screen that shows its description, never hold a lesson back. A lesson with a
+ * staged version or set aside gets its pictures from its next version instead.
  */
-export async function reopenRemovedPictures(): Promise<ReopenedLesson[]> {
+function owesRedraw(now: Date) {
+  return {
+    lesson: { setAsideAt: null, steps: { none: { staged: true } } },
+    pictureRedraws: { lt: PICTURE_REDRAWS },
+    pictureRemovedAt: { lt: new Date(now.getTime() - MS_PER_DAY) },
+    retiredAt: null,
+    staged: false,
+  };
+}
+
+/**
+ * Internal bridge for the daily sweep: published screens whose picture was taken out, by lesson. It
+ * writes nothing, so a lesson whose redraw never starts is listed again the next day.
+ */
+export async function listRemovedPictures(now = new Date()): Promise<RemovedPictures[]> {
   const steps = await prisma.step.findMany({
     orderBy: { pictureRemovedAt: "asc" },
     select: {
       id: true,
       lesson: { select: { id: true, owner: { select: { isAnonymous: true } }, ownerId: true } },
-      pictureRedraws: true,
-      pictureRemovedAt: true,
     },
     take: SCREENS_PER_SWEEP,
-    where: {
-      pictureRedraws: { lt: PICTURE_REDRAWS },
-      pictureRemovedAt: { not: null },
-      retiredAt: null,
-      staged: false,
-    },
+    where: owesRedraw(now),
   });
 
+  const lessons = new Map<string, RemovedPictures>();
+
+  steps.forEach(({ id, lesson }) => {
+    const contentScope = getImageScope({ owner: lesson.owner, ownerId: lesson.ownerId });
+    const listed = lessons.get(lesson.id);
+
+    if (listed) {
+      listed.stepIds.push(id);
+    } else if (contentScope) {
+      lessons.set(lesson.id, { contentScope, lessonId: lesson.id, stepIds: [id] });
+    }
+  });
+
+  return [...lessons.values()];
+}
+
+/**
+ * Internal workflow bridge: claims each listed screen that still owes a redraw, clearing its mark so
+ * the lesson's picture steps draw it, and counts the try. Two runs never both claim a screen.
+ */
+export async function reopenRemovedPictures({
+  now = new Date(),
+  stepIds,
+}: {
+  now?: Date;
+  stepIds: readonly string[];
+}): Promise<string[]> {
   const claimed = await Promise.all(
-    steps.map(async ({ id, lesson, pictureRedraws, pictureRemovedAt }) => {
-      const contentScope = getImageScope({ owner: lesson.owner, ownerId: lesson.ownerId });
-
-      if (!contentScope) {
-        return null;
-      }
-
+    stepIds.map(async (id) => {
       const { count } = await prisma.step.updateMany({
-        data: { pictureRedraws: pictureRedraws + 1, pictureRemovedAt: null },
-        where: { id, pictureRedraws, pictureRemovedAt },
+        data: { pictureRedraws: { increment: 1 }, pictureRemovedAt: null },
+        where: { ...owesRedraw(now), id },
       });
 
-      return count > 0 ? { contentScope, lessonId: lesson.id } : null;
+      return count > 0 ? id : null;
     }),
   );
 
-  return [
-    ...new Map(
-      claimed.flatMap((lesson) => (lesson ? [[lesson.lessonId, lesson] as const] : [])),
-    ).values(),
-  ];
+  return claimed.filter((id) => id !== null);
 }

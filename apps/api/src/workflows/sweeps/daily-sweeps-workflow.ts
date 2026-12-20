@@ -10,7 +10,7 @@ import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { listDueMockGoalsStep } from "../goals/steps/mock-question-steps";
 import { listNoticeRepairBlueprintsStep } from "../goals/steps/notice-steps";
-import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
+import { redrawRemovedPicturesWorkflow } from "../images/redraw-removed-pictures-workflow";
 import { startPictureChecks } from "../images/start-picture-checks";
 import {
   getLevelTestAudioToken,
@@ -50,12 +50,12 @@ import {
   listOwedLevelTestBankChecksStep,
   listOwedSentenceOrdersStep,
   listOwedSkillLevelsStep,
+  listRemovedPicturesStep,
   purgeEvaluationRunsStep,
   purgeExpiredAuthRecordsStep,
   purgeExpiredVerificationsStep,
   purgeMemoryFactsStep,
   recalibrateItemDifficultiesStep,
-  reopenRemovedPicturesStep,
 } from "./steps/sweep-steps";
 
 type SweepCounts = {
@@ -116,13 +116,13 @@ async function checkOwedPictures(): Promise<number> {
   return assetIds.length;
 }
 
-/** A picture whose drawings all failed their check gets another try each day, a few times. */
+/** A picture whose drawings all failed their check gets another try a day later, a few times. */
 async function redrawRemovedPictures(): Promise<number> {
-  const lessons = await reopenRemovedPicturesStep();
+  const lessons = await listRemovedPicturesStep();
 
   await Promise.all(
-    lessons.map(({ contentScope, lessonId }) =>
-      start(lessonImagesWorkflow, [{ analytics: { contentScope }, lessonId }]),
+    lessons.map(({ contentScope, lessonId, stepIds }) =>
+      start(redrawRemovedPicturesWorkflow, [{ analytics: { contentScope }, lessonId, stepIds }]),
     ),
   );
 

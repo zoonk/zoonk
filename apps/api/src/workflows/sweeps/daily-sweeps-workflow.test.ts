@@ -42,8 +42,8 @@ import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
 import { followUpsWorkflow } from "../follow-ups/follow-ups-workflow";
 import { freshnessWorkflow } from "../freshness/freshness-workflow";
-import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
+import { redrawRemovedPicturesWorkflow } from "../images/redraw-removed-pictures-workflow";
 import { levelTestAudioWorkflow } from "../language/level-test-audio-workflow";
 import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-workflow";
 import { sentenceOrdersWorkflow } from "../language/sentence-orders-workflow";
@@ -348,7 +348,7 @@ describe(dailySweepsWorkflow, () => {
     // The longest-lost come first, so other tests' screens can't push these out of the batch.
     const removedAt = new Date(Date.now() - 30 * MS_PER_DAY);
 
-    await Promise.all([
+    const [lostStep] = await Promise.all([
       libraryStepFixture({ lessonId: lost.id, pictureRemovedAt: removedAt }),
       libraryStepFixture({ lessonId: triedOut.id, pictureRedraws: 2, pictureRemovedAt: removedAt }),
     ]);
@@ -356,13 +356,16 @@ describe(dailySweepsWorkflow, () => {
     const result = await dailySweepsWorkflow(scheduledRun());
     assert(result.status === "swept");
 
-    const runs = getStartMock().mock.calls.filter(
-      ([workflow]) => workflow === lessonImagesWorkflow,
-    );
+    const started = getStartMock()
+      .mock.calls.filter(([workflow]) => workflow === redrawRemovedPicturesWorkflow)
+      .map(([, args]) => (args as [{ lessonId: string; stepIds: string[] }])[0]);
 
-    const started = runs.map(([, args]) => (args as [{ lessonId: string }])[0]);
+    expect(started).toContainEqual({
+      analytics: { contentScope: "shared" },
+      lessonId: lost.id,
+      stepIds: [lostStep.id],
+    });
 
-    expect(started).toContainEqual({ analytics: { contentScope: "shared" }, lessonId: lost.id });
     expect(started.map(({ lessonId }) => lessonId)).not.toContain(triedOut.id);
     expect(result.pictureRedraws).toBe(started.length);
   });
