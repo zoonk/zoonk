@@ -4,11 +4,7 @@ import { type PathOnboardingStep } from "@zoonk/core/view-models/onboarding/onbo
 type ProgressInput = {
   current: PathOnboardingStep;
   history: readonly PathOnboardingStep[];
-  view: {
-    followUps?: readonly string[];
-    goal?: { kind: string };
-    steps: readonly PathOnboardingStep[];
-  };
+  view: { goal?: { kind: string }; steps: readonly PathOnboardingStep[] };
 };
 
 /**
@@ -45,10 +41,9 @@ function getPlace<Step extends string>({
 /** An answer can add a question, whose dash then joins those ahead. None for a plan no question led to. */
 export function getSetupProgress({
   current,
-  followUpIndex = 0,
   history,
   view,
-}: ProgressInput & { followUpIndex?: number }): { current: number; total: number } | null {
+}: ProgressInput): { current: number; total: number } | null {
   const hasDash = dashes(view);
 
   if (!hasDash(current)) {
@@ -61,12 +56,8 @@ export function getSetupProgress({
     current: toDot(current),
   });
 
-  const followUps = place.order.indexOf("followUps");
-  const extra = followUps === -1 ? 0 : Math.max(0, (view.followUps?.length ?? 0) - 1);
-  const total = place.order.length + extra;
-  const passed = place.current > followUps ? extra : 0;
-  const offset = current === "followUps" ? followUpIndex : passed;
-  return total > 1 ? { current: place.current + offset, total } : null;
+  const total = place.order.length;
+  return total > 1 ? { current: place.current, total } : null;
 }
 
 /** Counts only this run's profile screens, so a learner with memory off sees "1 of 2". */

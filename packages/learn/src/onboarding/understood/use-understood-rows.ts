@@ -11,6 +11,7 @@ import {
   type OnboardingExamDate,
   type UnderstoodGoalView,
 } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type GoalPurpose } from "@zoonk/utils/goal-purpose";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { getLanguageName } from "@zoonk/utils/languages";
@@ -18,7 +19,6 @@ import { type ReadingScript, type ScriptChoice } from "@zoonk/utils/reading-scri
 import { useExtracted } from "next-intl";
 import { useAppLocale } from "../../_utils/locale";
 import { type SuggestedCountry } from "../../country/country-choice";
-import { useCutoffWords } from "../../exam/target-cutoff";
 import { useAimWords } from "../../language-aim/use-aim-words";
 import { useReasonCopy } from "../../language-aim/use-reason-copy";
 import {
@@ -26,13 +26,16 @@ import {
   useVarietyName,
   useVarietyNote,
 } from "../../language-variety/use-variety-words";
+import { usePurposeRow } from "./purpose-picker";
 import { isSaidInTitle } from "./said-in-title";
 import { useDateRow } from "./understood-date-row";
 import { useContentCountryRow } from "./use-content-country-row";
+import { useCutoffRow } from "./use-cutoff-row";
 import { useFocusRow } from "./use-focus-row";
 import { useScriptRow } from "./use-script-row";
 
 export type EditableField =
+  | { kind: "purpose"; key: "purpose" }
   | { kind: "aim"; key: "targetScore" }
   | { kind: "contentCountry"; key: "contentCountry" }
   | { kind: "country"; key: "targetRegion" }
@@ -52,6 +55,7 @@ export type UnderstoodRow = {
   choiceDates?: string[];
   /** For a `contentCountry` row, the country and the ones its picker suggests first. */
   contentCountry?: { code: string; language: string; suggested: readonly SuggestedCountry[] };
+  purpose?: GoalPurpose;
   focus?: { callsRequirePlus: boolean; value: LanguageFocus };
   /** For a `country` row, the language and the countries it can change to. */
   country?: { choices: readonly RegionChoice[]; language: string };
@@ -147,21 +151,6 @@ export function useLanguageRows() {
   };
 }
 
-function useCutoffRow() {
-  const t = useExtracted();
-  const words = useCutoffWords();
-
-  return (cutoff: TargetCutoff | null): UnderstoodRow | null =>
-    cutoff && {
-      id: "cutoff",
-      label: t("Last cut-off"),
-      note: words.detail(cutoff),
-      // Named by its site: a search's page titles are often file names ("Notas-minimas.pdf").
-      source: { title: null, url: cutoff.source.url },
-      value: words.score(cutoff),
-    };
-}
-
 /** A language goal's aim changes by its choices, never as free text, which would stop sizing it. */
 function useTargetRow() {
   const t = useExtracted();
@@ -209,13 +198,22 @@ export function useDetailRows() {
   ): UnderstoodRow[] => {
     const unsaid = (key: string) => {
       const value = readText(draft.details, key);
+
+      if (draft.kind === "learn" && (key === "institution" || key === "targetPosition")) {
+        return value;
+      }
+
       return value && !isSaidInTitle({ title: draft.displayName ?? "", value }) ? value : null;
     };
 
     const course = unsaid("targetCourse");
+
     const institution = unsaid("institution");
+
     const target = unsaid("targetScore");
+
     const position = unsaid("targetPosition");
+
     const reason = unsaid("reason");
     const role = unsaid("role");
     const isCareerChange = draft.details?.purpose === "careerChange";
@@ -270,8 +268,10 @@ export function useUnderstoodRows(timeZone: string) {
   const detailRows = useDetailRows();
   const contentCountryRow = useContentCountryRow();
   const focusRow = useFocusRow();
+  const purposeRow = usePurposeRow();
 
   return ({
+    breadth,
     contentCountry,
     countryAsked,
     cutoff,
@@ -282,7 +282,7 @@ export function useUnderstoodRows(timeZone: string) {
     regionChoices,
     scriptChoices,
     suggested,
-  }: Pick<UnderstoodGoalView, "contentCountry" | "scriptChoices" | "suggested"> & {
+  }: Pick<UnderstoodGoalView, "breadth" | "contentCountry" | "scriptChoices" | "suggested"> & {
     countryAsked?: boolean;
     cutoff: TargetCutoff | null;
     draft: GoalDraft;
@@ -316,6 +316,7 @@ export function useUnderstoodRows(timeZone: string) {
       dateRow({ draft, examDates }),
       ...languageRows({ countryAsked, draft, regionChoices, scriptChoices }),
       contentCountryRow({ contentCountry, language: draft.language, suggested }),
+      draft.kind === "learn" && purposeRow({ breadth, value: draft.details?.purpose }),
       ...detailRows(draft, cutoff, languageAim),
       focusRow(focus),
       Boolean(levelNote) && {

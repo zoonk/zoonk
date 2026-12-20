@@ -13,6 +13,7 @@ import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import {
+  type GoalUnderstandingInput,
   type OnboardingAnswerInput,
   type OnboardingDraftView,
   type OnboardingFirstLesson,
@@ -50,6 +51,7 @@ export type UnderstandingActions = {
     input: {
       goal: string;
       language: string;
+      answering?: GoalUnderstandingInput["answering"];
       replacing?: { draftId: string; goalIds: string[] };
     } & SentMaterial,
   ) => Promise<StartUnderstandingOutcome>;

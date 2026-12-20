@@ -1,5 +1,6 @@
 "use client";
 
+import { type GoalClarification } from "@zoonk/core/goals/goal-clarifications";
 import {
   type GoalUnderstandingView,
   type OnboardingDraftView,
@@ -19,10 +20,10 @@ import { offersChoice } from "../start-state";
 import { EditMaterial } from "../understood/edit-material";
 import { toGoalCreateInput, toUnderstandingDraft } from "../understood/understanding-draft";
 import { UnderstoodScreen } from "../understood/understood-screen";
+import { ClarificationStep } from "./clarification-step";
 import { useDraftGoals } from "./draft-goals";
 import { DraftStart, type GoalStart } from "./draft-start";
 import { DeclinedGoal, ExplainGoal, InstrumentGoal } from "./goal-outcomes";
-import { UnclearGoal } from "./unclear-goal";
 import { getSentGoal } from "./understanding-start";
 import { type useDraftActions } from "./use-draft-actions";
 
@@ -46,6 +47,8 @@ export type DraftStepProps = {
   goalLimit: GoalLimit | null;
   hasAccount: boolean;
   onBack: () => void;
+  turn?: number;
+  onClarify: (answer: string) => void;
   onCloseCard: () => void;
   onReplace: (sources: OnboardingDraftView["sources"]) => void;
   onRewrite: (words: string) => void;
@@ -106,17 +109,36 @@ export function ReadDraft({
   hasAccount,
   onBack,
   onCloseCard,
+  turn,
+  onClarify,
   onReplace,
   onRewrite,
   routes,
-  understanding,
-}: DraftStepProps & { understanding: GoalUnderstandingView }) {
-  switch (understanding.status) {
+  understanding: current,
+}: DraftStepProps & { understanding: GoalUnderstandingView | GoalClarification }) {
+  if ("choices" in current) {
+    const answered = "answer" in current ? current.answer : undefined;
+
+    return (
+      <ClarificationStep
+        key={`${draft.id}:${turn ?? "next"}`}
+        choices={current.choices}
+        question={current.question}
+        initial={answered ?? (current.question ? "" : draft.prompt)}
+        onAnswer={current.question ? onClarify : onRewrite}
+        pending={creation.isCreating}
+        error={creation.error}
+        signUpHref={routes.signUp}
+      />
+    );
+  }
+
+  switch (current.status) {
     case "goals": {
       const card = toUnderstandingDraft({
         activeGoalsLeft: draft.activeGoalsLeft,
         timeZone: draft.timeZone,
-        understanding,
+        understanding: current,
       });
 
       const choice = offersChoice(draft);
@@ -183,8 +205,8 @@ export function ReadDraft({
           error={creation.error}
           goal={draft.prompt}
           isStarting={creation.isCreating || getSentGoal(draft.id) !== null}
-          onStart={() => creation.startExplanation({ draft, question: understanding.question })}
-          question={understanding.question}
+          onStart={() => creation.startExplanation({ draft, question: current.question })}
+          question={current.question}
           signUpHref={routes.signUp}
         />
       );
@@ -194,21 +216,13 @@ export function ReadDraft({
           actions={actions}
           creation={creation}
           draft={draft}
-          instrument={understanding.instrument}
+          instrument={current.instrument}
           routes={routes}
         />
       );
     case "unsafe":
       return <DeclinedGoal goal={draft.prompt} onRetry={onBack} />;
-    case "unclear":
-      return (
-        <UnclearGoal
-          goal={draft.prompt}
-          onAnswer={onRewrite}
-          reason={understanding.unclearReason}
-        />
-      );
     default:
-      return <UnclearGoal goal={draft.prompt} onAnswer={onRewrite} />;
+      return current satisfies never;
   }
 }

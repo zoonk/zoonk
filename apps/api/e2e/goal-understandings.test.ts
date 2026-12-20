@@ -88,7 +88,6 @@ test.describe("Goal understandings API", () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -137,6 +136,15 @@ test.describe("Goal understandings API", () => {
     });
 
     expect(fixed.understanding).toMatchObject({ goals: [{ draft: { title: "Weld pipes" } }] });
+
+    const clarified = await readBody({
+      response: await api.patch(path, { data: { field: "purpose", goal: 0, value: "interview" } }),
+      schema: pathOnboardingDraftViewSchema,
+    });
+
+    expect(clarified.understanding).toMatchObject({
+      goals: [{ draft: { details: { purpose: "interview" }, title: "Weld pipes" } }],
+    });
 
     const [pastDate, badEdit, hidden] = await Promise.all([
       api.patch(path, { data: { field: "targetDate", goal: 0, value: "2001-01-01" } }),

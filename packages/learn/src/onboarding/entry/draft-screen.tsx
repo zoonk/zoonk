@@ -12,7 +12,10 @@ export function DraftScreen({
   ...props
 }: DraftStepProps & { sentAt?: number }) {
   const { failed, screens } = useAfterSendScreens();
-  const understanding = draft.status === "understood" ? draft.understanding : null;
+  const read = draft.status === "understood" ? draft.understanding : null;
+  // Back during the next question's reading opens the questions already answered.
+  const earlier = props.turn === undefined ? undefined : draft.clarifications?.[props.turn];
+  const understanding = earlier ?? read;
   const waitsForScreens = Boolean(understanding) && !screens;
 
   useEffect(() => {

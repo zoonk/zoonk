@@ -3,12 +3,12 @@
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useLiveWords } from "../../_components/comes-back-words";
-import { GateWords, SubscribeGate, SubscribeMainAction } from "../../_components/subscribe-gate";
+import { GateWords, SubscribeGate, SubscribeMainLink } from "../../_components/subscribe-gate";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
 import { useGoalLimitWords } from "../goal-errors";
 import { type GoalLimit, type GoalLimitReason } from "../onboarding-actions";
-import { ONBOARDING_ACTION_LINK_CLASS, OnboardingBottomBar } from "../onboarding-frame";
+import { ONBOARDING_ACTION_LINK_CLASS, OnboardingActions } from "../onboarding-frame";
 
 export function isPlusGoalLimit(reason: GoalLimitReason): boolean {
   return reason === "activeGoals" || reason === "monthlyGoals";
@@ -69,18 +69,15 @@ export function GoalLimitBar({ limit, words }: { limit: GoalLimit; words?: boole
   }
 
   return (
-    <OnboardingBottomBar
+    <OnboardingActions
       note={
         words && <GateWords line={said.line} provisional={said.provisional} title={said.title} />
       }
     >
-      <SubscribeMainAction
-        action={
-          limit.reason === "activeGoals" && (
-            <PlanLink className={ONBOARDING_ACTION_LINK_CLASS.other} />
-          )
-        }
-      />
-    </OnboardingBottomBar>
+      {limit.reason === "activeGoals" && (
+        <PlanLink className={ONBOARDING_ACTION_LINK_CLASS.other} />
+      )}
+      <SubscribeMainLink />
+    </OnboardingActions>
   );
 }

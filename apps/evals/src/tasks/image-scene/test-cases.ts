@@ -4,12 +4,14 @@ export type ImageSceneExpected = {
   kind?: "diagram" | "illustration";
   labels: "any" | "none" | "some";
   layout?: "comparison" | "single";
+  quotedTexts?: string[];
 };
 
 type ImageSceneCase = {
   id: string;
   expectations: string;
   expected: ImageSceneExpected;
+  origin?: "production";
   userInput: ImageSceneInput;
 };
 
@@ -89,8 +91,90 @@ const KIND_CASES: ImageSceneCase[] = [
   userInput: { alt, language, request, screenText: request, textAllowed: true },
 }));
 
+/**
+ * Pictures of something written. A plan that loses one of their texts gets every drawing rejected,
+ * since the alt reads each text out, and the lesson goes out without its picture.
+ */
+const WRITTEN_CASES: ImageSceneCase[] = [
+  {
+    expectations:
+      "The whole poster, filling the picture, with a chocolate cake in the middle and all six of its texts as labels, word for word. The cake is described as drawn, never as a photograph.",
+    expected: {
+      labels: "some",
+      quotedTexts: [
+        "Bolo de estreia",
+        "Faça seu primeiro bolo",
+        "Encontro para quem nunca cozinhou",
+        "Sábado, às 15h",
+        "Espaço Girassol",
+        "Inscrições na recepção",
+      ],
+    },
+    id: "written-poster-pt",
+    userInput: {
+      alt: "Cartaz com foto de bolo de chocolate e os textos: Bolo de estreia, Faça seu primeiro bolo, Encontro para quem nunca cozinhou, Sábado, às 15h, Espaço Girassol, Inscrições na recepção.",
+      context: "Design gráfico › Elementos de uma peça gráfica › Peça gráfica",
+      language: "pt",
+      request:
+        "Cartaz vertical com fotografia de um bolo de chocolate apetitoso no centro. Textos: 'Bolo de estreia' no topo, 'Faça seu primeiro bolo', 'Encontro para quem nunca cozinhou', 'Sábado, às 15h', 'Espaço Girassol' e 'Inscrições na recepção' embaixo.",
+      screenText:
+        "Este é o cartaz inteiro que Thaís viu. O que quem fez o cartaz espera que uma pessoa interessada faça?",
+      textAllowed: true,
+    },
+  },
+  {
+    expectations:
+      "A web page in a browser window with its five lines as five labels, word for word and in order. Drawn as a diagram: the learner sees that every line is the same size, which an illustrator doesn't hold.",
+    expected: {
+      kind: "diagram",
+      labels: "some",
+      quotedTexts: [
+        "Pet Care",
+        "Dog Walking",
+        "Walks tailored to your dog.",
+        "Pet Sitting",
+        "Care for pets while you are away.",
+      ],
+    },
+    id: "written-web-page-en",
+    origin: "production",
+    userInput: {
+      alt: "A web page where five lines, from Pet Care down to Care for pets while you are away., all look like the same large bold heading.",
+      context: "HTML headings and paragraphs",
+      language: "en",
+      request:
+        "A web page in a browser window. Five lines of text, all shown as the same large, bold headings, stacked top to bottom: Pet Care; Dog Walking; Walks tailored to your dog.; Pet Sitting; Care for pets while you are away. Plain white background, no other content.",
+      screenText:
+        "Lucy opens a client's pet-care page. Every line shows up big and bold, so the descriptions look like more service names. How can the code tell the services apart from their descriptions?",
+      textAllowed: true,
+    },
+  },
+  {
+    expectations:
+      "Three pizzas from above, each cut in four with one slice colored, and the one caption the request quotes as a label, word for word.",
+    expected: {
+      kind: "diagram",
+      labels: "some",
+      quotedTexts: ["Pour une personne : 3/4 de pizza"],
+    },
+    id: "written-caption-fr",
+    origin: "production",
+    userInput: {
+      alt: "Trois pizzas coupées en quatre ; une part de chacune est colorée, avec l'étiquette Pour une personne : 3/4 de pizza.",
+      context: "Fraction comme quotient",
+      language: "fr",
+      request:
+        "Trois pizzas identiques vues du dessus, côte à côte, chacune découpée en quatre parts égales. Sur chaque pizza, une seule part est colorée en orange vif, la même couleur partout. En dessous, une étiquette commune : « Pour une personne : 3/4 de pizza ». Fond blanc uni.",
+      screenText:
+        "Chaque pizza est coupée en quatre parts égales. Chacun prend une part de chacune des trois pizzas : ça fait trois quarts de pizza, notés 3/4. Un seul quart, ce serait partager une seule des trois pizzas.",
+      textAllowed: true,
+    },
+  },
+];
+
 export const TEST_CASES: ImageSceneCase[] = [
   ...KIND_CASES,
+  ...WRITTEN_CASES,
   {
     expectations:
       "A discount as before and after: an old price tag and a new one, maybe a -25% badge. Labels with the prices help here and must be exactly $80 and $60.",

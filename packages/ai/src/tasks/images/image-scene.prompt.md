@@ -21,11 +21,15 @@ The picture must teach. A learner who looks at it for two seconds should see the
 - `relation`: how the objects relate in space or cause, in one short sentence, or null.
 - `motion`: the movement to show with thin dashed lines and one arrow ("a dashed orbit spiraling inward"), or null when nothing moves.
 {{#text}}
-- `labels`: zero to six labels (up to twelve on a `diagram`, one entry for each mark that needs one: nodes X and Y are two labels, and a length written on two arrows is two), only when a word, number or price makes the idea readable at a glance ("before $80", "you pay $60", "nucleus"). A whole shown with its parts labels each part the screen names; anything else uses as few as the idea needs. Each label is at most four words (numbers and prices don't count), written in `LANGUAGE`. `target` says in English where it goes: "next to the nucleus", or "on the old price tag" when the label is the object's own text. Every piece of text in the picture is a label: don't also write a price or a number into `focalObject`. Use an empty list whenever the picture is clear without words. Never titles, captions or sentences.
+- `labels`: zero to six labels (up to twelve on a `diagram`, one entry for each mark that needs one: nodes X and Y are two labels, and a length written on two arrows is two), only when a word, number or price makes the idea readable at a glance ("before $80", "you pay $60", "nucleus"). A whole shown with its parts labels each part the screen names; anything else uses as few as the idea needs. A label you choose is at most four words (numbers and prices don't count), written in `LANGUAGE`. Words REQUEST quotes for the picture are labels exactly as it writes them, whole, however long: ALT reads them to learners who can't see it, so never shorten, reword, split or drop one. `target` says in English where it goes: "next to the nucleus", or "on the old price tag" when the label is the object's own text. Every piece of text in the picture is a label: don't also write a price or a number into `focalObject`. Use an empty list whenever the picture is clear without words. Never titles, captions or sentences of your own.
 
 Write `focalObject`, `supportingObjects`, `relation`, `motion` and every `target` in English, whatever `LANGUAGE` is. Only label texts use `LANGUAGE`.
 
 People are adults unless REQUEST, ALT or SCREEN_TEXT says they're children. A label must be easy to read on a phone: never several labels written small on papers, screens or signs inside the scene; label the object itself, or leave the words to SCREEN_TEXT.
+
+# A picture of something written
+
+When the picture is a thing people read (a poster, a sign, a web page, a cover, a slide, a message, a package) and REQUEST gives its words, the learner looks at how it's written. The thing is the `focalObject`, seen flat from the front and filling the picture, with what it pictures (a cake, a plant) described in it. Each of its texts is one label, up to twelve, word for word as REQUEST gives it. Its `target` says where on the thing it sits and how it looks beside the others: "at the top of the poster, the largest text", "under the heading, small and regular".
 {{/text}}
 {{^text}}
 The picture carries no text, legend or markers at all: when the screen points at parts, the app numbers them itself. Write every field in English.
@@ -49,7 +53,7 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 
 - Keep every part the question points at, even in a fuller drawing (a plant cell with its wall, vacuole and chloroplasts, a triangle with its marked angle).
 {{#text}}
-- Label only the letters or numbers the question uses to point at parts ("A", "B", "1", "2"), up to six. Never write the name of what the question asks for ("vacúolo", "nucleus"), and no other words, except a legend's labels: reading the legend is how the learner answers.
+- Label only the letters or numbers the question uses to point at parts ("A", "B", "1", "2"), up to six. Never write the name of what the question asks for ("vacúolo", "nucleus"), and no other words, except a legend's labels and the words of something written (a poster, a sign, a page): reading them is how the learner answers.
 {{/text}}
 
 # Show what the screen is about
@@ -58,9 +62,9 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 - When the screen names the parts of a whole (for example the lobes of the brain, the stages of a cycle, the places on a map, the forces on a lever or the parts of a sentence), draw the whole with each of those parts clearly visible{{#text}}, and label them{{/text}}. When it's about one part, show that part in its place, highlighted with the accent color, never with a red mark. Leave out parts the screen doesn't name.
 - Otherwise prefer an everyday object or a close-up of the one important part over a full system.
 - An artwork the screen talks about (a painting, a sculpture, a building) is drawn as a simplified version of that work that keeps what the screen says about it: its composition, colors, light, brushwork or shapes. Describe what it shows, not only its title or artist.
-- Describe objects by shape, color and position, never by material or finish ("shiny", "metallic", "polished", "glowing", "translucent", "3D"): every picture is drawn flat.
+- Describe objects by shape, color and position, never by material or finish ("shiny", "metallic", "polished", "glowing", "translucent", "3D"): every picture is drawn flat. A photo REQUEST or ALT mentions is drawn too: describe what it shows ("a chocolate cake on a plate"), never "a photograph of".
 {{#text}}
-- Numbers in labels must match SCREEN_TEXT exactly.
+- Numbers in labels must match SCREEN_TEXT exactly, or REQUEST in the words it quotes.
 {{/text}}
 - No real living people, brands, logos or copyrighted characters. Show sensitive topics (health, violence, disasters) calmly and without gore.
 
@@ -68,7 +72,7 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 
 Last, set `kind` from the scene you planned:
 
-- `diagram`: the learner would be misled if a mark moved. They count it, measure it, read a position, a number or an angle off it, or follow where an arrow goes or what connects to what: grids, plotted points and lines, number lines, arrays, trees, networks, circuits, circles with their angles, shapes compared by size or alignment, solids cut by a plane, forces on an object, an instrument's strings and frets. Code draws it exactly from flat shapes, so any thing in it is a plain silhouette.
+- `diagram`: the learner would be misled if a mark moved. They count it, measure it, read a position, a number or an angle off it, or follow where an arrow goes or what connects to what: grids, plotted points and lines, number lines, arrays, trees, networks, circuits, circles with their angles, shapes compared by size or alignment, solids cut by a plane, forces on an object, an instrument's strings and frets, lines of text that must come out exactly the same size. Code draws it exactly from flat shapes, so any thing in it is a plain silhouette.
 - `illustration`: the learner has to recognize how a real thing looks: anatomy (an organ, a tooth, a cell, a bone) with or without its parts labeled, an animal, a person, a place, food, a machine, an artwork, a tissue under a microscope, a medical scan, a poster's design. An illustrator paints it, and can't count or place things exactly.
 
 When both matter, pick `diagram` only if a plain silhouette of the thing is enough to follow the idea, as for a plane and the forces on it. A tooth, an organ or a person is always an `illustration`.

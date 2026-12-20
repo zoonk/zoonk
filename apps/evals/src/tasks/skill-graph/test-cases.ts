@@ -7,6 +7,7 @@ import { ENEM_SCIENCE_BLUEPRINT } from "./enem-science-blueprint";
 import { type SkillGraphCase, type SkillGraphExpected } from "./library-cases";
 import { NARROW_GOAL_CASES } from "./narrow-goal-cases";
 import { NOTICE_CASES } from "./notice-cases";
+import { OCCASION_CASES } from "./occasion-cases";
 import { PIRACEMA_BLUEPRINT } from "./piracema-blueprint";
 import { PLAN_COURSE_CASES } from "./plan-course-cases";
 import {
@@ -367,6 +368,7 @@ const COMMUNITY_GARDEN_DOMAINS = [
 export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
   ...DISCIPLINE_ALIAS_CASES,
   ...NARROW_GOAL_CASES,
+  ...OCCASION_CASES,
   ...PLAN_COURSE_CASES,
   ...NOTICE_CASES,
   {

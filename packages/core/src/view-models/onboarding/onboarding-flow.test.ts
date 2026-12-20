@@ -14,6 +14,7 @@ import {
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it, vi } from "vitest";
+import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
@@ -24,7 +25,6 @@ import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
 import { proposeOnboardingMemory, rememberMemoryCandidate } from "../../memory/memory-follow-ups";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
-import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { getPathOnboarding } from "./get-onboarding";
 import { ONBOARDING_QUESTIONS } from "./onboarding-contract";
 
@@ -89,7 +89,7 @@ async function useLearner({ plus = false } = {}) {
 }
 
 async function createGoal(goals: GoalDraft[] = [draft()]) {
-  const result = await createPathOnboardingGoals({ goals });
+  const result = await confirmCardGoals({ goals });
 
   if (result.status !== "created") {
     throw new Error(`Goal wasn't created: ${result.status}`);
@@ -228,10 +228,7 @@ describe("onboarding a new goal", () => {
       learnerSourceFixture({ sourceId: theirs.id, userId: other.id }),
     ]);
 
-    const result = await createPathOnboardingGoals({
-      goals: [draft()],
-      sourceIds: [notes.id, theirs.id],
-    });
+    const result = await confirmCardGoals({ goals: [draft()], sourceIds: [notes.id, theirs.id] });
 
     const [goal] = result.status === "created" ? result.goals : [];
 
@@ -247,11 +244,10 @@ describe("onboarding a new goal", () => {
 
     expect(result).toMatchObject({
       onboarding: {
-        followUps: [],
         generationId: null,
         goal: { id: goal?.id },
         goalIds: [goal?.id],
-        steps: ["buddy", "level", "purpose", ...ENGLISH_PROFILE_STEPS, "plan"],
+        steps: ["buddy", "level", ...ENGLISH_PROFILE_STEPS, "plan"],
       },
       status: "ready",
     });
@@ -466,17 +462,10 @@ describe("onboarding a new goal", () => {
     });
   });
 
-  it("never asks a question twice, even when it was skipped", async () => {
+  it("keeps the level when setup resumes", async () => {
     await useLearner();
     const [goal] = await createGoal();
     const goalId = goal?.id ?? "";
-
-    await answerPathOnboardingQuestion({ goalId, input: { purpose: "work", question: "purpose" } });
-    const afterPurpose = await getSteps(goalId);
-
-    expect(afterPurpose.slice(0, 3)).toStrictEqual(["buddy", "level", "role"]);
-
-    await answerPathOnboardingQuestion({ goalId, input: { question: "role", role: null } });
 
     await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
 
@@ -488,58 +477,7 @@ describe("onboarding a new goal", () => {
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
 
-    expect(saved.details).toMatchObject({
-      answered: ["purpose", "role", "level"],
-      level: "basic",
-      purpose: "work",
-    });
-  });
-
-  it("saves the role with what it's for at work", async () => {
-    await useLearner();
-    const [goal] = await createGoal();
-    const goalId = goal?.id ?? "";
-
-    await answerPathOnboardingQuestion({ goalId, input: { purpose: "work", question: "purpose" } });
-
-    await answerPathOnboardingQuestion({
-      goalId,
-      input: { question: "role", role: "Marketing analyst", tasks: "A/B tests and reports" },
-    });
-
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-
-    expect(saved.details).toMatchObject({
-      purpose: "work",
-      role: "Marketing analyst",
-      tasks: "A/B tests and reports",
-    });
-  });
-
-  it("saves the role a career change aims for, leaving out what was skipped", async () => {
-    await useLearner();
-    const [goal] = await createGoal();
-    const goalId = goal?.id ?? "";
-
-    await answerPathOnboardingQuestion({
-      goalId,
-      input: { purpose: "careerChange", question: "purpose" },
-    });
-
-    await answerPathOnboardingQuestion({
-      goalId,
-      input: { question: "role", role: null, targetPosition: "Data analyst" },
-    });
-
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goalId } });
-
-    expect(saved.details).toMatchObject({
-      purpose: "careerChange",
-      targetPosition: "Data analyst",
-    });
-
-    expect(saved.details).not.toHaveProperty("role");
-    await expect(getSteps(goalId)).resolves.not.toContain("role");
+    expect(saved.details).toMatchObject({ answered: ["level"], level: "basic" });
   });
 
   it("saves the buddy on the profile and asks it only once", async () => {
@@ -683,7 +621,7 @@ describe("onboarding a new goal", () => {
     await expect(
       answerPathOnboardingQuestion({
         goalId: goal.id,
-        input: { purpose: "deep", question: "purpose" },
+        input: { level: "basic", question: "level" },
       }),
     ).resolves.toStrictEqual({ status: "notFound" });
 

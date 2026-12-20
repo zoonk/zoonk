@@ -42,10 +42,7 @@ export const guest: SeedLearner = {
     activityTime: "20:00",
     course: physicsCourse,
     createdDay: 0,
-    details: {
-      answered: ["purpose", "targetDate", "level", "buddy", "placement"],
-      purpose: "overview",
-    },
+    details: { answered: ["level", "buddy", "placement"], purpose: "overview" },
     key: "quantum-basics",
     kind: "learn",
     plan: {

@@ -97,7 +97,7 @@ struct MistakeLessonQuestionView: View {
     return BarBand(tone: tone, arrives: true, dispute: dispute) {
       LessonBarVerdict(
         shown: shown, language: nil,
-        save: grade?.fixedMistakeIds.isEmpty == false ? .fixed : nil, dispute: dispute,
+        save: grade?.notebookMark, dispute: dispute,
         explain: explains(shown) ? { isExplaining = true } : nil)
     }
   }

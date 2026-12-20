@@ -3,11 +3,14 @@ import "server-only";
 import { formatExamOutline } from "@zoonk/ai/tasks/curriculum/exam-outline";
 import { type SkillGraphParams } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { type Course, type Goal } from "@zoonk/db";
+import { readGoalPurpose } from "@zoonk/utils/goal-purpose";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { getGoalContentCountry } from "../../goals/_utils/goal-content-country";
 import { unpinnedCourseSourceId } from "../../goals/course-start-details";
-import { readBreadth, readGoalPurpose } from "../../goals/goal-breadth";
+import { findGoalClarifications } from "../../goals/find-goal-clarifications";
+import { readBreadth } from "../../goals/goal-breadth";
+import { type GoalClarification, composeGoalWords } from "../../goals/goal-clarifications";
 import { loadGoalLevelDetails } from "../../language/levels/current-language-level";
 import { getKnownSubjects, getOwnLevel } from "../../learner/placement/placement-contract";
 import { isOwnMaterialTest } from "../../learner/placement/placement-material";
@@ -15,11 +18,7 @@ import { usesTools } from "../../plans/_utils/goal-uses-tools";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type OnboardingQuestion } from "../../view-models/onboarding/onboarding-contract";
-import {
-  getFollowUps,
-  getMissingQuestions,
-  isPlanQuestion,
-} from "../../view-models/onboarding/onboarding-steps";
+import { getMissingQuestions, isPlanQuestion } from "../../view-models/onboarding/onboarding-steps";
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam, toGoalCandidateExams } from "../exams/candidate-exams";
 import { readLearnerExamStructure } from "../exams/words/learner-exam";
@@ -75,8 +74,8 @@ export type GoalCurriculumInputs = {
   exams: CandidateExam[];
   blueprintReference: { text: string; title: string } | null;
   references: { text: string; title: string }[];
-  /** Questions its reading asked about an unusual goal; the scope classifier reads the answers. */
-  followUps: { answer: string | null; question: string }[];
+  /** What onboarding asked about the learner's words before the goal existed, and their answers. */
+  clarifications: GoalClarification[];
   hasMaterial: boolean;
   hasPlanGraph: boolean;
   /** A learn goal written again keeps the courses its plan teaches in. */
@@ -180,10 +179,11 @@ function getUnansweredQuestions(
   return goal.questionsLaterAt ? missing.filter((question) => !isPlanQuestion(question)) : missing;
 }
 
-export type ReferenceSyllabusNeed = "awaitingPurpose" | "needed" | "notNeeded";
+export type ReferenceSyllabusNeed = "needed" | "notNeeded";
 
+/** The reading settles the purpose before the goal exists, so research never waits for it. */
 export function getReferenceSyllabusNeed(
-  goal: Pick<Goal, "details" | "kind" | "targetDate"> & Partial<Pick<Goal, "questionsLaterAt">>,
+  goal: Pick<Goal, "details" | "kind">,
 ): ReferenceSyllabusNeed {
   if (goal.kind !== "learn") {
     return "notNeeded";
@@ -192,10 +192,6 @@ export function getReferenceSyllabusNeed(
   const details = isJsonObject(goal.details) ? goal.details : {};
   const purpose = readGoalPurpose(details.purpose);
   const breadth = readBreadth(details.breadth);
-
-  if (!purpose && getUnansweredQuestions(goal, details).includes("purpose")) {
-    return "awaitingPurpose";
-  }
 
   // A field's syllabus is what a bounded goal leaves out, and the coverage check would add it back.
   if (!purpose || buildsBoundedPath({ breadth, goalKind: goal.kind, purpose })) {
@@ -250,10 +246,11 @@ export async function loadGoalCurriculumInputs(
 
   const planGraph = parsePlanGraph(goal.plan?.graph);
 
-  const [{ material, references }, details, planCourses] = await Promise.all([
+  const [{ material, references }, details, planCourses, clarifications] = await Promise.all([
     loadMaterialAndReferences({ goalId, productId: goal.productId }),
     loadGoalLevelDetails(goal),
     loadPlanCourses({ goal, graph: planGraph }),
+    findGoalClarifications(goal),
   ]);
 
   const outline = examBlueprint ? toExamOutline(examBlueprint) : undefined;
@@ -285,9 +282,9 @@ export async function loadGoalCurriculumInputs(
 
   return {
     blueprintReference: blueprint,
+    clarifications,
     examIdentity: goal.kind === "exam" ? toExamIdentity({ details, exams }) : null,
     exams,
-    followUps: getFollowUps(details),
     goal: {
       audience: goal.audience,
       contentCountry: country,
@@ -305,7 +302,7 @@ export async function loadGoalCurriculumInputs(
       context: toContext({ details, material }),
       courseLevel,
       examBlueprint: outline,
-      goal: goal.prompt,
+      goal: composeGoalWords({ clarifications, prompt: goal.prompt }),
       goalKind: goal.kind,
       language: goal.language,
       lessonBudget: toLessonBudget({ goal, hasMaterial: material.length > 0 }),

@@ -5,11 +5,8 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { trackOnboardingProgress } from "../analytics/track-onboarding-progress";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../cache/tags";
-import {
-  getCardPlace,
-  insertGoalWithPlan,
-  setActiveGoal,
-} from "../goals/_utils/create-goal-records";
+import { getCardPlace } from "../goals/_utils/card-goal";
+import { insertGoalWithPlan, setActiveGoal } from "../goals/_utils/create-goal-records";
 import { loadGoalViews } from "../goals/_utils/goal-view";
 import { type GoalView } from "../goals/goal-contract";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";

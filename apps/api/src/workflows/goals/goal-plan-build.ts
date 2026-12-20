@@ -10,11 +10,7 @@ import { type GoalContentInput } from "./goal-content-workflow";
 import { type BuiltCurriculum, buildCurriculum } from "./goal-curriculum";
 import { hasOpening, openGoal, readOwnOpening, stageAudienceOpening } from "./goal-opening";
 import { type GoalRunContext } from "./goal-run-context";
-import {
-  classifyGoalScopeStep,
-  decideGoalScopeStep,
-  recordFollowUpsReadStep,
-} from "./steps/goal-curriculum-steps";
+import { classifyGoalScopeStep, decideGoalScopeStep } from "./steps/goal-curriculum-steps";
 
 type BuiltPlan = {
   curriculum: BuiltCurriculum;
@@ -25,28 +21,15 @@ type BuiltPlan = {
   scope: CurriculumScope;
 };
 
-/** The scope classifier reads follow-up answers, so it reads them after recording that it does. */
-function readScopeInputs(loaded: GoalCurriculumInputs): Promise<GoalCurriculumInputs | null> {
-  return loaded.followUps.length > 0
-    ? recordFollowUpsReadStep(loaded.goal.id)
-    : Promise.resolve(loaded);
-}
-
 export async function buildPlan({
   context,
-  initial: loaded,
+  initial,
   input,
 }: {
   context: GoalRunContext;
   initial: GoalCurriculumInputs;
   input: GoalContentInput;
 }): Promise<BuiltPlan | null> {
-  const initial = await readScopeInputs(loaded);
-
-  if (!initial) {
-    return null;
-  }
-
   const decided = decideBuildScope({ context, initial, input });
   const rebuild = Boolean(input.rebuild);
 

@@ -28,6 +28,7 @@ import com.zoonk.api.models.CreateUploadRequest
 import com.zoonk.api.models.CreateUploadRequestFile
 import com.zoonk.api.models.CreateUploadRequestLink
 import com.zoonk.api.models.CreateUploadRequestText
+import com.zoonk.api.models.GoalClarificationAnswer
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.LanguageLevelTest
@@ -309,12 +310,14 @@ class OnboardingStore(
         sourceIds: List<UUID>? = null,
         materialIntent: GoalUnderstandingInput.MaterialIntent? = null,
         replacement: SetupReplacement? = null,
+        answering: GoalClarificationAnswer? = null,
     ): WriteOutcome<PathOnboardingDraft> {
         startAsGuest()?.let { return it }
         val input =
             GoalUnderstandingInput(
                 goal = goal,
                 language = language,
+                answering = answering,
                 materialIntent = materialIntent,
                 replacing = replacement,
                 sourceIds = sourceIds,

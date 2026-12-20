@@ -1,4 +1,5 @@
 import "server-only";
+import { isOccasionPurpose } from "@zoonk/utils/goal-purpose";
 import { Output, generateText } from "ai";
 import { z } from "zod";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
@@ -85,6 +86,7 @@ export async function generateGoalOpening(params: GoalOpeningParams) {
       bounded,
       field: !bounded,
       material: Boolean(params.hasMaterial),
+      occasion: bounded && isOccasionPurpose(params.purpose),
       practitioner: Boolean(params.practitioner),
       product: Boolean(params.product),
     },

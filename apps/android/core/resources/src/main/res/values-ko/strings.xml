@@ -85,6 +85,7 @@
   "verdict_count_of": "e4edfe912d31331940910c9b479aae77ce7b34a910548f7c00eb5aedaf08f091",
   "verdict_explain": "297da9af0c9b555a58ca47d5a8336c1ed9f13092e374f9c854a69627ec8e4c75",
   "verdict_fixed": "e13018ad0b8583233581537052bc8bfa3b2d6c14e38c7953ffea74c5b202745d",
+  "verdict_later": "f2f72374cdad80c03de563bf122e203c37e786290170064287eb723e6816674a",
   "verdict_missing": "7e45493e96095b2a213b492d8a285a061351aa53ae8b9abd6325131c99dfe693",
   "verdict_saved": "e4bb4e81ac6e49cc17a5ebfca846e77618c01ad2925f91d43d8d753a5a0bb934",
   "verdict_saved_said": "aa74d6678c47ede5337a318ade4d3bf40254dba3f8c1e0747ddf266abebf2f6d",
@@ -206,6 +207,7 @@
     <string name="verdict_saved_said">오답 노트에 저장했어요</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">고침</string>
+    <string name="verdict_later">내일</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">해설</string>

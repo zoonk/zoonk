@@ -21,7 +21,6 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
     examSubjects: [],
     examTarget: null,
     examYear: null,
-    followUps: [],
     institution: "",
     kind: "learn",
     languageFocus: null,
@@ -44,7 +43,14 @@ function rawGoal(overrides: Partial<RawUnderstoodGoal> = {}): RawUnderstoodGoal 
 }
 
 function raw(overrides: Partial<RawGoalUnderstanding> = {}): RawGoalUnderstanding {
-  return { goals: [rawGoal()], instrument: "", question: "", route: "goals", ...overrides };
+  return {
+    choices: [],
+    goals: [rawGoal()],
+    instrument: "",
+    question: "",
+    route: "goals",
+    ...overrides,
+  };
 }
 
 function readGoals(goals: RawUnderstoodGoal[]) {
@@ -66,11 +72,12 @@ function readWithIntent(
 
 describe(normalizeGoalUnderstanding, () => {
   it("keeps the missing exam identity for the learner to add before exam lookup", () => {
-    const reading = raw({ goals: [], route: "unclear", unclearReason: "exam" });
+    const reading = raw({ choices: [], goals: [], question: "Which exam?", route: "unclear" });
 
     expect(normalizeGoalUnderstanding({ raw: reading, today: TODAY })).toStrictEqual({
+      choices: [],
+      question: "Which exam?",
       route: "unclear",
-      unclearReason: "exam",
     });
   });
 
@@ -99,26 +106,12 @@ describe(normalizeGoalUnderstanding, () => {
     });
   });
 
-  it("asks only what the main goal needs, since onboarding asks while setting that goal up", () => {
-    const finals = rawGoal({
-      followUps: ["  Which subjects do your finals cover?  "],
-      kind: "exam",
-      subject: "finals",
-      title: "Get ready for my finals",
-    });
-
-    expect(readGoals([rawGoal(), finals])).toMatchObject({ followUps: [] });
-
-    expect(readGoals([finals, rawGoal()])).toMatchObject({
-      followUps: ["Which subjects do your finals cover?"],
-    });
+  it("keeps a deadline only for an exam", () => {
+    const targetDate = "2027-01-01";
 
     expect(
-      readGoals([rawGoal({ followUps: ["Lost with its goal"], title: " " }), finals]),
-    ).toMatchObject({
-      followUps: ["Which subjects do your finals cover?"],
-      goals: [expect.objectContaining({ title: "Get ready for my finals" })],
-    });
+      readGoals([rawGoal({ targetDate }), rawGoal({ kind: "exam", targetDate })]),
+    ).toMatchObject({ goals: [{ targetDate: undefined }, { targetDate }] });
   });
 
   it("keeps what an exam goal said and leaves the rest undefined", () => {
@@ -140,7 +133,6 @@ describe(normalizeGoalUnderstanding, () => {
     });
 
     expect(result).toStrictEqual({
-      followUps: [],
       goals: [
         expect.objectContaining({
           examName: "ENEM",
@@ -271,7 +263,10 @@ describe(normalizeGoalUnderstanding, () => {
   it("drops past or invalid dates", () => {
     const result = normalizeGoalUnderstanding({
       raw: raw({
-        goals: [rawGoal({ targetDate: "2026-01-10" }), rawGoal({ targetDate: "2027-13-45" })],
+        goals: [
+          rawGoal({ kind: "exam", targetDate: "2026-01-10" }),
+          rawGoal({ kind: "exam", targetDate: "2027-13-45" }),
+        ],
       }),
       today: TODAY,
     });
@@ -583,11 +578,11 @@ describe(normalizeGoalUnderstanding, () => {
   it("asks for more when nothing usable is left", () => {
     expect(
       normalizeGoalUnderstanding({ raw: raw({ goals: [rawGoal({ title: "  " })] }), today: TODAY }),
-    ).toStrictEqual({ route: "unclear" });
+    ).toStrictEqual({ choices: [], question: "", route: "unclear" });
 
     expect(
       normalizeGoalUnderstanding({ raw: raw({ question: "", route: "explain" }), today: TODAY }),
-    ).toStrictEqual({ route: "unclear" });
+    ).toStrictEqual({ choices: [], question: "", route: "unclear" });
   });
 
   it("keeps a long title, name or question whole, since the card shows it and saving takes it", () => {

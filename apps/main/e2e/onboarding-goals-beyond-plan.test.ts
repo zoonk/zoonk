@@ -45,7 +45,6 @@ async function typeCard({ page, userId }: { page: Page; userId: string }) {
   await goalUnderstandingFixture({
     goal: words,
     result: {
-      followUps: [],
       goals: [
         {
           ...ENGLISH,

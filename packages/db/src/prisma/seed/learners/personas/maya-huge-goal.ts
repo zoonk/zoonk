@@ -58,7 +58,7 @@ export const mayaHugeGoal: SeedLearner = {
     course: physicsCourse,
     createdDay: -24,
     details: {
-      answered: ["purpose", "targetDate", "level", "buddy", "placement"],
+      answered: ["level", "buddy", "placement"],
       level: "none",
       levelNote: t("nothing yet", "nada ainda"),
       purpose: "deep",

@@ -47,8 +47,11 @@ enum VerdictTone: Equatable, Sendable {
   }
 }
 
+/// What the answer did to the notebook: a miss is saved, a right answer fixes it, and one on the day
+/// of the miss waits for another day.
 enum VerdictSave: Equatable, Sendable {
   case fixed
+  case later
   case saved
 }
 
@@ -340,30 +343,48 @@ struct VerdictBarSave: View {
   }
 
   private var glyph: some View {
-    Image(systemName: save == .fixed ? "checkmark" : "square.and.pencil")
+    switch save {
+    case .fixed: Image(systemName: "checkmark")
+    case .later: Image(systemName: "calendar")
+    case .saved: Image(systemName: "square.and.pencil")
+    }
   }
 
   private var word: Text {
-    save == .fixed
-      ? Text(
+    switch save {
+    case .fixed:
+      Text(
         "Fixed", tableName: "DesignSystem",
         comment:
           "[mistake-status] One word at a verdict's end: this mistake is fixed."
       )
-      : Text(
+    case .later:
+      Text("Tomorrow", tableName: "DesignSystem")
+    case .saved:
+      Text(
         "Saved", tableName: "DesignSystem",
         comment:
           "[item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.\n[item-status] An answer the learner saved, without showing it."
       )
+    }
   }
 
   private var name: Text {
-    save == .fixed
-      ? Text("\(1) mistakes fixed", tableName: "Session")
-      : Text(
+    switch save {
+    case .fixed:
+      Text("\(1) mistakes fixed", tableName: "Session")
+    case .later:
+      Text(
+        "This question comes back another day to make sure.", tableName: "DesignSystem",
+        comment:
+          "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day."
+      )
+    case .saved:
+      Text(
         "Saved to your mistakes", tableName: "DesignSystem",
         comment:
           "“your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.")
+    }
   }
 }
 

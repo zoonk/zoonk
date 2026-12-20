@@ -1,10 +1,5 @@
 import { type LanguageReason, isLanguageReason } from "@zoonk/core/language/aims/language-aims";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
-import {
-  ONBOARDING_PURPOSES,
-  type OnboardingPurpose,
-} from "@zoonk/core/view-models/onboarding/onboarding-contract";
-import { isJsonObject } from "@zoonk/utils/json";
 import { type ExamTarget } from "../steps/question-steps";
 
 export function getNativeLanguage(view: PathOnboardingView): string {
@@ -28,16 +23,6 @@ function readText(details: Record<string, unknown>, key: string): string {
   return typeof value === "string" ? value : "";
 }
 
-export function readPurpose(details: Record<string, unknown>): OnboardingPurpose | null {
-  return ONBOARDING_PURPOSES.find((purpose) => purpose === details.purpose) ?? null;
-}
-
-/** `second` is the role a career change aims for, or what the learner uses it for at work. */
-export function readRole(details: Record<string, unknown>): { role: string; second: string } {
-  const second = details.purpose === "careerChange" ? "targetPosition" : "tasks";
-  return { role: readText(details, "role"), second: readText(details, second) };
-}
-
 /** The reason picked, with the words typed in its place for a certificate or Something else. */
 export function readReason(details: Record<string, unknown>): {
   reason: LanguageReason | null;
@@ -56,16 +41,4 @@ const TARGET_FIELDS: Record<ExamTarget, string> = {
 
 export function readExamTargetAnswer(details: Record<string, unknown>): string {
   return readText(details, TARGET_FIELDS[getExamTarget(details)]);
-}
-
-export function readFollowUpAnswers(
-  details: Record<string, unknown>,
-  questions: string[],
-): string[] {
-  const saved: unknown[] = Array.isArray(details.followUps) ? details.followUps : [];
-
-  return questions.map((question) => {
-    const answer = saved.find((entry) => isJsonObject(entry) && entry.question === question);
-    return isJsonObject(answer) && typeof answer.answer === "string" ? answer.answer : "";
-  });
 }

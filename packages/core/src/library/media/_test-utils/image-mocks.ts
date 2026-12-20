@@ -86,7 +86,18 @@ export function mockDrawnImages(images: readonly Buffer[]) {
 /** A number line with one point, labeled −3. */
 export function testDiagram(overrides?: Partial<LessonDiagram>): LessonDiagram {
   return {
-    labels: [{ color: "dark", pointTo: null, size: 52, style: "pill", text: "−3", x: 400, y: 640 }],
+    labels: [
+      {
+        align: "center",
+        color: "dark",
+        pointTo: null,
+        size: 52,
+        style: "pill",
+        text: "−3",
+        x: 400,
+        y: 640,
+      },
+    ],
     plan: "One unit is 120.",
     shapes: `<line x1="160" y1="512" x2="1376" y2="512" stroke="#64748b" stroke-width="6"/><circle cx="400" cy="512" r="24" fill="#fbbf24"/>`,
     ...overrides,

@@ -48,11 +48,6 @@ function compactDetails(details: Record<string, DetailValue | undefined>) {
   );
 }
 
-/** "Not booked yet" is the date question's answer the words already gave. */
-function getGoalAnswered({ answered, goal }: { answered: string[]; goal: UnderstoodGoal }) {
-  return goal.examNotBooked ? [...answered, "targetDate"] : answered;
-}
-
 /** Offer conflicting official notice dates without replacing the learner's month; never offer estimates. */
 function getOfferedNoticeDay({
   dates,
@@ -127,15 +122,11 @@ function getDraftDate(goal: UnderstoodGoal, exam: ReturnType<typeof toExamFacts>
 }
 
 async function toGoalView({
-  answered,
   context,
-  followUps,
   found,
   goal,
 }: {
-  answered: string[];
   context: UnderstandingContext;
-  followUps: string[];
   found: FoundExam | null;
   goal: UnderstoodGoal;
 }): Promise<UnderstoodGoalView> {
@@ -145,7 +136,7 @@ async function toGoalView({
   const source = understoodCountrySource({ context, goal });
 
   const details = compactDetails({
-    answered: getGoalAnswered({ answered, goal }),
+    answered: goal.examNotBooked ? ["targetDate"] : [],
     classTest: goal.classTest,
     examDay: goal.examDay,
     examMonth: goal.examMonth,
@@ -154,7 +145,6 @@ async function toGoalView({
     examSubjects: goal.examSubjects,
     examTarget: goal.examTarget,
     examYear: exam?.pastYear ? undefined : goal.examYear,
-    followUps: followUps.map((question) => ({ answer: null, question })),
     institution: goal.institution,
     level: goal.ownLevel,
     levelNote: goal.level,
@@ -244,18 +234,9 @@ async function toGoalsView({
   exams: readonly (FoundExam | null)[];
   understanding: Extract<GoalUnderstanding, { route: "goals" }>;
 }): Promise<GoalUnderstandingView> {
-  const answered: string[] = [];
-
   const goals = await Promise.all(
     understanding.goals.map((goal, index) =>
-      toGoalView({
-        answered,
-        context,
-        // Follow-ups apply only to the main goal that onboarding continues with.
-        followUps: index === 0 ? understanding.followUps : [],
-        found: exams[index] ?? null,
-        goal,
-      }),
+      toGoalView({ context, found: exams[index] ?? null, goal }),
     ),
   );
 
@@ -280,10 +261,14 @@ export async function toUnderstandingView({
     case "goals":
       return toGoalsView({ context, exams, understanding });
     case "unclear":
-      return { status: "unclear", unclearReason: understanding.unclearReason ?? "vague" };
+      return {
+        choices: understanding.choices,
+        question: understanding.question,
+        status: "unclear",
+      };
     case "unsafe":
       return { status: understanding.route };
     default:
-      return { status: "unclear" };
+      return understanding satisfies never;
   }
 }
