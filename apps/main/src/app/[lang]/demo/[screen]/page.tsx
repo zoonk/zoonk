@@ -78,7 +78,7 @@ function DemoContent({
         />
       );
     case "level":
-      return <DemoLevel level={story.level} />;
+      return <DemoLevel back={back} level={story.level} />;
     case "memory":
       return <DemoMemory memory={story.memory} />;
     case "mindMaps":
@@ -128,12 +128,10 @@ const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
   "call",
   "duel",
   "lesson",
+  "level",
   "notebook",
   "testOut",
 ]);
-
-/** Screens that bring their own column and side margins under the host's ✕. */
-const OWN_COLUMN: ReadonlySet<DemoStory["kind"]> = new Set(["level"]);
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;
@@ -195,7 +193,6 @@ export default async function Demo({ params }: Props) {
       })}
       fullScreen={FULL_SCREEN.has(story.kind)}
       heading={headings[story.kind]}
-      ownColumn={OWN_COLUMN.has(story.kind)}
       title={story.kind === "memory" ? tApp("Memory") : undefined}
     >
       {ON_DEVICE.has(story.kind) ? (
