@@ -2,9 +2,9 @@
 /**
  * Captures the public pages' pictures of real product screens from Main's demo routes, in every
  * language and theme: each plate's capture at the plate's own size (`PLATES`) on a laptop, a
- * tablet and a phone, content only (the page draws the frame, the ring and the stage). Run it
- * against a production server started with `ZOONK_NO_AI_SPEND=1 pnpm start main`; the demo routes
- * call no model.
+ * tablet, a phone and a larger phone, content only (the page draws the frame, the ring and the
+ * stage). Run it against a production server started with `ZOONK_NO_AI_SPEND=1 pnpm start main`;
+ * the demo routes call no model.
  *
  * pnpm --filter main marketing:stills --base <Main's URL> [--screen <id>] [--locale <code>]
  */

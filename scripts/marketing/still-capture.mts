@@ -48,14 +48,18 @@ export async function save({ image, name }: { image: Buffer; name: string }): Pr
   const hash = createHash("sha256").update(webp).digest("hex").slice(0, HASH_LENGTH);
   const file = `${name}-${hash}.webp`;
   const folder = join(STILLS, dirname(name));
-  const prefix = `${basename(name)}-`;
+
+  const earlier = new RegExp(
+    `^${RegExp.escape(basename(name))}-[0-9a-f]{${HASH_LENGTH}}\\.webp$`,
+    "u",
+  );
 
   await mkdir(folder, { recursive: true });
-  const earlier = await readdir(folder);
+  const files = await readdir(folder);
 
   await Promise.all(
-    earlier
-      .filter((entry) => entry.startsWith(prefix) && entry !== basename(file))
+    files
+      .filter((entry) => earlier.test(entry) && entry !== basename(file))
       .map((entry) => rm(join(folder, entry))),
   );
 

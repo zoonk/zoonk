@@ -16,7 +16,7 @@ Reach for a piece by its job: a page's first screen is `IndexHero` (a feature's 
 ## Product pictures
 
 - **A real screen, never an imitation.** A picture of the product is the real screen rendered at `/demo/[screen]` and captured as a still, shown in a plate whose ring, radius and shadow are CSS; a course page draws its course's own pieces on the server. So a visitor sees what a learner will meet, and the page ships no product JavaScript. A state the product can really reach gets its own demo state; a scene with nothing real has no picture.
-- **Captured at its size.** Each plate's still is taken at the width the plate has on a laptop, a tablet and a phone (`PLATES` in `apps/main/src/lib/public/plate-stills.ts`), in every language and scheme, and is never stretched past it: scaled text stops matching the product and blurs.
+- **Captured at its size.** Each plate's still is taken at the width the plate has on a laptop, a tablet and two phones, 393px and 440px (`PLATES` in `apps/main/src/lib/public/plate-stills.ts`), in every language and scheme. A plate never grows past its still: stretched text stops matching the product and blurs.
 - **Fresh on each page.** A picture appears on two pages at most and once on a page, so no two pages offer the same proof; Features, the index, may be one of the two.
 - **It agrees with the page.** A picture never contradicts the words beside it or the page around it: its subject, course, language and exam are the page's.
 - **Clean edges.** No blank band inside a plate, and no cut that leaves an orphan divider, half a row or a clipped line (a plate's `cut` ends a tall screen above its last line). Plates in a row share a top and a bottom, and a plate's edges sit on the text column at every width.

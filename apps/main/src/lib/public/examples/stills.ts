@@ -1,3 +1,4 @@
+import { type PlateCrop } from "@/lib/public/plate-stills";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import manifest from "./stills.json";
 
@@ -13,7 +14,6 @@ export type StillFile = {
   src: string;
   width: number;
 };
-type StillCrop = `w${number}` | `w${number}x${number}`;
 
 type StillShots = {
   dark: Partial<Record<string, StillFile>>;
@@ -27,7 +27,7 @@ export function getStill({
   locale,
   screen,
 }: {
-  crop: StillCrop;
+  crop: PlateCrop;
   locale: SupportedLocale;
   screen: string;
 }): { dark: StillFile; light: StillFile } | null {
