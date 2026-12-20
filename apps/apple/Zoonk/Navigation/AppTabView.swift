@@ -334,12 +334,20 @@ struct AppSheetView: View {
             .foregroundStyle(.mutedForeground)
         }
         .closesOnNavigation()
+      case .keyboardShortcuts:
+        KeyboardShortcutsSheet()
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
       case .makeRoomForPlan(let name):
         SharedPlanRoomSheet(displayName: name)
       case .mindMapMaker:
         MindMapMakerSheet()
+      case .search:
+        NavigationStack {
+          SearchScreen(isFieldActive: true)
+            .sheetClose { router.sheet = nil }
+        }
+        .closesOnNavigation()
       case .signIn:
         AccountSheet(signsIn: true)
       case .signInAfterLesson:

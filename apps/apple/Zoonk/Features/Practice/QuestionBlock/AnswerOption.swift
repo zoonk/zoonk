@@ -233,18 +233,13 @@ private struct AnswerOptionLayout: Layout {
 
 /// Main's `Kbd`: the key that picks an option or presses a button, or the marker of an answer
 /// shown after the fact, in ink once picked.
-struct KeyMarker: View {
-  private let cap: Text
+struct KeyMarker<Cap: View>: View {
+  private let cap: Cap
   private let isPicked: Bool
 
-  init(number: Int, isPicked: Bool = false) {
-    cap = Text(number, format: .number)
+  init(isPicked: Bool = false, @ViewBuilder cap: () -> Cap) {
+    self.cap = cap()
     self.isPicked = isPicked
-  }
-
-  init(key: String) {
-    cap = Text(verbatim: key)
-    isPicked = false
   }
 
   var body: some View {
@@ -258,6 +253,16 @@ struct KeyMarker: View {
       .background(Color(.foreground).opacity(isPicked ? 1 : 0.04), in: shape)
       .overlay(shape.strokeBorder(Color(.foreground).opacity(isPicked ? 0 : 0.12)))
       .accessibilityHidden(true)
+  }
+}
+
+extension KeyMarker where Cap == Text {
+  init(number: Int, isPicked: Bool = false) {
+    self.init(isPicked: isPicked) { Text(number, format: .number) }
+  }
+
+  init(key: String) {
+    self.init { Text(verbatim: key) }
   }
 }
 

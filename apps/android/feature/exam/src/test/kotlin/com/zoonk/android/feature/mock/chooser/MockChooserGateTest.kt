@@ -8,7 +8,6 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
@@ -60,7 +59,6 @@ import java.util.UUID
  * options' access in [MockStore], which a server refusal writes and a successful read replaces.
  */
 @RunWith(AndroidJUnit4::class)
-@OptIn(ExperimentalTestApi::class)
 class MockChooserGateTest {
     @get:Rule
     val rule = createAndroidComposeRule<ComponentActivity>()

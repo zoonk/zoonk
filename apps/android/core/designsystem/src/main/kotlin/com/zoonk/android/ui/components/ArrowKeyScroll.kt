@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.key.Key
@@ -63,7 +64,8 @@ fun Modifier.arrowKeyScroll(
                 end != null -> scope.launch { state.scrollTo(end) }
             }
             step != 0 || end != null
-        }.focusable(enabled = state.maxValue > 0)
+        }.focusProperties { canFocus = state.maxValue > 0 }
+        .focusable()
 }
 
 /** Home's or End's scroll position; a scroll's 0 is its start in either direction. */

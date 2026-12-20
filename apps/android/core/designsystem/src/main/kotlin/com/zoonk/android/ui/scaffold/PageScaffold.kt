@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -63,7 +62,6 @@ val LocalBackTargetVisible = compositionLocalOf { false }
  * screen shares in place of a title, such as a step counter, goes in [middle], centered on the bar as main's `PageTopRow`
  * centers it, and on the page before a book's fold. The page lays out its content in [pagePadding].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PageScaffold(
     onBack: () -> Unit,

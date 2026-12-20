@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
@@ -599,7 +598,6 @@ internal fun goalZone(timeZone: String?): ZoneId = timeZone?.let { runCatching {
 internal fun targetDateBounds(today: LocalDate): ClosedRange<LocalDate> =
     today.plusDays(1)..today.plusDays(com.zoonk.android.feature.plan.MAX_PLAN_DAYS)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TargetDatePicker(
     today: LocalDate,

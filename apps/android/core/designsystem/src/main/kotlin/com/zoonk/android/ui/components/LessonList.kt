@@ -2,7 +2,6 @@ package com.zoonk.android.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -154,7 +153,6 @@ fun List<ListedLesson>.everyLessonDone(): Boolean = planLessons().let { counted 
  * Main's `LessonsMeter`: a chapter's or a unit's lessons as a part each, the [place] it holds on the left with its
  * [chip], and its minutes on the right. Once every lesson is done the place turns to a check.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LessonsMeter(
     lessons: List<ListedLesson>,

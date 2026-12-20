@@ -2,7 +2,6 @@ package com.zoonk.android.feature.subscription
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -96,7 +95,6 @@ internal fun FreeAllowance(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NameRow() {
     FlowRow(
@@ -113,7 +111,6 @@ private fun NameRow() {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AllowanceLine(
     title: String,

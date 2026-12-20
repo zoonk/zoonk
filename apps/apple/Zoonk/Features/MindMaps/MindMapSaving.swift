@@ -57,6 +57,12 @@ extension View {
       SavesMindMap(target: target, goalId: goalId, server: server, isAvailable: isAvailable))
   }
 
+  /// Main's S in the reader: saves or removes the map on screen, as its Save button does. Under
+  /// the screen's `mindMapSaveVisit()`.
+  func savesMindMapOnKey(_ target: SaveTarget?, goalId: String, server: Bool) -> some View {
+    modifier(MindMapSaveKey(target: target, goalId: goalId, server: server))
+  }
+
   /// The screen's visit for map saves: "Couldn't save this map." or "Couldn't remove this map."
   /// over it when one of its saves didn't work.
   func mindMapSaveVisit() -> some View {
@@ -105,6 +111,26 @@ private struct SavesMindMapFromRow: ViewModifier {
         comment: "Takes a map out of the learner's saved maps")
     ) {
       visit.set(!isSaved, target, goalId: goalId, in: store.saves)
+    }
+  }
+}
+
+private struct MindMapSaveKey: ViewModifier {
+  @Environment(MindMapsStore.self) private var store
+  @Environment(SaveVisit<SaveTarget>.self) private var visit
+
+  let target: SaveTarget?
+  let goalId: String
+  let server: Bool
+
+  func body(content: Content) -> some View {
+    if let target {
+      content.shortcut(.save) {
+        visit.set(
+          !store.saves.isSaved(target.key, server: server), target, goalId: goalId, in: store.saves)
+      }
+    } else {
+      content
     }
   }
 }
