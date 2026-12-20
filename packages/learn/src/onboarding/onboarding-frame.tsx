@@ -296,13 +296,16 @@ export function OnboardingPrimaryButton({
 }
 
 /**
- * Below `lg` the quiet action takes a line of its own over the main one in any bar's row, and its
- * words sit as far under the bar's top as over the main action: its box keeps its 44px, and the
- * blank half over its words takes the bar's own room there.
+ * Below `lg` the quiet action takes a line of its own over the main one in any bar's row. Its box
+ * keeps its 44px to press, but it draws no edge, so the blank over and under its words is all the
+ * room it needs: it takes the bar's room over it and the gap under it, and its words sit close and
+ * even between the bar's top and the main action.
  */
 const OTHER_ACTION_CLASS = cn(
   TASK_WRAPPING_ACTION_CLASS,
-  "text-muted-foreground max-lg:basis-full max-lg:[:is([data-stacked],[data-slot=bottom-bar-actions])>&:first-child:not(:last-child)]:-mt-[calc(max(16px,var(--page-gutter))-0.5rem)]",
+  "text-muted-foreground max-lg:basis-full",
+  "max-lg:[:is([data-stacked],[data-slot=bottom-bar-actions])>&:first-child:not(:last-child)]:-mt-[max(16px,var(--page-gutter))]",
+  "max-lg:[:is([data-stacked],[data-slot=bottom-bar-actions])>&:first-child:not(:last-child)]:-mb-2",
 );
 
 /** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1, See plan. Never outlined. */

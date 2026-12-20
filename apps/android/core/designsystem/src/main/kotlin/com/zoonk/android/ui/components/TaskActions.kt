@@ -68,7 +68,7 @@ fun TaskActions(
     ask: (@Composable () -> Unit)? = null,
     content: @Composable (main: Modifier) -> Unit,
 ) {
-    val quietLift = (LocalBarRoom.current - BAR_GAP).coerceAtLeast(0.dp)
+    val quietLift = LocalBarRoom.current
     CompositionLocalProvider(LocalInTaskActions provides true) {
         Layout(
             content = {
@@ -136,8 +136,9 @@ private class BarItemNode(
 private enum class BarLayout { Compact, Stacked, Wide }
 
 /**
- * A [QuietAction] alone on the first of a narrow bar's lines draws no edge, so it rises by [quietLift] into the bar's room over its
- * buttons: its words sit as far under the bar's top as over the line below, and its box keeps its height.
+ * A [QuietAction] alone on the first of a narrow bar's lines keeps its box to press but draws no edge, so its blank over and under
+ * its words is all the room it needs: it rises by [quietLift], the bar's room over its buttons, and the line under it follows with
+ * no gap, its words close and even between the two.
  */
 private data class BarActionsPolicy(
     val arrangement: BarLayout,
@@ -199,8 +200,9 @@ private data class BarActionsPolicy(
         val heights = placed.map { line -> line.maxOf { it.height } }
         val quietFirst = lines.size > 1 && lines[0].size == 1 && BarRole.Quiet in (shown[lines[0][0].first].parentData as? Set<*>).orEmpty()
         val lift = if (quietFirst) quietLift.roundToPx() else 0
+        val tuck = if (quietFirst) gap else 0
 
-        return layout(width, heights.sum() + gap * (lines.size - 1).coerceAtLeast(0) - lift) {
+        return layout(width, heights.sum() + gap * (lines.size - 1).coerceAtLeast(0) - lift - tuck) {
             var y = -lift
             lines.forEachIndexed { index, line ->
                 val row = placed[index]
@@ -214,7 +216,7 @@ private data class BarActionsPolicy(
                     placeable.placeRelative(x, y + (heights[index] - placeable.height) / 2)
                     x += placeable.width + gap
                 }
-                y += heights[index] + gap
+                y += heights[index] + if (index == 0) gap - tuck else gap
             }
         }
     }

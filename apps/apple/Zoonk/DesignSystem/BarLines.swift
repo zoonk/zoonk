@@ -4,8 +4,9 @@ import SwiftUI
 /// own lines above it when there are icons or more than two actions. Two labeled buttons can
 /// share the row while they fit. Wide bars wrap at the end, with the way back at the start.
 /// Compact sheet footers without a way back put the primary action on top. A quiet action alone on
-/// the first line (`quietAction()`) rises by `quietLift` into the room over the lines, so its words
-/// sit as far under the bar's top as over the line below: its box keeps its height.
+/// the first line (`quietAction()`) keeps its box to press but draws no edge, so its blank over and
+/// under its words is all the room it needs: it rises by `quietLift`, the room over the lines, and
+/// the line under it follows with no gap, its words close and even between the two.
 struct BarLines<Content: View>: View {
   var spacing: CGFloat
   var isWide = false
@@ -48,10 +49,11 @@ struct BarLinesLayout: Layout {
     let width = proposal.width ?? subviews.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
     let lines = lines(subviews, width: width)
     let heights = lineHeights(lines, subviews)
+    let tucked = isQuietFirst(lines, subviews)
     return CGSize(
       width: width,
       height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0))
-        - lift(lines, subviews))
+        - (tucked ? quietLift + spacing : 0))
   }
 
   func placeSubviews(
@@ -59,9 +61,10 @@ struct BarLinesLayout: Layout {
   ) {
     let lines = lines(subviews, width: bounds.width)
     let heights = lineHeights(lines, subviews)
-    var y = bounds.minY - lift(lines, subviews)
+    let tucked = isQuietFirst(lines, subviews)
+    var y = bounds.minY - (tucked ? quietLift : 0)
 
-    for (placed, height) in zip(lines, heights) {
+    for (lineIndex, (placed, height)) in zip(lines, heights).enumerated() {
       var line = placed
 
       // On a wide bar the way back keeps the bar's start, away from the actions at its end.
@@ -84,17 +87,14 @@ struct BarLinesLayout: Layout {
         x += width + spacing
       }
 
-      y += height + spacing
+      y += height + (tucked && lineIndex == 0 ? 0 : spacing)
     }
   }
 
-  /// A quiet action alone on the first of several lines draws no edge, so its blank top half takes
-  /// the room over the lines.
-  private func lift(_ lines: [[(Int, CGFloat)]], _ subviews: Subviews) -> CGFloat {
-    guard lines.count > 1, let first = lines.first, first.count == 1,
-      subviews[first[0].0].containerValues.isBarQuiet
-    else { return 0 }
-    return quietLift
+  /// A quiet action alone on the first of several lines.
+  private func isQuietFirst(_ lines: [[(Int, CGFloat)]], _ subviews: Subviews) -> Bool {
+    guard lines.count > 1, let first = lines.first, first.count == 1 else { return false }
+    return subviews[first[0].0].containerValues.isBarQuiet
   }
 
   private func place(_ subview: LayoutSubview, x: CGFloat, y: CGFloat, _ width: CGFloat) {

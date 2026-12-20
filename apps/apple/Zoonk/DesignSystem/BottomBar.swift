@@ -222,7 +222,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
           .padding(.top, 16)
       }
 
-      BarLines(spacing: 8, isWide: isWide, isFooter: isInSheet, quietLift: pageMargin - 8) {
+      BarLines(spacing: 8, isWide: isWide, isFooter: isInSheet, quietLift: pageMargin) {
         actions
       }
       .buttonSizing(.flexible)

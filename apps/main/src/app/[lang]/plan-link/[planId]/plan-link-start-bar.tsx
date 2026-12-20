@@ -5,7 +5,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
  * main one; in the page from `sm`, side by side, the main one last.
  */
 export const PLAN_LINK_ACTIONS_CLASS =
-  "flex w-full flex-col gap-2 sm:mt-4 sm:max-w-sm sm:flex-row sm:*:mt-0! sm:*:flex-1";
+  "flex w-full flex-col gap-2 sm:mt-4 sm:max-w-sm sm:flex-row sm:*:my-0! sm:*:flex-1";
 
 export function PlanLinkStartBar({ children }: { children: React.ReactNode }) {
   return (
