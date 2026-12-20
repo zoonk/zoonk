@@ -259,8 +259,8 @@ struct MistakePracticeScreen: View {
     return BarBand(
       checked, explain: checked.explains(notes: notes(step) != nil) ? { isExplaining = true } : nil
     ) {
-      if !graded.grade.fixedMistakeIds.isEmpty {
-        VerdictBarSave(save: .fixed)
+      if let mark = graded.grade.notebookMark {
+        VerdictBarSave(save: mark)
       }
     }
   }

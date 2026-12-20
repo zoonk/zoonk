@@ -1471,6 +1471,20 @@ msgctxt "jzcSPW"
 msgid "Fixed"
 msgstr "Corrigée"
 
+#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
+#: src/_components/verdict-bar.tsx
+#: src/mistakes/practice-step.tsx
+msgctxt "rOJjcd"
+msgid "This question comes back another day to make sure."
+msgstr "Cette question reviendra un autre jour pour vérifier que tu la connais bien."
+
+#: src/_components/verdict-bar.tsx
+#: src/exam/exam-hero.tsx
+#: src/mock/mock-chooser.tsx
+msgctxt "MtrTNy"
+msgid "Tomorrow"
+msgstr "Demain"
+
 #. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
 #: src/_components/verdict-bar.tsx
 msgctxt "GHR6FB"
@@ -3663,12 +3677,6 @@ msgstr "{days, plural, one {Dans ~# jour} other {Dans ~# jours}}"
 msgctxt "Uw45ze"
 msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {Dans # jour} other {Dans # jours}}"
-
-#: src/exam/exam-hero.tsx
-#: src/mock/mock-chooser.tsx
-msgctxt "MtrTNy"
-msgid "Tomorrow"
-msgstr "Demain"
 
 #: src/exam/exam-hero.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
@@ -8089,12 +8097,6 @@ msgstr "Recommencer"
 msgctxt "zUjZXL"
 msgid "I’m not sure"
 msgstr "Je ne suis pas sûr"
-
-#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
-#: src/mistakes/practice-step.tsx
-msgctxt "rOJjcd"
-msgid "This question comes back another day to make sure."
-msgstr "Cette question reviendra un autre jour pour vérifier que tu la connais bien."
 
 #. Why the learner got a question wrong: they didn't know the content yet. Not missing course content.
 #: src/mistakes/use-cause-label.ts

@@ -153,7 +153,11 @@ type Graded = Extract<Run["state"]["phase"], { kind: "feedback" }>;
 const EXPLAIN_MAIN_ACTION_ID = "practice-explain-main-action";
 
 function getVerdictEnd({ feedback }: Graded): React.ReactNode {
-  return feedback.fixedMistakeIds.length > 0 ? <VerdictBarSave save="fixed" /> : null;
+  if (feedback.fixedMistakeIds.length > 0) {
+    return <VerdictBarSave save="fixed" />;
+  }
+
+  return feedback.requiresLaterDay ? <VerdictBarSave save="later" /> : null;
 }
 
 function hasNotebookNote({ feedback }: Graded): boolean {
