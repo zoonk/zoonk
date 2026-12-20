@@ -5,6 +5,7 @@ import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { ContentFixMap, readMapIdeas } from "./content-fix-map";
+import { type ReviewPictures } from "./content-fix-media-item";
 import {
   NUMBER_CLASS,
   ROW_CLASS,
@@ -171,13 +172,15 @@ export function ScreenListChange({
   change,
   lang,
   media,
+  pictures,
 }: {
   change: StoredScreens;
   lang?: string;
   media: ScreenMedia;
+  pictures: ReviewPictures;
 }) {
   const rows = readScreenRows(change);
-  const context: Context = { change, ideas: readMapIdeas(change), lang, media };
+  const context: Context = { change, ideas: readMapIdeas(change), lang, media, pictures };
 
   return (
     <>

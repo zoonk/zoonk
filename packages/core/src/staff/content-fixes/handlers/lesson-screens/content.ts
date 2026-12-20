@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from "node:util";
+import { withoutPictureRequest } from "../../../../library/media/_utils/step-image-request";
 import { checkScreenContentChange } from "../../screen-content-rules";
 import { prepareScreenContent } from "../screen-content";
 import { type mapIdeas } from "./ideas";
@@ -44,12 +45,9 @@ function validateEdit({
     return resolved;
   }
 
-  const { image: _newImage, ...prose } = resolved;
-  const { image: _oldImage, ...originalProse } = original;
-
   const verdict = checkScreenContentChange({
-    after: picture ? prose : resolved,
-    before: picture ? originalProse : original,
+    after: picture ? withoutPictureRequest({ content: resolved, kind }) : resolved,
+    before: picture ? withoutPictureRequest({ content: original, kind }) : original,
     keyedElsewhere: false,
     kind,
   });

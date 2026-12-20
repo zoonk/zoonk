@@ -1,12 +1,11 @@
 import { AdminJson } from "@/components/admin-json";
 import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-content-fix";
-import { LINK_CLASS } from "@/lib/link-class";
 import { type StoredChange } from "@zoonk/core/staff/content-fixes/contract";
 import { stepMarksKey } from "@zoonk/core/staff/content-fixes/media-schema";
-import Link from "next/link";
 import { connection } from "next/server";
 import { CollectionChange } from "./content-fix-collection";
 import { FixMarks } from "./content-fix-marks";
+import { LibraryPicture, type ReviewPictures } from "./content-fix-media-item";
 import { PlanChange } from "./content-fix-plan";
 import { Restored } from "./content-fix-restored";
 import { ScreenListChange } from "./content-fix-screens";
@@ -50,22 +49,16 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   WordPronunciation: "Pronunciation guide",
 };
 
-function PictureLink({ mediaAssetId }: { mediaAssetId: string }) {
-  return (
-    <Link className={LINK_CLASS} href={`/media/${mediaAssetId}`}>
-      See the picture
-    </Link>
-  );
-}
-
 function ChangeBody({
   change,
   compact,
   names,
+  pictures,
 }: {
   change: FieldsChange;
   compact: boolean;
   names: Names;
+  pictures: ReviewPictures;
 }) {
   if (change.op === "mergeInto") {
     return (
@@ -79,7 +72,7 @@ function ChangeBody({
   return change.model === "ItemSet" ? (
     <ItemSetChange change={change} />
   ) : (
-    <OperationChange change={change} compact={compact} names={names} />
+    <OperationChange change={change} compact={compact} names={names} pictures={pictures} />
   );
 }
 
@@ -101,10 +94,12 @@ function OperationChange({
   change,
   compact,
   names,
+  pictures,
 }: {
   change: Exclude<FieldsChange, { model: "ItemSet" } | { op: "mergeInto" }>;
   compact: boolean;
   names: Names;
+  pictures: ReviewPictures;
 }) {
   const fieldChanges = (fields: readonly FieldChange[]) =>
     fields.map((field) => (
@@ -169,16 +164,19 @@ function OperationChange({
       return <Restored change={change} />;
     case "detachPicture":
       return (
-        <p className="text-sm">
-          Takes the picture off this screen. Other screens that show it keep it.{" "}
-          <PictureLink mediaAssetId={change.mediaAssetId} />
-        </p>
+        <>
+          <p className="text-sm">
+            Takes the picture off this screen. Other screens that show it keep it.
+          </p>
+          <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
+        </>
       );
     case "attachPicture":
       return (
-        <p className="text-sm">
-          Puts the picture back on this screen. <PictureLink mediaAssetId={change.mediaAssetId} />
-        </p>
+        <>
+          <p className="text-sm">Puts the picture back on this screen.</p>
+          <LibraryPicture mediaAssetId={change.mediaAssetId} pictures={pictures} />
+        </>
       );
     default:
       return change satisfies never;
@@ -194,7 +192,10 @@ export async function ContentFixChanges({
   fix,
 }: {
   compact?: boolean;
-  fix: Pick<ContentFixDetail, "changes" | "location" | "media" | "names" | "rowLabels">;
+  fix: Pick<
+    ContentFixDetail,
+    "changes" | "location" | "media" | "names" | "pictures" | "rowLabels"
+  >;
 }) {
   await connection();
 
@@ -207,7 +208,15 @@ export async function ContentFixChanges({
         const key = `${rowKeyOf(change)}:${change.op}`;
 
         if (change.op === "setScreens") {
-          return <ScreenListChange change={change} key={key} lang={lang} media={media} />;
+          return (
+            <ScreenListChange
+              change={change}
+              key={key}
+              lang={lang}
+              media={media}
+              pictures={fix.pictures}
+            />
+          );
         }
 
         if (change.op === "setPlan") {
@@ -221,7 +230,12 @@ export async function ContentFixChanges({
         return (
           <li className="flex flex-col gap-1" key={key}>
             {named ? null : <h3 className="text-sm font-semibold">{label}</h3>}
-            <ChangeBody change={change} compact={compact} names={fix.names} />
+            <ChangeBody
+              change={change}
+              compact={compact}
+              names={fix.names}
+              pictures={fix.pictures}
+            />
             {change.model === "Step" && change.op === "set" && (
               <FixMarks
                 index={0}
