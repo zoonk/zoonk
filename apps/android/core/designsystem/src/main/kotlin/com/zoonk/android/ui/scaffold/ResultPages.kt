@@ -55,6 +55,9 @@ fun ResultPages(
     val scroll = rememberScrollState()
     val doneScroll = rememberScrollState()
     val nextScroll = rememberScrollState()
+    TrackBarEdge(scroll)
+    TrackBarEdge(doneScroll)
+    TrackBarEdge(nextScroll)
     var span by remember { mutableStateOf<PageSpan?>(null) }
     // Read here, where the caller makes [done] and [next], not in the measured box: read there, the box recomposed for
     // a fold before the caller passed what the fold changed, and inside Material's Scaffold it kept the content it had.

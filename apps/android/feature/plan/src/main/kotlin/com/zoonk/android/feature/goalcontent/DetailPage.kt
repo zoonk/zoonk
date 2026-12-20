@@ -36,6 +36,7 @@ import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 
@@ -107,6 +108,7 @@ private fun DetailPageContent(
         content(asideBeside)
     }
 
+    TrackBarEdge(listState)
     val page: @Composable (Boolean) -> Unit = { beside ->
         Column(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, contentPadding = mainPadding) { items(beside) }

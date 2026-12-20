@@ -149,7 +149,7 @@ struct PlanLinkScreen: View {
     }
     .bottomBar {
       SubscribeButton()
-        .buttonStyle(.outline)
+        .quietAction()
 
       Button {
         router.present(.makeRoomForPlan(name))
@@ -278,7 +278,7 @@ struct PlanLinkScreen: View {
 }
 
 /// Main's `CourseStartFailureNote` under a shared plan: the Plan, where a goal can be paused,
-/// beside Subscribe.
+/// quiet over Subscribe.
 private struct LimitActions: View {
   let limit: GoalLimitReason
 
@@ -293,7 +293,7 @@ private struct LimitActions: View {
           "See plan", tableName: "Onboarding",
           comment: "Opens the Plan, whose menu pauses a goal and keeps its progress")
       }
-      .buttonStyle(.outline)
+      .quietAction()
     }
 
     SubscribeButton()

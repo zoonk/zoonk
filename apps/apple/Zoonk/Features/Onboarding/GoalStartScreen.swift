@@ -294,7 +294,6 @@ private struct GoalStartFlow: View {
           .barName(title)
         }
       }
-      .environment(\.barStacksSecondary, true)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {

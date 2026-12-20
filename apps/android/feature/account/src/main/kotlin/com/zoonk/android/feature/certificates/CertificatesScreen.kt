@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +46,7 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
@@ -91,7 +93,9 @@ fun CertificatesScreen(
             when (state) {
                 is LoadState.Loaded, LoadState.Empty -> {
                     BeforeFold { beforeFold ->
-                        LazyColumn(beforeFold.centeredColumn(DETAIL_PAGE_WIDTH), contentPadding = pagePadding()) {
+                        val list = rememberLazyListState()
+                        TrackBarEdge(list)
+                        LazyColumn(beforeFold.centeredColumn(DETAIL_PAGE_WIDTH), list, pagePadding()) {
                             certificates(app, navigator, listed)
                         }
                     }

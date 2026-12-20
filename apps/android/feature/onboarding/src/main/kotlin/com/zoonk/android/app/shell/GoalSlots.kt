@@ -3,6 +3,7 @@ package com.zoonk.android.app.shell
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
@@ -23,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.LetterMark
@@ -49,20 +51,27 @@ internal fun GoalSlots(
     modifier: Modifier = Modifier,
 ) {
     val yourGoals = stringResource(R.string.goal_switcher_your_goals)
-    FlowRow(
-        modifier.widthIn(max = SLOTS_WIDTH).semantics { contentDescription = yourGoals },
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        goals.forEach { goal ->
-            GoalSlot(
-                letter = goal.displayName,
-                flag = goal.languageFlag,
-                label = goal.displayName,
-                spoken = goalSpokenName(goal.displayName, goal.targetLanguage, goal.targetRegion),
-            )
+    val least = SLOT_WIDTH * glyphScale()
+    // Main's auto-fill grid: as many columns as fit, each widened to share the row, so the slots spread across it.
+    BoxWithConstraints(modifier.widthIn(max = SLOTS_WIDTH).semantics { contentDescription = yourGoals }) {
+        val columns = ((maxWidth + SLOT_GAP) / (least + SLOT_GAP)).toInt().coerceAtLeast(1)
+        val cell = (maxWidth - SLOT_GAP * (columns - 1)) / columns
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(SLOT_GAP),
+            verticalArrangement = Arrangement.spacedBy(SLOT_GAP),
+            maxItemsInEachRow = columns,
+        ) {
+            goals.forEach { goal ->
+                GoalSlot(
+                    letter = goal.displayName,
+                    flag = goal.languageFlag,
+                    label = goal.displayName,
+                    spoken = goalSpokenName(goal.displayName, goal.targetLanguage, goal.targetRegion),
+                    width = cell,
+                )
+            }
+            GoalSlot(letter = waitingName, flag = null, label = waitingLabel, spoken = null, width = cell, dashed = true)
         }
-        GoalSlot(letter = waitingName, flag = null, label = waitingLabel, spoken = null, dashed = true)
     }
 }
 
@@ -72,6 +81,7 @@ private fun GoalSlot(
     flag: String?,
     label: String,
     spoken: String?,
+    width: Dp,
     dashed: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -79,13 +89,13 @@ private fun GoalSlot(
     val scale = glyphScale()
     val tile =
         if (dashed) {
-            Modifier.dashedBorder(2.dp, colors.outline, RoundedCornerShape(SLOT_RADIUS))
+            Modifier.dashedBorder(2.dp, colors.onSurfaceVariant.copy(alpha = 0.5f), RoundedCornerShape(SLOT_RADIUS))
         } else {
             Modifier.background(colors.surfaceContainerHigh, RoundedCornerShape(SLOT_RADIUS))
         }
 
     Column(
-        Modifier.width(SLOT_WIDTH * scale),
+        Modifier.width(width),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -132,4 +142,5 @@ private fun GoalSlot(
 private val SLOT_SIZE = 56.dp
 private val SLOT_WIDTH = 72.dp
 private val SLOT_RADIUS = 16.dp
+private val SLOT_GAP = 12.dp
 private val SLOTS_WIDTH = 576.dp

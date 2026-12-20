@@ -67,6 +67,7 @@ fun CreateAccountButton(onClick: () -> Unit) {
 
 /** The gate a learner meets on trying to start a goal that only subscribing makes room for. */
 @Composable
+@Suppress("LoudOtherAction") // The alert's own small action, as main's gate draws it.
 private fun GoalLimitNotice(
     reason: GoalLimitReason,
     onOpenPlan: () -> Unit,
