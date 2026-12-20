@@ -59,7 +59,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
         {
           alt: t("An email reminder set for the time you picked."),
           feature: "study-reminders",
-          plate: "remindersWide",
+          plate: "languageReminders",
           what: t("An email at the time you pick"),
         },
       ],

@@ -83,7 +83,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
           notes={[
             { at: 0.7, side: "left", text: t("Worked out one step at a time") },
             { at: 0.93, side: "left", text: t("Ending on the answer") },
-            { at: 0.52, side: "right", text: t("Done in a few minutes") },
+            { at: 0.61, side: "right", text: t("Your progress") },
           ]}
         >
           <div className="st-asked">

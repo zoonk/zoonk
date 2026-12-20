@@ -103,7 +103,7 @@ export const FEATURE_PLATES = {
   duelHeroWon: rowPlate("duel-won", { part: RESULT }),
   mapsAlsoChart: plate("lesson-chart", PAIR, { through: LESSON_STAGE }),
   mapsAlsoPlan: rowPlate("plan-material"),
-  mapsAlsoReview: rowPlate("review-question", { through: LESSON_STAGE }),
+  mapsAlsoReview: rowPlate("review-maps", { through: LESSON_STAGE }),
   mapsLibrary: plate("mind-maps-page", SCENE, { end: LIBRARY_CUT }),
   materialNotes: plate("understood-notes", SCENE),
   materialPlan: rowPlate("plan-material"),
