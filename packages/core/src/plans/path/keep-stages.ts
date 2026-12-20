@@ -1,7 +1,8 @@
+import { isWorkFinished } from "../_utils/work-progress";
 import { type ChapterLesson, chapterKey } from "./chapter-turns";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
 import { type Closer, type SavedStop } from "./opening-chapters";
-import { orderGroups } from "./order-stage-chapters";
+import { listNeeds, orderGroups } from "./order-stage-chapters";
 
 export type LessonBlock<Item> = { items: Slice<Item>[]; saved?: Closer };
 
@@ -104,13 +105,55 @@ function savedPlaces<Item extends ChapterLesson>({
   return places;
 }
 
+/**
+ * A kept stage is where the learner is, so it waits for nothing. A lesson in it they haven't reached
+ * that now builds on a topic the kept stages don't teach before it leaves for its own place.
+ */
+function keepReached<Item extends ChapterLesson>({
+  items,
+  places,
+  prerequisites,
+  saved,
+  studiedSkillIds,
+}: {
+  items: Slice<Item>[];
+  places: Map<string, Place>;
+  prerequisites: ReadonlyMap<string, readonly string[]>;
+  saved: readonly SavedStop[];
+  studiedSkillIds?: ReadonlySet<string>;
+}): Set<string> {
+  const started = new Set(saved.flatMap((stop) => (stop.started ? [stop.key] : [])));
+  const needs = listNeeds({ items, prerequisites, studiedSkillIds });
+  const kept = new Set<string>();
+  const at = (item: Item) => places.get(item.key) ?? { position: 0, section: 0, stage: null };
+
+  const staged = items
+    .filter((item) => at(item).stage !== null)
+    .toSorted((a, b) => at(a).section - at(b).section || at(a).position - at(b).position);
+
+  for (const item of staged) {
+    const reached = item.status !== "todo" || started.has(item.key);
+    const ready = needs(item).every((other) => kept.has(other.key) || isWorkFinished(other.status));
+
+    if (reached || ready) {
+      kept.add(item.key);
+    } else {
+      places.delete(item.key);
+    }
+  }
+
+  return kept;
+}
+
 function arrange<Item extends ChapterLesson>(items: Slice<Item>[], places: Map<string, Place>) {
   const first = items.find((item) => places.has(item.key));
   const home = first && places.get(first.key);
   const cursor = { section: home?.section ?? 0 };
 
   for (const item of items) {
-    const place = places.get(item.key);
+    const saved = places.get(item.key);
+    // An untouched lesson stays before a kept stage only while the new order keeps it there too.
+    const place = saved?.stage === null && saved.section < cursor.section ? undefined : saved;
 
     if (place) {
       cursor.section = place.section + Number(place.stage !== null);
@@ -140,17 +183,20 @@ function arrange<Item extends ChapterLesson>(items: Slice<Item>[], places: Map<s
 export function keepStages<Item extends ChapterLesson>({
   fixed,
   items,
+  opening = new Set(),
   saved,
   prerequisites,
   studiedSkillIds,
 }: {
   fixed: ReadonlySet<number>;
   items: Slice<Item>[];
+  opening?: ReadonlySet<string>;
   saved: readonly SavedStop[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
   studiedSkillIds?: ReadonlySet<string>;
 }) {
   const places = savedPlaces({ fixed, items, saved });
+  const kept = keepReached({ items, places, prerequisites, saved, studiedSkillIds });
   const arranged = arrange(items, places);
   const group = new Map<string, string>();
   const stageOf = (item: Item) => places.get(item.key)?.stage ?? null;
@@ -167,6 +213,7 @@ export function keepStages<Item extends ChapterLesson>({
     group: (item) => group.get(item.key) ?? item.key,
     items: arranged,
     order: { kind: "learn" },
+    placed: new Set([...kept, ...opening]),
     prerequisites,
     studiedSkillIds,
   });

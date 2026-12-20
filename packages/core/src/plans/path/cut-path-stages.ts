@@ -140,7 +140,10 @@ function findSavedCloser({
 
 type StageInput<Item> = {
   items: readonly Item[];
-  /** The goal's lesson 1, which the learner may already be playing: its chapter opens the path. */
+  /**
+   * The goal's lesson 1, which the learner may already be playing: its chapter opens the path,
+   * whatever its topic builds on.
+   */
   openingKey?: string | null;
   saved: readonly SavedStop[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
@@ -167,12 +170,25 @@ function buildStages<Item extends ChapterLesson>({
 
   const first = items.find((item) => item.key === openingKey);
 
+  const isOpening = (item: Item) =>
+    first !== undefined && item.round === first.round && chapterKey(item) === chapterKey(first);
+
+  const placed = new Set(items.filter((item) => isOpening(item)).map((item) => item.key));
+
   const opening = [
     ...(first ? [{ key: chapterKey(first), round: first.round }] : []),
     ...listOpeningChapters({ items, kept: fixed, saved }),
   ];
 
-  const ordered = orderStageChapters({ items, opening, order, prerequisites, studiedSkillIds });
+  const ordered = orderStageChapters({
+    items,
+    opening,
+    order,
+    placed,
+    prerequisites,
+    studiedSkillIds,
+  });
+
   const levels = (rows: readonly Item[]) => runsOf(rows, (item) => item.courseLevel);
 
   if (fixed.size === 0) {
@@ -180,7 +196,15 @@ function buildStages<Item extends ChapterLesson>({
   }
 
   const sliced = levels(ordered).flatMap((level) => lessonBlocks(level).flat());
-  const sections = keepStages({ fixed, items: sliced, prerequisites, saved, studiedSkillIds });
+
+  const sections = keepStages({
+    fixed,
+    items: sliced,
+    opening: placed,
+    prerequisites,
+    saved,
+    studiedSkillIds,
+  });
 
   return sections.flatMap(
     ({ items: rows, stage }) => stage ?? levels(rows).flatMap((level) => cutLevel(level)),

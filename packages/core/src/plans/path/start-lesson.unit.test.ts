@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type BuildPathInput, buildPath } from "./build-path";
+import { type ExistingPlanItem } from "./plan-items";
 import { parsePlanSettings } from "./plan-state";
 
 const SKILL_LESSONS = [25, 15, 25, 15];
@@ -60,6 +61,15 @@ function listLessons(input: BuildPathInput): string[] {
   );
 }
 
+function saveItems(input: BuildPathInput): ExistingPlanItem[] {
+  return buildPath(input).items.map((item, position) => ({
+    ...item,
+    id: `item-${position}`,
+    position,
+    titleSnapshot: item.title,
+  }));
+}
+
 describe("the first lesson a goal opens on", () => {
   it("stays first once the graph gains a skill ahead of it, and the plan covers the same lessons", () => {
     expect(listLessons(shortExam({ withoutFirst: true }))[0]).toBe(WRITTEN);
@@ -75,6 +85,10 @@ describe("the first lesson a goal opens on", () => {
   it.each([
     ["an earlier round", { rounds: [0, 0, 1, 1], startLessonId: "S2-0" }],
     [
+      "the skills its skill builds on",
+      { prerequisites: new Map([["S2", ["S0", "S1"]]]), startLessonId: "S2-0" },
+    ],
+    [
       "an exam's focus area",
       { focusAreas: ["Earth"], kind: "exam" as const, startLessonId: "S1-0" },
     ],
@@ -83,5 +97,22 @@ describe("the first lesson a goal opens on", () => {
 
     expect(items[0]).toMatchObject({ lessonId: input.startLessonId });
     expect(new Set(items.map((item) => item.key)).size).toBe(items.length);
+  });
+
+  it("stays first through a refresh until the learner begins the plan, then the plan order decides", () => {
+    const first = shortExam({
+      prerequisites: new Map([["S2", ["S0", "S1"]]]),
+      startLessonId: "S2-0",
+    });
+
+    const items = saveItems(first);
+
+    expect(listLessons({ ...first, items })[0]).toBe("S2-0");
+
+    const begun = items.map((item) =>
+      item.lessonId === "S0-0" ? { ...item, status: "done" as const } : item,
+    );
+
+    expect(listLessons({ ...first, items: begun })[0]).toBe("S0-0");
   });
 });

@@ -186,6 +186,15 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
       .map((choice) => [choice.chapterId, new Set(choice.lessonIds)]),
   );
 
+  const isStarted = (item: PathItem) =>
+    item.id !== null && Boolean(input.startedItemIds?.has(item.id));
+
+  // Until the learner begins the plan, it opens on the lesson written for them.
+  const begun = saved.some(
+    (item) => item.status === "done" || item.status === "skipped" || isStarted(item),
+  );
+
+  const startLessonId = begun ? null : input.startLessonId;
   const additions = saved.filter((item) => item.lessonId && included.has(item.lessonId));
   const chosenKeys = new Set(additions.map((item) => item.key));
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);
@@ -193,14 +202,15 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
 
   const { ordered, prerequisites, rounds, units } = buildTeachingQueue({
     examPriority: isExam,
-    input: { ...selected, lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)) },
+    input: {
+      ...selected,
+      lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)),
+      startLessonId,
+    },
     preserveCourseOrder: !isExam,
   });
 
   const planned = new Set(input.graph.skills.map((skill) => skill.skillId));
-
-  const isStarted = (item: PathItem) =>
-    item.id !== null && Boolean(input.startedItemIds?.has(item.id));
 
   // A lesson under way stays until it's over, and a skipped one stays where it was for Add back
   // while the plan still covers its topic.
@@ -224,7 +234,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
 
   const subjects = subjectsBySkill(input.graph);
 
-  const teach = putOpeningFirst({ lessonId: input.startLessonId, units: unique }).filter(
+  const teach = putOpeningFirst({ lessonId: startLessonId, units: unique }).filter(
     (unit) =>
       !chosenKeys.has(unit.key) &&
       !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
@@ -253,8 +263,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
 
   return {
     lessons: addChosenLessons({ additions, lessons: path }),
-    openingKey:
-      input.startLessonId && opening?.lessonId === input.startLessonId ? opening.key : null,
+    openingKey: startLessonId && opening?.lessonId === startLessonId ? opening.key : null,
     order: getChapterOrder({ goal: input.goal, graph: input.graph, skills: ordered }),
     prerequisites,
     roundOf,
