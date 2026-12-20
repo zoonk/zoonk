@@ -242,7 +242,7 @@ export function CauseEffectChainActivity({
           isLessonChain={isLessonChain}
           labelOf={labelOf}
           links={arcs.filter((link) => link.state !== "missed")}
-          onRemove={(link) => update(toggleLink(links, link))}
+          onRemove={(link) => linkTo(link.to, link.from)}
           remove={removeRoom}
           showWhy={results === null && (isGuided || isLocked)}
         />
