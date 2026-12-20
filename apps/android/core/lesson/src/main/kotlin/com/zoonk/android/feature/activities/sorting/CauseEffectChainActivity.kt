@@ -72,6 +72,7 @@ import com.zoonk.android.feature.activities.linksAnswer
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
@@ -223,9 +224,10 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
                 onRemove = { linkTo(it.to, it.from) },
             )
             if (refusal.isNotEmpty()) {
+                val feedback = if (locked) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {}
                 Text(
                     refusal,
-                    Modifier.padding(start = ARC_GUTTER.dp).clearAndSetSemantics {},
+                    Modifier.padding(start = ARC_GUTTER.dp).then(feedback),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )

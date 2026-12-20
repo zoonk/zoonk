@@ -89,7 +89,7 @@ export function GuitarOnlyBoard({
   const [firstFret, setFirstFret] = useState(() => fretWindowStart(voicing, FRETBOARD_SPAN));
   const played = isMelody ? melody.map((midi) => midi % OCTAVE) : voicingPitches(voicing);
   const expectedSet = expectedPitches(expected, targetPitches(fields.target));
-  const showAnswer = isChecked && (check.kind === "interaction" || Boolean(fields.byEar));
+  const showAnswer = isChecked && check.kind === "interaction";
 
   function updateMelody(next: number[]) {
     guitar.stop();
@@ -136,7 +136,7 @@ export function GuitarOnlyBoard({
     const pitch =
       fret === null || fret === undefined ? null : stringNoteMidi(stringIndex, fret) % OCTAVE;
 
-    if (isMelody || !showAnswer || check.kind !== "interaction" || pitch === null) {
+    if (isMelody || !showAnswer || pitch === null) {
       return "new" as const;
     }
 

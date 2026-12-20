@@ -1234,6 +1234,12 @@ msgctxt "R7SakI"
 msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 msgstr "짧은 두 변에 그린 정사각형: {parts}. 가장 긴 변에 그린 정사각형: {total}."
 
+#: src/activities/keyboard-fretboard/by-ear-choice.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "소리 재생하기"
+
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
 msgid "Same chord on guitar"
@@ -1319,11 +1325,6 @@ msgstr "아직 누른 음이 없어요"
 msgctxt "9aypXL"
 msgid "On the keys: {notes}"
 msgstr "누른 건반의 음: {notes}"
-
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "소리 재생하기"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "X9t3Pl"
@@ -1690,6 +1691,11 @@ msgid "Two columns of cards. Pick a card on the left and one on the right to mat
 msgstr "카드가 두 열로 나뉘어 있어요. 왼쪽과 오른쪽에서 카드를 하나씩 골라 짝을 맞추세요. {matched, plural, other {맞춘 짝은 #쌍이고, 전체는 {total}쌍이에요.}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom}을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
+
+#: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
 msgstr "{atom}을(를) 추가해 {other}에 결합했어요."
@@ -1713,11 +1719,6 @@ msgstr "{atom}을(를) 제거했어요."
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "되돌렸어요."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom}을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"

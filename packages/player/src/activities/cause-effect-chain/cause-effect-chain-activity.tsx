@@ -244,12 +244,13 @@ export function CauseEffectChainActivity({
           isLessonChain={isLessonChain}
           labelOf={labelOf}
           links={arcs.filter((link) => link.state !== "missed")}
-          onRemove={(link) => update(toggleLink(links, link))}
+          onRemove={(link) => linkTo(link.to, link.from)}
           remove={removeRoom}
           showWhy={results === null && (isGuided || isLocked)}
         />
+        {/* At the check the cards lock, so the refusal leaves and keeps its room. */}
         {refusal && (
-          <p aria-hidden className="text-muted-foreground text-sm">
+          <p aria-hidden className={cn("text-muted-foreground text-sm", isChecked && "invisible")}>
             {refusal}
           </p>
         )}

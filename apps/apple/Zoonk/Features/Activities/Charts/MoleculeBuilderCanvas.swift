@@ -62,15 +62,26 @@ struct MoleculeBuilderCanvas: View {
 
   private func drawing(_ build: MoleculeBuild) -> some View {
     let onPress: ((String) -> Void)? = isChecked ? nil : { press($0) }
+    let selected = build.atoms.first { $0.id == state.selectedId }
 
     return MoleculeDrawing(
       build: build, layout: state.layout, selectedId: isChecked ? nil : state.selectedId,
-      atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: onPress
+      atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: onPress,
+      bondHint: selected.map { Self.bondHint(MoleculeWords.name($0)) }
     )
     .background { MoleculeGround() }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("molecule-drawing")
     .animation(reduceMotion ? nil : .snappy, value: state.layout)
+  }
+
+  /// What pressing another atom does while one is selected, for VoiceOver: sighted learners see
+  /// the ring and the open-bond dots.
+  private static func bondHint(_ atom: String) -> String {
+    String(
+      localized:
+        "\(atom) is selected. Pick another atom to bond them, or an element to add one bonded to it.",
+      table: "ActivitiesCharts")
   }
 
   private func status(_ build: MoleculeBuild) -> some View {
@@ -311,6 +322,7 @@ private struct MoleculeDrawing: View {
   let selectedId: String?
   let atomLabel: (MoleculeBuild.Atom, MoleculeBuild) -> String
   let onPress: ((String) -> Void)?
+  var bondHint: String?
   var fitsStructure = false
   var showsBondStatus = true
 
@@ -442,6 +454,7 @@ private struct MoleculeDrawing: View {
       }
       .buttonStyle(.plain)
       .accessibilityLabel(Text(verbatim: atomLabel(atom, build)))
+      .accessibilityHint(Text(verbatim: atom.id == selectedId ? "" : bondHint ?? ""))
       .accessibilityAddTraits(atom.id == selectedId ? .isSelected : [])
     } else {
       face

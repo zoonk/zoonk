@@ -78,20 +78,17 @@ private class Board(
     props: ActivityProps,
     val target: NoteTarget,
 ) {
-    private val fields = fields(props.content)
+    private val content = (props.content as KeyboardFretboardContent).value
+    private val fields = content.fields
     val isLocked = props.isLocked
     val start = fields.start?.let(NoteTarget::of)
     val isMelody = target.isMelody(start)
     val byEar = fields.byEar == true
     val showsGuitar = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.GUITAR in fields.instruments
     val showsPiano = PlayableLibraryStepActivityContentKeyboardFretboardFields.Instruments.PIANO in fields.instruments
-    val isInteraction = (props.content as KeyboardFretboardContent).value.check is InteractionCheckValue
-    private val isChoice = (props.content as KeyboardFretboardContent).value.check is ChoiceCheck
-
-    val asksByEar = byEar && props.phase != ActivityPhase.Explore
-
-    /** A sound named by ear is heard, not played: its keys wait for the explore. */
-    val showsKeyboard = props.phase == ActivityPhase.Explore || !byEar || !isChoice
+    val isInteraction = content.check is InteractionCheckValue
+    val asksByEar = byEar && !props.isExploring
+    val isByEarChoice = asksByEar && content.check is ChoiceCheck
 
     val isMelodyAnswer = isInteraction && isMelody && !props.isExploring
     private val revealsTarget = !props.isExploring && !isMelodyAnswer && (isInteraction || byEar)
@@ -124,7 +121,11 @@ private fun KeyboardFretboardActivity(props: ActivityProps) {
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ActivityCanvas {
-            if (board.showsPiano) PianoBoard(props, board, audio, labels) else GuitarOnlyBoard(props, board, audio, labels)
+            when {
+                board.isByEarChoice -> ByEarChoiceBoard(props, board, audio, labels)
+                board.showsPiano -> PianoBoard(props, board, audio, labels)
+                else -> GuitarOnlyBoard(props, board, audio, labels)
+            }
             MusicSoundNote(audio)
         }
         ListenWayOut(board, props, audio.isUnavailable)
@@ -148,26 +149,44 @@ private fun MusicAudio.playMelody(
 }
 
 @Composable
+private fun ByEarChoiceBoard(
+    props: ActivityProps,
+    board: Board,
+    audio: MusicAudio,
+    labels: MusicLabels,
+) {
+    val name =
+        when (val target = board.target) {
+            is NoteTarget.Chord -> labels.chord(target.root, target.quality)
+            is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, target.notes.size, target.notes.size)
+        }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (board.playsTarget) {
+            val instrument = if (board.showsPiano) MusicInstrument.Piano else MusicInstrument.Guitar
+            MusicSoundButton(stringResource(R.string.activities_music_play_sound), { audio.playTarget(board, instrument) })
+        }
+        Box(contentAlignment = Alignment.CenterStart) {
+            SoundAsText(board, props, audio.isUnavailable, labels)
+            Text(
+                name,
+                if (props.isChecked) Modifier else Modifier.reservesRoom(),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            )
+        }
+    }
+}
+
+@Composable
 private fun PianoBoard(
     props: ActivityProps,
     board: Board,
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
-    if (!board.showsKeyboard) {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (board.playsTarget) {
-                MusicSoundButton(stringResource(R.string.activities_music_play_sound), { audio.playTarget(board, MusicInstrument.Piano) })
-            }
-            SoundName(board, props, audio.isUnavailable, labels)
-        }
-        return
-    }
-
     var pressed by rememberSaveable { mutableStateOf(board.initialPitches) }
     val shown = if (board.showsAnswer) board.checkedPitches(pressed) else pressed
     val marks =
@@ -538,28 +557,6 @@ private fun SoundAsText(
         },
         style = MaterialTheme.typography.bodyMedium,
     )
-}
-
-@Composable
-private fun SoundName(
-    board: Board,
-    props: ActivityProps,
-    isSoundUnavailable: Boolean,
-    labels: MusicLabels,
-) {
-    val name =
-        when (val target = board.target) {
-            is NoteTarget.Chord -> labels.chord(target.root, target.quality)
-            is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, target.notes.size, target.notes.size)
-        }
-    Box(contentAlignment = Alignment.CenterStart) {
-        SoundAsText(board, props, isSoundUnavailable, labels)
-        Text(
-            name,
-            if (props.isChecked) Modifier else Modifier.reservesRoom(),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-        )
-    }
 }
 
 /** Main's "I can't listen now", under the board: it stays through the check, off, so nothing moves. */
