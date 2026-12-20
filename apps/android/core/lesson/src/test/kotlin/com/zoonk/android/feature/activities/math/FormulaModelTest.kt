@@ -101,4 +101,25 @@ class FormulaModelTest {
         assertEquals(Change(1.01 - 1.0, 4), change(1.0, 1.005))
         assertEquals(Change(9.99 - -9.99, 2), change(-9.99, 9.99))
     }
+
+    @Test
+    fun aReadingShownAtTheAnswersPlacesChangesByTheReadingsAsShown() {
+        val fields =
+            ApiJson.decodeFromString(
+                FormulaFields.serializer(),
+                """
+                {"outputs":[{"formula":"6 / R","id":"current","label":"Current","unit":"A"}],
+                 "variables":[{"initial":30,"label":"Total resistance","max":30,"min":6,"name":"R","step":2,"unit":"Ω"}]}
+                """,
+            )
+        val change = { resistance: Double ->
+            modelView(fields, fields.variables.first(), fields.outputs.first(), mapOf("R" to resistance), emptyMap(), "current", 1)
+                .readouts
+                .first()
+                .change
+        }
+
+        assertEquals(Change(0.1, 1), change(22.0))
+        assertNull(change(28.0))
+    }
 }
