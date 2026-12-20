@@ -337,23 +337,32 @@ private struct UnderstoodCard: View {
         }
       }
 
-      ForEach(locked, id: \.self) { index in
-        Section {
-          ForEach(rows(goal: index).map(\.readOnly)) { row in
-            UnderstoodRowView(
-              row: row, timeZone: draft.timeZone, edit: edit, isEditing: false, onEdit: { _ in },
-              onSave: { _ in false })
-          }
-        }
-      }
+      // A goal the card can't start yet shows only its name, with what unlocks it right under it:
+      // its details are asked when it starts, so none of them is offered for a change here.
+      if !locked.isEmpty {
+        // Only goals started from this card make the rest wait in the learner's goals.
+        let waits = !startable.isEmpty
 
-      // Only goals started from this card make the rest wait in the learner's goals.
-      if !startable.isEmpty, !locked.isEmpty {
         Section {
-          LockedGoalsNote(
-            count: locked.count,
-            isGuest: isGuest,
-            offersRemedy: error?.limit?.isPlusLimit != true && error?.needsAccount != true)
+          ForEach(locked, id: \.self) { index in
+            if let name = lockedName(goal: index) {
+              UnderstoodRowView(
+                row: name, timeZone: draft.timeZone, edit: edit, isEditing: false,
+                onEdit: { _ in }, onSave: { _ in false }
+              )
+              .listRowSeparator(
+                waits && index == locked.last ? .hidden : .automatic, edges: .bottom)
+            }
+          }
+
+          if waits {
+            LockedGoalsNote(
+              count: locked.count,
+              isGuest: isGuest,
+              offersRemedy: error?.limit?.isPlusLimit != true && error?.needsAccount != true
+            )
+            .listRowSeparator(.hidden, edges: .top)
+          }
         }
       }
 
@@ -531,6 +540,15 @@ private struct UnderstoodCard: View {
     startable.upperBound..<understood.goals.endIndex
   }
 
+  private func lockedName(goal index: Int) -> UnderstoodRow? {
+    guard var name = rows(goal: index).first(where: { $0.field == .displayName }) else {
+      return nil
+    }
+
+    name.field = nil
+    return name
+  }
+
   private func rows(goal index: Int) -> [UnderstoodRow] {
     // Only a subscription has no cap on goals, as main reads it.
     let rows = UnderstoodRows.rows(
@@ -599,8 +617,6 @@ private struct LockedGoalsNote: View {
   let isGuest: Bool
   let offersRemedy: Bool
 
-  @Environment(AppRouter.self) private var router
-
   var body: some View {
     if !isGuest {
       if offersRemedy {
@@ -608,22 +624,10 @@ private struct LockedGoalsNote: View {
       } else {
         GateWords(title: subscriberTitle, line: pauseLine)
       }
+    } else if offersRemedy {
+      CreateAccountGate(title: guestTitle)
     } else {
-      VStack(alignment: .leading, spacing: 8) {
-        GateWords(title: guestTitle)
-
-        if offersRemedy {
-          Button {
-            router.present(.signIn)
-          } label: {
-            Text(
-              "Create a free account", tableName: "Onboarding",
-              comment: "Opens sign-up; a guest's plan and progress come with them")
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
-        }
-      }
+      GateWords(title: guestTitle)
     }
   }
 
@@ -657,17 +661,6 @@ private struct LockedGoalsNote: View {
 extension Components.Schemas.PathGoalUnderstandingGoals {
   fileprivate func startableGoals(left: Int?) -> ArraySlice<Components.Schemas.PathUnderstoodGoal> {
     goals.prefix(left ?? goals.count)
-  }
-}
-
-extension UnderstoodRow {
-  fileprivate var readOnly: UnderstoodRow {
-    var row = self
-    row.field = nil
-    row.editsMaterial = false
-    row.suggestedDate = nil
-    row.choiceDates = []
-    return row
   }
 }
 

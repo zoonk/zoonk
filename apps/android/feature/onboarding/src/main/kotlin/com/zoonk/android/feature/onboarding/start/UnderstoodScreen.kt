@@ -61,11 +61,11 @@ import com.zoonk.android.feature.onboarding.setup.targetDateBounds
 import com.zoonk.android.feature.plan.ReadingScriptList
 import com.zoonk.android.feature.plan.Variety
 import com.zoonk.android.feature.plan.VarietySheet
+import com.zoonk.android.feature.subscription.CreateAccountButton
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.IconNote
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
@@ -213,7 +213,7 @@ internal fun ColumnScope.UnderstoodScreen(
 
     if (locked.isNotEmpty()) {
         val remedy = (if (hasAccount) onSubscribe else onCreateAccount).takeIf { plusLimit == null && shownError?.needsAccount != true }
-        LockedGoals(locked, rows, timeZone, waiting = startable.isNotEmpty(), hasAccount, remedy, callsRequirePlus)
+        LockedGoals(locked, rows, timeZone, waiting = startable.isNotEmpty(), hasAccount, remedy)
     }
 
     val submitEdit = saveEdit
@@ -251,9 +251,10 @@ internal fun ColumnScope.UnderstoodScreen(
 }
 
 /**
- * Read as the card read them, with no fixes: they start later from the goal switcher, as they are. They wait in the
- * learner's goals only when a goal on the card starts ([waiting]); otherwise the plan's limit below explains them. A
- * guest's next step is a free account, which follows more goals at once; an account's is Plus.
+ * A goal the card can't start yet shows only its name, with what unlocks it right under it: its details are asked when
+ * it starts from the goal switcher, so none of them is offered for a change here. They wait in the learner's goals
+ * only when a goal on the card starts ([waiting]); otherwise the plan's limit below explains them. A guest's next step
+ * is a free account, which follows more goals at once; an account's is Plus.
  */
 @Composable
 private fun LockedGoals(
@@ -263,48 +264,44 @@ private fun LockedGoals(
     waiting: Boolean,
     hasAccount: Boolean,
     onRemedy: (() -> Unit)?,
-    callsRequirePlus: Boolean,
 ) {
-    goals.forEach { goal ->
-        Column {
-            rows.rows(goal, callsRequirePlus = callsRequirePlus).forEachIndexed { place, row ->
-                if (place > 0) HorizontalDivider()
-                FactRow(
-                    row = row.copy(editable = null, suggestedDate = null, choiceDates = emptyList()),
-                    timeZone = timeZone,
-                    editValue = "",
-                    editing = false,
-                    saving = false,
-                    failed = false,
-                    onEdit = {},
-                    onSave = {},
-                )
-            }
+    Column {
+        goals.forEachIndexed { place, goal ->
+            if (place > 0) HorizontalDivider()
+            FactRow(
+                row = rows.nameRow(goal),
+                timeZone = timeZone,
+                editValue = "",
+                editing = false,
+                saving = false,
+                failed = false,
+                onEdit = {},
+                onSave = {},
+            )
+        }
+        if (waiting) {
+            Column(Modifier.padding(bottom = 12.dp)) { LockedGoalsNote(goals.size, hasAccount, onRemedy) }
         }
     }
-    if (!waiting) return
+}
+
+@Composable
+private fun LockedGoalsNote(
+    count: Int,
+    hasAccount: Boolean,
+    onRemedy: (() -> Unit)?,
+) {
     if (hasAccount) {
         val title = stringResource(R.string.onboarding_understood_locked_title)
         val line =
             stringResource(
-                if (goals.size ==
-                    1
-                ) {
-                    R.string.onboarding_understood_locked_line_one
-                } else {
-                    R.string.onboarding_understood_locked_line_more
-                },
+                if (count == 1) R.string.onboarding_understood_locked_line_one else R.string.onboarding_understood_locked_line_more,
             )
         if (onRemedy != null) SubscribeGate(title, onSubscribe = onRemedy, line = line) else GateWords(title, line)
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             GateWords(stringResource(R.string.onboarding_understood_free_account_title), line = null)
-            onRemedy?.let { createAccount ->
-                OutlinedButton(
-                    onClick = createAccount,
-                    size = ButtonSize.Small,
-                ) { Text(stringResource(R.string.onboarding_create_account)) }
-            }
+            onRemedy?.let { CreateAccountButton(it) }
         }
     }
 }

@@ -120,6 +120,10 @@ class UnderstoodRows(
         vararg args: Any,
     ) = resources.getString(id, *args)
 
+    /** A goal the card can't start yet: only its name, which nothing on the card changes. */
+    fun nameRow(goal: PathUnderstoodGoal) =
+        UnderstoodRow("displayName", text(R.string.onboarding_row_goal), goal.draft.displayName.orEmpty())
+
     /**
      * [keepLanguage]: the learner cleared the country on this screen, so its row stays to choose again. Without a
      * subscription ([callsRequirePlus]) a language plan's calls are locked, so its focus says so.
@@ -133,12 +137,7 @@ class UnderstoodRows(
         val levelNote = draft.details.text("levelNote")
 
         return listOfNotNull(
-            UnderstoodRow(
-                "displayName",
-                text(R.string.onboarding_row_goal),
-                draft.displayName.orEmpty(),
-                editable = EditableField.DisplayName,
-            ),
+            nameRow(goal).copy(editable = EditableField.DisplayName),
             subjectsRow(draft),
             dateRow(draft, goal.examDates),
             countryRow(goal),

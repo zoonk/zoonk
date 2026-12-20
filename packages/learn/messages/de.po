@@ -9688,6 +9688,7 @@ msgid "To be confirmed"
 msgstr "Noch nicht bestätigt"
 
 #: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/onboarding/use-step-label.ts
 msgctxt "0VV_sK"
