@@ -6,6 +6,8 @@ struct ActivityStepView: View {
 
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
+  @Environment(ActivityWork.self) private var work
+  @State private var acceptsTap = false
 
   let step: LessonStep
   let content: ActivityStepContent
@@ -48,6 +50,7 @@ struct ActivityStepView: View {
       }
     case .turn:
       turn
+
     }
   }
 
@@ -99,8 +102,30 @@ struct ActivityStepView: View {
     .disabled(context.waitsForPicture)
   }
 
+  private var canvasQuestion: CanvasQuestion {
+    guard context.result == nil else { return .ready }
+    let stage = activityRenderers.renderer(for: content.template)?.question(content, work) ?? .ready
+    return stage == .filling && answer != nil ? .ready : stage
+  }
+
   @ViewBuilder
   private var checkArea: some View {
+    if canvasQuestion != .filling {
+      question
+        .allowsHitTesting(canvasQuestion != .filled || acceptsTap)
+        .task(id: canvasQuestion) {
+          guard canvasQuestion == .filled else {
+            acceptsTap = false
+            return
+          }
+          try? await Task.sleep(for: SecondTap.window)
+          if !Task.isCancelled { acceptsTap = true }
+        }
+    }
+  }
+
+  @ViewBuilder
+  private var question: some View {
     switch content.check {
     case .choice(let question, let options, _, _):
       LessonRichText(question)
@@ -109,7 +134,7 @@ struct ActivityStepView: View {
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: answer?.optionId,
         isChecked: context.result != nil,
-        isLocked: context.isLocked
+        isLocked: context.isLocked, takesNumberKeys: canvasQuestion != .editing
       ) { context.select(.activity(.choice(optionId: $0))) }
     case .numeric:
       if activityRenderers.renderer(for: content.template)?.answersOnCanvas != true {
@@ -184,7 +209,8 @@ private struct NumericAnswerField: View {
       text: Binding(get: { checkedText ?? typed ?? shown }, set: type), unit: unit,
       unitLeads: unit.map { ActivityNumberFormat.unitLeads($0) } ?? false, rule: rule,
       isRight: isRight, isLocked: isLocked,
-      label: Text(verbatim: LessonRichText.spoken(question))
+      label: Text(verbatim: LessonRichText.spoken(question)),
+      placeholder: Text("Your answer", tableName: "Practice")
     )
     .onChange(of: value) {
       // An answer set elsewhere (going back to the screen) shows as itself.
