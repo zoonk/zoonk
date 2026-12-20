@@ -14,26 +14,13 @@ struct TutorTeachingCard: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      if let title = change.form.title {
-        Text(title)
-          .typeStyle(.note.weight(.semibold))
-          .accessibilityAddTraits(.isHeader)
-          .accessibilityFocused($isResultFocused)
-      }
-
-      if let figure {
-        switch figure.status {
-        case .failed, .unrecognized:
-          Text("I couldn’t draw this example.", tableName: "Tutor")
-            .typeStyle(.note)
-        case .drawing, .ready:
-          if figure.status == .ready, let content = figure.content?.value1 {
-            LessonFigureView(content: content)
-              .environment(decisions.preview(for: figure.id))
-              .frame(minHeight: change.form == .table ? 184 : nil, alignment: .top)
-          } else {
-            drawing
-          }
+      if let figure, figure.status == .drawing || figure.status == .ready {
+        if figure.status == .ready, let content = figure.content?.value1 {
+          LessonFigureView(content: content)
+            .environment(decisions.preview(for: figure.id))
+            .frame(minHeight: change.form == .table ? 184 : nil, alignment: .top)
+        } else {
+          drawing
         }
       }
 
@@ -80,6 +67,12 @@ struct TutorTeachingCard: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .contain)
+    .accessibilityLabel(change.form.title.map { Text($0) } ?? Text(verbatim: ""))
+    .accessibilityValue(
+      Text("I couldn’t draw this example.", tableName: "Tutor"),
+      isEnabled: figure?.status == .failed
+    )
+    .accessibilityFocused($isResultFocused)
     .onChange(of: request?.outcome) { _, outcome in
       if outcome == .applied { isResultFocused = true }
     }

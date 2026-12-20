@@ -8,12 +8,8 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
-const DOCKED_WIDE_CLASS =
-  "in-data-[slot=tutor-docked-conversation]:-ms-11 in-data-[slot=tutor-docked-conversation]:w-[calc(100%+2.75rem)]";
-
 export const CARD_CLASS = cn(
   TUTOR_CARD_WIDTH_CLASS,
-  DOCKED_WIDE_CLASS,
   "focus-visible:ring-ring/50 flex flex-col gap-4 outline-none focus-visible:ring-[3px]",
 );
 
@@ -55,7 +51,6 @@ export function PendingTeachingCard({
 }) {
   return (
     <div className={CARD_CLASS}>
-      <Skeleton className="h-lh w-1/3 text-sm leading-snug" />
       {figure && figure.status !== "failed" && <TeachingDrawing form={figure.form} />}
       {change.status === "applied" ? (
         <ButtonSkeleton className="w-20 self-start" size="sm" variant="outline" />
