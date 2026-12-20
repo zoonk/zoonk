@@ -46,7 +46,7 @@ const activeFacts = (userId: string) =>
   prisma.memoryFact.findMany({ where: { status: "active", userId } });
 
 describe("profile question capabilities", () => {
-  it("saves the supports answer as one saying for every goal, replaced when answered again", async () => {
+  it("saves the supports answer as one saying for every goal, replaced when answered again and removed when emptied", async () => {
     const user = await learner();
 
     const sayings = () =>
@@ -61,7 +61,11 @@ describe("profile question capabilities", () => {
 
     await save({ answer: { declined: true }, question: "learningSupport" });
 
-    await expect(sayings()).resolves.toHaveLength(1);
+    await expect(sayings()).resolves.toStrictEqual([]);
+
+    const view = await getProfileQuestions({ locale: "en" });
+
+    expect(view?.questions.find(({ id }) => id === "learningSupport")?.saved.text).toBeFalsy();
     await expect(activeFacts(user.id)).resolves.toStrictEqual([]);
   });
 

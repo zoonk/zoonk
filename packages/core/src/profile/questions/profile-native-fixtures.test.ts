@@ -2,7 +2,6 @@ import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profile
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
-import { updateMemorySettings } from "../../memory/update-memory-settings";
 import { answerProfileQuestion } from "./answer-profile-question";
 import { getProfileQuestions } from "./get-profile-questions";
 import { profileAnswerInputSchema } from "./profile-question-contract";
@@ -115,36 +114,6 @@ describe("profile answers as native clients read them back", () => {
         view: view?.questions.find((question) => question.id === input.question),
       });
     }
-
-    const user = await userFixture();
-    mockSession(user.id);
-
-    const support = profileAnswerInputSchema.parse({
-      answer: { text: "Use diagrams for me" },
-      question: "learningSupport",
-    });
-
-    await answerProfileQuestion({ input: support, locale: "en" });
-    await updateMemorySettings({ enabled: false });
-
-    await answerProfileQuestion({
-      input: profileAnswerInputSchema.parse({
-        answer: { declined: true },
-        question: "learningSupport",
-      }),
-      locale: "en",
-    });
-
-    await updateMemorySettings({ enabled: true });
-    const profile = await getProfileQuestions({ locale: "en" });
-    const view = profile?.questions.find((question) => question.id === "learningSupport");
-
-    expect(view).toMatchObject({
-      saved: { picks: [], studies: [], text: "Use diagrams for me" },
-      status: "declined",
-    });
-
-    fixtures.push({ answer: support, view });
 
     await expect(`${JSON.stringify({ fixtures }, null, 2)}\n`).toMatchFileSnapshot(
       "profile-native-fixtures.json",
