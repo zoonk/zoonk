@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.LibraryLessonCompletion
 
 @Composable
@@ -208,7 +208,7 @@ private fun LessonEnd(
         Column(
             Modifier
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberBarScrollState())
                 .taskColumn()
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),

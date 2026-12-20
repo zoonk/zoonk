@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -82,6 +81,7 @@ import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageTitle
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.layoutEnd
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -162,7 +162,7 @@ internal fun Logbook(
     onCollection: () -> Unit,
 ) {
     val studied = recap.ready && recap.days.any { it.studied }
-    val scroll = rememberScrollState()
+    val scroll = rememberBarScrollState()
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
     ResultScreen {

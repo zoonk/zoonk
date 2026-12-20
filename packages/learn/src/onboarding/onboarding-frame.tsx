@@ -247,7 +247,10 @@ type ActionsProps = { children: ReactNode; failed?: boolean; note?: ReactNode };
 export function OnboardingActions({ children, ...props }: ActionsProps) {
   return (
     <OnboardingBottomBar {...props}>
-      <TaskActions className="max-lg:flex-col max-lg:flex-nowrap max-lg:items-stretch">
+      <TaskActions
+        className="max-lg:flex-col max-lg:flex-nowrap max-lg:items-stretch"
+        data-stacked=""
+      >
         {children}
       </TaskActions>
     </OnboardingBottomBar>
@@ -292,7 +295,15 @@ export function OnboardingPrimaryButton({
   return <EnterButton {...props}>{children}</EnterButton>;
 }
 
-const OTHER_ACTION_CLASS = cn(TASK_WRAPPING_ACTION_CLASS, "text-muted-foreground");
+/**
+ * Stacked over the main action on a phone, the quiet action's words sit as far under the bar's top
+ * as over the main action: its box keeps its 44px, and the blank half over its words takes the
+ * bar's own room there.
+ */
+const OTHER_ACTION_CLASS = cn(
+  TASK_WRAPPING_ACTION_CLASS,
+  "text-muted-foreground max-lg:[[data-stacked]>&:first-child]:-mt-[calc(max(16px,var(--page-gutter))-0.5rem)]",
+);
 
 /** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1. */
 export function OnboardingSecondaryButton({

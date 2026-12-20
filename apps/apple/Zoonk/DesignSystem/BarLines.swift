@@ -3,11 +3,14 @@ import SwiftUI
 /// Compact bars give the main action the row with the bar's icons. Secondary labels take their
 /// own lines above it when there are icons or more than two actions. Two labeled buttons can
 /// share the row while they fit. Wide bars wrap at the end, with the way back at the start.
-/// Compact sheet footers without a way back put the primary action on top.
+/// Compact sheet footers without a way back put the primary action on top. A quiet action alone on
+/// the first line (`quietAction()`) rises by `quietLift` into the room over the lines, so its words
+/// sit as far under the bar's top as over the line below: its box keeps its height.
 struct BarLines<Content: View>: View {
   var spacing: CGFloat
   var isWide = false
   var isFooter = false
+  var quietLift: CGFloat = 0
   @ViewBuilder let content: Content
 
   @Environment(\.displayScale) private var displayScale
@@ -17,7 +20,7 @@ struct BarLines<Content: View>: View {
   var body: some View {
     BarLinesLayout(
       spacing: spacing, isWide: isWide, stacks: isStacked, isFooter: isFooter,
-      stacksSecondary: stacksSecondary, scale: displayScale
+      stacksSecondary: stacksSecondary, quietLift: quietLift, scale: displayScale
     ) {
       content
     }
@@ -38,13 +41,17 @@ struct BarLinesLayout: Layout {
   var stacks = false
   var isFooter = false
   var stacksSecondary = false
+  var quietLift: CGFloat = 0
   var scale: CGFloat = 1
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? subviews.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
-    let heights = lineHeights(lines(subviews, width: width), subviews)
+    let lines = lines(subviews, width: width)
+    let heights = lineHeights(lines, subviews)
     return CGSize(
-      width: width, height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0)))
+      width: width,
+      height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0))
+        - lift(lines, subviews))
   }
 
   func placeSubviews(
@@ -52,7 +59,7 @@ struct BarLinesLayout: Layout {
   ) {
     let lines = lines(subviews, width: bounds.width)
     let heights = lineHeights(lines, subviews)
-    var y = bounds.minY
+    var y = bounds.minY - lift(lines, subviews)
 
     for (placed, height) in zip(lines, heights) {
       var line = placed
@@ -79,6 +86,15 @@ struct BarLinesLayout: Layout {
 
       y += height + spacing
     }
+  }
+
+  /// A quiet action alone on the first of several lines draws no edge, so its blank top half takes
+  /// the room over the lines.
+  private func lift(_ lines: [[(Int, CGFloat)]], _ subviews: Subviews) -> CGFloat {
+    guard lines.count > 1, let first = lines.first, first.count == 1,
+      subviews[first[0].0].containerValues.isBarQuiet
+    else { return 0 }
+    return quietLift
   }
 
   private func place(_ subview: LayoutSubview, x: CGFloat, y: CGFloat, _ width: CGFloat) {
@@ -239,4 +255,7 @@ extension ContainerValues {
 
   /// A replay icon keeps its size in the same row as the main action.
   @Entry var isBarReplay = false
+
+  /// A quiet action (`quietAction()`), which draws no edge.
+  @Entry var isBarQuiet = false
 }

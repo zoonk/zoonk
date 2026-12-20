@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 
 @Composable
 fun AccountUnavailable(
@@ -40,7 +40,7 @@ fun AccountUnavailable(
 ) {
     BeforeFold(modifier) { beforeFold ->
         Column(
-            modifier = beforeFold.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+            modifier = beforeFold.fillMaxSize().verticalScroll(rememberBarScrollState()).padding(vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             AccountUnavailableNotice(app, Modifier.taskColumn())
@@ -105,7 +105,7 @@ fun GateMessage(
                 modifier =
                     beforeFold
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(rememberBarScrollState())
                         .padding(24.dp),
                 contentAlignment = if (illustration == null) Alignment.Center else Alignment.TopStart,
             ) {

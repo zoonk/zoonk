@@ -165,6 +165,37 @@
   }
 }
 
+@theme inline {
+  @keyframes scroll-hairline-bar {
+    from {
+      border-top-color: var(--border);
+    }
+
+    to {
+      border-top-color: transparent;
+    }
+  }
+}
+
+/*
+ * A pinned bottom bar's hairline, drawn only while the page goes on under it: a page that ends above
+ * the bar, or one scrolled to its end, leaves the bar on the page's own white. Where scroll
+ * timelines aren't supported it stays drawn.
+ */
+@utility scroll-hairline-bar {
+  border-top-color: transparent;
+
+  @supports (animation-timeline: scroll()) {
+    animation: scroll-hairline-bar 1ms linear both;
+    animation-timeline: scroll(nearest y);
+    animation-range: calc(100% - 1px) 100%;
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    border-top-color: var(--border);
+  }
+}
+
 @utility scroll-footer-edge {
   --drawer-fade: min(33%, calc(var(--spacing) * 10));
   border-bottom: 1px solid transparent;

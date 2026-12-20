@@ -2,6 +2,8 @@ package com.zoonk.android.ui.scaffold
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
@@ -41,6 +44,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -49,6 +53,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -72,7 +77,7 @@ import com.zoonk.android.ui.components.windowHeight
 import com.zoonk.android.ui.theme.ZoonkMotion
 
 /**
- * Main's `BottomBar`: the one home of a screen's main action, pinned to the bottom over a hairline. It
+ * Main's `BottomBar`: the one home of a screen's main action, pinned to the bottom, over a hairline only while the page goes on under it ([BarEdge]). It
  * keeps its margin ([columnMargin], the page's by default) at the sides of its buttons and over and under them
  * alike, one number on purpose so a button alone in its corner sits even, clear of the system bars and the keyboard, with its lines 8dp apart and its buttons [ButtonSize.Large]; [columnWidth] keeps them
  * under a page's column, which a page whose column starts at its pane's edge or keeps another side margin says
@@ -108,6 +113,7 @@ fun BottomBar(
     var barTop by remember { mutableFloatStateOf(Float.NaN) }
     val room = noteRoom ?: remember { BarNoteRoom() }
     val noteAtEnd = isWideBar()
+    val edge = LocalBarEdge.current
 
     DisposableEffect(anchors) { onDispose { anchors.remove(key) } }
     SideEffect { room.show(note) }
@@ -135,7 +141,7 @@ fun BottomBar(
                 note?.takeUnless { room.inPage }?.let {
                     Surface(Modifier.fillMaxWidth()) {
                         Column {
-                            HorizontalDivider()
+                            BarHairline(edge)
                             BarRow(
                                 insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
                                 foldEnd = foldEnd,
@@ -158,12 +164,12 @@ fun BottomBar(
             Surface(color = shownTone?.barColor() ?: MaterialTheme.colorScheme.surface) {
                 Column {
                     if (shownTone == null) {
-                        HorizontalDivider()
+                        BarHairline(edge)
                     } else {
                         HorizontalDivider(thickness = TONE_LINE, color = shownTone.markColor())
                     }
                     BarBand(shownBand, shownArrives, bandColumnWidth, columnAtStart, columnMargin, foldEnd)
-                    CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large) {
+                    CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large, LocalBarRoom provides columnMargin) {
                         BarRow(
                             insets =
                                 WindowInsets.safeDrawing
@@ -181,6 +187,70 @@ fun BottomBar(
         }
     }
 }
+
+/**
+ * The bar's hairline, drawn only while the page goes on under it ([BarEdge]), as main's is: a page that ends above the bar leaves
+ * it on the page's own surface. It keeps its room either way, so the bar never moves.
+ */
+@Composable
+private fun BarHairline(edge: BarEdge?) {
+    val color = DividerDefaults.color
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(DividerDefaults.Thickness)
+            .drawBehind { if (edge?.hasMoreBelow == true) drawRect(color) },
+    )
+}
+
+/**
+ * Whether the page goes on under its [BottomBar], which draws its hairline only then. The page's own scroll reports it
+ * ([rememberBarScrollState], [TrackBarEdge]) to the edge its scaffold provides ([LocalBarEdge]); a page that doesn't scroll
+ * reports nothing and leaves the bar without a line.
+ */
+@Stable
+class BarEdge {
+    private val scrolls = mutableStateListOf<ScrollableState>()
+
+    val hasMoreBelow: Boolean get() = scrolls.any { it.canScrollForward }
+
+    internal fun add(scroll: ScrollableState) {
+        scrolls += scroll
+    }
+
+    internal fun remove(scroll: ScrollableState) {
+        scrolls -= scroll
+    }
+}
+
+/** The [BarEdge] of the screen, or of the pane, around a page and its [BottomBar]. */
+val LocalBarEdge = staticCompositionLocalOf<BarEdge?> { null }
+
+/**
+ * A new [BarEdge]: around each screen the app shows, so a page's scroll and its bar meet wherever the screen keeps them, and
+ * around a side pane whose own bar only its own scroll tells.
+ */
+@Composable
+fun ProvideBarEdge(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalBarEdge provides remember { BarEdge() }, content = content)
+}
+
+/** The page's own scroll, which tells its [BottomBar] whether the page goes on under it. A sheet's or a side pane's keeps [rememberScrollState]. */
+@Composable
+fun rememberBarScrollState(): ScrollState = rememberScrollState().also { TrackBarEdge(it) }
+
+/** Tells the page's [BottomBar] whether [scroll], the page's own (a lazy list's, say), goes on under it. */
+@Composable
+fun TrackBarEdge(scroll: ScrollableState) {
+    val edge = LocalBarEdge.current ?: return
+    DisposableEffect(edge, scroll) {
+        edge.add(scroll)
+        onDispose { edge.remove(scroll) }
+    }
+}
+
+/** The room over a [BottomBar]'s buttons, which a quiet action alone on their first line takes back ([QuietAction]). */
+val LocalBarRoom = staticCompositionLocalOf { 0.dp }
 
 /**
  * Main's band: after a check the bar grows upward by what [band] holds (the verdict), in the task's column so it starts on the

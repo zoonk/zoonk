@@ -172,10 +172,10 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   /// room to sit in: it takes its own in the bar, and the sheet grows by it.
   private var noteIsInBar: Bool { band != nil || isInSheet }
 
-  /// A sheet's bar stands on the sheet's own surface with no line, as main's sheet footer does,
-  /// until something scrolls under it: the line then says there's more. The bar draws it itself,
-  /// since iOS draws no scroll edge in some sheets.
-  private var hasHairline: Bool { !isInSheet || hasMoreBelow }
+  /// The bar stands on the page's own surface with no line, as main's does, until something
+  /// scrolls under it: the line then says there's more. The bar draws it itself, since iOS draws no
+  /// scroll edge in some sheets.
+  private var hasHairline: Bool { hasMoreBelow }
 
   func body(content: Content) -> some View {
     content
@@ -209,7 +209,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       // A soft edge would fade the page above the bar's hairline, over the backing it ends at.
       .scrollEdgeEffectStyle(.hard, for: .bottom)
       .scrollEdgeEffectHidden(noteIsInBar || note != nil, for: .bottom)
-      .modifier(MoreBelow(isRead: isInSheet) { hasMoreBelow = $0 })
+      .modifier(MoreBelow { hasMoreBelow = $0 })
   }
 
   private var bar: some View {
@@ -220,7 +220,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
           .padding(.top, 16)
       }
 
-      BarLines(spacing: 8, isWide: isWide, isFooter: isInSheet) {
+      BarLines(spacing: 8, isWide: isWide, isFooter: isInSheet, quietLift: pageMargin - 8) {
         actions
       }
       .buttonSizing(.flexible)
@@ -238,23 +238,17 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   }
 }
 
-/// Whether more of the page waits under its bar. Read only where the answer shows: a page outside a
-/// sheet can hold two lists under one bar, which this can't read.
+/// Whether more of the page waits under its bar.
 private struct MoreBelow: ViewModifier {
-  let isRead: Bool
   let report: (Bool) -> Void
 
   func body(content: Content) -> some View {
-    if isRead {
-      content.onScrollGeometryChange(for: Bool.self) { scroll in
-        // A list's container counts the room under the bar and a scroll view's doesn't; what's
-        // visible counts it in both.
-        scroll.visibleRect.maxY < scroll.contentSize.height + scroll.contentInsets.bottom - 1
-      } action: { _, hasMore in
-        report(hasMore)
-      }
-    } else {
-      content
+    content.onScrollGeometryChange(for: Bool.self) { scroll in
+      // A list's container counts the room under the bar and a scroll view's doesn't; what's
+      // visible counts it in both.
+      scroll.visibleRect.maxY < scroll.contentSize.height + scroll.contentInsets.bottom - 1
+    } action: { _, hasMore in
+      report(hasMore)
     }
   }
 }

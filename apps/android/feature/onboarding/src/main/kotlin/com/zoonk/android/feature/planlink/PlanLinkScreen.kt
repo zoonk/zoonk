@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,6 +62,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pageTitle
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanLink
@@ -182,7 +182,7 @@ internal fun PlanLinkScreen(
                     supportingPane = {
                         Phases(
                             shown.value.outline,
-                            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
+                            Modifier.verticalScroll(rememberBarScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
                         )
                     },
                     panesTouch = true,
@@ -190,7 +190,11 @@ internal fun PlanLinkScreen(
                     modifier = Modifier.padding(padding),
                 ) { beside ->
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(
+                                rememberBarScrollState(),
+                            ).padding(horizontal = pageMargin(), vertical = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
                         Heading(shown.value)

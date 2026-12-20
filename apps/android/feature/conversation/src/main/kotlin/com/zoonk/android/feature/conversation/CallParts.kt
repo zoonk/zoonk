@@ -52,6 +52,7 @@ import com.zoonk.android.ui.format.withWords
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.scaffold.taskAsideBeside
@@ -127,6 +128,7 @@ internal fun CallFrame(
             lonePage = lonePage,
         ) { padding ->
             val beside = taskAsideBeside()
+            TrackBarEdge(listState)
             Column(Modifier.fillMaxSize().padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
                 header?.invoke()
                 Box(Modifier.weight(1f)) {

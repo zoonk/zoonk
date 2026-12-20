@@ -27,8 +27,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.scaffold.BAR_GAP
+import com.zoonk.android.ui.scaffold.LocalBarRoom
 import com.zoonk.android.ui.scaffold.isOnBookPage
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.spreadShows
@@ -76,9 +78,20 @@ fun TaskActions(
             modifier = Modifier.fillMaxWidth(),
             measurePolicy =
                 when {
-                    isWideBar() -> BarActionsPolicy.Wide
-                    LocalStackedTaskActions.current -> BarActionsPolicy.Stacked
-                    else -> BarActionsPolicy.Compact
+                    isWideBar() -> {
+                        BarActionsPolicy(BarLayout.Wide)
+                    }
+
+                    LocalStackedTaskActions.current -> {
+                        BarActionsPolicy(
+                            BarLayout.Stacked,
+                            (LocalBarRoom.current - BAR_GAP).coerceAtLeast(0.dp),
+                        )
+                    }
+
+                    else -> {
+                        BarActionsPolicy(BarLayout.Compact)
+                    }
                 },
         )
     }
@@ -96,7 +109,7 @@ fun StackedTaskActions(content: @Composable () -> Unit) {
 private val LocalStackedTaskActions = staticCompositionLocalOf { false }
 
 /** How [TaskActions] lays out one of its buttons; a button with none is one of the others. */
-private enum class BarRole { Start, Main, OwnLine, Ask, Icon }
+private enum class BarRole { Start, Main, OwnLine, Ask, Icon, Quiet }
 
 internal fun Modifier.isTaskMain(): Boolean = any { it is BarItemElement && it.role == BarRole.Main }
 
@@ -122,12 +135,16 @@ private class BarItemNode(
     override fun Density.modifyParentData(parentData: Any?): Any = (parentData as? Set<*>).orEmpty() + role
 }
 
-private enum class BarActionsPolicy : MeasurePolicy {
-    Compact,
-    Stacked,
-    Wide,
-    ;
+private enum class BarLayout { Compact, Stacked, Wide }
 
+/**
+ * A [QuietAction] alone on the first of the stacked lines draws no edge, so it rises by [quietLift] into the bar's room over its
+ * buttons: its words sit as far under the bar's top as over the line below, and its box keeps its height.
+ */
+private data class BarActionsPolicy(
+    val arrangement: BarLayout,
+    val quietLift: Dp = 0.dp,
+) : MeasurePolicy {
     override fun MeasureScope.measure(
         measurables: List<Measurable>,
         constraints: Constraints,
@@ -139,7 +156,7 @@ private enum class BarActionsPolicy : MeasurePolicy {
             }
         val width = constraints.maxWidth
         val gap = BAR_GAP.roundToPx()
-        val roomy = this@BarActionsPolicy == Wide
+        val roomy = arrangement == BarLayout.Wide
         val mainMin = if (roomy) MAIN_ACTION_WIDTH.roundToPx() else 0
         val slots =
             shown.map { measurable ->
@@ -154,7 +171,7 @@ private enum class BarActionsPolicy : MeasurePolicy {
                     oneLine = oneLine,
                     main = main,
                     glyph = glyph,
-                    ownLine = BarRole.OwnLine in roles || (this@BarActionsPolicy == Stacked && !glyph),
+                    ownLine = BarRole.OwnLine in roles || (arrangement == BarLayout.Stacked && !glyph),
                     start = start,
                     ask = ask,
                 )
@@ -182,9 +199,11 @@ private enum class BarActionsPolicy : MeasurePolicy {
                 }
             }
         val heights = placed.map { line -> line.maxOf { it.height } }
+        val quietFirst = lines.size > 1 && lines[0].size == 1 && BarRole.Quiet in (shown[lines[0][0].first].parentData as? Set<*>).orEmpty()
+        val lift = if (quietFirst) quietLift.roundToPx() else 0
 
-        return layout(width, heights.sum() + gap * (lines.size - 1).coerceAtLeast(0)) {
-            var y = 0
+        return layout(width, heights.sum() + gap * (lines.size - 1).coerceAtLeast(0) - lift) {
+            var y = -lift
             lines.forEachIndexed { index, line ->
                 val row = placed[index]
                 // Where the bar has room, the way back holds the start and the rest end on the bar's end.
@@ -313,7 +332,7 @@ fun QuietAction(
 ) {
     TextButton(
         onClick = onClick,
-        modifier = modifier.taskOption(),
+        modifier = modifier.taskOption().barItem(BarRole.Quiet),
         enabled = enabled,
         busy = busy,
         focusableWhenDisabled = focusableWhenDisabled,

@@ -153,6 +153,7 @@ import com.zoonk.android.ui.scaffold.LocalBackTargetVisible
 import com.zoonk.android.ui.scaffold.LocalShownOnTop
 import com.zoonk.android.ui.scaffold.LocalTabRootBar
 import com.zoonk.android.ui.scaffold.PageSpan
+import com.zoonk.android.ui.scaffold.ProvideBarEdge
 import com.zoonk.android.ui.scaffold.TabRootBar
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageDirective
@@ -465,7 +466,9 @@ private fun NavEntry<NavKey>.onTop(
 ): NavEntry<NavKey> {
     val entry = this
     return NavEntry(key, contentKey, metadata) {
-        CompositionLocalProvider(LocalShownOnTop provides (navigator.currentRoute == key && !navigator.isSwitchingTabs)) { entry.Content() }
+        CompositionLocalProvider(LocalShownOnTop provides (navigator.currentRoute == key && !navigator.isSwitchingTabs)) {
+            ProvideBarEdge { entry.Content() }
+        }
     }
 }
 

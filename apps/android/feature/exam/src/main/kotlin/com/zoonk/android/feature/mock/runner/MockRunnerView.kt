@@ -101,8 +101,10 @@ import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.LocalBarNoteRoom
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.passageBeside
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -189,6 +191,7 @@ internal fun MockRunnerView(
         val noteRoom = LocalBarNoteRoom.current
         val split = passageBeside()
         val answerScroll = key(question.itemId.takeIf { split }) { rememberScrollState() }
+        TrackBarEdge(answerScroll)
         Row(Modifier.padding(padding).fillMaxSize()) {
             if (split) {
                 key(question.itemId) {
@@ -196,7 +199,7 @@ internal fun MockRunnerView(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .verticalScroll(rememberScrollState())
+                            .verticalScroll(rememberBarScrollState())
                             .taskColumn()
                             .padding(vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
