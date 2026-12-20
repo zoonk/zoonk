@@ -20,6 +20,7 @@ struct GoalSlots: View {
           Text(goal.displayName)
             .foregroundStyle(.mutedForeground)
         }
+        .accessibilityLabel(Self.spokenName(goal))
       }
 
       item(letter: waitingName, flag: nil, dashed: true) {
@@ -30,6 +31,19 @@ struct GoalSlots: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text("Your goals", tableName: "Navigation"))
+  }
+
+  /// Main's `GoalCountryName`: a language goal's chosen country follows its name.
+  private static func spokenName(_ goal: LearnerGoal) -> Text {
+    guard let variety = goal.variety, variety.region != nil else {
+      return Text(goal.displayName)
+    }
+
+    return Text(
+      "\(goal.displayName), \(variety.name)", tableName: "Navigation",
+      comment:
+        "Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”"
+    )
   }
 
   private func item(
