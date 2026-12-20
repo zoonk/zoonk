@@ -75,7 +75,6 @@ private val regions by lazy {
 
 internal val regionPractice =
     PracticeTool(
-        preview = { (it as MapContent).value.fields.target != null },
         solution = { null },
         read = { task, answer ->
             val fields = (task.content as MapContent).value.fields

@@ -68,6 +68,10 @@ val stepSolverRenderer =
 @Composable
 private fun StepSolverActivity(props: ActivityProps) {
     val content = (props.content as StepSolverContent).value
+    if (props.preview) {
+        RichText(content.fields.problem, style = MaterialTheme.typography.bodyLarge)
+        return
+    }
     val steps = content.fields.steps
     val solver = steps.map { step -> SolverStep(step.id, step.choices.firstOrNull { it.isCorrect }?.id) }
     val typed = props.answer as? NumericValue

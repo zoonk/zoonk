@@ -670,9 +670,9 @@ extension LessonStepResult {
       isCorrect: payload.isCorrect, answerText: answerText, correctAnswer: payload.correctAnswer,
       feedback: payload.feedback)
     if case .ActivityReadingsShortWriting(let result) = payload.activityReadings,
-      let note = result.feedback
+      let note = result.feedback, let kind = PracticeFeedback.Kind(rawValue: note.kind.rawValue)
     {
-      practiceFeedback = .init(quote: note.quote, explanation: note.explanation)
+      practiceFeedback = .init(kind: kind, quote: note.quote, explanation: note.explanation)
     }
     checked = payload.checked
     corrections = payload.resultCorrections

@@ -104,73 +104,26 @@ extension Text {
   }
 }
 
-/// Main's `AimPicker` on phones: "How far do you want to go?", each aim to pick. Picking applies
-/// it; a change that didn't save keeps the choices open.
+/// Main's `AimPicker` on phones: "How far do you want to go?", each aim to pick.
 struct AimChoicesSheet: View {
   let languageAim: LanguageAimView
   /// False when it couldn't be saved.
   let pick: (String) async -> Bool
 
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.legibilityWeight) private var legibility
-  @State private var picking: String?
-  @State private var request = VisitRequest<Bool>()
 
   var body: some View {
-    NavigationStack {
-      ZoonkList {
-        Section {
-          ForEach(languageAim.choices, id: \.aim) { choice in
-            BusyButton(isBusy: picking == choice.aim, isRow: true) {
-              apply(choice.aim)
-            } label: {
-              ChoiceRowLabel(isPicked: choice.aim == languageAim.aim) {
-                ChoiceWords(
-                  title: Text(
-                    aimName: languageAim.name(of: choice.aim), style: ChoiceWords.titleStyle,
-                    legibility: legibility),
-                  detail: nil)
-              }
-            }
-            .pickedRow(choice.aim == languageAim.aim)
-            .accessibilityAddTraits(choice.aim == languageAim.aim ? .isSelected : [])
-          }
-        } footer: {
-          SectionFooter {
-            if request.outcome == false {
-              FailureLine(
-                message: LocalizedStringResource(
-                  "That didn’t save. Try again.", table: "Onboarding",
-                  comment: "A change couldn't be saved"))
-            }
-          }
-        }
-        .disabled(picking != nil)
-      }
-      .navigationTitle(
-        Text(
-          "How far do you want to go?", tableName: "Onboarding",
-          comment: "Title of the choices of a language course's aim")
-      )
-      .toolbarTitleDisplayMode(.inline)
-      .sheetClose { dismiss() }
-    }
-    .presentationDetents([.medium, .large])
-    .onDisappear { request.leave() }
-  }
-
-  private func apply(_ aim: String) {
-    guard aim != languageAim.aim else {
-      dismiss()
-      return
-    }
-
-    picking = aim
-    request.run {
-      await pick(aim)
-    } then: { saved in
-      picking = nil
-      if saved == true { dismiss() }
-    }
+    ChoicesSheet(
+      title: Text(
+        "How far do you want to go?", tableName: "Onboarding",
+        comment: "Title of the choices of a language course's aim"),
+      choices: languageAim.choices.map { choice in
+        .init(
+          value: choice.aim,
+          title: Text(
+            aimName: languageAim.name(of: choice.aim), style: ChoiceWords.titleStyle,
+            legibility: legibility))
+      },
+      current: languageAim.aim, pick: pick)
   }
 }

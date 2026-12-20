@@ -36,6 +36,8 @@ export type SkillGraphExpected = {
   /** Areas the graph must teach with at least one skill. */
   taughtAreas?: string[];
   maxHours?: number;
+  /** Lessons in the first phase, the plan's first sets: an occasion's core, never its whole field. */
+  maxPhaseOneLessons?: number;
   minHours?: number;
   noCourses?: string[];
   noSkillTerms?: string[];

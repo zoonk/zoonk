@@ -80,7 +80,6 @@ type ActivityTemplateHooks<TFields, T> = {
     ) => { name: string; value: number }[];
     submit: (fields: TFields, inputs: Record<string, number>, check: NumericCheck) => number | null;
   };
-  preview?: FieldsRule<TFields>;
   retry?: (fields: TFields, answer: ActivityAnswer) => ActivityAnswer | null;
   verifyCheck?: (content: CheckContent<TFields>) => ActivityIssue[];
   readAnswer?: (fields: TFields, answer: ActivityAnswer) => Exploration<T> | null | undefined;
@@ -172,7 +171,6 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     checksFor,
     cueProblem,
     controls,
-    preview = false,
     retry,
     readAnswer,
     verifyCheck,
@@ -262,8 +260,6 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return parsed === null || !formulas ? [] : formulas(parsed);
     },
     mayShowData: needsData !== false,
-    preview: (input: unknown) =>
-      typeof preview === "boolean" ? preview : applyRule(preview, parseFields(input)),
     read: (
       input: unknown,
       inputs: Readonly<Record<string, number>>,

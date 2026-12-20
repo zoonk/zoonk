@@ -114,6 +114,7 @@ private fun QuestionVerdictEnd(feedback: AnswerFeedback) {
     val streak = feedback.hyperdrive?.streak ?: 0
     when {
         feedback.fixedCount > 0 -> VerdictSaveMark(VerdictSave.Fixed)
+        feedback.requiresLaterDay -> VerdictSaveMark(VerdictSave.Later)
         feedback.savedToNotebook -> VerdictSaveMark(VerdictSave.Saved)
         feedback.isCorrect && streak >= SHOWN_STREAK -> VerdictStreak(streak)
     }

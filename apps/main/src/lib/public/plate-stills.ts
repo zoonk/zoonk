@@ -20,7 +20,10 @@ export type PlateSpec = {
   part?: string;
   phone: PlateSize;
   screen: string;
-  /** From 36rem to 64rem, where plates take the whole one-column width (drawn a little smaller under 40rem). */
+  /**
+   * From 36rem to 64rem, where plates take the whole one-column width (drawn a little smaller under
+   * 40rem), or less when the screen is narrower, since a plate never stretches its capture.
+   */
   tablet: PlateSize;
   through?: string;
 };

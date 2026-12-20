@@ -56,14 +56,8 @@ function lastFret(midis: readonly number[]): GuitarVoicing {
     : (voicingFor([last % OCTAVE], midiToNote(last)) ?? NO_STRINGS);
 }
 
-export function GuitarOnlyBoard({
-  answer,
-  content,
-  expected,
-  labelId,
-  onAnswerChange,
-  phase,
-}: ActivityRendererProps<"keyboardFretboard">) {
+export function GuitarOnlyBoard(props: ActivityRendererProps<"keyboardFretboard">) {
+  const { answer, content, expected, labelId, onAnswerChange, phase, preview } = props;
   const t = useExtracted();
   const { display, spoken } = useNoteNames();
   const labels = useFretboardLabels();
@@ -74,7 +68,7 @@ export function GuitarOnlyBoard({
 
   const isMelody = isKeyboardMelody(fields);
 
-  const initial = initialPitches({ answer, content, phase });
+  const initial = preview ? targetPitches(fields.start) : initialPitches(props);
   const source = phase === "explore" ? fields.target : (fields.start ?? fields.target);
   const written = source.kind === "notes" && initial.length > 0 ? source.notes : [];
   const notes = answer?.kind === "notes" ? answer.notes : written;
@@ -172,7 +166,7 @@ export function GuitarOnlyBoard({
   }
 
   const listening = useKeyboardListening({
-    byEar: fields.byEar,
+    byEar: preview ? undefined : fields.byEar,
     onPlay: playTarget,
     phase,
     target: fields.target,
@@ -182,24 +176,26 @@ export function GuitarOnlyBoard({
   return (
     <>
       <ActivityCanvas labelId={labelId}>
-        <KeyboardFretboardHeader
-          byEar={listening.earControls}
-          checked={isChecked}
-          interaction={check.kind === "interaction"}
-          isMelody={isMelody}
-          heading={keyboardHeading({ content, phase, shown: played })}
-          notes={played.map((pitch) => spell(pitch))}
-          onHear={hearNotes}
-          onUndo={() => {
-            const next = melody.slice(0, -1);
-            const previous = lastFret(next);
-            setVoicing(previous);
-            setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
-            updateMelody(next);
-          }}
-          start={fields.start}
-          target={fields.target}
-        />
+        {!preview && (
+          <KeyboardFretboardHeader
+            byEar={listening.earControls}
+            checked={isChecked}
+            interaction={check.kind === "interaction"}
+            isMelody={isMelody}
+            heading={keyboardHeading({ content, phase, shown: played })}
+            notes={played.map((pitch) => spell(pitch))}
+            onHear={hearNotes}
+            onUndo={() => {
+              const next = melody.slice(0, -1);
+              const previous = lastFret(next);
+              setVoicing(previous);
+              setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
+              updateMelody(next);
+            }}
+            start={fields.start}
+            target={fields.target}
+          />
+        )}
 
         <GuitarFretboard
           {...labels}

@@ -792,7 +792,7 @@ final class TutorConversationTests: XCTestCase {
         id: "l", title: "Functions", language: "en", targetLanguage: nil, chapterTitle: nil,
         steps: [], summary: nil, tutorSuggestions: []))
     let decision = Components.Schemas.TeachingChangeDecision(
-      change: .init(canApply: true, id: "choice", status: .applied, text: "Use tables."),
+      change: .init(canApply: true, form: .table, id: "choice", status: .applied),
       figure: nil)
     guard case .ready(let applied) = lesson.applying(decision, to: "check") else {
       return XCTFail("Expected the lesson")
@@ -807,7 +807,7 @@ final class TutorConversationTests: XCTestCase {
     var turn = TutorTurn.fixture(id: "question", about: .step)
     turn.step = .id("s")
     turn.teachingChange = .init(
-      canApply: false, id: "change", status: .proposed, text: "Use tables.")
+      canApply: false, form: .table, id: "change", status: .proposed)
     turn.figure = .init(content: nil, form: .table, id: "figure", status: .drawing)
     api.thread.turns = [turn]
     let table = try JSONDecoder().decode(
@@ -880,8 +880,8 @@ final class TutorConversationTests: XCTestCase {
       ), .figure(.init(content: nil, form: .table, id: "f", status: .drawing)))
     XCTAssertEqual(
       try event(
-        #"{"type":"data-teaching-change","data":{"id":"c","status":"proposed","canApply":false,"text":"Use tables."}}"#
-      ), .teachingChange(.init(canApply: false, id: "c", status: .proposed, text: "Use tables.")))
+        #"{"type":"data-teaching-change","data":{"id":"c","status":"proposed","canApply":false,"form":"table"}}"#
+      ), .teachingChange(.init(canApply: false, form: .table, id: "c", status: .proposed)))
     XCTAssertEqual(
       try event(#"{"type":"data-saved-answer","data":{"answer":"Saved."}}"#), .savedAnswer("Saved.")
     )
@@ -1140,8 +1140,8 @@ private final class TutorAPIStub: TutorAPIClient, @unchecked Sendable {
     guard let figure = refreshed?.figure else { throw APIError.unavailable }
     return .init(
       change: .init(
-        canApply: status == .undone, id: id, status: status == .applied ? .applied : .undone,
-        text: "Use tables."), figure: .init(value1: figure))
+        canApply: status == .undone, form: .table, id: id,
+        status: status == .applied ? .applied : .undone), figure: .init(value1: figure))
   }
 
   func decidePlanChange(

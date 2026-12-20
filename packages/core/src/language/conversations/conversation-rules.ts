@@ -1,6 +1,4 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { z } from "zod";
-import { getPassMark } from "../../checkpoints/checkpoint-rules";
 import { type CheckpointKind, EMPTY_OUTCOME, getOutcomeBonus } from "../../sessions/brain-power";
 
 const CHECKPOINT_MINUTES: Readonly<Record<CefrLevel, number>> = {
@@ -47,29 +45,4 @@ export function getConversationBrainPower({
   const practicePoints = spoke ? CALL_POINTS : 0;
   const points = testParts === null ? practicePoints : testParts * POINTS_PER_PART;
   return points + getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint });
-}
-
-const goalScenario = z.object({ objectives: z.array(z.unknown()) });
-
-type SettledCall = {
-  objectivesMet: readonly string[];
-  scenario: unknown;
-  spoke: boolean | null;
-  spokenSeconds: number;
-  unitEvidence: boolean | null;
-};
-
-/**
- * What a settled call earned. The release before open-topic calls leaves both outcomes null, so its
- * calls read with its own rule: spoken time or a goal for speaking, the pass mark of its goals for
- * the unit.
- */
-export function readCallOutcome(call: SettledCall): { spoke: boolean; unitEvidence: boolean } {
-  const goals = goalScenario.safeParse(call.scenario).data?.objectives.length ?? 0;
-  const met = call.objectivesMet.length;
-
-  return {
-    spoke: call.spoke ?? (call.spokenSeconds > 0 || met > 0),
-    unitEvidence: call.unitEvidence ?? (goals > 0 && met >= getPassMark(goals)),
-  };
 }

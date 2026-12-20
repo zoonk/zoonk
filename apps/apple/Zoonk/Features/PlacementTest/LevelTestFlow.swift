@@ -293,7 +293,7 @@ struct LevelTestFlow: View {
           Text(PlacementTestCopy.notNow)
         }
       }
-      .buttonStyle(.outline)
+      .quietAction()
       .buttonSizing(.flexible)
     }
     .onboardingColumn()

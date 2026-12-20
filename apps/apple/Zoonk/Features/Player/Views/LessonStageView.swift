@@ -505,9 +505,10 @@ struct LessonActionBar: View {
         }
       }
 
-      if state.practiceView == .debrief, state.currentResult?.checked == true {
+      if state.practiceView == .debrief {
         PracticeSecondaryButton(
-          title: PracticeRetry.title, icon: nil, isTight: true, action: store.repeatPractice)
+          title: PracticeSecondaryButton.tryAgain, icon: nil, isTight: true,
+          action: store.repeatPractice)
       }
 
       if showsDontKnow {

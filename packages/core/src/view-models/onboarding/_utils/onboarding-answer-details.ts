@@ -6,7 +6,7 @@ import { type ExamChoice } from "../../../exams/choices/exam-choices";
 import { hasCountryReading, isCountryGoal } from "../../../goals/_utils/goal-content-country";
 import { readPlacementAttempt } from "../../../learner/placement/_utils/placement-attempt-record";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
-import { getAnsweredQuestions, getFollowUpQuestions, readExamTarget } from "../onboarding-steps";
+import { getAnsweredQuestions, readExamTarget } from "../onboarding-steps";
 import { getReasonDetails } from "./reason-answer";
 
 /** Profile answers are saved on the learner before an answer reaches the goal. */
@@ -19,7 +19,6 @@ type Details = Record<string, unknown>;
 
 const LEVEL_ANSWER_KEYS = ["knownSubjects", "level", "placementRequested"];
 const REASON_ANSWER_KEYS = ["reason", "reasonChoice", "targetScore"];
-const ROLE_ANSWER_KEYS = ["role", "targetPosition", "tasks"];
 
 /** What an answer can write, so a cleared or skipped field doesn't keep the one it replaces. */
 function getReplacedKeys({
@@ -34,16 +33,12 @@ function getReplacedKeys({
       return LEVEL_ANSWER_KEYS;
     case "reason":
       return REASON_ANSWER_KEYS;
-    case "role":
-      return ROLE_ANSWER_KEYS;
     case "target":
       return [getTargetField(details)];
     case "buddy":
     case "contentCountry":
     case "examChoice":
-    case "followUps":
     case "placement":
-    case "purpose":
     case "targetDate":
       return [];
     default:
@@ -60,10 +55,6 @@ export function withoutReplacedAnswer({
 }): Details {
   const replaced = new Set(getReplacedKeys({ details, input }));
   return Object.fromEntries(Object.entries(details).filter(([key]) => !replaced.has(key)));
-}
-
-function compactAnswers(answers: Record<string, string | null | undefined>): Details {
-  return Object.fromEntries(Object.entries(answers).filter(([, value]) => value));
 }
 
 function getTargetField(details: Details): "targetNote" | "targetPosition" | "targetScore" {
@@ -92,25 +83,10 @@ export function getDetailChanges({
   switch (input.question) {
     case "contentCountry":
       return { contentCountrySource: input.country === null ? "default" : "picked" };
-    case "purpose":
-      return { purpose: input.purpose };
-    case "role":
-      return compactAnswers({
-        role: input.role,
-        targetPosition: input.targetPosition,
-        tasks: input.tasks,
-      });
     case "reason":
       return getReasonDetails({ cardFocus, input });
     case "target":
       return input.target ? { [getTargetField(details)]: input.target } : {};
-    case "followUps":
-      return {
-        followUps: getFollowUpQuestions(details).map((question, index) => ({
-          answer: input.answers[index] ?? null,
-          question,
-        })),
-      };
     case "level":
       return {
         ...(input.level ? { level: input.level } : {}),

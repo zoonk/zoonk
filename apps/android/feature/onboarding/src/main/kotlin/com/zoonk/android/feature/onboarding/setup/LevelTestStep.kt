@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -80,7 +79,8 @@ import com.zoonk.android.ui.components.FilledIconButton
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.Meter
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.format.formattingLocale
@@ -259,8 +259,10 @@ private fun ColumnScope.LevelTestWaiting(
             OnboardingHeading(stringResource(R.string.generation_placement))
         }
         PageActions(note = waitNote(R.string.focustest_skip_note.takeIf { onboarding })) {
-            OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
+            TaskActions {
+                QuietAction(busy = pending, onClick = onSkip) {
+                    Text(stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
+                }
             }
         }
     }

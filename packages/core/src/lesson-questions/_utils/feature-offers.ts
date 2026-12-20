@@ -11,8 +11,8 @@ import { getAllowance } from "../../entitlements/get-allowance";
 import { hasCountryReading, isCountryGoal } from "../../goals/_utils/goal-content-country";
 import { MAX_GOAL_PROMPT_LENGTH } from "../../goals/goal-input-limits";
 import { loadDuePronunciation } from "../../language/pronunciation/load-due-pronunciation";
-import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { loadPracticeMistakes } from "../../mistakes/mistake-practice-eligibility";
+import { loadNotebookSkillIds } from "../../mistakes/notebook-skills";
 import { getLessonsBetweenEssays } from "../../stops/_utils/due-long-task";
 import { buildSyllabus } from "../../view-models/syllabus/_utils/build-syllabus";
 import { loadSyllabusInput } from "../../view-models/syllabus/_utils/load-syllabus";
@@ -106,7 +106,7 @@ export async function offerEssay(goal: Goal): Promise<TutorToolResult> {
 }
 
 export async function offerMistakes(goal: Goal): Promise<TutorToolResult> {
-  const skillIds = await loadGoalMistakeSkillIds(goal.id);
+  const skillIds = await loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });
 
   const { length: open } = await loadPracticeMistakes({ skillIds, userId: goal.userId });
 

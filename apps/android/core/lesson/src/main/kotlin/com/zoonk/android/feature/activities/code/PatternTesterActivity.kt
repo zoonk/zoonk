@@ -158,6 +158,11 @@ private fun PatternTesterActivity(props: ActivityProps) {
     val regex = (fields as? RegexFieldsValue)?.value
     val formula = (fields as? FormulaFieldsValue)?.value
     val names = formulaInputNames(formula?.examples.orEmpty())
+    if (props.preview) {
+        if (regex != null) RegexExamples(regex, null)
+        if (formula != null) FormulaExamples(formula, names, null)
+        return
+    }
     val spreadsheet = ActivityExpression.isSpreadsheetFormula(names)
     val onAnswerChange by rememberUpdatedState(props.onAnswerChange)
     val focus = remember { FocusRequester() }

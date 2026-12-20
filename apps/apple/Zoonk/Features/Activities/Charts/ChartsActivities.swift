@@ -57,7 +57,7 @@ enum ChartsActivities {
       }
     ),
     ActivityRenderer(
-      template: "formulaModel", preview: { _ in true }, reading: formulaModel,
+      template: "formulaModel", reading: formulaModel,
       numericQuestionAsTitle: { $0.entry != nil }, readingText: modelReadingText,
       canvas: { context, fields in
         FormulaModelCanvas(context: context, fields: fields)

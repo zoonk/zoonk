@@ -11,7 +11,10 @@ import { TEST_CASES } from "./test-cases";
 
 const checkQuote: TaskCodeChecks = ({ output, testCase }) => {
   const feedback = groundedFeedback(testCase.userInput as WritingFeedbackInput, JSON.parse(output));
-  const problems = feedback ? [] : ["No explanation anchored in an exact passage from one answer."];
+
+  const problems = feedback
+    ? []
+    : ["Missing feedback kind, explanation or exact passage from one answer."];
 
   return {
     blockingProblems: problems,
@@ -33,7 +36,7 @@ export const writingFeedbackTask: Task<WritingFeedbackInput> = {
     },
     {
       expectations:
-        "Quote an explicit contradiction ahead of any other concern. Explain precisely what the lesson teaches instead. Do not mistake a valid alternative or an omission for an error.",
+        "Use conflict for contradictions, revision for wording that needs a change and strength for wording that works. Quote an explicit contradiction ahead of any other concern. Explain precisely what the lesson teaches instead. Do not mistake a valid alternative or an omission for an error.",
       id: "correction",
       label: "Lesson facts",
     },

@@ -12,27 +12,14 @@ struct ChartsCanvas<Content: View>: View {
   }
 }
 
-/// Main's plot dot: a filled mark on a ring of the background, so a line under it never cuts it.
-struct ChartsDot: View {
-  let color: Color
-  let radius: CGFloat
-
-  var body: some View {
-    Circle()
-      .fill(color)
-      .padding(1.25)
-      .background(Color(.background), in: .circle)
-      .frame(width: radius * 2 + 2.5, height: radius * 2 + 2.5)
-  }
-}
-
 struct ChartsReadout: View {
   let text: String
   var style: Color = .primary
 
   var body: some View {
+    // Main's `ActivityReadout`: medium, where a page's readouts are semibold.
     Text(verbatim: text)
-      .typeStyle(.readout)
+      .typeStyle(.readout.weight(.medium))
       .foregroundStyle(style)
       .contentTransition(.numericText())
   }
@@ -203,6 +190,34 @@ private struct ChartsAdjustable: ViewModifier {
 enum ChartsPlot {
   static let space = "chartsPlot"
   static let maxTextSize = DynamicTypeSize.xxxLarge
+  /// Main's room over a plot's top line, for a label drawn above a point near it.
+  static let topRoom: CGFloat = 28
+  /// How far iOS's slider thumb reaches past its center at either end of the track: a slider
+  /// under a plot starts and ends this far outside it, so the thumb's center travels the plot.
+  static let thumbOverhang: CGFloat = 19
+
+  /// Main's formula chart's plot height: its least in a practice, where the task's controls and
+  /// verdict share the screen; elsewhere it grows with the width, as `fitPlotHeight` does.
+  static func height(width: CGFloat, compact: Bool) -> CGFloat {
+    let (full, least, axes) = (168.0, 120.0, 52.0)
+    let height = compact ? least : min(max((full * width / 448).rounded(), least), full)
+    return height - axes
+  }
+}
+
+/// Main's `ActivityPlotDot`: a filled dot ringed in the background, so it stands clear of the lines
+/// it sits on.
+struct ChartsDot: View {
+  let fill: Color
+  var ring = Color(.background)
+  var radius: CGFloat = 6
+
+  var body: some View {
+    Circle()
+      .fill(fill)
+      .overlay { Circle().stroke(ring, lineWidth: 2.5) }
+      .frame(width: radius * 2, height: radius * 2)
+  }
 }
 
 /// A dot inside a 44-point target, so a finger can grab it without covering the mark and a swipe
@@ -220,6 +235,61 @@ struct ChartsHandle: View {
       .frame(width: 44, height: 44)
       .contentShape(.circle)
       .opacity(isEnabled ? 1 : 0.6)
+  }
+}
+
+/// Main's `ActivitySlider`: its name and reading over the system slider, filled in ink. It moves a
+/// step at a time without the step marks iOS would draw, and once checked it keeps its colors, as
+/// main's does, so the answer stays readable. Under a chart, its thumb's center travels the plot.
+struct ChartsSlider<Scale: View>: View {
+  let label: String
+  let reading: String
+  let value: Double
+  let range: ClosedRange<Double>
+  let step: Double
+  let spokenValue: Text
+  var isLocked = false
+  /// The plot's start, from the canvas's leading edge, when the slider moves a chart's x.
+  var plotStart: CGFloat?
+  let onChange: (Double) -> Void
+  @ViewBuilder var scale: Scale
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      AccessibilityStack(alignment: .firstTextBaseline, spacing: 12, stackedSpacing: 2) {
+        Text(verbatim: label).typeStyle(.body.weight(.medium))
+          .frame(maxWidth: .infinity, alignment: .leading)
+        Text(verbatim: reading)
+          .typeStyle(.body.weight(.semibold).monospacedDigit())
+      }
+      .accessibilityHidden(true)
+
+      Slider(
+        value: Binding(get: { value }, set: { move(to: $0) }), in: range
+      ) {
+        Text(verbatim: label)
+      }
+      .tint(Color(.primary))
+      .padding(.leading, plotStart.map { max($0 - ChartsPlot.thumbOverhang, 0) } ?? 0)
+      .allowsHitTesting(!isLocked)
+      .accessibilityValue(spokenValue)
+      .accessibilityAdjustableAction { direction in
+        switch direction {
+        case .increment: move(to: value + step)
+        case .decrement: move(to: value - step)
+        @unknown default: break
+        }
+      }
+
+      scale
+    }
+  }
+
+  private func move(to next: Double) {
+    guard !isLocked else { return }
+    let snapped = ChartsMath.snap(
+      next, min: range.lowerBound, max: range.upperBound, step: step)
+    if snapped != value { onChange(snapped) }
   }
 }
 

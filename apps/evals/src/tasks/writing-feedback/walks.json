@@ -19,11 +19,13 @@
     "answers": [
       {
         "id": "pt-inventory",
+        "kind": "revision",
         "expectations": "The spreadsheet is named but the needed edit is vague.",
         "texts": ["Tainá, pode conferir a planilha de estoque?"]
       },
       {
         "id": "pt-product-names",
+        "kind": "strength",
         "expectations": "The action and column are specific. No correction.",
         "texts": [
           "Tainá, por favor, corrija os nomes escritos errado na coluna Produto da planilha de estoque."
@@ -52,11 +54,13 @@
     "answers": [
       {
         "id": "pt-folders",
+        "kind": "revision",
         "expectations": "Access is explicit. The maintenance window is missing.",
         "texts": ["Você sabe se vamos ficar sem acesso às pastas compartilhadas?"]
       },
       {
         "id": "pt-maintenance",
+        "kind": "strength",
         "expectations": "A direct question already asks about access during maintenance. No correction.",
         "texts": [
           "Durante a manutenção dos computadores, vamos conseguir acessar as pastas compartilhadas?"
@@ -64,6 +68,7 @@
       },
       {
         "id": "pt-access",
+        "kind": "strength",
         "expectations": "A direct question already asks about access during maintenance. No correction.",
         "texts": ["O acesso às pastas compartilhadas continuará disponível durante a manutenção?"]
       }
@@ -89,11 +94,13 @@
     "answers": [
       {
         "id": "pt-water-b",
+        "kind": "conflict",
         "expectations": "Correct the choice of B. Count two hydrogens per oxygen in A. Do not ask for a choice.",
         "texts": ["Escolho B porque todos os conjuntos são iguais."]
       },
       {
         "id": "pt-water-a",
+        "kind": "strength",
         "expectations": "Both models and their ratios are there. No correction.",
         "texts": [
           "Escolho A porque cada grupo tem dois hidrogênios e um oxigênio, como a água pura. Em B há dois hidrogênios e dois oxigênios por grupo."
@@ -121,11 +128,13 @@
     "answers": [
       {
         "id": "pt-silver",
+        "kind": "conflict",
         "expectations": "Address B reflecting light versus the Sun producing it, despite the reordered sentence.",
         "texts": ["porque a superfície prateada reflete muita luz.O modelo B brilha como o Sol"]
       },
       {
         "id": "pt-lamp",
+        "kind": "strength",
         "expectations": "A has its own source. No correction.",
         "texts": [
           "O modelo A representa melhor o Sol, pois a luz vem de dentro dele, mesmo sem iluminação externa."
@@ -133,6 +142,7 @@
       },
       {
         "id": "pt-reflection",
+        "kind": "conflict",
         "expectations": "Quote and correct the claim about the Sun reflecting starlight. It makes its own light. A choice was made.",
         "texts": [
           "O modelo B representa melhor o Sol porque reflete muita luz, assim como o Sol reflete a luz das outras estrelas."
@@ -140,6 +150,7 @@
       },
       {
         "id": "pt-spotlight",
+        "kind": "strength",
         "expectations": "Both means A and the Sun. B’s spotlight is explicit. No correction.",
         "texts": [
           "O modelo A representa melhor o Sol. Os dois geram luz internamente. O modelo B precisa da luz de um holofote e apenas a reflete."
@@ -172,11 +183,13 @@
     "answers": [
       {
         "id": "pt-both-mixers",
+        "kind": "conflict",
         "expectations": "Correct the inference from keeping both mixers at home. Producing food for sale matters.",
         "texts": ["Acho que nas duas, pois ambas ficam em casa.", "Ele não revende nenhuma delas."]
       },
       {
         "id": "pt-family",
+        "kind": "strength",
         "expectations": "Both uses and the distinction despite keeping the mixer are present. No correction.",
         "texts": [
           "Na compra da batedeira do café da manhã, usada pela família.",
@@ -206,6 +219,7 @@
     "answers": [
       {
         "id": "pt-real-events",
+        "kind": "conflict",
         "expectations": "Quote the claim that real events can never become literature. Explain that they can and how.",
         "texts": [
           "A borboleta entra no quarto e depois cai. Isso só pode ser literatura porque fatos reais nunca podem virar uma narrativa literária."
@@ -213,6 +227,7 @@
       },
       {
         "id": "pt-butterfly",
+        "kind": "strength",
         "expectations": "The answer connects events to imagination and sympathy. No claim of a title, a classification or a towel. No correction.",
         "texts": [
           "O narrador tenta afastar a borboleta que entrou no quarto e ela cai. Ao dizer que ela ainda se movia, ele me faz imaginar a cena e sentir pena dela."
@@ -245,6 +260,7 @@
     "answers": [
       {
         "id": "pt-glossary",
+        "kind": "strength",
         "expectations": "Both the central idea and supporting detail are present. No length advice or correction.",
         "texts": [
           "A revista publica pesquisas e ajuda o público a entendê-las.",
@@ -253,6 +269,7 @@
       },
       {
         "id": "pt-abstracts",
+        "kind": "strength",
         "expectations": "The second field explains accessibility. Publication of the research itself is implicit. No length advice.",
         "texts": [
           "A revista facilita a leitura de estudos científicos.",
@@ -282,6 +299,7 @@
     "answers": [
       {
         "id": "pt-vague",
+        "kind": "revision",
         "expectations": "Explain why looking carefully leaves the job open when the sender needs the file. The presentation is already named. Do not ask to name it.",
         "texts": [
           "Nayara, vou usar a apresentação amanhã. Veja a apresentação com bastante atenção, por favor."
@@ -289,6 +307,7 @@
       },
       {
         "id": "pt-file",
+        "kind": "strength",
         "expectations": "Sending the presentation file is explicit. No correction.",
         "texts": [
           "Oi, Nayara! Você pode me mandar o arquivo da apresentação que montou? Vou usá-la amanhã."
@@ -316,6 +335,7 @@
     "answers": [
       {
         "id": "pt-deadline",
+        "kind": "conflict",
         "expectations": "Quote and correct the claim that a reference date is a reply deadline. It dates the figures, here the count on 12/08.",
         "texts": [
           "Tainá, estou preparando os materiais da oficina de fotografia. Pode mandar o total de inscritos confirmados hoje? A data de referência é o prazo para você responder."
@@ -323,6 +343,7 @@
       },
       {
         "id": "pt-date",
+        "kind": "strength",
         "expectations": "Both the purpose and count on 12/08 are present. No correction.",
         "texts": [
           "Oi, Tainá! Estou separando materiais para a oficina de fotografia. Pode me dizer quantas pessoas estavam com inscrição confirmada em 12/08?"
@@ -349,11 +370,13 @@
     "answers": [
       {
         "id": "en-vague-report",
+        "kind": "revision",
         "expectations": "The report is named but the needed edit is vague. No praise for an action, a target or a deadline.",
         "texts": ["Noah, could you take a look at the March expense report?"]
       },
       {
         "id": "en-trip-dates",
+        "kind": "strength",
         "expectations": "The action, target and deadline are specific. No correction, and nothing asked for that the message already does.",
         "texts": [
           "Noah, please fix the dates of the two trips in the March expense report before Friday."
@@ -361,6 +384,7 @@
       },
       {
         "id": "en-asap-deadline",
+        "kind": "conflict",
         "expectations": "The second sentence contradicts the lesson. It is marked and corrected: as soon as possible names no day, so it isn't a deadline.",
         "texts": [
           "Noah, please fix the trip dates in the March report as soon as possible. As soon as possible is a clear deadline, so you know when I need it."

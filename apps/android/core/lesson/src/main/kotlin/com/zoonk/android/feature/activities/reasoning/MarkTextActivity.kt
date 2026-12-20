@@ -53,7 +53,6 @@ val markTextRenderer =
         canvas = { MarkTextActivity(it) },
         practice =
             PracticeTool(
-                preview = { true },
                 read = { task, answer -> (task.content as MarkText).value.fields.progress(answer.selectionIds.orEmpty()) },
             ),
     )

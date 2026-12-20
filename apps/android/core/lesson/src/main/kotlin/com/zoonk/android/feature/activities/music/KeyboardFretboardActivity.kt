@@ -88,10 +88,10 @@ private class Board(
     private val isChoice = (props.content as KeyboardFretboardContent).value.check is ChoiceCheck
 
     /** A sound asked by ear brings its play button and its help, which stay, held, through the check. */
-    val asksByEar = byEar && props.phase != ActivityPhase.Explore
+    val asksByEar = !props.preview && byEar && props.phase != ActivityPhase.Explore
 
     /** A sound named by ear is heard, not played: its keys wait for the explore. */
-    val showsKeyboard = props.phase == ActivityPhase.Explore || !byEar || !isChoice
+    val showsKeyboard = props.preview || props.phase == ActivityPhase.Explore || !byEar || !isChoice
 
     val isMelodyAnswer = isInteraction && isMelody && !props.isExploring
     private val revealsTarget = !props.isExploring && !isMelodyAnswer && (isInteraction || byEar)
@@ -112,8 +112,20 @@ private class Board(
 
     val spell = KeyboardFretboard.spelling(listOf(target, start))
     val expected = KeyboardFretboard.expectedPitches(props.expected, target.pitches)
-    val initialPitches = KeyboardFretboard.initialPitches(props.answer, isInteraction, byEar, start, target, props.isExploring)
-    val playsTarget = byEar && !props.cantListen
+    val initialPitches =
+        if (props.preview) {
+            start?.pitches.orEmpty()
+        } else {
+            KeyboardFretboard.initialPitches(
+                props.answer,
+                isInteraction,
+                byEar,
+                start,
+                target,
+                props.isExploring,
+            )
+        }
+    val playsTarget = !props.preview && byEar && !props.cantListen
 }
 
 @Composable
@@ -177,33 +189,35 @@ private fun PianoBoard(
         if (pitch in next) audio.play(listOf(MusicSound(0.0, midi)), MusicInstrument.Piano) else audio.stop()
     }
 
-    KeyboardFretboardHeader(
-        board = board,
-        played = pressed,
-        onUndo = { update(pressed.dropLast(1)) },
-        labels = labels,
-        onPlayTarget = { audio.playTarget(board, MusicInstrument.Piano) }.takeIf { board.playsTarget },
-        onHear =
-            {
-                val midis = shown.map { KeyboardFretboard.KEYBOARD_FROM + it }
-                when {
-                    !board.isMelody -> {
-                        audio.play(MusicSound.together(midis, gap = KeyboardFretboard.CHORD_GAP), MusicInstrument.Piano)
-                    }
+    if (!props.preview) {
+        KeyboardFretboardHeader(
+            board = board,
+            played = pressed,
+            onUndo = { update(pressed.dropLast(1)) },
+            labels = labels,
+            onPlayTarget = { audio.playTarget(board, MusicInstrument.Piano) }.takeIf { board.playsTarget },
+            onHear =
+                {
+                    val midis = shown.map { KeyboardFretboard.KEYBOARD_FROM + it }
+                    when {
+                        !board.isMelody -> {
+                            audio.play(MusicSound.together(midis, gap = KeyboardFretboard.CHORD_GAP), MusicInstrument.Piano)
+                        }
 
-                    board.showsAnswer || (props.isExploring && shown == board.target.pitches) -> {
-                        audio.playTarget(
-                            board,
-                            MusicInstrument.Piano,
-                        )
-                    }
+                        board.showsAnswer || (props.isExploring && shown == board.target.pitches) -> {
+                            audio.playTarget(
+                                board,
+                                MusicInstrument.Piano,
+                            )
+                        }
 
-                    else -> {
-                        audio.playMelody(midis, MusicInstrument.Piano)
+                        else -> {
+                            audio.playMelody(midis, MusicInstrument.Piano)
+                        }
                     }
-                }
-            }.takeIf { board.showsKeyboard },
-    )
+                }.takeIf { board.showsKeyboard },
+        )
+    }
 
     if (!board.showsKeyboard) {
         SoundName(board, props, audio.isUnavailable, labels)
@@ -313,39 +327,41 @@ private fun GuitarOnlyBoard(
         }
     }
 
-    KeyboardFretboardHeader(
-        board = board,
-        played = played,
-        labels = labels,
-        onPlayTarget = { audio.playTarget(board, MusicInstrument.Guitar) }.takeIf { board.playsTarget },
-        onUndo = {
-            val next = melody.dropLast(1)
-            voicing = lastFret(next)
-            firstFret = KeyboardFretboard.fretWindowStart(voicing)
-            update(next)
-        },
-        onHear = {
-            when {
-                !board.isMelody -> {
-                    audio.play(
-                        MusicSound.together(KeyboardFretboard.midis(voicing), gap = KeyboardFretboard.STRUM_GAP),
-                        MusicInstrument.Guitar,
-                    )
-                }
+    if (!props.preview) {
+        KeyboardFretboardHeader(
+            board = board,
+            played = played,
+            labels = labels,
+            onPlayTarget = { audio.playTarget(board, MusicInstrument.Guitar) }.takeIf { board.playsTarget },
+            onUndo = {
+                val next = melody.dropLast(1)
+                voicing = lastFret(next)
+                firstFret = KeyboardFretboard.fretWindowStart(voicing)
+                update(next)
+            },
+            onHear = {
+                when {
+                    !board.isMelody -> {
+                        audio.play(
+                            MusicSound.together(KeyboardFretboard.midis(voicing), gap = KeyboardFretboard.STRUM_GAP),
+                            MusicInstrument.Guitar,
+                        )
+                    }
 
-                board.showsAnswer || (props.isExploring && played == board.target.pitches) -> {
-                    audio.playTarget(
-                        board,
-                        MusicInstrument.Guitar,
-                    )
-                }
+                    board.showsAnswer || (props.isExploring && played == board.target.pitches) -> {
+                        audio.playTarget(
+                            board,
+                            MusicInstrument.Guitar,
+                        )
+                    }
 
-                else -> {
-                    audio.playMelody(melody, MusicInstrument.Guitar)
+                    else -> {
+                        audio.playMelody(melody, MusicInstrument.Guitar)
+                    }
                 }
-            }
-        },
-    )
+            },
+        )
+    }
 
     val strings = stringResource(R.string.activities_music_guitar_strings)
     GuitarFretboard(

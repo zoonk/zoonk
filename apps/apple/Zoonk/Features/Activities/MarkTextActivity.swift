@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let markText = ActivityRenderer(
-    template: MarkTextFields.template, preview: { _ in true }, panel: false,
+    template: MarkTextFields.template, panel: false,
     expected: { .selection($0.targets) },
     canvas: { context, fields in
       MarkTextCanvas(context: context, fields: fields)

@@ -34,15 +34,7 @@ export const PERSONA_TEST_CASES: TestCase<UnderstandGoalExpected, UnderstandGoal
   }),
   personaCase({
     expected: {
-      goals: [
-        {
-          kind: "language",
-          month: "2027-03",
-          nativeLanguage: "pt",
-          ownLevel: "basic",
-          targetLanguage: "en",
-        },
-      ],
+      goals: [{ kind: "language", nativeLanguage: "pt", ownLevel: "basic", targetLanguage: "en" }],
       route: "goals",
     },
     learnerKey: "marcos",

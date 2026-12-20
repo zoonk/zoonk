@@ -139,13 +139,9 @@ function useLessonCheckNote(): React.ReactNode {
  */
 function LessonActions({ sheet = false }: { sheet?: boolean }) {
   const t = useExtracted();
-  const { actions, screen, state } = useLessonPlayer();
+  const { actions, screen } = useLessonPlayer();
 
-  const retry =
-    !sheet &&
-    screen.practice?.view === "debrief" &&
-    screen.step &&
-    state.results[screen.step.id]?.checked;
+  const retry = !sheet && !screen.notebook && screen.practice?.view === "debrief";
 
   const explain = useVerdictExplain();
   const primary = useLessonPrimary();

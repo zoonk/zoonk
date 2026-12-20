@@ -14,7 +14,7 @@ import { LessonStepPicture, useIsExploredPictureLost } from "../_components/less
 import { LessonStepHeading, useTermHighlighter } from "../_components/lesson-step-text";
 import { CornerIcon, MarkedText, hasExampleFrame } from "../_components/marked-text";
 import { ExplainingScreenHelp } from "../controls/ask-buddy-offer";
-import { AppliedFigures } from "./applied-figures";
+import { AppliedFigures } from "./applied-figures-context";
 import { ExampleLine } from "./example-line";
 import { FigureBody } from "./figure-body";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";

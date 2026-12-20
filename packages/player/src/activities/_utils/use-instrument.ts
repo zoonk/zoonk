@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePlayerInteractionState } from "../../player-context";
 import { getActivityAudioContext, startActivityAudio } from "./activity-audio";
 import { type SoundEvent } from "./sound-events";
 
@@ -60,11 +61,16 @@ const SCHEDULE_AHEAD = 0.03;
 export type InstrumentStatus = "loading" | "ready" | "unavailable";
 
 export function useInstrument(name: InstrumentName) {
+  const interaction = usePlayerInteractionState();
   const [status, setStatus] = useState<InstrumentStatus>("loading");
   const plays = useRef(0);
   const notes = useRef<StopNote[]>([]);
 
   useEffect(() => {
+    if (interaction === "paused") {
+      return;
+    }
+
     const controller = new AbortController();
 
     getVoice(name).then(
@@ -73,7 +79,7 @@ export function useInstrument(name: InstrumentName) {
     );
 
     return () => controller.abort();
-  }, [name]);
+  }, [interaction, name]);
 
   // The voice is shared by every screen, so this stops only the notes this one started, queued ones
   // included (the voice's own stop leaves notes queued past its lookahead), and drops a play still

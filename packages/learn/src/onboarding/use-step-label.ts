@@ -26,8 +26,6 @@ export function useStepLabel({
   }
 
   switch (step) {
-    case "purpose":
-      return t("What you want from it");
     case "level":
       return view.examSubjects.length > 1 ? t("Subjects you know well") : t("Your level");
     case "contentCountry":
@@ -38,16 +36,10 @@ export function useStepLabel({
       return t("Your exam");
     case "targetDate":
       return t("Date");
-    case "role":
-      return view.goal.details.purpose === "careerChange"
-        ? t("Change careers")
-        : t("What do you do at work?");
     case "buddy":
       return t("Choose your buddy");
     case "target":
       return t("Your target");
-    case "followUps":
-      return view.followUps.at(-1) ?? t("Goal");
     case "plan":
     case "placement":
       return t("Goal");

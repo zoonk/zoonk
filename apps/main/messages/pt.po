@@ -7248,11 +7248,6 @@ msgid "Know what to fix <em>next.</em>"
 msgstr "Saiba o que corrigir <em>em seguida.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.r-rtp1"
-msgid "What you fixed since last time"
-msgstr "O que você corrigiu desde a última vez"
-
-#: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fy_2Zu"
 msgid "The one thing to do next"
 msgstr "O que fazer em seguida"
@@ -7261,6 +7256,11 @@ msgstr "O que fazer em seguida"
 msgctxt "marketing.SsVp9s"
 msgid "Your own sentence, quoted"
 msgstr "Sua própria frase, citada"
+
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.r-rtp1"
+msgid "What you fixed since last time"
+msgstr "O que você corrigiu desde a última vez"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing._bsteC"

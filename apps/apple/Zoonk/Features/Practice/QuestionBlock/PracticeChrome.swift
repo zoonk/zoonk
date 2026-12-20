@@ -382,7 +382,7 @@ struct PracticeMainButton: View {
 }
 
 /// Main's `QuestionActions`: on a wide bar the buttons keep their own width at its end, wrapping
-/// once they don't fit; on a phone they share lines (`BarLines`).
+/// once they don't fit; on a phone they share lines (`BarLines`), in onboarding too.
 struct PracticeActionRow<Content: View>: View {
   @Environment(\.practiceBarIsWide) private var isWide
   @ViewBuilder let content: Content
@@ -392,6 +392,7 @@ struct PracticeActionRow<Content: View>: View {
       content
     }
     .environment(\.isInPracticeActionRow, true)
+    .environment(\.barStacksSecondary, false)
   }
 }
 
@@ -491,6 +492,10 @@ private struct PracticeFocusTag: ViewModifier {
 }
 
 struct PracticeSecondaryButton: View {
+  static let tryAgain = LocalizedStringResource(
+    "Try again", table: "Player",
+    comment: "Repeat a completed practice without changing the original answer")
+
   @Environment(\.practiceBarIsWide) private var isWide
   @Environment(\.isInPracticeActionRow) private var isInRow
 

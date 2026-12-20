@@ -35,12 +35,14 @@ function showHint(row: HTMLElement) {
 }
 
 export function HintNote({
+  action,
   practice = false,
   checked,
   held,
   hint,
   problem,
 }: {
+  action?: React.ReactNode;
   checked: boolean;
   practice?: boolean;
   held: boolean;
@@ -65,12 +67,12 @@ export function HintNote({
   }, [checked, hint, problem, practice]);
 
   if (!held && !hint && !failed && !limit) {
-    return null;
+    return action ?? null;
   }
 
   if (practice && hint && !problem && !checked) {
     const note = (
-      <div className="max-w-column mx-auto flex max-h-[40dvh] items-start gap-2.5 overflow-y-auto text-start text-sm leading-relaxed">
+      <div className="flex max-h-[32dvh] items-start gap-2.5 overflow-y-auto text-start text-sm leading-relaxed">
         <AskTutorFace identity={identity} />
         <p className="min-w-0 flex-1 wrap-anywhere">
           <LessonRichText text={hint} />
@@ -78,7 +80,18 @@ export function HintNote({
       </div>
     );
 
-    return <MainActionInBar note={note}>{null}</MainActionInBar>;
+    return (
+      <MainActionInBar
+        note={
+          <div className="max-w-column mx-auto flex w-full flex-col gap-1">
+            {note}
+            {action}
+          </div>
+        }
+      >
+        {null}
+      </MainActionInBar>
+    );
   }
 
   return (

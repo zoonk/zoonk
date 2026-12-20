@@ -33,7 +33,6 @@ import {
   type OnboardingView,
 } from "./onboarding-contract";
 import {
-  getFollowUpQuestions,
   getPathOnboardingSteps,
   getStepsThatDecideWhatFollows,
   isBookedExam,
@@ -272,7 +271,6 @@ export async function readPathOnboarding({
       examDays: bookedExam ? null : notice.examDays,
       examSubjects: notice.subjects,
       firstLesson,
-      followUps: getFollowUpQuestions(details),
       generationId: goal.generationRunId,
       goal: toOnboardingGoalView({ kind: goal.kind, view }),
       goalIds,

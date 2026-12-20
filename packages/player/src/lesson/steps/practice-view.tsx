@@ -1,8 +1,7 @@
 "use client";
 
-import { Button } from "@zoonk/ui/components/button";
-import { RotateCcwIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { HintNote } from "../../activities/_sandbox/hint-surface";
 import { PracticeHintsContext, usePracticeHints } from "../../activities/_sandbox/practice-hints";
 import { PracticeWorkContext } from "../../activities/_utils/use-practice-state";
 import { activityRenderers } from "../../activities/activity-registry";
@@ -19,8 +18,7 @@ function Debrief({
   stepId,
   feedback,
 }: Props & { feedback?: (explanation: React.ReactNode) => React.ReactNode }) {
-  const t = useExtracted();
-  const { actions, screen, state } = useLessonPlayer();
+  const { state } = useLessonPlayer();
   const { check } = content;
 
   const result = state.results[stepId];
@@ -35,22 +33,7 @@ function Debrief({
       <LessonBody>{explanation}</LessonBody>
     ) : null;
 
-  return (
-    <>
-      {feedback ? feedback(body) : body}
-      {!screen.notebook && !result?.checked && (
-        <Button
-          className="text-muted-foreground self-start"
-          variant="ghost"
-          size="sm"
-          icon={<RotateCcwIcon />}
-          onClick={actions.tryAgain}
-        >
-          {t("Try again")}
-        </Button>
-      )}
-    </>
-  );
+  return feedback ? feedback(body) : body;
 }
 
 function practiceTitle(content: Props["content"], fallback: Props["title"]) {
@@ -85,10 +68,14 @@ export function PracticeView(props: Props) {
     <Debrief {...props} feedback={result?.feedback} />
   ) : (
     !renderer.sandbox && (
-      <>
-        {hints.note}
-        {hints.button}
-      </>
+      <HintNote
+        practice
+        action={hints.button}
+        checked={false}
+        held={false}
+        hint={hints.hint}
+        problem={null}
+      />
     )
   );
 

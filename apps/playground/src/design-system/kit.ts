@@ -28,6 +28,7 @@ export const KIT_PIECES = [
       { id: "typed", label: "Typed" },
       { id: "listening", label: "With replay" },
       { id: "fixed", label: "Fixed" },
+      { id: "later", label: "Back another day" },
       { id: "neutral", label: "Not checked" },
       { id: "question", label: "Before the check" },
     ],

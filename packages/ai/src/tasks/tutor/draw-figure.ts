@@ -6,7 +6,9 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import systemPrompt from "./draw-figure.prompt.md";
+import { selectPromptVariants } from "../_utils/prompt-variants";
+import prompt from "./draw-figure.prompt.md";
+import { type DrawnForm } from "./figure-forms";
 
 /**
  * On the draw-figure eval (18 Dec 2026, 4 cases x 2 runs, through the lessons' validator with one
@@ -28,7 +30,7 @@ type DrawFigureInput = {
   lessonTitle: string | null;
   /** The lesson screen the figure draws again, or the one the learner asked from. */
   screen: { text: string; title: string | null } | null;
-  brief: string;
+  brief: DrawnForm;
   template: DrawFigureTemplate;
   /** What the validator found in an earlier try, which `earlier` holds. */
   problems?: readonly { message: string; path: string }[];
@@ -57,12 +59,12 @@ ${template.description}
 TEMPLATE_SCHEMA: ${template.schema}
 
 ${formatUntrustedInput({
-  BRIEF: brief ?? "",
+  BRIEF: brief,
   LESSON: lessonTitle ?? "",
   SCREEN: screen ? [screen.title, screen.text].filter(Boolean).join("\n\n") : "",
 })}
 
-Answer with one JSON object, {"fields": {...}}, the template's fields and nothing else.${retry}`;
+Answer with one JSON object containing only the key "fields".${retry}`;
 }
 
 /**
@@ -76,6 +78,19 @@ export async function drawFigure({
   ...input
 }: DrawFigureParams) {
   const userPrompt = buildUserPrompt(input);
+
+  const systemPrompt = selectPromptVariants({
+    template: prompt,
+    variants: {
+      chart: input.brief === "chart",
+      code: input.brief === "code",
+      model: input.template.id === "formulaModel",
+      shapes: input.brief === "diagram" || input.brief === "explorable",
+      table: input.brief === "table",
+      timeline: input.brief === "timeline",
+      workedSteps: input.brief === "workedSteps",
+    },
+  });
 
   const providerOptions = buildProviderOptions({
     fallbackModels,

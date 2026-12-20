@@ -16,6 +16,7 @@ import { forgetSentGoal, holdSentGoal, sendGoal, takeSentGoal } from "./understa
 export function useSubmitUnderstanding({
   draftId,
   onDraft,
+  onAnswerError,
   onError,
   onExplanation,
   onMaterialUnavailable,
@@ -24,6 +25,7 @@ export function useSubmitUnderstanding({
 }: {
   draftId: string | null;
   onDraft: (draft: OnboardingDraftView) => void;
+  onAnswerError: (error: GoalError | null) => void;
   onError: (input: { error: GoalError; words: string }) => void;
   onExplanation: (input: { draft: OnboardingDraftView; question: string }) => void;
   onMaterialUnavailable: (input: { sourceIds: string[]; words: string }) => void;
@@ -34,7 +36,7 @@ export function useSubmitUnderstanding({
   const analytics = useLearnAnalytics();
   const toError = useStartError();
   const submitted = useRef<AbortController | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAnswering, setIsAnswering] = useState(false);
 
   useEffect(() => () => submitted.current?.abort(), []);
 
@@ -47,7 +49,7 @@ export function useSubmitUnderstanding({
 
     submitted.current?.abort();
     submitted.current = null;
-    setIsSubmitting(false);
+    setIsAnswering(false);
   }
 
   /**
@@ -56,10 +58,12 @@ export function useSubmitUnderstanding({
    * is made from their material when they typed none.
    */
   async function send({
+    answering,
     goal,
     material,
     words = goal,
   }: {
+    answering?: Parameters<typeof sendGoal>[0]["answering"];
     goal: string;
     material: SentMaterial;
     words?: string;
@@ -72,7 +76,7 @@ export function useSubmitUnderstanding({
     submitted.current = controller;
 
     try {
-      await sendOnce({ goal, material, signal: controller.signal, words });
+      await sendOnce({ answering, goal, material, signal: controller.signal, words });
     } finally {
       if (submitted.current === controller) {
         submitted.current = null;
@@ -81,11 +85,13 @@ export function useSubmitUnderstanding({
   }
 
   async function sendOnce({
+    answering,
     goal,
     material,
     signal,
     words,
   }: {
+    answering?: Parameters<typeof sendGoal>[0]["answering"];
     goal: string;
     material: SentMaterial;
     signal: AbortSignal;
@@ -94,12 +100,31 @@ export function useSubmitUnderstanding({
     const hasAttachment = Boolean(material.sourceIds?.length);
     const attempt = startOnboardingAttempt({ hasAttachment, track: analytics.track });
     const sentAt = attempt.submittedAt;
-    const outcome = sendGoal({ attempt, goal, language: locale, material, signal, understanding });
-    await follow({ attemptId: attempt.id, goal, outcome, sentAt, signal, words });
+
+    const outcome = sendGoal({
+      answering,
+      attempt,
+      goal,
+      language: locale,
+      material,
+      signal,
+      understanding,
+    });
+
+    await follow({
+      answering: Boolean(answering),
+      attemptId: attempt.id,
+      goal,
+      outcome,
+      sentAt,
+      signal,
+      words,
+    });
   }
 
   /** Shows the goal on its way, then what was understood or what went wrong, unless `signal` aborted. */
   async function follow({
+    answering,
     attemptId,
     goal,
     outcome,
@@ -109,13 +134,17 @@ export function useSubmitUnderstanding({
   }: {
     goal: string;
     attemptId?: string;
+    answering?: boolean;
     outcome: Promise<StartUnderstandingOutcome>;
     sentAt: number;
     signal: AbortSignal;
     words?: string;
   }) {
-    setIsSubmitting(true);
-    onSending({ attemptId, goal, sentAt, words });
+    setIsAnswering(Boolean(answering));
+
+    if (!answering) {
+      onSending({ attemptId, goal, sentAt, words });
+    }
 
     const result = await outcome;
 
@@ -123,7 +152,7 @@ export function useSubmitUnderstanding({
       return;
     }
 
-    setIsSubmitting(false);
+    setIsAnswering(false);
 
     if (result.status === "materialUnavailable") {
       onMaterialUnavailable({ sourceIds: result.sourceIds, words });
@@ -131,7 +160,12 @@ export function useSubmitUnderstanding({
     }
 
     if (result.status !== "started" && result.status !== "startFailed") {
-      onError({ error: toError(result), words });
+      if (answering) {
+        onAnswerError(toError(result));
+      } else {
+        onError({ error: toError(result), words });
+      }
+
       return;
     }
 
@@ -140,16 +174,11 @@ export function useSubmitUnderstanding({
 
   function settle(draft: OnboardingDraftView) {
     const read = draft.status === "understood" ? draft.understanding : null;
-    const sentAt = read ? takeSentGoal(draft.id) : null;
 
-    if (!read || sentAt === null) {
-      return;
-    }
-
-    if (read.status === "explain") {
+    if (read && takeSentGoal(draft.id) !== null && read.status === "explain") {
       onExplanation({ draft, question: read.question });
     }
   }
 
-  return { cancel, follow, isSubmitting, send, settle };
+  return { cancel, follow, isAnswering, send, settle };
 }

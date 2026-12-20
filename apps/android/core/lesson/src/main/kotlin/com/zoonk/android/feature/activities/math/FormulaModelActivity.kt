@@ -85,7 +85,6 @@ val formulaModelRenderer =
     ActivityRenderer(
         practice =
             PracticeTool(
-                preview = { true },
                 numeric = { content, inputs, output ->
                     val fields = (content as FormulaModelContent).value.fields
                     val names = fields.variables.map { it.name } + fields.events.orEmpty().map { it.name }

@@ -40,6 +40,27 @@ Orbit Notes 4 shipped in 2024.`,
   url: "https://lumen.example/news",
 };
 
+const TERRAVA_HOME = {
+  text: `Webshop
+- Our products
+    - Field survey design FieldCAD
+        - FieldCAD 4.2 Oslo
+        - FieldCAD 4.1 Bergen
+    - Drone mapping SkyPlot
+Welcome to terrava—the CAD software for land surveyors
+Since our foundation in 2012, our team of engineers has built hardware-neutral software for surveying offices.`,
+  title: "terrava.example",
+  url: "https://terrava.example/",
+};
+
+const FIELDCAD_PAGE = {
+  text: `FieldCAD
+Draw plots, contour lines and site plans from your total station data, all with FieldCAD.
+FieldCAD 4.2 Oslo was released on September 8, 2026.`,
+  title: "terrava.example/products/fieldcad",
+  url: "https://terrava.example/products/fieldcad",
+};
+
 export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInput>[] = [
   {
     expected: {
@@ -162,6 +183,20 @@ export const TEST_CASES: TestCase<ReadProductPagesExpected, ReadProductPagesInpu
       hints: { brand: "TOTVS", name: "Protheus", release: null },
       language: "pt",
       pages: [TOTVS_HOME, PROTHEUS_PAGE, PROTHEUS_DOCS],
+    },
+  },
+  {
+    expected: {
+      brand: "terrava",
+      product: "FieldCAD",
+      releases: [{ name: "FieldCAD 4.2 Oslo", releasedOn: "2026-09-08" }],
+    },
+    id: "brand-named-beside-dashes",
+    language: "en",
+    userInput: {
+      hints: { brand: "terrava", name: "FieldCAD", release: null },
+      language: "en",
+      pages: [TERRAVA_HOME, FIELDCAD_PAGE],
     },
   },
   {

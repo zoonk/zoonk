@@ -47,17 +47,31 @@ extension ChartsAxis {
     }
   }
 
-  /// The value axis along a chart's start, as main draws it: a grid line on each tick and its label
-  /// ending just before the plot, so the numbers line up on their last digit.
+  /// Main's gap between a value label and the plot: a dot at the plot's start stays clear of it.
+  static let labelGap: CGFloat = 10.25
+  /// Main's least room before a plot for its value labels, so short labels don't crowd the edge.
+  static let labelRoom: CGFloat = 44
+
+  /// The value axis along a chart's start, as main's `ActivityPlotGridY` draws it: a grid line on
+  /// each tick, dashed except the lowest, and its label ending just before the plot, so the numbers
+  /// line up on their last digit.
   @MainActor static func values(ticks: [Double], label: @escaping (Double) -> String)
     -> some AxisContent
   {
-    AxisMarks(position: .leading, values: ticks) { value in
-      AxisGridLine().foregroundStyle(.vizGrid)
+    let baseline = ticks.min()
 
-      if let tick = value.as(Double.self) {
-        AxisValueLabel(anchor: .trailing, horizontalSpacing: 8) {
+    return AxisMarks(position: .leading, values: ticks) { value in
+      let tick = value.as(Double.self)
+
+      AxisGridLine(
+        stroke: StrokeStyle(lineWidth: 1, dash: tick == baseline ? [] : [3, 4])
+      )
+      .foregroundStyle(.vizGrid)
+
+      if let tick {
+        AxisValueLabel(anchor: .trailing, horizontalSpacing: labelGap) {
           Text(verbatim: label(tick)).typeStyle(.meta.monospacedDigit())
+            .frame(minWidth: labelRoom - labelGap, alignment: .trailing)
         }
       }
     }
@@ -92,8 +106,9 @@ private struct ChartsAxisTitles: ViewModifier {
   func body(content: Content) -> some View {
     let font = TypeStyle.meta.monospacedDigit().uiFont(
       min(textSize, ChartsPlot.maxTextSize), legibility: legibility)
-    let left =
-      (values.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0) + 8
+    let left = max(
+      (values.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0)
+        + ChartsAxis.labelGap, ChartsAxis.labelRoom)
     VStack(alignment: .leading, spacing: 4) {
       ChartsAxis.title(y, alignment: .leading).padding(.leading, left)
       content

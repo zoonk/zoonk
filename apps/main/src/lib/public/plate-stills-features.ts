@@ -19,6 +19,11 @@ const SCENE = 470;
 const PHONE = 334;
 /** A plate on a tablet: the whole 640px column. */
 const TABLET = 624;
+/**
+ * The buddy's card on its own: the product draws it at most 520px wide, so on a tablet its plate
+ * is the card's width with the screen's margin, never the column's, and leaves no band beside it.
+ */
+const TUTOR_CARD = 552;
 
 /** A row's height on a laptop, so the two pieces of a pair and the cells of a row match (408px). */
 const ROW = 392;
@@ -121,7 +126,7 @@ export const FEATURE_PLATES = {
     part: "section[data-status] > *",
     phone: { height: CONVERSATION_HEIGHT, width: PHONE },
     screen: "tutor-way",
-    tablet: { height: CONVERSATION_HEIGHT, width: TABLET },
+    tablet: { height: CONVERSATION_HEIGHT, width: TUTOR_CARD },
   },
   writingArguments: plate("writing-arguments", SCENE),
   writingHeroResult: plate("writing-result", PAIR, {

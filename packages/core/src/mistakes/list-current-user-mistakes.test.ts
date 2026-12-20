@@ -247,6 +247,57 @@ describe(listCurrentUserMistakes, () => {
     );
   });
 
+  it("shows a mistake no goal the learner can open holds in each goal's notebook, and another goal's only in its own", async () => {
+    const user = await userFixture();
+
+    const [first, second, archived] = await Promise.all([
+      learnerGoalFixture({ itemsPerSkill: 0, rounds: [1], userId: user.id }),
+      learnerGoalFixture({ itemsPerSkill: 0, rounds: [1], userId: user.id }),
+      learnerGoalFixture({ itemsPerSkill: 0, rounds: [1], userId: user.id }),
+    ]);
+
+    await prisma.goal.update({ data: { status: "archived" }, where: { id: archived.goal.id } });
+    mockSession(user.id);
+
+    const [inFirst, inSecond, outsidePlans, inArchived, outsideFixed] = await Promise.all([
+      playableMistakeFixture({ skillId: first.skills[0]?.id, userId: user.id }),
+      playableMistakeFixture({ skillId: second.skills[0]?.id, userId: user.id }),
+      playableMistakeFixture({ userId: user.id }),
+      playableMistakeFixture({ skillId: archived.skills[0]?.id, userId: user.id }),
+      playableMistakeFixture({ status: "fixed", userId: user.id }),
+    ]);
+
+    const outside = [outsidePlans.id, inArchived.id];
+
+    const ids = async (input: object) => {
+      const result = await listCurrentUserMistakes(query(input));
+      return result.status === "ready" && result.mistakes.map((mistake) => mistake.id).toSorted();
+    };
+
+    await expect(ids({ goalId: first.goal.id, status: "open" })).resolves.toStrictEqual(
+      [inFirst.id, ...outside].toSorted(),
+    );
+
+    await expect(ids({ goalId: second.goal.id, status: "open" })).resolves.toStrictEqual(
+      [inSecond.id, ...outside].toSorted(),
+    );
+
+    await expect(ids({ goalId: first.goal.id, status: "fixed" })).resolves.toStrictEqual([
+      outsideFixed.id,
+    ]);
+
+    await expect(listCurrentUserMistakes(query({ goalId: first.goal.id }))).resolves.toMatchObject({
+      availability: { ready: 3 },
+      counts: { fixed: 1, open: 3 },
+    });
+
+    await expect(countGoalMistakes({ goalId: first.goal.id })).resolves.toStrictEqual({
+      fixed: 1,
+      open: 3,
+      status: "ready",
+    });
+  });
+
   it("names the lesson each mistake opens: where it was made, else one teaching its skill", async () => {
     const [user, owner, skill, untaught] = await Promise.all([
       userFixture(),

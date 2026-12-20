@@ -46,6 +46,14 @@ struct PatternTesterCanvas: View {
   }
 
   var body: some View {
+    if context.preview {
+      ChartsCanvas { examples(formulaResults: nil, regexResults: nil) }
+    } else {
+      exercise
+    }
+  }
+
+  private var exercise: some View {
     let reading = formula.map { PatternFormula.readFormula(pattern, names: $0.names) }
     let results =
       reading == .readable ? formula.map { PatternFormula.test(pattern, formula: $0) } : nil
@@ -60,7 +68,7 @@ struct PatternTesterCanvas: View {
       return Feedback.passing(all.filter(\.passes).count, of: all.count).line
     }
 
-    ChartsCanvas {
+    return ChartsCanvas {
       if context.phase != .explore {
         LessonRichText(fields.task, literalNumbers: isRegex)
           .typeStyle(.snugReading.weight(.medium))

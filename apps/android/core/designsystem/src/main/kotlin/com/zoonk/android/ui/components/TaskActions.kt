@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -73,10 +74,26 @@ fun TaskActions(
                 if (ask != null) Box(Modifier.barItem(BarRole.Ask), propagateMinConstraints = true) { ask() }
             },
             modifier = Modifier.fillMaxWidth(),
-            measurePolicy = if (isWideBar()) BarActionsPolicy.Wide else BarActionsPolicy.Compact,
+            measurePolicy =
+                when {
+                    isWideBar() -> BarActionsPolicy.Wide
+                    LocalStackedTaskActions.current -> BarActionsPolicy.Stacked
+                    else -> BarActionsPolicy.Compact
+                },
         )
     }
 }
+
+/**
+ * Main's onboarding bar (`OnboardingActions`): on a phone or a book's page, every labeled action in the [TaskActions] inside
+ * [content] takes its own line, the main one last. A wide bar keeps them side by side.
+ */
+@Composable
+fun StackedTaskActions(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalStackedTaskActions provides true, content = content)
+}
+
+private val LocalStackedTaskActions = staticCompositionLocalOf { false }
 
 /** How [TaskActions] lays out one of its buttons; a button with none is one of the others. */
 private enum class BarRole { Start, Main, OwnLine, Ask, Icon }
@@ -107,6 +124,7 @@ private class BarItemNode(
 
 private enum class BarActionsPolicy : MeasurePolicy {
     Compact,
+    Stacked,
     Wide,
     ;
 
@@ -131,11 +149,12 @@ private enum class BarActionsPolicy : MeasurePolicy {
                 val oneLine = (if (main) maxOf(label, mainMin) else label).coerceAtMost(width)
                 val start = BarRole.Start in roles
                 val ask = BarRole.Ask in roles
+                val glyph = ask || BarRole.Icon in roles || (start && oneLine <= measurable.minIntrinsicHeight(oneLine))
                 BarSlot(
                     oneLine = oneLine,
                     main = main,
-                    glyph = ask || BarRole.Icon in roles || (start && oneLine <= measurable.minIntrinsicHeight(oneLine)),
-                    ownLine = BarRole.OwnLine in roles,
+                    glyph = glyph,
+                    ownLine = BarRole.OwnLine in roles || (this@BarActionsPolicy == Stacked && !glyph),
                     start = start,
                     ask = ask,
                 )

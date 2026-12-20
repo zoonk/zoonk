@@ -13,7 +13,7 @@ import {
   reachProfileQuestion,
 } from "./onboarding-fixtures";
 
-const BEFORE_ABOUT_YOU = ["purpose", "level", "buddy"];
+const BEFORE_ABOUT_YOU = ["level", "buddy"];
 
 async function createGoalAtAboutYou(userId: string) {
   const goal = await goalFixture({
@@ -104,47 +104,6 @@ test("a second tap on the button that moved on answers nothing on the next quest
   await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 });
 
-test("Finish later between follow-ups keeps the first answer without skipping the second", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const questions = ["Which instrument?", "Which music?"] as const;
-
-  const goal = await goalFixture({
-    details: {
-      answered: ["buddy", "purpose", "level"],
-      followUps: questions.map((question) => ({ answer: null, question })),
-      level: "basic",
-      purpose: "deep",
-    },
-    planRevealedAt: null,
-    title: "School band",
-    userId: noProgressUser.id,
-  });
-
-  await page.goto(`/start/${goal.id}`);
-  await page.getByRole("textbox", { name: questions[0] }).fill("Flute");
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-  await expect(page.getByRole("textbox", { name: questions[1] })).toBeVisible();
-
-  await page.getByRole("button", { exact: true, name: "More" }).click();
-  await page.getByRole("menuitem", { name: "Finish later" }).click();
-
-  await expect(page).toHaveURL(/\/today$/u);
-
-  const reopened = await page.context().newPage();
-  await reopened.goto(`/start/${goal.id}`);
-
-  await expect(reopened.getByRole("textbox", { name: questions[0] })).toHaveValue("Flute");
-
-  await reopened.getByRole("button", { exact: true, name: "Continue" }).click();
-
-  await expect(reopened.getByRole("textbox", { name: questions[1] })).toHaveValue("");
-
-  await reopened.close();
-});
-
 test("Finish later waits for both answers and resumes after them", async ({
   noProgressUser,
   userWithoutProgress: page,
@@ -201,50 +160,6 @@ test("Finish later waits for both answers and resumes after them", async ({
 
   await expect(page.getByRole("heading", { name: "What do you like to watch?" })).toBeVisible();
   await expect(page.getByRole("button", { exact: true, name: "Skip" })).toBeEnabled();
-});
-
-test("skipping the role opens the next question while the declined answer saves", async ({
-  noProgressUser,
-  userWithoutProgress: page,
-}) => {
-  const goal = await goalFixture({
-    details: { answered: ["buddy", "purpose", "level"], level: "basic", purpose: "careerChange" },
-    planRevealedAt: null,
-    userId: noProgressUser.id,
-  });
-
-  const release = Promise.withResolvers<null>();
-  const held = Promise.withResolvers<null>();
-
-  await page.route(answersOf(goal.id), async (route) => {
-    held.resolve(null);
-    await release.promise;
-    await route.continue();
-  });
-
-  await page.goto(`/start/${goal.id}`);
-
-  await expect(page.getByRole("heading", { name: "Change careers" })).toBeVisible();
-
-  try {
-    await page.getByRole("button", { exact: true, name: "Skip" }).click();
-    await held.promise;
-
-    await reachProfileQuestion(page, "Do you work or study?");
-  } finally {
-    release.resolve(null);
-  }
-
-  const readGoal = () => prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-
-  await expect
-    .poll(readGoal)
-    .toMatchObject({ details: { answered: ["buddy", "purpose", "level", "role"] } });
-
-  const saved = await readGoal();
-
-  expect(saved.details).not.toHaveProperty("role");
-  expect(saved.details).not.toHaveProperty("targetPosition");
 });
 
 async function openExamDateQuestion(page: Page, userId: string) {
@@ -506,12 +421,11 @@ test("Back reopens an answered question with the learner's answer, before and af
 
   const back = page.getByRole("button", { name: "Back to Your level" });
   const basics = page.getByRole("radio", { name: /^The basics/u });
-  const purpose = page.getByRole("heading", { name: "What do you want from it?" });
 
   await basics.click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  await expect(purpose).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await back.click();
 
@@ -525,7 +439,7 @@ test("Back reopens an answered question with the learner's answer, before and af
 
   await page.goto(`/start/${goal.id}`);
 
-  await expect(purpose).toBeVisible();
+  await reachProfileQuestion(page, "Do you work or study?");
 
   await back.click();
 

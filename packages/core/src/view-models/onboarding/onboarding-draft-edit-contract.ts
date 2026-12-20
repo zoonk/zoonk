@@ -1,3 +1,4 @@
+import { GOAL_PURPOSES } from "@zoonk/utils/goal-purpose";
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { z } from "zod";
 import { countryCodeSchema } from "../../goals/country-contract";
@@ -26,6 +27,11 @@ const draftTextSchema = z.string().trim().min(1).max(MAX_ONBOARDING_ANSWER_LENGT
 
 /** Dependent fields follow edits; null dates restore exam dates, while changing the original words needs a new understanding. */
 const goalEditOptions = [
+  z.strictObject({
+    field: z.literal("purpose"),
+    goal: draftGoalSchema,
+    value: z.enum(GOAL_PURPOSES),
+  }),
   z
     .object({
       field: z.literal("contentCountry"),

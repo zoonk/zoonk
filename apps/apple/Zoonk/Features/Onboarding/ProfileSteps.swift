@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What an About you screen shows beyond its answer, from where it's opened.
 struct ProfileScreenContext {
-  /// Work: the job came from the goal's current-role answer.
+  /// Work: the job came from the goal's role.
   var jobFromEarlierAnswer = false
   /// Onboarding's Skip declines the question, so the screen has no row that declines it.
   var skipDeclines = false

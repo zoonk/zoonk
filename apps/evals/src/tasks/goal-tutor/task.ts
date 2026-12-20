@@ -136,6 +136,7 @@ async function generate({
   planChange,
   ...input
 }: GoalTutorInput & { model: string }) {
+  const { screen } = input.contextSnapshot;
   const requests: string[] = [];
   const offers: string[] = [];
   const looked: string[] = [];
@@ -170,6 +171,18 @@ async function generate({
       results.push(answer);
       return Promise.resolve(answer);
     },
+    proposeTeachingChange:
+      screen && "step" in screen && screen.step
+        ? ({ form, sentence }) => {
+            const answer = {
+              status: "proposed" as const,
+              upcomingOnly: screen.step?.kind !== "explanation",
+            };
+
+            results.push({ form, sentence, ...answer });
+            return Promise.resolve(answer);
+          }
+        : undefined,
   });
 
   const checked = checkLinks(result.data.answer);

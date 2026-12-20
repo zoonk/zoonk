@@ -120,6 +120,10 @@ private val RunSaver = jsonSaver(sandboxJson, QueryRun.serializer())
 @Composable
 private fun SqlPlaygroundActivity(props: ActivityProps) {
     val fields = (props.content as SqlPlaygroundContent).value.fields
+    if (props.preview) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { fields.tables.forEach { SqlTableViewer(it) } }
+        return
+    }
     val sandbox = LocalCodeSandbox.current
     val runtime = rememberSandboxRuntime(sandbox, SandboxLanguage.Sql)
     val editorRun = rememberEditorRun()

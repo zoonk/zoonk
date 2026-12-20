@@ -2,11 +2,13 @@ import { type DrawFigureTemplate } from "@zoonk/ai/tasks/tutor/draw-figure";
 import { DRAWN_FORMS, type DrawnForm } from "@zoonk/ai/tasks/tutor/figure-forms";
 import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
+import { outputSchema, variableSchema } from "../../library/activities/activity-schemas";
 import {
   type ExploreTemplateId,
   getActivityTemplate,
 } from "../../library/activities/activity-templates";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
+import { formulaModelTemplate } from "../../library/activities/templates/formula-model";
 import { validateExploreActivity } from "../../library/activities/validate-activity";
 import {
   type FigureContent,
@@ -30,12 +32,16 @@ export function isDrawnForm(form: string): form is DrawnForm {
   return DRAWN_FORMS.some((drawn) => drawn === form);
 }
 
-const FORM_RULES: Partial<Record<DrawnForm, string>> = {
-  chart: "Give a plot of an output across a slider.",
-  diagram:
-    "Use shapes to draw the relationship in this example. Show the starting case on the screen. Leave out plot and compareAt.",
-  explorable: "Use shapes and sliders that let the learner vary the example and see what changes.",
-};
+const chartFields = formulaModelTemplate.fields
+  .pick({ title: true })
+  .extend({
+    outputs: z.array(outputSchema).length(1),
+    variables: z.array(variableSchema).length(1),
+  });
+
+const drawingFields = formulaModelTemplate.fields
+  .omit({ compareAt: true, plot: true })
+  .required({ shapes: true });
 
 export function describeFigureTemplate(form: DrawnForm): DrawFigureTemplate {
   const id = FORM_TEMPLATES[form];
@@ -53,6 +59,18 @@ export function describeFigureTemplate(form: DrawnForm): DrawFigureTemplate {
     };
   }
 
+  if (id === "formulaModel") {
+    const chart = form === "chart";
+
+    return {
+      description: chart
+        ? "The app plots the only output against the only slider. Supply just variables, outputs and an optional title. The app draws the axes and the curve."
+        : "Draw the relationship with shapes that change when the learner moves a control.",
+      id,
+      schema: JSON.stringify(z.toJSONSchema(chart ? chartFields : drawingFields, { io: "input" })),
+    };
+  }
+
   const template = getActivityTemplate(id);
 
   if (!template) {
@@ -60,13 +78,8 @@ export function describeFigureTemplate(form: DrawnForm): DrawFigureTemplate {
   }
 
   const schema = z.toJSONSchema(template.fields, { io: "input", unrepresentable: "any" });
-  const rule = FORM_RULES[form];
 
-  return {
-    description: rule ? `${rule} ${template.description}` : template.description,
-    id,
-    schema: JSON.stringify(schema),
-  };
+  return { description: template.description, id, schema: JSON.stringify(schema) };
 }
 
 export function validateFigure({

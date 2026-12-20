@@ -5,6 +5,8 @@ struct PlanStep: View {
   /// The goal's run, which setup follows; nil where the plan is only revealed, as on Today.
   var run: FollowedRun?
   var firstLesson: GenerationWait.FirstLesson?
+  /// Main's "Tailor my plan": the questions and tests this goal still has, before its first lesson.
+  var offersTailor = false
 
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
@@ -32,7 +34,7 @@ struct PlanStep: View {
 
     Group {
       if let read, shows == .plan {
-        PlanReveal(view: view, plan: read)
+        PlanReveal(view: view, plan: read, offersTailor: offersTailor)
       } else if read == nil, case .failed = plan.state {
         GoalLoadFailure { await plan.refresh() }
       } else if read == nil || shows == nil {
@@ -310,6 +312,7 @@ extension LocalizedStringResource {
 private struct PlanReveal: View {
   let view: GoalOnboarding
   let plan: GoalPlan
+  let offersTailor: Bool
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -406,7 +409,20 @@ private struct PlanReveal: View {
 
   /// Main's `RevealActions`: one way in, pinned under the plan. It waits for what's next, so it
   /// never offers Today before it knows the first lesson.
+  @ViewBuilder
   private func action(isReading: Bool, first: RevealFirstSet?) -> some View {
+    if offersTailor {
+      Button {
+        router.open(.goalSetup(goalId: view.goal.id, tailor: true))
+      } label: {
+        Text(
+          "Tailor my plan", tableName: "Onboarding",
+          comment: "Opens the setup questions and tests the goal still has, from its revealed plan")
+      }
+      .quietAction()
+      .disabled(start.isRunning)
+    }
+
     BusyButton(isBusy: start.isRunning || isReading) {
       begin(first)
     } label: {

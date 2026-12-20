@@ -1,24 +1,53 @@
 "use client";
 
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { WRITING_LIMIT, readWriting } from "@zoonk/core/library/activities/templates/short-writing";
 import { Textarea } from "@zoonk/ui/components/textarea";
+import { cn } from "@zoonk/ui/lib/utils";
+import { CheckIcon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ActivityCanvas } from "../_components/activity-canvas";
 import { type ActivityRendererProps } from "../activity-renderer";
 
 type Props = ActivityRendererProps<"shortWriting">;
 
-function MarkedAnswer({ text, quote }: { text: string; quote?: string }) {
-  const start = quote ? text.indexOf(quote) : -1;
+type Feedback = Extract<ActivityReadings, { kind: "shortWriting" }>["feedback"];
 
-  if (!quote || start < 0) {
+function MarkedAnswer({ text, feedback }: { text: string; feedback: Feedback }) {
+  const t = useExtracted();
+  const start = feedback ? text.indexOf(feedback.quote) : -1;
+
+  if (!feedback || start < 0) {
     return text;
   }
+
+  const { kind, quote } = feedback;
+  const right = kind === "strength";
+  const Icon = right ? CheckIcon : XIcon;
 
   return (
     <>
       {text.slice(0, start)}
-      <mark className="bg-warning/15 text-foreground rounded-meter box-decoration-clone underline underline-offset-2">
+      <mark
+        className={cn(
+          "text-foreground rounded-meter box-decoration-clone underline underline-offset-2",
+          kind === "revision" && "bg-warning/15",
+          right && "bg-success/15",
+          kind === "conflict" && "bg-destructive/15",
+        )}
+      >
+        {kind !== "revision" && (
+          <>
+            <Icon
+              aria-hidden="true"
+              className={cn(
+                "me-0.5 inline size-4",
+                right ? "text-success-text" : "text-destructive-text",
+              )}
+            />
+            <span className="sr-only">{right ? t("Correct answer") : t("Incorrect")}</span>
+          </>
+        )}
         {quote}
       </mark>
       {text.slice(start + quote.length)}
@@ -31,7 +60,7 @@ function Comparison({
   content,
   readings: result,
 }: Pick<Props, "answer" | "content" | "readings">) {
-  const quote = result?.kind === "shortWriting" ? result.feedback?.quote : undefined;
+  const feedback = result?.kind === "shortWriting" ? result.feedback : undefined;
   const t = useExtracted();
   const { parts } = content.fields;
   const { readings } = readWriting(content.fields, answer);
@@ -42,7 +71,7 @@ function Comparison({
       <div className="flex flex-col gap-2 border-y py-3">
         <p className="text-muted-foreground text-sm">{parts[0]?.label}</p>
         <p className="font-medium whitespace-pre-wrap">
-          <MarkedAnswer text={readings.parts[0]?.text ?? ""} quote={quote} />
+          <MarkedAnswer text={readings.parts[0]?.text ?? ""} feedback={feedback} />
         </p>
       </div>
     );
@@ -68,7 +97,7 @@ function Comparison({
               {original ?? label}
             </th>
             <td className="py-3 ps-2 font-medium whitespace-pre-wrap">
-              <MarkedAnswer text={readings.parts[index]?.text ?? ""} quote={quote} />
+              <MarkedAnswer text={readings.parts[index]?.text ?? ""} feedback={feedback} />
             </td>
           </tr>
         ))}

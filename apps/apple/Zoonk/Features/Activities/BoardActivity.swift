@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let board = ActivityRenderer(
-    template: BoardFields.template, preview: { _ in true }, panel: false,
+    template: BoardFields.template, panel: false,
     advanceTitle: LocalizedStringResource(
       "Advance one day", table: "Activities",
       comment: "Move the work on the board forward by one day"),

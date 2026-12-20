@@ -79,8 +79,11 @@ function joinHyphenatedWords(text: string): string {
   return normalizeLines(text).replaceAll(/(?<=\p{L})- ?(?=\p{L})/gu, "");
 }
 
+/** A dash between two words ("Lumen—the") separates them; only a hyphen can join a wrapped word. */
+const DASHES = /[–—]/gu;
+
 function toWordLine(text: string): string {
-  return ` ${toWords(joinHyphenatedWords(text)).join(" ")} `;
+  return ` ${toWords(joinHyphenatedWords(text.replaceAll(DASHES, " "))).join(" ")} `;
 }
 
 export function findNamesInDocument({

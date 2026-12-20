@@ -81,23 +81,20 @@ internal fun TeachingCard(
     val drawing = figure?.checkedDrawing()
     val busy = change.id in state.decidingChanges
     val title =
-        when (figure?.form) {
-            TutorFigure.Form.DIAGRAM, TutorFigure.Form.EXPLORABLE -> R.string.tutor_diagrams
-            TutorFigure.Form.TABLE -> R.string.tutor_tables
-            TutorFigure.Form.CHART -> R.string.tutor_charts
-            TutorFigure.Form.TIMELINE -> R.string.tutor_timelines
-            TutorFigure.Form.WORKED_STEPS -> R.string.tutor_worked_steps
-            TutorFigure.Form.CODE -> R.string.richtext_code
+        when (change.form) {
+            TeachingChange.Form.DIAGRAM, TeachingChange.Form.EXPLORABLE -> R.string.tutor_diagrams
+            TeachingChange.Form.TABLE -> R.string.tutor_tables
+            TeachingChange.Form.CHART -> R.string.tutor_charts
+            TeachingChange.Form.TIMELINE -> R.string.tutor_timelines
+            TeachingChange.Form.WORKED_STEPS -> R.string.tutor_worked_steps
+            TeachingChange.Form.CODE -> R.string.richtext_code
             else -> null
         }
     OutlinedCard(Modifier.widthIn(max = TUTOR_CARD_MAX_WIDTH).fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(
-                title?.let { stringResource(it) } ?: change.text,
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleSmall,
-            )
-            if (figure != null) Text(change.text, style = MaterialTheme.typography.bodyMedium)
+            if (title != null) {
+                Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+            }
             if (change.status == TeachingChange.Status.APPLIED) {
                 OutlinedButton(
                     onClick = onDecide,
