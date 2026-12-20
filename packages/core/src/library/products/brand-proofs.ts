@@ -221,12 +221,12 @@ export function toSites({
 }
 
 /**
- * The brands a product page may belong to, in the order tried: a domain it links that carries the
- * brand's name (google.com for Google), search's, the domains it links that research named, and last
- * its own. Its own counts when search named
- * no other brand, when the page sits at a path there (a maker's regional or developer site, judged as
- * its own page), or when search's brand moved to it; a product's own site never becomes its own brand
- * just because the brand search named didn't prove it. Each is only a candidate: a tie needs proof.
+ * The brands a product page may belong to, in the order tried: a domain named after the brand
+ * (google.com for Google, so its products share one brand) with search's first, then search's, the
+ * domains the page links that research named, and last its own. Its own counts only when search
+ * named no other brand, when the page sits at a path there (judged as the brand's own page), or when
+ * search's brand moved to it, so a product's site never becomes its own brand just because the brand
+ * search named didn't prove it. Each is only a candidate: a tie needs proof.
  */
 export function listBrandDomains({
   brandName,
@@ -266,9 +266,6 @@ export function listBrandDomains({
   const isBrandNamed = (domain: string) =>
     brandKey !== "" && toNameKey(getDomainWithoutSuffix(domain) ?? "") === brandKey;
 
-  // A domain named after the brand comes first (Google's products share google.com, not whichever
-  // Google site search found), search's before the product's own and a linked regional site; a
-  // product's own site is its brand last, when no maker it names proves it (Flutter is Google's).
   return [
     ...new Set([
       ...tried.filter((domain) => isBrandNamed(domain)),

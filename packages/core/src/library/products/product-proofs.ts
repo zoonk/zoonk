@@ -33,7 +33,6 @@ export type SiteCandidate = {
 
 export type SiteInspection = {
   candidates: SiteCandidate[];
-  /** Each page a proof needs judged, with the brand it's judged for. */
   pages: { brand: JudgedBrand; page: JudgedPage }[];
   /** Hosts that refused us and pages that showed no text, for a search on the maker's other sites. */
   unreachable: string[];
