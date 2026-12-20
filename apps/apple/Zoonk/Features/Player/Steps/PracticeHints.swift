@@ -52,6 +52,8 @@ struct PracticeHintAction: View {
           }
         }
         .buttonStyle(.outline.tight)
+        .controlSize(.large)
+        .buttonSizing(.flexible)
         .disabled(!active)
         .task(
           id: Wait(active: active && count == 0, failed: work.failed, distance: distance(content))

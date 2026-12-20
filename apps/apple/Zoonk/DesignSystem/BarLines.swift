@@ -13,8 +13,25 @@ struct BarLines<Content: View>: View {
   @Environment(\.displayScale) private var displayScale
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.barStacksSecondary) private var stacksSecondary
+  @Environment(\.barShowsOnlyMain) private var showsOnlyMain
 
   var body: some View {
+    if showsOnlyMain {
+      Group(subviews: content) { subviews in
+        let values = subviews.map(\.containerValues)
+        let main =
+          values.lastIndex(where: \.isBarMain)
+          ?? values.lastIndex { !$0.isBarWayBack && !$0.isBarReplay && !$0.isBarAsk }
+        if let main {
+          subviews[main].frame(maxWidth: .infinity)
+        }
+      }
+    } else {
+      lines
+    }
+  }
+
+  private var lines: some View {
     BarLinesLayout(
       spacing: spacing, isWide: isWide, stacks: isStacked, isFooter: isFooter,
       stacksSecondary: stacksSecondary, scale: displayScale
@@ -212,6 +229,7 @@ extension View {
   /// The bar's main action, for a bar where glyphs such as the buddy's ask follow it (`BarLines`).
   func barMainAction() -> some View {
     layoutValue(key: BarMainActionKey.self, value: true)
+      .containerValue(\.isBarMain, true)
   }
 }
 
@@ -223,6 +241,7 @@ extension View {
   /// The buddy's ask, the bar's last item: never its main action, and alone at the bar's end.
   func barAsk() -> some View {
     layoutValue(key: BarAskKey.self, value: true)
+      .containerValue(\.isBarAsk, true)
   }
 }
 
@@ -230,6 +249,9 @@ extension EnvironmentValues {
   /// Onboarding's bar on a phone: the main action full width and last, the one other action on its
   /// own line above it.
   @Entry var barStacksSecondary = false
+  /// A bar over the keyboard while its buttons stack: only the main action, so the field being
+  /// typed in keeps its room. The rest comes back with the keyboard's going.
+  @Entry var barShowsOnlyMain = false
 }
 
 extension ContainerValues {
@@ -239,4 +261,7 @@ extension ContainerValues {
 
   /// A replay icon keeps its size in the same row as the main action.
   @Entry var isBarReplay = false
+
+  @Entry var isBarMain = false
+  @Entry var isBarAsk = false
 }

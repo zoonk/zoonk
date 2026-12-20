@@ -75,6 +75,7 @@ private struct MarkTextCanvas: View {
           .accessibilityLabel(
             Text("Correct answer", tableName: "Player")
           )
+          .accessibilityRemoveTraits(.isSelected)
           .accessibilityHidden(missed || wrong)
         VStack(alignment: .leading, spacing: 2) {
           Text(verbatim: passage.text).typeWeight(.medium)

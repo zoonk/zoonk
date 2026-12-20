@@ -99,7 +99,7 @@ private struct SheetCanvas: View {
       if !context.preview && (!checked || left != 0) {
         Text(verbatim: status(left)).typeWeight(.medium).announcesStatus(status(left))
       }
-    }.typeStyle(.body.monospacedDigit())
+    }.typeStyle(.reading.monospacedDigit())
   }
 
   @ViewBuilder private func line(_ label: Text, @ViewBuilder amount: () -> some View) -> some View {

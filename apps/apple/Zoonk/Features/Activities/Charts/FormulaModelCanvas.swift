@@ -88,7 +88,7 @@ struct FormulaModelCanvas: View {
             }
             .toggleStyle(.button)
             .buttonStyle(.outline)
-            .disabled(isChecked)
+            .disabled(isChecked || context.preview)
           }
         }
         .accessibilityElement(children: .contain)
@@ -304,7 +304,9 @@ struct FormulaModelCanvas: View {
 
       ChartsAxis.values(ticks: ticks) { format($0, isShort) }
     }
-    .frame(minHeight: 200)
+    // Main's plot: its least height in a practice, where the task's controls and verdict share the
+    // screen with it.
+    .frame(minHeight: context.isPractice ? 120 : 200)
     .chartsMarksHidden()
     .chartsPlotText()
   }
@@ -404,7 +406,10 @@ struct FormulaModelCanvas: View {
     let reading = start == current ? current : "\(start) → \(current)"
     let output =
       view.charted.states?.first { $0.value == view.chartedNow }?.label ?? view.chartedNow.map {
-        ActivityNumberFormat.format($0, unit: view.charted.unit)
+        ActivityNumberFormat.format(
+          $0, unit: view.charted.unit,
+          digits: context.isPractice ? context.roundedAnswer?.places : nil,
+          rounding: .toNearestOrAwayFromZero)
       } ?? ""
 
     return VStack(alignment: .leading, spacing: 4) {
@@ -431,7 +436,7 @@ struct FormulaModelCanvas: View {
         Text(verbatim: variable.label)
       }
       .padding(.leading, variable.name == view.axis.name ? max(axisStart - thumbRadius, 0) : 0)
-      .disabled(isChecked)
+      .disabled(isChecked || context.preview)
       .accessibilityValue(
         entry != nil
           ? Text(verbatim: reading)

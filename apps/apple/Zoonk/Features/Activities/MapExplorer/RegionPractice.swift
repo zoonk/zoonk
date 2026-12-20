@@ -71,11 +71,12 @@ struct RegionPractice: View {
         ["northAmerica": "North America", "southAmerica": "South America"][id] ?? id.capitalized
       return Bundle.main.localizedString(forKey: key, value: key, table: "Activities")
     }
+    // By the English name, as an id can name a state on one map and a region on another (BR-SE).
     if locale.language.languageCode == "pt" {
       return [
-        "BR-DF": "Distrito Federal", "BR-CO": "Centro-Oeste", "BR-N": "Norte", "BR-NE": "Nordeste",
-        "BR-S": "Sul", "BR-SE": "Sudeste",
-      ][id] ?? fallback
+        "Federal District": "Distrito Federal", "Central-West": "Centro-Oeste", "North": "Norte",
+        "Northeast": "Nordeste", "South": "Sul", "Southeast": "Sudeste",
+      ][fallback] ?? fallback
     }
     return fallback
   }
@@ -175,6 +176,6 @@ struct RegionPractice: View {
           }
         }.accessibilityElement(children: .combine)
       }
-    }.typeStyle(.note.monospacedDigit())
+    }.typeStyle(.body.monospacedDigit())
   }
 }
