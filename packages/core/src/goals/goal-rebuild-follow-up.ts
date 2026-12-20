@@ -25,6 +25,11 @@ function includesOtherChanges(input: unknown): boolean {
   return !getAudienceRebuildTarget(input) || (isJsonObject(input) && input.otherChanges === true);
 }
 
+/** A rebuild staff owed to repair a plan a release fixed, which its learner never pays for. */
+export function isRepairRebuild(input: unknown): boolean {
+  return isJsonObject(input) && input.repair === true;
+}
+
 export function goalRebuildGraphWasSaved(input: unknown): boolean {
   return isJsonObject(input) && input.graphSaved === true;
 }
@@ -75,11 +80,13 @@ async function oweRebuild({
   otherChanges,
   db,
   goal,
+  repair = false,
 }: {
   audience?: GoalAudienceChoice;
   otherChanges: boolean;
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
+  repair?: boolean;
 }): Promise<void> {
   await oweFollowUps({
     db,
@@ -88,6 +95,7 @@ async function oweRebuild({
         input: {
           ...(audience && { audience, ...(otherChanges && { otherChanges: true as const }) }),
           goalId: goal.id,
+          ...(repair && { repair: true as const }),
         },
         kind: "rebuildGoalCurriculum",
       },
@@ -99,12 +107,14 @@ async function oweRebuild({
 export async function oweGoalCurriculumRebuild({
   db,
   goal,
+  repair,
 }: {
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
+  repair?: boolean;
 }): Promise<void> {
   const pending = await readGoalRebuildRequest({ db, goal });
-  await oweRebuild({ audience: pending?.audience, db, goal, otherChanges: true });
+  await oweRebuild({ audience: pending?.audience, db, goal, otherChanges: true, repair });
 }
 
 /** Runs under the learner lock. Clearing the audience keeps rebuilds owed for other changes. */
