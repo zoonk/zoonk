@@ -313,7 +313,11 @@ struct FormulaModelCanvas: View {
     // The slider's thumb reaches past the plot's end, as main keeps room for it.
     .padding(.trailing, ChartsPlot.thumbOverhang)
     .padding(.top, ChartsPlot.topRoom)
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chartWidth = $0 }
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: {
+      chartWidth = $0
+    }
     .chartsMarksHidden()
     .chartsPlotText()
   }
