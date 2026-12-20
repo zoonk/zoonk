@@ -259,7 +259,7 @@ private fun ColumnScope.LevelTestWaiting(
         GenerationWait(GenerationKind.LevelTestBank, run, onRetry) {
             OnboardingHeading(stringResource(R.string.generation_placement))
         }
-        PageActions(note = waitNote(R.string.focustest_skip_note.takeIf { onboarding })) {
+        PageActions {
             TaskActions { main ->
                 QuietAction(busy = pending, onClick = onSkip) {
                     Text(stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))

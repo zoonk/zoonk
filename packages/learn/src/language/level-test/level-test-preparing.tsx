@@ -5,7 +5,6 @@ import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationWait } from "../../generation/generation-wait";
 import {
   OnboardingActions,
-  OnboardingActionsNote,
   OnboardingColumn,
   OnboardingHeading,
   OnboardingSecondaryButton,
@@ -19,8 +18,8 @@ export function LevelTestPreparing({
   run,
   skipping,
 }: {
-  /** What leaving the wait is called, and the line beside it. */
-  leave: { label: string; note: string | null };
+  /** What leaving the wait is called. */
+  leave: string;
   onSkip: () => void;
   run: GenerationRun;
   skipping: boolean;
@@ -30,11 +29,9 @@ export function LevelTestPreparing({
   return (
     <OnboardingColumn
       bar={
-        <OnboardingActions
-          note={leave.note && <OnboardingActionsNote>{leave.note}</OnboardingActionsNote>}
-        >
+        <OnboardingActions>
           <OnboardingSecondaryButton busy={skipping} onClick={onSkip}>
-            {leave.label}
+            {leave}
           </OnboardingSecondaryButton>
           <PlayLessonNowButton />
         </OnboardingActions>

@@ -36,7 +36,6 @@
   "focustest_right_of": "82017f5ff13075d06e8e10fa10b18e392cf12bc88efcc36860f5757e0521a58e",
   "focustest_see_my_result": "914b3fcd4f66021086ff7cc0be1b4eacd8fcd2eb7008fbeedf9ad1ce8d9b0dd0",
   "focustest_see_your_result": "4720f6a30d3c33a4f16ed6368d2b975e7faeefd146952748d9d24140e85d26d7",
-  "focustest_skip_note": "ac83484e4b22c65dc511e2435159c6f213d5c98aea546c86bacbf9b0c15e67b6",
   "focustest_speaking_not_checked": "87676ccbcf6d89c7a3bc7af5b356e5c89d51c2837916529dd6c6890659940101",
   "focustest_start": "d0bf6e205cdb52925956906304ef287ea00c0e4e622d75745845b445e0e9f5c7",
   "focustest_subject_right": "dd9ae875db6708a3719d58b0368431bf861080627403069f98fa61a30787cc8e",
@@ -60,7 +59,6 @@
     <string name="focustest_offer_sentence">Test, zaten bildiklerini gösterir; böylece zamanının çoğu en çok ihtiyaç duyduğun konulara ayrılır.</string>
     <string name="focustest_offer_line">Bu test zaten bildiklerini gösterir. Böylece planın bunları atlayabilir.</string>
     <string name="focustest_start">Teste başla</string>
-    <string name="focustest_skip_note">Testi daha sonra planından çözebilirsin.</string>
     <string name="focustest_not_now">Şimdi değil</string>
     <string name="focustest_continue">Devam et</string>
     <!-- Button that ends the Focus test with the answers given so far and shows its result. -->

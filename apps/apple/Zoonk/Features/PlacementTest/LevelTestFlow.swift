@@ -281,8 +281,7 @@ struct LevelTestFlow: View {
       leading: { EmptyView() }
     )
     .bottomBar(
-      note: PlacementWaitScreen.skipNote(
-        isOnboarding ? PlacementWaitScreen.laterNote : nil, failed: failed && pressed == nil)
+      note: PlacementWaitScreen.skipNote(failed: failed && pressed == nil)
     ) {
       VStack(spacing: 12) {
         if isOnboarding {

@@ -9948,11 +9948,6 @@ msgid "Let’s start with your lessons"
 msgstr "Commençons par tes leçons"
 
 #: src/onboarding/steps/placement-waiting.tsx
-msgctxt "BGeoDm"
-msgid "You can take the test later, from your plan."
-msgstr "Tu peux faire le test plus tard, depuis ton plan."
-
-#: src/onboarding/steps/placement-waiting.tsx
 msgctxt "hzXWla"
 msgid "Your test is ready"
 msgstr "Ton test est prêt"

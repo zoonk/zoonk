@@ -156,11 +156,8 @@ internal fun ColumnScope.PlacementWaiting(
             run.status == GenerationRun.Status.Failed -> strip()
             else -> GenerationWait(kind, run, onRetry, focusRetry = startFailed)
         }
-        val note =
-            setupNotes(
-                if (failed && !pending) ({ BarError(stringResource(R.string.onboarding_save_failed)) }) else null,
-                waitNote(R.string.focustest_skip_note.takeIf { onboarding && skipLabel == null && !ready }),
-            )
+        val note: (@Composable () -> Unit)? =
+            if (failed && !pending) ({ BarError(stringResource(R.string.onboarding_save_failed)) }) else null
         PageActions(note = note) {
             if (ready) {
                 Announced(stringResource(R.string.onboarding_placement_ready).takeIf { !readyOnOpen }) {

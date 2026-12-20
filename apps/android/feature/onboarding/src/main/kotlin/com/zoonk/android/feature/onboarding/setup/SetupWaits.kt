@@ -1,14 +1,10 @@
 package com.zoonk.android.feature.onboarding.setup
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.data.GenerationFirstLesson
@@ -41,7 +37,6 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.rememberGenerationProgress
-import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import com.zoonk.api.models.ExamDocument
 import com.zoonk.api.models.OnboardingGuide
 import com.zoonk.api.models.OnboardingGuideLesson
@@ -63,21 +58,6 @@ internal data class SetupWaitContext(
 
 internal val LocalSetupWait = compositionLocalOf { SetupWaitContext() }
 internal val LocalWaitBeside = compositionLocalOf { false }
-
-internal fun waitNote(
-    @StringRes message: Int?,
-): (@Composable () -> Unit)? =
-    message?.let {
-        {
-            Text(
-                text = stringResource(it),
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = barNoteTextAlign(),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
 
 /**
  * Main's `PlanWait`, the setup's last screen until the plan shows (11, 13): the goal's name, the buddy's line and the way
