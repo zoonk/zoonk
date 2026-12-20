@@ -1,8 +1,7 @@
 "use client";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
-import { cn } from "@zoonk/ui/lib/utils";
 import { niceTicks } from "@zoonk/utils/plot-scale";
-import { useExtracted, useFormatter } from "next-intl";
+import { useFormatter } from "next-intl";
 import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-canvas";
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
 import { ActivityOutputReadouts } from "../_components/activity-output-readouts";
@@ -92,48 +91,31 @@ function FormulaModelChart({
   isChecked: boolean;
   view: ReturnType<typeof modelView>;
 }) {
-  const t = useExtracted();
   const format = useFormatNumber();
 
   return (
-    <div className="flex flex-col gap-1">
-      <ActivityFormulaChart
-        compact={Boolean(content.practice)}
-        baseline={view.baselineCurve ? { points: view.baselineCurve, y: view.chartedBefore } : null}
-        compare={view.compared}
-        current={{ points: view.current, y: view.chartedNow }}
-        deltaLabel={view.delta && format(view.delta.amount, changeFormat(view.delta, charted.unit))}
-        expected={
-          isChecked && !content.practice
-            ? expectedPoint({
-                axis,
-                content,
-                expected,
-                formatOutput: (value) => formatOutput(charted, value),
-              })
-            : null
-        }
-        axisLabels={axisLabels}
-        formatX={formatX}
-        x={view.x}
-        xDomain={[axis.min, axis.max]}
-        yDomain={view.yDomain}
-      />
-
-      {/* At the compared input this line would repeat the readout, so it keeps its room and says nothing. */}
-      {view.compared && (
-        <ActivityCanvasLabel
-          aria-hidden="true"
-          className={cn("tabular-nums", view.compared.x === view.x && "invisible")}
-        >
-          {t("{output} at {input}: {value}", {
-            input: formatX(view.compared.x),
-            output: charted.label,
-            value: formatOutput(charted, view.compared.y),
-          })}
-        </ActivityCanvasLabel>
-      )}
-    </div>
+    <ActivityFormulaChart
+      compact={Boolean(content.practice)}
+      baseline={view.baselineCurve ? { points: view.baselineCurve, y: view.chartedBefore } : null}
+      compare={view.compared && { ...view.compared, label: formatOutput(charted, view.compared.y) }}
+      current={{ points: view.current, y: view.chartedNow }}
+      deltaLabel={view.delta && format(view.delta.amount, changeFormat(view.delta, charted.unit))}
+      expected={
+        isChecked && !content.practice
+          ? expectedPoint({
+              axis,
+              content,
+              expected,
+              formatOutput: (value) => formatOutput(charted, value),
+            })
+          : null
+      }
+      axisLabels={axisLabels}
+      formatX={formatX}
+      x={view.x}
+      xDomain={[axis.min, axis.max]}
+      yDomain={view.yDomain}
+    />
   );
 }
 

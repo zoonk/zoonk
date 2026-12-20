@@ -2,7 +2,12 @@
 
 import { type PlotPoint } from "@zoonk/core/library/activities/expression/sample-formula";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
-import { estimatedLabelWidth, touchesSegment } from "../_utils/drawing-label";
+import {
+  type LabelBox,
+  estimatedLabelWidth,
+  touchesBox,
+  touchesSegment,
+} from "../_utils/drawing-label";
 import {
   ActivityPlot,
   ActivityPlotArea,
@@ -20,127 +25,160 @@ const MIN_PLOT_HEIGHT = 120;
 const TOP_ROOM = 28;
 const MARK_RADIUS = 4.5;
 const EXPECTED_RADIUS = 7;
-const DELTA_LABEL_GAP = 8;
-const EXPECTED_LABEL_GAP = EXPECTED_RADIUS + DELTA_LABEL_GAP / 2;
-const EXPECTED_LABEL_HALO = 3;
+const LABEL_SPACING = 4;
+const LABEL_GAP = EXPECTED_RADIUS + LABEL_SPACING;
+const LABEL_HALO = 3;
 const LABEL_HEIGHT = 12;
 const MIN_DELTA_PIXELS = 12;
 
+type Mark = PlotPoint & { label: string };
 type Curve = { points: readonly PlotPoint[]; y: number | null };
 
-function DeltaMark({
-  from,
+function changeMark({
+  before,
   label,
-  to,
+  now,
+  toPixel,
   x,
 }: {
-  from: number;
+  before: number | null | undefined;
   label: string | null;
-  to: number;
+  now: number | null;
+  toPixel: (value: number) => number;
   x: number;
 }) {
-  const scales = usePlotScales();
-  const [px, top, bottom] = [scales.x.toPixel(x), scales.y.toPixel(from), scales.y.toPixel(to)];
-
-  if (Math.abs(bottom - top) < MIN_DELTA_PIXELS) {
+  if (before === null || before === undefined || now === null || !label) {
     return null;
   }
 
-  const nearRight = px > scales.width / 2;
+  const from = toPixel(before);
+  const to = toPixel(now);
+
+  return Math.abs(from - to) < MIN_DELTA_PIXELS
+    ? null
+    : { from, label, to, x, y: Math.max(before, now) };
+}
+
+function FormulaMarks({
+  baseline,
+  compare,
+  current,
+  deltaLabel,
+  expected,
+  x,
+}: {
+  baseline: Curve | null;
+  compare: Mark | null;
+  current: Curve;
+  deltaLabel: string | null;
+  expected: Mark | null;
+  x: number;
+}) {
+  const scales = usePlotScales();
+
+  const pixel = (point: PlotPoint) => ({
+    x: scales.x.toPixel(point.x),
+    y: scales.y.toPixel(point.y),
+  });
+
+  const change = changeMark({
+    before: baseline?.y,
+    label: deltaLabel,
+    now: current.y,
+    toPixel: scales.y.toPixel,
+    x,
+  });
+
+  const primary = expected ?? change;
+  const comparison = compare && compare.x !== x && compare.x !== expected?.x ? compare : null;
+
+  if (!primary && !comparison) {
+    return null;
+  }
+
+  const segments = [current.points, baseline?.points ?? []].flatMap((curve) =>
+    curve
+      .slice(1)
+      .map((point, index) => ({ from: pixel(curve[index] ?? point), to: pixel(point) })),
+  );
+
+  const [left, right] = scales.x.range;
+  const [bottom] = scales.y.range;
+  const halfHeight = LABEL_HEIGHT / 2;
+
+  function place(mark: Mark, previous?: LabelBox | null): LabelBox {
+    const point = pixel(mark);
+    const width = estimatedLabelWidth(mark.label);
+    const start = Math.max(left, Math.min(point.x - width / 2, right - width));
+
+    const box = (at: number, top: number) => ({
+      bottom: top + LABEL_HEIGHT,
+      left: at,
+      right: at + width,
+      top,
+    });
+
+    const candidates = Array.from({ length: Math.ceil(bottom / halfHeight) }, (_, index) =>
+      box(start, Math.max(0, point.y - LABEL_GAP - LABEL_HEIGHT - index * halfHeight)),
+    );
+
+    const clear = candidates.find(
+      (candidate) =>
+        (!previous || !touchesBox(candidate, previous, LABEL_SPACING)) &&
+        segments.every((segment) => !touchesSegment(candidate, segment, LABEL_GAP)),
+    );
+
+    if (clear || !previous) {
+      return clear ?? box(start, 0);
+    }
+
+    return box(
+      previous.right + previous.left < left + right
+        ? previous.right + LABEL_SPACING
+        : previous.left - width - LABEL_SPACING,
+      0,
+    );
+  }
+
+  const first = primary && place(primary);
+  const second = comparison && place(comparison, first);
 
   return (
-    <g aria-hidden="true" className="text-viz-highlight">
-      <path
-        className="fill-none stroke-current"
-        d={`M${px} ${top} V${bottom}`}
-        strokeDasharray="3 3"
-        strokeWidth={1.5}
-      />
-      {label && (
-        <text
-          className="fill-current text-xs font-semibold tabular-nums"
-          dominantBaseline="middle"
-          textAnchor={nearRight ? "end" : "start"}
-          x={nearRight ? px - DELTA_LABEL_GAP : px + DELTA_LABEL_GAP}
-          y={(top + bottom) / 2}
-        >
-          {label}
-        </text>
+    <g aria-hidden="true">
+      {change && (
+        <path
+          className="stroke-viz-highlight fill-none"
+          d={`M${scales.x.toPixel(x)} ${change.from} V${change.to}`}
+          strokeDasharray="3 3"
+          strokeWidth={1.5}
+        />
+      )}
+      {primary && first && (
+        <MarkLabel
+          box={first}
+          color={expected ? "fill-success-text" : "fill-viz-highlight-text"}
+          label={primary.label}
+        />
+      )}
+      {comparison && second && (
+        <MarkLabel box={second} color="fill-viz-accent-text" label={comparison.label} />
       )}
     </g>
   );
 }
 
-function ExpectedMark({
-  baseline,
-  label,
-  line,
-  x,
-  y,
-}: {
-  baseline: Curve | null;
-  label: string;
-  line: readonly PlotPoint[];
-  x: number;
-  y: number;
-}) {
-  const scales = usePlotScales();
-  const mark = { x: scales.x.toPixel(x), y: scales.y.toPixel(y) };
-  const halfWidth = estimatedLabelWidth(label) / 2;
-  const halfHeight = LABEL_HEIGHT / 2;
-  const [left, right] = scales.x.range;
-  const [bottom] = scales.y.range;
-  const labelX = Math.max(left + halfWidth, Math.min(mark.x, right - halfWidth));
-
-  const plotPoint = (point: PlotPoint) => ({
-    x: scales.x.toPixel(point.x),
-    y: scales.y.toPixel(point.y),
-  });
-
-  const segments = [line, baseline?.points ?? []].flatMap((curve) =>
-    curve
-      .slice(1)
-      .map((point, index) => ({ from: plotPoint(curve[index] ?? point), to: plotPoint(point) })),
-  );
-
-  const nearest = EXPECTED_LABEL_GAP + halfHeight;
-
-  const candidates = Array.from({ length: Math.ceil(bottom / halfHeight) }, (_, index) => {
-    const offset = nearest + index * halfHeight;
-    return mark.y - offset;
-  });
-
-  const labelY =
-    candidates.find((at) => {
-      if (at < halfHeight || at > bottom - halfHeight) {
-        return false;
-      }
-
-      const box = {
-        bottom: at + halfHeight,
-        left: labelX - halfWidth,
-        right: labelX + halfWidth,
-        top: at - halfHeight,
-      };
-
-      return segments.every((segment) => !touchesSegment(box, segment, EXPECTED_LABEL_GAP));
-    }) ?? halfHeight;
-
+function MarkLabel({ box, color, label }: { box: LabelBox; color: string; label: string }) {
   return (
-    <>
-      <ActivityPlotDot className="fill-success-text" radius={EXPECTED_RADIUS} x={x} y={y} />
-      <text
-        aria-hidden="true"
-        className="fill-success-text stroke-background text-xs font-semibold tabular-nums [paint-order:stroke]"
-        dominantBaseline="central"
-        strokeWidth={EXPECTED_LABEL_HALO}
-        textAnchor="middle"
-        x={labelX}
-        y={labelY}
-      >
-        {label}
-      </text>
-    </>
+    <text
+      className={`${color} stroke-background text-xs font-semibold tabular-nums [paint-order:stroke]`}
+      dominantBaseline="central"
+      strokeWidth={LABEL_HALO}
+      textAnchor="middle"
+      x={(box.left + box.right) / 2}
+      y={(box.top + box.bottom) / 2}
+    >
+      {label}
+    </text>
   );
 }
 
@@ -161,10 +199,10 @@ export function ActivityFormulaChart({
 }: {
   baseline: Curve | null;
   compact?: boolean;
-  compare?: { x: number; y: number } | null;
+  compare?: Mark | null;
   current: Curve;
   deltaLabel: string | null;
-  expected: { label: string; x: number; y: number } | null;
+  expected: Mark | null;
   axisLabels: { format: (value: number) => string; ticks: number[]; left: number; right: number };
   formatX: (value: number) => string;
   x: number;
@@ -198,10 +236,14 @@ export function ActivityFormulaChart({
 
       <ActivityPlotLine points={current.points} />
 
-      {baseline?.y !== null && baseline?.y !== undefined && current.y !== null && deltaLabel && (
-        // Once checked, the right answer's label takes the change label's place; the readouts still say it.
-        <DeltaMark from={baseline.y} label={expected ? null : deltaLabel} to={current.y} x={x} />
-      )}
+      <FormulaMarks
+        baseline={baseline}
+        compare={compare}
+        current={current}
+        deltaLabel={deltaLabel}
+        expected={expected}
+        x={x}
+      />
 
       {baseline?.y !== null && baseline?.y !== undefined && (
         <ActivityPlotDot
@@ -229,10 +271,9 @@ export function ActivityFormulaChart({
       )}
 
       {expected && (
-        <ExpectedMark
-          baseline={baseline}
-          label={expected.label}
-          line={current.points}
+        <ActivityPlotDot
+          className="fill-success-text"
+          radius={EXPECTED_RADIUS}
           x={expected.x}
           y={expected.y}
         />

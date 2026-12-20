@@ -1206,11 +1206,6 @@ msgctxt "9uS9GA"
 msgid "{input}. {output}: {value}"
 msgstr "{input}. {output} : {value}"
 
-#: src/activities/formula-model/formula-model-activity.tsx
-msgctxt "erkNmC"
-msgid "{output} at {input}: {value}"
-msgstr "{output} pour {input} : {value}"
-
 #: src/activities/formula-model/formula-model-description.tsx
 msgctxt "6IiaDB"
 msgid "What ifs switched on: {events}."
