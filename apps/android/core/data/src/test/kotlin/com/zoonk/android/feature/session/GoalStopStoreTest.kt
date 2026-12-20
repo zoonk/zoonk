@@ -78,6 +78,25 @@ class GoalStopStoreTest {
             assertEquals(listOf(null, true), api.starts.map { it.second.afterWriting })
         }
 
+    /** As on main: a run that wrote too little leaves nothing to start with, so the same press asks for another. */
+    @Test
+    fun aRunThatWroteTooLittleAsksForAnotherOnTheSamePress() =
+        test { stops ->
+            api.start = {
+                if (api.starts
+                        .last()
+                        .second.afterWriting == true
+                ) {
+                    throw ApiException(ApiError.Unavailable, "QUESTIONS_NEEDED", 409)
+                }
+                throw StopWritingAnswer(GoalStopWriting("run-2", GoalStopWriting.Kind.QUESTIONS, GoalStopWriting.Status.PREPARING))
+            }
+
+            val waiting = AppRoute.Session(TODAY_GOAL.toString(), lesson.key, writing = "questions", generationId = "run-2")
+            assertEquals(MutationResult.Done(StopStart.Open(waiting)), stops.start(lesson, afterWriting = true))
+            assertEquals(listOf(true, null), api.starts.map { it.second.afterWriting })
+        }
+
     @Test
     fun aRefusedLessonOpensUpNextWithWhyUntilAStartGoesThrough() =
         test { stops ->

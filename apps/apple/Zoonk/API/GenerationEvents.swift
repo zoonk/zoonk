@@ -68,7 +68,13 @@ private enum GenerationStatus: Sendable {
 }
 
 /// The run reported an error, or reads failed or cancelled.
-struct GenerationStopped: Error {}
+struct GenerationStopped: Error {
+  /// A run that stopped, or one the API can't find, won't come back by reconnecting: its way on is
+  /// starting it again.
+  static func endsRun(_ error: any Error) -> Bool {
+    error is GenerationStopped || error as? APIError == .notFound
+  }
+}
 
 /// A request whose content isn't written yet answers with the run writing it (`ContentWriting`).
 enum Written<Value: Sendable>: Sendable {

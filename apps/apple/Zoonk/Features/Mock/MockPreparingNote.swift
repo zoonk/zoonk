@@ -12,14 +12,16 @@ struct MockPreparingNote: View {
   let read: () async -> MockWriting?
   /// The run says the paper is written: the screen reads itself again, which then offers Start.
   let written: () async -> Bool
-  var stopped: (() -> Void)?
+  /// Up next's, which waits here as main's does: how the run ended, and lost updates offer
+  /// Reconnect. Without it, the note says to come back.
+  var ended: ((StopRunEnd) -> Void)?
 
   @State private var isIdle = false
   @State private var namespace: String?
 
   var body: some View {
     if isIdle {
-      ComeBackWords(title: title).onAppear { stopped?() }
+      ComeBackWords(title: title).onAppear { ended?(.written) }
     } else {
       GenerationFollower(
         generationID: nil, kind: .mockPaper, namespace: namespace,
@@ -43,9 +45,11 @@ struct MockPreparingNote: View {
                 surface: surface, contentKind: "mockPaper",
                 isActive: run.id != nil && !run.wait.isDone && !run.ended,
                 goalID: goalID)
+          } else if ended != nil, run.failure == .connection {
+            GenerationFailureNotice(failure: .connection, act: run.retry)
           } else {
             ComeBackWords(title: title)
-              .onAppear { if run.isStopped { stopped?() } }
+              .onAppear { if run.isStopped { ended?(.stopped) } }
           }
         }
       )

@@ -16,6 +16,7 @@ import com.zoonk.android.data.LessonReadinessFollower
 import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
+import com.zoonk.android.data.isStopped
 import com.zoonk.android.feature.mock.MockPaperWait
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.GoalStopWriting
@@ -110,11 +111,16 @@ class UpNextViewModel(
     var writtenWhileWaiting by mutableStateOf<String?>(null)
         private set
 
-    /** The run writing the shown stop's questions or paper; null once it ended, written or not: Start then takes what there is. */
+    /** The run writing the shown stop's questions or paper, until it ends; its lost updates keep it, since it may still be writing. */
     var stopRun by mutableStateOf<StateFlow<GenerationRun>?>(null)
+        private set
+
+    /** How that run ended: Start then takes what there is, and after a stop it's Try again, as on main. */
+    var stopEnd by mutableStateOf<StopEnd?>(null)
         private set
     var followedStop by mutableStateOf(false)
         private set
+    private var reconnect: (() -> Unit)? = null
 
     private val moveFailure = visit.outcome<Unit>()
     val moveFailed get() = moveFailure.value != null
@@ -221,24 +227,42 @@ class UpNextViewModel(
             if (wait == StopWait.Mock) {
                 val paper = mockPaper(viewModelScope, goalId)
                 paper.start()
+                reconnect = paper::retry
                 paper.run to paper.idle
             } else {
                 if (generationId == null) return
                 val stopFollower = GenerationFollower(wait.kind, viewModelScope, source)
                 stopFollower.follow(generationId)
+                reconnect = stopFollower::retry
                 stopFollower.run to MutableStateFlow(false)
             }
         stopRun = followed.first
         viewModelScope.launch {
-            combine(followed.first, followed.second) { run, idle -> idle || run.status in ENDED }
-                .collect { ended -> if (ended) stopRun = null }
+            combine(followed.first, followed.second, ::endOf).collect { end ->
+                stopEnd = end
+                if (end != null) stopRun = null
+            }
         }
     }
 
-    private companion object {
-        val ENDED = setOf(GenerationRun.Status.Ready, GenerationRun.Status.Failed)
+    /** Follows the stop's run again after its updates were lost. */
+    fun reconnectStop() {
+        reconnect?.invoke()
     }
 }
+
+/** How the run writing a stop that isn't a lesson ended; `Written` also once nothing is writing it anymore. */
+enum class StopEnd { Written, Stopped }
+
+private fun endOf(
+    run: GenerationRun,
+    idle: Boolean,
+): StopEnd? =
+    when {
+        idle || run.status == GenerationRun.Status.Ready -> StopEnd.Written
+        run.isStopped -> StopEnd.Stopped
+        else -> null
+    }
 
 private fun LessonReadiness.toState(lessonId: UUID) =
     LessonState(

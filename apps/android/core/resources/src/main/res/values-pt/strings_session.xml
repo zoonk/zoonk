@@ -22,6 +22,7 @@
   "session_next_lesson_ready": "aa2b76d34f9c61bd20fcebf1f72f4bcca88c0329f097f822979199ad5a3207d6",
   "session_next_review_now": "634b3567ef12a6b1be938baf19a60cea473d4b00ca1c87744c446c0b81d872b7",
   "session_next_start": "97f92d4ba845627b50c7151e63c3dac0dd9795510ccee99574971bb68c5972e0",
+  "session_next_stop_failed": "529f6f14519efd32f8c76bdadae86cf2d842f150ecde3f2dc6721498446e1831",
   "session_opening_slow": "b8cce8b3e48a2581e50e48730313e0269e43065e40bf5f5991f2365baa698a8a",
   "session_opening_very_slow": "c7ce81b552aafd0fadfa1935515882e391324bdc04432a83aeef7ba4eabbf8fb",
   "session_review_intro_forget": "18fb155704b39114e9e56aba0dd8b43eeb7c0feeb2dd2f62545d6371005fc4ed",
@@ -77,6 +78,7 @@
     <string name="session_next_start">Começar</string>
     <string name="session_next_continue">Continuar</string>
     <string name="session_next_lesson_failed">A gente não conseguiu preparar esta aula</string>
+    <string name="session_next_stop_failed">Não foi possível deixar tudo pronto</string>
     <string name="session_review_intro_title">Como funcionam as revisões</string>
     <string name="session_review_intro_forget_title">Pouco antes de você esquecer</string>
     <string name="session_review_intro_forget">Cada ideia que você estuda volta pouco antes de você começar a esquecer.</string>

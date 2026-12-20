@@ -8,6 +8,12 @@ struct LessonRead: Equatable {
   let setAside: Bool
 }
 
+/// How the run writing a stop that isn't a lesson ended; `written` also once nothing writes it anymore.
+enum StopRunEnd: Equatable {
+  case written
+  case stopped
+}
+
 /// Whether the stop Up next shows can start. Nothing known against it means it can: a start says
 /// itself when its content isn't written.
 enum StopReadiness: Equatable {
@@ -18,9 +24,10 @@ enum StopReadiness: Equatable {
   case setAside
   case refused(LessonRunRefusal)
 
-  /// `read` is the lesson's readiness, `writing` what the learner's start was told, and `runEnded`
-  /// that the run writing anything but a lesson ended, whatever it wrote.
-  init(stop: GoalStop, read: LessonRead?, writing: StopWriting?, runEnded: Bool) {
+  /// `read` is the lesson's readiness, `writing` what the learner's start was told, and `runEnd`
+  /// how the run writing anything but a lesson ended. As on main, Start then takes what there is,
+  /// and after a run that stopped it's Try again.
+  init(stop: GoalStop, read: LessonRead?, writing: StopWriting?, runEnd: StopRunEnd?) {
     switch writing {
     case .refused(let refusal):
       self = .refused(refusal)
@@ -35,7 +42,11 @@ enum StopReadiness: Equatable {
     let isAsked = writing?.isRunning == true
 
     guard stop.kind == .lesson else {
-      self = (isAsked && !runEnded) || stop.wait == .writing ? .writing : .ready
+      switch runEnd {
+      case .stopped: self = .failed
+      case .written: self = stop.wait == .writing ? .writing : .ready
+      case nil: self = isAsked || stop.wait == .writing ? .writing : .ready
+      }
       return
     }
 

@@ -44,6 +44,9 @@ class MockPaperWait(
 
     fun stop() = follower.stop()
 
+    /** Follows the run again after its updates were lost. */
+    fun retry() = follower.retry()
+
     private suspend fun readId(): String? {
         val writing = read()
         if (writing?.status == MockWriting.Status.NONE) {

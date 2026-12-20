@@ -11,6 +11,7 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.challenge.CHALLENGE_QUESTIONS_NEEDED
 import com.zoonk.android.feature.essay.LiveEssayApi
 import com.zoonk.android.feature.essay.startRoute
 import com.zoonk.android.feature.player.LessonWriting
@@ -218,6 +219,8 @@ class GoalStopStore(
                     StopStart.Open(refused(stop, e) ?: throw e)
                 }
             }
+        // A run that wrote too little leaves nothing to start with, so the same press asks for another, as on main.
+        if (afterWriting && (result as? MutationResult.Failed)?.code == CHALLENGE_QUESTIONS_NEEDED) return start(stop)
         ((result as? MutationResult.Done)?.value as? StopStart.Changed)?.let { show(stop.goalId, it.next) }
         return result
     }

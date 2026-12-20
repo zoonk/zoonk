@@ -32,6 +32,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.IOException
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
@@ -179,9 +180,19 @@ class UpNextTest {
         )
     }
 
-    /** The run's end, written or not, hands the same start back with what there is. */
+    private val reviewLater =
+        studyNext("mid-block-review-later").let {
+            it.copy(
+                nextKey =
+                    it.block.stops
+                        .last()
+                        .key,
+            )
+        }
+
+    /** As on main: a run that stopped says so, and Try again starts with what there is, asking for more when that's too little. */
     @Test
-    fun questionsThatStopBeingWrittenStartWithWhatThereIs() {
+    fun questionsWhoseWritingStoppedSaySoAndTryAgainWithWhatThereIs() {
         val stopped = CompletableDeferred<Unit>()
         val harness =
             UpNextHarness(
@@ -196,23 +207,51 @@ class UpNextTest {
                             if (stopped.isCompleted) Generation.Status.FAILED else Generation.Status.RUNNING
                     },
             )
-        val next =
-            studyNext("mid-block-review-later").let {
-                it.copy(
-                    nextKey =
-                        it.block.stops
-                            .last()
-                            .key,
-                )
-            }
-        show(ShownStop(TODAY_GOAL, next, next.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
+        show(ShownStop(TODAY_GOAL, reviewLater, reviewLater.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
         rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
 
         stopped.complete(Unit)
         after(60_000)
+        rule.onNodeWithText(appString(R.string.session_next_stop_failed)).assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
+        rule.waitForIdle()
+
+        assertEquals(
+            true,
+            harness.api.starts
+                .single()
+                .second.afterWriting,
+        )
+    }
+
+    /** As on main: lost updates keep the wait, since the run may still be writing, and Reconnect follows it again. */
+    @Test
+    fun questionsWhoseUpdatesWereLostKeepTheWaitUntilReconnected() {
+        var connections = 0
+        val harness =
+            UpNextHarness(
+                generations =
+                    object : GenerationSource {
+                        override fun events(id: String) =
+                            flow {
+                                if (++connections == 1) throw IOException("offline")
+                                emit(GenerationEvent(status = "completed", step = "challengeQuestionsReady"))
+                            }
+
+                        override suspend fun status(id: String) = Generation.Status.RUNNING
+                    },
+            )
+        show(ShownStop(TODAY_GOAL, reviewLater, reviewLater.next!!, wait = StopWait.Questions, generationId = "run-1"), harness)
+
+        rule.onNodeWithText(appString(R.string.generation_connection_lost)).assertExists()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotEnabled()
+
+        rule.onNodeWithText(appString(R.string.generation_reconnect)).performClick()
+        rule.waitForIdle()
         rule.onNodeWithText(appString(R.string.session_next_start)).performClick()
         rule.waitForIdle()
 
+        assertEquals(2, connections)
         assertEquals(
             true,
             harness.api.starts
