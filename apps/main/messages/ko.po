@@ -7172,14 +7172,14 @@ msgid "A nudge at <em>your</em> time."
 msgstr "<em>원하는</em> 시간에 오는 알림."
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.1IJgYS"
-msgid "The time you pick"
-msgstr "원하는 시간"
-
-#: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.jUCIq5"
 msgid "On or off anytime"
 msgstr "언제든 켜고 끄기"
+
+#: src/components/marketing/pages/study-reminders.tsx
+msgctxt "marketing.1IJgYS"
+msgid "The time you pick"
+msgstr "원하는 시간"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.CHLOY0"
