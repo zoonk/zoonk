@@ -12,7 +12,7 @@ import { openVisibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { selectMistakesToPractice } from "../../mistakes/mistake-drills";
 import { getReplayMinutes } from "../../mistakes/mistake-practice-eligibility";
 import { type MistakeReplay, loadMistakeReplays } from "../../mistakes/mistake-replay";
-import { isSameMistakeQuestion } from "../../mistakes/mistake-replay-identity";
+import { getMistakeQuestionKey } from "../../mistakes/mistake-replay-identity";
 import { toMinutes } from "../../sessions/block-minutes";
 import { readBlockPayload, toBlockPayload } from "../../sessions/block-payload";
 import { QUESTION_CAP } from "../../sessions/question-cap";
@@ -122,10 +122,10 @@ function isSpoken({ replay }: Eligible): boolean {
 /**
  * The goal's own open mistakes the learner can fix today, oldest first: missed on its topics since it
  * began and before today, never answered in another goal, with the question they missed still there
- * to ask. A question asked twice counts once, a spoken one needs the allowance to grade it, and one
- * another run already holds is left to it.
+ * to ask. A spoken one needs the allowance to grade it, and one another run already holds is left to
+ * it.
  */
-export async function loadEligibleMistakes({
+async function loadAskableMistakes({
   client,
   facts,
   goal,
@@ -166,14 +166,28 @@ export async function loadEligibleMistakes({
   });
 
   const silent = playable.some((mistake) => isSpoken(mistake)) && !(await inputs.canSpeak());
-  const askable = silent ? playable.filter((mistake) => !isSpoken(mistake)) : playable;
+  return silent ? playable.filter((mistake) => !isSpoken(mistake)) : playable;
+}
 
-  return askable.filter(
-    (mistake, index) =>
-      !askable
-        .slice(0, index)
-        .some((other) => isSameMistakeQuestion({ answered: mistake.replay, saved: other.replay })),
-  );
+type AskableInput = Parameters<typeof loadAskableMistakes>[0];
+
+/** Whether the goal has a mistake to fix today. */
+export async function hasEligibleMistake(input: AskableInput): Promise<boolean> {
+  const askable = await loadAskableMistakes(input);
+  return askable.length > 0;
+}
+
+/** The goal's mistakes to fix today, with a question asked twice counted once. */
+export async function loadEligibleMistakes(input: AskableInput): Promise<Eligible[]> {
+  const askable = await loadAskableMistakes(input);
+  const seen = new Set<string>();
+
+  return askable.filter((mistake) => {
+    const key = getMistakeQuestionKey(mistake.replay);
+    const isNew = !seen.has(key);
+    seen.add(key);
+    return isNew;
+  });
 }
 
 /** Ten at most, one per topic first, with the questions on one passage asked one after another. */
@@ -298,9 +312,8 @@ export async function loadMistakesStop({
   }
 
   const inputs = await loadMistakesInputs({ goal, readPlan });
-  const eligible = await loadEligibleMistakes({ client, facts, goal, inputs });
 
-  return eligible.length > 0
+  return (await hasEligibleMistake({ client, facts, goal, inputs }))
     ? toMistakesStop({ answered: 0, block: null, key: getMistakesKey(stage) })
     : null;
 }
