@@ -11,26 +11,33 @@ import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { captureScreen } from "./capture-plates.mts";
 import { openScreen } from "./still-capture.mts";
 
-const PHONE = { lesson: 512, scale: 4, speaking: 428, width: 342 };
-const TABLET = { lesson: 512, scale: 3, speaking: 396, width: 660 };
-const WIDE = { lesson: 556, scale: 4, speaking: 420, width: 1080 };
-const PHONE_MAP_WIDTH = 402;
-const SCORE_WIDTH = 960;
 const LIGHTEST_INK = 200;
+const PHONE_WIDTH = 360;
+const TABLET_COLUMN = 600;
+const MEASURE_HEIGHT = 1400;
+const IPAD_TASK_WIDTH = 500;
+const IPAD_MAP_SHARE = 0.6;
+const MAP_SHARE = 0.95;
 
 const DEVICES = [
-  { height: 2622, id: "iphone", layout: PHONE, store: "apple", viewport: 402, width: 1206 },
-  { height: 2752, id: "ipad", layout: TABLET, store: "apple", viewport: 774, width: 2064 },
-  { height: 2560, id: "phone", layout: PHONE, store: "play", viewport: 450, width: 1440 },
-  { height: 2560, id: "tablet-7", layout: TABLET, store: "play", viewport: 720, width: 1440 },
-  { height: 1440, id: "tablet-10", layout: WIDE, store: "play", viewport: 1280, width: 2560 },
-  { height: 500, id: "feature", layout: null, store: "play", viewport: 1024, width: 1024 },
+  { height: 2622, id: "iphone", screen: PHONE_WIDTH, store: "apple", viewport: 402, width: 1206 },
+  { height: 2752, id: "ipad", screen: 704, store: "apple", viewport: 774, width: 2064 },
+  { height: 2560, id: "phone", screen: PHONE_WIDTH, store: "play", viewport: 450, width: 1440 },
+  {
+    height: 2560,
+    id: "tablet-7",
+    screen: TABLET_COLUMN,
+    store: "play",
+    viewport: 720,
+    width: 1440,
+  },
+  { height: 1440, id: "tablet-10", screen: 920, store: "play", viewport: 1280, width: 2560 },
+  { height: 500, id: "feature", screen: 0, store: "play", viewport: 1024, width: 1024 },
 ] as const;
 
 type Device = (typeof DEVICES)[number];
-type Layout = NonNullable<Device["layout"]>;
 type Frame = (typeof STORE_FRAMES)[number];
-type Job = { devices: Device[]; frame: Frame | null; locale: string; name: string };
+type Job = { device: Device; frame: Frame | null; locale: string; name: string };
 const PARALLEL = 4;
 
 const { values } = parseArgs({
@@ -59,86 +66,150 @@ const ids = ["feature", ...frames.flatMap(({ frame, number }) => [frame.id, numb
 const requested = z.array(z.enum(ids)).parse(values.frame ?? ids);
 
 function jobsFor(locale: string): Job[] {
-  return [PHONE, TABLET, WIDE, null].flatMap((layout): Job[] => {
-    const devices = DEVICES.filter(
-      (device) => device.layout === layout && selected.includes(device.id),
-    );
-
-    if (devices.length === 0) {
-      return [];
-    }
-
-    if (!layout) {
+  return DEVICES.filter(({ id }) => selected.includes(id)).flatMap((device): Job[] => {
+    if (device.id === "feature") {
       return requested.includes("feature")
-        ? [{ devices, frame: null, locale, name: "01-feature" }]
+        ? [{ device, frame: null, locale, name: "01-feature" }]
         : [];
     }
 
     return frames
       .filter(({ frame, number }) => requested.includes(frame.id) || requested.includes(number))
-      .map(({ frame, number }) => ({ devices, frame, locale, name: `${number}-${frame.id}` }));
+      .map(({ frame, number }) => ({ device, frame, locale, name: `${number}-${frame.id}` }));
   });
 }
 
-function through(frame: Frame, layout: Layout) {
-  if (frame.id === "mistakes" && layout === PHONE) {
-    return PLATES.examNotebook.laptop.through;
-  }
+type PlateSize = { height: number; width: number };
 
-  if (frame.id === "map") {
-    return layout === WIDE ? "[data-slot=detail-layout]" : "[data-slot=detail-hero]";
-  }
+function cropFor({ device, id, plate }: { device: Device; id: Frame["id"]; plate: PlateSize }) {
+  const wide = device.id === "tablet-10";
+  const tall = device.id === "iphone" || device.id === "tablet-7";
+
+  const libraryHeader =
+    device.id === "ipad" ? "[data-slot=mind-maps-tabs]" : "[data-slot=detail-hero]";
+
+  const end = {
+    exams: "[data-slot=step-card]",
+    lesson: "[data-slot=lesson-stage]",
+    map: wide || tall ? "[data-slot=detail-layout]" : libraryHeader,
+    mistakes: tall ? "[data-slot=mistake-entry]:nth-child(2)" : "[data-slot=mistake-entry]",
+    notes: "[data-slot=onboarding-column] ul",
+    plan: tall ? "[data-slot=today-set]" : "[data-slot=stop-row]:nth-child(4)",
+    speaking: "[data-slot=step-card]",
+    tutor: ":scope > div",
+  }[id];
+
+  const width =
+    wide && (id === "map" || id === "plan" || id === "exams") ? TABLET_COLUMN : device.screen;
+
+  const height = Math.floor((plate.height * width) / plate.width);
+
+  const stackedMap = id === "map" && !wide;
+  const mapWidth = device.id === "ipad" ? IPAD_MAP_SHARE : MAP_SHARE;
+  const minLibraryShare = 0.25;
+  const mapColumns = 18;
+  const limit = stackedMap ? Math.max(height * minLibraryShare, height - width * mapWidth) : height;
+  const max = width / (stackedMap ? mapColumns : 12);
+
+  const pinned = id === "lesson" || id === "speaking";
+
+  return { end, height, id, limit, max, pinned, width };
 }
 
-function screenWidth(frame: Frame, layout: Layout) {
-  if (frame.id === "map" && layout === PHONE) {
-    return PHONE_MAP_WIDTH;
+// Fit browser text to the plate, keeping the last row and the feedback whole.
+function fitProduct({ end, height, id, limit, max, pinned }: ReturnType<typeof cropFor>) {
+  const content = document.querySelector("[data-slot=demo-content]");
+
+  if (!content) {
+    throw new Error("Missing demo content");
   }
 
-  // The score's subject breakdown moves into a separate aside at 1024px.
-  return frame.id === "exams" && layout === WIDE ? SCORE_WIDTH : layout.width;
+  const first = id === "tutor" ? content.querySelector("[data-slot=learner-bubble]") : content;
+  const last = content.querySelector(end);
+  const bar = id === "map" ? null : content.querySelector("[data-slot=bottom-bar]");
+
+  const title = content.querySelector(
+    id === "map" ? "[data-slot=detail-title]" : "[data-slot=step-title-number]",
+  );
+
+  const line = document.createRange();
+
+  if (title) {
+    line.selectNodeContents(title);
+  }
+
+  if (!first || !last) {
+    throw new Error(`Missing ${id} content at ${location.pathname}`);
+  }
+
+  const root = document.documentElement;
+  const quarter = 0.25;
+  const inset = id === "notes" ? 2 : quarter;
+
+  for (let size = max; size >= 10; size -= quarter) {
+    root.style.fontSize = `${size}px`;
+    const top = first.getBoundingClientRect().top;
+    const bottom = last.getBoundingClientRect().bottom;
+    const barHeight = bar?.getBoundingClientRect().height ?? 0;
+    const cut = Math.ceil(bottom - top + barHeight + size * inset);
+
+    if (cut <= limit && root.scrollWidth <= innerWidth && line.getClientRects().length <= 1) {
+      last
+        .querySelector("[data-slot=mind-maps-tabs] [aria-current=page]")
+        ?.scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" });
+
+      const row = last.matches("[data-slot=stop-row], [data-slot=mistake-entry]");
+      const edge = row ? Math.floor(bottom - top) - 1 : cut;
+      return { height: pinned ? height : edge, y: Math.round(top) };
+    }
+  }
+
+  throw new Error(`Cannot fit ${id} in ${height}px at ${location.pathname}`);
 }
 
-async function productPicture({
-  browser,
-  frame,
-  layout,
-  locale,
-}: {
+type ProductCapture = {
   browser: Browser;
+  device: Device;
   frame: Frame;
-  layout: Layout;
   locale: string;
-}) {
-  const { screen } = PLATES[frame.plate];
-  const { scale } = layout;
-  const width = screenWidth(frame, layout);
+  plate: PlateSize;
+};
 
-  const options = {
+async function productPicture({ browser, device, frame, locale, plate }: ProductCapture) {
+  const screen = frame.id === "tutor" ? "store-tutor" : PLATES[frame.plate].screen;
+  const bounds = cropFor({ device, id: frame.id, plate });
+  const { width, height } = bounds;
+
+  const { context, page } = await openScreen({
     base,
     browser,
     locale,
-    scale,
+    scale: Math.ceil(((device.width / device.viewport) * plate.width) / width),
     screen,
     size: { width },
-    theme: "light" as const,
-  };
+    theme: "light",
+  });
 
-  if (frame.id === "lesson" || frame.id === "speaking") {
-    const { context, page } = await openScreen(options);
-    await page.setViewportSize({ height: layout[frame.id], width });
+  // Keep the sticky composer below both answers, including on the tallest tablet.
+  await page.setViewportSize({ height: Math.max(MEASURE_HEIGHT, height * 2), width });
 
-    if (frame.id === "lesson") {
-      await page.getByRole("radio").first().click();
-    }
-
-    const picture = await page.screenshot({ animations: "disabled" });
-    await context.close();
-    return picture;
+  if (frame.id === "lesson") {
+    await page.locator("[data-slot=verdict-bar]").waitFor();
   }
 
-  const { image } = await captureScreen({ ...options, through: through(frame, layout) });
-  return image;
+  if (frame.id === "tutor") {
+    await page.locator("[data-slot=learner-bubble]").nth(1).waitFor();
+  }
+
+  const crop = await page.evaluate(fitProduct, bounds);
+
+  if (bounds.pinned) {
+    await page.setViewportSize({ height, width });
+  }
+
+  const picture = await page.screenshot({ animations: "disabled", clip: { ...crop, width, x: 0 } });
+  await context.close();
+  return picture;
 }
 
 function fitTitle(title: HTMLElement, id: string) {
@@ -168,74 +239,84 @@ function fitTitle(title: HTMLElement, id: string) {
   throw new Error(`Caption overflow: ${title.textContent}`);
 }
 
-async function fitScene(scene: HTMLElement, url: string) {
-  const plate = scene.querySelector<HTMLElement>(".st-plate");
+async function putPicture(plate: HTMLElement, url: string) {
+  const scene = plate.parentElement;
 
-  if (!plate) {
-    throw new Error("Missing plate");
+  if (!scene) {
+    throw new Error("Missing scene");
   }
 
   const image = new Image();
   image.src = url;
   await image.decode();
   plate.replaceChildren(image);
-
   const map = scene.querySelector<HTMLImageElement>(".st-map img");
 
   if (map) {
     map.loading = "eager";
     await map.decode();
-
-    scene.style.setProperty(
-      "--map-width",
-      `${Number(map.getAttribute("width")) / devicePixelRatio}px`,
-    );
-  }
-
-  const available = scene.clientHeight;
-
-  const maxHeight =
-    plate.clientHeight - 2 * Number(getComputedStyle(plate).paddingTop.replace("px", ""));
-
-  if (image.clientHeight > maxHeight) {
-    const width = (maxHeight * image.naturalWidth) / image.naturalHeight;
-    plate.style.width = `${width + plate.offsetWidth - image.clientWidth}px`;
-    plate.style.alignSelf = "center";
+    map.style.maxWidth = `${Number(map.getAttribute("width")) / devicePixelRatio}px`;
   }
 
   if (Math.round(image.getBoundingClientRect().width * devicePixelRatio) > image.naturalWidth) {
     throw new Error("Screen would be upscaled");
   }
 
-  if (scene.scrollHeight > available + 1 || scene.getBoundingClientRect().bottom > innerHeight) {
-    throw new Error(`Screen would be cut off: ${scene.scrollHeight} / ${available}`);
+  if (image.clientHeight > plate.clientHeight + 1 || scene.scrollHeight > scene.clientHeight + 1) {
+    throw new Error("Product would be cut off");
   }
 }
 
-async function compose(page: Page, job: Job, device: Device, picture: Buffer | null) {
-  const id = job.frame?.id ?? "feature";
+async function compose(browser: Browser, page: Page, { device, frame, locale }: Job) {
+  const id = frame?.id ?? "feature";
   const tablet = device.id === "tablet-7" || device.id === "tablet-10";
-  const frame = page.locator(`[data-frame="${id}"]`);
+  const section = page.locator(`[data-frame="${id}"]`);
 
-  await frame.evaluate(async (element, hideTitle) => {
+  await section.evaluate(async (element, hideTitle) => {
     element.toggleAttribute("data-tablet", hideTitle);
     element.toggleAttribute("data-selected", true);
     await document.fonts.ready;
   }, tablet);
 
   if (!tablet) {
-    await frame.locator(".st-display").evaluate(fitTitle, id);
+    await section.locator(".st-display").evaluate(fitTitle, id);
   }
 
-  if (picture) {
-    await frame
-      .locator(".st-scene")
-      .evaluate(fitScene, `data:image/png;base64,${picture.toString("base64")}`);
+  if (frame) {
+    const scene = section.locator(".st-scene");
+
+    if (frame.id === "exams") {
+      const { image } = await captureScreen({
+        base,
+        browser,
+        locale,
+        part: device.id === "phone" || device.id === "ipad" ? "[data-slot=today-set]" : undefined,
+        scale: 5,
+        screen: PLATES.mockPlan.screen,
+        size: { width: device.id === "ipad" ? IPAD_TASK_WIDTH : PHONE_WIDTH },
+        theme: "light",
+      });
+
+      await scene
+        .locator(".st-store-task")
+        .evaluate(putPicture, `data:image/png;base64,${image.toString("base64")}`);
+    }
+
+    const target = scene.locator(".st-plate:not(.st-store-task)");
+
+    const plate = await target.evaluate((node) => {
+      node.replaceChildren();
+      const { top, width } = node.getBoundingClientRect();
+      return { height: innerHeight - top, width };
+    });
+
+    const picture = await productPicture({ browser, device, frame, locale, plate });
+    await target.evaluate(putPicture, `data:image/png;base64,${picture.toString("base64")}`);
   }
 }
 
-async function render(browser: Browser, job: Job, device: Device, picture: Buffer | null) {
-  const { locale, name } = job;
+async function capture(browser: Browser, job: Job) {
+  const { device, locale, name } = job;
   const { height, width, viewport, store } = device;
   const scale = width / viewport;
   const folder = join(out, store, locale, device.id);
@@ -256,7 +337,7 @@ async function render(browser: Browser, job: Job, device: Device, picture: Buffe
     mkdir(folder, { recursive: true }),
   ]);
 
-  await compose(page, job, device, picture);
+  await compose(browser, page, job);
 
   const composed = sharp(await page.screenshot());
   const { channels } = await composed.stats();
@@ -274,13 +355,6 @@ async function render(browser: Browser, job: Job, device: Device, picture: Buffe
   }
 
   console.log(file);
-}
-
-async function capture(browser: Browser, job: Job) {
-  const { devices, frame, locale } = job;
-  const layout = devices[0]?.layout;
-  const picture = frame && layout ? await productPicture({ browser, frame, layout, locale }) : null;
-  await Promise.all(devices.map((device) => render(browser, job, device, picture)));
 }
 
 const jobs = locales.flatMap((locale) => jobsFor(locale));

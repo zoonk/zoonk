@@ -93,7 +93,13 @@ export default async function Store() {
                 <Stem />
               </>
             )}
-            <Plate alt="" name={plate} />
+            {id === "exams" && (
+              <>
+                <Plate alt="" className="st-store-task" name="mockPlan" />
+                <Stem />
+              </>
+            )}
+            <Plate alt="" eager={id === "plan"} name={plate} />
             {id === "map" && (
               <>
                 <Stem center />

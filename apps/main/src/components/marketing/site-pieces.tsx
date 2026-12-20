@@ -36,7 +36,9 @@ function stillProps(alt: string, still: StillFile) {
  * and a phone, in the visitor's language, dark on a dark device. No product code ships with it. `alt`
  * says in one sentence what the screen shows.
  */
-async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
+type StillPictureProps = { alt: string; eager?: boolean; name: PlateName };
+
+async function StillPicture({ alt, eager, name }: StillPictureProps) {
   const plate = PLATES[name];
   const locale = await getAppLocale();
   const screen = plate.screen;
@@ -68,7 +70,12 @@ async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
           width={props.width}
         />
       ))}
-      <img {...stillProps(alt, laptop.light)} alt={alt} />
+      <img
+        {...stillProps(alt, laptop.light)}
+        alt={alt}
+        fetchPriority={eager ? "high" : undefined}
+        loading={eager ? "eager" : "lazy"}
+      />
     </picture>
   );
 }
@@ -78,16 +85,12 @@ export function Plate({
   alt,
   center = false,
   className,
+  eager,
   name,
-}: {
-  alt: string;
-  center?: boolean;
-  className?: string;
-  name: PlateName;
-}) {
+}: StillPictureProps & { center?: boolean; className?: string }) {
   return (
     <div className={cn("st-plate", className)} data-center={center || undefined}>
-      <StillPicture alt={alt} name={name} />
+      <StillPicture alt={alt} eager={eager} name={name} />
     </div>
   );
 }

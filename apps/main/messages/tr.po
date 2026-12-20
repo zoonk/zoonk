@@ -4724,7 +4724,7 @@ msgstr "Selam! Çalıştığın konuyla ilgili bana istediğini sor."
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.3VfIJ7"
 msgid "Sure. A class has {start} students and {added} more join. The change is {added}, and it started at {start}: {added} ÷ {start} = {share}. The class grew **{percent}**."
-msgstr "Tabii. Sınıfta {start} öğrenci var ve {added} öğrenci daha katılıyor. Artış {added}, başlangıç sayısıysa {start}: {added} ÷ {start} = {share}. Sınıf **%{percent}** büyüdü."
+msgstr "Tabii. Sınıfta {start} öğrenci var ve {added} öğrenci daha katılıyor. Artış {added}, başlangıç sayısıysa {start}: {added} ÷ {start} = {share}. Sınıf **{percent}** büyüdü."
 
 #. An example question a learner asks the study buddy, on a public page.
 #: src/components/demo/demo-tutor-story.ts
