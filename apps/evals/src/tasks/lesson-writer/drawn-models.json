@@ -330,5 +330,105 @@
         "title": "Estrelas e o Sol"
       }
     }
+  },
+  {
+    "id": "pt-model-piano-landmarks",
+    "expectations": "The piano plays C, E, D in order. The bridge, prompt and hints must fit the actual octave even though the plan asks for an unlabeled keyboard. There is one pair of black keys, on the left, a group of three on the right and a printed C on the first white key. No search for a pair in the middle or for another octave. Teach positions relative to the black keys so they transfer to a real piano.",
+    "input": {
+      "courseTitle": "Teoria musical",
+      "chapterTitle": "Notas musicais no teclado",
+      "language": "pt",
+      "level": "beginner",
+      "spec": {
+        "canDo": "Localizar e tocar dó, ré e mi no teclado.",
+        "title": "Notas dó, ré e mi no piano",
+        "skills": [
+          {
+            "hard": true,
+            "name": "Localizar e tocar dó, ré e mi",
+            "topic": "Dó, ré e mi",
+            "example": "Localizar dó antes de duas teclas pretas e tocar dó–mi–ré.",
+            "useCase": "Começar a tocar pequenas sequências no piano ou em um teclado virtual.",
+            "description": "Usar o grupo de duas teclas pretas para encontrar dó, ré e mi e tocar esses sons na ordem pedida."
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Murilo tenta repetir três sons no piano, mas perde a tecla por onde começou. Como encontrar o começo de novo sem testar tecla por tecla?",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "As teclas pretas servem de referência: dó é a tecla branca imediatamente à esquerda de um grupo de duas pretas. Mostrar essa posição em um trecho que também contenha um grupo de três.",
+            "skills": [0],
+            "visual": "Teclado visto de cima, com sete teclas brancas completas, um grupo de duas teclas pretas e um grupo de três; somente a branca imediatamente à esquerda do grupo de duas tem o rótulo dó.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "guess",
+            "brief": "Perguntar: “Para continuar a sequência a partir de dó, quais teclas você acha que Murilo vai usar?” Opções: “As duas brancas seguintes” (correta) e “A preta vizinha e a branca seguinte” (tentadora por seguir todas as teclas em ordem); revelar a resposta ao escolher.",
+            "skills": [0],
+            "visual": "Teclado visto de cima, com sete teclas brancas completas, um grupo de duas teclas pretas e um grupo de três; somente a branca imediatamente à esquerda do grupo de duas tem o rótulo dó.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Ré é a próxima tecla branca à direita de dó: ela fica entre as duas pretas. A preta vizinha também produz som, mas não é o próximo som desta sequência.",
+            "skills": [0],
+            "visual": "Teclado visto de cima, com sete teclas brancas completas e grupos de duas e três pretas; dó está rotulado antes do grupo de duas, e ré está rotulado na branca entre essas duas pretas.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Mi é a próxima branca à direita de ré, logo depois do grupo de duas pretas. Mostrar apenas o piano com dó, ré e mi identificados em português, tocar C4–D4–E4 e permitir explorar o som dessas teclas.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "keyboardFretboard"
+          },
+          {
+            "kind": "check",
+            "brief": "Mostrar uma marca na branca entre duas pretas e perguntar qual nome corresponde àquela tecla: ré (correta), dó ou mi. Incluir mi como erro tentador de quem avança uma branca a mais.",
+            "skills": [0],
+            "visual": "Trecho de teclado visto de cima, com sete teclas brancas e grupos de duas e três pretas, sem nomes; um ponto marca apenas a tecla branca entre as duas pretas.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "workedExample",
+            "brief": "Demonstrar como tocar dó–ré–mi, revelando um passo por vez: encontrar o par de pretas e tocar a branca anterior; tocar a branca seguinte; tocar mais uma branca à direita. Cada passo destaca somente a tecla correspondente.",
+            "skills": [0],
+            "visual": "Trecho de teclado visto de cima, com sete teclas brancas e grupos de duas e três pretas; as três brancas ao redor do grupo de duas têm os rótulos dó, ré e mi, com destaque móvel em uma tecla por vez.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Você vai experimentar uma pequena frase no piano: tocar dó–mi–ré, uma tecla por vez, em um teclado sem nomes e sem teclas previamente pressionadas. Usar somente piano, target [C4, E4, D4], byEar false; o instrumento soa a cada toque e verifica as três teclas na ordem pedida.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "keyboardFretboard"
+          },
+          {
+            "kind": "check",
+            "brief": "Julgar: “Para tocar dó–ré–mi, posso usar a tecla preta vizinha de dó como segundo som.” Veredito: errado; incluir “certo” como resposta tentadora de quem conta todas as teclas, em vez de seguir pelas brancas.",
+            "skills": [0],
+            "visual": "Trecho de teclado visto de cima, com sete teclas brancas e grupos de duas e três pretas; somente dó está rotulado, e a tecla preta imediatamente à sua direita tem um ponto de interrogação.",
+            "visualKind": "picture",
+            "activityTemplate": null
+          }
+        ],
+        "description": "Encontrar dó, ré e mi pelas teclas pretas e tocar pequenas sequências com esses três sons.",
+        "estimatedMinutes": 3
+      }
+    }
   }
 ]
