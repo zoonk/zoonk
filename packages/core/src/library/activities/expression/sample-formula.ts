@@ -1,6 +1,6 @@
-import { evaluateExpression } from "@zoonk/core/library/activities/expression/evaluate-expression";
-import { parseExpression } from "@zoonk/core/library/activities/expression/parse-expression";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
+import { evaluateExpression } from "./evaluate-expression";
+import { parseExpression } from "./parse-expression";
 
 export type PlotPoint = { x: number; y: number };
 
@@ -31,10 +31,4 @@ export function sampleFormula({
   return Array.from({ length: count + 1 }, (_, index) => min + ((max - min) * index) / count)
     .map((x) => ({ result: evaluateExpression(parsed.expression, { ...fixed, [variable]: x }), x }))
     .flatMap(({ result, x }) => (result.ok ? [{ x, y: result.value }] : []));
-}
-
-export function linePath(points: readonly PlotPoint[]): string {
-  return points
-    .map((point, index) => `${index === 0 ? "M" : "L"}${point.x.toFixed(2)} ${point.y.toFixed(2)}`)
-    .join(" ");
 }

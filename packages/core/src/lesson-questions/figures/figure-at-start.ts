@@ -37,7 +37,8 @@ export function describeFigureAtStart(content: FigureContent, language: string):
       return `- ${label}: starts at ${selected.label}`;
     }
 
-    return `- ${label}: starts at ${withUnit(initial, unit)} (from ${withUnit(min, unit)} to ${withUnit(max, unit)})`;
+    const step = fields.shapes ? "" : `, step ${withUnit(variable.step, unit)}`;
+    return `- ${label}: starts at ${withUnit(initial, unit)} (from ${withUnit(min, unit)} to ${withUnit(max, unit)}${step})`;
   });
 
   const readouts = fields.outputs.map((output) => {
@@ -70,6 +71,11 @@ export function describeFigureAtStart(content: FigureContent, language: string):
     !fields.shapes && axis && output
       ? `Plot: ${output.label} = ${output.formula} across ${axis.name} (${axis.label})`
       : null,
+    ...(fields.shapes
+      ? []
+      : fields.outputs
+          .filter((item) => item !== output)
+          .map((item) => `Readout: ${item.label} = ${item.formula}`)),
     ...(marks.length > 0 ? ["Draws at the start (320 wide, 200 tall, y down):", ...marks] : []),
   ]
     .filter((line) => line !== null)

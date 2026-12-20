@@ -2,6 +2,7 @@ package com.zoonk.android.feature.activities.math
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -204,7 +205,12 @@ private fun FormulaModelBoard(
                 update(sliders, events + (name to if (events[name] == 1.0) 0.0 else 1.0))
             }
         }
-        if (readouts.isNotEmpty()) OutputReadouts(readouts)
+        if (readouts.isNotEmpty()) {
+            BoxWithConstraints {
+                val columns = if (readouts.size == 1 || (fields.shapes == null && maxWidth < 400.dp)) 1 else 2
+                OutputReadouts(readouts, columns)
+            }
+        }
         val left =
             if (shapes != null) {
                 ModelShapes(shapes.items, sliders + events)
@@ -480,8 +486,10 @@ private fun ModelEvents(
 }
 
 @Composable
-private fun OutputReadouts(readouts: List<Readout>) {
-    val columns = if (readouts.size > 1) 2 else 1
+private fun OutputReadouts(
+    readouts: List<Readout>,
+    columns: Int,
+) {
     Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         readouts.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {

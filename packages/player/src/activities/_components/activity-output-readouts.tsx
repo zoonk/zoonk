@@ -13,11 +13,22 @@ type Readout = {
   value: string;
 };
 
-export function ActivityOutputReadouts({ items }: { items: readonly Readout[] }) {
+export function ActivityOutputReadouts({
+  items,
+  plotted,
+}: {
+  items: readonly Readout[];
+  plotted: boolean;
+}) {
   return (
     <dl
       aria-hidden="true"
-      className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-x-4 gap-y-3"
+      className={cn(
+        "grid gap-x-4 gap-y-3",
+        plotted
+          ? "grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))]"
+          : "grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))]",
+      )}
       data-slot="activity-output-readouts"
     >
       {items.map((item) => (
