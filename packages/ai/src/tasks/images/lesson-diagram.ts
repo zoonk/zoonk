@@ -29,6 +29,7 @@ const schema = z.object({
       x: z.number(),
       y: z.number(),
       size: z.number(),
+      weight: z.enum(["bold", "regular"]),
       style: z.enum(["pill", "plain"]),
       align: z.enum(["center", "left"]),
       color: z.enum(["dark", "white"]),

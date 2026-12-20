@@ -11,7 +11,7 @@ type Box = { height: number; width: number; x: number; y: number };
 type PlacedLabel = DiagramLabel & { box: Box };
 
 const FONT = "Geist";
-const FONT_WEIGHT = 600;
+const FONT_WEIGHTS = { bold: 600, regular: 400 } as const;
 const COLORS = { dark: "#334155", white: "#ffffff" } as const;
 const PILL_BORDER = "#e2e8f0";
 const POINTER = "#64748b";
@@ -103,13 +103,21 @@ function assertSceneLabels({ labels, scene }: { labels: DiagramLabel[]; scene: I
 }
 
 /** The weight goes in the markup: in the font's name Pango measures another one than it draws. */
-async function measureWidth({ size, text }: { size: number; text: string }): Promise<number> {
+async function measureWidth({
+  size,
+  text,
+  weight,
+}: {
+  size: number;
+  text: string;
+  weight: DiagramLabel["weight"];
+}): Promise<number> {
   const { width } = await sharp({
     text: {
       dpi: 72,
       font: `${FONT} ${String(size)}`,
       rgba: true,
-      text: `<span font_weight="${String(FONT_WEIGHT)}">${escapeText(text)}</span>`,
+      text: `<span font_weight="${String(FONT_WEIGHTS[weight])}">${escapeText(text)}</span>`,
     },
   }).metadata();
 
@@ -129,7 +137,7 @@ async function placeLabel({
   const height = size * (1 + (lines.length - 1) * LINE_HEIGHT) + padding.y * 2;
 
   const textWidth = Math.max(
-    ...(await Promise.all(lines.map((text) => measureWidth({ size, text })))),
+    ...(await Promise.all(lines.map((text) => measureWidth({ size, text, weight: label.weight })))),
   );
 
   const width = Math.max(textWidth + padding.x * 2, label.style === "pill" ? height : 0);
@@ -208,7 +216,7 @@ function drawPointer({ pointTo, x, y }: PlacedLabel): string {
 }
 
 function drawLabel({ language, label }: { label: PlacedLabel; language: string }): string {
-  const { align, box, color, size, style, text, y } = label;
+  const { align, box, color, size, style, text, weight, y } = label;
   const padding = style === "pill" ? PILL_PADDING.x : 0;
   const x = align === "left" ? box.x + padding : label.x;
 
@@ -228,7 +236,7 @@ function drawLabel({ language, label }: { label: PlacedLabel; language: string }
     )
     .join("");
 
-  return `${pill}<text xml:lang="${language}" font-family="${FONT}" font-size="${String(size)}" font-weight="${String(FONT_WEIGHT)}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
+  return `${pill}<text xml:lang="${language}" font-family="${FONT}" font-size="${String(size)}" font-weight="${String(FONT_WEIGHTS[weight])}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
 }
 
 /**

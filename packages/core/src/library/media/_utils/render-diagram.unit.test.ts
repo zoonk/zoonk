@@ -14,6 +14,7 @@ function label(text: string, overrides?: Partial<Labels[number]>): Labels[number
     size: 52,
     style: "plain",
     text,
+    weight: "bold",
     x: 768,
     y: 200,
     ...overrides,
@@ -32,6 +33,19 @@ function render({ asked, labels, shapes }: { asked: string[]; labels: Labels; sh
       labels: asked.map((text) => ({ target: "beside its mark", text })),
     }),
   });
+}
+
+/** How much of the top band is ink, so a lighter weight of the same text reads as less. */
+async function inkShare(overrides: Partial<Labels[number]>): Promise<number> {
+  const text = "Walks tailored to your dog.";
+  const image = await render({ asked: [text], labels: [label(text, overrides)] });
+
+  const { channels } = await sharp(image)
+    .extract({ height: 360, left: 0, top: 0, width: 1536 })
+    .greyscale()
+    .stats();
+
+  return 1 - (channels[0]?.mean ?? 0) / 255;
 }
 
 /** A character no bundled font has is drawn as a box, always the same size. */
@@ -101,6 +115,15 @@ describe(renderDiagram, () => {
     },
   ])("refuses labels that $flaw", async ({ asked, flaw, labels }) => {
     await expect(render({ asked, labels })).rejects.toThrow(flaw);
+  });
+
+  it("sets a page's body text lighter than its headings, as the scene asks", async () => {
+    const [bold, regular] = await Promise.all([
+      inkShare({ weight: "bold" }),
+      inkShare({ weight: "regular" }),
+    ]);
+
+    expect(regular).toBeLessThan(bold * 0.85);
   });
 
   it("starts left-aligned lines at the same margin, whatever their length", async () => {

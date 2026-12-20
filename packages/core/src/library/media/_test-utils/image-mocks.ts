@@ -94,6 +94,7 @@ export function testDiagram(overrides?: Partial<LessonDiagram>): LessonDiagram {
         size: 52,
         style: "pill",
         text: "−3",
+        weight: "bold",
         x: 400,
         y: 640,
       },

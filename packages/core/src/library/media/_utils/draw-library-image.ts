@@ -1,6 +1,6 @@
 import "server-only";
-import { type ImageSceneParams, generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
-import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type ImageSceneParams } from "@zoonk/ai/tasks/images/image-scene";
+import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
@@ -9,6 +9,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { resolvePicture } from "../resolve-picture";
 import { drawImage } from "./draw-image";
 import { canStorePicture } from "./picture-store";
+import { planLibraryImageScene } from "./plan-library-image";
 import { saveImageAsset } from "./save-image-asset";
 
 export type ImageAnalytics = ImageSceneParams["analytics"];
@@ -28,54 +29,6 @@ export type LibraryImageRequest = {
 };
 
 export type LibraryPicture = { assetId: string; drawn: boolean };
-
-function numberLabels(parts: readonly string[]): ImageScene["labels"] {
-  return parts.map((part, index) => ({
-    target: `pointing at the ${part}`,
-    text: String(index + 1),
-  }));
-}
-
-export async function planLibraryImageScene({
-  alt,
-  analytics,
-  context,
-  findings,
-  language,
-  numberedParts,
-  request,
-  screenText,
-  textAllowed,
-}: Pick<
-  LibraryImageRequest,
-  | "alt"
-  | "analytics"
-  | "context"
-  | "language"
-  | "numberedParts"
-  | "request"
-  | "screenText"
-  | "textAllowed"
-> &
-  Pick<ImageSceneParams, "findings">) {
-  const parts = numberedParts ?? [];
-
-  const { data: planned } = await generateImageScene({
-    alt,
-    analytics,
-    context,
-    findings,
-    language,
-    request:
-      parts.length > 0
-        ? `${request}\nShow each of these parts clearly: ${parts.join("; ")}.`
-        : request,
-    screenText,
-    textAllowed: textAllowed && parts.length === 0,
-  });
-
-  return parts.length > 0 ? { ...planned, labels: numberLabels(parts) } : planned;
-}
 
 export async function prepareLibraryImage({
   alt,
