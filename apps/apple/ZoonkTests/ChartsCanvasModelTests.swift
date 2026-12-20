@@ -75,20 +75,34 @@ final class ChartsCanvasModelTests: XCTestCase {
     XCTAssertTrue(mirrored.hasPrefix(ActivityNumberFormat.format(unmirrored, unit: "m")))
   }
 
-  func testAWhatIfsBeforeLineIsWrittenAsTheReadingIs() throws {
-    let fields: FormulaModelFields = try decode(
-      """
-      {"events":[{"label":"Add a cell","name":"cell"}],
-       "outputs":[{"formula":"(6 + 3 * cell) / R","id":"current","label":"Current","unit":"A"}],
-       "variables":[{"initial":30,"label":"Total resistance","max":30,"min":6,"name":"R","step":2,"unit":"Ω"}]}
-      """)
-    let view = FormulaModelView(
-      fields: fields, axis: fields.variables[0], charted: fields.outputs[0], sliders: ["R": 18],
-      events: ["cell": 1])
-    let readout = try XCTUnwrap(view.readouts(places: 1).first)
+  func testAWhatIfUsesTheShownReadingsForTheBeforeLineAndChange() throws {
+    func view(_ resistance: Double, volts: Int = 1) throws -> FormulaModelView {
+      let fields: FormulaModelFields = try decode(
+        """
+        {"events":[{"label":"Add a cell","name":"cell"}],
+         "outputs":[{"formula":"(6 + \(volts) * cell) / R","id":"current","label":"Current","unit":"A"}],
+         "variables":[{"initial":30,"label":"Total resistance","max":30,"min":6,"name":"R","step":2,"unit":"Ω"}]}
+        """)
+      return FormulaModelView(
+        fields: fields, axis: fields.variables[0], charted: fields.outputs[0],
+        sliders: ["R": resistance], events: ["cell": 1], places: 1)
+    }
 
-    XCTAssertEqual(readout.value, ActivityNumberFormat.format(0.5, unit: "A"))
-    XCTAssertEqual(readout.note, "\(ActivityNumberFormat.format(0.3, unit: "A")) before")
+    let original = try view(18, volts: 3)
+    let first = try XCTUnwrap(original.readouts().first)
+    XCTAssertEqual(first.value, ActivityNumberFormat.format(0.5, unit: "A"))
+    XCTAssertEqual(first.note, "\(ActivityNumberFormat.format(0.3, unit: "A")) before")
+    XCTAssertEqual(original.delta?.amount, 0.2)
+
+    let changed = try view(12)
+    let readout = try XCTUnwrap(changed.readouts().first)
+    XCTAssertEqual(readout.value, ActivityNumberFormat.format(0.6, unit: "A"))
+    XCTAssertEqual(readout.note, "\(ActivityNumberFormat.format(0.5, unit: "A")) before")
+    XCTAssertEqual(changed.delta?.amount, 0.1)
+    XCTAssertEqual(changed.delta?.digits, 1)
+    let unchanged = try view(22)
+    XCTAssertNil(unchanged.delta)
+    XCTAssertNil(unchanged.readouts().first?.note)
   }
 
   func testPatternTableEndingsAndGrading() throws {

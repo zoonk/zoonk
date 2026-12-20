@@ -269,8 +269,6 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(checked.sliders, ["rate": 20], "The expected point sits on the curve")
   }
 
-  /// The target is a slider stop the check accepts: the reading is rounded to the answer's places
-  /// and compared with the tolerance, never a point between stops on the drawn curve.
   func testAPracticeTargetIsTheNearestStopTheCheckAccepts() throws {
     func target(
       _ formula: String, min: Double, max: Double, step: Double, learner: Double, answer: Double,

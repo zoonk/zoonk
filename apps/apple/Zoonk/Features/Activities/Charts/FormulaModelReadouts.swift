@@ -1,11 +1,7 @@
 import Foundation
 
 extension FormulaModelView {
-  func change(in domain: ClosedRange<Double>, showsAnswer: Bool) -> Change? {
-    change(in: domain, showsAnswer: showsAnswer, locale: .appLanguage)
-  }
-
-  func readouts(places: Int? = nil) -> [Readout] {
+  func readouts() -> [Readout] {
     let whatIf = readoutBaseline.flatMap { $0.kind == .whatIf ? $0 : nil }
 
     return fields.outputs.map { output in
@@ -17,7 +13,6 @@ extension FormulaModelView {
       let value = outputAt(output, now)
       let reading = value.map(format)
       let before = whatIf.flatMap { outputAt(output, $0.values) }.map(format)
-      // Compared as shown, so 0,24 A to 0,26 A at one decimal is no change.
       var note: String?
 
       if output.states == nil, let reading, let before, before != reading {

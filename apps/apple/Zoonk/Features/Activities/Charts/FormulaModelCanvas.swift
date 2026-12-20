@@ -20,7 +20,6 @@ struct FormulaModelCanvas: View {
       || fields.outputs.contains { $0.states != nil }
   }
 
-  /// A revealed solution sits where the check worked out its answer.
   private var solution: (sliders: [String: Double], events: [String: Double])? {
     guard context.answer?.kind == "revealed",
       case .numeric(_, _, _, _, _, let inputs, _) = context.check
@@ -90,13 +89,14 @@ struct FormulaModelCanvas: View {
   var body: some View {
     if let axis = fields.axis, let charted {
       let view = FormulaModelView(
-        fields: fields, axis: axis, charted: charted, sliders: sliders, events: events)
+        fields: fields, axis: axis, charted: charted, sliders: sliders, events: events,
+        places: context.roundedAnswer?.places)
       board(view)
     }
   }
 
   private func board(_ view: FormulaModelView) -> some View {
-    let readouts = view.readouts(places: context.roundedAnswer?.places)
+    let readouts = view.readouts()
       .filter { entry == nil || !$0.isPrimary }
 
     return ChartsCanvas {
@@ -221,7 +221,7 @@ struct FormulaModelCanvas: View {
     let current = view.curve(view.now)
     let expected = context.isPractice ? practiceTarget(view) : expectedPoint(view)
     let domain = view.yDomain
-    let change = view.change(in: domain, showsAnswer: expected != nil)
+    let height = ChartsPlot.height(width: chartWidth, compact: context.isPractice)
     let now = view.chartedNow
 
     return Chart {
@@ -273,10 +273,12 @@ struct FormulaModelCanvas: View {
         .lineStyle(guide)
       }
 
-      if let change {
+      if let delta = view.delta, let before = view.chartedBefore, let now,
+        abs(now - before) * height >= 12 * (domain.upperBound - domain.lowerBound)
+      {
         RuleMark(
-          x: .value(verbatim: "x", view.x), yStart: .value(verbatim: "y", change.before),
-          yEnd: .value(verbatim: "y", change.now)
+          x: .value(verbatim: "x", view.x), yStart: .value(verbatim: "y", before),
+          yEnd: .value(verbatim: "y", now)
         )
         .foregroundStyle(.vizHighlight)
         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
@@ -284,8 +286,8 @@ struct FormulaModelCanvas: View {
           position: view.x >= (view.axis.min + view.axis.max) / 2 ? .leading : .trailing,
           spacing: 8
         ) {
-          if let label = change.label {
-            Text(verbatim: label)
+          if expected == nil {
+            Text(verbatim: delta.label(unit: view.charted.unit, locale: .appLanguage))
               .typeStyle(.meta.weight(.semibold).monospacedDigit())
               .foregroundStyle(.vizHighlight)
           }
@@ -323,7 +325,7 @@ struct FormulaModelCanvas: View {
       }
     }
     .chartPlotStyle { plot in
-      plot.frame(height: ChartsPlot.height(width: chartWidth, compact: context.isPractice))
+      plot.frame(height: height)
     }
     .chartYScale(domain: domain)
     .chartsXAxis {
@@ -381,7 +383,6 @@ struct FormulaModelCanvas: View {
     return (target.x, target.y, label)
   }
 
-  /// The answer, or the target's reading, written with the digits the answer is written with.
   private func answerLabel(_ reading: Double? = nil) -> String? {
     guard case .numeric(_, let answer, let tolerance, let unit, _, _, _) = context.check else {
       return nil

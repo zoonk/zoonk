@@ -174,8 +174,6 @@ public enum LessonGrading {
     }
   }
 
-  /// Core's grade of a control's reading: rounded to the places the answer is written at, then
-  /// within the check's tolerance or the template's floor.
   public static func acceptsReading(
     _ reading: Double, expected: Double, tolerance: ActivityCheck.Tolerance,
     minTolerance: ActivityCheck.Tolerance?, places: Int?
