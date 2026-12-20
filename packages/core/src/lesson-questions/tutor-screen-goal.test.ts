@@ -2,9 +2,11 @@ import { randomUUID } from "node:crypto";
 import { GOAL_TUTOR_MODEL } from "@zoonk/ai/tasks/tutor/goal-tutor";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +17,7 @@ import {
 } from "../lesson-player/_test-utils/playable-lesson-setup";
 import { getPlayableLibraryLesson } from "../lesson-player/get-playable-library-lesson";
 import { startLibraryLesson } from "../lesson-player/start-library-lesson";
+import { saveLessonContent } from "../library/lessons/_utils/save-lesson-content";
 import { updateMemoryFromActivity } from "../memory/update-memory-from-activity";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
@@ -260,6 +263,100 @@ describe("the buddy on a screen inside a goal", () => {
     ).resolves.toMatchObject({ status: "undone" });
   });
 
+  it("prepares just the next lesson on Apply and counts its start only when opened", async () => {
+    const { decide, figureId, goalId, lessonId, userId } = await requestTable();
+    await finishTable(figureId);
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    const next = await playableLessonFixture({ steps: ["explanation", "check", "explanation"] });
+    const later = await playableLessonFixture();
+
+    await Promise.all(
+      [lessonId, next.lesson.id, later.lesson.id].map((id, position) =>
+        planItemFixture({ lessonId: id, planId: plan.id, position }),
+      ),
+    );
+
+    await Promise.all([decide("applied"), decide("applied")]);
+
+    const usage = () =>
+      prisma.usageRecord.findFirst({ where: { targetId: next.lesson.id, userId } });
+
+    await expect(usage()).resolves.toMatchObject({ countedAt: null, generated: true });
+
+    const claims = await prisma.tutorFigure.findMany({
+      orderBy: { step: { position: "asc" } },
+      where: { step: { lessonId: { in: [next.lesson.id, later.lesson.id] } } },
+    });
+
+    expect(claims.map((row) => row.stepId)).toStrictEqual(
+      next.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
+    );
+
+    await expect(
+      prisma.followUp.findFirst({ where: { key: claims[0]?.id, userId } }),
+    ).resolves.toMatchObject({ input: { figureIds: claims.map((row) => row.id) } });
+
+    await startLibraryLesson({ input: { goalId }, lessonId: next.lesson.id });
+
+    await expect(usage()).resolves.toMatchObject({ countedAt: NOW });
+  });
+
+  it("claims newly written screens only for the lesson the plan still names next", async () => {
+    const { decide, figureId, goalId, lessonId: current } = await requestTable();
+    await finishTable(figureId);
+    await decide("applied");
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    await planItemFixture({ lessonId: current, planId: plan.id, position: 0 });
+    await startLibraryLesson({ input: { goalId }, lessonId: current });
+    const workflowRunId = randomUUID();
+
+    const lessons = await Promise.all(
+      [1, 2].map(async (position) => {
+        const lesson = await libraryLessonFixture({
+          contentRunId: workflowRunId,
+          contentStatus: "running",
+        });
+
+        await planItemFixture({ lessonId: lesson.id, planId: plan.id, position });
+        return lesson.id;
+      }),
+    );
+
+    await Promise.all(
+      lessons.map((lessonId) =>
+        saveLessonContent({
+          language: "en",
+          lessonId,
+          planGoalId: goalId,
+          screens: [
+            {
+              content: { text: "Each pair has two socks." },
+              kind: "explanation",
+              mathItem: null,
+              provenance: {
+                generatedAt: NOW,
+                model: MODEL,
+                promptVersion: "test",
+                runId: randomUUID(),
+                sources: [],
+              },
+              skillId: null,
+            },
+          ],
+          summary: { ideas: [], shape: "hub" },
+          workflowRunId,
+        }),
+      ),
+    );
+
+    await expect(
+      prisma.tutorFigure.findMany({
+        select: { step: { select: { lessonId: true } } },
+        where: { step: { lessonId: { in: lessons } } },
+      }),
+    ).resolves.toStrictEqual([{ step: { lessonId: lessons[0] } }]);
+  });
+
   it("draws a shared lesson once for the goal and stops showing it after Undo", async () => {
     const { decide, figureId, goalId, userId } = await requestTable();
     await finishTable(figureId);
@@ -348,11 +445,17 @@ describe("the buddy on a screen inside a goal", () => {
   it("keeps the prepared lesson playable when the guest has used their generated lesson", async () => {
     const { decide, figureId, goalId, userId } = await requestTable();
     await finishTable(figureId);
-    await decide("applied");
     const { lesson } = await setupPlayableLesson();
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId } });
+    await planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 0 });
     await prisma.user.update({ data: { isAnonymous: true }, where: { id: userId } });
     await usageRecordsFixture({ count: 1, createdAt: NOW, generated: true, userId });
     mockGuestSession(userId);
+    await decide("applied");
+
+    await expect(
+      prisma.usageRecord.findFirst({ where: { targetId: lesson.id, userId } }),
+    ).resolves.toBeNull();
 
     await expect(
       startLibraryLesson({ input: { goalId }, lessonId: lesson.id }),

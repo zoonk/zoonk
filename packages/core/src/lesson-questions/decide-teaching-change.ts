@@ -1,10 +1,7 @@
 import "server-only";
-import { type TransactionClient } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../cache/tags";
-import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
-import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
@@ -20,20 +17,6 @@ import {
 type Outcome =
   | ({ status: "updated" } & TeachingChangeAnswerView)
   | { status: "notFound" | "unauthorized" | "conflict" | "drawing" };
-
-async function drawRemainingScreens(
-  tx: TransactionClient,
-  userId: string,
-  goalId: string,
-  lessonId: string,
-) {
-  const viewer = await getEntitlementViewerFor(userId, tx);
-
-  if (viewer) {
-    await lockUsageForViewer({ transaction: tx, userId });
-    await oweLessonFigures({ goalId, lessonId, tx, viewer });
-  }
-}
 
 export async function decideTeachingChange({
   changeId,
@@ -134,7 +117,7 @@ export async function decideTeachingChange({
         where: { id: changeId },
       });
 
-      await drawRemainingScreens(tx, userId, goalId, step.lessonId);
+      await oweLessonFigures({ goalId, lessonId: step.lessonId, tx, userId });
     } else {
       if (change.status !== "applied" || !sayingId) {
         return unchanged({ status: "conflict" as const });

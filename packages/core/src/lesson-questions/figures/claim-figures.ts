@@ -1,85 +1,191 @@
 import "server-only";
 import { type DrawnForm } from "@zoonk/ai/tasks/tutor/figure-forms";
 import { type TransactionClient } from "@zoonk/db";
-import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
+import {
+  type EntitlementViewer,
+  getEntitlementViewerFor,
+} from "../../entitlements/_utils/entitlement-viewer";
+import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { reserveLessonDrawings } from "../../entitlements/reserve-lesson-drawings";
+import { type FollowUp } from "../../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { findResumableRun } from "../../lesson-player/_utils/lesson-runs";
+import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { findPlanFirstLessonId } from "../../plans/_utils/plan-first-lesson";
 import { preferredForm } from "./applied-figures";
 
-/** A buddy preview is part of the admitted question. A lesson start reserves one batch. */
+type DrawingBatch = {
+  stepIds: string[];
+  start?: { lessonId: string; viewer: EntitlementViewer; preparing: boolean };
+};
+
+/** Lock in step order across learners, but reserve for the current lesson before the next one. */
 export async function claimFigures({
   form,
-  stepIds,
+  batches,
   tx,
   userId,
-  start,
 }: {
   form: DrawnForm;
-  stepIds: string[];
+  batches: DrawingBatch[];
   tx: TransactionClient;
   userId: string;
-  start?: { lessonId: string; viewer: EntitlementViewer };
 }) {
+  const stepIds = batches.flatMap((batch) => batch.stepIds);
+
   const claimed = await tx.tutorFigure.createManyAndReturn({
     data: stepIds.toSorted().map((stepId) => ({ form, stepId })),
-    select: { id: true },
+    select: { id: true, stepId: true },
     skipDuplicates: true,
   });
 
-  const [first] = claimed;
+  const byStep = new Map(claimed.map(({ id, stepId }) => [stepId, id]));
+  const followUps: FollowUp[] = [];
+  const refused: string[] = [];
 
-  if (!first) {
-    return;
+  for (const batch of batches) {
+    const [first, ...rest] = batch.stepIds.flatMap((stepId) => byStep.get(stepId) ?? []);
+
+    if (first) {
+      // oxlint-disable-next-line no-await-in-loop -- The next reservation must see the previous batch's spend.
+      if (!batch.start || (await reserveLessonDrawings({ ...batch.start, targetId: first, tx }))) {
+        followUps.push({ input: { figureIds: [first, ...rest] }, kind: "drawTutorFigure" });
+      } else {
+        refused.push(first, ...rest);
+      }
+    }
   }
 
-  if (start && !(await reserveLessonDrawings({ ...start, targetId: first.id, tx }))) {
-    await tx.tutorFigure.deleteMany({ where: { id: { in: claimed.map(({ id }) => id) } } });
-    return;
+  if (refused.length > 0) {
+    await tx.tutorFigure.deleteMany({ where: { id: { in: refused } } });
   }
 
-  await oweFollowUps({
-    db: tx,
-    followUps: claimed.map(({ id }) => ({ input: { figureId: id }, kind: "drawTutorFigure" })),
-    userId,
-  });
+  if (followUps.length === 0) {
+    return false;
+  }
+
+  await oweFollowUps({ db: tx, followUps, userId });
+  return true;
 }
+
+type Goal = { goalId: string; tx: TransactionClient; userId: string };
 
 export async function oweLessonFigures({
   goalId,
   lessonId,
   tx,
+  userId,
   viewer,
-}: {
-  goalId: string;
-  lessonId: string;
-  tx: TransactionClient;
-  viewer: EntitlementViewer;
-}) {
-  const { userId } = viewer;
+  publishedLessonId,
+}: Goal & { lessonId?: string; viewer?: EntitlementViewer; publishedLessonId?: string }) {
   const change = await preferredForm(tx, goalId, userId);
 
   if (!change) {
-    return;
+    return false;
+  }
+
+  const plan = { db: tx, goalId, userId };
+  let next = await findPlanFirstLessonId({ ...plan, currentLessonId: lessonId });
+
+  if (publishedLessonId && next && publishedLessonId !== next) {
+    const run = await findResumableRun(tx, {
+      askedRedoBlockId: null,
+      lessonId: next,
+      now: new Date(),
+      userId,
+    });
+
+    if (run?.goalId !== goalId) {
+      return false;
+    }
+
+    next = await findPlanFirstLessonId({ ...plan, currentLessonId: next });
+
+    if (publishedLessonId !== next) {
+      return false;
+    }
+  }
+
+  const lessonIds = [lessonId, next].filter((id) => typeof id === "string");
+
+  if (lessonIds.length === 0) {
+    return false;
   }
 
   const steps = await tx.step.findMany({
-    select: { id: true },
+    orderBy: { position: "asc" },
+    select: { id: true, lessonId: true },
     where: {
       ...CURRENT_STEPS,
       kind: "explanation",
-      lessonId,
+      lesson: libraryRowsVisibleTo(userId),
+      lessonId: { in: lessonIds },
       tutorFigures: { none: { form: change.form } },
     },
   });
 
-  if (steps.length > 0) {
-    await claimFigures({
-      form: change.form,
-      start: { lessonId, viewer },
-      stepIds: steps.map(({ id }) => id),
-      tx,
-      userId,
-    });
+  if (steps.length === 0) {
+    return false;
+  }
+
+  const owner = viewer ?? (await getEntitlementViewerFor(userId, tx));
+
+  if (!owner) {
+    return false;
+  }
+
+  if (!viewer) {
+    await lockUsageForViewer({ transaction: tx, userId });
+  }
+
+  return claimFigures({
+    batches: lessonIds.map((id) => ({
+      start: { lessonId: id, preparing: id !== lessonId, viewer: owner },
+      stepIds: steps.filter((step) => step.lessonId === id).map((step) => step.id),
+    })),
+    form: change.form,
+    tx,
+    userId,
+  });
+}
+
+/** The plan can ask before there are screens. A direct request must hold its own generation claim. */
+export async function owePublishedLessonFigures({
+  directGoalId,
+  lessonId,
+  planGoalId,
+  tx,
+}: {
+  directGoalId?: string;
+  lessonId: string;
+  planGoalId?: string;
+  tx: TransactionClient;
+}) {
+  const goalId = planGoalId ?? directGoalId;
+
+  if (!goalId) {
+    return;
+  }
+
+  const goal = await tx.goal.findUnique({
+    select: { userId: true },
+    where: {
+      id: goalId,
+      ...(!planGoalId && {
+        user: {
+          usageRecords: {
+            some: { generated: true, kind: "lessonStart", releasedAt: null, targetId: lessonId },
+          },
+        },
+      }),
+      plan: { items: { some: { lessonId, status: "todo" } } },
+      status: "active",
+      teachingChanges: { some: { status: "applied" } },
+    },
+  });
+
+  if (goal) {
+    await oweLessonFigures({ goalId, publishedLessonId: lessonId, tx, userId: goal.userId });
   }
 }

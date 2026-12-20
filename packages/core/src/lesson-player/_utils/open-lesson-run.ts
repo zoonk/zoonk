@@ -156,11 +156,10 @@ async function claimStart({
     return { refused: decision };
   }
 
-  if (goalId) {
-    await oweLessonFigures({ ...claim, goalId, tx });
-  }
+  const drawings =
+    goalId && (await oweLessonFigures({ ...claim, goalId, tx, userId: claim.viewer.userId }));
 
-  return { recorded };
+  return { recorded: recorded || Boolean(drawings) };
 }
 
 export async function reopenRunClock({

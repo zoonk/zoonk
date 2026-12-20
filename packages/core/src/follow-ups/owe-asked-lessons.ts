@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { oweLessonFigures } from "../lesson-questions/figures/claim-figures";
 import { getOutlineStaleBefore } from "../lookahead/_utils/lessons-asked";
 import { findPlanFirstLessonId } from "../plans/_utils/plan-first-lesson";
 import { type FollowUp } from "./follow-up-contract";
@@ -39,6 +40,8 @@ export async function oweAskedLessons({
   }
 
   const lessonsAskedAt = plan.lessonsAskedAt.getTime();
+
+  await oweLessonFigures({ goalId, tx: db, userId: plan.goal.userId });
 
   await oweFollowUps({
     db,

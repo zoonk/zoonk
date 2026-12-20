@@ -19,14 +19,12 @@ export function AppliedFiguresProvider({
   initial,
   pendingChangeId,
   read,
-  started,
   stepId,
 }: {
   children: ReactNode;
   initial?: AppliedFigure[];
   pendingChangeId?: string;
   read?: LessonPlayerAdapters["getLessonFigures"];
-  started: boolean;
   stepId?: string;
 }) {
   const [figures, setFigures] = useState(initial ?? []);
@@ -43,7 +41,7 @@ export function AppliedFiguresProvider({
   }
 
   useEffect(() => {
-    if (!stepId || !pending || !read || (!started && pending === pendingChangeId)) {
+    if (!pending || !read) {
       return;
     }
 
@@ -73,7 +71,8 @@ export function AppliedFiguresProvider({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [pending, pendingChangeId, read, started, stepId]);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Renew the polling window after a long pause on any screen.
+  }, [pending, read, stepId]);
 
   const update = useCallback(
     (idOfRequest: string, { change, figure }: TeachingChangeAnswerView) => {

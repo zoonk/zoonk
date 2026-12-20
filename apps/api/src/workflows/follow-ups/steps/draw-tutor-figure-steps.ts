@@ -15,12 +15,12 @@ async function checkTutorFigureStep(input: Parameters<typeof checkTutorFigure>[0
   return checkTutorFigure(input);
 }
 
-export async function finishTutorFigureStep(input: Parameters<typeof finishTutorFigure>[0]) {
+async function finishTutorFigureStep(input: Parameters<typeof finishTutorFigure>[0]) {
   "use step";
   await finishTutorFigure(input);
 }
 
-export async function checkedFigure(input: Parameters<typeof drawTutorFigureStep>[0]) {
+async function checkedFigure(input: Parameters<typeof drawTutorFigureStep>[0]) {
   const failed = { status: "failed" as const };
 
   const drawAndCheck = async (earlier?: Extract<FigureTry, { status: "invalid" }>) => {
@@ -39,4 +39,17 @@ export async function checkedFigure(input: Parameters<typeof drawTutorFigureStep
 
   const first = await drawAndCheck();
   return first.status === "invalid" ? drawAndCheck(first) : first;
+}
+
+/** Start independent calls together, but publish in reading order even when a later call wins. */
+export async function drawInOrder(figureIds: string[], userId: string) {
+  const drawings = figureIds.map((figureId) => ({
+    figureId,
+    result: checkedFigure({ figureId, userId }),
+  }));
+
+  for (const { figureId, result } of drawings) {
+    // oxlint-disable-next-line no-await-in-loop -- Publication follows screen order.
+    await finishTutorFigureStep({ figureId, result: await result });
+  }
 }

@@ -319,7 +319,6 @@ export function LessonPlayerProvider({
         <LessonPlayerServices
           lesson={lesson}
           adapters={adapters}
-          started={state.run.status === "started" || Boolean(place) || resume.length > 0}
           stepId={screen.step?.id}
           onPicturesLost={actions.skipSteps}
           steps={pictureSteps}

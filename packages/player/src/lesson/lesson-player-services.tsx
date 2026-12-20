@@ -12,7 +12,6 @@ export function LessonPlayerServices({
   children,
   lesson,
   adapters,
-  started,
   stepId,
   onPicturesLost,
   steps,
@@ -20,7 +19,6 @@ export function LessonPlayerServices({
 }: Omit<PicturesProps, "getLessonPictures"> & {
   lesson: PlayableLibraryLesson;
   adapters: LessonPlayerAdapters;
-  started: boolean;
   stepId?: string;
   tutor?: LessonTutorConfig;
 }) {
@@ -28,7 +26,6 @@ export function LessonPlayerServices({
     <AppliedFiguresProvider
       initial={lesson.appliedFigures}
       pendingChangeId={lesson.pendingChangeId}
-      started={started}
       stepId={stepId}
       read={adapters.getLessonFigures}
     >
