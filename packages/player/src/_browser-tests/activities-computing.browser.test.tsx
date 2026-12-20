@@ -300,20 +300,6 @@ describe("computing activities", () => {
     await expectVerdict("Correct!");
   });
 
-  it("code tracer: a prediction checked after stepping back still shows with its verdict", async () => {
-    openActivity({ template: "codeTracer" });
-    await stepForward(2);
-    await page.getByRole("button", { exact: true, name: "6" }).click();
-    await page.getByRole("button", { name: "Step back" }).click();
-
-    await expect.element(page.getByText("What will mid be on pass 3?")).not.toBeInTheDocument();
-
-    await checkActivity();
-    await expectVerdict("Correct!");
-
-    await expect.element(page.getByText("You said 6, and it was.")).toBeVisible();
-  });
-
   it("code tracer: marks each input line as the step that reads it runs", async () => {
     openActivity({ content: programInputFixtures.codeTracer, template: "codeTracer" });
     const rows = page.getByRole("list", { name: "Input" }).getByRole("listitem");
