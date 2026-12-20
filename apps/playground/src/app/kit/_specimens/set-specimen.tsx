@@ -20,6 +20,8 @@ const FIXTURE_BY_STATE: Readonly<Record<string, string>> = {
   call: "call-closes-the-unit",
   first: "first-block",
   mid: "mid-block-review-later",
+  mistakes: "mistakes-next",
+  mistakesActive: "mistakes-under-way",
   mock: "mock-next",
   returning: "returning-lesson",
   review: "review-next",
@@ -62,6 +64,15 @@ export function SetSpecimen({ state }: { state: string }) {
     <LearnProvider adapters={ADAPTERS}>
       <SpecimenPage>
         {next.stage && <TodayPathStage next={next} stage={next.stage} />}
+        {next.mistakes && (
+          <StopRows>
+            <StopRow
+              current={next.mistakes.key === next.nextKey ? "tile" : undefined}
+              open={{ start: succeed }}
+              stop={next.mistakes}
+            />
+          </StopRows>
+        )}
         {next.returning && <ReturningRow open={{ start: succeed }} stop={next.returning} />}
 
         <section className="flex flex-col gap-3">

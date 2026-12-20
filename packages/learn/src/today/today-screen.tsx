@@ -26,7 +26,7 @@ import { TodayNextWait } from "./today-next-wait";
 import { TodayNotice } from "./today-notice";
 import { TodayPathStage } from "./today-path-stage";
 import { TodayPractice } from "./today-practice";
-import { TodayDatedMock, TodaySet } from "./today-set";
+import { TodayOwnStop, TodaySet } from "./today-set";
 import { TodayStatusRows } from "./today-status-rows";
 import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
 
@@ -103,11 +103,14 @@ function TodayMain() {
   return (
     <section aria-label={t("Your next lessons")} className={TODAY_MAIN_CLASS}>
       <TodayHeading />
-      {datedMock && <TodayDatedMock className="mt-5" mock={datedMock} />}
+      {datedMock && <TodayOwnStop className="mt-5" stop={datedMock} />}
       {next.status !== "finished" && next.stage && next.stage.lessonsTotal > 0 && (
         <TodayPathStage className="mt-7" next={next} stage={next.stage} />
       )}
       {next.status === "study" && <TodaySet className="mt-7" next={next} />}
+      {next.status === "preparing" && next.mistakes && (
+        <TodayOwnStop className="mt-7" stop={next.mistakes} />
+      )}
       {next.status === "preparing" && !datedMock && <TodayNextWait className="mt-5" />}
     </section>
   );
