@@ -8,6 +8,7 @@ import { getActivityExpected } from "@zoonk/core/library/activities/activity-exp
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
 import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -202,6 +203,8 @@ export function ActivityStep({
   }, [loadExplain, phase]);
 
   const [canvasAsks, setCanvasAsks] = useState(false);
+  const [canvasAsked, setCanvasAsked] = useState(false);
+  const questionGuard = usePressGuard(canvasAsks ? "canvas" : "question");
   const [canvasHasKeys, setCanvasHasKeys] = useState(false);
   const [typedValue, setTypedValue] = useState<number>();
   const value = numericValue(answer);
@@ -231,6 +234,10 @@ export function ActivityStep({
   // The formula chart uses the submitted number to format its label, just like feedback.
   const canvasAnswer = content.template === "formulaModel" ? shownAnswer : answer;
 
+  if (canvasAsks && !canvasAsked) {
+    setCanvasAsked(true);
+  }
+
   function changeCanvasAnswer(next: ActivityStepProps["answer"]) {
     setTypedValue(undefined);
     onAnswerChange(next);
@@ -254,36 +261,39 @@ export function ActivityStep({
       {picture}
 
       <CanvasBoundary>
-        <ActivityBoard
-          arrives={arrives && phase === "checked"}
-          isLocked={isLocked}
-          setCanvasAsks={setCanvasAsks}
-          setCanvasHasKeys={setCanvasHasKeys}
-        >
-          <BrowserCanvas
-            answer={canvasAnswer}
-            content={content}
-            expected={expected}
-            labelId={labelId}
-            onAnswerChange={changeCanvasAnswer}
-            phase={phase}
-          />
-        </ActivityBoard>
-
-        {!canvasAsks && !answersOnCanvas && (
-          <QuestionKeys paused={canvasHasKeys}>
-            <ActivityCheckArea
-              isCorrect={isCorrect}
-              answer={answer}
-              className="pt-2"
+        {/* The step's question arrives where the canvas's last control was, so a second tap on it lands on nothing. */}
+        <div className="contents" {...(canvasAsked ? questionGuard : {})}>
+          <ActivityBoard
+            arrives={arrives && phase === "checked"}
+            isLocked={isLocked}
+            setCanvasAsks={setCanvasAsks}
+            setCanvasHasKeys={setCanvasHasKeys}
+          >
+            <BrowserCanvas
+              answer={canvasAnswer}
               content={content}
-              maximumFractionDigits={maximumFractionDigits}
-              onAnswerChange={changeFieldAnswer}
+              expected={expected}
+              labelId={labelId}
+              onAnswerChange={changeCanvasAnswer}
               phase={phase}
-              places={places}
             />
-          </QuestionKeys>
-        )}
+          </ActivityBoard>
+
+          {!canvasAsks && !answersOnCanvas && (
+            <QuestionKeys paused={canvasHasKeys}>
+              <ActivityCheckArea
+                isCorrect={isCorrect}
+                answer={answer}
+                className="pt-2"
+                content={content}
+                maximumFractionDigits={maximumFractionDigits}
+                onAnswerChange={changeFieldAnswer}
+                phase={phase}
+                places={places}
+              />
+            </QuestionKeys>
+          )}
+        </div>
       </CanvasBoundary>
       {arrives &&
         phase === "checked" &&

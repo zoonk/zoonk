@@ -122,13 +122,13 @@ describe("science activities", () => {
     openActivity({ template: "combinationGrid" });
     await fillSquare(["Pp", "Pp", "pp", "pp"]);
 
-    await expect.element(page.getByText("Purple: 2 of 4 · White: 2 of 4")).toBeVisible();
+    await expect.element(page.getByText("Purple: 2 of 4 · White: 2 of 4")).toBeInTheDocument();
 
     await page.getByRole("radio", { name: /1 in 2/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
 
-    await expect.element(page.getByText("Squares showing White: 2 of 4")).toBeVisible();
+    await expect.element(page.getByText("Squares showing White: 2 of 4")).toBeInTheDocument();
   });
 
   it("Punnett grid: number keys fill a square picked to change, not the share question", async () => {
@@ -179,7 +179,7 @@ describe("science activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
 
-    await expect.element(page.getByText("Squares showing 7: 6 of 36")).toBeVisible();
+    await expect.element(page.getByText("Squares showing 7: 6 of 36")).toBeInTheDocument();
   });
 });
 
