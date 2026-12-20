@@ -118,6 +118,8 @@ private struct WritingRing: View {
       }
       .padding(1.5)
       .frame(width: side, height: side)
+      // The tile's room, so the title under it stays put when the tile replaces the ring.
+      .frame(width: isShort ? 64 : 96, height: isShort ? 64 : 96)
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(name))
       .accessibilityValue(Text(share, format: .percent.precision(.fractionLength(0))))

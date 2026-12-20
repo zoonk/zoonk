@@ -4,6 +4,7 @@ import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { type LearnKind } from "../_components/kind-tile";
 import { type LessonNotWritten } from "../_components/lesson-not-written-notice";
 import { LessonSkeleton } from "../_components/lesson-skeleton";
@@ -14,7 +15,7 @@ import { QuestionSkeleton, TaskBody } from "../_components/task-layout";
 import { type FollowedRunProps } from "../generation/generation-follower";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { NextStopActionBar, useNextStopStart } from "./next-stop-bar";
-import { type StopWritingKind, type WaitParts } from "./next-stop-steps";
+import { type StopWritingKind, type StopWritingProgress } from "./next-stop-steps";
 import { NotWritten, Waiting } from "./next-stop-wait";
 import { LockedWords, StopWords } from "./next-stop-words";
 import { type LessonReadiness } from "./session-types";
@@ -220,46 +221,7 @@ export function NextStopScreen({
   });
 
   const opening = openingBody({ isReady, kind: stop.kind, starting });
-
-  const renderStage = ({ line, writing: wait }: WaitParts) => (
-    <CelebrationScope play={arrives}>
-      <Stage
-        // What runs on below the room scrolls, and its bar takes room on both sides alike.
-        className="scrollbar-gutter-both"
-        data-slot="next-stop"
-        data-state={barState}
-        ref={stage}
-      >
-        <StageObject>
-          <StopTile
-            className={arrives ? "animate-settle [--settle-from:0.92]" : undefined}
-            failed={failed}
-            kind={stop.kind}
-            label={kind === stop.title ? undefined : kind}
-            writing={wait}
-          />
-        </StageObject>
-
-        {limit ? (
-          <LockedWords alternative={alternative} limit={limit} start={starting} stop={stop} />
-        ) : (
-          <StopWords
-            extra={extra}
-            failed={failed}
-            isReady={isReady}
-            stop={stop}
-            written={shown.written}
-          >
-            {!isReady && refused && <NotWritten reason={refused} start={stop.start} />}
-            {line}
-            {stop.defer && (
-              <MoveButton move={move} disabled={starting.busy} to={stop.deferTo ?? "nextLessons"} />
-            )}
-          </StopWords>
-        )}
-      </Stage>
-    </CelebrationScope>
-  );
+  const [progress, setProgress] = useState<StopWritingProgress | null>(null);
 
   return (
     <StoryFrame
@@ -281,21 +243,60 @@ export function NextStopScreen({
       headerEnd={menu}
       hosted={hosted}
     >
-      {opening ??
-        (shown.showsWait ? (
-          <Waiting
-            barHasMainAction={alternative !== null}
-            generationId={readiness.generationId}
-            onInterrupted={readiness.check}
-            start={stop.start}
-            stopKind={stop.kind}
-            {...getFollowed({ readiness, refresh: actions.refresh, writing })}
+      {opening ?? (
+        <CelebrationScope play={arrives}>
+          <Stage
+            // What runs on below the room scrolls, and its bar takes room on both sides alike.
+            className="scrollbar-gutter-both"
+            data-slot="next-stop"
+            data-state={barState}
+            ref={stage}
           >
-            {renderStage}
-          </Waiting>
-        ) : (
-          renderStage({ line: null })
-        ))}
+            <StageObject>
+              <StopTile
+                className={arrives ? "animate-settle [--settle-from:0.92]" : undefined}
+                failed={failed}
+                kind={stop.kind}
+                label={kind === stop.title ? undefined : kind}
+                writing={(shown.showsWait && progress) || undefined}
+              />
+            </StageObject>
+
+            {limit ? (
+              <LockedWords alternative={alternative} limit={limit} start={starting} stop={stop} />
+            ) : (
+              <StopWords
+                extra={extra}
+                failed={failed}
+                isReady={isReady}
+                stop={stop}
+                written={shown.written}
+              >
+                {!isReady && refused && <NotWritten reason={refused} start={stop.start} />}
+
+                {shown.showsWait && (
+                  <Waiting
+                    barHasMainAction={alternative !== null}
+                    generationId={readiness.generationId}
+                    onInterrupted={readiness.check}
+                    onWriting={setProgress}
+                    start={stop.start}
+                    stopKind={stop.kind}
+                    {...getFollowed({ readiness, refresh: actions.refresh, writing })}
+                  />
+                )}
+                {stop.defer && (
+                  <MoveButton
+                    move={move}
+                    disabled={starting.busy}
+                    to={stop.deferTo ?? "nextLessons"}
+                  />
+                )}
+              </StopWords>
+            )}
+          </Stage>
+        </CelebrationScope>
+      )}
     </StoryFrame>
   );
 }

@@ -210,7 +210,16 @@ internal fun UpNextScreen(
                     it,
                 )
             }
-        val writingLabel = stringResource(waitKind.label)
+        // A practice and a test wait for questions as a fight does, each under its own name.
+        val writingLabel =
+            stringResource(
+                when {
+                    waitKind != GenerationKind.ChallengeQuestions -> waitKind.label
+                    stop.kind == StopKind.Practice -> R.string.challenge_writing_practice
+                    stop.kind == StopKind.Test -> R.string.challenge_writing_test
+                    else -> waitKind.label
+                },
+            )
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
         val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed }
         if (waiting) {
@@ -409,7 +418,7 @@ internal fun UpNextScreen(
                         }
 
                         writingRun != null -> {
-                            StopWritingLine(waitKind, writingRun, writingShare, Modifier.padding(top = 24.dp))
+                            StopWritingLine(waitKind, writingRun, writingShare, writingLabel, Modifier.padding(top = 24.dp))
                         }
                     }
                     lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
@@ -428,6 +437,7 @@ private fun StopWritingLine(
     kind: GenerationKind,
     run: GenerationRun,
     share: Float?,
+    name: String,
     modifier: Modifier = Modifier,
 ) {
     if (share == null || run.status == GenerationRun.Status.Failed) {
@@ -438,7 +448,7 @@ private fun StopWritingLine(
             standalone = kind != GenerationKind.Lesson,
         )
     } else {
-        WritingSteps(kind, run, share, modifier)
+        WritingSteps(kind, run, share, name, modifier)
     }
 }
 

@@ -168,10 +168,10 @@ fun WritingSteps(
     kind: GenerationKind,
     run: GenerationRun,
     share: Float,
+    name: String,
     modifier: Modifier = Modifier,
 ) {
     val progress = kind.progress(run)
-    val name = stringResource(kind.label)
     val active = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
     val done = progress.share >= 1f
     WaitLine(
