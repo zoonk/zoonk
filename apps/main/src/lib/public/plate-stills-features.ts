@@ -10,6 +10,7 @@ const CHALLENGE_QUESTION = "[data-slot=checkpoint-question]";
 const CERTIFICATE = "[data-slot=certificate-drawing]";
 const CONVERSATION_HEIGHT = 1280;
 export const PRACTICE = "[data-slot=activity-step] > *";
+export const WORD_BANK = "[data-slot=word-bank]";
 
 /** Each half of a hero pair (384px), a hero's lone piece and a See also cell: four columns. */
 const PAIR = 368;
@@ -48,7 +49,11 @@ const TALL = 600;
  * `cut` ends the laptop's capture, `narrow` the tablet's and the phone's, and `end` every size's,
  * such as a result above its button.
  */
-type Crop = Pick<PlateSpec, "part" | "through"> & { cut?: number; end?: number; narrow?: number };
+type Crop = Pick<PlateSpec, "part" | "pinned" | "through"> & {
+  cut?: number;
+  end?: number;
+  narrow?: number;
+};
 
 /** A plate captured at `width` on a laptop and across the column on a tablet and a phone. */
 function plate(screen: string, width: number, { cut, end, narrow, ...crop }: Crop = {}): PlateSpec {
@@ -117,7 +122,7 @@ export const FEATURE_PLATES = {
   planTestOut: plate("test-out", SCENE, { end: RESULT_CUT }),
   remindersHero: plate("reminders", PAIR),
   remindersToday: plate("plan-learn-anything-2", SCENE),
-  reviewDialogue: plate("lesson-dialogue", SCENE, { through: LESSON_STAGE }),
+  reviewDialogue: plate("lesson-dialogue", SCENE, { pinned: WORD_BANK, through: LESSON_STAGE }),
   reviewHeroPlan: rowPlate("plan-exam-0"),
   reviewHeroQuestion: rowPlate("review-question", { through: LESSON_STAGE }),
   reviewPlan: plate("plan-school-and-college-2", SCENE),

@@ -103,6 +103,52 @@ export function measureMarks(page: Page): Promise<number[]> {
   });
 }
 
+/**
+ * Where the last thing drawn inside `selector` ends, in CSS pixels from the content's top: its
+ * lowest line of text, picture or box. The room a screen keeps under that, such as a lesson's
+ * 24px, is not part of it, so a plate's own margin can follow.
+ */
+export function measureDrawnEnd(page: Page, selector: string): Promise<number | null> {
+  return page.evaluate((within) => {
+    const content = document.querySelector("[data-slot=demo-content]");
+    const root = document.querySelector(within);
+    const top = content?.getBoundingClientRect().top ?? 0;
+    const clear = /^rgba\(.*,\s*0\)$|^transparent$/u;
+    const range = document.createRange();
+    const walker = root ? document.createTreeWalker(root, NodeFilter.SHOW_TEXT) : null;
+    const bottoms: number[] = [];
+
+    for (let text = walker?.nextNode(); text; text = walker?.nextNode()) {
+      if (text.textContent?.trim()) {
+        range.selectNodeContents(text);
+        const rects = [...range.getClientRects()].filter((rect) => rect.height > 0);
+        bottoms.push(...rects.map((rect) => rect.bottom));
+      }
+    }
+
+    for (const node of root ? [root, ...root.querySelectorAll("*")] : []) {
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+
+      const drawn =
+        node.matches("img, svg, canvas, video, hr") ||
+        !clear.test(style.backgroundColor) ||
+        style.boxShadow !== "none" ||
+        ["top", "right", "bottom", "left"].some(
+          (side) =>
+            Number(style.getPropertyValue(`border-${side}-width`).replace("px", "")) > 0 &&
+            !clear.test(style.getPropertyValue(`border-${side}-color`)),
+        );
+
+      if (drawn && rect.height > 0 && rect.width > 0 && style.visibility !== "hidden") {
+        bottoms.push(rect.bottom);
+      }
+    }
+
+    return bottoms.length > 0 ? Math.max(...bottoms) - top : null;
+  }, selector);
+}
+
 /** A cut moved up above the first divider or box that starts under the last thing it keeps. */
 export function clearMarks({
   edge,

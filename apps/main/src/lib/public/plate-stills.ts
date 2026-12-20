@@ -1,4 +1,4 @@
-import { FEATURE_PLATES, PHONE, PRACTICE } from "./plate-stills-features.ts";
+import { FEATURE_PLATES, PHONE, PRACTICE, WORD_BANK } from "./plate-stills-features.ts";
 
 /**
  * The plates the public site draws: each is a real product screen captured at the width its plate
@@ -16,11 +16,14 @@ type PlateSize = { as?: string; cut?: number; height?: number; through?: string;
 /**
  * Where the plate shows part of a screen: `part` keeps only the elements it names (with room
  * around them), `through` keeps the screen from its top down to that element, such as a
- * lesson's question and answers without the bar under them.
+ * lesson's question and answers without the bar under them. `pinned` names a piece the screen
+ * holds at its foot, such as a lesson's word bank, which the capture brings up under what comes
+ * before it, so no blank band is left between them.
  */
 export type PlateSpec = {
   laptop: PlateSize;
   part?: string;
+  pinned?: string;
   /** On a 393px phone. A larger phone gets the same plate wider (`getPlateSizes`). */
   phone: PlateSize;
   screen: string;
@@ -210,7 +213,11 @@ export const PLATES = {
     tablet: { width: TABLET },
   },
   languageCertificate: plate("certificate-language", { width: WIDE }, { part: CERTIFICATE }),
-  languageDialogue: plate("lesson-dialogue", { width: SCENE }, { through: LESSON_STAGE }),
+  languageDialogue: plate(
+    "lesson-dialogue",
+    { width: SCENE },
+    { pinned: WORD_BANK, through: LESSON_STAGE },
+  ),
   languageFeedback: plate(
     "call-feedback",
     { cut: 360, width: SCENE },
