@@ -2396,7 +2396,6 @@ msgstr "この学習計画"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
-#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "登録する"
@@ -8382,14 +8381,21 @@ msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "活用方法"
 
+#. Under 'News and offers' in the site's footer: what Zoonk's newsletter sends.
 #: src/components/public/public-footer.tsx
-msgctxt "cowXuh"
-msgid "Thanks for subscribing."
-msgstr "ご登録ありがとうございます。"
+msgctxt "dDaVgG"
+msgid "Emails about new features, product updates and offers."
+msgstr "新機能、製品の最新情報、お得な情報をメールでお届けします。"
+
+#. Replaces the newsletter's email field once the address is saved.
+#: src/components/public/public-footer.tsx
+msgctxt "1C_m-4"
+msgid "You’re on the list."
+msgstr "登録が完了しました。"
 
 #: src/components/public/public-footer.tsx
-msgctxt "gbmq_x"
-msgid "Couldn’t subscribe. Try again."
+msgctxt "toCzxz"
+msgid "Couldn’t sign you up. Try again."
 msgstr "登録できませんでした。もう一度お試しください。"
 
 #. Above the email field in the site's footer: signing up for Zoonk's newsletter.
@@ -8402,6 +8408,12 @@ msgstr "ニュースとお得な情報"
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "メールアドレス"
+
+#. The button that adds an email to Zoonk's free newsletter.
+#: src/components/public/public-footer.tsx
+msgctxt "uPb_gh"
+msgid "Get updates"
+msgstr "最新情報を受け取る"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"

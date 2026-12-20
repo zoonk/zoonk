@@ -2396,7 +2396,6 @@ msgstr "Este plan"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
-#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Suscribirte"
@@ -8382,15 +8381,22 @@ msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "Soluciones"
 
+#. Under 'News and offers' in the site's footer: what Zoonk's newsletter sends.
 #: src/components/public/public-footer.tsx
-msgctxt "cowXuh"
-msgid "Thanks for subscribing."
-msgstr "Gracias por suscribirte."
+msgctxt "dDaVgG"
+msgid "Emails about new features, product updates and offers."
+msgstr "Correos sobre nuevas funciones, actualizaciones del producto y ofertas."
+
+#. Replaces the newsletter's email field once the address is saved.
+#: src/components/public/public-footer.tsx
+msgctxt "1C_m-4"
+msgid "You’re on the list."
+msgstr "Ya estás en la lista."
 
 #: src/components/public/public-footer.tsx
-msgctxt "gbmq_x"
-msgid "Couldn’t subscribe. Try again."
-msgstr "No se pudo completar la suscripción. Inténtalo de nuevo."
+msgctxt "toCzxz"
+msgid "Couldn’t sign you up. Try again."
+msgstr "No pudimos registrarte. Inténtalo de nuevo."
 
 #. Above the email field in the site's footer: signing up for Zoonk's newsletter.
 #: src/components/public/public-footer.tsx
@@ -8402,6 +8408,12 @@ msgstr "Novedades y ofertas"
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "Correo electrónico"
+
+#. The button that adds an email to Zoonk's free newsletter.
+#: src/components/public/public-footer.tsx
+msgctxt "uPb_gh"
+msgid "Get updates"
+msgstr "Recibir novedades"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"

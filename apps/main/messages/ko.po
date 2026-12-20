@@ -2396,7 +2396,6 @@ msgstr "이 계획"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
-#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
@@ -8382,15 +8381,22 @@ msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "솔루션"
 
+#. Under 'News and offers' in the site's footer: what Zoonk's newsletter sends.
 #: src/components/public/public-footer.tsx
-msgctxt "cowXuh"
-msgid "Thanks for subscribing."
-msgstr "뉴스레터를 구독해 주셔서 감사해요."
+msgctxt "dDaVgG"
+msgid "Emails about new features, product updates and offers."
+msgstr "새 기능, 제품 업데이트 및 혜택에 관한 이메일을 보내드려요."
+
+#. Replaces the newsletter's email field once the address is saved.
+#: src/components/public/public-footer.tsx
+msgctxt "1C_m-4"
+msgid "You’re on the list."
+msgstr "신청이 완료됐어요."
 
 #: src/components/public/public-footer.tsx
-msgctxt "gbmq_x"
-msgid "Couldn’t subscribe. Try again."
-msgstr "구독할 수 없어요. 다시 시도해 보세요."
+msgctxt "toCzxz"
+msgid "Couldn’t sign you up. Try again."
+msgstr "가입하지 못했어요. 다시 시도해 보세요."
 
 #. Above the email field in the site's footer: signing up for Zoonk's newsletter.
 #: src/components/public/public-footer.tsx
@@ -8402,6 +8408,12 @@ msgstr "소식과 혜택"
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "이메일"
+
+#. The button that adds an email to Zoonk's free newsletter.
+#: src/components/public/public-footer.tsx
+msgctxt "uPb_gh"
+msgid "Get updates"
+msgstr "소식 받기"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"
