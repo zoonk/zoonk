@@ -302,6 +302,7 @@
     "./lesson-questions/decide-teaching-change": "./src/lesson-questions/decide-teaching-change.ts",
     "./lesson-questions/delete-buddy-conversation": "./src/lesson-questions/delete-buddy-conversation.ts",
     "./lesson-questions/figures/draw-tutor-figure": "./src/lesson-questions/figures/draw-tutor-figure.ts",
+    "./lesson-questions/figures/figure-at-start": "./src/lesson-questions/figures/figure-at-start.ts",
     "./lesson-questions/figures/figure-template": "./src/lesson-questions/figures/figure-template.ts",
     "./lesson-questions/get-buddy-conversation-goal": "./src/lesson-questions/get-buddy-conversation-goal.ts",
     "./lesson-questions/get-lesson-question": "./src/lesson-questions/get-lesson-question.ts",

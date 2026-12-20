@@ -9,9 +9,9 @@ import {
   getActivityTemplate,
 } from "../../library/activities/activity-templates";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
-import { parseExpression } from "../../library/activities/expression/parse-expression";
 import { sampleFormula } from "../../library/activities/expression/sample-formula";
 import {
+  duplicateIssues,
   evaluateOrNull,
   issue,
   onGrid,
@@ -79,8 +79,14 @@ function chartIssues(fields: unknown): ActivityIssue[] {
   const { initial, max, min, name } = axis;
 
   const fixed = outputs.find(({ formula }) => {
-    const parsedFormula = parseExpression(formula);
-    return parsedFormula.ok && !parsedFormula.expression.variables.includes(name);
+    const steps = sampleFormula({
+      domain: [min, max],
+      formula,
+      samples: (max - min) / axis.step,
+      variable: name,
+    });
+
+    return steps.every(({ y }) => y === steps[0]?.y);
   });
 
   const start = evaluateOrNull(output.formula, { [name]: initial });
@@ -88,11 +94,16 @@ function chartIssues(fields: unknown): ActivityIssue[] {
   const domain = niceDomain(points.map((point) => point.y));
 
   return [
+    ...duplicateIssues(
+      outputs.map(({ label }) => label),
+      "fields.outputs",
+      "Reading",
+    ),
     fixed !== undefined &&
       issue(
         "missingInteraction",
         "fields.outputs",
-        `The reading "${fixed.label}" must change with the slider`,
+        `The reading "${fixed.label}" must change with the slider. Show the changing result at each step, not a fixed factor`,
       ),
     markup !== undefined &&
       issue("inconsistentFields", "fields", `Replace markup in "${markup}" with plain words`),
@@ -199,12 +210,13 @@ export function validateFigure({
       template,
     });
 
-    if (!checked.ok || form !== "chart") {
+    if (!checked.ok) {
       return checked;
     }
 
-    const issues = chartIssues(checked.content.fields);
-    return issues.length > 0 ? { issues, ok: false } : checked;
+    const issues = form === "chart" ? chartIssues(checked.content.fields) : [];
+    const { data: _data, ...content } = checked.content;
+    return issues.length > 0 ? { issues, ok: false } : { content, ok: true };
   }
 
   return validateExploreActivity({ fields, template });
