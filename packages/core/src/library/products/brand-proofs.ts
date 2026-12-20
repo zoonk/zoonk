@@ -156,10 +156,6 @@ export function proveTie({
   // brand's page about its own product, unless the brand's own list of its products names it.
   const ownPage: Need = { kind: "makesThisProduct", url: product.url };
 
-  if (linksToProduct({ page: brand.home, product })) {
-    return [[ownPage]];
-  }
-
   const listing = reached.filter((page) => namesProduct({ nameKey, page, product }));
 
   const about = reached.filter(
@@ -179,6 +175,7 @@ export function proveTie({
   });
 
   return [
+    ...(linksToProduct({ page: brand.home, product }) ? [[ownPage]] : []),
     ...listing.map((page): Need[] => [{ kind: "ownProducts", url: page.url }]),
     ...aboutProofs,
   ];

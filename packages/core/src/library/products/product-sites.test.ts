@@ -227,6 +227,24 @@ describe(inspectProductSites, () => {
     });
   });
 
+  it("ties through the brand's product list even when its homepage links the product too", async () => {
+    serve({
+      "https://lumen.example/": ["/products", "https://orbit.example/"],
+      "https://lumen.example/products": {
+        links: [{ name: "Orbit Notes", url: "https://orbit.example/" }],
+      },
+      "https://orbit.example/": ["https://lumen.example/privacy"],
+    });
+
+    const tied = await tie({
+      brandUrl: "https://lumen.example/",
+      judge: judgeAs({ "https://lumen.example/products": "ownProducts" }),
+      makerUrls: ["https://lumen.example/products"],
+    });
+
+    expect(tied.sites).toMatchObject({ brand: { domain: "lumen.example" } });
+  });
+
   it("ties a product the brand's own product list links under its name", async () => {
     serve({
       "https://lumen.example/": ["/products"],
