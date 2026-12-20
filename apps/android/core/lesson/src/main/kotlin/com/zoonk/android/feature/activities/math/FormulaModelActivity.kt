@@ -250,14 +250,10 @@ private fun FormulaModelBoard(
                                 null
                             }
 
-                            graded != null -> {
-                                view.current.practiceTargetX(numeric.answer, view.x, isCorrect = graded)?.let { x ->
-                                    AnswerPoint(x, numeric.answer, formatOutput(charted, numeric.answer))
-                                }
-                            }
-
                             controlled -> {
-                                null
+                                remember(axis, charted, sliders, events, numeric, places, graded) {
+                                    practiceTarget(axis, charted, sliders + events, numeric, places, graded)
+                                }?.let { (x, y) -> AnswerPoint(x, y, formatOutput(charted, y)) }
                             }
 
                             else -> {

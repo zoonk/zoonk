@@ -444,9 +444,7 @@ fun LessonPlayer(
             } else {
                 null
             }
-        if (docked && asking) {
-            SideEffect { asking = false }
-        } else if (asking && context != null) {
+        if (asking && !docked && context != null) {
             tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
         }
         TaskScaffold(

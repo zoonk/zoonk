@@ -1,6 +1,12 @@
 package com.zoonk.android.feature.activities.math
 
 import com.zoonk.android.feature.activities.ActivityExpression
+import com.zoonk.android.feature.activities.SnapRange
+import com.zoonk.android.feature.activities.code.withinTolerance
+import com.zoonk.android.feature.activities.sliderStop
+import com.zoonk.android.feature.activities.sliderStops
+import com.zoonk.android.feature.activities.sliderValue
+import com.zoonk.android.feature.player.model.NumericCheck
 import com.zoonk.android.ui.components.niceDomain
 import com.zoonk.android.ui.format.displayDigits
 import com.zoonk.android.ui.format.roundForDisplay
@@ -58,22 +64,24 @@ internal fun answerX(
     axis: ModelVariable,
 ): Double = inputs?.lastOrNull { it.name == axis.name }?.`value` ?: axis.initial
 
-internal fun PlotPoints.practiceTargetX(
-    answer: Double,
-    near: Double,
-    isCorrect: Boolean,
-): Double? =
-    if (isCorrect) {
-        null
-    } else {
-        zipWithNext { (x1, y1), (x2, y2) ->
-            when {
-                answer !in min(y1, y2)..max(y1, y2) -> null
-                y1 == y2 -> x1
-                else -> x1 + (answer - y1) * (x2 - x1) / (y2 - y1)
-            }
-        }.filterNotNull().minByOrNull { abs(it - near) }
+internal fun practiceTarget(
+    axis: ModelVariable,
+    charted: ModelOutput,
+    values: ModelValues,
+    check: NumericCheck,
+    places: Int?,
+    isCorrect: Boolean?,
+): Pair<Double, Double>? {
+    if (isCorrect != false) return null
+    val range = SnapRange(axis.min, axis.max, axis.step)
+    val near = sliderStop(values.getValue(axis.name), range)
+    return (0..sliderStops(range)).sortedBy { abs(it - near) }.firstNotNullOfOrNull { stop ->
+        val x = sliderValue(stop, range)
+        val y = ActivityExpression.evaluate(charted.formula, values + (axis.name to x)) ?: return@firstNotNullOfOrNull null
+        val reading = places?.let { roundForDisplay(y, digits = it) } ?: y
+        if (withinTolerance(check.answer, check.tolerance, reading)) x to y else null
     }
+}
 
 internal fun startingValues(variables: List<ModelVariable>): ModelValues = variables.associate { it.name to it.initial }
 
