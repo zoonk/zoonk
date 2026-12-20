@@ -83,7 +83,6 @@ val lineCrossingRenderer =
     ActivityRenderer(
         badge = { ActivityBadge(R.string.activities_geometry_badge_move_curve, R.drawable.ic_swap_horiz) },
         canvas = { LineCrossingActivity(it) },
-        showsData = { true },
         explain = ActivityExplain({ !it.isCorrect }) { LineCrossingExplain(it) },
     )
 

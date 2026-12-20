@@ -85,7 +85,6 @@ val mapExplorerRenderer =
         badge = { null },
         canvas = { MapExplorerActivity(it) },
         practice = regionPractice,
-        showsData = { true },
     )
 
 private typealias Place = TutorActivityMapExplorerFieldsPlacesInner

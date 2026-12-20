@@ -105,7 +105,6 @@ val sqlPlaygroundRenderer =
         practice = PracticeTool(sandbox = true),
         badge = { null },
         canvas = { SqlPlaygroundActivity(it) },
-        showsData = { true },
         explain = ActivityExplain { SqlPlaygroundExplain(it) },
     )
 

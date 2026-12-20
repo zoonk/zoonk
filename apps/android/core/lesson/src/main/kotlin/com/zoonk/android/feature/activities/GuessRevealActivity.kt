@@ -23,7 +23,6 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.PlayableLibraryStepActivityContentGuessRevealFields
 import com.zoonk.api.models.PlayableLibraryStepActivityContentGuessRevealFieldsTruthComputedWorkingsInner
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentGuessRevealValue as GuessRevealContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContentGuessRevealFieldsTruth.PlayableLibraryStepActivityContentGuessRevealFieldsTruthCitedValue as CitedTruth
 import com.zoonk.api.models.PlayableLibraryStepActivityContentGuessRevealFieldsTruth.PlayableLibraryStepActivityContentGuessRevealFieldsTruthComputedValue as ComputedTruth
 
 val guessRevealRenderer =
@@ -31,7 +30,6 @@ val guessRevealRenderer =
         badge = { ActivityBadge(R.string.activities_badge_estimate_first, R.drawable.ic_target) },
         canvas = { GuessRevealActivity(it) },
         numericQuestionAsTitle = { (it as GuessRevealContent).value.practice == null },
-        showsData = { (it as GuessRevealContent).value.fields.truth is CitedTruth },
         explain = ActivityExplain { GuessRevealExplain(it) },
     )
 
