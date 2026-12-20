@@ -2,7 +2,7 @@ import { Button } from "@zoonk/ui/components/button";
 
 /**
  * A step's quiet way around what it asks ("I can't talk now"), on the column's edge under the step.
- * Disabled, it keeps its room, so what sits under it doesn't move when a verdict arrives.
+ * Disabled, it stays dimmed where it was, so what sits under it doesn't move when a verdict arrives.
  */
 export function StepWayOut({
   children,
@@ -20,7 +20,7 @@ export function StepWayOut({
   return (
     <Button
       aria-label={label}
-      className="min-h-control h-auto w-fit max-w-full py-2 whitespace-normal disabled:invisible"
+      className="min-h-control h-auto w-fit max-w-full py-2 whitespace-normal"
       data-slot="step-way-out"
       disabled={disabled}
       onClick={onClick}
