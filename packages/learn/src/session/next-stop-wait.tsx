@@ -39,7 +39,7 @@ export function Waiting({
   failed: boolean;
   generationId: string | null;
   kind: "lesson" | StopWritingKind;
-  onInterrupted: () => void;
+  onInterrupted?: () => void;
   onReady: () => void;
   onRunStopped: () => void;
   readRun?: FollowedRunProps["readGenerationId"];

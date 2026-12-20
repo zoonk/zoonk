@@ -21,8 +21,8 @@ function event(message: StepStreamMessage, kind: GenerationKind = "curriculum"):
   return { kind, message, type: "event" };
 }
 
-function lostConnections(count: number): WorkflowRunAction[] {
-  return Array.from({ length: count }, () => ({ type: "connectionLost" }) as const);
+function lostConnections(count: number, giveUp = true): WorkflowRunAction[] {
+  return Array.from({ length: count }, () => ({ giveUp, type: "connectionLost" }) as const);
 }
 
 describe(workflowRunReducer, () => {
@@ -159,6 +159,13 @@ describe(workflowRunReducer, () => {
     expect(almost.failure).toBeNull();
     expect(lost.failure).toBe("connection");
     expect(lost.reconnectIn).toBeNull();
+  });
+
+  it("keeps reconnecting a wait whose host decides when it ends", () => {
+    const state = run(lostConnections(MAX_LOST_CONNECTIONS * 4, false));
+
+    expect(state.failure).toBeNull();
+    expect(state.reconnectIn).toBe(16_000);
   });
 
   it("starts the count over when an event arrives between lost connections", () => {

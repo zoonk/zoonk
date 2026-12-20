@@ -8,7 +8,10 @@ export type FollowedRunProps = {
   children: (run: GenerationRun) => ReactNode;
   generationId: string | null;
   kind: GenerationKind;
-  /** Called when the run's updates stop short of ready, so the host can ask whether the work goes on. */
+  /**
+   * Called when the run's updates stop short of ready, so the host can ask whether the work goes on.
+   * Its answer ends the wait, so a lost connection keeps reconnecting instead of failing.
+   */
   onInterrupted?: () => void;
   onReady?: () => void;
   readGenerationId?: () => Promise<string | { id: string; namespace: string } | null>;

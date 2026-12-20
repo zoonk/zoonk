@@ -107,7 +107,12 @@ function getFollowed({
         onRunStopped: writing.onStopped,
         readRun: writing.readRun,
       }
-    : { kind: "lesson" as const, onReady: refresh, onRunStopped: readiness.runEnded };
+    : {
+        kind: "lesson" as const,
+        onInterrupted: readiness.check,
+        onReady: refresh,
+        onRunStopped: readiness.runEnded,
+      };
 }
 
 function MoveButton({
@@ -276,7 +281,6 @@ export function NextStopScreen({
                     barHasMainAction={alternative !== null}
                     failed={false}
                     generationId={readiness.generationId}
-                    onInterrupted={readiness.check}
                     start={stop.start}
                     stopKind={stop.kind}
                     {...getFollowed({ readiness, refresh: actions.refresh, writing })}
