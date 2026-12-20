@@ -8,7 +8,10 @@ import {
   listLessonImageStepsStep,
   listLessonOptionPicturesStep,
 } from "./steps/lesson-image-steps";
-import { reopenRemovedPicturesStep } from "./steps/removed-picture-steps";
+import {
+  markUnfinishedRedrawsStep,
+  reopenRemovedPicturesStep,
+} from "./steps/removed-picture-steps";
 
 export type RedrawRemovedPicturesInput = {
   analytics: ImageAnalytics;
@@ -38,19 +41,23 @@ export async function redrawRemovedPicturesWorkflow({
     return { claimed: 0 };
   }
 
-  const [screens, options] = await Promise.all([
-    listLessonImageStepsStep(lessonId),
-    listLessonOptionPicturesStep(lessonId),
-  ]);
+  try {
+    const [screens, options] = await Promise.all([
+      listLessonImageStepsStep(lessonId),
+      listLessonOptionPicturesStep(lessonId),
+    ]);
 
-  await settle("removedPictures", [
-    ...screens
-      .filter((stepId) => claimed.has(stepId))
-      .map((stepId) => createStepImage({ analytics: context, stepId })),
-    ...options
-      .filter((option) => claimed.has(option.stepId))
-      .map((option) => createStepOptionPicture({ analytics: context, ...option })),
-  ]);
+    await settle("removedPictures", [
+      ...screens
+        .filter((stepId) => claimed.has(stepId))
+        .map((stepId) => createStepImage({ analytics: context, stepId })),
+      ...options
+        .filter((option) => claimed.has(option.stepId))
+        .map((option) => createStepOptionPicture({ analytics: context, ...option })),
+    ]);
+  } finally {
+    await markUnfinishedRedrawsStep([...claimed]);
+  }
 
   return { claimed: claimed.size };
 }

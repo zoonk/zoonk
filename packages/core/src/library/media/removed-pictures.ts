@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type ImageScope, getImageScope } from "../lessons/image-scope";
+import { getOptionPictureRequests, getStepImageRequest } from "./_utils/step-image-request";
 
 /**
  * A picture whose drawings all failed their check is drawn again from a fresh plan, a day apart, at
@@ -87,4 +88,38 @@ export async function reopenRemovedPictures({
   );
 
   return claimed.filter((id) => id !== null);
+}
+
+/**
+ * Internal workflow bridge, run once a redraw ends however it ended: a claimed screen still without
+ * its picture or an option's is marked again, so a run that failed before drawing it, after its
+ * steps' retries, leaves it listed for its next try instead of out of the sweep for good.
+ */
+export async function markUnfinishedRedraws(stepIds: readonly string[]): Promise<number> {
+  const steps = await prisma.step.findMany({
+    select: {
+      content: true,
+      id: true,
+      kind: true,
+      mediaAssetId: true,
+      optionPictures: { select: { optionId: true } },
+    },
+    where: { id: { in: [...stepIds] }, pictureRemovedAt: null, retiredAt: null },
+  });
+
+  const unfinished = steps.filter((step) => {
+    const drawn = new Set(step.optionPictures.map(({ optionId }) => optionId));
+
+    return (
+      (!step.mediaAssetId && getStepImageRequest(step) !== null) ||
+      getOptionPictureRequests(step).some(({ optionId }) => !drawn.has(optionId))
+    );
+  });
+
+  const { count } = await prisma.step.updateMany({
+    data: { pictureRemovedAt: new Date() },
+    where: { id: { in: unfinished.map(({ id }) => id) }, pictureRemovedAt: null },
+  });
+
+  return count;
 }
