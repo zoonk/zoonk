@@ -1,4 +1,6 @@
 import { playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
@@ -14,15 +16,23 @@ async function countNotebookReads(otherGoals: number) {
     ),
   );
 
+  // A finer skill of another goal's lesson sits in no plan graph: only that goal's plan holds it.
+  const finer = await skillFixture();
+
+  await lessonSkillFixture({
+    lessonId: others[0]?.planItems[0]?.lessonId ?? "",
+    skillId: finer.id,
+  });
+
   const outside = await playableMistakeFixture({ userId: user.id });
-  await playableMistakeFixture({ skillId: others[0]?.skills[0]?.id, userId: user.id });
+  await playableMistakeFixture({ skillId: finer.id, userId: user.id });
 
   const { result, statements } = await countDatabaseStatements(() =>
     loadNotebookSkillIds({ goalId: current?.goal.id ?? "", userId: user.id }),
   );
 
   expect(result).toContain(outside.skillId);
-  expect(result).not.toContain(others[0]?.skills[0]?.id);
+  expect(result).not.toContain(finer.id);
 
   return statements;
 }
