@@ -8,6 +8,7 @@ import {
 } from "../../entitlements/_utils/usage-counts";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
+import { type PracticeMistake } from "../../mistakes/mistake-practice-eligibility";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { readPracticeAmount } from "../../plans/path/study-choices";
@@ -30,6 +31,7 @@ const OUTSIDE_KINDS = ["askBuddy", "call", "pronunciation"] as const;
 /** Facts a GET already read for its page; without them, they're read fresh. */
 type MissionReads = {
   readItems?: () => Promise<readonly PathItem[] | null>;
+  readMistakes?: () => Promise<readonly PracticeMistake[]>;
   readPreparation?: () => ReturnType<typeof loadPreparationInputs>;
   readSubscription?: typeof findActiveSubscription;
   readUsage?: () => Promise<UsageTotals>;
@@ -96,6 +98,7 @@ async function loadOutsideCandidates({
   goal,
   items,
   now,
+  readMistakes,
   readSubscription,
   readUsage,
 }: Omit<GoalMissionInput, "items" | "next"> & { items: readonly PathItem[] }): Promise<
@@ -107,7 +110,7 @@ async function loadOutsideCandidates({
     getLearnerTier(userId, readSubscription),
     readUsage ? readUsage() : loadUsageTotals({ client: prisma, now, userId }),
     listDoneOutside({ goal, now }),
-    practiceMistakesCandidate({ goal, now }),
+    practiceMistakesCandidate({ goal, now, readMistakes }),
   ]);
 
   const language = await languageCandidates({
