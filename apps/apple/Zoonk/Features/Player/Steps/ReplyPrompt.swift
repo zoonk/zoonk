@@ -108,8 +108,7 @@ struct ReplyPrompt: View {
             .meaningPopover(latest.translation ?? "", isPresented: $shown, arrowEdge: .bottom)
 
             if let reply, audio.speak() != nil {
-              LessonAudioButton(url: nil, style: .inline, line: reply)
-                .keyboardShortcut("p", modifiers: [])
+              LessonAudioButton(url: nil, style: .inline, line: reply, takesKey: true)
             }
           }
         }
