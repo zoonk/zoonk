@@ -538,10 +538,14 @@ private struct GoalStartFlow: View {
     visit.confirmation = nil
   }
 
+  /// A new reading has none of the old draft's answers, so Back from it goes to the box.
   private func rewrite(_ revision: DraftRevision) {
     guard let shown = shownDraft else { return }
     let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
     edit(goal)
+    var instantly = Transaction()
+    instantly.disablesAnimations = true
+    withTransaction(instantly) { path = [.draft] }
     send(goal.words, intent: goal.intent)
   }
 
