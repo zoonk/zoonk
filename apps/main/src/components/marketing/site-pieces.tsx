@@ -77,6 +77,15 @@ async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
 /** The room a plate adds on each side of its capture. */
 const PLATE_RING = 8;
 
+function plateStyle(name: PlateName): CSSPropertiesWithVariables {
+  const { phone, tablet } = PLATES[name];
+
+  return {
+    "--st-plate-phone": `${phone.width + 2 * PLATE_RING}px`,
+    "--st-plate-tablet": `${tablet.width + 2 * PLATE_RING}px`,
+  };
+}
+
 /** A real screen in the plate's ring and shadow; `center` holds a card-like screen in a taller row's middle. */
 export function Plate({
   alt,
@@ -89,12 +98,12 @@ export function Plate({
   className?: string;
   name: PlateName;
 }) {
-  const style: CSSPropertiesWithVariables = {
-    "--st-plate-tablet": `${PLATES[name].tablet.width + 2 * PLATE_RING}px`,
-  };
-
   return (
-    <div className={cn("st-plate", className)} data-center={center || undefined} style={style}>
+    <div
+      className={cn("st-plate", className)}
+      data-center={center || undefined}
+      style={plateStyle(name)}
+    >
       <StillPicture alt={alt} name={name} />
     </div>
   );
@@ -109,7 +118,7 @@ export function SplitPlate({
   second: { alt: string; name: PlateName };
 }) {
   return (
-    <div className="st-plate">
+    <div className="st-plate" style={plateStyle(first.name)}>
       <div className="st-split">
         <StillPicture alt={first.alt} name={first.name} />
         <i aria-hidden="true" />
