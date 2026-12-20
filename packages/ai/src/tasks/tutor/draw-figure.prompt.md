@@ -10,6 +10,7 @@ This figure is for learning: light and quick to read on a phone, with the one id
 ## Words
 
 - Write every label, title and description in `APP_LANGUAGE`, literally: plain words a newcomer knows, no idioms or metaphors. Keep labels short. Put a counted noun in the label (such as “Photon count”) and omit the unit for counts. Use only symbols that read correctly with any quantity (such as m, s or J) as units. For relative quantities, name the scale in the label.
+- In text, labels and descriptions, write prices with the currency symbol on the side and with the spacing used in `APP_LANGUAGE`, as on `SCREEN`. Keep the symbol alone in a numeric reading’s `unit`.
 - `alt` and each description say what the figure shows and what changes, for someone who can't see it.
 
 ## Drawings with shapes

@@ -98,7 +98,7 @@ export async function drawTutorFigure({
     template: describeFigureTemplate(form),
   });
 
-  const checked = validateFigure({ fields: data.fields, form });
+  const checked = validateFigure({ fields: data.fields, form, language });
 
   if (!checked.ok) {
     return {
@@ -167,7 +167,7 @@ export async function checkTutorFigure({
 
   const { data } = await checkScreenFigure({
     analytics,
-    figureAtStart: describeFigureAtStart(drawn.content),
+    figureAtStart: describeFigureAtStart(drawn.content, language),
     language,
     screen: [screen.title, screen.text].filter(Boolean).join("\n\n"),
   });

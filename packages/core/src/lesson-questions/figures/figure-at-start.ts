@@ -1,3 +1,4 @@
+import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { evaluateOrNull } from "../../library/activities/templates/_utils/template-helpers";
 import { drawShapes } from "../../library/activities/templates/shapes";
 import { type FigureContent } from "../teaching-change-contract";
@@ -8,18 +9,17 @@ function round(value: number): number {
   return Number(value.toPrecision(DIGITS));
 }
 
-function withUnit(value: number, unit: string | undefined): string {
-  return unit ? `${round(value)} ${unit}` : String(round(value));
-}
-
 /**
  * A figure as it first shows, in words a checker reads: its sliders at their start, what it reads
  * out there and every mark it draws with its numbers. Other templates are given as their fields.
  */
-export function describeFigureAtStart(content: FigureContent): string {
+export function describeFigureAtStart(content: FigureContent, language: string): string {
   if (content.template !== "formulaModel") {
     return JSON.stringify(content.fields);
   }
+
+  const withUnit = (value: number, unit?: string) =>
+    formatMathAnswer({ language, unit: unit ?? null, value });
 
   const { fields } = content;
   const events = Object.fromEntries((fields.events ?? []).map((event) => [event.name, 0]));

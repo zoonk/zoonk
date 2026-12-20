@@ -14,6 +14,7 @@ import {
   tableFields,
   workedFields,
 } from "../teaching-change-contract";
+import { repairFigureMoney } from "./figure-money";
 
 const FORM_TEMPLATES = {
   chart: "formulaModel",
@@ -71,7 +72,9 @@ export function describeFigureTemplate(form: DrawnForm): DrawFigureTemplate {
 export function validateFigure({
   fields,
   form,
+  language,
 }: {
+  language: string;
   fields: unknown;
   form: DrawnForm;
 }): { ok: true; content: FigureContent } | { ok: false; issues: ActivityIssue[] } {
@@ -109,7 +112,11 @@ export function validateFigure({
       };
     }
 
-    return validateExploreActivity({ data: { isExample: true }, fields, template });
+    return validateExploreActivity({
+      data: { isExample: true },
+      fields: repairFigureMoney(fields, language),
+      template,
+    });
   }
 
   return validateExploreActivity({ fields, template });
