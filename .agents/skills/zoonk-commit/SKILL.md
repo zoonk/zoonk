@@ -23,14 +23,15 @@ Pick the type from what the commit changes. A commit that touches only tests or 
 
 ## Agent attribution
 
-Every commit an agent writes ends, after a blank line, with a `Co-Authored-By` trailer naming the model that wrote it and its provider's noreply address. For example, from Claude Code or Codex:
+Every commit an agent writes ends, after a blank line, with a `Co-Authored-By` trailer naming the model that wrote it and its provider's address. For example, from Claude Code, Codex or Antigravity:
 
 ```text
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Co-Authored-By: GPT-6.1-Sol <noreply@openai.com>
+Co-Authored-By: Gemini Neon <antigravity@google.com>
 ```
 
-Use the model you are running as, from your system prompt or session settings, not the harness (`Codex`, `Claude Code`) and without suffixes such as `(1M context)`. The address is `noreply@anthropic.com` for Claude models and `noreply@openai.com` for OpenAI models. Leave the Git author as configured.
+Use the model you are running as, from your system prompt or session settings, not the harness (`Codex`, `Claude Code`) and without suffixes such as `(1M context)`. The address is `noreply@anthropic.com` for Claude models, `noreply@openai.com` for OpenAI models and `antigravity@google.com` for Gemini models (not `noreply@google.com`, which GitHub credits to no one). Leave the Git author as configured.
 
 ## Scope
 
