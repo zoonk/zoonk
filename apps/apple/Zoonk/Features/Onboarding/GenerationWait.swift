@@ -924,8 +924,10 @@ struct GenerationFailureNotice: View {
   private var description: String? {
     failure == .connection
       ? String(
-        localized: "We stopped getting updates. It may still be working.", table: "Onboarding",
-        comment: "Why a wait stopped getting updates")
+        localized: "It may still be working.", table: "Onboarding",
+        comment:
+          "Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready."
+      )
       : nil
   }
 

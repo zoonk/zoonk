@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "generation_connection_lost": "614b57b0033c5518f5ae1e99bfd487f2abdb2452d61955957236aa04c46b8dfc",
-  "generation_connection_lost_description": "cf843fa91352d8506405f612b3d4599773e2e08e7b76e09c15f9add944a33f8d",
+  "generation_connection_lost_description": "025c66d6beb9dd87a31e51178ed91e0c0a043cb357f3ddb3c46a460cca903764",
   "generation_curriculum": "64afb0c0fa71d9bf715e0b2bb0669c6a809cd18defd3caa4f2949af714305932",
   "generation_curriculum_plan": "8a3f69a7884adac421671c0a35b1267e606160e1af780db16444d7f5ad0b25c1",
   "generation_failed_ours": "2371bf7b5547576c2486685ac9cb533da2339b19682c39ce13705b9db3cc40e4",
@@ -25,7 +25,8 @@
 -->
 <resources>
     <string name="generation_connection_lost">Connexion perdue</string>
-    <string name="generation_connection_lost_description">Nous ne recevons plus de nouvelles. La préparation est peut-être toujours en cours.</string>
+    <!-- Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready. -->
+    <string name="generation_connection_lost_description">La préparation est peut-être toujours en cours.</string>
     <string name="generation_reconnect">Se reconnecter</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Un problème est survenu de notre côté</string>

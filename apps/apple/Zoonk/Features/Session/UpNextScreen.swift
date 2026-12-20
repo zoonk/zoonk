@@ -188,12 +188,15 @@ struct UpNextScreen: View {
               ended = EndedRun(key: stop.key, end: .written)
               return true
             },
-            ended: { ended = EndedRun(key: stop.key, end: $0) })
+            ended: { ended = EndedRun(key: stop.key, end: $0) }
+          )
+          .listRowSeparator(.hidden, edges: .top)
         } else if readiness == .writing, lost == stop.key {
           GenerationFailureNotice(failure: .connection) {
             lost = nil
             connections += 1
           }
+          .listRowSeparator(.hidden, edges: .top)
         } else if readiness == .writing {
           WritingSteps(wait: steps(stop), name: writingName(stop))
             .listRowSeparator(.hidden, edges: .top)

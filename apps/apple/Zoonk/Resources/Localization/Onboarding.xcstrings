@@ -7924,6 +7924,65 @@
         }
       }
     },
+    "It may still be working." : {
+      "comment" : "Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielleicht wird noch daran gearbeitet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que aún se esté preparando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La préparation est peut-être toujours en cours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebbe essere ancora in corso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ処理中の可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 작업 중일 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowanie może nadal trwać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda pode estar funcionando."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hâlâ hazırlanıyor olabilir."
+          }
+        }
+      }
+    },
     "Join waitlist" : {
       "comment" : "Joins the waitlist for lessons that teach playing an instrument",
       "localizations" : {
@@ -20762,65 +20821,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Materyalini kaydedemedik."
-          }
-        }
-      }
-    },
-    "We stopped getting updates. It may still be working." : {
-      "comment" : "Why a wait stopped getting updates",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir erhalten keine Updates mehr. Vielleicht läuft es noch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dejamos de recibir actualizaciones. Puede que el proceso aún esté en marcha."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous ne recevons plus de nouvelles. La préparation est peut-être toujours en cours."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non riceviamo più aggiornamenti. La preparazione potrebbe essere ancora in corso."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "進捗状況が届かなくなりました。準備は続いているかもしれません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "진행 상황을 더 이상 확인할 수 없어요. 작업은 계속 진행 중일 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie otrzymujemy już informacji o postępie. Praca może nadal trwać."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente parou de receber atualizações. O processo ainda pode estar em andamento."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güncellemeleri alamıyoruz. İşlem hâlâ sürüyor olabilir."
           }
         }
       }

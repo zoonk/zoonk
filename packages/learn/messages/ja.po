@@ -4503,10 +4503,11 @@ msgctxt "Eg11ZY"
 msgid "Reconnect"
 msgstr "再接続する"
 
+#. Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready.
 #: src/generation/generation-failure-notice.tsx
-msgctxt "53pCO9"
-msgid "We stopped getting updates. It may still be working."
-msgstr "進捗状況が届かなくなりました。準備は続いているかもしれません。"
+msgctxt "4QbLsP"
+msgid "It may still be working."
+msgstr "まだ処理中の可能性があります。"
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"

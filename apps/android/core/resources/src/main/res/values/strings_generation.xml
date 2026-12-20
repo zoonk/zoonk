@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="generation_connection_lost">Connection lost</string>
-    <string name="generation_connection_lost_description">We stopped getting updates. It may still be working.</string>
+    <!-- Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready. -->
+    <string name="generation_connection_lost_description">It may still be working.</string>
     <string name="generation_reconnect">Reconnect</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Something went wrong on our side</string>
