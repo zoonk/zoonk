@@ -10,5 +10,5 @@ export async function readNotebookSkillIds(userId: string, goalId: string): Prom
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
 
-  return loadNotebookSkillIds({ goalId, readPlan: readGoalPlan, userId });
+  return loadNotebookSkillIds({ goalId, readPlan: readGoalPlan, sharedLibrary: true, userId });
 }

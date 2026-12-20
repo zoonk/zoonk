@@ -6,6 +6,7 @@ import {
   getMistakeSkillIds,
   loadGoalPlan,
 } from "../learner/_utils/goal-skill-graph";
+import { loadPlannedSkillIds } from "../learner/_utils/plan-entries";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { visibleMistakeWhere } from "./_utils/visible-mistake";
 
@@ -21,10 +22,13 @@ function listPlannedSkillIds(plan: GoalPlan): string[] {
 export async function loadNotebookSkillIds({
   goalId,
   readPlan = (id) => loadGoalPlan(id),
+  sharedLibrary = false,
   userId,
 }: {
   goalId: string;
   readPlan?: (goalId: string) => Promise<GoalPlan>;
+  /** GETs read the Library's rows for the other goals from shared caches. */
+  sharedLibrary?: boolean;
   userId: string;
 }): Promise<string[]> {
   const plan = await readPlan(goalId);
@@ -47,8 +51,8 @@ export async function loadNotebookSkillIds({
   const others = goals.filter((goal) => isListedGoal(goal)).map((goal) => goal.id);
 
   // A subject taken out of a plan leaves its path, and its mistakes stay hidden until it's back.
-  const [plans, graphs] = await Promise.all([
-    Promise.all(others.map((id) => readPlan(id))),
+  const [planned, graphs] = await Promise.all([
+    loadPlannedSkillIds(others, { sharedLibrary }),
     prisma.plan.findMany({
       select: { graph: true },
       where: { goalId: { in: [goalId, ...others] } },
@@ -56,7 +60,7 @@ export async function loadNotebookSkillIds({
   ]);
 
   const elsewhere = new Set([
-    ...plans.flatMap((other) => listPlannedSkillIds(other)),
+    ...planned,
     ...graphs.flatMap(({ graph }) => parsePlanGraph(graph).skills.map((skill) => skill.skillId)),
   ]);
 
