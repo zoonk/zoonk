@@ -29,14 +29,21 @@ export function describeFigureAtStart(content: FigureContent, language: string):
     ...Object.fromEntries(fields.variables.map((variable) => [variable.name, variable.initial])),
   };
 
-  const sliders = fields.variables.map(
-    (variable) =>
-      `- ${variable.label}: starts at ${withUnit(variable.initial, variable.unit)} (from ${withUnit(variable.min, variable.unit)} to ${withUnit(variable.max, variable.unit)})`,
-  );
+  const sliders = fields.variables.map((variable) => {
+    const { choices, initial, label, max, min, unit } = variable;
+    const selected = choices?.find((choice) => choice.value === initial);
+
+    if (selected) {
+      return `- ${label}: starts at ${selected.label}`;
+    }
+
+    return `- ${label}: starts at ${withUnit(initial, unit)} (from ${withUnit(min, unit)} to ${withUnit(max, unit)})`;
+  });
 
   const readouts = fields.outputs.map((output) => {
     const value = evaluateOrNull(output.formula, values);
-    return `- ${output.label}: ${value === null ? "undefined" : withUnit(value, output.unit)}`;
+    const state = output.states?.find((entry) => entry.value === value);
+    return `- ${output.label}: ${state?.label ?? (value === null ? "undefined" : withUnit(value, output.unit))}`;
   });
 
   const drawn = fields.shapes ? (drawShapes(fields.shapes, values) ?? []) : [];
@@ -50,7 +57,8 @@ export function describeFigureAtStart(content: FigureContent, language: string):
     return `- ${kind}: ${numbers}${description ? `: ${description}` : ""}`;
   });
 
-  const plot = fields.plot ? [`Plot: ${fields.plot.y} across ${fields.plot.x}`] : [];
+  const axis = fields.variables.find((item) => item.name === fields.plot?.x) ?? fields.variables[0];
+  const output = fields.outputs.find((item) => item.id === fields.plot?.y) ?? fields.outputs[0];
 
   return [
     fields.title ? `Title: ${fields.title}` : null,
@@ -59,7 +67,9 @@ export function describeFigureAtStart(content: FigureContent, language: string):
     ...sliders,
     "Reads out at the start:",
     ...readouts,
-    ...plot,
+    !fields.shapes && axis && output
+      ? `Plot: ${output.label} = ${output.formula} across ${axis.name} (${axis.label})`
+      : null,
     ...(marks.length > 0 ? ["Draws at the start (320 wide, 200 tall, y down):", ...marks] : []),
   ]
     .filter((line) => line !== null)

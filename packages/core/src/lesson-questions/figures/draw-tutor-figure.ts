@@ -18,7 +18,7 @@ type FigureProvenance = {
 };
 
 export type FigureTry =
-  | { status: "gone" }
+  | { status: "gone" | "unsuitable" }
   | { content: FigureContent; provenance: FigureProvenance; status: "valid" }
   | { fields: unknown; problems: ActivityIssue[]; status: "invalid" };
 
@@ -98,6 +98,10 @@ export async function drawTutorFigure({
     template: describeFigureTemplate(form),
   });
 
+  if (data.fields === null && (form === "chart" || form === "timeline")) {
+    return { status: "unsuitable" };
+  }
+
   const checked = validateFigure({ fields: data.fields, form, language });
 
   if (!checked.ok) {
@@ -168,6 +172,7 @@ export async function checkTutorFigure({
   const { data } = await checkScreenFigure({
     analytics,
     figureAtStart: describeFigureAtStart(drawn.content, language),
+    form: figure.form,
     language,
     screen: [screen.title, screen.text].filter(Boolean).join("\n\n"),
   });

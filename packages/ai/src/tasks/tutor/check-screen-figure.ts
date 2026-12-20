@@ -6,14 +6,21 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { getPromptLanguageName } from "../_utils/prompt-language";
-import systemPrompt from "./check-screen-figure.prompt.md";
+import { selectPromptVariants } from "../_utils/prompt-variants";
+import prompt from "./check-screen-figure.prompt.md";
+import { type DrawnForm } from "./figure-forms";
 
 const checkSchema = z.object({ contradiction: z.string().nullable() });
 
 const CHECK_SCREEN_FIGURE_MODEL = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
-type CheckScreenFigureInput = { figureAtStart: string; language: string; screen: string };
+type CheckScreenFigureInput = {
+  form: DrawnForm;
+  figureAtStart: string;
+  language: string;
+  screen: string;
+};
 
 export type CheckScreenFigureParams = CheckScreenFigureInput & {
   analytics?: AiGenerationContext;
@@ -34,6 +41,15 @@ export async function checkScreenFigure({
   ...input
 }: CheckScreenFigureParams) {
   const userPrompt = buildUserPrompt(input);
+
+  const systemPrompt = selectPromptVariants({
+    template: prompt,
+    variants: {
+      chart: input.form === "chart",
+      code: input.form === "code",
+      timeline: input.form === "timeline",
+    },
+  });
 
   const providerOptions = buildProviderOptions({
     fallbackModels,
