@@ -19,7 +19,8 @@ class GoalNextCompatibilityTest {
                 is GoalNext.GoalNextStudyValue -> {
                     val keys =
                         next.value.block.stops
-                            .map { it.key } + listOfNotNull(next.value.review?.key, next.value.datedMock?.key)
+                            .map { it.key } +
+                            listOfNotNull(next.value.review?.key, next.value.datedMock?.key, next.value.mistakes?.key)
                     assertTrue(name, next.value.nextKey in keys)
                 }
 

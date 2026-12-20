@@ -119,7 +119,7 @@ async function TodayFirstGoal({
     readReadyLessons(),
   ]);
 
-  const history = places && (places.lessons || places.readyMistakes > 0);
+  const history = places && (places.lessons || places.mistakes);
   const { allowance, buddy, canAttach, draft, goalLimit, needsAccount } = start;
   const Client = draft?.status === "understood" ? LazyStartClientOnRead : LazyStartClient;
 
@@ -141,7 +141,7 @@ async function TodayFirstGoal({
               className="min-[72rem]:flex"
               lessons={places.lessons}
               lessonsHref={getMenu("lessons").url}
-              mistakes={places.readyMistakes > 0 ? { ready: places.readyMistakes } : null}
+              mistakes={places.mistakes}
               mistakesHref={getMenu("mistakes").url}
             />
           )}

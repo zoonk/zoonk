@@ -1,6 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { attemptFixture, mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -89,7 +88,7 @@ function reviewBlocks(goalId: string) {
 }
 
 describe("the day's Review", () => {
-  it("isn't offered before a goal's first finished lesson, then comes next with mistakes before the skills due", async () => {
+  it("isn't offered before a goal's first finished lesson, then comes next with the skills due and none of the goal's mistakes", async () => {
     setClock();
     const fixture = await reviewFixture();
     const { goal, lessons, missed, skills } = fixture;
@@ -117,13 +116,9 @@ describe("the day's Review", () => {
     expect(opening).toMatchObject({ blockId: block?.id, kind: "session" });
     expect(stop).toMatchObject({ blockId: block?.id, key: REVIEW_KEY, status: "active" });
     expect(payload.daily).toBe(true);
-
-    expect(payload.drills).toStrictEqual([
-      { itemIds: [missed[0]?.itemId], kind: "retry", lessonId: null, mistakeId: missed[0]?.id },
-    ]);
-
+    expect(payload.drills).toStrictEqual([]);
     expect(payload.capsules.map((capsule) => capsule.skillIds)).toStrictEqual([[skills[8]?.id]]);
-    expect(getBlockItemIds(payload)[0]).toBe(missed[0]?.itemId);
+    expect(getBlockItemIds(payload)).not.toContain(missed[0]?.itemId);
 
     await playBlock({ blockId: block?.id ?? "", sessionId: block?.sessionId ?? "" });
 
@@ -134,6 +129,50 @@ describe("the day's Review", () => {
 
     await expect(
       prisma.mistake.findUniqueOrThrow({ where: { id: missed[0]?.id } }),
+    ).resolves.toMatchObject({ status: "open" });
+  });
+
+  it("still plays and finishes a Review saved with mistakes before they left it", async () => {
+    setClock();
+    const fixture = await reviewFixture();
+    const { goal, missed } = fixture;
+    const mistake = pick(missed, 0);
+
+    await finishFirstLesson(fixture);
+
+    // Started by the release before mistakes left it, which saved them as drills first.
+    await startedStop({ goalId: goal.id, stopKey: REVIEW_KEY });
+    const [block] = await reviewBlocks(goal.id);
+
+    if (!block) {
+      throw new Error("Expected the day's Review block");
+    }
+
+    const saved = readBlockPayload(block);
+
+    const drill = {
+      itemIds: [mistake.itemId ?? ""],
+      kind: "retry",
+      lessonId: null,
+      mistakeId: mistake.id,
+    };
+
+    await prisma.studySessionBlock.update({
+      data: { payload: { ...saved, drills: [drill] } },
+      where: { id: block.id },
+    });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({
+      nextKey: REVIEW_KEY,
+      review: { blockId: block.id, questions: getBlockItemIds(saved).length + 1, status: "active" },
+    });
+
+    await playBlock({ blockId: block.id, sessionId: block.sessionId });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ review: { status: "done" } });
+
+    await expect(
+      prisma.mistake.findUniqueOrThrow({ where: { id: mistake.id } }),
     ).resolves.toMatchObject({ status: "fixed" });
   });
 
@@ -263,132 +302,6 @@ describe("the day's Review", () => {
     });
   });
 
-  it("never holds more than ten questions, and leaves what didn't fit where it was", async () => {
-    setClock();
-    const fixture = await reviewFixture({ mistakes: 12 });
-    const { goal, missed } = fixture;
-
-    await finishFirstLesson(fixture);
-
-    const { review } = await readNext(goal.id);
-
-    expect(review).toMatchObject({ questions: 10, status: "todo" });
-
-    await startedStop({ goalId: goal.id, stopKey: REVIEW_KEY });
-
-    const [block] = await reviewBlocks(goal.id);
-    const payload = readBlockPayload(block ?? { payload: {} });
-
-    expect(getBlockItemIds(payload)).toStrictEqual(missed.slice(0, 10).map((row) => row.itemId));
-    expect(payload.capsules).toStrictEqual([]);
-
-    await expect(
-      prisma.mistake.count({ where: { status: "open", userId: goal.userId } }),
-    ).resolves.toBe(12);
-  });
-
-  it("holds only the goal's own mistakes, never one missed before the goal began", async () => {
-    setClock();
-    const fixture = await pathGoalFixture();
-    const { goal, skills, user } = fixture;
-
-    const items = await prisma.item.findMany({
-      orderBy: { id: "asc" },
-      where: { skillId: pick(skills, 1).id },
-    });
-
-    // The same topic was in an earlier goal, where the learner missed a question on it.
-    const [inherited, own] = await Promise.all([
-      mistakeFixture({
-        createdAt: new Date(goal.createdAt.getTime() - MS_PER_DAY),
-        itemId: pick(items, 0).id,
-        skillId: pick(items, 0).skillId,
-        userId: user.id,
-      }),
-      mistakeFixture({
-        createdAt: daysAgo(2),
-        itemId: pick(items, 1).id,
-        skillId: pick(items, 1).skillId,
-        userId: user.id,
-      }),
-    ]);
-
-    await finishFirstLesson(fixture);
-
-    const { review } = await readNext(goal.id);
-
-    expect(review).toMatchObject({ questions: 1, status: "todo" });
-
-    await startedStop({ goalId: goal.id, stopKey: REVIEW_KEY });
-
-    const [block] = await reviewBlocks(goal.id);
-
-    expect(readBlockPayload(block ?? { payload: {} }).drills).toMatchObject([
-      { mistakeId: own.id },
-    ]);
-
-    await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: inherited.id } }),
-    ).resolves.toMatchObject({ status: "open" });
-  });
-
-  it("leaves out a mistake made in another goal on a topic both goals teach", async () => {
-    setClock();
-    const fixture = await pathGoalFixture();
-    const { goal, skills, user } = fixture;
-
-    const items = await prisma.item.findMany({
-      orderBy: { id: "asc" },
-      where: { skillId: pick(skills, 1).id },
-    });
-
-    const other = await goalFixture({ createdAt: goal.createdAt, userId: user.id });
-
-    const [elsewhere, here] = await Promise.all(
-      [other.id, goal.id].map((goalId) =>
-        studySessionFixture({ goalId, localDate: daysAgo(1), userId: user.id }),
-      ),
-    );
-
-    // An answer from before sessions named their goal stays the learner's mistake on the topic.
-    const [foreign, own, unscoped] = await Promise.all(
-      [elsewhere?.id, here?.id, null].map(async (studySessionId, index) => {
-        const item = pick(items, index);
-
-        const attempt = await attemptFixture({
-          answeredAt: daysAgo(1),
-          isCorrect: false,
-          itemId: item.id,
-          skillId: item.skillId,
-          studySessionId,
-          userId: user.id,
-        });
-
-        return mistakeFixture({
-          attemptId: attempt.id,
-          createdAt: daysAgo(3 - index),
-          itemId: item.id,
-          skillId: item.skillId,
-          userId: user.id,
-        });
-      }),
-    );
-
-    await finishFirstLesson(fixture);
-
-    const { review } = await readNext(goal.id);
-
-    expect(review).toMatchObject({ questions: 2, status: "todo" });
-
-    const payload = await startedReview(goal.id);
-
-    expect(payload.drills.map((drill) => drill.mistakeId)).toStrictEqual([own?.id, unscoped?.id]);
-
-    await expect(
-      prisma.mistake.findUniqueOrThrow({ where: { id: foreign?.id } }),
-    ).resolves.toMatchObject({ status: "open" });
-  });
-
   it("has no place beside a long task, and comes back with the lessons that follow it", async () => {
     setClock();
 
@@ -407,12 +320,7 @@ describe("the day's Review", () => {
     });
 
     await Promise.all([
-      mistakeFixture({
-        createdAt: daysAgo(1),
-        itemId: item.id,
-        skillId: item.skillId,
-        userId: user.id,
-      }),
+      dueSkillFixture({ skillId: item.skillId ?? "", userId: user.id }),
       studySessionBlockFixture({
         completedAt: PATH_NOW,
         finishedOn: PATH_TODAY,
@@ -448,10 +356,10 @@ describe("the day's Review", () => {
     });
   });
 
-  it("asks a question on each claim still to confirm after the mistakes and before the skills due", async () => {
+  it("asks a question on each claim still to confirm before the skills due", async () => {
     setClock();
-    const fixture = await reviewFixture({ mistakes: 5 });
-    const { goal, missed, plan, skills } = fixture;
+    const fixture = await reviewFixture({ mistakes: 0 });
+    const { goal, plan, skills } = fixture;
     const [first, second] = [pick(skills, 6), pick(skills, 7)];
 
     // The tap questions written to confirm a claim are asked before its other questions.
@@ -461,15 +369,11 @@ describe("the day's Review", () => {
     await finishFirstLesson(fixture);
 
     const { review } = await readNext(goal.id);
-
-    expect(review).toMatchObject({ questions: 10, status: "todo" });
-
     const payload = await startedReview(goal.id);
     const asked = getBlockItemIds(payload);
 
-    expect(payload.drills.map((drill) => drill.mistakeId)).toStrictEqual(
-      missed.map((row) => row.id),
-    );
+    expect(review).toMatchObject({ questions: asked.length, status: "todo" });
+    expect(payload.drills).toStrictEqual([]);
 
     expect(payload.capsules.map((capsule) => capsule.skillIds)).toStrictEqual([
       [first.id],
@@ -477,33 +381,10 @@ describe("the day's Review", () => {
       [pick(skills, 8).id],
     ]);
 
-    const secondItem = await prisma.item.findUniqueOrThrow({ where: { id: pick(asked, 6) } });
+    const secondItem = await prisma.item.findUniqueOrThrow({ where: { id: pick(asked, 1) } });
 
-    expect(asked).toHaveLength(10);
-    expect(asked.slice(0, 5)).toStrictEqual(missed.map((row) => row.itemId));
-    expect(written.map(({ item }) => item.id)).toContain(asked[5]);
+    expect(written.map(({ item }) => item.id)).toContain(asked[0]);
     expect(secondItem.skillId).toBe(second.id);
-  });
-
-  it("leaves a claim that doesn't fit in the ten for another day, uncounted", async () => {
-    setClock();
-    const fixture = await reviewFixture({ mistakes: 9 });
-    const { goal, plan, skills } = fixture;
-
-    await passOver({ planId: plan.id, skillIds: [pick(skills, 6).id, pick(skills, 7).id] });
-    await finishFirstLesson(fixture);
-
-    const { review } = await readNext(goal.id);
-
-    expect(review).toMatchObject({ questions: 10 });
-
-    const payload = await startedReview(goal.id);
-
-    expect(payload.drills).toHaveLength(9);
-
-    expect(payload.capsules.map((capsule) => capsule.skillIds)).toStrictEqual([
-      [pick(skills, 6).id],
-    ]);
   });
 
   it("is offered for claims alone, but only after the goal's first finished lesson", async () => {

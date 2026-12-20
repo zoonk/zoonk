@@ -120,7 +120,6 @@ struct AppTabView: View {
             } label: {
               TabLabel(tab: tab)
             }
-            .badge(badge(for: tab))
           }
         } header: {
           Text(studyTitle)
@@ -192,12 +191,6 @@ struct AppTabView: View {
     return titles.reduce(70 + icons) { width, title in
       width + (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 32
     }
-  }
-
-  private func badge(for tab: AppTab) -> Text? {
-    guard tab == .mistakes, let count = learner.summary.value?.places.readyMistakes, count > 0
-    else { return nil }
-    return Text(count, format: .number)
   }
 
   private var nextBadge: Text? {

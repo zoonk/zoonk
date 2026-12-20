@@ -34,6 +34,7 @@ const NOUN_BY_STOP: Readonly<Record<StopKind, SkipNoun>> = {
   call: "call",
   essay: "writing",
   lesson: "lesson",
+  mistakes: "practice",
   mock: "mock",
   practice: "practice",
   review: "review",

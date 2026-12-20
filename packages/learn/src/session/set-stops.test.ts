@@ -115,6 +115,23 @@ describe(getUpNext, () => {
     expect(getUpNext({ ...dated, nextKey })?.key).toBe(nextKey);
   });
 
+  it.each(["mistakes-next", "mistakes-under-way"] as const)(
+    "starts the stage's mistakes in %s",
+    (name) => {
+      const next = read(name);
+
+      expect(getUpNext(next)).toStrictEqual(next.mistakes);
+    },
+  );
+
+  it("starts the stage's mistakes while the next lessons are prepared", () => {
+    const { mistakes } = read("mistakes-next");
+    const preparing = goalNextSchema.parse(fixtures.preparing);
+    assert(preparing.status === "preparing");
+
+    expect(getUpNext({ ...preparing, mistakes })).toStrictEqual(mistakes);
+  });
+
   it("has nothing next while lessons are prepared and no mock is due", () => {
     expect(getUpNext(goalNextSchema.parse(fixtures.preparing))).toBeNull();
   });

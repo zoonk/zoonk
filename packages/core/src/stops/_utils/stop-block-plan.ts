@@ -4,10 +4,11 @@ import { type PathItem } from "../../plans/path/path-item";
 import { type BlockPayload } from "../../sessions/block-payload";
 import { type PathFacts, type ReadBlueprint } from "./path-facts";
 
-export type StopBlockData = Pick<StudySessionBlock, "canDo" | "kind" | "lessonId"> & {
-  estimatedMinutes: number;
-  payload: BlockPayload;
-};
+export type StopBlockData = Pick<StudySessionBlock, "canDo" | "kind" | "lessonId"> &
+  Partial<Pick<StudySessionBlock, "mistakesPlanId" | "mistakesStage">> & {
+    estimatedMinutes: number;
+    payload: BlockPayload;
+  };
 
 export type StopBlockPlan =
   | {

@@ -571,16 +571,18 @@ struct UpNextScreen: View {
 }
 
 /// Beside Up next where there's room: the block by its name and its stops, the one shown highlighted.
-/// A dated mock isn't part of the block, so it's listed alone, with no block's name over it.
+/// A stop from outside the block, such as a dated mock or the stage's mistakes, is listed alone,
+/// with no block's name over it.
 private struct UpNextBlock: View {
   let next: StudyNext
   let stopKey: String
 
   var body: some View {
-    let dated = next.datedMock.flatMap { $0.key == stopKey ? $0 : nil }
+    let inBlock = next.blockStops.contains { $0.key == stopKey }
+    let outside = inBlock ? nil : next.stops.first { $0.key == stopKey }
 
     Section {
-      ForEach(dated.map { [$0] } ?? next.blockStops) { stop in
+      ForEach(outside.map { [$0] } ?? next.blockStops) { stop in
         if stop.key == stopKey {
           StopRow(stop: stop)
             .currentRow(keepsSeparators: true, fill: .surface3)
@@ -589,7 +591,7 @@ private struct UpNextBlock: View {
         }
       }
     } header: {
-      if dated == nil, let title = next.block.title {
+      if outside == nil, let title = next.block.title {
         SectionTitle(Text(verbatim: title))
       }
     }

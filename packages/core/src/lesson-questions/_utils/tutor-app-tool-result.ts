@@ -19,8 +19,6 @@ function describeOffer(offer: TutorToolOffer): OfferedDetails {
         lessonsBetween: offer.lessonsBetween,
         subject: offer.subject,
       };
-    case "mistakes":
-      return { mistakes: offer.open };
     case "conversationCall":
       return offer.call.limit
         ? {
@@ -41,6 +39,7 @@ function describeOffer(offer: TutorToolOffer): OfferedDetails {
     case "plus":
       return { subscribed: offer.subscribed };
     case "chooseFocus":
+    case "mistakes":
     case "stats":
     case "logbook":
     case "memory":

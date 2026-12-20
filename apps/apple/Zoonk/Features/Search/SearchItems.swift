@@ -19,7 +19,6 @@ struct SearchItem: Equatable, Identifiable {
   let systemImage: String
   /// Quiet words at the row's end, such as how long it takes.
   var meta: String?
-  var badge = 0
   var keywords: String?
   let action: Action
 
@@ -117,7 +116,7 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
         action: .open(.mockChooser)))
   }
 
-  if places.readyMistakes > 0 {
+  if places.mistakes {
     items.append(
       SearchItem(
         id: "practice-mistakes",
@@ -125,7 +124,6 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
           localized: "Practice your mistakes", table: "Search",
           comment: "Search action that practices the mistakes ready for review"),
         systemImage: LearnKind.mistakes.systemImage,
-        badge: places.readyMistakes,
         action: .open(.mistakePractice())))
   }
 
@@ -170,8 +168,7 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
       action: .open(.collection)),
     SearchItem(
       id: "mistakes", title: String(localized: AppTab.mistakes.title),
-      systemImage: AppTab.mistakes.systemImage, badge: places.readyMistakes,
-      action: .open(.mistakes)),
+      systemImage: AppTab.mistakes.systemImage, action: .open(.mistakes)),
   ]
 
   if places.lessons {

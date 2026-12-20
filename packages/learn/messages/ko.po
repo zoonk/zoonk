@@ -1190,6 +1190,12 @@ msgctxt "stepKinds.2yz8Wb"
 msgid "The Trickster"
 msgstr "트릭스터"
 
+#: src/_components/stop-copy.ts
+#: src/session/use-kind-name.ts
+msgctxt "stepKinds.8anod9"
+msgid "Mistakes"
+msgstr "오답"
+
 #. The name of a study step: a live voice call in the language being learned.
 #: src/_components/stop-copy.ts
 #: src/session/use-kind-name.ts
@@ -3284,11 +3290,6 @@ msgstr "{count, plural, =1 {계획에 따라 레슨마다 에세이를 연습하
 msgctxt "JfG49w"
 msgid "Open"
 msgstr "열기"
-
-#: src/conversation/tutor-feature-offers.tsx
-msgctxt "pfrUQg"
-msgid "{count, plural, one {# mistake to fix, with practice that brings it back.} other {# mistakes to fix, with practice that brings each one back.}}"
-msgstr "{count, plural, other {고칠 문제가 #개 있어요. 하나씩 다시 연습할 수 있어요.}}"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/mistakes/mistakes-notebook.tsx
@@ -8045,11 +8046,6 @@ msgctxt "iqfrWz"
 msgid "What you got wrong"
 msgstr "틀린 문제"
 
-#: src/mistakes/mistakes-row.tsx
-msgctxt "DWCSOn"
-msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
-msgstr "{count, plural, =0 {연습할 문제 #개} other {연습할 문제 #개}}"
-
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
 #: src/mistakes/mistakes-tally.tsx
 msgctxt "xTxSxo"
@@ -12631,11 +12627,6 @@ msgstr "연습"
 msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "레슨"
-
-#: src/session/use-kind-name.ts
-msgctxt "stepKinds.8anod9"
-msgid "Mistakes"
-msgstr "오답"
 
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.9MidH4"

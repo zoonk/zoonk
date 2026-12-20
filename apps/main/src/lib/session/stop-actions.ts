@@ -120,7 +120,7 @@ export async function prepareGoalNextAction({
   }
 
   return response.status === ACCEPTED
-    ? { datedMock: null, stage: null, status: "preparing", writing: true }
+    ? { datedMock: null, mistakes: null, stage: null, status: "preparing", writing: true }
     : (goalNextSchema.safeParse(response.json).data ?? null);
 }
 

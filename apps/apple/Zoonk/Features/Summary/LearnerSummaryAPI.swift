@@ -128,7 +128,7 @@ struct LearnerPlaces: Equatable, Sendable {
   /// The learner has lessons to list for their current selection, including no goal.
   let lessons: Bool
   let mindMaps: Bool
-  let readyMistakes: Int
+  let mistakes: Bool
   let speaking: Bool
 }
 
@@ -346,7 +346,7 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
       exam: summary.places.exam,
       lessons: summary.places.lessons,
       mindMaps: summary.places.mindMaps,
-      readyMistakes: summary.places.readyMistakes,
+      mistakes: summary.places.mistakes,
       speaking: summary.places.speaking),
     readAt: dateFromEpochMilliseconds(summary.readAt),
     tier: LearnerTier(rawValue: summary.tier.rawValue) ?? .free,

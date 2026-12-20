@@ -106,9 +106,18 @@ type PracticeSettlement = {
 };
 
 async function loadCompletionScope({ heldScope, input, sweep, userId }: PracticeSettlement) {
-  const since = practiceRunCutoff(sweep?.answeredAt ?? new Date());
+  const { blockId, mockId } = input;
 
-  const membership = await completionRound(input, userId);
+  const [block, mock, membership] = await Promise.all([
+    blockId ? findPracticeBlock({ blockId, userId }) : null,
+    mockId ? findPracticeMock({ mockId, userId }) : null,
+    completionRound(input, userId),
+  ]);
+
+  // A block's run may go on across days, so its answers count from its start.
+  const since = block
+    ? (block.block.startedAt ?? block.block.createdAt)
+    : practiceRunCutoff(sweep?.answeredAt ?? new Date());
 
   if (!membership) {
     return { status: "invalid" as const };
@@ -124,13 +133,7 @@ async function loadCompletionScope({ heldScope, input, sweep, userId }: Practice
     userId,
   });
 
-  const { blockId, mockId } = input;
-
-  const [block, mock, answers] = await Promise.all([
-    blockId ? findPracticeBlock({ blockId, userId }) : null,
-    mockId ? findPracticeMock({ mockId, userId }) : null,
-    loadPracticeAnswers({ answerIds: held.answerIds, since, userId }),
-  ]);
+  const answers = await loadPracticeAnswers({ answerIds: held.answerIds, since, userId });
 
   if (!validScope(input, block, mock)) {
     return { status: "notFound" as const };
@@ -328,9 +331,7 @@ function validScope(
     return Boolean(mock && !input.blockId);
   }
 
-  return (
-    !input.blockId || Boolean(block && (!input.goalId || block.session.goalId === input.goalId))
-  );
+  return !input.blockId || block !== null;
 }
 
 /** Names every mission the activity finished, whichever of its writes settled it. */

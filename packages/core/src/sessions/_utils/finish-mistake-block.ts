@@ -1,21 +1,13 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { canStartUsage } from "../../entitlements/_utils/check-usage";
-import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { loadPendingBlockMistakes } from "../../mistakes/_utils/practice-block";
 import { settleMistakePracticeBlock } from "../../mistakes/_utils/settle-practice-run";
+import { hasSpokenAllowance } from "../../mistakes/_utils/spoken-allowance";
 import { type BlockPayload, getUnservedMistakeIds, readBlockPayload } from "../block-payload";
 import { type FinishStudyBlockResult } from "../finish-study-block";
 import { completeBlockMoment } from "./block-completion";
 import { type StudySessionRow } from "./study-session-access";
-
-/** The block's own learner, from their row: the daily sweep finishes a block with no session. */
-async function hasSpokenAllowance(userId: string): Promise<boolean> {
-  const viewer = await getEntitlementViewerFor(userId);
-
-  return viewer ? canStartUsage({ kind: "assist", now: new Date(), viewer }) : false;
-}
 
 async function completeMistakeBlock({
   block,
@@ -41,9 +33,8 @@ async function completeMistakeBlock({
   }
 
   const { replays } = await loadPendingBlockMistakes({
+    blockId: block.id,
     mistakeIds: getUnservedMistakeIds(payload),
-    now: new Date(),
-    timeZone,
     userId,
   });
 
