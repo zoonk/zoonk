@@ -11,7 +11,6 @@
   "activities_sorting_checked_group": "a9b33e7d657f0dce2ae98e307fb51f0fbcf86a609c4411d1fa45690df9096fb7",
   "activities_sorting_drag_steps": "ea787281e796f7a4d2492e4410301ff99e244212ba0749f8a0bbe70abe63111b",
   "activities_sorting_events_placed": "b0369b0fdb7fea5a7dd405fd6d546f1108cf21f48c81325cab49f1dc0e43ed96",
-  "activities_sorting_every_spot_named": "20a9715e73832be51142b86489a0dcf966492917627cf1a395bcdc186996ae78",
   "activities_sorting_gap_between": "24752f2160cbc46466634de06c757f1d8dafff7f4d362fa73bd2d02efe957501",
   "activities_sorting_how_they_connect": "7bfc4fb896b14fbc19dbf19728560561de267dd1237fe95ce6c8c399f95d22d7",
   "activities_sorting_is_in": "e58ba319362508150d3184f8333294bfc8c599f38344f6bf0cc29789b8bd0eee",
@@ -25,7 +24,6 @@
   "activities_sorting_name_on_spot": "45709328d8ada092ca65c65e5ff68d0e9005088fe8a114471f56d64fbb3d00f1",
   "activities_sorting_name_taken_off": "a170fd1ceb9074e95aad2e4ec4c510deddd5864b0220cacde5ccb87a9d12bd5b",
   "activities_sorting_names": "ffa97042e684ec692fa095bb1aabb8431264f3a87417c0ec81b4a6dc6a5496a7",
-  "activities_sorting_names_dont_belong": "f76538cb6093c0a19d654853786d92afbfd465d27452a45cee0d161066b62e59",
   "activities_sorting_names_left_over": "c719aae2588ff04fabe05191a26a0ac2358ae6509c3549e501db53f7b9b74c8e",
   "activities_sorting_no_cards": "ea5d04714303498b9b700a573b74ab0fb56dede8e77714d822828173da839ca6",
   "activities_sorting_not_a_link": "3f79f58bdad2f5ec5b80b445316d8139fa90861db6915747596db52d9810bfa5",
@@ -48,7 +46,6 @@
   "activities_sorting_step_where_you_had_it": "6b4609ebb8bfb3071f4e7f03733c80cfac1d55e8aae79a8ae309b5600cef71bf",
   "activities_sorting_step_you_had_it_at": "1b4acdf3a81a5e6b39f76181e8eabaccf05fb386fef9cdf24da7ee84bf7f3221",
   "activities_sorting_steps_in_your_order": "4714a9d7e2553e7bafe180ab1d3559d64b7c8dd26e9d2e613bcc1a9fee4820ba",
-  "activities_sorting_tap_a_name": "e58ec519f9c5ae740151cb9e7086cc65d20a7ea45069a40ec62506184f955c4b",
   "activities_sorting_time_between": "750845865b8cbe5853f77b800cfbcd8441b69ee0e1d123e9465ef597d205f087",
   "activities_sorting_timeline_from": "bd3dc693e56398c7fe4ab30a3190ec9bc925ed3725aa93ed89655ef2bd86251f",
   "activities_sorting_took_back": "a8eceeb68379cc1e0eaa811bb676694bc8694acd4508132acf865ad909bf4bff",
@@ -159,16 +156,8 @@
     <string name="activities_sorting_timeline_from">%1$s ile %2$s arasını gösteren zaman çizelgesi.</string>
     <string name="activities_sorting_name_on_spot">%1$s, %2$s numaralı noktada.</string>
     <string name="activities_sorting_name_taken_off">%1$s kaldırıldı.</string>
-    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">%1$d numaralı nokta için bir ad seç ya da basılı tutup herhangi bir noktaya sürükle.</string>
-    <string name="activities_sorting_every_spot_named">Her noktaya bir ad verildi. Değiştirmek için bir nokta seç.</string>
     <string name="activities_sorting_names">Adlar</string>
     <string name="activities_sorting_names_left_over">Artakalan adlar</string>
-    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
-    <plurals name="activities_sorting_names_dont_belong">
-        <item quantity="one">%1$d isim şemaya uymuyor.</item>
-        <item quantity="other">%1$d isim şemaya uymuyor.</item>
-    </plurals>
     <string name="activities_sorting_put_on_spot">%1$s adını %2$d numaralı noktaya yerleştir</string>
     <string name="activities_sorting_spots_to_label">Adlandırılacak noktalar</string>
     <string name="activities_sorting_what_each_number_shows">Numaraların gösterdikleri</string>
