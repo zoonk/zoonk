@@ -7,7 +7,7 @@ import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { DiagramFlawError } from "@zoonk/core/library/media/_utils/diagram-shapes";
 import { renderDiagram } from "@zoonk/core/library/media/_utils/render-diagram";
 import sharp from "sharp";
-import { type LessonDiagramInput, TEST_CASES } from "./test-cases";
+import { type LessonDiagramInput, type PaletteRole, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "lesson-diagram";
 const USABLE_SCORE = 10;
@@ -62,6 +62,51 @@ async function findColorProblems({
     : [];
 }
 
+/** The hex each palette role is drawn in, as the diagram prompt hands the palette over. */
+function readRoles({ accent, colors, lines }: ImagePalette): Map<string, PaletteRole> {
+  const [parts, surface, third] = colors;
+
+  const roles: [PaletteRole, string | undefined][] = [
+    ["surface", surface],
+    ["parts", parts],
+    ["lines", lines ?? third],
+    ["accent", accent],
+  ];
+
+  return new Map(
+    roles.map(([role, color]) => [HEX.exec(String(color))?.[0].toUpperCase() ?? "", role]),
+  );
+}
+
+/** Colors drawn by every diagram whatever its palette: the page and a grid's lines. */
+const SHARED_COLORS = new Set([WHITE, "#CBD5E1"]);
+
+/** A thing drawn in another role, or off the palette, reads as a different thing on the next screen. */
+function findRoleProblems({
+  palette,
+  roles,
+  shapes,
+}: Pick<LessonDiagramInput, "roles"> & { palette: ImagePalette; shapes: string }): string[] {
+  if (!roles) {
+    return [];
+  }
+
+  const byColor = readRoles(palette);
+
+  const drawn = [...shapes.matchAll(/(?:fill|stroke)="(?<color>#[\da-f]{6})"/giu)]
+    .map((match) => String(match.groups?.color).toUpperCase())
+    .filter((color) => !SHARED_COLORS.has(color));
+
+  const offPalette = [...new Set(drawn.filter((color) => !byColor.has(color)))];
+  const used = new Set(drawn.flatMap((color) => byColor.get(color) ?? []));
+
+  return [
+    ...offPalette.map((color) => `it draws in ${color}, off the palette`),
+    ...[...used].filter((role) => !roles.includes(role)).map((role) => `it uses ${role}`),
+    ...roles.filter((role) => !used.has(role)).map((role) => `it draws nothing in ${role}`),
+  ];
+}
+
 /** What production would do with the drawing: refuse it in code, or reject it once it's looked at. */
 async function findProblems({
   alt,
@@ -69,6 +114,7 @@ async function findProblems({
   language,
   mainColor,
   regularTexts = [],
+  roles,
   scene,
 }: LessonDiagramInput & {
   diagram: Awaited<ReturnType<typeof generateLessonDiagram>>["data"];
@@ -83,7 +129,11 @@ async function findProblems({
 
   try {
     const image = await renderDiagram({ canvas: "landscape", diagram, language, scene });
-    const colors = await findColorProblems({ image, mainColor, palette: PALETTE });
+
+    const colors = [
+      ...(await findColorProblems({ image, mainColor, palette: PALETTE })),
+      ...findRoleProblems({ palette: PALETTE, roles, shapes: diagram.shapes }),
+    ];
 
     const { data } = await checkLessonImage({
       alt,

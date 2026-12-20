@@ -554,5 +554,140 @@
       "relation": "The fingertip presses the thickest string against the neck near the tuning pegs while the other hand waits over the body to pluck the same string",
       "supportingObjects": []
     }
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right, labeled at both ends.",
+    "id": "guitar-neck-dark-fingerboard-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing upright guitar neck with a dark rectangular fingerboard, horizontal fret lines, and six clearly separated vertical strings getting visibly thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost string", "text": "thickest" },
+        { "target": "next to the rightmost string", "text": "thinnest" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right, labeled at both ends.",
+    "id": "guitar-neck-fretboard-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing upright guitar neck with a fretboard and six clearly separated vertical strings getting visibly thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost string", "text": "thickest" },
+        { "target": "next to the rightmost string", "text": "thinnest" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings run side by side along the neck, decreasing in thickness from left to right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right.",
+    "id": "guitar-neck-headstock-fret-wires-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "an upright front-facing guitar neck with a wide headstock at the top holding six tuning pegs, a pale nut below the headstock, and a long fretboard tapering wider toward the bottom, with evenly spaced horizontal metal fret wires across it and small round dot inlays centered between some frets, and six clearly separated vertical strings running over the nut and fretboard from thickest on the far left, progressively thinner through the middle strings, to thinnest on the far right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "pointing at the string 1, the thickest string on the left", "text": "1" },
+        { "target": "pointing at the string 2, second from the thickest side", "text": "2" },
+        { "target": "pointing at the string 3, third from the thickest side", "text": "3" },
+        { "target": "pointing at the string 4, fourth from the thickest side", "text": "4" },
+        { "target": "pointing at the string 5, second-thinnest string", "text": "5" },
+        { "target": "pointing at the string 6, the thinnest string on the right", "text": "6" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings lie over the nut and fretboard in order from thickest on the left to thinnest on the right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "Une pizza coupée en quatre parts égales, dont une seule est colorée avec l'étiquette 1/4 de pizza.",
+    "id": "pizza-quarter-colored-fr",
+    "language": "fr",
+    "scene": {
+      "focalObject": "a pizza seen from above on a plain white background, cut into four equal slices, one slice bright orange and the other three pale",
+      "kind": "diagram",
+      "labels": [{ "target": "on the bright orange slice", "text": "1/4 de pizza" }],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "Trois pizzas coupées en quatre ; une part de chacune est colorée, avec l'étiquette Pour une personne : 3/4 de pizza.",
+    "id": "three-pizzas-quarter-each-fr",
+    "language": "fr",
+    "scene": {
+      "focalObject": "three identical round pizzas seen from above in a row, each cut into four equal quarters, with one quarter of each pizza colored in the same bright orange",
+      "kind": "diagram",
+      "labels": [
+        {
+          "target": "below the three pizzas, common to all three",
+          "text": "Pour une personne : 3/4 de pizza"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "three identical pizzas side by side, each with one orange quarter",
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "Trois pizzas coupées en quatre ; une part de chacune est colorée, avec l'étiquette Pour une personne : 3/4 de pizza.",
+    "id": "three-pizzas-light-cheese-fr",
+    "language": "fr",
+    "scene": {
+      "focalObject": "three identical round pizzas seen from above, side by side in a row on a plain white background, each cut into four equal quarters, with the top-right quarter of each pizza colored bright orange and the other three quarters plain light cheese color",
+      "kind": "diagram",
+      "labels": [
+        {
+          "target": "below the three pizzas, on a common label",
+          "text": "Pour une personne : 3/4 de pizza"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Three identical pizzas sit side by side in a row, each showing one orange quarter",
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "Koło rowerowe z boku, wentyl na samej górze obręczy z podpisem „wentyl”.",
+    "id": "bicycle-wheel-valve-pl",
+    "language": "pl",
+    "scene": {
+      "focalObject": "a bicycle wheel seen from the side, with a valve clearly marked at the very top of the rim",
+      "kind": "diagram",
+      "labels": [{ "target": "next to the valve at the very top of the rim", "text": "wentyl" }],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
   }
 ]
