@@ -46,7 +46,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -168,15 +167,6 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
 
     Box {
         ActivityCanvas {
-            if (!isLessonChain && !isGuided) {
-                Text(
-                    pluralStringResource(R.plurals.activities_sorting_links_count, truth.size, links.size, truth.size),
-                    Modifier.align(Alignment.End),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                )
-            }
-
             val listLabel = stringResource(R.string.activities_sorting_causes_and_effects)
             val arcs = arcColors()
             Column(

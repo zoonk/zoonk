@@ -135,6 +135,7 @@ import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -783,8 +784,13 @@ internal fun SpokenAnswerView(
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 TargetText(spoken)
-                if (mode == SpokenMode.Speak && (!locked || state.phase == LessonPhase.Checking)) {
-                    SpeakCue(voice.recorder, checking = voice.checking || state.phase == LessonPhase.Checking)
+                if (mode == SpokenMode.Speak) {
+                    val checking = state.phase == LessonPhase.Checking
+                    SpeakCue(
+                        voice.recorder,
+                        checking = voice.checking || checking,
+                        modifier = if (locked && !checking) Modifier.reservesRoom() else Modifier,
+                    )
                 }
             }
         }

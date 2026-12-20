@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,13 +47,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -64,18 +62,19 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivityTile
+import com.zoonk.android.feature.activities.CanvasQuestion
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.gridAnswer
 import com.zoonk.android.feature.activities.gridCells
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
-import com.zoonk.android.feature.wait.pressGuard
-import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.ui.components.OptionKey
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.components.optionKeysShown
@@ -115,7 +114,16 @@ private fun CombinationGridActivity(props: ActivityProps) {
     val right = props.expected.gridCells ?: grid.cells
     val counts = countedCells(check, output, right)
     val counted = counts.takeIf { props.isChecked }
-    val filling = !isReadOnly && !props.isChecked && props.answer == null && fill.any { it == null }
+    val question = LocalCanvasQuestion.current
+    if (question != null && !isReadOnly && check !is InteractionCheckValue) {
+        val stage =
+            when {
+                props.isChecked || activeCell == null -> CanvasQuestion.Ready
+                props.answer == null && fill.any { it == null } -> CanvasQuestion.Waiting
+                else -> CanvasQuestion.Editing
+            }
+        SideEffect { question.value = stage }
+    }
     val caption =
         if (showsCaption(grid, props.isExploring, props.isChecked, counts.size)) {
             gridCaption(
@@ -138,13 +146,9 @@ private fun CombinationGridActivity(props: ActivityProps) {
     }
 
     val pickByKey by rememberUpdatedState { index: Int ->
-        val option = grid.options.getOrNull(index)
-        if (editable && !props.isChecked && activeCell != null && option != null) {
-            pick(option)
-            true
-        } else {
-            filling
-        }
+        val picking = editable && !props.isChecked && activeCell != null
+        if (picking) grid.options.getOrNull(index)?.let { pick(it) }
+        picking
     }
     if (!isReadOnly) {
         DisposableEffect(props.takeNumberKeys) {
@@ -167,10 +171,6 @@ private fun CombinationGridActivity(props: ActivityProps) {
         if (!isReadOnly) {
             activeCell?.let { GridPalette(grid, it, enabled = editable && !props.isChecked, isChecked = props.isChecked, onPick = ::pick) }
         }
-    }
-    props.questionAfterFill?.let { question ->
-        val guard = rememberPressGuard(filling)
-        if (!filling) Box(Modifier.pressGuard(guard)) { question() }
     }
 }
 
@@ -278,13 +278,7 @@ private fun GridBoard(
         Column(
             Modifier
                 .then(if (scrolls) Modifier.fadingHorizontalScroll(rememberScrollState()).width(needed) else Modifier.fillMaxWidth())
-                .semantics {
-                    contentDescription = description
-                    if (caption != null) {
-                        liveRegion = LiveRegionMode.Polite
-                        stateDescription = caption
-                    }
-                },
+                .semantics { contentDescription = description },
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
             Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(GAP)) {
@@ -334,6 +328,7 @@ private fun GridBoard(
                 }
             }
         }
+        if (caption != null) ActivityAnnouncement(caption)
     }
 }
 

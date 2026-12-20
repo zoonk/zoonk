@@ -179,7 +179,7 @@ private fun LineCrossingActivity(props: ActivityProps) {
                 stringResource(R.string.activities_geometry_line_unmoved)
             },
             props.expected.numericValue?.takeIf { props.isChecked && numeric != null }?.let {
-                stringResource(R.string.activities_geometry_line_new_crossing, formatAmount(it, locale))
+                stringResource(R.string.activities_geometry_line_new_crossing, formatAmount(it, locale, numeric?.value?.unit))
             },
         ).joinSentences()
 
@@ -190,6 +190,8 @@ private fun LineCrossingActivity(props: ActivityProps) {
             fields = fields,
             axis = axis,
             chart = chart,
+            xUnit = numeric?.value?.unit.takeIf { readsX },
+            yUnit = numeric?.value?.unit.takeUnless { readsX },
             offsetOf = offsetOf,
             answerLine = shifted?.takeIf { showsAnswer }?.let { LineCrossingModel.moved(it.line(), realOffset, axis) },
             enabled = !props.isLocked,
@@ -244,6 +246,8 @@ private fun LineCrossingChart(
     fields: LineCrossingFields,
     axis: PlaceOrientation,
     chart: ChartSlides,
+    xUnit: String?,
+    yUnit: String?,
     offsetOf: (FieldLine) -> Double,
     answerLine: Line?,
     enabled: Boolean,
@@ -283,7 +287,7 @@ private fun LineCrossingChart(
             yTicks,
             after.y,
             domain.max.y - domain.min.y,
-        ).map { it to measurer.measure(formatAmount(it, locale), tickStyle) }
+        ).map { it to measurer.measure(formatAmount(it, locale, yUnit), tickStyle) }
     val band =
         with(density) {
             measurer
@@ -293,7 +297,7 @@ private fun LineCrossingChart(
         } + AXIS_LABEL_GAP
 
     val growth = density.fontScale.coerceIn(1f, MAX_PLOT_GROWTH)
-    val start = maxOf(PLOT_TICK_ROOM * growth, plotStart(yTicks.map { formatAmount(it, locale) }, tickStyle))
+    val start = maxOf(PLOT_TICK_ROOM * growth, plotStart(yTicks.map { formatAmount(it, locale, yUnit) }, tickStyle))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val left = with(density) { start.toPx() }
         val right = constraints.maxWidth - with(density) { PLOT_RIGHT.toPx() }
@@ -311,7 +315,7 @@ private fun LineCrossingChart(
             val y = LinearScale(domain.min.y..domain.max.y, bottom to top)
             val tickGap = with(density) { TICK_LABEL_GAP.toPx() }
             val xs = guideTicks(xTicks, after.x, domain.max.x - domain.min.x)
-            val labelsByTick = xs.associateWith { measurer.measure(formatAmount(it, locale), tickStyle) }
+            val labelsByTick = xs.associateWith { measurer.measure(formatAmount(it, locale, xUnit), tickStyle) }
             val xLabels =
                 x.fittedTicks(xs, listOf(listOf(after.x)), tickGap) { labelsByTick.getValue(it).size.width }.map {
                     it to
