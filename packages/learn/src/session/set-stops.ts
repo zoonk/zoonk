@@ -9,6 +9,7 @@ const KIND_BY_STOP: Readonly<Record<StopKind, LearnKind>> = {
   call: "conversation",
   essay: "essay",
   lesson: "lesson",
+  mistakes: "mistakes",
   mock: "mock",
   practice: "practice",
   review: "review",

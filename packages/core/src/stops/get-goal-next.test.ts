@@ -240,6 +240,7 @@ describe(getGoalNext, () => {
       next: {
         datedMock: null,
         exam: null,
+        mistakes: null,
         stage: { end: expect.any(Object), lessonsDone: 0, lessonsTotal: 2, number: 1 },
         status: "preparing",
         writing: false,

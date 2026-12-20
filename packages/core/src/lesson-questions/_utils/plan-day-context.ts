@@ -115,11 +115,15 @@ export async function loadPlanDayContext({
   const next = facts && (await buildGoalNext({ client: prisma, facts, goal, now }));
   const end = plan.stages.find((stage) => stage.state === "current")?.end;
 
-  // A mock the learner dated comes first, beside the block or without one.
+  // A mock the learner dated comes first, beside the block or without one, then a stage's mistakes.
   const stops = [
     ...(next?.datedMock ? [next.datedMock] : []),
     ...(next?.status === "study"
-      ? [...next.block.stops, ...(next.review ? [next.review] : [])]
+      ? [
+          ...(next.mistakes ? [next.mistakes] : []),
+          ...next.block.stops,
+          ...(next.review ? [next.review] : []),
+        ]
       : []),
   ];
 

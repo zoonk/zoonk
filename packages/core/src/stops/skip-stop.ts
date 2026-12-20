@@ -17,6 +17,7 @@ import { type FinishFacts, owePreparation, settleFinishedStop } from "./_utils/f
 import { loadGoalNext } from "./_utils/goal-agenda";
 import { type ActiveBlock, type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { savePathFor } from "./_utils/save-path";
+import { findStageMistakes } from "./_utils/stage-mistakes";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { changedStop, writeStop } from "./_utils/write-stop";
 import { type GoalNext } from "./goal-next-contract";
@@ -57,12 +58,15 @@ async function skipBlock(tx: TransactionClient, { blockId, now }: { blockId: str
 async function recordSkip(
   tx: TransactionClient,
   {
+    claim,
     facts,
     kind,
     lessonId = null,
     payload,
     skip: { goal, missions, now },
   }: {
+    /** The stage whose mistakes it passes over, which claims them for good. */
+    claim?: Pick<StudySessionBlock, "mistakesPlanId" | "mistakesStage">;
     facts: PathFacts;
     kind: StudySessionBlock["kind"];
     lessonId?: string | null;
@@ -75,6 +79,7 @@ async function recordSkip(
 
   await tx.studySessionBlock.create({
     data: {
+      ...claim,
       kind,
       lessonId,
       payload: toBlockPayload({ ...payload, skippedAt: now.toISOString() }),
@@ -91,9 +96,9 @@ const LONG_TASK_BLOCKS: Record<LongTaskKind, StudySessionBlock["kind"]> = {
   test: "practice",
 };
 
-type Offer = { active: ActiveBlock | null } & Pick<
+type Offer = { active: Pick<ActiveBlock, "id"> | null } & Pick<
   Parameters<typeof recordSkip>[1],
-  "kind" | "payload"
+  "claim" | "kind" | "payload"
 >;
 
 /** A long task and a lesson that came back aren't on the path, so a block remembers their skip. */
@@ -113,6 +118,17 @@ function toOffer(target: Extract<StopTarget, { kind: "longTask" | "returning" }>
         ? { lessonRedoId: returning.redoId, returning: "asked" }
         : { returning: "anotherWay", skillIds: [returning.skillId] },
   };
+}
+
+/** A stage's mistakes: the run under way for it, or the offer at its start, which a skip claims for good. */
+async function toMistakesOffer(
+  tx: TransactionClient,
+  { facts, goal, stage }: { facts: PathFacts; goal: Goal; stage: number },
+): Promise<Offer | null> {
+  const found = await findStageMistakes({ client: tx, facts, goal, stage });
+  const claim = { mistakesPlanId: facts.planId, mistakesStage: stage };
+
+  return found && { active: found.active, claim, kind: "practice", payload: {} };
 }
 
 /** Skipping a mock the learner dated takes it off their plan, with its sitting when one started. */
@@ -255,11 +271,20 @@ async function skipTarget(tx: TransactionClient, skip: Skip): Promise<SkipOutcom
     return skipTurn(tx, { facts, skip, target });
   }
 
-  const { active, kind, payload } = toOffer(target);
+  const offer =
+    target.kind === "mistakes"
+      ? await toMistakesOffer(tx, { facts, goal, stage: target.stage })
+      : toOffer(target);
+
+  if (!offer) {
+    return { status: "changed" };
+  }
+
+  const { active, claim, kind, payload } = offer;
 
   await (active
     ? skipBlock(tx, { blockId: active.id, now })
-    : recordSkip(tx, { facts, kind, payload, skip }));
+    : recordSkip(tx, { claim, facts, kind, payload, skip }));
 
   return { status: "skipped" };
 }
@@ -334,7 +359,7 @@ async function skipOwnedStop({
 /**
  * Skips a stop of the signed-in learner's goal. Nothing brings it back by itself: a lesson waits
  * among what the plan shows as skipped, a closing stop stays free to play from the plan, and a long
- * task, a lesson that came back or the day's Review is gone.
+ * task, a lesson that came back, a stage's mistakes or the day's Review is gone.
  */
 export async function skipStop(input: SkipStopInput): Promise<SkipStopResult> {
   const owned = await findOwnedGoal(input.goalId);

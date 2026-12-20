@@ -28,8 +28,12 @@ async function findStartedStop({
   stopKey: string;
 }): Promise<GoalStop | null> {
   const block = next.status === "study" ? [...next.block.stops, next.review] : [];
+  const mistakes = next.status === "finished" ? null : next.mistakes;
   const returning = next.status === "preparing" ? null : next.returning;
-  const stop = [next.datedMock, ...block, returning].find((shown) => shown?.key === stopKey);
+
+  const stop = [next.datedMock, mistakes, ...block, returning].find(
+    (shown) => shown?.key === stopKey,
+  );
 
   if (stop) {
     return stop;

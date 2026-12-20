@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type MissionPick } from "./catalog";
 import { pickGoalMissions } from "./pick-goal-missions";
 
-const next = { exam: null, status: "preparing", writing: false } as const;
+const next = { exam: null, mistakes: null, status: "preparing", writing: false } as const;
 
 function outside(kind: MissionPick["kind"]): MissionPick {
   return { anchor: {}, kind, total: 1 };

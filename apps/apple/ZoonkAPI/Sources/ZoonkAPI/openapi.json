@@ -44069,9 +44069,10 @@
           "essay",
           "test",
           "review",
+          "mistakes",
           "__unknown_api_value__"
         ],
-        "description": "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
+        "description": "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts"
       },
       "StudyStoryStop": {
         "type": "object",
@@ -45759,7 +45760,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -47274,9 +47275,18 @@
               "title"
             ]
           },
+          "mistakes": {
+            "nullable": true,
+            "description": "The goal's own mistakes from earlier days, offered as its stage starts: until a lesson of the stage is started or finished, and once started until it's finished or skipped, whatever the stage then. Null before the goal's first finished lesson, beside a mock, a test or an essay, when no mistake can be asked, and once skipped or finished",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
           "nextKey": {
             "nullable": true,
-            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the first one to do, or the day's review once it's due. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the stage's mistakes, then the day's review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
             "type": "string"
           },
           "returning": {
@@ -47318,6 +47328,7 @@
           "datedMock",
           "exam",
           "following",
+          "mistakes",
           "nextKey",
           "returning",
           "review",
@@ -47343,7 +47354,7 @@
             "items": {
               "$ref": "#/components/schemas/GoalStop"
             },
-            "description": "In order, the closing one last. The day's review and a lesson that came back aren't among them"
+            "description": "In order, the closing one last. The stage's mistakes, the day's review and a lesson that came back aren't among them"
           },
           "subject": {
             "nullable": true,
@@ -47408,7 +47419,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -47456,7 +47467,7 @@
           },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and until they're chosen",
+            "description": "How many questions it asks. Null for a lesson, and until they're chosen: a stage's mistakes are chosen when it starts",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -47671,7 +47682,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -47719,7 +47730,7 @@
           },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and until they're chosen",
+            "description": "How many questions it asks. Null for a lesson, and until they're chosen: a stage's mistakes are chosen when it starts",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -47879,6 +47890,15 @@
               "name"
             ]
           },
+          "mistakes": {
+            "nullable": true,
+            "description": "The goal's own mistakes from earlier days, offered as its stage starts: until a lesson of the stage is started or finished, and once started until it's finished or skipped, whatever the stage then. Null before the goal's first finished lesson, beside a mock, a test or an essay, when no mistake can be asked, and once skipped or finished",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
           "stage": {
             "nullable": true,
             "description": "The stage the next stop is in; null for a goal with no stages",
@@ -47901,6 +47921,7 @@
         },
         "required": [
           "datedMock",
+          "mistakes",
           "stage",
           "status",
           "writing"
