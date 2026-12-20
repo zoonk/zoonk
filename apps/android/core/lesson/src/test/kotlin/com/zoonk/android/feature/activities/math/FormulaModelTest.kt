@@ -2,6 +2,8 @@ package com.zoonk.android.feature.activities.math
 
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ActivityCheckNumeric
+import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -49,13 +51,45 @@ class FormulaModelTest {
     }
 
     @Test
-    fun aPracticeTargetMarksOnlyAMissWhereTheCurveReachesTheAnswerNearestTheLearner() {
-        val curve = listOf(0.0 to 0.0, 2.0 to 4.0, 6.0 to 0.0)
+    fun aMissMarksTheNearestPassingStopOnTheLearnersCurve() {
+        val axis = ModelVariable(0.0, "Width", 10.0, 0.0, "R", 1.0)
+        val exact = ActivityExpectedFormulaTolerance(ActivityExpectedFormulaTolerance.Kind.ABSOLUTE, 0.0)
+        val check = ActivityCheckNumeric(11.0, "Area", ActivityCheckNumeric.Kind.NUMERIC, "Area?", exact)
 
-        assertEquals(1.0, curve.practiceTargetX(2.0, near = 0.0, isCorrect = false)!!, 1e-9)
-        assertEquals(4.0, curve.practiceTargetX(2.0, near = 5.0, isCorrect = false)!!, 1e-9)
-        assertNull(curve.practiceTargetX(5.0, near = 2.0, isCorrect = false))
-        assertNull(curve.practiceTargetX(2.0, near = 1.0, isCorrect = true))
+        fun target(
+            formula: String,
+            near: Double,
+            answer: Double,
+            max: Double = 10.0,
+        ) = practiceTarget(
+            axis.copy(max = max),
+            ModelOutput(formula, "area", "Area"),
+            mapOf("R" to near),
+            check.copy(answer = answer),
+            places = 2,
+            isCorrect = false,
+        )
+
+        assertEquals(2.0 to 11.0, target("R * (7.5 - R)", 6.0, 11.0, max = 7.0))
+        assertEquals(6.0 to 36.0, target("R * (12 - R)", 5.0, 36.0))
+        assertEquals(2.0 to 12.0, target("R * (8 - R)", 4.0, 12.0))
+        assertEquals(6.0 to 12.0, target("R * (8 - R)", 5.0, 12.0))
+        assertNull(target("R * (8 - R)", 4.0, 11.0))
+    }
+
+    @Test
+    fun onlyAMissPlotsTheActualReadingAcceptedAfterRounding() {
+        val axis = ModelVariable(30.0, "Resistance", 30.0, 6.0, "R", 2.0)
+        val output = ModelOutput("(V + cell) / R", "current", "Current")
+        val values = mapOf("R" to 22.0, "V" to 5.0, "cell" to 1.0)
+        val tolerance = ActivityExpectedFormulaTolerance(ActivityExpectedFormulaTolerance.Kind.ABSOLUTE, 0.0)
+        val check = ActivityCheckNumeric(0.5, "Current", ActivityCheckNumeric.Kind.NUMERIC, "Current?", tolerance)
+
+        assertEquals(12.0 to 0.5, practiceTarget(axis, output, values, check, 1, false))
+        assertNull(practiceTarget(axis, output, values, check, 1, true))
+        assertNull(practiceTarget(axis, output, values, check, 1, null))
+        val tolerant = check.copy(tolerance = tolerance.copy(`value` = 0.1))
+        assertEquals(16.0 to 0.375, practiceTarget(axis, output, values, tolerant, 1, false))
     }
 
     @Test
