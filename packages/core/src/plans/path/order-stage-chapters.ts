@@ -53,7 +53,7 @@ type OrderInput<Item> = {
  * another one on a topic it teaches itself. One the learner has begun doesn't wait for the rest of a
  * topic they have studied either, nor for lessons nobody has written yet unless the topic has none.
  */
-export function listNeeds<Item extends ChapterLesson>({
+function listNeeds<Item extends ChapterLesson>({
   items,
   placed,
   prerequisites,

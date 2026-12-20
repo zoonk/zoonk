@@ -168,14 +168,8 @@ function buildStages<Item extends ChapterLesson>({
   const first = items.find((item) => item.key === openingKey);
   const rest = first ? items.filter((item) => item !== first) : items;
 
-  const active = saved.flatMap((stop) =>
-    stop.started ? ["firstLessonKey" in stop ? stop.firstLessonKey : stop.key] : [],
-  );
-
-  const taking = first ?? items.find((item) => active.includes(item.key));
-
   const opening = [
-    ...(taking ? [{ key: chapterKey(taking), round: taking.round }] : []),
+    ...(first ? [{ key: chapterKey(first), round: first.round }] : []),
     ...listOpeningChapters({ items, kept: fixed, saved }),
   ];
 
@@ -191,13 +185,12 @@ function buildStages<Item extends ChapterLesson>({
   }
 
   const sliced = levels(ordered).flatMap((level) => lessonBlocks(level).flat());
-  const keys = new Set(sliced.map((item) => item.key));
 
   const sections = keepStages({
-    current: first?.key ?? active.find((key) => keys.has(key)) ?? null,
     fixed,
     items: sliced,
     most: BLOCKS_PER_STAGE + 1,
+    opening: first?.key ?? null,
     prerequisites,
     saved,
     studiedSkillIds,

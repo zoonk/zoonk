@@ -144,7 +144,7 @@ describe("the first lesson a goal opens on", () => {
     expect(new Set(items.map((item) => item.key)).size).toBe(items.length);
   });
 
-  it("leads through refreshes until the learner finishes it or takes another lesson", () => {
+  it("leads through refreshes until the learner finishes it, and then the plan stays put", () => {
     const first = shortExam({
       prerequisites: new Map([["S2", ["S0", "S1"]]]),
       startLessonId: "S2-0",
@@ -163,10 +163,12 @@ describe("the first lesson a goal opens on", () => {
 
     const other = items.find((item) => item.lessonId === "S0-2")?.id ?? "";
 
-    expect(findNextLesson({ ...first, items, startedItemIds: new Set([other]) })).toBe("S0-2");
+    expect(listLessons({ ...first, items, startedItemIds: new Set([other]) })).toStrictEqual(
+      listLessons({ ...first, items }),
+    );
   });
 
-  it("moves to the front once the learner starts it where an earlier plan put it", () => {
+  it("moves to the front where an earlier plan put it, with the learner's next lesson after it", () => {
     const input = shortExam({
       prerequisites: new Map([["S2", ["S0", "S1"]]]),
       startLessonId: "S2-0",
@@ -177,6 +179,16 @@ describe("the first lesson a goal opens on", () => {
 
     expect(items.findIndex((item) => item.lessonId === "S2-0")).toBeGreaterThan(40);
     expect(listLessons({ ...input, items, startedItemIds: new Set([started]) })[0]).toBe("S2-0");
+
+    const finished = items.map((item) =>
+      item.lessonId === "S2-0" ? { ...item, status: "done" as const } : item,
+    );
+
+    const next = items.find((item) => item.lessonId === "S2-1")?.id ?? "";
+
+    expect(findNextLesson({ ...input, items: finished, startedItemIds: new Set([next]) })).toBe(
+      "S2-1",
+    );
   });
 
   describe("against the rest of the plan", () => {
