@@ -20,7 +20,19 @@ struct FormulaModelCanvas: View {
       || fields.outputs.contains { $0.states != nil }
   }
 
+  /// A revealed solution sits where the check worked out its answer.
+  private var solution: (sliders: [String: Double], events: [String: Double])? {
+    guard context.answer?.kind == "revealed",
+      case .numeric(_, _, _, _, _, let inputs, _) = context.check
+    else {
+      return nil
+    }
+
+    return fields.start(at: inputs ?? [])
+  }
+
   private var sliders: [String: Double] {
+    if let solution { return solution.sliders }
     guard let values = context.answer?.positions else { return localSliders }
     return fields.startingValues.merging(
       values.filter { fields.startingValues[$0.key] != nil && $0.key != entry?.name }
@@ -30,6 +42,7 @@ struct FormulaModelCanvas: View {
   }
 
   private var events: [String: Double] {
+    if let solution { return solution.events }
     guard let values = context.answer?.positions else { return localEvents }
     return fields.eventsOff.merging(values.filter { fields.eventsOff[$0.key] != nil }) { $1 }
   }
@@ -47,10 +60,10 @@ struct FormulaModelCanvas: View {
     return false
   }
 
-  /// A typed answer marks its own field.
+  /// Only a scored attempt has one; a typed answer marks its own field.
   private var verdict: Bool? {
     guard context.isPractice, entry == nil, case .numeric = context.check,
-      case .checked(let isCorrect) = context.phase
+      context.result?.checked == true, case .checked(let isCorrect) = context.phase
     else {
       return nil
     }
