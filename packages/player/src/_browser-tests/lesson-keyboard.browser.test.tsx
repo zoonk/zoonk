@@ -9,6 +9,7 @@ import {
   focusOn,
   press,
   pressOnPage,
+  valueInput,
 } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { tabTo } from "../_test-utils/keyboard";
@@ -796,13 +797,36 @@ describe("lesson by keyboard", () => {
     });
   });
 
+  it("a number field below the action bar leaves the left arrow to the lesson", async () => {
+    await atViewport(SHORT_DESKTOP, async () => {
+      openLesson({
+        steps: [
+          explanationStep({ text: "Read first.", title: "Before" }),
+          activityStep({ content: activityContentFixtures.formulaModel }),
+        ],
+      });
+
+      await press("ArrowRight");
+
+      await expect.element(valueInput()).toBeVisible();
+
+      await press("ArrowLeft");
+
+      await expect
+        .element(page.getByRole("main").getByRole("heading", { name: "Before" }))
+        .toBeVisible();
+    });
+  });
+
   it("an activity keeps digits in its field, and Enter checks the number", async () => {
     await atViewport(DESKTOP, async () => {
       openLesson({ steps: [activityStep({ content: activityContentFixtures.numberLine })] });
 
-      const value = page.getByRole("textbox", { name: /\?$/u });
-      await value.fill("");
-      await userEvent.type(value, "5");
+      const value = valueInput();
+
+      await expect.element(value).toHaveFocus();
+
+      await press("5");
 
       await expect.element(value).toHaveValue("5");
 
