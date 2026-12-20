@@ -12,6 +12,10 @@ extension ActivityRenderer {
         localized: "Finished in \(fields.days) days", table: "Activities",
         comment: "Heading above the orders finished after this many days")
     },
+    explain: { (checked: ActivityChecked, fields: BoardFields) in
+      guard case .place(let board) = fields, !checked.isCorrect else { return nil }
+      return AnyView(PlacementCorrections(fields: board, pairs: checked.answer?.pairs ?? [:]))
+    },
     canvas: { context, fields in
       switch fields {
       case .place(let board): PlacementBoard(context: context, fields: board)
@@ -290,16 +294,6 @@ private struct PlacementBoard: View {
     return { stage in move(stage) }
   }
 
-  @ViewBuilder private func correction(_ index: Int) -> some View {
-    let item = fields.cards[index]
-    if !item.accepts.contains(where: { $0.rawValue == pairs[String(index)] }) {
-      Divider()
-      let target = item.accepts.map { fields.columns[$0] }.joined(separator: " / ")
-      let title = Text(verbatim: "\(item.label) → \(target)").bold()
-      Text("\(title) \(item.reason)")
-    }
-  }
-
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       BoardColumns(
@@ -315,9 +309,30 @@ private struct PlacementBoard: View {
           if pairs[String(index)] == nil { card(index) }
         }
       }
-      if checked {
-        ForEach(fields.cards.indices, id: \.self) { index in correction(index) }
+      if context.showsDebrief {
+        PlacementCorrections(fields: fields, pairs: pairs)
       }
     }.typeStyle(.body.monospacedDigit())
+  }
+}
+
+private struct PlacementCorrections: View {
+  let fields: BoardFields.Placement
+  let pairs: [String: String]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      ForEach(fields.cards.indices, id: \.self) { index in correction(index) }
+    }.typeStyle(.body)
+  }
+
+  @ViewBuilder private func correction(_ index: Int) -> some View {
+    let item = fields.cards[index]
+    if !item.accepts.contains(where: { $0.rawValue == pairs[String(index)] }) {
+      Divider()
+      let target = item.accepts.map { fields.columns[$0] }.joined(separator: " / ")
+      let title = Text(verbatim: "\(item.label) → \(target)").bold()
+      Text("\(title) \(item.reason)")
+    }
   }
 }
