@@ -165,10 +165,12 @@ private struct CauseEffectCanvas: View {
         // A missed link is drawn dashed on the chain, and Explain names it.
         linkList(shown.filter { $0.state != .missed })
 
+        // Checked, the cards lock, so the refusal goes and keeps its room.
         if let refusal {
           LessonRichText(refusal)
             .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+            .opacity(isChecked ? 0 : 1)
             .accessibilityHidden(true)
         }
       }
@@ -269,6 +271,7 @@ private struct CauseEffectCanvas: View {
     let link = Link(from: from, to: to)
     let cause = fields.label(from)
     let effect = fields.label(to)
+    refusal = nil
 
     if isGuided, !fields.expected.contains(link) {
       let line = String(
