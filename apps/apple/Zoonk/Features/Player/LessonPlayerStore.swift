@@ -158,7 +158,6 @@ final class LessonPlayerStore {
   var isAsking = false
   private var askingOffer: LessonTutorOffer?
   /// The lesson shows as a spread, where Ask and Explain open beside it; elsewhere they're sheets.
-  /// Kept by the stage, which measures it.
   var isSpread = false {
     didSet {
       if !isSpread, oldValue {

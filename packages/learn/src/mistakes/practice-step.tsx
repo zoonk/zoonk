@@ -154,6 +154,7 @@ export function PracticeStepActions({
           )
         )
       }
+      stackSecondary={Boolean(canRetry)}
     >
       {sound}
 

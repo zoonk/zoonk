@@ -506,9 +506,7 @@ struct LessonActionBar: View {
       }
 
       if state.practiceView == .debrief {
-        PracticeSecondaryButton(
-          title: PracticeSecondaryButton.tryAgain, icon: nil, isTight: true,
-          action: store.repeatPractice)
+        PracticeRetryButton(action: store.repeatPractice)
       }
 
       if showsDontKnow {
@@ -572,8 +570,6 @@ struct LessonActionBar: View {
     let offers = store.showsStruggleOffer
 
     return TutorAskControl(offers: offers) {
-      // Beside the lesson, Ask also closes the panel, as an inspector's button does; elsewhere it
-      // opens it.
       if isInExplain {
         store.askFromExplain()
       } else if store.isAsking, store.isSpread {
