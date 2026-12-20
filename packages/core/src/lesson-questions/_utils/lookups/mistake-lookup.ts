@@ -4,6 +4,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import { getMistakeSkillIds, loadGoalPlan } from "../../../learner/_utils/goal-skill-graph";
 import { visibleMistakeWhere } from "../../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../../mistakes/mistake-snapshot";
+import { loadNotebookSkillIds } from "../../../mistakes/notebook-skills";
 import { toIsoDate } from "../../../plans/path/plan-date";
 import { loadSyllabusMembership } from "../../../view-models/syllabus/_utils/load-syllabus";
 import { matchesArea, matchesQuery } from "./lookup-text";
@@ -34,17 +35,19 @@ async function loadAreaSkillIds({ area, goal }: { area: string; goal: Goal }) {
 }
 
 async function loadSkillIds({ area, goal }: { area: string | null; goal: Goal }) {
+  if (!area) {
+    return loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });
+  }
+
   const [plan, areaSkillIds] = await Promise.all([
     loadGoalPlan(goal.id),
-    area ? loadAreaSkillIds({ area, goal }) : null,
+    loadAreaSkillIds({ area, goal }),
   ]);
 
   return getMistakeSkillIds(
-    areaSkillIds
-      ? plan.skills.filter((skill) =>
-          [skill.id, ...skill.memberSkillIds].some((id) => areaSkillIds.has(id)),
-        )
-      : plan.skills,
+    plan.skills.filter((skill) =>
+      [skill.id, ...skill.memberSkillIds].some((id) => areaSkillIds.has(id)),
+    ),
   );
 }
 

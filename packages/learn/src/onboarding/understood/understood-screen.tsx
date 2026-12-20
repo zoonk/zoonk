@@ -64,6 +64,7 @@ function GoalCard({
   const countryAsked = useFirstValue(Boolean(goal.draft.targetRegion));
 
   const goalRows = useUnderstoodRows(timeZone)({
+    breadth: goal.breadth,
     contentCountry: goal.contentCountry,
     countryAsked,
     cutoff: goal.cutoff,

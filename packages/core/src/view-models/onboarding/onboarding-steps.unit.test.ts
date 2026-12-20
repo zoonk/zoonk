@@ -31,7 +31,7 @@ describe(getPathOnboardingSteps, () => {
       profile: NEW_PROFILE,
     });
 
-    expect(steps).toStrictEqual(["buddy", "level", "purpose", "placement", "plan"]);
+    expect(steps).toStrictEqual(["buddy", "level", "placement", "plan"]);
   });
 
   it("asks nothing of the next level of a finished plan: only its plan is ahead", () => {
@@ -60,40 +60,6 @@ describe(getPathOnboardingSteps, () => {
     });
 
     expect(steps).toStrictEqual(["placement", "plan"]);
-  });
-
-  it("asks for the role only when the goal is for work", () => {
-    const steps = getPathOnboardingSteps({
-      goal: { details: { purpose: "work" }, kind: "learn", replacesGoalId: null, targetDate: null },
-      profile: SET_UP_PROFILE,
-    });
-
-    expect(steps.slice(0, 2)).toStrictEqual(["level", "role"]);
-  });
-
-  it("asks a career change for the role they want, even when the words gave their current one", () => {
-    const asks = getPathOnboardingSteps({
-      goal: {
-        details: { purpose: "careerChange", role: "Teacher" },
-        kind: "learn",
-        replacesGoalId: null,
-        targetDate: null,
-      },
-      profile: SET_UP_PROFILE,
-    });
-
-    const knows = getPathOnboardingSteps({
-      goal: {
-        details: { purpose: "careerChange", targetPosition: "UX designer" },
-        kind: "learn",
-        replacesGoalId: null,
-        targetDate: null,
-      },
-      profile: SET_UP_PROFILE,
-    });
-
-    expect(asks.slice(0, 2)).toStrictEqual(["level", "role"]);
-    expect(knows).not.toContain("role");
   });
 
   it("asks an exam for its target but never for a date, which comes from the notice", () => {
@@ -223,22 +189,6 @@ describe(getPathOnboardingSteps, () => {
     );
 
     expect(languageSteps({ level: "basic", targetScore: "B1" })).not.toContain("reason");
-  });
-
-  it("asks the AI's follow-ups for unusual goals", () => {
-    const steps = getPathOnboardingSteps({
-      goal: {
-        details: {
-          followUps: [{ answer: null, question: "Which instrument does the band need?" }],
-        },
-        kind: "learn",
-        replacesGoalId: null,
-        targetDate: null,
-      },
-      profile: SET_UP_PROFILE,
-    });
-
-    expect(steps.slice(0, 3)).toStrictEqual(["level", "purpose", "followUps"]);
   });
 
   it("skips placement for someone starting from nothing", () => {

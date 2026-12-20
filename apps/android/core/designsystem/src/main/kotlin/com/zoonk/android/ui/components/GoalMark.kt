@@ -39,11 +39,7 @@ fun GoalMark(
         modifier = Modifier.size(MARK_SIZE).clearAndSetSemantics {},
     ) {
         LetterMark(
-            letter =
-                title
-                    .firstOrNull()
-                    ?.uppercase()
-                    .orEmpty(),
+            letter = markLetter(title),
             size = MARK_SIZE,
             share = MARK_LETTER_SHARE,
             color = MaterialTheme.colorScheme.onSurface,

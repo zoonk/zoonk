@@ -1,6 +1,6 @@
 import { createFixedScore } from "@/lib/score";
 import { type TaskScorer } from "@/lib/types";
-import { type UnclearReason } from "@zoonk/utils/goal-clarification";
+import { type GoalPurpose } from "@zoonk/utils/goal-purpose";
 import { isJsonObject, readStringArray } from "@zoonk/utils/json";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
@@ -17,6 +17,7 @@ type ExpectedGoal = {
   asksCountry?: boolean;
   /** How much a learn goal asks for: a whole subject, or one bounded thing inside one. */
   breadth?: "bounded" | "field";
+  classTest?: boolean;
   /** Null when the words name no country the content is for. */
   contentCountry?: string | null;
   /** A country the content must not be for, such as the learner's nationality. */
@@ -41,9 +42,9 @@ type ExpectedGoal = {
   month?: string;
   nativeLanguage?: string;
   ownLevel?: string;
-  purpose?: string;
+  purpose?: GoalPurpose | null;
   /** Null when the words give no reason, such as a line the app wrote from the learner's choice. */
-  reason?: null;
+  reason?: RegExp | null;
   subjectIsDiscipline?: boolean;
   /** The exact day, for a relative date the words give. */
   targetDate?: string;
@@ -63,10 +64,9 @@ type ExpectedGoal = {
 };
 
 export type UnderstandGoalExpected = {
-  /** A follow-up question it must ask, or null when the words leave nothing to ask. */
-  followUp?: RegExp | null;
+  choices?: RegExp[];
+  question?: RegExp;
   goals?: ExpectedGoal[];
-  unclearReason?: UnclearReason;
   route: "explain" | "goals" | "instrument" | "unclear" | "unsafe";
 };
 
@@ -119,6 +119,10 @@ function getExamChecks({
   goal: Record<string, unknown>;
 }): [boolean, string][] {
   return [
+    [
+      expected.classTest === undefined || goal.classTest === expected.classTest,
+      `class test ${show(goal.classTest)}`,
+    ],
     [
       expected.examName === null
         ? !goal.examName
@@ -197,17 +201,11 @@ function getCountryChecks({
   ];
 }
 
-function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }): string[] {
-  if (!isJsonObject(goal)) {
-    return [`missing ${expected.kind} goal`];
-  }
-
+function dateChecks(expected: ExpectedGoal, goal: Record<string, unknown>): [boolean, string][] {
   const targetDate = typeof goal.targetDate === "string" ? goal.targetDate : null;
-  const hasTarget = [goal.targetScore, goal.targetCourse, goal.targetPosition].some(Boolean);
 
-  const checks: [boolean, string][] = [
-    [goal.kind === expected.kind, `kind ${show(goal.kind)} instead of ${expected.kind}`],
-    ...getExamChecks({ expected, goal }),
+  return [
+    [goal.kind === "exam" || !targetDate, "unexpected date"],
     [
       expected.hasTargetDate === undefined || Boolean(targetDate) === expected.hasTargetDate,
       `date ${show(targetDate)}`,
@@ -220,7 +218,26 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
       expected.targetDate === undefined || targetDate === expected.targetDate,
       `date ${show(targetDate)} instead of ${expected.targetDate}`,
     ],
-    [expected.reason === undefined || !goal.reason, `reason ${show(goal.reason)}`],
+  ];
+}
+
+function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }): string[] {
+  if (!isJsonObject(goal)) {
+    return [`missing ${expected.kind} goal`];
+  }
+
+  const hasTarget = [goal.targetScore, goal.targetCourse, goal.targetPosition].some(Boolean);
+
+  const checks: [boolean, string][] = [
+    [goal.kind === expected.kind, `kind ${show(goal.kind)} instead of ${expected.kind}`],
+    ...getExamChecks({ expected, goal }),
+    ...dateChecks(expected, goal),
+    [
+      expected.reason === null
+        ? !goal.reason
+        : matchesText({ pattern: expected.reason, value: goal.reason }),
+      `reason ${show(goal.reason)}`,
+    ],
     [
       !expected.targetLanguage || goal.targetLanguage === expected.targetLanguage,
       `language ${show(goal.targetLanguage)}`,
@@ -257,7 +274,10 @@ function checkGoal({ expected, goal }: { expected: ExpectedGoal; goal: unknown }
       matchesText({ pattern: expected.institution, value: goal.institution }),
       `institution ${show(goal.institution)}`,
     ],
-    [!expected.purpose || goal.purpose === expected.purpose, `purpose ${show(goal.purpose)}`],
+    [
+      expected.purpose === undefined || (goal.purpose ?? null) === expected.purpose,
+      `purpose ${show(goal.purpose)}`,
+    ],
     [!expected.breadth || goal.breadth === expected.breadth, `breadth ${show(goal.breadth)}`],
     [
       expected.subjectIsDiscipline === undefined ||
@@ -304,19 +324,30 @@ function checkTitle(goal: Record<string, unknown>): string[] {
   ];
 }
 
-function checkFollowUp({ expected, output }: { expected: UnderstandGoalExpected; output: Output }) {
-  const questions = readStringArray(output.followUps);
+function checkQuestion({
+  expected,
+  output,
+}: {
+  expected: UnderstandGoalExpected;
+  output: Output;
+}): string[] {
+  const choices = readStringArray(output.choices);
 
-  if (expected.followUp === undefined) {
-    return true;
-  }
+  const valid =
+    expected.choices?.length === 0
+      ? choices.length === 0
+      : choices.length === 0 || (choices.length >= 2 && choices.length <= 4);
 
-  if (expected.followUp === null) {
-    return questions.length === 0;
-  }
-
-  const pattern = expected.followUp;
-  return questions.some((question) => pattern.test(question));
+  return [
+    ...(matchesText({ pattern: expected.question ?? /\S/u, value: output.question })
+      ? []
+      : [`question ${show(output.question)}`]),
+    ...(Array.isArray(output.choices) &&
+    valid &&
+    (expected.choices ?? []).every((pattern) => choices.some((choice) => pattern.test(choice)))
+      ? []
+      : [`choices ${show(choices)}`]),
+  ];
 }
 
 export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output, testCase }) => {
@@ -351,16 +382,13 @@ export const scoreUnderstandGoal: TaskScorer<UnderstandGoalExpected> = ({ output
   const routeOnly = Object.keys(parsed).length === 1;
 
   const problems = [
-    ...(!routeOnly && expected.unclearReason && parsed.unclearReason !== expected.unclearReason
-      ? [`unclear reason ${show(parsed.unclearReason)}`]
+    ...(!routeOnly && parsed.route === "unclear"
+      ? checkQuestion({ expected, output: parsed })
       : []),
     ...(expected.goals && goals.length !== expected.goals.length ? [`${goals.length} goals`] : []),
     ...(expected.goals ?? []).flatMap((goal, index) =>
       checkGoal({ expected: goal, goal: goals[index] }),
     ),
-    ...(checkFollowUp({ expected, output: parsed })
-      ? []
-      : [`follow-ups ${show(parsed.followUps)}`]),
   ];
 
   const score = Math.max(MIN_SCORE, FULL - problems.length * MISS_PENALTY);

@@ -1,4 +1,5 @@
 import { CourseLevel, type GoalKind } from "@zoonk/db";
+import { isOccasionPurpose } from "@zoonk/utils/goal-purpose";
 import { type JsonObject } from "@zoonk/utils/json";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
 import { type OwnLevel } from "../../learner/placement/placement-steps";
@@ -23,7 +24,8 @@ function readCourseLevel(value: unknown): CourseLevel | undefined {
 
 /**
  * A broad learn goal is written one band at a time, and "Continue at {level}" starts the next with
- * its band set. A job's or a career change's first path stays whole, since it ends in the job.
+ * its band set. A job's, a career change's or an occasion's first path stays whole, since it ends
+ * in the job or the occasion.
  */
 export function getGoalCourseLevel(goal: {
   details: JsonObject;
@@ -37,7 +39,7 @@ export function getGoalCourseLevel(goal: {
 
   const chosen = readCourseLevel(details.courseLevel);
 
-  if (chosen || WHOLE_PATH_PURPOSES.has(details.purpose)) {
+  if (chosen || WHOLE_PATH_PURPOSES.has(details.purpose) || isOccasionPurpose(details.purpose)) {
     return chosen;
   }
 

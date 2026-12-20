@@ -1,6 +1,6 @@
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
 import { prisma } from "@zoonk/db";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import {
   attemptFixture,
   learnerSkillFixture,
@@ -203,9 +203,16 @@ describe(getMistakePractice, () => {
     });
   });
 
-  it("practices one skill's mistakes, only from the goal's skills", async () => {
+  it("practices one skill's mistakes, never another goal's", async () => {
     const { original, skill, user } = await setup();
     const { goal, skills } = await learnerGoalFixture({ rounds: [1], userId: user.id });
+    const other = await goalFixture({ userId: user.id });
+
+    await planFixture({
+      goalId: other.id,
+      graph: { skills: plannedSkills([{ ...skill, round: 0 }]) },
+    });
+
     const [goalSkill] = skills as [(typeof skills)[number]];
     const goalItem = await itemFixture({ content: choiceItemContent(), skillId: goalSkill.id });
 
@@ -226,7 +233,7 @@ describe(getMistakePractice, () => {
       }),
     ]);
 
-    const [practiced, outsideGoal] = await Promise.all([
+    const [practiced, otherGoal] = await Promise.all([
       getMistakePractice({ goalId: goal.id, skillId: goalSkill.id, timeZone: "UTC" }),
       getMistakePractice({ goalId: goal.id, skillId: skill.id, timeZone: "UTC" }),
     ]);
@@ -235,7 +242,7 @@ describe(getMistakePractice, () => {
       practiced.status === "ready" && practiced.practice.map((entry) => entry.mistakeId),
     ).toStrictEqual([inSkill.id]);
 
-    expect(outsideGoal.status === "ready" && outsideGoal.practice).toStrictEqual([]);
+    expect(otherGoal.status === "ready" && otherGoal.practice).toStrictEqual([]);
   });
 
   it("stops a run at ten questions, leaving the rest for the next", async () => {

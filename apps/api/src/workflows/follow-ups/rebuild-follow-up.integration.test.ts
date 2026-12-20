@@ -26,7 +26,7 @@ import {
   CAUSE,
   WAIT,
   dispatch,
-  editPurpose,
+  editLevel,
   goalRun,
   retry,
   savedGoal,
@@ -68,7 +68,7 @@ describe("a learner's owed rebuild", () => {
   it("records a failed rebuild without blocking other owed work", { timeout: 60_000 }, async () => {
     vi.mocked(classifyGoalSpecificity).mockRejectedValue(new Error("refused"));
     const { goal, user } = await savedGoal();
-    await editPurpose(goal.id);
+    await editLevel(goal.id);
     const mistake = await mistakeFixture({ cause: null, userId: user.id });
 
     await prisma.followUp.create({
@@ -109,7 +109,7 @@ describe("a learner's owed rebuild", () => {
       expect(goal.primaryCourseId).toBeNull();
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
-      await editPurpose(goal.id);
+      await editLevel(goal.id);
 
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
 
@@ -125,7 +125,7 @@ describe("a learner's owed rebuild", () => {
       ).resolves.toMatchObject({ openingLessonId: lesson.id, primaryCourseId: course.id });
 
       expect(generateWholeSkillGraph).toHaveBeenCalledWith(
-        expect.objectContaining({ purpose: "deep", serviceTier: "priority" }),
+        expect.objectContaining({ ownLevel: "basic", serviceTier: "priority" }),
       );
     },
   );
@@ -135,7 +135,7 @@ describe("a learner's owed rebuild", () => {
     { timeout: 60_000 },
     async () => {
       const { goal, user } = await savedGoal();
-      await editPurpose(goal.id);
+      await editLevel(goal.id);
       vi.mocked(classifyGoalSpecificity).mockRejectedValue(new Error("refused"));
       await dispatch(user.id);
       const failed = await goalRun(goal.id);
@@ -157,7 +157,7 @@ describe("a learner's owed rebuild", () => {
       await expect(prisma.followUp.count({ where: { userId: user.id } })).resolves.toBe(0);
 
       expect(generateWholeSkillGraph).toHaveBeenCalledWith(
-        expect.objectContaining({ purpose: "deep" }),
+        expect.objectContaining({ ownLevel: "basic" }),
       );
     },
   );
@@ -275,14 +275,14 @@ describe("a learner's owed rebuild", () => {
 
       const held = getRun(heldId);
       const hold = await waitForSleep(held);
-      await editPurpose(goal.id);
+      await editLevel(goal.id);
       await dispatch(user.id);
       const first = await goalRun(goal.id);
       await waitForSleep(first);
 
       await answerPathOnboardingQuestion({
         goalId: goal.id,
-        input: { purpose: "refresh", question: "purpose" },
+        input: { level: "none", question: "level" },
       });
 
       await dispatch(user.id);
@@ -303,7 +303,7 @@ describe("a learner's owed rebuild", () => {
       await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: true } });
 
       expect(generateWholeSkillGraph).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ purpose: "refresh" }),
+        expect.objectContaining({ ownLevel: "none" }),
       );
     },
   );
@@ -329,7 +329,7 @@ describe("a learner's owed rebuild", () => {
       const hold = await waitForSleep(first);
 
       try {
-        await editPurpose(goal.id);
+        await editLevel(goal.id);
         await dispatch(user.id);
         const rebuild = await goalRun(goal.id);
         const waiting = await waitForSleep(rebuild);

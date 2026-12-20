@@ -15,6 +15,9 @@ import { GUEST_OUT_OF_HELP, useGuestOutOfHelp } from "../../_test-utils/guest-ou
 import { mergeIntoSharedCopy, uploadWithSharedCopyFixture } from "../../_test-utils/merged-upload";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { analytics } from "../../_test-utils/test-boundaries";
+import { findGoalClarifications } from "../../goals/find-goal-clarifications";
+import { readingKey } from "./_utils/understanding-cache";
+import { createPathOnboardingGoals } from "./create-onboarding-goals";
 import { startGoalUnderstanding, startPathGoalUnderstanding } from "./start-goal-understanding";
 
 function uniqueGoal(text: string) {
@@ -40,7 +43,6 @@ async function uploadFixture({
 }
 
 const CACHED_READING = {
-  followUps: [],
   goals: [
     {
       countryDependent: false,
@@ -58,6 +60,170 @@ function countDrafts(userId: string) {
 }
 
 describe(startGoalUnderstanding, () => {
+  it("accepts only one answer to an owned question and carries the original material into the new draft", async () => {
+    const [user, other] = await Promise.all([userFixture(), userFixture()]);
+    const source = await uploadFixture({ title: "My notes", userId: user.id });
+    const pending = { choices: ["Cells", "Genetics"], question: "Which topic?" };
+
+    const draft = await onboardingDraftFixture({
+      materialIntent: "understand",
+      prompt: "My class",
+      sourceIds: [source.id],
+      understanding: { ...pending, status: "unclear" },
+      userId: user.id,
+    });
+
+    const request = {
+      answering: { answer: " Cells ", draftId: draft.id },
+      goal: "Different words",
+      language: "en",
+    };
+
+    mockGuestSession(other.id);
+
+    await expect(startGoalUnderstanding(request)).resolves.toStrictEqual({ status: "conflict" });
+
+    mockGuestSession(user.id);
+
+    const results = await Promise.all([
+      startGoalUnderstanding(request),
+      startGoalUnderstanding(request),
+    ]);
+
+    expect(results.map((result) => result.status).toSorted()).toStrictEqual([
+      "conflict",
+      "understanding",
+    ]);
+
+    await expect(countAssists(user.id)).resolves.toBe(1);
+
+    await expect(
+      prisma.onboardingDraft.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([
+      {
+        clarifications: [{ ...pending, answer: "Cells" }],
+        materialIntent: "understand",
+        prompt: draft.prompt,
+        sourceIds: [source.id],
+      },
+    ]);
+  });
+
+  it("follows the draft an answer made when the same answer is sent again, and refuses another", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const pending = { choices: [], question: "What work do you do?" };
+
+    const draft = await onboardingDraftFixture({
+      understanding: { ...pending, status: "unclear" },
+      userId: user.id,
+    });
+
+    const send = (answer: string) =>
+      startGoalUnderstanding({
+        answering: { answer, draftId: draft.id },
+        goal: draft.prompt,
+        language: "en",
+      });
+
+    const first = await send("Nurse");
+    const again = await Promise.all([send("Nurse"), send(" Nurse ")]);
+
+    expect(first).toMatchObject({ draft: { clarifications: [{ ...pending, answer: "Nurse" }] } });
+    expect(again).toStrictEqual([first, first]);
+    await expect(send("Pilot")).resolves.toStrictEqual({ status: "conflict" });
+    await expect(countAssists(user.id)).resolves.toBe(1);
+  });
+
+  it("keeps a clarified interview and its answers on the confirmed goal", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const prompt = "Study for a support role at Acme";
+
+    const pending = {
+      choices: ["Interview", "Starting there"],
+      question: "What are you preparing for?",
+    };
+
+    const turns = [{ ...pending, answer: "Interview" }];
+
+    const details = {
+      breadth: "bounded",
+      institution: "Acme",
+      purpose: "interview",
+      targetPosition: "Support engineer",
+    };
+
+    const draft = await onboardingDraftFixture({
+      prompt,
+      understanding: { ...pending, status: "unclear" },
+      userId: user.id,
+    });
+
+    await goalUnderstandingFixture({
+      goal: readingKey({ clarifications: turns, prompt }),
+      result: {
+        goals: [
+          {
+            ...details,
+            countryDependent: false,
+            kind: "learn",
+            subject: "Developer support",
+            subjectIsDiscipline: false,
+            title: "Support interview",
+          },
+        ],
+        route: "goals",
+      },
+      userId: user.id,
+    });
+
+    const result = await startPathGoalUnderstanding({
+      answering: { answer: "Interview", draftId: draft.id },
+      goal: prompt,
+      language: "en",
+    });
+
+    if (result.status !== "understood" || result.draft.understanding?.status !== "goals") {
+      throw new Error("Expected a saved interview card");
+    }
+
+    const goals = result.draft.understanding.goals.map((item) => item.draft);
+    const created = await createPathOnboardingGoals({ goals, timeZone: "UTC" });
+
+    expect(created.status).toBe("created");
+
+    const goal = await prisma.goal.findFirstOrThrow({ where: { userId: user.id } });
+
+    expect(goal).toMatchObject({ details, onboardingDraftId: result.draft.id, prompt });
+    await expect(findGoalClarifications(goal)).resolves.toStrictEqual(turns);
+  });
+
+  it("keeps a question open until its answer is admitted", async () => {
+    const guest = await useGuestOutOfHelp();
+    const pending = { choices: [], question: "What work do you do?" };
+
+    const draft = await onboardingDraftFixture({
+      understanding: { ...pending, status: "unclear" },
+      userId: guest.id,
+    });
+
+    const request = {
+      answering: { answer: "Nurse", draftId: draft.id },
+      goal: draft.prompt,
+      language: "en",
+    };
+
+    await expect(startGoalUnderstanding(request)).resolves.toStrictEqual(GUEST_OUT_OF_HELP);
+
+    await prisma.usageRecord.deleteMany({ where: { kind: "assist", userId: guest.id } });
+
+    await expect(startGoalUnderstanding(request)).resolves.toMatchObject({
+      draft: { clarifications: [{ ...pending, answer: "Nurse" }] },
+      status: "understanding",
+    });
+  });
+
   it("keeps a confirmed setup when a new reading is refused and releases it on admission", async () => {
     const guest = await useGuestOutOfHelp();
     const userId = guest.id;
@@ -86,6 +252,69 @@ describe(startGoalUnderstanding, () => {
     await expect(saved()).resolves.toMatchObject({ status: "archived" });
   });
 
+  it("changes an earlier answer once the goals confirmed from it are released, never under a live one", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const turn = { answer: "Interview", choices: ["Interview", "New job"], question: "What for?" };
+
+    const draft = await onboardingDraftFixture({
+      clarifications: [turn],
+      prompt: uniqueGoal("Study for a support role at Acme"),
+      userId: user.id,
+    });
+
+    const goal = await goalFixture({
+      details: { onboardingId: draft.id },
+      onboardingDraftId: draft.id,
+      onboardingPlace: 0,
+      userId: user.id,
+    });
+
+    const request = {
+      answering: { answer: "New job", draftId: draft.id, turn: 0 },
+      goal: draft.prompt,
+      language: "en",
+    };
+
+    await expect(startGoalUnderstanding(request)).resolves.toStrictEqual({ status: "conflict" });
+
+    await prisma.goal.update({ data: { status: "archived" }, where: { id: goal.id } });
+
+    await expect(startGoalUnderstanding(request)).resolves.toMatchObject({
+      draft: { clarifications: [{ ...turn, answer: "New job" }] },
+      status: "understanding",
+    });
+  });
+
+  it("changes an earlier answer while the next question is still being read", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const turn = { answer: "Nurse", choices: [], question: "What work do you do?" };
+
+    const reading = await onboardingDraftFixture({
+      clarifications: [turn],
+      prompt: uniqueGoal("Get better at work"),
+      status: "understanding",
+      userId: user.id,
+    });
+
+    const send = (answering: { answer: string; turn?: number }) =>
+      startGoalUnderstanding({
+        answering: { ...answering, draftId: reading.id },
+        goal: reading.prompt,
+        language: "en",
+      });
+
+    await expect(send({ answer: "Pilot" })).resolves.toStrictEqual({ status: "conflict" });
+
+    await expect(send({ answer: "Pilot", turn: 0 })).resolves.toMatchObject({
+      draft: { clarifications: [{ ...turn, answer: "Pilot" }] },
+      status: "understanding",
+    });
+
+    await expect(countDrafts(user.id)).resolves.toBe(2);
+  });
+
   it("needs a session, which guests have", async () => {
     mockSession(null);
 
@@ -102,8 +331,6 @@ describe(startGoalUnderstanding, () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        dailyMinutes: 20,
-        followUps: ["Which part of your job uses it?"],
         goals: [
           {
             countryDependent: false,
@@ -166,7 +393,6 @@ describe(startGoalUnderstanding, () => {
 
     expect(understanding.goals[0]?.draft.details).toStrictEqual({
       answered: [],
-      followUps: [{ answer: null, question: "Which part of your job uses it?" }],
       level: "intermediate",
       levelNote: "I studied it in college",
       onboardingId: draft?.id,
@@ -188,21 +414,52 @@ describe(startGoalUnderstanding, () => {
     });
   });
 
-  it("starts a path draft with no schedule even when the learner's words included one", async () => {
+  it("reads the goal again when a cached card predates clarification", async () => {
     const user = await userFixture();
     mockSession(user.id);
     const goal = uniqueGoal("Learn biology with twenty minutes after work");
 
     await goalUnderstandingFixture({
       goal,
-      result: { ...CACHED_READING, dailyMinutes: 20, studyTimeNote: "After work" },
+      result: { ...CACHED_READING, followUps: [] },
       userId: user.id,
     });
 
     const result = await startPathGoalUnderstanding({ goal, language: "en" });
 
-    expect(result.status).toBe("understood");
-    expect("draft" in result && result.draft.understanding).not.toHaveProperty("schedule");
+    expect(result.status).toBe("understanding");
+  });
+
+  it("reads an answer again when it differs from one read today only by its accents", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+    const prompt = uniqueGoal("Cozinhar como minha família");
+    const pending = { choices: ["Avó", "Avô"], question: "Como quem?" };
+
+    await goalUnderstandingFixture({
+      goal: readingKey({ clarifications: [{ ...pending, answer: "avó" }], prompt }),
+      result: CACHED_READING,
+      userId: user.id,
+    });
+
+    const answer = async (text: string) => {
+      const draft = await onboardingDraftFixture({
+        prompt,
+        understanding: { ...pending, status: "unclear" },
+        userId: user.id,
+      });
+
+      const started = await startGoalUnderstanding({
+        answering: { answer: text, draftId: draft.id },
+        goal: prompt,
+        language: "en",
+      });
+
+      return started.status;
+    };
+
+    await expect(answer("avô")).resolves.toBe("understanding");
+    await expect(answer("avó")).resolves.toBe("understood");
   });
 
   it("keeps what an unnamed exam needs when reopening a cached reading", async () => {
@@ -212,12 +469,14 @@ describe(startGoalUnderstanding, () => {
 
     await goalUnderstandingFixture({
       goal,
-      result: { route: "unclear", unclearReason: "exam" },
+      result: { choices: [], question: "Which exam are you taking?", route: "unclear" },
       userId: user.id,
     });
 
     await expect(startPathGoalUnderstanding({ goal, language: "en" })).resolves.toMatchObject({
-      draft: { understanding: { status: "unclear", unclearReason: "exam" } },
+      draft: {
+        understanding: { choices: [], question: "Which exam are you taking?", status: "unclear" },
+      },
       status: "understood",
     });
 
@@ -237,7 +496,6 @@ describe(startGoalUnderstanding, () => {
         goalUnderstandingFixture({
           goal: words[index] ?? "",
           result: {
-            followUps: [],
             goals: [
               {
                 countryDependent: false,
@@ -280,7 +538,6 @@ describe(startGoalUnderstanding, () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -359,7 +616,6 @@ describe(startGoalUnderstanding, () => {
     await goalUnderstandingFixture({
       goal: known,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -542,7 +798,6 @@ describe(startGoalUnderstanding, () => {
     await goalUnderstandingFixture({
       goal: known,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -612,7 +867,6 @@ describe(startGoalUnderstanding, () => {
       await goalUnderstandingFixture({
         goal,
         result: {
-          followUps: [],
           goals: [
             {
               countryDependent: false,

@@ -61,6 +61,9 @@ model OnboardingDraft {
   /// it, and the card's main goal is created with it.
   sourceIds      String[]              @default([]) @map("source_ids") @db.Uuid
   materialIntent MaterialIntent?       @map("material_intent")
+  /// The questions the reading asked about the words and the learner's answers, in order:
+  /// `{ question, choices, answer }`. `prompt` stays the learner's own words; models read both.
+  clarifications Json                  @default("[]")
   createdAt      DateTime              @default(now()) @map("created_at")
   updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at")
   goals          Goal[]

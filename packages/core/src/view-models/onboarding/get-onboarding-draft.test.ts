@@ -160,7 +160,7 @@ describe(getOnboardingDraft, () => {
       opening: { lessonId: chapters[0]?.lessons[0]?.id, minutes: 4 },
     });
 
-    expect(written?.guide?.planQuestions).toBeGreaterThan(1);
+    expect(written?.guide?.planQuestions).toBe(1);
 
     await expect(
       read({ understanding: subjectCard(`Unknown ${randomUUID()}`) }),

@@ -360,8 +360,3 @@ export function getMistakeSkillIds(
 ): string[] {
   return unique(skills.filter((skill) => !skill.removed).flatMap((skill) => skill.memberSkillIds));
 }
-
-export async function loadGoalMistakeSkillIds(goalId: string): Promise<string[]> {
-  const plan = await loadGoalPlan(goalId);
-  return getMistakeSkillIds(plan.skills);
-}

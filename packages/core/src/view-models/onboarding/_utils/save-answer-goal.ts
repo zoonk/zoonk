@@ -13,7 +13,7 @@ import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 import { getAnsweredQuestions } from "../onboarding-steps";
 
-const START_QUESTIONS: ReadonlySet<string> = new Set(["contentCountry", "level", "purpose"]);
+const START_QUESTIONS: ReadonlySet<string> = new Set(["contentCountry", "level"]);
 
 function withoutAnswered(details: unknown) {
   return isJsonObject(details)

@@ -24,43 +24,6 @@ struct SetupReply: Equatable, Sendable {
   }
 }
 
-/// The first answer has its own Continue, but the pair goes to the server together.
-struct FollowUpDraft {
-  private let key: String
-
-  init(goalID: String) {
-    key = "onboarding.follow-up.\(goalID)"
-  }
-
-  func keep(question: String, previous: String, answer: String) {
-    UserDefaults.standard.set(
-      ["question": question, "previous": previous, "answer": answer], forKey: key)
-  }
-
-  func opening(questions: [String], answers: [String]) -> [String] {
-    guard questions.count > 1, answers.count == questions.count,
-      let draft = UserDefaults.standard.dictionary(forKey: key),
-      draft["question"] as? String == questions.first,
-      draft["previous"] as? String == answers.first,
-      let answer = draft["answer"] as? String
-    else { return answers }
-
-    var opened = answers
-    opened[0] = answer
-    return opened
-  }
-
-  func saved(_ answer: String) {
-    if UserDefaults.standard.dictionary(forKey: key)?["answer"] as? String == answer {
-      clear()
-    }
-  }
-
-  func clear() {
-    UserDefaults.standard.removeObject(forKey: key)
-  }
-}
-
 /// Setup's answers and where the learner is, above the step screens so a fold or a rotation never
 /// loses an answer. Answers go out one at a time, oldest first, each with a deadline.
 @MainActor
@@ -74,7 +37,6 @@ final class GoalSetupFlow {
   }
 
   private(set) var answers: SetupAnswers
-  private(set) var followUpIndex = 0
   /// The onboarding missions the last saved answer finished, for their moment.
   private(set) var finishedMissions: OnboardingMissions?
   /// When the screen shown came on from a touch on the bar, which a second touch may follow.
@@ -127,7 +89,6 @@ final class GoalSetupFlow {
 
     let byTouch = takeTouch(at: now)
     if answers.current != shown {
-      followUpIndex = 0
       shownByTouchAt = byTouch ? now : nil
     } else if answers.queue.waitingOn != waiting {
       waitingTouch = byTouch ? answers.queue.waitingOn : nil
@@ -233,25 +194,13 @@ final class GoalSetupFlow {
     answers.queue = AnswerQueue(nextID: answers.queue.nextID)
   }
 
-  func nextFollowUp(at now: ContinuousClock.Instant = .now) {
-    guard answers.current == .followUps, pendingLeave == nil, !answers.isWaiting else { return }
-    followUpIndex += 1
-    shownByTouchAt = takeTouch(at: now) ? now : nil
-  }
-
-  func back(followUpCount: Int, returns: (Components.Schemas.PathOnboardingStep) -> Bool) {
+  func back() {
     guard pendingLeave == nil, !answers.isWaiting else {
       return
     }
 
     shownByTouchAt = nil
-    if answers.current == .followUps && followUpIndex > 0 {
-      followUpIndex -= 1
-      return
-    }
-
-    answers.back(returns: returns)
-    followUpIndex = answers.current == .followUps ? max(0, followUpCount - 1) : 0
+    answers.back()
   }
 
   private func sendNext() {
@@ -312,7 +261,6 @@ final class GoalSetupFlow {
 
     defer {
       if answers.current != shown {
-        followUpIndex = 0
         shownByTouchAt = id == waitingTouch ? .now : nil
       }
     }

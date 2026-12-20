@@ -10,7 +10,8 @@ import {
 } from "./understood-goal";
 
 const MAX_GOALS = 3;
-const MAX_FOLLOW_UPS = 2;
+const MAX_CHOICES = 4;
+const OPEN_QUESTION = { choices: [], question: "", route: "unclear" } satisfies GoalUnderstanding;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2200;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
@@ -173,6 +174,22 @@ function isCountryDependent(goal: RawUnderstoodGoal): boolean {
   );
 }
 
+function learnBreadth({ kind, purpose, breadth }: RawUnderstoodGoal) {
+  if (kind !== "learn") {
+    return;
+  }
+
+  if (purpose === "careerChange") {
+    return "field";
+  }
+
+  if (purpose === "interview" || purpose === "teaching" || purpose === "competition") {
+    return "bounded";
+  }
+
+  return breadth ?? undefined;
+}
+
 function normalizeGoal({
   goal: read,
   today,
@@ -192,10 +209,11 @@ function normalizeGoal({
     return null;
   }
 
-  const targetDate = cleanTargetDate({ date: goal.targetDate, today });
+  const targetDate =
+    goal.kind === "exam" ? cleanTargetDate({ date: goal.targetDate, today }) : undefined;
 
   return {
-    breadth: goal.kind === "learn" ? (goal.breadth ?? undefined) : undefined,
+    breadth: learnBreadth(goal),
     contentCountry: hasOwnCountry(goal) ? cleanCountry(goal.contentCountry) : undefined,
     countryDependent: goal.countryDependent,
     displayName: cleanText(goal.displayName),
@@ -252,23 +270,10 @@ function normalizeGoals({
     .slice(0, MAX_GOALS)
     .flatMap((goal) => {
       const normalized = normalizeGoal({ goal, today });
-      return normalized ? [{ followUps: goal.followUps, goal: normalized }] : [];
+      return normalized ?? [];
     });
 
-  const [main] = kept;
-
-  if (!main) {
-    return { route: "unclear" };
-  }
-
-  return {
-    // Onboarding asks these while setting up the main goal, so another goal's would land on it.
-    followUps: main.followUps
-      .flatMap((question) => cleanText(question) ?? [])
-      .slice(0, MAX_FOLLOW_UPS),
-    goals: kept.map(({ goal }) => goal),
-    route: "goals",
-  };
+  return kept.length > 0 ? { goals: kept, route: "goals" } : OPEN_QUESTION;
 }
 
 /**
@@ -288,19 +293,29 @@ export function normalizeGoalUnderstanding({
   switch (raw.route) {
     case "explain": {
       const question = cleanText(raw.question);
-      return question ? { question, route: "explain" } : { route: "unclear" };
+      return question ? { question, route: "explain" } : OPEN_QUESTION;
     }
     case "instrument": {
       const instrument = cleanText(raw.instrument);
-      return instrument ? { instrument, route: "instrument" } : { route: "unclear" };
+      return instrument ? { instrument, route: "instrument" } : OPEN_QUESTION;
     }
     case "goals":
       return normalizeGoals({ materialIntent, raw, today });
-    case "unclear":
-      return { route: "unclear", unclearReason: raw.unclearReason ?? "vague" };
+    case "unclear": {
+      const question = cleanText(raw.question);
+      const choices = cleanTexts(raw.choices) ?? [];
+
+      return question
+        ? {
+            choices: choices.length > 1 ? choices.slice(0, MAX_CHOICES) : [],
+            question,
+            route: "unclear",
+          }
+        : OPEN_QUESTION;
+    }
     case "unsafe":
       return { route: raw.route };
     default:
-      return { route: "unclear" };
+      return OPEN_QUESTION;
   }
 }

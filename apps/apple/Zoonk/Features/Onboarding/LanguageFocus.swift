@@ -56,67 +56,21 @@ enum LanguageFocus: String, Codable, CaseIterable, Sendable {
   }
 }
 
-/// Main's `LanguageFocusPicker` on phones: the two focuses, opened from a row's chevron. A pick
-/// saves at once; one that didn't save keeps the choices open.
+/// Main's `LanguageFocusPicker` on phones: the two focuses, opened from a row's chevron.
 struct LanguageFocusChoicesSheet: View {
   let focus: LanguageFocus
   let callsRequirePlus: Bool
   /// False when it couldn't be saved.
   let pick: (LanguageFocus) async -> Bool
 
-  @Environment(\.dismiss) private var dismiss
-  @State private var picking: LanguageFocus?
-  @State private var request = VisitRequest<Bool>()
-
   var body: some View {
-    NavigationStack {
-      ZoonkList {
-        Section {
-          ForEach(LanguageFocus.allCases, id: \.self) { choice in
-            BusyButton(isBusy: picking == choice, isRow: true) {
-              apply(choice)
-            } label: {
-              ChoiceRowLabel(isPicked: choice == focus) {
-                ChoiceWords(
-                  title: Text(choice.name),
-                  detail: choice.detail(callsRequirePlus: callsRequirePlus).map { Text($0) })
-              }
-            }
-            .pickedRow(choice == focus)
-            .accessibilityAddTraits(choice == focus ? .isSelected : [])
-          }
-        } footer: {
-          SectionFooter {
-            if request.outcome == false {
-              FailureLine(
-                message: LocalizedStringResource(
-                  "That didn’t save. Try again.", table: "Onboarding",
-                  comment: "A change couldn't be saved"))
-            }
-          }
-        }
-        .disabled(picking != nil)
-      }
-      .navigationTitle(Text(LanguageFocus.title))
-      .toolbarTitleDisplayMode(.inline)
-      .sheetClose { dismiss() }
-    }
-    .presentationDetents([.medium, .large])
-    .onDisappear { request.leave() }
-  }
-
-  private func apply(_ choice: LanguageFocus) {
-    guard choice != focus else {
-      dismiss()
-      return
-    }
-
-    picking = choice
-    request.run {
-      await pick(choice)
-    } then: { saved in
-      picking = nil
-      if saved == true { dismiss() }
-    }
+    ChoicesSheet(
+      title: Text(LanguageFocus.title),
+      choices: LanguageFocus.allCases.map { choice in
+        .init(
+          value: choice, title: Text(choice.name),
+          detail: choice.detail(callsRequirePlus: callsRequirePlus).map { Text($0) })
+      },
+      current: focus, pick: pick)
   }
 }

@@ -45,15 +45,15 @@ describe(getSetupProgress, () => {
 
   it("counts from the first question, and adds a dash ahead for a question an answer brings", () => {
     const before = getSetupProgress({
-      current: "purpose",
+      current: "examChoice",
       history: ["level"],
-      view: { steps: ["purpose", "buddy", "plan"] },
+      view: { steps: ["examChoice", "buddy", "plan"] },
     });
 
     const after = getSetupProgress({
-      current: "role",
-      history: ["level", "purpose"],
-      view: { steps: ["role", "buddy", "plan"] },
+      current: "target",
+      history: ["level", "examChoice"],
+      view: { steps: ["target", "buddy", "plan"] },
     });
 
     expect(before).toStrictEqual({ current: 1, total: 4 });

@@ -42,6 +42,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.held
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
@@ -101,6 +102,7 @@ import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.Buddy
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearningProfile
 import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.PathGoalUnderstanding
@@ -114,6 +116,7 @@ fun StartGoalScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
+    val summary by app.learnerSummary.summary.collectShown()
     val signedIn = session as? SessionState.SignedIn
     StartGoalScreen(
         route,
@@ -125,6 +128,7 @@ fun StartGoalScreen(
         tries = rememberEntryTries(app, navigator::open),
         profile = app.learningProfile.profile,
         saveBuddy = { kind, name -> app.learningProfile.setBuddy(kind, Buddy.Glasses.ROUND, name) },
+        heldGoals = summary.value?.goals?.held(),
     )
 }
 
@@ -140,6 +144,7 @@ fun StartGoalScreen(
     tries: TryLessons? = null,
     profile: Resource<LearningProfile>? = null,
     saveBuddy: suspend (Buddy.Kind, String?) -> Boolean = { _, _ -> false },
+    heldGoals: List<LearnerSummaryGoal>? = null,
 ) {
     val analytics = LocalEventTracker.current
     val vm =
@@ -219,7 +224,7 @@ fun StartGoalScreen(
                     val draft =
                         store.drafts[screen.id]
                             .state.value.value
-                    if (draft == null) vm.backToEntry("") else vm.editDraft(draft)
+                    if (draft == null) vm.backToEntry("") else vm.backFrom(draft)
                 }
             }
 
@@ -230,7 +235,7 @@ fun StartGoalScreen(
 
     // While a goal is being made from the card, Back waits with the card's other controls (system, bar and
     // predictive back alike), so the goal is made once and its setup opens from the card the learner confirmed.
-    val creating = vm.isCreating || vm.savingEdit != null
+    val creating = vm.isCreating || vm.savingEdit != null || vm.isAnswering
     BackHandler(enabled = backInFlow != null || creating) { if (!creating) backInFlow?.invoke() }
 
     val draft =
@@ -255,7 +260,8 @@ fun StartGoalScreen(
             closes = backInFlow == null,
             actions = {
                 when {
-                    draft != null && draft.choiceGoals() != null && !vm.editsCard && !draft.asksBuddy(buddy, vm.buddyChosen) -> {
+                    draft != null && screen.turn == null && draft.choiceGoals() != null && !vm.editsCard &&
+                        !draft.asksBuddy(buddy, vm.buddyChosen) -> {
                         TextButton(
                             onClick = { vm.editCard(true) },
                             enabled = !creating,
@@ -296,7 +302,7 @@ fun StartGoalScreen(
                             }
 
                             upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
-                                GoalLimitScreen(onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
+                                GoalLimitScreen(heldGoals, onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
                             }
 
                             screen == StartScreen.Entry && materialRead is LoadState.Failed -> {
@@ -650,6 +656,27 @@ private fun ColumnScope.DraftContent(
     val back = { vm.editDraft(draft) }
     val limit = vm.draftLimit?.takeUnless { it.lifted() }
 
+    // Back to an earlier question shows it with its answer, whatever the reading after it was.
+    val turn = (vm.flow.screen as? StartScreen.Draft)?.turn
+    val earlier = turn?.let { draft.clarifications?.getOrNull(it) }
+    val unclear = (draft.understanding as? PathGoalUnderstanding.PathGoalUnderstandingUnclearValue)?.value
+    if (earlier != null || unclear != null) {
+        val question = earlier?.question ?: unclear?.question.orEmpty()
+        key(draft.id, turn) {
+            ClarificationStep(
+                question = question,
+                choices = earlier?.choices ?: unclear?.choices.orEmpty(),
+                initial = earlier?.answer ?: if (question.isEmpty()) draft.prompt else "",
+                pending = vm.isAnswering,
+                error = vm.creationError,
+                onCreateAccount = actions.createAccount,
+                onOpenPlan = actions.openPlan,
+                onSubscribe = actions.subscribe,
+            ) { answer -> if (question.isEmpty()) vm.rewrite(draft, answer, language) else vm.clarify(draft, answer, language) }
+        }
+        return
+    }
+
     when (val understanding = draft.understanding) {
         is PathGoalUnderstanding.PathGoalUnderstandingUnknownValue -> {
             return
@@ -803,13 +830,12 @@ private fun ColumnScope.DraftContent(
             )
         }
 
-        is PathGoalUnderstanding.PathGoalUnderstandingStatusValue -> {
-            if (understanding.value.status == com.zoonk.api.models.PathGoalUnderstandingStatus.Status.UNSAFE) {
-                DeclinedGoal(draft.prompt, back)
-            } else {
-                UnclearGoal(draft.prompt, understanding.value.unclearReason) { vm.rewrite(draft, it, language) }
-            }
+        is PathGoalUnderstanding.PathGoalUnderstandingUnsafeValue -> {
+            DeclinedGoal(draft.prompt, back)
         }
+
+        // Asked above, as its question.
+        is PathGoalUnderstanding.PathGoalUnderstandingUnclearValue -> {}
     }
 }
 

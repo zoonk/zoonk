@@ -11,6 +11,7 @@ import { ChangeSaveError } from "../../_components/save-error";
 import { useFormatIsoDate } from "../../_utils/iso-date";
 import { LanguageFocusPicker } from "../../language-aim/language-focus";
 import { UseDateButton } from "../../plan/notice-day";
+import { PurposePicker } from "./purpose-picker";
 import { AimRowPicker } from "./understood-aim-picker";
 import { CountryRowPicker } from "./understood-country-picker";
 import { readEditLimit } from "./understood-edits";
@@ -21,7 +22,7 @@ import { type UnderstoodRow as Row } from "./use-understood-rows";
 type EditorType = NonNullable<Row["editable"]>["kind"];
 
 /** Rows whose own picker is their edit button. */
-const OWN_PICKER_KINDS = new Set<EditorType>(["aim", "contentCountry", "focus"]);
+const OWN_PICKER_KINDS = new Set<EditorType>(["aim", "contentCountry", "focus", "purpose"]);
 
 /** One row edits at a time, and the bar's Save submits it. */
 export const ROW_EDIT_FORM_ID = "understood-row-edit";
@@ -230,6 +231,10 @@ export function UnderstoodFactItem({ children, row }: { children?: React.ReactNo
 
 function RowOwnPicker({ onSave, row }: { onSave: (value: string) => Promise<boolean>; row: Row }) {
   const kind = row.editable?.kind;
+
+  if (kind === "purpose") {
+    return <PurposePicker value={row.purpose ?? null} onSave={onSave} label={row.label} />;
+  }
 
   if (kind === "aim") {
     return <AimRowPicker onSave={onSave} row={row} />;
