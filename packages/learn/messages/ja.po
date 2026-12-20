@@ -1190,6 +1190,12 @@ msgctxt "stepKinds.2yz8Wb"
 msgid "The Trickster"
 msgstr "トリックスター"
 
+#: src/_components/stop-copy.ts
+#: src/session/use-kind-name.ts
+msgctxt "stepKinds.8anod9"
+msgid "Mistakes"
+msgstr "間違い"
+
 #. The name of a study step: a live voice call in the language being learned.
 #: src/_components/stop-copy.ts
 #: src/session/use-kind-name.ts
@@ -12626,11 +12632,6 @@ msgstr "練習"
 msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "レッスン"
-
-#: src/session/use-kind-name.ts
-msgctxt "stepKinds.8anod9"
-msgid "Mistakes"
-msgstr "間違い"
 
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.9MidH4"
