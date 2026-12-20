@@ -166,42 +166,48 @@ private struct CombinationGridCanvas: View {
         .boxBackground
       }
 
-    return Button {
-      activeCell = index
-    } label: {
-      VStack(spacing: 2) {
-        GridCellValue(
-          value: shown ?? sample, isAllele: isAllele,
-          style: isCompact ? .body : .wideAnswer
-        )
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        .opacity(shown == nil ? 0 : 1)
-        if let traits = fields.traits {
-          GridTrait(traits: traits, value: shown ?? sample)
-            .opacity(shown == nil ? 0 : 1)
-        }
-        if !isReadOnly {
-          Text(learner ?? sample)
-            .strikethrough()
-            .typeStyle(.meta)
-            .foregroundStyle(.destructiveText)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .opacity(isWrong ? 1 : 0)
-        }
+    let square = VStack(spacing: 2) {
+      GridCellValue(
+        value: shown ?? sample, isAllele: isAllele,
+        style: isCompact ? .body : .wideAnswer
+      )
+      .lineLimit(1)
+      .minimumScaleFactor(0.5)
+      .opacity(shown == nil ? 0 : 1)
+      if let traits = fields.traits {
+        GridTrait(traits: traits, value: shown ?? sample)
+          .opacity(shown == nil ? 0 : 1)
       }
-      .padding(.horizontal, 4)
-      .padding(.vertical, isCompact ? 4 : 8)
-      .frame(maxWidth: .infinity, minHeight: isCompact ? 44 : 72)
-      .background(tint, in: shape)
-      .overlay {
-        shape.strokeBorder(line.color, style: StrokeStyle(lineWidth: line.width, dash: line.dash))
+      if !isReadOnly {
+        Text(learner ?? sample)
+          .strikethrough()
+          .typeStyle(.meta)
+          .foregroundStyle(.destructiveText)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+          .opacity(isWrong ? 1 : 0)
       }
-      .contentShape(shape)
     }
-    .buttonStyle(.plain)
-    .disabled(isLocked)
+    .padding(.horizontal, 4)
+    .padding(.vertical, isCompact ? 4 : 8)
+    .frame(maxWidth: .infinity, minHeight: isCompact ? 44 : 72)
+    .background(tint, in: shape)
+    .overlay {
+      shape.strokeBorder(line.color, style: StrokeStyle(lineWidth: line.width, dash: line.dash))
+    }
+    .contentShape(shape)
+    return Group {
+      if isLocked {
+        square.accessibilityElement(children: .ignore)
+      } else {
+        Button {
+          activeCell = index
+        } label: {
+          square
+        }
+        .buttonStyle(.plain)
+      }
+    }
     .accessibilityLabel(
       cellLabel(index, row: row, column: column, shown: shown, wrong: isWrong ? learner : nil)
     )
@@ -320,7 +326,7 @@ private struct CombinationGridCanvas: View {
         "What goes in the highlighted square?", tableName: "Activities",
         comment: "Above the values to put in a grid's highlighted square"
       )
-      .typeStyle(.snugReading.weight(.semibold))
+      .activityCheckQuestion()
       .opacity(isChecked ? 0 : 1)
 
       let columns = fields.columns.values

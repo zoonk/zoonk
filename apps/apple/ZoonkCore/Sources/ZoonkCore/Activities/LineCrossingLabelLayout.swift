@@ -137,8 +137,10 @@ public enum LineCrossingLabelLayout {
         && requiredLines.allSatisfy { !touches(padded(box), $0) }
     }
 
-    let otherLines = lines.filter { $0 != label.segment }
-    let otherGuides = guides.filter { $0 != label.segment }
+    var otherLines = lines
+    if let own = otherLines.firstIndex(of: label.segment) {
+      otherLines.remove(at: own)
+    }
     func belongsToLine(_ box: CGRect) -> Bool {
       belongsWith(box, named: label.segment, comparedTo: otherLines)
     }
@@ -175,7 +177,7 @@ public enum LineCrossingLabelLayout {
     }
 
     func fits(_ box: CGRect) -> Bool {
-      named(box) && belongsWith(box, named: label.segment, comparedTo: otherGuides)
+      named(box) && belongsWith(box, named: label.segment, comparedTo: guides)
     }
 
     func associated(_ box: CGRect) -> Bool {

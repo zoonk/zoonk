@@ -304,14 +304,15 @@ private struct CategorizeCanvas: View {
       VStack(alignment: .leading, spacing: 2) {
         LessonRichText(group.label)
           .typeStyle(.shortReading.weight(.medium))
+          .accessibilityElement(children: .combine)
           .accessibilityAddTraits(.isHeader)
+          .accessibilityFocused($voiceOverFocus, equals: .heading(group.id))
         LessonRichText(group.rule)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }
       .focusable(isFirst && expectedPairs == nil)
       .focused($focus, equals: .heading(group.id))
-      .accessibilityFocused($voiceOverFocus, equals: .heading(group.id))
 
       if inGroup.isEmpty {
         Text(

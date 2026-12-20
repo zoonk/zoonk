@@ -149,7 +149,7 @@ struct PatternTableCanvas: View {
         Text(
           "Which ending does \(row.label) take?", tableName: "ActivitiesCharts"
         )
-        .typeStyle(.body.weight(.medium))
+        .activityCheckQuestion()
         .opacity(isChecked ? 0.6 : 1)
         .accessibilityHidden(isChecked)
 

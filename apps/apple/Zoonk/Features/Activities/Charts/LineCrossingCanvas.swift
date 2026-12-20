@@ -8,6 +8,7 @@ struct LineCrossingCanvas: View {
 
   /// How far the one moved line is, by its id; right or up is positive.
   @ActivityState private var offsets: [String: Double]
+  @State private var chartWidth: CGFloat = 0
   @Environment(\.dynamicTypeSize) private var textSize
   @Environment(\.legibilityWeight) private var legibility
 
@@ -81,8 +82,15 @@ struct LineCrossingCanvas: View {
       after.x, ticks: ChartsAxis.ticks(domain.min.x...domain.max.x), span: domain.size.x)
     let yTicks = ChartsAxis.ticks(domain.min.y...domain.max.y)
     let ys = guideTicks(after.y, ticks: yTicks, span: domain.size.y)
+    let units: (x: String?, y: String?) =
+      if case .numeric(_, _, _, let unit, _, _, let output) = context.check {
+        output == "x" ? (unit, nil) : (nil, unit)
+      } else {
+        (nil, nil)
+      }
     let room = ChartsAxis.valueRoom(
-      yTicks.map { ActivityNumberFormat.format($0) }, textSize: textSize, legibility: legibility)
+      yTicks.map { ActivityNumberFormat.format($0, unit: units.y) }, textSize: textSize,
+      legibility: legibility)
 
     return Chart {
       RuleMark(x: .value(verbatim: "x", domain.min.x))
@@ -129,12 +137,19 @@ struct LineCrossingCanvas: View {
     }
     .chartXScale(domain: domain.min.x...domain.max.x)
     .chartYScale(domain: domain.min.y...domain.max.y)
-    .chartPlotStyle { plot in plot.frame(minHeight: 248).clipped() }
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.width
+    } action: {
+      chartWidth = $0
+    }
+    .chartPlotStyle { plot in
+      plot.frame(height: min(280, max(240, (chartWidth * 280 / 448).rounded())) - 48).clipped()
+    }
     .chartsXAxis(domain: domain.min.x...domain.max.x, choices: [xs, [after.x]]) {
-      ActivityNumberFormat.format($0)
+      ActivityNumberFormat.format($0, unit: units.x)
     }
     .chartYAxis {
-      ChartsAxis.values(ticks: ys, room: room) { ActivityNumberFormat.format($0) }
+      ChartsAxis.values(ticks: ys, room: room) { ActivityNumberFormat.format($0, unit: units.y) }
     }
     .chartsMarksHidden()
     .chartOverlay { proxy in
@@ -244,29 +259,22 @@ struct LineCrossingCanvas: View {
     return LineCrossingHandle(
       tint: index == 0 ? .vizHighlight : .vizSecondary, axis: axis
     )
-    .opacity(isChecked ? 0.6 : 1)
     .chartsAdjustable(
       label: Text(
         "Move the line \(field.label)", tableName: "ActivitiesCharts"),
-      value: [movedText(field, offset: offset), changes].joinedSentences(), isEnabled: !isChecked
+      value: [movedText(field, offset: offset), changes].joinedSentences(), isEnabled: !isChecked,
+      drag: { location in
+        let nearest = slide.nearest { stop in
+          let spot = point(stop)
+          return hypot(spot.x - location.x, spot.y - location.y)
+        }
+        if let nearest { move(field.id, to: nearest) }
+      }
     ) { steps in
       let at = slide.offsets.firstIndex { $0 >= offset } ?? 0
       let next = min(max(at + steps, 0), slide.offsets.count - 1)
       move(field.id, to: slide.offsets[next])
     }
-    .simultaneousGesture(
-      DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-        .onChanged { drag in
-          let nearest = slide.nearest { stop in
-            let spot = point(stop)
-            return hypot(spot.x - drag.location.x, spot.y - drag.location.y)
-          }
-          if let nearest {
-            move(field.id, to: nearest)
-          }
-        },
-      isEnabled: !isChecked
-    )
     .position(center)
   }
 

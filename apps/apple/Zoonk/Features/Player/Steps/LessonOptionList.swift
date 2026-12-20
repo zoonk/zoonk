@@ -76,7 +76,7 @@ struct LessonOptionList: View {
             select(option.id)
           }
           .practiceFocus(marker == 1 ? .answer : nil)
-          .onScrollVisibilityChange(threshold: 1) { visible in
+          .onScrollVisibilityChange(threshold: 0.99) { visible in
             if option.isCorrect == true { visibleRightId = visible ? option.id : nil }
           }
           .preference(

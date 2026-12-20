@@ -1,7 +1,12 @@
 import SwiftUI
 
+extension View {
+  func activityCheckQuestion() -> some View {
+    typeStyle(.snugReading.weight(.semibold))
+  }
+}
+
 struct ActivityStepView: View {
-  /// The typed answer, which the lesson keeps in sight over its verdict once checked.
   static let answerId = "activity-answer"
 
   @Environment(\.activityRenderers) private var activityRenderers
@@ -129,13 +134,15 @@ struct ActivityStepView: View {
     switch content.check {
     case .choice(let question, let options, _, _):
       LessonRichText(question)
-        .typeStyle(.body.weight(.semibold))
+        .activityCheckQuestion()
       LessonOptionList(
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: answer?.optionId,
         isChecked: context.result != nil,
         isLocked: context.isLocked, takesNumberKeys: canvasQuestion != .editing
       ) { context.select(.activity(.choice(optionId: $0))) }
+      .padding(.bottom, 16)
+      .id(Self.answerId)
     case .numeric:
       if activityRenderers.renderer(for: content.template)?.answersOnCanvas != true {
         numericQuestion
@@ -149,7 +156,7 @@ struct ActivityStepView: View {
   private var numericQuestion: some View {
     if case .numeric(let question, let expected, let tolerance, let unit, _, _, _) = content.check {
       LessonRichText(question)
-        .typeStyle(.body.weight(.semibold))
+        .activityCheckQuestion()
       NumericAnswerField(
         question: question, value: answer?.number, expected: expected, tolerance: tolerance,
         unit: unit, rule: content.roundedAnswer?.places.map { decimalEntryRule($0) },
@@ -157,6 +164,7 @@ struct ActivityStepView: View {
       ) { number in
         context.select(number.map { .activity(.numeric($0)) })
       }
+      .padding(.bottom, 16)
       .id(Self.answerId)
     }
   }
