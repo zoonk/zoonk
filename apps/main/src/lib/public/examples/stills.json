@@ -23662,54 +23662,54 @@
       "dark": {
         "w368x392": {
           "height": 724,
-          "src": "/marketing/stills/tutor-why/es-dark-w368x392-fc6e2882.webp",
+          "src": "/marketing/stills/tutor-why/es-dark-w368x392-36869bdb.webp",
           "width": 736
         },
         "w624": {
-          "height": 586,
-          "src": "/marketing/stills/tutor-why/es-dark-w624-a524f6da.webp",
+          "height": 540,
+          "src": "/marketing/stills/tutor-why/es-dark-w624-9871ce9f.webp",
           "width": 1248
-        },
-        "w334": {
-          "height": 770,
-          "src": "/marketing/stills/tutor-why/es-dark-w334-b1921042.webp",
-          "width": 668
         },
         "w368": {
           "height": 724,
-          "src": "/marketing/stills/tutor-why/es-dark-w368-fc6e2882.webp",
+          "src": "/marketing/stills/tutor-why/es-dark-w368-36869bdb.webp",
           "width": 736
         },
+        "w334": {
+          "height": 770,
+          "src": "/marketing/stills/tutor-why/es-dark-w334-ae6500f5.webp",
+          "width": 668
+        },
         "w470": {
-          "height": 632,
-          "src": "/marketing/stills/tutor-why/es-dark-w470-d1ff159b.webp",
+          "height": 586,
+          "src": "/marketing/stills/tutor-why/es-dark-w470-9213be24.webp",
           "width": 940
         }
       },
       "light": {
         "w368x392": {
           "height": 724,
-          "src": "/marketing/stills/tutor-why/es-light-w368x392-ca565997.webp",
+          "src": "/marketing/stills/tutor-why/es-light-w368x392-8f7a7a43.webp",
           "width": 736
         },
         "w624": {
-          "height": 586,
-          "src": "/marketing/stills/tutor-why/es-light-w624-dd97c511.webp",
+          "height": 540,
+          "src": "/marketing/stills/tutor-why/es-light-w624-36074635.webp",
           "width": 1248
-        },
-        "w334": {
-          "height": 770,
-          "src": "/marketing/stills/tutor-why/es-light-w334-bc6ede3f.webp",
-          "width": 668
         },
         "w368": {
           "height": 724,
-          "src": "/marketing/stills/tutor-why/es-light-w368-ca565997.webp",
+          "src": "/marketing/stills/tutor-why/es-light-w368-8f7a7a43.webp",
           "width": 736
         },
+        "w334": {
+          "height": 770,
+          "src": "/marketing/stills/tutor-why/es-light-w334-ebd0f243.webp",
+          "width": 668
+        },
         "w470": {
-          "height": 632,
-          "src": "/marketing/stills/tutor-why/es-light-w470-e5eb2c49.webp",
+          "height": 586,
+          "src": "/marketing/stills/tutor-why/es-light-w470-840504c0.webp",
           "width": 940
         }
       }

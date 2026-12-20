@@ -4784,7 +4784,7 @@ msgstr "Claro. Supongamos que tienes `books` y `authors`. `JOIN authors ON autho
 #: src/components/demo/demo-tutor-story.ts
 msgctxt "marketing.XXaOgN"
 msgid "Because a percent change compares the change with **where it started**. The town grew by {grown} people from {start}, so {grown} ÷ {start} = {share}, which is {percent}."
-msgstr "Porque un cambio porcentual compara el cambio con **el valor inicial**. La población del pueblo creció {grown} personas, de {start} a {grown}, así que {grown} ÷ {start} = {share}, que equivale a {percent}."
+msgstr "Porque un cambio porcentual compara el cambio con **el valor inicial**. El pueblo tenía {start} habitantes y ganó {grown}, así que {grown} ÷ {start} = {share}, que equivale a {percent}."
 
 #. An example question a learner asks the study buddy, on a public page.
 #: src/components/demo/demo-tutor-story.ts
