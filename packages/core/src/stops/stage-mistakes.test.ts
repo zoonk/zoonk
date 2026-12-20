@@ -377,6 +377,22 @@ describe("a stage's mistakes", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: null });
   });
 
+  it("stays for the stage when a skip arrives with no mistake to fix", async () => {
+    setClock();
+    const fixture = await stageTwoFixture();
+    const { goal, key } = fixture;
+
+    await expect(
+      skipStop({ goalId: goal.id, stopKey: key, timeZone: PATH_ZONE }),
+    ).resolves.toMatchObject({ status: "changed" });
+
+    await expect(mistakesBlocks(goal.id)).resolves.toHaveLength(0);
+
+    await missed({ days: 3, fixture, skill: 1 });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: { key }, nextKey: key });
+  });
+
   it("keeps a started run after the stage moves on, and finishes it days later without asking again", async () => {
     setClock();
     const fixture = await stageTwoFixture();

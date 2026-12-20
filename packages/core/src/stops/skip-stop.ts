@@ -1,5 +1,5 @@
 import "server-only";
-import { type Goal, type StudySessionBlock, type TransactionClient } from "@zoonk/db";
+import { type Goal, type TransactionClient } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
@@ -7,23 +7,30 @@ import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
-import { type LongTaskKind } from "../sessions/block-identity";
-import { type BlockPayload, readBlockPayload, toBlockPayload } from "../sessions/block-payload";
+import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
 import { type CompletionStory } from "../sessions/completion-story-contract";
 import { type MissionDocument } from "../sessions/missions/catalog";
 import { withTurn } from "./_utils/dated-mocks";
 import { ensureDayRecord, loadNewDayMissions } from "./_utils/day-record";
 import { type FinishFacts, owePreparation, settleFinishedStop } from "./_utils/finish-facts";
 import { loadGoalNext } from "./_utils/goal-agenda";
-import { type ActiveBlock, type PathFacts, loadPathFacts } from "./_utils/path-facts";
+import { type PathFacts, loadPathFacts } from "./_utils/path-facts";
 import { savePathFor } from "./_utils/save-path";
-import { findStageMistakes } from "./_utils/stage-mistakes";
+import { type SkipOffer, toMistakesSkipOffer, toSkipOffer } from "./_utils/skip-offer";
+import { type MistakesInputs, loadStartMistakesInputs } from "./_utils/stage-mistakes";
 import { type StopTarget, findStopTarget } from "./_utils/stop-target";
 import { changedStop, writeStop } from "./_utils/write-stop";
 import { type GoalNext } from "./goal-next-contract";
 import { type SkipStopInput, type SkipStopResult } from "./stop-action-contract";
 
-type Skip = { goal: Goal; input: SkipStopInput; missions: MissionDocument | null; now: Date };
+type Skip = {
+  goal: Goal;
+  input: SkipStopInput;
+  missions: MissionDocument | null;
+  /** What picks a stage's mistakes, read before the lock when the skip names them. */
+  mistakes?: MistakesInputs;
+  now: Date;
+};
 
 type PathTarget = Extract<StopTarget, { kind: "path" }>;
 
@@ -58,21 +65,10 @@ async function skipBlock(tx: TransactionClient, { blockId, now }: { blockId: str
 async function recordSkip(
   tx: TransactionClient,
   {
-    claim,
     facts,
-    kind,
-    lessonId = null,
-    payload,
+    offer: { claim, kind, payload },
     skip: { goal, missions, now },
-  }: {
-    /** The stage whose mistakes it passes over, which claims them for good. */
-    claim?: Pick<StudySessionBlock, "mistakesPlanId" | "mistakesStage">;
-    facts: PathFacts;
-    kind: StudySessionBlock["kind"];
-    lessonId?: string | null;
-    payload: Partial<BlockPayload>;
-    skip: Skip;
-  },
+  }: { facts: PathFacts; offer: SkipOffer; skip: Skip },
 ) {
   const day = await ensureDayRecord(tx, { goal, missions, today: facts.today });
   const position = Math.max(-1, ...day.blocks.map((block) => block.position)) + 1;
@@ -81,54 +77,12 @@ async function recordSkip(
     data: {
       ...claim,
       kind,
-      lessonId,
       payload: toBlockPayload({ ...payload, skippedAt: now.toISOString() }),
       position,
       sessionId: day.id,
       status: "skipped",
     },
   });
-}
-
-const LONG_TASK_BLOCKS: Record<LongTaskKind, StudySessionBlock["kind"]> = {
-  essay: "produce",
-  mock: "checkpoint",
-  test: "practice",
-};
-
-type Offer = { active: Pick<ActiveBlock, "id"> | null } & Pick<
-  Parameters<typeof recordSkip>[1],
-  "claim" | "kind" | "payload"
->;
-
-/** A long task and a lesson that came back aren't on the path, so a block remembers their skip. */
-function toOffer(target: Extract<StopTarget, { kind: "longTask" | "returning" }>): Offer {
-  if (target.kind === "longTask") {
-    const { active, task } = target.longTask;
-    return { active, kind: LONG_TASK_BLOCKS[task.kind], payload: { longTask: task } };
-  }
-
-  const { active, returning } = target;
-
-  return {
-    active,
-    kind: "learn",
-    payload:
-      returning.kind === "redo"
-        ? { lessonRedoId: returning.redoId, returning: "asked" }
-        : { returning: "anotherWay", skillIds: [returning.skillId] },
-  };
-}
-
-/** A stage's mistakes: the run under way for it, or the offer at its start, which a skip claims for good. */
-async function toMistakesOffer(
-  tx: TransactionClient,
-  { facts, goal, stage }: { facts: PathFacts; goal: Goal; stage: number },
-): Promise<Offer | null> {
-  const found = await findStageMistakes({ client: tx, facts, goal, stage });
-  const claim = { mistakesPlanId: facts.planId, mistakesStage: stage };
-
-  return found && { active: found.active, claim, kind: "practice", payload: {} };
 }
 
 /** Skipping a mock the learner dated takes it off their plan, with its sitting when one started. */
@@ -273,18 +227,16 @@ async function skipTarget(tx: TransactionClient, skip: Skip): Promise<SkipOutcom
 
   const offer =
     target.kind === "mistakes"
-      ? await toMistakesOffer(tx, { facts, goal, stage: target.stage })
-      : toOffer(target);
+      ? await toMistakesSkipOffer(tx, { facts, goal, inputs: skip.mistakes, stage: target.stage })
+      : toSkipOffer(target);
 
   if (!offer) {
     return { status: "changed" };
   }
 
-  const { active, claim, kind, payload } = offer;
-
-  await (active
-    ? skipBlock(tx, { blockId: active.id, now })
-    : recordSkip(tx, { claim, facts, kind, payload, skip }));
+  await (offer.active
+    ? skipBlock(tx, { blockId: offer.active.id, now })
+    : recordSkip(tx, { facts, offer, skip }));
 
   return { status: "skipped" };
 }
@@ -329,6 +281,7 @@ async function skipOwnedStop({
       target.kind === "path" || target.kind === "changed"
         ? null
         : await loadNewDayMissions({ facts, goal, now }),
+    mistakes: target.kind === "mistakes" ? await loadStartMistakesInputs(goal) : undefined,
     now,
   };
 
