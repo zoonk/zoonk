@@ -525,15 +525,14 @@ private struct LessonPlayerContent: View {
     }
   }
 
-  /// Ask's sheet, shown only when Ask was opened where the lesson is one column, so a size change
-  /// alone (closing iPhone Duo with Ask beside the lesson) never covers the lesson. SwiftUI turns a
-  /// presented inspector into a sheet on such a change, and presented while iPhone Duo is folded
-  /// it leaves the lesson running under it, so Ask is a pane beside the lesson instead.
+  /// Ask's sheet, while the lesson is one column; spread, Ask is a pane beside it instead, since
+  /// SwiftUI's inspector presented while iPhone Duo is folded leaves the lesson running under it.
   private var isShowingAskSheet: Binding<Bool> {
     Binding {
-      store.isAsking && store.isAskingInSheet
+      store.isAsking && !store.isSpread
     } set: { isShown in
-      if !isShown {
+      // The sheet also goes when the lesson spreads, and Ask stays open beside it.
+      if !isShown, !store.isSpread {
         store.isAsking = false
       }
     }

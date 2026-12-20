@@ -572,7 +572,7 @@ struct LessonActionBar: View {
 
     return TutorAskControl(offers: offers) {
       // Beside the lesson, Ask also closes the panel, as an inspector's button does; elsewhere it
-      // opens it, including one left open beside the lesson before iPhone Duo closed.
+      // opens it.
       if isInExplain {
         store.askFromExplain()
       } else if store.isAsking, store.isSpread {

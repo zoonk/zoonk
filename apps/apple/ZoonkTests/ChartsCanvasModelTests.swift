@@ -65,15 +65,14 @@ final class ChartsCanvasModelTests: XCTestCase {
         sliders: ["angle": angle, "speed": 20], events: ["mirror": mirror])
     }
 
-    XCTAssertNil(view(60, 0).readouts()[0].note)
+    XCTAssertNil(view(45, 0).readouts()[0].note, "The slider's label already says what moved")
+    XCTAssertNil(view(90, 0).readouts()[0].note)
     XCTAssertNil(view(30, 1).delta)
-    XCTAssertNil(view(30, 1).readouts()[0].note)
+    XCTAssertNil(view(30, 1).readouts()[0].note, "The what-if left the reading where it was")
 
-    let farthest = try XCTUnwrap(view(45, 0).readouts()[0].note)
-    XCTAssertTrue(farthest.hasPrefix(ActivityNumberFormat.format(5.5, unit: "m", signed: true)))
-
-    let straightUp = try XCTUnwrap(view(90, 0).readouts()[0].note)
-    XCTAssertTrue(straightUp.hasPrefix(ActivityNumberFormat.format(-35.3, unit: "m", signed: true)))
+    let mirrored = try XCTUnwrap(view(15, 1).readouts()[0].note)
+    let unmirrored = 20 * 20 * sin(Double.pi / 6) / 9.81
+    XCTAssertTrue(mirrored.hasPrefix(ActivityNumberFormat.format(unmirrored, unit: "m")))
   }
 
   func testPatternTableEndingsAndGrading() throws {

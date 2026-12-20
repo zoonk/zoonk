@@ -47,6 +47,23 @@ struct FormulaModelCanvas: View {
     return false
   }
 
+  /// A checked practice graded on the model's reading: its verdict, which the learner's point and
+  /// the reading wear as every board's marks do. A typed answer marks its own field.
+  private var verdict: Bool? {
+    guard context.isPractice, entry == nil, case .numeric = context.check,
+      case .checked(let isCorrect) = context.phase
+    else {
+      return nil
+    }
+
+    return isCorrect
+  }
+
+  /// The learner's own marks: teal like the curve until a verdict colors them.
+  private var primaryStyle: Color {
+    verdict.map { $0 ? .successText : .destructiveText } ?? .vizAccent
+  }
+
   /// The output the chart draws: the one the check reads, the plotted one, or the first.
   private var charted: FormulaModelFields.Output? {
     let asked: String? =
@@ -160,7 +177,9 @@ struct FormulaModelCanvas: View {
   }
 
   private func readoutGrid(_ readouts: [FormulaModelView.Readout]) -> some View {
-    LazyVGrid(
+    let holdsNote = fields.events?.isEmpty == false
+
+    return LazyVGrid(
       columns: [GridItem(.adaptive(minimum: 140), alignment: .topLeading)], alignment: .leading,
       spacing: 12
     ) {
@@ -172,9 +191,11 @@ struct FormulaModelCanvas: View {
             }
             Text(verbatim: item.label).typeStyle(.note).foregroundStyle(.mutedForeground)
           }
-          ChartsReadout(text: item.value, style: item.isPrimary ? .vizAccent : .primary)
-          if let note = item.note {
-            Text(verbatim: note).typeStyle(.meta.monospacedDigit()).foregroundStyle(
+          ChartsReadout(text: item.value, style: item.isPrimary ? primaryStyle : .primary)
+          // Only a what-if compares with before, so only a model with switches holds its room and
+          // switching one moves nothing.
+          if item.note != nil || holdsNote {
+            Text(verbatim: item.note ?? " ").typeStyle(.meta.monospacedDigit()).foregroundStyle(
               .mutedForeground)
           }
         }
@@ -185,7 +206,7 @@ struct FormulaModelCanvas: View {
 
   private func chart(_ view: FormulaModelView) -> some View {
     let current = view.curve(view.now)
-    let expected = context.isPractice ? nil : expectedPoint(view)
+    let expected = context.isPractice ? practiceTarget(view, curve: current) : expectedPoint(view)
     let domain = view.yDomain
     let change = view.change(in: domain, showsAnswer: expected != nil)
     let now = view.chartedNow
@@ -224,9 +245,20 @@ struct FormulaModelCanvas: View {
           .symbolSize(60)
       }
 
-      if now != nil {
-        RuleMark(x: .value(verbatim: "x", view.x))
-          .foregroundStyle(.mutedForeground.opacity(0.5))
+      if let now {
+        let guide = StrokeStyle(lineWidth: 1.5, dash: [3, 3])
+        RuleMark(
+          x: .value(verbatim: "x", view.x), yStart: .value(verbatim: "y", domain.lowerBound),
+          yEnd: .value(verbatim: "y", now)
+        )
+        .foregroundStyle(primaryStyle.opacity(0.4))
+        .lineStyle(guide)
+        RuleMark(
+          xStart: .value(verbatim: "x", view.axis.min), xEnd: .value(verbatim: "x", view.x),
+          y: .value(verbatim: "y", now)
+        )
+        .foregroundStyle(primaryStyle.opacity(0.4))
+        .lineStyle(guide)
       }
 
       if let change {
@@ -260,15 +292,12 @@ struct FormulaModelCanvas: View {
 
       if let now {
         PointMark(x: .value(verbatim: "x", view.x), y: .value(verbatim: "y", now))
-          .foregroundStyle(.vizAccent)
-          .symbolSize(90)
+          .symbol { ChartsDot(color: primaryStyle, radius: 6) }
       }
 
       if let expected {
         PointMark(x: .value(verbatim: "x", expected.x), y: .value(verbatim: "y", expected.y))
-          .symbol(Circle().strokeBorder(lineWidth: 2.5))
-          .symbolSize(260)
-          .foregroundStyle(.success)
+          .symbol { ChartsDot(color: .successText, radius: 7) }
           .annotation(position: .top, spacing: 4) {
             Text(verbatim: expected.label)
               .typeStyle(.meta.weight(.semibold).monospacedDigit())
@@ -313,21 +342,40 @@ struct FormulaModelCanvas: View {
 
   /// Its label is written as the feedback writes it, with the digits the learner's answer needs.
   private func expectedPoint(_ view: FormulaModelView) -> (x: Double, y: Double, label: String)? {
-    guard isChecked,
-      case .numeric(_, let answer, let tolerance, let unit, _, let inputs, _) = context.check
+    guard isChecked, let label = answerLabel,
+      case .numeric(_, let answer, _, _, _, let inputs, _) = context.check
     else {
       return nil
     }
 
     let x = fields.start(at: inputs ?? []).sliders[view.axis.name] ?? view.axis.initial
+    return (x, answer, label)
+  }
+
+  /// On a miss, the right reading where the curve the learner left reaches it, nearest their own
+  /// point. A curve that never reaches it has none: the verdict says it.
+  private func practiceTarget(_ view: FormulaModelView, curve: [(x: Double, y: Double)])
+    -> (x: Double, y: Double, label: String)?
+  {
+    guard verdict == false, let label = answerLabel, let answer = context.check?.numericAnswer,
+      let x = FormulaModelView.crossing(of: curve, at: answer, nearest: view.x)
+    else {
+      return nil
+    }
+
+    return (x, answer, label)
+  }
+
+  private var answerLabel: String? {
+    guard case .numeric(_, let answer, let tolerance, let unit, _, _, _) = context.check else {
+      return nil
+    }
+
     let rounded = context.roundedAnswer
     let exactDigits = exactFractionDigitsFor(
       expected: answer, tolerance: tolerance, value: context.answer?.number)
-    let digits = rounded?.places ?? exactDigits
-    return (
-      x, answer,
-      ActivityNumberFormat.format(rounded?.value ?? answer, unit: unit, digits: digits)
-    )
+    return ActivityNumberFormat.format(
+      rounded?.value ?? answer, unit: unit, digits: rounded?.places ?? exactDigits)
   }
 
   private func legend(_ kind: FormulaModelView.BaselineKind, activeLabels: [String]) -> some View {
