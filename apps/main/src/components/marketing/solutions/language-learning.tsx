@@ -52,14 +52,12 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
       cells: [
         {
           alt: t("A certificate of completion for a language level, with the learner’s name."),
-          center: true,
           feature: "certificates",
           plate: "languageCertificate",
           what: t("One for each level you finish"),
         },
         {
           alt: t("An email reminder set for the time you picked."),
-          center: true,
           feature: "study-reminders",
           plate: "remindersWide",
           what: t("An email at the time you pick"),
