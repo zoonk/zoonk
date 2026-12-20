@@ -26,7 +26,7 @@ type ActivityStepProps = {
 };
 ```
 
-It renders, top to bottom: a neutral chip naming what the learner does (its verb's icon and words, no color), the prompt (an `h2`, whose id labels the canvas), the canvas inside `Suspense` with a skeleton (seen only while its chunk is still loading, as when a lesson opens on an activity), the data note (the cited source, or "Example numbers, not real data"), and the check area:
+It renders, top to bottom: a neutral chip naming what the learner does (its verb's icon and words, no color), the prompt (an `h2`, whose id labels the canvas), the canvas inside `Suspense` with a skeleton (seen only while its chunk is still loading, as when a lesson opens on an activity), the data note (the cited source, or "Example numbers, not real data", drawn whenever the content carries `data`: core decides which templates keep it), and the check area:
 
 - `choice`: the question and the player's option cards under the canvas (number keys pick an option). The canvas is free exploration and never answers.
 - `numeric`: the question and a number input. The canvas produces the number as the learner moves (`onAnswerChange({ kind: "numeric", value })`) and the input shows it; typing is the keyboard and screen reader alternative. A renderer may leave the number to the input when drawing it would give the answer away (the area model shows its parts, and the learner adds them; the chart reader marks a span's two readings, and the learner works out the change).
