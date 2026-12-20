@@ -178,10 +178,12 @@ export async function fixLessonContent({
 export async function checkLessonContent({
   draft,
   lessonId,
+  planGoalId,
   workflowRunId,
 }: {
   draft: LessonDraftState;
   lessonId: string;
+  planGoalId?: string;
   workflowRunId: string;
 }): Promise<LessonContentOutcome | LessonDraftToFix> {
   const { cite, gate, inputs, unchanged, review } = draft;
@@ -237,8 +239,10 @@ export async function checkLessonContent({
   });
 
   const version = await saveLessonContent({
+    directGoalId: gate.analytics?.goalId,
     language: inputs.language,
     lessonId,
+    planGoalId,
     screens,
     spec: isDeepStrictEqual(spec, inputs.spec) ? undefined : spec,
     summary: written.lesson.summary,

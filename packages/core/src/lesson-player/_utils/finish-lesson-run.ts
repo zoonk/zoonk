@@ -11,6 +11,7 @@ import {
 import { finishExplanations } from "../../goals/_utils/finish-explanations";
 import { loadSkillSurvivors } from "../../learner/_utils/update-learner-skill";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
+import { oweLessonFigures } from "../../lesson-questions/figures/claim-figures";
 import { getSecondTakeSkillId } from "../../library/second-takes/second-take-identity";
 import { settleOnboardingMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import {
@@ -234,6 +235,10 @@ export async function finishLessonRun({
       secondTakeSkillId || isOutsidePlanReplay({ block, isReplay, run })
         ? { certificateCodes: [], languageGoals: [], planItemIds: [], wasTodoIds: [] }
         : await completeLessonPlanItems(tx, { lessonId, now: completedAt, userId });
+
+    if (currentRun.goalId && wasTodoIds.length > 0) {
+      await oweLessonFigures({ goalId: currentRun.goalId, tx, userId });
+    }
 
     const finish = await settleLessonStops(tx, {
       now: completedAt,

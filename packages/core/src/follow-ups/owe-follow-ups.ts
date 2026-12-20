@@ -9,7 +9,7 @@ import { startFollowUps } from "./follow-up-starter";
 function getFollowUpKey(followUp: FollowUp): string {
   switch (followUp.kind) {
     case "drawTutorFigure":
-      return followUp.input.figureId;
+      return followUp.input.figureIds[0];
     case "placeExamSkills":
       return followUp.input.id;
     case "settleTestOutPlans":

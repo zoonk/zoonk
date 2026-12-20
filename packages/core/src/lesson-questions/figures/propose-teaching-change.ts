@@ -69,7 +69,7 @@ export async function proposeTeachingChange({
     const preview = step.kind === "explanation";
 
     if (!existing && preview) {
-      await claimFigures({ form, stepIds: [stepId], tx, userId });
+      await claimFigures({ batches: [{ stepIds: [stepId] }], form, tx, userId });
     }
 
     const saved =
