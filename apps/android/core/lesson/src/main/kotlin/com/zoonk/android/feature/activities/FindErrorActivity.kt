@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -164,7 +165,7 @@ private fun StepRow(
                 .clip(shape)
                 .background(if (result == null) MaterialTheme.colorScheme.surface else tone.container)
                 .border(tone.border, shape)
-                .then(rememberFollowsPick(picked))
+                .focusRequester(rememberFollowsPick(picked))
                 .selectable(selected = picked, enabled = enabled, role = Role.RadioButton, onClick = onClick)
                 .semantics { verdict?.let { stateDescription = it } }
                 .padding(horizontal = 14.dp, vertical = 12.dp),

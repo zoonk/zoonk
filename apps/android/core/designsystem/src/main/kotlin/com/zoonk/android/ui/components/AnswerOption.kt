@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -178,7 +179,7 @@ fun AnswerOption(
                 .clip(shape)
                 .background(tone.container)
                 .border(tone.border, shape)
-                .then(followsPick)
+                .focusRequester(followsPick)
                 .then(
                     when (role) {
                         null -> {

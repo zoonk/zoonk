@@ -15,6 +15,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -100,7 +101,8 @@ fun <T> ChoiceList(
                     highlighted = selected,
                     highlightColor = MaterialTheme.zoonk.selectedTint,
                     modifier =
-                        rememberFollowsPick(selected)
+                        Modifier
+                            .focusRequester(rememberFollowsPick(selected))
                             .onPreviewKeyEvent { event ->
                                 val numbered = event.key.pickIndex()?.let(choices::getOrNull)
                                 if (event.type == KeyEventType.KeyUp && numbered != null) {
