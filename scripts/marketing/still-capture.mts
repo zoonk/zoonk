@@ -81,6 +81,44 @@ async function pressThrough(page: Page) {
 
 export type Size = { cut?: number; width: number };
 
+const HTTP_CLIENT_ERROR = 400;
+const CAPTURE_ASSETS = new Set(["stylesheet", "image", "font"]);
+
+export async function loadCapture(page: Page, url: string) {
+  const failures: string[] = [];
+
+  page.on("response", (response) => {
+    if (
+      CAPTURE_ASSETS.has(response.request().resourceType()) &&
+      response.status() >= HTTP_CLIENT_ERROR
+    ) {
+      failures.push(`${response.status()} ${response.url()}`);
+    }
+  });
+
+  page.on("requestfailed", (request) => {
+    if (CAPTURE_ASSETS.has(request.resourceType())) {
+      failures.push(`${request.failure()?.errorText} ${request.url()}`);
+    }
+  });
+
+  const response = await page.goto(url);
+
+  if (!response?.ok()) {
+    throw new Error(`Cannot capture ${url}: ${response?.status() ?? "no response"}`);
+  }
+
+  return async (options?: Parameters<Page["screenshot"]>[0]) => {
+    const image = await page.screenshot(options);
+
+    if (failures.length > 0) {
+      throw new Error(`Failed assets for ${url}: ${failures.join(", ")}`);
+    }
+
+    return image;
+  };
+}
+
 /** Opens a screen at its plate's width, drawn on the plate's surface when dark. */
 export async function openScreen({
   base,
@@ -112,7 +150,7 @@ export async function openScreen({
   const page = await context.newPage();
   const network = watchNetwork(page);
   const url = `${base}/${locale}/demo/${screen}`;
-  await page.goto(url);
+  const screenshot = await loadCapture(page, url);
 
   if (!(await waitForNetworkIdle(page, network, { timeoutMs: CAPTURE_IDLE_MS }))) {
     throw new Error(`${url} still had requests open after ${CAPTURE_IDLE_MS} ms`);
@@ -135,7 +173,7 @@ export async function openScreen({
     }
   });
 
-  return { context, page };
+  return { context, page, screenshot };
 }
 
 /**

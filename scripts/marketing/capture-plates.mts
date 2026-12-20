@@ -86,7 +86,15 @@ export async function captureScreen({
   theme: Theme;
   through?: string;
 }) {
-  const { context, page } = await openScreen({ base, browser, locale, scale, screen, size, theme });
+  const { context, page, screenshot } = await openScreen({
+    base,
+    browser,
+    locale,
+    scale,
+    screen,
+    size,
+    theme,
+  });
 
   const box = await page.locator("[data-slot=demo-content]").boundingBox();
 
@@ -144,7 +152,7 @@ export async function captureScreen({
     ? await measurePlanRows(page, clip.y)
     : undefined;
 
-  const image = await page.screenshot({ clip });
+  const image = await screenshot({ clip });
   await context.close();
 
   return { image, planRows };

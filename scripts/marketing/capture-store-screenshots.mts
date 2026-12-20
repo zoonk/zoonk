@@ -1,5 +1,5 @@
 /* oxlint-disable no-console -- Report each file written by the CLI. */
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Browser, type Page, chromium } from "@playwright/test";
@@ -9,7 +9,7 @@ import { PLATES } from "../../apps/main/src/lib/public/plate-stills.ts";
 import { STORE_FRAMES } from "../../apps/main/src/lib/public/store-frames.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { captureScreen } from "./capture-plates.mts";
-import { openScreen } from "./still-capture.mts";
+import { loadCapture, openScreen } from "./still-capture.mts";
 
 const LIGHTEST_INK = 200;
 const PHONE_WIDTH = 360;
@@ -173,7 +173,7 @@ async function productPicture({ browser, device, frame, locale, plate }: Product
   const bounds = cropFor({ device, id: frame.id, plate });
   const { width, height } = bounds;
 
-  const { context, page } = await openScreen({
+  const { context, page, screenshot } = await openScreen({
     base,
     browser,
     locale,
@@ -204,7 +204,7 @@ async function productPicture({ browser, device, frame, locale, plate }: Product
     await page.setViewportSize({ height, width });
   }
 
-  const picture = await page.screenshot({ animations: "disabled", clip: { ...crop, width, x: 0 } });
+  const picture = await screenshot({ animations: "disabled", clip: { ...crop, width, x: 0 } });
   await context.close();
   return picture;
 }
@@ -329,28 +329,28 @@ async function capture(browser: Browser, job: Job) {
   // Keep the static composition intact while inserting the live capture, without hydration.
   await page.route("**/*.js*", (route) => route.abort());
 
-  await Promise.all([
-    page.goto(`${base}/${locale}/demo/store`),
-    mkdir(folder, { recursive: true }),
-  ]);
+  const screenshot = await loadCapture(page, `${base}/${locale}/demo/store`);
 
   await compose(browser, page, job);
 
-  const composed = sharp(await page.screenshot());
-  const { channels } = await composed.stats();
+  const composed = sharp(await screenshot());
+  await page.close();
+
+  const [{ channels }, { data, info }] = await Promise.all([
+    composed.clone().stats(),
+    composed.removeAlpha().png().toBuffer({ resolveWithObject: true }),
+  ]);
 
   if (channels.every(({ min }) => min > LIGHTEST_INK)) {
     throw new Error(`Empty frame: ${file}`);
   }
 
-  const result = await composed.removeAlpha().png().toFile(file);
-
-  await page.close();
-
-  if (result.width !== width || result.height !== height || result.channels !== 3) {
+  if (info.width !== width || info.height !== height || info.channels !== 3) {
     throw new Error(`Unexpected output size or channels for ${file}`);
   }
 
+  await mkdir(folder, { recursive: true });
+  await writeFile(file, data);
   console.log(file);
 }
 
