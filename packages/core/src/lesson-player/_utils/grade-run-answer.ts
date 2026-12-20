@@ -51,6 +51,7 @@ export async function gradeRunAnswer({
       attemptId,
       completed,
       language: row.lesson.language,
+      row,
       step,
       userId,
       verdict,

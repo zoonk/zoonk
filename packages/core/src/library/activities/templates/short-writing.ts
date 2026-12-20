@@ -11,7 +11,6 @@ import { type CheckContent, defineActivityTemplate } from "../define-activity-te
 import { issue } from "./_utils/template-helpers";
 
 export const WRITING_LIMIT = 240;
-const MAX_CRITERIA = 4;
 
 function plainText(text: string) {
   return text
@@ -30,13 +29,8 @@ const part = z.strictObject({
 });
 
 const fieldsSchema = z.strictObject({
-  criteria: z
-    .array(z.strictObject({ observed: writingText, suggestion: writingText }))
-    .min(2)
-    .max(MAX_CRITERIA),
   parts: uniqueIdsSchema(part, { max: 2, min: 1 }),
   situation: promptSchema.overwrite(plainText),
-  stretch: writingText,
 });
 
 type Fields = z.output<typeof fieldsSchema>;
@@ -118,7 +112,7 @@ function writingIssues({ fields, practice, prompt }: CheckContent<Fields>) {
 export const shortWritingTemplate = defineActivityTemplate({
   checks: ["explore"],
   description:
-    "Write or revise a short text in your own words. Compose a message for a reader or explain how specific evidence supports an interpretation in one or two sentences. One or two labeled parts, up to 240 characters each. Explore accepts original attempts and gives one observation and a revision suggestion against the lesson’s criteria. Use for wording or supported explanations, not oral delivery, extended essays, translations or questions with a single right answer.",
+    "Write or revise a short text in your own words. Compose a message for a reader or explain how specific evidence supports an interpretation in one or two sentences. One or two labeled parts, up to 240 characters each. Explore accepts original attempts and explains a passage from the response using what the lesson taught. Use for wording or supported explanations, not oral delivery, extended essays, translations or questions with a single right answer.",
   fields: fieldsSchema,
   id: "shortWriting",
   needsData: false,
@@ -126,7 +120,7 @@ export const shortWritingTemplate = defineActivityTemplate({
     exercise:
       "Situation, labels and optional originals. Each text box starts empty. The learner must compose their own text.",
     result:
-      "Submitted writing with feedback selected using criteria and stretch, or the sample and explanation when feedback is unavailable. Samples and criteria are never visible before submission.",
+      "Submitted writing with one passage marked and explained, or the sample and explanation when feedback is unavailable. Samples are never visible before submission.",
   },
   preview: true,
   readAnswer: (fields, answer) => {
@@ -135,7 +129,7 @@ export const shortWritingTemplate = defineActivityTemplate({
   },
   retry: (_, answer) => answer,
   verify: (fields) => {
-    const { parts, criteria } = fields;
+    const { parts } = fields;
 
     const example = readWriting(fields, {
       kind: "assignment",
@@ -144,25 +138,22 @@ export const shortWritingTemplate = defineActivityTemplate({
 
     const texts = [
       fields.situation,
-      fields.stretch,
       ...parts.flatMap(({ label, original }) =>
         original === undefined ? [label] : [label, original],
       ),
-      ...criteria.flatMap(({ observed, suggestion }) => [observed, suggestion]),
     ];
 
     if (
       !example.valid ||
       !example.complete ||
       texts.some((text) => !writingKey(text)) ||
-      new Set(parts.map(({ label }) => writingKey(label))).size !== parts.length ||
-      new Set(criteria.map(({ observed }) => writingKey(observed))).size !== criteria.length
+      new Set(parts.map(({ label }) => writingKey(label))).size !== parts.length
     ) {
       return [
         issue(
           "inconsistentFields",
           "fields",
-          "Use distinct labels and criteria, nonempty text and a possible original answer for each part.",
+          "Use distinct labels, nonempty text and a possible original answer for each part.",
         ),
       ];
     }

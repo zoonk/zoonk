@@ -98,7 +98,11 @@ function DiagramBoard({
         }
       }}
     >
-      <ActivityCanvas className="gap-4 px-[16px]" labelId={labelId}>
+      <ActivityCanvas
+        className="gap-4 px-[16px]"
+        data-bar-anchor={isChecked ? "" : undefined}
+        labelId={labelId}
+      >
         <NameBank
           activeNumber={activeSlot?.number ?? null}
           extraNames={fields.distractors.length}

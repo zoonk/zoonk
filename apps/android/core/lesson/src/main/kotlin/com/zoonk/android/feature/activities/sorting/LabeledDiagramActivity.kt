@@ -476,9 +476,13 @@ private class DiagramMixUp(
     val feedback: String,
 )
 
-private fun diagramMixUps(checked: ActivityChecked): List<DiagramMixUp> {
-    val fields = (checked.content as LabeledDiagramContent).value.fields
-    val placements = checked.answer.assignmentPairs.orEmpty()
+internal fun LabeledDiagramContent.mistakeReason(placements: Map<String, String>): String? = mixUps(placements).firstOrNull()?.feedback
+
+private fun diagramMixUps(checked: ActivityChecked): List<DiagramMixUp> =
+    (checked.content as LabeledDiagramContent).mixUps(checked.answer.assignmentPairs.orEmpty())
+
+private fun LabeledDiagramContent.mixUps(placements: Map<String, String>): List<DiagramMixUp> {
+    val fields = value.fields
     val mixUps = fields.mixUps.map { it.feedback to it.labels }
     return diagramSlots(fields.parts.map { it.label }).mapNotNull { slot ->
         val placed = placements[slot.key] ?: return@mapNotNull null

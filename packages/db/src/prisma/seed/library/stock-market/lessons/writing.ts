@@ -31,35 +31,6 @@ export const clearEmail: SeedLesson = {
           kind: "explore",
         },
         fields: {
-          criteria: [
-            {
-              observed: t(
-                "You ask Bea to send the report.",
-                "Você pede que a Bia envie o relatório.",
-              ),
-              suggestion: t(
-                "Ask Bea to send the report in the first sentence.",
-                "Peça o envio do relatório já na primeira frase.",
-              ),
-            },
-            {
-              observed: t(
-                "The subject names the sales report.",
-                "O assunto identifica o relatório de vendas.",
-              ),
-              suggestion: t(
-                "Name the sales report in the subject.",
-                "Identifique o relatório de vendas no assunto.",
-              ),
-            },
-            {
-              observed: t("The subject singles out June.", "O assunto destaca o mês de junho."),
-              suggestion: t(
-                "Add June to the subject so Bea can find it later.",
-                "Inclua junho no assunto para a Bia achar o e-mail depois.",
-              ),
-            },
-          ],
           parts: [
             {
               id: "subject",
@@ -83,10 +54,6 @@ export const clearEmail: SeedLesson = {
           situation: t(
             "Bea has the sales report for June. You need a copy by Friday for the shareholder meeting.",
             "A Bia tem o relatório de vendas de junho. Você precisa de uma cópia até sexta para a reunião de acionistas.",
-          ),
-          stretch: t(
-            "Try putting the deadline in the subject too.",
-            "Experimente colocar o prazo também no assunto.",
           ),
         },
         practice: {
@@ -171,35 +138,6 @@ export const teamNotice: SeedLesson = {
           kind: "explore",
         },
         fields: {
-          criteria: [
-            {
-              observed: t("You direct the group to room 4.", "Você orienta o grupo a ir à sala 4."),
-              suggestion: t(
-                "Tell the group which room to go to.",
-                "Indique para qual sala o grupo deve ir.",
-              ),
-            },
-            {
-              observed: t(
-                "You name the shareholder meeting.",
-                "Você identifica a reunião de acionistas.",
-              ),
-              suggestion: t(
-                "Name the meeting so listeners know who the notice is for.",
-                "Diga qual é a reunião para ficar claro a quem se dirige o aviso.",
-              ),
-            },
-            {
-              observed: t(
-                "You mention the move from room 2.",
-                "Você menciona a mudança da sala 2.",
-              ),
-              suggestion: t(
-                "Mention the old room for anyone already on their way.",
-                "Mencione a sala anterior para quem já está a caminho.",
-              ),
-            },
-          ],
           parts: [
             {
               id: "notice",
@@ -213,10 +151,6 @@ export const teamNotice: SeedLesson = {
           situation: t(
             "The shareholder meeting starts in five minutes. The projector in room 2 broke, so the meeting has moved to room 4. People are arriving in the lobby.",
             "Faltam cinco minutos para a reunião de acionistas. O projetor da sala 2 quebrou e a reunião passou para a sala 4. O pessoal está chegando ao saguão.",
-          ),
-          stretch: t(
-            "Try starting with the destination so people hear it first.",
-            "Experimente abrir com o destino para o grupo ouvir essa informação primeiro.",
           ),
         },
         practice: {

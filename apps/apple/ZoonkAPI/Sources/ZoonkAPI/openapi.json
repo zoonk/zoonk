@@ -73920,17 +73920,16 @@
           "feedback": {
             "type": "object",
             "properties": {
-              "observation": {
-                "nullable": true,
+              "explanation": {
                 "type": "string"
               },
-              "suggestion": {
+              "quote": {
                 "type": "string"
               }
             },
             "required": [
-              "observation",
-              "suggestion"
+              "explanation",
+              "quote"
             ]
           },
           "kind": {
@@ -86163,30 +86162,6 @@
           "fields": {
             "type": "object",
             "properties": {
-              "criteria": {
-                "minItems": 2,
-                "maxItems": 4,
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "observed": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    },
-                    "suggestion": {
-                      "type": "string",
-                      "minLength": 1,
-                      "description": "Aim for 160 characters or fewer."
-                    }
-                  },
-                  "required": [
-                    "observed",
-                    "suggestion"
-                  ]
-                }
-              },
               "parts": {
                 "minItems": 1,
                 "maxItems": 2,
@@ -86225,18 +86200,11 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Aim for 240 characters or fewer."
-              },
-              "stretch": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Aim for 160 characters or fewer."
               }
             },
             "required": [
-              "criteria",
               "parts",
-              "situation",
-              "stretch"
+              "situation"
             ]
           },
           "image": {

@@ -250,8 +250,8 @@ describe("Hands-on practice", () => {
     const revised = "Sam, can you send the prices?";
 
     const feedback = {
-      observation: "You address Sam directly.",
-      suggestion: content.fields.stretch,
+      explanation: "Naming the prices makes the request clear.",
+      quote: "send the prices",
     };
 
     const result = runAnswer({ stepId: "writing" }).result;
@@ -269,9 +269,8 @@ describe("Hands-on practice", () => {
     await field.fill(revised);
     await submit.click();
 
-    await expect.element(page.getByText(revised)).toBeVisible();
-    await expect.element(page.getByText(feedback.suggestion)).toBeVisible();
-    await expect.element(page.getByText(feedback.observation)).toBeVisible();
+    await expect.element(page.getByText(feedback.quote)).toBeVisible();
+    await expect.element(page.getByText(feedback.explanation)).toBeVisible();
     expect(page.getByText("Sam, could you send me the price list?").query()).toBeNull();
     expect(adapters.checkStep).toHaveBeenCalledTimes(2);
     expect(page.getByLabelText("Answer feedback").query()).toBeNull();

@@ -38,12 +38,7 @@ class PracticeToolsTest {
                             "parts":[
                               {"id":"subject","label":"Subject","original":"Numbers","sample":"June sales report"},
                               {"id":"opening","label":"First sentence","sample":"Bea, could you send me the report?"}
-                            ],
-                            "criteria":[
-                              {"observed":"You address Bea.","suggestion":"Name Bea."},
-                              {"observed":"You name the report.","suggestion":"Name the report."}
-                            ],
-                            "stretch":"Try putting the deadline in the subject too."
+                            ]
                           },
                           "practice":{"bridge":{"title":"Email","text":"Write to Bea."},"hints":[{"text":"Type."},{"text":"Ask."}]},
                           "check":{"kind":"explore","explanation":"A direct question tells Bea how to help."}

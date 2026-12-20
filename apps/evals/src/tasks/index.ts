@@ -130,6 +130,7 @@ import { workFieldTask } from "./work-field/task";
 import { writeItemSetTask } from "./write-item-set/task";
 import { writeListeningSetTask } from "./write-listening-set/task";
 import { writeWritingPromptTask } from "./write-writing-prompt/task";
+import { writingFeedbackTask } from "./writing-feedback/task";
 
 export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTask[] }[] = [
   {
@@ -238,6 +239,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeWritingPromptTask,
       pastQuestionsTask,
       gradeTypedAnswerTask,
+      writingFeedbackTask,
       gradeReplyTask,
       gradeEssayTask,
       explainWrongAnswerTask,

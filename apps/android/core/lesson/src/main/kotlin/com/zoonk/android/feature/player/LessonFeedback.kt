@@ -13,6 +13,7 @@ import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.interaction
 import com.zoonk.android.feature.activities.links
+import com.zoonk.android.feature.activities.sorting.mistakeReason
 import com.zoonk.android.feature.activities.timelineHits
 import com.zoonk.android.feature.audio.DisputedVerdict
 import com.zoonk.android.feature.audio.SaidItRight
@@ -45,6 +46,7 @@ import com.zoonk.android.ui.components.VerdictCount
 import com.zoonk.android.ui.components.VerdictExplainRow
 import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.android.ui.components.VerdictReason
+import com.zoonk.android.ui.components.VerdictReasonText
 import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.VerdictSaveMark
 import com.zoonk.android.ui.components.VerdictStreak
@@ -54,6 +56,7 @@ import com.zoonk.android.ui.components.verdictReason
 import com.zoonk.api.models.ActivityExpectedAnswer
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLabeledDiagramValue as LabeledDiagramContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMatchPairsValue as MatchPairsContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentStepSolverValue as StepSolverContent
 
@@ -291,6 +294,15 @@ internal fun ShownVerdict.rightReason(): String? {
     return right?.reason?.takeIf { picked && right.text == result.correctAnswer && it != result.feedback }
 }
 
+private fun ShownVerdict.barReason(language: String): VerdictReasonText {
+    val board = (step.content as? StepContent.Activity)?.content
+    if (!fixing && result.checked && !result.isCorrect && board is LabeledDiagramContent) {
+        val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs.orEmpty()
+        return VerdictReasonText(more = false, reason = board.mistakeReason(placed) ?: result.feedback)
+    }
+    return verdictReason(barFeedback(), language)
+}
+
 private fun ShownVerdict.barFeedback(): String? {
     if (fixing) return null
     if (!result.checked) return result.feedback.takeIf { result.answerText == null }
@@ -329,7 +341,7 @@ fun ShownVerdict.explains(
 ): Boolean {
     if (fixing || result.disputed) return false
     val answer = barAnswer()
-    val more = verdictReason(result.feedback, language).more
+    val more = barReason(language).more
     val inlineSample = step.kind == StepKind.TypedAnswer && verdict == Verdict.SampleAnswer
     val longAnswer = result.correctAnswer != null && answer !is BarAnswer.Text && !inlineSample
 
@@ -404,7 +416,7 @@ fun LessonVerdict(
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
-    val reason = verdictReason(shown.barFeedback().takeUnless { whole }, language).reason
+    val reason = if (whole) null else shown.barReason(language).reason
     val revealed = shown.step.kind == StepKind.Hook && answer is BarAnswer.Text && reason?.reveals(answer.text) == true
     val count = shown.verdictCount()
     val activity = (shown.step.content as? StepContent.Activity)?.content

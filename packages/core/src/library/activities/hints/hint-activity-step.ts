@@ -10,12 +10,11 @@ import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
 import { getSession } from "../../../users/get-session";
-import { stepsOfVersion, stepsPlayableBy } from "../../lessons/lesson-versions";
+import { stepsPlayableBy } from "../../lessons/lesson-versions";
 import { parseStepContent } from "../../steps/contract/step-contract";
 import { type ActivityStepContent } from "../activity-templates";
+import { findTaught } from "../find-taught";
 import { type ActivityHint, type ActivityHintInput } from "./activity-hint-contract";
-
-const MAX_TAUGHT_CHARACTERS = 6000;
 
 /** A real run is a few lines or rows; anything past this is no learner's work and never reaches a model. */
 const MAX_WORK_CHARACTERS = 24_000;
@@ -141,60 +140,6 @@ function commonMistakes(content: HintableContent) {
         feedback: mistake.feedback,
         sign: mistake.mistake,
       }));
-}
-
-function teachingText(step: { content: unknown; kind: string }): string | null {
-  if (step.kind === "explanation") {
-    const content = parseStepContent("explanation", step.content);
-    return [content.title, content.text].filter(Boolean).join(": ");
-  }
-
-  if (step.kind === "workedExample") {
-    const content = parseStepContent("workedExample", step.content);
-    return [content.problem, ...content.steps.map((item) => item.text), content.result].join(" ");
-  }
-
-  return null;
-}
-
-/** The lesson's teaching screens before this one, on its skill, so a hint uses only what was taught. */
-async function findTaught({
-  lessonId,
-  position,
-  skillId,
-  version,
-}: {
-  lessonId: string;
-  position: number;
-  skillId: string | null;
-  version: number;
-}): Promise<string[]> {
-  const steps = await prisma.step.findMany({
-    orderBy: { position: "asc" },
-    select: { content: true, kind: true },
-    where: {
-      kind: { in: ["explanation", "workedExample"] },
-      lessonId,
-      position: { lt: position },
-      ...stepsOfVersion(version),
-      ...(skillId ? { OR: [{ skillId }, { skillId: null }] } : {}),
-    },
-  });
-
-  const texts = steps.flatMap((step) => teachingText(step) ?? []);
-  const kept: string[] = [];
-  let length = 0;
-
-  for (const text of texts.toReversed()) {
-    if (length + text.length > MAX_TAUGHT_CHARACTERS) {
-      break;
-    }
-
-    kept.unshift(text);
-    length += text.length;
-  }
-
-  return kept;
 }
 
 function validFocus({

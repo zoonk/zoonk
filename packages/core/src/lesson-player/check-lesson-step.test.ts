@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
+import { giveWritingFeedback } from "@zoonk/ai/tasks/grading/writing-feedback";
 import { prisma } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -19,6 +20,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
+import { generatedProvenance } from "../library/items/_test-utils/generated-items";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { lessonPlace } from "./_test-utils/lesson-place";
@@ -1381,87 +1383,37 @@ describe(checkLessonStep, () => {
   });
 });
 
+function writingNote(data: { quote: string; explanation: string } | null) {
+  return {
+    data,
+    provenance: {
+      ...generatedProvenance(),
+      latencyMs: 1,
+      provider: "test",
+      requestedModel: "test",
+      usage: {},
+    },
+    systemPrompt: "",
+    usage: {} as never,
+    userPrompt: "",
+  };
+}
+
 describe("short writing feedback", () => {
   const content = activityContentFixtures.shortWriting;
   const steps = [{ content, kind: "activity" as const }];
 
-  it.each([
-    "Durante a manutenção dos computadores, vamos conseguir acessar as pastas compartilhadas?",
-    "O acesso às pastas compartilhadas continuará disponível durante a manutenção?",
-  ])("acknowledges the completed revision without assigning it again: %s", async (message) => {
-    const criteria = [
-      { observed: "Você diz qual informação precisa.", suggestion: "Diga qual informação falta." },
-      { observed: "Você liga a dúvida à manutenção.", suggestion: "Mencione a manutenção." },
-    ];
+  it("admits original work once and reopens the same unscored result", async () => {
+    const taught = "A request should name the file.";
 
-    const stretch =
-      "Experimente escrever a mesma dúvida como uma pergunta direta e compare as duas versões.";
-
-    const writing = { ...content, fields: { ...content.fields, criteria, stretch } };
-    const setup = await setupRun({ steps: [{ content: writing, kind: "activity" }] });
-    const stepId = stepOfKind(setup.steps, "activity").id;
-    const grade = typedGrade({ feedback: "", isCorrect: true, score: 1 });
-
-    vi.mocked(gradeTypedAnswer).mockImplementationOnce(async ({ keyPoints }) => ({
-      ...grade,
-      data: { ...grade.data, keyPoints: keyPoints.map((text) => ({ met: true, text })) },
-    }));
-
-    await expect(
-      check({
-        answer: writtenMessage(message),
-        attemptId: randomUUID(),
-        runId: setup.run.id,
-        stepId,
-      }),
-    ).resolves.toMatchObject({
-      result: {
-        readings: {
-          feedback: { observation: criteria[0]?.observed, suggestion: criteria[1]?.observed },
-        },
-      },
-      status: "checked",
+    const setup = await setupRun({
+      steps: [
+        { content: { text: taught }, kind: "explanation" },
+        ...steps,
+        { content: { text: "Later." }, kind: "explanation" },
+      ],
     });
 
-    expect(gradeTypedAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({
-        keyPoints: expect.arrayContaining([expect.stringContaining(stretch)]),
-      }),
-    );
-  });
-
-  it("explains a contradiction instead of asking for a choice already made", async () => {
-    const setup = await setupRun({ steps });
-    const grade = typedGrade({ feedback: "", isCorrect: false, score: 0 });
-
-    vi.mocked(gradeTypedAnswer).mockImplementationOnce(async ({ keyPoints }) => ({
-      ...grade,
-      data: {
-        ...grade.data,
-        keyPoints: keyPoints.map((text, index) => ({ met: index === 3, text })),
-      },
-    }));
-
-    await expect(
-      check({
-        answer: writtenMessage("Lee, send me the price list."),
-        attemptId: randomUUID(),
-        runId: setup.run.id,
-        stepId: stepOfKind(setup.steps, "activity").id,
-      }),
-    ).resolves.toMatchObject({
-      result: {
-        readings: { feedback: { observation: null, suggestion: content.check.explanation } },
-      },
-    });
-
-    expect(gradeTypedAnswer).toHaveBeenCalledWith(
-      expect.objectContaining({ question: expect.stringContaining("6 words") }),
-    );
-  });
-
-  it("admits original work once, ignores the model’s verdict and wording, and reopens the same unscored result", async () => {
-    const setup = await setupRun({ steps });
     const stepId = stepOfKind(setup.steps, "activity").id;
     const runId = setup.run.id;
     const input = { attemptId: randomUUID(), runId, stepId };
@@ -1476,26 +1428,20 @@ describe("short writing feedback", () => {
       ),
     );
 
-    expect(gradeTypedAnswer).not.toHaveBeenCalled();
+    expect(giveWritingFeedback).not.toHaveBeenCalled();
 
-    const grade = typedGrade({
-      feedback: "Replace your message with something else.",
-      isCorrect: false,
-      score: 0,
-    });
-
-    grade.data.keyPoints = [
-      { met: true, text: "untrusted" },
-      { met: false, text: "untrusted" },
-    ];
+    const feedback = {
+      explanation: "Name the price list so Sam knows which file to send.",
+      quote: "can you help",
+    };
 
     const entered = Promise.withResolvers<null>();
     const release = Promise.withResolvers<null>();
 
-    vi.mocked(gradeTypedAnswer).mockImplementationOnce(async () => {
+    vi.mocked(giveWritingFeedback).mockImplementationOnce(async () => {
       entered.resolve(null);
       await release.promise;
-      return grade;
+      return writingNote(feedback);
     });
 
     const message = "Sam, can you help?";
@@ -1504,14 +1450,7 @@ describe("short writing feedback", () => {
     const result = {
       checked: false,
       keyPoints: null,
-      readings: {
-        feedback: {
-          observation: "You address Sam directly.",
-          suggestion: "Ask for the price list by name.",
-        },
-        kind: "shortWriting",
-        parts: [{ id: "message", text: message }],
-      },
+      readings: { feedback, kind: "shortWriting", parts: [{ id: "message", text: message }] },
       savedMistake: false,
       score: null,
     };
@@ -1530,7 +1469,12 @@ describe("short writing feedback", () => {
       startLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: setup.lesson.id }),
     ).resolves.toMatchObject({ run: { answers: [{ result }] } });
 
-    expect(gradeTypedAnswer).toHaveBeenCalledOnce();
+    expect(giveWritingFeedback).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        lesson: [taught, content.check.explanation],
+        parts: [expect.objectContaining({ text: message })],
+      }),
+    );
 
     const userId = setup.user.id;
 
@@ -1542,12 +1486,12 @@ describe("short writing feedback", () => {
 
     const revised = "Sam, can you send me the price list today?";
 
-    grade.data.keyPoints = [
-      ...grade.data.keyPoints.map((point) => ({ ...point, met: true })),
-      { met: false, text: content.fields.stretch },
-    ];
+    const revision = {
+      explanation: "The verb and file name make the task clear.",
+      quote: "send me the price list",
+    };
 
-    vi.mocked(gradeTypedAnswer).mockResolvedValueOnce(grade);
+    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(revision));
 
     const retry = {
       answer: writtenMessage(revised),
@@ -1562,7 +1506,7 @@ describe("short writing feedback", () => {
       ...result,
       readings: {
         ...result.readings,
-        feedback: { ...result.readings.feedback, suggestion: content.fields.stretch },
+        feedback: revision,
         parts: [{ id: "message", text: revised }],
       },
     };
@@ -1576,10 +1520,10 @@ describe("short writing feedback", () => {
       startLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: setup.lesson.id }),
     ).resolves.toMatchObject({ run: { answers: [{ result: revisedResult }] } });
 
-    expect(gradeTypedAnswer).toHaveBeenCalledTimes(2);
+    expect(giveWritingFeedback).toHaveBeenCalledTimes(2);
   });
 
-  it.each(["limit", "failure"])(
+  it.each(["limit", "failure", "unverified quote"])(
     "completes without a verdict or charged assist on %s",
     async (reason) => {
       const setup = await setupRun({ guest: true, steps });
@@ -1591,8 +1535,10 @@ describe("short writing feedback", () => {
 
       if (count) {
         await usageRecordsFixture({ count, createdAt: new Date(), kind: "assist", userId });
+      } else if (reason === "unverified quote") {
+        vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(null));
       } else {
-        vi.mocked(gradeTypedAnswer).mockRejectedValueOnce(new Error("Unavailable"));
+        vi.mocked(giveWritingFeedback).mockRejectedValueOnce(new Error("Unavailable"));
       }
 
       const runId = setup.run.id;
@@ -1609,7 +1555,7 @@ describe("short writing feedback", () => {
         status: "checked",
       });
 
-      expect(gradeTypedAnswer).toHaveBeenCalledTimes(count ? 0 : 1);
+      expect(giveWritingFeedback).toHaveBeenCalledTimes(count ? 0 : 1);
 
       await expect(
         prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
