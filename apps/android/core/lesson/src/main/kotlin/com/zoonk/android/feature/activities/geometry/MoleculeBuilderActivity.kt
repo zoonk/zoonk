@@ -269,8 +269,11 @@ private fun MoleculeBuilderActivity(props: ActivityProps) {
         ) {
             Box(Modifier.weight(1f)) {
                 if (build.atoms.isNotEmpty()) {
+                    val formula = Molecule.formulaText(Molecule.counts(build), order)
+                    val built = stringResource(R.string.activities_geometry_molecule_built, formula)
                     Text(
-                        stringResource(R.string.activities_geometry_molecule_built, Molecule.formulaText(Molecule.counts(build), order)),
+                        formula,
+                        Modifier.clearAndSetSemantics { contentDescription = built },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
                     )
