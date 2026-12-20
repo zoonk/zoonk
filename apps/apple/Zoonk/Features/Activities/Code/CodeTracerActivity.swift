@@ -239,13 +239,14 @@ private struct CodeTracerCanvas: View {
     }
   }
 
-  /// The predictions the run has stepped past; the rest show as the learner steps on, or in
-  /// Explain after a miss.
+  /// The predictions the run has stepped past; the rest show as the learner steps on. Checked, it
+  /// lists every prediction but the one asked on screen, which wears its marks there.
   private var predictionLog: some View {
     CodeTracerPredictions(
       fields: fields, predictions: predictions,
       indices: fields.pauses.indices.filter { index in
-        predictions[String(index)] != nil && furthest >= fields.pauses[index].step
+        predictions[String(index)] != nil
+          && (isChecked ? index != upcoming : furthest >= fields.pauses[index].step)
       })
   }
 
