@@ -12,6 +12,16 @@ const SHARED_EXPECTATIONS = `
   - Don't evaluate JSON formatting
 `;
 
+const LANGUAGE_EXPECTATIONS = `
+  - The output is one skill (the learner's first situation), the course that teaches the language, and that situation's chapter, with its lessons
+  - The skill is a real situation the learner carries out speaking with someone, the first one of the band, worded as a can-do, and shared by every learner of the language: never a grammar point, the alphabet, pronunciation, a list of words, an introduction to the language or culture, and never the learner's own reason, job or country
+  - The skill's name says what the learner does, never the language ("Greet someone and introduce yourself", never "in Czech")
+  - The course is titled with the language's own name in the learner's language, with no variety, country or purpose in the title
+  - The chapter's first lesson starts on the first thing said in the situation, never on the alphabet, the sounds of the language or a survey of the chapter; every lesson is one part of the situation of 2 to 5 minutes, and no two lessons teach the same thing
+  - Every title, description, objective and can-do line is in the learner's language; words of the language being learned appear only as examples
+  - Don't evaluate JSON formatting
+`;
+
 export type GoalOpeningExpected = {
   /** The highest band the first skill may sit in. */
   maxLevel?: CourseLevel;
@@ -267,6 +277,87 @@ export const TEST_CASES: TestCase<GoalOpeningExpected, GoalOpeningParams>[] = [
       language: "pt",
       ownLevel: "intermediate",
       purpose: "interview",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - A beginner's first situation in Czech: a first meeting, such as greeting someone, saying who you are or asking them to repeat
+
+      ${LANGUAGE_EXPECTATIONS}
+    `,
+    id: "en-language-czech-beginner",
+    userInput: {
+      courseLevel: "beginner",
+      goal: "Czech",
+      goalKind: "language",
+      language: "en",
+      targetLanguage: "cs",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Brazilian Portuguese
+      - A beginner's first situation in Romanian: a first meeting, such as greeting someone, saying who you are or asking them to repeat
+      - The course is titled "Romeno"
+
+      ${LANGUAGE_EXPECTATIONS}
+    `,
+    id: "pt-language-romanian-beginner",
+    userInput: {
+      courseLevel: "beginner",
+      goal: "Romeno",
+      goalKind: "language",
+      language: "pt",
+      targetLanguage: "ro",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - Japanese is written in its own scripts: the first lesson is still a spoken greeting, never kana, kanji or how the writing works
+
+      ${LANGUAGE_EXPECTATIONS}
+    `,
+    id: "en-language-japanese-beginner",
+    userInput: {
+      courseLevel: "beginner",
+      goal: "Japanese",
+      goalKind: "language",
+      language: "en",
+      targetLanguage: "ja",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in US English
+      - An intermediate learner of Finnish (B1): a conversation past the basics, such as telling what happened or explaining a problem, never greetings or introducing yourself
+
+      ${LANGUAGE_EXPECTATIONS}
+    `,
+    id: "en-language-finnish-intermediate",
+    userInput: {
+      courseLevel: "intermediate",
+      goal: "Finnish",
+      goalKind: "language",
+      language: "en",
+      targetLanguage: "fi",
+    },
+  },
+  {
+    expectations: `
+      - MUST be in Mexican Spanish
+      - An advanced learner of German (C1): holding their own in a discussion, such as giving and defending an opinion, never everyday basics
+
+      ${LANGUAGE_EXPECTATIONS}
+    `,
+    id: "es-language-german-advanced",
+    userInput: {
+      courseLevel: "advanced",
+      goal: "Alemán",
+      goalKind: "language",
+      language: "es",
+      targetLanguage: "de",
     },
   },
 ];
