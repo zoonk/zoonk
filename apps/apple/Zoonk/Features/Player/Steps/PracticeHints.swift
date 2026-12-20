@@ -49,7 +49,7 @@ struct PracticeHints: View {
               Image(systemName: solution ? "eye" : "lightbulb")
             }
           }
-          .buttonStyle(.ghost)
+          .buttonStyle(.ghost.onEdge(.leading))
           .controlSize(.small)
           .disabled(!active)
           .task(

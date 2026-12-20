@@ -44,6 +44,7 @@ import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.TextButton
@@ -135,6 +136,7 @@ internal fun PracticeHints(
                 enabled = state.phase == LessonPhase.Playing,
                 leadingIcon = { ButtonIcon(if (solution) R.drawable.ic_visibility else R.drawable.ic_lightbulb) },
                 size = ButtonSize.Small,
+                edge = ButtonEdge.Start,
             ) {
                 Text(stringResource(if (solution) R.string.player_show_solution else R.string.activities_code_hint))
             }
