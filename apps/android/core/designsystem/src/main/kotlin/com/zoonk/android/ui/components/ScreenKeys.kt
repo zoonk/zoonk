@@ -26,8 +26,11 @@ private val LocalScreenKeys = staticCompositionLocalOf<ScreenKeys?> { null }
 /**
  * After a tap leaves no control focused, Compose can consume Enter or an arrow for focus search.
  * The activity handles those shortcuts first. With focus, the key bubbles from the control instead.
+ * `?` runs [showShortcuts] from anywhere a control doesn't type it.
  */
-class ScreenKeys {
+class ScreenKeys(
+    private val showShortcuts: () -> Unit,
+) {
     private var controlFocused = false
     private val pressed = mutableSetOf<Int>()
     internal val handlers = mutableListOf<(KeyEvent) -> Boolean>()
@@ -38,7 +41,8 @@ class ScreenKeys {
         if (event.repeatCount > 0) return code in pressed
         pressed.remove(code)
         if (controlFocused) return false
-        val handled = KeyEvent(event).shortcut { key -> handlers.asReversed().any { it(key) } }
+        val key = KeyEvent(event)
+        val handled = key.showsShortcuts() || key.shortcut { press -> handlers.asReversed().any { it(press) } }
         if (handled) pressed.add(code)
         return handled
     }
@@ -46,9 +50,14 @@ class ScreenKeys {
     @Composable
     fun Host(content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalScreenKeys provides this) {
-            Box(Modifier.onFocusChanged { controlFocused = it.hasFocus }.focusGroup(), propagateMinConstraints = true) { content() }
+            Box(
+                Modifier.onFocusChanged { controlFocused = it.hasFocus }.onKeyEvent { it.showsShortcuts() }.focusGroup(),
+                propagateMinConstraints = true,
+            ) { content() }
         }
     }
+
+    private fun KeyEvent.showsShortcuts(): Boolean = opensShortcutList().also { if (it) showShortcuts() }
 }
 
 @Composable
