@@ -4,6 +4,7 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { clamp } from "@zoonk/utils/clamp";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
 import {
   ActivityCanvas,
   ActivityCanvasLabel,
@@ -45,6 +46,7 @@ export function NumberLineActivity({
 }: NumberLineProps) {
   const t = useExtracted();
   const format = useFormatNumber();
+  const descriptionId = useId();
   const { fields } = content;
   const isChecked = phase === "checked";
   const isExploring = phase === "explore";
@@ -66,12 +68,6 @@ export function NumberLineActivity({
           : fields.label}
       </ActivityCanvasLabel>
 
-      {!isExploring && (
-        <ActivityCanvasLabel className={cn("text-sm", isChecked && "invisible")}>
-          {t("Drag it, or use the arrow keys to move it one grid step.")}
-        </ActivityCanvasLabel>
-      )}
-
       <ActivityPlot
         className={cn(!showsMoves && "pointer-events-none touch-pan-y touch-pinch-zoom")}
         height={PLOT_HEIGHT}
@@ -80,6 +76,7 @@ export function NumberLineActivity({
         yDomain={[0, 1]}
       >
         <NumberLineDrawing
+          descriptionId={descriptionId}
           fields={fields}
           isChecked={isChecked}
           isExploring={isExploring}
@@ -87,6 +84,10 @@ export function NumberLineActivity({
           position={position}
         />
       </ActivityPlot>
+
+      <p className="sr-only" id={descriptionId}>
+        {t("Drag the dot, or use the arrow keys to move it one step.")}
+      </p>
 
       <ActivityReadout aria-hidden="true">
         {equation({ format: (value) => format(value), jumps, start: fields.start })}

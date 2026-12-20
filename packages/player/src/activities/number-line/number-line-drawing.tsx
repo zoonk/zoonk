@@ -153,12 +153,14 @@ function NumberLineDot({ baseline, x }: { baseline: number; x: number }) {
 }
 
 export function NumberLineDrawing({
+  descriptionId,
   fields,
   isChecked,
   isExploring,
   onPlace,
   position,
 }: {
+  descriptionId: string;
   fields: Fields;
   isChecked: boolean;
   isExploring: boolean;
@@ -219,6 +221,7 @@ export function NumberLineDrawing({
           className="pointer-events-auto"
           cx={px}
           cy={baseline}
+          descriptionId={descriptionId}
           disabled={isChecked}
           label={t("Your answer on the number line")}
           onChange={onPlace}
