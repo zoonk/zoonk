@@ -68,8 +68,8 @@ private struct KeyboardFretboardCanvas: View {
   }
 }
 
-/// Main's by-ear choice board: the sound to play, and its name at the check in the room its hint
-/// had, so the choices under it hold still.
+/// Main's by-ear choice board: the sound to play, and its name at the check in a room held for it,
+/// so the choices under it hold still.
 private struct ByEarChoiceBoard: View {
   let fields: KeyboardFretboardFields
   let context: ActivityCanvasContext
@@ -96,23 +96,16 @@ private struct ByEarChoiceBoard: View {
       }
 
       ZStack(alignment: .leading) {
-        Group {
-          if readsSound {
-            Text(
-              "The sound plays: \(fields.target.spelling.map(MusicLabels.display).joined(separator: ", "))",
-              tableName: "ActivitiesMusic"
-            )
-            .accessibilityLabel(SoundAsText.spoken(fields.target.spelling))
-          } else {
-            Text(
-              "Play the sound, then pick.", tableName: "ActivitiesMusic"
-            )
-            .foregroundStyle(.mutedForeground)
-          }
+        if readsSound {
+          Text(
+            "The sound plays: \(fields.target.spelling.map(MusicLabels.display).joined(separator: ", "))",
+            tableName: "ActivitiesMusic"
+          )
+          .accessibilityLabel(SoundAsText.spoken(fields.target.spelling))
+          .typeStyle(.body)
+          .opacity(isChecked ? 0 : 1)
+          .accessibilityHidden(isChecked)
         }
-        .typeStyle(.body)
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
 
         Text(targetName)
           .typeStyle(.section)
