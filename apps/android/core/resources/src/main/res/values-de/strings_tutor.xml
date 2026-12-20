@@ -55,6 +55,7 @@
   "tutor_description_task": "8585b667dee5a0c0a332dad2e39649f20ce00d9a82f454939b2bea7a3ca794df",
   "tutor_diagrams": "0881cb73889a7928490a2797db090ab3f74822086ca80e2a80ba0c142e7a43e0",
   "tutor_drawing": "c392ecaf5df83db8098080dc97066e15c0ffea06b6f4ccf51652ad1856500600",
+  "tutor_drawing_failed": "60fbbc1fd2fb5ace6aa1c4fc41a88e1663251025f24071a03e3b2e5a9177fb01",
   "tutor_empty_ai": "692d183dcb10ba9f8fb1855ed28d81cdb5094b684a5c4644b559237a19817070",
   "tutor_error_failed": "d80fc4360b1718820b15b2db6921d8a281db7bd04143d507261a23c5833cb405",
   "tutor_error_gone": "eb619591e2e878dd0adaf51fad199b641b55b868aa600b949e06a5e725b05680",
@@ -347,6 +348,7 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Gespeichert. Wir erstellen deinen neuen Plan. Du kannst weiterlernen.</string>
     <string name="tutor_offer_home_country_saved">Gespeichert. Du kannst das in den Einstellungen ändern.</string>
+    <string name="tutor_drawing_failed">Ich konnte dieses Beispiel nicht zeichnen.</string>
     <string name="tutor_drawing">Wir zeichnen …</string>
     <string name="tutor_diagrams">Diagramme</string>
     <string name="tutor_tables">Tabellen</string>

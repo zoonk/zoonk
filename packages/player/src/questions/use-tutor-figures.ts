@@ -49,7 +49,15 @@ export function useRefreshTutorFigures({
 
           if (result.status === "success" && !aborted.signal.aborted) {
             const { figure, teachingChange } = result.data;
-            dispatch({ card: { figure, teachingChange }, questionId, type: "cardChanged" });
+
+            if (figure && teachingChange) {
+              dispatch({
+                canApply: teachingChange.canApply,
+                figure,
+                questionId,
+                type: "figureRefreshed",
+              });
+            }
           }
         }),
       );

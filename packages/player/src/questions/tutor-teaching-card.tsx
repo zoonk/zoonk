@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { Suspense, useId, useRef } from "react";
 import { FigureBody } from "../lesson/steps/figure-body";
 import { TeachingDecision } from "./teaching-decision";
-import { CARD_CLASS, DOCKED_BLEED_CLASS, TeachingDrawing } from "./teaching-drawing";
+import { CARD_CLASS, TeachingDrawing } from "./teaching-drawing";
 
 type Form = TutorFigureView["form"];
 
@@ -48,7 +48,9 @@ function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: st
 
   return (
     <Suspense fallback={drawing}>
-      <FigureBody fallback={drawing} content={figure.content} labelId={labelId} />
+      <div className={figure.form === "table" ? "min-h-46" : undefined}>
+        <FigureBody fallback={drawing} content={figure.content} labelId={labelId} />
+      </div>
     </Suspense>
   );
 }
@@ -88,6 +90,15 @@ export function TutorTeachingCard({
         {formName(change.form)}
       </h3>
 
+      {figure &&
+        (figure.status === "failed" ? (
+          <StatusRegion className="text-muted-foreground text-sm">
+            {t("I couldn’t draw this example.")}
+          </StatusRegion>
+        ) : (
+          <FigureFrame figure={figure} labelId={titleId} />
+        ))}
+
       <TeachingDecision
         applyLabel={applyLabel}
         cardRef={cardRef}
@@ -97,12 +108,6 @@ export function TutorTeachingCard({
       />
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
-
-      {figure && figure.status !== "failed" && (
-        <div className={DOCKED_BLEED_CLASS}>
-          <FigureFrame figure={figure} labelId={titleId} />
-        </div>
-      )}
     </section>
   );
 }

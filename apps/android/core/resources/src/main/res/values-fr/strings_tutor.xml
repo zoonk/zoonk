@@ -55,6 +55,7 @@
   "tutor_description_task": "9e3d7ad2e8ea78d4cdb92cf08e277e9de49ca0978aa6c3188b5ea74ed222de82",
   "tutor_diagrams": "ce2e6c99734d02fdfa01c8b7b315caaf18dddde6a926e058a129d4079eee44f8",
   "tutor_drawing": "c1c4ce020d716a7b14ed611adfe71d2f473ff732cfbb4954540e895af0bfc91a",
+  "tutor_drawing_failed": "2129d1dff93cf2eb759c48fec8715e2f2f6dcabc00e8c94b26bce6c6c1fd0f74",
   "tutor_empty_ai": "8da5ddb67bb6351f19d8bf57db0f887804227b75153bd4a928372887ee3a04fd",
   "tutor_error_failed": "169f7825a73ddd4a981f9de847b66d9d5f19072b683b45c171698b472eb5027e",
   "tutor_error_gone": "f0de231e2413933b105e8d6b8139e1322623f394a040698db6eec6b516ab8927",
@@ -353,6 +354,7 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">C’est enregistré. Ton nouveau plan est en préparation et tu peux continuer à étudier.</string>
     <string name="tutor_offer_home_country_saved">Enregistré. Tu peux modifier ce choix dans les Préférences.</string>
+    <string name="tutor_drawing_failed">Je n’ai pas pu illustrer cet exemple.</string>
     <string name="tutor_drawing">Dessin en cours…</string>
     <string name="tutor_diagrams">Diagrammes</string>
     <string name="tutor_tables">Tableaux</string>
