@@ -192,8 +192,9 @@ function arrange<Item extends ChapterLesson>({
 }
 
 /**
- * The goal's lesson 1 opens the kept stage that holds it, and the untouched blocks the stage saved
- * ahead of it go back to their place in the order. It stays put once its block's practice began.
+ * The goal's lesson 1 opens the kept stage that holds it: its block moves to the front, lesson 1
+ * first, and the untouched blocks the stage saved ahead of it go back to their place in the order.
+ * It stays put once its block's practice began.
  */
 function leadStage({ opening, places }: { opening: string | null; places: Map<string, Place> }) {
   const place = opening === null ? undefined : places.get(opening);
@@ -220,8 +221,11 @@ function leadStage({ opening, places }: { opening: string | null; places: Map<st
     }
   }
 
-  const first = blocks.find((block) => !untouched.has(block)) ?? place.block;
-  places.set(opening, { ...place, block: first, position: -1 });
+  const sameBlock = own.filter(([key, other]) => other.block === place.block && key !== opening);
+
+  for (const [index, [key, other]] of [[opening, place] as const, ...sameBlock].entries()) {
+    places.set(key, { ...other, position: index - sameBlock.length - 1 });
+  }
 }
 
 export function keepStages<Item extends ChapterLesson>({
