@@ -4674,9 +4674,9 @@
   "duel": {
     "de": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/de-dark-w368x392-b5c1b5f7.webp",
+          "src": "/marketing/stills/duel/de-dark-w368-b5c1b5f7.webp",
           "width": 736
         },
         "w384": {
@@ -4706,9 +4706,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/de-light-w368x392-b0dffa5b.webp",
+          "src": "/marketing/stills/duel/de-light-w368-b0dffa5b.webp",
           "width": 736
         },
         "w384": {
@@ -4740,9 +4740,9 @@
     },
     "en": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/en-dark-w368x392-efeb928c.webp",
+          "src": "/marketing/stills/duel/en-dark-w368-efeb928c.webp",
           "width": 736
         },
         "w384": {
@@ -4772,9 +4772,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/en-light-w368x392-57aeb01b.webp",
+          "src": "/marketing/stills/duel/en-light-w368-57aeb01b.webp",
           "width": 736
         },
         "w384": {
@@ -4806,9 +4806,9 @@
     },
     "es": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/es-dark-w368x392-c143b8bb.webp",
+          "src": "/marketing/stills/duel/es-dark-w368-c143b8bb.webp",
           "width": 736
         },
         "w384": {
@@ -4838,9 +4838,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/es-light-w368x392-ef80ca51.webp",
+          "src": "/marketing/stills/duel/es-light-w368-ef80ca51.webp",
           "width": 736
         },
         "w384": {
@@ -4872,9 +4872,9 @@
     },
     "fr": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/fr-dark-w368x392-30b9657f.webp",
+          "src": "/marketing/stills/duel/fr-dark-w368-30b9657f.webp",
           "width": 736
         },
         "w384": {
@@ -4904,9 +4904,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/fr-light-w368x392-44b34a76.webp",
+          "src": "/marketing/stills/duel/fr-light-w368-44b34a76.webp",
           "width": 736
         },
         "w384": {
@@ -4938,9 +4938,9 @@
     },
     "it": {
       "dark": {
-        "w368x392": {
-          "height": 784,
-          "src": "/marketing/stills/duel/it-dark-w368x392-25f60f72.webp",
+        "w368": {
+          "height": 824,
+          "src": "/marketing/stills/duel/it-dark-w368-8fb42291.webp",
           "width": 736
         },
         "w384": {
@@ -4970,9 +4970,9 @@
         }
       },
       "light": {
-        "w368x392": {
-          "height": 784,
-          "src": "/marketing/stills/duel/it-light-w368x392-b786373c.webp",
+        "w368": {
+          "height": 824,
+          "src": "/marketing/stills/duel/it-light-w368-26aa0b4e.webp",
           "width": 736
         },
         "w384": {
@@ -5004,9 +5004,9 @@
     },
     "ja": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/ja-dark-w368x392-11cfb47f.webp",
+          "src": "/marketing/stills/duel/ja-dark-w368-11cfb47f.webp",
           "width": 736
         },
         "w384": {
@@ -5036,9 +5036,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/ja-light-w368x392-ea950325.webp",
+          "src": "/marketing/stills/duel/ja-light-w368-ea950325.webp",
           "width": 736
         },
         "w384": {
@@ -5070,9 +5070,9 @@
     },
     "ko": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/ko-dark-w368x392-f25eac01.webp",
+          "src": "/marketing/stills/duel/ko-dark-w368-f25eac01.webp",
           "width": 736
         },
         "w384": {
@@ -5102,9 +5102,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/ko-light-w368x392-221d98f5.webp",
+          "src": "/marketing/stills/duel/ko-light-w368-221d98f5.webp",
           "width": 736
         },
         "w384": {
@@ -5136,9 +5136,9 @@
     },
     "pl": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 776,
-          "src": "/marketing/stills/duel/pl-dark-w368x392-fe57800d.webp",
+          "src": "/marketing/stills/duel/pl-dark-w368-fe57800d.webp",
           "width": 736
         },
         "w384": {
@@ -5168,9 +5168,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 776,
-          "src": "/marketing/stills/duel/pl-light-w368x392-491efe44.webp",
+          "src": "/marketing/stills/duel/pl-light-w368-491efe44.webp",
           "width": 736
         },
         "w384": {
@@ -5202,9 +5202,9 @@
     },
     "pt": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 770,
-          "src": "/marketing/stills/duel/pt-dark-w368x392-6824d209.webp",
+          "src": "/marketing/stills/duel/pt-dark-w368-6824d209.webp",
           "width": 736
         },
         "w384": {
@@ -5234,9 +5234,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 770,
-          "src": "/marketing/stills/duel/pt-light-w368x392-dd5a0ead.webp",
+          "src": "/marketing/stills/duel/pt-light-w368-dd5a0ead.webp",
           "width": 736
         },
         "w384": {
@@ -5268,9 +5268,9 @@
     },
     "tr": {
       "dark": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/tr-dark-w368x392-ec1e633b.webp",
+          "src": "/marketing/stills/duel/tr-dark-w368-ec1e633b.webp",
           "width": 736
         },
         "w384": {
@@ -5300,9 +5300,9 @@
         }
       },
       "light": {
-        "w368x392": {
+        "w368": {
           "height": 722,
-          "src": "/marketing/stills/duel/tr-light-w368x392-7f2201a9.webp",
+          "src": "/marketing/stills/duel/tr-light-w368-7f2201a9.webp",
           "width": 736
         },
         "w384": {
@@ -12019,65 +12019,65 @@
     "de": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-dark-w368-8ad6113e.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-dark-w368-e8d2be11.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-dark-w384-4d841eab.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-dark-w384-7f2d75c1.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-dark-w337-b828aebf.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-dark-w337-fcef3a86.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-dark-w624-084ab4e6.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-dark-w624-317340b5.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/de-dark-w266x400-bef4d540.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/de-dark-w266x400-db2de55f.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-dark-w470-2be0401a.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-dark-w470-eb4fd474.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-light-w368-e349bc5f.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-light-w368-d3293527.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-light-w384-634bf118.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-light-w384-c210ff1f.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-light-w337-9aeb6cd7.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-light-w337-6e37fa94.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-light-w624-0e5dab24.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-light-w624-0b8df579.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/de-light-w266x400-2a5ca94f.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/de-light-w266x400-92e3a9f5.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/de-light-w470-4d024566.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/de-light-w470-1b82aa57.webp",
           "width": 940
         }
       }
@@ -12085,65 +12085,65 @@
     "en": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-dark-w368-50d6d8b1.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-dark-w368-87c38bec.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-dark-w384-352f4ca9.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-dark-w384-71c19085.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-dark-w337-7f2d1849.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-dark-w337-a5664af4.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-dark-w624-0e9b0c0d.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-dark-w624-e790ed75.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/en-dark-w266x400-8b17924a.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/en-dark-w266x400-2cf336a5.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-dark-w470-73ff5f00.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-dark-w470-dcc35ff6.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-light-w368-b15ab7e5.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-light-w368-a01ce8e7.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-light-w384-963d862f.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-light-w384-16508cf4.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-light-w337-58f9f69e.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-light-w337-88f2be6d.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-light-w624-3212d524.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-light-w624-01c1ab8e.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/en-light-w266x400-5576b8d8.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/en-light-w266x400-13bff943.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/en-light-w470-b04eece0.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/en-light-w470-455116d0.webp",
           "width": 940
         }
       }
@@ -12151,65 +12151,65 @@
     "es": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-dark-w368-2df02224.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-dark-w368-f1162ef5.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-dark-w384-a10121af.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-dark-w384-448905bf.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-dark-w337-e453398e.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-dark-w337-49f945c1.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-dark-w624-a6def0b3.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-dark-w624-cf37bb19.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-dark-w266x400-6ff5288e.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-dark-w266x400-ff76ab48.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-dark-w470-22b48120.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-dark-w470-b2931f43.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-light-w368-5ecbfeda.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-light-w368-abce68ca.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-light-w384-2f3f6395.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-light-w384-bf6b7154.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-light-w337-ab4c8701.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-light-w337-0eec6515.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-light-w624-40bfd22c.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-light-w624-9ee3c56d.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-light-w266x400-bf572848.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-light-w266x400-da8e2f27.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/es-light-w470-2e41db3b.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/es-light-w470-1382bf70.webp",
           "width": 940
         }
       }
@@ -12217,65 +12217,65 @@
     "fr": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-dark-w368-a8b5df7d.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-dark-w368-8aa938b5.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-dark-w384-8c16ee65.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-dark-w384-439149b8.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-dark-w337-a6c5a666.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-dark-w337-9b87e0f7.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-dark-w624-50db96e6.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-dark-w624-a1595f05.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/fr-dark-w266x400-71da1d43.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/fr-dark-w266x400-9b302f8a.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-dark-w470-9c94adf7.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-dark-w470-37fc7d7c.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-light-w368-72a3cef3.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-light-w368-861ec868.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-light-w384-b9713e50.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-light-w384-e5a654a5.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-light-w337-7a76e974.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-light-w337-8e2d4d7d.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-light-w624-b5468526.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-light-w624-8fc80676.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/fr-light-w266x400-a4b9464a.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/fr-light-w266x400-6df6674e.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/fr-light-w470-3ad1dbbd.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/fr-light-w470-52328033.webp",
           "width": 940
         }
       }
@@ -12283,65 +12283,65 @@
     "it": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-dark-w368-9f673983.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-dark-w368-2cdf44d7.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-dark-w384-1a95ac85.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-dark-w384-05ac7508.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-dark-w337-5ed0909c.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-dark-w337-c8c386d3.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-dark-w624-4f27ca26.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-dark-w624-b7409394.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/it-dark-w266x400-eb6e9eb4.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/it-dark-w266x400-f035e19a.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-dark-w470-5c1177e5.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-dark-w470-70af443d.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-light-w368-db7b6bc4.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-light-w368-06cfe1ab.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-light-w384-579532db.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-light-w384-4bfbe7fa.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-light-w337-4168e145.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-light-w337-ca4e2053.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-light-w624-8e3c5715.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-light-w624-1c103fbd.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/it-light-w266x400-88d32a24.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/it-light-w266x400-5b09d833.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/it-light-w470-2fa3afcb.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/it-light-w470-c9cd4dd2.webp",
           "width": 940
         }
       }
@@ -12349,65 +12349,65 @@
     "ja": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-dark-w368-42a91bf5.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-dark-w368-bdd1a26a.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-dark-w384-8e4d3574.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-dark-w384-082897eb.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-dark-w337-28a6e83c.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-dark-w337-e2bd871b.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-dark-w624-96776bd7.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-dark-w624-af056583.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-dark-w266x400-d31123ef.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-dark-w266x400-4d137a91.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-dark-w470-ddfd41f4.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-dark-w470-a3fc72a8.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-light-w368-1ed05859.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-light-w368-cc3f2d91.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-light-w384-1bea9a71.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-light-w384-a66c24bc.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-light-w337-912b699a.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-light-w337-a8d0d63f.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-light-w624-8df121c0.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-light-w624-8e8babc9.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-light-w266x400-791d4ed0.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-light-w266x400-ec014099.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ja-light-w470-1843f5c4.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ja-light-w470-32ce944c.webp",
           "width": 940
         }
       }
@@ -12415,65 +12415,65 @@
     "ko": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-dark-w368-ffe3a222.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-dark-w368-fbabd075.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-dark-w384-eccf94bd.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-dark-w384-dbc1ad22.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-dark-w337-fc7cae42.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-dark-w337-9caa79a6.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-dark-w624-140fcb55.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-dark-w624-2f2196fd.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-dark-w266x400-017b4272.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-dark-w266x400-58628376.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-dark-w470-aa3c1686.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-dark-w470-4490951b.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-light-w368-1b0181fc.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-light-w368-203b1c5b.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-light-w384-461f7c0c.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-light-w384-08d4fd7a.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-light-w337-65c7a0b9.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-light-w337-0e5d9a5e.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-light-w624-d5346f70.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-light-w624-08831de9.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-light-w266x400-e8d8a276.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-light-w266x400-2c108d67.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/ko-light-w470-d6e7aa68.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/ko-light-w470-db007fef.webp",
           "width": 940
         }
       }
@@ -12481,65 +12481,65 @@
     "pl": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-dark-w368-9cd56421.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-dark-w368-a24190cd.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-dark-w384-ef7eddb4.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-dark-w384-8b54dbd3.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-dark-w337-4c983866.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-dark-w337-553a65b7.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-dark-w624-2b4e9b02.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-dark-w624-04a04739.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/pl-dark-w266x400-2aef7987.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/pl-dark-w266x400-1a45dc97.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-dark-w470-b0c3e142.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-dark-w470-cb6f0a67.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-light-w368-15f03c23.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-light-w368-a2f87820.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-light-w384-f5b17069.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-light-w384-548c321a.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-light-w337-e7a38935.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-light-w337-1b2b5dd8.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-light-w624-cd11148e.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-light-w624-bcd04a44.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 800,
-          "src": "/marketing/stills/level-result/pl-light-w266x400-963bfebe.webp",
+          "height": 742,
+          "src": "/marketing/stills/level-result/pl-light-w266x400-25d0c40d.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pl-light-w470-8129c501.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pl-light-w470-6b31b550.webp",
           "width": 940
         }
       }
@@ -12547,65 +12547,65 @@
     "pt": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-dark-w368-f7b12a9d.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-dark-w368-f6482832.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-dark-w384-d088eb57.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-dark-w384-ab5fa78b.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-dark-w337-dea31bb7.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-dark-w337-279c3b63.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-dark-w624-cb2c5bd4.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-dark-w624-22c3969f.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 688,
-          "src": "/marketing/stills/level-result/pt-dark-w266x400-7b720272.webp",
+          "height": 778,
+          "src": "/marketing/stills/level-result/pt-dark-w266x400-21293b9c.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-dark-w470-db822bd7.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-dark-w470-ccf2b727.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-light-w368-52f0aa49.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-light-w368-94dd3918.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-light-w384-0620a779.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-light-w384-45b40bc2.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-light-w337-717c8b7a.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-light-w337-47cb99a8.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-light-w624-72c05ed2.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-light-w624-f14b903a.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 688,
-          "src": "/marketing/stills/level-result/pt-light-w266x400-10ee94e2.webp",
+          "height": 778,
+          "src": "/marketing/stills/level-result/pt-light-w266x400-fd8b5e49.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/pt-light-w470-29c19132.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/pt-light-w470-03beae97.webp",
           "width": 940
         }
       }
@@ -12613,65 +12613,65 @@
     "tr": {
       "dark": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-dark-w368-ed9a3347.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-dark-w368-1178b2d0.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-dark-w384-aa29ff50.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-dark-w384-dcb43578.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-dark-w337-46eab90a.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-dark-w337-14ac49d3.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-dark-w624-7136e260.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-dark-w624-c1501a36.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-dark-w266x400-13c0ef38.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-dark-w266x400-3584c6ff.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-dark-w470-d2618133.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-dark-w470-881021f1.webp",
           "width": 940
         }
       },
       "light": {
         "w368": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-light-w368-e603f0d2.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-light-w368-6f3a5bb1.webp",
           "width": 736
         },
         "w384": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-light-w384-6d29aba4.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-light-w384-b2009a0d.webp",
           "width": 768
         },
         "w337": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-light-w337-b7c0a086.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-light-w337-068ed4b1.webp",
           "width": 674
         },
         "w624": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-light-w624-b4e0c16e.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-light-w624-d0cf5109.webp",
           "width": 1248
         },
         "w266x400": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-light-w266x400-50ed6918.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-light-w266x400-1a158074.webp",
           "width": 532
         },
         "w470": {
-          "height": 738,
-          "src": "/marketing/stills/level-result/tr-light-w470-bba1dbbd.webp",
+          "height": 674,
+          "src": "/marketing/stills/level-result/tr-light-w470-1c739f18.webp",
           "width": 940
         }
       }
