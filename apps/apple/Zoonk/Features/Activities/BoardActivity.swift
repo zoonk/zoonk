@@ -58,7 +58,7 @@ private struct BoardCanvas: View {
         columns
         if !context.preview { limit }
       }
-    }.typeStyle(.note.monospacedDigit())
+    }.typeStyle(.body.monospacedDigit())
   }
 
   private var noLimit: String {
@@ -125,7 +125,7 @@ private struct BoardSections<Columns: View, Stacked: View>: View {
 
   @State private var longest: CGFloat = 0
   /// A card's sides and the mark beside its label.
-  @ScaledMetric(relativeTo: .footnote) private var cardRoom = 16 + 18.0
+  @ScaledMetric(relativeTo: .subheadline) private var cardRoom = 16 + 18.0
 
   var body: some View {
     let least = CGFloat(count) * (longest + cardRoom) + CGFloat(count - 1) * spacing
@@ -227,6 +227,7 @@ private struct BoardCard: View {
             correct
               ? Text("Correct answer", tableName: "Player") : Text("Incorrect", tableName: "Player")
           )
+          .accessibilityRemoveTraits(.isSelected)
         } else if pick != nil && state == nil {
           Image(systemName: "checkmark").hidden()
         }
@@ -317,6 +318,6 @@ private struct PlacementBoard: View {
       if checked {
         ForEach(fields.cards.indices, id: \.self) { index in correction(index) }
       }
-    }.typeStyle(.note.monospacedDigit())
+    }.typeStyle(.body.monospacedDigit())
   }
 }
