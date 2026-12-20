@@ -178,11 +178,17 @@ describe("lesson by keyboard", () => {
 
       await expect.element(page.getByText('What does the electron "cloud" show?')).toBeVisible();
 
+      const [first] = page.getByRole("radio").all();
+      assert(first, "the question has options");
+      await tabTo(first);
       await press("2");
 
-      await expect
-        .element(page.getByRole("radio", { name: "Where the electron is most likely to be found" }))
-        .toBeChecked();
+      const picked = page.getByRole("radio", {
+        name: "Where the electron is most likely to be found",
+      });
+
+      await expect.element(picked).toBeChecked();
+      await expect.element(picked).toHaveFocus();
 
       await press("Enter");
 
