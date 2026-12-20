@@ -410,8 +410,10 @@ private struct DiagramSpotStyle: ButtonStyle {
       .typeStyle(.body)
       .foregroundStyle(Color(.foreground))
       .multilineTextAlignment(.leading)
-      .padding(.horizontal, 10)
-      .padding(.vertical, 6)
+      // A tile's padding, so a one-line spot is 44pt by its own content and a correction that
+      // wraps grows it by exactly its line.
+      .padding(.horizontal, 12)
+      .padding(.vertical, 10)
       .frame(minHeight: 44)
       .contentShape(shape)
 
