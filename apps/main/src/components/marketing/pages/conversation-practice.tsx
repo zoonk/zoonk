@@ -31,10 +31,10 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.32, side: "left", text: t("A situation you’ll be in") },
-            { at: 0.8, side: "left", text: t("Who you’ll talk to") },
-            { at: 0.32, side: "right", text: t("What you said") },
-            { at: 0.68, side: "right", text: t("A better way to say it") },
+            { at: 0.49, side: "left", text: t("A situation you’ll be in") },
+            { at: 0.66, side: "left", text: t("Who you’ll talk to") },
+            { at: 0.64, side: "right", text: t("What you said") },
+            { at: 0.85, side: "right", text: t("A better way to say it") },
           ]}
         >
           <Pair>
