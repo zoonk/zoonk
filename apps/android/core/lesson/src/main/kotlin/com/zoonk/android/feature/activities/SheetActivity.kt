@@ -48,7 +48,6 @@ val sheetRenderer =
         canvas = { SheetActivity(it) },
         practice =
             PracticeTool(
-                preview = { true },
                 read = { task, answer ->
                     val fields = (task.content as Sheet).value.fields
                     val inputs = answer.controls

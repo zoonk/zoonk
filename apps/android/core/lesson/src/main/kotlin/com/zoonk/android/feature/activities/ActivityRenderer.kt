@@ -109,7 +109,6 @@ class ActivityRenderer(
 class PracticeTool(
     val sandbox: Boolean = false,
     val solution: ((ActivityStepContent) -> ActivityAnswer?)? = null,
-    val preview: (ActivityStepContent) -> Boolean = { false },
     val read: (StepContent.Activity, ActivityAnswer?) -> PracticeReading? = { _, _ -> null },
     val retry: (ActivityStepContent, ActivityAnswer) -> ActivityAnswer? = { _, _ -> null },
     val numeric: ((ActivityStepContent, Map<String, Double>, String?) -> Double?)? = null,

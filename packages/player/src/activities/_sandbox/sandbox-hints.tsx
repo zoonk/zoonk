@@ -170,24 +170,28 @@ export function useSandboxHints({
     ) : null;
   }
 
-  function note() {
-    if (practice && !hint && !problem) {
-      return practice.note;
-    }
+  function controls() {
+    const action = button();
+    const text = hint?.text ?? practice?.hint ?? authored;
+    const pinned = practice && text && !problem && !checked;
 
-    return (
-      <HintNote
-        practice={Boolean(practice)}
-        checked={checked}
-        held={asked || loading}
-        hint={hint?.text ?? authored}
-        problem={problem}
-      />
-    );
+    return {
+      button: pinned ? null : action,
+      note: (
+        <HintNote
+          action={pinned ? action : null}
+          practice={Boolean(practice)}
+          checked={checked}
+          held={asked || loading}
+          hint={text}
+          problem={problem}
+        />
+      ),
+    };
   }
 
   return {
-    button: button(),
+    ...controls(),
     change,
     finish: (run: Parameters<typeof finish>[0]) => {
       if (practice) {
@@ -198,6 +202,5 @@ export function useSandboxHints({
     },
 
     focus: checked ? null : (hint?.focus ?? null),
-    note: note(),
   };
 }

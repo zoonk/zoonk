@@ -193,7 +193,6 @@ export const sheetTemplate = defineActivityTemplate({
     exercise: "Total, rows at initial amounts, controls for editable rows and live remainder.",
     result: "Submitted amounts and derived values.",
   },
-  preview: true,
   read: readSheet,
   requiresPractice: true,
   verify: sheetIssues,

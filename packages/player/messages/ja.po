@@ -239,7 +239,6 @@ msgstr "動作するコードを表示"
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
-#: src/lesson/steps/practice-view.tsx
 #: src/mind-maps/mind-map-slides.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "FazwRl"

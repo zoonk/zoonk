@@ -48,17 +48,18 @@ const CHORD_GAP = 0.03;
 function PianoBoard(props: KeyboardFretboardProps) {
   const t = useExtracted();
   const { display, spoken } = useNoteNames();
-  const { content, expected, labelId, onAnswerChange, phase } = props;
+  const { content, expected, labelId, onAnswerChange, phase, preview } = props;
   const { check, fields } = content;
   const piano = useInstrument("piano");
   const isMelody = isKeyboardMelody(fields);
 
   const [pressed, setPressed] = usePracticeState("pressed", pressedSchema, () =>
-    initialPitches(props),
+    preview ? targetPitches(fields.start) : initialPitches(props),
   );
 
   const isChecked = phase === "checked";
-  const showKeyboard = phase === "explore" || !fields.byEar || check.kind !== "choice";
+  const byEar = !preview && fields.byEar;
+  const showKeyboard = phase === "explore" || !byEar || check.kind !== "choice";
   const start = targetPitches(fields.start);
   const target = targetPitches(fields.target);
   const spell = pitchSpelling([fields.target, fields.start]);
@@ -119,7 +120,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
   }
 
   const listening = useKeyboardListening({
-    byEar: fields.byEar,
+    byEar,
     onPlay: playTarget,
     phase,
     target: fields.target,
@@ -129,54 +130,55 @@ function PianoBoard(props: KeyboardFretboardProps) {
   return (
     <>
       <ActivityCanvas labelId={labelId}>
-        <KeyboardFretboardHeader
-          byEar={listening.earControls}
-          checked={isChecked}
-          interaction={check.kind === "interaction"}
-          isMelody={isMelody}
-          heading={keyboardHeading({ content, phase, shown })}
-          notes={shown.map((pitch) => spell(pitch))}
-          onHear={showKeyboard ? hearNotes : undefined}
-          onUndo={() => update(pressed.slice(0, -1))}
-          start={fields.start}
-          target={fields.target}
-        />
-
-        {showKeyboard && (
-          <PianoKeyboard
-            disabled={isChecked}
-            from={KEYBOARD_FROM}
-            label={t("Piano keys")}
-            marks={marks}
-            nameOf={(midi) => display(spell(midi))}
-            onPress={isChecked ? undefined : handlePress}
-            pressed={isMelody ? undefined : (midi) => pressed.includes(midi % OCTAVE)}
-            spokenNameOf={(midi) => spoken(spell(midi))}
-            to={KEYBOARD_TO}
+        {!preview && (
+          <KeyboardFretboardHeader
+            byEar={listening.earControls}
+            checked={isChecked}
+            interaction={check.kind === "interaction"}
+            isMelody={isMelody}
+            heading={keyboardHeading({ content, phase, shown })}
+            notes={shown.map((pitch) => spell(pitch))}
+            onHear={showKeyboard ? hearNotes : undefined}
+            onUndo={() => update(pressed.slice(0, -1))}
+            start={fields.start}
+            target={fields.target}
           />
         )}
 
-        {showKeyboard && listening.soundAsText}
+        {showKeyboard ? (
+          <>
+            <PianoKeyboard
+              disabled={isChecked}
+              from={KEYBOARD_FROM}
+              label={t("Piano keys")}
+              marks={marks}
+              nameOf={(midi) => display(spell(midi))}
+              onPress={isChecked ? undefined : handlePress}
+              pressed={isMelody ? undefined : (midi) => pressed.includes(midi % OCTAVE)}
+              spokenNameOf={(midi) => spoken(spell(midi))}
+              to={KEYBOARD_TO}
+            />
+            {listening.soundAsText}
 
-        {showKeyboard && fields.instruments.includes("guitar") && (
-          <GuitarMirror
-            className="border-border border-t pt-3"
-            kindOf={(pitch) => marks.get(KEYBOARD_FROM + pitch) ?? "new"}
-            pitches={isMelody ? shown.slice(-1) : shown}
-            spell={spell}
-          />
-        )}
+            {fields.instruments.includes("guitar") && (
+              <GuitarMirror
+                className="border-border border-t pt-3"
+                kindOf={(pitch) => marks.get(KEYBOARD_FROM + pitch) ?? "new"}
+                pitches={isMelody ? shown.slice(-1) : shown}
+                spell={spell}
+              />
+            )}
 
-        {showKeyboard && listening.instruction}
-
-        {!showKeyboard && (
+            {listening.instruction}
+          </>
+        ) : (
           <KeyboardSoundName isChecked={isChecked} target={fields.target}>
             {listening.soundAsText}
             {listening.instruction}
           </KeyboardSoundName>
         )}
 
-        <KeyboardHalfStepHint start={start} target={target} />
+        {!preview && <KeyboardHalfStepHint start={start} target={target} />}
         <ActivitySoundNote status={piano.status} />
 
         {showKeyboard && (

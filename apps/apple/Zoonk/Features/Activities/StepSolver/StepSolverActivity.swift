@@ -13,8 +13,12 @@ extension ActivityRenderer {
     },
     numeric: { value, work in StepSolver.numeric(value, picks: work.value("picks")) },
     expected: { $0.expected },
-    canvas: { context, fields in
-      StepSolverCanvas(fields: fields, context: context)
+    canvas: { (context: ActivityCanvasContext, fields: StepSolverFields) in
+      if context.preview {
+        LessonRichText(fields.problem)
+      } else {
+        StepSolverCanvas(fields: fields, context: context)
+      }
     })
 }
 

@@ -1,14 +1,17 @@
 package com.zoonk.android.feature.player.steps
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -51,6 +54,7 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
+import com.zoonk.android.feature.activities.practiceNote
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
@@ -90,12 +94,9 @@ import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.PictureFrame
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.exactFractionDigitsFor
@@ -179,7 +180,7 @@ internal fun ActivityView(
     val phase = if (result == null) ActivityPhase.Answering else ActivityPhase.Checked
     val practice = frame.practice
     val preview = state.bridge
-    val given = (answer as? LessonAnswer.Activity)?.answer
+    val given = if (preview) null else (answer as? LessonAnswer.Activity)?.answer
     val solution = practice != null && given.isRevealed && result != null
     val activityAnswer = if (solution) result.expected.workedAnswer(content) ?: given else given
     val help = if (part.showsTurn) rememberPracticeHelp(state, actions) else null
@@ -217,9 +218,9 @@ internal fun ActivityView(
             locked,
             onAnswerChange,
             actions.cantListen,
-            actions::setCantListen,
+            { if (!preview) actions.setCantListen(it) },
             content.baseMap,
-            actions::takeNumberKeys,
+            { if (!preview) actions.takeNumberKeys(it) },
             rounded,
             onComplete = { done ->
                 onAnswerChange(done)
@@ -273,17 +274,24 @@ internal fun ActivityView(
             if (practice != null && (preview || (state.notebook && result == null))) {
                 RichText(practice.bridge.text, style = MaterialTheme.typography.bodyLarge)
             }
-            if (!preview) StepPicture(step, PictureFrame.Question)
+            if (!preview || frame.template == "labeledDiagram") StepPicture(step, PictureFrame.Question)
             if (canvasOnScreen) canvas()
         }
 
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
-            if (!canvasOnScreen && (!preview || renderer?.practice?.preview?.invoke(content.content) == true)) canvas()
+            if (preview && frame.template != "labeledDiagram") {
+                Box(Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }) {
+                    canvas()
+                    Box(Modifier.matchParentSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } })
+                }
+            } else if (!preview && !canvasOnScreen) {
+                canvas()
+            }
             if (!preview) check()
             if (!preview && practice != null) {
                 if (result == null) {
-                    PracticeButton(state, actions)
+                    if (state.practiceNote(actions) == null) PracticeButton(state, actions)
                 } else {
                     val why =
                         when (val test = frame.check) {
@@ -312,14 +320,6 @@ internal fun ActivityView(
                     if (why != null && (!result.checked || result.feedback != why)) {
                         val explanation: @Composable () -> Unit = { RichText(why, style = MaterialTheme.typography.bodyLarge) }
                         renderer?.practice?.feedback?.invoke(props, explanation) ?: explanation()
-                    }
-                    if (!state.notebook && !result.checked) {
-                        TextButton(
-                            onClick = actions::replay,
-                            size = ButtonSize.Small,
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-                            leadingIcon = { ButtonIcon(R.drawable.ic_replay) },
-                        ) { Text(stringResource(R.string.player_action_try_again)) }
                     }
                 }
             }

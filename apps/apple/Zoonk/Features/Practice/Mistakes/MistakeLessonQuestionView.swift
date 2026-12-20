@@ -77,7 +77,7 @@ struct MistakeLessonQuestionView: View {
 
   private var context: LessonStepContext {
     LessonStepContext(
-      practiceView: state.practiceView, lessonId: replay.lessonId, answer: state.currentAnswer,
+      lessonId: replay.lessonId, answer: state.currentAnswer,
       result: state.currentResult,
       isLocked: state.phase != .playing, waitsForPicture: false,
       select: { state.select($0, for: replay.step.id) }, resolveSpoken: resolveSpoken,
@@ -263,7 +263,7 @@ struct MistakeLessonQuestionView: View {
       if grade?.answerId != nil, case .activity(let content) = replay.step.content,
         content.practice != nil
       {
-        PracticeSecondaryButton(title: PracticeRetry.title, icon: nil, isTight: true) {
+        PracticeSecondaryButton(title: PracticeSecondaryButton.tryAgain, icon: nil, isTight: true) {
           isExplaining = false
           state.repeatPractice(round: (state.rounds[replay.step.id] ?? 0) + 1)
           work = ActivityWork(template: content.template, fields: [:])

@@ -122,6 +122,10 @@ private fun RhythmTapperActivity(props: ActivityProps) {
             content.tempo.toInt(),
             content.toleranceMs.toInt(),
         )
+    if (props.preview) {
+        RhythmGrid(fields, null, null)
+        return
+    }
     val device = rememberDeviceDelay()
     val audio = rememberMusicAudio()
     val check = rememberSoundCheck(audio)

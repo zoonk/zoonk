@@ -116,7 +116,6 @@ val boardRenderer =
         canvas = { BoardActivity(it) },
         practice =
             PracticeTool(
-                preview = { true },
                 read = { task, answer ->
                     when (val fields = (task.content as Board).value.fields) {
                         is BoardRunValue -> {

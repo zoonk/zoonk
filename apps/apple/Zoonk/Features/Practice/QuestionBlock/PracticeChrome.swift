@@ -491,6 +491,10 @@ private struct PracticeFocusTag: ViewModifier {
 }
 
 struct PracticeSecondaryButton: View {
+  static let tryAgain = LocalizedStringResource(
+    "Try again", table: "Player",
+    comment: "Repeat a completed practice without changing the original answer")
+
   @Environment(\.practiceBarIsWide) private var isWide
   @Environment(\.isInPracticeActionRow) private var isInRow
 

@@ -65,7 +65,6 @@ val shortWritingRenderer =
         canvas = { ShortWriting(it) },
         practice =
             PracticeTool(
-                preview = { true },
                 read = { task, answer -> (task.content as Writing).value.fields.progress(answer.assignmentPairs.orEmpty()) },
                 retry = { _, answer -> answer },
                 title = { stringResource(R.string.player_worked_example_result) },

@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.activities
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -131,20 +132,23 @@ internal fun PracticeButton(
     }
 }
 
-internal fun LessonPlayerState.practiceNote(): (@Composable () -> Unit)? {
+internal fun LessonPlayerState.practiceNote(actions: StepActions): (@Composable () -> Unit)? {
     val step = currentStep ?: return null
     val hint = step.practice?.hints?.getOrNull((revealed[step.id] ?: 0) - 1) ?: return null
     if (phase != LessonPhase.Playing || checkFailed || bridge) return null
     return {
-        Row(
-            Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()).semantics(mergeDescendants = true) {
-                liveRegion =
-                    LiveRegionMode.Polite
-            },
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Buddy(LocalAskSimpler.current?.look ?: BuddyLook(), Modifier.size(22.dp), crop = BuddyCrop.Face)
-            RichText(hint.text, style = MaterialTheme.typography.bodyMedium)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()).semantics(mergeDescendants = true) {
+                    liveRegion =
+                        LiveRegionMode.Polite
+                },
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Buddy(LocalAskSimpler.current?.look ?: BuddyLook(), Modifier.size(22.dp), crop = BuddyCrop.Face)
+                RichText(hint.text, style = MaterialTheme.typography.bodyMedium)
+            }
+            PracticeButton(this@practiceNote, actions)
         }
     }
 }

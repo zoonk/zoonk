@@ -20,13 +20,15 @@ function statusOf(index: number, current: number): StepStatus {
   return index === current ? "current" : "later";
 }
 
-export function StepSolverActivity({
-  answer,
-  content,
-  labelId,
-  onAnswerChange,
-  phase,
-}: StepSolverProps) {
+export function StepSolverActivity(props: StepSolverProps) {
+  if (props.preview) {
+    return <RichTextBlocks text={props.content.fields.problem} />;
+  }
+
+  return <Exercise {...props} />;
+}
+
+function Exercise({ answer, content, labelId, onAnswerChange, phase }: StepSolverProps) {
   const t = useExtracted();
   const { check, fields } = content;
 

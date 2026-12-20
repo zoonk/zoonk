@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let shortWriting = ActivityRenderer(
-    template: ShortWritingFields.template, answersOnCanvas: true, preview: { _ in true },
+    template: ShortWritingFields.template, answersOnCanvas: true,
     panel: false,
     resultTitle: { _, _ in
       String(

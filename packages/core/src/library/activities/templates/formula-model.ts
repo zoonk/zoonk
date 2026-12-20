@@ -195,7 +195,6 @@ export const formulaModelTemplate = defineActivityTemplate({
       "Variables at initial, events off. Live drawing or plot and readings. An answer box starts empty and hides its graded output.",
     result: "Submitted settings and reading. Solution inputs are for reveal only.",
   },
-  preview: true,
   value: modelValue,
   verify: (fields) => [
     ...formulaModelIssues(fields),

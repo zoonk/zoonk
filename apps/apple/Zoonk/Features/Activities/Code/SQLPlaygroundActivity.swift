@@ -11,7 +11,11 @@ extension ActivityRenderer {
           isCorrect: checked.isCorrect))
     },
     canvas: { context, fields in
-      SQLPlaygroundCanvas(context: context, fields: fields)
+      if context.preview {
+        ForEach(fields.tables, id: \.name) { table in SQLTableViewer(table: table) }
+      } else {
+        SQLPlaygroundCanvas(context: context, fields: fields)
+      }
     }
   )
 }

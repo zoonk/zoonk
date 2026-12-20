@@ -85,6 +85,7 @@ import com.zoonk.android.ui.code.CodeFrame
 import com.zoonk.android.ui.code.CodeLine
 import com.zoonk.android.ui.code.CodeLineText
 import com.zoonk.android.ui.code.CodeLineTone
+import com.zoonk.android.ui.code.CodeListing
 import com.zoonk.android.ui.code.ProgramOutput
 import com.zoonk.android.ui.code.codeColumnWidth
 import com.zoonk.android.ui.code.codeIndent
@@ -141,6 +142,10 @@ private fun CodeRunnerActivity(props: ActivityProps) {
     val catalog = currentCodeLanguages()
     val language =
         remember(fields.language, props.codeLanguage, catalog) { ProgramLanguage.of(fields.language, props.codeLanguage, catalog) }
+    if (props.preview) {
+        CodeListing(fields.starterCode, language.id, fields.fileName ?: language.name)
+        return
+    }
     val interpreter = language.interpreter
     val server = if (interpreter == null) codeRunModel(props.stepId) else null
     val sandbox = LocalCodeSandbox.current

@@ -864,7 +864,7 @@ fun lessonBarNote(
 ): (@Composable () -> Unit)? {
     val answering = state.phase == LessonPhase.Playing || state.phase == LessonPhase.Checking
     if (step == null || !answering) return null
-    state.practiceNote()?.let { return it }
+    state.practiceNote(actions)?.let { return it }
     if (step.content is StepContent.SpokenAnswer) {
         val note = recordNote(spokenVoice(step, actions))
         if (recordsInBar(step, state, actions)) return note
