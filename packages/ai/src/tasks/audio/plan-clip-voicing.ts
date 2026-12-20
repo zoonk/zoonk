@@ -68,9 +68,9 @@ function getSpeechModels({
 
 /**
  * Readings at most one sound apart, like German "Kino" /ˈkiːno/ and English /ˈkiːnoʊ/, differ like
- * an accent. No listener tells them apart: on 20 Dec 2026 every model tried (Gemini 3.5 Flash Lite,
- * Gemini 3.8 Flash, MiMo V2.6 Flash and Pro) heard a German "Kino" clip as English in 2 or 3 of 3
- * runs, and production's listens left "Kino" silent.
+ * an accent, and an accent beats silence. Listens can't be trusted there: on 20 Dec 2026 every
+ * model tried (Gemini 3.5 Flash Lite, Gemini 3.8 Flash, MiMo V2.6 Flash and Pro) heard a German
+ * "Kino" clip as English in 2 or 3 of 3 runs, and production's listens left "Kino" silent.
  */
 const ACCENT_SOUNDS = 1;
 
