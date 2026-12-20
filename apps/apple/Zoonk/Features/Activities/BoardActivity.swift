@@ -44,7 +44,6 @@ private struct BoardCanvas: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       if case .checked = context.phase {
-        Divider()
         BoardSections(count: 2, spacing: 12, words: fields.cards.map(\.label)) {
           HStack(alignment: .top, spacing: 12) {
             if let previous = run.previous {
@@ -110,18 +109,14 @@ private struct BoardCanvas: View {
       localized: "Limit in “\(fields.columns.active)”", table: "Activities",
       comment: "Upper limit for work in the named column")
     let value = run.limit == fields.cards.count ? noLimit : run.limit.formatted()
-    return VStack(spacing: 8) {
-      Divider()
-      AccessibilityStack(alignment: .center, spacing: 8, stackedSpacing: 8) {
-        Text(verbatim: label).frame(maxWidth: .infinity, alignment: .leading)
-        let next = fields.changeLimit(run)
-        let change = { if let next { context.setAnswer(next) } }
-        ActivityStepper(
-          label: label, value: value,
-          decrease: next != nil && run.limit == fields.limits.high ? change : nil,
-          increase: next != nil && run.limit == fields.limits.low ? change : nil)
-      }
-      Divider()
+    return AccessibilityStack(alignment: .center, spacing: 8, stackedSpacing: 8) {
+      Text(verbatim: label).frame(maxWidth: .infinity, alignment: .leading)
+      let next = fields.changeLimit(run)
+      let change = { if let next { context.setAnswer(next) } }
+      ActivityStepper(
+        label: label, value: value,
+        decrease: next != nil && run.limit == fields.limits.high ? change : nil,
+        increase: next != nil && run.limit == fields.limits.low ? change : nil)
     }
   }
 
@@ -338,7 +333,6 @@ private struct PlacementCorrections: View {
   @ViewBuilder private func correction(_ index: Int) -> some View {
     let item = fields.cards[index]
     if !item.accepts.contains(where: { $0.rawValue == pairs[String(index)] }) {
-      Divider()
       let target = item.accepts.map { fields.columns[$0] }.joined(separator: " / ")
       let title = Text(verbatim: "\(item.label) → \(target)").bold()
       Text("\(title) \(item.reason)")

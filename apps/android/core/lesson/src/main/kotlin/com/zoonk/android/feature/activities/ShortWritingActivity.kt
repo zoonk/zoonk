@@ -105,11 +105,10 @@ private fun ShortWriting(props: ActivityProps) {
         Text(fields.situation, style = MaterialTheme.typography.bodyLarge)
         val shown = fields.parts.filter { !props.preview || it.original != null }
         if (shown.isEmpty()) return@Column
-        Column {
-            HorizontalDivider()
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             val edits = mutableMapOf<String, String>()
             shown.forEach { part ->
-                Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Caption(part.label)
                     part.original?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
                     if (!props.preview) {
@@ -124,7 +123,6 @@ private fun ShortWriting(props: ActivityProps) {
                         )
                     }
                 }
-                HorizontalDivider()
             }
             if (edits.isNotEmpty() && !props.isLocked) SideEffect { props.onAnswerChange(assignmentAnswer(pairs + edits)) }
         }
@@ -148,8 +146,8 @@ private fun Comparison(
                 Caption(stringResource(R.string.player_your_answer), Modifier.weight(1f))
             }
         }
-        HorizontalDivider()
-        fields.parts.forEach { part ->
+        fields.parts.forEachIndexed { index, part ->
+            if (rewrite || index > 0) HorizontalDivider()
             val text = pairs[part.id].orEmpty()
             val quote = feedback?.quote
             val start = quote?.let { text.indexOf(it) } ?: -1
@@ -195,7 +193,7 @@ private fun Comparison(
                 }
             val style = MaterialTheme.typography.bodyLarge
             if (!rewrite && fields.parts.size == 1) {
-                Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Caption(part.label)
                     Text(answer, description, fontWeight = FontWeight.Medium, style = style)
                 }
@@ -210,7 +208,6 @@ private fun Comparison(
                     Text(answer, description.weight(1f), fontWeight = FontWeight.Medium, style = style)
                 }
             }
-            HorizontalDivider()
         }
     }
 }

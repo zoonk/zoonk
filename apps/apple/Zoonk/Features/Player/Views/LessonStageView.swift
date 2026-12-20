@@ -187,6 +187,15 @@ struct LessonStageView: View {
                   LessonStepView(step: step, state: state, store: store, part: .turn)
                     .id(visit(step))
 
+                  PracticeHints(
+                    state: state, personal: state.personalHints,
+                    visible: store.isVisible && !store.isAsking && store.explaining == nil,
+                    next: store.showPracticeHint
+                  ) {
+                    store.select(.activity(.solution))
+                    Task { await store.check(gradeActivity: activityRenderers.grade(for: step)) }
+                  }
+
                   if offersHelp {
                     LessonScreenHelp(store: store)
                   }
@@ -198,7 +207,6 @@ struct LessonStageView: View {
                 .id(Self.turnId)
               }
               .id(Self.screenId)
-              .coordinateSpace(.named(CodeHintNote.id))
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
                 let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
@@ -218,10 +226,6 @@ struct LessonStageView: View {
               if spread == nil, !isChecked, let recap {
                 recapView(recap, on: step)
               }
-            }
-            .onPreferenceChange(HintNoteShown.self) { note in
-              guard note != nil else { return }
-              scroll.scrollTo(CodeHintNote.id)
             }
             .onChange(of: shown) { old, shown in
               guard let shown else { return }
@@ -270,7 +274,7 @@ struct LessonStageView: View {
             }
           }
           .bottomBar(
-            note: checkNote ?? recordInBar.note ?? state.practiceNote
+            note: checkNote ?? recordInBar.note
               ?? (shown == nil ? nil : store.spokenDisputes[step.id]?.barNote),
             band: band(shown, step: step, explains: explains)
           ) {
@@ -491,17 +495,6 @@ struct LessonActionBar: View {
             Text(title)
           }
           .buttonStyle(sizeClass == .compact ? .outline.tight : .outline)
-        }
-      }
-
-      if state.practiceView == .exercise {
-        PracticeHintAction(
-          state: state, personal: state.personalHints,
-          visible: store.isVisible && !store.isAsking && store.explaining == nil,
-          next: store.showPracticeHint
-        ) {
-          store.select(.activity(.solution))
-          Task { await store.check(gradeActivity: activityGrade) }
         }
       }
 

@@ -118,10 +118,9 @@ private fun MarkResults(
             .flatten()
     val extras = fields.passages.filter { it.target == null && it.id in marked }
     Column {
-        HorizontalDivider()
-        (missedOrFound + extras).forEach {
-            MarkResult(it, it.id in marked)
-            HorizontalDivider()
+        (missedOrFound + extras).forEachIndexed { index, item ->
+            if (index > 0) HorizontalDivider()
+            MarkResult(item, item.id in marked)
         }
     }
 }

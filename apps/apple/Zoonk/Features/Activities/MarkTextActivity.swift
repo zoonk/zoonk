@@ -61,10 +61,10 @@ private struct MarkTextResults: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Divider()
-      ForEach(results) { passage in
+      let rows = results
+      ForEach(rows) { passage in
+        if passage.id != rows.first?.id { Divider() }
         row(passage)
-        Divider()
       }
     }.typeStyle(.body)
   }

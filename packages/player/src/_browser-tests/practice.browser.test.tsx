@@ -562,6 +562,7 @@ describe("Hands-on practice", () => {
       expect(cue.query()).toBeNull();
 
       const top = button("Increase Savings").element().getBoundingClientRect().top;
+      const hint = button("Hint").element().getBoundingClientRect();
       await vi.advanceTimersByTimeAsync(31_000);
 
       await expect.element(cue).toBeVisible();
@@ -570,11 +571,10 @@ describe("Hands-on practice", () => {
 
       expect(button("Increase Savings").element().getBoundingClientRect().top).toBe(top);
 
-      expect(cue.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
-        button(/^See result/u)
-          .element()
-          .getBoundingClientRect().top,
-      );
+      const revealed = cue.element().getBoundingClientRect();
+
+      expect(revealed.top).toBeGreaterThanOrEqual(hint.top);
+      expect(revealed.top).toBeLessThan(hint.bottom);
     } finally {
       vi.useRealTimers();
     }
