@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let mapExplorer = ActivityRenderer(
-    template: RegionFields.template, preview: { $0.tool is RegionFields }, panel: false,
+    template: RegionFields.template, panel: false,
     grade: { content, answer in
       (try? content.fields(as: RegionFields.self))?.matches(answer) == true
     },

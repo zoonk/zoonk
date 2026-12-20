@@ -33,11 +33,9 @@ export type TutorFigureView = z.infer<typeof tutorFigureSchema>;
 export const teachingChangeSchema = z
   .object({
     canApply: z.boolean(),
+    form: z.enum(DRAWN_FORMS),
     id: uuidSchema(),
     status: z.enum(["proposed", "applied", "undone"]),
-    text: z
-      .string()
-      .meta({ description: "The learner's own request, kept for this goal only after Apply" }),
   })
   .strict()
   .meta({ id: "TeachingChange" });

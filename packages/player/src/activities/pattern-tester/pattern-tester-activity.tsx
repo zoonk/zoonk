@@ -123,13 +123,19 @@ function useRegexResults(
   return results;
 }
 
-export function PatternTesterActivity({
-  answer,
-  content,
-  labelId,
-  onAnswerChange,
-  phase,
-}: PatternTesterProps) {
+export function PatternTesterActivity(props: PatternTesterProps) {
+  if (props.preview) {
+    return (
+      <ActivityCanvas labelId={props.labelId}>
+        <PatternExamples fields={props.content.fields} pattern="" regexResults={null} />
+      </ActivityCanvas>
+    );
+  }
+
+  return <PatternExercise {...props} />;
+}
+
+function PatternExercise({ answer, content, labelId, onAnswerChange, phase }: PatternTesterProps) {
   const t = useExtracted();
   const inputId = useId();
   const { fields } = content;

@@ -1383,7 +1383,7 @@ describe(checkLessonStep, () => {
   });
 });
 
-function writingNote(data: { quote: string; explanation: string } | null) {
+function writingNote(data: Awaited<ReturnType<typeof giveWritingFeedback>>["data"]) {
   return {
     data,
     provenance: {
@@ -1432,6 +1432,7 @@ describe("short writing feedback", () => {
 
     const feedback = {
       explanation: "Name the price list so Sam knows which file to send.",
+      kind: "revision" as const,
       quote: "can you help",
     };
 
@@ -1488,6 +1489,7 @@ describe("short writing feedback", () => {
 
     const revision = {
       explanation: "The verb and file name make the task clear.",
+      kind: "strength" as const,
       quote: "send me the price list",
     };
 

@@ -50,7 +50,7 @@ private struct KeyboardFretboardCanvas: View {
     }
     .onChange(of: cantListen) { LessonTodayChoices.standard.setChosenToday(.cantListen, $1) }
     .onChange(of: audio.isUnavailable) { _, isUnavailable in
-      if isUnavailable, fields.isByEar, context.phase == .answering, !cantListen {
+      if !context.preview, isUnavailable, fields.isByEar, context.phase == .answering, !cantListen {
         announcePolitely(SoundAsText.spoken(fields.target.spelling))
       }
     }
@@ -59,7 +59,7 @@ private struct KeyboardFretboardCanvas: View {
 
   /// A sound to name by ear from choices needs no instrument, as on main: only the sound.
   private var isPickedByEar: Bool {
-    guard fields.isByEar, context.phase != .explore else {
+    guard !context.preview, fields.isByEar, context.phase != .explore else {
       return false
     }
 
@@ -184,7 +184,8 @@ private struct KeyboardFretboardState {
   }
 
   var initialPitches: [Int] {
-    KeyboardFretboard.initialPitches(
+    if context.preview { return fields.start?.pitches ?? [] }
+    return KeyboardFretboard.initialPitches(
       answer: context.answer, fields: fields, isInteraction: isInteraction, phase: context.phase)
   }
 }
@@ -221,32 +222,34 @@ private struct PianoBoard: View {
         expected: shown, pressed: state.isInteraction ? pressed : shown)
       : KeyboardFretboard.answeringMarks(pressed: pressed, start: fields.start?.pitches ?? [])
 
-    KeyboardFretboardHeader(
-      fields: fields, phase: context.phase, isInteraction: state.isInteraction,
-      answering: NoteReadout(
-        heading: state.heading(shown: pressed, isAnswering: true), notes: pressed.map(spell)),
-      revealed: NoteReadout(
-        heading: state.heading(shown: revealed, isAnswering: false), notes: revealed.map(spell)),
-      onPlayTarget: cantListen ? nil : { playTarget() },
-      onUndo: {
-        audio.stop()
-        update(Array(pressed.dropLast()))
-      },
-      onHear: {
-        if fields.isMelody {
+    if !context.preview {
+      KeyboardFretboardHeader(
+        fields: fields, phase: context.phase, isInteraction: state.isInteraction,
+        answering: NoteReadout(
+          heading: state.heading(shown: pressed, isAnswering: true), notes: pressed.map(spell)),
+        revealed: NoteReadout(
+          heading: state.heading(shown: revealed, isAnswering: false), notes: revealed.map(spell)),
+        onPlayTarget: cantListen ? nil : { playTarget() },
+        onUndo: {
           audio.stop()
-          let sounds =
-            context.phase == .explore && shown == fields.expected
-            ? KeyboardFretboard.targetSound(fields.target, byEar: fields.isByEar)
-            : KeyboardFretboard.melody(shown.map { KeyboardFretboard.keyboardFrom + $0 })
-          audio.play(sounds, on: .piano)
-        } else {
-          audio.play(
-            MusicSound.together(
-              shown.map { KeyboardFretboard.keyboardFrom + $0 }, gap: KeyboardFretboard.chordGap),
-            on: .piano)
-        }
-      })
+          update(Array(pressed.dropLast()))
+        },
+        onHear: {
+          if fields.isMelody {
+            audio.stop()
+            let sounds =
+              context.phase == .explore && shown == fields.expected
+              ? KeyboardFretboard.targetSound(fields.target, byEar: fields.isByEar)
+              : KeyboardFretboard.melody(shown.map { KeyboardFretboard.keyboardFrom + $0 })
+            audio.play(sounds, on: .piano)
+          } else {
+            audio.play(
+              MusicSound.together(
+                shown.map { KeyboardFretboard.keyboardFrom + $0 }, gap: KeyboardFretboard.chordGap),
+              on: .piano)
+          }
+        })
+    }
 
     PianoKeyboard(
       from: KeyboardFretboard.keyboardFrom, to: KeyboardFretboard.keyboardTo,
@@ -258,7 +261,7 @@ private struct PianoBoard: View {
       onPress: state.isChecked ? nil : { press($0) })
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if fields.isByEar, context.phase != .explore {
+    if !context.preview, fields.isByEar, context.phase != .explore {
       SoundAsText(
         cantListen: $cantListen, isAnswering: context.phase == .answering || state.isChecked,
         notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable
@@ -367,34 +370,36 @@ private struct GuitarOnlyBoard: View {
       fields.isMelody
       ? melody.map { $0 % MusicNotes.octave } : KeyboardFretboard.pitches(of: voicing)
 
-    KeyboardFretboardHeader(
-      fields: fields, phase: context.phase, isInteraction: state.isInteraction,
-      answering: NoteReadout(
-        heading: state.heading(shown: played, isAnswering: true), notes: played.map(spell)),
-      revealed: NoteReadout(
-        heading: state.heading(shown: played, isAnswering: false), notes: played.map(spell)),
-      onPlayTarget: cantListen ? nil : { playTarget() },
-      onUndo: {
-        let next = Array(melody.dropLast())
-        voicing = Self.lastFret(next)
-        firstFret = KeyboardFretboard.fretWindowStart(voicing)
-        update(next)
-      },
-      onHear: {
-        if fields.isMelody {
-          if context.phase == .explore && played == fields.expected {
-            playTarget()
+    if !context.preview {
+      KeyboardFretboardHeader(
+        fields: fields, phase: context.phase, isInteraction: state.isInteraction,
+        answering: NoteReadout(
+          heading: state.heading(shown: played, isAnswering: true), notes: played.map(spell)),
+        revealed: NoteReadout(
+          heading: state.heading(shown: played, isAnswering: false), notes: played.map(spell)),
+        onPlayTarget: cantListen ? nil : { playTarget() },
+        onUndo: {
+          let next = Array(melody.dropLast())
+          voicing = Self.lastFret(next)
+          firstFret = KeyboardFretboard.fretWindowStart(voicing)
+          update(next)
+        },
+        onHear: {
+          if fields.isMelody {
+            if context.phase == .explore && played == fields.expected {
+              playTarget()
+            } else {
+              audio.stop()
+              audio.play(KeyboardFretboard.melody(melody), on: .guitar)
+            }
           } else {
-            audio.stop()
-            audio.play(KeyboardFretboard.melody(melody), on: .guitar)
+            audio.play(
+              MusicSound.together(
+                KeyboardFretboard.midis(of: voicing), gap: KeyboardFretboard.strumGap),
+              on: .guitar)
           }
-        } else {
-          audio.play(
-            MusicSound.together(
-              KeyboardFretboard.midis(of: voicing), gap: KeyboardFretboard.strumGap),
-            on: .guitar)
-        }
-      })
+        })
+    }
 
     GuitarFretboard(
       firstFret: firstFret, voicing: voicing, markOf: { markOf(string: $0, state: state) },
@@ -409,7 +414,7 @@ private struct GuitarOnlyBoard: View {
       ))
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if fields.isByEar, context.phase != .explore {
+    if !context.preview, fields.isByEar, context.phase != .explore {
       SoundAsText(
         cantListen: $cantListen, isAnswering: context.phase == .answering || state.isChecked,
         notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable

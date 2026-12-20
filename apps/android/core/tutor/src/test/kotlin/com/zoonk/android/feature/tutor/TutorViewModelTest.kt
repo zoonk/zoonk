@@ -111,7 +111,13 @@ internal class TutorViewModelTest : TutorFixture() {
     fun aRequestedDrawingOnlyChangesTheLessonAfterASuccessfulDecision() =
         runTest(dispatcher) {
             val pending = TutorFigure(null, TutorFigure.Form.TABLE, UUID.randomUUID(), TutorFigure.Status.DRAWING)
-            val request = TeachingChange(false, UUID.randomUUID(), TeachingChange.Status.PROPOSED, "Use tables")
+            val request =
+                TeachingChange(
+                    canApply = false,
+                    form = TeachingChange.Form.TABLE,
+                    id = UUID.randomUUID(),
+                    status = TeachingChange.Status.PROPOSED,
+                )
             val asked =
                 turn("q", TutorTurn.Status.Completed, "Here.", about = TutorTurn.About.Step)
                     .copy(figure = pending, teachingChange = request)

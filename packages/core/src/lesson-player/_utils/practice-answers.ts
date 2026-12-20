@@ -11,7 +11,10 @@ const completion = z.strictObject({
   id: z.string(),
   retryOf: z.string().optional(),
   stepId: z.string(),
-  writingFeedback: writingFeedbackSchema.optional(),
+  writingFeedback: z
+    .unknown()
+    .transform((value) => writingFeedbackSchema.safeParse(value).data)
+    .optional(),
 });
 
 export type PracticeAnswer = z.infer<typeof completion>;

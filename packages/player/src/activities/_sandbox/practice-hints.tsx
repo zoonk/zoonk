@@ -8,12 +8,12 @@ import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
 import { usePlayerInteractionState } from "../../player-context";
 import { numericDistance } from "../_utils/practice-controls";
 import { activityRenderers } from "../activity-registry";
-import { HintButton, HintNote } from "./hint-surface";
+import { HintButton } from "./hint-surface";
 import { useHintOffer } from "./use-hint-offer";
 
 export const PracticeHintsContext = createContext<{
   button: React.ReactNode;
-  note: React.ReactNode;
+  hint: string | null;
   failed: () => void;
   milestone: (count: number) => void;
   personal: boolean;
@@ -120,16 +120,8 @@ export function usePracticeHints({
         />
       ) : null,
     failed: () => setFailed(true),
+    hint: hints[shown - 1]?.text ?? null,
     milestone: setProgress,
-    note: (
-      <HintNote
-        practice
-        checked={false}
-        held={false}
-        hint={hints[shown - 1]?.text ?? null}
-        problem={null}
-      />
-    ),
     personal,
   };
 }

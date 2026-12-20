@@ -1087,7 +1087,7 @@ private fun ActionBar(
     // The bar's sound and Record take P and Enter from the frame while they show.
     CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
         TaskActions(back, ask = ask) { width ->
-            if (step?.practice != null && state.phase == LessonPhase.Feedback && state.results[step.id]?.checked == true) {
+            if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
             } else if (dontKnow) {
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)

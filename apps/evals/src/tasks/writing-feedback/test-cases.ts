@@ -4,8 +4,8 @@ import walks from "./walks.json";
 
 export const TEST_CASES: TestCase<unknown, WritingFeedbackInput>[] = walks.flatMap(
   ({ answers, parts, ...exercise }) =>
-    answers.map(({ expectations, id, texts }) => ({
-      expectations,
+    answers.map(({ expectations, id, kind, texts }) => ({
+      expectations: `kind must be "${kind}". ${expectations}`,
       id,
       userInput: {
         ...exercise,

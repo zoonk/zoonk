@@ -4,8 +4,12 @@ extension ActivityRenderer {
   static let codeRunner = ActivityRenderer(
     template: "codeRunner", personalHints: true, continuesAfterCheck: true,
     grade: CodeRunnerFields.grade
-  ) { context, fields in
-    CodeRunnerCanvas(context: context, fields: fields)
+  ) { (context: ActivityCanvasContext, fields: CodeRunnerFields) in
+    if context.preview {
+      CodeListing(code: fields.starterCode, language: fields.language)
+    } else {
+      CodeRunnerCanvas(context: context, fields: fields)
+    }
   }
 }
 

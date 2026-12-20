@@ -9,7 +9,11 @@ import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../pro
 import { fillPromptLanguages } from "../_utils/prompt-language";
 import template from "./writing-feedback.prompt.md";
 
-const schema = z.object({ explanation: z.string(), quote: z.string() });
+const schema = z.object({
+  explanation: z.string(),
+  kind: z.enum(["conflict", "revision", "strength"]),
+  quote: z.string(),
+});
 
 export type WritingFeedbackInput = {
   language: string;
@@ -32,7 +36,7 @@ export function groundedFeedback(input: WritingFeedbackInput, output: unknown) {
   return explanation &&
     /[\p{L}\p{N}]/u.test(quote) &&
     input.parts.some(({ text }) => text.includes(quote))
-    ? { explanation, quote }
+    ? { explanation, kind: parsed.data.kind, quote }
     : null;
 }
 

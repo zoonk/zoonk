@@ -19,12 +19,13 @@ describe(groundedFeedback, () => {
     const explanation = "An event starts the story.";
 
     for (const quote of ["The towel", "become fiction", "A butterfly flew in.", "Title", " "]) {
-      expect(groundedFeedback(input, { explanation, quote })).toBeNull();
+      expect(groundedFeedback(input, { explanation, kind: "strength", quote })).toBeNull();
     }
 
-    expect(groundedFeedback(input, { explanation, quote: "flew in." })).toStrictEqual({
-      explanation,
-      quote: "flew in.",
-    });
+    expect(groundedFeedback(input, { explanation, quote: "flew in." })).toBeNull();
+
+    expect(
+      groundedFeedback(input, { explanation, kind: "strength", quote: "flew in." }),
+    ).toStrictEqual({ explanation, kind: "strength", quote: "flew in." });
   });
 });

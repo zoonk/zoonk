@@ -425,6 +425,7 @@ describe("the buddy on a screen inside a goal", () => {
     assert(result.status === "proposed");
 
     expect(result.card.figure).toBeNull();
+    expect(result.card.change.form).toBe("diagram");
 
     await completeLessonQuestionAnswer({ ...ANSWER_RUN, questionId, revision: claim.revision });
     await rememberLessonQuestionAnswer({ questionId });

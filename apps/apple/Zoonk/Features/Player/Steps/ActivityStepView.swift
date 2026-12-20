@@ -40,8 +40,12 @@ struct ActivityStepView: View {
           LessonQuestionText(text: practice.bridge.title)
         }
         LessonRichText(practice.bridge.text).typeStyle(.body)
-      } else if content.renderer?.preview(content) == true {
-        canvas.disabled(true).environment(ActivityWork())
+        if content.template == "labeledDiagram" {
+          LessonPictureView(
+            image: step.image, alt: step.picture?.alt, isPending: step.imagePending, asks: true)
+        }
+      } else if content.template != "labeledDiagram" {
+        canvas.disabled(true).allowsHitTesting(false)
       }
     } else {
       task
@@ -83,7 +87,7 @@ struct ActivityStepView: View {
       } else {
         LessonQuestionText(text: title)
       }
-      if let practice = content.practice, context.retryPractice == nil, context.result == nil {
+      if let practice = content.practice, context.practiceView == nil, context.result == nil {
         LessonRichText(practice.bridge.text).typeStyle(.body).foregroundStyle(.mutedForeground)
       }
       LessonPictureView(
@@ -99,9 +103,6 @@ struct ActivityStepView: View {
           !result.checked || explanation != result.feedback
         {
           LessonRichText(explanation).typeStyle(.lessonText)
-        }
-        if !result.checked, let retry = context.retryPractice {
-          PracticeRetry(action: retry)
         }
       }
     }
@@ -144,12 +145,12 @@ struct ActivityStepView: View {
       phase: context.result.map { .checked(isCorrect: $0.isCorrect) } ?? .answering,
       answer: context.practiceView == .bridge ? nil : answer,
       setAnswer: { value in
-        if !context.isLocked {
+        if !context.isLocked, context.practiceView != .bridge {
           context.select(value.map(LessonAnswer.activity))
         }
       },
       complete: { value in
-        if !context.isLocked {
+        if !context.isLocked, context.practiceView != .bridge {
           context.complete(.activity(value))
         }
       }, data: content.data, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
@@ -166,7 +167,9 @@ struct ActivityStepView: View {
     // values instead of its controls once checked.
     .disabled(context.waitsForPicture || (locksPractice && context.result == nil))
     .allowsHitTesting(!locksPractice)
-    .environment(answer?.kind == "revealed" && content.practice != nil ? ActivityWork() : work)
+    .environment(
+      canvasContext.preview || (answer?.kind == "revealed" && content.practice != nil)
+        ? ActivityWork() : work)
   }
 
   @ViewBuilder
@@ -282,26 +285,5 @@ struct NumericAnswerField: View {
   private func type(_ text: String) {
     typed = text
     onChange(parseLocalizedNumber(text, locale: .appLanguage))
-  }
-}
-
-/// On the page; in a bar, "Try again" is the bar's second action with `title`.
-struct PracticeRetry: View {
-  static let title = LocalizedStringResource(
-    "Try again", table: "Player",
-    comment: "Repeat a completed practice without changing the original answer")
-
-  let action: () -> Void
-  var body: some View {
-    Button(action: action) {
-      Label {
-        Text(Self.title)
-      } icon: {
-        Image(systemName: "arrow.counterclockwise")
-      }
-    }
-    .buttonStyle(.ghost)
-    .buttonTone(.quiet)
-    .controlSize(.small)
   }
 }

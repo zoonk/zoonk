@@ -50362,6 +50362,18 @@
           "canApply": {
             "type": "boolean"
           },
+          "form": {
+            "type": "string",
+            "enum": [
+              "diagram",
+              "explorable",
+              "table",
+              "chart",
+              "timeline",
+              "workedSteps",
+              "code"
+            ]
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -50374,17 +50386,13 @@
               "applied",
               "undone"
             ]
-          },
-          "text": {
-            "type": "string",
-            "description": "The learner's own request, kept for this goal only after Apply"
           }
         },
         "required": [
           "canApply",
+          "form",
           "id",
-          "status",
-          "text"
+          "status"
         ],
         "additionalProperties": false
       },
@@ -74839,12 +74847,21 @@
               "explanation": {
                 "type": "string"
               },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "conflict",
+                  "revision",
+                  "strength"
+                ]
+              },
               "quote": {
                 "type": "string"
               }
             },
             "required": [
               "explanation",
+              "kind",
               "quote"
             ],
             "additionalProperties": false

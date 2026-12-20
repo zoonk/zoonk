@@ -71,7 +71,7 @@ struct LessonStepView: View {
 
   private var context: LessonStepContext {
     LessonStepContext(
-      practiceView: state.practiceView, retryPractice: store.repeatPractice,
+      practiceView: state.practiceView,
       lessonId: state.lessonId,
       answer: state.answers[step.id],
       result: state.results[step.id] ?? (step.id == state.currentStep?.id ? state.missedTry : nil),
@@ -131,7 +131,6 @@ struct LessonQuestionStepView: View {
 
 struct LessonStepContext {
   var practiceView: LessonPlace.PracticeView? = nil
-  var retryPractice: (() -> Void)? = nil
   let lessonId: String
   let answer: LessonAnswer?
   let result: LessonStepResult?

@@ -20,15 +20,15 @@ export function toTeachingChangeView({
   change: TeachingChange;
   figure: TutorFigureView | null;
 }): TeachingChangeView {
-  const { id, status, text } = change;
+  const { form, id, status } = change;
 
   return {
     canApply:
       !figure ||
       figure.status === "failed" ||
       (figure.status === "ready" && figure.content !== null),
+    form: tutorFigureSchema.shape.form.parse(form),
     id,
     status,
-    text,
   };
 }

@@ -122,7 +122,6 @@ export const shortWritingTemplate = defineActivityTemplate({
     result:
       "Submitted writing with one passage marked and explained, or the sample and explanation when feedback is unavailable. Samples are never visible before submission.",
   },
-  preview: true,
   readAnswer: (fields, answer) => {
     const state = readWriting(fields, answer);
     return { ...state, answerText: state.readings.parts.map(({ text }) => text).join("\n") };

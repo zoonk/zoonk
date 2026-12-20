@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let shortWriting = ActivityRenderer(
-    template: ShortWritingFields.template, answersOnCanvas: true, preview: { _ in true },
+    template: ShortWritingFields.template, answersOnCanvas: true,
     panel: false,
     resultTitle: { _, _ in
       String(
@@ -29,7 +29,7 @@ private struct ShortWritingCanvas: View {
       if case .checked = context.phase {
         comparison
         if let note = context.result?.practiceFeedback {
-          Text(verbatim: note.explanation).typeStyle(.lessonText)
+          Text(verbatim: note.explanation).typeStyle(.lessonText).foregroundStyle(.primary)
         } else {
           VStack(alignment: .leading, spacing: 4) {
             Text("Example", tableName: "Activities", comment: "Sample answer for a writing task")
@@ -100,11 +100,27 @@ private struct ShortWritingCanvas: View {
 
   private func markedAnswer(_ text: String) -> Text {
     var answer = AttributedString(text)
-    if let quote = context.result?.practiceFeedback?.quote, let range = answer.range(of: quote) {
-      answer[range].swiftUI.backgroundColor = Color.warning.opacity(0.15)
-      answer[range].swiftUI.underlineStyle = .single
+    guard let note = context.result?.practiceFeedback, let range = answer.range(of: note.quote)
+    else {
+      return Text(answer)
     }
-    return Text(answer)
+    let color: Color =
+      switch note.kind {
+      case .strength: .success
+      case .revision: .warning
+      case .conflict: .destructive
+      }
+    answer[range].swiftUI.backgroundColor = color.opacity(0.15)
+    answer[range].swiftUI.underlineStyle = .single
+    if note.kind == .revision { return Text(answer) }
+
+    let right = note.kind == .strength
+    let mark = Text(Image(systemName: right ? "checkmark" : "xmark"))
+      .accessibilityLabel(
+        right ? Text("Correct answer", tableName: "Player") : Text("Incorrect", tableName: "Player")
+      )
+    let symbol = mark.foregroundStyle(right ? Color.successText : .destructiveText)
+    return Text("\(answer[..<range.lowerBound])\(symbol) \(answer[range.lowerBound...])")
   }
 
   private var comparison: some View {
