@@ -2,8 +2,7 @@ import { ClipPlayer } from "@/components/clip-player";
 import { textOf } from "@/components/content-words";
 import { StateMark } from "@/components/state-mark";
 import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
-import { LINK_CLASS } from "@/lib/link-class";
-import { cn } from "@zoonk/ui/lib/utils";
+import { getStepImageRequest } from "@zoonk/core/library/media/_utils/step-image-request";
 import Image from "next/image";
 import Link from "next/link";
 import { CheckAgainButton } from "./check-again-button";
@@ -11,6 +10,7 @@ import { type ScreenContext } from "./content-fix-screen-row";
 import { type SnapshotScreen } from "./screen-list";
 
 export type MediaItem = ContentFixDetail["media"][number];
+export type ReviewPictures = ContentFixDetail["pictures"];
 
 export const PICTURE_HEIGHT = 360;
 export const PICTURE_WIDTH = 480;
@@ -49,6 +49,43 @@ export function ReviewClip({
   );
 }
 
+function ReviewPicture({ alt, url }: { alt: string; url: string }) {
+  return (
+    <Image
+      alt={alt}
+      className="h-auto w-full max-w-xs rounded-xl border"
+      height={PICTURE_HEIGHT}
+      src={url}
+      unoptimized
+      width={PICTURE_WIDTH}
+    />
+  );
+}
+
+/** A picture already in the Library, drawn in place; it opens the picture's own page. */
+export function LibraryPicture({
+  alt,
+  mediaAssetId,
+  pictures,
+}: {
+  /** What the screen asks the picture to tell learners who can't see it. */
+  alt?: string;
+  mediaAssetId: string;
+  pictures: ReviewPictures;
+}) {
+  const asset = pictures.get(mediaAssetId);
+
+  if (!asset) {
+    return null;
+  }
+
+  return (
+    <Link className="w-fit rounded-xl" href={`/media/${mediaAssetId}`}>
+      <ReviewPicture alt={asset.alt ?? alt ?? "Picture"} url={asset.url} />
+    </Link>
+  );
+}
+
 /** A new screen's picture: drawn at proposal time, so the reviewer sees it before approving. */
 function ScreenPicture({ item }: { item: MediaItem }) {
   const { need, problems, result } = item;
@@ -57,13 +94,9 @@ function ScreenPicture({ item }: { item: MediaItem }) {
   return (
     <div className="flex flex-col gap-2">
       {result && result !== "failed" && result.kind === "picture" ? (
-        <Image
+        <ReviewPicture
           alt={need.kind === "picture" ? (need.alt ?? need.request) : ""}
-          className="h-auto w-full max-w-xs rounded-xl border"
-          height={PICTURE_HEIGHT}
-          src={result.url}
-          unoptimized
-          width={PICTURE_WIDTH}
+          url={result.url}
         />
       ) : (
         <div className="bg-muted/50 flex aspect-4/3 w-full max-w-xs flex-col items-center justify-center gap-3 rounded-xl border text-sm">
@@ -141,9 +174,11 @@ export function ScreenAttachments({
     <>
       {pictureItem ? <ScreenPicture item={pictureItem} /> : null}
       {!pictureItem && screen.mediaAssetId ? (
-        <Link className={cn(LINK_CLASS, "w-fit text-xs")} href={`/media/${screen.mediaAssetId}`}>
-          See the picture
-        </Link>
+        <LibraryPicture
+          alt={getStepImageRequest(screen)?.alt}
+          mediaAssetId={screen.mediaAssetId}
+          pictures={context.pictures}
+        />
       ) : null}
       {screen.kind === "alphabet" && (
         <ReviewClip

@@ -169,6 +169,35 @@ async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<stri
   ]);
 }
 
+/** Each picture a fix's screens show or a picture change names, so the review draws it in place. */
+async function loadPictures(changes: readonly StoredChange[]) {
+  const ids = [
+    ...new Set(
+      changes.flatMap((change) => {
+        if (change.op === "setScreens") {
+          return [...change.before.screens, ...change.after.screens].flatMap((screen) =>
+            screen.mediaAssetId ? [screen.mediaAssetId] : [],
+          );
+        }
+
+        return change.op === "attachPicture" || change.op === "detachPicture"
+          ? [change.mediaAssetId]
+          : [];
+      }),
+    ),
+  ];
+
+  const assets =
+    ids.length > 0
+      ? await prisma.mediaAsset.findMany({
+          select: { alt: true, id: true, url: true },
+          where: { id: { in: ids } },
+        })
+      : [];
+
+  return new Map(assets.map((asset) => [asset.id, asset]));
+}
+
 const fixInclude = {
   decider: person,
   feedback: { select: { createdAt: true, id: true, message: true } },
@@ -186,10 +215,11 @@ type FixRow = Awaited<ReturnType<typeof findFixes>>[number];
 async function toDetails(fixes: readonly FixRow[]) {
   const changes = fixes.map((fix) => contentFixChangesSchema.parse(fix.changes));
 
-  const [locate, rowLabels, names] = await Promise.all([
+  const [locate, rowLabels, names, pictures] = await Promise.all([
     loadContentFixLocations(fixes),
     loadRowLabels(changes.flat()),
     loadStructureNames(changes.flat()),
+    loadPictures(changes.flat()),
   ]);
 
   const labels = new Map([...names, ...rowLabels]);
@@ -201,6 +231,7 @@ async function toDetails(fixes: readonly FixRow[]) {
     location: locate(fix),
     media: readContentFixMedia(fix.media),
     names,
+    pictures,
     rowLabels: labels,
   }));
 }
