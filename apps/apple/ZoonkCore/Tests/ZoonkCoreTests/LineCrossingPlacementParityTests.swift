@@ -5,6 +5,29 @@ import XCTest
 
 @MainActor
 final class LineCrossingPlacementParityTests: XCTestCase {
+  func testMovingAFlatLineSidewaysDoesNotLabelItTwice() {
+    typealias Layout = LineCrossingLabelLayout
+    let cross = CGPoint(x: 234.15548, y: 115.4717)
+    let flat = Layout.Segment(from: CGPoint(x: 0, y: cross.y), to: CGPoint(x: 300, y: cross.y))
+    let falling = Layout.Segment(from: CGPoint(x: 0, y: 40), to: CGPoint(x: 300, y: 136.69434))
+    let boxes = Layout.chart(
+      shown: [
+        .init(segment: flat, size: CGSize(width: 45, height: 22)),
+        .init(segment: falling, size: CGSize(width: 74, height: 22)),
+        .init(segment: flat, size: CGSize(width: 55, height: 22), isUpper: false, isOptional: true),
+      ], revealed: [], in: CGRect(x: 0, y: 0, width: 300, height: 200),
+      guides: [
+        .init(from: flat.from, to: cross),
+        .init(from: CGPoint(x: cross.x, y: 200), to: cross),
+      ],
+      obstacles: [
+        CGRect(x: 268.75, y: cross.y - 15.25, width: 30.5, height: 30.5),
+        CGRect(x: 179.75, y: 87.60132, width: 30.5, height: 30.5),
+        CGRect(x: cross.x - 7, y: cross.y - 7, width: 14, height: 14),
+      ])
+    XCTAssertEqual(boxes.map { $0?.origin }, [CGPoint(x: 235, y: 75), CGPoint(x: 8, y: 10), nil])
+  }
+
   func testChartNamesAreNearestTheirOwnNamedLineAtNarrowPlotSizes() {
     var failures: [String] = []
     for (width, height) in [(176.0, 156.0), (204, 156), (204, 204), (204, 240)] {
