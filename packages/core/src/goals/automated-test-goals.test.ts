@@ -11,21 +11,30 @@ import { readGoalPreparation } from "./goal-preparation";
 
 /** Each test its own words, since the tests of a file share one database. */
 function exampleWords() {
-  return `Understand quantum physics ${crypto.randomUUID()}`;
+  const words = `Understand quantum physics ${crypto.randomUUID()}`;
+  return { title: words, words };
 }
 
 async function laidOutGoal({
   analyticsDisabled,
+  title,
   words,
 }: {
   analyticsDisabled: boolean;
+  title: string;
   words: string;
 }) {
   const owner = await userFixture();
   await prisma.user.update({ data: { analyticsDisabled }, where: { id: owner.id } });
 
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }] });
-  const { plan, goal } = await unplannedGoalFixture({ prompt: words, userId: owner.id });
+
+  const { plan, goal } = await unplannedGoalFixture({
+    prompt: words,
+    title: title.toLowerCase(),
+    userId: owner.id,
+  });
+
   await createGoalPath({ goalId: goal.id, graph: library.graph });
 
   return { plan };
@@ -33,9 +42,11 @@ async function laidOutGoal({
 
 async function guestCreatesExample({
   fromTestLab,
+  title,
   words,
 }: {
   fromTestLab: boolean;
+  title: string;
   words: string;
 }) {
   const guest = await userFixture();
@@ -47,7 +58,7 @@ async function guestCreatesExample({
   );
 
   const created = await createPathGoals({
-    goals: [{ kind: "learn", language: "en", prompt: words.toLowerCase(), title: words }],
+    goals: [{ kind: "learn", language: "en", prompt: words.toLowerCase(), title }],
     timeZone: "UTC",
   });
 
@@ -61,10 +72,10 @@ describe("goals from a Firebase Test Lab robot", () => {
   });
 
   it("copies the plan a non-learner already laid out for the same words, so nothing is researched or graphed again", async () => {
-    const words = exampleWords();
-    const { plan } = await laidOutGoal({ analyticsDisabled: true, words });
+    const example = exampleWords();
+    const { plan } = await laidOutGoal({ analyticsDisabled: true, ...example });
 
-    const goal = await guestCreatesExample({ fromTestLab: true, words });
+    const goal = await guestCreatesExample({ fromTestLab: true, ...example });
 
     expect(goal).toMatchObject({ planRevealedAt: null, sourcePlanId: plan.id });
 
@@ -81,20 +92,31 @@ describe("goals from a Firebase Test Lab robot", () => {
   });
 
   it("builds a learner's goal as always, even when a plan for the same words is there to copy", async () => {
-    const words = exampleWords();
-    await laidOutGoal({ analyticsDisabled: true, words });
+    const example = exampleWords();
+    await laidOutGoal({ analyticsDisabled: true, ...example });
 
-    const goal = await guestCreatesExample({ fromTestLab: false, words });
+    const goal = await guestCreatesExample({ fromTestLab: false, ...example });
 
     expect(goal.sourcePlanId).toBeNull();
   });
 
   it("never copies a learner's plan for a robot", async () => {
-    const words = exampleWords();
-    await laidOutGoal({ analyticsDisabled: false, words });
+    const example = exampleWords();
+    await laidOutGoal({ analyticsDisabled: false, ...example });
 
-    const goal = await guestCreatesExample({ fromTestLab: true, words });
+    const goal = await guestCreatesExample({ fromTestLab: true, ...example });
 
     expect(goal.sourcePlanId).toBeNull();
+  });
+
+  it("copies each goal of one message from the plan with its own title, since they share the message's words", async () => {
+    const { words } = exampleWords();
+    await laidOutGoal({ analyticsDisabled: true, title: "Chemistry", words });
+    const { plan } = await laidOutGoal({ analyticsDisabled: true, title: "Physics", words });
+    await laidOutGoal({ analyticsDisabled: true, title: "Biology", words });
+
+    const goal = await guestCreatesExample({ fromTestLab: true, title: "Physics", words });
+
+    expect(goal.sourcePlanId).toBe(plan.id);
   });
 });

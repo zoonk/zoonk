@@ -13,7 +13,7 @@ async function isAutomatedTestCall(): Promise<boolean> {
 
 /**
  * Google Play's pre-launch robots tap the same example goals on every upload. Their goal copies the
- * laid-out plan a non-learner account (staff, or an earlier robot) already has for the same words,
+ * laid-out plan a non-learner account (staff, or an earlier robot) already has for the same goal,
  * as a shared plan link would, so research and the skill graph aren't paid for again and its
  * lessons and placement questions are the library's ones already written. The robot still walks
  * every screen. With no such plan yet, its goal is built as anyone's is.
@@ -42,11 +42,12 @@ export async function findAutomatedTestPlanId(
       goal: {
         kind: draft.kind,
         language: draft.language,
-        // A card's goals share its words, so its exam or language tells them apart.
+        // A card's goals share its words, so their title, exam or language tells them apart.
         ...(draft.kind === "exam" && { examBlueprintId: draft.examBlueprintId ?? null }),
         ...(draft.kind === "language" && { targetLanguage: draft.targetLanguage }),
         prompt: { equals: draft.prompt.trim(), mode: "insensitive" },
         status: { not: "archived" },
+        title: { equals: draft.title.trim(), mode: "insensitive" },
         user: { analyticsDisabled: true },
       },
       items: { some: {} },
