@@ -29,10 +29,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
@@ -489,19 +493,26 @@ private fun SpotNumber(
             SpotState.Right -> colors.onTertiaryContainer to colors.onTertiary
             SpotState.Wrong -> colors.error to colors.onError
         }
+    val mark =
+        when (state) {
+            SpotState.Active -> {
+                Modifier.scale(1.1f).drawBehind {
+                    inset(-4.dp.toPx()) {
+                        drawRoundRect(accent.copy(alpha = 0.3f), cornerRadius = CornerRadius(size.minDimension / 2))
+                    }
+                }
+            }
+
+            SpotState.Empty -> {
+                Modifier.border(2.dp, colors.onSurface.copy(alpha = EMPTY_RING), CircleShape)
+            }
+
+            else -> {
+                Modifier
+            }
+        }
     Box(
-        Modifier
-            .defaultMinSize(SPOT, SPOT)
-            .background(fill, CircleShape)
-            .then(
-                if (state ==
-                    SpotState.Empty
-                ) {
-                    Modifier.border(2.dp, colors.onSurface.copy(alpha = EMPTY_RING), CircleShape)
-                } else {
-                    Modifier
-                },
-            ),
+        mark.defaultMinSize(SPOT, SPOT).background(fill, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Text(
