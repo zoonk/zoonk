@@ -11,6 +11,10 @@ import { listDueFreshnessTargets } from "@zoonk/core/library/exams/freshness-che
 import { recalibrateItemDifficulties } from "@zoonk/core/library/items/recalibrate-item-difficulty";
 import { listOwedSentenceOrders } from "@zoonk/core/library/language/write-owed-sentence-orders";
 import { deleteRetiredSteps } from "@zoonk/core/library/lessons/lesson-versions";
+import {
+  type ReopenedLesson,
+  reopenRemovedPictures,
+} from "@zoonk/core/library/media/removed-pictures";
 import { countOpenReviewFlags } from "@zoonk/core/library/review-flags/flagged-content";
 import { listOwedSkillLevels } from "@zoonk/core/library/skills/tag-skill-levels";
 import { purgeMemoryFacts } from "@zoonk/core/memory/purge-memory-facts";
@@ -88,6 +92,12 @@ export async function listOwedLevelTestAudioStep(): Promise<
   "use step";
 
   return listOwedLevelTestAudio();
+}
+
+export async function reopenRemovedPicturesStep(): Promise<ReopenedLesson[]> {
+  "use step";
+
+  return reopenRemovedPictures();
 }
 
 export async function listOwedSentenceOrdersStep(): Promise<string[]> {

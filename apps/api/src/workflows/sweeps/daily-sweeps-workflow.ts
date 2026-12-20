@@ -10,6 +10,7 @@ import { listLearnersWithOldFollowUpsStep } from "../follow-ups/steps/follow-up-
 import { startMockSupply } from "../goals/mock-questions-workflow";
 import { listDueMockGoalsStep } from "../goals/steps/mock-question-steps";
 import { listNoticeRepairBlueprintsStep } from "../goals/steps/notice-steps";
+import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { startPictureChecks } from "../images/start-picture-checks";
 import {
   getLevelTestAudioToken,
@@ -54,6 +55,7 @@ import {
   purgeExpiredVerificationsStep,
   purgeMemoryFactsStep,
   recalibrateItemDifficultiesStep,
+  reopenRemovedPicturesStep,
 } from "./steps/sweep-steps";
 
 type SweepCounts = {
@@ -74,6 +76,7 @@ type SweepCounts = {
   memoryFactsPurged: number;
   oauthRecordsPurged: number;
   pictureChecks: number;
+  pictureRedraws: number;
   speechClipChecks: number;
   retiredStepsDeleted: number;
   sentenceOrders: number;
@@ -111,6 +114,19 @@ async function checkOwedPictures(): Promise<number> {
   await startPictureChecks({ assetIds });
 
   return assetIds.length;
+}
+
+/** A picture whose drawings all failed their check gets another try each day, a few times. */
+async function redrawRemovedPictures(): Promise<number> {
+  const lessons = await reopenRemovedPicturesStep();
+
+  await Promise.all(
+    lessons.map(({ contentScope, lessonId }) =>
+      start(lessonImagesWorkflow, [{ analytics: { contentScope }, lessonId }]),
+    ),
+  );
+
+  return lessons.length;
 }
 
 async function checkOwedSpeechClips(): Promise<number> {
@@ -264,6 +280,7 @@ async function sweep(): Promise<SweepCounts> {
     mockSupply: listDueMockGoalsStep().then((goals) =>
       Promise.all(goals.map((goal) => startMockSupply(goal))),
     ),
+    pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),
     retired: deleteRetiredStepsStep(),
     runs: purgeEvaluationRunsStep(),
@@ -295,6 +312,7 @@ async function sweep(): Promise<SweepCounts> {
     memoryFactsPurged: countOf(swept.facts),
     oauthRecordsPurged: access.oauthRecordsPurged,
     pictureChecks: countOf(swept.pictures),
+    pictureRedraws: countOf(swept.pictureRedraws),
     retiredStepsDeleted: countOf(swept.retired),
     sentenceOrders: countOf(swept.sentenceOrders),
     sessionsPurged: access.sessionsPurged,

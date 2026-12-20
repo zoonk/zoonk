@@ -42,6 +42,7 @@ import { mockHookConflict } from "../../../mocks/workflow";
 import { getStartMock } from "../_test-utils/start-mock";
 import { followUpsWorkflow } from "../follow-ups/follow-ups-workflow";
 import { freshnessWorkflow } from "../freshness/freshness-workflow";
+import { lessonImagesWorkflow } from "../images/lesson-images-workflow";
 import { pictureChecksWorkflow } from "../images/picture-checks-workflow";
 import { levelTestAudioWorkflow } from "../language/level-test-audio-workflow";
 import { levelTestBankCheckWorkflow } from "../language/level-test-bank-check-workflow";
@@ -340,6 +341,30 @@ describe(dailySweepsWorkflow, () => {
     expect(started).toContain(owed.id);
     expect(started).not.toContain(checked.id);
     expect(result.pictureChecks).toBe(started.length);
+  });
+
+  it("draws a lost picture again from its lesson, until its tries run out", async () => {
+    const [lost, triedOut] = await Promise.all([libraryLessonFixture(), libraryLessonFixture()]);
+    // The longest-lost come first, so other tests' screens can't push these out of the batch.
+    const removedAt = new Date(Date.now() - 30 * MS_PER_DAY);
+
+    await Promise.all([
+      libraryStepFixture({ lessonId: lost.id, pictureRemovedAt: removedAt }),
+      libraryStepFixture({ lessonId: triedOut.id, pictureRedraws: 2, pictureRemovedAt: removedAt }),
+    ]);
+
+    const result = await dailySweepsWorkflow(scheduledRun());
+    assert(result.status === "swept");
+
+    const runs = getStartMock().mock.calls.filter(
+      ([workflow]) => workflow === lessonImagesWorkflow,
+    );
+
+    const started = runs.map(([, args]) => (args as [{ lessonId: string }])[0]);
+
+    expect(started).toContainEqual({ analytics: { contentScope: "shared" }, lessonId: lost.id });
+    expect(started.map(({ lessonId }) => lessonId)).not.toContain(triedOut.id);
+    expect(result.pictureRedraws).toBe(started.length);
   });
 
   it("starts a token-owned check for each level test bank stored before questions were checked", async () => {

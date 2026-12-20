@@ -427,6 +427,7 @@ describe(createStepImage, () => {
 
     await expect(prisma.step.findUnique({ where: { id: abandoned.id } })).resolves.toMatchObject({
       mediaAssetId: null,
+      pictureRemovedAt: expect.any(Date),
     });
 
     expect(checkLessonImage).not.toHaveBeenCalled();
