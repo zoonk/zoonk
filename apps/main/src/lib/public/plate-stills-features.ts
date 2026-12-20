@@ -25,6 +25,12 @@ const TABLET = 624;
  */
 const TUTOR_CARD = 552;
 
+/**
+ * The language certificate's whole page, with what the learner can do: the Solutions page shows
+ * the same screen's drawing alone at these sizes.
+ */
+const PAGE = "page";
+
 /** A row's height on a laptop, so the two pieces of a pair and the cells of a row match (408px). */
 const ROW = 392;
 /** A result whose button sits at the screen's foot ends with its last line, above the button. */
@@ -80,7 +86,11 @@ export const FEATURE_PLATES = {
   callPlan: plate("plan-call", SCENE),
   callSpeakingTask: plate("call-speaking-task", SCENE, { end: CRITERIA_CUT }),
   certificateCourse: plate("certificate-course", PAIR, { part: CERTIFICATE }),
-  certificateLanguage: plate("certificate-language", SCENE),
+  certificateLanguage: {
+    ...plate("certificate-language", SCENE),
+    phone: { as: PAGE, width: PHONE },
+    tablet: { as: PAGE, width: TABLET },
+  },
   challengesPlan: plate("plan-trickster", SCENE),
   duelHeroQuestion: rowPlate("duel", { through: CHALLENGE_QUESTION }),
   duelHeroWon: rowPlate("duel-won", { part: RESULT }),

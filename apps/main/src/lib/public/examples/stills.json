@@ -3355,6 +3355,26 @@
           "src": "/marketing/stills/certificate-language/de-dark-w470-27e65273.webp",
           "width": 940
         },
+        "w384-page": {
+          "height": 1472,
+          "src": "/marketing/stills/certificate-language/de-dark-w384-page-d51ba43b.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1426,
+          "src": "/marketing/stills/certificate-language/de-dark-w337-page-c9773246.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/de-dark-w624-page-ac4a1a32.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/de-dark-w572-b2462d81.webp",
+          "width": 1144
+        },
         "w384": {
           "height": 560,
           "src": "/marketing/stills/certificate-language/de-dark-w384-82ebfaee.webp",
@@ -3369,11 +3389,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/de-dark-w624-f3b7d41b.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/de-dark-w572-b2462d81.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3381,6 +3396,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/de-light-w470-4edbc1b7.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1472,
+          "src": "/marketing/stills/certificate-language/de-light-w384-page-9fd9606c.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1426,
+          "src": "/marketing/stills/certificate-language/de-light-w337-page-6e723e61.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/de-light-w624-page-242d2758.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/de-light-w572-55cb5bb5.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3396,11 +3431,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/de-light-w624-9935e865.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/de-light-w572-55cb5bb5.webp",
-          "width": 1144
         }
       }
     },
@@ -3410,6 +3440,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/en-dark-w470-8cc8b3a0.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1310,
+          "src": "/marketing/stills/certificate-language/en-dark-w384-page-66b3c21b.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1270,
+          "src": "/marketing/stills/certificate-language/en-dark-w337-page-b4938aa4.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/en-dark-w624-page-7d13b6af.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/en-dark-w572-be1e17ec.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3425,11 +3475,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/en-dark-w624-8ae2ddf1.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/en-dark-w572-be1e17ec.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3437,6 +3482,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/en-light-w470-980f4acd.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1310,
+          "src": "/marketing/stills/certificate-language/en-light-w384-page-176d8faf.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1270,
+          "src": "/marketing/stills/certificate-language/en-light-w337-page-2279afbc.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/en-light-w624-page-bb8f635a.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/en-light-w572-e4b43ed9.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3452,11 +3517,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/en-light-w624-84266ee1.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/en-light-w572-e4b43ed9.webp",
-          "width": 1144
         }
       }
     },
@@ -3466,6 +3526,26 @@
           "height": 1432,
           "src": "/marketing/stills/certificate-language/es-dark-w470-be99019c.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1354,
+          "src": "/marketing/stills/certificate-language/es-dark-w384-page-63232103.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1314,
+          "src": "/marketing/stills/certificate-language/es-dark-w337-page-fc77ba08.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/es-dark-w624-page-2ebc0d03.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/es-dark-w572-e592621c.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3481,11 +3561,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/es-dark-w624-29836ec9.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/es-dark-w572-e592621c.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3493,6 +3568,26 @@
           "height": 1432,
           "src": "/marketing/stills/certificate-language/es-light-w470-3d8045d9.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1354,
+          "src": "/marketing/stills/certificate-language/es-light-w384-page-e612f23d.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1314,
+          "src": "/marketing/stills/certificate-language/es-light-w337-page-dec907a2.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/es-light-w624-page-297934ed.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/es-light-w572-7ed056d1.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3508,11 +3603,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/es-light-w624-094a5a24.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/es-light-w572-7ed056d1.webp",
-          "width": 1144
         }
       }
     },
@@ -3522,6 +3612,26 @@
           "height": 1432,
           "src": "/marketing/stills/certificate-language/fr-dark-w470-52361706.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1474,
+          "src": "/marketing/stills/certificate-language/fr-dark-w384-page-40edeffb.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1382,
+          "src": "/marketing/stills/certificate-language/fr-dark-w337-page-dce1bc5f.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/fr-dark-w624-page-02c437bb.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/fr-dark-w572-e96858fa.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3537,11 +3647,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/fr-dark-w624-11eb86b1.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/fr-dark-w572-e96858fa.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3549,6 +3654,26 @@
           "height": 1432,
           "src": "/marketing/stills/certificate-language/fr-light-w470-e325f7e6.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1474,
+          "src": "/marketing/stills/certificate-language/fr-light-w384-page-b2a61033.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1382,
+          "src": "/marketing/stills/certificate-language/fr-light-w337-page-a0d612d5.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/fr-light-w624-page-4fd1fe1b.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/fr-light-w572-14bfd9a8.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3564,11 +3689,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/fr-light-w624-eae1474b.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/fr-light-w572-14bfd9a8.webp",
-          "width": 1144
         }
       }
     },
@@ -3578,6 +3698,26 @@
           "height": 1432,
           "src": "/marketing/stills/certificate-language/it-dark-w470-c43d90ea.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1518,
+          "src": "/marketing/stills/certificate-language/it-dark-w384-page-5b20450a.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1426,
+          "src": "/marketing/stills/certificate-language/it-dark-w337-page-c583e940.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/it-dark-w624-page-9c9d5aa1.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/it-dark-w572-49a41b57.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3593,11 +3733,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/it-dark-w624-85c67523.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/it-dark-w572-49a41b57.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3605,6 +3740,26 @@
           "height": 1432,
           "src": "/marketing/stills/certificate-language/it-light-w470-8d48e3b3.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1518,
+          "src": "/marketing/stills/certificate-language/it-light-w384-page-7bc943be.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1426,
+          "src": "/marketing/stills/certificate-language/it-light-w337-page-055afd73.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/it-light-w624-page-2a61fbbd.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/it-light-w572-e6208510.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3620,11 +3775,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/it-light-w624-11d37673.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/it-light-w572-e6208510.webp",
-          "width": 1144
         }
       }
     },
@@ -3634,6 +3784,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/ja-dark-w470-262929a9.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1386,
+          "src": "/marketing/stills/certificate-language/ja-dark-w384-page-d5d31b2f.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1294,
+          "src": "/marketing/stills/certificate-language/ja-dark-w337-page-d4d501ab.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/ja-dark-w624-page-b0a264e9.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/ja-dark-w572-367c1c1a.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3649,11 +3819,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/ja-dark-w624-3bff577f.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/ja-dark-w572-367c1c1a.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3661,6 +3826,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/ja-light-w470-9ced3dcc.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1386,
+          "src": "/marketing/stills/certificate-language/ja-light-w384-page-0a005458.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1294,
+          "src": "/marketing/stills/certificate-language/ja-light-w337-page-6eff55ca.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/ja-light-w624-page-c9d109ff.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/ja-light-w572-47e1f926.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3676,11 +3861,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/ja-light-w624-07607c28.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/ja-light-w572-47e1f926.webp",
-          "width": 1144
         }
       }
     },
@@ -3690,6 +3870,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/ko-dark-w470-5f49aa54.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1258,
+          "src": "/marketing/stills/certificate-language/ko-dark-w384-page-a550d161.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1174,
+          "src": "/marketing/stills/certificate-language/ko-dark-w337-page-dced7859.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1520,
+          "src": "/marketing/stills/certificate-language/ko-dark-w624-page-ebccbe17.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/ko-dark-w572-9715500c.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3705,11 +3905,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/ko-dark-w624-c44548dc.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/ko-dark-w572-9715500c.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3717,6 +3912,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/ko-light-w470-e6ebc6f0.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1258,
+          "src": "/marketing/stills/certificate-language/ko-light-w384-page-4f4488c0.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1174,
+          "src": "/marketing/stills/certificate-language/ko-light-w337-page-f3727426.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1520,
+          "src": "/marketing/stills/certificate-language/ko-light-w624-page-031377e3.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/ko-light-w572-6058e1ca.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3732,11 +3947,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/ko-light-w624-7780eb16.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/ko-light-w572-6058e1ca.webp",
-          "width": 1144
         }
       }
     },
@@ -3746,6 +3956,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/pl-dark-w470-150ab960.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1386,
+          "src": "/marketing/stills/certificate-language/pl-dark-w384-page-25e5e3e2.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1382,
+          "src": "/marketing/stills/certificate-language/pl-dark-w337-page-e81b92e1.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/pl-dark-w624-page-bd532ff6.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/pl-dark-w572-fa2b606b.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3761,11 +3991,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/pl-dark-w624-1eacddf2.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/pl-dark-w572-fa2b606b.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3773,6 +3998,26 @@
           "height": 1380,
           "src": "/marketing/stills/certificate-language/pl-light-w470-b30a52de.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1386,
+          "src": "/marketing/stills/certificate-language/pl-light-w384-page-9f3ee51d.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1382,
+          "src": "/marketing/stills/certificate-language/pl-light-w337-page-45a2d89d.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/pl-light-w624-page-cbee9a48.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/pl-light-w572-86e00544.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3788,11 +4033,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/pl-light-w624-6645e225.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/pl-light-w572-86e00544.webp",
-          "width": 1144
         }
       }
     },
@@ -3802,6 +4042,26 @@
           "height": 1432,
           "src": "/marketing/stills/certificate-language/pt-dark-w470-8f85b6f0.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1396,
+          "src": "/marketing/stills/certificate-language/pt-dark-w384-page-c486212c.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1402,
+          "src": "/marketing/stills/certificate-language/pt-dark-w337-page-803e97fe.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/pt-dark-w624-page-62f8b94c.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/pt-dark-w572-f73a6680.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3817,11 +4077,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/pt-dark-w624-1b01adce.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/pt-dark-w572-f73a6680.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3829,6 +4084,26 @@
           "height": 1432,
           "src": "/marketing/stills/certificate-language/pt-light-w470-7d34cf84.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1396,
+          "src": "/marketing/stills/certificate-language/pt-light-w384-page-ce7fd59a.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1402,
+          "src": "/marketing/stills/certificate-language/pt-light-w337-page-9f037158.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/pt-light-w624-page-54d92706.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/pt-light-w572-d056f7cd.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3844,11 +4119,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/pt-light-w624-6e102b6c.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/pt-light-w572-d056f7cd.webp",
-          "width": 1144
         }
       }
     },
@@ -3858,6 +4128,26 @@
           "height": 1456,
           "src": "/marketing/stills/certificate-language/tr-dark-w470-188a71d0.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1474,
+          "src": "/marketing/stills/certificate-language/tr-dark-w384-page-36c743d3.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1382,
+          "src": "/marketing/stills/certificate-language/tr-dark-w337-page-0cba1005.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/tr-dark-w624-page-1c4b0ce5.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/tr-dark-w572-802bbbf3.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3873,11 +4163,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/tr-dark-w624-ac214e4f.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/tr-dark-w572-802bbbf3.webp",
-          "width": 1144
         }
       },
       "light": {
@@ -3885,6 +4170,26 @@
           "height": 1456,
           "src": "/marketing/stills/certificate-language/tr-light-w470-d972c678.webp",
           "width": 940
+        },
+        "w384-page": {
+          "height": 1474,
+          "src": "/marketing/stills/certificate-language/tr-light-w384-page-39a96570.webp",
+          "width": 768
+        },
+        "w337-page": {
+          "height": 1382,
+          "src": "/marketing/stills/certificate-language/tr-light-w337-page-6350a3e6.webp",
+          "width": 674
+        },
+        "w624-page": {
+          "height": 1566,
+          "src": "/marketing/stills/certificate-language/tr-light-w624-page-bd9f7187.webp",
+          "width": 1248
+        },
+        "w572": {
+          "height": 826,
+          "src": "/marketing/stills/certificate-language/tr-light-w572-89f713cf.webp",
+          "width": 1144
         },
         "w384": {
           "height": 560,
@@ -3900,11 +4205,6 @@
           "height": 900,
           "src": "/marketing/stills/certificate-language/tr-light-w624-96c2378d.webp",
           "width": 1248
-        },
-        "w572": {
-          "height": 826,
-          "src": "/marketing/stills/certificate-language/tr-light-w572-89f713cf.webp",
-          "width": 1144
         }
       }
     }
