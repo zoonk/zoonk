@@ -41,7 +41,7 @@ class FirebasePush(
 
     override suspend fun register(): String? {
         if (FirebaseApp.getApps(context).isEmpty()) return null
-        keepChannel(create = true)
+        withContext(background) { keepChannel(create = true) }
         return try {
             val messaging = FirebaseMessaging.getInstance()
             messaging.isAutoInitEnabled = true
@@ -58,7 +58,7 @@ class FirebasePush(
     }
 
     override suspend fun save(token: String) {
-        withContext(Dispatchers.IO) { saved.edit(commit = true) { putString(TOKEN, token) } }
+        withContext(background) { saved.edit(commit = true) { putString(TOKEN, token) } }
     }
 
     /**

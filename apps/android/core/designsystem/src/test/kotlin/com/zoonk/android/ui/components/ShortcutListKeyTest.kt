@@ -13,7 +13,6 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -33,7 +32,6 @@ import org.junit.runner.RunWith
 
 /** `?` opens the list of keys from anywhere, as on the web, and still types in a text field (#4717). */
 @RunWith(AndroidJUnit4::class)
-@OptIn(ExperimentalTestApi::class)
 class ShortcutListKeyTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
