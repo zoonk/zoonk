@@ -138,12 +138,17 @@
   }
 
   & section[data-tablet] {
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     padding-top: 3vw;
     margin-inline: -2.5vw;
   }
 
-  & [data-tablet] > header,
+  & [data-tablet] > header p {
+    margin-bottom: 1.5vw;
+    font-size: min(3.8vw, 3.5vh);
+  }
+
+  & [data-tablet] > header h2,
   & [data-frame="exams"] .st-stem,
   & [data-frame="map"] .st-stem {
     display: none;
