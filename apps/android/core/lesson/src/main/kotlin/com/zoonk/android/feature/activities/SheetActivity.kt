@@ -85,9 +85,9 @@ private fun SheetActivity(props: ActivityProps) {
     Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         if (props.isChecked) Allocation(fields, inputs, left, format)
         Column {
-            HorizontalDivider()
             if (props.preview) Amount(stringResource(R.string.player_total), format(fields.total))
-            fields.rows.filterNot { props.preview && it.edit != null && it.initial == 0.0 }.forEach { row ->
+            fields.rows.filterNot { props.preview && it.edit != null && it.initial == 0.0 }.forEachIndexed { index, row ->
+                if (props.preview || index > 0) HorizontalDivider()
                 val value = inputs[row.id] ?: row.initial
                 Amount(
                     row.label,
@@ -100,9 +100,13 @@ private fun SheetActivity(props: ActivityProps) {
                     props.onAnswerChange(controlAnswer(inputs + (row.id to it)))
                 }
             }
-            if (props.preview) Amount(stringResource(R.string.player_left), format(left / 100.0))
+            if (props.preview) {
+                HorizontalDivider()
+                Amount(stringResource(R.string.player_left), format(left / 100.0))
+            }
             if (props.isChecked) {
                 fields.derived.orEmpty().forEach { line ->
+                    HorizontalDivider()
                     val amount = inputs[line.row] ?: fields.rows.first { it.id == line.row }.initial
                     Amount(line.label, format(amount.cents * line.periods / 100.0), muted = true)
                 }
@@ -177,7 +181,6 @@ internal fun ActivityStepperRow(
             ActivityStepper(label, formatted, decrease, increase)
         }
     }
-    HorizontalDivider()
 }
 
 @Composable

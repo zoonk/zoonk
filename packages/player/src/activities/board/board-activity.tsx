@@ -38,7 +38,7 @@ export function PlacementCorrections({ answer, content }: Pick<Props, "answer" |
     <div className="flex flex-col gap-3 wrap-anywhere">
       {fields.cards.map(({ label, accepts, reason }, index) =>
         accepts.some((key) => key === pairs[index]) ? null : (
-          <p className="border-t pt-3 text-sm" key={label}>
+          <p className="text-sm" key={label}>
             <strong>
               {label}
               {" → "}
@@ -150,7 +150,7 @@ function Result({ fields, runs }: { fields: Simulation; runs: Reading["runs"] })
   });
 
   return (
-    <div className="border-t pt-3 text-sm" ref={ref}>
+    <div className="text-sm" ref={ref}>
       <dl className={cn("grid gap-3", stacked ? "grid-cols-1 gap-4" : "grid-cols-2")}>
         {runs.map(({ limit, done }, index) => (
           <div key={limit} className="flex flex-col gap-2">
@@ -265,7 +265,7 @@ export function BoardActivity(props: Props) {
         <>
           <RunColumns fields={fields} reading={readings} preview={preview} />
           {!preview && (
-            <div className="flex min-h-15 flex-wrap items-center justify-between gap-2 border-y py-2 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="wrap-anywhere">{label}</span>
               <ActivityStepper
                 label={label}

@@ -185,7 +185,7 @@ export function SheetActivity({ answer, content, labelId, onAnswerChange, phase,
   return (
     <ActivityCanvas className="gap-5 bg-transparent p-0 tabular-nums" labelId={labelId}>
       {checked && bar}
-      <dl className="divide-y border-y">
+      <dl className="divide-y">
         {preview && <Amount label={t("Total")} amount={format(fields.total)} />}
         {rows.filter((row) => !preview || !row.edit || row.initial !== 0).map((row) => line(row))}
         {preview && <Amount label={t("Left to allocate")} amount={format(remainder)} />}

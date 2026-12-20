@@ -39,18 +39,16 @@ private struct ShortWritingCanvas: View {
         }
       } else {
         Text(verbatim: fields.situation)
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 16) {
           ForEach(fields.parts) { part in
             if !context.preview || part.original != nil {
-              Divider()
               VStack(alignment: .leading, spacing: 8) {
                 Text(verbatim: part.label).typeStyle(.note).foregroundStyle(.mutedForeground)
                 if let original = part.original { Text(verbatim: original) }
                 if !context.preview { editor(part) }
-              }.padding(.vertical, 12)
+              }
             }
           }
-          if !context.preview || fields.parts.contains(where: { $0.original != nil }) { Divider() }
         }
         if let answer = context.answer, !fields.complete(answer),
           fields.parts.allSatisfy({
@@ -137,7 +135,7 @@ private struct ShortWritingCanvas: View {
         }.typeStyle(.body).foregroundStyle(.mutedForeground)
       }
       ForEach(fields.parts) { part in
-        Divider()
+        if (rewrite && !isStacked) || part.id != fields.parts.first?.id { Divider() }
         let single = !rewrite && fields.parts.count == 1
         let layout =
           single || isStacked
@@ -150,7 +148,6 @@ private struct ShortWritingCanvas: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }.accessibilityElement(children: .combine)
       }
-      Divider()
     }
   }
 }

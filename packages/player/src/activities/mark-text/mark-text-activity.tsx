@@ -82,7 +82,7 @@ export function MarkTextResults({ answer, content }: Pick<Props, "answer" | "con
     );
   }
 
-  return <div className="@container divide-y border-y">{results.map((item) => result(item))}</div>;
+  return <div className="@container divide-y">{results.map((item) => result(item))}</div>;
 }
 
 export function MarkTextActivity({

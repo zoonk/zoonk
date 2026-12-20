@@ -68,7 +68,7 @@ function Comparison({
 
   if (!rewrite && parts.length === 1) {
     return (
-      <div className="flex flex-col gap-2 border-y py-3">
+      <div className="flex flex-col gap-2">
         <p className="text-muted-foreground text-sm">{parts[0]?.label}</p>
         <p className="font-medium whitespace-pre-wrap">
           <MarkedAnswer text={readings.parts[0]?.text ?? ""} feedback={feedback} />
@@ -87,9 +87,9 @@ function Comparison({
           </tr>
         </thead>
       )}
-      <tbody className="border-b">
+      <tbody className={cn("divide-y", rewrite && "border-t")}>
         {parts.map(({ id, label, original }, index) => (
-          <tr className="border-t align-top" key={id}>
+          <tr className="align-top" key={id}>
             <th
               scope="row"
               className="text-muted-foreground py-3 pe-2 text-start font-normal whitespace-pre-wrap"
@@ -128,11 +128,11 @@ export function ShortWritingActivity({
       ) : (
         <>
           <p className="whitespace-pre-wrap">{fields.situation}</p>
-          <div className="divide-y border-y empty:hidden">
+          <div className="flex flex-col gap-4 empty:hidden">
             {fields.parts.map(
               ({ id, label, original }, index) =>
                 (!preview || original) && (
-                  <label key={id} className="flex flex-col gap-2 py-3">
+                  <label key={id} className="flex flex-col gap-2">
                     <span className="text-muted-foreground text-sm">{label}</span>
                     {original && <span className="whitespace-pre-wrap">{original}</span>}
                     {!preview && (
