@@ -11,8 +11,8 @@ import {
   type GoalPlanItem,
   type GoalPlanSource,
   type GoalSkillNode,
-  loadPlanEntries,
 } from "../../_utils/goal-skill-graph";
+import { loadPlanEntries } from "../../_utils/plan-entries";
 import { loadWritingSkillIds } from "../../writing-skills";
 
 /** Excludes listening-only skills because a text test cannot justify skipping their lessons. */
