@@ -11,6 +11,7 @@ export type Card = {
   label: string;
   progress?: number;
   state?: string;
+  placed?: boolean;
   correct?: boolean;
   pick?: () => void;
   selected?: boolean;
@@ -19,10 +20,8 @@ export type Card = {
 function CardFace({ card }: { card: Card }) {
   const locale = useAppLocale();
   const t = useExtracted();
-  const { label, progress, state, correct } = card;
+  const { label, progress, state, placed, correct } = card;
   const Icon = correct ? CheckIcon : XIcon;
-
-  const placed = correct !== undefined || (card.pick && !state);
 
   const style = cn(
     "bg-muted flex min-h-10 w-full flex-col items-start justify-center gap-1 rounded-xl px-2 py-1.5 text-sm wrap-anywhere",

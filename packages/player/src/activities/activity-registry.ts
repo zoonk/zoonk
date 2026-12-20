@@ -45,6 +45,10 @@ export const activityRenderers: {
     template: "beforeAfter",
   }),
   board: defineActivityRenderer({
+    explain: {
+      load: () => import("./board/board-activity").then((module) => module.PlacementCorrections),
+      when: ({ content, isCorrect }) => !isCorrect && "mode" in content.fields,
+    },
     load: () => import("./board/board-activity").then((module) => module.BoardActivity),
     practice: () => import("./board/board-result").then((module) => module.practice),
     template: "board",
@@ -137,6 +141,10 @@ export const activityRenderers: {
     template: "guessReveal",
   }),
   markText: defineActivityRenderer({
+    explain: {
+      load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextResults),
+      when: () => true,
+    },
     load: () => import("./mark-text/mark-text-activity").then((module) => module.MarkTextActivity),
     practice: () => import("./mark-text/mark-text-practice").then((module) => module.practice),
     template: "markText",

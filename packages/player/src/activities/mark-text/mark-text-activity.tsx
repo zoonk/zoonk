@@ -10,26 +10,10 @@ import { type ActivityRendererProps } from "../activity-renderer";
 
 type Props = ActivityRendererProps<"markText">;
 
-export function MarkTextActivity({
-  answer,
-  content,
-  labelId,
-  onAnswerChange,
-  phase,
-  preview,
-}: Props) {
+export function MarkTextResults({ answer, content }: Pick<Props, "answer" | "content">) {
   const t = useExtracted();
-  const format = useFormatter();
-  const { fields } = content;
-  const { author, title, excerpt, passages } = fields;
-  const checked = phase === "checked";
-  const marked = answer?.kind === "selection" ? answer.ids : [];
-  const { readings, total, valid } = readMarks(fields, marked);
-
-  function toggle(id: string) {
-    const ids = total === 1 && !marked.includes(id) ? [id] : toggleMark(marked, id);
-    onAnswerChange(ids.length > 0 ? { ids, kind: "selection" } : null);
-  }
+  const { passages } = content.fields;
+  const { readings } = readMarks(content.fields, answer?.kind === "selection" ? answer.ids : []);
 
   function describe(id: string) {
     if (readings.found.includes(id)) {
@@ -98,6 +82,30 @@ export function MarkTextActivity({
     );
   }
 
+  return <div className="@container divide-y border-y">{results.map((item) => result(item))}</div>;
+}
+
+export function MarkTextActivity({
+  answer,
+  content,
+  labelId,
+  onAnswerChange,
+  phase,
+  preview,
+  showsDebrief,
+}: Props) {
+  const format = useFormatter();
+  const { fields } = content;
+  const { author, title, excerpt, passages } = fields;
+  const checked = phase === "checked";
+  const marked = answer?.kind === "selection" ? answer.ids : [];
+  const { total, valid } = readMarks(fields, marked);
+
+  function toggle(id: string) {
+    const ids = total === 1 && !marked.includes(id) ? [id] : toggleMark(marked, id);
+    onAnswerChange(ids.length > 0 ? { ids, kind: "selection" } : null);
+  }
+
   return (
     <div className="flex flex-col gap-3 wrap-anywhere">
       <ActivityCanvas className="bg-transparent p-0" labelId={labelId}>
@@ -122,7 +130,7 @@ export function MarkTextActivity({
           )}
         </blockquote>
       </ActivityCanvas>
-      {!preview && !checked && total > 1 && (
+      {!preview && !showsDebrief && total > 1 && (
         <output
           className={cn(
             "text-sm tabular-nums",
@@ -134,9 +142,7 @@ export function MarkTextActivity({
           {format.number(total)}
         </output>
       )}
-      {checked && (
-        <div className="@container divide-y border-y">{results.map((item) => result(item))}</div>
-      )}
+      {showsDebrief && <MarkTextResults answer={answer} content={content} />}
     </div>
   );
 }

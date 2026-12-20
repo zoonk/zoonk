@@ -25,14 +25,43 @@ const stages = ["waiting", "active", "done"] as const;
 type Stage = (typeof stages)[number];
 const pickedCard = z.number().nullable();
 
+export function PlacementCorrections({ answer, content }: Pick<Props, "answer" | "content">) {
+  const { fields } = content;
+
+  if (!("mode" in fields)) {
+    return null;
+  }
+
+  const pairs = answer?.kind === "assignment" ? answer.pairs : {};
+
+  return (
+    <div className="flex flex-col gap-3 wrap-anywhere">
+      {fields.cards.map(({ label, accepts, reason }, index) =>
+        accepts.some((key) => key === pairs[index]) ? null : (
+          <p className="border-t pt-3 text-sm" key={label}>
+            <strong>
+              {label}
+              {" → "}
+              {accepts.map((key) => fields.columns[key]).join(" / ")}
+            </strong>{" "}
+            {reason}
+          </p>
+        ),
+      )}
+    </div>
+  );
+}
+
 function PlacementBoard({
   fields,
+  content,
+  showsDebrief,
   answer,
   phase,
   preview,
   onAnswerChange,
   labelId,
-}: Omit<Props, "content" | "expected"> & { fields: Placement }) {
+}: Props & { fields: Placement }) {
   const [picked, pick] = usePracticeState("picked", pickedCard, null);
   const active = usePlayerInteractionState() === "active";
   const board = useRef<HTMLDivElement>(null);
@@ -69,6 +98,7 @@ function PlacementBoard({
       correct: checked && stage ? card?.accepts.includes(stage) : undefined,
       label: card?.label ?? "",
       pick: editable ? () => choose(index) : undefined,
+      placed: stage !== undefined,
       selected: index === picked,
       state: stage ? undefined : card?.state,
     };
@@ -97,19 +127,7 @@ function PlacementBoard({
           </div>
         )}
       </ActivityCanvas>
-      {checked &&
-        fields.cards.map(({ label, accepts, reason }, index) =>
-          accepts.some((key) => key === pairs[index]) ? null : (
-            <p className="border-t pt-3 text-sm" key={label}>
-              <strong>
-                {label}
-                {" → "}
-                {accepts.map((key) => fields.columns[key]).join(" / ")}
-              </strong>{" "}
-              {reason}
-            </p>
-          ),
-        )}
+      {showsDebrief && <PlacementCorrections content={content} answer={answer} />}
     </div>
   );
 }
@@ -191,21 +209,15 @@ function RunColumns({
   );
 }
 
-export function BoardActivity({
-  answer,
-  content,
-  labelId,
-  onAnswerChange,
-  phase,
-  preview = false,
-}: Props) {
+export function BoardActivity(props: Props) {
+  const { answer, content, labelId, onAnswerChange, phase, preview = false } = props;
   const t = useExtracted();
   const format = useFormatter();
   const active = usePlayerInteractionState() === "active";
   const { fields } = content;
 
   if ("mode" in fields) {
-    return <PlacementBoard {...{ answer, fields, labelId, onAnswerChange, phase, preview }} />;
+    return <PlacementBoard {...props} fields={fields} />;
   }
 
   const { low, high } = fields.limits;

@@ -59,7 +59,7 @@ struct ActivityStepView: View {
   }
 
   private var title: String {
-    if content.practice != nil, context.result != nil {
+    if content.practice != nil, showsDebrief {
       if answer?.kind == "revealed" {
         return String(
           localized: "Solution", table: "ActivitiesCode", comment: "Worked solution to a practice")
@@ -88,7 +88,7 @@ struct ActivityStepView: View {
         Chip(Text(badge.title), systemImage: badge.systemImage)
       }
 
-      if content.practice != nil, context.result != nil {
+      if content.practice != nil, showsDebrief {
         QuestionTitle(text: title, isMuted: false)
       } else {
         LessonQuestionText(text: title)
