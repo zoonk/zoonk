@@ -76,7 +76,6 @@
     <string name="activities_geometry_molecule_undo">Undo</string>
     <string name="activities_geometry_molecule_remove">Remove %1$s</string>
     <string name="activities_geometry_molecule_remove_selected">Remove the selected atom</string>
-    <string name="activities_geometry_molecule_start">Pick an element to start your molecule.</string>
     <string name="activities_geometry_molecule_over">%1$s has more bonds than it can make.</string>
     <plurals name="activities_geometry_molecule_open">
         <item quantity="one">%1$d atom has open bonds, shown as dots.</item>
@@ -118,8 +117,6 @@
     <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
     <string name="activities_geometry_line_axis_down">%1$s: down</string>
     <string name="activities_geometry_line_axis_same">%1$s: no change</string>
-    <string name="activities_geometry_line_hint_sideways">Drag a line left or right by its handle.</string>
-    <string name="activities_geometry_line_hint_up_down">Drag a line up or down by its handle.</string>
     <string name="activities_geometry_line_before">Before</string>
     <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">What happened</string>

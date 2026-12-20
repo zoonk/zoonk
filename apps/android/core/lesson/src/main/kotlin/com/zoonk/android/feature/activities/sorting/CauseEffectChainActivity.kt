@@ -72,7 +72,6 @@ import com.zoonk.android.feature.activities.linksAnswer
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.answerTone
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
@@ -118,7 +117,7 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
         )
     }
     var causeId by rememberSaveable { mutableStateOf<String?>(null) }
-    var notice by remember { mutableStateOf("") }
+    var refusal by remember { mutableStateOf("") }
     var announcement by remember { mutableStateOf("") }
     val centers = remember { mutableStateMapOf<String, Float>() }
     val resources = LocalResources.current
@@ -138,27 +137,26 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
         val cause = labelOf(fromId)
         val effect = labelOf(effectId)
         if (isGuided && link !in truth) {
-            notice = resources.getString(R.string.activities_sorting_not_straight, cause, effect)
-            announcement = notice
+            refusal = resources.getString(R.string.activities_sorting_not_straight, cause, effect)
+            announcement = refusal
             return
         }
         val removing = link in links && !isGuided
         update(if (isGuided && link in links) links else links.toggle(link))
-        notice =
+        announcement =
             resources.getString(if (removing) R.string.activities_sorting_removed else R.string.activities_sorting_linked, cause, effect)
-        announcement = notice
     }
 
     fun press(id: String) {
+        refusal = ""
         val cause = causeId
         if (cause == null) {
             causeId = id
-            notice = ""
-            announcement = resources.getString(R.string.activities_sorting_cause_picked, labelOf(id))
+            announcement = ""
             return
         }
         causeId = null
-        if (cause == id) notice = "" else linkTo(id, cause)
+        if (cause == id) announcement = "" else linkTo(id, cause)
     }
 
     val results =
@@ -170,28 +168,13 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
 
     Box {
         ActivityCanvas {
-            if (!isLessonChain) {
-                Row(Modifier.padding(start = ARC_GUTTER.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    // What a press did is said where the hint was, and its room is held at a check.
-                    Text(
-                        causeId?.let { stringResource(R.string.activities_sorting_now_pick, labelOf(it)) }
-                            ?: notice.ifEmpty { stringResource(R.string.activities_sorting_pick_cause) },
-                        Modifier
-                            .weight(1f)
-                            .alignByBaseline()
-                            .then(if (locked) Modifier.reservesRoom() else Modifier),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    if (!isGuided) {
-                        Text(
-                            pluralStringResource(R.plurals.activities_sorting_links_count, truth.size, links.size, truth.size),
-                            Modifier.alignByBaseline(),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                        )
-                    }
-                }
+            if (!isLessonChain && !isGuided) {
+                Text(
+                    pluralStringResource(R.plurals.activities_sorting_links_count, truth.size, links.size, truth.size),
+                    Modifier.align(Alignment.End),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium.withTabularFigures(),
+                )
             }
 
             val listLabel = stringResource(R.string.activities_sorting_causes_and_effects)
@@ -214,7 +197,8 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
                         onCancel = {
                             (causeId != null).also {
                                 causeId = null
-                                notice = ""
+                                announcement = ""
+                                refusal = ""
                             }
                         },
                         modifier = Modifier.onGloballyPositioned { centers[node.id] = it.positionInParent().y + it.size.height / 2f },
@@ -236,10 +220,25 @@ private fun CauseEffectChainActivity(props: ActivityProps) {
                         !locked && !isGuided -> RemoveRoom.Can
                         else -> RemoveRoom.None
                     },
-                onRemove = { update(links.toggle(it)) },
+                onRemove = { linkTo(it.to, it.from) },
+            )
+            if (refusal.isNotEmpty()) {
+                Text(
+                    refusal,
+                    Modifier.padding(start = ARC_GUTTER.dp).clearAndSetSemantics {},
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        if (!locked) {
+            ActivityAnnouncement(
+                announcement.ifEmpty {
+                    causeId?.let { stringResource(R.string.activities_sorting_cause_picked, labelOf(it)) }
+                        ?: stringResource(R.string.activities_sorting_pick_cause)
+                },
             )
         }
-        ActivityAnnouncement(if (locked) "" else announcement)
     }
 }
 

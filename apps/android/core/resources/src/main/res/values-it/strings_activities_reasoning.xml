@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "749dbbf6c743a7f7a57196008c530b64b050d7200f1e25a1beec0e177d7ef753",
   "activities_reasoning_claim": "d3f3bc352e5d4c7107f5526c145e61de9f39ec94ca26cf61ab75d9abdbb5435b",
   "activities_reasoning_evidence": "9c33478889da6f99ecfa612932327cd4bf89a56248ee961ead68b2aed4342c68",
   "activities_reasoning_evidence_chosen": "62e95732efc60c1a9f3dead1b28fc5f84d4373d030d893ea24f52c21b046b4eb",
   "activities_reasoning_evidence_hint": "ff2dbc8fed030a9d67e899353ad43903efb6125bfbea4a9c71701adcfe5f22a7",
-  "activities_reasoning_grid_all_filled": "97f8bbbfbebded1e8159f1cd3657a4fac8977974fb0d2fe02ef06fb59d0dffac",
   "activities_reasoning_grid_counted": "bddf361984e5711e3df9a9d0c06788aac197c49a3cc0dce8a47414e5df3959d5",
   "activities_reasoning_grid_filled": "cf2a0b2cd5d23ac729308548460675f864bf5f5ee1aa5e66121c4eb612a35290",
   "activities_reasoning_grid_products": "bbfe03f684098c069c239a1d8b06a46e658b61d61f6b7124a7d66425b18ada03",
@@ -108,7 +106,6 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d su %5$d · %3$s: %4$d su %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Tutte le caselle sono piene. Scegline una per modificarla.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">Quale genotipo va nella casella %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -214,7 +211,6 @@
     <string name="activities_reasoning_use_as_evidence">usare come prova</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">usare come ragionamento</string>
-    <string name="activities_reasoning_argument_ready">La tua argomentazione è pronta. Controllala o togli una parte per modificarla.</string>
     <string name="activities_reasoning_strong">Convincente</string>
     <string name="activities_reasoning_weak">Debole</string>
     <string name="activities_reasoning_stronger_evidence">Prova più convincente</string>

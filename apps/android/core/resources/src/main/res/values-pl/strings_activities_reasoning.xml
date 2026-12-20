@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "88bff6c2e68a03035c8730f0878324faf623668f3ef7d692ea59134439335310",
   "activities_reasoning_claim": "8232ef6f7e6b16701bae5c150dc2b103339b541409d6f00599a3a170eb3cdb55",
   "activities_reasoning_evidence": "c974972fa4de9aff669ef0377c182e7d8177f1edc4a091bf0943d12ccdfbb843",
   "activities_reasoning_evidence_chosen": "d7f402394a318d6ab1c25abd6542db6d9ef1e4d868e440bc29dcaea5f4af63c7",
   "activities_reasoning_evidence_hint": "66ea8dfc232189bf052e41de129d30049378efea2ab421532f6676a836e59b00",
-  "activities_reasoning_grid_all_filled": "1644d8f27121caf534b127cc744128aa96dad21648aa51294017ac57fd2d66b1",
   "activities_reasoning_grid_counted": "9af623e15be44448556b8e41cd34cc3ffc13e0ae492b86f8aeaf4b6d126b1ede",
   "activities_reasoning_grid_filled": "09741367d49b449717a16c4617682c69d2269b09a92403cd2db5170fcba32892",
   "activities_reasoning_grid_products": "c148a17ee4c617bc23af8e142bbfbacb9fed56301385290137f21b29f8006aef",
@@ -110,7 +108,6 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d z %5$d · %3$s: %4$d z %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Każde pole jest wypełnione. Wybierz jedno, aby je zmienić.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">Który genotyp pasuje do pola %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -217,7 +214,6 @@
     <string name="activities_reasoning_use_as_evidence">Użyj jako dowodu</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">Użyj jako uzasadnienia</string>
-    <string name="activities_reasoning_argument_ready">Twój argument jest gotowy. Sprawdź go lub usuń jedną z części, żeby ją zmienić.</string>
     <string name="activities_reasoning_strong">Mocne</string>
     <string name="activities_reasoning_weak">Słabe</string>
     <string name="activities_reasoning_stronger_evidence">Mocniejszy dowód</string>
