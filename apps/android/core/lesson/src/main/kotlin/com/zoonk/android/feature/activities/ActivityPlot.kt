@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -33,6 +34,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.zoonk.android.feature.activities.geometry.LabelSegment
+import com.zoonk.android.feature.activities.geometry.touches
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.TICK_LABEL_GAP
 import com.zoonk.android.ui.components.fittingTicks
@@ -133,19 +136,7 @@ class Plot internal constructor(
         drawRect(color, Offset(left, top), Size(right - left, bottom - top))
     }
 
-    /** Text beside a point, centered on it vertically, on the side toward the plot's middle. */
-    fun sideLabel(
-        text: String,
-        x: Double,
-        y: Double,
-        color: Color,
-        gap: Dp = 8.dp,
-    ) = with(scope) {
-        val measured = measurer.measure(text, style.copy(color = color, fontWeight = FontWeight.SemiBold))
-        val point = at(x, y)
-        val left = if (point.x > size.width / 2) point.x - gap.toPx() - measured.size.width else point.x + gap.toPx()
-        drawText(measured, topLeft = Offset(left, point.y - measured.size.height / 2))
-    }
+    private var previousLabel: Rect? = null
 
     /** Text centered on a point, or ending at it when [end], lifted by [lift] and kept inside the plot; a [halo] keeps it clear of the lines under it. */
     fun label(
@@ -156,16 +147,35 @@ class Plot internal constructor(
         lift: Dp = 12.dp,
         end: Boolean = false,
         halo: Color? = null,
+        avoid: List<List<Pair<Double, Double>>> = emptyList(),
     ) = with(scope) {
         val measured = measurer.measure(text, style.copy(color = color, fontWeight = FontWeight.SemiBold))
         val point = at(x, y)
-        val left = if (end) point.x - measured.size.width else point.x - measured.size.width / 2
-        val top = point.y - max(lift.toPx(), measured.size.height / 2 + MARK_GAP.toPx()) - measured.size.height / 2
-        val topLeft =
-            Offset(
-                left.coerceIn(0f, max(0f, size.width - measured.size.width)),
-                top.coerceIn(0f, max(0f, size.height - measured.size.height)),
-            )
+        val width = measured.size.width.toFloat()
+        val height = measured.size.height.toFloat()
+        val start = if (end) point.x - width else point.x - width / 2
+        val bounds = if (avoid.isEmpty()) 0f to size.width else this@Plot.x.range
+        var left = start.coerceIn(bounds.first, max(bounds.first, bounds.second - width))
+        val gap = if (avoid.isEmpty()) MARK_GAP.toPx() else CURVE_GAP.toPx()
+        var top = point.y - max(lift.toPx(), height / 2 + gap) - height / 2
+        if (avoid.isNotEmpty()) {
+            val segments =
+                avoid.flatMap { curve ->
+                    curve.map { (px, py) -> at(px, py) }.zipWithNext(::LabelSegment)
+                }
+            val previous = previousLabel?.inflate(4.dp.toPx())
+            while (top > 0 && height > 0) {
+                val box = Rect(left, top, left + width, top + height)
+                if (previous?.overlaps(box) != true && segments.none { box.touches(it, gap) }) break
+                top -= height / 2
+            }
+            top = max(0f, top)
+            if (previous != null && previous.overlaps(Rect(left, top, left + width, top + height))) {
+                left = if (previous.center.x < (bounds.first + bounds.second) / 2) previous.right else previous.left - width
+            }
+            previousLabel = Rect(left, top, left + width, top + height)
+        }
+        val topLeft = Offset(left, top.coerceIn(0f, max(0f, size.height - height)))
         halo?.let { drawText(measured, color = it, topLeft = topLeft, drawStyle = Stroke(HALO_WIDTH.toPx(), join = StrokeJoin.Round)) }
         drawText(measured, topLeft = topLeft, drawStyle = Fill)
     }
@@ -282,6 +292,7 @@ internal val PLOT_RIGHT = 12.dp
 private val TOP = 12.dp
 private val TITLE_GAP = 4.dp
 private val MARK_GAP = 8.dp
+private val CURVE_GAP = 11.dp
 private val MIN_BOTTOM = 24.dp
 private val LABEL_GAP = 12.dp
 private val DASH = 3.dp

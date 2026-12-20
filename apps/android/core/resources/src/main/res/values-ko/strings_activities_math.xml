@@ -41,7 +41,6 @@
   "activities_math_formula_at_start": "937250b2e6cf856c0bf9667a6193e8c5c6043897ef9495f50346a2178c5daf16",
   "activities_math_formula_before": "510a6fcfec62a9c1f64f8ac07a2f14a4666d74d435b3edeeb2dea4af6fa6ff2d",
   "activities_math_formula_before_curve": "9566386d8548d0fa0ff0eb708cdef97ef128e4f5db3f3d5cd386e564c3d6deb3",
-  "activities_math_formula_compared": "3be8c6de644dd787e908779de54076939cd414789d55a0893fd7d6349da82b27",
   "activities_math_formula_comparison": "9618fe88750d38697c8195e82257950ebf605af96af00cfe7af12febcc95ffc2",
   "activities_math_formula_description": "287b94f12606a1c9349da77d512bc23a9550a320db0d42af2a47ed0c5763b986",
   "activities_math_formula_from_start": "21f5cce2c245400c0255d9526d5d58dd6f6f94b3f0a9590e3af92817aa8600ab",
@@ -87,7 +86,6 @@
     <string name="activities_math_number_line_description">%1$s 수직선으로, 범위는 %2$s부터 %3$s까지예요. 시작점은 %4$s이고, 답을 나타내는 점은 %5$s에 있어요.</string>
     <string name="activities_math_number_line_explore_description">%1$s의 수직선은 %2$s부터 %3$s까지예요. %4$s에서 시작해요.</string>
     <string name="activities_math_number_line_jumps">%1$s만큼 차례로 이동해 %2$s에 도착해요.</string>
-    <string name="activities_math_formula_compared">%1$s(%2$s일 때): %3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">변경 전 %1$s</string>

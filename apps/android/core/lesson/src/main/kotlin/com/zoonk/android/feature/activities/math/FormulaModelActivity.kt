@@ -60,7 +60,6 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.ui.components.niceTicks
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
@@ -216,21 +215,13 @@ private fun FormulaModelBoard(
                 ModelShapes(shapes.items, sliders + events)
                 null
             } else {
-                // At the compared input this line would repeat the readout, so it keeps its room and says nothing.
-                compared?.let { (x, y) ->
-                    Text(
-                        stringResource(R.string.activities_math_formula_compared, charted.label, x, y),
-                        if (view.compared.first == view.x) Modifier.reservesRoom() else Modifier.clearAndSetSemantics {},
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium.withTabularFigures(),
-                    )
-                }
                 val ticks = niceTicks(view.yDomain, Y_TICKS)
                 val short = ticks.any { formatAmount(it, locale, charted.unit).length > 8 }
                 val formatY = { tick: Double -> formatAmount(tick, locale, charted.unit, compact = short) }
                 val inset = plotStart(ticks.map(formatY))
                 FormulaChart(
                     practice = controlled,
+                    compared = compared?.second,
                     ticks = ticks,
                     formatY = formatY,
                     axis = axis,
@@ -538,6 +529,7 @@ private data class AnswerPoint(
 @Composable
 private fun FormulaChart(
     practice: Boolean,
+    compared: String?,
     ticks: List<Double>,
     formatY: (Double) -> String,
     axis: ModelVariable,
@@ -550,6 +542,8 @@ private fun FormulaChart(
     val accent = MaterialTheme.zoonk.vizAccent
     val soft = MaterialTheme.zoonk.vizAccentSoft
     val highlight = MaterialTheme.zoonk.vizHighlight
+    val deltaText = MaterialTheme.zoonk.vizHighlightText
+    val comparedText = MaterialTheme.zoonk.vizAccentText
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val ring = MaterialTheme.colorScheme.surface
     val right = MaterialTheme.colorScheme.tertiary
@@ -572,10 +566,11 @@ private fun FormulaChart(
         if (view.yDomain.start >= 0) area(view.current, soft)
         view.baselineCurve?.let { line(it, muted, width = 2.dp, dash = BASELINE_DASH) }
         line(view.current, accent)
+        val curves = listOfNotNull(view.current, view.baselineCurve)
         if (before != null && now != null && delta != null && abs(at(view.x, before).y - at(view.x, now).y) >= minDelta) {
             line(listOf(view.x to before, view.x to now), highlight, width = 1.5.dp, dash = 3.dp)
             // Once checked, the right answer's label takes the change label's place; the readouts still say it.
-            if (expected == null) sideLabel(delta, view.x, (before + now) / 2, highlight)
+            if (expected == null) label(delta, view.x, maxOf(before, now), deltaText, halo = ring, avoid = curves)
         }
         before?.let { dot(view.x, it, ring, muted, radius = MARK_INNER) }
         view.compared?.let { (x, y) -> dot(x, y, soft, accent, radius = MARK_INNER) }
@@ -585,7 +580,12 @@ private fun FormulaChart(
         }
         expected?.let { (x, y, label) ->
             dot(x, y, right, ring, radius = EXPECTED_INNER)
-            label(label, x, y, right, lift = EXPECTED_LIFT, halo = ring)
+            label(label, x, y, right, halo = ring, avoid = curves)
+        }
+        view.compared?.let { (x, y) ->
+            if (compared != null && x != view.x && x != expected?.x) {
+                label(compared, x, y, comparedText, halo = ring, avoid = curves)
+            }
         }
     }
 }
@@ -661,7 +661,6 @@ private val BASELINE_DASH = 5.dp
 private val MIN_DELTA = 12.dp
 private val MARK_INNER = 3.25.dp
 private val EXPECTED_INNER = 5.75.dp
-private val EXPECTED_LIFT = 20.dp
 private val CURRENT_INNER = 4.75.dp
 
 /** A model's output as its readouts write it: the asked output at its answer's rounding [places], every other output as numbers are. */

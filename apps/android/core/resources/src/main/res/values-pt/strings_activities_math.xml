@@ -41,7 +41,6 @@
   "activities_math_formula_at_start": "1410135404dc34a3b85b6bcbc2d2c11d0f83ca83a16d687eb4aa433ae1d46aa2",
   "activities_math_formula_before": "5608a5609761efcc64d249748f18a04c4eff744c25534cafea6a31bf2bfe9c1c",
   "activities_math_formula_before_curve": "e2b5c40b3622190053e24552ede329f9ae401cac750c32ee0939b45ccacd5306",
-  "activities_math_formula_compared": "e442d114713c4d7bb45b49b80869e0adefa1d994a3efc0b7954b05b83ed2de7b",
   "activities_math_formula_comparison": "938a52b19cbc1d552e93e77ef2b23dd45dae8da6642b4bf01db96702b2bf449d",
   "activities_math_formula_description": "6b155281eb8adb1e9042822393845f42907713ca4fa7c5b4fba01056757c4ff4",
   "activities_math_formula_from_start": "ba89bc94e9c0d29e2cfd2ed9daf510a58b6ab985f51102baea60b8fa995c5d4a",
@@ -87,7 +86,6 @@
     <string name="activities_math_number_line_description">Uma reta numérica para %1$s, de %2$s a %3$s. Ela começa em %4$s, e seu ponto está em %5$s.</string>
     <string name="activities_math_number_line_explore_description">Uma reta numérica para %1$s, de %2$s a %3$s. Ela começa em %4$s.</string>
     <string name="activities_math_number_line_jumps">Os saltos são %1$s e chegam a %2$s.</string>
-    <string name="activities_math_formula_compared">%1$s em %2$s: %3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">%1$s antes</string>

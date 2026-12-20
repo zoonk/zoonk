@@ -204,7 +204,7 @@ private fun besideEnd(
     return Rect(Offset(left, top), label.size)
 }
 
-private fun Rect.touches(
+internal fun Rect.touches(
     segment: LabelSegment,
     clearance: Float,
 ): Boolean {
