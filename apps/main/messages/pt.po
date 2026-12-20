@@ -2071,7 +2071,7 @@ msgstr "Digite um objetivo. Receba seu <em>plano de estudos.</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.xAYTLM"
 msgid "Practice <em>speaking out loud</em>"
-msgstr "Pratique <em>falar em voz alta</em>"
+msgstr "Treine a conversação <em>em voz alta</em>"
 
 #. Store screenshot headline. Two short lines, ending with the highlighted phrase.
 #: src/app/[lang]/demo/store/page.tsx

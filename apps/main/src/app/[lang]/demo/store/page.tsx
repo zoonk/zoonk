@@ -99,7 +99,7 @@ export default async function Store() {
                 <Stem />
               </>
             )}
-            <Plate alt="" eager={id === "plan"} name={plate} />
+            <Plate alt="" name={plate} />
             {id === "map" && (
               <>
                 <Stem center />
