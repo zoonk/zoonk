@@ -168,10 +168,9 @@ function buildStages<Item extends ChapterLesson>({
   const first = items.find((item) => item.key === openingKey);
   const rest = first ? items.filter((item) => item !== first) : items;
 
-  const opening = [
-    ...(first ? [{ key: chapterKey(first), round: first.round }] : []),
-    ...listOpeningChapters({ items, kept: fixed, saved }),
-  ];
+  const opening = first
+    ? [{ key: chapterKey(first), round: first.round }]
+    : listOpeningChapters({ items, kept: fixed, saved });
 
   const ordered = [
     ...(first ? [first] : []),

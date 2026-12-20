@@ -115,6 +115,47 @@ function plan(
   };
 }
 
+/** Saves each build and builds again from it, the way the daily refresh does. */
+function refreshes(input: BuildPathInput, times = 2): string[][] {
+  const saved = { items: input.items };
+
+  return Array.from({ length: times }, () => {
+    const { items } = buildPath({ ...input, items: saved.items });
+
+    saved.items = items.map((item, position) => ({
+      ...item,
+      id: item.id ?? item.key,
+      position,
+      titleSnapshot: item.title,
+    }));
+
+    return items.flatMap((item) =>
+      item.kind === "lesson" && item.lessonId ? [item.lessonId] : [],
+    );
+  });
+}
+
+/** Saves a build with each row's key as its id, so a test can name a row it starts. */
+function key(input: BuildPathInput): ExistingPlanItem[] {
+  return buildPath(input).items.map((item, position) => ({
+    ...item,
+    id: item.key,
+    position,
+    titleSnapshot: item.title,
+  }));
+}
+
+/** The plan's graph in the order given, one lesson per skill. */
+function inOrder(input: BuildPathInput, skillIds: string[]): BuildPathInput["graph"] {
+  const [skill] = input.graph.skills;
+
+  return {
+    skills: skillIds.flatMap((id) =>
+      skill ? [{ ...skill, lessons: 1, name: id, skillId: id }] : [],
+    ),
+  };
+}
+
 describe("the first lesson a goal opens on", () => {
   it("stays first once the graph gains a skill ahead of it, and the plan covers the same lessons", () => {
     expect(listLessons(shortExam({ withoutFirst: true }))[0]).toBe(WRITTEN);
@@ -259,6 +300,84 @@ describe("the first lesson a goal opens on", () => {
       const input = { ...first, graph, items, startedItemIds: new Set([started]) };
 
       expect(findNextLesson(input)).toBe("S1-0");
+    });
+  });
+
+  describe("through refreshes", () => {
+    it("stays first when a lesson ahead of it was credited from another goal", () => {
+      const prerequisites = new Map([["B", ["A"]]]);
+      const before = plan({ A0: "A", A1: "A", B0: "B" }, { prerequisites });
+
+      const items = key(before).map((item) =>
+        item.lessonId === "A0" ? { ...item, status: "done" as const } : item,
+      );
+
+      const input = {
+        ...before,
+        items,
+        startLessonId: "B0",
+        startedItemIds: new Set(["lesson:B0"]),
+      };
+
+      for (const order of refreshes(input)) {
+        expect(order.find((id) => id !== "A0")).toBe("B0");
+      }
+    });
+
+    it("settles in one refresh when its started lesson was buried", () => {
+      const before = plan(
+        { A0: "A", B0: "B", C0: "C", D0: "D", E0: "E" },
+        { prerequisites: new Map([["B", ["A"]]]) },
+      );
+
+      const input = {
+        ...before,
+        graph: inOrder(before, ["C", "D", "E", "A", "B"]),
+        items: key({ ...before, startLessonId: null }),
+        startLessonId: "B0",
+        startedItemIds: new Set(["lesson:B0"]),
+      };
+
+      const [first, second] = refreshes(input);
+
+      expect(first?.[0]).toBe("B0");
+      expect(second).toStrictEqual(first);
+    });
+
+    it("keeps untouched lessons behind a topic they now build on", () => {
+      const items = key(plan({ A0: "A", B0: "B", C0: "C", D0: "D", E0: "E" }));
+
+      const added = plan(
+        { A0: "A", B0: "B", C0: "C", D0: "D", E0: "E", X0: "X" },
+        { items, prerequisites: new Map([["A", ["X"]]]), startedItemIds: new Set(["lesson:D0"]) },
+      );
+
+      const input = { ...added, graph: inOrder(added, ["X", "A", "B", "C", "D", "E"]) };
+
+      const [first, second] = refreshes(input);
+
+      expect(first?.indexOf("X0")).toBeLessThan(first?.indexOf("A0") ?? -1);
+      expect(second).toStrictEqual(first);
+    });
+
+    it("holds still when a started lesson shares its title", () => {
+      const before = plan({ A0: "A", B0: "B" });
+      const lessons = before.lessons.map((lesson) => ({ ...lesson, title: "Same" }));
+      const items = key({ ...before, lessons, startLessonId: null });
+
+      const input = {
+        ...before,
+        items,
+        lessons,
+        startLessonId: "B0",
+        startedItemIds: new Set(["lesson:A0"]),
+      };
+
+      const [first, ...rest] = refreshes(input, 4);
+
+      for (const order of rest) {
+        expect(order).toStrictEqual(first);
+      }
     });
   });
 });

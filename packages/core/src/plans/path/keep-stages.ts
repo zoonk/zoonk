@@ -245,7 +245,7 @@ export function keepStages<Item extends ChapterLesson>({
 }) {
   const places = savedPlaces({ fixed, items, most, saved });
   leadStage({ opening, places });
-  const kept = new Set(places.keys());
+  const kept = new Set([...places].flatMap(([key, place]) => (place.stage === null ? [] : [key])));
 
   const started = new Set(
     saved.flatMap((stop) =>

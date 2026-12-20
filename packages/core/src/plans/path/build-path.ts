@@ -189,14 +189,10 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   const isStarted = (item: PathItem) =>
     item.id !== null && Boolean(input.startedItemIds?.has(item.id));
 
-  const opening = saved.findIndex((item) => item.lessonId === input.startLessonId);
-
-  // The lesson written for the learner leads until they skip it or take one the plan put ahead of it.
-  const leads =
-    saved[opening]?.status !== "skipped" &&
-    !saved
-      .slice(0, Math.max(opening, 0))
-      .some((item) => item.kind === "lesson" && (item.status !== "todo" || isStarted(item)));
+  // The lesson written for the learner leads until they skip it.
+  const leads = !saved.some(
+    (item) => item.lessonId === input.startLessonId && item.status === "skipped",
+  );
 
   const startLessonId = leads ? input.startLessonId : null;
   const additions = saved.filter((item) => item.lessonId && included.has(item.lessonId));
