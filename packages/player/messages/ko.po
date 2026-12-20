@@ -1257,11 +1257,6 @@ msgctxt "rnVZYF"
 msgid "{value} before"
 msgstr "변경 전 {value}"
 
-#: src/activities/formula-model/formula-model-view.ts
-msgctxt "SyTAdx"
-msgid "{change} from the start"
-msgstr "처음보다 {change}"
-
 #: src/activities/geometry-board/board-corner.tsx
 msgctxt "TNTtw-"
 msgid "movable corner"
@@ -1498,21 +1493,6 @@ msgstr "각 번호가 가리키는 것"
 msgctxt "jG0-gv"
 msgid "Put {name} on spot {number}"
 msgstr "{name}을(를) {number}번 자리에 놓기"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "J7KJCP"
-msgid "Every spot has a name. Pick a spot to change it."
-msgstr "모든 자리에 이름이 있어요. 바꾸려면 자리를 고르세요."
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "uuB8t6"
-msgid "Pick a name for spot {number}, or drag it onto any spot."
-msgstr "{number}번 자리에 넣을 이름을 고르거나 원하는 자리로 끌어다 놓으세요."
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "mRm4Dc"
-msgid "{count, plural, one {# name doesn’t belong on the diagram.} other {# names don’t belong on the diagram.}}"
-msgstr "{count, plural, other {도표에 들어갈 곳이 없는 이름이 #개 있어요.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "bBwSdi"

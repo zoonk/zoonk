@@ -1257,11 +1257,6 @@ msgctxt "rnVZYF"
 msgid "{value} before"
 msgstr "Önceki değer: {value}"
 
-#: src/activities/formula-model/formula-model-view.ts
-msgctxt "SyTAdx"
-msgid "{change} from the start"
-msgstr "Başlangıca göre {change}"
-
 #: src/activities/geometry-board/board-corner.tsx
 msgctxt "TNTtw-"
 msgid "movable corner"
@@ -1498,21 +1493,6 @@ msgstr "Numaraların gösterdikleri"
 msgctxt "jG0-gv"
 msgid "Put {name} on spot {number}"
 msgstr "{name} adını {number} numaralı noktaya yerleştir"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "J7KJCP"
-msgid "Every spot has a name. Pick a spot to change it."
-msgstr "Her noktaya bir ad verildi. Değiştirmek için bir nokta seç."
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "uuB8t6"
-msgid "Pick a name for spot {number}, or drag it onto any spot."
-msgstr "{number} numaralı nokta için bir ad seç veya bir adı istediğin noktaya sürükle."
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "mRm4Dc"
-msgid "{count, plural, one {# name doesn’t belong on the diagram.} other {# names don’t belong on the diagram.}}"
-msgstr "{count, plural, one {# isim şemaya uymuyor.} other {# isim şemaya uymuyor.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "bBwSdi"
