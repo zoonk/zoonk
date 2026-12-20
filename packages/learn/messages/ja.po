@@ -3228,7 +3228,9 @@ msgctxt "_b0lor"
 msgid "A ready course in the catalog"
 msgstr "カタログに用意されたコース"
 
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/conversation/tutor-feature-offers.tsx
+#: src/onboarding/entry/goal-attachments.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
@@ -10283,16 +10285,10 @@ msgctxt "I5Nteo"
 msgid "Pick your date"
 msgstr "受験日を選ぶ"
 
-#. Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date.
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "KuZTTr"
-msgid "Know the date? Set it here."
-msgstr "日付がわかりますか？ここで設定できます。"
-
-#: src/onboarding/understood/understood-date-row.ts
-msgctxt "Fm2nbj"
-msgid "{document, select, notice {The official date comes out in the exam’s notice. Know it already? Set it here.} other {The official date comes out on the exam’s official calendar. Know it already? Set it here.}}"
-msgstr "{document, select, notice {正式な試験日は要項で発表されます。すでにわかっている場合は、ここで設定できます。} other {正式な試験日は公式の日程表で発表されます。すでにわかっている場合は、ここで設定できます。}}"
+msgctxt "JNPCNc"
+msgid "{document, select, notice {The official date comes out in the exam’s notice.} other {The official date comes out on the exam’s official calendar.}}"
+msgstr "{document, select, notice {試験の要項で正式な日程が発表されます。} other {試験の公式カレンダーで正式な日程が発表されます。}}"
 
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "97y0NN"
@@ -10373,11 +10369,6 @@ msgstr "このように理解しました"
 msgctxt "YC2aql"
 msgid "What you wrote"
 msgstr "入力した内容"
-
-#: src/onboarding/understood/understood-words.tsx
-msgctxt "Xd1Num"
-msgid "We’ll read it again. To fix one detail, use its pencil below."
-msgstr "もう一度読み取ります。一部だけ直す場合は、下の各項目にある鉛筆アイコンを使ってください。"
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "Q47TXB"
@@ -12732,6 +12723,13 @@ msgctxt "goalSwitcher.zbkRbA"
 msgid "Ready to start"
 msgstr "すぐに始められます"
 
+#: src/shell/goal-slots.tsx
+#: src/shell/goal-switcher.tsx
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.OXDyuT"
+msgid "Your goals"
+msgstr "目標"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12747,12 +12745,6 @@ msgstr "一時停止中"
 msgctxt "goalSwitcher.Q25Oon"
 msgid "New goal"
 msgstr "新しい目標"
-
-#: src/shell/goal-switcher.tsx
-#: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.OXDyuT"
-msgid "Your goals"
-msgstr "目標"
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx

@@ -1,0 +1,109 @@
+"use client";
+
+import { cn } from "@zoonk/ui/lib/utils";
+import { PlusIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { createContext, use } from "react";
+import { GoalCountryName, GoalMark } from "./goal-mark";
+
+export type SlotGoal = {
+  displayName: string;
+  id: string;
+  languageFlag: string | null;
+  targetLanguage: string | null;
+  targetRegion: string | null;
+};
+
+const SLOT_CLASS = "bg-muted grid size-14 place-items-center rounded-2xl";
+const SLOT_MARK_CLASS = "h-auto w-6 bg-transparent text-lg ring-0";
+
+/** The goals that fill the learner's slots, for a gate deep in a flow; null until they're read. */
+const HeldGoalsContext = createContext<SlotGoal[] | null>(null);
+
+export const HeldGoalsProvider = HeldGoalsContext.Provider;
+
+export function useHeldGoals(): SlotGoal[] | null {
+  return use(HeldGoalsContext);
+}
+
+function GoalSlot({
+  children,
+  dashed = false,
+  label,
+}: {
+  children: React.ReactNode;
+  dashed?: boolean;
+  label: React.ReactNode;
+}) {
+  return (
+    <li className="flex min-w-0 flex-col items-center gap-2">
+      <span
+        className={cn(
+          SLOT_CLASS,
+          dashed && "border-muted-foreground/50 border-2 border-dashed bg-transparent",
+        )}
+      >
+        {children}
+      </span>
+      <span
+        className={cn(
+          "max-w-full truncate text-sm",
+          dashed ? "font-medium" : "text-muted-foreground",
+        )}
+      >
+        {label}
+      </span>
+    </li>
+  );
+}
+
+/**
+ * The learner's goals fill every slot they study at once, and what they tried to start is the dashed
+ * one that doesn't fit: `waiting.name` gives it its letter, a new goal with no name yet a plus.
+ */
+export function GoalSlots({
+  goals,
+  waiting,
+}: {
+  /** Null until they're read: the row keeps a tile's, its gap's and a line's room meanwhile. */
+  goals: SlotGoal[] | null;
+  waiting: { label: string; name?: string };
+}) {
+  const t = useExtracted("goalSwitcher");
+
+  if (!goals) {
+    return <div className="min-h-21" />;
+  }
+
+  return (
+    <ul
+      aria-label={t("Your goals")}
+      className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3"
+    >
+      {goals.map((goal) => (
+        <GoalSlot
+          key={goal.id}
+          label={
+            <>
+              {goal.displayName}
+              <GoalCountryName goal={goal} />
+            </>
+          }
+        >
+          <GoalMark className={SLOT_MARK_CLASS} goal={goal} />
+        </GoalSlot>
+      ))}
+
+      <GoalSlot dashed label={waiting.label}>
+        {waiting.name ? (
+          <GoalMark
+            className={SLOT_MARK_CLASS}
+            goal={{ displayName: waiting.name, languageFlag: null }}
+          />
+        ) : (
+          <PlusIcon aria-hidden="true" className="text-muted-foreground size-6" />
+        )}
+      </GoalSlot>
+    </ul>
+  );
+}
