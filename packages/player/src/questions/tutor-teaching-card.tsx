@@ -68,7 +68,7 @@ export function TutorTeachingCard({
 
   question: LessonQuestionResource;
 }) {
-  const titleId = useId();
+  const cardId = useId();
   const cardRef = useRef<HTMLElement>(null);
   const t = useExtracted();
   const formName = useFormName();
@@ -80,23 +80,18 @@ export function TutorTeachingCard({
 
   return (
     <section
-      aria-labelledby={titleId}
+      aria-label={formName(change.form)}
       className={CARD_CLASS}
       data-status={change.status}
+      id={cardId}
       ref={cardRef}
       tabIndex={-1}
     >
-      <h3 className="text-sm leading-snug font-semibold" id={titleId}>
-        {formName(change.form)}
-      </h3>
-
       {figure &&
         (figure.status === "failed" ? (
-          <StatusRegion className="text-muted-foreground text-sm">
-            {t("I couldn’t draw this example.")}
-          </StatusRegion>
+          <StatusRegion className="sr-only">{t("I couldn’t draw this example.")}</StatusRegion>
         ) : (
-          <FigureFrame figure={figure} labelId={titleId} />
+          <FigureFrame figure={figure} labelId={cardId} />
         ))}
 
       <TeachingDecision

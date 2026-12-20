@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.LessonDrawing
@@ -98,11 +98,19 @@ internal fun TeachingCard(
             TeachingChange.Form.CODE -> R.string.richtext_code
             else -> null
         }
-    Column(Modifier.widthIn(max = TUTOR_CARD_MAX_WIDTH).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (title != null) {
-            Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-        }
-        if (figure != null) FigureFrame(figure, drawing)
+    val label = title?.let { stringResource(it) }
+    val failure = if (figure?.status == TutorFigure.Status.FAILED) stringResource(R.string.tutor_drawing_failed) else null
+    Column(
+        Modifier
+            .widthIn(max = TUTOR_CARD_MAX_WIDTH)
+            .fillMaxWidth()
+            .semantics {
+                if (label != null) contentDescription = label
+                if (failure != null) stateDescription = failure
+            },
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (figure != null && figure.status != TutorFigure.Status.FAILED) FigureFrame(figure, drawing)
         if (change.status == TeachingChange.Status.APPLIED) {
             OutlinedButton(
                 onClick = onDecide,
