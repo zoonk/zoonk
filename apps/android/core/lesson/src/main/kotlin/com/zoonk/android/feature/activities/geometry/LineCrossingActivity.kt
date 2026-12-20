@@ -52,12 +52,15 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
 import com.zoonk.android.feature.activities.LineMarker
+import com.zoonk.android.feature.activities.PLOT_RIGHT
+import com.zoonk.android.feature.activities.PLOT_TICK_ROOM
 import com.zoonk.android.feature.activities.PlaceOrientation
 import com.zoonk.android.feature.activities.axisTitle
 import com.zoonk.android.feature.activities.drawPlotAxes
 import com.zoonk.android.feature.activities.fittedTicks
 import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
+import com.zoonk.android.feature.activities.plotStart
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.ui.components.LinearScale
 import com.zoonk.android.ui.components.TICK_LABEL_GAP
@@ -289,17 +292,15 @@ private fun LineCrossingChart(
                 .toDp()
         } + AXIS_LABEL_GAP
 
+    val growth = density.fontScale.coerceIn(1f, MAX_PLOT_GROWTH)
+    val start = maxOf(PLOT_TICK_ROOM * growth, plotStart(yTicks.map { formatAmount(it, locale) }, tickStyle))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val left =
-            maxOf(
-                with(density) { PADDING_LEFT.toPx() },
-                yLabels.maxOf { it.second.size.width } + with(density) { AXIS_LABEL_GAP.toPx() },
-            )
-        val right = constraints.maxWidth - with(density) { PADDING_RIGHT.toPx() }
+        val left = with(density) { start.toPx() }
+        val right = constraints.maxWidth - with(density) { PLOT_RIGHT.toPx() }
         val yTitle = measurer.axisTitle(fields.yLabel, axisStyle.copy(color = colors.muted), right - left)
         val xTitle = measurer.axisTitle(fields.xLabel, axisStyle.copy(color = colors.muted), right - left)
         val top = yTitle.size.height + with(density) { AXIS_LABEL_GAP.toPx() }
-        val bottom = top + with(density) { (PLOT_AREA * density.fontScale.coerceIn(1f, MAX_PLOT_GROWTH)).toPx() }
+        val bottom = top + with(density) { (PLOT_AREA * growth).toPx() }
         val height =
             with(density) {
                 val pixels = bottom + band.toPx() + xTitle.size.height + AXIS_LABEL_GAP.toPx() * 2
@@ -631,8 +632,6 @@ private class LineName(
 
 private val PLOT_AREA = 192.dp
 private val AXIS_LABEL_GAP = 8.dp
-private val PADDING_LEFT = 22.dp
-private val PADDING_RIGHT = 18.dp
 private val TRACK_WIDTH = 48.dp
 private val KNOB_RADIUS = LineCrossingModel.HANDLE_RADIUS.dp
 private val KNOB_STROKE = LineCrossingModel.HANDLE_STROKE.dp

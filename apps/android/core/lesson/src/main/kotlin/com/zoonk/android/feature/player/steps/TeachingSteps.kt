@@ -135,7 +135,6 @@ import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -146,7 +145,6 @@ import com.zoonk.android.ui.richtext.typesetMath
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -803,12 +801,12 @@ internal fun SpokenAnswerView(
                         R.drawable.ic_mic_off,
                         stringResource(R.string.player_cant_talk_now),
                         leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
-                        hidden = locked,
+                        enabled = !locked,
                     ) { switchTo(true) }
                 }
 
                 SpokenMode.Listen, null -> {
-                    if (!locked) StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
+                    StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now), enabled = !locked) { switchTo(false) }
                 }
             }
         }
@@ -1070,15 +1068,12 @@ internal fun StepWayOut(
     label: String,
     leadsTo: String? = null,
     enabled: Boolean = true,
-    hidden: Boolean = false,
     onClick: () -> Unit,
 ) {
-    if (hidden && isLargeText()) return
-
     val click = onClick
     // TalkBack reads where the tap leads ("double-tap to listen"), as main's label does.
     val says =
-        leadsTo?.let { destination ->
+        leadsTo?.takeIf { enabled }?.let { destination ->
             Modifier.semantics {
                 onClick(destination) {
                     click()
@@ -1088,8 +1083,8 @@ internal fun StepWayOut(
         } ?: Modifier
     OutlinedButton(
         onClick = onClick,
-        modifier = if (hidden) Modifier.reservesRoom() else says,
-        enabled = enabled && !hidden,
+        modifier = says,
+        enabled = enabled,
         size = ButtonSize.Large,
         leadingIcon = { ButtonIcon(icon) },
     ) {

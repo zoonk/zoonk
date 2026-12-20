@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -283,8 +284,8 @@ private fun TracerPanel(
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
             )
-            StepButton(stringResource(R.string.activities_code_step_back), R.drawable.ic_skip_previous, canGoBack, onBack)
-            StepButton(stringResource(R.string.activities_code_step_forward), R.drawable.ic_skip_next, canGoForward, onForward)
+            StepButton(stringResource(R.string.activities_code_step_back), back = true, canGoBack, onBack)
+            StepButton(stringResource(R.string.activities_code_step_forward), back = false, canGoForward, onForward)
         }
         val current = stringResource(R.string.activities_code_current_line)
         CodeListing(
@@ -395,12 +396,12 @@ private fun Modifier.bleed(amount: Dp): Modifier =
 @Composable
 private fun StepButton(
     label: String,
-    icon: Int,
+    back: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
     OutlinedIconButton(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = label }, enabled = enabled) {
-        Icon(painterResource(icon), contentDescription = null)
+        Icon(painterResource(R.drawable.ic_step), contentDescription = null, modifier = Modifier.scale(if (back) -1f else 1f, 1f))
     }
 }
 

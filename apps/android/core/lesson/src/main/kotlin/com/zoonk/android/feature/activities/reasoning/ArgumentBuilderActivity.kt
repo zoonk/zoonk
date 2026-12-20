@@ -349,7 +349,7 @@ private fun ArgumentSlot(
                     onClick = onClear,
                     modifier = Modifier.align(Alignment.TopEnd).then(focus).offset(x = CLEAR_OVERHANG),
                 ) {
-                    Icon(painterResource(R.drawable.ic_close), contentDescription = clearLabel, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.ic_close), contentDescription = clearLabel, modifier = Modifier.size(SLOT_MARK))
                 }
             }
         }
@@ -391,16 +391,16 @@ private fun Verdict(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Icon(
-            painterResource(if (strong) R.drawable.ic_check else R.drawable.ic_close),
-            contentDescription = null,
-            modifier = Modifier.size(14.dp * LocalDensity.current.fontScale),
-            tint = color,
-        )
         Text(
             stringResource(if (strong) R.string.activities_reasoning_strong else R.string.activities_reasoning_weak),
             color = color,
             style = style,
+        )
+        Icon(
+            painterResource(if (strong) R.drawable.ic_check else R.drawable.ic_close),
+            contentDescription = null,
+            modifier = Modifier.size(SLOT_MARK),
+            tint = color,
         )
     }
 }
@@ -532,4 +532,5 @@ private val DASH: Dp = 5.dp
 private const val OPEN_FILL = 0.4f
 private val LABEL_ROW: Dp = 28.dp
 private val CLEAR_ROW: Dp = 48.dp
-private val CLEAR_OVERHANG: Dp = 8.dp
+private val SLOT_MARK: Dp = 20.dp
+private val CLEAR_OVERHANG: Dp = (CLEAR_ROW - SLOT_MARK) / 2
