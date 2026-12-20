@@ -43,8 +43,6 @@ type GraphPrompt = Omit<SkillGraphParams, "analytics" | "model" | "reasoning" | 
 
 type Details = Record<string, unknown>;
 
-const SYLLABUS_PURPOSES = new Set<NonNullable<GraphPrompt["purpose"]>>(["deep", "careerChange"]);
-
 const OMITTED_CONTEXT_FIELDS = new Set([
   "answered",
   "breadth",
@@ -200,7 +198,9 @@ export function getReferenceSyllabusNeed(
     return "notNeeded";
   }
 
-  return SYLLABUS_PURPOSES.has(purpose) ? "needed" : "notNeeded";
+  // A university syllabus surveys a field, not a job: checked against one, a career change's path
+  // gained the field's academic topics ahead of the work the role is hired for.
+  return purpose === "deep" ? "needed" : "notNeeded";
 }
 
 function toSourceCourse(

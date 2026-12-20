@@ -33,7 +33,12 @@ describe(trackServerEvent, () => {
     });
 
     await expect(
-      trackServerEvent({ distinctId: "user-id", name: "Sign In Completed", shared }),
+      trackServerEvent({
+        distinctId: "user-id",
+        name: "Sign In Completed",
+        person: { analyticsDisabled: false },
+        shared,
+      }),
     ).resolves.toBeUndefined();
 
     expect(posthogClient.shutdown).toHaveBeenCalledOnce();

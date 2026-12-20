@@ -67,6 +67,10 @@ type BaseInput = {
   topicLevels: readonly TopicLevel[];
 };
 
+function listOutcomes(graph: PlanGraph): Set<string> {
+  return new Set(graph.skills.flatMap((skill) => (skill.outcome ? [skill.skillId] : [])));
+}
+
 /** Any base must lead to a later skill worth more before study history can rule it out. */
 export function hasPossiblePathBases({
   graph,
@@ -76,6 +80,7 @@ export function hasPossiblePathBases({
   const skillIds = graph.skills.map(({ skillId }) => skillId);
 
   const builtOn = listBuiltOn({
+    outcomes: listOutcomes(graph),
     prerequisites: keepTeachingOrder({ prerequisites, skillIds }),
     settled: new Set(),
     skillIds,
@@ -89,11 +94,17 @@ export function hasPossiblePathBases({
   );
 }
 
+/**
+ * An outcome skill that builds on another uses its result, not the bases under it: a career's
+ * résumé presents the portfolio, so the portfolio's research basics stay bases.
+ */
 function listBuiltOn({
+  outcomes,
   prerequisites,
   settled,
   skillIds,
 }: {
+  outcomes: ReadonlySet<string>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   settled: ReadonlySet<string>;
   skillIds: readonly string[];
@@ -103,7 +114,14 @@ function listBuiltOn({
 
   const dependents = [...prerequisites].reduce((map, [skillId, required]) => {
     required
-      .filter((id) => ids.has(id) && ids.has(skillId) && id !== skillId && !settled.has(skillId))
+      .filter(
+        (id) =>
+          ids.has(id) &&
+          ids.has(skillId) &&
+          id !== skillId &&
+          !settled.has(skillId) &&
+          !(outcomes.has(id) && outcomes.has(skillId)),
+      )
       .forEach((id) => map.set(id, [...(map.get(id) ?? []), skillId]));
 
     return map;
@@ -197,6 +215,7 @@ function findBaseDepths(input: BaseInput) {
   const lessons = Map.groupBy(input.lessons, (lesson) => teaching.get(lesson.lessonId));
 
   const builtOn = listBuiltOn({
+    outcomes: listOutcomes(graph),
     prerequisites: keepTeachingOrder({ prerequisites: input.prerequisites, skillIds }),
     settled,
     skillIds: keptIds,

@@ -12,10 +12,8 @@ struct RegionPractice: View {
   private var editable: Bool { !context.preview && !checked }
 
   var body: some View {
-    let names = RegionFields.names(baseMapId)
-    let labels = Dictionary(
-      uniqueKeysWithValues: names.map { ($0.key, name($0.key, fallback: $0.value)) })
-    let colors = legendColors()
+    let labels = regionLabels(baseMapId, locale: locale)
+    let colors = legendColors(target)
     VStack(alignment: .leading, spacing: 16) {
       if let geometry = maps?.map(baseMapId).value {
         let crop = CGRect(x: 0, y: 0, width: geometry.width, height: geometry.height)
@@ -26,7 +24,7 @@ struct RegionPractice: View {
             let border = contrast == .increased ? Color(.foreground) : Color(.background)
             painter.paint(in: graphics, border: border, borderWidth: 0.6, insets: .border) {
               region in
-              guard names[region.id] != nil else { return .muted }
+              guard labels[region.id] != nil else { return .muted }
               if checked {
                 if let color = colors[region.id] { return color }
                 if target.ids.contains(region.id) { return .success.opacity(0.4) }
@@ -49,36 +47,24 @@ struct RegionPractice: View {
           .accessibilityHidden(true).contentShape(.rect)
           .onTapGesture { point in
             if let id = BaseMapHit.region(
-              at: point, in: geometry, transform: transform, among: Set(names.keys))
+              at: point, in: geometry, transform: transform, among: Set(labels.keys))
             {
               change(target.tapping(id, picked: picked))
             }
           }.allowsHitTesting(editable)
         }
         .aspectRatio(crop.width / crop.height, contentMode: .fit)
-        .frame(maxHeight: checked ? (target.legend == nil ? 288 : 224) : nil)
+        .frame(
+          maxHeight: context.preview
+            ? nil : (context.showsDebrief && target.legend != nil ? 224 : 288)
+        )
         .frame(maxWidth: .infinity)
       }
-      if editable { pickers(labels) }
-      if checked { result(labels, colors: colors) }
+      if !context.preview && !context.showsDebrief { pickers(labels).disabled(checked) }
+      if context.showsDebrief {
+        RegionResult(baseMapId: baseMapId, target: target, picked: picked)
+      }
     }
-  }
-
-  private func name(_ id: String, fallback: String) -> String {
-    if id.count == 2 { return locale.localizedString(forRegionCode: id) ?? fallback }
-    if baseMapId == "world-continents" {
-      let key =
-        ["northAmerica": "North America", "southAmerica": "South America"][id] ?? id.capitalized
-      return Bundle.main.localizedString(forKey: key, value: key, table: "Activities")
-    }
-    // By the English name, as an id can name a state on one map and a region on another (BR-SE).
-    if locale.language.languageCode == "pt" {
-      return [
-        "Federal District": "Distrito Federal", "Central-West": "Centro-Oeste", "North": "Norte",
-        "Northeast": "Nordeste", "South": "Sul", "Southeast": "Sudeste",
-      ][fallback] ?? fallback
-    }
-    return fallback
   }
 
   private func change(_ ids: [String]) {
@@ -126,30 +112,64 @@ struct RegionPractice: View {
     }.typeStyle(.body)
   }
 
-  private func legendColors() -> [String: Color] {
-    guard let legend = target.legend else { return [:] }
-    let values = Set(legend.compactMap(\.value)).sorted()
-    var categories: [String] = []
-    for item in legend {
-      if let category = item.category, !categories.contains(category) {
-        categories.append(category)
-      }
+}
+
+private func regionLabels(_ baseMapId: String, locale: Locale) -> [String: String] {
+  func name(_ id: String, fallback: String) -> String {
+    if id.count == 2 { return locale.localizedString(forRegionCode: id) ?? fallback }
+    if baseMapId == "world-continents" {
+      let key =
+        ["northAmerica": "North America", "southAmerica": "South America"][id] ?? id.capitalized
+      return Bundle.main.localizedString(forKey: key, value: key, table: "Activities")
     }
-    let count = values.isEmpty ? categories.count : min(5, values.count)
-    let colors = LessonMapModel.colors(scale: values.isEmpty ? .categories : .ranges, count: count)
-    var result: [String: Color] = [:]
-    for entry in legend {
-      if let value = entry.value, let i = values.firstIndex(of: value) {
-        result[entry.id] = colors[i * count / values.count]
-      }
-      if let category = entry.category, let i = categories.firstIndex(of: category) {
-        result[entry.id] = colors[i]
-      }
+    // By the English name, as an id can name a state on one map and a region on another (BR-SE).
+    if locale.language.languageCode == "pt" {
+      return [
+        "Federal District": "Distrito Federal", "Central-West": "Centro-Oeste", "North": "Norte",
+        "Northeast": "Nordeste", "South": "Sul", "Southeast": "Sudeste",
+      ][fallback] ?? fallback
     }
-    return result
+    return fallback
   }
 
-  private func result(_ names: [String: String], colors: [String: Color]) -> some View {
+  return Dictionary(
+    uniqueKeysWithValues: RegionFields.names(baseMapId).map {
+      ($0.key, name($0.key, fallback: $0.value))
+    })
+}
+
+private func legendColors(_ target: RegionFields.Target) -> [String: Color] {
+  guard let legend = target.legend else { return [:] }
+  let values = Set(legend.compactMap(\.value)).sorted()
+  var categories: [String] = []
+  for item in legend {
+    if let category = item.category, !categories.contains(category) {
+      categories.append(category)
+    }
+  }
+  let count = values.isEmpty ? categories.count : min(5, values.count)
+  let colors = LessonMapModel.colors(scale: values.isEmpty ? .categories : .ranges, count: count)
+  var result: [String: Color] = [:]
+  for entry in legend {
+    if let value = entry.value, let i = values.firstIndex(of: value) {
+      result[entry.id] = colors[i * count / values.count]
+    }
+    if let category = entry.category, let i = categories.firstIndex(of: category) {
+      result[entry.id] = colors[i]
+    }
+  }
+  return result
+}
+
+struct RegionResult: View {
+  let baseMapId: String
+  let target: RegionFields.Target
+  let picked: [String]
+  @Environment(\.locale) private var locale
+
+  var body: some View {
+    let names = regionLabels(baseMapId, locale: locale)
+    let colors = legendColors(target)
     func list(_ ids: [String]) -> Text {
       Text(verbatim: ids.map { names[$0] ?? $0 }.formatted(.list(type: .and).locale(locale))).bold()
     }

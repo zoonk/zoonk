@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.GoalSlots
 import com.zoonk.android.app.shell.MakeRoomContent
 import com.zoonk.android.app.shell.MakeRoomSheet
 import com.zoonk.android.app.shell.heldGoals
@@ -63,6 +63,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pageTitle
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PlanLink
@@ -182,7 +183,7 @@ internal fun PlanLinkScreen(
                     supportingPane = {
                         Phases(
                             shown.value.outline,
-                            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
+                            Modifier.verticalScroll(rememberBarScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
                         )
                     },
                     panesTouch = true,
@@ -190,12 +191,19 @@ internal fun PlanLinkScreen(
                     modifier = Modifier.padding(padding),
                 ) { beside ->
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(
+                                rememberBarScrollState(),
+                            ).padding(horizontal = pageMargin(), vertical = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(24.dp),
                     ) {
-                        Heading(shown.value)
+                        Heading(shown.value, describes = room == null)
                         if (room != null) {
-                            GoalSlots(room.held, shown.value.title())
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                SectionHeader(stringResource(R.string.goal_switcher_your_goals))
+                                GoalSlots(room.held.active, stringResource(R.string.planlink_this_plan), shown.value.title())
+                            }
                             if (vm.roomOpen) {
                                 MakeRoomSheet(onDismiss = vm::closeRoom) {
                                     when {
@@ -254,7 +262,10 @@ internal fun PlanLinkScreen(
 private fun PlanLink.title(): String = outline.subject?.title ?: stringResource(R.string.planlink_study_plan)
 
 @Composable
-private fun Heading(link: PlanLink) {
+private fun Heading(
+    link: PlanLink,
+    describes: Boolean,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Eyebrow(stringResource(R.string.planlink_eyebrow), icon = R.drawable.ic_group)
         Text(
@@ -263,7 +274,7 @@ private fun Heading(link: PlanLink) {
             style = MaterialTheme.typography.displaySmall,
         )
         SharedPlanReadout(link.outline, Modifier.padding(top = 16.dp).widthIn(max = READOUT_WIDTH))
-        link.outline.subject?.description?.let {
+        link.outline.subject?.description?.takeIf { describes }?.let {
             ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead)
         }
     }

@@ -39,6 +39,7 @@ const graph: GoalSkillGraph = {
 
 function missing(overrides: {
   area?: string;
+  course?: string;
   examWeight?: number;
   name: string;
   prerequisites: string[];
@@ -127,18 +128,41 @@ describe("adding the skills a check found missing", () => {
     });
   });
 
-  it("starts the graph with a missing skill that has no prerequisite", () => {
+  it("puts a missing skill that names no prerequisite after its course's skills, before the outcome work", () => {
+    const career: GoalSkillGraph = {
+      ...graph,
+      courses: [
+        ...graph.courses,
+        { countrySpecific: false, key: "lab", levels: ["beginner"], title: "Lab work" },
+      ],
+      skills: [
+        skill({ course: "lab", key: "pipette" }),
+        ...graph.skills,
+        skill({ course: "lab", key: "assay", phase: 2 }),
+        skill({ area: "Portfolio", key: "project", outcome: true, phase: 2 }),
+      ],
+    };
+
     const result = addCoverageSkills({
-      graph,
-      missing: [missing({ name: "Microscopes", prerequisites: [] })],
+      graph: career,
+      missing: [
+        missing({ course: "bio", name: "Microscopes", prerequisites: [] }),
+        missing({ name: "Field notes", prerequisites: [] }),
+      ],
     });
 
-    expect(result.skills[0]).toMatchObject({
-      key: "coverage-1",
-      name: "Microscopes",
-      phase: 1,
-      prerequisites: [],
-    });
+    expect(result.skills.map((item) => item.key)).toStrictEqual([
+      "pipette",
+      "cell",
+      "dna",
+      "rna",
+      "coverage-1",
+      "assay",
+      "coverage-2",
+      "project",
+    ]);
+
+    expect(result.skills[4]).toMatchObject({ level: "beginner", name: "Microscopes", phase: 2 });
   });
 
   it("keeps the exam weight the check gave and never reuses a key the graph has", () => {

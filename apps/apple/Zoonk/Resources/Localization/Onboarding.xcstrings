@@ -7983,65 +7983,6 @@
         }
       }
     },
-    "Know the date? Set it here." : {
-      "comment" : "Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kennst du das Datum? Trag es hier ein."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Sabes la fecha? Agrégala aquí."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu connais la date ? Indique-la ici."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sai la data? Impostala qui."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "日付がわかりますか？ここで設定できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "날짜를 알고 있나요? 여기서 설정해 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Znasz datę? Ustaw ją tutaj."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sabe a data? Defina aqui."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarihi biliyor musun? Buradan ayarla."
-          }
-        }
-      }
-    },
     "Language" : {
       "comment" : "[language-label] Row with the language a goal learns",
       "localizations" : {
@@ -9460,65 +9401,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ için müzik temelleri"
-          }
-        }
-      }
-    },
-    "Musicianship for %@: hear chords, read short melodies and keep the beat. No microphone needed." : {
-      "comment" : "What a musicianship goal teaches",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Musikalische Grundlagen für %@: Akkorde hören, kurze Melodien lesen und den Takt halten. Kein Mikrofon nötig."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Formación musical para %@: escucha acordes, lee melodías cortas y sigue el ritmo. No necesitas micrófono."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Formation musicale pour %@ : reconnaître des accords à l’écoute, lire de courtes mélodies et garder le rythme. Pas besoin de microphone."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Formazione musicale per %@: riconosci gli accordi, leggi brevi melodie e tieni il tempo. Non serve un microfono."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@に役立つ音楽の基礎を学びます。和音を聴き分けたり、短いメロディーの楽譜を読んだり、リズムをとったりします。マイクは不要です。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 연주를 위한 음악 기초: 화음을 듣고, 짧은 멜로디의 악보를 읽고, 박자를 맞춰요. 마이크는 필요 없어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podstawy muzyki: %@. Rozpoznawaj akordy ze słuchu, czytaj krótkie melodie i trzymaj rytm. Nie potrzebujesz mikrofonu."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Formação musical para %@: reconhecer acordes de ouvido, ler melodias curtas e manter o ritmo. Não precisa de microfone."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ için müzik temelleri: akorları dinle, kısa melodileri oku ve ritim tut. Mikrofona gerek yok."
           }
         }
       }
@@ -17149,120 +17031,120 @@
         }
       }
     },
-    "The official date comes out in the exam’s notice. Know it already? Set it here." : {
+    "The official date comes out in the exam’s notice." : {
       "comment" : "Under an exam date that isn't out yet, from its notice",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der offizielle Termin wird in der Prüfungsausschreibung bekannt gegeben. Kennst du ihn schon? Trag ihn hier ein."
+            "value" : "Der offizielle Termin wird in der Prüfungsausschreibung bekannt gegeben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fecha oficial se publica en la convocatoria del examen. ¿Ya la sabes? Indícala aquí."
+            "value" : "La fecha oficial se publica en la convocatoria del examen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La date officielle sera publiée dans l’avis d’examen. Tu la connais déjà ? Indique-la ici."
+            "value" : "La date officielle sera annoncée dans l’avis d’examen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La data ufficiale sarà pubblicata nel bando d’esame. La conosci già? Impostala qui."
+            "value" : "La data ufficiale sarà pubblicata nel bando dell’esame."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正式な試験日は要項で発表されます。すでにご存じですか？ここで設定できます。"
+            "value" : "正式な試験日は、試験の要項で発表されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "공식 시험일은 시험 공고에 나와요. 이미 알고 있나요? 여기서 설정하세요."
+            "value" : "공식 날짜는 시험 공고에 나와요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oficjalny termin pojawi się w ogłoszeniu o egzaminie. Już go znasz? Ustaw go tutaj."
+            "value" : "Oficjalna data pojawi się w ogłoszeniu egzaminu."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A data oficial sai no edital da prova. Já sabe qual é? Informe aqui."
+            "value" : "A data oficial sai no edital da prova."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sınavın resmî tarihi ilanda açıklanır. Zaten biliyor musun? Buradan belirle."
+            "value" : "Resmî tarih sınav ilanında açıklanır."
           }
         }
       }
     },
-    "The official date comes out on the exam’s official calendar. Know it already? Set it here." : {
+    "The official date comes out on the exam’s official calendar." : {
       "comment" : "Under an exam date that isn't out yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der offizielle Termin wird im offiziellen Prüfungskalender bekannt gegeben. Kennst du ihn schon? Trag ihn hier ein."
+            "value" : "Der offizielle Termin steht im offiziellen Prüfungskalender."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La fecha oficial se publica en el calendario oficial del examen. ¿Ya la sabes? Indícala aquí."
+            "value" : "La fecha oficial se publica en el calendario oficial del examen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La date officielle sera publiée dans le calendrier officiel de l’examen. Tu la connais déjà ? Indique-la ici."
+            "value" : "La date officielle est indiquée dans le calendrier officiel de l’examen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La data sarà pubblicata sul calendario ufficiale dell’esame. La conosci già? Impostala qui."
+            "value" : "La data ufficiale viene pubblicata nel calendario ufficiale dell’esame."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正式な日程は試験の公式日程表で発表されます。すでにわかっている場合は、ここで設定できます。"
+            "value" : "正式な日程は、試験の公式日程表で発表されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시험일은 공식 시험 일정에 나와요. 이미 알고 있나요? 여기서 설정하세요."
+            "value" : "공식 시험일은 시험 공식 일정표에 나와요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Termin pojawi się w oficjalnym kalendarzu egzaminu. Już go znasz? Ustaw go tutaj."
+            "value" : "Oficjalna data zostanie opublikowana w oficjalnym kalendarzu egzaminu."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A data oficial sai no calendário oficial da prova. Já sabe qual é? Informe aqui."
+            "value" : "A data oficial sai no calendário oficial da prova."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kesin tarih sınavın resmî takviminde açıklanır. Tarihi şimdiden biliyor musun? Buradan belirle."
+            "value" : "Resmî tarih sınavın resmî takviminde açıklanır."
           }
         }
       }
@@ -20939,65 +20821,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güncellemeleri alamıyoruz. İşlem hâlâ sürüyor olabilir."
-          }
-        }
-      }
-    },
-    "We’ll read it again. To fix one detail, use its pencil below." : {
-      "comment" : "Under the typed words while they're being changed",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir lesen es noch einmal. Um ein Detail zu korrigieren, nutz unten das Stiftsymbol daneben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo leeremos de nuevo. Para corregir un detalle, usa el ícono de lápiz correspondiente más abajo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous allons relire ton texte. Pour corriger un détail, utilise le crayon correspondant ci-dessous."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo rileggeremo. Per correggere un dettaglio, usa la matita accanto alla voce qui sotto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "もう一度読み取ります。一部だけ直す場合は、下の各項目にある鉛筆アイコンを使ってください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다시 읽어 볼게요. 한 가지만 고치려면 아래에서 해당 항목의 연필 아이콘을 누르세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przeczytamy tekst jeszcze raz. Aby poprawić jeden szczegół, użyj ołówka przy odpowiednim polu poniżej."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente vai ler de novo. Para corrigir um detalhe, use o lápis correspondente abaixo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yazdıklarını tekrar okuyacağız. Bir ayrıntıyı düzeltmek için aşağıdaki ilgili kalem simgesini kullan."
           }
         }
       }

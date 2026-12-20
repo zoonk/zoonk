@@ -47,7 +47,11 @@ async function loadEventGoal({ goalId, userId }: { goalId: string; userId: strin
 async function loadLearner({ goalId, userId }: Pick<LearnerEventsInput, "goalId" | "userId">) {
   const [user, eventGoalId] = await Promise.all([
     prisma.user.findUnique({
-      select: { isAnonymous: true, learningProfile: { select: { shareUsageData: true } } },
+      select: {
+        analyticsDisabled: true,
+        isAnonymous: true,
+        learningProfile: { select: { shareUsageData: true } },
+      },
       where: { id: userId },
     }),
     goalId ?? findActiveGoalId(userId),
@@ -60,6 +64,7 @@ async function loadLearner({ goalId, userId }: Pick<LearnerEventsInput, "goalId"
   const goal = eventGoalId ? await loadEventGoal({ goalId: eventGoalId, userId }) : null;
 
   return {
+    analyticsDisabled: user.analyticsDisabled,
     goal,
     isAnonymous: user.isAnonymous,
     shareUsageData: user.learningProfile?.shareUsageData ?? null,
@@ -123,7 +128,14 @@ export async function trackLearnerEvents({
     const shared = toSharedProperties({ learner, locale, platform: eventPlatform });
 
     await Promise.all(
-      events.map((event) => trackServerEvent({ ...event, distinctId: userId, shared })),
+      events.map((event) =>
+        trackServerEvent({
+          ...event,
+          distinctId: userId,
+          person: { analyticsDisabled: learner.analyticsDisabled },
+          shared,
+        }),
+      ),
     );
   });
 }

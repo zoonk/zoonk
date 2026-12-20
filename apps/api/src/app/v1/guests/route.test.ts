@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { prisma } from "@zoonk/db";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as createGuest } from "./route";
@@ -13,7 +14,7 @@ vi.mock("@zoonk/auth", async () => {
   const { betterAuth } = await import(authRequire.resolve("better-auth/minimal"));
   const { bearer } = await import(authRequire.resolve("better-auth/plugins"));
 
-  const { baseAuthConfig, baseAuthPlugins } =
+  const { baseAuthConfig, baseAuthPlugins, signInDatabaseHooks } =
     await import("../../../../../../packages/auth/src/server");
 
   const { guestPlugin } = await import("../../../../../../packages/auth/src/plugins/guest");
@@ -22,6 +23,7 @@ vi.mock("@zoonk/auth", async () => {
     auth: betterAuth({
       ...baseAuthConfig,
       advanced: { ...baseAuthConfig.advanced, disableOriginCheck: false },
+      databaseHooks: signInDatabaseHooks,
       plugins: [...baseAuthPlugins, bearer(), guestPlugin()],
       rateLimit: { enabled: true, storage: "database" },
       secret: "guest-api-test-secret-with-enough-entropy",
@@ -50,6 +52,18 @@ function createGuestRequest(headers: Headers) {
   });
 }
 
+async function guestOf(extra: Record<string, string>) {
+  const response = await createGuest(createGuestRequest(phoneHeaders(extra)));
+  const { token } = await response.json();
+
+  const session = await prisma.session.findUniqueOrThrow({
+    include: { user: { select: { analyticsDisabled: true } } },
+    where: { token },
+  });
+
+  return session.user;
+}
+
 describe("guests through the API", () => {
   beforeEach(() => {
     vi.stubEnv("NODE_ENV", "production");
@@ -75,5 +89,13 @@ describe("guests through the API", () => {
 
     expect(response.status).toBe(201);
     await expect(response.json()).resolves.toMatchObject({ token: expect.any(String) });
+  });
+
+  it("keeps a Firebase Test Lab robot's guest out of stats, and a phone's guest a learner", async () => {
+    await expect(guestOf({ "zoonk-automated-test": "firebase-test-lab" })).resolves.toStrictEqual({
+      analyticsDisabled: true,
+    });
+
+    await expect(guestOf({})).resolves.toStrictEqual({ analyticsDisabled: false });
   });
 });

@@ -36,16 +36,32 @@ function Debrief({
   return feedback ? feedback(body) : body;
 }
 
-function practiceTitle(content: Props["content"], fallback: Props["title"]) {
+function usePracticeTitle({ answer, content, phase }: Props, fallback: Props["title"]) {
+  const t = useExtracted();
+
+  if (phase === "checked" && answer?.kind === "revealed") {
+    return t("Solution");
+  }
+
   return content.check.kind === "numeric" &&
     activityRenderers[content.template].numericQuestionAsTitle(content)
     ? content.check.question
     : fallback;
 }
 
+function usePracticeWork(stepId: string, checked: boolean) {
+  const { actions, state } = useLessonPlayer();
+
+  return checked
+    ? null
+    : {
+        edit: (key: string, value: string) => actions.editPractice?.(stepId, key, value),
+        work: exerciseDraft(state, stepId)?.work,
+      };
+}
+
 export function PracticeView(props: Props) {
-  const t = useExtracted();
-  const { actions, screen, state } = useLessonPlayer();
+  const { screen, state } = useLessonPlayer();
   const { answer, content, stepId, phase } = props;
   const renderer = activityRenderers[content.template];
   const practice = renderer.usePractice(content);
@@ -59,14 +75,16 @@ export function PracticeView(props: Props) {
   });
 
   const checked = phase === "checked";
-  const solution = checked && answer?.kind === "revealed";
+  const grade = checked ? state.results[stepId] : undefined;
+  const showsDebrief = Boolean(grade && (!screen.notebook || !grade.checked));
 
-  const readings = checked ? state.results[stepId]?.readings : undefined;
-  const result = checked ? practice.result(readings) : undefined;
+  const readings = grade?.readings;
+  const result = showsDebrief ? practice.result(readings) : undefined;
 
-  const after = checked ? (
+  const after = showsDebrief ? (
     <Debrief {...props} feedback={result?.feedback} />
   ) : (
+    !checked &&
     !renderer.sandbox && (
       <HintNote
         practice
@@ -79,12 +97,8 @@ export function PracticeView(props: Props) {
     )
   );
 
-  const work = checked
-    ? null
-    : {
-        edit: (key: string, value: string) => actions.editPractice?.(stepId, key, value),
-        work: exerciseDraft(state, stepId)?.work,
-      };
+  const work = usePracticeWork(stepId, checked);
+  const title = usePracticeTitle(props, result?.title);
 
   return (
     <PracticeWorkContext value={work}>
@@ -93,11 +107,12 @@ export function PracticeView(props: Props) {
           {...props}
           isLocked={props.isLocked || state.phase === "checking"}
           readings={readings}
+          showsDebrief={showsDebrief}
           restored={screen.notebook && checked && renderer.restoreOnServer}
-          title={solution ? t("Solution") : practiceTitle(content, result?.title)}
+          title={title}
           before={
             screen.notebook &&
-            !checked && <LessonContext>{content.practice?.bridge.text}</LessonContext>
+            !showsDebrief && <LessonContext>{content.practice?.bridge.text}</LessonContext>
           }
           after={after}
         />

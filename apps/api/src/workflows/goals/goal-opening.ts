@@ -6,8 +6,11 @@ import {
   type GoalOpeningSkill,
 } from "@zoonk/core/library/curriculum/opening-graph";
 import { type GoalAudienceChoice } from "@zoonk/db/enums";
+import { sleep } from "workflow";
 import { start } from "workflow/api";
+import { ANSWERS_POLL, MAX_ANSWERS_POLLS } from "../_shared/answers-wait";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
+import { repeatUntil } from "../_shared/repeat-until";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
 import {
@@ -18,11 +21,13 @@ import {
 } from "./first-lesson-progress";
 import { findOrWriteOpeningStart, writeOpening } from "./goal-opening-content";
 import { type GoalRunContext } from "./goal-run-context";
+import { loadGoalCurriculumStep } from "./steps/goal-curriculum-steps";
 import {
   type OpeningLesson,
   type OpeningLessonRequest,
   findGoalOpeningStep,
   findReusableGoalOpeningStep,
+  hasGoalLanguageBandStep,
   readSavedGoalOpeningStep,
   readStartedGoalOpeningStep,
   requestOpeningLessonStep,
@@ -53,6 +58,33 @@ export function hasOpening({
   return !rebuild && inputs.goal.kind !== "exam" && !inputs.startedCourse;
 }
 
+/**
+ * A language's opening sits in the band its level answer names, and onboarding asks the level
+ * first, so the opening waits for it while the graph, which every level shares, is written. False
+ * when the learner hasn't answered by the end of the wait: an opening written then could land in
+ * a band they answer while it's written, so their plan starts them instead.
+ */
+async function waitForLanguageLevel(inputs: GoalCurriculumInputs): Promise<boolean> {
+  if (inputs.goal.kind !== "language" || !inputs.unansweredQuestions.includes("level")) {
+    return true;
+  }
+
+  const loaded = await repeatUntil({
+    done: (latest) => !latest?.unansweredQuestions.includes("level"),
+    run: () => loadGoalCurriculumStep(inputs.goal.id),
+    times: MAX_ANSWERS_POLLS,
+    wait: () => sleep(ANSWERS_POLL),
+  });
+
+  return Boolean(loaded && !loaded.unansweredQuestions.includes("level"));
+}
+
+/** A language whose band the Library hasn't written yet opens like a learn goal, on one written now. */
+const WRITES_OPENING: ReadonlySet<GoalCurriculumInputs["goal"]["kind"]> = new Set([
+  "language",
+  "learn",
+]);
+
 async function pickOpeningStart({
   context,
   inputs,
@@ -62,10 +94,16 @@ async function pickOpeningStart({
   inputs: GoalCurriculumInputs;
   scope: CurriculumScope;
 }): Promise<OpeningStart | null> {
-  const named = scope.ownerId ? null : await findGoalOpeningStep(inputs.goal.id);
+  const { id: goalId, kind } = inputs.goal;
+  const named = scope.ownerId ? null : await findGoalOpeningStep(goalId);
 
-  if (named || inputs.goal.kind !== "learn") {
+  if (named || !WRITES_OPENING.has(kind)) {
     return named;
+  }
+
+  // A learner who finished the band's first chapter starts where their plan does.
+  if (kind === "language" && (await hasGoalLanguageBandStep(goalId))) {
+    return null;
   }
 
   return findOrWriteOpeningStart({
@@ -187,7 +225,17 @@ export function openGoal({
   };
 
   const saved = known
-    .then((found) => found ?? saveOpeningLesson({ context, inputs, scope }))
+    .then(async (found) => {
+      if (found) {
+        return found;
+      }
+
+      if (!(await waitForLanguageLevel(inputs))) {
+        return null;
+      }
+
+      return saveOpeningLesson({ context, inputs, scope });
+    })
     .catch((error: unknown) => reportOpeningFailure(error));
 
   const writing = saved

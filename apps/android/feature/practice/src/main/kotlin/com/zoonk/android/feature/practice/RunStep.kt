@@ -131,6 +131,7 @@ import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.spreadFold
@@ -202,6 +203,8 @@ internal fun RunFrame(
     // or closes; the turn's page has its own.
     val scroll = rememberScrollState()
     val turnScroll = rememberScrollState()
+    TrackBarEdge(scroll)
+    TrackBarEdge(turnScroll)
     var span by remember { mutableStateOf<PageSpan?>(null) }
     // A new question starts at its top; the same one recreated (the book folding, a rotation) stays where it was.
     var scrolledTo by rememberSaveable { mutableStateOf<Int?>(null) }

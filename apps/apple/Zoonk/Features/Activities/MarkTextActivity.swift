@@ -4,6 +4,9 @@ extension ActivityRenderer {
   static let markText = ActivityRenderer(
     template: MarkTextFields.template, panel: false,
     expected: { .selection($0.targets) },
+    explain: { (checked: ActivityChecked, fields: MarkTextFields) in
+      AnyView(MarkTextResults(fields: fields, marked: checked.answer?.ids ?? []))
+    },
     canvas: { context, fields in
       MarkTextCanvas(context: context, fields: fields)
     })
@@ -30,14 +33,8 @@ private struct MarkTextCanvas: View {
             .init(id: $0.id, isTarget: $0.target != nil, text: $0.text, occurrence: $0.occurrence)
           }, marked: marked, checked: checked, showUnmarked: !checked, toggle: toggle
         ).typeStyle(.markedPassage)
-        if checked {
-          VStack(alignment: .leading, spacing: 8) {
-            Divider()
-            ForEach(results) { passage in
-              row(passage)
-              Divider()
-            }
-          }
+        if context.showsDebrief {
+          MarkTextResults(fields: fields, marked: marked)
         } else if fields.targets.count > 1 {
           let count = "\(marked.count.formatted()) / \(fields.targets.count.formatted())"
           Text(verbatim: count).typeStyle(.note.monospacedDigit())
@@ -55,6 +52,21 @@ private struct MarkTextCanvas: View {
       marked.contains(id)
       ? marked.filter { $0 != id } : (fields.targets.count == 1 ? [id] : marked + [id])
     context.setAnswer(next.isEmpty ? nil : .selection(next))
+  }
+}
+
+private struct MarkTextResults: View {
+  let fields: MarkTextFields
+  let marked: [String]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Divider()
+      ForEach(results) { passage in
+        row(passage)
+        Divider()
+      }
+    }.typeStyle(.body)
   }
 
   private var results: [MarkTextFields.Passage] {

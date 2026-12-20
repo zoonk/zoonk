@@ -1,7 +1,6 @@
 "use client";
 
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { getTextDirection } from "./_utils/text-direction";
@@ -55,7 +54,6 @@ export function WordBank({
   placed: (PlacedWord | null)[];
 }) {
   const t = useExtracted();
-  const { onPick } = useAnswerFeel();
   const used = new Set(placed.map((tile) => tile?.id));
 
   return (
@@ -73,14 +71,7 @@ export function WordBank({
           isSelected={used.has(tile.id)}
           key={tile.id}
           onToggle={(event) =>
-            placeKeepingFocus({
-              event,
-              fillsAnswer,
-              place: () => {
-                onPick();
-                onPlace(tile);
-              },
-            })
+            placeKeepingFocus({ event, fillsAnswer, place: () => onPlace(tile) })
           }
           option={tile}
         />

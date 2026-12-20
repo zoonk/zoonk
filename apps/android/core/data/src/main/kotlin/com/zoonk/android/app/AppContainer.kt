@@ -33,6 +33,7 @@ import com.zoonk.android.data.WritingWaits
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.clearCredentialState
 import com.zoonk.android.data.imageLoader
+import com.zoonk.android.data.isTestLabDevice
 import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.shownLanguage
@@ -204,7 +205,11 @@ class AppContainer private constructor(
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val snackbars = AppSnackbars()
-    val api = ApiClients("$apiBaseUrl/v1/".toHttpUrl(), apiHttpClient { buildTypeSetup() })
+    val api =
+        ApiClients(
+            "$apiBaseUrl/v1/".toHttpUrl(),
+            apiHttpClient(testLab = context.isTestLabDevice()) { buildTypeSetup() },
+        )
     val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
     val drafts = DraftStore(File(context.filesDir, "drafts"), scope)
     val networkAvailable = networkAvailable(context)

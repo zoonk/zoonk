@@ -59,6 +59,7 @@ import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.DetailPage
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.CompletedLesson
@@ -196,6 +197,7 @@ internal fun CompletedLessons(
         }
     }
 
+    TrackBarEdge(listState)
     if (tabs == null) {
         Column(Modifier.fillMaxSize()) {
             BeforeFold(Modifier.weight(1f)) { beforeFold ->

@@ -143,6 +143,7 @@ import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.theme.zoonkType
@@ -426,6 +427,8 @@ private fun SentencePages(
     // The one column and the sentence's page share their scroll, so the reading place keeps as the book opens or closes.
     val scroll = rememberScrollState()
     val turnScroll = rememberScrollState()
+    TrackBarEdge(scroll)
+    TrackBarEdge(turnScroll)
     var span by remember { mutableStateOf<PageSpan?>(null) }
 
     BoxWithConstraints(modifier.onPageSpan { span = it }) {

@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.PracticeReading
@@ -51,6 +52,7 @@ val markTextRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { MarkTextActivity(it) },
+        explain = ActivityExplain { MarkResults((it.content as MarkText).value.fields, it.answer.selectionIds.orEmpty()) },
         practice =
             PracticeTool(
                 read = { task, answer -> (task.content as MarkText).value.fields.progress(answer.selectionIds.orEmpty()) },
@@ -90,16 +92,8 @@ private fun MarkTextActivity(props: ActivityProps) {
                 }
             props.onAnswerChange(next.takeIf { it.isNotEmpty() }?.let(::selectionAnswer))
         }
-        if (props.isChecked) {
-            val missedOrFound = targets.groupBy { it.target?.side }.values.flatten()
-            val extras = fields.passages.filter { it.target == null && it.id in marked }
-            Column {
-                HorizontalDivider()
-                (missedOrFound + extras).forEach {
-                    MarkResult(it, it.id in marked)
-                    HorizontalDivider()
-                }
-            }
+        if (props.showsDebrief) {
+            MarkResults(fields, marked)
         } else if (targets.size > 1) {
             val locale = currentLocale()
             Text(
@@ -108,6 +102,26 @@ private fun MarkTextActivity(props: ActivityProps) {
                 color = if (marked.size > targets.size) MaterialTheme.zoonk.destructive else muted,
                 style = MaterialTheme.typography.bodyMedium,
             )
+        }
+    }
+}
+
+@Composable
+private fun MarkResults(
+    fields: Fields,
+    marked: List<String>,
+) {
+    val missedOrFound =
+        fields.targets
+            .groupBy { it.target?.side }
+            .values
+            .flatten()
+    val extras = fields.passages.filter { it.target == null && it.id in marked }
+    Column {
+        HorizontalDivider()
+        (missedOrFound + extras).forEach {
+            MarkResult(it, it.id in marked)
+            HorizontalDivider()
         }
     }
 }

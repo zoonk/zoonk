@@ -20,6 +20,7 @@ import {
   getAudienceRebuildTarget,
   getCoveredRebuildTarget,
   goalRebuildGraphWasSaved,
+  isRepairRebuild,
   toRebuildRefusal,
 } from "./goal-rebuild-follow-up";
 
@@ -31,18 +32,25 @@ type RebuildWork = { audience?: GoalAudienceChoice; graphSaved: boolean } | "mis
  * it takes nothing from the learner's allowance, and a guest's still comes out of the day all
  * guests share. Any later rebuild of
  * the goal, such as an answer changed back and forth, is paid for like one asked from the plan.
+ * A rebuild staff owed to repair a plan takes nothing from anyone.
  */
 async function claimRebuild({
   covered,
   goalId,
+  repair,
   transaction,
   viewer,
 }: {
   covered: boolean;
   goalId: string;
+  repair: boolean;
   transaction: TransactionClient;
   viewer: EntitlementViewer;
 }): Promise<UsageDecision> {
+  if (repair) {
+    return { status: "allowed" };
+  }
+
   const costMicros = getEstimatedCostMicros({ generated: true, kind: "goal" });
   const coveredTarget = getCoveredRebuildTarget(goalId);
   const { userId } = viewer;
@@ -146,6 +154,7 @@ export async function admitGoalRebuild({
         ? await claimRebuild({
             covered: goal.planRevealedAt === null,
             goalId,
+            repair: isRepairRebuild(input),
             transaction: tx,
             viewer,
           })

@@ -73,6 +73,7 @@ export function PlanFocusRow({
     >
       <div className="flex flex-col gap-6">
         {line && <p className="text-muted-foreground">{line}</p>}
+        {/* oxlint-disable-next-line zoonk/quiet-other-action -- A row's own action in the page, not the bar. */}
         <LearnLink
           className={buttonVariants({ className: "w-full", size: "xl", variant: "outline" })}
           href={changeFocusHref}
@@ -110,6 +111,7 @@ export function MoreQuestionsRow({
       {offer && (
         <p className="text-muted-foreground mb-4">{facts.upToQuestions(offer.questions)}</p>
       )}
+      {/* oxlint-disable-next-line zoonk/quiet-other-action -- A row's own action in the page, not the bar. */}
       <Button
         busy={pressed === "other"}
         className="w-full"

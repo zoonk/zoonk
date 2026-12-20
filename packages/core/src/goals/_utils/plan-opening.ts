@@ -4,7 +4,7 @@ import { type PathItem } from "../../plans/path/path-item";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { isOpeningStarted } from "./ready-opening";
 
-/** Until the plan is shown, its goal's first lesson is one the plan holds. */
+/** Until the plan is shown, its goal's first lesson is the one its Start opens. */
 export async function settlePlanOpening(
   tx: TransactionClient,
   { goal: { id, kind }, items }: { goal: Pick<Goal, "id" | "kind">; items: readonly PathItem[] },
@@ -18,16 +18,14 @@ export async function settlePlanOpening(
     where: { id },
   });
 
-  const held = items.some(
-    (item) =>
-      item.lessonId !== null &&
-      item.lessonId === goal.openingLessonId &&
-      (item.status === "todo" || item.status === "done"),
-  );
-
   const first = items.find((item) => LEARN_KINDS.has(item.kind) && item.status === "todo");
 
-  if (goal.planRevealedAt || held || !first?.lessonId || isOpeningStarted(goal)) {
+  if (
+    goal.planRevealedAt ||
+    !first?.lessonId ||
+    first.lessonId === goal.openingLessonId ||
+    isOpeningStarted(goal)
+  ) {
     return;
   }
 

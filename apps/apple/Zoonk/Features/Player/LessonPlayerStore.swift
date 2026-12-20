@@ -1632,7 +1632,7 @@ extension LessonAnswer: PickableAnswer {
 
   var isPick: Bool {
     switch self {
-    case .typedAnswer, .spokenAnswer: false
+    case .typedAnswer, .spokenAnswer, .fillBlank, .reading, .reply, .listening: false
     default: true
     }
   }

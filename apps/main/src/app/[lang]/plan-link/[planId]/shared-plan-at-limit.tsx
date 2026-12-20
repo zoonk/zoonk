@@ -4,57 +4,14 @@ import { pauseGoal } from "@/app/[lang]/(app)/(learn)/_components/pause-goal";
 import { Link, useRouter } from "@/i18n/navigation";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { GoalMark } from "@zoonk/learn/shell/goal-mark";
+import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { type GoalRoom } from "@zoonk/learn/shell/goal-room";
+import { GoalSlots, type SlotGoal } from "@zoonk/learn/shell/goal-slots";
 import { useMakeRoom } from "@zoonk/learn/shell/make-room";
 import { MakeRoomSheet } from "@zoonk/learn/shell/make-room-sheet";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
-import { PlanLinkStartBar } from "./plan-link-start-bar";
-
-type HeldGoal = {
-  displayName: string;
-  id: string;
-  languageFlag: string | null;
-  targetLanguage: string | null;
-  targetRegion: string | null;
-};
-
-const SLOT_CLASS = "bg-muted grid size-14 place-items-center rounded-2xl";
-const SLOT_MARK_CLASS = "h-auto w-6 bg-transparent text-lg ring-0";
-
-function GoalSlot({
-  dashed = false,
-  goal,
-  label,
-}: {
-  dashed?: boolean;
-  goal: HeldGoal;
-  label: string;
-}) {
-  return (
-    <li className="flex min-w-0 flex-col items-center gap-2">
-      <span
-        className={cn(
-          SLOT_CLASS,
-          dashed && "border-muted-foreground/50 border-2 border-dashed bg-transparent",
-        )}
-      >
-        <GoalMark className={SLOT_MARK_CLASS} goal={goal} />
-      </span>
-      <span
-        className={cn(
-          "max-w-full truncate text-sm",
-          dashed ? "font-medium" : "text-muted-foreground",
-        )}
-      >
-        {label}
-      </span>
-    </li>
-  );
-}
+import { PLAN_LINK_ACTIONS_CLASS, PlanLinkStartBar } from "./plan-link-start-bar";
 
 /** The page reads again after each pause, and offers the plan's own start once it fits. */
 function usePauseToMakeRoom() {
@@ -81,7 +38,7 @@ export function SharedPlanAtLimit({
   title,
 }: {
   goalRoom: GoalRoom;
-  goals: HeldGoal[];
+  goals: SlotGoal[];
   planId: string;
   title: string;
 }) {
@@ -114,23 +71,15 @@ export function SharedPlanAtLimit({
         <PageSectionTitle id={titleId}>{t("Your goals")}</PageSectionTitle>
       </PageSectionHeader>
 
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-3">
-        {goals.map((goal) => (
-          <GoalSlot goal={goal} key={goal.id} label={goal.displayName} />
-        ))}
-        <GoalSlot dashed goal={plan} label={t("This plan")} />
-      </ul>
+      <GoalSlots goals={goals} waiting={{ label: t("This plan"), name: title }} />
 
       <PlanLinkStartBar>
-        <div className="flex w-full gap-3 sm:mt-4 sm:max-w-sm">
-          <Link
-            className={buttonVariants({ className: "flex-1", size: "lg", variant: "outline" })}
-            href="/subscription"
-          >
+        <div className={PLAN_LINK_ACTIONS_CLASS} data-stacked="">
+          <Link className={ONBOARDING_ACTION_LINK_CLASS.other} href="/subscription">
             {t("Subscribe")}
           </Link>
           <EnterButton
-            className="flex-2"
+            className="sm:flex-2!"
             onClick={() => room.open({ ...plan, locked: false })}
             size="lg"
             type="button"

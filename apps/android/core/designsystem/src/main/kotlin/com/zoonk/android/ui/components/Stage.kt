@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -54,6 +53,7 @@ import com.zoonk.android.ui.scaffold.isOnBookPage
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.chip
 import com.zoonk.android.ui.theme.zoonkType
@@ -132,7 +132,7 @@ fun Stage(
                 Modifier
                     .fillMaxSize()
                     .layoutPageMargin(margin)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberBarScrollState())
                     .heightIn(min = room)
                     .padding(horizontal = margin)
                     .padding(
@@ -187,7 +187,7 @@ private fun BookStage(
             Modifier
                 .fillMaxSize()
                 .layoutPageMargin(BOOK_MARGIN)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberBarScrollState())
                 .heightIn(min = room),
     ) { measurables, constraints ->
         val margin = BOOK_MARGIN.roundToPx()

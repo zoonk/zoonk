@@ -53,7 +53,7 @@ const PLACED_WORDS = new Set([
   "listening",
 ]);
 
-const boards = previewEntries
+export const boards = previewEntries
   .filter(
     (entry) =>
       entry.id.startsWith("activity-") ||
@@ -74,4 +74,6 @@ const boards = previewEntries
     ];
   });
 
-await writeFile(FILE, `${JSON.stringify(boards, null, 2)}\n`);
+if (import.meta.main) {
+  await writeFile(FILE, `${JSON.stringify(boards, null, 2)}\n`);
+}

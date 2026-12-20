@@ -50,6 +50,7 @@ data class ActivityProps(
     val roundedAnswer: ActivityRoundedAnswer? = null,
     val onComplete: (ActivityAnswer) -> Unit = onAnswerChange,
     val preview: Boolean = false,
+    val showsDebrief: Boolean = false,
     val stepId: String = "",
     val navigator: AppNavigator? = null,
     val codeLanguage: CodeLanguageDescriptor? = null,
