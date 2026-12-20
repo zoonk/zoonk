@@ -30,8 +30,11 @@ export function displayDigits(value: number, unit?: string): number {
 }
 
 /** `Intl` rounds as `format` does: 1.005 to 1.01, where `toFixed` gives 1.00. */
-export function roundForDisplay(value: number, unit?: string): number {
-  const maximumFractionDigits = displayDigits(value, unit);
+export function roundForDisplay(
+  value: number,
+  unit?: string,
+  maximumFractionDigits = displayDigits(value, unit),
+): number {
   const formatter = getNumberFormatter("en", { maximumFractionDigits, useGrouping: false });
   return Number(formatter.format(value));
 }

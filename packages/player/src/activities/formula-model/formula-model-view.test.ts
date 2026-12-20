@@ -1,4 +1,5 @@
 import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { numericCheck } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { formatLocalizedNumber } from "@zoonk/utils/localized-number";
 import { describe, expect, it } from "vitest";
 import { computeActivityValue } from "../_utils/compute-activity-value";
@@ -10,6 +11,33 @@ const content = { ...engineModeFixtures.formulaModel.scenario, template: "formul
 const simulation = {
   ...engineModeFixtures.formulaModel.simulation,
   template: "formulaModel" as const,
+};
+
+const ohmsLaw = {
+  ...simulation,
+  check: numericCheck(0.5, {
+    inputs: [{ name: "resistance", value: 12 }],
+    output: "current",
+    unit: "A",
+  }),
+  fields: {
+    outputs: [{ formula: "6 / resistance", id: "current", label: "Current", unit: "A" }],
+    variables: [
+      {
+        initial: 30,
+        label: "Total resistance",
+        max: 30,
+        min: 6,
+        name: "resistance",
+        step: 2,
+        unit: "Ω",
+      },
+    ],
+  },
+  practice: {
+    bridge: { text: "A 6 V battery powers a lamp.", title: "Let’s adjust a lamp." },
+    hints: [{ text: "Watch the reading above the graph." }],
+  },
 };
 
 function viewAt(
@@ -65,8 +93,18 @@ describe(startingModel, () => {
 describe(modelView, () => {
   it("reads each change off the rounded readouts", () => {
     expect(changes(viewAt(simulation, { sliders: { angle: 45, speed: 20 } }))).toStrictEqual({
-      distance: "+5.5",
+      distance: "+6",
       peak: "+5.1",
+    });
+  });
+
+  it("changes a reading shown at the answer's places by the difference of the shown readings", () => {
+    expect(changes(viewAt(ohmsLaw, { sliders: { resistance: 22 } }))).toStrictEqual({
+      current: "+0.1",
+    });
+
+    expect(changes(viewAt(ohmsLaw, { sliders: { resistance: 28 } }))).toStrictEqual({
+      current: null,
     });
   });
 });
