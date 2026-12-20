@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.player.steps
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -14,7 +16,9 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.CanvasQuestion
 import com.zoonk.android.feature.activities.LocalActivityNote
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.beforeAfterRenderer
 import com.zoonk.android.feature.activities.chartReaderRenderer
 import com.zoonk.android.feature.activities.choiceAnswer
@@ -73,9 +77,12 @@ import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.spokenItemLine
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
@@ -200,12 +207,11 @@ internal fun ActivityView(
             stepId = step.id,
             navigator = navigator,
             codeLanguage = content.codeLanguage,
-            questionAfterFill = check.takeIf { fillsFirst },
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
     // with the learner's turn.
-    val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer && !fillsFirst
+    val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
     val canvas: @Composable () -> Unit = {
         renderer?.let {
             ActivityPanelNote(frame, it.showsData(content.content)) { it.canvas(props) }
@@ -229,7 +235,19 @@ internal fun ActivityView(
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
             if (!canvasOnScreen) canvas()
-            if (!fillsFirst) check()
+            if (fillsFirst) QuestionAfterCanvas(check) else check()
+        }
+    }
+}
+
+@Composable
+private fun QuestionAfterCanvas(question: @Composable () -> Unit) {
+    val stage = LocalCanvasQuestion.current?.value ?: CanvasQuestion.Ready
+    val picking = stage != CanvasQuestion.Ready
+    val guard = rememberPressGuard(picking, arrives = true)
+    if (stage != CanvasQuestion.Waiting) {
+        CompositionLocalProvider(LocalOptionKeys provides (!picking && LocalOptionKeys.current)) {
+            Box(Modifier.pressGuard(guard.takeUnless { picking })) { question() }
         }
     }
 }

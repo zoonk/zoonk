@@ -3,6 +3,10 @@ package com.zoonk.android.feature.activities
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.zoonk.android.feature.activities.code.CodeLanguageDescriptor
 import com.zoonk.android.feature.player.model.ActivityAnswer
 import com.zoonk.android.feature.player.model.ActivityStepContent
@@ -50,11 +54,17 @@ data class ActivityProps(
     val stepId: String = "",
     val navigator: AppNavigator? = null,
     val codeLanguage: CodeLanguageDescriptor? = null,
-    val questionAfterFill: (@Composable () -> Unit)? = null,
 ) {
     val isChecked: Boolean get() = phase == ActivityPhase.Checked
     val isExploring: Boolean get() = phase == ActivityPhase.Explore
 }
+
+enum class CanvasQuestion { Waiting, Editing, Ready }
+
+val LocalCanvasQuestion = staticCompositionLocalOf<MutableState<CanvasQuestion>?> { null }
+
+@Composable
+fun rememberCanvasQuestion(screen: Any) = remember(screen) { mutableStateOf(CanvasQuestion.Waiting) }
 
 data class ActivityBadge(
     @StringRes val label: Int,
