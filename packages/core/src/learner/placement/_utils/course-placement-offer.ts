@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, type TransactionClient, prisma } from "@zoonk/db";
-import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { loadCoursePlacementPlan } from "../../_utils/goal-skill-graph";
 import { COURSE_QUESTION_LIMIT } from "../course-search";
 import { getTestMinutes } from "../test-minutes";
@@ -11,29 +10,30 @@ export async function loadCoursePlacementTopics(goalId: string, tx?: Transaction
   return getTopicsAhead(await loadCoursePlacementPlan(goalId, { tx }));
 }
 
+/** No plan yet, or the empty one goal creation saves before its build replaces it. */
 async function isPlanPending(goalId: string): Promise<boolean> {
-  const plan = await prisma.plan.findUnique({
-    select: { buildFailedAt: true, graph: true },
-    where: { goalId },
-  });
+  const [plan] = await prisma.$queryRaw<{ pending: boolean }[]>`
+    SELECT build_failed_at IS NULL AND COALESCE(graph -> 'skills', '[]'::jsonb) = '[]'::jsonb AS pending
+    FROM plans WHERE goal_id = ${goalId}::uuid`;
 
-  return !plan || (plan.buildFailedAt === null && parsePlanGraph(plan.graph).skills.length === 0);
+  return plan?.pending ?? true;
 }
 
 /**
  * The course test a learner can take, whether or not its questions are written yet: an open test
- * waits for them. While the plan is still being built, it's the longest test.
+ * waits for them. While the plan is still being built, it's the longest test. Pending is read
+ * first, so a plan saved between the two reads still offers a test.
  */
 export async function readCoursePlacementOffer(
   goal: Pick<Goal, "details" | "id" | "userId" | "examBlueprintId">,
 ) {
-  const { ahead, possible } = await readCourseProbes(goal);
-
-  if (possible) {
-    return getCourseOffer(ahead.length);
+  if (await isPlanPending(goal.id)) {
+    return {
+      estimatedMinutes: getTestMinutes(COURSE_QUESTION_LIMIT),
+      questions: COURSE_QUESTION_LIMIT,
+    };
   }
 
-  return ahead.length === 0 && (await isPlanPending(goal.id))
-    ? { estimatedMinutes: getTestMinutes(COURSE_QUESTION_LIMIT), questions: COURSE_QUESTION_LIMIT }
-    : null;
+  const { ahead, possible } = await readCourseProbes(goal);
+  return possible ? getCourseOffer(ahead.length) : null;
 }

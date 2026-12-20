@@ -386,7 +386,10 @@ describe("onboarding a new goal", () => {
     });
 
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-      onboarding: { placement: { mode: "offer", test: { kind: "language" } } },
+      onboarding: {
+        guide: { testMinutes: 6 },
+        placement: { mode: "offer", test: { kind: "language" } },
+      },
     });
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
