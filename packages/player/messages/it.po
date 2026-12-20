@@ -641,7 +641,7 @@ msgstr "Scegli una causa, poi scegli il suo effetto."
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "m4T6j3"
 msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr "{count} su {total, plural, one {# nesso} other {# nessi}}"
+msgstr ""
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
@@ -653,12 +653,6 @@ msgctxt "WHQHly"
 msgid "Causes and effects in time order: {nodes}."
 msgstr "Cause ed effetti in ordine cronologico: {nodes}."
 
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "all’origine di"
-
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
@@ -667,7 +661,6 @@ msgid "Not a link in this story"
 msgstr "Nesso non presente in questa storia"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "hqD1Uy"
 msgid "Missed link"
 msgstr "Nesso non individuato"
@@ -687,6 +680,11 @@ msgstr "I tuoi nessi"
 msgctxt "RWwSzE"
 msgid "Remove the link from {cause} to {effect}"
 msgstr "Rimuovi il nesso da {cause} a {effect}"
+
+#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
+msgctxt "ytruWX"
+msgid "led to"
+msgstr "all’origine di"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"

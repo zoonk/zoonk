@@ -653,12 +653,6 @@ msgctxt "WHQHly"
 msgid "Causes and effects in time order: {nodes}."
 msgstr "Causes and effects in time order: {nodes}."
 
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "led to"
-
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
@@ -667,7 +661,6 @@ msgid "Not a link in this story"
 msgstr "Not a link in this story"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "hqD1Uy"
 msgid "Missed link"
 msgstr "Missed link"
@@ -687,6 +680,11 @@ msgstr "Your links"
 msgctxt "RWwSzE"
 msgid "Remove the link from {cause} to {effect}"
 msgstr "Remove the link from {cause} to {effect}"
+
+#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
+msgctxt "ytruWX"
+msgid "led to"
+msgstr "led to"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"

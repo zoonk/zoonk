@@ -641,7 +641,7 @@ msgstr "Wähl eine Ursache und dann, wozu sie geführt hat."
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "m4T6j3"
 msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr "{count} von {total, plural, one {# Verbindung} other {# Verbindungen}}"
+msgstr ""
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
@@ -653,12 +653,6 @@ msgctxt "WHQHly"
 msgid "Causes and effects in time order: {nodes}."
 msgstr "Ursachen und Wirkungen in zeitlicher Reihenfolge: {nodes}."
 
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "führte zu"
-
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
@@ -667,7 +661,6 @@ msgid "Not a link in this story"
 msgstr "Kein Zusammenhang in dieser Geschichte"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "hqD1Uy"
 msgid "Missed link"
 msgstr "Übersehene Verbindung"
@@ -687,6 +680,11 @@ msgstr "Deine Verbindungen"
 msgctxt "RWwSzE"
 msgid "Remove the link from {cause} to {effect}"
 msgstr "Verbindung von {cause} zu {effect} entfernen"
+
+#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
+msgctxt "ytruWX"
+msgid "led to"
+msgstr "führte zu"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"

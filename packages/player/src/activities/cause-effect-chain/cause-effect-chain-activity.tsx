@@ -243,7 +243,9 @@ export function CauseEffectChainActivity({
           explanations={fields.links}
           isLessonChain={isLessonChain}
           labelOf={labelOf}
-          links={arcs.filter((link) => link.state !== "missed")}
+          links={arcs.flatMap(({ state, ...link }) =>
+            state === "missed" ? [] : [{ ...link, state }],
+          )}
           onRemove={(link) => linkTo(link.to, link.from)}
           remove={removeRoom}
           showWhy={results === null && (isGuided || isLocked)}
