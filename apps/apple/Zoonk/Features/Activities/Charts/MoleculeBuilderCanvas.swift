@@ -47,48 +47,17 @@ struct MoleculeBuilderCanvas: View {
   @ViewBuilder
   private var question: some View {
     let build = state.build
-    let selectedName: String? = build.atoms.first { $0.id == state.selectedId }.map {
-      MoleculeWords.name($0)
-    }
-
-    header(build)
-
-    // The elements to tap come first, so the first screen shows what to do before an empty board.
-    // Checked, the molecule stays as built and the palette and tools stay, dimmed; one correct
-    // build is in Explain.
-    palette(selectedName: selectedName)
-      .opacity(isChecked ? 0.6 : 1)
-      .disabled(isChecked)
-      .accessibilityHidden(isChecked)
+    let selectedName: String? = build.atoms.first { !isChecked && $0.id == state.selectedId }
+      .map { MoleculeWords.name($0) }
 
     drawing(build)
     status(build)
+    toolsRow(build, selectedName: selectedName)
 
-    tools(selectedName: selectedName)
+    palette(selectedName: selectedName)
       .opacity(isChecked ? 0.6 : 1)
-      .disabled(isChecked)
+      .allowsHitTesting(!isChecked)
       .accessibilityHidden(isChecked)
-  }
-
-  private func header(_ build: MoleculeBuild) -> some View {
-    let order = target.map(\.element)
-    let built = MoleculeModel.formulaText(MoleculeModel.builtCounts(build, order: order))
-
-    return HStack {
-      Text(
-        "Target: \(MoleculeModel.formulaText(target))", tableName: "ActivitiesCharts",
-        comment: "The molecule to build, like Target: CO₂"
-      )
-      .typeStyle(.body.weight(.medium))
-      Spacer()
-      if !build.atoms.isEmpty {
-        Text(
-          "Built: \(built)", tableName: "ActivitiesCharts"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      }
-    }
   }
 
   private func drawing(_ build: MoleculeBuild) -> some View {
@@ -98,6 +67,7 @@ struct MoleculeBuilderCanvas: View {
       build: build, layout: state.layout, selectedId: isChecked ? nil : state.selectedId,
       atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: onPress
     )
+    .background { MoleculeGround() }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("molecule-drawing")
     .animation(reduceMotion ? nil : .snappy, value: state.layout)
@@ -111,24 +81,23 @@ struct MoleculeBuilderCanvas: View {
       MoleculeModel.bondsUsed(build, $0.id) < MoleculeModel.valence(of: $0.element)
     }.count
 
-    return Group {
-      if build.atoms.isEmpty {
-        Text(verbatim: " ")
-          .accessibilityHidden(true)
-      } else if let over {
+    return ZStack(alignment: .leading) {
+      Text(
+        "\(max(1, open)) atoms have open bonds, shown as dots.", tableName: "ActivitiesCharts",
+        comment: "Atoms that still need bonds"
+      )
+      .foregroundStyle(.mutedForeground)
+      .opacity(open > 0 && over == nil ? 1 : 0)
+      .accessibilityHidden(open == 0 || over != nil)
+
+      if let over {
         Text(
           "\(MoleculeWords.name(over)) has more bonds than it can make.",
           tableName: "ActivitiesCharts"
         )
         .foregroundStyle(.destructiveText)
         .typeWeight(.medium)
-      } else if open > 0 {
-        Text(
-          "\(open) atoms have open bonds, shown as dots.", tableName: "ActivitiesCharts",
-          comment: "Atoms that still need bonds"
-        )
-        .foregroundStyle(.mutedForeground)
-      } else {
+      } else if !build.atoms.isEmpty && open == 0 {
         Text(
           "Every atom has all its bonds.", tableName: "ActivitiesCharts"
         )
@@ -137,10 +106,33 @@ struct MoleculeBuilderCanvas: View {
       }
     }
     .typeStyle(.body)
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func toolsRow(_ build: MoleculeBuild, selectedName: String?) -> some View {
+    let order = target.map(\.element)
+    let built = MoleculeModel.formulaText(MoleculeModel.builtCounts(build, order: order))
+
+    return HStack(spacing: 8) {
+      if !build.atoms.isEmpty {
+        Text(
+          "Built: \(built)", tableName: "ActivitiesCharts"
+        )
+        .typeStyle(.meta.monospacedDigit())
+        .foregroundStyle(.mutedForeground)
+      }
+
+      Spacer(minLength: 0)
+
+      tools(selectedName: selectedName)
+        .opacity(isChecked ? 0.6 : 1)
+        .allowsHitTesting(!isChecked)
+        .accessibilityHidden(isChecked)
+    }
   }
 
   private func tools(selectedName: String?) -> some View {
-    HStack {
+    HStack(spacing: 8) {
       Button(action: undo) {
         Label {
           Text("Undo", tableName: "ActivitiesCharts")
@@ -171,27 +163,29 @@ struct MoleculeBuilderCanvas: View {
             "Remove the selected atom", tableName: "ActivitiesCharts",
             comment: "Removes the selected atom"))
     }
-    .buttonStyle(.outline)
+    .labelStyle(.iconOnly)
+    .buttonStyle(.outline.icon)
+    .controlSize(.large)
   }
 
   private func palette(selectedName: String?) -> some View {
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], spacing: 8) {
+    FlowLayout(spacing: 8) {
       ForEach(fields.elements, id: \.self) { element in
         Button {
           add(element)
         } label: {
-          VStack(spacing: 2) {
-            Text(verbatim: element).typeStyle(.body.weight(.semibold))
+          HStack(spacing: 8) {
+            MoleculeSwatch(element: element)
             Text(
               "\(MoleculeModel.valence(of: element)) bonds", tableName: "ActivitiesCharts",
               comment: "How many bonds an element makes"
             )
-            .typeStyle(.meta)
+            .typeStyle(.note)
             .foregroundStyle(.mutedForeground)
+            .lineLimit(1)
           }
-          .padding(.vertical, 6)
         }
-        .buttonStyle(ChartsChoiceStyle())
+        .buttonStyle(MoleculeElementStyle())
         .disabled(state.build.atoms.count >= MoleculeWords.maxAtoms)
         .accessibilityLabel(
           selectedName.map {
@@ -203,6 +197,7 @@ struct MoleculeBuilderCanvas: View {
               "Add \(MoleculeWords.elementName(element))", tableName: "ActivitiesCharts"))
       }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private func commit(_ next: Snapshot, announce: String) {
@@ -313,8 +308,14 @@ private struct MoleculeDrawing: View {
   let atomLabel: (MoleculeBuild.Atom, MoleculeBuild) -> String
   let onPress: ((String) -> Void)?
   var fitsStructure = false
+  var showsBondStatus = true
 
   private static let radius = 23.0
+  private static let bondGap = 5.0
+  private static let openDotRadius = 4.5
+  private static let openDotDistance = radius + 9
+  private static let openDotSpread = 28.0
+  private static let ringGap = 4.0
 
   private var viewBox: CGRect {
     guard fitsStructure, !layout.isEmpty else {
@@ -347,11 +348,13 @@ private struct MoleculeDrawing: View {
             let normal = CGPoint(x: -(to.y - from.y) / length, y: (to.x - from.x) / length)
 
             for line in 0..<bond.order {
-              let shift = (Double(line) - Double(bond.order - 1) / 2) * 6
+              let shift = (Double(line) - Double(bond.order - 1) / 2) * Self.bondGap * 2 * scale
               var path = Path()
               path.move(to: CGPoint(x: from.x + normal.x * shift, y: from.y + normal.y * shift))
               path.addLine(to: CGPoint(x: to.x + normal.x * shift, y: to.y + normal.y * shift))
-              canvas.stroke(path, with: .style(.primary), lineWidth: 2.5)
+              canvas.stroke(
+                path, with: .color(Color(.foreground).opacity(0.75)),
+                style: StrokeStyle(lineWidth: 3 * scale, lineCap: .round))
             }
           }
         }
@@ -366,66 +369,159 @@ private struct MoleculeDrawing: View {
     }
     .chartsPlotText()
     .aspectRatio(box.width / box.height, contentMode: .fit)
-    .frame(maxWidth: fitsStructure ? 260 : 480)
+    .frame(maxWidth: fitsStructure ? 260 : 400)
     .frame(maxWidth: .infinity)
+  }
+
+  private enum Fill {
+    case open, full, over
+  }
+
+  private func fill(_ atom: MoleculeBuild.Atom) -> Fill {
+    guard showsBondStatus else { return .open }
+    let used = MoleculeModel.bondsUsed(build, atom.id)
+    let valence = MoleculeModel.valence(of: atom.element)
+    return used > valence ? .over : used == valence ? .full : .open
   }
 
   @ViewBuilder
   private func atomView(_ atom: MoleculeBuild.Atom, scale: CGFloat) -> some View {
-    let open = MoleculeModel.valence(of: atom.element) - MoleculeModel.bondsUsed(build, atom.id)
-    let size = Self.radius * 2 * scale
-    let style = Self.style(atom.element)
+    let open = max(
+      MoleculeModel.valence(of: atom.element) - MoleculeModel.bondsUsed(build, atom.id), 0)
+    let radius = Self.radius * scale
+    let style = MoleculeElementColors.of(atom.element)
+    let state = fill(atom)
+    let ring: (color: Color, width: CGFloat) =
+      switch state {
+      case .open: (Color(.foreground).opacity(0.25), 1.5)
+      case .full: (.success, 3)
+      case .over: (.destructive, 3)
+      }
+    let selectedRadius = (Self.radius + Self.ringGap) * scale
 
-    let circle = ZStack {
-      Circle().fill(style.fill)
-      Circle().strokeBorder(
-        atom.id == selectedId ? Color.primary : Color.border,
-        lineWidth: atom.id == selectedId ? 3 : 1)
-      Text(verbatim: atom.element)
-        .typeStyle(.body.weight(.semibold))
-        .foregroundStyle(style.text)
-      ForEach(0..<max(open, 0), id: \.self) { index in
-        let angle = Double(index) * 2 * .pi / Double(max(open, 1))
+    let face = ZStack {
+      if atom.id == selectedId {
         Circle()
-          .fill(.primary)
-          .frame(width: 6, height: 6)
-          .offset(x: sin(angle) * (size / 2 + 6), y: -cos(angle) * (size / 2 + 6))
+          .fill(Color.vizAccent.opacity(0.2))
+          .overlay { Circle().stroke(Color.vizAccent, lineWidth: 3 * scale) }
+          .frame(width: selectedRadius * 2, height: selectedRadius * 2)
+      }
+
+      Circle()
+        .fill(style.fill)
+        .overlay { Circle().stroke(ring.color, lineWidth: ring.width * scale) }
+        .frame(width: radius * 2, height: radius * 2)
+
+      Text(verbatim: atom.element)
+        .font(.system(size: 17 * scale, weight: .semibold))
+        .foregroundStyle(style.text)
+
+      ForEach(0..<open, id: \.self) { index in
+        let angle = (-90 + Double(index) * Self.openDotSpread) * .pi / 180
+        Circle()
+          .fill(Color.warning)
+          .overlay { Circle().stroke(Color(.background), lineWidth: 1.5 * scale) }
+          .frame(width: Self.openDotRadius * 2 * scale, height: Self.openDotRadius * 2 * scale)
+          .offset(
+            x: cos(angle) * Self.openDotDistance * scale,
+            y: sin(angle) * Self.openDotDistance * scale)
       }
     }
-    .frame(width: size, height: size)
-    .frame(width: max(size, 44), height: max(size, 44))
+    .frame(width: max(radius * 2, 44), height: max(radius * 2, 44))
     .contentShape(.circle)
 
     if let onPress {
       Button {
         onPress(atom.id)
       } label: {
-        circle
+        face
       }
       .buttonStyle(.plain)
       .accessibilityLabel(Text(verbatim: atomLabel(atom, build)))
       .accessibilityAddTraits(atom.id == selectedId ? .isSelected : [])
     } else {
-      circle
+      face
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: atomLabel(atom, build)))
     }
   }
+}
 
-  /// Atoms in the colors chemistry draws them (CPK), adapted to the system palette.
-  private static func style(_ element: String) -> (fill: Color, text: Color) {
+private struct MoleculeGround: View {
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
+
+    Canvas { context, size in
+      let spacing: CGFloat = 18
+      let radius: CGFloat = 1
+      var dots = Path()
+
+      for x in stride(from: spacing / 2, through: size.width, by: spacing) {
+        for y in stride(from: spacing / 2, through: size.height, by: spacing) {
+          dots.addEllipse(
+            in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
+        }
+      }
+
+      context.fill(dots, with: .color(.vizGrid))
+    }
+    .background(Color(.background).opacity(0.6))
+    .clipShape(shape)
+    .accessibilityHidden(true)
+  }
+}
+
+private struct MoleculeSwatch: View {
+  let element: String
+
+  var body: some View {
+    let style = MoleculeElementColors.of(element)
+
+    Circle()
+      .fill(style.fill)
+      .overlay { Circle().strokeBorder(Color(.foreground).opacity(0.25), lineWidth: 1) }
+      .overlay {
+        Text(verbatim: element)
+          .font(.system(size: 12, weight: .semibold))
+          .foregroundStyle(style.text)
+      }
+      .frame(width: 28, height: 28)
+      .accessibilityHidden(true)
+  }
+}
+
+private struct MoleculeElementStyle: ButtonStyle {
+  @Environment(\.isEnabled) private var isEnabled
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .padding(.horizontal, 8)
+      .frame(minHeight: 44)
+      .answerSurface(.idle, isPressed: configuration.isPressed)
+      .opacity(isEnabled ? 1 : 0.5)
+  }
+}
+
+/// Main's `element-style.ts`: atoms in the colors chemistry draws them (CPK), the same in every
+/// theme.
+private enum MoleculeElementColors {
+  private static let ink = Color(red: 0.09, green: 0.09, blue: 0.09)
+
+  static func of(_ element: String) -> (fill: Color, text: Color) {
     switch element {
-    case "C": (Color(.darkGray), .white)
-    case "H": (Color(.systemBackground), .primary)
-    case "O": (.red, .white)
-    case "N": (.blue, .white)
-    case "S": (.yellow, .black)
-    case "P": (.orange, .black)
-    case "Cl", "F": (.green, .black)
-    case "Br": (.brown, .white)
-    case "I": (.purple, .white)
-    case "B": (.pink, .black)
-    default: (Color(.systemGray3), .primary)
+    case "B": (Color(red: 0.99, green: 0.64, blue: 0.69), ink)
+    case "Br": (Color(red: 0.73, green: 0.11, blue: 0.11), .white)
+    case "C": (Color(red: 0.15, green: 0.15, blue: 0.15), .white)
+    case "Cl": (Color(red: 0.29, green: 0.87, blue: 0.50), ink)
+    case "F": (Color(red: 0.75, green: 0.95, blue: 0.39), ink)
+    case "H": (.white, ink)
+    case "I": (Color(red: 0.65, green: 0.55, blue: 0.98), ink)
+    case "N": (Color(red: 0.38, green: 0.65, blue: 0.98), ink)
+    case "O": (Color(red: 0.97, green: 0.44, blue: 0.44), ink)
+    case "P": (Color(red: 0.98, green: 0.57, blue: 0.24), ink)
+    case "S": (Color(red: 0.98, green: 0.80, blue: 0.08), ink)
+    case "Si": (Color(red: 0.66, green: 0.64, blue: 0.62), ink)
+    default: (Color(red: 0.64, green: 0.64, blue: 0.64), ink)
     }
   }
 }
@@ -541,18 +637,22 @@ struct MoleculeExample: View {
   var body: some View {
     if let structure = MoleculeModel.findStructure(target) {
       VStack(alignment: .leading, spacing: 8) {
-        title?.typeStyle(.body.weight(.medium))
-
-        if title == nil {
-          Text(verbatim: MoleculeModel.formulaText(target)).typeStyle(.body.weight(.semibold))
+        Group {
+          if let title {
+            title.typeStyle(.body.weight(.medium))
+          } else {
+            Text(verbatim: MoleculeModel.formulaText(target)).typeStyle(.body)
+          }
         }
+        .foregroundStyle(.mutedForeground)
 
         MoleculeDrawing(
           build: structure, layout: MoleculeModel.layout(structure), selectedId: nil,
-          atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: nil, fitsStructure: true)
+          atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: nil, fitsStructure: true,
+          showsBondStatus: title != nil)
 
         Text(verbatim: MoleculeWords.bondCaption(structure))
-          .typeStyle(.note)
+          .typeStyle(.body)
           .foregroundStyle(.mutedForeground)
       }
       .accessibilityElement(children: .combine)
