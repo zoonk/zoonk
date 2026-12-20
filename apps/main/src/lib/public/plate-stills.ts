@@ -1,4 +1,4 @@
-import { FEATURE_PLATES, PRACTICE } from "./plate-stills-features.ts";
+import { FEATURE_PLATES, PHONE, PRACTICE } from "./plate-stills-features.ts";
 
 /**
  * The plates the public site draws: each is a real product screen captured at the width its plate
@@ -46,8 +46,6 @@ const NARROW = 266;
 const CELL = 368;
 /** A six-column cell (588px). */
 const WIDE = 572;
-/** Every plate on a 393px phone (353px). */
-const PHONE = 337;
 /** A plate on the Solutions rail on a phone, which indents its rows by 28px. */
 const PHONE_RAIL = 309;
 /** A plate on a tablet: the whole 640px column. */

@@ -16,7 +16,7 @@ const PAIR = 368;
 /** An idea's scene: five columns (486px). */
 const SCENE = 470;
 /** Every plate on a 393px phone (353px). */
-const PHONE = 337;
+export const PHONE = 337;
 /** A plate on a tablet: the whole 640px column. */
 const TABLET = 624;
 /**
