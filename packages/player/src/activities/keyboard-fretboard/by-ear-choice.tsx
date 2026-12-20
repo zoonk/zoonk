@@ -37,28 +37,24 @@ export function ByEarChoice({
   });
 
   return (
-    <>
-      <ActivityCanvas labelId={labelId}>
-        <div className="flex flex-wrap items-center gap-2">
-          {listening.earControls?.onPlay && (
-            <ActivitySoundButton className="justify-start" onPlay={listening.earControls.onPlay}>
-              {t("Play the sound")}
-            </ActivitySoundButton>
-          )}
+    <ActivityCanvas labelId={labelId}>
+      <div className="flex flex-wrap items-center gap-2">
+        {listening.earControls?.onPlay && (
+          <ActivitySoundButton className="justify-start" onPlay={listening.earControls.onPlay}>
+            {t("Play the sound")}
+          </ActivitySoundButton>
+        )}
 
-          <div className="grid min-w-32 flex-1 basis-0 items-center *:col-start-1 *:row-start-1">
-            {listening.soundAsText}
+        <div className="grid min-w-32 flex-1 basis-0 items-center *:col-start-1 *:row-start-1">
+          {listening.soundAsText}
 
-            <p className={cn("text-lg leading-tight font-semibold", !isChecked && "invisible")}>
-              {nameOf(fields.target)}
-            </p>
-          </div>
+          <p className={cn("text-lg leading-tight font-semibold", !isChecked && "invisible")}>
+            {nameOf(fields.target)}
+          </p>
         </div>
+      </div>
 
-        <ActivitySoundNote status={instrument.status} />
-      </ActivityCanvas>
-
-      {listening.wayOut}
-    </>
+      <ActivitySoundNote status={instrument.status} />
+    </ActivityCanvas>
   );
 }

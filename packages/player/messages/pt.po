@@ -2822,16 +2822,6 @@ msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "Escolha palavras para montar sua resposta"
 
-#: src/components/cant-listen-switch.tsx
-msgctxt "xAzh1Y"
-msgid "I can listen now"
-msgstr "Posso ouvir agora"
-
-#: src/components/cant-listen-switch.tsx
-msgctxt "VNboNe"
-msgid "I can’t listen now"
-msgstr "Não posso ouvir agora"
-
 #. Keyboard hint under an answer box, right after a picture of the Enter key: pressing Enter checks the answer. Lowercase, one word if possible.
 #: src/components/enter-hint.tsx
 msgctxt "3W8LgY"
@@ -2956,6 +2946,16 @@ msgstr "A conversa até agora"
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "Qual tem esse significado?"
+
+#: src/components/use-listening-option.tsx
+msgctxt "xAzh1Y"
+msgid "I can listen now"
+msgstr "Posso ouvir agora"
+
+#: src/components/use-listening-option.tsx
+msgctxt "VNboNe"
+msgid "I can’t listen now"
+msgstr "Não posso ouvir agora"
 
 #: src/components/vocabulary-step.tsx
 msgctxt "lqtP-R"

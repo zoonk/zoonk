@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import { expectCount } from "../_test-utils/activity-player";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { chooseScreenOption } from "../_test-utils/screen-options";
 import {
   type LessonPlayerAdapters,
   type PlayableLanguageStep,
@@ -296,7 +297,7 @@ describe("pending word orders", () => {
       });
 
       if (spoken) {
-        await page.getByRole("button", { name: "I can’t talk now" }).click();
+        await chooseScreenOption("I can’t talk now");
       }
 
       await placeWords(words);

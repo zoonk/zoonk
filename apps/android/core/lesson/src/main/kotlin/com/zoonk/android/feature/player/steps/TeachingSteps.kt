@@ -67,7 +67,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -118,14 +117,11 @@ import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.MissingPicture
 import com.zoonk.android.ui.components.NumberedLine
 import com.zoonk.android.ui.components.ObserveEdits
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PendingPicture
@@ -135,7 +131,6 @@ import com.zoonk.android.ui.components.PrivatePicture
 import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -146,7 +141,6 @@ import com.zoonk.android.ui.richtext.typesetMath
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -799,16 +793,17 @@ internal fun SpokenAnswerView(
 
                 SpokenMode.Speak -> {
                     if (!locked || state.phase == LessonPhase.Checking) VoiceAnswerLimit(voice, navigator)
-                    StepWayOut(
-                        R.drawable.ic_mic_off,
-                        stringResource(R.string.player_cant_talk_now),
-                        leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
-                        hidden = locked,
-                    ) { switchTo(true) }
+                    if (!locked) {
+                        StepMenuOption(
+                            R.drawable.ic_mic_off,
+                            stringResource(R.string.player_cant_talk_now),
+                            leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
+                        ) { switchTo(true) }
+                    }
                 }
 
                 SpokenMode.Listen, null -> {
-                    if (!locked) StepWayOut(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
+                    if (!locked) StepMenuOption(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
                 }
             }
         }
@@ -1060,40 +1055,6 @@ internal fun GhostAction(
     ) {
         leading?.let { Box(Modifier.padding(end = 8.dp)) { it() } }
         Text(label, textDecoration = if (underline) TextDecoration.Underline else null)
-    }
-}
-
-/** A screen's way around what it asks ("I can't talk now", "I can't listen now"), as main's `StepWayOut`. */
-@Composable
-internal fun StepWayOut(
-    icon: Int,
-    label: String,
-    leadsTo: String? = null,
-    enabled: Boolean = true,
-    hidden: Boolean = false,
-    onClick: () -> Unit,
-) {
-    if (hidden && isLargeText()) return
-
-    val click = onClick
-    // TalkBack reads where the tap leads ("double-tap to listen"), as main's label does.
-    val says =
-        leadsTo?.let { destination ->
-            Modifier.semantics {
-                onClick(destination) {
-                    click()
-                    true
-                }
-            }
-        } ?: Modifier
-    OutlinedButton(
-        onClick = onClick,
-        modifier = if (hidden) Modifier.reservesRoom() else says,
-        enabled = enabled && !hidden,
-        size = ButtonSize.Large,
-        leadingIcon = { ButtonIcon(icon) },
-    ) {
-        Text(label)
     }
 }
 

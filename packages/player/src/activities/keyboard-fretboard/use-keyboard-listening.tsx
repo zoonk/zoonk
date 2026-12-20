@@ -2,8 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { CantListenSwitch } from "../../components/cant-listen-switch";
-import { CANT_LISTEN_TODAY, useTodayChoice } from "../../lesson/use-today-choice";
+import { useListeningOption } from "../../components/use-listening-option";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { type ActivityPhase } from "../activity-renderer";
 import { type NoteTarget, targetSpelling } from "./keyboard-fretboard-notes";
@@ -21,18 +20,15 @@ export function useKeyboardListening({
   target: NoteTarget;
   unavailable: boolean;
 }) {
-  const [cantListen, setCantListen] = useTodayChoice(CANT_LISTEN_TODAY);
   const asksByEar = Boolean(byEar) && phase !== "explore";
   const isHeld = phase === "checked";
+  const cantListen = useListeningOption({ asksByEar: asksByEar && !isHeld, unavailable });
   const readsSound = cantListen || unavailable;
 
   return {
     earControls: asksByEar ? { onPlay: cantListen ? null : onPlay } : null,
     soundAsText: asksByEar && readsSound && (
       <SoundAsText isHeld={isHeld} notes={targetSpelling(target)} />
-    ),
-    wayOut: asksByEar && (cantListen || !unavailable) && (
-      <CantListenSwitch cantListen={cantListen} disabled={isHeld} onChange={setCantListen} />
     ),
   };
 }

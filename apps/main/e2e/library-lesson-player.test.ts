@@ -84,7 +84,8 @@ async function answerTyped(page: Page) {
 async function leaveSpokenOut(page: Page) {
   await expect(page.getByText("The electron is a cloud")).toBeVisible();
 
-  await page.getByRole("button", { name: "I can’t talk now" }).click();
+  await page.getByRole("button", { name: "Screen options" }).click();
+  await page.getByRole("menuitem", { name: "I can’t talk now" }).click();
 }
 
 async function createChapterGuest(browser: Browser) {

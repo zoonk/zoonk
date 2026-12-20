@@ -100,6 +100,13 @@ struct LessonQuestionStepView: View {
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
 
   var body: some View {
+    content.transformPreference(LessonAnswerOptionKey.self) { value in
+      if context.isLocked { value = nil }
+    }
+  }
+
+  @ViewBuilder
+  private var content: some View {
     switch step.content {
     case .check(let content):
       CheckStepView(step: step, content: content, context: context, part: part)
@@ -551,7 +558,10 @@ private struct SpokenAnswerStepView: View {
       if mode == .speak, !context.isLocked {
         RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
       }
-      modeSwitch
+    }
+    .lessonAnswerOption(answerOption) {
+      context.select(nil)
+      cantTalk = mode == .speak
     }
   }
 
@@ -586,54 +596,12 @@ private struct SpokenAnswerStepView: View {
     }
   }
 
-  /// An answer started one way doesn't carry over.
-  @ViewBuilder
-  private var modeSwitch: some View {
-    if recording.input != nil, mode != .typed {
-      Button {
-        context.select(nil)
-        cantTalk = mode == .speak
-      } label: {
-        if mode == .speak {
-          Label {
-            Text(
-              "I can’t talk now", tableName: "Player"
-            )
-          } icon: {
-            Image(systemName: "mic.slash")
-          }
-        } else {
-          Label {
-            Text(
-              "I can talk now", tableName: "Player")
-          } icon: {
-            Image(systemName: "mic")
-          }
-        }
-      }
-      .buttonStyle(.outline)
-      .controlSize(.large)
-      .modifier(LessonWayOut(isLocked: context.isLocked))
-      // Main's label says where it leads when the screen has a listening version.
-      .accessibilityHint(
-        mode == .speak && listening?.promptAudio != nil && !cantListen
-          ? Text(
-            LocalizedStringResource(
-              "listenInstead", defaultValue: "Listen", table: "Player"))
-          : Text(verbatim: ""))
+  private var answerOption: LessonAnswerOption.Kind? {
+    guard recording.input != nil, mode != .typed, recordInBar?.isChecking != true else {
+      return nil
     }
-  }
-}
-
-/// The way out stays where it was at a check, only dimmed, as main's does, so nothing above the
-/// bar moves.
-struct LessonWayOut: ViewModifier {
-  let isLocked: Bool
-
-  func body(content: Content) -> some View {
-    ButtonRow { content }
-      .disabled(isLocked)
-      .opacity(isLocked ? 0.5 : 1)
+    return mode == .speak
+      ? .stopTalking(listenInstead: listening?.promptAudio != nil && !cantListen) : .talk
   }
 }
 

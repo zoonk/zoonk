@@ -172,57 +172,51 @@ export function GuitarOnlyBoard({
   });
 
   return (
-    <>
-      <ActivityCanvas labelId={labelId}>
-        <KeyboardFretboardHeader
-          byEar={listening.earControls}
-          checked={isChecked}
-          interaction={check.kind === "interaction"}
-          isMelody={isMelody}
-          heading={keyboardHeading({ content, phase, shown: played })}
-          notes={played.map((pitch) => spell(pitch))}
-          onHear={hearNotes}
-          onUndo={() => {
-            const next = melody.slice(0, -1);
-            const previous = lastFret(next);
-            setVoicing(previous);
-            setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
-            updateMelody(next);
-          }}
-          start={fields.start}
-          target={fields.target}
-        />
+    <ActivityCanvas labelId={labelId}>
+      <KeyboardFretboardHeader
+        byEar={listening.earControls}
+        checked={isChecked}
+        interaction={check.kind === "interaction"}
+        isMelody={isMelody}
+        heading={keyboardHeading({ content, phase, shown: played })}
+        notes={played.map((pitch) => spell(pitch))}
+        onHear={hearNotes}
+        onUndo={() => {
+          const next = melody.slice(0, -1);
+          const previous = lastFret(next);
+          setVoicing(previous);
+          setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
+          updateMelody(next);
+        }}
+        start={fields.start}
+        target={fields.target}
+      />
 
-        <GuitarFretboard
-          {...labels}
-          disabled={isChecked}
-          firstFret={firstFret}
-          label={t("Guitar strings")}
-          isMelody={isMelody}
-          markOf={markOf}
-          nameOf={(midi) => display(spell(midi))}
-          onChange={handleChange}
-          voicing={voicing}
-        />
+      <GuitarFretboard
+        {...labels}
+        disabled={isChecked}
+        firstFret={firstFret}
+        label={t("Guitar strings")}
+        isMelody={isMelody}
+        markOf={markOf}
+        nameOf={(midi) => display(spell(midi))}
+        onChange={handleChange}
+        voicing={voicing}
+      />
 
-        {listening.soundAsText}
+      {listening.soundAsText}
 
-        <FretWindow firstFret={firstFret} isChecked={isChecked} setFirstFret={setFirstFret} />
+      <FretWindow firstFret={firstFret} isChecked={isChecked} setFirstFret={setFirstFret} />
 
-        <ActivitySoundNote status={guitar.status} />
+      <ActivitySoundNote status={guitar.status} />
 
-        <ActivityTextAlternative>
-          {t("A guitar neck. Playing: {notes}.", {
-            notes:
-              played.length > 0
-                ? played.map((pitch) => spoken(spell(pitch))).join(", ")
-                : t("none"),
-          })}
-        </ActivityTextAlternative>
-      </ActivityCanvas>
-
-      {listening.wayOut}
-    </>
+      <ActivityTextAlternative>
+        {t("A guitar neck. Playing: {notes}.", {
+          notes:
+            played.length > 0 ? played.map((pitch) => spoken(spell(pitch))).join(", ") : t("none"),
+        })}
+      </ActivityTextAlternative>
+    </ActivityCanvas>
   );
 }
 

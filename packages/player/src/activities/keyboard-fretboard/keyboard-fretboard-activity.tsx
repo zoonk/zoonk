@@ -115,56 +115,52 @@ function PianoBoard(props: KeyboardFretboardProps) {
   });
 
   return (
-    <>
-      <ActivityCanvas labelId={labelId}>
-        <KeyboardFretboardHeader
-          byEar={listening.earControls}
-          checked={isChecked}
-          interaction={check.kind === "interaction"}
-          isMelody={isMelody}
-          heading={keyboardHeading({ content, phase, shown })}
-          notes={shown.map((pitch) => spell(pitch))}
-          onHear={hearNotes}
-          onUndo={() => update(pressed.slice(0, -1))}
-          start={fields.start}
-          target={fields.target}
+    <ActivityCanvas labelId={labelId}>
+      <KeyboardFretboardHeader
+        byEar={listening.earControls}
+        checked={isChecked}
+        interaction={check.kind === "interaction"}
+        isMelody={isMelody}
+        heading={keyboardHeading({ content, phase, shown })}
+        notes={shown.map((pitch) => spell(pitch))}
+        onHear={hearNotes}
+        onUndo={() => update(pressed.slice(0, -1))}
+        start={fields.start}
+        target={fields.target}
+      />
+
+      <PianoKeyboard
+        disabled={isChecked}
+        from={KEYBOARD_FROM}
+        label={t("Piano keys")}
+        marks={marks}
+        nameOf={(midi) => display(spell(midi))}
+        onPress={isChecked ? undefined : handlePress}
+        pressed={isMelody ? undefined : (midi) => pressed.includes(midi % OCTAVE)}
+        spokenNameOf={(midi) => spoken(spell(midi))}
+        to={KEYBOARD_TO}
+      />
+
+      {listening.soundAsText}
+
+      {fields.instruments.includes("guitar") && (
+        <GuitarMirror
+          className="border-border border-t pt-3"
+          kindOf={(pitch) => marks.get(KEYBOARD_FROM + pitch) ?? "new"}
+          pitches={isMelody ? shown.slice(-1) : shown}
+          spell={spell}
         />
+      )}
 
-        <PianoKeyboard
-          disabled={isChecked}
-          from={KEYBOARD_FROM}
-          label={t("Piano keys")}
-          marks={marks}
-          nameOf={(midi) => display(spell(midi))}
-          onPress={isChecked ? undefined : handlePress}
-          pressed={isMelody ? undefined : (midi) => pressed.includes(midi % OCTAVE)}
-          spokenNameOf={(midi) => spoken(spell(midi))}
-          to={KEYBOARD_TO}
-        />
+      <KeyboardHalfStepHint start={start} target={target} />
+      <ActivitySoundNote status={piano.status} />
 
-        {listening.soundAsText}
-
-        {fields.instruments.includes("guitar") && (
-          <GuitarMirror
-            className="border-border border-t pt-3"
-            kindOf={(pitch) => marks.get(KEYBOARD_FROM + pitch) ?? "new"}
-            pitches={isMelody ? shown.slice(-1) : shown}
-            spell={spell}
-          />
-        )}
-
-        <KeyboardHalfStepHint start={start} target={target} />
-        <ActivitySoundNote status={piano.status} />
-
-        <ActivityTextAlternative>
-          {t("A piano keyboard from C to B. Pressed: {notes}.", {
-            notes: notes.length > 0 ? notes.map((note) => spoken(note)).join(", ") : t("none"),
-          })}
-        </ActivityTextAlternative>
-      </ActivityCanvas>
-
-      {listening.wayOut}
-    </>
+      <ActivityTextAlternative>
+        {t("A piano keyboard from C to B. Pressed: {notes}.", {
+          notes: notes.length > 0 ? notes.map((note) => spoken(note)).join(", ") : t("none"),
+        })}
+      </ActivityTextAlternative>
+    </ActivityCanvas>
   );
 }
 

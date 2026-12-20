@@ -54,8 +54,8 @@ import com.zoonk.android.feature.player.steps.QuestionScene
 import com.zoonk.android.feature.player.steps.QuestionText
 import com.zoonk.android.feature.player.steps.ReadScene
 import com.zoonk.android.feature.player.steps.StepActions
+import com.zoonk.android.feature.player.steps.StepMenuOption
 import com.zoonk.android.feature.player.steps.StepPart
-import com.zoonk.android.feature.player.steps.StepWayOut
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -246,7 +246,7 @@ fun LanguageStepView(
                                 text = stripWrappingQuotes(sentence.sentence).takeUnless { sentence.readsItself },
                             )
                         }
-                        if (sentence.audioUrl != null) CantListenWayOut(actions, locked)
+                        if (!locked && sentence.audioUrl != null) ListenMenuOption(actions)
                     }
                 }
                 QuestionWithTurn(part, listen) { question ->
@@ -300,15 +300,11 @@ fun LanguageStepView(
 }
 
 @Composable
-private fun CantListenWayOut(
-    actions: StepActions,
-    locked: Boolean,
-) {
+private fun ListenMenuOption(actions: StepActions) {
     val cantListen = actions.cantListen
-    StepWayOut(
+    StepMenuOption(
         if (cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
         stringResource(if (cantListen) R.string.player_can_listen_now else R.string.player_cant_listen_now),
-        hidden = locked,
     ) { actions.setCantListen(!cantListen) }
 }
 
