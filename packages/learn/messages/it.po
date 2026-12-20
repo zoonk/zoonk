@@ -9969,9 +9969,9 @@ msgid "Questions for later"
 msgstr "Domande da fare più tardi"
 
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "xTrrrJ"
-msgid "While I write your first lesson, you can play one that’s ready."
-msgstr "Mentre preparo la tua prima lezione, puoi seguire quella già pronta."
+msgctxt "HgA9pO"
+msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
+msgstr "Solo la tua prima lezione richiede un po’ di tempo. Intanto preparo le lezioni successive mentre studi."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "L8oQfC"

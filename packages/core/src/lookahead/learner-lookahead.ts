@@ -19,3 +19,18 @@ export async function getLearnerTier(
 
   return subscription ? "plus" : "free";
 }
+
+export type GoalLearner = { isGuest: boolean; userId: string };
+
+/**
+ * The goal's learner as it is now: a guest who makes an account while their goal's run goes on
+ * owns the goal as that account. Workflow bridge: goalId must be the workflow's authorized goal.
+ */
+export async function readGoalLearner(goalId: string): Promise<GoalLearner | null> {
+  const goal = await prisma.goal.findUnique({
+    select: { user: { select: { id: true, isAnonymous: true } } },
+    where: { id: goalId },
+  });
+
+  return goal && { isGuest: goal.user.isAnonymous, userId: goal.user.id };
+}
