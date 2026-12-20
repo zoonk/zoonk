@@ -1,6 +1,7 @@
 import { type BrandPageKind } from "@zoonk/ai/tasks/research/brand-page-kind";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readJudgedPage } from "./inspected-page";
 import { type ProductSites, chooseProductSites, toPageKindKey } from "./product-proofs";
 import { inspectProductSites, isOfficialPage, needsOwnerJudgment } from "./product-sites";
 
@@ -510,6 +511,23 @@ describe(inspectProductSites, () => {
         productUrls: ["https://code.example/lumen/orbit"],
       }),
     ).resolves.toMatchObject({ sites: null });
+  });
+});
+
+describe(readJudgedPage, () => {
+  it("judges a PDF manual or release notes by its address, so official ones aren't dropped", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new PageResponse("%PDF-1.7", { headers: { "content-type": "application/pdf" } }),
+    );
+
+    await expect(
+      readJudgedPage("https://files.lumen.example/whats-new/Orbit%20Notes%205.pdf"),
+    ).resolves.toStrictEqual({
+      description: "",
+      title: "Orbit Notes 5.pdf",
+      topHeading: "",
+      url: "https://files.lumen.example/whats-new/Orbit%20Notes%205.pdf",
+    });
   });
 });
 

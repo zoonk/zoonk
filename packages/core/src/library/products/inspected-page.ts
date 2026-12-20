@@ -2,7 +2,11 @@ import "server-only";
 import { type JudgedPage } from "@zoonk/ai/tasks/research/brand-page-kind";
 import { safeAsync } from "@zoonk/utils/error";
 import { decodePage } from "../sources/decode-page";
-import { PermanentDocumentError, fetchDocument } from "../sources/fetch-document";
+import {
+  type FetchedDocument,
+  PermanentDocumentError,
+  fetchDocument,
+} from "../sources/fetch-document";
 import { type PageTags } from "./page-tags";
 import { toNameKey } from "./product-keys";
 import { toRegistrableDomain } from "./registrable-domain";
@@ -37,8 +41,7 @@ export function namesProduct({
   );
 }
 
-export async function inspectPage(url: string): Promise<InspectedPage | null> {
-  const fetched = await fetchDocument(url);
+async function toInspectedPage(fetched: FetchedDocument): Promise<InspectedPage | null> {
   const domain = toRegistrableDomain(fetched.url);
 
   // Only what arrived over HTTPS is evidence of who publishes a page.
@@ -56,6 +59,10 @@ export async function inspectPage(url: string): Promise<InspectedPage | null> {
     }),
     url: fetched.url,
   };
+}
+
+export async function inspectPage(url: string): Promise<InspectedPage | null> {
+  return toInspectedPage(await fetchDocument(url));
 }
 
 export type Fetched = { error: unknown; page: InspectedPage | null; url: string };
@@ -81,9 +88,18 @@ export function toJudgedPage(page: InspectedPage): JudgedPage {
   return { description, title, topHeading, url: page.url };
 }
 
-/** What a docs or releases page says it is, for the brand-page judgment; null when it's no page. */
+/** A document that isn't a page, such as a PDF manual, says what it is by its address alone. */
+function toJudgedDocument(url: string): JudgedPage {
+  const name = new URL(url).pathname.split("/").findLast(Boolean) ?? "";
+  return { description: "", title: decodeURIComponent(name), topHeading: "", url };
+}
+
+/**
+ * What a docs or releases page says it is, for the brand-page judgment; null when it can never be
+ * downloaded or didn't arrive over HTTPS.
+ */
 export async function readJudgedPage(url: string): Promise<JudgedPage | null> {
-  const { data: page, error } = await safeAsync(() => inspectPage(url));
+  const { data: fetched, error } = await safeAsync(() => fetchDocument(url));
 
   if (error instanceof PermanentDocumentError) {
     return null;
@@ -93,5 +109,10 @@ export async function readJudgedPage(url: string): Promise<JudgedPage | null> {
     throw error;
   }
 
-  return page && toJudgedPage(page);
+  if (!fetched.url.startsWith("https:")) {
+    return null;
+  }
+
+  const page = await toInspectedPage(fetched);
+  return page ? toJudgedPage(page) : toJudgedDocument(fetched.url);
 }
