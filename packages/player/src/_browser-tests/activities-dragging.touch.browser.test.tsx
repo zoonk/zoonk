@@ -9,6 +9,7 @@ import {
   sortedCard,
 } from "../_test-utils/activity-player";
 import {
+  doubleTap,
   holdAndDrag,
   holdFinger,
   liftFinger,
@@ -148,6 +149,20 @@ describe("dragging activity items with a finger", () => {
     }
 
     await expect.element(page.getByRole("button", { name: "Spot 1: Aorta" })).toBeVisible();
+  });
+
+  it("Punnett grid: a quick second tap on the last value picks no share", async () => {
+    openActivity({ template: "combinationGrid" });
+
+    for (const value of ["Pp Purple", "pp White", "Pp Purple"]) {
+      // oxlint-disable-next-line no-await-in-loop -- The palette fills one square at a time.
+      await tap(page.getByRole("button", { exact: true, name: value }));
+    }
+
+    await doubleTap(page.getByRole("button", { exact: true, name: "pp White" }));
+
+    await expect.element(page.getByRole("radio").first()).toBeVisible();
+    await expect.element(page.getByRole("radio", { checked: true })).not.toBeInTheDocument();
   });
 
   it("categorize: the card held and dragged onto a group sorts it", async () => {

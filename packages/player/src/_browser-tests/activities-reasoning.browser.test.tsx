@@ -122,9 +122,7 @@ describe("reasoning activities with only a keyboard", () => {
     await press("1");
     await press("1");
 
-    await expect
-      .poll(() => document.activeElement?.textContent ?? "")
-      .toContain("Burning wood");
+    await expect.poll(() => document.activeElement?.textContent ?? "").toContain("Burning wood");
 
     await press("Enter");
     await expectVerdict("Correct!");

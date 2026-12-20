@@ -116,6 +116,25 @@ function QuestionKeys({ children, paused }: { children: React.ReactNode; paused:
   );
 }
 
+/**
+ * The step's question arrives where a canvas's last control was (the grid's last value), so a quick
+ * second press on that control lands on nothing. Only a canvas that held its question back gets it.
+ */
+function CanvasQuestionGuard({ asks, children }: { asks: boolean; children: React.ReactNode }) {
+  const [asked, setAsked] = useState(false);
+  const guard = usePressGuard(asks ? "canvas" : "question");
+
+  if (asks && !asked) {
+    setAsked(true);
+  }
+
+  return (
+    <div className="contents" {...(asked ? guard : {})}>
+      {children}
+    </div>
+  );
+}
+
 function ActivityBoard({
   arrives,
   children,
@@ -203,8 +222,6 @@ export function ActivityStep({
   }, [loadExplain, phase]);
 
   const [canvasAsks, setCanvasAsks] = useState(false);
-  const [canvasAsked, setCanvasAsked] = useState(false);
-  const questionGuard = usePressGuard(canvasAsks ? "canvas" : "question");
   const [canvasHasKeys, setCanvasHasKeys] = useState(false);
   const [typedValue, setTypedValue] = useState<number>();
   const value = numericValue(answer);
@@ -234,10 +251,6 @@ export function ActivityStep({
   // The formula chart uses the submitted number to format its label, just like feedback.
   const canvasAnswer = content.template === "formulaModel" ? shownAnswer : answer;
 
-  if (canvasAsks && !canvasAsked) {
-    setCanvasAsked(true);
-  }
-
   function changeCanvasAnswer(next: ActivityStepProps["answer"]) {
     setTypedValue(undefined);
     onAnswerChange(next);
@@ -261,8 +274,7 @@ export function ActivityStep({
       {picture}
 
       <CanvasBoundary>
-        {/* The step's question arrives where the canvas's last control was, so a second tap on it lands on nothing. */}
-        <div className="contents" {...(canvasAsked ? questionGuard : {})}>
+        <CanvasQuestionGuard asks={canvasAsks}>
           <ActivityBoard
             arrives={arrives && phase === "checked"}
             isLocked={isLocked}
@@ -293,7 +305,7 @@ export function ActivityStep({
               />
             </QuestionKeys>
           )}
-        </div>
+        </CanvasQuestionGuard>
       </CanvasBoundary>
       {arrives &&
         phase === "checked" &&

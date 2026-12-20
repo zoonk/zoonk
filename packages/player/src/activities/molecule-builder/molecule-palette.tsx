@@ -55,13 +55,7 @@ export function MoleculeElements({
   const nameOf = useElementName();
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap gap-2",
-        isLocked && LOCKED_CLASS,
-      )}
-      inert={isLocked}
-    >
+    <div className={cn("flex flex-wrap gap-2", isLocked && LOCKED_CLASS)} inert={isLocked}>
       {elements.map((element) => (
         <button
           className={cn(
