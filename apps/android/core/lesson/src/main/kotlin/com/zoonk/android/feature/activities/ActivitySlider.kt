@@ -16,8 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -75,14 +73,12 @@ fun ActivitySlider(
             position = sliderStop(value, range),
             positions = sliderStops(range),
             enabled = !disabled,
-            fill = MaterialTheme.zoonk.vizAccent,
+            filled = true,
             modifier =
-                trackModifier
-                    .alpha(if (disabled) DISABLED_ALPHA else 1f)
-                    .semantics {
-                        contentDescription = label
-                        stateDescription = valueText
-                    },
+                trackModifier.semantics {
+                    contentDescription = label
+                    stateDescription = valueText
+                },
             onPositionChange = { onValueChange(sliderValue(it, range)) },
         )
         Box(Modifier.clearAndSetSemantics {}) { scale() }
@@ -90,8 +86,8 @@ fun ActivitySlider(
 }
 
 /**
- * The kit's one slider look: Material's slider over whole positions, filled up to the thumb with
- * [fill] for an amount, or unfilled for a place, with [marks] drawn over the track.
+ * Material's slider over whole positions, [filled] up to the thumb for an amount or unfilled
+ * for a place, with [marks] drawn over the track.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,10 +97,11 @@ internal fun ActivitySliderTrack(
     enabled: Boolean,
     modifier: Modifier,
     onPositionChange: (Int) -> Unit,
-    fill: Color? = null,
+    filled: Boolean = false,
     marks: DrawScope.() -> Unit = {},
 ) {
-    val track = MaterialTheme.colorScheme.outline
+    val track = if (filled) MaterialTheme.zoonk.faint else MaterialTheme.colorScheme.outline
+    val active = if (filled) MaterialTheme.colorScheme.primary else track
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val twoStops = if (positions == 1 && enabled) Modifier.betweenTwoStops(position, rtl, onPositionChange) else Modifier
     val slider =
@@ -114,10 +111,10 @@ internal fun ActivitySliderTrack(
     slider.value = position.toFloat()
     val colors =
         SliderDefaults.colors(
-            activeTrackColor = fill ?: track,
+            activeTrackColor = active,
             inactiveTrackColor = track,
             disabledThumbColor = SliderDefaults.colors().thumbColor,
-            disabledActiveTrackColor = fill ?: track,
+            disabledActiveTrackColor = active,
             disabledInactiveTrackColor = track,
         )
 
@@ -163,4 +160,3 @@ private fun Modifier.betweenTwoStops(
 }
 
 private val TWO_STOPS = SnapRange(0.0, 1.0, 1.0)
-private const val DISABLED_ALPHA = 0.6f
