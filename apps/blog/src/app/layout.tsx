@@ -49,8 +49,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <EmailSignupForm
                   action={subscribeToNewsletterAction}
                   description="Emails about new features, product updates and offers."
-                  done="You’re on the list."
-                  failed="Couldn’t sign you up. Try again."
+                  done="Thanks! Your email is in."
+                  failed="Couldn’t add your email. Try again."
                   inputId="newsletter-email"
                   label="News and offers"
                   placeholder="Email"

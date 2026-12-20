@@ -8389,14 +8389,14 @@ msgstr "Wiadomości o nowych funkcjach, aktualizacjach produktu i ofertach."
 
 #. Replaces the newsletter's email field once the address is saved.
 #: src/components/public/public-footer.tsx
-msgctxt "1C_m-4"
-msgid "You’re on the list."
-msgstr "Jesteś na liście."
+msgctxt "JPUvm_"
+msgid "Thanks! Your email is in."
+msgstr "Dzięki! Adres e-mail zapisany."
 
 #: src/components/public/public-footer.tsx
-msgctxt "toCzxz"
-msgid "Couldn’t sign you up. Try again."
-msgstr "Nie udało się dopisać do listy. Spróbuj ponownie."
+msgctxt "MAzFon"
+msgid "Couldn’t add your email. Try again."
+msgstr "Nie udało się dodać adresu e-mail. Spróbuj ponownie."
 
 #. Above the email field in the site's footer: signing up for Zoonk's newsletter.
 #: src/components/public/public-footer.tsx

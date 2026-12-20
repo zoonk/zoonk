@@ -74,9 +74,9 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
           })}
           done={t({
             description: "Replaces the newsletter's email field once the address is saved.",
-            message: "You’re on the list.",
+            message: "Thanks! Your email is in.",
           })}
-          failed={t("Couldn’t sign you up. Try again.")}
+          failed={t("Couldn’t add your email. Try again.")}
           label={t({
             description:
               "Above the email field in the site's footer: signing up for Zoonk's newsletter.",

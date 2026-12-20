@@ -18,8 +18,8 @@ import { useActionState, useId, useState } from "react";
 const DOTTED_DOMAIN = String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`;
 
 /**
- * Wide, the words take two thirds and the field the last third, so on a 12-column page the field
- * spans its last four columns; narrow, they stack at full width.
+ * Wide, the words and the field each take half, so on a 12-column page the field spans its last six
+ * columns; narrow, they stack at full width.
  */
 export function EmailSignupFormBody({
   action,
@@ -61,8 +61,8 @@ export function EmailSignupFormBody({
 
   return (
     <form action={send} className="@container w-full">
-      <Field className="grid gap-x-6 gap-y-4 @2xl:grid-cols-3 @2xl:items-center">
-        <FieldContent className="@2xl:col-span-2">
+      <Field className="grid gap-x-6 gap-y-4 @3xl:grid-cols-2 @3xl:items-center">
+        <FieldContent>
           {saved ? (
             <span className="text-sm leading-snug font-medium">{label}</span>
           ) : (
@@ -77,6 +77,7 @@ export function EmailSignupFormBody({
               <div
                 className="col-span-full row-span-2 flex items-center gap-2 text-sm @sm:row-span-1"
                 id={inputId}
+                ref={(node) => node?.focus()}
                 role="status"
                 tabIndex={-1}
               >

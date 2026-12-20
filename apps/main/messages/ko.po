@@ -8389,14 +8389,14 @@ msgstr "새 기능, 제품 업데이트 및 혜택에 관한 이메일을 보내
 
 #. Replaces the newsletter's email field once the address is saved.
 #: src/components/public/public-footer.tsx
-msgctxt "1C_m-4"
-msgid "You’re on the list."
-msgstr "신청이 완료됐어요."
+msgctxt "JPUvm_"
+msgid "Thanks! Your email is in."
+msgstr "감사합니다! 이메일 주소가 등록됐어요."
 
 #: src/components/public/public-footer.tsx
-msgctxt "toCzxz"
-msgid "Couldn’t sign you up. Try again."
-msgstr "가입하지 못했어요. 다시 시도해 보세요."
+msgctxt "MAzFon"
+msgid "Couldn’t add your email. Try again."
+msgstr "이메일을 추가하지 못했어요. 다시 시도해 보세요."
 
 #. Above the email field in the site's footer: signing up for Zoonk's newsletter.
 #: src/components/public/public-footer.tsx
