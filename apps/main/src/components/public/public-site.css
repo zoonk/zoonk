@@ -1652,8 +1652,11 @@
   margin-left: 48px;
   background: var(--st-line2);
 
-  &[data-center] {
-    margin-left: calc(50% - 0.5px);
+  /* Only the laptop's centered pieces hang a centered stem: one column starts every piece on its edge. */
+  @media (width >= 64rem) {
+    &[data-center] {
+      margin-left: calc(50% - 0.5px);
+    }
   }
 }
 
