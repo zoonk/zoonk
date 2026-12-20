@@ -1064,7 +1064,7 @@
       }
     },
     "New goal" : {
-      "comment" : "Goal switcher option that starts another goal\nOpens Today, where the learner starts a goal",
+      "comment" : "Goal switcher option that starts another goal\nOpens Today, where the learner starts a goal\nUnder the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -93,6 +93,13 @@ struct CourseStartScreen: View {
           // way on, so nothing is left to choose.
           StepHeader(subject: subject, title: gate.title, description: gate.line)
             .announcesAlert(gate.said)
+
+          if limit == .activeGoals, let goals = learner.summary.value?.activeFollowedGoals {
+            Section {
+              GoalSlots(
+                goals: goals, waitingName: course.value?.course.title, label: GoalSlots.newGoal)
+            }
+          }
         } else {
           start(course: course.value)
         }

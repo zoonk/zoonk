@@ -716,13 +716,6 @@ private struct RewritableWords: View {
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
           .accessibilityHidden(true)
-      } footer: {
-        SectionFooter {
-          Text(
-            "We’ll read it again. To fix one detail, use its pencil below.",
-            tableName: "Onboarding",
-            comment: "Under the typed words while they're being changed")
-        }
       }
     } else {
       LearnerBubble(words: words)
@@ -1146,14 +1139,6 @@ private struct InstrumentOutcome: View {
           tableName: "Onboarding", comment: "Why playing an instrument is a waitlist for now"))
 
       Section {
-        Label {
-          Text(
-            "Musicianship for \(instrument): hear chords, read short melodies and keep the beat. No microphone needed.",
-            tableName: "Onboarding", comment: "What a musicianship goal teaches")
-        } icon: {
-          Image(systemName: "music.note")
-        }
-
         switch waitlist {
         case .joined:
           Text(Self.note(.joined))

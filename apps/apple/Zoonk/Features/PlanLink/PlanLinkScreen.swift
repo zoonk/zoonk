@@ -132,7 +132,14 @@ struct PlanLinkScreen: View {
       }
 
       Section {
-        GoalSlots(goals: goals, waiting: name)
+        GoalSlots(
+          goals: goals, waitingName: name,
+          label: Text(
+            "This plan", tableName: "PlanLink",
+            comment: "Under the dashed slot of a shared plan that doesn't fit"),
+          spoken: Text(
+            "This plan: \(name)", tableName: "PlanLink",
+            comment: "Spoken for the dashed slot of the shared plan that doesn't fit"))
       } header: {
         SectionTitle(
           Text("Your goals", tableName: "PlanLink", comment: "Over the goals that fill every slot"))
@@ -302,69 +309,6 @@ private struct PlanLinkReadout: View {
   private var duration: some View {
     BigQuantity(
       catalogDurationText(minutes: estimatedMinutes), style: .pageTitle.monospacedDigit())
-  }
-}
-
-/// Main's goal slots: the learner's goals as marks with their names, and the one there's no room
-/// for dashed beside them.
-private struct GoalSlots: View {
-  let goals: [LearnerGoal]
-  let waiting: String
-
-  @ScaledMetric(relativeTo: .body) private var slot = 56.0
-
-  var body: some View {
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: slot + 16), spacing: 12)], spacing: 16) {
-      ForEach(goals) { goal in
-        item(title: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji), dashed: false)
-      }
-
-      item(title: waiting, flag: nil, dashed: true)
-        .accessibilityLabel(
-          Text(
-            "This plan: \(waiting)", tableName: "PlanLink",
-            comment: "Spoken for the dashed slot of the shared plan that doesn't fit"))
-    }
-  }
-
-  private func item(title: String, flag: String?, dashed: Bool) -> some View {
-    let shape = RoundedRectangle(cornerRadius: Radius.lg, style: .continuous)
-
-    return VStack(spacing: 8) {
-      Group {
-        if let flag {
-          Text(verbatim: flag)
-        } else {
-          Text(verbatim: String(title.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
-            .foregroundStyle(Color(.foreground))
-        }
-      }
-      .typeStyle(.section)
-      .frame(width: slot, height: slot)
-      .background(dashed ? AnyShapeStyle(.clear) : AnyShapeStyle(.muted), in: shape)
-      .overlay {
-        if dashed {
-          shape.strokeBorder(
-            .mutedForeground.opacity(0.5), style: StrokeStyle(lineWidth: 2, dash: [5, 4]))
-        }
-      }
-
-      Group {
-        if dashed {
-          Text(
-            "This plan", tableName: "PlanLink",
-            comment: "Under the dashed slot of a shared plan that doesn't fit"
-          )
-          .typeWeight(.medium)
-        } else {
-          Text(title)
-            .foregroundStyle(.mutedForeground)
-        }
-      }
-      .typeStyle(.body)
-      .lineLimit(1)
-    }
-    .accessibilityElement(children: .combine)
   }
 }
 
