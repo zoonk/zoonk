@@ -50,7 +50,7 @@ export function SeePlanAction({ reveal }: { reveal: PlanReveal }) {
 
   return (
     <TaskActionBar>
-      <TaskActions className="max-lg:flex-col max-lg:flex-nowrap max-lg:items-stretch">
+      <TaskActions>
         <LinkComponent
           className={ONBOARDING_ACTION_LINK_CLASS.other}
           href={routes.seePlan(reveal.goalId)}

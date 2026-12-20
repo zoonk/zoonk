@@ -240,6 +240,12 @@ private struct GoalStartFlow: View {
           if let gate = limitGate {
             StepHeader(title: gate.title, description: gate.line)
               .announcesAlert(gate.said)
+
+            if let goals = learner.summary.value?.activeFollowedGoals {
+              Section {
+                GoalSlots(goals: goals, waitingName: nil, label: GoalSlots.newGoal)
+              }
+            }
           } else {
             StepHeader(
               title: Text(
@@ -288,7 +294,6 @@ private struct GoalStartFlow: View {
           .barName(title)
         }
       }
-      .environment(\.barStacksSecondary, true)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {

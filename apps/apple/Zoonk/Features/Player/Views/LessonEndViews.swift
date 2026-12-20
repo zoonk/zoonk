@@ -438,7 +438,7 @@ struct LessonCompletionView: View {
           "Learn something else", tableName: "Player",
           comment: "At the end of a lesson tried where a goal is typed: back to type a goal")
       }
-      .buttonStyle(.outline)
+      .quietAction()
     } else {
       Button {
         router.present(.signInAfterLesson)
@@ -446,7 +446,7 @@ struct LessonCompletionView: View {
         Text(
           "Create a free account", tableName: "Player")
       }
-      .buttonStyle(.outline)
+      .quietAction()
     }
 
     Button {

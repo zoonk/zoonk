@@ -193,7 +193,7 @@ struct PlacementResultUndo {
       } label: {
         Text("Undo", tableName: "Onboarding")
       }
-      .buttonStyle(.outline)
+      .quietAction()
       .disabled(disabled && !request.isRunning)
     }
   }

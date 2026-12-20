@@ -58,6 +58,5 @@ struct OnboardingPaneColumn<Pane: View, Content: View>: View {
     ) { isBeside in
       content(isBeside).readableColumn(640).lonePage()
     }
-    .environment(\.barStacksSecondary, !isWideBar)
   }
 }

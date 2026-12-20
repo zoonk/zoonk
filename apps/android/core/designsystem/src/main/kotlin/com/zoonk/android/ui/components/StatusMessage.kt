@@ -40,6 +40,7 @@ import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.characters.TitleBuddy
 import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -88,6 +89,7 @@ private fun StatusColumn(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
+    TrackBarEdge(scroll)
 
     BeforeFold(modifier) { beforeFold ->
         BoxWithConstraints(beforeFold) {

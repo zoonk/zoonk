@@ -11,7 +11,10 @@ import { type SharedEventProperties } from "./shared-properties";
 
 const POSTHOG_LIMITS = { fetchRetryCount: 1, requestTimeout: 2000 };
 
-type EventProperties = Record<string, boolean | number | string | string[] | null | undefined>;
+type EventProperties = Record<
+  string,
+  boolean | number | string | string[] | null | undefined | Record<string, boolean>
+>;
 
 /** Flush before returning because the function or workflow step can stop as soon as it returns. */
 async function capture({
@@ -49,13 +52,26 @@ async function capture({
   });
 }
 
+/**
+ * `person` sets what the browser's and apps' identify sets, so a person whose device sends no events
+ * of its own (a Firebase Test Lab run) still carries `analyticsDisabled` for the test-account filter.
+ */
 export async function trackServerEvent({
   distinctId,
   name,
+  person,
   properties,
   shared,
-}: ServerAnalyticsEvent & { distinctId: string; shared: SharedEventProperties }): Promise<void> {
-  await capture({ distinctId, event: name, properties: { ...properties, ...shared } });
+}: ServerAnalyticsEvent & {
+  distinctId: string;
+  person: { analyticsDisabled: boolean };
+  shared: SharedEventProperties;
+}): Promise<void> {
+  await capture({
+    distinctId,
+    event: name,
+    properties: { ...properties, ...shared, $set: person },
+  });
 }
 
 export async function trackSystemEvent({ name, properties }: ServerAnalyticsEvent): Promise<void> {

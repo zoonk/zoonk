@@ -5,7 +5,7 @@ async function hasOwnMaterial(goalId: string): Promise<boolean> {
   return (await prisma.goalSource.count({ where: { goalId, origin: "upload" } })) > 0;
 }
 
-/** Null once the plan is shown: from then on its own order decides. */
+/** The lesson written for the goal, or before its plan is shown one found for it. */
 export async function findStartLessonId(
   goal: Pick<
     Goal,
@@ -24,10 +24,6 @@ export async function findStartLessonId(
     | "userId"
   >,
 ): Promise<string | null> {
-  if (goal.planRevealedAt !== null) {
-    return null;
-  }
-
   if (goal.openingLessonId) {
     const lesson = await prisma.lesson.findUnique({
       select: { contentStatus: true, setAsideAt: true },
@@ -37,6 +33,10 @@ export async function findStartLessonId(
     return lesson && lesson.contentStatus !== "failed" && !lesson.setAsideAt
       ? goal.openingLessonId
       : null;
+  }
+
+  if (goal.planRevealedAt !== null) {
+    return null;
   }
 
   const found = await findOpening({ ...goal, hasMaterial: await hasOwnMaterial(goal.id) });

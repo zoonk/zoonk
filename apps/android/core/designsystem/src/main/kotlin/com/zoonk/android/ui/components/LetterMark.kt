@@ -11,6 +11,15 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import java.text.BreakIterator
+
+/** A name's first character as a mark: a whole grapheme, so a name that starts with an emoji or an accent keeps it whole. */
+fun markLetter(name: String): String {
+    val trimmed = name.trim()
+    val graphemes = BreakIterator.getCharacterInstance().apply { setText(trimmed) }
+    val end = graphemes.next().takeIf { it != BreakIterator.DONE } ?: return ""
+    return trimmed.substring(0, end).uppercase()
+}
 
 /** A letter sized as a [share] of its box, so it keeps to the box at any font size, as main's rem-sized marks do. */
 @Composable

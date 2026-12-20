@@ -42,6 +42,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.held
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
@@ -101,6 +102,7 @@ import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.Buddy
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearningProfile
 import com.zoonk.api.models.OnboardingFirstLesson
 import com.zoonk.api.models.PathGoalUnderstanding
@@ -114,6 +116,7 @@ fun StartGoalScreen(
     navigator: AppNavigator,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
+    val summary by app.learnerSummary.summary.collectShown()
     val signedIn = session as? SessionState.SignedIn
     StartGoalScreen(
         route,
@@ -125,6 +128,7 @@ fun StartGoalScreen(
         tries = rememberEntryTries(app, navigator::open),
         profile = app.learningProfile.profile,
         saveBuddy = { kind, name -> app.learningProfile.setBuddy(kind, Buddy.Glasses.ROUND, name) },
+        heldGoals = summary.value?.goals?.held(),
     )
 }
 
@@ -140,6 +144,7 @@ fun StartGoalScreen(
     tries: TryLessons? = null,
     profile: Resource<LearningProfile>? = null,
     saveBuddy: suspend (Buddy.Kind, String?) -> Boolean = { _, _ -> false },
+    heldGoals: List<LearnerSummaryGoal>? = null,
 ) {
     val analytics = LocalEventTracker.current
     val vm =
@@ -297,7 +302,7 @@ fun StartGoalScreen(
                             }
 
                             upFront == GoalLimitReason.ActiveGoals && screen == StartScreen.Entry -> {
-                                GoalLimitScreen(onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
+                                GoalLimitScreen(heldGoals, onSubscribe = actions.subscribe, onOpenPlan = actions.openPlan)
                             }
 
                             screen == StartScreen.Entry && materialRead is LoadState.Failed -> {

@@ -58,6 +58,7 @@ import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.limitLifted
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteInPage
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageListMargin
@@ -256,6 +257,7 @@ fun TodayGoalPage(
         ) { beside ->
             val noteRoom = rememberBarNoteRoom(list)
             val noteModifier = Modifier.pageItem()
+            TrackBarEdge(list)
             Column(Modifier.fillMaxSize()) {
                 LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth().barNoteViewport(noteRoom),

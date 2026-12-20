@@ -45,6 +45,11 @@ function getDistance(from: readonly string[], to: readonly string[]): number {
   return previous[to.length] ?? Math.max(from.length, to.length);
 }
 
+/** How many sounds change from one reading to the other: 0 for the same sounds. */
+export function getIpaDistance(left: string, right: string): number {
+  return getDistance(toSounds(left), toSounds(right));
+}
+
 /** 0 for nothing shared, 1 for the same sounds. */
 export function getIpaSimilarity(left: string, right: string): number {
   const from = toSounds(left);

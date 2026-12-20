@@ -309,6 +309,7 @@ private fun LockedGoalsNote(
 }
 
 @Composable
+@Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
 private fun RewriteWords(
     words: String,
     disabled: Boolean,
@@ -332,7 +333,6 @@ private fun RewriteWords(
             maxLength = MAX_GOAL_LENGTH,
             modifier = Modifier.fillMaxWidth().submitOnEnter(valueField) { submit() },
             label = stringResource(R.string.onboarding_what_you_wrote),
-            supportingText = { Text(stringResource(R.string.onboarding_rewrite_hint)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
             onKeyboardAction = { submit() },
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
@@ -364,6 +364,7 @@ internal class FactEdits(
 )
 
 @Composable
+@Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
 private fun FactRow(
     row: UnderstoodRow,
     languageAim: com.zoonk.api.models.LanguageAim? = null,

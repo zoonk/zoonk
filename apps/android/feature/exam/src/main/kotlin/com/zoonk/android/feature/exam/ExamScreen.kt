@@ -57,6 +57,7 @@ import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.DetailPage
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.api.models.ExamView
 import com.zoonk.api.models.MockOptions
 import kotlinx.coroutines.launch
@@ -106,6 +107,7 @@ internal fun GoalExam(
     VisitOf(viewModel.visit)
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+    TrackBarEdge(listState)
     val refresh: () -> Unit = { listOf(exam, mocks).forEach { scope.launch { it.refresh() } } }
     val loaded = state.value
     // Main's `?section=speaking`: once, as the exam first shows, its Speaking section is at the top.

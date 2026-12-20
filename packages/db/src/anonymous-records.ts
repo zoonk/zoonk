@@ -8,12 +8,14 @@ import { type TransactionClient } from "./index";
  * reads both sources here, so they can't drift apart.
  */
 
+/** Staff and Firebase Test Lab robots (`analytics_disabled`) aren't learners, so their answers never set an item's difficulty. */
 function liveFirstAnswers(where: Prisma.Sql): Prisma.Sql {
   return Prisma.sql`
     SELECT item_id, is_correct
     FROM (
       SELECT DISTINCT ON (a.item_id, a.user_id) a.item_id, a.is_correct, a.from_lesson
       FROM attempts a
+      JOIN users u ON u.id = a.user_id AND NOT u.analytics_disabled
       WHERE a.item_id IS NOT NULL AND ${where}
       ORDER BY a.item_id, a.user_id, a.answered_at, a.id
     ) first_answer

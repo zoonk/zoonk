@@ -42,6 +42,12 @@ Release repairs
                                            With --apply, read it again with this release's
                                            instructions, as Admin's "Read notice again" does, and
                                            print the reading's workflow run. Spends about $2.
+  staff repair-career-plans [--apply]
+                                           List the career change goals still holding the
+                                           university syllabi their research found; with --apply,
+                                           drop them and write each plan again, free for its
+                                           learner, keeping the courses it teaches in. Spends
+                                           about $0.50 a goal. Running it again finds nothing left.
   staff repair-language-plan-bands [goalId] [--apply]
                                            List the language plans whose skill graph has no
                                            situations in a band an aim reaches, or only that

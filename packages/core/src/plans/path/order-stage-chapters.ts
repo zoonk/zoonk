@@ -42,6 +42,8 @@ function cycleRun<Item extends ChapterLesson>({
 
 type OrderInput<Item> = {
   items: readonly Item[];
+  /** Lessons where the learner already is, by key: they wait for no other lesson. */
+  placed?: ReadonlySet<string>;
   prerequisites: Prerequisites;
   studiedSkillIds?: ReadonlySet<string>;
 };
@@ -53,6 +55,7 @@ type OrderInput<Item> = {
  */
 function listNeeds<Item extends ChapterLesson>({
   items,
+  placed,
   prerequisites,
   studiedSkillIds,
 }: OrderInput<Item>) {
@@ -72,6 +75,10 @@ function listNeeds<Item extends ChapterLesson>({
 
   return (item: Item): Item[] => {
     const chapter = chapterKey(item);
+
+    if (placed?.has(item.key)) {
+      return [];
+    }
 
     return (prerequisites.get(item.skillId ?? "") ?? []).flatMap((id) => {
       const lessons = bySkill.get(id) ?? [];

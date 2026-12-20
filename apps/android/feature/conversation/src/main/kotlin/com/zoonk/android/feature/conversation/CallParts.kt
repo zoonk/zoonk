@@ -46,12 +46,14 @@ import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.isWideBar
+import com.zoonk.android.ui.components.markLetter
 import com.zoonk.android.ui.components.taskBarColumn
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.withWords
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.scaffold.taskAsideBeside
@@ -127,6 +129,7 @@ internal fun CallFrame(
             lonePage = lonePage,
         ) { padding ->
             val beside = taskAsideBeside()
+            TrackBarEdge(listState)
             Column(Modifier.fillMaxSize().padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
                 header?.invoke()
                 Box(Modifier.weight(1f)) {
@@ -233,7 +236,7 @@ internal fun CharacterAvatar(
         modifier = Modifier.clearAndSetSemantics {},
     ) {
         Box(Modifier.size(markSide()), contentAlignment = Alignment.Center) {
-            Text(name.trim().take(1).uppercase(), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+            Text(markLetter(name), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
         }
     }
 }

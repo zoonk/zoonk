@@ -122,6 +122,22 @@ describe(recalibrateItemDifficulties, () => {
     },
   );
 
+  it("never counts a Firebase Test Lab robot's or a staff member's answers", async () => {
+    const now = isolatedNow();
+    const skill = await skillFixture();
+    const item = await itemFixture({ content: FOUR_OPTIONS, difficulty: 0, skillId: skill.id });
+
+    const [robot] = await answerByLearners({ itemId: item.id, now, results: [true] });
+    await prisma.user.update({ data: { analyticsDisabled: true }, where: { id: robot } });
+    await answerByLearners({ itemId: item.id, now, results: repeat({ correct: 19, wrong: 0 }) });
+
+    await recalibrateItemDifficulties({ now });
+
+    await expect(prisma.item.findUniqueOrThrow({ where: { id: item.id } })).resolves.toMatchObject({
+      difficulty: 0,
+    });
+  });
+
   it("moves each item to the difficulty its learners' answers show, taking lucky guesses out", async () => {
     const now = isolatedNow();
     const skill = await skillFixture();

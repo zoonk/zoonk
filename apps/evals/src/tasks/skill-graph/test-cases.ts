@@ -1176,6 +1176,46 @@ export const TEST_CASES: TestCase<SkillGraphExpected, SkillGraphCase>[] = [
       purpose: "careerChange",
     },
   },
+  ...(["none", "basic", "intermediate"] as const).map((ownLevel) => ({
+    expectations: `
+      - MUST be in US English
+      - Career change into a junior AI job from the two words "AI", for a learner at level ${ownLevel}: the path teaches what that job's daily work uses first, such as Python and data handling, calling and prompting language models, building and evaluating an application on them (retrieval, tools, checking outputs), the machine learning a junior uses, deploying and monitoring what they built, a portfolio and the job search
+      - The early phases build things with models from the first weeks; mathematics and machine learning theory support that work and never run for months before the learner builds anything
+      - A university survey of classic AI is filler for this career: uninformed and A* search, constraint satisfaction, adversarial search and game trees, propositional and first-order logic, Bayesian networks, hidden Markov models and Markov decision processes are never in the early phases, and at most a short skill later when a job uses one${ownLevel === "none" ? "\n      - The production path: the learner's first lesson already teaches FIRST_SKILL, so the graph starts with it exactly as given" : ""}
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    expected: {
+      ask: { terms: [["prompt"]], withinLessons: 300 },
+      noSkillTerms: [
+        "uninformed search",
+        "a* search",
+        "constraint satisfaction",
+        "adversarial search",
+        "minimax",
+        "propositional",
+        "first-order logic",
+        "hidden markov",
+      ],
+    },
+    id: `en-career-change-ai-${ownLevel}`,
+    userInput: {
+      ...(ownLevel === "none" && {
+        firstSkill: {
+          course: { key: "artificial-intelligence", title: "Artificial intelligence" },
+          description:
+            "Use an existing AI model to classify text and check whether its predictions are useful.",
+          key: "pretrained-text-classification",
+          name: "Use pretrained text classification models",
+        },
+      }),
+      goal: "AI",
+      goalKind: "learn" as const,
+      language: "en",
+      ownLevel,
+      purpose: "careerChange" as const,
+    },
+  })),
   {
     expectations: `
       - MUST be in Brazilian Portuguese

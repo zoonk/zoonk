@@ -448,6 +448,7 @@ fun chipTitle(chip: MaterialChip) = chip.title.ifBlank { stringResource(R.string
  * there ([canPutBack]); otherwise it can only leave.
  */
 @Composable
+@Suppress("LoudOtherAction") // A sheet's own actions, as main's sheet draws them.
 fun HeldTextSheet(
     text: String,
     canPutBack: Boolean,

@@ -33,6 +33,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.held
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.Resource
@@ -57,6 +58,7 @@ import com.zoonk.android.feature.onboarding.setup.StepHeading
 import com.zoonk.android.feature.onboarding.start.CreateAccountButton
 import com.zoonk.android.feature.onboarding.start.GoalFooter
 import com.zoonk.android.feature.onboarding.start.GoalLimitButtons
+import com.zoonk.android.feature.onboarding.start.HeldGoalSlots
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -77,6 +79,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CourseChapter
+import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
 
 @Composable
@@ -114,6 +117,7 @@ fun CourseStartScreen(
                 ?.toString(),
         navigator = navigator,
         existingGoalActive = summary.value?.goalOnCourse(route.courseId)?.isActive != false,
+        heldGoals = summary.value?.goals?.held(),
     )
 }
 
@@ -128,6 +132,7 @@ internal fun CourseStartScreen(
     existingGoalId: String?,
     navigator: AppNavigator,
     existingGoalActive: Boolean = true,
+    heldGoals: List<LearnerSummaryGoal>? = null,
 ) {
     val vm = viewModel { CourseStartViewModel(store, createSavedStateHandle()) }
     VisitOf(vm.visit)
@@ -184,6 +189,7 @@ internal fun CourseStartScreen(
                                     caps.value?.goalStartLimit(),
                                     signedIn,
                                     navigator,
+                                    heldGoals,
                                 )
                             }
                         }
@@ -221,6 +227,7 @@ private fun CourseStartForm(
     upFront: GoalLimitReason?,
     signedIn: Boolean,
     navigator: AppNavigator,
+    heldGoals: List<LearnerSummaryGoal>?,
 ) {
     val course = detail.course
     val chapter = detail.chapters.find { it.id.toString() == chapterId && it.lessonCount > 0 }
@@ -247,6 +254,9 @@ private fun CourseStartForm(
 
         // The heading says why; the bar holds only the way on (main's `CourseStartBlockedAction`).
         if (blocked) {
+            if (limit == GoalLimitReason.ActiveGoals) {
+                HeldGoalSlots(heldGoals, stringResource(R.string.onboarding_new_goal_slot), waitingName = course.title)
+            }
             OnboardingActions {
                 if (limit.needsAccount) {
                     CreateAccountButton { remedy(AppRoute.Login) }

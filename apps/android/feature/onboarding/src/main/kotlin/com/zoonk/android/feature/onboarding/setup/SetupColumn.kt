@@ -58,6 +58,7 @@ import com.zoonk.android.ui.scaffold.LocalBarBandSlot
 import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.SpreadScreen
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteAlignment
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -140,6 +141,7 @@ private fun SetupColumnFrame(
         val spread = fold?.takeIf { aside == null }
         val beside = spread == null && aside == null && bar?.hasPassage == true && passageFitsBeside()
         val single = spread == null && !beside
+        if (single) TrackBarEdge(scroll)
 
         Column(
             when {
@@ -314,6 +316,7 @@ internal fun ColumnScope.QuestionPages(
         val leading = page?.fold?.start ?: page?.passageWidth
         val trailing = page?.fold?.end ?: page?.passageWidth
         val answerScroll = rememberScrollState()
+        if (trailing != null) TrackBarEdge(answerScroll)
         // Saved, so a recreated screen keeps the learner's place in the question it already showed.
         var scrolledTo by rememberSaveable { mutableStateOf<String?>(null) }
         LaunchedEffect(questionId) {

@@ -1008,6 +1008,7 @@ describe(startLibraryLesson, () => {
     expect(trackServerEvent).toHaveBeenCalledExactlyOnceWith({
       distinctId: user.id,
       name: "Lesson Started",
+      person: { analyticsDisabled: false },
       properties: {
         goal_id: goal.id,
         lessonKind: "library",
