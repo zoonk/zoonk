@@ -23,7 +23,7 @@ export async function findResumeDraft(userId: string): Promise<ResumeDraft | nul
         WHERE g.user_id = d.user_id
           AND (g.created_at >= d.updated_at OR g.details->>'onboardingId' = d.id::text)
       )
-    ORDER BY d.updated_at DESC
+    ORDER BY d.created_at DESC
     LIMIT ${RECENT_DRAFTS}`;
 
   // An understood draft routed elsewhere, such as to an explanation, already has its answer.

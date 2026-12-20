@@ -156,6 +156,32 @@ describe(getOnboardingResume, () => {
     });
   });
 
+  it("continues the draft a changed answer made, even when the one it replaced finishes reading later", async () => {
+    const user = await signedInGuest();
+    const replaced = await onboardingDraftFixture({ status: "understanding", userId: user.id });
+
+    await prisma.onboardingDraft.update({
+      data: { createdAt: new Date(Date.now() - 60_000) },
+      where: { id: replaced.id },
+    });
+
+    const current = await onboardingDraftFixture({ prompt: "pass the SAT", userId: user.id });
+
+    await prisma.onboardingDraft.update({
+      data: {
+        status: "understood",
+        understanding: current.understanding ?? {},
+        updatedAt: new Date(Date.now() + 1000),
+      },
+      where: { id: replaced.id },
+    });
+
+    await expect(getOnboardingResume()).resolves.toStrictEqual({
+      resume: { draftId: current.id, kind: "draft", prompt: "pass the SAT" },
+      status: "ready",
+    });
+  });
+
   it("doesn't bring back a draft whose goals were archived when the learner started over", async () => {
     const user = await signedInGuest();
     const draft = await onboardingDraftFixture({ userId: user.id });
