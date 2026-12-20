@@ -312,7 +312,7 @@
   "onboarding_unclear_task_title": "60570190b0184a3fe0d6689f915d18df48908ef72e3489cd522977c212d7a5bc",
   "onboarding_understanding_title": "79e393f8d450a926dfa7341b48a92c0ebcfe8b18a995a5f52607115b06b5ad63",
   "onboarding_understood_free_account_title": "36f6bf89ee6e45ad775bd03c8c9cdca3095eb2953fdb906f7fd31c39e08adf57",
-  "onboarding_understood_locked_line_more": "fadd44adeabfa4591b70639c14f64f5df69547a9274dac767e2b1ee85dff2f96",
+  "onboarding_understood_locked_line_more": "c56d9d42a505601ff9f4eeee1ac6e9fb9ff9f58136ac2c6dd82a78d575a3b1b3",
   "onboarding_understood_locked_line_one": "edea052abb80e2ec638493fb338ee03a9f0916a138dadc51bb3ce435559592f6",
   "onboarding_understood_locked_title": "4802544498307d0d5db1e49d3c4b0493c1d1f2be7ca08b3222bf8582e172edc4",
   "onboarding_understood_title": "aa99124ae5e0b28670685a1b59d1c3a3a7d0e5df45cf4c0ca6a45b69fa3ccb4a",
@@ -378,7 +378,7 @@
     <string name="onboarding_understood_locked_title">Aynı anda daha fazla hedef için abonelik gerekiyor</string>
     <string name="onboarding_understood_locked_line_one">Bu hedefe başlamak için başka bir hedefi duraklat.</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">Bu hedeflere başlamak için başka bir hedefi duraklat.</string>
+    <string name="onboarding_understood_locked_line_more">Bunlardan birine başlamak için başka bir hedefi duraklat.</string>
     <string name="onboarding_looks_right">Onayla</string>
     <string name="onboarding_fix_something">Düzeltme yap</string>
     <string name="onboarding_what_you_wrote">Yazdıkların</string>

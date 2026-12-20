@@ -312,7 +312,7 @@
   "onboarding_unclear_task_title": "3cb7907c59ca043e71eedcb4f08c284b7ffb716e13c409f6b49c920f5131f384",
   "onboarding_understanding_title": "db578fe0851a0541051a1c52ac672801a7edd551371effd7d157c64cf02008af",
   "onboarding_understood_free_account_title": "e9a60d3a89a041f68696888e44270d02c2786cc0e9d1711c215038a0699d713b",
-  "onboarding_understood_locked_line_more": "f183c46858db549e9fd92ef137569d36fe8abca5f48bbf6446e47a7e3a6c44d8",
+  "onboarding_understood_locked_line_more": "ada4b6afb2771638fd423b0566987c96decf780219940e7bded147ad0bf48943",
   "onboarding_understood_locked_line_one": "0ef9b81d07a5e51619b6e217d67a9ef75b57b2958ad867ed934fed398316aafb",
   "onboarding_understood_locked_title": "78f81b96ff853406f6c3d8c3c93fc3d5037c071fe790d901c96e5a4d4f0a7133",
   "onboarding_understood_title": "b00ca784618b8dbdeb58f0060df7d520de66d12f166e6b7ed94ceabc8a691504",
@@ -378,7 +378,7 @@
     <string name="onboarding_understood_locked_title">Para estudar mais objetivos ao mesmo tempo, é preciso assinar</string>
     <string name="onboarding_understood_locked_line_one">Pause outro objetivo para começar este.</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">Pause outro objetivo para começar estes.</string>
+    <string name="onboarding_understood_locked_line_more">Pause outro objetivo para começar um destes.</string>
     <string name="onboarding_looks_right">Está certo</string>
     <string name="onboarding_fix_something">Corrigir algo</string>
     <string name="onboarding_what_you_wrote">O que você escreveu</string>
