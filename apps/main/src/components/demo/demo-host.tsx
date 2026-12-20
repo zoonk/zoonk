@@ -19,6 +19,7 @@ export function DemoHost({
   children,
   fullScreen,
   heading,
+  ownColumn = false,
   title,
 }: {
   back: string;
@@ -28,6 +29,8 @@ export function DemoHost({
   fullScreen: boolean;
   /** The page's title for a screen that draws none of its own, such as a lesson's player. */
   heading?: string;
+  /** A screen that brings its own column and side margins, such as a test's result. */
+  ownColumn?: boolean;
   /** A title the product's page draws over the screen, such as Memory's, shown as it does. */
   title?: string;
 }) {
@@ -49,7 +52,7 @@ export function DemoHost({
         <div
           className={cn(
             "flex min-w-0 flex-1 flex-col",
-            !fullScreen && "max-w-column mx-auto w-full px-4",
+            !fullScreen && !ownColumn && "max-w-column mx-auto w-full px-4",
           )}
           data-slot="demo-content"
         >

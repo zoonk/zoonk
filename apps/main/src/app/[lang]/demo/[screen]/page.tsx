@@ -100,7 +100,7 @@ function DemoContent({
     case "reminders":
       return <DemoReminders reminder={story.reminder} />;
     case "testOut":
-      return <DemoTestOut testOut={story.testOut} />;
+      return <DemoTestOut back={back} testOut={story.testOut} />;
     case "tutor":
       return <DemoTutor tutor={story.tutor} />;
     case "understood":
@@ -124,7 +124,16 @@ const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
 ]);
 
 /** Screens that bring their own bar and ✕, as the product draws them. */
-const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set(["call", "duel", "lesson", "notebook"]);
+const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
+  "call",
+  "duel",
+  "lesson",
+  "notebook",
+  "testOut",
+]);
+
+/** Screens that bring their own column and side margins under the host's ✕. */
+const OWN_COLUMN: ReadonlySet<DemoStory["kind"]> = new Set(["level"]);
 
 export default async function Demo({ params }: Props) {
   const { screen } = await params;
@@ -186,6 +195,7 @@ export default async function Demo({ params }: Props) {
       })}
       fullScreen={FULL_SCREEN.has(story.kind)}
       heading={headings[story.kind]}
+      ownColumn={OWN_COLUMN.has(story.kind)}
       title={story.kind === "memory" ? tApp("Memory") : undefined}
     >
       {ON_DEVICE.has(story.kind) ? (

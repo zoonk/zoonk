@@ -46,11 +46,11 @@ export function DemoMockReview({ review }: { review: DemoReviewStory }) {
 }
 
 /** A test-out's result: the lessons of a part the learner already knew, skipped. */
-export function DemoTestOut({ testOut }: { testOut: DemoTestOutStory }) {
+export function DemoTestOut({ back, testOut }: { back: string; testOut: DemoTestOutStory }) {
   return (
     <div>
       <TestOutRun
-        closeHref="/"
+        closeHref={back}
         onAnswer={unsaved}
         onFinish={() => Promise.resolve(null)}
         onUndo={unsaved}
