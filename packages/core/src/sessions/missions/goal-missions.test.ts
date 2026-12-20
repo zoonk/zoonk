@@ -1,4 +1,6 @@
 import { type Goal, prisma } from "@zoonk/db";
+import { playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
   studySessionBlockFixture,
@@ -7,8 +9,12 @@ import {
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { mistakeShowing, pickInMistake } from "../../_test-utils/shown-choice";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
+import { answerMistakePractice } from "../../mistakes/answer-mistake-practice";
+import { finishMistakePractice } from "../../mistakes/finish-mistake-practice";
+import { getMistakePractice } from "../../mistakes/get-mistake-practice";
 import { pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
 import { loadGoalNext } from "../../stops/_utils/goal-agenda";
 import { dueSkillFixture } from "../_test-utils/session-goal";
@@ -60,6 +66,27 @@ async function learner() {
   await dueSkillFixture({ skillId: skill.id, userId: user.id });
 
   return { ...fixture, earlier };
+}
+
+function mistakesFixture({ count, goal, skillId }: { count: number; goal: Goal; skillId: string }) {
+  const yesterday = new Date(Date.now() - 86_400_000);
+
+  return Promise.all(
+    Array.from({ length: count }, () =>
+      playableMistakeFixture({ createdAt: yesterday, skillId, userId: goal.userId }),
+    ),
+  );
+}
+
+function mistakePracticeFixture({ answers, goal }: { answers: number; goal: Goal }) {
+  return learningEventFixture({
+    correctAnswers: answers - 1,
+    goalId: goal.id,
+    incorrectAnswers: 1,
+    kind: "questions",
+    lessonKind: "mistakePractice",
+    userId: goal.userId,
+  });
 }
 
 async function readNext(goal: Goal) {
@@ -157,6 +184,102 @@ describe("a goal's missions", () => {
     await expect(
       settleMissions({ sessionId: yesterday.id, userId: user.id }),
     ).resolves.toMatchObject({ newlyDone: [] });
+  });
+
+  it("ask for a round of ten mistakes only once more than twenty wait", async () => {
+    const { goal, skills } = await learner();
+    const skillId = pick(skills, 1).id;
+
+    await mistakesFixture({ count: 20, goal, skillId });
+
+    await expect(read(goal)).resolves.toContain("askBuddy: todo");
+
+    await mistakesFixture({ count: 1, goal, skillId });
+
+    await expect(read(goal)).resolves.toStrictEqual([
+      "somethingNew: todo",
+      "review: todo",
+      "practiceMistakes: todo",
+    ]);
+
+    const missions = await loadGoalMissions({ goal, next: await readNext(goal), now: new Date() });
+
+    expect(missions.find(({ kind }) => kind === "practiceMistakes")).toMatchObject({
+      detail: { count: 10 },
+      opens: { kind: "mistakePractice" },
+      total: 10,
+    });
+  });
+
+  it("finish the mistakes mission once ten were practiced, crediting the run that did it", async () => {
+    const { goal, skills, user } = await learner();
+    await mistakesFixture({ count: 21, goal, skillId: pick(skills, 1).id });
+    const session = await saveDay({ goal });
+
+    await mistakePracticeFixture({ answers: 4, goal });
+
+    await expect(read(goal)).resolves.toContain("practiceMistakes: todo");
+
+    const run = await mistakePracticeFixture({ answers: 6, goal });
+    const source = { id: run.id, kind: "mistakePractice" };
+
+    await expect(
+      settleMissions({ sessionId: session.id, source, userId: user.id }),
+    ).resolves.toMatchObject({
+      newlyClaimed: [{ kind: "practiceMistakes" }],
+      newlyDone: [{ kind: "practiceMistakes" }],
+    });
+
+    await expect(read(goal)).resolves.toContain("practiceMistakes: done");
+  });
+
+  it("celebrate the mistakes mission at the end of the round that finished it", async () => {
+    // The database's own clock dates a run.
+    vi.useRealTimers();
+    const { goal, skills } = await learner();
+    const mistakes = await mistakesFixture({ count: 21, goal, skillId: pick(skills, 1).id });
+    const practice = await getMistakePractice({ goalId: goal.id, timeZone: TIME_ZONE });
+    const entries = practice.status === "ready" ? practice.practice : [];
+
+    expect(entries).toHaveLength(10);
+
+    const shown = await Promise.all(
+      entries.map(async ({ mistakeId }) => ({
+        answer: await pickInMistake({ mistakeId, right: true }),
+        itemId: mistakes.find(({ id }) => id === mistakeId)?.itemId ?? "",
+        mistakeId,
+        showing: await mistakeShowing(mistakeId),
+      })),
+    );
+
+    // Each answer joins the run the ones before it started.
+    const answerIds = await shown.reduce<Promise<string[]>>(
+      async (earlier, { mistakeId, ...input }) => {
+        const ids = await earlier;
+
+        const answered = await answerMistakePractice({
+          input: {
+            ...input,
+            durationMs: 20_000,
+            run: { answerIds: ids, goalId: goal.id },
+            timeZone: TIME_ZONE,
+          },
+          mistakeId,
+        });
+
+        return [...ids, answered.status === "ready" ? answered.feedback.answerId : ""];
+      },
+      Promise.resolve([]),
+    );
+
+    await expect(
+      finishMistakePractice({ answerIds, ended: true, goalId: goal.id, timeZone: TIME_ZONE }),
+    ).resolves.toMatchObject({
+      result: { missionMoment: { completed: ["practiceMistakes"] } },
+      status: "ready",
+    });
+
+    await expect(read(goal)).resolves.toContain("practiceMistakes: done");
   });
 
   it("save the day when its first activity is a question to the buddy", async () => {

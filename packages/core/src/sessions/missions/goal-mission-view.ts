@@ -46,10 +46,11 @@ function getDetail({
   pick: MissionPick;
   stop: GoalStop | undefined;
 }): GoalMission["detail"] {
-  const { areaTitle, chapterTitle } = pick.detail ?? {};
+  const { areaTitle, chapterTitle, count: picked } = pick.detail ?? {};
 
   const count =
-    pick.kind === "finishChapter" ? pick.total : stop?.kind === "review" && stop.questions;
+    picked ??
+    (pick.kind === "finishChapter" ? pick.total : stop?.kind === "review" && stop.questions);
 
   const detail = {
     ...(areaTitle && { areaTitle }),

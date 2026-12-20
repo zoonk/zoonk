@@ -136,6 +136,7 @@ export function useMissionLinks({
         areaPractice: (areaId) => `/content/chapters/${areaId}`,
         buddy: "/buddy",
         call: (chapterId) => `/content/units/${chapterId}`,
+        mistakePractice: "/mistakes/practice",
         mockChooser: MOCK_ENTRY_HREFS.choose,
         pronunciation: `/pronunciation?goal=${goalId}`,
       },

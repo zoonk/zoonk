@@ -13,6 +13,7 @@ export const MISSION_KINDS = [
   "call",
   "askBuddy",
   "weakSpot",
+  "practiceMistakes",
 ] as const;
 
 export type MissionKind = (typeof MISSION_KINDS)[number];
@@ -43,6 +44,7 @@ const missionOpensSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("buddy") }),
   z.object({ areaId: z.string(), kind: z.literal("areaPractice") }),
   z.object({ kind: z.literal("mockChooser") }),
+  z.object({ kind: z.literal("mistakePractice") }),
 ]);
 
 const missionPickSchema = z.object({

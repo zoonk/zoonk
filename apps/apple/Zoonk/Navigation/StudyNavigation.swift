@@ -103,6 +103,8 @@ extension AppRouter {
       select(.buddy)
     case "mockChooser":
       open(.mockChooser)
+    case "mistakePractice":
+      open(.mistakePractice(.notebook))
     case "areaPractice":
       if let areaID = opens.areaId { open(.chapter(chapterId: areaID)) }
     default:

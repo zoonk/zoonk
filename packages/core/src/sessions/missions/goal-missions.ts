@@ -21,6 +21,7 @@ import { countMissionDone, loadDayActivity } from "./goal-mission-activity";
 import { type GoalMission, toGoalMission } from "./goal-mission-view";
 import { languageCandidates } from "./language-candidates";
 import { type GoalMissionFacts, pickGoalMissions } from "./pick-goal-missions";
+import { practiceMistakesCandidate } from "./practice-mistakes";
 import { weakAreaCandidate } from "./weak-area";
 
 const RECENT_SESSIONS = 7;
@@ -102,10 +103,11 @@ async function loadOutsideCandidates({
 > {
   const { userId } = goal;
 
-  const [tier, usage, done] = await Promise.all([
+  const [tier, usage, done, mistakes] = await Promise.all([
     getLearnerTier(userId, readSubscription),
     readUsage ? readUsage() : loadUsageTotals({ client: prisma, now, userId }),
     listDoneOutside({ goal, now }),
+    practiceMistakesCandidate({ goal, now }),
   ]);
 
   const language = await languageCandidates({
@@ -125,6 +127,7 @@ async function loadOutsideCandidates({
   });
 
   const open: MissionPick[] = [
+    ...(mistakes ? [mistakes] : []),
     ...language,
     ...(canAsk
       ? [{ anchor: {}, kind: "askBuddy" as const, opens: { kind: "buddy" as const }, total: 1 }]

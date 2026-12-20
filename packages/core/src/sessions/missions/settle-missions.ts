@@ -27,6 +27,7 @@ export type MissionCompletionSource = { id: string; kind: string };
 const ACTIVITY_MISSIONS: Readonly<Record<string, MissionKind>> = {
   buddyQuestion: "askBuddy",
   conversation: "call",
+  mistakePractice: "practiceMistakes",
   mockExam: "mock",
   pronunciationRound: "pronunciation",
 };

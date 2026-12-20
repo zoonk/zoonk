@@ -42680,7 +42680,8 @@
                 "pronunciation",
                 "call",
                 "askBuddy",
-                "weakSpot"
+                "weakSpot",
+                "practiceMistakes"
               ]
             },
             "description": "The day's missions this activity completed"
@@ -42729,7 +42730,8 @@
               "pronunciation",
               "call",
               "askBuddy",
-              "weakSpot"
+              "weakSpot",
+              "practiceMistakes"
             ]
           },
           "opens": {
@@ -42800,6 +42802,9 @@
           },
           {
             "$ref": "#/components/schemas/StudyMissionOpensMockChooser"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensMistakePractice"
           },
           {
             "$ref": "#/components/schemas/StudyMissionOpensUnknown"
@@ -47341,7 +47346,8 @@
                 "pronunciation",
                 "call",
                 "askBuddy",
-                "weakSpot"
+                "weakSpot",
+                "practiceMistakes"
               ]
             },
             "description": "The day's missions this block completed, in the day's order"
@@ -57393,7 +57399,8 @@
               "pronunciation",
               "call",
               "askBuddy",
-              "weakSpot"
+              "weakSpot",
+              "practiceMistakes"
             ]
           },
           "opens": {
@@ -57416,6 +57423,9 @@
               },
               {
                 "$ref": "#/components/schemas/GoalMissionOpensMockChooser"
+              },
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensMistakePractice"
               },
               {
                 "$ref": "#/components/schemas/GoalMissionOpensUnknown"
@@ -59729,7 +59739,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "Open mistakes with practice material"
+                "description": "How many open mistakes with practice material the next practice round asks: all of them, up to a round's ten questions"
               },
               "resume": {
                 "type": "boolean",
@@ -74085,6 +74095,22 @@
         ],
         "additionalProperties": false
       },
+      "StudyMissionOpensMistakePractice": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mistakePractice"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
       "StudyMissionOpensUnknown": {
         "properties": {
           "kind": {
@@ -74095,6 +74121,7 @@
               "buddy",
               "areaPractice",
               "mockChooser",
+              "mistakePractice",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -93072,7 +93099,8 @@
                 "pronunciation",
                 "call",
                 "askBuddy",
-                "weakSpot"
+                "weakSpot",
+                "practiceMistakes"
               ]
             }
           },
@@ -95402,6 +95430,22 @@
         ],
         "additionalProperties": false
       },
+      "GoalMissionOpensMistakePractice": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mistakePractice"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false
+      },
       "GoalMissionOpensUnknown": {
         "properties": {
           "kind": {
@@ -95412,6 +95456,7 @@
               "buddy",
               "areaPractice",
               "mockChooser",
+              "mistakePractice",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
