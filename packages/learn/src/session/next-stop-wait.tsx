@@ -15,7 +15,7 @@ import { LearnLink } from "../learn-link";
 import { MockWritingProgress } from "../mock/mock-preparing";
 import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
 import { type NextStopLesson } from "./next-stop-screen";
-import { type StopWritingKind, WritingSteps } from "./next-stop-steps";
+import { type StopWritingKind, type WaitParts, WritingSteps } from "./next-stop-steps";
 
 /** A run is followed inside a render callback, so the report is a component of its own. */
 function ReportStopped(props: { onStopped: () => void; run: GenerationRun }) {
@@ -23,9 +23,13 @@ function ReportStopped(props: { onStopped: () => void; run: GenerationRun }) {
   return null;
 }
 
+/**
+ * The wait for the next stop, handed to `children` in its two places (`WaitParts`): what the stop's
+ * mark shows and the line under its title.
+ */
 export function Waiting({
   barHasMainAction,
-  failed,
+  children,
   generationId,
   kind,
   onInterrupted,
@@ -36,7 +40,7 @@ export function Waiting({
   stopKind,
 }: {
   barHasMainAction: boolean;
-  failed: boolean;
+  children: (parts: WaitParts) => React.ReactNode;
   generationId: string | null;
   kind: "lesson" | StopWritingKind;
   onInterrupted: () => void;
@@ -46,41 +50,41 @@ export function Waiting({
   start: () => Promise<boolean>;
   stopKind: LearnKind;
 }) {
-  if (failed) {
-    return (
-      <GenerationFailureNotice
-        barHasMainAction={barHasMainAction}
-        failure="generation"
-        retry={() => void start()}
-      />
-    );
-  }
+  const withRun = (run: GenerationRun, { line, writing }: WaitParts) =>
+    children({
+      line: (
+        <>
+          <ReportStopped onStopped={onRunStopped} run={run} />
+          {line}
+          <PlayLessonNowButton className="mt-6 lg:self-start" />
+        </>
+      ),
+      writing,
+    });
 
   const content = (run: GenerationRun) => {
     const shown = toAwaitedRun(run);
 
-    let line;
-
     if (shown.status === "failed") {
-      line = (
-        <GenerationFailureNotice
-          barHasMainAction={barHasMainAction}
-          failure={shown.failure ?? "connection"}
-          retry={shown.retry}
-        />
-      );
-    } else if (kind === "mockPaper") {
-      line = <MockWritingProgress run={shown} />;
-    } else {
-      line = <WritingSteps kind={kind} run={shown} stopKind={stopKind} />;
+      return withRun(run, {
+        line: (
+          <GenerationFailureNotice
+            barHasMainAction={barHasMainAction}
+            failure={shown.failure ?? "connection"}
+            retry={shown.retry}
+          />
+        ),
+      });
+    }
+
+    if (kind === "mockPaper") {
+      return withRun(run, { line: <MockWritingProgress run={shown} /> });
     }
 
     return (
-      <>
-        <ReportStopped onStopped={onRunStopped} run={run} />
-        {line}
-        <PlayLessonNowButton className="mt-6 lg:self-start" />
-      </>
+      <WritingSteps kind={kind} run={shown} stopKind={stopKind}>
+        {(parts) => withRun(run, parts)}
+      </WritingSteps>
     );
   };
 

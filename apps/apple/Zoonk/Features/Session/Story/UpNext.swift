@@ -31,20 +31,31 @@ struct UpNextLine: View {
   }
 }
 
-/// Main's `StopTile`: one stop as a screen's object, its kind's mark large on its hue. It stays as it
-/// is while the stop is written, and turns to a warning when that failed.
+/// Main's `StopTile`: one stop as a screen's object, its kind's mark large on its hue. While the stop
+/// is written (`writing`), the mark sits small inside a ring that fills as it goes, and it turns to a
+/// warning when that failed.
 struct StopTileMark: View {
   @Environment(\.windowHeight) private var windowHeight
 
   let kind: LearnKind
   var failed = false
+  /// The wait for the stop and what it's called.
+  var writing: (wait: GenerationWait, name: LocalizedStringResource)?
 
   private var isShort: Bool { windowHeight > 0 && windowHeight < 36 * 16 }
 
   var body: some View {
+    if let writing, !failed {
+      WritingRing(kind: kind, wait: writing.wait, name: writing.name, isShort: isShort)
+    } else {
+      tile
+    }
+  }
+
+  private var tile: some View {
     let side: CGFloat = isShort ? 64 : 96
 
-    Group {
+    return Group {
       if failed {
         Image(systemName: "exclamationmark.circle")
           .font(.system(size: side * 0.42, weight: .regular))
@@ -70,6 +81,50 @@ struct StopTileMark: View {
   }
 }
 
+/// Main's `WritingTile`: a stop being written, its mark smaller inside a ring that fills as the
+/// writing goes. It takes the tile's room, so the tile that replaces it stands where it did.
+private struct WritingRing: View {
+  let kind: LearnKind
+  let wait: GenerationWait
+  let name: LocalizedStringResource
+  let isShort: Bool
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.layoutDirection) private var layoutDirection
+
+  var body: some View {
+    let side: CGFloat = isShort ? 64 : 88
+    let mark = side * 0.36
+
+    TimelineView(.periodic(from: .now, by: 1)) { context in
+      let share = wait.shownShare(at: context.date)
+
+      ZStack {
+        Circle().stroke(.surface3, lineWidth: 3)
+        Circle()
+          .trim(from: 0, to: share)
+          .stroke(.success, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+          .rotationEffect(.degrees(-90))
+          .scaleEffect(x: layoutDirection == .rightToLeft ? -1 : 1)
+          .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: share)
+
+        if kind == .challenge {
+          TricksterCharacter(faceOnly: true).frame(width: side * 0.55, height: side * 0.55)
+        } else {
+          Image(systemName: kind.systemImage)
+            .font(.system(size: mark, weight: .regular))
+            .foregroundStyle(kind.color)
+        }
+      }
+      .padding(1.5)
+      .frame(width: side, height: side)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel(Text(name))
+      .accessibilityValue(Text(share, format: .percent.precision(.fractionLength(0))))
+    }
+  }
+}
+
 /// Main's `StopWords`: the next stop's mark and its title, then under it a ready stop's one line and
 /// its size, or what holds it. Everything under the title takes the room under it, so a wait that
 /// ends or a row that opens never moves the mark and the title.
@@ -84,10 +139,12 @@ struct UpNextWords: View {
   var held: (title: String, line: String?)?
   var isReady = true
   var failed = false
+  /// The wait for the stop while it's written, which its mark shows as a ring.
+  var writing: (wait: GenerationWait, name: LocalizedStringResource)?
 
   var body: some View {
     VStack(spacing: 24) {
-      StopTileMark(kind: stop.learnKind, failed: failed)
+      StopTileMark(kind: stop.learnKind, failed: failed, writing: writing)
 
       VStack(spacing: 12) {
         let shown = held?.title ?? title ?? stop.displayTitle

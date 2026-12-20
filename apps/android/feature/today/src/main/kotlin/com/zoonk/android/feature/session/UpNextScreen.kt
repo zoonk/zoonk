@@ -180,6 +180,37 @@ internal fun UpNextScreen(
         val ready = lesson == StopLesson.Ready && !waiting && refusal == null && limit == null
         val waitKind = wait?.kind?.takeIf { stopRun != null } ?: GenerationKind.Lesson
         val lessonRun by viewModel.run.collectAsStateWithLifecycle()
+        // The run the wait follows: the stop's own, or the lesson's, whose readiness alone says whether it stopped.
+        val writingRun =
+            when {
+                failed || wait == StopWait.Mock -> {
+                    null
+                }
+
+                stopRun != null -> {
+                    stopRun
+                }
+
+                !pending && waiting -> {
+                    if (lessonRun.status == GenerationRun.Status.Failed) {
+                        lessonRun.copy(status = GenerationRun.Status.Following, failure = null)
+                    } else {
+                        lessonRun
+                    }
+                }
+
+                else -> {
+                    null
+                }
+            }
+        val writingShare =
+            writingRun?.takeUnless { it.status == GenerationRun.Status.Failed }?.let {
+                rememberGenerationProgress(
+                    waitKind,
+                    it,
+                )
+            }
+        val writingLabel = stringResource(waitKind.label)
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
         val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed }
         if (waiting) {
@@ -325,7 +356,7 @@ internal fun UpNextScreen(
                             waiting -> NextStopState.Waiting
                             else -> NextStopState.Ready
                         }
-                    UpNextStop(shown.next, state, stop)
+                    UpNextStop(shown.next, state, stop, writing = writingShare?.let { StopWriting(writingLabel, it) })
                     if (wait == StopWait.Mock && waiting) {
                         Column(Modifier.padding(top = 12.dp)) {
                             MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun ?: GenerationRun())
@@ -377,19 +408,8 @@ internal fun UpNextScreen(
                             )
                         }
 
-                        stopRun != null && wait != StopWait.Mock -> {
-                            StopWriting(waitKind, stopRun, Modifier.padding(top = 24.dp))
-                        }
-
-                        wait != StopWait.Mock && !pending && waiting -> {
-                            // Only the lesson's readiness says whether its writing stopped.
-                            val run =
-                                if (lessonRun.status == GenerationRun.Status.Failed) {
-                                    lessonRun.copy(status = GenerationRun.Status.Following, failure = null)
-                                } else {
-                                    lessonRun
-                                }
-                            StopWriting(waitKind, run, Modifier.padding(top = 24.dp))
+                        writingRun != null -> {
+                            StopWritingLine(waitKind, writingRun, writingShare, Modifier.padding(top = 24.dp))
                         }
                     }
                     lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
@@ -404,12 +424,13 @@ internal fun UpNextScreen(
 
 /** Main's `Waiting` for a stop that isn't a paper: its writing steps, or why its writing stopped. */
 @Composable
-private fun StopWriting(
+private fun StopWritingLine(
     kind: GenerationKind,
     run: GenerationRun,
+    share: Float?,
     modifier: Modifier = Modifier,
 ) {
-    if (run.status == GenerationRun.Status.Failed) {
+    if (share == null || run.status == GenerationRun.Status.Failed) {
         GenerationFailureNotice(
             run.failure ?: GenerationFailure.Generation,
             onRetry = null,
@@ -417,7 +438,7 @@ private fun StopWriting(
             standalone = kind != GenerationKind.Lesson,
         )
     } else {
-        WritingSteps(kind, run, modifier)
+        WritingSteps(kind, run, share, modifier)
     }
 }
 

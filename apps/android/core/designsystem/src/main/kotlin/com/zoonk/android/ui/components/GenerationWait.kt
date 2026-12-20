@@ -6,13 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -121,8 +120,8 @@ fun GenerationWait(
 }
 
 /**
- * Main's line under a wait's bar: the step it's on, shimmering while the run works on it, and about
- * how long is left from the phases' usual durations ([remainingSeconds]), once that's worth saying.
+ * Main's `WaitLine`: the step a run is on, shimmering while the run works on it, over about how long
+ * is left from the phases' usual durations ([remainingSeconds]), once that's worth saying.
  */
 @Composable
 fun WaitLine(
@@ -130,64 +129,60 @@ fun WaitLine(
     remainingSeconds: Float,
     working: Boolean,
     modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    textAlign: TextAlign = TextAlign.Start,
 ) {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
     val style = MaterialTheme.typography.bodyMedium
-    // Main's line wraps the time under the step when both don't fit, so the step is never squeezed.
-    FlowRow(
+    Column(
         modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalAlignment = horizontalAlignment,
     ) {
-        ShimmerText(
-            step.orEmpty(),
-            color = color,
-            style = style,
-            modifier = Modifier.padding(end = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            active = working && step != null,
-        )
+        if (step != null) {
+            ShimmerText(
+                step,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = style.copy(textAlign = textAlign),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                active = working,
+            )
+        }
         if (working && remainingSeconds >= TIME_STEP) {
             val seconds = (remainingSeconds / TIME_STEP).roundToLong() * TIME_STEP
             Text(
                 stringResource(R.string.mock_writing_time_left, formatDuration(seconds, currentLocale())),
                 style = style.withTabularFigures(),
-                color = color,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = textAlign,
             )
         }
     }
 }
 
 /**
- * Main's `WritingSteps`: the next stop being written, under its title: its bar filling as the run
- * goes, the step it's on and about how long is left.
+ * Main's `WritingSteps`: the next stop being written, under its title: the step it's on over about
+ * how long is left. Its mark's ring ([share], from [rememberGenerationProgress]) shows how far it got.
  */
 @Composable
 fun WritingSteps(
     kind: GenerationKind,
     run: GenerationRun,
+    share: Float,
     modifier: Modifier = Modifier,
 ) {
     val progress = kind.progress(run)
-    val share = rememberGenerationProgress(kind, run)
     val name = stringResource(kind.label)
     val active = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
-    Column(
-        modifier.widthIn(max = WRITING_STEPS_WIDTH).fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        val done = progress.share >= 1f
-        GenerationProgressBar(kind, run, share)
-        WaitLine(
-            step = if (done) stringResource(R.string.mock_writing_done) else active ?: name,
-            remainingSeconds = progress.phases.sumOf { it.phase.seconds } * (1 - share),
-            working = !done,
-        )
-    }
+    val done = progress.share >= 1f
+    WaitLine(
+        step = if (done) stringResource(R.string.mock_writing_done) else active ?: name,
+        remainingSeconds = progress.phases.sumOf { it.phase.seconds } * (1 - share),
+        working = !done,
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        textAlign = TextAlign.Center,
+    )
 }
-
-/** Main's `max-w-xs`: under a title the bar keeps a short line's width. */
-private val WRITING_STEPS_WIDTH = 320.dp
 
 /**
  * Main's `IndeterminateWait`: a wait that's one model call has no steps or percentage to report, so

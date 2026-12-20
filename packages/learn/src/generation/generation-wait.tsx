@@ -62,10 +62,64 @@ export function PhaseStatusText({ status }: { status: PhaseStatus }) {
 
 const ESTIMATE_STEP_SECONDS = 15;
 
+/** About how long a run has left, in steps of 15 seconds; nothing once it's done or nearly. */
+export function useTimeLeft({
+  done,
+  value,
+  weights,
+}: {
+  done: boolean;
+  value: number;
+  weights: number[];
+}): string | null {
+  const locale = useAppLocale();
+  const t = useExtracted();
+  const remaining = sumOf(weights) * (1 - value / 100);
+
+  if (remaining < ESTIMATE_STEP_SECONDS || done) {
+    return null;
+  }
+
+  return t("About {time} left", {
+    time: formatDuration({
+      locale,
+      totalSeconds: Math.round(remaining / ESTIMATE_STEP_SECONDS) * ESTIMATE_STEP_SECONDS,
+    }),
+  });
+}
+
 /**
- * A followed run as it goes: its bar, the step it's on (shimmering while it runs) and about how
- * long is left. Every wait that follows a run's steps draws it, so each moves the same way.
+ * The step a run is on, shimmering while it runs, over about how long is left. Every wait that
+ * follows a run's steps says it this way.
  */
+export function WaitLine({
+  className,
+  done,
+  step,
+  time,
+}: {
+  className?: string;
+  done: boolean;
+  step: string | null;
+  time: string | null;
+}) {
+  if (!step && !time) {
+    return null;
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-0.5 text-sm", className)} data-slot="wait-line">
+      {step && (
+        <span className={cn(!done && "shimmer")} data-slot="generation-activity">
+          {step}
+        </span>
+      )}
+      {time && <span className="text-muted-foreground tabular-nums">{time}</span>}
+    </div>
+  );
+}
+
+/** A followed run as it goes: its bar over the step it's on and about how long is left. */
 export function WaitMeter({
   className,
   compact = false,
@@ -77,7 +131,7 @@ export function WaitMeter({
   weights,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
-  /** The app's 6px meter, for a wait under a title or in a note. */
+  /** The app's 6px meter, for a wait in a note. */
   compact?: boolean;
   done: boolean;
   label: string;
@@ -86,22 +140,10 @@ export function WaitMeter({
   value: number;
   weights: number[];
 }) {
-  const locale = useAppLocale();
-  const t = useExtracted();
-  const remaining = sumOf(weights) * (1 - value / 100);
-
-  const time =
-    remaining < ESTIMATE_STEP_SECONDS || done
-      ? null
-      : t("About {time} left", {
-          time: formatDuration({
-            locale,
-            totalSeconds: Math.round(remaining / ESTIMATE_STEP_SECONDS) * ESTIMATE_STEP_SECONDS,
-          }),
-        });
+  const time = useTimeLeft({ done, value, weights });
 
   return (
-    <div className={cn("flex flex-col text-sm", compact ? "gap-2" : "gap-3", className)} {...props}>
+    <div className={cn("flex flex-col", compact ? "gap-2" : "gap-3", className)} {...props}>
       <GenerationTimelineProgress
         aria-label={label}
         className={cn(compact && "*:h-1.5")}
@@ -109,16 +151,7 @@ export function WaitMeter({
         value={value}
         weights={weights}
       />
-      {(step || time) && (
-        <div className="text-muted-foreground flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          {step && (
-            <span className={cn(!done && "shimmer")} data-slot="generation-activity">
-              {step}
-            </span>
-          )}
-          {time && <span className="ms-auto tabular-nums">{time}</span>}
-        </div>
-      )}
+      <WaitLine done={done} step={step} time={time} />
     </div>
   );
 }

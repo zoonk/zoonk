@@ -7,7 +7,7 @@ import { getPhaseProgress } from "../generation/_utils/phase-progress";
 import { type GenerationKind, getGenerationKind } from "../generation/generation-kinds";
 import { type GenerationRun } from "../generation/generation-run";
 import { useGenerationStepLabel } from "../generation/generation-step-label";
-import { WaitMeter, useGenerationProgress } from "../generation/generation-wait";
+import { WaitLine, useGenerationProgress, useTimeLeft } from "../generation/generation-wait";
 import { useGenerationCopy } from "../generation/use-generation-copy";
 
 /** What a stop that isn't a lesson can wait for before it starts. */
@@ -28,15 +28,20 @@ function useQuestionsName() {
   };
 }
 
+/** The two places a wait for the next stop shows: its ring on the stop's mark, and its line under the title. */
+export type WaitParts = { line: React.ReactNode; writing?: { label: string; value: number } };
+
 /**
- * The next stop being written, under its title: its bar filling as the run goes, the step it's on
- * and about how long is left.
+ * The next stop being written: its mark's ring filling as the run goes, and under its title the step
+ * it's on over about how long is left.
  */
 export function WritingSteps({
+  children,
   kind,
   run,
   stopKind,
 }: {
+  children: (parts: WaitParts) => React.ReactNode;
   kind: "lesson" | StopWritingKind;
   run: GenerationRun;
   stopKind: LearnKind;
@@ -47,21 +52,21 @@ export function WritingSteps({
   const progress = getPhaseProgress({ definition: getGenerationKind(kind), run });
   const value = useGenerationProgress({ kind, run });
   const done = progress.progress === 100;
+  const time = useTimeLeft({ done, value, weights: progress.phases.map((phase) => phase.seconds) });
   const step = useGenerationStepLabel({ kind, run }) ?? name;
 
-  return (
-    <div className="mx-auto flex w-full max-w-xs flex-col lg:max-w-sm" data-slot="writing-steps">
-      <WaitMeter
-        className="lg:text-base"
-        compact
-        done={done}
-        label={name}
-        statuses={progress.phases.map((phase) => phase.status)}
-        step={step}
-        value={value}
-        weights={progress.phases.map((phase) => phase.seconds)}
-      />
-      <GenerationTimelineStatus>{step}</GenerationTimelineStatus>
-    </div>
-  );
+  return children({
+    line: (
+      <div className="flex flex-col items-center" data-slot="writing-steps">
+        <WaitLine
+          className="items-center text-center lg:text-base"
+          done={done}
+          step={step}
+          time={time}
+        />
+        <GenerationTimelineStatus>{step}</GenerationTimelineStatus>
+      </div>
+    ),
+    writing: { label: name, value },
+  });
 }
