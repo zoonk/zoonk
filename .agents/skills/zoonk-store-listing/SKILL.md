@@ -1,6 +1,6 @@
 ---
 name: zoonk-store-listing
-description: Use when changing Zoonk's App Store or Google Play copy, keywords, screenshots or feature graphic, adding a store language, or changing the product in a way that makes a listing untrue.
+description: Use when changing Zoonk's App Store or Google Play copy, keywords, screenshots, previews, video, header, search artwork or feature graphic, adding a store language, or changing the product in a way that makes a listing untrue.
 ---
 
 # App Store and Google Play listings
@@ -8,7 +8,7 @@ description: Use when changing Zoonk's App Store or Google Play copy, keywords, 
 Show someone new to Zoonk how a goal becomes a study plan they can start right away. Check the words and pictures against what a learner can do in the build the store will offer, including what needs Plus. When the product changes, update every affected language in both stores.
 
 - **Words and search.** Each store locale has its own field files in [Apple](../../../apps/apple/store-listing/) or [Android](../../../apps/android/store-listing/). Follow [writing for each market](references/words.md) for the search fields, related languages and subscription terms. Run `pnpm dev:queue pnpm exec vitest run scripts/store-listing.test.mts` to check every field against the [limits](../../../scripts/store-listing.test.mts).
-- **Pictures.** Follow [screenshots and the Play feature graphic](references/pictures.md) to capture and inspect the real product in each app language and size. A new store locale needs both words and pictures even when it shares an app language with another market.
+- **Store media.** Follow [pictures and video](references/pictures.md) to plan the set, capture the product in action and inspect each size and language. A new store locale needs both words and pictures even when it shares an app language with another market.
 - **Store drafts.** Nothing uploads from the repository. [Save and reopen the drafts](references/consoles.md) in the same task. Never submit for review or publish. The owner does that.
 
 The references cover store limits, search behavior and upload requirements as of December 2026. Recheck in the console and the linked store guidance before relying on them.
