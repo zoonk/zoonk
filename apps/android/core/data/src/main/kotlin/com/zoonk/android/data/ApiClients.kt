@@ -52,15 +52,31 @@ fun OkHttpClient.withBearer(token: String): OkHttpClient =
             )
         }.build()
 
-fun apiHttpClient(configure: OkHttpClient.Builder.() -> Unit = {}): OkHttpClient =
+/** [testLab]: the device is a Firebase Test Lab robot ([isTestLabDevice]). */
+fun apiHttpClient(
+    testLab: Boolean = false,
+    configure: OkHttpClient.Builder.() -> Unit = {},
+): OkHttpClient =
     OkHttpClient
         .Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(ClientHeaders)
+        .apply { if (testLab) addInterceptor(TestLabHeader) }
         .apply(configure)
         .build()
+
+private val TestLabHeader =
+    Interceptor { chain ->
+        chain.proceed(
+            chain
+                .request()
+                .newBuilder()
+                .header(AUTOMATED_TEST_HEADER, AUTOMATED_TEST_HEADER_VALUE)
+                .build(),
+        )
+    }
 
 /**
  * The locale the app shows, so the API answers in its language rather than one related to a device language
