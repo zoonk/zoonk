@@ -86,6 +86,7 @@ function reached(body: string, file: string, sources: Source[], depth = 2): Sour
       (match) => match.groups?.type ?? match.groups?.member ?? "",
     ),
   );
+
   const here = new Set(
     [...body.matchAll(/(?<![.\w])(?<name>[a-z_]\w*)\b/gu)].map((match) => match.groups?.name ?? ""),
   );
