@@ -137,6 +137,7 @@
     <string name="subscription_already_plus_website">Você já tem o Plus pelo site do Zoonk.</string>
     <string name="subscription_benefits_summary">Todos os objetivos · todas as aulas</string>
     <string name="subscription_benefit_plan">Seu plano de estudos completo, sem limite mensal de aulas</string>
+    <!-- [benefit] A benefit of Plus. -->
     <string name="subscription_benefit_mocks">Simulados com tempo marcado, como na prova de verdade</string>
     <string name="subscription_benefit_buddy">Um colega de estudos com IA para quando você precisar de ajuda</string>
     <string name="subscription_benefit_calls">Mais conversas para praticar a fala</string>

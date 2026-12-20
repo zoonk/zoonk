@@ -19,7 +19,7 @@ export default async function Store() {
   const captions: Record<(typeof STORE_FRAMES)[number]["id"], ReactNode> = {
     exams: t.rich({
       description:
-        "Store screenshot headline. Mock exams have the same time limit as the real exam. Two very short lines, ending with the highlighted phrase.",
+        "[headline] Store screenshot headline. Mock exams have the same time limit as the real exam. Two very short lines, ending with the highlighted phrase.",
       message: "Mock exams, <em>timed like the real one</em>",
       values: { em },
     }),

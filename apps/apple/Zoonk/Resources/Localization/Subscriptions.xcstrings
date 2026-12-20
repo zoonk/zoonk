@@ -3805,6 +3805,7 @@
       }
     },
     "Mock exams, timed like the real one" : {
+      "comment" : "[benefit] A benefit of Plus.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -2031,7 +2031,7 @@ msgctxt "marketing.KeiV4d"
 msgid "Back to {page}"
 msgstr "Wróć do: {page}"
 
-#. Store screenshot headline. Mock exams have the same time limit as the real exam. Two very short lines, ending with the highlighted phrase.
+#. [headline] Store screenshot headline. Mock exams have the same time limit as the real exam. Two very short lines, ending with the highlighted phrase.
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.rJZS4Y"
 msgid "Mock exams, <em>timed like the real one</em>"
@@ -8159,6 +8159,7 @@ msgctxt "72hJXM"
 msgid "A certificate for every course and level you finish"
 msgstr "Certyfikat za każdy ukończony kurs i poziom"
 
+#. [benefit] A benefit of Plus.
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "CRK05Z"
 msgid "Mock exams, timed like the real one"
