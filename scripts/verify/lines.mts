@@ -8,7 +8,7 @@ import { type Content, type LinePage, type OutlinedBox, type Rule } from "./line
  * than a label and a prompt and the field is most of their width; a box shorter than `chip` is a
  * chip or a keycap, never what rules are around.
  */
-export const LINE_LIMITS = { chip: 40, label: 128, near: 16, overlap: 0.5, stacked: 8, wide: 0.6 };
+const LINE_LIMITS = { chip: 40, label: 128, near: 16, overlap: 0.5, stacked: 8, wide: 0.6 };
 
 type Span = { left: number; right: number };
 
