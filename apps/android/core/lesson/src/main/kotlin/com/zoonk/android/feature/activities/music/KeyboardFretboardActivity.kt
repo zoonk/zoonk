@@ -231,7 +231,12 @@ private fun PianoBoard(
 
     SoundAsText(board, props, audio.isUnavailable, labels)
     if (board.showsGuitar) {
-        GuitarMirror(if (board.isMelody) shown.takeLast(1) else shown, board.spell, isChecked = board.showsAnswer, labels = labels)
+        GuitarMirror(
+            if (board.isMelody) shown.takeLast(1) else shown,
+            board.spell,
+            kindOf = { pitch -> marks[KeyboardFretboard.KEYBOARD_FROM + pitch] ?: NoteMarkKind.New },
+            labels = labels,
+        )
     }
 }
 
@@ -384,7 +389,7 @@ private fun KeyboardFretboardExplain(checked: ActivityChecked) {
     GuitarMirror(
         KeyboardFretboard.expectedPitches(checked.expected, target.pitches),
         KeyboardFretboard.spelling(listOf(target, start)),
-        isChecked = true,
+        kindOf = { NoteMarkKind.Correct },
         labels = rememberMusicLabels(),
         caption = stringResource(R.string.activities_music_answer_on_guitar),
         divided = false,
@@ -579,7 +584,7 @@ private fun ListenWayOut(
 private fun GuitarMirror(
     pitches: List<Int>,
     spell: (Int) -> String,
-    isChecked: Boolean,
+    kindOf: (Int) -> NoteMarkKind,
     labels: MusicLabels,
     caption: String? = null,
     divided: Boolean = true,
@@ -616,7 +621,9 @@ private fun GuitarMirror(
                 firstFret = KeyboardFretboard.fretWindowStart(voicing),
                 voicing = voicing,
                 labels = labels,
-                markOf = { if (isChecked) NoteMarkKind.Correct else NoteMarkKind.New },
+                markOf = { string ->
+                    voicing[string]?.let { kindOf(Guitar.noteMidi(string, it) % MusicNotes.OCTAVE) } ?: NoteMarkKind.New
+                },
                 nameOf = { labels.display(spell(it)) },
             )
         }

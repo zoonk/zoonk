@@ -59,12 +59,12 @@ internal fun NoteMark(
     val accent = MaterialTheme.zoonk.vizAccent
     val (fill, text, border) =
         when (kind) {
-            NoteMarkKind.Correct -> Triple(colors.tertiary, colors.onTertiary, null)
-            NoteMarkKind.Heard, NoteMarkKind.New -> Triple(colors.tertiary, colors.onTertiary, null)
+            NoteMarkKind.Correct -> Triple(colors.onTertiaryContainer, colors.surface, null)
+            NoteMarkKind.Heard, NoteMarkKind.New -> Triple(accent, colors.surface, null)
             NoteMarkKind.Kept -> Triple(colors.onSurface, colors.surface, null)
-            NoteMarkKind.Missed -> Triple(colors.surface, colors.tertiary, colors.tertiary)
+            NoteMarkKind.Missed -> Triple(colors.surface, colors.onTertiaryContainer, colors.tertiary)
             NoteMarkKind.Removed -> Triple(colors.surface, colors.onSurfaceVariant, colors.onSurfaceVariant)
-            NoteMarkKind.Wrong -> Triple(colors.surface, colors.error, colors.error)
+            NoteMarkKind.Wrong -> Triple(colors.surface, colors.onErrorContainer, colors.error)
         }
     val isDashed = kind == NoteMarkKind.Missed || kind == NoteMarkKind.Removed
     val size = min(with(LocalDensity.current) { NOTE_MARK_SIZE.toDp() }, maxSize)

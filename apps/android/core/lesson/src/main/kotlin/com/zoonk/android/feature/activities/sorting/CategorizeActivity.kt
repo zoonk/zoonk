@@ -72,6 +72,7 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.parseRichInline
@@ -453,7 +454,13 @@ private fun SortedGroup(
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
-            Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(ZoonkRadius.md))) {
+            Column(
+                Modifier
+                    .padding(top = 10.dp)
+                    .bleed(ROW_INSET)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(ZoonkRadius.md)),
+            ) {
                 cards.forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     row(item)
@@ -541,7 +548,7 @@ private fun CheckedRow(
     ) {
         RowMark(
             if (right) R.drawable.ic_check else R.drawable.ic_close,
-            if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+            if (right) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer,
         )
     }
 }
@@ -557,7 +564,7 @@ private fun CardRow(
     val nameStyle = MaterialTheme.typography.bodyMedium
     val firstLine = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = ROW_INSET, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -571,7 +578,7 @@ private fun CardRow(
             if (others.isNotEmpty()) {
                 // The tallest possible correction holds the room before Check, including when a label wraps.
                 Box {
-                    val tint = MaterialTheme.colorScheme.tertiary
+                    val tint = MaterialTheme.colorScheme.onTertiaryContainer
                     others.forEach { group ->
                         Row(
                             if (group.id == correction) Modifier else Modifier.reservesRoom(),
@@ -635,4 +642,5 @@ private fun CategorizeExplain(checked: ActivityChecked) {
     }
 }
 
+private val ROW_INSET = 12.dp
 private val ROW_MARK = 16.sp
