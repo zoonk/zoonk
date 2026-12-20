@@ -154,6 +154,20 @@ private fun PianoBoard(
     audio: MusicAudio,
     labels: MusicLabels,
 ) {
+    if (!board.showsKeyboard) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (board.playsTarget) {
+                MusicSoundButton(stringResource(R.string.activities_music_play_sound), { audio.playTarget(board, MusicInstrument.Piano) })
+            }
+            SoundName(board, props, audio.isUnavailable, labels)
+        }
+        return
+    }
+
     var pressed by rememberSaveable { mutableStateOf(board.initialPitches) }
     val shown = if (board.showsAnswer) board.checkedPitches(pressed) else pressed
     val marks =
@@ -202,13 +216,8 @@ private fun PianoBoard(
                         audio.playMelody(midis, MusicInstrument.Piano)
                     }
                 }
-            }.takeIf { board.showsKeyboard },
+            },
     )
-
-    if (!board.showsKeyboard) {
-        SoundName(board, props, audio.isUnavailable, labels)
-        return
-    }
 
     PianoKeyboard(
         label = pianoLabel(props.isChecked, pressed.map(board.spell), labels),
@@ -418,7 +427,7 @@ private fun KeyboardFretboardHeader(
     played: List<Int>,
     labels: MusicLabels,
     onPlayTarget: (() -> Unit)?,
-    onHear: (() -> Unit)?,
+    onHear: () -> Unit,
     onUndo: () -> Unit,
 ) {
     val checked = board.phase == ActivityPhase.Checked
@@ -426,32 +435,28 @@ private fun KeyboardFretboardHeader(
     val shown = if (checked) answer else played
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (onHear != null) {
-            Box {
-                if (board.phase != ActivityPhase.Explore) {
-                    NoteReadout(board.heading(played, isAnswering = true), played.map(board.spell), labels, visible = !checked)
-                }
-                NoteReadout(
-                    board.heading(answer, isAnswering = false),
-                    answer.map(board.spell),
-                    labels,
-                    visible = board.phase != ActivityPhase.Answering,
-                    correction = board.expected.takeIf { checked && board.isMelodyAnswer },
-                )
+        Box {
+            if (board.phase != ActivityPhase.Explore) {
+                NoteReadout(board.heading(played, isAnswering = true), played.map(board.spell), labels, visible = !checked)
             }
+            NoteReadout(
+                board.heading(answer, isAnswering = false),
+                answer.map(board.spell),
+                labels,
+                visible = board.phase != ActivityPhase.Answering,
+                correction = board.expected.takeIf { checked && board.isMelodyAnswer },
+            )
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             onPlayTarget?.takeIf { board.asksByEar }?.let { MusicSoundButton(stringResource(R.string.activities_music_play_sound), it) }
-            onHear?.let {
-                MusicSoundButton(
-                    stringResource(
-                        if (board.asksByEar) R.string.activities_music_hear_your_notes else R.string.activities_music_play_sound,
-                    ),
-                    it,
-                    enabled = shown.isNotEmpty() && !(board.asksByEar && checked && !board.isMelody),
-                )
-            }
-            if (board.isMelody && onHear != null) {
+            MusicSoundButton(
+                stringResource(
+                    if (board.asksByEar) R.string.activities_music_hear_your_notes else R.string.activities_music_play_sound,
+                ),
+                onHear,
+                enabled = shown.isNotEmpty() && !(board.asksByEar && checked && !board.isMelody),
+            )
+            if (board.isMelody) {
                 OutlinedIconButton(
                     onClick = onUndo,
                     enabled = played.isNotEmpty() && !board.isLocked,

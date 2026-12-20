@@ -266,11 +266,16 @@ private fun MoleculeBuilderActivity(props: ActivityProps) {
                     Molecule.valenceOf(atom.element),
                 )
             },
+            bondAction = { atom ->
+                selected?.takeIf { it != atom && enabled && !props.isChecked }?.let {
+                    bondText(resources, atomName(it), atomName(atom), Molecule.nextBondOrder(build, it.id, atom.id))
+                }
+            },
             onPress = ::press,
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MoleculeStatus(build, props.isChecked, selected?.let(atomName), announcement, atomName, Modifier.weight(1f))
+            MoleculeStatus(build, announcement, atomName, Modifier.weight(1f))
             // A checked build keeps its tools and elements where they were, out of reach.
             val tools = Modifier.size(48.dp)
             val live = enabled && !props.isChecked
@@ -330,6 +335,7 @@ private fun MoleculeBoard(
     selectedId: String?,
     enabled: Boolean,
     atomLabel: @Composable (BuildAtom) -> String,
+    bondAction: (BuildAtom) -> String?,
     onPress: (String) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -357,6 +363,7 @@ private fun MoleculeBoard(
                         center = shown.getValue(atom.id),
                         radius = with(density) { (MoleculeLayout.ATOM_RADIUS.toFloat() * scale).toDp() },
                         label = atomLabel(atom),
+                        bondAction = bondAction(atom),
                         selected = atom.id == selectedId,
                         enabled = enabled,
                         onClick = { onPress(atom.id) },
@@ -382,6 +389,7 @@ private fun AtomButton(
     center: Offset,
     radius: Dp,
     label: String,
+    bondAction: String?,
     selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -396,7 +404,7 @@ private fun AtomButton(
             .absoluteOffset { IntOffset((center.x - size.toPx() / 2).roundToInt(), (center.y - size.toPx() / 2).roundToInt()) }
             .size(size)
             .drawBehind { if (focused) drawCircle(ring, (radius + FOCUS_GAP).toPx(), style = Stroke(2.5.dp.toPx())) }
-            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(interactions, indication = null, enabled = enabled, onClickLabel = bondAction, role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = label
                 this.selected = selected
@@ -489,8 +497,6 @@ private fun DrawScope.dotGrid(color: Color) {
 @Composable
 private fun MoleculeStatus(
     build: MoleculeBuild,
-    isChecked: Boolean,
-    selectedName: String?,
     announcement: String,
     atomName: (BuildAtom) -> String,
     modifier: Modifier,
@@ -522,32 +528,15 @@ private fun MoleculeStatus(
                 Triple(stringResource(R.string.activities_geometry_molecule_full), MaterialTheme.colorScheme.onTertiaryContainer, strong)
             }
         }
-    // The hint leaves at a check and keeps its room.
-    val hint =
-        when {
-            build.atoms.isEmpty() -> null
-            selectedName != null -> stringResource(R.string.activities_geometry_molecule_selected_hint, selectedName)
-            else -> stringResource(R.string.activities_geometry_molecule_select_hint)
-        }
-
-    // TalkBack hears what each tap did first, as main's live announcement says it.
-    val spoken = listOfNotNull(announcement.ifEmpty { null }, status, hint.takeUnless { isChecked }).joinSentences()
-    Column(
+    val spoken = listOfNotNull(announcement.ifEmpty { null }, status).joinSentences()
+    Box(
         modifier.semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite
             if (spoken.isNotEmpty()) contentDescription = spoken
         },
-        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(status.orEmpty(), color = color, style = statusStyle)
-        hint?.let {
-            Text(
-                it,
-                if (isChecked) Modifier.reservesRoom() else Modifier,
-                color = muted,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        Text(pluralStringResource(R.plurals.activities_geometry_molecule_open, 1, 1), Modifier.reservesRoom(), style = style)
+        if (status != null) Text(status, color = color, style = statusStyle)
     }
 }
 

@@ -7,6 +7,7 @@
   "activities_reasoning_evidence_hint": "66ea8dfc232189bf052e41de129d30049378efea2ab421532f6676a836e59b00",
   "activities_reasoning_grid_counted": "9af623e15be44448556b8e41cd34cc3ffc13e0ae492b86f8aeaf4b6d126b1ede",
   "activities_reasoning_grid_filled": "09741367d49b449717a16c4617682c69d2269b09a92403cd2db5170fcba32892",
+  "activities_reasoning_grid_highlighted": "3e87592fffc85ff62af7c4fbea70924866cef60abb8ccdcc693c314cec92e796",
   "activities_reasoning_grid_products": "c148a17ee4c617bc23af8e142bbfbacb9fed56301385290137f21b29f8006aef",
   "activities_reasoning_grid_punnett": "de0c0e8f42b25294b0ef110ab469ba50e2f54bf5534add7dff416968a8e718d0",
   "activities_reasoning_grid_right": "6cde6bafafa08a0543541f11451c02fed60c902667ef7abea94b194d45a72bb9",
@@ -15,8 +16,6 @@
   "activities_reasoning_grid_sums": "6f3baf5d81df2e461ab3369e5603aeecec2407f246ec3d2f16e6ecabab155ad0",
   "activities_reasoning_grid_traits": "a8ef03fd238a0e3f9f21663987041c4131f778538951a5022b1f1e889481630f",
   "activities_reasoning_grid_value_trait": "354e738648694fac22c3888d35c415bb22874f44812796fab3f2b93cf19a10ab",
-  "activities_reasoning_grid_what_goes": "7b98c6229b97b01a40dde55713a6da15839a9dcec063ff9737b5b0433d002666",
-  "activities_reasoning_grid_which_genotype": "1bcf617c1cbb84a01c822f610459810ce8897a759a70d1cdaaf8549a74ab996d",
   "activities_reasoning_map_africa": "661ae29852353adbf043605f8bb2e19efe1002589a509fe6aea4d0ea460edd25",
   "activities_reasoning_map_americas": "42bf874f38933e5e5bd324e0f2ada0146e1f05bba7b6909972dd78f10a240f94",
   "activities_reasoning_map_asia": "3c6505edfca9cb70bf37bc2a55f4171fe55de385fa915911862406e95dbd9a23",
@@ -108,10 +107,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d z %5$d · %3$s: %4$d z %5$d</string>
-    <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
-    <string name="activities_reasoning_grid_which_genotype">Który genotyp pasuje do pola %1$d?</string>
-    <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
-    <string name="activities_reasoning_grid_what_goes">Co pasuje do pola %1$d?</string>
+    <string name="activities_reasoning_grid_highlighted">Co pasuje do podświetlonego pola?</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">Zaznacz: %1$s</string>
