@@ -5,10 +5,7 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActionBar, TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { BuddySays, OnboardingBuddyProvider } from "@zoonk/learn/onboarding/buddy-says";
 import { type GuideStepRow, GuideSteps } from "@zoonk/learn/onboarding/guide-steps";
-import {
-  ONBOARDING_ACTION_LINK_CLASS,
-  StackedActions,
-} from "@zoonk/learn/onboarding/onboarding-frame";
+import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { usePersonalizeDetail } from "@zoonk/learn/onboarding/personalize-detail";
 import { BookOpenIcon, MapIcon, SlidersHorizontalIcon, TargetIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -53,7 +50,7 @@ export function SeePlanAction({ reveal }: { reveal: PlanReveal }) {
 
   return (
     <TaskActionBar>
-      <StackedActions>
+      <TaskActions>
         <LinkComponent
           className={ONBOARDING_ACTION_LINK_CLASS.other}
           href={routes.seePlan(reveal.goalId)}
@@ -69,7 +66,7 @@ export function SeePlanAction({ reveal }: { reveal: PlanReveal }) {
             })}
           </TaskActionLabel>
         </EnterLink>
-      </StackedActions>
+      </TaskActions>
     </TaskActionBar>
   );
 }

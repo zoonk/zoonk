@@ -1,18 +1,19 @@
 "use client";
 
-import { CourseStartFailureNote } from "@/components/public/course-start-failure";
+import {
+  CourseStartBlockedAction,
+  CourseStartFailureNote,
+} from "@/components/public/course-start-failure";
 import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { useRouter } from "@/i18n/navigation";
 import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
-import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useActionState, useRef } from "react";
-import { PlanLinkStartBar } from "./plan-link-start-bar";
+import { PLAN_LINK_ACTIONS_CLASS, PlanLinkStartBar } from "./plan-link-start-bar";
 import { type StartPlanState } from "./start-plan-action";
 
 /**
@@ -75,11 +76,17 @@ export function StartPlanForm({
       )}
       {failure?.status === "limitReached" && (
         <CourseStartFailureNote
-          actionClassName={buttonVariants({ size: "lg" })}
           failure={failure}
           onRetry={() => form.current?.requestSubmit()}
-          secondaryActionClassName={ONBOARDING_ACTION_LINK_CLASS.other}
+          withActions={false}
         />
+      )}
+      {blocked && failure && (
+        <PlanLinkStartBar>
+          <div className={PLAN_LINK_ACTIONS_CLASS} data-stacked="">
+            <CourseStartBlockedAction failure={failure} />
+          </div>
+        </PlanLinkStartBar>
       )}
       {failure && failure.status !== "limitReached" && (
         <p className="text-destructive-text text-sm" role="alert">

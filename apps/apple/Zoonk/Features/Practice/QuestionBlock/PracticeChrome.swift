@@ -396,7 +396,6 @@ struct PracticeActionRow<Content: View>: View {
       content
     }
     .environment(\.isInPracticeActionRow, true)
-    .environment(\.barStacksSecondary, false)
   }
 }
 

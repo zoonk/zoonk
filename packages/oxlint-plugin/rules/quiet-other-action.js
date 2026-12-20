@@ -9,25 +9,25 @@ const BAR = new Set([
   "OnboardingActions",
   "OnboardingBottomBar",
   "PlanLinkStartBar",
-  "StackedActions",
   "TaskActionBar",
   "TaskActions",
 ]);
 
 const BAR_PROPS = new Set(["bar", "footer"]);
 
-const ACTION = /^(?:a|button)$|(?:Button|Link)$/u;
 const LOUD_VARIANT = /^(?:outline|secondary)$/u;
 const LOUD_CLASS = /variant:\s*["'](?:outline|secondary)["']/u;
+/** A bar's own size: an action drawn this big is a bar's, even when a helper draws it outside one. */
+const BAR_SIZE_CLASS = /size:\s*["']xl["']|TASK_WRAPPING_ACTION_CLASS/u;
 const HAND_STACK = /max-lg:flex-col/u;
 
-function variant(opening) {
+function literal(opening, key) {
   const value = opening.attributes.find(
-    (attr) => attr.type === "JSXAttribute" && attr.name.name === "variant",
+    (attr) => attr.type === "JSXAttribute" && attr.name.name === key,
   )?.value;
 
-  const literal = value?.type === "JSXExpressionContainer" ? value.expression : value;
-  return literal?.type === "Literal" ? String(literal.value) : "";
+  const expression = value?.type === "JSXExpressionContainer" ? value.expression : value;
+  return expression?.type === "Literal" ? String(expression.value) : "";
 }
 
 function inBar(node) {
@@ -58,11 +58,13 @@ export default defineRule({
           return;
         }
 
-        if (!ACTION.test(name) || !inBar(node.parent)) {
+        const classes = classSource(context, node);
+
+        if (!LOUD_VARIANT.test(literal(node, "variant")) && !LOUD_CLASS.test(classes)) {
           return;
         }
 
-        if (LOUD_VARIANT.test(variant(node)) || LOUD_CLASS.test(classSource(context, node))) {
+        if (inBar(node.parent) || literal(node, "size") === "xl" || BAR_SIZE_CLASS.test(classes)) {
           context.report({ messageId: "loud", node });
         }
       },
@@ -76,7 +78,7 @@ export default defineRule({
     messages: {
       loud: "A bar's other action on the way into a goal is quiet: `OnboardingSecondaryButton` or `ONBOARDING_ACTION_LINK_CLASS.other`, never an outlined button beside the main action (zoonk-design's other-action.md).",
       stack:
-        "Stack a bar's two actions with `StackedActions` (`@zoonk/learn/onboarding/onboarding-frame`), the one piece that lays them out and spaces the quiet one, not with classes of your own.",
+        "A quiet other action (`OnboardingSecondaryButton`, `ONBOARDING_ACTION_LINK_CLASS.other`) takes its own line over the main one by itself; don't stack a bar's actions with classes of your own.",
     },
     schema: [],
     type: "problem",

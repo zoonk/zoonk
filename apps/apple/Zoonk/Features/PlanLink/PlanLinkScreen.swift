@@ -56,8 +56,6 @@ struct PlanLinkScreen: View {
         }
         .closesTask()
         .barName(title(resource.value))
-        // A way into a goal, as onboarding: the other action quiet over the main one on a phone.
-        .environment(\.barStacksSecondary, true)
       }
     }
     .loads(resource, settings.allowance, refreshable: false)

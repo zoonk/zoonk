@@ -48,10 +48,28 @@ class LoudOtherActionDetectorTest : LintDetectorTest() {
             .expectErrorCount(1)
     }
 
-    fun testAnOutlinedButtonInTheOnboardingPageIsFine() {
+    fun testAnOutlinedButtonInAHelperIsReported() {
         lint()
-            .files(buttons, screen("com.zoonk.android.feature.onboarding.start", "OutlinedButton", inBar = false))
+            .files(buttons, screen("com.zoonk.android.feature.placementtest", "OutlinedButton", inBar = false))
             .run()
+            .expectErrorCount(1)
+    }
+
+    fun testAnOutlinedButtonMarkedInThePageIsFine() {
+        lint()
+            .files(
+                buttons,
+                kotlin(
+                    """
+                    package com.zoonk.android.feature.onboarding.start
+                    import com.zoonk.android.ui.components.OutlinedButton
+                    @Suppress("LoudOtherAction")
+                    fun Row() {
+                        OutlinedButton(onClick = {}) {}
+                    }
+                    """,
+                ).indented(),
+            ).run()
             .expectClean()
     }
 

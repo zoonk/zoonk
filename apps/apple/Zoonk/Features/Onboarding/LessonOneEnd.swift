@@ -63,7 +63,6 @@ struct LessonOneEnd: View {
         .keyboardShortcut(.defaultAction)
       }
     }
-    .environment(\.barStacksSecondary, true)
     .onDisappear { seeing.leave() }
   }
 

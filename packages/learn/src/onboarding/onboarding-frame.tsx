@@ -247,26 +247,13 @@ type ActionsProps = { children: ReactNode; failed?: boolean; note?: ReactNode };
 export function OnboardingActions({ children, ...props }: ActionsProps) {
   return (
     <OnboardingBottomBar {...props}>
-      <StackedActions>{children}</StackedActions>
+      <TaskActions
+        className="max-lg:flex-col max-lg:flex-nowrap max-lg:items-stretch"
+        data-stacked=""
+      >
+        {children}
+      </TaskActions>
     </OnboardingBottomBar>
-  );
-}
-
-/**
- * The one way a screen with one decision lays out its two actions in a bar: on a phone the other
- * action (`OnboardingSecondaryButton`, `ONBOARDING_ACTION_LINK_CLASS.other`) is quiet words on its
- * own line over the main one, which is full width and last, nearest the thumb; on a computer they
- * sit side by side, the main one at the end. `OnboardingActions` holds it; a bar drawn by another
- * host, such as a lesson's end or a shared plan, puts it in its own.
- */
-export function StackedActions({ children }: { children: ReactNode }) {
-  return (
-    <TaskActions
-      className="max-lg:flex-col max-lg:flex-nowrap max-lg:items-stretch"
-      data-stacked=""
-    >
-      {children}
-    </TaskActions>
   );
 }
 
@@ -309,13 +296,13 @@ export function OnboardingPrimaryButton({
 }
 
 /**
- * Stacked over the main action on a phone, the quiet action's words sit as far under the bar's top
- * as over the main action: its box keeps its 44px, and the blank half over its words takes the
- * bar's own room there.
+ * Below `lg` the quiet action takes a line of its own over the main one in any bar's row, and its
+ * words sit as far under the bar's top as over the main action: its box keeps its 44px, and the
+ * blank half over its words takes the bar's own room there.
  */
 const OTHER_ACTION_CLASS = cn(
   TASK_WRAPPING_ACTION_CLASS,
-  "text-muted-foreground max-lg:[[data-stacked]>&:first-child:not(:last-child)]:-mt-[calc(max(16px,var(--page-gutter))-0.5rem)]",
+  "text-muted-foreground max-lg:basis-full max-lg:[:is([data-stacked],[data-slot=bottom-bar-actions])>&:first-child:not(:last-child)]:-mt-[calc(max(16px,var(--page-gutter))-0.5rem)]",
 );
 
 /** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1, See plan. Never outlined. */

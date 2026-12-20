@@ -68,17 +68,44 @@ function afterArguments(text: string, from: number) {
   return text.length;
 }
 
-/** The bodies of the views and functions a bar's closure calls, read one level down. */
-function called(body: string, sources: Source[]) {
-  const names = new Set(
-    [...body.matchAll(/\b(?<name>[A-Za-z_]\w*)\s*\(/gu)].map((match) => match.groups?.name ?? ""),
+/** Names too common to follow: every view has a `body`. */
+const SKIP = new Set(["body", "some", "View", "Text", "Button", "if", "let", "var", "self"]);
+
+/**
+ * The bodies of the views, functions and view properties a bar's closure reaches, two levels down:
+ * a bar's buttons are often drawn by a helper, such as a result's `undo.button`.
+ */
+function reached(body: string, file: string, sources: Source[], depth = 2): Source[] {
+  if (depth === 0) {
+    return [];
+  }
+
+  // A type or a member (`undo?.button`) may live in any file; a bare name is this file's own.
+  const anywhere = new Set(
+    [...body.matchAll(/(?:\b(?<type>[A-Z]\w*)|\.(?<member>[a-z]\w*))\b/gu)].map(
+      (match) => match.groups?.type ?? match.groups?.member ?? "",
+    ),
+  );
+  const here = new Set(
+    [...body.matchAll(/(?<![.\w])(?<name>[a-z_]\w*)\b/gu)].map((match) => match.groups?.name ?? ""),
   );
 
-  return sources.flatMap(({ file, text }) =>
-    [...names].flatMap((name) => {
-      const definition = new RegExp(`\\b(?:struct|func)\\s+${name}\\b`, "u").exec(text);
-      return definition ? [{ body: block(text, definition.index), file }] : [];
-    }),
+  return sources.flatMap((source) =>
+    [...(source.file === file ? new Set([...anywhere, ...here]) : anywhere)]
+      .filter((name) => !SKIP.has(name))
+      .flatMap((name) => {
+        const definition = new RegExp(
+          `\\b(?:struct\\s+${name}\\b|func\\s+${name}\\s*\\(|var\\s+${name}\\s*:\\s*some\\s+View)`,
+          "u",
+        ).exec(source.text);
+
+        if (!definition) {
+          return [];
+        }
+
+        const part = { file: source.file, text: block(source.text, definition.index) };
+        return [part, ...reached(part.text, source.file, sources, depth - 1)];
+      }),
   );
 }
 
@@ -97,8 +124,8 @@ describe("a bar's other action on the way into a goal", () => {
           const body = block(text, afterArguments(text, match.index + match[0].length));
           const line = text.slice(0, match.index).split("\n").length;
 
-          return [{ body, file }, ...called(body, sources)]
-            .filter((part) => LOUD.test(part.body))
+          return [{ file, text: body }, ...reached(body, file, sources)]
+            .filter((part) => LOUD.test(part.text))
             .map((part) => `${file}:${line}: the bar draws an outlined button (in ${part.file})`);
         }),
       )
@@ -106,7 +133,7 @@ describe("a bar's other action on the way into a goal", () => {
 
     expect(
       [...new Set(loud)],
-      "On the way into a goal a bar's other action is `.quietAction()`, on its own line over the main one on a phone (`barStacksSecondary`), never outlined beside it",
+      "On the way into a goal a bar's other action is `.quietAction()`, which takes its own line over the main one on a phone, never outlined beside it",
     ).toStrictEqual([]);
   });
 });

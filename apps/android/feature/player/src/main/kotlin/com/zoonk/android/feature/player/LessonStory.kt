@@ -37,6 +37,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
@@ -184,11 +185,11 @@ private fun LessonEnd(
 
                         guestActions -> {
                             if (ending.tried) {
-                                OutlinedButton(onClick = { exits.replace(AppRoute.StartGoal()) }) {
+                                QuietAction(onClick = { exits.replace(AppRoute.StartGoal()) }) {
                                     Text(stringResource(R.string.player_learn_something_else))
                                 }
                             } else {
-                                OutlinedButton(onClick = { exits.replace(AppRoute.Login) }) {
+                                QuietAction(onClick = { exits.replace(AppRoute.Login) }) {
                                     Text(stringResource(R.string.player_create_account_to_save))
                                 }
                             }

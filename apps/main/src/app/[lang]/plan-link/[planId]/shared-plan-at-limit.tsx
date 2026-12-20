@@ -9,10 +9,9 @@ import { type GoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSlots, type SlotGoal } from "@zoonk/learn/shell/goal-slots";
 import { useMakeRoom } from "@zoonk/learn/shell/make-room";
 import { MakeRoomSheet } from "@zoonk/learn/shell/make-room-sheet";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";
-import { PlanLinkStartBar } from "./plan-link-start-bar";
+import { PLAN_LINK_ACTIONS_CLASS, PlanLinkStartBar } from "./plan-link-start-bar";
 
 /** The page reads again after each pause, and offers the plan's own start once it fits. */
 function usePauseToMakeRoom() {
@@ -75,19 +74,12 @@ export function SharedPlanAtLimit({
       <GoalSlots goals={goals} waiting={{ label: t("This plan"), name: title }} />
 
       <PlanLinkStartBar>
-        {/* A bar on a phone, Subscribe quiet over Make room; in the page from `sm`, side by side. */}
-        <div
-          className="flex w-full flex-col gap-2 sm:mt-4 sm:max-w-sm sm:flex-row sm:*:mt-0!"
-          data-stacked=""
-        >
-          <Link
-            className={cn(ONBOARDING_ACTION_LINK_CLASS.other, "sm:flex-1")}
-            href="/subscription"
-          >
+        <div className={PLAN_LINK_ACTIONS_CLASS} data-stacked="">
+          <Link className={ONBOARDING_ACTION_LINK_CLASS.other} href="/subscription">
             {t("Subscribe")}
           </Link>
           <EnterButton
-            className="sm:flex-2"
+            className="sm:flex-2!"
             onClick={() => room.open({ ...plan, locked: false })}
             size="lg"
             type="button"

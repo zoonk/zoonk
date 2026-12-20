@@ -600,13 +600,14 @@
     {
       "files": [
         "apps/main/src/app/*/(app)/(onboarding)/**",
+        "apps/main/src/app/*/learn/**",
         "apps/main/src/app/*/plan-link/**",
         "apps/main/src/components/public/course-start-*.tsx",
         "packages/learn/src/focus-test/**",
         "packages/learn/src/language/level-test/**",
         "packages/learn/src/onboarding/**",
         "packages/learn/src/placement-test/**",
-        "packages/player/src/lesson/completion/**"
+        "packages/player/src/lesson/completion/lesson-completion-plan.tsx"
       ],
       "rules": { "zoonk/quiet-other-action": "error" }
     },
