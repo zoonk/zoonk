@@ -2390,7 +2390,7 @@ private actor OpeningStartTransport: ClientTransport {
     if stepId == "message" {
       let note =
         input.retryRound == nil
-        ? #","feedback":{"quote":"can you help","explanation":"Ask for the price list by name."}"#
+        ? #","feedback":{"kind":"revision","quote":"can you help","explanation":"Ask for the price list by name."}"#
         : ""
       return (
         HTTPResponse(status: .ok, headerFields: headers),

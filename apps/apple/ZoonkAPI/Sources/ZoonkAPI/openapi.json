@@ -73932,12 +73932,22 @@
               "explanation": {
                 "type": "string"
               },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "conflict",
+                  "revision",
+                  "strength",
+                  "__unknown_api_value__"
+                ]
+              },
               "quote": {
                 "type": "string"
               }
             },
             "required": [
               "explanation",
+              "kind",
               "quote"
             ]
           },

@@ -251,6 +251,7 @@ describe("Hands-on practice", () => {
 
     const feedback = {
       explanation: "Naming the prices makes the request clear.",
+      kind: "strength" as const,
       quote: "send the prices",
     };
 

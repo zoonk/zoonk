@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.ActivityReadingsShortWritingFeedback
+import com.zoonk.api.models.ActivityReadingsShortWritingFeedback.Kind
 import java.text.Normalizer
 import com.zoonk.api.models.ActivityReadings.ActivityReadingsShortWritingValue as WritingResult
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentShortWritingValue as Writing
@@ -70,7 +72,7 @@ val shortWritingRenderer =
                 feedback = { props, explanation ->
                     val feedback = props.feedback
                     if (feedback != null) {
-                        Text(feedback.explanation, style = MaterialTheme.typography.bodyLarge)
+                        Text(feedback.explanation, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyLarge)
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Caption(stringResource(R.string.player_example))
@@ -97,7 +99,7 @@ private fun ShortWriting(props: ActivityProps) {
     val fields = (props.content as Writing).value.fields
     val pairs = props.answer.assignmentPairs.orEmpty()
     if (props.isChecked) {
-        Comparison(fields, pairs, props.feedback?.quote)
+        Comparison(fields, pairs, props.feedback)
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -137,7 +139,7 @@ private fun ShortWriting(props: ActivityProps) {
 private fun Comparison(
     fields: Fields,
     pairs: Map<String, String>,
-    quote: String?,
+    feedback: ActivityReadingsShortWritingFeedback?,
 ) {
     val rewrite = fields.parts.any { it.original != null }
     Column {
@@ -150,20 +152,53 @@ private fun Comparison(
         HorizontalDivider()
         fields.parts.forEach { part ->
             val text = pairs[part.id].orEmpty()
-            val highlight = MaterialTheme.zoonk.warning.copy(alpha = 0.15f)
+            val quote = feedback?.quote
+            val start = quote?.let { text.indexOf(it) } ?: -1
+            val kind = feedback?.kind.takeIf { start >= 0 }
+            val tone =
+                when (kind) {
+                    Kind.STRENGTH -> MaterialTheme.colorScheme.tertiary
+                    Kind.CONFLICT -> MaterialTheme.zoonk.destructive
+                    else -> MaterialTheme.zoonk.warning
+                }
+            val mark =
+                when (kind) {
+                    Kind.STRENGTH -> "✓ "
+                    Kind.CONFLICT -> "✕ "
+                    else -> ""
+                }
+            val label =
+                when (kind) {
+                    Kind.STRENGTH -> stringResource(R.string.player_correction_right)
+                    Kind.CONFLICT -> stringResource(R.string.player_language_incorrect)
+                    else -> null
+                }
+            val description =
+                if (label == null) {
+                    Modifier
+                } else {
+                    Modifier.semantics {
+                        contentDescription = text.replaceRange(start, start, "$label. ")
+                    }
+                }
             val answer =
                 buildAnnotatedString {
-                    append(text)
-                    val start = quote?.let { text.indexOf(it) } ?: -1
                     if (start >= 0 && quote != null) {
-                        addStyle(SpanStyle(background = highlight, textDecoration = TextDecoration.Underline), start, start + quote.length)
+                        append(text.substring(0, start))
+                        append(mark)
+                        append(text.substring(start))
+                        val end = start + mark.length + quote.length
+                        addStyle(SpanStyle(background = tone.copy(alpha = 0.15f), textDecoration = TextDecoration.Underline), start, end)
+                        if (mark.isNotEmpty()) addStyle(SpanStyle(color = tone), start, start + mark.length)
+                    } else {
+                        append(text)
                     }
                 }
             val style = MaterialTheme.typography.bodyLarge
             if (!rewrite && fields.parts.size == 1) {
                 Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Caption(part.label)
-                    Text(answer, fontWeight = FontWeight.Medium, style = style)
+                    Text(answer, description, fontWeight = FontWeight.Medium, style = style)
                 }
             } else {
                 Row(Modifier.padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -173,7 +208,7 @@ private fun Comparison(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = style,
                     )
-                    Text(answer, Modifier.weight(1f), fontWeight = FontWeight.Medium, style = style)
+                    Text(answer, description.weight(1f), fontWeight = FontWeight.Medium, style = style)
                 }
             }
             HorizontalDivider()

@@ -29,7 +29,7 @@ function writingResult(content: ActivityContentFor<"shortWriting">, readings?: A
   return {
     feedback: (explanation: React.ReactNode) =>
       feedback ? (
-        <p className="text-lead wrap-anywhere">{feedback.explanation}</p>
+        <p className="text-foreground text-lead wrap-anywhere">{feedback.explanation}</p>
       ) : (
         <>
           <Example content={content} />

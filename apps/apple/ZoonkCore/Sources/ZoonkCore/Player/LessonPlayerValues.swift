@@ -22,9 +22,12 @@ public struct LessonStepResult: Hashable, Sendable {
   }
 
   public struct PracticeFeedback: Hashable, Sendable {
+    public enum Kind: String, Hashable, Sendable { case conflict, revision, strength }
+    public let kind: Kind
     public let quote: String
     public let explanation: String
-    public init(quote: String, explanation: String) {
+    public init(kind: Kind, quote: String, explanation: String) {
+      self.kind = kind
       self.quote = quote
       self.explanation = explanation
     }

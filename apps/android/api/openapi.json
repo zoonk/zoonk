@@ -74847,12 +74847,21 @@
               "explanation": {
                 "type": "string"
               },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "conflict",
+                  "revision",
+                  "strength"
+                ]
+              },
               "quote": {
                 "type": "string"
               }
             },
             "required": [
               "explanation",
+              "kind",
               "quote"
             ],
             "additionalProperties": false
