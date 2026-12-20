@@ -22,7 +22,7 @@ function testCase(
   };
 }
 
-const support = "Help me study for a developer support engineering role at Lumora";
+const support = "Help me study for a developer support engineering role at Stripe";
 const work = "I want to get better at work";
 const nurse = "What work do you do?\nI'm a nurse";
 export const TEST_CASES: UnderstandGoalCase[] = [
@@ -56,13 +56,13 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "en",
   }),
   testCase("en-clarify-interview", {
-    clarifications: "What are you getting ready for?\nA job interview at Lumora",
+    clarifications: "What are you getting ready for?\nA job interview at Stripe",
     expected: {
       goals: [
         {
           breadth: "bounded",
           displayName: /interview/iu,
-          institution: /Lumora/iu,
+          institution: /Stripe/iu,
           kind: "learn",
           purpose: "interview",
           targetPosition: /support/iu,
@@ -85,7 +85,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       goals: [
         {
           breadth: "bounded",
-          institution: /Lumora/iu,
+          institution: /Stripe/iu,
           kind: "learn",
           purpose: "interview",
           title: /entrevista/iu,
@@ -93,7 +93,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       ],
       route: "goals",
     },
-    goal: "Quero me preparar para suporte técnico na Lumora",
+    goal: "Quero me preparar para suporte técnico na Stripe",
     language: "pt",
   }),
   testCase("en-clarify-work", {
