@@ -26,26 +26,56 @@ function useTargetName() {
       : t("{count, plural, one {# note} other {# notes}}", { count: shown.notes.length });
 }
 
-/** A sound picked by ear gets its name at the check, in the room its hint had. */
-export function KeyboardSoundName({
-  children,
-  isChecked,
-  target,
-}: {
-  children: React.ReactNode;
-  isChecked: boolean;
-  target: NoteTarget;
-}) {
+/** A sound picked by ear gets its name at the check, in room held for it from the start. */
+function KeyboardSoundName({ isChecked, target }: { isChecked: boolean; target: NoteTarget }) {
   const nameOf = useTargetName();
 
   return (
-    <div className="grid items-center *:col-start-1 *:row-start-1">
-      {children}
-      <p className={cn("text-lg leading-tight font-semibold", !isChecked && "invisible")}>
-        {nameOf(target)}
-      </p>
-    </div>
+    <p
+      className={cn(
+        "min-w-32 flex-1 basis-0 text-lg leading-tight font-semibold",
+        !isChecked && "invisible",
+      )}
+    >
+      {nameOf(target)}
+    </p>
   );
+}
+
+/**
+ * Where a by-ear choice puts the sound's name: beside the play button, or over the notes
+ * shown as text where they stand in for the sound.
+ */
+export function keyboardSoundName({
+  isChecked,
+  isShown,
+  soundAsText,
+  target,
+}: {
+  isChecked: boolean;
+  isShown: boolean;
+  soundAsText: React.ReactNode;
+  target: NoteTarget;
+}) {
+  if (!isShown) {
+    return { below: null, beside: null };
+  }
+
+  const name = <KeyboardSoundName isChecked={isChecked} target={target} />;
+
+  if (!soundAsText) {
+    return { below: null, beside: name };
+  }
+
+  return {
+    below: (
+      <div className="grid items-center *:col-start-1 *:row-start-1">
+        {soundAsText}
+        {name}
+      </div>
+    ),
+    beside: null,
+  };
 }
 
 export function KeyboardHalfStepHint({
@@ -73,6 +103,7 @@ export function KeyboardFretboardHeader({
   notes,
   onHear,
   onUndo,
+  soundName,
   start,
   target,
 }: {
@@ -84,6 +115,7 @@ export function KeyboardFretboardHeader({
   notes: readonly string[];
   onHear?: () => void;
   onUndo: () => void;
+  soundName?: React.ReactNode;
   start?: NoteTarget;
   target: NoteTarget;
 }) {
@@ -146,6 +178,8 @@ export function KeyboardFretboardHeader({
             {t("Play the sound")}
           </ActivitySoundButton>
         )}
+
+        {soundName}
 
         {onHear && (
           <ActivitySoundButton

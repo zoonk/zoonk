@@ -17,7 +17,7 @@ import { GuitarOnlyBoard } from "./guitar-only-board";
 import {
   KeyboardFretboardHeader,
   KeyboardHalfStepHint,
-  KeyboardSoundName,
+  keyboardSoundName,
 } from "./keyboard-fretboard-header";
 import {
   KEYBOARD_FROM,
@@ -119,6 +119,13 @@ function PianoBoard(props: KeyboardFretboardProps) {
     unavailable: piano.status === "unavailable",
   });
 
+  const soundName = keyboardSoundName({
+    isChecked,
+    isShown: !showKeyboard,
+    soundAsText: listening.soundAsText,
+    target: fields.target,
+  });
+
   return (
     <>
       <ActivityCanvas labelId={labelId}>
@@ -131,6 +138,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
           notes={shown.map((pitch) => spell(pitch))}
           onHear={showKeyboard ? hearNotes : undefined}
           onUndo={() => update(pressed.slice(0, -1))}
+          soundName={soundName.beside}
           start={fields.start}
           target={fields.target}
         />
@@ -160,11 +168,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
           />
         )}
 
-        {!showKeyboard && (
-          <KeyboardSoundName isChecked={isChecked} target={fields.target}>
-            {listening.soundAsText}
-          </KeyboardSoundName>
-        )}
+        {soundName.below}
 
         <KeyboardHalfStepHint start={start} target={target} />
         <ActivitySoundNote status={piano.status} />
