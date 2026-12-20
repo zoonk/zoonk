@@ -276,6 +276,17 @@ private struct PianoBoard: View {
         pitches: fields.isMelody ? Array(shown.suffix(1)) : shown, spell: spell,
         isChecked: state.showsAnswer)
     }
+
+    if !fields.isByEar, let start = fields.start,
+      KeyboardFretboard.changesOneHalfStep(start: start.pitches, target: fields.target.pitches)
+    {
+      Text(
+        "A half step is the distance to the next key, counting black keys.",
+        tableName: "ActivitiesMusic", comment: "Under the piano when one note moves a half step"
+      )
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
+    }
   }
 
   /// Checked, the keys can't be pressed, so VoiceOver reads the notes the learner pressed, as main
