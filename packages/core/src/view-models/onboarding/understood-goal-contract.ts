@@ -1,4 +1,3 @@
-import { type UnclearReason } from "@zoonk/utils/goal-clarification";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type RegionChoice } from "@zoonk/utils/language-regions";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
@@ -57,4 +56,5 @@ export type GoalUnderstandingView =
   | { goals: UnderstoodGoalView[]; status: "goals" }
   | { question: string; status: "explain" }
   | { instrument: string; status: "instrument" }
-  | { status: "unclear" | "unsafe"; unclearReason?: UnclearReason };
+  | { status: "unclear"; question: string; choices: string[] }
+  | { status: "unsafe" };

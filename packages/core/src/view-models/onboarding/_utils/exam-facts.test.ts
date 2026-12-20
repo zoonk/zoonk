@@ -40,7 +40,6 @@ function lookupFor(
     language,
     today: TODAY,
     understanding: {
-      followUps: [],
       goals: [
         {
           countryDependent: false,
@@ -153,7 +152,6 @@ describe(listExamLookups, () => {
         language: "en",
         today: TODAY,
         understanding: {
-          followUps: [],
           goals: [
             {
               countryDependent: true,
@@ -181,7 +179,6 @@ describe(listExamLookups, () => {
         language: "en",
         today: TODAY,
         understanding: {
-          followUps: [],
           goals: [
             {
               countryDependent: false,

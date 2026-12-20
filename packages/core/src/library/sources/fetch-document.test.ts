@@ -61,6 +61,56 @@ describe(fetchDocument, () => {
     expect(new TextDecoder().decode(document.bytes)).toBe("<p>Edital</p>");
   });
 
+  it("asks for HTML, so a site that negotiates doesn't send Markdown we can't read", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new PageResponse("<p>Docs</p>", { headers: { "content-type": "text/html" } }),
+    );
+
+    await fetchDocument("https://framework.example/");
+
+    expect(fetch).toHaveBeenCalledWith(
+      "https://framework.example/",
+      expect.objectContaining({
+        headers: expect.objectContaining({ accept: expect.stringMatching(/^text\/html,/u) }),
+      }),
+    );
+  });
+
+  it("fetches an http address over HTTPS when the site answers there", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new PageResponse("<p>Maps</p>", { headers: { "content-type": "text/html" } }),
+    );
+
+    const document = await fetchDocument("http://maps.example/");
+
+    expect(document.url).toBe("https://maps.example/");
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it("keeps an http address whose site has no HTTPS", async () => {
+    vi.mocked(fetch)
+      .mockRejectedValueOnce(new TypeError("fetch failed"))
+      .mockResolvedValueOnce(
+        new PageResponse("<p>Edital</p>", { headers: { "content-type": "text/html" } }),
+      );
+
+    const document = await fetchDocument("http://old-agency.example/edital");
+
+    expect(document.url).toBe("http://old-agency.example/edital");
+  });
+
+  it("doesn't retry over plain HTTP what HTTPS refused for good", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new PageResponse(null, { headers: { location: "http://127.0.0.1/admin" }, status: 302 }),
+    );
+
+    await expect(fetchDocument("http://maps.example/")).rejects.toBeInstanceOf(
+      PermanentDocumentError,
+    );
+
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
   it("refuses a redirect to a private address", async () => {
     vi.mocked(fetch).mockResolvedValue(
       new PageResponse(null, { headers: { location: "http://127.0.0.1/admin" }, status: 302 }),

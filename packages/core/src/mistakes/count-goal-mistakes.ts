@@ -15,7 +15,7 @@ async function loadGoalScope(goalId: string) {
   }
 
   cacheTag(getLearnerModelCacheTag(owned.userId));
-  const skillIds = await getScopeSkillIds({ goalId });
+  const skillIds = await getScopeSkillIds({ goalId, userId: owned.userId });
 
   return { ...owned, skillIds };
 }

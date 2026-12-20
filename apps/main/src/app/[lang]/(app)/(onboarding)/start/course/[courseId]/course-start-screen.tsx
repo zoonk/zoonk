@@ -8,15 +8,15 @@ import {
 import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { hasAccount } from "@/components/public/no-account-note";
 import { type CourseStartFailure, useCourseStart } from "@/components/public/use-course-start";
+import { readHeldGoals } from "@/lib/goals/held-goals";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { CHAPTER_PARAM, LOCALE_FIELD } from "@/lib/public/public-hrefs";
 import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
-import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useGoalLimitGateWords } from "@zoonk/learn/onboarding/goal-errors";
 import {
   ONBOARDING_ACTION_LINK_CLASS,
-  OnboardingBottomBar,
+  OnboardingActions,
   OnboardingColumn,
   OnboardingDescription,
   OnboardingFrame,
@@ -30,6 +30,7 @@ import {
   LevelChoiceList,
   toLevelAnswer,
 } from "@zoonk/learn/onboarding/steps/level-choices";
+import { GoalSlots } from "@zoonk/learn/shell/goal-slots";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -162,7 +163,8 @@ function CourseStartForm({
   const formId = useId();
   const locale = useAppLocale();
   const isMounted = useIsMounted();
-  const accountNote = hasAccount(useLearnerSummary()) ? null : note;
+  const learner = useLearnerSummary();
+  const accountNote = hasAccount(learner) ? null : note;
 
   const { failure, pending, start, startWithLevel } = useCourseStart({
     chapterId: chapter?.id,
@@ -191,26 +193,24 @@ function CourseStartForm({
   return (
     <OnboardingColumn
       bar={
-        <OnboardingBottomBar note={failure ? barNote : accountNote}>
+        <OnboardingActions note={failure ? barNote : accountNote}>
           {blocked && failure ? (
             <CourseStartBlockedAction failure={failure} />
           ) : (
-            <TaskActions>
-              <OnboardingPrimaryButton
-                busy={pending}
-                disabled={isMounted && level === null}
-                form={formId}
-                onClick={(event) => {
-                  event.preventDefault();
-                  startHere();
-                }}
-                type="submit"
-              >
-                {t("Continue")}
-              </OnboardingPrimaryButton>
-            </TaskActions>
+            <OnboardingPrimaryButton
+              busy={pending}
+              disabled={isMounted && level === null}
+              form={formId}
+              onClick={(event) => {
+                event.preventDefault();
+                startHere();
+              }}
+              type="submit"
+            >
+              {t("Continue")}
+            </OnboardingPrimaryButton>
           )}
-        </OnboardingBottomBar>
+        </OnboardingActions>
       }
     >
       <StartHeading
@@ -220,6 +220,20 @@ function CourseStartForm({
         gate={blocked ? gate : null}
         languageNote={languageNote}
       />
+
+      {blocked && failure?.status === "limitReached" && failure.reason === "activeGoals" && (
+        <GoalSlots
+          goals={readHeldGoals(learner)}
+          waiting={{
+            label: t({
+              description:
+                "Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.",
+              message: "New goal",
+            }),
+            name: course.title,
+          }}
+        />
+      )}
 
       <form action={startCourseFormAction} className="flex flex-1 flex-col gap-6" id={formId}>
         <input name="courseId" type="hidden" value={course.id} />

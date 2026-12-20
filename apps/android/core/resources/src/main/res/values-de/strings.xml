@@ -85,6 +85,7 @@
   "verdict_count_of": "2fd9be1b7ace2e19f8a9224ce48ea97315d6d9168a7f8cae1393dc7ad0a86420",
   "verdict_explain": "0618f402b356a80d3c876fa06444480b352399016109ec2d3d2674848d965b35",
   "verdict_fixed": "bb468e7336697049d9dd281b6461affd8a6f8a2cf26c95870ad3cd11e138d6d9",
+  "verdict_later": "271f9d450ff49cb0419ed4341831e470fa1f3d850dad7fafa79dd30bf9862ea8",
   "verdict_missing": "698384fe3a7e093f9850ddbe3988606c708dd92688f6b8b590b84f58f3fcd813",
   "verdict_saved": "77d8c4cdac4b5208271861ac34dab793f33bf342aa2a6a2d1adb9de2c92f7873",
   "verdict_saved_said": "e4b4a82fde2be043905cb31c17b98df4c6c338bfe12be8dcf46162efb0b57f1e",
@@ -206,6 +207,7 @@
     <string name="verdict_saved_said">In deinem Fehlerheft gespeichert</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Korrigiert</string>
+    <string name="verdict_later">Morgen</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Erklärung</string>

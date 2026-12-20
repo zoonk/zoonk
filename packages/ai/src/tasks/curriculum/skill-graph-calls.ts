@@ -1,3 +1,4 @@
+import { type GoalPurpose } from "@zoonk/utils/goal-purpose";
 import "server-only";
 import { Output, streamText } from "ai";
 import { z } from "zod";
@@ -92,7 +93,7 @@ export type SkillGraphParams = {
    */
   goal: string;
   goalKind: "learn" | "exam" | "language";
-  purpose?: "overview" | "deep" | "work" | "careerChange" | "refresh";
+  purpose?: GoalPurpose;
   /** A learn goal asks for a whole subject, or one bounded thing whose path starts on what it asks. */
   breadth?: "field" | "bounded";
   /** A broad learn goal's one level band; the learner continues to the next as a new goal. */

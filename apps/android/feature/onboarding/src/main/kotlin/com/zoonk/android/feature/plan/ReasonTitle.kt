@@ -9,6 +9,6 @@ internal fun reasonTitleResource(reason: String): Int? =
         "work" -> R.string.onboarding_reason_work
         "fluent" -> R.string.onboarding_reason_fluent
         "certificate" -> R.string.onboarding_reason_certificate
-        "other" -> R.string.onboarding_purpose_other
+        "other" -> R.string.onboarding_something_else
         else -> null
     }

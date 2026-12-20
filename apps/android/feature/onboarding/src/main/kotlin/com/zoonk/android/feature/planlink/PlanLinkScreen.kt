@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.GoalSlots
 import com.zoonk.android.app.shell.MakeRoomContent
 import com.zoonk.android.app.shell.MakeRoomSheet
 import com.zoonk.android.app.shell.heldGoals
@@ -43,7 +44,6 @@ import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.start.CreateAccountButton
-import com.zoonk.android.feature.onboarding.start.GoalLimitButtons
 import com.zoonk.android.feature.plan.SharedPlanPath
 import com.zoonk.android.feature.plan.SharedPlanReadout
 import com.zoonk.android.navigation.AppNavigator
@@ -149,7 +149,7 @@ internal fun PlanLinkScreen(
                     } else if (limit?.needsAccount == true) {
                         CreateAccountButton { navigator.open(AppRoute.Login) }
                     } else if (limit?.isPlusLimit == true) {
-                        GoalLimitButtons(
+                        LimitBar(
                             limit,
                             onSubscribe = { navigator.open(AppRoute.Subscription) },
                             onOpenPlan = { navigator.showRoot(AppTab.Plan) },
@@ -196,7 +196,10 @@ internal fun PlanLinkScreen(
                     ) {
                         Heading(shown.value)
                         if (room != null) {
-                            GoalSlots(room.held, shown.value.title())
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                SectionHeader(stringResource(R.string.goal_switcher_your_goals))
+                                GoalSlots(room.held.active, stringResource(R.string.planlink_this_plan), shown.value.title())
+                            }
                             if (vm.roomOpen) {
                                 MakeRoomSheet(onDismiss = vm::closeRoom) {
                                     when {

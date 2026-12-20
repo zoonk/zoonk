@@ -1,5 +1,14 @@
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import {
+  type BrandPageKind,
+  type JudgedBrand,
+  type JudgedPage,
+} from "@zoonk/ai/tasks/research/brand-page-kind";
 import { scheduleFreshnessChecks } from "@zoonk/core/library/exams/freshness-checks";
+import {
+  isBrandsOwnPage,
+  judgeProductBrandPage,
+} from "@zoonk/core/library/products/brand-page-judgment";
 import {
   type ProductHints as LookupHints,
   findProduct,
@@ -17,6 +26,9 @@ import {
 import { copyBrandLogo, copyProductImage } from "@zoonk/core/library/products/product-media";
 import {
   type ProductSites,
+  type SiteInspection,
+} from "@zoonk/core/library/products/product-proofs";
+import {
   inspectProductSites,
   isOfficialPage,
   loadProductSites,
@@ -28,6 +40,7 @@ import {
 } from "@zoonk/core/library/products/save-product-research";
 import { searchProductPages } from "@zoonk/core/library/products/search-product-pages";
 import { PermanentDocumentError } from "@zoonk/core/library/sources/fetch-document";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { refreshWebSource, storeWebSource } from "@zoonk/core/library/sources/web-sources";
 import { safeAsync } from "@zoonk/utils/error";
 import { FatalError } from "workflow";
@@ -165,13 +178,28 @@ export async function findProductPagesStep(input: Parameters<typeof searchProduc
   return searchProductPages(input);
 }
 
-export async function inspectProductSitesStep(pages: {
-  brandUrl: string | null;
-  productName: string;
-  productUrl: string;
-}): Promise<ProductSites | null> {
+export async function inspectProductSitesStep(
+  input: Parameters<typeof inspectProductSites>[0],
+): Promise<SiteInspection> {
   "use step";
-  return failPermanently(() => inspectProductSites(pages));
+  return inspectProductSites(input);
+}
+
+/** What one page is for the brand a tie would give the product. */
+export async function judgeBrandPageStep(input: {
+  analytics: ResearchAnalytics;
+  brand: JudgedBrand;
+  page: JudgedPage;
+  product: string;
+}): Promise<BrandPageKind> {
+  "use step";
+  return judgeProductBrandPage(input);
+}
+
+/** Whether a docs or releases page is the brand's own page about the product (`isBrandsOwnPage`). */
+export async function isOwnersPageStep(input: Parameters<typeof isBrandsOwnPage>[0]) {
+  "use step";
+  return isBrandsOwnPage(input);
 }
 
 /**

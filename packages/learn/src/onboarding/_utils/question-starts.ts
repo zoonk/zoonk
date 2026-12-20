@@ -2,34 +2,13 @@ import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-
 import { type OnboardingAnswer } from "../onboarding-actions";
 import { readLevelChoice, toLevelChoice } from "../steps/level-choices";
 import { findGivenAnswer } from "./answered-step";
-import {
-  readExamTargetAnswer,
-  readFollowUpAnswers,
-  readKnownSubjects,
-  readPurpose,
-  readReason,
-  readRole,
-} from "./onboarding-view-reads";
+import { readExamTargetAnswer, readKnownSubjects, readReason } from "./onboarding-view-reads";
 
 /**
  * What a setup question opens on: the learner's latest answer to it this visit, saved or not, else
  * the answer saved on the goal, so Back and a reload both show what they chose.
  */
 type Start = { given: readonly OnboardingAnswer[]; view: PathOnboardingView };
-
-export function startPurpose({ given, view }: Start) {
-  return findGivenAnswer(given, "purpose")?.purpose ?? readPurpose(view.goal.details);
-}
-
-export function startRole({ given, view }: Start) {
-  const role = findGivenAnswer(given, "role");
-
-  if (!role) {
-    return readRole(view.goal.details);
-  }
-
-  return { role: role.role ?? "", second: role.targetPosition ?? role.tasks ?? "" };
-}
 
 export function startReason({ given, view }: Start) {
   const reason = findGivenAnswer(given, "reason");
@@ -49,16 +28,6 @@ export function startTarget({ given, view }: Start) {
 export function startDate({ given, view }: Start) {
   const date = findGivenAnswer(given, "targetDate");
   return date ? date.targetDate : view.goal.examDate;
-}
-
-export function startFollowUps({ given, view }: Start) {
-  const followUps = findGivenAnswer(given, "followUps");
-
-  if (!followUps) {
-    return readFollowUpAnswers(view.goal.details, view.followUps);
-  }
-
-  return view.followUps.map((_, index) => followUps.answers[index] ?? "");
 }
 
 export function startLevel({ given, view }: Start) {

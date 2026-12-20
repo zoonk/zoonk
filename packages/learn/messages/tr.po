@@ -32,7 +32,6 @@ msgstr "Cevabın ve doğru cevap"
 
 #: src/_components/answer-pair.tsx
 #: src/mock/mock-question.tsx
-#: src/onboarding/steps/question-steps.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
 #: src/writing/writing-criterion-items.tsx
@@ -1471,6 +1470,20 @@ msgstr "{count, plural, other {# hata düzeltildi}}"
 msgctxt "jzcSPW"
 msgid "Fixed"
 msgstr "Düzeltildi"
+
+#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
+#: src/_components/verdict-bar.tsx
+#: src/mistakes/practice-step.tsx
+msgctxt "rOJjcd"
+msgid "This question comes back another day to make sure."
+msgstr "Emin olmak için bu soru başka bir gün tekrar karşına çıkacak."
+
+#: src/_components/verdict-bar.tsx
+#: src/exam/exam-hero.tsx
+#: src/mock/mock-chooser.tsx
+msgctxt "MtrTNy"
+msgid "Tomorrow"
+msgstr "Yarın"
 
 #. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
 #: src/_components/verdict-bar.tsx
@@ -3228,7 +3241,9 @@ msgctxt "_b0lor"
 msgid "A ready course in the catalog"
 msgstr "Katalogda hazır bir kurs"
 
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/conversation/tutor-feature-offers.tsx
+#: src/onboarding/entry/goal-attachments.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
@@ -3468,6 +3483,7 @@ msgid "Mock exams need a subscription"
 msgstr "Deneme sınavları için abonelik gerekiyor"
 
 #: src/conversation/tutor-tool-offer.tsx
+#: src/onboarding/understood/purpose-picker.tsx
 #: src/plan/plan-exam-choices.tsx
 #: src/today/today-exam-choice.tsx
 msgctxt "TuQ18m"
@@ -3663,12 +3679,6 @@ msgstr "{days, plural, one {Yaklaşık # gün sonra} other {Yaklaşık # gün i�
 msgctxt "Uw45ze"
 msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {# gün sonra} other {# gün içinde}}"
-
-#: src/exam/exam-hero.tsx
-#: src/mock/mock-chooser.tsx
-msgctxt "MtrTNy"
-msgid "Tomorrow"
-msgstr "Yarın"
 
 #: src/exam/exam-hero.tsx
 #: src/onboarding/entry/guest-goal-gate.tsx
@@ -4001,7 +4011,7 @@ msgid "{detail}, according to <link>{site}</link>"
 msgstr "{detail} (<link>{site}</link> sitesine göre)"
 
 #: src/exam/target-cutoff.tsx
-#: src/onboarding/understood/use-understood-rows.ts
+#: src/onboarding/understood/use-cutoff-row.ts
 msgctxt "gPsxAN"
 msgid "Last cut-off"
 msgstr "Son açıklanan taban puan"
@@ -5234,6 +5244,7 @@ msgstr "En çok ne çalışılsın"
 
 #: src/language-aim/language-focus.tsx
 #: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/purpose-picker.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
 #: src/onboarding/understood/understood-row.tsx
@@ -5311,12 +5322,14 @@ msgid "Pass an exam"
 msgstr "Bir sınavı geçmek"
 
 #: src/language-aim/use-reason-copy.ts
+#: src/onboarding/entry/clarification-step.tsx
 #: src/onboarding/steps/reason-step.tsx
 msgctxt "lZZnLn"
 msgid "In your own words"
 msgstr "Kendi cümlelerinle"
 
 #: src/language-aim/use-reason-copy.ts
+#: src/onboarding/entry/clarification-step.tsx
 msgctxt "qm_eL5"
 msgid "Something else"
 msgstr "Başka bir şey"
@@ -8087,12 +8100,6 @@ msgctxt "zUjZXL"
 msgid "I’m not sure"
 msgstr "Emin değilim"
 
-#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
-#: src/mistakes/practice-step.tsx
-msgctxt "rOJjcd"
-msgid "This question comes back another day to make sure."
-msgstr "Emin olmak için bu soru başka bir gün tekrar karşına çıkacak."
-
 #. Why the learner got a question wrong: they didn't know the content yet. Not missing course content.
 #: src/mistakes/use-cause-label.ts
 msgctxt "oKbB5F"
@@ -9220,6 +9227,14 @@ msgctxt "uWk8g9"
 msgid "{count, number} is the most for one goal. Remove one to add another."
 msgstr "Bir hedefe en fazla {count, number} materyal ekleyebilirsin. Bir tane daha eklemek için birini kaldır."
 
+#: src/onboarding/entry/clarification-step.tsx
+#: src/onboarding/entry/goal-entry.tsx
+#: src/onboarding/onboarding-skeletons.tsx
+#: src/onboarding/start-bar.tsx
+msgctxt "9zLpJ_"
+msgid "What do you want to learn?"
+msgstr "Ne öğrenmek istiyorsun?"
+
 #: src/onboarding/entry/draft-goals.ts
 msgctxt "FMaXag"
 msgid "musicianship"
@@ -9243,7 +9258,6 @@ msgid "{exam, select, abitur {pass the Abitur, speak {language}…} bac {pass th
 msgstr "{exam, select, abitur {Abitur’u geçmek, {language} konuşmak…} bac {bac’ı geçmek, {language} konuşmak…} enem {ENEM’i geçmek, {language} konuşmak…} exani {EXANI-II’yi geçmek, {language} konuşmak…} kyotsu {Common Test’te başarılı olmak, {language} konuşmak…} matura {matura’yı geçmek, {language} konuşmak…} maturita {maturità’yı geçmek, {language} konuşmak…} suneung {CSAT sınavında başarılı olmak, {language} konuşmak…} yks {YKS’de başarılı olmak, {language} konuşmak…} other {SAT’ı geçmek, {language} konuşmak…}}"
 
 #: src/onboarding/entry/goal-box.tsx
-#: src/onboarding/entry/unclear-goal.tsx
 msgctxt "lnZvgd"
 msgid "I want to"
 msgstr "Hedefim"
@@ -9252,14 +9266,6 @@ msgstr "Hedefim"
 msgctxt "ng8fsM"
 msgid "Start a goal"
 msgstr "Bir hedefe başla"
-
-#: src/onboarding/entry/goal-entry.tsx
-#: src/onboarding/entry/use-clarification.ts
-#: src/onboarding/onboarding-skeletons.tsx
-#: src/onboarding/start-bar.tsx
-msgctxt "9zLpJ_"
-msgid "What do you want to learn?"
-msgstr "Ne öğrenmek istiyorsun?"
 
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "eMGSGz"
@@ -9473,31 +9479,6 @@ msgctxt "QR4VbB"
 msgid "Understanding your goal"
 msgstr "Hedefini anlamaya çalışıyoruz"
 
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "aqcIzP"
-msgid "Add its name or what it covers, like “IELTS” or “a biology test on cells”."
-msgstr "Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”."
-
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "T17puQ"
-msgid "Which exam are you taking?"
-msgstr "Hangi sınava gireceksin?"
-
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "b6vwIf"
-msgid "We can teach you how to do it yourself, like writing an essay or fixing a bug."
-msgstr "Kompozisyon yazmak veya koddaki bir hatayı düzeltmek gibi işleri kendi başına yapmayı öğrenebilirsin."
-
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "P8ZvXd"
-msgid "What would you like to learn to do?"
-msgstr "Ne yapmayı öğrenmek istersin?"
-
-#: src/onboarding/entry/use-clarification.ts
-msgctxt "mY2D_V"
-msgid "Try something like “speak French on my trip” or “pass my driving test”."
-msgstr "Örneğin “seyahatimde Fransızca konuşmak” veya “ehliyet sınavını geçmek”."
-
 #: src/onboarding/entry/use-goal-creation.ts
 msgctxt "VWeoXs"
 msgid "We couldn’t save your goal. Try again in a moment."
@@ -9688,6 +9669,7 @@ msgid "To be confirmed"
 msgstr "Henüz kesinleşmedi"
 
 #: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/onboarding/use-step-label.ts
 msgctxt "0VV_sK"
@@ -10030,71 +10012,6 @@ msgid "Your plan is ready"
 msgstr "Planın hazır"
 
 #: src/onboarding/steps/question-steps.tsx
-msgctxt "SNyNNm"
-msgid "I want a quick look at the big ideas"
-msgstr "Temel kavramlara kısaca göz atmak istiyorum"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "2ne17k"
-msgid "Get an overview"
-msgstr "Genel bir fikir edinmek"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "OviO7i"
-msgid "I want to go deeper, one level at a time"
-msgstr "Her seferinde bir seviye daha derine inmek istiyorum"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "70ejro"
-msgid "Understand it well"
-msgstr "İyice anlamak"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "6SMSwM"
-msgid "Use it at work"
-msgstr "İşimde kullanmak"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "J3TL_F"
-msgid "I want to learn what I need for a new role and build a portfolio"
-msgstr "Yeni bir pozisyon için gerekenleri öğrenip portfolyo hazırlamak istiyorum"
-
-#: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "D05Dha"
-msgid "Change careers"
-msgstr "Meslek değiştirmek"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "rOoGXV"
-msgid "I want to get back to the level I had"
-msgstr "Eski seviyeme dönmek istiyorum"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "Aicr0G"
-msgid "Refresh what I studied"
-msgstr "Çalıştığım konuları tekrar etmek"
-
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "fIEubL"
-msgid "This tells me how deep your lessons should go."
-msgstr "Bu, derslerinin ne kadar derinlemesine olması gerektiğini anlamama yardımcı oluyor."
-
-#. Asks what the learner hopes to get out of learning this subject.
-#: src/onboarding/steps/question-steps.tsx
-msgctxt "u-tiM5"
-msgid "What do you want from it?"
-msgstr "Bunu öğrenmekten ne bekliyorsun?"
-
-#. Asks what the learner hopes to get out of learning this subject.
-#: src/onboarding/steps/question-steps.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "VFiUAH"
-msgid "What you want from it"
-msgstr "Bunu öğrenmekten beklentin"
-
-#: src/onboarding/steps/question-steps.tsx
 msgctxt "1AVh7F"
 msgid "This tells me where your lessons should start."
 msgstr "Bu, derslerine nereden başlamam gerektiğini gösterir."
@@ -10179,56 +10096,6 @@ msgctxt "SB761m"
 msgid "{count, plural, one {# stage} other {# stages}}"
 msgstr "{count, plural, other {# aşama}}"
 
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/use-step-label.ts
-msgctxt "mHYLmy"
-msgid "What do you do at work?"
-msgstr "İşinde neler yapıyorsun?"
-
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "vbbZdb"
-msgid "The role you want"
-msgstr "Yapmak istediğin iş"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "KdnmmM"
-msgid "E.g., data analyst, nurse"
-msgstr "Örn. veri analisti, hemşire"
-
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-#: src/profile-questions/about-you-names.tsx
-msgctxt "bFPvIH"
-msgid "What you do now"
-msgstr "Şu anki uğraşın"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "sGZqa-"
-msgid "E.g., teacher, student"
-msgstr "Örn. öğretmen, öğrenci"
-
-#: src/onboarding/steps/role-step.tsx
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "8UHLr_"
-msgid "Your role"
-msgstr "İşteki görevin"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "8wmIea"
-msgid "E.g., nurse, teacher"
-msgstr "Örn. hemşire, öğretmen"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "v6An5_"
-msgid "What you’ll use it for"
-msgstr "Ne için kullanacağın"
-
-#: src/onboarding/steps/role-step.tsx
-msgctxt "LHVFe7"
-msgid "E.g., reports, A/B tests"
-msgstr "Örn. raporlar, A/B testleri"
-
 #: src/onboarding/steps/setup-strip.tsx
 msgctxt "fVhI44"
 msgid "Getting lesson 1 ready"
@@ -10261,6 +10128,77 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "İyi bildiğin branşlar"
 
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "SNyNNm"
+msgid "I want a quick look at the big ideas"
+msgstr "Temel kavramlara kısaca göz atmak istiyorum"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "2ne17k"
+msgid "Get an overview"
+msgstr "Genel bir fikir edinmek"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "OviO7i"
+msgid "I want to go deeper, one level at a time"
+msgstr "Her seferinde bir seviye daha derine inmek istiyorum"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "70ejro"
+msgid "Understand it well"
+msgstr "İyice anlamak"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "6SMSwM"
+msgid "Use it at work"
+msgstr "İşimde kullanmak"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "J3TL_F"
+msgid "I want to learn what I need for a new role and build a portfolio"
+msgstr "Yeni bir pozisyon için gerekenleri öğrenip portfolyo hazırlamak istiyorum"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "D05Dha"
+msgid "Change careers"
+msgstr "Meslek değiştirmek"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "rOoGXV"
+msgid "I want to get back to the level I had"
+msgstr "Eski seviyeme dönmek istiyorum"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "Aicr0G"
+msgid "Refresh what I studied"
+msgstr "Çalıştığım konuları tekrar etmek"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "Ej_cWm"
+msgid "Prepare for an interview"
+msgstr "Bir mülakata hazırlanmak"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "yFUvGK"
+msgid "Enter a competition"
+msgstr "Bir yarışmaya katılmak"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "cHtZGK"
+msgid "Teach others"
+msgstr "Başkalarına öğretmek"
+
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "olByc0"
+msgid "For"
+msgstr "Amaç"
+
+#. Asks what the learner hopes to get out of learning this subject.
+#: src/onboarding/understood/purpose-picker.tsx
+msgctxt "u-tiM5"
+msgid "What do you want from it?"
+msgstr "Bunu öğrenmekten ne bekliyorsun?"
+
 #. [bare-year-row] An unconfirmed exam date with a bare year number.
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "H5ndh9"
@@ -10283,16 +10221,15 @@ msgctxt "I5Nteo"
 msgid "Pick your date"
 msgstr "Tarihini seç"
 
-#. Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date.
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "KuZTTr"
-msgid "Know the date? Set it here."
-msgstr "Tarihi biliyor musun? Buradan ayarla."
+msgctxt "VerbgY"
+msgid "The official date comes out in the exam’s notice."
+msgstr "Resmî tarih sınav ilanında açıklanır."
 
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "Fm2nbj"
-msgid "{document, select, notice {The official date comes out in the exam’s notice. Know it already? Set it here.} other {The official date comes out on the exam’s official calendar. Know it already? Set it here.}}"
-msgstr "{document, select, notice {Resmî tarih sınav ilanında açıklanır. Tarihi zaten biliyor musun? Buradan gir.} other {Resmî tarih sınavın resmî takviminde açıklanır. Tarihi zaten biliyor musun? Buradan gir.}}"
+msgctxt "2p5Skj"
+msgid "The official date comes out on the exam’s official calendar."
+msgstr "Resmî tarih sınavın resmî takviminde açıklanır."
 
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "97y0NN"
@@ -10345,9 +10282,9 @@ msgid "More goals at once need a subscription"
 msgstr "Aynı anda daha fazla hedef için abonelik gerekiyor"
 
 #: src/onboarding/understood/understood-screen.tsx
-msgctxt "0f32R8"
-msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start these.}}"
-msgstr "{count, plural, one {Bu hedefe başlamak için başka bir hedefi duraklat.} other {Bu hedeflere başlamak için başka bir hedefi duraklat.}}"
+msgctxt "TwH3p9"
+msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
+msgstr "{count, plural, one {Bu hedefe başlamak için başka bir hedefi duraklat.} other {Bunlardan birine başlamak için başka bir hedefi duraklat.}}"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "XR04oI"
@@ -10373,11 +10310,6 @@ msgstr "Anladıklarımız şöyle"
 msgctxt "YC2aql"
 msgid "What you wrote"
 msgstr "Yazdıkların"
-
-#: src/onboarding/understood/understood-words.tsx
-msgctxt "Xd1Num"
-msgid "We’ll read it again. To fix one detail, use its pencil below."
-msgstr "Yazdıklarını tekrar okuyacağız. Bir ayrıntıyı düzeltmek için aşağıdaki ilgili kalem simgesini kullan."
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "Q47TXB"
@@ -10432,9 +10364,25 @@ msgid "Where"
 msgstr "Okul"
 
 #: src/onboarding/understood/use-understood-rows.ts
+msgctxt "vbbZdb"
+msgid "The role you want"
+msgstr "Yapmak istediğin iş"
+
+#: src/onboarding/understood/use-understood-rows.ts
 msgctxt "AkCxS_"
 msgid "Reason"
 msgstr "Neden"
+
+#: src/onboarding/understood/use-understood-rows.ts
+#: src/profile-questions/about-you-names.tsx
+msgctxt "bFPvIH"
+msgid "What you do now"
+msgstr "Şu anki uğraşın"
+
+#: src/onboarding/understood/use-understood-rows.ts
+msgctxt "8UHLr_"
+msgid "Your role"
+msgstr "İşteki görevin"
 
 #: src/placement-test/placement-test-offers.tsx
 msgctxt "mvfEjE"
@@ -12732,6 +12680,13 @@ msgctxt "goalSwitcher.zbkRbA"
 msgid "Ready to start"
 msgstr "Başlamaya hazır"
 
+#: src/shell/goal-slots.tsx
+#: src/shell/goal-switcher.tsx
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.OXDyuT"
+msgid "Your goals"
+msgstr "Hedeflerin"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12747,12 +12702,6 @@ msgstr "Duraklatıldı"
 msgctxt "goalSwitcher.Q25Oon"
 msgid "New goal"
 msgstr "Yeni hedef"
-
-#: src/shell/goal-switcher.tsx
-#: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.OXDyuT"
-msgid "Your goals"
-msgstr "Hedeflerin"
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx

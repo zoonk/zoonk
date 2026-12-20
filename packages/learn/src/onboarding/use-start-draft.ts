@@ -3,6 +3,7 @@
 import { type OnboardingDraftView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { useFollowSavedDraft } from "./entry/use-follow-saved-draft";
 import { type useGoalCreation } from "./entry/use-goal-creation";
+import { type useSubmitUnderstanding } from "./entry/use-submit-understanding";
 import { type GoalError } from "./goal-errors";
 import { type OnboardingNavigation } from "./onboarding-actions";
 import { type StartState, toDraftState } from "./start-state";
@@ -44,5 +45,22 @@ export function useStartDraft({
         }
       : undefined;
 
-  return { draft: shown, restoreCard, showDraft };
+  function clarify(answer: string, send: ReturnType<typeof useSubmitUnderstanding>["send"]) {
+    if (state.kind !== "draft") {
+      return;
+    }
+
+    creation.clearError();
+    const { draft, turn } = state;
+    const turns = draft.clarifications;
+
+    if (turn !== undefined && turns?.[turn]?.answer === answer) {
+      setState({ ...state, turn: turn + 1 < turns.length ? turn + 1 : undefined });
+      return;
+    }
+
+    void send({ answering: { answer, draftId: draft.id, turn }, goal: draft.prompt, material: {} });
+  }
+
+  return { clarify, draft: shown, restoreCard, showDraft };
 }

@@ -24,6 +24,7 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TaskActions
@@ -185,7 +186,7 @@ private fun ColumnScope.FocusProposal(
         OnboardingActions {
             FinishFailed(plan.failed)
             TaskActions { main ->
-                OutlinedButton(
+                QuietAction(
                     onClick = { plan.onDecide(proposal, PathPlanChangeDecisionInput.Status.DECLINED) },
                     busy = plan.deciding == PathPlanChangeDecisionInput.Status.DECLINED,
                     enabled = !pending,

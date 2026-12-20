@@ -2,6 +2,7 @@ import { MAX_GOAL_TITLE_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { type UnderstoodGoalView } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type OnboardingDraftEdit } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "@zoonk/core/view-models/onboarding/onboarding-limits";
+import { readGoalPurpose } from "@zoonk/utils/goal-purpose";
 import { isLanguageFocus } from "@zoonk/utils/language-focus";
 import { isReadingScript } from "@zoonk/utils/reading-script";
 import { type EditableField, type UnderstoodRow } from "./use-understood-rows";
@@ -56,6 +57,16 @@ export function toDraftEdit({
   goal: number;
   value: string;
 }): OnboardingDraftEdit {
+  if (field.key === "purpose") {
+    const purpose = readGoalPurpose(value);
+
+    if (!purpose) {
+      throw new Error("Unknown goal purpose");
+    }
+
+    return { field: "purpose", goal, value: purpose };
+  }
+
   if (field.key === "targetRegion") {
     return { field: "targetRegion", goal, value: value || null };
   }

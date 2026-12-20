@@ -8,12 +8,28 @@ const SCALABLE = 10_000;
 
 type Element = DefaultTreeAdapterMap["element"];
 
+/** What the site's owner writes to say what a page is, never an entry or a comment on it. */
+type PageHeading = { description: string; title: string; topHeading: string };
+
 export type PageTags = {
+  heading: PageHeading;
   /** Absolute addresses of the page's links, without their fragment. */
   links: string[];
+  /** Each link with the words that name it: its own, or the nearest heading's for a link with none. */
+  namedLinks: { name: string; url: string }[];
   iconUrl: string | null;
   imageUrl: string | null;
+  /** Characters of body text a reader sees, up to 2,000; a script-drawn shell has almost none. */
+  textLength: number;
 };
+
+const HEADINGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+const SPACES = /\s+/gu;
+const MAX_FIELD_LENGTH = 300;
+/** Nodes one short field may walk: a link's name or a heading never needs more. */
+const MAX_FIELD_NODES = 2000;
+/** Body text read to tell a readable page from a shell; more never changes the answer. */
+const MAX_BODY_TEXT = 2000;
 
 function toAbsoluteUrl({ base, href }: { base: string; href: string | undefined }): string | null {
   if (!href || !URL.canParse(href.trim(), base)) {
@@ -39,18 +55,122 @@ function listElements(html: string): Element[] {
   const pending: DefaultTreeAdapterMap["parentNode"][] = [parse(html)];
 
   for (let node = pending.pop(); node; node = pending.pop()) {
+    if ("tagName" in node) {
+      elements.push(node);
+    }
+
     const children = node.childNodes.filter((child): child is Element => "tagName" in child);
     // One at a time: spreading a directory's 100,000 siblings into `push` overflows the stack.
     for (const child of children.toReversed()) {
       pending.push(child);
     }
-
-    for (const child of children) {
-      elements.push(child);
-    }
   }
 
   return elements;
+}
+
+type Node = DefaultTreeAdapterMap["childNode"];
+
+/**
+ * The text a reader sees under `element`, up to `limit` characters and `maxNodes` nodes. A walk, not
+ * recursion, so a page nested thousands deep reads like any other, and a short field never walks a
+ * huge subtree.
+ */
+function readText(
+  element: Element | undefined,
+  {
+    limit = MAX_FIELD_LENGTH,
+    maxNodes = MAX_FIELD_NODES,
+  }: { limit?: number; maxNodes?: number } = {},
+): string {
+  const parts: string[] = [];
+  const pending: Node[] = element ? [element] : [];
+  let length = 0;
+  let visited = 0;
+
+  for (
+    let node = pending.pop();
+    node && length < limit && visited < maxNodes;
+    node = pending.pop()
+  ) {
+    visited += 1;
+
+    const text = node.nodeName === "#text" && "value" in node ? collapse(node.value) : "";
+
+    if (text) {
+      parts.push(text);
+      length += text.length + 1;
+    }
+
+    if ("childNodes" in node && node.nodeName !== "script" && node.nodeName !== "style") {
+      // One at a time: spreading a directory's 100,000 siblings into `push` overflows the stack.
+      for (const child of node.childNodes.toReversed()) {
+        pending.push(child);
+      }
+    }
+  }
+
+  return parts.join(" ").slice(0, limit);
+}
+
+/** A page's indentation is whitespace a reader never sees, so it never counts as text. */
+function collapse(text: string): string {
+  return text.replaceAll(SPACES, " ").trim();
+}
+
+/**
+ * Names each link by its own words (text, label, title, an image's alt); a link with none, such as
+ * an icon, takes the nearest heading before it. A link never takes a heading when it names itself, so
+ * a section's other links don't pass for the product it's about.
+ */
+function nameLinks({
+  elements,
+  resolve,
+}: {
+  elements: Element[];
+  resolve: (href: string | undefined) => string | null;
+}): PageTags["namedLinks"] {
+  let heading = "";
+
+  return elements.flatMap((element) => {
+    if (HEADINGS.has(element.tagName)) {
+      heading = readText(element);
+    }
+
+    const url = element.tagName === "a" ? resolve(readAttribute(element, "href")) : null;
+
+    if (!url) {
+      return [];
+    }
+
+    const own = [
+      readText(element),
+      readAttribute(element, "aria-label"),
+      readAttribute(element, "title"),
+      ...element.childNodes.flatMap((child) =>
+        "tagName" in child && child.tagName === "img" ? [readAttribute(child, "alt")] : [],
+      ),
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return [{ name: own || heading, url }];
+  });
+}
+
+function readHeading(elements: Element[]): PageHeading {
+  const description = elements.find(
+    (element) =>
+      element.tagName === "meta" && readAttribute(element, "name")?.toLowerCase() === "description",
+  );
+
+  return {
+    description: description
+      ? (readAttribute(description, "content") ?? "").trim().slice(0, MAX_FIELD_LENGTH)
+      : "",
+    title: readText(elements.find((element) => element.tagName === "title")),
+    topHeading: readText(elements.find((element) => element.tagName === "h1")),
+  };
 }
 
 function readAttribute(element: Element, name: string): string | undefined {
@@ -103,8 +223,14 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
   const icon = pickIcon(byName("link"));
 
   return {
+    heading: readHeading(elements),
     iconUrl: icon ? resolve(readAttribute(icon, "href")) : null,
     imageUrl: shareImage ? resolve(readAttribute(shareImage, "content")) : null,
     links: [...new Set(links)],
+    namedLinks: nameLinks({ elements, resolve }),
+    textLength: readText(
+      elements.find((element) => element.tagName === "body"),
+      { limit: MAX_BODY_TEXT, maxNodes: Number.POSITIVE_INFINITY },
+    ).length,
   };
 }
