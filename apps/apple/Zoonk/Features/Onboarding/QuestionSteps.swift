@@ -653,13 +653,22 @@ private struct ReasonQuestion: View {
         label: Text(
           "Which exam?", tableName: "Onboarding",
           comment: "Box for the exam a language learner wants to pass"),
-        prompt: nil, text: $words, limit: onboardingAnswerLimit)
+        prompt: nil, text: $words, limit: onboardingAnswerLimit, focusesOnAppear: true
+      ) { submitWords(reason) }
     } else {
       LabeledField(
         label: Text(
           "In your own words", tableName: "Onboarding",
           comment: "Box for a language learner's own reason"),
-        prompt: nil, text: $words, limit: onboardingAnswerLimit)
+        prompt: nil, text: $words, limit: onboardingAnswerLimit, focusesOnAppear: true
+      ) { submitWords(reason) }
+    }
+  }
+
+  /// Return answers with the box's words once a certificate names one, as Continue does.
+  private func submitWords(_ reason: String) {
+    if reason != "certificate" || !trimmed(words).isEmpty {
+      answer(reason)
     }
   }
 
@@ -777,7 +786,14 @@ private struct TextQuestion: View {
           comment: "The buddy, under the question of the learner's target, such as a score"))
 
       Section {
-        LabeledField(label: label, prompt: prompt, text: $text, limit: onboardingAnswerLimit)
+        LabeledField(
+          label: label, prompt: prompt, text: $text, limit: onboardingAnswerLimit,
+          focusesOnAppear: true
+        ) {
+          if !trimmed(text).isEmpty {
+            onAnswer(answer(trimmed(text)))
+          }
+        }
       }
       .locksWhileSaving()
 
