@@ -153,14 +153,36 @@ describe(inspectProductSites, () => {
     }
   });
 
-  it("ties a product site and a brand homepage that link to each other", async () => {
+  it("never takes a tenant's site on a host for the host's homepage", async () => {
+    serve({ "https://host.example/": [], "https://lumen.host.example/": [] });
+
+    const { inspection, sites } = await tie({
+      brandUrl: "https://lumen.host.example/",
+      productUrls: ["https://lumen.host.example/"],
+    });
+
+    expect(sites).toBeNull();
+
+    expect(inspection.pages.map(({ page }) => page.url)).toStrictEqual([
+      "https://lumen.host.example/",
+    ]);
+  });
+
+  it("ties a product site the brand's homepage links only when its page reads as the brand's own", async () => {
     serve({
       "https://lumen.example/": ["https://docs.orbit.example/x"],
       "https://orbit.example/": ["https://www.lumen.example/about"],
     });
 
-    await expect(tie({ brandUrl: "https://lumen.example/" })).resolves.toMatchObject({
+    const judge = judgeAs({ "https://orbit.example/": "makesThisProduct" });
+
+    await expect(tie({ brandUrl: "https://lumen.example/", judge })).resolves.toMatchObject({
       sites: { brand: { domain: "lumen.example" }, product: { domain: "orbit.example" } },
+    });
+
+    // A partner or customer the homepage links reads as its own company's site.
+    await expect(tie({ brandUrl: "https://lumen.example/" })).resolves.toMatchObject({
+      sites: null,
     });
   });
 
@@ -192,13 +214,15 @@ describe(inspectProductSites, () => {
   });
 
   it("prefers the brand's own named domain over another of its sites search found", async () => {
+    const judge = judgeAs({ "https://orbit.example/": "makesThisProduct" });
+
     serve({
       "https://about.lumen/": ["https://orbit.example/"],
       "https://lumen.example/": ["https://orbit.example/"],
       "https://orbit.example/": ["https://about.lumen/", "https://policies.lumen.example/privacy"],
     });
 
-    await expect(tie({ brandUrl: "https://about.lumen/" })).resolves.toMatchObject({
+    await expect(tie({ brandUrl: "https://about.lumen/", judge })).resolves.toMatchObject({
       sites: { brand: { domain: "lumen.example" } },
     });
   });
@@ -245,7 +269,11 @@ describe(inspectProductSites, () => {
       "https://orbit.example/": ["https://lumen.example/oss"],
     });
 
-    const judged = judgeAs({ "https://lumen.example/frameworks/orbit-notes": "makesThisProduct" });
+    const judged = judgeAs({
+      "https://lumen.example/frameworks/orbit-notes": "makesThisProduct",
+      "https://orbit.example/": "makesThisProduct",
+    });
+
     const tied = await tie({ brandUrl: "https://lumen.example/", judge: judged });
 
     expect(tied.sites).toMatchObject({
@@ -298,12 +326,14 @@ describe(inspectProductSites, () => {
       makerUrls: ["https://lumen.example/products"],
     });
 
-    expect(inspection.pages).toStrictEqual([
-      expect.objectContaining({
-        brand: expect.objectContaining({ domain: "lumen.example" }),
-        page: expect.objectContaining({ url: "https://partner.example/products" }),
-      }),
-    ]);
+    expect(inspection.pages).toStrictEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          brand: expect.objectContaining({ domain: "lumen.example" }),
+          page: expect.objectContaining({ url: "https://partner.example/products" }),
+        }),
+      ]),
+    );
   });
 
   it("ties a product whose brand moved to another domain, judged on the domain it moved to", async () => {
@@ -424,6 +454,7 @@ describe(inspectProductSites, () => {
     await expect(
       tie({
         brandUrl: "https://lumen.example/",
+        judge: judgeAs({ "https://code.example/lumen/orbit": "makesThisProduct" }),
         productUrls: ["https://code.example/lumen/orbit"],
       }),
     ).resolves.toMatchObject({ sites: { product: { url: "https://code.example/lumen/orbit" } } });
@@ -455,10 +486,11 @@ describe(needsOwnerJudgment, () => {
     product: { domain: "orbit.example", imageUrl: null, links: [], url: "https://orbit.example/" },
   };
 
-  it("judges a page on the brand's domain, where a forum post can sit, and nothing else", () => {
+  it("judges a page on the brand's domain or the product's own site, where a forum post can sit", () => {
     expect(needsOwnerJudgment({ sites, url: "https://forums.lumen.example/t/orbit-5" })).toBe(true);
     expect(needsOwnerJudgment({ sites, url: "https://lumen.example/orbit/releases" })).toBe(true);
-    expect(needsOwnerJudgment({ sites, url: "https://orbit.example/docs" })).toBe(false);
+    expect(needsOwnerJudgment({ sites, url: "https://forums.orbit.example/t/orbit-5" })).toBe(true);
+    expect(needsOwnerJudgment({ sites, url: "https://orbit.example/" })).toBe(false);
 
     expect(needsOwnerJudgment({ sites, url: "https://code.example/lumen/orbit/releases" })).toBe(
       false,

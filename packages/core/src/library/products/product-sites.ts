@@ -205,13 +205,17 @@ export async function inspectProductSites({
 }
 
 /**
- * A docs or releases page on the brand's own domain, other than the product page, can be a forum
- * post or a user's page there, so it's stored only when the brand-page judgment finds it's the
- * brand's own page about the product. A repository's releases are scoped by `isPublishedAt`.
+ * A docs or releases page on the brand's domain or the product's own site, other than the product
+ * page, can be a forum post or a user's page there, so it's stored only when the brand-page judgment
+ * finds it's the brand's own page about the product. A repository's releases are scoped by
+ * `isPublishedAt`.
  */
 export function needsOwnerJudgment({ sites, url }: { sites: ProductSites; url: string }): boolean {
+  const domain = toRegistrableDomain(url);
+  const ownSite = toPath(sites.product.url) === "" && domain === sites.product.domain;
+
   return (
-    toRegistrableDomain(url) === sites.brand.domain &&
+    (domain === sites.brand.domain || ownSite) &&
     !isDomainHome(url) &&
     !isSamePage(url, sites.product.url)
   );

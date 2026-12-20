@@ -41,10 +41,10 @@ export async function inspectBrandHome({
   brandUrl: string | null;
   domain: string;
 }): Promise<BrandHome | MovedBrand | null> {
-  const root =
-    brandUrl && toRegistrableDomain(brandUrl) === domain
-      ? new URL("/", brandUrl).href
-      : `https://${domain}/`;
+  // The registrable domain's own root, never a subdomain's: a tenant's site on a host isn't the
+  // host's homepage.
+  const host = brandUrl ? new URL(brandUrl).hostname : "";
+  const root = host === `www.${domain}` ? `https://${host}/` : `https://${domain}/`;
 
   // oxlint-disable-next-line zoonk/no-silent-catch -- A homepage that refuses us is only missing evidence; the product's own pages still prove it.
   const [result] = await Promise.allSettled([inspectPage(root)]);
@@ -116,10 +116,11 @@ export function pickReachablePages({
  *   or the brand-page judgment finds the page is the brand's own page about the product. A code
  *   host's repository, a marketplace listing or a forum post on the domain is not.
  * - On another domain: the product links the brand's domain, and the brand vouches from its side:
- *   its homepage links the product's site, or a page its homepage reaches is the brand's own list of
- *   its products linking the product's site under the product's name, or is the brand's own page
- *   about the product while a page it reaches links the product's site (Vercel's Next.js page and
- *   its open source list). A product page linking a brand alone would let any third party claim it.
+ *   a page its homepage reaches is the brand's own list of its products linking the product's site
+ *   under the product's name (Google's products page), or the brand's homepage or its own page about
+ *   the product (Vercel's Next.js page) reaches it while the product's page reads as the brand's own
+ *   page about its own product. A link alone can be a partner's, and a product page linking a brand
+ *   alone would let any third party claim it.
  */
 export function proveTie({
   brand,
@@ -143,20 +144,35 @@ export function proveTie({
     return [];
   }
 
+  // A link alone can be a partner's or a customer's, so the product's own page must also read as the
+  // brand's page about its own product, unless the brand's own list of its products names it.
+  const ownPage: Need = { kind: "makesThisProduct", url: product.url };
+
   if (linksToProduct({ page: brand.home, product })) {
-    return [[]];
+    return [[ownPage]];
   }
 
   const listing = reached.filter((page) => namesProduct({ nameKey, page, product }));
 
   const about = reached.filter(
-    (page) =>
-      linksToProduct({ page, product }) || (listing.length > 0 && carriesName({ nameKey, page })),
+    (page) => linksToProduct({ page, product }) || carriesName({ nameKey, page }),
   );
+
+  // The brand's page about the product binds the product's site when it links it; otherwise a brand
+  // page must name the site, or a copycat could pair the brand's real page with its own.
+  const aboutProofs = about.flatMap((page): Need[][] => {
+    const statement: Need = { kind: "makesThisProduct", url: page.url };
+
+    if (linksToProduct({ page, product })) {
+      return [[statement]];
+    }
+
+    return listing.length > 0 ? [[statement, ownPage]] : [];
+  });
 
   return [
     ...listing.map((page): Need[] => [{ kind: "ownProducts", url: page.url }]),
-    ...about.map((page): Need[] => [{ kind: "makesThisProduct", url: page.url }]),
+    ...aboutProofs,
   ];
 }
 

@@ -255,6 +255,8 @@ function findReleasePage({
 describe("product research", () => {
   beforeEach(() => {
     vi.mocked(detectChangingFacts).mockResolvedValue("product");
+    // The fixtures' sites are the brand's own; tests about other pages judge them themselves.
+    vi.mocked(judgeBrandPage).mockResolvedValue("makesThisProduct");
 
     vi.mocked(uploadImage).mockImplementation(async ({ fileName }) => ({
       data: `https://blob.example/${fileName}`,
@@ -1023,6 +1025,31 @@ describe("product research", () => {
         releasesUrl: null,
         searchCalls: 1,
       },
+    });
+
+    await researchWorkflow({ goalId: goal.id });
+
+    const product = await prisma.product.findFirstOrThrow({
+      where: { organization: { domain: site.brand } },
+    });
+
+    expect(product.docsSourceId).toBeNull();
+  });
+
+  it("links the product when judging one of its pages keeps failing", async () => {
+    const site = newSite();
+    const goal = await productGoal();
+    planProduct({ site });
+    findPages(site);
+    servePages({ site });
+    readPages({ ...READING, releases: [] });
+
+    vi.mocked(judgeBrandPage).mockImplementation(async ({ page }) => {
+      if (page.url.includes("/docs")) {
+        throw new Error("The judgment's provider is down");
+      }
+
+      return "makesThisProduct";
     });
 
     await researchWorkflow({ goalId: goal.id });

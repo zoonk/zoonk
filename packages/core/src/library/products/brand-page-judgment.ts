@@ -5,10 +5,12 @@ import {
   type JudgedPage,
   judgeBrandPage,
 } from "@zoonk/ai/tasks/research/brand-page-kind";
+import { safeAsync } from "@zoonk/utils/error";
 import { type ResearchAnalytics } from "../sources/research-analytics";
 import { readJudgedPage } from "./inspected-page";
 import { type ProductSites } from "./product-proofs";
 import { needsOwnerJudgment } from "./product-sites";
+import { toRegistrableDomain } from "./registrable-domain";
 
 /** Internal workflow bridge for research: what one page is for the brand a tie would give the product. */
 export function judgeProductBrandPage(input: {
@@ -42,12 +44,25 @@ export async function isBrandsOwnPage({
     return true;
   }
 
-  const page = await readJudgedPage(url);
+  const { data: page, error } = await safeAsync(() => readJudgedPage(url));
+
+  // A page that doesn't answer now is left to storing, which meets the same failure and fails the
+  // run, so a product is never saved looking fresh without its releases page.
+  if (error) {
+    return true;
+  }
 
   if (!page) {
     return false;
   }
 
-  const kind = await judgeBrandPage({ analytics, brand, page, product });
+  // On the product's own site the question is whether its owner wrote the page, not whether it names
+  // the brand: a framework's docs rarely do.
+  const owner =
+    toRegistrableDomain(url) === sites.brand.domain
+      ? brand
+      : { domain: sites.product.domain, title: "", topHeading: "" };
+
+  const kind = await judgeBrandPage({ analytics, brand: owner, page, product });
   return kind === "makesThisProduct";
 }

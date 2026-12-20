@@ -20,6 +20,7 @@ const BRANDS = {
     title: "Virtual Worlds for Real Life | Dassault Systèmes",
     topHeading: "Virtual Worlds for Real Life",
   },
+  flutter: { domain: "flutter.dev", title: "", topHeading: "" },
   google: { domain: "google.com", title: "Google", topHeading: "" },
   hubspot: {
     domain: "hubspot.com",
@@ -31,6 +32,7 @@ const BRANDS = {
     title: "Medium: Read and write stories.",
     topHeading: "Human stories & ideas",
   },
+  orbit: { domain: "orbit.example", title: "", topHeading: "" },
   sony: { domain: "sony.jp", title: "ソニー製品情報・ソニーストア - ソニー", topHeading: "" },
   vercel: {
     domain: "vercel.com",
@@ -273,6 +275,93 @@ export const TEST_CASES: TestCase<BrandPageKindExpected, BrandPageKindParams>[] 
       title: "Products | Lumen Works",
       topHeading: "Our products",
       url: "https://lumenworks.example/products",
+    },
+    product: "Orbit Notes",
+  }),
+  pageCase({
+    brand: BRANDS.vercel,
+    id: "product-site-names-brand",
+    kinds: "makesThisProduct",
+    page: {
+      description: "Next.js by Vercel is the full-stack React framework for the web.",
+      title: "Next.js by Vercel - The React Framework",
+      topHeading: "The React Framework for the Web",
+      url: "https://nextjs.org/",
+    },
+    product: "Next.js",
+  }),
+  pageCase({
+    brand: BRANDS.vercel,
+    id: "community-project-site",
+    kinds: "other",
+    page: {
+      description: "Web development for the rest of us",
+      title: "Svelte • Web development for the rest of us",
+      topHeading: "Svelte",
+      url: "https://svelte.dev/",
+    },
+    product: "Svelte",
+  }),
+  pageCase({
+    brand: BRANDS.vercel,
+    id: "brand-account-repository",
+    kinds: "makesThisProduct",
+    page: {
+      description:
+        "The React Framework. Contribute to vercel/next.js development by creating an account on GitHub.",
+      title: "GitHub - vercel/next.js: The React Framework · GitHub",
+      topHeading: "Next.js",
+      url: "https://github.com/vercel/next.js",
+    },
+    product: "Next.js",
+  }),
+  pageCase({
+    brand: BRANDS.vercel,
+    id: "someone-elses-repository",
+    kinds: "other",
+    page: {
+      description:
+        "Official Next.js starter by Vercel. Contribute to someone/nextjs-starter development by creating an account on GitHub.",
+      title: "GitHub - someone/nextjs-starter: Official Vercel Next.js starter · GitHub",
+      topHeading: "nextjs-starter",
+      url: "https://github.com/someone/nextjs-starter",
+    },
+    product: "Next.js",
+  }),
+  pageCase({
+    brand: BRANDS.vercel,
+    id: "customer-site",
+    kinds: "other",
+    page: {
+      description: "Orbit Deploy ships your storefront in seconds. Powered by Vercel.",
+      title: "Orbit Deploy — runs on Vercel",
+      topHeading: "Orbit Deploy",
+      url: "https://orbitdeploy.example/",
+    },
+    product: "Orbit Deploy",
+  }),
+  pageCase({
+    brand: BRANDS.flutter,
+    id: "product-site-docs",
+    kinds: "makesThisProduct",
+    page: {
+      description:
+        "Get started with Flutter. Widgets, examples, updates, and API docs to help you write your first Flutter app.",
+      title: "Flutter documentation",
+      topHeading: "Flutter documentation",
+      url: "https://docs.flutter.dev/",
+    },
+    product: "Flutter",
+  }),
+  pageCase({
+    brand: BRANDS.orbit,
+    id: "product-site-forum-post",
+    kinds: "other",
+    page: {
+      description: "Here are the full Orbit Notes 5 release notes I put together.",
+      title: "Orbit Notes 5 release notes - Orbit Community",
+      topHeading: "Orbit Notes 5 release notes",
+      url: "https://forums.orbit.example/t/orbit-notes-5-release-notes/8812",
     },
     product: "Orbit Notes",
   }),

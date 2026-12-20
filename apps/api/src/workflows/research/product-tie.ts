@@ -51,7 +51,9 @@ async function tieSites({
 
   const judged = inspection.pages.slice(0, MAX_JUDGED_PAGES);
 
-  const kinds = await Promise.all(
+  // A judgment that keeps failing only leaves its own proof unproven; another can still tie.
+  // oxlint-disable-next-line zoonk/no-silent-catch -- An unjudged page is evidence missing, not a failed run.
+  const kinds = await Promise.allSettled(
     judged.map(({ brand, page }) =>
       judgeBrandPageStep({ analytics, brand, page, product: hints.name }),
     ),
@@ -60,7 +62,10 @@ async function tieSites({
   const pageKinds = Object.fromEntries(
     judged.flatMap(({ brand, page }, index) => {
       const kind = kinds[index];
-      return kind ? [[toPageKindKey({ brand, url: page.url }), kind]] : [];
+
+      return kind?.status === "fulfilled"
+        ? [[toPageKindKey({ brand, url: page.url }), kind.value]]
+        : [];
     }),
   );
 
@@ -125,7 +130,9 @@ export async function keepOwnersPages({
   tie: Tie;
   urls: (string | null)[];
 }): Promise<(string | null)[]> {
-  const kept = await Promise.all(
+  // A page whose judgment keeps failing is left out; it never costs the learner their product.
+  // oxlint-disable-next-line zoonk/no-silent-catch -- An unjudged docs or releases page is only left unread.
+  const kept = await Promise.allSettled(
     urls.map((url) =>
       url
         ? isOwnersPageStep({
@@ -139,5 +146,8 @@ export async function keepOwnersPages({
     ),
   );
 
-  return urls.map((url, index) => (kept[index] ? url : null));
+  return urls.map((url, index) => {
+    const result = kept[index];
+    return result?.status === "fulfilled" && result.value ? url : null;
+  });
 }
