@@ -270,9 +270,10 @@ private fun GridBoard(
         }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val base = if (compact) 48.dp else 72.dp
-        val side = maxOf(base, minOf(word, maxWidth * MAX_SIDE_SHARE))
-        val needed = side + (square + GAP) * grid.columns.values.size
+        val columns = grid.columns.values.size
+        val share = (maxWidth - GAP * columns) / (columns + 1)
+        val side = maxOf(MIN_SQUARE, share, minOf(word, maxWidth * MAX_SIDE_SHARE))
+        val needed = side + (square + GAP) * columns
         val scrolls = needed > maxWidth
         Column(
             Modifier
