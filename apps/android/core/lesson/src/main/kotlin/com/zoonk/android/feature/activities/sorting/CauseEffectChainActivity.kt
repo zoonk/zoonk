@@ -444,15 +444,15 @@ private fun LinkLine(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(cause, style = style)
-        LineMarker(style) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painterResource(R.drawable.ic_arrow_forward),
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(effect, style = style)
         }
-        Text(effect, style = style)
     }
 }
 
