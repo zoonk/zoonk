@@ -33,6 +33,11 @@ const BRANDS = {
     topHeading: "Human stories & ideas",
   },
   orbit: { domain: "orbit.example", title: "", topHeading: "" },
+  rd: {
+    domain: "rdstation.com",
+    title: "RD Station | Marketing, vendas e atendimento com agentes de IA",
+    topHeading: "Agentes de IA para atrair, vender e atender melhor",
+  },
   sony: { domain: "sony.jp", title: "ソニー製品情報・ソニーストア - ソニー", topHeading: "" },
   vercel: {
     domain: "vercel.com",
@@ -45,19 +50,22 @@ function pageCase({
   brand,
   id,
   kinds,
+  language = "en",
   page,
   product,
 }: {
   brand: JudgedBrand;
   id: string;
   kinds: BrandPageKind | BrandPageKind[];
+  /** The page's language. */
+  language?: string;
   page: JudgedPage;
   product: string;
 }) {
   return {
     expected: { kinds: Array.isArray(kinds) ? kinds : [kinds] },
     id,
-    language: "en",
+    language,
     userInput: { brand, page, product },
   } satisfies TestCase<BrandPageKindExpected, BrandPageKindParams>;
 }
@@ -168,6 +176,7 @@ export const TEST_CASES: TestCase<BrandPageKindExpected, BrandPageKindParams>[] 
     brand: BRANDS.sony,
     id: "sony-a7-iv-japanese",
     kinds: "makesThisProduct",
+    language: "ja",
     page: {
       description:
         "ソニー デジタル一眼カメラα（アルファ） 公式ウェブサイト。デジタル一眼カメラα（アルファ）α7 IVの商品ページです。",
@@ -364,5 +373,60 @@ export const TEST_CASES: TestCase<BrandPageKindExpected, BrandPageKindParams>[] 
       url: "https://forums.orbit.example/t/orbit-notes-5-release-notes/8812",
     },
     product: "Orbit Notes",
+  }),
+  pageCase({
+    brand: BRANDS.rd,
+    id: "rd-marketing",
+    kinds: "makesThisProduct",
+    language: "pt",
+    page: {
+      description:
+        "Conheça o RD Marketing, plataforma de automação de marketing que conecta e-mail, WhatsApp, dados e IA para criar jornadas e qualificar leads.",
+      title: "RD Marketing (RD Station Marketing) | Automação de Marketing com IA",
+      topHeading: "Atraia e engaje novos clientes com os agentes de IA",
+      url: "https://www.rdstation.com/produtos/marketing/",
+    },
+    product: "RD Station Marketing",
+  }),
+  pageCase({
+    brand: BRANDS.rd,
+    id: "rd-partner-agencies",
+    kinds: "other",
+    language: "pt",
+    page: {
+      description:
+        "Conheça o Programa de Parcerias da RD Station que está gerando resultados reais para mais de 2000 agências e consultorias em todo Brasil. Faça Parte!",
+      title: "Conheça as Agências Parceiras da RD Station e faça parte!",
+      topHeading: "Cresça com a força do maior ecossistema de tecnologia do Brasil",
+      url: "https://www.rdstation.com/parceiros/agencias-parceiras/",
+    },
+    product: "Orbita CRM",
+  }),
+  pageCase({
+    brand: BRANDS.rd,
+    id: "rd-community-post",
+    kinds: "other",
+    language: "pt",
+    page: {
+      description:
+        "Pessoal, juntei aqui todas as novidades do RD Station Marketing deste mês. Esta é a página oficial de novidades.",
+      title: "Novidades do RD Station Marketing (lista completa) - Comunidade RD",
+      topHeading: "Novidades do RD Station Marketing (lista completa)",
+      url: "https://comunidade.rdstation.com/t/novidades-do-rd-station-marketing/4521",
+    },
+    product: "RD Station Marketing",
+  }),
+  pageCase({
+    brand: BRANDS.rd,
+    id: "rd-customer-site",
+    kinds: "other",
+    language: "pt",
+    page: {
+      description: "A Órbita Imóveis atrai leads com automação de marketing da RD Station.",
+      title: "Órbita Imóveis | Cliente RD Station",
+      topHeading: "Órbita Imóveis",
+      url: "https://orbitaimoveis.example/",
+    },
+    product: "Órbita Imóveis",
   }),
 ];
