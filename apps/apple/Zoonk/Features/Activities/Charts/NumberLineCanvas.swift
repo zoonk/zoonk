@@ -93,52 +93,17 @@ struct NumberLineCanvas: View {
   private var chart: some View {
     Chart {
       RuleMark(y: .value(verbatim: "line", 0))
-        .foregroundStyle(.mutedForeground)
-
-      ForEach(Array(jumps.enumerated()), id: \.offset) { index, jump in
-        ForEach(arc(from: jump.from, to: jump.to), id: \.x) { point in
-          LineMark(
-            x: .value(verbatim: "x", point.x), y: .value(verbatim: "y", point.y),
-            series: .value(verbatim: "jump", index)
-          )
-          .foregroundStyle(isChecked ? Color.vizHighlight : Color.vizAccent)
-          .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-          .interpolationMethod(.catmullRom)
-        }
-
-        PointMark(
-          x: .value(verbatim: "x", (jump.from + jump.to) / 2),
-          y: .value(verbatim: "y", arcHeight(jump))
-        )
-        .opacity(0)
-        .annotation(position: .top, spacing: 2) {
-          Text(verbatim: jump.label)
-            .typeStyle(.meta.weight(.semibold).monospaced())
-            .foregroundStyle(isChecked ? Color.vizHighlight : Color.vizAccent)
-        }
-      }
-
-      PointMark(x: .value(verbatim: "start", fields.start), y: .value(verbatim: "y", 0))
-        .symbol(.circle)
-        .symbolSize(90)
-        .foregroundStyle(.mutedForeground)
-
-      if isChecked {
-        PointMark(x: .value(verbatim: "landing", fields.landing), y: .value(verbatim: "y", 0))
-          .symbol(Circle().strokeBorder(lineWidth: 3))
-          .symbolSize(400)
-          .foregroundStyle(.success)
-      }
+        .foregroundStyle(.vizGrid)
+        .lineStyle(StrokeStyle(lineWidth: 2))
     }
     .chartXScale(domain: fields.min...fields.max)
     .chartYScale(domain: 0...1)
     .chartYAxis(.hidden)
     .chartXAxis {
       AxisMarks(preset: .aligned, position: .bottom, values: fields.ticks.map(\.value)) { value in
-        AxisTick(
-          length: value.as(Double.self) == 0 ? 12 : 6,
-          stroke: StrokeStyle(lineWidth: value.as(Double.self) == 0 ? 2 : 1.5)
-        ).foregroundStyle(.vizGrid)
+        let isZero = value.as(Double.self) == 0
+        AxisTick(length: isZero ? 12 : 6, stroke: StrokeStyle(lineWidth: isZero ? 2 : 1.5))
+          .foregroundStyle(isZero ? Color(.foreground) : Color.mutedForeground)
         if let tick = value.as(Double.self),
           fields.ticks.contains(where: { $0.value == tick && $0.isLabelled })
         {
@@ -147,6 +112,7 @@ struct NumberLineCanvas: View {
           AxisValueLabel(centered: false, verticalSpacing: 16) {
             Text(verbatim: label)
               .typeWeight(tick == 0 ? .semibold : .regular)
+              .foregroundStyle(tick == 0 ? Color(.foreground) : Color.mutedForeground)
           }
         }
       }
@@ -156,11 +122,14 @@ struct NumberLineCanvas: View {
     .chartOverlay { proxy in
       GeometryReader { geometry in
         if let plot = proxy.plotFrame.map({ geometry[$0] }) {
+          let x = { (value: Double) in plot.minX + (proxy.position(forX: value) ?? 0) }
+          let baseline = plot.maxY
+
           Rectangle()
             .fill(.clear)
             .contentShape(.rect)
             .frame(width: plot.width, height: 44)
-            .position(x: plot.midX, y: plot.maxY)
+            .position(x: plot.midX, y: baseline)
             .gesture(
               SpatialTapGesture(coordinateSpace: .named(ChartsPlot.space)).onEnded { tap in
                 place(proxy.value(atX: tap.location.x - plot.minX))
@@ -177,7 +146,20 @@ struct NumberLineCanvas: View {
             )
             .accessibilityHidden(true)
 
-          ChartsHandle(tint: .vizAccent, isEnabled: !isChecked)
+          ForEach(Array(jumps.enumerated()), id: \.offset) { index, jump in
+            NumberLineJump(
+              from: x(jump.from), to: x(jump.to), baseline: baseline - 6, label: jump.label,
+              color: !isChecked || index % 2 == 1 ? .vizHighlight : .vizSecondary)
+          }
+
+          Circle()
+            .fill(Color.vizSecondary)
+            .overlay { Circle().stroke(Color(.background), lineWidth: 2) }
+            .frame(width: 14, height: 14)
+            .position(x: x(fields.start), y: baseline)
+            .accessibilityHidden(true)
+
+          NumberLineDot()
             .chartsAdjustable(
               label: Text(
                 "Your answer on the number line", tableName: "ActivitiesCharts"),
@@ -185,12 +167,20 @@ struct NumberLineCanvas: View {
             ) { steps in
               place(position + Double(steps) * fields.step)
             }
-            .gesture(
+            .simultaneousGesture(
               DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
                 .onChanged { drag in place(proxy.value(atX: drag.location.x - plot.minX)) },
               isEnabled: !isChecked
             )
-            .position(x: plot.minX + (proxy.position(forX: position) ?? 0), y: plot.maxY)
+            .position(x: x(position), y: baseline)
+
+          if isChecked {
+            Circle()
+              .stroke(Color.success, lineWidth: 3)
+              .frame(width: 28, height: 28)
+              .position(x: x(fields.landing), y: baseline)
+              .accessibilityHidden(true)
+          }
         }
       }
       .coordinateSpace(.named(ChartsPlot.space))
@@ -200,21 +190,6 @@ struct NumberLineCanvas: View {
     .padding(.top, 8)
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: summary))
-  }
-
-  private func arcHeight(_ jump: (from: Double, to: Double, label: String)) -> Double {
-    let span = Swift.max(fields.max - fields.min, 1e-9)
-    return Swift.min(Swift.max(abs(jump.to - jump.from) / span * 1.6, 0.25), 0.75)
-  }
-
-  /// A jump drawn as an arc over the line: longer jumps arc higher, so a chain reads as hops.
-  private func arc(from: Double, to: Double) -> [(x: Double, y: Double)] {
-    let height = arcHeight((from, to, ""))
-
-    return (0...16).map { index in
-      let t = Double(index) / 16
-      return (from + (to - from) * t, 4 * height * t * (1 - t))
-    }
   }
 
   private func place(_ raw: Double?) {
@@ -268,5 +243,56 @@ struct NumberLineCanvas: View {
       table: "ActivitiesCharts")
 
     return [line, landing].joinedSentences()
+  }
+}
+
+private struct NumberLineJump: View {
+  let from: CGFloat
+  let to: CGFloat
+  let baseline: CGFloat
+  let label: String
+  let color: Color
+
+  var body: some View {
+    let height = min(max(abs(to - from) * 0.45, 18), 64)
+    let control = CGPoint(x: (from + to) / 2, y: baseline - 2 * height)
+    let angle = atan2(baseline - control.y, to - control.x)
+    let wing = { (side: CGFloat) in
+      let wingAngle = angle + .pi + side * .pi / 6
+      return CGPoint(x: to + 7 * cos(wingAngle), y: baseline + 7 * sin(wingAngle))
+    }
+
+    ZStack {
+      Path { path in
+        path.move(to: CGPoint(x: from, y: baseline))
+        path.addQuadCurve(to: CGPoint(x: to, y: baseline), control: control)
+        path.move(to: wing(-1))
+        path.addLine(to: CGPoint(x: to, y: baseline))
+        path.addLine(to: wing(1))
+      }
+      .stroke(color, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+
+      Text(verbatim: label)
+        .typeStyle(.body.weight(.semibold).monospacedDigit())
+        .foregroundStyle(color)
+        .fixedSize()
+        .position(x: control.x, y: baseline - height - 7 - 8)
+    }
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+}
+
+private struct NumberLineDot: View {
+  var body: some View {
+    ZStack {
+      Circle().fill(Color.vizHighlightSoft).frame(width: 30, height: 30)
+      Circle()
+        .fill(Color.vizHighlight)
+        .overlay { Circle().stroke(Color(.background), lineWidth: 2.5) }
+        .frame(width: 20, height: 20)
+    }
+    .frame(width: 44, height: 44)
+    .contentShape(.circle)
   }
 }
