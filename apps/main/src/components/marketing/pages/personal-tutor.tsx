@@ -1,15 +1,21 @@
+import { getAppLocale } from "@/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { ExampleTabs } from "../example-tabs";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Pair, Stage } from "../feature-stage";
+import { IdeaPlate, Pair, Stage, stagePicture } from "../feature-stage";
 import { b } from "../feature-words";
 import { em } from "../index-hero";
 import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
+const COMPOSER_CENTER_FROM_BOTTOM = 34;
+
 /** The tutor at work under the box: the question the learner is on, and its answer about it. */
 async function TutorHero() {
-  const t = await getExtracted("marketing");
+  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
+  const lesson = stagePicture({ locale, name: "tutorHeroLesson" });
+  const reply = stagePicture({ locale, name: "tutorHeroCustomers" });
+  const composer = (lesson.height + reply.height) / 2 - reply.inset - COMPOSER_CENTER_FROM_BOTTOM;
 
   return (
     <ExampleTabs
@@ -37,9 +43,9 @@ async function TutorHero() {
           key="why"
           notes={[
             { at: 0.26, side: "left", text: t("It sees the question you’re on") },
-            { at: 0.6, side: "left", text: t("And the answer you picked") },
-            { at: 0.42, side: "right", text: t("It explains with the same numbers") },
-            { at: 0.86, side: "right", text: t("Then ask whatever comes next") },
+            { at: 0.56, side: "left", text: t("And the answer you picked") },
+            { at: 0.56, side: "right", text: t("It explains with the same numbers") },
+            { at: 0.85, side: "right", text: t("Then ask whatever comes next") },
           ]}
         >
           <Pair>
@@ -64,9 +70,13 @@ async function TutorHero() {
         <Stage
           key="business"
           notes={[
-            { at: 0.3, side: "left", text: t("It sees the lesson you’re on") },
-            { at: 0.5, side: "right", text: t("It answers about your own case") },
-            { at: 0.86, side: "right", text: t("Then ask whatever comes next") },
+            { at: 0.22, side: "left", text: t("It sees the lesson you’re on") },
+            { at: 0.55, side: "right", text: t("It answers about your own case") },
+            {
+              at: composer / lesson.height,
+              side: "right",
+              text: t("Then ask whatever comes next"),
+            },
           ]}
         >
           <Pair>
