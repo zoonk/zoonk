@@ -10347,61 +10347,61 @@
         }
       }
     },
-    "Only your first lesson takes a while. I’ll have the next ones ready before you reach them." : {
+    "Only your first lesson takes a while. I’ll get your next lessons ready while you study." : {
       "comment" : "The buddy while the learner's first lesson is written",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur deine erste Lektion dauert eine Weile. Ich habe die nächsten Lektionen fertig, bevor du so weit bist."
+            "value" : "Nur deine erste Lektion dauert eine Weile. Während du lernst, bereite ich schon die nächsten Lektionen vor."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo tu primera lección tarda un poco. Tendré listas las siguientes antes de que llegues a ellas."
+            "value" : "Solo tu primera lección tarda un poco. Mientras estudias, prepararé las lecciones que siguen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seule ta première leçon prend un peu de temps. J’aurai préparé les suivantes avant que tu y arrives."
+            "value" : "Seule ta première leçon prend un peu de temps. Je préparerai la suite pendant que tu étudies."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo la tua prima lezione richiede un po’ di tempo. Avrò pronte le prossime prima che tu ci arrivi."
+            "value" : "Solo la tua prima lezione richiede un po’ di tempo. Intanto preparo le lezioni successive mentre studi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初のレッスンだけ、少し時間がかかります。次のレッスンは、取り組む前にわたしが用意しておきます。"
+            "value" : "最初のレッスンだけ少し時間がかかります。学習している間に、次のレッスンを準備しています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "첫 레슨만 준비하는 데 시간이 좀 걸려요. 다음 레슨들은 시작할 때쯤 미리 준비해 둘게요."
+            "value" : "첫 레슨만 준비하는 데 시간이 조금 걸려요. 공부하는 동안 다음 레슨을 준비해 둘게요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tylko przygotowanie pierwszej lekcji trwa chwilę. Przygotuję następne, zanim do nich dotrzesz."
+            "value" : "Tylko pierwsza lekcja potrwa dłużej. Przygotuję kolejne lekcje, gdy będziesz się uczyć."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só a sua primeira aula demora um pouco. Vou deixar tudo pronto antes de você chegar lá."
+            "value" : "Só a sua primeira aula demora um pouco. Vou preparar as próximas aulas enquanto você estuda."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yalnızca ilk dersinin hazırlanması biraz zaman alıyor. Sen ona gelmeden sonraki dersleri hazırlamış olacağım."
+            "value" : "Sadece ilk dersin biraz uzun sürecek. Sen çalışırken sonraki derslerini hazırlayacağım."
           }
         }
       }

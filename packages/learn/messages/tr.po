@@ -9973,9 +9973,9 @@ msgid "Questions for later"
 msgstr "Daha sonraki sorular"
 
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "NVlL4T"
-msgid "Only your first lesson takes a while. I’ll have the next ones ready before you reach them."
-msgstr "Yalnızca ilk dersinin hazırlanması biraz zaman alıyor. Sen ona gelmeden sonraki dersleri hazırlamış olacağım."
+msgctxt "HgA9pO"
+msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
+msgstr "Sadece ilk dersin biraz uzun sürecek. Sen çalışırken sonraki derslerini hazırlayacağım."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "L8oQfC"

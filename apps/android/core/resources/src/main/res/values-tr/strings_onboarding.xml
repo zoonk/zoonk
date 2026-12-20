@@ -105,7 +105,7 @@
   "onboarding_guide_why_language": "111af9d34498bddd9939878ff2bc0946f5e1db7b09e0505c29a844a7b8613bd6",
   "onboarding_guide_why_plan": "b09cbf6d8e45a9ea75cba1d7fc281d0b59e149f033e5177ef957a8d6041bb6bc",
   "onboarding_guide_why_ready": "2e715c8d63550c4232954eebd39b955871243643e099d171b3f000a6719ccc87",
-  "onboarding_guide_why_wait": "c96539fe808fa35d9a0166c98fc2f68b882d8313f1f28c39f8e432f36ce93d39",
+  "onboarding_guide_why_wait": "9561972325ec653613bc6a5002308f1e6c29e83c3a2a53b6abbdb1700d8ae5cc",
   "onboarding_instrument_description": "a8ffb3f4ec532c900544186b45b37f80cf84a78c383a08717ebb7dadb872604a",
   "onboarding_instrument_title": "564cc7d6e64e064d6cadc5a0c87d2ae739902dcfe3d1ef6ab7be4fb0b6614938",
   "onboarding_intent_exam": "d0c783d63b58b0b3de2257f0a9c586ebc44b24ab7578f61bb66613921cb9fd39",
@@ -761,7 +761,7 @@
     <string name="onboarding_guide_why_language">Ben %1$s. Cevaplarını, zaten söyleyebildiklerine uygun dersleri seçmek için kullanacağım.</string>
     <string name="onboarding_guide_why_exam">Ben %1$s. Cevaplarını, pratik yapman gereken konulara uygun dersleri seçmek için kullanacağım.</string>
     <!-- The buddy while lesson 1 is written, and once it's ready. -->
-    <string name="onboarding_guide_why_wait">Yalnızca ilk dersinin hazırlanması biraz zaman alıyor. Sen ona gelmeden sonraki dersleri hazırlamış olacağım.</string>
+    <string name="onboarding_guide_why_wait">Sadece ilk dersin biraz uzun sürecek. Sen çalışırken sonraki derslerini hazırlayacağım.</string>
     <string name="onboarding_guide_why_ready">Nasıl işlediğini görmek için ilk dersini dene.</string>
     <string name="onboarding_guide_why_plan">İlk dersinden sonra ne geleceğini seçiyorum.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
