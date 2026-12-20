@@ -91,7 +91,7 @@ test.describe("Written exam practice", () => {
 
       await expect(waiting).toHaveURL(/\/session\?.*writing=essay/u);
 
-      const steps = waiting.getByRole("list", { name: "Writing your question" });
+      const steps = waiting.getByRole("progressbar", { name: "Writing your question" });
 
       await expect(steps).toBeVisible();
 

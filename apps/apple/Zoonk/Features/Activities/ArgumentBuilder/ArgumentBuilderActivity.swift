@@ -139,15 +139,6 @@ private struct ArgumentBuilderCanvas: View {
               Text("Use as reasoning: \(LessonRichText.spoken($0.text))", tableName: "Activities")
             )
           }, part: .reasoning)
-      case nil:
-        // Checked, the line keeps its room; why each pick is strong or weak is in Explain.
-        ActivityCaption(
-          Text(
-            "Your argument is ready. Check it, or take a part out to change it.",
-            tableName: "Activities")
-        )
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
       default:
         EmptyView()
       }

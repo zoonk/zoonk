@@ -22,7 +22,7 @@ const DONE: StoryBeat = {
 
 const ENDED: StoryMoment = {
   goalId: "goal",
-  goalNext: { datedMock: null, stage: null, status: "preparing", writing: false },
+  goalNext: { datedMock: null, mistakes: null, stage: null, status: "preparing", writing: false },
 };
 
 const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {

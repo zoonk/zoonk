@@ -7,6 +7,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { chooseScreenOption } from "../_test-utils/screen-options";
 import { buildLesson } from "../preview/preview-lesson";
 import { languageStep, spokenSentenceStep } from "../preview/preview-steps";
 
@@ -20,7 +21,7 @@ describe("a spoken question answered by listening", () => {
     vi.restoreAllMocks();
   });
 
-  it("asks the question first, under it only the listening way out, and keeps the bank still as the answer grows", async () => {
+  it("keeps the bank still as the answer grows", async () => {
     await atViewport({ height: 844, width: 390 }, async () => {
       vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
       const listening = languageStep("listening", {}, { sound: true }).exercise;
@@ -28,20 +29,9 @@ describe("a spoken question answered by listening", () => {
       const lesson = buildLesson([step], { language: "pt", targetLanguage: "en" });
       const adapters = buildAdapters(lesson, { gradeSpokenAnswer: vi.fn() });
       renderLessonPlayer({ adapters, lesson });
-      await page.getByRole("button", { name: "I can’t talk now" }).click();
+      await chooseScreenOption("I can’t talk now");
 
-      const question = page.getByText("What do you hear?");
-      const cantListen = page.getByRole("button", { name: "I can’t listen now" });
-
-      await expect.element(cantListen).toBeVisible();
-
-      expect(question.element().getBoundingClientRect().bottom).toBeLessThan(
-        cantListen.element().getBoundingClientRect().top,
-      );
-
-      await expect
-        .element(page.getByRole("button", { name: "I can talk now" }))
-        .not.toBeInTheDocument();
+      await expect.element(page.getByText("What do you hear?")).toBeVisible();
 
       const start = bank.element().getBoundingClientRect();
 
@@ -59,7 +49,7 @@ describe("a spoken question answered by listening", () => {
     const lesson = buildLesson([step], { language: "pt", targetLanguage: "en" });
     const adapters = buildAdapters(lesson, { gradeSpokenAnswer: vi.fn() });
     renderLessonPlayer({ adapters, lesson });
-    await page.getByRole("button", { name: "I can’t talk now" }).click();
+    await chooseScreenOption("I can’t talk now");
 
     for (const name of [/^é$/iu, /^o$/iu, /^aluguel\??$/iu, /^quanto$/iu]) {
       // oxlint-disable-next-line no-await-in-loop -- The learner builds a sentence in this order.

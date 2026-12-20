@@ -77,6 +77,7 @@ import { lessonFixTask } from "./lesson-fix/task";
 import { lessonImageTask } from "./lesson-image/task";
 import { lessonLawsTask } from "./lesson-laws/task";
 import { lessonMarksTask } from "./lesson-marks/task";
+import { lessonPictureTask } from "./lesson-picture/task";
 import { lessonQualityCheckTask } from "./lesson-quality-check/task";
 import { lessonQuestionTask } from "./lesson-question/task";
 import { lessonSpecTask } from "./lesson-spec/task";
@@ -220,6 +221,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonDiagramTask,
       lessonImageTask,
       imageCheckTask,
+      lessonPictureTask,
       iconMatchTask,
       mindMapRequestTask,
       mindMapStructureTask,

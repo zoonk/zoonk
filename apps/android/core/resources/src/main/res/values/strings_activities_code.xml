@@ -169,11 +169,6 @@
         <item quantity="one">%1$s. %2$d of %3$d input line read.</item>
         <item quantity="other">%1$s. %2$d of %3$d input lines read.</item>
     </plurals>
-    <string name="activities_code_predict_first">Predict first. Then step forward to see what happens.</string>
-    <string name="activities_code_step_to_see">Step forward to see if you’re right.</string>
-    <string name="activities_code_predict_ahead">We’ll stop for you to predict a value.</string>
-    <string name="activities_code_whole_run">That’s the whole run. Check your predictions when you’re ready.</string>
-    <string name="activities_code_whole_run_explored">That’s the whole run.</string>
     <string name="activities_code_your_predictions">Your predictions</string>
     <string name="activities_code_you_said_right">You said %1$s, and it was.</string>
     <string name="activities_code_you_said_wrong">You said %1$s; it was %2$s.</string>

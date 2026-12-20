@@ -2172,7 +2172,7 @@ export const TEST_CASES: GoalTutorCase[] = [
     question: "What does the Spin and measurement lesson cover? Is it hard?",
   }),
   goalCase({
-    appTools: { mistakes: { mistakes: 7 } },
+    appTools: { mistakes: {} },
     context: CONCURSO_NOTICE,
     expectations: `${LOOKUP_EXPECTATIONS} Rafaela wants to go over her concordância mistakes; the context's mistakes are only the latest one (Direito Administrativo). lookUps has mistakes (Língua Portuguesa or concordância), and the answer goes through the ones it found: for each, why the right answer is right and what made hers tempting, briefly and without shaming. It may offer the mistakes notebook (offeredTools mistakes). Saying it can't see older mistakes, or inventing mistakes, is a major error (cap 5.0). proposedChange is null.`,
     id: "pt-lookup-older-mistakes",

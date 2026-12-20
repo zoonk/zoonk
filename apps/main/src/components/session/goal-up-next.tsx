@@ -69,39 +69,59 @@ type WritingEnd = "failed" | "written";
 
 /**
  * The run writing a mock's paper, a stop's questions or an essay's question, until it ends. Start
- * then takes what there is, and after a failure it's "Try again", which can start a new run.
+ * then takes what there is, and after a failure it's "Try again", which can start a new run. A start
+ * that answers with another wait for the stop follows it afresh (`forget`), even under the same run,
+ * as a mock's paper always is.
  */
 function useStopWriting({
   generationId,
   goalId,
+  stopKey,
   wait,
 }: {
   generationId: string | null;
   goalId: string;
+  stopKey: string;
   wait: StopWait | null;
 }) {
-  const [last, setLast] = useState<{ end: WritingEnd; run: string | null } | null>(null);
-  const end = last?.run === generationId ? last.end : null;
+  const [last, setLast] = useState<{ end: WritingEnd; run: string | null; stop: string } | null>(
+    null,
+  );
+
+  const [attempt, setAttempt] = useState(0);
+  const end = last?.run === generationId && last.stop === stopKey ? last.end : null;
+
+  const forget = () => {
+    setLast(null);
+    setAttempt((count) => count + 1);
+  };
 
   if (!wait || end) {
-    return { end, writing: null };
+    return { attempt, end, forget, writing: null };
+  }
+
+  // A start that names no run for its questions or prompt has nothing writing them.
+  if (wait !== "mockPaper" && !generationId) {
+    return { attempt, end: "written" as const, forget, writing: null };
   }
 
   const run = {
-    onReady: () => setLast({ end: "written", run: generationId }),
-    onStopped: () => setLast({ end: "failed", run: generationId }),
+    onReady: () => setLast({ end: "written", run: generationId, stop: stopKey }),
+    onStopped: () => setLast({ end: "failed", run: generationId, stop: stopKey }),
   };
 
   if (wait === "questions") {
-    return { end, writing: { kind: "challengeQuestions" as const, ...run } };
+    return { attempt, end, forget, writing: { kind: "challengeQuestions" as const, ...run } };
   }
 
   if (wait === "essay") {
-    return { end, writing: { kind: "writingPrompt" as const, ...run } };
+    return { attempt, end, forget, writing: { kind: "writingPrompt" as const, ...run } };
   }
 
   return {
+    attempt,
     end,
+    forget,
     writing: {
       kind: "mockPaper" as const,
       ...run,
@@ -153,13 +173,22 @@ export function GoalUpNext({
   const stop = came?.stop ?? opened;
   const currentWait = came ? null : wait;
 
-  const { end, writing } = useStopWriting({
+  const { attempt, end, forget, writing } = useStopWriting({
     generationId: facts.generationId ?? null,
     goalId,
+    stopKey: stop.key,
     wait: stop.paper?.requested ? "mockPaper" : currentWait,
   });
 
-  const startStop = useStartStop({ onNext });
+  const startStop = useStartStop({
+    onNext,
+    onWriting: (stopKey) => {
+      if (stopKey === stop.key) {
+        forget();
+      }
+    },
+  });
+
   const skipStop = useSkipStop({ onNext, surface: "nextStop" });
   const { extra, hosted, story } = facts;
 
@@ -214,7 +243,8 @@ export function GoalUpNext({
       availability={availability}
       exitHref={EXIT_HREF}
       goalId={goalId}
-      key={stop.key}
+      // Each wait the stop's start answers with is followed from its start, run and all.
+      key={`${stop.key}:${attempt}`}
       next={next}
       stop={stop}
       writing={writing}

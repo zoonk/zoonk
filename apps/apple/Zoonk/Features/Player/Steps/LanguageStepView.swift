@@ -54,17 +54,20 @@ struct LessonAudioButton: View {
   /// The same recording slower. Each button shows Pause only for the sound it started.
   var slow = false
   var line: ReplyLine?
+  /// An inline button P plays, on a screen whose bar has none.
+  var takesKey = false
 
   var body: some View {
     if url != nil || line != nil {
       let isPlaying = url.map { prompt.isPlaying($0, slow: slow) } ?? (prompt.playingLine == line)
-      let button = Button {
+      let toggle = {
         if let url {
           prompt.toggle(url, slow: slow, audio: audio)
         } else if let line {
           prompt.toggle(line, audio: audio)
         }
-      } label: {
+      }
+      let button = Button(action: toggle) {
         Label {
           if isPlaying {
             Text(
@@ -97,8 +100,12 @@ struct LessonAudioButton: View {
         button
           .buttonStyle(.outline.icon)
           .controlSize(.large)
-          .keyboardShortcut("p", modifiers: [])
+          .shortcut(.audio, perform: toggle)
           .containerValue(\.isBarReplay, true)
+      case .inline where takesKey:
+        button
+          .buttonStyle(.borderless)
+          .shortcut(.audio, perform: toggle)
       case .inline:
         button
           .buttonStyle(.borderless)
@@ -724,10 +731,11 @@ struct ArrangeWordsView: View {
             LessonQuestionText(text: sentence.sentence)
           }
         }
-        if exercise.promptAudio != nil {
-          CantListenButton(cantListen: cantListen) { cantListen.toggle() }
-            .modifier(LessonWayOut(isLocked: context.isLocked))
-        }
+      }
+      .lessonAnswerOption(
+        exercise.promptAudio == nil ? nil : (cantListen ? .listen : .stopListening)
+      ) {
+        cantListen.toggle()
       }
     } else {
       Chip(

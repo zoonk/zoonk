@@ -129,6 +129,7 @@ export function CauseEffectChainActivity({
   const links = learnerLinks ?? fields.links;
   const [causeId, setCauseId] = usePracticeState<string | null>("causeId", causeIdSchema, null);
   const [notice, setNotice] = useState("");
+  const [refusal, setRefusal] = useState("");
   const { centers, containerRef, register } = useCardCenters();
   const isChecked = phase === "checked";
   const isGuided = check.kind === "choice" && !isExploring;
@@ -148,7 +149,9 @@ export function CauseEffectChainActivity({
     const names = { cause: labelOf(fromId), effect: labelOf(effectId) };
 
     if (isGuided && !hasLink(fields.links, link)) {
-      setNotice(t("{cause} didn’t lead straight to {effect} here. Try another link.", names));
+      const message = t("{cause} didn’t lead straight to {effect} here. Try another link.", names);
+      setNotice(message);
+      setRefusal(message);
       return;
     }
 
@@ -163,6 +166,8 @@ export function CauseEffectChainActivity({
   }
 
   function handlePress(id: string) {
+    setRefusal("");
+
     if (causeId === null) {
       setCauseId(id);
       setNotice(t("{cause} picked. Now pick what it led to.", { cause: labelOf(id) }));
@@ -195,12 +200,8 @@ export function CauseEffectChainActivity({
 
   return (
     <ActivityCanvas labelId={labelId}>
-      {!isExploring && (
-        <p
-          aria-hidden={isChecked}
-          aria-live="polite"
-          className={cn("text-muted-foreground text-sm", isChecked && "invisible")}
-        >
+      {!isExploring && !isChecked && (
+        <p aria-live="polite" className="sr-only">
           {notice || t("Pick a cause, then pick what it led to.")}
         </p>
       )}
@@ -233,6 +234,7 @@ export function CauseEffectChainActivity({
                 const hadCause = causeId !== null;
                 setCauseId(null);
                 setNotice("");
+                setRefusal("");
                 return hadCause;
               }}
               onPress={() => handlePress(node.id)}
@@ -249,10 +251,16 @@ export function CauseEffectChainActivity({
           isLessonChain={isLessonChain}
           labelOf={labelOf}
           links={arcs.filter((link) => link.state !== "missed")}
-          onRemove={(link) => update(toggleLink(links, link))}
+          onRemove={(link) => linkTo(link.to, link.from)}
           remove={removeRoom}
           showWhy={results === null && (isGuided || isLocked)}
         />
+        {/* At the check the cards lock, so the refusal leaves and keeps its room. */}
+        {refusal && (
+          <p aria-hidden className={cn("text-muted-foreground text-sm", isChecked && "invisible")}>
+            {refusal}
+          </p>
+        )}
       </div>
 
       <ActivityTextAlternative>

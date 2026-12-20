@@ -99,7 +99,6 @@
   "tutor_offer_memory": "2c0932036c3dee2334177bdb90f045932cf653583531f787262dd49d6b95be5b",
   "tutor_offer_memory_description": "2fc21694d509dc4bc5cfdab68b88a0a5cfa9f65cfed9ff7b4492459764adf442",
   "tutor_offer_mistakes": "9493b094bc66e12f8d7803e02ccc4d753673c1b2763ab3d58fbcf650db2531aa",
-  "tutor_offer_mistakes_open": "152d748afee2b0309502860e29852ddcddb8732472bd8a0add4974a14ee64ad9",
   "tutor_offer_mock": "3daf47036678fab88dba52a4ee0df18b1838040e06a6f57ec2fb0a1c6de744b7",
   "tutor_offer_mock_by_subject": "7bb6b4910d8a62117e59e7574f5c634e03dc0a02fb36498752303037334191e3",
   "tutor_offer_mock_description": "c125b92ead0364cb2eb25b02d05c504765a188c7156cae36d79138b39fe584b7",
@@ -291,9 +290,6 @@
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">試験直前の数週間に小論文を練習し、書くたびに採点を受けられます。</string>
     <string name="tutor_offer_mistakes">間違いノート</string>
-    <plurals name="tutor_offer_mistakes_open">
-        <item quantity="other">未克服の間違いが%d件あります。練習でそれぞれ繰り返し出題されます。</item>
-    </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="other">%d語をもう一度声に出して言う</item>
     </plurals>

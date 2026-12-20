@@ -3377,65 +3377,6 @@
         }
       }
     },
-    "All sorted. Choose a card to move it." : {
-      "comment" : "Shown once every card has a group. Choosing a card opens a menu that moves it to another group.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles einsortiert. Wähl eine Karte aus, um sie zu verschieben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya agrupaste todo. Elige una tarjeta para moverla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout est trié. Choisis une carte pour la déplacer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai sistemato tutte le carte. Scegline una per spostarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべて分類できました。移動したいカードを選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모두 분류했어요. 옮길 카드를 선택하세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystko posortowane. Wybierz kartę, aby ją przenieść."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo separado. Escolha um cartão para colocar em outro grupo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hepsi gruplandı. Taşımak istediğin kartı seç."
-          }
-        }
-      }
-    },
     "Antarctica" : {
       "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
@@ -3726,6 +3667,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınırlar sadeleştirildi."
+          }
+        }
+      }
+    },
+    "Cause" : {
+      "comment" : "Marks the event picked as a cause",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ursache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Causa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Causa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原因"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원인"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyczyna"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Causa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neden"
           }
         }
       }
@@ -4078,64 +4078,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avrupa"
-          }
-        }
-      }
-    },
-    "Every square is filled. Choose one to change it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedes Kästchen ist ausgefüllt. Wähle eines aus, um es zu ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los cuadros están llenos. Elige uno para cambiarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toutes les cases sont remplies. Choisis-en une pour la modifier."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutte le caselle sono piene. Scegline una per modificarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのマスが埋まっています。変更するマスを選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 칸이 채워졌어요. 바꿀 칸을 선택하세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Każde pole jest wypełnione. Wybierz jedno, aby je zmienić."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os quadrados estão preenchidos. Escolha um para alterar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm kareler dolu. Değiştirmek için birini seç."
           }
         }
       }
@@ -6199,65 +6141,6 @@
         }
       }
     },
-    "Now pick what %@ led to." : {
-      "comment" : "A cause is picked; the learner picks its effect next",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähl jetzt die Folge von „%@“ aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora elige el efecto de %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis maintenant la conséquence de « %@ »."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora scegli l’effetto di %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次に、%@の結果として起きたことを選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제 %@의 결과를 고르세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teraz wybierz skutek. Przyczyna: %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agora escolha a consequência de %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şimdi %@ sonucunda ne olduğunu seç."
-          }
-        }
-      }
-    },
     "Oceania" : {
       "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
@@ -6431,64 +6314,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Part İmparatorluğu"
-          }
-        }
-      }
-    },
-    "Pick a cause, then pick what it led to." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähl eine Ursache und dann, wozu sie geführt hat."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige una causa y luego su consecuencia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis une cause, puis sa conséquence."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli una causa, poi scegli il suo effetto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "原因を選び、次にその結果を選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원인을 고른 다음 그 결과를 고르세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz przyczynę, a potem jej skutek."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha uma causa e depois escolha a consequência dela."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir neden seç, ardından yol açtığı sonucu seç."
           }
         }
       }
@@ -9856,61 +9681,61 @@
         }
       }
     },
-    "What goes in square %lld?" : {
-      "comment" : "Above the values to put in a grid's square",
+    "What goes in the highlighted square?" : {
+      "comment" : "Above the values to put in a grid's highlighted square",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was gehört in Feld %lld?"
+            "value" : "Was gehört in das hervorgehobene Feld?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Qué va en la casilla %lld?"
+            "value" : "¿Qué va en la casilla resaltada?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Que faut-il mettre dans la case %lld ?"
+            "value" : "Que faut-il mettre dans la case en surbrillance ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa va nella casella %lld?"
+            "value" : "Cosa va nella casella evidenziata?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld番のマスに入る数は何ですか？"
+            "value" : "強調表示されたマスには何が入りますか？"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld번 칸에는 어떤 값이 들어가나요?"
+            "value" : "강조된 칸에는 무엇이 들어갈까요?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Co pasuje do pola %lld?"
+            "value" : "Co pasuje do podświetlonego pola?"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que vai no quadrado %lld?"
+            "value" : "O que vai no quadrado em destaque?"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld. kareye ne gelmeli?"
+            "value" : "Vurgulanan kareye ne gelmeli?"
           }
         }
       }
@@ -10027,65 +9852,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İşaretlenmesi gereken yerler: %@."
-          }
-        }
-      }
-    },
-    "Which genotype goes in square %lld?" : {
-      "comment" : "Above the genotypes to put in a Punnett square's square",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welcher Genotyp gehört in Feld %lld?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué genotipo va en la casilla %lld?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quel génotype va dans la case %lld ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quale genotipo va nella casella %lld?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld番のマスに入る遺伝子型はどれですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld번 칸에는 어떤 유전자형이 들어가나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Który genotyp pasuje do pola %lld?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qual genótipo vai no quadrado %lld?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld. kareye hangi genotip gelmeli?"
           }
         }
       }
@@ -10671,64 +10437,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cevabın: %@"
-          }
-        }
-      }
-    },
-    "Your argument is ready. Check it, or take a part out to change it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Argument ist fertig. Prüfe es oder entferne einen Teil, um es zu ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu argumento está listo. Compruébalo o quita una parte para cambiarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton argument est prêt. Vérifie-le ou retire une partie pour le modifier."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua argomentazione è pronta. Controllala o togli una parte per modificarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主張がまとまりました。答え合わせをするか、一部を外して変更できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "논증이 완성됐어요. 확인하거나, 바꾸고 싶은 부분을 빼 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój argument jest gotowy. Sprawdź go lub usuń jedną z części, żeby ją zmienić."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu argumento está pronto. Confira ou retire uma parte para mudar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Argümanın hazır. Kontrol et ya da değiştirmek için bir parçasını çıkar."
           }
         }
       }

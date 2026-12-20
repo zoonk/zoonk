@@ -3,9 +3,9 @@ package com.zoonk.android.feature.mistakes
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -99,7 +99,8 @@ class MistakeListeningTest {
     fun aSentenceThatIsItsOwnAnswerIsNeverShownInPlaceOfItsSound() {
         practiceListening(practiceViewModel(cache, listeningMistake(dictation = true)))
 
-        rule.onNodeWithText(appString(R.string.player_cant_listen_now)).performScrollTo().performClick()
+        rule.onNodeWithContentDescription(appString(R.string.feedback_more)).performClick()
+        rule.onNodeWithText(appString(R.string.player_cant_listen_now)).performClick()
         rule.waitForIdle()
         rule.onNodeWithText(appString(R.string.player_language_what_do_you_hear)).assertExists()
         rule.onNodeWithText("Tengo hambre.").assertDoesNotExist()
@@ -134,6 +135,7 @@ class MistakeListeningTest {
             Thread.sleep(10)
         }
         rule.waitForIdle()
+        rule.onNodeWithContentDescription(appString(R.string.feedback_more)).performClick()
         rule.onNodeWithText(appString(R.string.player_can_listen_now)).assertExists()
         assertNull(app.speech.playback.value)
         disk.shutdown()

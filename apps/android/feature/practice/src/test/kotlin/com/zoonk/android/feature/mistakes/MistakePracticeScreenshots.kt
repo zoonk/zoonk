@@ -8,6 +8,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -632,6 +633,7 @@ class MistakePracticeScreenshots {
     @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun originalLessonCantListen() =
         show("original-lesson-cant-listen", entry = listeningReplay(), play = {
+            rule.onNodeWithContentDescription(appString(R.string.feedback_more)).tapForRender()
             rule.onNodeWithText(appString(R.string.player_cant_listen_now)).tapForRender()
         })
 
@@ -740,6 +742,7 @@ class MistakePracticeScreenshots {
             "word-bank-replay-skipped",
             entry = JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to spoken)))),
             play = {
+                rule.onNodeWithContentDescription(appString(R.string.feedback_more)).tapForRender()
                 rule.onNodeWithText(appString(R.string.player_cant_talk_now)).tapForRender()
                 rule.onNodeWithText("quanto").tapForRender()
                 rule.onNodeWithText(appString(R.string.questions_dont_know_yet)).tapForRender()

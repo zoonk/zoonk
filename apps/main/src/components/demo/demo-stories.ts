@@ -192,7 +192,6 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "plan",
     today: toToday(await getSolutionPlan("grow-your-business")),
   }),
-  "plan-grow-your-business-2": () => getMorePlanStory("grow-your-business", 1),
   "plan-language-learning": async () => ({
     kind: "plan",
     today: toToday(await getSolutionPlan("language-learning"), { stageEnd: "call" }),
@@ -205,6 +204,10 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "plan-learn-anything-1": () => getMorePlanStory("learn-anything", 0),
   "plan-learn-anything-2": () => getMorePlanStory("learn-anything", 1),
   "plan-material": getMaterialPlanStory,
+  "plan-mistakes": async () => {
+    const [, plan] = await getMorePlans("grow-your-business");
+    return { kind: "plan", today: toToday(plan, { mistakes: true }) };
+  },
   "plan-mock": async () => {
     const [plan, mock] = await Promise.all([getExamPlan("exam"), getMockStory()]);
 

@@ -4,7 +4,6 @@ import android.view.KeyEvent
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.SearchBar
@@ -39,7 +38,6 @@ import kotlinx.coroutines.launch
  * The one search for the whole frame: docked under the drawer's field while the drawer shows it,
  * over the page elsewhere.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Stable
 class AppSearch internal constructor(
     private val scope: CoroutineScope,
@@ -67,7 +65,6 @@ val LocalAppSearch = staticCompositionLocalOf<AppSearch?> { null }
  * frame: the Search item, the drawer's field, or Ctrl+K on a hardware keyboard when no focused
  * field took it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchHost(
     app: AppContainer,
@@ -90,7 +87,6 @@ fun SearchHost(
  * one, which cuts larger text. Search over the page has no bar, so this one, unseen above the window and disabled,
  * gives the field the height its text needs.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HeightOnlyBar(state: SearchBarState) {
     SearchBar(

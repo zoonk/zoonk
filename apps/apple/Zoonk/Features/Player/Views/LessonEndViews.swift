@@ -291,6 +291,7 @@ struct LessonCompletionView: View {
         comment: "In place of a lesson's end title until the lesson is saved"
       )
       .foregroundStyle(.mutedForeground)
+      .shimmering()
     case .failed:
       Text(
         "Your lesson isn’t saved yet", tableName: "Player",

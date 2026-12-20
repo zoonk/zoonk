@@ -7,6 +7,7 @@ import { useExtracted } from "next-intl";
 import { AnswerFeelContext, useQuestionRunFeel } from "../_components/answer-feel";
 import { useCheckNote } from "../_components/check-note";
 import { MainActionSlotProvider, usePlacedMainActionNote } from "../_components/main-action-slot";
+import { QuestionOptionProvider, usePlacedQuestionOption } from "../_components/question-option";
 import { AnswersSaveError } from "../_components/save-error";
 import { TaskClose } from "../_components/task-close";
 import {
@@ -67,6 +68,7 @@ function QuestionMenu({ run }: { run: Run }) {
   const { phase } = run.state;
 
   const label = t("Question options");
+  const option = usePlacedQuestionOption();
 
   if (!run.step || isOver(phase.kind)) {
     return null;
@@ -86,6 +88,7 @@ function QuestionMenu({ run }: { run: Run }) {
           : { contentId: run.step.question?.itemId ?? "", contentKind: "item" }
       }
     >
+      {option}
       <TaskStudyBlockSkipItem />
     </ContentFeedbackMenu>
   );
@@ -319,5 +322,6 @@ export function MistakePracticeRun({
       </div>
     );
 
-  return tutor ? tutor.wrap(asking, content) : content;
+  const runContent = <QuestionOptionProvider>{content}</QuestionOptionProvider>;
+  return tutor ? tutor.wrap(asking, runContent) : runContent;
 }

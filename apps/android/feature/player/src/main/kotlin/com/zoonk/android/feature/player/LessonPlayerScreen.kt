@@ -130,11 +130,13 @@ import com.zoonk.android.feature.player.steps.LocalBoardMisses
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.feature.player.steps.LocalScreenArrival
 import com.zoonk.android.feature.player.steps.LocalScreenWork
+import com.zoonk.android.feature.player.steps.LocalStepMenuItem
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
 import com.zoonk.android.feature.player.steps.LocalVisibleAnswer
 import com.zoonk.android.feature.player.steps.SpokenRecordAction
 import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepKeys
+import com.zoonk.android.feature.player.steps.StepMenuItem
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.UpdateAppButton
@@ -354,6 +356,7 @@ fun LessonPlayer(
         remember(state, screen) {
             if (state != null && screen != null && screen.step?.isUnsupported != true) state.tutorContext(screen) else null
         }
+    val stepMenuItem = remember(stepId) { mutableStateOf<StepMenuItem?>(null) }
     var asking by rememberSaveable(stepId) { mutableStateOf(false) }
     var pending by remember(stepId) { mutableStateOf<TutorOffer?>(null) }
     var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -474,7 +477,7 @@ fun LessonPlayer(
             actions = {
                 if (viewModel.hasUnsent) UnsavedAnswers()
                 if (!missing) bookmark?.invoke()
-                if (!missing) ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters)
+                if (!missing) ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, stepMenuItem.value)
             },
             exitConfirmation =
                 if (unsent) {
@@ -575,6 +578,7 @@ fun LessonPlayer(
                         LocalAskSimpler provides
                             simpler?.takeIf { tutor.canAsk }?.let { AskSimpler(tutor.identity.look) { ask(TutorOffer(it, asked = true)) } },
                         LocalOptionKeys provides true,
+                        LocalStepMenuItem provides stepMenuItem,
                         LocalVisibleAnswer provides visibleAnswer,
                     ) {
                         Content(
@@ -1144,6 +1148,7 @@ private fun ScreenMenu(
     stepReport: FeedbackSheet?,
     soundsEnabled: Boolean?,
     latinLetters: Boolean?,
+    stepMenuItem: StepMenuItem?,
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     var mapOpen by rememberSaveable { mutableStateOf(false) }
@@ -1165,14 +1170,29 @@ private fun ScreenMenu(
         MoreButton(onClick = { open = true }, contentDescription = stringResource(R.string.player_screen_options))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.player_ai_note), style = MaterialTheme.typography.bodySmall) },
+                text = {
+                    Text(
+                        stringResource(R.string.player_ai_note),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
                 onClick = {},
                 enabled = false,
-                leadingIcon = { Icon(painterResource(R.drawable.ic_auto_awesome), contentDescription = null) },
+                leadingIcon = {
+                    Icon(
+                        painterResource(R.drawable.ic_auto_awesome),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
             )
-            if (canSkipWriting || canKnowThis || showsMap || report != null || soundsEnabled != null || scriptSwitch != null) {
+            if (stepMenuItem != null || canSkipWriting || canKnowThis || showsMap || report != null || soundsEnabled != null ||
+                scriptSwitch != null
+            ) {
                 HorizontalDivider()
             }
+            stepMenuItem?.invoke { open = false }
             if (canSkipWriting) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.player_cant_write_now)) },

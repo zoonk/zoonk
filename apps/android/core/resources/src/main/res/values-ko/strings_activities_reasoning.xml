@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "d5776d348badba41cf229379a6d2d033cd01ed9a17c5c993a9a162a6934ad85d",
   "activities_reasoning_claim": "ed6d526eb3e833a0856480b58d5278b7e2b0e95b9de7c53488ace2ddfa3eec26",
   "activities_reasoning_evidence": "8ae7c54e66d415f45640ef459de46dbce2308a50f0a73e3fe41151fe17b165fd",
   "activities_reasoning_evidence_chosen": "5ef2a399cff54a57b03470545c60dc9b96e464a921f07e37d5f0bbd0490345ff",
   "activities_reasoning_evidence_hint": "92c25144adc019ca1e9b115392a07094f07c4099ebac13a4ebf71e911741d3e1",
-  "activities_reasoning_grid_all_filled": "a1a8814d763481dbeb9ffde292a06a45ecc748177d3661d666f2fcdc6930c961",
   "activities_reasoning_grid_counted": "d1575c345786f375a644ac9292cf697d9654048a41f0e9595a1f6c83eeb314dd",
   "activities_reasoning_grid_filled": "003fdbc28fa953e047db0eb01ee37ac74c4fd92f03a30c857b9b5cce0fbaa9dc",
+  "activities_reasoning_grid_highlighted": "41bb69cd9c9bae98ae365e746d31d2024f85a5889a64ab3f92995a7d3f114519",
   "activities_reasoning_grid_products": "7a5b1fe47637ad80b018dd8abcbdd5433fc6480fcb160783956c920ac8c28142",
   "activities_reasoning_grid_punnett": "31c4e17095d9e15349936386e55cc2887c208c20b90e3e543b731c4ce6b2c959",
   "activities_reasoning_grid_right": "ccab59234c265b0181e25b70542d2b71e664b2ada38db5552bf288f55bf5a473",
@@ -17,8 +16,6 @@
   "activities_reasoning_grid_sums": "c459a88b9e51346bb8b7c11449ecb77b2e6d4f77ced92bb29eb207a7a835a734",
   "activities_reasoning_grid_traits": "5658d737413bfc27b071e5c2468a346d8fa6650e1d0e3e6c18dfd9836968d27a",
   "activities_reasoning_grid_value_trait": "82d5b3aa5c3f660b2695236bf3ab23898e114be9f318e39490a0bff3d7632b86",
-  "activities_reasoning_grid_what_goes": "4700e390bd0d8f6cc2814f601229e4998cf0a8ee8c00a2df975f2aa3fbb791d3",
-  "activities_reasoning_grid_which_genotype": "f296da510adeed67a7c1518bb7129faa3fd13bd0037fd9b0c67aecad472d2c73",
   "activities_reasoning_map_africa": "d4f98c4aa71df8188b71879b8334f25cad6e1ae6b8912d0707c8cb5becab01b0",
   "activities_reasoning_map_americas": "d05e6aad643e159baf155961479bd125220b1eef65f9b8e8d38218549aaf3692",
   "activities_reasoning_map_asia": "14bf718a2388c1e9d8905ff7dee9e418cd733c5fb754a79e7b67f3adfacd4356",
@@ -104,11 +101,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d/%5$d칸 · %3$s: %4$d/%5$d칸</string>
-    <string name="activities_reasoning_grid_all_filled">모든 칸이 채워졌어요. 바꿀 칸을 선택하세요.</string>
-    <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
-    <string name="activities_reasoning_grid_which_genotype">%1$d번 칸에는 어떤 유전자형이 들어가나요?</string>
-    <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
-    <string name="activities_reasoning_grid_what_goes">%1$d번 칸에는 어떤 값이 들어가나요?</string>
+    <string name="activities_reasoning_grid_highlighted">강조된 칸에는 무엇이 들어갈까요?</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">표시하기: %1$s</string>
@@ -208,7 +201,6 @@
     <string name="activities_reasoning_use_as_evidence">근거로 사용하기</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">설명으로 사용하기</string>
-    <string name="activities_reasoning_argument_ready">논증이 완성됐어요. 확인하거나, 바꾸고 싶은 부분을 빼 보세요.</string>
     <string name="activities_reasoning_strong">설득력 있음</string>
     <string name="activities_reasoning_weak">설득력 부족</string>
     <string name="activities_reasoning_stronger_evidence">더 설득력 있는 근거</string>

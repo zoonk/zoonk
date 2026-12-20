@@ -28,7 +28,6 @@
   "activities_sorting_no_cards": "a1f7fa2e13b7f8895560aa57bde73d0efb7d110e17f66a15617a7022caed2676",
   "activities_sorting_not_a_link": "93fe505f355f54e47629876f1360c8b95ef92250499bf22dec0211349b9a69cb",
   "activities_sorting_not_straight": "9d8506e653eb4845a1834c3dd99f73966c2c3d753683a8b5202d872d68b2986a",
-  "activities_sorting_now_pick": "9c7c6436880d10c72b6e1482bb841d6b80db96d1f2e025fb3017912fd401dde6",
   "activities_sorting_pick_a_name": "c6d08a9eafa324678cd576da65c2cb58ddffe435fc224fe6a33f84ebb409eb4a",
   "activities_sorting_pick_cause": "573bf6ac3fd592dd61fdcc41781e5ec4e6e5d9a9e517558d71182688cb8bd29e",
   "activities_sorting_place_on_timeline": "1ffb5d7af2d5e6be063c644a651289ac60a58f1512b969ba55b13a21c8d4963c",
@@ -108,8 +107,6 @@
     <string name="activities_sorting_step_you_had_it_at">Paso %1$d, lo tenías en %2$d:</string>
     <string name="activities_sorting_cards_to_match">Tarjetas para emparejar</string>
     <string name="activities_sorting_pick_cause">Elige una causa y luego su consecuencia.</string>
-    <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
-    <string name="activities_sorting_now_pick">Ahora elige el efecto de %1$s.</string>
     <!-- Links made so far out of all, like "1 of 2 links". -->
     <plurals name="activities_sorting_links_count">
         <item quantity="one">%1$d de %2$d relación</item>

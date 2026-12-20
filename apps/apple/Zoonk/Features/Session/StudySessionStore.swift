@@ -82,10 +82,17 @@ final class StudySessionStore {
     }
   }
 
-  /// Ends once the run writing a stop's questions or prompt has.
-  func followStopRun(_ run: String, progress: @escaping RunProgress) async {
-    guard let owner = cache.session.authenticatedSession else { return }
-    try? await api.followStopRun(token: owner.bearerToken, run: run, progress: progress)
+  /// How the run writing a stop's questions or prompt ended; nil when its updates were lost, since
+  /// it may still be writing.
+  func followStopRun(_ run: String, progress: @escaping RunProgress) async -> StopRunEnd? {
+    guard let owner = cache.session.authenticatedSession else { return .written }
+
+    do {
+      try await api.followStopRun(token: owner.bearerToken, run: run, progress: progress)
+      return .written
+    } catch {
+      return GenerationStopped.endsRun(error) ? .stopped : nil
+    }
   }
 
   func lessonChanged() {

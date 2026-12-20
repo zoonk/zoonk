@@ -73,7 +73,6 @@ export type GoalTutorAppToolResult =
         lessonsBetween?: number | null;
         lessonsLeft?: number;
         minutes?: number[];
-        mistakes?: number;
         subject?: string;
         /** Besides the full exam; empty when none can be on its own. */
         subjects?: string[];

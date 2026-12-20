@@ -48,7 +48,7 @@ internal sealed interface SearchAction {
     ) : SearchAction
 }
 
-/** [keywords] and [detail] are searched with the label. [meta] sits at the row's end, as a [count] does; [face] draws the buddy in place of [icon]. */
+/** [keywords] and [detail] are searched with the label. [meta] sits at the row's end; [face] draws the buddy in place of [icon]. */
 internal data class SearchItem(
     val id: String,
     val label: String,
@@ -56,7 +56,6 @@ internal data class SearchItem(
     @param:DrawableRes val icon: Int,
     val detail: String? = null,
     val keywords: String = "",
-    val count: Long? = null,
     val meta: String? = null,
     val face: LearnerSummaryBuddy? = null,
 ) {
@@ -223,7 +222,6 @@ private fun learnerGroups(
 ): List<SearchGroup> {
     val locale = currentLocale()
     val places = summary?.places
-    val readyMistakes = places?.readyMistakes ?: 0
     val activeGoalId = summary?.activeGoalId ?: summary?.goals?.firstOrNull()?.id
 
     val actions =
@@ -241,8 +239,7 @@ private fun learnerGroups(
                 stringResource(R.string.search_practice_mistakes),
                 SearchAction.Open(AppRoute.MistakePractice()),
                 PlaceIcon.Mistakes.icon,
-                count = readyMistakes,
-            ).takeIf { readyMistakes > 0 },
+            ).takeIf { places?.mistakes == true },
             buddy
                 ?.let {
                     SearchItem(
@@ -287,7 +284,6 @@ private fun learnerGroups(
                 stringResource(R.string.search_mistakes_notebook),
                 SearchAction.Open(AppRoute.Mistakes),
                 PlaceIcon.Mistakes.icon,
-                count = readyMistakes.takeIf { it > 0 },
             ),
             SearchItem(
                 "lessons",

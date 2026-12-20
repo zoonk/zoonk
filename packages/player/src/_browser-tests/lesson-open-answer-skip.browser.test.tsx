@@ -1,7 +1,7 @@
 import { StudyBlockSkipContext } from "@zoonk/learn/session/study-block-skip-menu";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";
 import {
   buildAdapters,
@@ -10,6 +10,11 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import {
+  chooseScreenOption,
+  closeScreenOptions,
+  openScreenOptions,
+} from "../_test-utils/screen-options";
 import { CANT_WRITE_TODAY, isChosenToday, setChosenToday } from "../lesson/use-today-choice";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { contentStep, teachingStep } from "../preview/preview-steps";
@@ -37,23 +42,6 @@ function writingSkippedNotice() {
 }
 
 const SKIP_WRITING = "Skip writing questions today";
-
-async function openScreenOptions() {
-  await page.getByRole("button", { name: "Screen options" }).click();
-
-  await expect.element(page.getByRole("menu")).toBeVisible();
-}
-
-async function closeScreenOptions() {
-  await userEvent.keyboard("{Escape}");
-
-  await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
-}
-
-async function skipWritingToday() {
-  await openScreenOptions();
-  await page.getByRole("menuitem", { name: SKIP_WRITING }).click();
-}
 
 describe("open answer skip", () => {
   it("keeps the activity skip separate from skipping writing questions", async () => {
@@ -166,7 +154,7 @@ describe("open answer skip", () => {
 
       await expect.element(page.getByRole("textbox")).toBeVisible();
 
-      await skipWritingToday();
+      await chooseScreenOption(SKIP_WRITING);
 
       await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
 
@@ -203,7 +191,7 @@ describe("open answer skip", () => {
     const lesson = buildLesson([teachingStep("explanation"), writing, teachingStep("summary")]);
     const earlier = renderLessonPlayer({ lesson: buildLesson([explanationStep()]) });
 
-    await skipWritingToday();
+    await chooseScreenOption(SKIP_WRITING);
 
     await expect.poll(() => isChosenToday(CANT_WRITE_TODAY)).toBe(true);
 
@@ -278,7 +266,7 @@ describe("open answer skip", () => {
     ]);
 
     renderLessonPlayer({ lesson });
-    await skipWritingToday();
+    await chooseScreenOption(SKIP_WRITING);
 
     await expect.element(page.getByRole("textbox", { name: question })).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();

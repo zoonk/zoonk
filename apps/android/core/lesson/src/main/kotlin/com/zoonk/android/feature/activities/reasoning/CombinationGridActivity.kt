@@ -160,7 +160,7 @@ private fun CombinationGridActivity(props: ActivityProps) {
         val room = (if (props.isExploring) listOf(false) else listOf(false, true)).mapNotNull { captionAt(it) }
         if (room.isNotEmpty()) GridCaption(captionAt(props.isChecked), room)
         if (!isReadOnly) {
-            GridPalette(grid, activeCell, enabled = editable && !props.isChecked, isChecked = props.isChecked, onPick = ::pick)
+            activeCell?.let { GridPalette(grid, it, enabled = editable && !props.isChecked, isChecked = props.isChecked, onPick = ::pick) }
         }
     }
 }
@@ -671,17 +671,12 @@ private fun GridCaption(
 @Composable
 private fun GridPalette(
     grid: CombinationGrid,
-    activeCell: Int?,
+    activeCell: Int,
     enabled: Boolean,
     isChecked: Boolean,
     onPick: (String) -> Unit,
 ) {
-    val question =
-        when {
-            activeCell == null -> stringResource(R.string.activities_reasoning_grid_all_filled)
-            grid.isAllele -> stringResource(R.string.activities_reasoning_grid_which_genotype, activeCell + 1)
-            else -> stringResource(R.string.activities_reasoning_grid_what_goes, activeCell + 1)
-        }
+    val question = stringResource(R.string.activities_reasoning_grid_highlighted)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -689,7 +684,6 @@ private fun GridPalette(
             Modifier.then(if (isChecked) Modifier.reservesRoom() else Modifier),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
         )
-        if (activeCell == null) return@Column
         val place = grid.places[activeCell]
         val symbol = if (grid.rule == GridRule.Sum) "+" else "×"
         Text(

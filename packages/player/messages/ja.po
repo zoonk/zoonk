@@ -338,11 +338,6 @@ msgid "{note} minor seventh"
 msgstr "{note}マイナーセブンス"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "mdWfPC"
-msgid "Move a line to split"
-msgstr "線を動かして分割する"
-
-#: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
 msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
 msgstr "{count, plural, other {#個の部分に分かれています}}：{parts}。"
@@ -402,11 +397,6 @@ msgstr "次は、引用文が主張をどう裏づけるか説明してくださ
 msgctxt "Aw3qRf"
 msgid "Reasoning"
 msgstr "理由づけ"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "T_sgLI"
-msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "主張がまとまりました。答え合わせをするか、一部を外して変更できます。"
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "Ezea5B"
@@ -649,12 +639,6 @@ msgstr "、{group}に分類されます"
 msgctxt "Y4KaZD"
 msgid "{right} of {total} in the right group"
 msgstr "正しく分類できた数：{right} / {total}"
-
-#. Shown once every card has a group. Choosing a card opens a menu that moves it to another group.
-#: src/activities/categorize/categorize-sorted.tsx
-msgctxt "-oG-_W"
-msgid "All sorted. Choose a card to move it."
-msgstr "すべて分類できました。移動したいカードを選んでください。"
 
 #. Progress while sorting: how many of the cards already have a group.
 #: src/activities/categorize/categorize-sorting.tsx
@@ -949,21 +933,6 @@ msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
 msgstr "出力の{line}行目は`{actual}`ですが、`{expected}`が必要です。"
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "JBfTsD"
-msgid "We’ll stop for you to predict a value."
-msgstr "値を予想するところで一時停止します。"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "Av2xxz"
-msgid "That’s the whole run."
-msgstr "実行の流れはここまでです。"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "QUqKDT"
-msgid "That’s the whole run. Check your predictions when you’re ready."
-msgstr "実行の流れはここまでです。準備ができたら、予想の答え合わせをしましょう。"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "ZyQ9Lj"
 msgid "Line {line} ran."
 msgstr "{line}行目を実行しました。"
@@ -987,16 +956,6 @@ msgstr "1行目の実行前"
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
 msgstr "ステップ{current}（全{total}ステップ）"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "yNCbcT"
-msgid "Predict first. Then step forward to see what happens."
-msgstr "まず予想してみましょう。次に1ステップ進めて、何が起こるか見てみましょう。"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "5vWdFH"
-msgid "Step forward to see if you’re right."
-msgstr "次のステップに進んで、予想が合っているか確かめましょう。"
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -1098,11 +1057,6 @@ msgstr "{total, plural, =0 {全#マス中} other {全#マス中}}{count}マス�
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}：{dominantCount}マス（全{total}マス） · {recessive}：{recessiveCount}マス（全{total}マス）"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "FkQX7P"
-msgid "Every square is filled. Choose one to change it."
-msgstr "すべてのマスが埋まっています。変更するマスを選んでください。"
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -1289,7 +1243,6 @@ msgid "At {x}, {y}. {summary}"
 msgstr "座標は{x}、{y}です。{summary}"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
-#: src/activities/number-line/number-line-activity.tsx
 msgctxt "RB6TJL"
 msgid "Drag it, or use the arrow keys to move it one grid step."
 msgstr "ドラッグするか、矢印キーで1マスずつ動かせます。"
@@ -1338,6 +1291,12 @@ msgstr "短い2辺をそれぞれ1辺とする正方形の面積は{parts}です
 msgctxt "R7SakI"
 msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 msgstr "短い2辺をそれぞれ1辺とする正方形の面積は{parts}です。最も長い辺を1辺とする正方形の面積は{total}です。"
+
+#: src/activities/keyboard-fretboard/by-ear-choice.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "音を再生する"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
@@ -1426,19 +1385,9 @@ msgid "On the keys: {notes}"
 msgstr "鍵盤で鳴る音：{notes}"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "音を再生する"
-
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "X9t3Pl"
 msgid "Hear your notes"
 msgstr "選んだ音を聴く"
-
-#: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
-msgctxt "9uJ5mO"
-msgid "Play the sound, then pick."
-msgstr "音を再生してから選んでください。"
 
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"
@@ -1552,26 +1501,6 @@ msgstr "{line}は上に移動しました。"
 msgctxt "Vw4Ib6"
 msgid "{line} moved down."
 msgstr "{line}は下に移動しました。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "K-pwvx"
-msgid "Drag a line left or right by its handle."
-msgstr "つまみをドラッグして、線を左右に動かしてください。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "5xSynH"
-msgid "Drag a line left or right by its handle, or use the arrow keys."
-msgstr "つまみをドラッグするか、矢印キーで線を左右に動かしてください。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "TvX9Up"
-msgid "Drag a line up or down by its handle."
-msgstr "つまみをドラッグして、線を上下に動かしてください。"
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Ku-lfL"
-msgid "Drag a line up or down by its handle, or use the arrow keys."
-msgstr "つまみをドラッグするか、矢印キーで線を上下に動かしてください。"
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -1829,6 +1758,11 @@ msgid "Two columns of cards. Pick a card on the left and one on the right to mat
 msgstr "カードが2列に並んでいます。左右の列から1枚ずつ選んで、ペアにします。{matched, plural, other {#組のペアができました（全{total}組）。}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom}を選択中です。別の原子を選ぶと結合できます。元素を選ぶと、新しい原子が結合した状態で追加されます。"
+
+#: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
 msgstr "{atom}を追加し、{other}と結合しました。"
@@ -1853,11 +1787,6 @@ msgstr "{atom}を取り除きました。"
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "元に戻しました。"
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "aLEh4n"
-msgid "{atom} selected."
-msgstr "{atom}を選択しました。"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
@@ -1927,11 +1856,6 @@ msgid "Remove"
 msgstr "外す"
 
 #: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "0ktP9z"
-msgid "Pick an element to start your molecule."
-msgstr "分子を作り始めるには、元素を選んでください。"
-
-#: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "zL2gBh"
 msgid "{atom} has more bonds than it can make."
 msgstr "{atom}の結合の数が上限を超えています。"
@@ -1945,16 +1869,6 @@ msgstr "{count, plural, other {#個の原子に、点で示された未結合の
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
 msgstr "すべての原子が必要な数だけ結合しています。"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "esd72m"
-msgid "Pick an atom."
-msgstr "原子を選んでください。"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom}を選択中です。別の原子を選ぶと結合できます。元素を選ぶと、新しい原子が結合した状態で追加されます。"
 
 #. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts
@@ -3000,16 +2914,6 @@ msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "単語を選んで答えを作ってください"
 
-#: src/components/cant-listen-switch.tsx
-msgctxt "xAzh1Y"
-msgid "I can listen now"
-msgstr "今は音を聞ける"
-
-#: src/components/cant-listen-switch.tsx
-msgctxt "VNboNe"
-msgid "I can’t listen now"
-msgstr "今は音を聞けない"
-
 #. Keyboard hint under an answer box, right after a picture of the Enter key: pressing Enter checks the answer. Lowercase, one word if possible.
 #: src/components/enter-hint.tsx
 msgctxt "3W8LgY"
@@ -3134,6 +3038,16 @@ msgstr "これまでの会話"
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "同じ意味のものはどれですか？"
+
+#: src/components/use-listening-option.tsx
+msgctxt "xAzh1Y"
+msgid "I can listen now"
+msgstr "今は音を聞ける"
+
+#: src/components/use-listening-option.tsx
+msgctxt "VNboNe"
+msgid "I can’t listen now"
+msgstr "今は音を聞けない"
 
 #: src/components/vocabulary-step.tsx
 msgctxt "lqtP-R"

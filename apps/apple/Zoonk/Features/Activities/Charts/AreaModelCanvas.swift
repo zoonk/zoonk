@@ -106,13 +106,6 @@ struct AreaModelCanvas: View {
     let total = pieces.reduce(0, +)
 
     ChartsCanvas {
-      // Checked, the board no longer splits, so the hint goes, in room it keeps.
-      Text("Move a line to split", tableName: "ActivitiesCharts")
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
-
       if fields.isArea {
         AreaGrid(sides: $sides, isEnabled: !isChecked)
           .chartsPlotText()

@@ -112,7 +112,7 @@ export const FEATURE_PLATES = {
   mistakeHeroAnswered: rowPlate("mistake", { through: LESSON_STAGE }),
   mistakeHeroNotebook: notebook,
   mistakeMockReview: plate("mock-review", SCENE),
-  mistakePlan: plate("plan-grow-your-business-2", SCENE),
+  mistakePlan: plate("plan-mistakes", SCENE),
   mockHeroResult: plate("mock-result", PAIR),
   mockPlan: plate("plan-mock", SCENE),
   mockReview: plate("mock-review", SCENE),

@@ -1,0 +1,292 @@
+[
+  {
+    "id": "pt-sele-o-de-cadeias-de-filtros-no-spring-s-explanation",
+    "lost": true,
+    "alt": "Fluxo do contêiner ao DelegatingFilterProxy e ao bean com o FilterChainProxy, que se ramifica para Cadeia A e Cadeia B, selecionando no máximo uma.",
+    "category": "tech",
+    "context": "Tecnologia da Informação › Controle de acesso com Spring Security › Seleção de cadeias de filtros no Spring Security",
+    "language": "pt",
+    "request": "Diagrama em fundo claro: \"Contêiner Servlet\" → \"DelegatingFilterProxy\" → uma caixa \"Bean springSecurityFilterChain\" que contém \"FilterChainProxy\". Da caixa saem duas ramificações para \"Cadeia A\" e \"Cadeia B\", com a legenda \"seleciona no máximo uma\".",
+    "screenText": "Quem escolhe a cadeia\nQuando o pedido a `/exportacao` chega ao bean `springSecurityFilterChain`, quem decide qual cadeia aplicar é o objeto por trás desse bean. Ele escolhe no máximo uma cadeia. Esse componente é o **FilterChainProxy**."
+  },
+  {
+    "id": "en-html-headings-and-paragraphs-hook",
+    "lost": true,
+    "alt": "A web page where five lines, from Pet Care down to Care for pets while you are away., all look like the same large bold heading.",
+    "category": "tech",
+    "context": "Web development › Structuring web pages with HTML › HTML headings and paragraphs",
+    "language": "en",
+    "request": "A web page in a browser window. Five lines of text, all shown as the same large, bold headings, stacked top to bottom: Pet Care; Dog Walking; Walks tailored to your dog.; Pet Sitting; Care for pets while you are away. Plain white background, no other content.",
+    "screenText": "Lucy opens a client's pet-care page. Every line shows up big and bold, so the descriptions look like more service names. How can the code tell the services apart from their descriptions?"
+  },
+  {
+    "id": "en-html-headings-and-paragraphs-explanation",
+    "lost": true,
+    "alt": "A web page with Pet Care as the main heading, Dog Walking as a smaller heading, and Walks tailored to your dog. as plain text below it.",
+    "category": "tech",
+    "context": "Web development › Structuring web pages with HTML › HTML headings and paragraphs",
+    "language": "en",
+    "request": "A web page in a browser window. At the top, Pet Care as a large bold main heading. Below it, Dog Walking as a smaller bold heading. Directly under that, the sentence Walks tailored to your dog. in ordinary, regular-size text. Plain white background.",
+    "screenText": "Descriptions go in paragraphs\n_Walks tailored to your dog._ doesn't name a topic. It describes Dog Walking, so it goes between `<p>` and `</p>`. This is called a **paragraph**. It shows up as ordinary text right below its heading."
+  },
+  {
+    "id": "fr-fraction-comme-quotient-explanation",
+    "lost": true,
+    "alt": "Trois pizzas coupées en quatre ; une part de chacune est colorée, avec l'étiquette Pour une personne : 3/4 de pizza.",
+    "category": null,
+    "context": "Mathématiques › Représentations des nombres rationnels › Fraction comme quotient",
+    "language": "fr",
+    "request": "Trois pizzas identiques vues du dessus, côte à côte, chacune découpée en quatre parts égales. Sur chaque pizza, une seule part est colorée en orange vif, la même couleur partout. En dessous, une étiquette commune : « Pour une personne : 3/4 de pizza ». Fond blanc uni.",
+    "screenText": "Un quart de chaque pizza\nChaque pizza est coupée en quatre parts égales. Chacun prend une part de chacune des trois pizzas : ça fait trois quarts de pizza, notés 3/4. Un seul quart, ce serait partager une seule des trois pizzas."
+  },
+  {
+    "id": "en-atomic-emission-spectra-explanation",
+    "lost": true,
+    "alt": "A white beam labeled Mixed colors enters a glass prism and leaves as a rainbow band labeled Separated colors.",
+    "category": "science",
+    "context": "Quantum Physics › Atomic energy states and light › Atomic emission spectra",
+    "language": "en",
+    "request": "A triangular glass prism on a plain dark background. A narrow beam of white sunlight enters from the left, and a spreading band of rainbow colors comes out on the right. Label the incoming beam 'Mixed colors' and the outgoing band 'Separated colors'.",
+    "screenText": "The viewer only sorts colors\nA glass prism spreads sunlight into a rainbow. It doesn't make those colors, because sunlight already holds them all, mixed together. Owen's viewer works the same way. It pulls apart the colors already mixed into the light that enters it, without adding any."
+  },
+  {
+    "id": "en-open-string-notes-explanation",
+    "lost": true,
+    "alt": "A guitar neck with six strings; from the left, E lowest sound and A are labeled, and the thinnest is E, highest sound.",
+    "category": null,
+    "context": "Music theory › Notes on the guitar fretboard › Open-string notes",
+    "language": "en",
+    "request": "A front-facing guitar neck shown upright, with six strings getting thinner from left to right. The first string on the left is labeled 'E, lowest sound', the second is labeled 'A', and the rightmost string is labeled 'E, highest sound'. The other three strings have no labels.",
+    "screenText": "One string in: A\nStart at the thickest string, the low E. Then move one string inward, toward the thinner side. That string is A, so it's the one Andre's video meant."
+  },
+  {
+    "id": "en-open-string-notes-explanation-2",
+    "lost": true,
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right, labeled at both ends.",
+    "category": null,
+    "context": "Music theory › Notes on the guitar fretboard › Open-string notes",
+    "language": "en",
+    "request": "A front-facing guitar neck shown upright, with six clearly separated strings. The strings get visibly thinner from left to right. The leftmost string is labeled 'thickest' and the rightmost string is labeled 'thinnest'. No note names anywhere.",
+    "screenText": "Six strings, six starting notes\nPluck each string without holding it down, and each one gives a different starting note. Most guitars give their six strings the same set of starting notes. This is called **standard tuning**."
+  },
+  {
+    "id": "en-vectors-as-ordered-quantities-explanation",
+    "lost": true,
+    "alt": "A street grid with Start at lower left, Pickup 2 east and 5 north, and Driver's stop 5 east and 2 north, at a different corner.",
+    "category": null,
+    "context": "Linear algebra › Representing and combining vectors › Vectors as ordered quantities",
+    "language": "en",
+    "request": "One simple street grid seen from above, north at the top and east at the right. Start at the lower left. A dot labeled Pickup two blocks east and five blocks north, with guide lines labeled 2 east, 5 north. A dot labeled Driver's stop five blocks east and two blocks north, with guide lines labeled 5 east, 2 north. No routes and no diagonal arrows.",
+    "screenText": "Swapped numbers, new corner\nThe driver's trip uses Kevin's two numbers, and it also covers seven blocks. But five east and two north ends farther east and farther south than the pickup. So the same total can end at different corners."
+  },
+  {
+    "id": "en-guitar-notes-and-frets-hook",
+    "lost": true,
+    "alt": "A fingertip presses the thickest string near the tuning pegs while another hand is ready to pluck it over the guitar body.",
+    "category": null,
+    "context": "Music theory › Notes on the guitar fretboard › Guitar notes and frets",
+    "language": "en",
+    "request": "An angled view of a guitar with the thickest string highlighted. A fingertip presses that string just behind the first metal strip nearest the tuning pegs. Another hand waits above the body, ready to pluck the same string. No vibration arrows and no labels.",
+    "screenText": "Now you hold the low E string firmly against the neck, near the tuning pegs. Then you pluck it just as gently as before. What happens to the note?\nThe note gets higher, even though you plucked just as gently."
+  },
+  {
+    "id": "en-open-string-notes-explanation-3",
+    "lost": true,
+    "alt": "A guitar neck with six strings; from the left, E lowest sound, A and D are labeled, and the thinnest is E, highest sound.",
+    "category": null,
+    "context": "Music theory › Notes on the guitar fretboard › Open-string notes",
+    "language": "en",
+    "request": "A front-facing guitar neck shown upright, with six strings getting thinner from left to right. The first three strings from the left are labeled 'E, lowest sound', 'A' and 'D', and the rightmost string is labeled 'E, highest sound'. The other two strings have no labels.",
+    "screenText": "Third string: D\nMove one more string inward and you reach D. So counting from the thickest string, the first three are E, A, D."
+  },
+  {
+    "id": "en-visual-balance-explanation",
+    "lost": true,
+    "alt": "A white album cover with a large black circle on the left, a tiny black circle on the right and the title After Hours at the bottom.",
+    "category": "arts",
+    "context": "Graphic Design › Visual composition › Visual balance",
+    "language": "en",
+    "request": "A square white album cover. A large solid black circle sits on the left and a tiny solid black circle sits on the right, both the same distance from the cover's center and at the same height. The small title 'After Hours' is centered along the bottom.",
+    "screenText": "Big shapes feel heavy\nA heavy box on one end of a shelf makes that end sag. The big circle works the same way. It grabs more of your attention than the tiny one, so that side feels heavier. This pull on your eye is called **visual weight**."
+  },
+  {
+    "id": "en-open-string-notes-explanation-4",
+    "lost": true,
+    "alt": "A guitar neck with six strings; the thickest is labeled E, lowest sound, and the thinnest E, highest sound.",
+    "category": null,
+    "context": "Music theory › Notes on the guitar fretboard › Open-string notes",
+    "language": "en",
+    "request": "A front-facing guitar neck shown upright, with six strings getting thinner from left to right. The leftmost string is labeled 'E, lowest sound' and the rightmost string is labeled 'E, highest sound'. The four strings in between have no labels.",
+    "screenText": "Two strings named E\nBoth outside strings are E. The thickest one gives the lowest sound, and the thinnest gives the highest. So two notes can sound very different and still share one letter name."
+  },
+  {
+    "id": "en-open-string-notes-explanation-5",
+    "lost": true,
+    "alt": "A guitar neck with six strings; from the left, E lowest sound, A, D and G are labeled, and the thinnest is E, highest sound.",
+    "category": null,
+    "context": "Music theory › Notes on the guitar fretboard › Open-string notes",
+    "language": "en",
+    "request": "A front-facing guitar neck shown upright, with six strings getting thinner from left to right. The first four strings from the left are labeled 'E, lowest sound', 'A', 'D' and 'G', and the rightmost string is labeled 'E, highest sound'. The fifth string has no label.",
+    "screenText": "Fourth string: G\nRight after D comes G, the fourth string from the thickest side. That's the string Carlos pointed at. The order so far is E, A, D, G."
+  },
+  {
+    "id": "en-atypia-and-disordered-architecture-check",
+    "lost": true,
+    "alt": "Glands packed tightly together with angular, uneven outlines and little tissue between them; every nucleus is a small oval.",
+    "category": "science",
+    "context": "Computational Pathology › Tissue architecture and common changes › Atypia and disordered architecture",
+    "language": "en",
+    "request": "Schematic microscope view of one field of gland-forming tissue: several tightly packed glands with angular, uneven outlines and very little pink supporting tissue between them. Individual cell borders are visible, and every nucleus is small and oval.",
+    "screenText": "Which note fits the tissue in the picture?"
+  },
+  {
+    "id": "pl-przemieszczenie-k-towe-check",
+    "lost": false,
+    "alt": "Koło z przodu; punkt „start” na górze, „koniec” na dole; strzałka biegnie od góry przez prawą stronę koła w dół.",
+    "category": null,
+    "context": "Fizyka › Opis ruchu obrotowego › Przemieszczenie kątowe",
+    "language": "pl",
+    "request": "Koło widziane z przodu. Punkt na górze koła z podpisem „start”, punkt na dole z podpisem „koniec”. Łuk ze strzałką biegnie od góry przez prawą stronę koła do dołu. Bez wartości kąta i bez znaków plus lub minus.",
+    "screenText": "Jakie jest przemieszczenie kątowe punktu?\nPatrzysz na koło tak jak na rysunku. Punkt przesuwa się od startu do końca w stronę, którą pokazuje strzałka."
+  },
+  {
+    "id": "en-atypia-and-disordered-architecture-check-2",
+    "lost": false,
+    "alt": "Reference shows spaced round glands with small even nuclei; Training image shows crowded, odd-shaped glands with nuclei of mixed sizes and bumpy outlines.",
+    "category": "science",
+    "context": "Computational Pathology › Tissue architecture and common changes › Atypia and disordered architecture",
+    "language": "en",
+    "request": "Schematic microscope view of two fields of the same gland-forming tissue side by side, same scale and stain, labeled Reference and Training image. Reference: evenly spaced round glands with similar small oval nuclei. Training image: crowded, irregularly shaped glands whose lining cells have nuclei of clearly different sizes with uneven outlines.",
+    "screenText": "Which caption should you save?\nAt Brightwell Imaging, a made-up lab, you approve captions for images that train an AI tissue reader. This image comes with no patient history."
+  },
+  {
+    "id": "en-the-histology-slide-preparation-workflow-explanation",
+    "lost": false,
+    "alt": "A pale wax block labeled Wax support with a small tissue piece showing on its front face, labeled Tissue.",
+    "category": "science",
+    "context": "Computational Pathology › From specimen to glass slide › The histology slide preparation workflow",
+    "language": "en",
+    "request": "One small rectangular block of pale, solid wax on a plain background. On its exposed front face, a small tan tissue piece is visible inside the wax. Two labels: 'Wax support' pointing to the wax, 'Tissue' pointing to the tissue piece.",
+    "screenText": "A wax block holds the tissue\nNext, the lab sets the tissue in melted wax, which hardens into a solid block around it. The firm wax supports the soft tissue, so a blade can cut it very thin without tearing it."
+  },
+  {
+    "id": "en-atomic-emission-spectra-explanation-2",
+    "lost": false,
+    "alt": "Two strips: Hydrogen shows four colored lines; Helium shows eight colored lines in different places, including a bright yellow one.",
+    "category": "science",
+    "context": "Quantum Physics › Atomic energy states and light › Atomic emission spectra",
+    "language": "en",
+    "request": "Two horizontal black strips with identical rainbow color scales beneath, labeled 'Hydrogen' and 'Helium', caption 'Selected visible lines'. Hydrogen: four thin lines, violet, violet-blue, blue-green, red. Helium: eight thin lines, violet, blue, blue, blue-green, green, yellow, red, deep red, in different places. No numbers.",
+    "screenText": "Each element's own pattern\nHydrogen and helium both glow, but their stripes fall in different places. That's because each element allows different energy drops, so it sends out a different set of colors. An element's pattern of lines is called its **emission spectrum**."
+  },
+  {
+    "id": "en-tissue-injury-and-necrosis-explanation",
+    "lost": false,
+    "alt": "Whole pink cells with crisp purple nuclei border a patch of grainy pink bits and tiny purple specks, bracketed as necrotic debris.",
+    "category": "science",
+    "context": "Computational Pathology › Tissue architecture and common changes › Tissue injury and necrosis",
+    "language": "en",
+    "request": "A close view of stained tissue: intact pink cells with crisp purple nuclei line the edge of a central patch filled with irregular pink granules and scattered tiny purple fragments. A bracket labeled 'Necrotic debris' marks the central patch.",
+    "screenText": "Crumbs left by dead cells\nOver time, dead cells can fall apart into grainy pink bits and tiny purple specks, which are broken pieces of nuclei. This is called **necrotic debris**. In this patch, only those crumbs are left, with no whole cells."
+  },
+  {
+    "id": "en-inflammatory-cells-in-tissue-explanation",
+    "lost": false,
+    "alt": "Small dark-centered cells, labeled A, spread out among pink fibers with gaps between them, beside intact glands.",
+    "category": "science",
+    "context": "Computational Pathology › Tissue architecture and common changes › Inflammatory cells in tissue",
+    "language": "en",
+    "request": "Close-up of tissue in pink and purple, area A. Separate small cells with round dark centers and very little pale material around them, spread out among pink wavy fibers, with clear gaps of pink tissue between each cell. Intact glands with continuous rings of cells around pale openings at the edges. Label: A.",
+    "screenText": "Cells spread apart\nAt A, the same small, round, dark-centered cells sit apart, with pink supporting tissue showing between them. They form no dense patch, but they're still inflammatory cells. This pattern is called **scattered**."
+  },
+  {
+    "id": "en-visual-balance-workedExample",
+    "lost": false,
+    "alt": "A white cover with a big black square on the left and two stacked black rectangles on the right, at the same height.",
+    "category": "arts",
+    "context": "Graphic Design › Visual composition › Visual balance",
+    "language": "en",
+    "request": "A square white cover. On the left, a black square measuring 100 by 100 units. On the right, two black rectangles measuring 100 by 50 units, stacked with a small gap. The square and the rectangle group sit equally far from the center, with their vertical centers aligned.",
+    "screenText": "A cover that's lively but steady\nOwen is designing a cover that should feel lively without tipping over. He has a big black square, 100 by 100, on the left. What should go on the right?"
+  },
+  {
+    "id": "en-morphology-across-magnifications-explanation",
+    "lost": false,
+    "alt": "A close view of a short gland lining with eight separate oval purple nuclei of similar size; most of the gland is off the image.",
+    "category": "science",
+    "context": "Computational Pathology › Tissue architecture and common changes › Morphology across magnifications",
+    "language": "en",
+    "request": "High-magnification microscope view of a short gland lining curving around part of a pale opening. Eight clearly separated oval purple nuclei of similar size sit in a row of cells. Most of the gland continues beyond the image edges. No text or labels.",
+    "screenText": "A close-up covers only its area\nCaleb's close-up shows eight nuclei of similar size. That fact holds only for this small patch of one gland. Other glands off the screen could look different. So he writes _similar nuclei in this gland_, not _throughout the tissue_."
+  },
+  {
+    "id": "en-multiple-blocks-and-section-levels-explanation",
+    "lost": false,
+    "alt": "Two separate wax blocks, S42 / A1 and S42 / A2, each with different tissue and its own cutting plane labeled Level 1.",
+    "category": "science",
+    "context": "Computational Pathology › Alternative specimen and staining pathways › Multiple blocks and section levels",
+    "language": "en",
+    "request": "Simple illustration: two separate wax blocks, each holding a different-shaped tissue piece, labeled 'S42 / A1' and 'S42 / A2'. Each has one flat horizontal cutting plane labeled 'Level 1'. No lines or arrows connect the two blocks or planes. Plain white background.",
+    "screenText": "Levels belong to one block\nBlocks A1 and A2 hold different pieces of tissue from S42. So Level 1 in A1 and Level 1 in A2 cut through different tissue. To compare depths, the sample and block must match first."
+  },
+  {
+    "id": "pt-caracter-sticas-dos-seres-vivos-explanation",
+    "lost": false,
+    "alt": "Trecho de folha ampliado, com várias células verdes lado a lado e uma delas apontada pelo rótulo “célula”.",
+    "category": "science",
+    "context": "Biologia › Organização da vida › Características dos seres vivos",
+    "language": "pt",
+    "request": "Ilustração esquemática de um pequeno trecho de folha visto ao microscópio: várias células vegetais vizinhas, de formato quase retangular, com contornos bem visíveis e cor verde clara. Uma única célula indicada por uma seta com o rótulo “célula”. Sem outras estruturas internas nomeadas.",
+    "screenText": "Feitos de pequenas unidades vivas\nVista bem de perto, uma folha é formada por muitos espaços pequenos, lado a lado. Cada um deles é uma pequena unidade viva. Essa unidade se chama **célula**, e todo ser vivo é formado por células."
+  },
+  {
+    "id": "es-primera-forma-al-leo-explanation",
+    "lost": false,
+    "alt": "Un pincel plano toca un poco de óleo rojo en una paleta; solo la punta de las cerdas está roja.",
+    "category": null,
+    "context": "Pintura al óleo › Una forma sencilla al óleo › Primera forma al óleo",
+    "language": "es",
+    "request": "Acercamiento de un pincel plano seco que toca una pequeña porción de óleo rojo sobre una paleta. Solo el extremo de las cerdas tiene pintura roja; el resto de las cerdas se ve limpio y claro.",
+    "screenText": "Pintura solo en la punta\nPara tomar el rojo, toca la pintura solo con la punta de las cerdas del pincel seco. Así el color queda en el extremo y el resto de las cerdas sigue limpio. Con poca pintura en la punta, controlas mejor cada pincelada."
+  },
+  {
+    "id": "pt-sele-o-de-cadeias-de-filtros-no-spring-s-explanation-2",
+    "lost": false,
+    "alt": "O FilterChainProxy aponta, com setas 1 e 2, para duas SecurityFilterChain empilhadas, cada uma com critério de correspondência e lista ordenada de filtros.",
+    "category": "tech",
+    "context": "Tecnologia da Informação › Controle de acesso com Spring Security › Seleção de cadeias de filtros no Spring Security",
+    "language": "pt",
+    "request": "Diagrama em fundo claro: \"DelegatingFilterProxy\" → \"FilterChainProxy\". Ao lado, duas caixas empilhadas, \"1ª SecurityFilterChain\" e \"2ª SecurityFilterChain\", cada uma com \"Critério de correspondência\" e \"Lista ordenada de filtros\". Setas numeradas 1 e 2 saem do FilterChainProxy para cada caixa, sem destacar nenhuma.",
+    "screenText": "Critério mais lista de filtros\nCada cadeia tem um critério, que diz a quais pedidos ela se aplica, e uma lista ordenada de filtros. Para o pedido a `/exportacao`, o FilterChainProxy testa os critérios na ordem das cadeias. No código, cada cadeia é um bean do tipo **SecurityFilterChain**."
+  },
+  {
+    "id": "en-atomic-emission-spectra-explanation-3",
+    "lost": false,
+    "alt": "Two strips labeled Dim hydrogen and Bright hydrogen with the same four colored lines in the same places, the lower set glowing brighter.",
+    "category": "science",
+    "context": "Quantum Physics › Atomic energy states and light › Atomic emission spectra",
+    "language": "en",
+    "request": "Two horizontal black strips on identical scales, labeled 'Dim hydrogen' and 'Bright hydrogen'. Each has four thin lines, violet, violet, blue-green, red, at exactly the same positions. Every line in the Bright hydrogen strip glows stronger than its match above.",
+    "screenText": "Match places, not brightness\nA dim hydrogen tube and a bright one show their lines in exactly the same places. Only how strong they look changes. So to tell which element is glowing, compare where its lines fall, not how bright the glow is."
+  },
+  {
+    "id": "en-visual-balance-explanation-2",
+    "lost": false,
+    "alt": "A white album cover with one big black circle on the left and a tight group of three smaller black circles on the right, title at the bottom.",
+    "category": "arts",
+    "context": "Graphic Design › Visual composition › Visual balance",
+    "language": "en",
+    "request": "A square white album cover. One solid black circle sits left of center, at about 28% of the width. A compact triangle-shaped group of three smaller solid black circles sits right of center, at about 72%. Both sides share the same height, with wide margins. The small title 'After Hours' is centered along the bottom.",
+    "screenText": "Small shapes can add up\nNo single small circle matches the big one, but that doesn't matter. Together, the three pull your eye about as much as the big circle, so the cover stops tipping left. Unequal sides that still feel steady are called **asymmetrical balance**."
+  },
+  {
+    "id": "pt-sele-o-de-cadeias-de-filtros-no-spring-s-explanation-3",
+    "lost": false,
+    "alt": "Três blocos ligados por setas: Contêiner Servlet, DelegatingFilterProxy e o bean springSecurityFilterChain, com a última seta marcada como delega.",
+    "category": "tech",
+    "context": "Tecnologia da Informação › Controle de acesso com Spring Security › Seleção de cadeias de filtros no Spring Security",
+    "language": "pt",
+    "request": "Diagrama simples em fundo claro com três blocos em linha: \"Contêiner Servlet\", \"DelegatingFilterProxy\" e \"Bean Spring: springSecurityFilterChain\". Setas ligam os blocos nessa ordem; a última seta tem o rótulo \"delega\".",
+    "screenText": "A ponte até o Spring\nO contêiner Servlet recebe o pedido, mas só conhece os filtros registrados nele. Já a segurança do Spring vive em beans. Por isso um filtro do contêiner encaminha o pedido ao bean `springSecurityFilterChain`. Esse filtro é o **DelegatingFilterProxy**."
+  }
+]

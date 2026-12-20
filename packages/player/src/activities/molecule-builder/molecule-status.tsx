@@ -2,7 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { type Build, MAX_ATOMS, atomFill } from "./molecule-model";
+import { type Build, atomFill } from "./molecule-model";
 import { useAtomName } from "./use-atom-name";
 
 function useBuildState(build: Build) {
@@ -12,7 +12,7 @@ function useBuildState(build: Build) {
   const open = build.atoms.filter((atom) => atomFill(build, atom) === "open").length;
 
   if (build.atoms.length === 0) {
-    return { text: t("Pick an element to start your molecule."), tone: "muted" as const };
+    return { text: null, tone: "muted" as const };
   }
 
   if (over) {
@@ -35,88 +35,19 @@ function useBuildState(build: Build) {
   return { text: t("Every atom has all its bonds."), tone: "success" as const };
 }
 
-function MoleculeSelectionGuidance({
-  build,
-  elements,
-  isHeld,
-  selectedName,
-}: {
-  build: Build;
-  elements: readonly string[];
-  /** The guidance leaves at a check and keeps its room. */
-  isHeld: boolean;
-  selectedName: string | null;
-}) {
-  const t = useExtracted();
-  const nameOf = useAtomName();
-  const pick = t("Pick an atom.");
-
-  const bond = (atom: string) =>
-    t(
-      "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it.",
-      { atom },
-    );
-
-  const variants = new Set([
-    pick,
-    ...elements.map((element) => bond(nameOf({ element, id: String(MAX_ATOMS) }))),
-    ...build.atoms.map((atom) => bond(nameOf(atom))),
-  ]);
-
-  return (
-    <div
-      className={cn(
-        "text-muted-foreground grid grid-cols-1 text-xs wrap-anywhere tabular-nums",
-        isHeld && "invisible",
-      )}
-    >
-      {/* Size the same grid cell with every possible hint before the learner selects an atom. */}
-      {[...variants].map((text) => (
-        <span
-          aria-hidden="true"
-          className="invisible col-start-1 row-start-1 before:content-[attr(data-label)]"
-          data-label={text}
-          key={text}
-        />
-      ))}
-      <p className="col-start-1 row-start-1">
-        {selectedName ? bond(selectedName) : build.atoms.length > 0 && pick}
-      </p>
-    </div>
-  );
-}
-
-export function MoleculeStatus({
-  build,
-  elements,
-  isChecked,
-  selectedName,
-}: {
-  build: Build;
-  elements: readonly string[];
-  isChecked: boolean;
-  selectedName: string | null;
-}) {
+export function MoleculeStatus({ build }: { build: Build }) {
   const state = useBuildState(build);
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm leading-snug">
-      <p
-        className={cn(
-          state.tone === "muted" && "text-muted-foreground",
-          state.tone === "destructive" && "text-destructive-text font-medium",
-          state.tone === "success" && "text-success-text font-medium",
-        )}
-      >
-        {state.text}
-      </p>
-
-      <MoleculeSelectionGuidance
-        build={build}
-        elements={elements}
-        isHeld={isChecked}
-        selectedName={selectedName}
-      />
-    </div>
+    <p
+      className={cn(
+        "min-h-lh text-sm leading-snug",
+        state.tone === "muted" && "text-muted-foreground",
+        state.tone === "destructive" && "text-destructive-text font-medium",
+        state.tone === "success" && "text-success-text font-medium",
+      )}
+    >
+      {state.text}
+    </p>
   );
 }

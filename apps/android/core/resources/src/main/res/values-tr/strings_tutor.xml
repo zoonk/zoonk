@@ -99,7 +99,6 @@
   "tutor_offer_memory": "0746288b715619333d34f0f285632eb482683847b7832bfd1842b4917aec3a76",
   "tutor_offer_memory_description": "cf958ce1b6cdbf35b8f7af5cd552187a91a70dcf66ad0a99db3540dce57fbdf8",
   "tutor_offer_mistakes": "b805b7f37ed51deda8a7cc3ca475d704767396a6babfa85ebe57c1d5c5e27f10",
-  "tutor_offer_mistakes_open": "f05d5d8a11a42997b834e30ee4f8882975edb53bbaa55c15fdf83a9caba545be",
   "tutor_offer_mock": "0065e0bf378e8c119188dd4630581a3e432f78f1d79d64af19b6a60236ebc335",
   "tutor_offer_mock_by_subject": "097adde51d5f5ba91e322243cf158caed2cc621e9ec82350a356a3d27189a38d",
   "tutor_offer_mock_description": "e771daecbe70e8995786258a260ed3d9fc3801d8d5a9e1deb7aa9f03240b00c9",
@@ -293,10 +292,6 @@
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Planında sınavdan önceki son haftalarda yer alır ve her taslağa not verilir.</string>
     <string name="tutor_offer_mistakes">Yanlış defteri</string>
-    <plurals name="tutor_offer_mistakes_open">
-        <item quantity="one">Düzeltilecek %d hata var; her biri alıştırmalarda tekrar karşına çıkar.</item>
-        <item quantity="other">Düzeltilecek %d hata var; her biri alıştırmalarda tekrar karşına çıkar.</item>
-    </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">%d kelimeyi tekrar söyle</item>
         <item quantity="other">%d kelimeyi tekrar söyle</item>

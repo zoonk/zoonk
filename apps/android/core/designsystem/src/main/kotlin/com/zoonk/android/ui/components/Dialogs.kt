@@ -4,7 +4,6 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -71,7 +70,6 @@ private fun BalancedTitle(title: @Composable () -> Unit) {
 }
 
 /** Material's date picker dialog, off a foldable's fold as [AlertDialog] is. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DatePickerDialog(
     onDismissRequest: () -> Unit,
@@ -95,7 +93,6 @@ fun DatePickerDialog(
  * Material's clock for a time of day, in the device's 12- or 24-hour style, off a foldable's fold
  * as [AlertDialog] is.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimeOfDayDialog(
     initial: LocalTime,

@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
@@ -257,6 +258,7 @@ class RecordNoteScreenshots {
         direction: LayoutDirection? = null,
     ) {
         harness.play(listOf(spokenStep("say"), typedAnswerStep("why"), summaryStep("end")), withSpeech = true, layoutDirection = direction)
+        rule.onNodeWithContentDescription(appString(R.string.player_screen_options)).tapForRender()
         rule.onNodeWithText(appString(R.string.player_cant_talk_now)).tapForRender()
         if (restore) rule.onNodeWithText(appString(R.string.player_turn_back_on)).tapForRender()
         shoot(name)

@@ -89,7 +89,7 @@ export type LearnerSummaryPlaces = {
   /** The learner has a completed lesson or a save in the selected goal. */
   lessons: boolean;
   mindMaps: boolean;
-  readyMistakes: number;
+  mistakes: boolean;
   speaking: boolean;
 };
 

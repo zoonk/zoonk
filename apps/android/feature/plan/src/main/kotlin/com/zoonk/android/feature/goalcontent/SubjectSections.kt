@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,7 +81,6 @@ import java.time.LocalDate
  * tested), what it rests on at the end ("11 of 15 right"), and the bar under both. An exam subject out of the plan
  * keeps its preparation, since the exam still tests it; any other subject out of it has nothing to show.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SubjectReadouts(
     subject: PathSyllabusSubject,

@@ -55,6 +55,9 @@ struct ZoonkApp: App {
         .environment(\.locale, .appLanguage)
         .measuresWindow()
     }
+    .commands {
+      ShortcutCommands()
+    }
   }
 }
 
@@ -65,6 +68,7 @@ private struct AppWindow: View {
   @Environment(SessionStore.self) private var session
   @Environment(VoiceServices.self) private var voice
   @State private var router: AppRouter
+  @State private var shortcuts = ScreenShortcuts()
   @SceneStorage(TestOutScreen.openSittingKey) private var openTestOut: URL?
   @State private var restoresTestOut = true
 
@@ -84,6 +88,10 @@ private struct AppWindow: View {
       #endif
       // Made from the router the window keeps: `init` runs again on every update of the app.
       .environment(router)
+      .focusedSceneValue(router)
+      .environment(shortcuts)
+      .focusedSceneValue(shortcuts)
+      .takesStudyArrowsFirst(shortcuts, router: router)
       .environment(\.lessonPlayerRoutes, .routed(by: router))
       .environment(\.practiceHooks, .routed(by: router, voice: voice))
       .environment(\.tutorPlaces, .routed(by: router, onboarding: onboarding))

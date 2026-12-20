@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only drafts follow the learner to another device as files. The session follows through its restore key in Credential Manager, never as a file, so the new phone gets a session of its own; the rest describes this device. -->
+<!-- Only drafts move, when the learner transfers from the old phone; allowBackup="false" keeps everything out of cloud backups, where a day-old draft would come back. The session follows through its restore key in Credential Manager, never as a file, so the new phone gets a session of its own; the rest describes this device. -->
 <data-extraction-rules>
-    <cloud-backup>
-        <include
-            domain="file"
-            path="drafts/" />
-    </cloud-backup>
     <device-transfer>
         <include
             domain="file"

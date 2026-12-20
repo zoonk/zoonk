@@ -6,7 +6,8 @@ import { type MissionKind, type MissionPick } from "./catalog";
 const MISSIONS_A_DAY = 3;
 const MAX_CHAPTER_LESSONS = 2;
 
-const STOP_MISSIONS: Readonly<Record<StopKind, MissionKind>> = {
+/** A stage's mistakes complete no mission of their own, and missions never point at them. */
+const STOP_MISSIONS: Readonly<Record<Exclude<StopKind, "mistakes">, MissionKind>> = {
   call: "call",
   essay: "essay",
   lesson: "somethingNew",
@@ -46,8 +47,8 @@ export function listStopsLeft(next: GoalAgenda): GoalStop[] {
     : [];
 }
 
-export function getStopMission(stop: Pick<GoalStop, "kind">): MissionKind {
-  return STOP_MISSIONS[stop.kind];
+export function getStopMission(stop: Pick<GoalStop, "kind">): MissionKind | null {
+  return stop.kind === "mistakes" ? null : STOP_MISSIONS[stop.kind];
 }
 
 /** A chapter the current block can finish: its last lessons, one or two of them, all in the block. */
@@ -83,7 +84,7 @@ function findChapterMission({
 
 function listCandidates({ items, next, outside }: GoalMissionFacts): MissionPick[] {
   const stops = listStopsLeft(next);
-  const kinds = new Set(stops.map((stop) => getStopMission(stop)));
+  const kinds = new Set(stops.flatMap((stop) => getStopMission(stop) ?? []));
   const chapter = findChapterMission({ items, stops });
 
   return [

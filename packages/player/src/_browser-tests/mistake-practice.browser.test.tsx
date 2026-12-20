@@ -14,6 +14,7 @@ import {
   openPractice,
   practiceEntries,
 } from "../_test-utils/mistake-practice";
+import { chooseScreenOption } from "../_test-utils/screen-options";
 import {
   activityStep,
   languageStep,
@@ -484,7 +485,7 @@ describe("exact lesson mistake practice", () => {
       });
 
       if (asked === "listening") {
-        await page.getByRole("button", { name: "I can’t talk now" }).click();
+        await chooseScreenOption("I can’t talk now");
         await page.getByRole("button", { name: /^quanto$/iu }).click();
       }
 
@@ -502,7 +503,7 @@ describe("exact lesson mistake practice", () => {
 
   it("offers no typing for a speaking mistake the learner can't say, keeping the way back to Record", async () => {
     openPractice(spokenAnswerStep(), { record: vi.fn<NonNullable<Actions["record"]>>() });
-    await page.getByRole("button", { name: "I can’t talk now" }).click();
+    await chooseScreenOption("I can’t talk now");
 
     await expect.element(page.getByRole("textbox")).not.toBeInTheDocument();
 
@@ -510,7 +511,7 @@ describe("exact lesson mistake practice", () => {
       .element(page.getByRole("button", { exact: true, name: "Record" }))
       .not.toBeInTheDocument();
 
-    await page.getByRole("button", { name: "I can talk now" }).click();
+    await chooseScreenOption("I can talk now");
 
     await expect.element(page.getByRole("button", { exact: true, name: "Record" })).toBeVisible();
   });

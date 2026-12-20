@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="challenge_writing">Writing your challenge</string>
+    <string name="challenge_writing_practice">Writing your practice</string>
+    <string name="challenge_writing_test">Writing your test</string>
     <string name="challenge_writing_questions">Writing questions on what you studied</string>
     <string name="challenge_writing_title">Getting your challenge ready</string>
 

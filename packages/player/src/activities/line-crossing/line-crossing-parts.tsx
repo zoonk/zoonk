@@ -5,7 +5,7 @@ import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { ActivityCanvasLabel, ActivityTextAlternative } from "../_components/activity-canvas";
+import { ActivityTextAlternative } from "../_components/activity-canvas";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { type ShiftAxis } from "./line-crossing-model";
 
@@ -59,61 +59,47 @@ export function useLineWords() {
   };
 }
 
-/** A hint that leaves at a check keeps its room, so the chart's source and the question stay put. */
-function DragHint({ axis, isHeld }: { axis: ShiftAxis; isHeld: boolean }) {
-  const t = useExtracted();
-
-  const [drag, withKeys] =
-    axis === "horizontal"
-      ? [
-          t("Drag a line left or right by its handle."),
-          t("Drag a line left or right by its handle, or use the arrow keys."),
-        ]
-      : [
-          t("Drag a line up or down by its handle."),
-          t("Drag a line up or down by its handle, or use the arrow keys."),
-        ];
+function ChangeReading({ change, label }: { change: Change; label: string }) {
+  const changeWords = useChangeWords();
+  const Arrow = Y_ARROWS[change];
+  const words = changeWords(label);
 
   return (
-    <ActivityCanvasLabel className={cn("text-sm", isHeld && "invisible")}>
-      <span className="lg:pointer-fine:hidden">{drag}</span>
-      <span className="hidden lg:pointer-fine:inline">{withKeys}</span>
-    </ActivityCanvasLabel>
+    <span className="flex items-center gap-1.5">
+      <Arrow className="size-4 shrink-0" />
+      <span className="grid *:col-start-1 *:row-start-1">
+        {[words.down, words.up].map((text) => (
+          <span
+            className="invisible before:content-[attr(data-label)]"
+            data-label={text}
+            key={text}
+          />
+        ))}
+        <span>{words[change]}</span>
+      </span>
+    </span>
   );
 }
 
+/** Holds its room before a line moves, so nothing shifts on the first drag or at the check. Each reading is as wide as its widest move, so a later move doesn't rewrap it. */
 export function LineCrossingChanges({
-  axis,
   fields,
-  isChecked,
   moved,
   xChange,
   yChange,
 }: {
-  axis: ShiftAxis;
   fields: Fields;
-  isChecked: boolean;
   moved: boolean;
   xChange: Change;
   yChange: Change;
 }) {
-  const changeWords = useChangeWords();
-  const [YArrow, XArrow] = [Y_ARROWS[yChange], Y_ARROWS[xChange]];
-
-  if (!moved) {
-    return <DragHint axis={axis} isHeld={isChecked} />;
-  }
-
   return (
-    <div aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
-      <span className="flex items-center gap-1.5">
-        <YArrow className="size-4 shrink-0" />
-        {changeWords(fields.yLabel)[yChange]}
-      </span>
-      <span className="flex items-center gap-1.5">
-        <XArrow className="size-4 shrink-0" />
-        {changeWords(fields.xLabel)[xChange]}
-      </span>
+    <div
+      aria-hidden="true"
+      className={cn("flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium", !moved && "invisible")}
+    >
+      <ChangeReading change={moved ? yChange : "up"} label={fields.yLabel} />
+      <ChangeReading change={moved ? xChange : "up"} label={fields.xLabel} />
     </div>
   );
 }

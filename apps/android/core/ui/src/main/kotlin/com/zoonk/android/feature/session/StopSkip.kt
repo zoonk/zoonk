@@ -128,7 +128,7 @@ private val StopKind.blockKind: String
     get() =
         when (this) {
             StopKind.Lesson -> "learn"
-            StopKind.Practice, StopKind.Test -> "practice"
+            StopKind.Practice, StopKind.Mistakes, StopKind.Test -> "practice"
             StopKind.Trickster, StopKind.Call, StopKind.Mock -> "checkpoint"
             StopKind.Essay -> "produce"
             StopKind.Review -> "review"

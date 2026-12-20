@@ -22,6 +22,7 @@
   "session_next_lesson_ready": "6bd01547980cf502e95a4332b9d661791236479936c3618d1a2e880c3552875d",
   "session_next_review_now": "983840dfcd8de6ab169bc7c4771d2ad7bddc1f7c9c0fb72b7a1ae180d1d8bfc0",
   "session_next_start": "bcb67a5b784924ba728cdcecee496365f2511cd9c37e11666a817116440fac3f",
+  "session_next_stop_failed": "e1e32a973f73191bae2ef3497ee2dd89f81f5867caad25c4f9321d30f581e9dd",
   "session_opening_slow": "a65296b4f88c225dbab5c63ee55dba9a3591d7975d9dfa3b9af9427b869917bc",
   "session_opening_very_slow": "3d382aaaed9d903ff5163bb44a43deb936cb766b54a60959e667c0b9312d0f74",
   "session_review_intro_forget": "e16d7788749d7461e189ba3e01aaae6f8da5bee7bbb8bcc29b5ee23ff5099af6",
@@ -77,6 +78,7 @@
     <string name="session_next_start">Commencer</string>
     <string name="session_next_continue">Continuer</string>
     <string name="session_next_lesson_failed">Nous n’avons pas pu préparer cette leçon</string>
+    <string name="session_next_stop_failed">Impossible de préparer ça</string>
     <string name="session_review_intro_title">Comment fonctionnent les révisions</string>
     <string name="session_review_intro_forget_title">Juste avant d’oublier</string>
     <string name="session_review_intro_forget">Chaque notion que tu étudies revient juste avant que tu commences à l’oublier.</string>

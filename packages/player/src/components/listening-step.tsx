@@ -20,11 +20,9 @@ import { QuestionText } from "./question-text";
 function AudioPrompt({
   audio,
   sentence,
-  wayOuts,
 }: {
   audio: PromptAudio | null;
   sentence: NonNullable<SerializedStep["sentence"]>;
-  wayOuts: React.ReactNode;
 }) {
   const { lesson } = useLessonPlayerConfig();
   const t = useExtracted();
@@ -48,23 +46,17 @@ function AudioPrompt({
           <PromptAudioButton audio={audio} variant="icon" />
         </SoundInBar>
       )}
-
-      <div className="flex flex-wrap gap-2 empty:hidden">{wayOuts}</div>
     </div>
   );
 }
 
-function TextPrompt({ sentence, wayOuts }: { sentence: string; wayOuts: React.ReactNode }) {
+function TextPrompt({ sentence }: { sentence: string }) {
   const t = useExtracted();
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2">
-        <Eyebrow>{t("Translate")}</Eyebrow>
-        <QuestionText>{sentence}</QuestionText>
-      </div>
-
-      <div className="flex flex-wrap gap-2 empty:hidden">{wayOuts}</div>
+    <div className="flex flex-col gap-2">
+      <Eyebrow>{t("Translate")}</Eyebrow>
+      <QuestionText>{sentence}</QuestionText>
     </div>
   );
 }
@@ -75,15 +67,12 @@ export function ListeningStep({
   result,
   selectedAnswer,
   step,
-  wayOuts,
 }: {
   isLocked: boolean;
   onSelectAnswer: (answer: SelectedAnswer | null) => void;
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
   step: SerializedStep;
-  /** Ways around listening ("I can't listen now"), under the question, away from the word bank. */
-  wayOuts?: React.ReactNode;
 }) {
   const audio = usePromptAudio();
 
@@ -102,9 +91,9 @@ export function ListeningStep({
       wordBankOptions={step.wordBankOptions}
     >
       {audio || step.sentence.readsItself ? (
-        <AudioPrompt audio={audio} sentence={step.sentence} wayOuts={wayOuts} />
+        <AudioPrompt audio={audio} sentence={step.sentence} />
       ) : (
-        <TextPrompt sentence={step.sentence.sentence} wayOuts={wayOuts} />
+        <TextPrompt sentence={step.sentence.sentence} />
       )}
     </ArrangeWordsInteraction>
   );

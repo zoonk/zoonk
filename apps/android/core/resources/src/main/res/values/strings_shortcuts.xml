@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcuts_anywhere">Anywhere</string>
+    <string name="shortcuts_study">While you study</string>
+
+    <string name="shortcuts_search">Search or ask</string>
+    <string name="shortcuts_main">Continue, Check or Start</string>
+    <string name="shortcuts_leave">Close or leave</string>
+    <string name="shortcuts_list">Show this list</string>
+
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
+    <string name="shortcuts_next">Next</string>
+    <string name="shortcuts_previous">Back</string>
+    <string name="shortcuts_pick">Pick an answer</string>
+    <string name="shortcuts_audio">Play or pause the audio</string>
+    <string name="shortcuts_unsure">Mark an answer as not sure in a mock exam</string>
+    <string name="shortcuts_save">Save a mind map</string>
+    <string name="shortcuts_tap">Tap the rhythm in a music question</string>
+</resources>

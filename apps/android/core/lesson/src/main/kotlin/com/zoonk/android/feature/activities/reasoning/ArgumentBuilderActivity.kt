@@ -246,14 +246,7 @@ private fun ArgumentBuilderActivity(props: ActivityProps) {
                         }
                     }
 
-                    null -> {
-                        Text(
-                            stringResource(R.string.activities_reasoning_argument_ready),
-                            if (props.isChecked) Modifier.reservesRoom() else Modifier,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
+                    null -> {}
                 }
             }
         }

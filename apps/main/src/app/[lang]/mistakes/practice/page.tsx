@@ -84,6 +84,8 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
   ]);
 
   const scope = readScope(query);
+  // A mock's or a day's block's run follows its own goal, which may not be the current one.
+  const goalId = scope.mockId || scope.blockId ? undefined : goal?.id;
 
   if (!session) {
     return <AuthGateScreen next={getPracticeHref(scope)} />;
@@ -91,8 +93,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
 
   const result = await getMistakePractice({
     blockId: scope.blockId,
-    // A mock's run follows the sitting's goal, which may not be the current one.
-    goalId: scope.mockId ? undefined : goal?.id,
+    goalId,
     includeAllFormats: true,
     mockId: scope.mockId,
     resumePractice: true,
@@ -110,7 +111,7 @@ async function PracticeBody({ searchParams }: Pick<Props, "searchParams">) {
           <MistakePracticeClient
             backHref={getBackHref(scope)}
             doneHref={scope.blockId ? "/session" : undefined}
-            goalId={goal?.id}
+            goalId={goalId}
             practice={result.practice}
             progress={result.progress}
             roundId={result.roundId}

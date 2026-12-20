@@ -13,13 +13,10 @@ import { useInstrument } from "../_utils/use-instrument";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { ByEarChoice } from "./by-ear-choice";
 import { GuitarMirror } from "./guitar-mirror";
 import { GuitarOnlyBoard } from "./guitar-only-board";
-import {
-  KeyboardFretboardHeader,
-  KeyboardHalfStepHint,
-  KeyboardSoundName,
-} from "./keyboard-fretboard-header";
+import { KeyboardFretboardHeader, KeyboardHalfStepHint } from "./keyboard-fretboard-header";
 import {
   KEYBOARD_FROM,
   KEYBOARD_TO,
@@ -58,14 +55,11 @@ function PianoBoard(props: KeyboardFretboardProps) {
   );
 
   const isChecked = phase === "checked";
-  const byEar = !preview && fields.byEar;
-  const showKeyboard = phase === "explore" || !byEar || check.kind !== "choice";
   const start = targetPitches(fields.start);
   const target = targetPitches(fields.target);
   const spell = pitchSpelling([fields.target, fields.start]);
 
-  const showAnswer =
-    isChecked && (check.kind === "interaction" ? !isMelody : Boolean(fields.byEar));
+  const showAnswer = isChecked && check.kind === "interaction" && !isMelody;
 
   const shown = showAnswer ? expectedPitches(expected, target) : pressed;
   const notes = pressed.map((pitch) => spell(pitch));
@@ -120,7 +114,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
   }
 
   const listening = useKeyboardListening({
-    byEar,
+    byEar: preview ? undefined : fields.byEar,
     onPlay: playTarget,
     phase,
     target: fields.target,
@@ -128,75 +122,65 @@ function PianoBoard(props: KeyboardFretboardProps) {
   });
 
   return (
-    <>
-      <ActivityCanvas labelId={labelId}>
-        {!preview && (
-          <KeyboardFretboardHeader
-            byEar={listening.earControls}
-            checked={isChecked}
-            interaction={check.kind === "interaction"}
-            isMelody={isMelody}
-            heading={keyboardHeading({ content, phase, shown })}
-            notes={shown.map((pitch) => spell(pitch))}
-            onHear={showKeyboard ? hearNotes : undefined}
-            onUndo={() => update(pressed.slice(0, -1))}
-            start={fields.start}
-            target={fields.target}
-          />
-        )}
+    <ActivityCanvas labelId={labelId}>
+      {!preview && (
+        <KeyboardFretboardHeader
+          byEar={listening.earControls}
+          checked={isChecked}
+          interaction={check.kind === "interaction"}
+          isMelody={isMelody}
+          heading={keyboardHeading({ content, phase, shown })}
+          notes={shown.map((pitch) => spell(pitch))}
+          onHear={hearNotes}
+          onUndo={() => update(pressed.slice(0, -1))}
+          start={fields.start}
+          target={fields.target}
+        />
+      )}
 
-        {showKeyboard ? (
-          <>
-            <PianoKeyboard
-              disabled={isChecked}
-              from={KEYBOARD_FROM}
-              label={t("Piano keys")}
-              marks={marks}
-              nameOf={(midi) => display(spell(midi))}
-              onPress={isChecked ? undefined : handlePress}
-              pressed={isMelody ? undefined : (midi) => pressed.includes(midi % OCTAVE)}
-              spokenNameOf={(midi) => spoken(spell(midi))}
-              to={KEYBOARD_TO}
-            />
-            {listening.soundAsText}
+      <PianoKeyboard
+        disabled={isChecked}
+        from={KEYBOARD_FROM}
+        label={t("Piano keys")}
+        marks={marks}
+        nameOf={(midi) => display(spell(midi))}
+        onPress={isChecked ? undefined : handlePress}
+        pressed={isMelody ? undefined : (midi) => pressed.includes(midi % OCTAVE)}
+        spokenNameOf={(midi) => spoken(spell(midi))}
+        to={KEYBOARD_TO}
+      />
 
-            {fields.instruments.includes("guitar") && (
-              <GuitarMirror
-                className="border-border border-t pt-3"
-                kindOf={(pitch) => marks.get(KEYBOARD_FROM + pitch) ?? "new"}
-                pitches={isMelody ? shown.slice(-1) : shown}
-                spell={spell}
-              />
-            )}
+      {listening.soundAsText}
 
-            {listening.instruction}
-          </>
-        ) : (
-          <KeyboardSoundName isChecked={isChecked} target={fields.target}>
-            {listening.soundAsText}
-            {listening.instruction}
-          </KeyboardSoundName>
-        )}
+      {fields.instruments.includes("guitar") && (
+        <GuitarMirror
+          className="border-border border-t pt-3"
+          kindOf={(pitch) => marks.get(KEYBOARD_FROM + pitch) ?? "new"}
+          pitches={isMelody ? shown.slice(-1) : shown}
+          spell={spell}
+        />
+      )}
 
-        {!preview && <KeyboardHalfStepHint start={start} target={target} />}
-        <ActivitySoundNote status={piano.status} />
+      {!preview && <KeyboardHalfStepHint start={start} target={target} />}
+      <ActivitySoundNote status={piano.status} />
 
-        {showKeyboard && (
-          <ActivityTextAlternative>
-            {t("A piano keyboard from C to B. Pressed: {notes}.", {
-              notes: notes.length > 0 ? notes.map((note) => spoken(note)).join(", ") : t("none"),
-            })}
-          </ActivityTextAlternative>
-        )}
-      </ActivityCanvas>
-
-      {listening.wayOut}
-    </>
+      <ActivityTextAlternative>
+        {t("A piano keyboard from C to B. Pressed: {notes}.", {
+          notes: notes.length > 0 ? notes.map((note) => spoken(note)).join(", ") : t("none"),
+        })}
+      </ActivityTextAlternative>
+    </ActivityCanvas>
   );
 }
 
 export function KeyboardFretboardActivity(props: KeyboardFretboardProps) {
-  if (props.content.fields.instruments.includes("piano")) {
+  const { check, fields } = props.content;
+
+  if (!props.preview && fields.byEar && check.kind === "choice" && props.phase !== "explore") {
+    return <ByEarChoice {...props} />;
+  }
+
+  if (fields.instruments.includes("piano")) {
     return <PianoBoard {...props} />;
   }
 

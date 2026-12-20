@@ -18,13 +18,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.SoundEffectOnInteraction
 import androidx.compose.ui.unit.LayoutDirection
 import com.zoonk.android.ui.scaffold.ReadWindowPosture
 
 /**
  * Never the wallpaper's colors: they would drop what each color means. The mapping:
  * `.agents/skills/android-material-guidelines/references/design-system.md`. It also reads the
- * window's folds for every layout inside ([com.zoonk.android.ui.scaffold.windowAdaptiveInfo]).
+ * window's folds for every layout inside ([com.zoonk.android.ui.scaffold.windowAdaptiveInfo]). A tap plays only
+ * Zoonk's own sounds, never Android's click on top, as on the web and iPhone.
  */
 @Composable
 fun ZoonkTheme(
@@ -50,7 +52,7 @@ fun ZoonkTheme(
         LocalMoreContrast provides moreContrast,
     ) {
         MaterialTheme(colorScheme = scheme.material, typography = typography, shapes = ZoonkMaterialShapes) {
-            TextStartsOnLayoutStart { ReadWindowPosture(content) }
+            SoundEffectOnInteraction(enabled = false) { TextStartsOnLayoutStart { ReadWindowPosture(content) } }
         }
     }
 }

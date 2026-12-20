@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "generation_connection_lost": "aa1998702eebce03c2ef276ad79773cd20867506c634acc29f822bdbae8b718f",
-  "generation_connection_lost_description": "da0333a4012fabb9ebf2d6b1deeebcbc6a59c7e0b156311092afb44714312ee6",
+  "generation_connection_lost_description": "abb317480a89d2fd6876fea9c93b9d744f800faff0393df43e6976f3dec70b86",
   "generation_curriculum": "7efcc8d50d1ed1ac62af11a4e01c6acf1809fbfd512283feaab56a800d922416",
   "generation_curriculum_plan": "a618d7e17345f40d2a9264c56aa9b4303dab23e611e81454b18c97082697e56b",
   "generation_failed_ours": "34711d67eecbf8a8f3a2051f719059338b86f95a3bdde23de720101cb49e9191",
@@ -25,7 +25,8 @@
 -->
 <resources>
     <string name="generation_connection_lost">Conexão perdida</string>
-    <string name="generation_connection_lost_description">A gente parou de receber atualizações. O processo ainda pode estar em andamento.</string>
+    <!-- Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready. -->
+    <string name="generation_connection_lost_description">Ainda pode estar funcionando.</string>
     <string name="generation_reconnect">Reconectar</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Algo deu errado por aqui</string>

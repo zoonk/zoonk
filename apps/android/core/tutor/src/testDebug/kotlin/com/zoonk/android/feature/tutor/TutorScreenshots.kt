@@ -623,7 +623,7 @@ class TutorScreenshots {
                 """{"kind":"mockExam","access":"plusRequired","goalId":"$ID","subjects":[]}""",
                 """{"kind":"essay","cadence":"weekly","goalId":"$ID","lessonsBetween":15,"subject":"Essay","subjectKey":"essay"}""",
                 """{"kind":"essay","cadence":"finalWeeks","goalId":"$ID","lessonsBetween":null,"subject":"Essay","subjectKey":"essay"}""",
-                """{"kind":"mistakes","goalId":"$ID","open":4}""",
+                """{"kind":"mistakes","goalId":"$ID"}""",
                 """{"kind":"pronunciation","count":3,"goalId":"$ID","words":["perro","ferrocarril","arroz"]}""",
                 """{"kind":"stats"}""",
                 """{"kind":"logbook"}""",

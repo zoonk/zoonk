@@ -47,7 +47,6 @@
   "activities_music_piano_pressed": "f9818a02616e32618cc36bae745302b839a8b11dc7380c3b99d1c9e5703ec049",
   "activities_music_play_melody": "96d3eb25cca83da17579235fbff1b573ac7dcc93fff00e9833d76404b1de02de",
   "activities_music_play_sound": "ac4f7052f14394c16009f60b89c80ed8859c40efe88d36406a9139b470c1018f",
-  "activities_music_play_then_pick": "609f9ea04514fc48e7e4e51cc0fcc557d7a049426fa4842ebdc86bf77b42d172",
   "activities_music_rhythm_description": "b73b74b4da007a2e888484bb9b81b2457e65b870f25666e8f82a5600547da76b",
   "activities_music_rhythm_hits": "be012f6c569c6e43eaafbf73d33a473335c16ae24f3cc9117975a884de491302",
   "activities_music_rhythm_round": "04800f4f63618e22de801b2d019073481e35ff7632fa04013000a259e3f16c98",
@@ -106,7 +105,6 @@
     <string name="activities_music_no_notes">Aún no hay notas</string>
     <string name="activities_music_on_the_keys">En las teclas: %1$s</string>
     <string name="activities_music_play_sound">Reproducir el sonido</string>
-    <string name="activities_music_play_then_pick">Reproduce el sonido y luego elige.</string>
     <string name="activities_music_legend_open">Toca sin presionar ningún traste</string>
     <string name="activities_music_legend_muted">No toques esta cuerda</string>
     <string name="activities_music_your_notes">Tus notas</string>

@@ -44,6 +44,8 @@ class MockPaperWait(
 
     fun stop() = follower.stop()
 
+    fun retry() = follower.retry()
+
     private suspend fun readId(): String? {
         val writing = read()
         if (writing?.status == MockWriting.Status.NONE) {

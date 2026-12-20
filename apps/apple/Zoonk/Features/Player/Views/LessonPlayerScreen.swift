@@ -149,6 +149,7 @@ private struct LessonPlayerContent: View {
   /// True where a host plays the lesson its own way, as an explanation: it saves no lesson and
   /// reports no screen, as main's.
   let isHosted: Bool
+  @State private var answerOption: LessonAnswerOption?
   @State private var isLeaving = false
   @State private var isShowingMap = false
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
@@ -206,6 +207,7 @@ private struct LessonPlayerContent: View {
           }
         }
         .lessonSaveVisit()
+        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
         .studySkipOptions(
           store.state?.phase == .completed ? nil : skipSource,
           showsOptions: store.screen == .playing && store.state != nil && !isRefused && !isInStory,
@@ -605,6 +607,8 @@ private struct LessonPlayerContent: View {
       // An answer being checked comes back in the letters it was sent in, so the switch waits for it.
       .disabled(state.phase == .checking)
     }
+
+    answerOption?.button
 
     if state.canSkipWriting {
       Button {

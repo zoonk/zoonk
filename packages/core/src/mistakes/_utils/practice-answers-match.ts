@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
 import { mockMistakeWhere } from "./mock-practice";
 import { type findPracticeBlock } from "./practice-block";
 import { readPracticeMistakeId } from "./practice-claim";
@@ -19,7 +20,10 @@ export async function answersMatchScope({
 }) {
   const answerMistakes = new Set(answers.map(({ answer }) => readPracticeMistakeId(answer) ?? ""));
 
-  if (block && [...answerMistakes].some((id) => !block.mistakeIds.includes(id))) {
+  if (
+    block &&
+    answers.some(({ answer }) => !isJsonObject(answer) || answer.practiceBlockId !== block.block.id)
+  ) {
     return false;
   }
 

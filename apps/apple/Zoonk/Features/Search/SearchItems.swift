@@ -19,7 +19,6 @@ struct SearchItem: Equatable, Identifiable {
   let systemImage: String
   /// Quiet words at the row's end, such as how long it takes.
   var meta: String?
-  var badge = 0
   var keywords: String?
   let action: Action
 
@@ -41,9 +40,11 @@ func searchGroups(
   mocks: [ExamMockSummary] = [], searching: Bool
 ) -> [SearchGroup] {
   guard isSignedIn else {
-    return [visitorPages(searching: searching), helpGroup(showsAccount: true)]
+    return [
+      visitorPages(searching: searching), helpGroup(showsAccount: true, searching: searching),
+    ]
   }
-  guard let summary else { return [helpGroup(showsAccount: searching)] }
+  guard let summary else { return [helpGroup(showsAccount: searching, searching: searching)] }
 
   return [
     actions(summary),
@@ -53,7 +54,7 @@ func searchGroups(
     plan(syllabus),
     finishedMocks(mocks),
     settingsGroup(isGuest: summary.identity.isAnonymous),
-    helpGroup(showsAccount: searching),
+    helpGroup(showsAccount: searching, searching: searching),
   ].filter { !$0.items.isEmpty }
 }
 
@@ -115,7 +116,7 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
         action: .open(.mockChooser)))
   }
 
-  if places.readyMistakes > 0 {
+  if places.mistakes {
     items.append(
       SearchItem(
         id: "practice-mistakes",
@@ -123,7 +124,6 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
           localized: "Practice your mistakes", table: "Search",
           comment: "Search action that practices the mistakes ready for review"),
         systemImage: LearnKind.mistakes.systemImage,
-        badge: places.readyMistakes,
         action: .open(.mistakePractice())))
   }
 
@@ -168,8 +168,7 @@ private func places(_ summary: LearnerSummary) -> SearchGroup {
       action: .open(.collection)),
     SearchItem(
       id: "mistakes", title: String(localized: AppTab.mistakes.title),
-      systemImage: AppTab.mistakes.systemImage, badge: places.readyMistakes,
-      action: .open(.mistakes)),
+      systemImage: AppTab.mistakes.systemImage, action: .open(.mistakes)),
   ]
 
   if places.lessons {
@@ -378,7 +377,7 @@ private func settingsGroup(isGuest: Bool) -> SearchGroup {
     isShownWithoutQuery: false)
 }
 
-private func helpGroup(showsAccount: Bool) -> SearchGroup {
+private func helpGroup(showsAccount: Bool, searching: Bool) -> SearchGroup {
   let feedback = SearchItem(
     id: "feedback",
     title: String(
@@ -391,9 +390,26 @@ private func helpGroup(showsAccount: Bool) -> SearchGroup {
         "Words people type to find Send feedback in the search, never shown. Keep “bug” and add the words people use in this language."
     ),
     action: .feedback)
+  // Found by name: a phone has no keys to list, so it isn't offered before the learner types.
+  let shortcuts =
+    searching
+    ? [
+      SearchItem(
+        id: "shortcuts",
+        title: String(
+          localized: "Keyboard shortcuts", table: "Search",
+          comment: "Search row that opens the list of keyboard shortcuts"),
+        systemImage: "keyboard",
+        keywords: String(
+          localized: "keys, hotkeys, keyboard", table: "Search",
+          comment:
+            "Words people type to find Keyboard shortcuts in the search, never shown. Add the words people use in this language."
+        ),
+        action: .present(.keyboardShortcuts))
+    ] : []
   let help = String(localized: "Help", table: "Search", comment: "[support] Search group of help")
   guard showsAccount else {
-    return SearchGroup(id: "help", title: help, items: [feedback])
+    return SearchGroup(id: "help", title: help, items: [feedback] + shortcuts)
   }
 
   return SearchGroup(
@@ -408,7 +424,7 @@ private func helpGroup(showsAccount: Bool) -> SearchGroup {
       SearchItem(
         id: "support", title: help, systemImage: "questionmark.circle",
         action: .present(.feedback(screen: "support"))),
-    ])
+    ] + shortcuts)
 }
 
 /// Main's visitor pages: the settings a visitor has are found by name.

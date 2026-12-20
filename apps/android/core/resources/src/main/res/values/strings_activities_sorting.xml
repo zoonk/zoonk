@@ -47,8 +47,6 @@
     <string name="activities_sorting_cards_to_match">Cards to match</string>
 
     <string name="activities_sorting_pick_cause">Pick a cause, then pick what it led to.</string>
-    <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
-    <string name="activities_sorting_now_pick">Now pick what %1$s led to.</string>
     <!-- Links made so far out of all, like "1 of 2 links". -->
     <plurals name="activities_sorting_links_count">
         <item quantity="one">%1$d of %2$d link</item>

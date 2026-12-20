@@ -93,7 +93,7 @@ struct MoleculeBuilderCanvas: View {
       .accessibilityHidden(isChecked)
 
     drawing(build)
-    status(build, selectedName: selectedName)
+    status(build)
 
     tools(selectedName: selectedName)
       .opacity(isChecked ? 0.6 : 1)
@@ -124,17 +124,28 @@ struct MoleculeBuilderCanvas: View {
 
   private func drawing(_ build: MoleculeBuild) -> some View {
     let onPress: ((String) -> Void)? = isChecked ? nil : { press($0) }
+    let selected = build.atoms.first { $0.id == state.selectedId }
 
     return MoleculeDrawing(
       build: build, layout: state.layout, selectedId: isChecked ? nil : state.selectedId,
-      atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: onPress
+      atomLabel: { MoleculeWords.atomLabel($0, in: $1) }, onPress: onPress,
+      bondHint: selected.map { Self.bondHint(MoleculeWords.name($0)) }
     )
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("molecule-drawing")
     .animation(reduceMotion ? nil : .snappy, value: state.layout)
   }
 
-  private func status(_ build: MoleculeBuild, selectedName: String?) -> some View {
+  /// What pressing another atom does while one is selected, for VoiceOver: sighted learners see
+  /// the ring and the open-bond dots.
+  private static func bondHint(_ atom: String) -> String {
+    String(
+      localized:
+        "\(atom) is selected. Pick another atom to bond them, or an element to add one bonded to it.",
+      table: "ActivitiesCharts")
+  }
+
+  private func status(_ build: MoleculeBuild) -> some View {
     let over = build.atoms.first {
       MoleculeModel.bondsUsed(build, $0.id) > MoleculeModel.valence(of: $0.element)
     }
@@ -142,12 +153,10 @@ struct MoleculeBuilderCanvas: View {
       MoleculeModel.bondsUsed(build, $0.id) < MoleculeModel.valence(of: $0.element)
     }.count
 
-    return VStack(alignment: .leading, spacing: 4) {
+    return Group {
       if build.atoms.isEmpty {
-        Text(
-          "Pick an element to start your molecule.", tableName: "ActivitiesCharts"
-        )
-        .foregroundStyle(.mutedForeground)
+        Text(verbatim: " ")
+          .accessibilityHidden(true)
       } else if let over {
         Text(
           "\(MoleculeWords.name(over)) has more bonds than it can make.",
@@ -167,23 +176,6 @@ struct MoleculeBuilderCanvas: View {
         )
         .foregroundStyle(.successText)
         .typeWeight(.medium)
-      }
-
-      if !build.atoms.isEmpty {
-        Group {
-          if let selectedName {
-            Text(
-              "\(selectedName) is selected. Pick another atom to bond them, or an element to add one bonded to it.",
-              tableName: "ActivitiesCharts")
-          } else {
-            Text(
-              "Pick an atom.", tableName: "ActivitiesCharts",
-              comment: "How to start bonding atoms")
-          }
-        }
-        .foregroundStyle(.mutedForeground)
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
       }
     }
     .typeStyle(.body)
@@ -242,7 +234,7 @@ struct MoleculeBuilderCanvas: View {
           .padding(.vertical, 6)
         }
         .buttonStyle(ChartsChoiceStyle())
-        .disabled(state.build.atoms.count >= 16)
+        .disabled(state.build.atoms.count >= MoleculeWords.maxAtoms)
         .accessibilityLabel(
           selectedName.map {
             Text(
@@ -362,6 +354,7 @@ private struct MoleculeDrawing: View {
   let selectedId: String?
   let atomLabel: (MoleculeBuild.Atom, MoleculeBuild) -> String
   let onPress: ((String) -> Void)?
+  var bondHint: String?
   var fitsStructure = false
 
   private static let radius = 23.0
@@ -454,6 +447,7 @@ private struct MoleculeDrawing: View {
       }
       .buttonStyle(.plain)
       .accessibilityLabel(Text(verbatim: atomLabel(atom, build)))
+      .accessibilityHint(Text(verbatim: atom.id == selectedId ? "" : bondHint ?? ""))
       .accessibilityAddTraits(atom.id == selectedId ? .isSelected : [])
     } else {
       circle
@@ -507,10 +501,16 @@ enum MoleculeWords {
     }
   }
 
+  /// Main's `MAX_ATOMS`.
+  static let maxAtoms = 16
+
   static func name(_ atom: MoleculeBuild.Atom) -> String {
-    let number = String(atom.id.drop { !$0.isNumber })
-    return String(
-      localized: "\(elementName(atom.element)) \(number)", table: "ActivitiesCharts",
+    name(element: atom.element, number: String(atom.id.drop { !$0.isNumber }))
+  }
+
+  static func name(element: String, number: String) -> String {
+    String(
+      localized: "\(elementName(element)) \(number)", table: "ActivitiesCharts",
       comment: "[joined-parts] An atom's name, like Oxygen 2")
   }
 

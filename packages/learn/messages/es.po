@@ -1191,6 +1191,12 @@ msgctxt "stepKinds.2yz8Wb"
 msgid "The Trickster"
 msgstr "El Tramposo"
 
+#: src/_components/stop-copy.ts
+#: src/session/use-kind-name.ts
+msgctxt "stepKinds.8anod9"
+msgid "Mistakes"
+msgstr "Errores"
+
 #. The name of a study step: a live voice call in the language being learned.
 #: src/_components/stop-copy.ts
 #: src/session/use-kind-name.ts
@@ -3300,11 +3306,6 @@ msgid "Open"
 msgstr "Abrir"
 
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "pfrUQg"
-msgid "{count, plural, one {# mistake to fix, with practice that brings it back.} other {# mistakes to fix, with practice that brings each one back.}}"
-msgstr "{count, plural, one {# error por corregir, con ejercicios para repasarlo.} other {# errores por corregir, con ejercicios para repasar cada uno.}}"
-
-#: src/conversation/tutor-feature-offers.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/mistakes/mistakes-row.tsx
 msgctxt "g3GlDw"
@@ -4517,10 +4518,11 @@ msgctxt "Eg11ZY"
 msgid "Reconnect"
 msgstr "Volver a conectar"
 
+#. Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready.
 #: src/generation/generation-failure-notice.tsx
-msgctxt "53pCO9"
-msgid "We stopped getting updates. It may still be working."
-msgstr "Dejamos de recibir actualizaciones. Puede que el proceso aún esté en marcha."
+msgctxt "4QbLsP"
+msgid "It may still be working."
+msgstr "Puede que aún se esté preparando."
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"
@@ -4543,7 +4545,6 @@ msgid "not started yet"
 msgstr "aún no empezó"
 
 #: src/generation/generation-wait.tsx
-#: src/mock/mock-preparing.tsx
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "89t5lc"
 msgid "About {time} left"
@@ -8074,11 +8075,6 @@ msgctxt "iqfrWz"
 msgid "What you got wrong"
 msgstr "En qué te equivocaste"
 
-#: src/mistakes/mistakes-row.tsx
-msgctxt "DWCSOn"
-msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
-msgstr "{count, plural, =0 {# listos para practicar} one {# listo para practicar} other {# listos para practicar}}"
-
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
 #: src/mistakes/mistakes-tally.tsx
 msgctxt "xTxSxo"
@@ -10002,9 +9998,9 @@ msgid "Questions for later"
 msgstr "Preguntas para después"
 
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "xTrrrJ"
-msgid "While I write your first lesson, you can play one that’s ready."
-msgstr "Mientras preparo tu primera lección, puedes hacer una que ya esté lista."
+msgctxt "HgA9pO"
+msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
+msgstr "Solo tu primera lección tarda un poco. Mientras estudias, prepararé las lecciones que siguen."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "L8oQfC"
@@ -12627,11 +12623,6 @@ msgstr "Práctica"
 msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "Lección"
-
-#: src/session/use-kind-name.ts
-msgctxt "stepKinds.8anod9"
-msgid "Mistakes"
-msgstr "Errores"
 
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.9MidH4"

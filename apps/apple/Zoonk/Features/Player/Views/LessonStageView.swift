@@ -283,7 +283,6 @@ struct LessonStageView: View {
           .transformEnvironment(\.windowWidth) { width in
             if isPanelBeside, let pages { width = pages.primary }
           }
-          .environment(recordInBar)
           // The hinge is the trailing page's safe area, so its content and the action bar stay
           // clear of the crease. One column keeps to the page before it, as `PaneSplit`'s does.
           .safeAreaPadding(.leading, spread?.gap ?? 0)
@@ -322,6 +321,7 @@ struct LessonStageView: View {
         .environment(\.lessonPageHeight, proxy.size.height)
         .environment(\.replyLine, reply)
         .environment(\.sentReplies, state.sentReplies(in: step))
+        .environment(recordInBar)
         .environment(store.promptAudio)
         .environment(work)
         .onChange(of: pages != nil, initial: true) { _, isSpread in
@@ -556,6 +556,10 @@ struct LessonActionBar: View {
     }
     .disabled(primary.isDisabled)
     .keyboardShortcut(.defaultAction)
+    // Main's Right Arrow turns only to the screen Continue goes to: it never checks an answer.
+    .shortcut(.next, isEnabled: primary.action == .continueLesson && !primary.isDisabled) {
+      store.continueLesson()
+    }
     .buttonStyle(.mainAction)
   }
 
