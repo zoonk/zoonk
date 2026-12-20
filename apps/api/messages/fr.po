@@ -605,7 +605,7 @@ msgctxt "PJivSX"
 msgid "Lesson"
 msgstr "Leçon"
 
-#. [noun] Questions the learner got wrong on earlier days, asked again at the start of a stage, named in a reminder.
+#. Questions the learner got wrong on earlier days, asked again at the start of a stage, named in a reminder.
 #: src/lib/reminders/reminder-copy.ts
 msgctxt "8anod9"
 msgid "Mistakes"

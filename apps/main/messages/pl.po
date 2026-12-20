@@ -6211,7 +6211,7 @@ msgstr "Jeśli źle odpowiesz na pytanie, wróci ono na początku kolejnego etap
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.lUo-TK"
 msgid "Today in a study plan, with mistakes from earlier days before the next lessons."
-msgstr "Dziś w planie nauki: błędy z poprzednich dni przed kolejnymi lekcjami."
+msgstr "Dziś w planie nauki: błędy z poprzednich dni przed kolejnymi lekcjami."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.xadx1w"
