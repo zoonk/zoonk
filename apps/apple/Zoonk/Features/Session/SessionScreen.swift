@@ -43,13 +43,13 @@ struct SessionScreen: View {
   }
 
   /// What the block teaches, while Up next stands on its own; a story's bar holds only its dots. A
-  /// dated mock isn't part of the block.
+  /// dated mock and the stage's mistakes aren't part of the block.
   private var title: String {
     guard router.playback.story == nil, router.playback.readback == nil,
       case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
       let next = view.next.open,
       let stop = next.startableStop(router.playback.shownStop?.stopKey) ?? next.next,
-      !next.isDated(stop)
+      !next.isOwn(stop)
     else { return "" }
 
     return next.block.title ?? ""
