@@ -20,6 +20,7 @@ import { type BetterAuthOptions } from "better-auth/types";
 import { deleteUserDependenciesBeforeAuthDelete } from "./account-deletion";
 import { authDatabase } from "./auth-database";
 import { getAuthSecret } from "./auth-secret";
+import { markAutomatedTestAccount } from "./automated-test-account";
 import {
   AUTH_ADVANCED_OPTIONS,
   AUTH_MEMBERSHIP_LIMIT,
@@ -146,6 +147,7 @@ export const signInDatabaseHooks = {
     create: {
       after: async (session, context) => {
         await baseAuthConfig.databaseHooks?.session?.create?.after?.(session, context);
+        await markAutomatedTestAccount({ context, userId: session.userId });
         await grantStoreReviewPlus({ context, userId: session.userId });
         await reportSignInAfterSessionCreate(session, context);
       },

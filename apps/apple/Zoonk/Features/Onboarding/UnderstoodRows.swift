@@ -716,25 +716,19 @@ enum UnderstoodRows {
       field: .targetDate, editValue: first.date, choiceDates: open.map(\.date))
   }
 
-  private static func unknownDateNote(named: Bool, isGuide: Bool) -> String {
-    if !named {
-      return String(
-        localized: LocalizedStringResource(
-          "Know the date? Set it here.",
-          table: "Onboarding",
-          comment:
-            "Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date."
-        ))
-    }
+  /// Only a public exam the learner names has a notice or a calendar; a class test on their notes
+  /// doesn't.
+  private static func unknownDateNote(named: Bool, isGuide: Bool) -> String? {
+    guard named else { return nil }
 
     return isGuide
       ? String(
         localized: LocalizedStringResource(
-          "The official date comes out on the exam’s official calendar. Know it already? Set it here.",
+          "The official date comes out on the exam’s official calendar.",
           table: "Onboarding", comment: "Under an exam date that isn't out yet"))
       : String(
         localized: LocalizedStringResource(
-          "The official date comes out in the exam’s notice. Know it already? Set it here.",
+          "The official date comes out in the exam’s notice.",
           table: "Onboarding", comment: "Under an exam date that isn't out yet, from its notice"))
   }
 

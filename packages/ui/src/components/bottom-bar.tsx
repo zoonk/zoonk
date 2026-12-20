@@ -29,7 +29,8 @@ export type { BottomBarTone } from "./bottom-bar-band";
 
 /**
  * The one home of a screen's main action, on a phone and a computer: pinned to the bottom of its
- * frame while the screen scrolls under it. Its buttons never move: what the last action couldn't do
+ * frame while the screen scrolls under it. Its hairline is drawn only while the screen goes on under
+ * it: a screen that ends above the bar leaves it on the page's own white. Its buttons never move: what the last action couldn't do
  * goes in `note`, which is drawn over the screen above the bar instead of pushing the bar taller,
  * and read to screen readers as it appears: pass its words (an error that must interrupt keeps
  * `role="alert"`).
@@ -68,7 +69,7 @@ function BottomBar({
 }) {
   return (
     <BottomBarFrame
-      className="bg-background border-border without-aside:has-[[data-enter]~*]:[--bottom-bar-corner:19.5rem] @container/bottom-bar sticky bottom-(--page-dock) z-20 -mx-(--page-gutter) mt-(--page-cover-over) -mb-(--page-bottom) grid grid-cols-1 border-t transition-colors outline-none [--bottom-bar-corner:13rem] has-[>[data-slot=bottom-bar-row]:empty]:hidden"
+      className="bg-background not-data-tone:scroll-hairline-bar without-aside:has-[[data-enter]~*]:[--bottom-bar-corner:19.5rem] @container/bottom-bar sticky bottom-(--page-dock) z-20 -mx-(--page-gutter) mt-(--page-cover-over) -mb-(--page-bottom) grid grid-cols-1 border-t transition-colors outline-none [--bottom-bar-corner:13rem] has-[>[data-slot=bottom-bar-row]:empty]:hidden"
       tone={tone}
       {...props}
     >
@@ -80,7 +81,7 @@ function BottomBar({
         data-slot="bottom-bar-note"
       >
         {note && (
-          <div className="bg-background border-border border-t">
+          <div className="bg-background scroll-hairline-bar border-t">
             {/* The bar's own room over its buttons, so the note sits as far from its line as the buttons sit from the note; over a verdict's band, the same room under it. */}
             <div
               className={cn(

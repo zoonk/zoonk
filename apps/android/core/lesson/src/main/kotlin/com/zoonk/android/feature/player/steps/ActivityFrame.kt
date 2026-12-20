@@ -180,6 +180,7 @@ internal fun ActivityView(
     val phase = if (result == null) ActivityPhase.Answering else ActivityPhase.Checked
     val practice = frame.practice
     val preview = state.bridge
+    val showsDebrief = result != null && (!state.notebook || !result.checked)
     val given = if (preview) null else (answer as? LessonAnswer.Activity)?.answer
     val solution = practice != null && given.isRevealed && result != null
     val activityAnswer = if (solution) result.expected.workedAnswer(content) ?: given else given
@@ -227,6 +228,7 @@ internal fun ActivityView(
                 if (!locked) actions.runPrimary()
             },
             preview = preview,
+            showsDebrief = showsDebrief,
             stepId = step.id,
             navigator = navigator,
             codeLanguage = content.codeLanguage,
@@ -271,7 +273,7 @@ internal fun ActivityView(
                 }
                 QuestionText(title)
             }
-            if (practice != null && (preview || (state.notebook && result == null))) {
+            if (practice != null && (preview || (state.notebook && !showsDebrief))) {
                 RichText(practice.bridge.text, style = MaterialTheme.typography.bodyLarge)
             }
             if (!preview || frame.template == "labeledDiagram") StepPicture(step, PictureFrame.Question)
@@ -292,7 +294,7 @@ internal fun ActivityView(
             if (!preview && practice != null) {
                 if (result == null) {
                     if (state.practiceNote(actions) == null) PracticeButton(state, actions)
-                } else {
+                } else if (showsDebrief) {
                     val why =
                         when (val test = frame.check) {
                             is ChoiceCheckValue -> {

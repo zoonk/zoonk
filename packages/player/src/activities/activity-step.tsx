@@ -171,10 +171,6 @@ function canvasKey(content: ActivityStepProps["content"], answer: ActivityStepPr
     : "task";
 }
 
-function activityBadge(content: ActivityStepProps["content"]) {
-  return content.practice ? null : activityRenderers[content.template].badge(content);
-}
-
 function ActivityTitle({
   title,
   id,
@@ -192,19 +188,20 @@ export function ActivityStep({
   content,
   title = content.prompt,
   isCorrect,
-  isLocked = false,
+  isLocked,
   onAnswerChange,
   phase,
   picture,
   readings,
   restored,
-}: ActivityStepProps & { restored?: boolean }) {
+  showsDebrief,
+}: ActivityStepProps & { restored?: boolean; showsDebrief?: boolean }) {
   const labelId = useId();
   const { arrives } = useAnswerFeel();
-  const { answersOnCanvas, loadExplain } = activityRenderers[content.template];
+  const { answersOnCanvas, badge, loadExplain } = activityRenderers[content.template];
   const places = getActivityRoundedAnswer(content)?.places ?? null;
   const expected = phase === "checked" ? getActivityExpected(content) : null;
-  const badgeKind = activityBadge(content);
+  const badgeKind = content.practice ? null : badge(content);
 
   useEffect(() => {
     if (phase === "checked") {
@@ -268,7 +265,7 @@ export function ActivityStep({
       <CanvasBoundary restored={restored}>
         <ActivityBoard
           arrives={arrives && phase === "checked"}
-          isLocked={isLocked}
+          isLocked={Boolean(isLocked)}
           setCanvasAsks={setCanvasAsks}
           setCanvasHasKeys={setCanvasHasKeys}
         >
@@ -276,6 +273,7 @@ export function ActivityStep({
             key={canvasKey(content, answer)}
             answer={canvasAnswer}
             readings={readings}
+            showsDebrief={showsDebrief}
             content={content}
             expected={expected}
             isCorrect={isCorrect}

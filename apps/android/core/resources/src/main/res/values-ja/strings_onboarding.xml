@@ -167,10 +167,10 @@
   "onboarding_material_unreadable_some": "479bff2d948e6de8b9c8674703e4185dfd49295f885d979e6d8ac9a9fda57555",
   "onboarding_material_unreadable_state": "dfca12d3780f7a8901768ea7ec3eebe3d9f40407aaed0cc5da77d07f1892600e",
   "onboarding_more": "4052fc891f07e28d23cab4d753e7bf042a662f9972cbb8435fd6994434fcb4fc",
-  "onboarding_musicianship_card": "9c553b08e152e22563099866bd188f24b159efd530c6c59266deefa2368468f1",
   "onboarding_musicianship_subject": "d7f825f4a3a6415cf91d132ddc096d0885eba003012028dc6cc8c2e634e24ff6",
   "onboarding_musicianship_title": "0adde0dca5691a8b2103605f760cb3eb62e40d65751d823d6dc4045951874988",
   "onboarding_my_notes": "39cf9540acc66a031e0ae878b5d9360691a3330cbc61b5f9e4c93ef91f491976",
+  "onboarding_new_goal_slot": "85f4a6a162dae277025ad286aa0b29285732eee90597c0b956ffa309fd2b1ee8",
   "onboarding_open_text": "a76f6e1fc04d84ac7017a2889f0eb72a1a2aee063f0eae38f25575bf9a791dd8",
   "onboarding_over_bound_characters": "0ee7f6c6acf7218811f9e4f925110d9767ed44a4ea86d26d6de2cd0dcffb686e",
   "onboarding_over_bound_pages": "d480b5262fa107d6586b8738cdc15bfbad4e3075331013f44facc8fb98ef560d",
@@ -238,13 +238,11 @@
   "onboarding_reveal_stages": "ce99c8f72409ff831ea09955ef3a0a8abc6595f38f0ed06bad581ac74af7d7ab",
   "onboarding_reveal_start": "e7e8a7f949028c503ea130409e0685677090dc19b60c0ae24d64ad7b960be178",
   "onboarding_reveal_start_here": "911a7b4adf000fa9811d712f80a203406cc72986cefebc145061de99144204f8",
-  "onboarding_rewrite_hint": "468087cc26b772c427823d004976191bc3f10163a6a295c6ac4dd6f75c571400",
   "onboarding_row_course": "135b540e447cda859635c346cfa24b80bed4e8d731a416026b9be82aa434df91",
   "onboarding_row_cutoff_score": "1d26993f7b972715c865094ed59bb57707ade2e22d282a9a4b008cbae668897e",
-  "onboarding_row_date_not_out_guide": "52abcdd016e6005173e52e83660f4316115304d5bf632acd8dadbd9be78bbee1",
-  "onboarding_row_date_not_out_notice": "da76cd343064215025262a863764119621a8a58dc5daa8aeb3bc743f574bd36f",
+  "onboarding_row_date_not_out_guide": "71d41d5689ed407d99b95d38d13542fcb5d64b661ac71a1e9c9c8c1a75762a6a",
+  "onboarding_row_date_not_out_notice": "e021f929a59dfed18e3dc369db0ca4fcf863473cd3e5f7a8367cb014cf21466e",
   "onboarding_row_date_to_be_confirmed": "3e60ae843344f5e1676627467fcbc0062ca1544a70d8d76a4a65275994785c66",
-  "onboarding_row_date_unknown": "c11ded114a055e90c4d03cd67494ef153001231ec548faba953553d4cc348047",
   "onboarding_row_dates_estimated": "f2bf6e4d3f9331f02de22de92c4b31f45e6df4b1630491d2809427ea96ee0d7b",
   "onboarding_row_days_left": "b87aeb029fe360291ec22aa389c28a2ce3bde7e96aecb511080b1ecca6e35de3",
   "onboarding_row_exam_date": "f540c7531475952c39f47921a36173e2ef0e18b9b7ef1de76b1a5c5df32f35e0",
@@ -354,6 +352,8 @@
     <string name="onboarding_go_to_plan">学習計画を見る</string>
     <!-- The new-goal page for a learner already studying as many goals at once as they can. -->
     <string name="onboarding_goals_at_once_title">同時に取り組める目標の上限に達しました</string>
+    <!-- Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot. -->
+    <string name="onboarding_new_goal_slot">新しい目標</string>
     <string name="onboarding_goals_at_once_line">学習計画で目標を1つ一時停止するか、サブスクリプションに登録して同時に取り組める目標を増やしてください。</string>
     <string name="onboarding_create_account">無料アカウントを作成する</string>
     <string name="onboarding_guest_gate_title">無料アカウントを作成して、別の目標を始める</string>
@@ -372,7 +372,6 @@
     <string name="onboarding_looks_right">この内容で進む</string>
     <string name="onboarding_fix_something">内容を修正する</string>
     <string name="onboarding_what_you_wrote">入力した内容</string>
-    <string name="onboarding_rewrite_hint">もう一度読み取ります。一部だけ直す場合は、下の各項目にある鉛筆アイコンを使ってください。</string>
     <string name="onboarding_read_again">もう一度読み取る</string>
     <string name="onboarding_cancel">キャンセル</string>
     <string name="onboarding_save">保存</string>
@@ -431,12 +430,10 @@
     <string name="onboarding_row_to_be_confirmed">未確定</string>
     <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s年（未確定）</string>
+    <string name="onboarding_row_date_not_out_notice">正式な試験日は、試験の要項で発表されます。</string>
+    <string name="onboarding_row_date_not_out_guide">正式な日程は、試験の公式日程表で発表されます。</string>
     <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s（未確定）</string>
-    <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
-    <string name="onboarding_row_date_unknown">日付がわかりますか？ここで設定できます。</string>
-    <string name="onboarding_row_date_not_out_notice">正式な試験日は要項で発表されます。すでにご存じですか？ここで設定できます。</string>
-    <string name="onboarding_row_date_not_out_guide">正式な日程は試験の公式日程表で発表されます。すでにわかっている場合は、ここで設定できます。</string>
     <string name="onboarding_row_dates_estimated">例年の日程をもとにしています。正式な日程が発表されたらお知らせします。</string>
     <string name="onboarding_row_pick_date">受験日を選ぶ</string>
     <string name="onboarding_row_several_sittings">この試験は年に数回実施されます。受験する回を選ぶまでは、最初の回に合わせて学習計画を組みます。</string>
@@ -452,7 +449,6 @@
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">まだ%1$sは教えられません</string>
     <string name="onboarding_instrument_description">今日から、音符の読み方やリズム、音感を鍛える練習など、音楽の基礎を学べます。</string>
-    <string name="onboarding_musicianship_card">%1$sに役立つ音楽の基礎を学びます。和音を聴き分けたり、短いメロディーの楽譜を読んだり、リズムをとったりします。マイクは不要です。</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">始める</string>
     <string name="onboarding_join_waitlist">待機リストに登録</string>

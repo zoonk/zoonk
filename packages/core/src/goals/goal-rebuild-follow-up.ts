@@ -25,6 +25,10 @@ function includesOtherChanges(input: unknown): boolean {
   return !getAudienceRebuildTarget(input) || (isJsonObject(input) && input.otherChanges === true);
 }
 
+export function isRepairRebuild(input: unknown): boolean {
+  return isJsonObject(input) && input.repair === true;
+}
+
 export function goalRebuildGraphWasSaved(input: unknown): boolean {
   return isJsonObject(input) && input.graphSaved === true;
 }
@@ -67,6 +71,7 @@ export async function readGoalRebuildRequest({
     audience: getAudienceRebuildTarget(owed.input),
     failed: owed.failedAt !== null,
     otherChanges: includesOtherChanges(owed.input),
+    repair: isRepairRebuild(owed.input),
   };
 }
 
@@ -75,11 +80,13 @@ async function oweRebuild({
   otherChanges,
   db,
   goal,
+  repair = false,
 }: {
   audience?: GoalAudienceChoice;
   otherChanges: boolean;
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
+  repair?: boolean;
 }): Promise<void> {
   await oweFollowUps({
     db,
@@ -88,6 +95,7 @@ async function oweRebuild({
         input: {
           ...(audience && { audience, ...(otherChanges && { otherChanges: true as const }) }),
           goalId: goal.id,
+          ...(repair && { repair: true as const }),
         },
         kind: "rebuildGoalCurriculum",
       },
@@ -99,12 +107,21 @@ async function oweRebuild({
 export async function oweGoalCurriculumRebuild({
   db,
   goal,
+  repair,
 }: {
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
+  repair?: boolean;
 }): Promise<void> {
   const pending = await readGoalRebuildRequest({ db, goal });
-  await oweRebuild({ audience: pending?.audience, db, goal, otherChanges: true });
+
+  await oweRebuild({
+    audience: pending?.audience,
+    db,
+    goal,
+    otherChanges: true,
+    repair: repair || pending?.repair,
+  });
 }
 
 /** Runs under the learner lock. Clearing the audience keeps rebuilds owed for other changes. */
@@ -124,7 +141,13 @@ export async function setGoalRebuildAudience({
   }
 
   if (audience || pending?.otherChanges) {
-    await oweRebuild({ audience, db, goal, otherChanges: pending?.otherChanges ?? false });
+    await oweRebuild({
+      audience,
+      db,
+      goal,
+      otherChanges: pending?.otherChanges ?? false,
+      repair: pending?.repair,
+    });
   } else {
     await db.followUp.delete({ where: goalRebuildKey(goal) });
   }
@@ -153,6 +176,7 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
         db: tx,
         goal,
         otherChanges: includesOtherChanges(owed.input),
+        repair: isRepairRebuild(owed.input),
       });
 
       const retried = await tx.followUp.findUniqueOrThrow({ where });

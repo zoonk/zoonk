@@ -24,7 +24,8 @@ type Reading = { tone: MapTone | undefined; label: string };
 
 const MAX_TONES = 5;
 
-function useLegend({ legend = [], unit }: Target) {
+function useLegend(target: Target | undefined) {
+  const { legend = [], unit } = target ?? {};
   const format = useFormatNumber();
   const numeric = legend[0]?.value !== undefined;
 
@@ -102,7 +103,9 @@ function RegionPicker({
   regions,
   count,
   change,
+  disabled,
 }: {
+  disabled: boolean;
   picked: string[];
   regions: Region[];
   count: number;
@@ -127,7 +130,7 @@ function RegionPicker({
             key={index}
             aria-label={label}
             className="w-full"
-            disabled={index > picked.length}
+            disabled={disabled || index > picked.length}
             value={id}
             wrappingValue={regions.find((item) => item.id === id)?.name ?? label}
             onChange={(event) =>
@@ -151,19 +154,9 @@ function RegionPicker({
   );
 }
 
-export function RegionPractice({
-  answer,
-  content,
-  drawing,
-  labelId,
-  onAnswerChange,
-  phase,
-  preview,
-  target,
-}: Props & { drawing: BaseMapDrawing | null; target: Target }) {
+function useRegions({ baseMapId }: Props["content"]["fields"]) {
   const locale = useAppLocale();
   const label = useBaseMapLabels();
-  const { baseMapId } = content.fields;
   const display = new Intl.DisplayNames([locale], { type: "region" });
   const collator = new Intl.Collator(locale);
 
@@ -172,6 +165,38 @@ export function RegionPractice({
     .toSorted((a, b) => collator.compare(a.name, b.name));
 
   const names = new Map(regions.map((region) => [region.id, region.name]));
+  return { names, regions };
+}
+
+export function RegionExplain({ content, answer }: Pick<Props, "answer" | "content">) {
+  const { names } = useRegions(content.fields);
+  const { baseMapId, target } = content.fields;
+  const legend = useLegend(target);
+
+  if (!target) {
+    return null;
+  }
+
+  const {
+    readings: { picked, correct },
+  } = readRegions({ answer, baseMapId, target });
+
+  return <RegionResult names={names} picked={picked} correct={correct} legend={legend} />;
+}
+
+export function RegionPractice({
+  answer,
+  content,
+  drawing,
+  labelId,
+  onAnswerChange,
+  phase,
+  preview,
+  showsDebrief,
+  target,
+}: Props & { drawing: BaseMapDrawing | null; target: Target }) {
+  const { names, regions } = useRegions(content.fields);
+  const { baseMapId } = content.fields;
   const checked = phase === "checked";
   const editable = !preview && phase === "answering";
 
@@ -229,14 +254,14 @@ export function RegionPractice({
   return (
     <ActivityCanvas
       labelId={labelId}
-      data-bar-anchor={checked ? "" : undefined}
+      data-bar-anchor={showsDebrief ? "" : undefined}
       className="@container gap-4 bg-transparent p-0"
     >
       {drawing && (
         <MapSurface
           className={cn(
             "w-full",
-            checked && (legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72"),
+            !preview && (showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72"),
           )}
           crop={{ height: drawing.height, width: drawing.width, x: 0, y: 0 }}
           tap={editable ? tap : undefined}
@@ -268,10 +293,18 @@ export function RegionPractice({
           </MapShapes>
         </MapSurface>
       )}
-      {editable && (
-        <RegionPicker count={target.count} picked={picked} regions={regions} change={change} />
+      {!preview && !showsDebrief && (
+        <RegionPicker
+          disabled={!editable}
+          count={target.count}
+          picked={picked}
+          regions={regions}
+          change={change}
+        />
       )}
-      {checked && <RegionResult names={names} picked={picked} correct={correct} legend={legend} />}
+      {showsDebrief && (
+        <RegionResult names={names} picked={picked} correct={correct} legend={legend} />
+      )}
     </ActivityCanvas>
   );
 }

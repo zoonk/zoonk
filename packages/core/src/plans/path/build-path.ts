@@ -186,6 +186,15 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
       .map((choice) => [choice.chapterId, new Set(choice.lessonIds)]),
   );
 
+  const isStarted = (item: PathItem) =>
+    item.id !== null && Boolean(input.startedItemIds?.has(item.id));
+
+  // The lesson written for the learner leads until they skip it.
+  const leads = !saved.some(
+    (item) => item.lessonId === input.startLessonId && item.status === "skipped",
+  );
+
+  const startLessonId = leads ? input.startLessonId : null;
   const additions = saved.filter((item) => item.lessonId && included.has(item.lessonId));
   const chosenKeys = new Set(additions.map((item) => item.key));
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);
@@ -193,14 +202,15 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
 
   const { ordered, prerequisites, rounds, units } = buildTeachingQueue({
     examPriority: isExam,
-    input: { ...selected, lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)) },
+    input: {
+      ...selected,
+      lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)),
+      startLessonId,
+    },
     preserveCourseOrder: !isExam,
   });
 
   const planned = new Set(input.graph.skills.map((skill) => skill.skillId));
-
-  const isStarted = (item: PathItem) =>
-    item.id !== null && Boolean(input.startedItemIds?.has(item.id));
 
   // A lesson under way stays until it's over, and a skipped one stays where it was for Add back
   // while the plan still covers its topic.
@@ -219,12 +229,12 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
 
   const unique = withoutRepeatedTitles({
     kept: input.items.filter((item) => finishedIds.has(item.id)),
-    units,
+    units: putOpeningFirst({ lessonId: startLessonId, units }),
   });
 
   const subjects = subjectsBySkill(input.graph);
 
-  const teach = putOpeningFirst({ lessonId: input.startLessonId, units: unique }).filter(
+  const teach = unique.filter(
     (unit) =>
       !chosenKeys.has(unit.key) &&
       !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
@@ -249,12 +259,11 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
     taught: taught.map((item) => toLesson(item)),
   });
 
-  const opening = teach[0];
+  const [lead] = teach;
 
   return {
     lessons: addChosenLessons({ additions, lessons: path }),
-    openingKey:
-      input.startLessonId && opening?.lessonId === input.startLessonId ? opening.key : null,
+    openingKey: startLessonId && lead?.lessonId === startLessonId ? lead.key : null,
     order: getChapterOrder({ goal: input.goal, graph: input.graph, skills: ordered }),
     prerequisites,
     roundOf,

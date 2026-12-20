@@ -15,6 +15,7 @@ import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goa
 import { getNewTargetLanguage, resolveNewGoalExamName } from "../goal-exam-name";
 import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { oweGoalPreparation } from "../goal-preparation";
+import { findAutomatedTestPlanId } from "./automated-test-plan";
 import { type CardPlace, findCardGoal } from "./card-goal";
 import { getCourseGoalIds } from "./find-course-goal";
 import { getCountryDetails, resolveNewGoalCountry } from "./goal-content-country";
@@ -261,12 +262,21 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
 
       const sourceIds = found.sourceIds ?? sentSourceIds;
 
+      const sourcePlanId =
+        record.sourcePlanId ??
+        (await findAutomatedTestPlanId(transaction, {
+          draft: found.draft,
+          hasMaterial: sourceIds.length > 0,
+          startsCourse: record.courseStart !== undefined,
+        }));
+
       await insertGoalWithPlan(transaction, {
         ...record,
         card: found.card,
         draft: found.draft,
         hasMaterial: sourceIds.length > 0,
         planShown: record.sourcePlanId !== undefined,
+        sourcePlanId,
       });
 
       await linkMaterial(transaction, { goalId: id, sourceIds, userId });

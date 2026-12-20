@@ -1692,7 +1692,10 @@
     height: auto;
   }
 
-  /* A screen narrower than the column, such as the buddy's card, keeps its own width. */
+  @media (width < 36rem) {
+    max-width: var(--st-plate-phone, none);
+  }
+
   @media (36rem <= width < 64rem) {
     max-width: var(--st-plate-tablet, none);
   }

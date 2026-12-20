@@ -6,6 +6,7 @@ import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page"
 import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { Link, redirect } from "@/i18n/navigation";
+import { getHeldGoals } from "@/lib/goals/held-goals";
 import { readLearnerSummary } from "@/lib/learner/read-learner-summary";
 import { getPlanLinkStartHref } from "@/lib/public/public-hrefs";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
@@ -34,6 +35,15 @@ type Props = PageProps<"/[lang]/plan-link/[planId]">;
 
 const READOUT_CLASS =
   "text-muted-foreground text-compact font-medium [&_strong]:text-foreground [&_strong]:me-1";
+
+/** The learn screens' words and routes, which a start's actions and the goal slots read. */
+function LearnScope({ children }: { children: React.ReactNode }) {
+  return (
+    <ClientMessagesProvider scope="learn">
+      <MainLearnProvider>{children}</MainLearnProvider>
+    </ClientMessagesProvider>
+  );
+}
 
 function strongLessons(chunks: React.ReactNode) {
   return <strong className="text-readout sm:text-readout-public">{chunks}</strong>;
@@ -73,12 +83,7 @@ async function loadHeldGoals(signedIn: boolean) {
 
   const summary = await readLearnerSummary();
 
-  const goals = (summary?.goals ?? []).flatMap(
-    ({ displayName, id, kind, languageFlag, status, targetLanguage, targetRegion }) =>
-      status === "active" && kind !== "explain"
-        ? [{ displayName, id, languageFlag, targetLanguage, targetRegion }]
-        : [],
-  );
+  const goals = getHeldGoals(summary?.goals ?? []);
 
   return { goalRoom: getGoalRoom({ active: goals.length, limit: limit.limit }), goals };
 }
@@ -157,23 +162,21 @@ async function PlanLinkBody({ params }: Props) {
           )}
 
           {heldGoals && (
-            <ClientMessagesProvider scope="learn">
-              <MainLearnProvider>
-                <SharedPlanAtLimit
-                  goalRoom={heldGoals.goalRoom}
-                  goals={heldGoals.goals}
-                  planId={planId}
-                  title={title}
-                />
-              </MainLearnProvider>
-            </ClientMessagesProvider>
+            <LearnScope>
+              <SharedPlanAtLimit
+                goalRoom={heldGoals.goalRoom}
+                goals={heldGoals.goals}
+                planId={planId}
+                title={title}
+              />
+            </LearnScope>
           )}
 
           {startsHere && !heldGoals && (
             <div className="mt-7 flex max-w-sm flex-col gap-3 sm:mt-9">
-              <ClientMessagesProvider scope="learn">
+              <LearnScope>
                 <StartPlanForm action={startPlanAction.bind(null, planId)} note={makeItYours} />
-              </ClientMessagesProvider>
+              </LearnScope>
             </div>
           )}
 

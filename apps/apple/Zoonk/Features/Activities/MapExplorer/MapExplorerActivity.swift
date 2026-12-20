@@ -13,6 +13,12 @@ extension ActivityRenderer {
       }
       return fields.hasPlaces
     },
+    explain: { (checked: ActivityChecked, fields: MapExplorerFields) in
+      guard let target = fields.target else { return nil }
+      return AnyView(
+        RegionResult(
+          baseMapId: fields.baseMapId, target: target, picked: checked.answer?.ids ?? []))
+    },
     canvas: { context, fields in
       if let target = fields.target {
         RegionPractice(context: context, baseMapId: fields.baseMapId, target: target)

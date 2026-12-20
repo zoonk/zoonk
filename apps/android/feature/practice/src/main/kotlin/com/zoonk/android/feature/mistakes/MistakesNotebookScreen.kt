@@ -93,6 +93,7 @@ import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
 import com.zoonk.android.ui.scaffold.pagePadding
@@ -444,6 +445,7 @@ private fun NarrowNotebook(
     open: Set<String>,
     listState: LazyListState,
 ) {
+    TrackBarEdge(listState)
     LazyColumn(Modifier.fillMaxSize(), listState, pagePadding()) {
         notebookHead(page, actions, lead)
         notebookBody(page, actions) {
@@ -474,6 +476,9 @@ private fun WideNotebook(
     listState: LazyListState,
 ) {
     val padding = pagePadding()
+    val entriesState = rememberLazyListState()
+    TrackBarEdge(listState)
+    TrackBarEdge(entriesState)
 
     Row(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -503,7 +508,7 @@ private fun WideNotebook(
         VerticalDivider()
         page.groups.firstOrNull { it.groupKey() == selectedKey }?.let { group ->
             val name = group.skillName()
-            LazyColumn(Modifier.weight(1f).fillMaxSize().semantics { paneTitle = name }, contentPadding = padding) {
+            LazyColumn(Modifier.weight(1f).fillMaxSize().semantics { paneTitle = name }, entriesState, padding) {
                 item { Box(Modifier.widthIn(max = ENTRIES_WIDTH)) { Entries(group, page, actions) } }
             }
         }

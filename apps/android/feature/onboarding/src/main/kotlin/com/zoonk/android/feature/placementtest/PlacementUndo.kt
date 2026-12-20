@@ -15,7 +15,7 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -37,7 +37,7 @@ internal fun PlacementUndoButton(
     enabled: Boolean,
 ) {
     if (undo == null || undo.restoredLessons != null) return
-    OutlinedButton(
+    QuietAction(
         busy = undo.saving,
         enabled = enabled && !undo.saving,
         onClick = undo::undo,

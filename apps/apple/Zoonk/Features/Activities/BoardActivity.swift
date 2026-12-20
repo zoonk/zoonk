@@ -6,11 +6,24 @@ extension ActivityRenderer {
     advanceTitle: LocalizedStringResource(
       "Advance one day", table: "Activities",
       comment: "Move the work on the board forward by one day"),
+    count: { content, answer in
+      guard case .place(let board) = try? content.fields(as: BoardFields.self),
+        let pairs = answer.pairs, board.cards.count > 1
+      else { return nil }
+      let right = board.cards.enumerated().filter { index, card in
+        card.accepts.contains { $0.rawValue == pairs[String(index)] }
+      }.count
+      return right < board.cards.count ? (right, board.cards.count) : nil
+    },
     resultTitle: { (fields: BoardFields, _) in
       guard case .run(let fields) = fields else { return nil }
       return String(
         localized: "Finished in \(fields.days) days", table: "Activities",
         comment: "Heading above the orders finished after this many days")
+    },
+    explain: { (checked: ActivityChecked, fields: BoardFields) in
+      guard case .place(let board) = fields, !checked.isCorrect else { return nil }
+      return AnyView(PlacementCorrections(fields: board, pairs: checked.answer?.pairs ?? [:]))
     },
     canvas: { context, fields in
       switch fields {
@@ -290,16 +303,6 @@ private struct PlacementBoard: View {
     return { stage in move(stage) }
   }
 
-  @ViewBuilder private func correction(_ index: Int) -> some View {
-    let item = fields.cards[index]
-    if !item.accepts.contains(where: { $0.rawValue == pairs[String(index)] }) {
-      Divider()
-      let target = item.accepts.map { fields.columns[$0] }.joined(separator: " / ")
-      let title = Text(verbatim: "\(item.label) → \(target)").bold()
-      Text("\(title) \(item.reason)")
-    }
-  }
-
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       BoardColumns(
@@ -315,9 +318,30 @@ private struct PlacementBoard: View {
           if pairs[String(index)] == nil { card(index) }
         }
       }
-      if checked {
-        ForEach(fields.cards.indices, id: \.self) { index in correction(index) }
+      if context.showsDebrief {
+        PlacementCorrections(fields: fields, pairs: pairs)
       }
     }.typeStyle(.body.monospacedDigit())
+  }
+}
+
+private struct PlacementCorrections: View {
+  let fields: BoardFields.Placement
+  let pairs: [String: String]
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      ForEach(fields.cards.indices, id: \.self) { index in correction(index) }
+    }.typeStyle(.body)
+  }
+
+  @ViewBuilder private func correction(_ index: Int) -> some View {
+    let item = fields.cards[index]
+    if !item.accepts.contains(where: { $0.rawValue == pairs[String(index)] }) {
+      Divider()
+      let target = item.accepts.map { fields.columns[$0] }.joined(separator: " / ")
+      let title = Text(verbatim: "\(item.label) → \(target)").bold()
+      Text("\(title) \(item.reason)")
+    }
   }
 }

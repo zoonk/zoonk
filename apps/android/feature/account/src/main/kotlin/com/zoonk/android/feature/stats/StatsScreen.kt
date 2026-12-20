@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
@@ -57,6 +58,7 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.holdsChartTooltips
 import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pagePadding
@@ -147,9 +149,13 @@ private fun StatsPageArea(
     val scope = rememberCoroutineScope()
     val refresh: () -> Unit = { shown.forEach { scope.launch { it.refresh() } } }
 
+    val list = rememberLazyListState()
+    TrackBarEdge(list)
+
     PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = refresh, modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
+                state = list,
                 modifier = Modifier.widthIn(max = PAGE_WIDTH).fillMaxSize(),
                 contentPadding = pagePadding(),
                 verticalArrangement = Arrangement.spacedBy(PAGE_GAP),

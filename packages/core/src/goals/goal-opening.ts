@@ -7,7 +7,7 @@ import { isInRequestScope } from "../library/identity/_utils/exact-match-scope";
 import { getDefaultLessonMinutes } from "../library/lessons/lesson-minutes";
 import { findChapterStart } from "./_utils/chapter-start";
 import { isOpeningStarted } from "./_utils/ready-opening";
-import { findOpening } from "./find-opening";
+import { findOpening, hasLanguageBand } from "./find-opening";
 
 type OpeningLesson = { id: string; minutes: number; title: string };
 
@@ -306,15 +306,27 @@ export async function saveGoalOpening({
   return settled.saved;
 }
 
-/** Internal workflow bridge: `goalId` must come from the goal's own run. */
-export async function findGoalOpening(goalId: string): Promise<OpeningStart | null> {
-  const goal = await prisma.goal.findUnique({
+function readOpeningGoal(goalId: string) {
+  return prisma.goal.findUnique({
     include: { goalSources: { select: { sourceId: true }, take: 1, where: { origin: "upload" } } },
     where: { id: goalId },
   });
+}
 
+/** Internal workflow bridge: `goalId` must come from the goal's own run. */
+export async function findGoalOpening(goalId: string): Promise<OpeningStart | null> {
+  const goal = await readOpeningGoal(goalId);
   const found = goal && (await findOpening({ ...goal, hasMaterial: goal.goalSources.length > 0 }));
   return found && { lessonId: found.lesson.id, opening: found.skill };
+}
+
+/** Internal workflow bridge: `goalId` must come from the goal's own run. */
+export async function hasGoalLanguageBand(goalId: string): Promise<boolean> {
+  const goal = await readOpeningGoal(goalId);
+
+  return Boolean(
+    goal && (await hasLanguageBand({ ...goal, hasMaterial: goal.goalSources.length > 0 })),
+  );
 }
 
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */

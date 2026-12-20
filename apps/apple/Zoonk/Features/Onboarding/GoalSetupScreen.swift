@@ -422,7 +422,6 @@ private struct GoalSteps: View {
     }
     .disabled(flow.leavingFrom != nil || startingOver.isRunning)
     .environment(flow)
-    .environment(\.barStacksSecondary, true)
     .environment(\.stepHeaderShowsSubject, false)
     .environment(\.onboardingAside, .planSoFar(planFacts))
     .environment(

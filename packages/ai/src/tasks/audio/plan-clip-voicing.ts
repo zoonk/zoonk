@@ -4,7 +4,7 @@ import { getBaseLanguage, hasLatinLetter, isWrittenInLatin } from "@zoonk/utils/
 import { logWarning } from "@zoonk/utils/logger";
 import { segmentWords } from "@zoonk/utils/string";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
-import { getIpaSimilarity } from "../language/_utils/ipa-similarity";
+import { getIpaDistance } from "../language/_utils/ipa-similarity";
 import { type WordIpa, writeWordIpa } from "../language/word-ipa";
 import { isOpenPhrase } from "./hear-clip-ending";
 import { type WordReading } from "./language-audio-prompt";
@@ -67,10 +67,19 @@ function getSpeechModels({
 }
 
 /**
+ * Readings at most one sound apart, like German "Kino" /ˈkiːno/ and English /ˈkiːnoʊ/, differ like
+ * an accent, and an accent beats silence. Listens can't be trusted there: on 20 Dec 2026 every
+ * model tried (Gemini 3.5 Flash Lite, Gemini 3.8 Flash, MiMo V2.6 Flash and Pro) heard a German
+ * "Kino" clip as English in 2 or 3 of 3 runs, and production's listens left "Kino" silent.
+ */
+const ACCENT_SOUNDS = 1;
+
+/**
  * Only a word alone gets read the English way: in a sentence the other words give the language
- * away. Null when English says the same sounds (Finnish "än"), since no clip could sound closer to
- * one reading than the other, and when the IPA couldn't be written: the word is still voiced, as
- * no audio is worse, so that failure is logged here instead of retried.
+ * away. Null when English says the same sounds, or all but one (Finnish "än", German "Kino"), since
+ * no clip could be heard closer to one reading than the other, and when the IPA couldn't be
+ * written: the word is still voiced, as no audio is worse, so that failure is logged here instead
+ * of retried.
  */
 async function findLookAlike({
   analytics,
@@ -103,7 +112,7 @@ async function findLookAlike({
 
   const { englishIpa, ipa } = data.data;
 
-  if (!englishIpa || !ipa || getIpaSimilarity(ipa, englishIpa) === 1) {
+  if (!englishIpa || !ipa || getIpaDistance(ipa, englishIpa) <= ACCENT_SOUNDS) {
     return null;
   }
 

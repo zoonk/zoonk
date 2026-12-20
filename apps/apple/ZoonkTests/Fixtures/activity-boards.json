@@ -1403,6 +1403,57 @@
     }
   },
   {
+    "id": "activity-markText",
+    "missed": { "answer": { "ids": ["b", "c"], "kind": "selection" }, "kind": "activity" },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "The two places sound different even though the birds are the same.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "excerpt": "Here the birds whisper.\nThere the birds sing.",
+          "passages": [
+            {
+              "id": "a",
+              "target": { "reason": "The birds are quiet nearby.", "side": "Nearby" },
+              "text": "Here"
+            },
+            { "id": "b", "text": "whisper" },
+            {
+              "id": "c",
+              "target": { "reason": "Far away their voices carry.", "side": "Far away" },
+              "text": "There"
+            },
+            { "id": "d", "text": "sing" }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "The speaker compares two places. Find the words that tell you where each sound comes from.",
+            "title": "Listen to the birds."
+          },
+          "hints": [
+            { "text": "Tap a word to mark it. Tap again to undo." },
+            { "text": "Look for a word in each line that tells you where." }
+          ]
+        },
+        "prompt": "Mark the two words that point to places.",
+        "template": "markText"
+      },
+      "id": "preview-activity-markText",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
     "id": "activity-matchPairs",
     "missed": {
       "answer": { "kind": "assignment", "pairs": { "a": "b", "b": "c", "c": "a" } },
@@ -1725,6 +1776,67 @@
         "template": "rhythmTapper"
       },
       "id": "preview-activity-rhythmTapper",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-board-place",
+    "missed": {
+      "answer": { "kind": "assignment", "pairs": { "0": "done", "1": "waiting", "2": "active" } },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "Track printing from the first copy to the last.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "cards": [
+            {
+              "accepts": ["active"],
+              "label": "Posters",
+              "reason": "The last copy is still to come.",
+              "state": "Half printed."
+            },
+            {
+              "accepts": ["done"],
+              "label": "Badges",
+              "reason": "Every copy reached the customer.",
+              "state": "All delivered."
+            },
+            {
+              "accepts": ["waiting"],
+              "label": "Invitations",
+              "reason": "No copies yet.",
+              "state": "The design is approved. Printing starts tomorrow."
+            }
+          ],
+          "columns": { "active": "Doing", "done": "Done", "waiting": "To do" },
+          "mode": "place"
+        },
+        "practice": {
+          "bridge": {
+            "text": "Show the next shift where printing stands.",
+            "title": "Your print shop"
+          },
+          "hints": [
+            { "text": "Pick a card, then a column." },
+            { "text": "Has the first copy started?" }
+          ]
+        },
+        "prompt": "Place each order.",
+        "template": "board"
+      },
+      "id": "preview-activity-board-place",
       "image": null,
       "imagePending": false,
       "kind": "activity",

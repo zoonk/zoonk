@@ -20,6 +20,7 @@ type ActivityRendererSharedProps = {
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: ActivityPhase;
   preview?: boolean;
+  showsDebrief?: boolean;
 };
 
 /** Render only the canvas; ActivityStep owns the prompt, check, data note and feedback. */

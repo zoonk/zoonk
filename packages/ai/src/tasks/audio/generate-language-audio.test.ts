@@ -368,16 +368,21 @@ describe(generateLanguageAudio, () => {
     expect(writeWordIpaMock).toHaveBeenCalledExactlyOnceWith({ language: "sr", word: "džem" });
   });
 
-  it("voices a look-alike word English says with the same sounds like any other word", async () => {
-    writeWordIpaMock.mockResolvedValue(wordIpa({ englishIpa: "æn", ipa: "ˈæn" }));
-    generateSpeechWithProviderMock.mockRejectedValue(new Error("unavailable"));
+  it.each([
+    ["the same sounds", "fi", "än", { englishIpa: "æn", ipa: "ˈæn" }],
+    ["all but one sound", "de", "Kino", { englishIpa: "ˈkiːnoʊ", ipa: "ˈkiːno" }],
+  ])(
+    "voices a look-alike word English says with %s like any other word",
+    async (_, language, text, ipa) => {
+      writeWordIpaMock.mockResolvedValue(wordIpa(ipa));
 
-    await generateLanguageAudio({ language: "fi", text: "än" });
+      const result = await generateLanguageAudio({ language, text });
 
-    expect(firstRequest().instructions).not.toMatch(/\/[^/\n]+\//u);
-    expect(requestedModels()).toStrictEqual([FLASH, MAI_VOICE]);
-    expect(checkWordPronunciationMock).not.toHaveBeenCalled();
-  });
+      expect(result.error).toBeNull();
+      expect(firstRequest().instructions).not.toMatch(/\/[^/\n]+\//u);
+      expect(checkWordPronunciationMock).not.toHaveBeenCalled();
+    },
+  );
 
   it("still voices a word whose IPA couldn't be written", async () => {
     writeWordIpaMock.mockRejectedValue(new Error("IPA unavailable"));

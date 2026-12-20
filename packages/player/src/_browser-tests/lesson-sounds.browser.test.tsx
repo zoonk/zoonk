@@ -8,7 +8,7 @@ import { render } from "../_test-utils/render";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { wavClip } from "../_test-utils/speech-clips";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
-import { explanationStep, teachingStep } from "../preview/preview-steps";
+import { explanationStep, languageStep, teachingStep } from "../preview/preview-steps";
 
 const RIGHT_OPTION = "Where the electron is most likely to be found";
 const WRONG_OPTION = "The electron's exact path";
@@ -90,6 +90,27 @@ describe("lesson sounds", () => {
 
     expect(moments.heard()).toStrictEqual(["right"]);
     expect(moments.felt()).toHaveLength(2);
+  });
+
+  it("places words from the word bank without the pick's tick", async () => {
+    renderLessonPlayer({
+      lesson: buildLesson([languageStep("reading"), teachingStep("summary")], {
+        language: "pt",
+        targetLanguage: "en",
+      }),
+      soundsEnabled: true,
+    });
+
+    const bank = page.getByRole("group", { name: "Word bank" });
+
+    await bank.getByRole("button", { exact: true, name: "how" }).click();
+    await bank.getByRole("button", { exact: true, name: "much" }).click();
+
+    await expect
+      .element(page.getByRole("button", { name: "Position 2: much. Remove." }))
+      .toBeVisible();
+
+    expect(moments.felt()).toStrictEqual([]);
   });
 
   it("restores the saved choice when the server refuses a sound change", async () => {

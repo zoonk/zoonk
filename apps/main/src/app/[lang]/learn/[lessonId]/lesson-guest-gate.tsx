@@ -4,7 +4,8 @@ import { CurrentPageLoginLink } from "@/components/current-page-login-link";
 import { useRouter } from "@/i18n/navigation";
 import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
+import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { LogInIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -69,7 +70,7 @@ export function LessonGuestGate({
           <TaskActionBar>
             <TaskActions>
               <CurrentPageLoginLink
-                className={buttonVariants({ size: "xl", variant: "outline" })}
+                className={ONBOARDING_ACTION_LINK_CLASS.other}
                 icon={<LogInIcon aria-hidden="true" />}
               >
                 {t("Log in")}

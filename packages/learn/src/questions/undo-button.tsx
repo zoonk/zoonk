@@ -6,20 +6,26 @@ import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { ChangeSaveError } from "../_components/save-error";
+import { OnboardingSecondaryButton } from "../onboarding/onboarding-frame";
 
-/** A bar's second action. A failure takes the line above the row, so the buttons stay put. */
+/**
+ * A bar's second action. A failure takes the line above the row, so the buttons stay put. `quiet`
+ * is a bar's other action on the way into a goal, as a test's result there offers it.
+ */
 export function UndoButton({
   disabled,
   failed,
   label,
   onUndo,
   pending,
+  quiet = false,
 }: {
   disabled?: boolean;
   failed: boolean;
   label?: string;
   onUndo: () => void;
   pending: boolean;
+  quiet?: boolean;
 }) {
   const t = useExtracted();
 
@@ -27,17 +33,28 @@ export function UndoButton({
     <>
       {failed && <ChangeSaveError className="order-first basis-full lg:text-right" />}
       <form action={onUndo} className="contents">
-        <Button
-          busy={pending}
-          className="shrink-0"
-          icon={<Undo2Icon aria-hidden="true" />}
-          disabled={disabled}
-          type="submit"
-          size="xl"
-          variant="outline"
-        >
-          {label ?? t("Undo")}
-        </Button>
+        {quiet ? (
+          <OnboardingSecondaryButton
+            busy={pending}
+            disabled={disabled}
+            icon={<Undo2Icon aria-hidden="true" />}
+            type="submit"
+          >
+            {label ?? t("Undo")}
+          </OnboardingSecondaryButton>
+        ) : (
+          <Button
+            busy={pending}
+            className="shrink-0"
+            icon={<Undo2Icon aria-hidden="true" />}
+            disabled={disabled}
+            type="submit"
+            size="xl"
+            variant="outline"
+          >
+            {label ?? t("Undo")}
+          </Button>
+        )}
       </form>
     </>
   );
@@ -85,6 +102,7 @@ export function useResultUndo({ changeId, onUndo }: ResultUndo) {
           label={t("Undo")}
           onUndo={undo}
           pending={pending}
+          quiet
         />
       ),
     pending,

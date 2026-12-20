@@ -44,8 +44,20 @@ describe(trackLearnerEvents, () => {
     expect(trackServerEvent).toHaveBeenCalledWith({
       ...EVENT,
       distinctId: user.id,
+      person: { analyticsDisabled: false },
       shared: { goal_kind: "exam", is_guest: false, locale: "pt", plan_stage: 2, platform: "ios" },
     });
+  });
+
+  it("marks an account kept out of analytics on its person, since its device may send nothing", async () => {
+    const { user } = await setup();
+    await prisma.user.update({ data: { analyticsDisabled: true }, where: { id: user.id } });
+
+    await trackLearnerEvents({ events: [EVENT], platform: "android", userId: user.id });
+
+    expect(trackServerEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ person: { analyticsDisabled: true } }),
+    );
   });
 
   it("sends nothing once the learner turned usage data off", async () => {

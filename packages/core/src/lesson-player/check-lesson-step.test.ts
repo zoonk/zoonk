@@ -13,6 +13,7 @@ import {
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
+import { settleWithin } from "@zoonk/utils/timeout";
 import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
@@ -32,6 +33,12 @@ import { type LessonStepAnswer } from "./contract";
 import { getLessonVisit } from "./get-lesson-progress";
 import { startLibraryLesson } from "./start-library-lesson";
 import type * as SkillLevelRules from "../language/levels/skill-level-rules";
+import type * as Timeout from "@zoonk/utils/timeout";
+
+vi.mock("@zoonk/utils/timeout", async (importOriginal) => {
+  const actual = await importOriginal<typeof Timeout>();
+  return { ...actual, settleWithin: vi.fn(actual.settleWithin) };
+});
 
 vi.mock("../language/levels/skill-level-rules", async (importOriginal) => {
   const actual = await importOriginal<typeof SkillLevelRules>();
@@ -1568,6 +1575,28 @@ describe("short writing feedback", () => {
       ).resolves.toMatchObject({ run: { answers: [{ stepId }] } });
     },
   );
+
+  it("keeps the assist claimed when the feedback is still being written", async () => {
+    const setup = await setupRun({ guest: true, steps });
+    const userId = setup.user.id;
+    vi.mocked(settleWithin).mockResolvedValueOnce({ status: "timedOut" });
+
+    const response = await check({
+      answer: writtenMessage("Could I get the prices today?"),
+      attemptId: randomUUID(),
+      runId: setup.run.id,
+      stepId: stepOfKind(setup.steps, "activity").id,
+    });
+
+    expect(response).toMatchObject({
+      result: { checked: false, feedback: content.check.explanation, score: null },
+      status: "checked",
+    });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+    ).resolves.toBe(1);
+  });
 });
 
 function writtenMessage(message: string): LessonStepAnswer {

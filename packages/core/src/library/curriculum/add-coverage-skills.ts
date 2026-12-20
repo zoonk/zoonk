@@ -75,6 +75,18 @@ function findEarlierSubjectEnd({
   return ends.findLast((index) => index >= 0) ?? -1;
 }
 
+/** At the start, a reference's topic that builds on nothing would open the path ahead of what the learner came for. */
+function findCourseEnd({
+  course,
+  graph,
+}: {
+  course: string | undefined;
+  graph: PlannedSkillGraph;
+}): number {
+  const taught = graph.skills.findLastIndex((skill) => skill.course === course && !skill.outcome);
+  return taught === -1 ? graph.skills.findLastIndex((skill) => !skill.outcome) : taught;
+}
+
 function findAfter({
   graph,
   missing,
@@ -90,6 +102,10 @@ function findAfter({
 
   if (last) {
     return graph.skills.indexOf(last);
+  }
+
+  if (!outline) {
+    return findCourseEnd({ course: missing.course, graph });
   }
 
   const order = getTopicOrder({ outline, skill: missing });

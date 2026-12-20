@@ -105,11 +105,11 @@ export async function capturePlate({
     size.cut ?? MAX_HEIGHT,
   );
 
-  // A screen ends with its last line and the screen's margin, not its empty room under it.
-  const lastLine = Math.max(
-    ...lines.filter((line) => line.bottom <= natural).map((line) => line.bottom),
-  );
+  function lastLineBefore(limit: number) {
+    return Math.max(...lines.filter((line) => line.bottom <= limit).map((line) => line.bottom));
+  }
 
+  const lastLine = lastLineBefore(natural);
   const edge = Number.isFinite(lastLine) ? Math.min(natural, lastLine + PART_MARGIN) : natural;
 
   const throughEnd = throughBox && throughBox.y + throughBox.height + PART_MARGIN - box.y;
@@ -119,22 +119,21 @@ export async function capturePlate({
     : clearBelow({ edge, lines });
 
   // Where the cut ends the screen early, it ends on the last thing kept, never on a divider under it.
-  const kept = Math.max(
-    0,
-    ...lines.filter((line) => line.bottom <= cutAt).map((line) => line.bottom),
-  );
+  const kept = Math.max(0, lastLineBefore(cutAt));
 
   const end = contentHeight ?? box.height;
   const height = cutAt < end - PART_MARGIN ? clearMarks({ edge: cutAt, kept, marks }) : cutAt;
 
-  const clip = partBox
-    ? {
-        height: partBox.height + 2 * PART_MARGIN,
-        width: box.width,
-        x: box.x,
-        y: partBox.y - PART_MARGIN,
-      }
-    : { height, width: box.width, x: box.x, y: box.y };
+  const y = partBox
+    ? Math.max(partBox.y - PART_MARGIN, Math.ceil(box.y + lastLineBefore(partBox.y - box.y)))
+    : box.y;
+
+  const clip = {
+    height: partBox ? partBox.y + partBox.height + PART_MARGIN - y : height,
+    width: box.width,
+    x: box.x,
+    y,
+  };
 
   const planRows = PLAN_PLATES.some(
     (plate) => plate.screen === screen && getPlateCrop(plate.laptop) === getPlateCrop(size),

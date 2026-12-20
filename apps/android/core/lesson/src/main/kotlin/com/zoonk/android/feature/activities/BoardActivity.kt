@@ -114,6 +114,11 @@ val boardRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { BoardActivity(it) },
+        explain =
+            ActivityExplain(shows = { !it.isCorrect && (it.content as Board).value.fields is BoardPlacementValue }) {
+                val fields = (it.content as Board).value.fields as BoardPlacementValue
+                PlacementCorrections(fields.value, it.answer.assignmentPairs.orEmpty())
+            },
         practice =
             PracticeTool(
                 read = { task, answer ->
@@ -276,6 +281,7 @@ private fun PlacementBoard(
                 BoardCard(
                     card.label,
                     state = card.state.takeIf { stage == null },
+                    placed = stage != null,
                     correct = if (props.isChecked) card.accepts.any { it.value == stage } else null,
                     picked = index == current,
                     pick =
@@ -298,19 +304,28 @@ private fun PlacementBoard(
             )
         }
         cards(fields.cards.indices.filter { "$it" !in pairs })
-        if (props.isChecked) {
-            fields.cards.forEachIndexed { index, card ->
-                if (card.accepts.none { it.value == pairs["$index"] }) {
-                    HorizontalDivider()
-                    val target = card.accepts.joinToString(" / ") { names.getValue(it) }
-                    Text(
-                        buildAnnotatedString {
-                            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("${card.label} → $target ") }
-                            append(card.reason)
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+        if (props.showsDebrief) PlacementCorrections(fields, pairs)
+    }
+}
+
+@Composable
+private fun PlacementCorrections(
+    fields: BoardPlacement,
+    pairs: Map<String, String>,
+) {
+    val names = fields.columns.names
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        fields.cards.forEachIndexed { index, card ->
+            if (card.accepts.none { it.value == pairs["$index"] }) {
+                HorizontalDivider()
+                val target = card.accepts.joinToString(" / ") { names.getValue(it) }
+                Text(
+                    buildAnnotatedString {
+                        withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("${card.label} → $target ") }
+                        append(card.reason)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         }
     }
@@ -432,6 +447,7 @@ private fun BoardCard(
     label: String,
     part: Float = 0f,
     state: String? = null,
+    placed: Boolean = false,
     correct: Boolean? = null,
     picked: Boolean = false,
     pick: (() -> Unit)? = null,
@@ -443,7 +459,7 @@ private fun BoardCard(
     Column(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = if (pick == null && correct == null) 40.dp else 44.dp)
+            .heightIn(min = if (placed || pick != null) 44.dp else 40.dp)
             .background(colors.surfaceContainerHigh, shape)
             .then(if (picked) Modifier.border(2.dp, MaterialTheme.zoonk.vizAccent, shape) else Modifier)
             .then(interaction)
@@ -458,7 +474,7 @@ private fun BoardCard(
             Text(label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium)
             if (correct != null) {
                 ActivityResultMark(if (correct) AnswerResult.Right else AnswerResult.Wrong)
-            } else if (pick != null && state == null) {
+            } else if (placed) {
                 Spacer(Modifier.size(16.dp))
             }
         }

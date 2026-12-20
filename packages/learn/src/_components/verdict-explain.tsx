@@ -211,12 +211,11 @@ export function VerdictExplainPanel({
           <DrawerTitle>{title}</DrawerTitle>
         </SheetHeader>
 
-        <DrawerContent className="flex flex-1 flex-col gap-6 pt-2">{children}</DrawerContent>
+        <DrawerContent className="scroll-footer-edge flex flex-1 flex-col gap-6 pt-2 pb-2">
+          {children}
+        </DrawerContent>
 
-        <div
-          className={cn("border-border shrink-0 border-t px-6", BOTTOM_BAR_ROOM_CLASS)}
-          data-slot="verdict-explain-bar"
-        >
+        <div className={cn("shrink-0 px-6", BOTTOM_BAR_ROOM_CLASS)} data-slot="verdict-explain-bar">
           {bar}
         </div>
       </DrawerPopup>

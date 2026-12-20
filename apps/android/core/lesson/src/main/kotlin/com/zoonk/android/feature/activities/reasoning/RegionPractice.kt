@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.LocalActivityNote
 import com.zoonk.android.feature.activities.PracticeReading
@@ -119,6 +120,61 @@ private fun Region.label(locale: Locale): String =
     }
 
 @Composable
+private fun regionNames(id: String): Map<String, String> {
+    val locale = currentLocale()
+    return regions[id].orEmpty().values.associate { region ->
+        region.id to (baseMapLabel(region.id)?.let { stringResource(it) } ?: region.label(locale))
+    }
+}
+
+@Composable
+private fun legendColors(target: Target): Map<String, Color> {
+    val legend = target.legend.orEmpty()
+    val numeric = legend.firstOrNull()?.value != null
+    val levels = if (numeric) legend.mapNotNull { it.value }.distinct().sorted() else legend.mapNotNull { it.category }.distinct()
+    val tones = mapClassTones(if (numeric) minOf(5, levels.size) else levels.size, categories = !numeric)
+    return legend.associate { item ->
+        val index = levels.indexOf(item.value ?: item.category)
+        item.id to tones[index * tones.size / levels.size]
+    }
+}
+
+internal val regionExplain =
+    ActivityExplain(shows = { (it.content as MapContent).value.fields.target != null }) { checked ->
+        val fields = (checked.content as MapContent).value.fields
+        fields.target?.let { target ->
+            RegionResult(target, checked.answer.selectionIds.orEmpty(), regionNames(fields.baseMapId), legendColors(target))
+        }
+    }
+
+@Composable
+private fun RegionResult(
+    target: Target,
+    picked: List<String>,
+    names: Map<String, String>,
+    colors: Map<String, Color>,
+) {
+    val locale = currentLocale()
+    val correct = target.ids
+    val style = MaterialTheme.typography.bodyMedium
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (picked.isNotEmpty()) RegionNames(stringResource(R.string.player_your_answer), picked, names, false)
+        if (picked.toSet() != correct.toSet()) RegionNames(stringResource(R.string.player_correction_right), correct, names, true)
+        target.legend.orEmpty().forEach { item ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Swatch(colors.getValue(item.id))
+                Text(names[item.id] ?: item.id, Modifier.weight(1f), style = style)
+                val value =
+                    item.value?.let {
+                        formatAmount(it, locale, target.unit, maximumFractionDigits = writtenFractionDigits(it))
+                    }
+                Text(value ?: item.category.orEmpty(), style = style)
+            }
+        }
+    }
+}
+
+@Composable
 internal fun RegionPractice(
     props: ActivityProps,
     id: String,
@@ -126,25 +182,13 @@ internal fun RegionPractice(
     map: BaseMap?,
 ) {
     val locale = currentLocale()
-    val names =
-        regions[id].orEmpty().values.associate { region ->
-            region.id to (baseMapLabel(region.id)?.let { stringResource(it) } ?: region.label(locale))
-        }
+    val names = regionNames(id)
     val picked = props.answer.selectionIds.orEmpty()
     val count = target.count.toInt()
     val correct = target.ids
-    val legend = target.legend.orEmpty()
-    val numeric = legend.firstOrNull()?.value != null
-    val levels = if (numeric) legend.mapNotNull { it.value }.distinct().sorted() else legend.mapNotNull { it.category }.distinct()
-    val tones = mapClassTones(if (numeric) minOf(5, levels.size) else levels.size, categories = !numeric)
-    val colors =
-        legend.associate { item ->
-            val index = levels.indexOf(item.value ?: item.category)
-            item.id to tones[index * tones.size / levels.size]
-        }
+    val colors = legendColors(target)
 
     fun change(ids: List<String>) = props.onAnswerChange(ids.takeIf { it.isNotEmpty() }?.let(::selectionAnswer))
-    val editable = !props.preview && !props.isChecked
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         if (map != null) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -153,7 +197,7 @@ internal fun RegionPractice(
                 }
             }
         }
-        if (editable) {
+        if (!props.preview && !props.showsDebrief) {
             val options =
                 remember(names, locale) {
                     val order = Collator.getInstance(locale)
@@ -171,7 +215,7 @@ internal fun RegionPractice(
                         options = listOf("") + options.filter { it == current || it !in picked },
                         value = current.orEmpty(),
                         optionLabel = { names[it] ?: label },
-                        enabled = !props.isLocked && index <= picked.size,
+                        enabled = !props.isChecked && !props.isLocked && index <= picked.size,
                         onPick = { next ->
                             val ids = picked.toMutableList()
                             if (index < ids.size) ids.removeAt(index)
@@ -182,24 +226,7 @@ internal fun RegionPractice(
                 }
             }
         }
-        if (props.isChecked) {
-            val style = MaterialTheme.typography.bodyMedium
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (picked.isNotEmpty()) RegionNames(stringResource(R.string.player_your_answer), picked, names, false)
-                if (picked.toSet() != correct.toSet()) RegionNames(stringResource(R.string.player_correction_right), correct, names, true)
-                legend.forEach { item ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Swatch(colors.getValue(item.id))
-                        Text(names[item.id] ?: item.id, Modifier.weight(1f), style = style)
-                        val value =
-                            item.value?.let {
-                                formatAmount(it, locale, target.unit, maximumFractionDigits = writtenFractionDigits(it))
-                            }
-                        Text(value ?: item.category.orEmpty(), style = style)
-                    }
-                }
-            }
-        }
+        if (props.showsDebrief) RegionResult(target, picked, names, colors)
         LocalActivityNote.current()
     }
 }
@@ -237,12 +264,10 @@ private fun RegionMap(
     val wrong = MaterialTheme.zoonk.destructive
     val marked = if (checked) picked + correct else picked
     val height =
-        if (!checked) {
-            440.dp
-        } else if (legend.isEmpty()) {
-            288.dp
-        } else {
-            224.dp
+        when {
+            props.preview -> 440.dp
+            props.showsDebrief && legend.isNotEmpty() -> 224.dp
+            else -> 288.dp
         }
     val pick =
         if (props.isLocked) {

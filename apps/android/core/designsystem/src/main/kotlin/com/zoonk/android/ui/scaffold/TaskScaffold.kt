@@ -187,7 +187,7 @@ private val LocalTaskAsideBeside = compositionLocalOf { false }
 
 /**
  * A task's frame (main's `TaskFrame`): the whole window, leave at the top start, its title centered
- * with any actions at the end, one column, and its actions pinned to the bottom over a hairline.
+ * with any actions at the end, one column, and its actions pinned to the bottom (a hairline over them only while the page goes on under them).
  * An [aside] shows beside the frame where there's room, the frame and its bars keeping to the rest.
  * With an [exitConfirmation], leaving (the close action or back) asks first. [closeLabel] says what
  * closing does when it's more than leaving, as ending a practice that keeps its answers. A [lonePage]
@@ -296,38 +296,41 @@ private fun TaskAsideRail(aside: TaskAside) {
             WindowInsetsSides.Top + WindowInsetsSides.End
         }
 
-    Surface(color = MaterialTheme.colorScheme.background) {
-        Row {
-            VerticalDivider()
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(sides))
-                    .semantics { aside.title?.let { paneTitle = it } },
-            ) {
-                aside.title?.let { title ->
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(
-                                min = TopAppBarDefaults.TopAppBarExpandedHeight,
-                            ).padding(horizontal = margin),
-                        contentAlignment = Alignment.CenterStart,
-                    ) { SectionHeader(title) }
+    // The rail's own scroll tells its footer's bar, never the task's.
+    ProvideBarEdge {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Row {
+                VerticalDivider()
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(sides))
+                        .semantics { aside.title?.let { paneTitle = it } },
+                ) {
+                    aside.title?.let { title ->
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(
+                                    min = TopAppBarDefaults.TopAppBarExpandedHeight,
+                                ).padding(horizontal = margin),
+                            contentAlignment = Alignment.CenterStart,
+                        ) { SectionHeader(title) }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        Column(
+                            Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberBarScrollState())
+                                .padding(horizontal = margin)
+                                .padding(top = if (aside.title == null) margin else 0.dp, bottom = margin),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            content = aside.content,
+                        )
+                        if (aside.footer != null) SnackbarHost(LocalSnackbarHostState.current, Modifier.align(Alignment.BottomCenter))
+                    }
+                    aside.footer?.let { TaskBottomBar(it) }
                 }
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    Column(
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = margin)
-                            .padding(top = if (aside.title == null) margin else 0.dp, bottom = margin),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        content = aside.content,
-                    )
-                    if (aside.footer != null) SnackbarHost(LocalSnackbarHostState.current, Modifier.align(Alignment.BottomCenter))
-                }
-                aside.footer?.let { TaskBottomBar(it) }
             }
         }
     }
