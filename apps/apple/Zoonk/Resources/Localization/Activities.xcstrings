@@ -3253,65 +3253,6 @@
         }
       }
     },
-    "All sorted. Choose a card to move it." : {
-      "comment" : "Shown once every card has a group. Choosing a card opens a menu that moves it to another group.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles einsortiert. Wähl eine Karte aus, um sie zu verschieben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya agrupaste todo. Elige una tarjeta para moverla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout est trié. Choisis une carte pour la déplacer."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hai sistemato tutte le carte. Scegline una per spostarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべて分類できました。移動したいカードを選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모두 분류했어요. 옮길 카드를 선택하세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystko posortowane. Wybierz kartę, aby ją przenieść."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo separado. Escolha um cartão para colocar em outro grupo."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hepsi gruplandı. Taşımak istediğin kartı seç."
-          }
-        }
-      }
-    },
     "Antarctica" : {
       "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
