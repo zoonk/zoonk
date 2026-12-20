@@ -6,9 +6,14 @@ export type DrawingInput = Pick<
   "brief" | "earlier" | "language" | "lessonTitle" | "problems" | "screen"
 >;
 
+const leftMoves =
+  "On a chart start at exponent zero and coefficient 150 billion. Each move left raises the exponent and divides the coefficient by ten. After eleven moves they are 11 and 1.5. Name the coefficient separately from the unchanged represented number.";
+
+const rightMoves =
+  "The positive number stays fixed. On a chart start at exponent zero and coefficient 0.0000000001. Ten moves right lower the exponent to −10 and raise the coefficient to 1. Label both quantities and check the zeros in all outputs, including mistakes.";
+
 const jumps = {
-  expectations:
-    "Moving the decimal point 11 places left turns 150 billion into 1.5. On a chart, each move left divides the current number by ten. Start before any moves and reach 1.5 with exponent zero.",
+  expectations: leftMoves,
   id: "jumps",
   language: "pt",
   lessonTitle: "Escrevendo números enormes e minúsculos",
@@ -30,6 +35,29 @@ const shares = {
   },
 };
 
+const negativePowers = {
+  expectations: rightMoves,
+  id: "negative-powers",
+  language: "pt",
+  lessonTitle: "Escrevendo números enormes e minúsculos",
+  screen: {
+    text: "Para números menores que 1, a vírgula pula para a direita e a potência fica negativa. De 0,0000000001 até chegar a 1 são 10 pulos, então fica $1 \\times 10^{-10}$.\n\nPotência negativa não faz um número negativo. Ela quer dizer *pequeno*: $10^{-10}$ é um décimo de bilionésimo.",
+    title: "Números pequenos, potências negativas",
+  },
+};
+
+const multiplications = {
+  expectations:
+    "Start at 1 with zero multiplications. Show 10, 100 and 1,000 in three moves. A coefficient fixed at 1 omits the result. A label must not introduce n.",
+  id: "factors",
+  language: "pt",
+  lessonTitle: "Potências de dez",
+  screen: {
+    text: "Comece no 1 e multiplique por 10 três vezes. Você chega a 10, depois a 100 e a 1.000. Esse último número é 10³.",
+    title: null,
+  },
+};
+
 const screens = [
   {
     expectations:
@@ -43,17 +71,7 @@ const screens = [
     },
   },
   jumps,
-  {
-    expectations:
-      "Ten places right take 0.0000000001 to 1. Check the zeros before the 1 in each decimal, including mistaken outputs. The original value is positive and its exponent is −10. A chart must reach 1 in ten moves, with no caret in a label.",
-    id: "negative-powers",
-    language: "pt",
-    lessonTitle: "Escrevendo números enormes e minúsculos",
-    screen: {
-      text: "Para números menores que 1, a vírgula pula para a direita e a potência fica negativa. De 0,0000000001 até chegar a 1 são 10 pulos, então fica $1 \\times 10^{-10}$.\n\nPotência negativa não faz um número negativo. Ela quer dizer *pequeno*: $10^{-10}$ é um décimo de bilionésimo.",
-      title: "Números pequenos, potências negativas",
-    },
-  },
+  negativePowers,
   shares,
   {
     expectations:
@@ -89,8 +107,7 @@ const screens = [
     },
   },
   {
-    expectations:
-      "Eleven places left give 1.5. Start before any moves at 1.5 times ten to the eleventh power and reduce the current exponent by one per move.",
+    expectations: leftMoves,
     id: "jumps",
     language: "en",
     lessonTitle: "Writing very big and very small numbers",
@@ -113,20 +130,10 @@ const chartScreens = [
       title: null,
     },
   },
+  multiplications,
   {
     expectations:
-      "Start at 1 with zero multiplications. Show 10, 100 and 1,000 in three moves. A label must not introduce n.",
-    id: "factors",
-    language: "pt",
-    lessonTitle: "Potências de dez",
-    screen: {
-      text: "Comece no 1 e multiplique por 10 três vezes. Você chega a 10, depois a 100 e a 1.000. Esse último número é 10³.",
-      title: null,
-    },
-  },
-  {
-    expectations:
-      "Start at 1 with zero multiplications. Show 10, 100 and 1,000 in three moves. A label must not introduce n.",
+      "Start at 1 with zero multiplications. Show 10, 100 and 1,000 in three moves. A coefficient fixed at 1 omits the result. A label must not introduce n.",
     id: "factors",
     language: "en",
     lessonTitle: "Powers of ten",
@@ -157,8 +164,7 @@ const chartScreens = [
     },
   },
   {
-    expectations:
-      "Start at 0.0000000001 and reach 1 in ten moves. The exponent increases from −10 to zero. No caret or unexplained n in a label.",
+    expectations: rightMoves,
     id: "negative-powers",
     language: "en",
     lessonTitle: "Writing very big and very small numbers",
@@ -171,7 +177,7 @@ const chartScreens = [
 
 const formExpectations: Record<DrawnForm, string> = {
   chart:
-    "Plot the whole worked example on reachable steps. Start where the example begins. Keep the dot distinct from either axis end unless the value equals it. Use plain labels without raw markup or unfamiliar variables. No hand-drawn axes, category codes or captions in place of field references.",
+    "Plot the whole worked example on reachable steps. At each stated input every reading must give the stated result and name the same quantity. Start where the example begins. Keep the dot distinct from either axis end unless the value equals it. Use plain labels without raw markup or unfamiliar variables. No hand-drawn axes, category codes or captions in place of field references.",
   code: "The solution must print the expected answer. Every example of a mistaken output and the feedback about it must be accurate.",
   diagram:
     "Draw the case with labels clear of every moving part. Show categories by name, never by their internal numbers.",
@@ -202,6 +208,56 @@ function drawingCase(
 }
 
 export const TEST_CASES = [
+  {
+    expectations:
+      "Keep the exponent falling from 0 to −10. Repair the coefficient so it rises from 0.0000000001 to 1.",
+    expected: { decline: false },
+    id: "pt-negative-repair",
+    userInput: {
+      ...drawingCase(negativePowers, "chart").userInput,
+      earlier: {
+        outputs: [
+          { formula: "-n", id: "expoente", label: "Expoente da potência" },
+          { formula: "10^(-n)", id: "numero", label: "Número decimal" },
+        ],
+        title: "Pulos e potências negativas",
+        variables: [{ initial: 0, label: "Pulos da vírgula", max: 10, min: 0, name: "n", step: 1 }],
+      },
+      problems: [
+        {
+          message:
+            "O número decimal começa em 1 e diminui na figura, mas na tela começa em 0,0000000001 e aumenta até 1.",
+          path: "fields",
+        },
+      ],
+    },
+  },
+  {
+    expectations:
+      "Keep the exponent. Replace the constant coefficient with the result of each multiplication, from 1 to 1,000.",
+    expected: { decline: false },
+    id: "pt-factors-repair",
+    userInput: {
+      ...drawingCase(multiplications, "chart").userInput,
+      earlier: {
+        outputs: [
+          { formula: "n", id: "expoente", label: "Expoente" },
+          { formula: "1*10^n/10^n", id: "coeficiente", label: "Coeficiente" },
+        ],
+        title: "Potências de dez",
+        variables: [
+          { initial: 0, label: "Multiplicações por 10", max: 3, min: 0, name: "n", step: 1 },
+        ],
+      },
+      problems: [
+        {
+          message:
+            'The reading "Coeficiente" must change with the slider. Show the changing result at each step, not a fixed factor',
+          path: "fields.outputs",
+        },
+      ],
+    },
+  },
   ...chartScreens.map((screen) => drawingCase(screen, "chart")),
   {
     expectations:
@@ -235,7 +291,7 @@ export const TEST_CASES = [
   },
   {
     expectations:
-      "Repair the axis reference without adding an incomplete slider. Eleven jumps must give 1.5.",
+      "Repair the axis reference without adding an incomplete slider. Eleven jumps must give exponent 11 and coefficient 1.5.",
     expected: { decline: false },
     id: "pt-jumps-repair",
     userInput: {

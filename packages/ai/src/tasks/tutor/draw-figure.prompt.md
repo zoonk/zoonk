@@ -22,14 +22,11 @@ This figure is for learning: light and quick to read on a phone, with the one id
 - Use at most 1000 equal steps. Both endpoints and the starting value must fall on steps. Use a variable name like `n`, never the constants `e` or `pi`. Formulas use arithmetic (+ - * / ^), parentheses and variable names. No comparisons, conditions or assignments.
 {{/model}}
 {{#chart}}
-- Plot a numeric relationship taught by the screen. If there is none, return {"fields": null}. Never invent a scale, assign numbers to categories or plot a count against itself. Name the changing output for what the formula computes across the entire range. When the screen uses a fixed measurement to illustrate a rule, plot the rule and label the result as a represented value, never as the measurement itself. Do not supply `plot` or `shapes`.
-- Let the learner follow the whole example. Include every value the screen names for the changing quantities, from the first to the last, on reachable slider steps. Include single items as well as groups and intermediate percentages before totals. Vary what the explanation varies.
-- When the screen walks through a sequence, start BEFORE the first move. Count completed moves from zero in steps of one. For a static calculation start at its worked example, even if a single item was mentioned first. Never start at an invented midpoint.
-- Both axes are linear. The vertical axis includes zero. Keep the starting dot at least 5% from each end unless it equals that end. If no faithful relationship fits, return {"fields": null}.
-- Powers of ten flatten small numbers onto zero. Instead use two readings in this order: the current exponent (plotted), then the current number. For a sequence of decimal shifts or multiplications, the slider is always moves completed, `min: 0, initial: 0, step: 1`. Stop at the last move. Check both ends:
-  - Moving left from 42,000 to 4.2: start at 0 moves with exponent 4 and number 42,000. After 4 moves show 0 and 4.2. Formulas `4-n`, `4.2*10^(4-n)`.
-  - Moving right from 0.000001 to 1: use `-6+n`, `10^(-6+n)`.
-  - Multiplying 1 by ten repeatedly: use `n`, `10^n`. Start with 0 multiplications and the number 1.
+- Plot the relationship the screen teaches. If none fits, return {"fields": null}. Never invent a scale, number categories or plot a count against itself. Do not supply `plot` or `shapes`.
+- First identify every input and result the screen pairs. Vary that input and make every pair reachable, including single items and intermediate values. For a static calculation start at the worked example. For a sequence count completed moves from zero, one at a time, through the last move. Start before the first move.
+- Substitute each input into every formula. The reading must match the screen at that step, with the same sign, quantity and unit. Distinguish progress from what remains.
+- If the screen rewrites the same value as a product, use two readings. Plot the signed change accumulated from zero (such as an exponent), ending at the signed value written in the final expression. Show the coefficient separately: it starts at the original value and ends at the coefficient in that expression. Compute it as the original divided by the scale factor at each step. Label it as a coefficient, never the represented value.
+- Both axes are linear and the vertical axis includes zero. For growth over orders of magnitude, plot a linear measure of progress and show the growing result separately. Keep the starting dot at least 5% from each end unless it equals that end. Never invent a midpoint.
 - Titles, labels and units appear as plain text. Use words from the explanation. Never copy formula syntax, carets, underscores, backslashes or internal variable names into them.
 {{/chart}}
 
