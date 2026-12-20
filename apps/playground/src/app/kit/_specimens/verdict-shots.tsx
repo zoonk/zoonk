@@ -44,6 +44,33 @@ const PHOTONS: readonly Option[] = [
   { label: "A radio photon" },
 ];
 
+/** A right answer to a notebook question: fixed, or on the day of the miss back another day. */
+function notebookShot(save: "fixed" | "later"): Shot {
+  return {
+    back: false,
+    band: (
+      <VerdictBar tone="right">
+        <VerdictBarHeader>
+          <VerdictBarVerdict verdict="correct" />
+          <VerdictBarSave save={save} />
+        </VerdictBarHeader>
+        <VerdictBarReason>
+          The point moves four places to the right, so the power is negative four.
+        </VerdictBarReason>
+      </VerdictBar>
+    ),
+    options: [
+      { label: "4.2 × 10⁴" },
+      { label: "42 × 10⁻⁵" },
+      { label: "4.2 × 10⁻⁴", picked: true, result: "right" },
+      { label: "0.42 × 10⁻³" },
+    ],
+    question: "0.00042 in scientific notation is…",
+    segments: ["right", "right", "right", "ahead", "ahead"],
+    tone: "right",
+  };
+}
+
 export const VERDICT_SHOTS: Readonly<Record<string, Shot>> = {
   almost: {
     band: (
@@ -68,52 +95,8 @@ export const VERDICT_SHOTS: Readonly<Record<string, Shot>> = {
     segments: [...BEFORE, "almost", ...AHEAD],
     tone: "almost",
   },
-  fixed: {
-    back: false,
-    band: (
-      <VerdictBar tone="right">
-        <VerdictBarHeader>
-          <VerdictBarVerdict verdict="correct" />
-          <VerdictBarSave save="fixed" />
-        </VerdictBarHeader>
-        <VerdictBarReason>
-          The point moves four places to the right, so the power is negative four.
-        </VerdictBarReason>
-      </VerdictBar>
-    ),
-    options: [
-      { label: "4.2 × 10⁴" },
-      { label: "42 × 10⁻⁵" },
-      { label: "4.2 × 10⁻⁴", picked: true, result: "right" },
-      { label: "0.42 × 10⁻³" },
-    ],
-    question: "0.00042 in scientific notation is…",
-    segments: ["right", "right", "right", "ahead", "ahead"],
-    tone: "right",
-  },
-  later: {
-    back: false,
-    band: (
-      <VerdictBar tone="right">
-        <VerdictBarHeader>
-          <VerdictBarVerdict verdict="correct" />
-          <VerdictBarSave save="later" />
-        </VerdictBarHeader>
-        <VerdictBarReason>
-          The point moves four places to the right, so the power is negative four.
-        </VerdictBarReason>
-      </VerdictBar>
-    ),
-    options: [
-      { label: "4.2 × 10⁴" },
-      { label: "42 × 10⁻⁵" },
-      { label: "4.2 × 10⁻⁴", picked: true, result: "right" },
-      { label: "0.42 × 10⁻³" },
-    ],
-    question: "0.00042 in scientific notation is…",
-    segments: ["right", "right", "right", "ahead", "ahead"],
-    tone: "right",
-  },
+  fixed: notebookShot("fixed"),
+  later: notebookShot("later"),
   question: {
     action: "check",
     options: PHOTONS.map(({ label, picked }) => ({ label, picked })),

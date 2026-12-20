@@ -34,7 +34,6 @@ async function loadAreaSkillIds({ area, goal }: { area: string; goal: Goal }) {
   );
 }
 
-/** Without an area, the notebook's mistakes; with one, the plan's in that area. */
 async function loadSkillIds({ area, goal }: { area: string | null; goal: Goal }) {
   if (!area) {
     return loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });

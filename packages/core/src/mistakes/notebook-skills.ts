@@ -30,9 +30,8 @@ export async function loadNotebookSkillIds({
   const plan = await readPlan(goalId);
   const own = getMistakeSkillIds(plan.skills);
 
-  const outside = await prisma.mistake.findMany({
-    distinct: ["skillId"],
-    select: { skillId: true },
+  const outside = await prisma.mistake.groupBy({
+    by: ["skillId"],
     where: { ...visibleMistakeWhere, skillId: { notIn: listPlannedSkillIds(plan) }, userId },
   });
 
