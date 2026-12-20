@@ -40,32 +40,7 @@ export async function captureArt({
 
   try {
     await loadCapture(page, `${url}#art`);
-    await page.locator("[data-art] svg").first().waitFor();
-
-    const poses = await page.locator("[data-art]").evaluateAll((nodes) =>
-      nodes.map((node) => {
-        const svg = node.querySelector("svg");
-
-        if (!svg) {
-          throw new Error("Missing buddy");
-        }
-
-        svg.removeAttribute("class");
-        svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-        const style = getComputedStyle(document.documentElement);
-
-        return {
-          id: node.dataset.art,
-          svg: svg.outerHTML.replaceAll(/var\((?<token>--belt-[\w-]+)\)/gu, (_, token: string) =>
-            style.getPropertyValue(token).trim(),
-          ),
-        };
-      }),
-    );
-
-    for (const pose of poses) {
-      await writeFile(join(out, `${pose.id}.svg`), pose.svg);
-    }
+    await savePoses(page, out);
 
     for (const [name, x, y, width, height] of pieces) {
       const shot = await loadCapture(page, `${url}?piece=${name}#tool.${name}`);
@@ -154,5 +129,34 @@ export async function captureMotion({
       .toFile(join(out, "curve.png"));
   } finally {
     await page.close();
+  }
+}
+
+export async function savePoses(page: Page, out: string) {
+  await page.locator("[data-art] svg").first().waitFor();
+
+  const poses = await page.locator("[data-art]").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const svg = node.querySelector("svg");
+
+      if (!svg) {
+        throw new Error("Missing buddy");
+      }
+
+      svg.removeAttribute("class");
+      svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      const style = getComputedStyle(document.documentElement);
+
+      return {
+        id: node.dataset.art,
+        svg: svg.outerHTML.replaceAll(/var\((?<token>--belt-[\w-]+)\)/gu, (_, token: string) =>
+          style.getPropertyValue(token).trim(),
+        ),
+      };
+    }),
+  );
+
+  for (const pose of poses) {
+    await writeFile(join(out, `${pose.id}.svg`), pose.svg);
   }
 }

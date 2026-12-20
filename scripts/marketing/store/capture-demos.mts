@@ -9,7 +9,6 @@ const examples = {
   duel: "duel",
   feedback: "call-feedback",
   intro: "call",
-  notes: "understood-notes",
   reply: "lesson-dialogue",
   review: "mock-review",
   win: "duel-won",

@@ -9,7 +9,6 @@ export type StoreFrame =
   | "lesson"
   | "mock"
   | "motion"
-  | "notes"
   | "plan"
   | "reply"
   | "result"

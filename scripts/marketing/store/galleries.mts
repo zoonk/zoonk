@@ -3,11 +3,7 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { type Browser } from "@playwright/test";
-import {
-  STORE_MARKETS,
-  type StoreFrame,
-  type StoreMarket,
-} from "../../../apps/main/src/lib/public/store-frames.ts";
+import { STORE_MARKETS, type StoreMarket } from "../../../apps/main/src/lib/public/store-frames.ts";
 import { saveFrame } from "../still-capture.mts";
 import { type Canvas, type Request, render } from "./composition.mts";
 import { STORE_FRAMES, type StoreListing, listingFrames } from "./frames.mts";
@@ -24,7 +20,6 @@ const dimensions: Record<string, readonly [number, number]> = {
   duo: [2007, 2853],
   feature: [1024, 500],
   header: [3840, 1646],
-  immersive: [1440, 1440],
   ipad: [2064, 2752],
   iphone: [1206, 2622],
   phone: [1440, 2560],
@@ -68,7 +63,9 @@ const listings: StoreListing[] = [
   "conversation-practice",
   "mock-exams",
 ];
-export type Job = Request & { store: Store; listing: StoreListing; file: string };
+
+type Job = Request & { store: Store; listing: StoreListing; file: string };
+
 function name(index: number, scene: string) {
   return `${String(index + 1).padStart(2, "0")}-${scene}.png`;
 }
@@ -104,19 +101,7 @@ function album(store: Store, market: StoreMarket, listing: StoreListing, source:
     feature.featureTitle = STORE_FRAMES[listing][0];
   }
 
-  const square: StoreFrame[] = ["plan", "lesson", "tutor", "speaking", "notes"];
-
-  const carousel: Job[] =
-    listing === "default"
-      ? square.map((scene, index) => ({
-          ...common,
-          canvas: canvas("immersive", scene),
-          file: join(path, "immersive", name(index, scene)),
-          scene,
-        }))
-      : [];
-
-  return [...images, feature, ...carousel];
+  return [...images, feature];
 }
 export function galleries(source: string) {
   return (["apple", "play"] as const).flatMap((store) =>

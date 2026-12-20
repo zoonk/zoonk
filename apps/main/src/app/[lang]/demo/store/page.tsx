@@ -69,11 +69,6 @@ export default async function Store() {
       message: "Move it. <em>See what changes.</em>",
       values: { em },
     }),
-    notes: t.rich({
-      description: "[headline] Store picture. Two short lines. Highlight the second with em.",
-      message: "Learn from <em>your notes</em>",
-      values: { em },
-    }),
     plan: t.rich({
       description: "[headline] Store picture. Two short lines. Highlight the second with em.",
       message: "Type a goal. <em>Get a study plan.</em>",

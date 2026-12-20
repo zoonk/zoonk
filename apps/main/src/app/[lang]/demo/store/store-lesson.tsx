@@ -1,6 +1,7 @@
 /* oxlint-disable no-magic-numbers -- The numbers are sample orders, bar values and answers. */
 "use client";
 
+import { earthStep, musicStep } from "@/lib/public/store-activities";
 import { type StoreExamples } from "@/lib/public/store-examples";
 import { PlayerPreview } from "@zoonk/player/preview/player-preview";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@zoonk/player/preview/preview-catalog";
 import { buildLesson } from "@zoonk/player/preview/preview-lesson";
 import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { useMemo } from "react";
 
@@ -48,28 +48,6 @@ function sql({ sql: words }: StoreExamples) {
       template: "sqlPlayground",
     },
     id: "orders",
-  });
-}
-
-function earth({ earth: sample }: StoreExamples) {
-  const alt = sample.title;
-
-  const content = {
-    check: { explanation: sample.labels.slice(0, 3).join(" → "), kind: "interaction" },
-    fields: {
-      distractors: [sample.labels[3]],
-      mixUps: [],
-      parts: sample.labels.slice(0, 3).map((label) => ({ label, part: label.toLowerCase() })),
-      picture: { alt, prompt: alt },
-    },
-    prompt: sample.prompt,
-    template: "labeledDiagram",
-  };
-
-  return activityStep({
-    content,
-    id: "earth",
-    image: { alt, height: 760, id: "earth", url: "/marketing/store/earth.svg", width: 1024 },
   });
 }
 
@@ -166,7 +144,7 @@ function story(props: Scene) {
 
   if (scene === "earth") {
     return {
-      lesson: buildLesson([earth(examples)], {
+      lesson: buildLesson([earthStep(examples)], {
         id: "earth",
         language: locale,
         title: examples.earth.title,
@@ -176,13 +154,8 @@ function story(props: Scene) {
   }
 
   if (scene === "lesson") {
-    const content = structuredClone(activityContentFixtures.keyboardFretboard);
-    content.prompt = examples.music.prompt;
-    content.check.explanation = examples.music.explanation;
-    content.fields.instruments = ["piano"];
-
     return {
-      lesson: buildLesson([activityStep({ content, id: "music" })], {
+      lesson: buildLesson([musicStep(examples)], {
         id: "major",
         language: locale,
         title: examples.music.title,

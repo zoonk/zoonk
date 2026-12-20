@@ -95,7 +95,7 @@ function phoneContent(req: Request, parts: Parts, spanHeight: number, y: number)
     );
   }
 
-  if (["review", "feedback", "notes"].includes(scene)) {
+  if (["review", "feedback"].includes(scene)) {
     const main = hero(req);
     const offset = Math.min(232, (spanHeight - y) * 0.36);
     const width = Math.min(368, ((spanHeight - y - offset - 12) * 360) / main.height);

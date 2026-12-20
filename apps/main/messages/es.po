@@ -2081,12 +2081,6 @@ msgstr "Muévelo. <em>¿Qué cambia?</em>"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.Eq63oV"
-msgid "Learn from <em>your notes</em>"
-msgstr "Aprende con <em>tus apuntes</em>"
-
-#. [headline] Store picture. Two short lines. Highlight the second with em.
-#: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.TfxkHB"
 msgid "Type a goal. <em>Get a study plan.</em>"
 msgstr "Tu meta. <em>Tu plan de estudio.</em>"

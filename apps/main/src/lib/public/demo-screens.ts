@@ -51,7 +51,6 @@ export const DEMO_SCREENS = {
   reminders: "study-reminders",
   "review-question": "spaced-review",
   "review-school": "school-and-college",
-  "store-tutor": "personal-tutor",
   "test-out": "skip-what-you-know",
   "tutor-another": "personal-tutor",
   "tutor-customers": "grow-your-business",

@@ -5,7 +5,6 @@ import { isAbsolute, join } from "node:path";
 import { parseArgs } from "node:util";
 /* oxlint-disable no-console -- Report the number of files written by the CLI. */
 import { chromium } from "@playwright/test";
-import { describe } from "./store/alternatives.mts";
 import { captureArt, captureMotion } from "./store/capture-art.mts";
 import { captureDemos } from "./store/capture-demos.mts";
 import { captureScenes } from "./store/capture-scenes.mts";
@@ -75,10 +74,6 @@ try {
   }
 
   const rendered = await saveGalleries({ browser, jobs, out });
-
-  if (!values.device && !values.frame) {
-    await describe(jobs, out);
-  }
 
   if (
     !values.device &&

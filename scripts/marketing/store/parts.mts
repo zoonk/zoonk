@@ -39,7 +39,6 @@ export function hero({ market, scene }: Request): Hero {
     lesson: { height: 726, name: scene },
     mock: { height: 670, name: scene },
     motion: { height: 300, name: "triangle" },
-    notes: { cut: [55, 523], height: 523, name: scene },
     reply: { height: 646, name: scene },
     result: { cut: [0, 126], height: 126, name: scene },
     retry: { height: 961, name: `${scene}.${market}` },

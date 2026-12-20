@@ -1,0 +1,127 @@
+{
+  "en-US": {
+    "title": "SAT · Percent change",
+    "question": "By what percent did sales rise from Saturday to Sunday?",
+    "reason": "100 more tickets ÷ 400 on Saturday = 25%.",
+    "chart": {
+      "name": "Tickets sold",
+      "categoryLabel": "Day",
+      "categories": ["Fri", "Sat", "Sun"],
+      "values": [320, 400, 500]
+    }
+  },
+  "en-GB": {
+    "title": "GCSE · Ratios",
+    "question": "The ratio of red to blue counters is 2 to 3. There are 12 red counters. How many are blue?",
+    "options": ["8", "18", "30"],
+    "reason": "12 ÷ 2 = 6 counters per part. Three parts give 18."
+  },
+  "de-DE": {
+    "title": "Abitur · Ableitungen",
+    "question": "Wie groß ist die Steigung von f(x) = x² an der Stelle x = 3?",
+    "options": ["3", "6", "9"],
+    "reason": "Die Ableitung ist f′(x) = 2x. Für x = 3 ergibt das 6."
+  },
+  "es-ES": {
+    "title": "PAU · Porcentajes",
+    "question": "¿Qué porcentaje aumentó el número de viajeros de abril a mayo?",
+    "reason": "40 viajeros más entre 160 son un 25%.",
+    "chart": {
+      "name": "Viajeros",
+      "categoryLabel": "Mes",
+      "categories": ["Mar", "Abr", "May"],
+      "values": [120, 160, 200]
+    }
+  },
+  "es-MX": {
+    "title": "EXANI-II · Razones",
+    "question": "Por cada 2 fichas rojas hay 3 azules. Si hay 12 rojas, ¿cuántas azules hay?",
+    "options": ["8", "18", "30"],
+    "reason": "Cada parte vale 12 ÷ 2 = 6. Tres partes suman 18."
+  },
+  "fr-FR": {
+    "title": "Bac · Dérivation",
+    "question": "Si f(x) = x², combien vaut f′(3) ?",
+    "options": ["3", "6", "9"],
+    "reason": "La dérivée est f′(x) = 2x. Donc f′(3) = 6."
+  },
+  "fr-CA": {
+    "title": "Secondaire · Pourcentages",
+    "question": "De quel pourcentage les prêts ont-ils augmenté entre avril et mai ?",
+    "reason": "30 prêts de plus sur 120, soit 25 %.",
+    "chart": {
+      "name": "Prêts de livres",
+      "categoryLabel": "Mois",
+      "categories": ["Mars", "Avril", "Mai"],
+      "values": [80, 120, 150]
+    }
+  },
+  "it": {
+    "title": "Maturità · Derivate",
+    "question": "Se f(x) = x², quanto vale f′(3)?",
+    "options": ["3", "6", "9"],
+    "reason": "La derivata è f′(x) = 2x, quindi f′(3) = 6."
+  },
+  "ja": {
+    "title": "共通テスト · データの分析",
+    "question": "土曜日から日曜日にかけて、利用者数は何％増えましたか？",
+    "reason": "増えた60人を土曜日の240人で割ると、25％です。",
+    "chart": {
+      "name": "図書館の利用者数",
+      "categoryLabel": "曜日",
+      "categories": ["金曜", "土曜", "日曜"],
+      "values": [180, 240, 300]
+    }
+  },
+  "ko": {
+    "title": "수능 · 미분",
+    "question": "함수 f(x) = x²에서 f′(3)의 값은?",
+    "options": ["3", "6", "9"],
+    "reason": "f′(x) = 2x이므로 f′(3) = 6이에요."
+  },
+  "pl": {
+    "title": "Matura · Funkcja kwadratowa",
+    "question": "Ile miejsc zerowych ma funkcja f(x) = x² − 4?",
+    "options": ["1", "2", "4"],
+    "reason": "Równanie x² = 4 ma dwa rozwiązania, −2 i 2."
+  },
+  "pt-BR": {
+    "title": "Enem · Consumo de água",
+    "question": "De março a maio, o consumo caiu quantos por cento?",
+    "reason": "A queda foi de 200 litros. Divida 200 por 500 para obter 40%.",
+    "chart": {
+      "name": "Consumo em litros",
+      "categoryLabel": "Mês",
+      "categories": ["Mar", "Abr", "Mai"],
+      "values": [500, 400, 300]
+    }
+  },
+  "pt-PT": {
+    "title": "Exame nacional",
+    "question": "Qual foi o aumento percentual de sábado para domingo?",
+    "reason": "Mais 50 bilhetes a dividir por 200 dá 25%.",
+    "chart": {
+      "name": "Bilhetes vendidos",
+      "categoryLabel": "Dia",
+      "categories": ["Sex", "Sáb", "Dom"],
+      "values": [150, 200, 250]
+    }
+  },
+  "tr": {
+    "title": "YKS · Türev",
+    "question": "f(x) = x² ise f′(3) kaçtır?",
+    "options": ["3", "6", "9"],
+    "reason": "Türev f′(x) = 2x olduğundan f′(3) = 6 olur."
+  },
+  "es-419": {
+    "title": "Examen de admisión",
+    "question": "¿En qué porcentaje aumentaron las visitas del sábado al domingo?",
+    "reason": "60 visitas más entre 240 equivalen al 25%.",
+    "chart": {
+      "name": "Visitas a la biblioteca",
+      "categoryLabel": "Día",
+      "categories": ["Vie", "Sáb", "Dom"],
+      "values": [180, 240, 300]
+    }
+  }
+}

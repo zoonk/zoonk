@@ -1,0 +1,68 @@
+{
+  "de": {
+    "balance": ["Löse die", "Gleichung"],
+    "check": ["Prüfe deine", "Antwort"],
+    "chem": ["Baue ein", "Molekül"],
+    "reply": ["Antworte", "höflich"]
+  },
+  "en": {
+    "balance": ["Balance", "the equation"],
+    "check": ["Check", "your answer"],
+    "chem": ["Build", "a molecule"],
+    "reply": ["Choose", "a polite reply"]
+  },
+  "es": {
+    "balance": ["Equilibra", "la ecuación"],
+    "check": ["Comprueba", "tu respuesta"],
+    "chem": ["Construye", "una molécula"],
+    "reply": ["Elige la respuesta", "más amable"]
+  },
+  "fr": {
+    "balance": ["Équilibre", "l’équation"],
+    "check": ["Vérifie", "ta réponse"],
+    "chem": ["Construis", "une molécule"],
+    "reply": ["Choisis la réponse", "la plus polie"]
+  },
+  "it": {
+    "balance": ["Bilancia", "l’equazione"],
+    "check": ["Verifica", "la risposta"],
+    "chem": ["Costruisci", "una molecola"],
+    "reply": ["Scegli la risposta", "più cortese"]
+  },
+  "ja": {
+    "balance": ["天びんで", "方程式を解こう"],
+    "check": ["答えを", "確かめよう"],
+    "chem": ["分子を", "組み立てよう"],
+    "reply": ["丁寧な表現を", "選ぼう"]
+  },
+  "ko": {
+    "balance": ["저울로", "방정식 풀기"],
+    "check": ["정답", "확인하기"],
+    "chem": ["분자", "만들기"],
+    "reply": ["정중한 표현", "고르기"]
+  },
+  "pl": {
+    "balance": ["Rozwiąż", "równanie"],
+    "check": ["Sprawdź", "odpowiedź"],
+    "chem": ["Zbuduj", "cząsteczkę"],
+    "reply": ["Wybierz uprzejmą", "odpowiedź"]
+  },
+  "pt": {
+    "balance": ["Equilibre", "a equação"],
+    "check": ["Confira", "sua resposta"],
+    "chem": ["Monte uma", "molécula"],
+    "reply": ["Escolha a resposta", "mais educada"]
+  },
+  "pt-PT": {
+    "balance": ["Equilibra", "a equação"],
+    "check": ["Confere a", "tua resposta"],
+    "chem": ["Monta uma", "molécula"],
+    "reply": ["Escolhe a resposta", "mais educada"]
+  },
+  "tr": {
+    "balance": ["Denklemi", "dengele"],
+    "check": ["Yanıtını", "kontrol et"],
+    "chem": ["Bir molekül", "oluştur"],
+    "reply": ["Kibar bir", "yanıt seç"]
+  }
+}

@@ -65,12 +65,11 @@ async function unionBox(page: Page, selector: string) {
  * A plate's capture at its width: the screen's own content, cut clear of its text, or only the
  * part the plate shows.
  */
-export async function captureScreen({
+export async function capturePlate({
   base,
   browser,
   locale,
   part,
-  scale,
   screen,
   size,
   theme,
@@ -80,7 +79,6 @@ export async function captureScreen({
   browser: Browser;
   locale: string;
   part?: string;
-  scale?: number;
   screen: string;
   size: Size;
   theme: Theme;
@@ -90,7 +88,6 @@ export async function captureScreen({
     base,
     browser,
     locale,
-    scale,
     screen,
     size,
     theme,
@@ -155,12 +152,6 @@ export async function captureScreen({
   const image = await screenshot({ clip });
   await context.close();
 
-  return { image, planRows };
-}
-
-export async function capturePlate(options: Parameters<typeof captureScreen>[0]) {
-  const { screen, locale, theme, size } = options;
-  const { image, planRows } = await captureScreen(options);
   const file = await save({ image, name: `${screen}/${locale}-${theme}-${getPlateCrop(size)}` });
   return { height: file.height, planRows, src: file.src, width: file.width };
 }

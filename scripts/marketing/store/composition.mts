@@ -24,6 +24,8 @@ const fonts = ["geist-latin-ext", "geist-latin"]
   )
   .join("");
 
+export const storeStyle = fonts + style;
+
 const world = join(MAIN, "public/marketing/store/earth.svg");
 const blue = "linear-gradient(145deg,#133bf1,#2156ff 50%,#4b8afa)";
 const mint = "linear-gradient(147deg,#e5fff8,#a3eee4 70%,#8de2db)";
@@ -77,12 +79,14 @@ const tools = new Set([
   "curve",
 ]);
 
-function background(scene: Scene) {
-  if (["lesson", "languagePlan", "feedback", "retry", "result"].includes(scene)) {
+type Artwork = Scene | "balance" | "check" | "chem";
+
+function background(scene: Artwork) {
+  if (["check", "lesson", "languagePlan", "feedback", "retry", "result"].includes(scene)) {
     return light;
   }
 
-  if (["tutor", "speaking", "review", "notes"].includes(scene)) {
+  if (["tutor", "speaking", "review"].includes(scene)) {
     return mint;
   }
 
@@ -90,7 +94,22 @@ function background(scene: Scene) {
     return peach;
   }
 
-  return ["duel", "work", "reply", "motion"].includes(scene) ? purple : blue;
+  return ["balance", "chem", "duel", "work", "reply", "motion"].includes(scene) ? purple : blue;
+}
+
+export function palette(scene: Artwork) {
+  const bg = background(scene);
+  const dark = bg === purple || bg === blue;
+  const accents: Record<string, string> = { [mint]: "#00695f", [peach]: "#a43800" };
+  const accent = dark ? aqua : (accents[bg] ?? cobalt);
+  const color = dark ? "white" : ink;
+
+  return { accent, bg, color, dark };
+}
+
+export function headline(scene: Artwork, rows: readonly [string, string | null], position: string) {
+  const { accent, color } = palette(scene);
+  return `<h1 style="${position}color:${color}"><span>${escape(rows[0])}</span><span style="color:${accent}">${escape(rows[1] ?? "")}</span></h1>`;
 }
 
 function elements({ market, scene, source, featureTitle }: Request) {
@@ -104,11 +123,7 @@ function elements({ market, scene, source, featureTitle }: Request) {
 
   const plus = (["mock", "result", "review"] as Scene[]).includes(key) ? captions.plus?.[0] : null;
 
-  const bg = background(scene);
-  const dark = bg === purple || bg === blue;
-  const accents: Record<string, string> = { [mint]: "#00695f", [peach]: "#a43800" };
-  const accent = dark ? aqua : (accents[bg] ?? cobalt);
-  const color = dark ? "white" : ink;
+  const { bg, color, dark } = palette(scene);
 
   function caption(x: number, y: number, width: number, size: number, discloseOnly = false) {
     if (!rows?.[1]) {
@@ -117,9 +132,7 @@ function elements({ market, scene, source, featureTitle }: Request) {
 
     const title = discloseOnly
       ? ""
-      : `<h1 style="${at(x, y, width)}font-size:${size}px;color:${color}"><span>${escape(
-          rows[0],
-        )}</span><span style="color:${accent}">${escape(rows[1])}</span></h1>`;
+      : headline(scene, rows, `${at(x, y, width)}font-size:${size}px;`);
 
     return title + (plus ? `<p style="${at(x, y, width)}color:${color}">${escape(plus)}</p>` : "");
   }
@@ -219,9 +232,7 @@ export async function render(page: Page, req: Request) {
   await page.setViewportSize({ height, width });
 
   await page.setContent(
-    `<!doctype html><html lang="${parts.locale}"><head><meta charset="utf-8"><style>${fonts}${
-      style
-    }</style></head><body><main style="transform:scale(${scale});width:${designWidth}px;height:${designHeight}px;background:${parts.bg}">${content}</main></body></html>`,
+    `<!doctype html><html lang="${parts.locale}"><head><meta charset="utf-8"><style>${storeStyle}</style></head><body><main style="transform:scale(${scale});width:${designWidth}px;height:${designHeight}px;background:${parts.bg}">${content}</main></body></html>`,
   );
 
   await page.evaluate(async () => {

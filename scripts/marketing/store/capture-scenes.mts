@@ -124,7 +124,7 @@ async function crop(page: Page, name: string, height: number) {
   return area;
 }
 
-async function words(page: Page, out: string) {
+export async function saveCaptions(page: Page, out: string) {
   const entries = await page
     .locator("[data-caption]")
     .evaluateAll((nodes) =>
@@ -203,7 +203,7 @@ export async function captureScenes({
       await interact(page, name);
 
       if (name === "goal.plan") {
-        await words(page, out);
+        await saveCaptions(page, out);
       }
 
       const image = await screenshot({

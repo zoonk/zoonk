@@ -2081,12 +2081,6 @@ msgstr "움직이면 <em>무엇이 바뀔까요?</em>"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.Eq63oV"
-msgid "Learn from <em>your notes</em>"
-msgstr "내 필기로 <em>공부해요</em>"
-
-#. [headline] Store picture. Two short lines. Highlight the second with em.
-#: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.TfxkHB"
 msgid "Type a goal. <em>Get a study plan.</em>"
 msgstr "내 목표에 맞는 <em>학습 계획</em>"

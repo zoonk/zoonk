@@ -148,14 +148,6 @@ export function wide(req: Request, parts: Parts, height: number) {
     );
   }
 
-  if (scene === "notes") {
-    return (
-      base +
-      buddy("happy", 35, middle - 135, 262, 5) +
-      piece("notes", 339, middle - 242, 330, 0, 20, [55, 530])
-    );
-  }
-
   if (["plan", "examPlan", "languagePlan"].includes(scene)) {
     const id = scene === "examPlan" ? market : scene;
 

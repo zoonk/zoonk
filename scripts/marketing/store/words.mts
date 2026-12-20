@@ -33,7 +33,6 @@ export function readCaptions(directory: string, market: StoreMarket) {
     captions.earth = ["Identifica as", "partes da figura"];
     captions.motion = ["Move e vê", "o que muda"];
     captions.feedback = ["Fala com mais", "naturalidade"];
-    captions.notes = ["Estuda com", "os teus apontamentos"];
     captions.lesson = ["Aprende", "na prática"];
     captions.search = ["Da tua meta", "às aulas"];
   }

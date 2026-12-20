@@ -224,14 +224,6 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
   "review-question": async () => lessonStory(await getReviewLesson()),
   "review-school": async () => lessonStory(await getMatrixReviewLesson()),
-  "store-tutor": async () => {
-    const [why, example] = await Promise.all([getTutorStory("why"), getTutorStory("another")]);
-
-    return {
-      kind: "tutor",
-      tutor: { greeting: why.greeting, turns: [...why.turns, ...example.turns] },
-    };
-  },
   "test-out": () => Promise.resolve({ kind: "testOut", testOut: getTestOutStory() }),
   "tutor-another": async () => ({ kind: "tutor", tutor: await getTutorStory("another") }),
   "tutor-customers": async () => ({ kind: "tutor", tutor: await getTutorStory("customers") }),

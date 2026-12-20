@@ -2081,12 +2081,6 @@ msgstr "動かして<em>変化を見よう</em>"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.Eq63oV"
-msgid "Learn from <em>your notes</em>"
-msgstr "自分のノートで<em>学ぼう</em>"
-
-#. [headline] Store picture. Two short lines. Highlight the second with em.
-#: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.TfxkHB"
 msgid "Type a goal. <em>Get a study plan.</em>"
 msgstr "目標に合わせた<em>学習プラン</em>"
