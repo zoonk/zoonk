@@ -3547,6 +3547,65 @@
         }
       }
     },
+    "Cause" : {
+      "comment" : "Marks the event picked as a cause",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ursache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Causa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Causa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原因"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원인"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyczyna"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Causa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neden"
+          }
+        }
+      }
+    },
     "Choose a step, then its new place." : {
       "comment" : "Under the steps of a process to put in order",
       "localizations" : {
@@ -9378,6 +9437,65 @@
         }
       }
     },
+    "What goes in the highlighted square?" : {
+      "comment" : "Above the values to put in a grid's highlighted square",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was gehört in das hervorgehobene Feld?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué va en la casilla resaltada?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que faut-il mettre dans la case en surbrillance ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa va nella casella evidenziata?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強調表示されたマスには何が入りますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "강조된 칸에는 무엇이 들어갈까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co pasuje do podświetlonego pola?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que vai no quadrado em destaque?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vurgulanan kareye ne gelmeli?"
+          }
+        }
+      }
+    },
     "What to mark" : {
       "localizations" : {
         "de" : {
@@ -10485,12 +10603,6 @@
           }
         }
       }
-    },
-    "What goes in the highlighted square?" : {
-      "comment" : "Above the values to put in a grid's highlighted square"
-    },
-    "Cause" : {
-      "comment" : "Marks the event picked as a cause"
     }
   },
   "version" : "1.0"
