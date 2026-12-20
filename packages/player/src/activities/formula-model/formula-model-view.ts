@@ -1,4 +1,5 @@
 import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
+import { type PlotPoint } from "@zoonk/core/library/activities/expression/sample-formula";
 import { displayDigits, roundForDisplay } from "@zoonk/learn/_utils/use-format-number";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
@@ -10,7 +11,6 @@ import {
   stableDomain,
   startingValues,
 } from "../_utils/formula-model";
-import { type PlotPoint } from "../_utils/sample-formula";
 import { type ActivityRendererProps } from "../activity-renderer";
 
 type FormulaModelProps = ActivityRendererProps<"formulaModel">;

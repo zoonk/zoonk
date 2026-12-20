@@ -1,3 +1,4 @@
+import { act } from "@testing-library/react";
 import { type PlayableStepImage } from "@zoonk/core/lesson-player/playable-lesson";
 import { type VoiceText } from "@zoonk/learn/speech/speech-player-provider";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
@@ -120,12 +121,17 @@ export async function press(key: string, times = 1) {
   }
 }
 
+// A field can take focus between blur and Playwright's keyboard command. Send the page key in the same task.
 export function pressOnPage(key: string) {
   if (document.activeElement instanceof HTMLElement) {
     document.activeElement.blur();
   }
 
-  return press(key);
+  return act(async () => {
+    const options = { bubbles: true, cancelable: true, key };
+    document.body.dispatchEvent(new KeyboardEvent("keydown", options));
+    document.body.dispatchEvent(new KeyboardEvent("keyup", options));
+  });
 }
 
 export async function focusOn(locator: Locator) {

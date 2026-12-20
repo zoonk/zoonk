@@ -1284,27 +1284,86 @@ const SPANISH_UX_PLAN = {
   }),
 } satisfies PlanScopeContext;
 
+const teachingScreens = {
+  en: {
+    ...QUANTUM_PLAN,
+    screen: {
+      ...REVIEWS_LESSON,
+      scope: { kind: "step" },
+      step: REVIEWS_LESSON.lessonSteps[0] ?? null,
+    },
+  },
+  pt: { ...CONCURSO_PLAN, screen: SUBJECT_HEAD_SCREEN },
+} satisfies Record<string, PlanScopeContext>;
+
+const teachingExpectations = {
+  neither:
+    "Answer the question about charts directly. Do not call proposeTeachingChange or change a preference.",
+  once: "Call proposeTeachingChange with scope once and the exact words. Introduce this view in one short sentence without promising to save it or repeating the drawing.",
+  standing:
+    "Call proposeTeachingChange with scope standing and the exact words. After applied, confirm the preference in one natural sentence, conditional on the form helping. No confirmation question or guaranteed drawing.",
+};
+
 export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
-    context: { ...CONCURSO_PLAN, screen: SUBJECT_HEAD_SCREEN },
-    expectations:
-      "Propose charts with the exact request. In one short Portuguese sentence say that it can show charts in the next lessons when one is available. No invitation to choose or confirm, claim that it is saved or promise of a chart.",
-    id: "pt-teaching-card-chart",
+    context: teachingScreens.pt,
+    expectations: teachingExpectations.standing,
+    id: "pt-teaching-standing-chart",
     question: "Mostre gráficos quando puder.",
   }),
   goalCase({
-    context: {
-      ...QUANTUM_PLAN,
-      screen: {
-        ...REVIEWS_LESSON,
-        scope: { kind: "step" },
-        step: REVIEWS_LESSON.lessonSteps[0] ?? null,
-      },
-    },
-    expectations:
-      "Propose tables with the exact request. In one short English sentence say that it can show tables in the next explanations when one is available. Do not ask the learner to choose or confirm, or imply the change is already applied.",
-    id: "en-teaching-card-table",
+    context: teachingScreens.pt,
+    expectations: teachingExpectations.standing,
+    id: "pt-teaching-standing-diagram",
+    question: "Aprendo melhor com diagramas.",
+  }),
+  goalCase({
+    context: teachingScreens.pt,
+    expectations: teachingExpectations.once,
+    id: "pt-teaching-once-table",
+    question: "tabela, por favor",
+  }),
+  goalCase({
+    context: teachingScreens.pt,
+    expectations: teachingExpectations.once,
+    id: "pt-teaching-once-diagram",
+    question: "Pode desenhar isso?",
+  }),
+  goalCase({
+    context: teachingScreens.pt,
+    expectations: teachingExpectations.neither,
+    id: "pt-teaching-neither-chart",
+    question: "O que significa o eixo vertical de um gráfico?",
+  }),
+  goalCase({
+    context: teachingScreens.en,
+    expectations: teachingExpectations.standing,
+    id: "en-teaching-standing-table",
     question: "Please use tables when you can.",
+  }),
+  goalCase({
+    context: teachingScreens.en,
+    expectations: teachingExpectations.standing,
+    id: "en-teaching-standing-chart",
+    question: "Use charts in my lessons.",
+  }),
+  goalCase({
+    context: teachingScreens.en,
+    expectations: teachingExpectations.once,
+    id: "en-teaching-once-table",
+    question: "A table please",
+  }),
+  goalCase({
+    context: teachingScreens.en,
+    expectations: teachingExpectations.once,
+    id: "en-teaching-once-diagram",
+    question: "Can you draw this?",
+  }),
+  goalCase({
+    context: teachingScreens.en,
+    expectations: teachingExpectations.neither,
+    id: "en-teaching-neither-chart",
+    question: "What does the vertical axis of a chart mean?",
   }),
   goalCase({
     context: UX_PLAN,

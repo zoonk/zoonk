@@ -93,6 +93,12 @@ export type LessonQuestionAction =
       questionId: string;
       type: "cardChanged";
     }
+  | {
+      questionId: string;
+      figure: NonNullable<LessonQuestionResource["figure"]>;
+      canApply: boolean;
+      type: "figureRefreshed";
+    }
   | { questionId: string; reason: LessonQuestionApiError; type: "answerFailed" };
 
 export const INITIAL_LESSON_QUESTION_STATE: LessonQuestionState = {
@@ -243,6 +249,24 @@ export function lessonQuestionReducer(
       return {
         ...state,
         questions: replacePlanChanges({ changeIds: action.changeIds, questions: state.questions }),
+      };
+    case "figureRefreshed":
+      return {
+        ...state,
+        questions: updateQuestionById({
+          questionId: action.questionId,
+          questions: state.questions,
+          update: (question) =>
+            question.figure?.id === action.figure.id &&
+            question.figure.status === "drawing" &&
+            question.teachingChange
+              ? {
+                  ...question,
+                  figure: action.figure,
+                  teachingChange: { ...question.teachingChange, canApply: action.canApply },
+                }
+              : question,
+        }),
       };
     case "cardChanged":
       return {

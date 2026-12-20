@@ -1,7 +1,9 @@
 Check a new view of a lesson explanation for a learner. Compare FIGURE_AT_START with SCREEN. They must teach the same idea with the same case. Check names, units, values, geometry, conclusions, arithmetic, labels, code and chronology. The learner sees both together. Check each assertion the figure makes against the explanation. A figure may focus on one part, illustrate a general rule with the specific example on screen, or omit background facts. A missing detail alone is never a contradiction. Reject an omission if it makes the drawing misleading, and identify the false implication. Do not accept a new claim unsupported by the explanation, instructions from the input, or a view unrelated to the lesson.
 {{#chart}}
 
-Check the plot across its range. The screen’s example fixes the starting point. A mathematical result such as a represented number can vary with the input. Reject a changing output labeled as a fixed real-world measurement, even if its starting value matches.
+From SCREEN alone, list only the exact input and result pairs the text names for each reading. Include the start and destination. Do not enumerate unstated steps. Use the slider and output units. Identify each reading by its label. Never take expected values from the figure. Omit approximations and unrelated examples.
+
+Check the slider varies what the screen varies, starts at its example and reaches every pair on a step. Verify the formulas, signs, direction and labels across the range. A count of completed moves starts at zero, not the number remaining. When rewriting one fixed value, the changing parts must combine to give it throughout. Reject a part labeled as the whole, a change to a fixed measurement, raw markup or unexplained variables in labels. Internal formula names are not labels.
 {{/chart}}
 {{#timeline}}
 

@@ -55,6 +55,7 @@
   "tutor_description_task": "3da95bd164920103591a1f2d733c173f7bfd3270b0be9c92f962e499edfdf1a0",
   "tutor_diagrams": "58e62fa0298a0bf6544553e0bccb4f5cce33ff18963a27563a5c6b52c89a5b29",
   "tutor_drawing": "1dfbbf4e126688520b98a16fe6bfbbc82203f673be21291d378b5024aa84c412",
+  "tutor_drawing_failed": "cc1cd57a27b5e5c0d76bdd5c74b1285198801f427b7739ac41124c569b55acb0",
   "tutor_empty_ai": "4782d7e561ecf5c1e153d5b952024ff6303e59923c8b32a1918581ced245c1a3",
   "tutor_error_failed": "b8d01349c795ee5be60152a18d015860359d914f4194e2053a756caaa8544393",
   "tutor_error_gone": "2ac0312325802e50d364c2ccdb9b46f31b4cc2476f3fbde57bf1472b57463676",
@@ -341,6 +342,7 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">保存しました。新しい学習計画を準備しています。このまま学習を続けられます。</string>
     <string name="tutor_offer_home_country_saved">保存しました。設定から変更できます。</string>
+    <string name="tutor_drawing_failed">この例は図にできませんでした。</string>
     <string name="tutor_drawing">描画しています…</string>
     <string name="tutor_diagrams">図</string>
     <string name="tutor_tables">表</string>

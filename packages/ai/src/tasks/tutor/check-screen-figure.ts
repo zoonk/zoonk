@@ -12,6 +12,17 @@ import { type DrawnForm } from "./figure-forms";
 
 const checkSchema = z.object({ contradiction: z.string().nullable() });
 
+const chartPair = z.object({ expected: z.number(), input: z.number(), reading: z.string() });
+export type ChartPair = z.infer<typeof chartPair>;
+function checkSchemaFor(readings?: string[]) {
+  if (!readings?.length) {
+    return checkSchema;
+  }
+
+  const pair = chartPair.extend({ reading: z.enum(readings) });
+  return checkSchema.extend({ pairs: z.array(pair) });
+}
+
 const CHECK_SCREEN_FIGURE_MODEL = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
 
@@ -19,6 +30,7 @@ type CheckScreenFigureInput = {
   form: DrawnForm;
   figureAtStart: string;
   language: string;
+  readings?: string[];
   screen: string;
 };
 
@@ -64,7 +76,9 @@ export async function checkScreenFigure({
       generateText({
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema: checkSchema }),
+        output: Output.object<{ contradiction: string | null; pairs?: ChartPair[] }>({
+          schema: checkSchemaFor(input.readings),
+        }),
         prompt: userPrompt,
         providerOptions,
       }),

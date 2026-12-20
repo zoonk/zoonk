@@ -1,5 +1,8 @@
+import {
+  type PlotPoint,
+  sampleFormula,
+} from "@zoonk/core/library/activities/expression/sample-formula";
 import { niceDomain } from "@zoonk/utils/plot-scale";
-import { type PlotPoint, sampleFormula } from "./sample-formula";
 
 type Variable = { initial: number; max: number; min: number; name: string };
 

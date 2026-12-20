@@ -53,7 +53,12 @@ type AnswerGeneration =
   | ReturnType<typeof streamGoalTutorAnswer>
   | ReturnType<typeof streamLessonQuestionAnswer>;
 
-type TutorAnswerTarget = { questionId: string; revision: number; shareAnswer: boolean };
+type TutorAnswerTarget = {
+  teachingRequested?: boolean;
+  questionId: string;
+  revision: number;
+  shareAnswer: boolean;
+};
 
 export type TutorAnswerRun = {
   answer: AnswerGeneration;
@@ -76,6 +81,7 @@ function startGoalTutorAnswer(
   claim: ClaimedAnswer & { contextSnapshot: PlanScopeContext },
 ): TutorAnswerRun {
   const { contextSnapshot } = claim;
+  const target = toTarget(claim);
   const proposals: TutorAnswerRun["proposals"] = [];
   const offers: TutorToolOffer[] = [];
   const teaching: TeachingChangeAnswerView[] = [];
@@ -171,6 +177,8 @@ function startGoalTutorAnswer(
         (contextSnapshot.screen.scope.kind === "step" ||
           contextSnapshot.screen.scope.kind === "answer")
           ? async (input) => {
+              target.teachingRequested = true;
+
               const { data, error } = await safeAsync(() =>
                 proposeTeachingChange({
                   questionId: claim.questionId,
@@ -183,8 +191,12 @@ function startGoalTutorAnswer(
                 logWarning("[Goal Tutor Drawing Error]", { error, questionId: claim.questionId });
               }
 
-              if (data?.status === "proposed") {
+              if (data && "card" in data) {
                 teaching.push(data.card);
+
+                if (data.status === "applied") {
+                  return { status: data.status };
+                }
 
                 return {
                   status: data.status,
@@ -202,7 +214,7 @@ function startGoalTutorAnswer(
     offers,
     proposals,
     reader: claim.reader,
-    target: toTarget(claim),
+    target,
     teaching,
   };
 }
@@ -330,7 +342,7 @@ export async function finishTutorAnswer({
 
 /** Call after `finishTutorAnswer`: the answer is saved by then, so a failure is a warning and changes nothing. */
 export async function rememberTutorAnswer(target: TutorAnswerTarget): Promise<MemoryChange[]> {
-  if (target.shareAnswer) {
+  if (target.shareAnswer || target.teachingRequested) {
     return [];
   }
 

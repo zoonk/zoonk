@@ -395,7 +395,14 @@ class TutorViewModel internal constructor(
                     if (old.figure != figure || fresh.figure?.id != figure.id) {
                         old
                     } else {
-                        old.copy(figure = fresh.figure, teachingChange = fresh.teachingChange)
+                        old.copy(
+                            figure = fresh.figure,
+                            teachingChange =
+                                old.teachingChange?.copy(
+                                    canApply =
+                                        fresh.teachingChange?.canApply == true,
+                                ),
+                        )
                     }
                 }
             }
@@ -679,6 +686,9 @@ class TutorViewModel internal constructor(
 
                     is TutorAnswerEvent.Teaching -> {
                         update(id) { it.copy(teachingChange = event.change) }
+                        if (event.change.status == TeachingChange.Status.APPLIED) {
+                            cache.invalidate(setOf(DataDomain.LearningProfile, DataDomain.LearnerModel), except = setOf(thread))
+                        }
                     }
 
                     is TutorAnswerEvent.Drawing -> {

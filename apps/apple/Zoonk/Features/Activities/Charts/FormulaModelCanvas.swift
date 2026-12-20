@@ -179,7 +179,9 @@ struct FormulaModelCanvas: View {
     let holdsNote = fields.events?.isEmpty == false
 
     return LazyVGrid(
-      columns: [GridItem(.adaptive(minimum: 140), alignment: .topLeading)], alignment: .leading,
+      columns: [
+        GridItem(.adaptive(minimum: fields.shapes == nil ? 192 : 140), alignment: .topLeading)
+      ], alignment: .leading,
       spacing: 12
     ) {
       ForEach(readouts) { item in

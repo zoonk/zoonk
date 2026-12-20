@@ -197,6 +197,7 @@
     <!-- Replaces that card's Apply button once the country is saved. -->
     <string name="tutor_offer_country_applied">Saved. Your new plan is getting ready, and you can keep studying.</string>
     <string name="tutor_offer_home_country_saved">Saved. You can change it in Preferences.</string>
+    <string name="tutor_drawing_failed">I couldn’t draw this example.</string>
     <string name="tutor_drawing">Drawing it…</string>
     <string name="tutor_diagrams">Diagrams</string>
     <string name="tutor_tables">Tables</string>

@@ -4322,6 +4322,11 @@ msgctxt "8HOISU"
 msgid "Use in my lessons"
 msgstr "Use in my lessons"
 
+#: src/questions/tutor-teaching-card.tsx
+msgctxt "8um09o"
+msgid "I couldn’t draw this example."
+msgstr "I couldn’t draw this example."
+
 #: src/questions/use-tutor-suggestions.ts
 msgctxt "hE0dmj"
 msgid "What will I be able to do after this chapter?"

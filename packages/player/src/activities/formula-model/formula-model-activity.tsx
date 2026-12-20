@@ -268,6 +268,7 @@ function FormulaModelBoard({
 
       {readouts.length > 0 && (
         <ActivityOutputReadouts
+          plotted={!fields.shapes}
           items={
             hasEvents
               ? readouts.map((item) => ({ ...item, note: item.note ?? "\u00A0" }))

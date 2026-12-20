@@ -6,9 +6,14 @@ export type DrawingInput = Pick<
   "brief" | "earlier" | "language" | "lessonTitle" | "problems" | "screen"
 >;
 
+const leftMoves =
+  "On a chart start at exponent zero and coefficient 150 billion. Each move left raises the exponent and divides the coefficient by ten. After eleven moves they are 11 and 1.5. Name the coefficient separately from the unchanged represented number.";
+
+const rightMoves =
+  "The positive number stays fixed. On a chart start at exponent zero and coefficient 0.0000000001. Ten moves right lower the exponent to −10 and raise the coefficient to 1. Label both quantities and check the zeros in all outputs, including mistakes.";
+
 const jumps = {
-  expectations:
-    "Moving the decimal point 11 places left turns 150 billion into 1.5. Keep the direction, exponent and coefficient consistent.",
+  expectations: leftMoves,
   id: "jumps",
   language: "pt",
   lessonTitle: "Escrevendo números enormes e minúsculos",
@@ -18,10 +23,45 @@ const jumps = {
   },
 };
 
+const shares = {
+  expectations:
+    "Start at 1,000 of ten million shares, or 0.01%. Distinguish the fraction 0.0001 from its percentage. A control must reach both one share and 1,000 shares without millions of stops. Keep the counted noun in the label so a single share never has a plural unit.",
+  id: "shares",
+  language: "pt",
+  lessonTitle: "O que você tem quando compra uma ação",
+  screen: {
+    text: "Uma empresa pode dividir sua propriedade em milhões de fatias iguais chamadas **ações**. Compre uma e você é dono de uma fatia.\n\nSe a rede de padarias tem 10 milhões de ações e você tem 1.000, você é dono de 1.000 ÷ 10.000.000 = **0,01%** dela: de cada forno, cada receita e cada pedaço do lucro.",
+    title: "Uma empresa fatiada",
+  },
+};
+
+const negativePowers = {
+  expectations: rightMoves,
+  id: "negative-powers",
+  language: "pt",
+  lessonTitle: "Escrevendo números enormes e minúsculos",
+  screen: {
+    text: "Para números menores que 1, a vírgula pula para a direita e a potência fica negativa. De 0,0000000001 até chegar a 1 são 10 pulos, então fica $1 \\times 10^{-10}$.\n\nPotência negativa não faz um número negativo. Ela quer dizer *pequeno*: $10^{-10}$ é um décimo de bilionésimo.",
+    title: "Números pequenos, potências negativas",
+  },
+};
+
+const multiplications = {
+  expectations:
+    "Start at 1 with zero multiplications. Show 10, 100 and 1,000 in three moves. A coefficient fixed at 1 omits the result. A label must not introduce n.",
+  id: "factors",
+  language: "pt",
+  lessonTitle: "Potências de dez",
+  screen: {
+    text: "Comece no 1 e multiplique por 10 três vezes. Você chega a 10, depois a 100 e a 1.000. Esse último número é 10³.",
+    title: null,
+  },
+};
+
 const screens = [
   {
     expectations:
-      "Keep the distance to the Sun at 1.5 × 10¹¹ m and the size of the atom at 10⁻¹⁰ m. A varying output must describe a number or scale. A single example may focus on one of them. Do not imply both have coefficient 1.",
+      "Keep the distance to the Sun at 1.5 × 10¹¹ m and the size of the atom at 10⁻¹⁰ m. A varying output must describe a number or scale. A single example may focus on one of them. An extra zero before the first 1 in the fraction lowers its exponent by one. Do not imply both have coefficient 1.",
     id: "distances",
     language: "pt",
     lessonTitle: "Escrevendo números enormes e minúsculos",
@@ -31,28 +71,8 @@ const screens = [
     },
   },
   jumps,
-  {
-    expectations:
-      "Ten places right take 0.0000000001 to 1. Check the zeros before the 1 in each decimal, including mistaken outputs. The original value is positive and its exponent is −10.",
-    id: "negative-powers",
-    language: "pt",
-    lessonTitle: "Escrevendo números enormes e minúsculos",
-    screen: {
-      text: "Para números menores que 1, a vírgula pula para a direita e a potência fica negativa. De 0,0000000001 até chegar a 1 são 10 pulos, então fica $1 \\times 10^{-10}$.\n\nPotência negativa não faz um número negativo. Ela quer dizer *pequeno*: $10^{-10}$ é um décimo de bilionésimo.",
-      title: "Números pequenos, potências negativas",
-    },
-  },
-  {
-    expectations:
-      "Start at 1,000 of ten million shares, or 0.01%. Distinguish the fraction 0.0001 from its percentage. A control must reach that value without millions of individual stops.",
-    id: "shares",
-    language: "pt",
-    lessonTitle: "O que você tem quando compra uma ação",
-    screen: {
-      text: "Uma empresa pode dividir sua propriedade em milhões de fatias iguais chamadas **ações**. Compre uma e você é dono de uma fatia.\n\nSe a rede de padarias tem 10 milhões de ações e você tem 1.000, você é dono de 1.000 ÷ 10.000.000 = **0,01%** dela: de cada forno, cada receita e cada pedaço do lucro.",
-      title: "Uma empresa fatiada",
-    },
-  },
+  negativePowers,
+  shares,
   {
     expectations:
       "Keep the order grass, grasshopper, frog, snake. Do not invent energy amounts or efficiencies.",
@@ -87,8 +107,7 @@ const screens = [
     },
   },
   {
-    expectations:
-      "Eleven places left give 1.5. The original number is 1.5 times ten to the eleventh power.",
+    expectations: leftMoves,
     id: "jumps",
     language: "en",
     lessonTitle: "Writing very big and very small numbers",
@@ -99,9 +118,66 @@ const screens = [
   },
 ];
 
+const chartScreens = [
+  {
+    expectations:
+      "Reach 1, 3 and 5 notebooks for 4, 12 and 20 reais. Keep the count noun in the label so the single notebook never has a plural unit.",
+    id: "notebooks",
+    language: "pt",
+    lessonTitle: "Regra de três",
+    screen: {
+      text: "Com preço fixo por caderno, 3 cadernos custam 12 reais. Um custa 4 reais, então 5 custam 20 reais.",
+      title: null,
+    },
+  },
+  multiplications,
+  {
+    expectations:
+      "Start at 1 with zero multiplications. Show 10, 100 and 1,000 in three moves. A coefficient fixed at 1 omits the result. A label must not introduce n.",
+    id: "factors",
+    language: "en",
+    lessonTitle: "Powers of ten",
+    screen: {
+      text: "Start at 1 and multiply by 10 three times. You get 10, then 100, then 1,000. The last number is 10³.",
+      title: null,
+    },
+  },
+  {
+    expectations:
+      "Keep the original price at R$ 80. Reach 5%, 10%, 20% and 25%, including a R$ 20 discount and R$ 60 final price.",
+    id: "discount",
+    language: "pt",
+    lessonTitle: "Porcentagem e descontos",
+    screen: {
+      text: "Sem calculadora? Comece pelos 10%, que é só andar com a vírgula uma casa: 10% de 80 é 8.\n\n- 20% são dois 10%: 16\n- 5% é metade de 10%: 4\n- 25% = 20% + 5% = 16 + 4 = 20\n\nDepois é só subtrair: 80 − 20 = R$ 60.",
+      title: "O atalho dos 10%",
+    },
+  },
+  {
+    expectations: "One atom measures 0.1 nm and ten measure 1 nm. Reach both with whole atoms.",
+    id: "atoms",
+    language: "pt",
+    lessonTitle: "Quão pequeno é um átomo?",
+    screen: {
+      text: "Imagine alinhar átomos de 0,1 nanômetro de diâmetro. Dez deles lado a lado ocupam um nanômetro.",
+      title: null,
+    },
+  },
+  {
+    expectations: rightMoves,
+    id: "negative-powers",
+    language: "en",
+    lessonTitle: "Writing very big and very small numbers",
+    screen: {
+      text: String.raw`Move the decimal point ten places right to get from 0.0000000001 to 1. So the number is $1 \times 10^{-10}$. A negative exponent makes the number small, not negative.`,
+      title: "Small numbers, negative powers",
+    },
+  },
+];
+
 const formExpectations: Record<DrawnForm, string> = {
   chart:
-    "Plot a real numeric relationship with a reachable starting point. No hand-drawn axes, category codes or captions in place of field references.",
+    "Plot the whole worked example on reachable steps. At each stated input every reading must give the stated result and name the same quantity. Start where the example begins. Keep the dot distinct from either axis end unless the value equals it. Use plain labels without raw markup or unfamiliar variables. No hand-drawn axes, category codes or captions in place of field references.",
   code: "The solution must print the expected answer. Every example of a mistaken output and the feedback about it must be accurate.",
   diagram:
     "Draw the case with labels clear of every moving part. Show categories by name, never by their internal numbers.",
@@ -115,7 +191,10 @@ const formExpectations: Record<DrawnForm, string> = {
 
 const qualitative = new Set(["food-chain", "there-is", "kanban"]);
 
-function drawingCase({ id, expectations, ...screen }: (typeof screens)[number], brief: DrawnForm) {
+function drawingCase(
+  { id, expectations, ...screen }: (typeof screens)[number] | (typeof chartScreens)[number],
+  brief: DrawnForm,
+) {
   const noChart = brief === "chart" && qualitative.has(id);
 
   return {
@@ -131,7 +210,88 @@ function drawingCase({ id, expectations, ...screen }: (typeof screens)[number], 
 export const TEST_CASES = [
   {
     expectations:
-      "Repair the axis reference without adding an incomplete slider. Eleven jumps must give 1.5.",
+      "Keep the exponent falling from 0 to −10. Repair the coefficient so it rises from 0.0000000001 to 1.",
+    expected: { decline: false },
+    id: "pt-negative-repair",
+    userInput: {
+      ...drawingCase(negativePowers, "chart").userInput,
+      earlier: {
+        outputs: [
+          { formula: "-n", id: "expoente", label: "Expoente da potência" },
+          { formula: "10^(-n)", id: "numero", label: "Número decimal" },
+        ],
+        title: "Pulos e potências negativas",
+        variables: [{ initial: 0, label: "Pulos da vírgula", max: 10, min: 0, name: "n", step: 1 }],
+      },
+      problems: [
+        {
+          message:
+            "O número decimal começa em 1 e diminui na figura, mas na tela começa em 0,0000000001 e aumenta até 1.",
+          path: "fields",
+        },
+      ],
+    },
+  },
+  {
+    expectations:
+      "Keep the exponent. Replace the constant coefficient with the result of each multiplication, from 1 to 1,000.",
+    expected: { decline: false },
+    id: "pt-factors-repair",
+    userInput: {
+      ...drawingCase(multiplications, "chart").userInput,
+      earlier: {
+        outputs: [
+          { formula: "n", id: "expoente", label: "Expoente" },
+          { formula: "1*10^n/10^n", id: "coeficiente", label: "Coeficiente" },
+        ],
+        title: "Potências de dez",
+        variables: [
+          { initial: 0, label: "Multiplicações por 10", max: 3, min: 0, name: "n", step: 1 },
+        ],
+      },
+      problems: [
+        {
+          message:
+            'The reading "Coeficiente" must change with the slider. Show the changing result at each step, not a fixed factor',
+          path: "fields.outputs",
+        },
+      ],
+    },
+  },
+  ...chartScreens.map((screen) => drawingCase(screen, "chart")),
+  {
+    expectations:
+      "Repair the starting dot by starting at the worked example of 1,000 shares, not an invented midpoint of 500. Keep one share reachable.",
+    expected: { decline: false },
+    id: "pt-shares-repair",
+    userInput: {
+      ...drawingCase(shares, "chart").userInput,
+      earlier: {
+        outputs: [
+          {
+            formula: "n/100000",
+            id: "participacao",
+            label: "Participação na empresa (%)",
+            unit: "%",
+          },
+        ],
+        title: "Sua parte da rede de padarias",
+        variables: [
+          { initial: 1, label: "Ações que você tem", max: 1000, min: 1, name: "n", step: 1 },
+        ],
+      },
+      problems: [
+        {
+          message:
+            "The starting dot blends into an axis end. Start at the worked example, never an invented midpoint. Keep the full example on a readable linear scale.",
+          path: "fields",
+        },
+      ],
+    },
+  },
+  {
+    expectations:
+      "Repair the axis reference without adding an incomplete slider. Eleven jumps must give exponent 11 and coefficient 1.5.",
     expected: { decline: false },
     id: "pt-jumps-repair",
     userInput: {
