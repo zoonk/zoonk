@@ -22,6 +22,7 @@
   "session_next_lesson_ready": "8789126525b3bc8944fab8e6dd8b9dd871206aa546927b65956f74bd831e9d26",
   "session_next_review_now": "c06039a13f80b18df83722399eeb428e5ee8adde03d45b5d1f1a7fb10b8eba02",
   "session_next_start": "b8c4197a15a471311d41e0c915971af90009ddd117af1a9d3b7d75d79a391139",
+  "session_next_stop_failed": "ae9617a230dfc85de7410d453f4bff797c3448620ab5c588131f05a68579d5cb",
   "session_opening_slow": "c811d1d79512bddbfcb9454a09369afd262ba7c2e2035cce66902bc5e7c1e4df",
   "session_opening_very_slow": "67f3d4c0a5e408b8a1ebf135064f1c5cece7866d4a50323ecab680d179e43711",
   "session_review_intro_forget": "a9ba4d3bbb670bb18ed3e528f646a5044e5379409a3ae1d1fe1d368084a8dd0f",
@@ -77,6 +78,7 @@
     <string name="session_next_start">Empezar</string>
     <string name="session_next_continue">Continuar</string>
     <string name="session_next_lesson_failed">No pudimos preparar esta lección</string>
+    <string name="session_next_stop_failed">No pudimos preparar esto</string>
     <string name="session_review_intro_title">Cómo funcionan los repasos</string>
     <string name="session_review_intro_forget_title">Justo antes de olvidar</string>
     <string name="session_review_intro_forget">Cada idea que estudias vuelve justo antes de que empieces a olvidarla.</string>

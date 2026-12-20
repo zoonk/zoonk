@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "generation_connection_lost": "147cafc6c9c789877c01c0806060e39b94ae76101d71dabb203de6fb8412ee62",
-  "generation_connection_lost_description": "7a877cdd7b54619d9122dda99b4acd7804ace01d8ba5fafad380189a8f218263",
+  "generation_connection_lost_description": "9c5609bac554d98749b070f082632f7d616775bc3dbabd3e48b82ba915661400",
   "generation_curriculum": "9a1b4b5c77cbdb2174aae0ad213b6235995a726e7cab5889e228b844e67d54d8",
   "generation_curriculum_plan": "3f0728f6d77d11f572c44fc4ecb0cf0f9be7629ea708cd87e00858a4d1865597",
   "generation_failed_ours": "d79efc62bc5a737ddcd99133f9f6773d7e2294bc95362faa97daeba25243a780",
@@ -25,7 +25,8 @@
 -->
 <resources>
     <string name="generation_connection_lost">연결이 끊겼어요</string>
-    <string name="generation_connection_lost_description">진행 상황을 더 이상 확인할 수 없어요. 작업은 계속 진행 중일 수 있어요.</string>
+    <!-- Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready. -->
+    <string name="generation_connection_lost_description">아직 작업 중일 수 있어요.</string>
     <string name="generation_reconnect">다시 연결하기</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">저희 쪽에 문제가 생겼어요</string>

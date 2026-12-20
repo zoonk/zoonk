@@ -704,14 +704,8 @@ struct GenerationFollower<Content: View>: View {
 
       return current.isDone ? .ended : .ready
     } catch {
-      return Self.endsRun(error) ? .stopped : .lost
+      return GenerationStopped.endsRun(error) ? .stopped : .lost
     }
-  }
-
-  /// A run that stopped, or one the API can't find, won't come back by reconnecting: its way on is
-  /// starting it again.
-  static func endsRun(_ error: any Error) -> Bool {
-    error is GenerationStopped || error as? APIError == .notFound
   }
 
   private func finish(_ ending: Ending) async {
@@ -930,8 +924,10 @@ struct GenerationFailureNotice: View {
   private var description: String? {
     failure == .connection
       ? String(
-        localized: "We stopped getting updates. It may still be working.", table: "Onboarding",
-        comment: "Why a wait stopped getting updates")
+        localized: "It may still be working.", table: "Onboarding",
+        comment:
+          "Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready."
+      )
       : nil
   }
 

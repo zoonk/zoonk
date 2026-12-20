@@ -176,9 +176,9 @@ internal fun UpNextScreen(
                 ?.value
                 ?.takeIf { wait != null }
         val pending = wait != null && !viewModel.followedStop
-        val failed = lesson == StopLesson.Failed
+        val failed = lesson == StopLesson.Failed || (wait != null && viewModel.stopEnd == StopEnd.Stopped)
         val waiting = lesson == StopLesson.Writing || stopRun != null || pending
-        val ready = lesson == StopLesson.Ready && !waiting && refusal == null && limit == null
+        val ready = lesson == StopLesson.Ready && !waiting && !failed && refusal == null && limit == null
         val waitKind = wait?.kind?.takeIf { stopRun != null } ?: GenerationKind.Lesson
         val lessonRun by viewModel.run.collectAsStateWithLifecycle()
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
@@ -218,7 +218,7 @@ internal fun UpNextScreen(
             val lessonId = followed ?: return@LaunchedEffect
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followLesson(lessonId, shown.asked, shown.generationId) }
         }
-        LaunchedEffect(wait) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
+        LaunchedEffect(wait, viewModel.stopAttempt) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
         fun start(target: PathStop) {
             viewModel.start(target.ref(goalId), afterWriting = target.key == stop.key && wait != null)
@@ -328,8 +328,19 @@ internal fun UpNextScreen(
                         }
                     UpNextStop(shown.next, state, stop)
                     if (wait == StopWait.Mock && waiting) {
-                        Column(Modifier.padding(top = 12.dp)) {
-                            MockWritingProgress(stringResource(R.string.mock_preparing_title), stopRun ?: GenerationRun())
+                        val paper = stopRun ?: GenerationRun()
+                        if (paper.status == GenerationRun.Status.Failed) {
+                            StopWriting(
+                                GenerationKind.MockPaper,
+                                paper,
+                                viewModel::reconnectStop,
+                                alternative != null,
+                                Modifier.padding(top = 24.dp),
+                            )
+                        } else {
+                            Column(Modifier.padding(top = 12.dp)) {
+                                MockWritingProgress(stringResource(R.string.mock_preparing_title), paper)
+                            }
                         }
                     }
                     stop.paper?.takeIf { it.canDefer }?.let { paper ->
@@ -373,17 +384,31 @@ internal fun UpNextScreen(
                     when {
                         failed -> {
                             StageText(
-                                stringResource(R.string.session_next_lesson_failed),
+                                stringResource(
+                                    if (stop.kind ==
+                                        StopKind.Lesson
+                                    ) {
+                                        R.string.session_next_lesson_failed
+                                    } else {
+                                        R.string.session_next_stop_failed
+                                    },
+                                ),
                                 Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                             )
                         }
 
                         stopRun != null && wait != StopWait.Mock -> {
-                            StopWriting(waitKind, stopRun, Modifier.padding(top = 24.dp))
+                            StopWriting(waitKind, stopRun, viewModel::reconnectStop, alternative != null, Modifier.padding(top = 24.dp))
                         }
 
                         wait != StopWait.Mock && !pending && waiting -> {
-                            StopWriting(waitKind, lessonRun.awaited, Modifier.padding(top = 24.dp))
+                            StopWriting(
+                                waitKind,
+                                lessonRun.awaited,
+                                onReconnect = null,
+                                barHasMainAction = alternative != null,
+                                modifier = Modifier.padding(top = 24.dp),
+                            )
                         }
                     }
                     lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
@@ -396,19 +421,21 @@ internal fun UpNextScreen(
     }
 }
 
-/** Main's `Waiting` for a stop that isn't a paper: its writing steps, or why its writing stopped. */
+/** Main's `Waiting`: its writing steps, or its lost updates with Reconnect; a run that stopped is the failed stop's. */
 @Composable
 private fun StopWriting(
     kind: GenerationKind,
     run: GenerationRun,
+    onReconnect: (() -> Unit)?,
+    barHasMainAction: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (run.status == GenerationRun.Status.Failed) {
         GenerationFailureNotice(
             run.failure ?: GenerationFailure.Generation,
-            onRetry = null,
+            onRetry = onReconnect.takeIf { run.failure == GenerationFailure.Connection },
             modifier = modifier,
-            standalone = kind != GenerationKind.Lesson,
+            barHasMainAction = barHasMainAction,
         )
     } else {
         WritingSteps(kind, run, modifier)

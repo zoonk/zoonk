@@ -306,6 +306,22 @@ final class StudyAPITests: XCTestCase {
     }
   }
 
+  /// As on main: a run that wrote too little leaves nothing to start with, so the same press asks
+  /// for another.
+  func testAStartAfterARunThatWroteTooLittleAsksForAnother() async throws {
+    let transport = StudyRecordingTransport(responses: [
+      (.conflict, #"{"error":{"code":"QUESTIONS_NEEDED","message":""}}"#),
+      (.accepted, #"{"generationId":"r2","kind":"questions","status":"preparing"}"#),
+    ])
+    let api = StudyAPI(clients: APIClientFactory(baseURL: Self.baseURL, transport: transport))
+
+    let start = try await api.startStop(token: "token", request: Self.stop, afterWriting: true)
+
+    XCTAssertEqual(start, .waiting(.writing(.questions, run: "r2")))
+    XCTAssertEqual(
+      transport.sent.value.map { $0.json["afterWriting"] as? Bool }, [true, nil])
+  }
+
   func testACallsPracticeStartsWithThePracticeKeyCoreSent() async throws {
     let generated = try JSONDecoder().decode(
       [String: Components.Schemas.GoalNext].self, from: StudyFixtures.data("goal-next"))

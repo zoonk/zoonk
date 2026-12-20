@@ -26,7 +26,9 @@ struct UpNextScreen: View {
   @State private var waits = 0
   @State private var lessonRead: LessonRead?
   @State private var writingSteps: StopSteps?
-  @State private var ended: String?
+  @State private var ended: EndedRun?
+  @State private var lost: String?
+  @State private var connections = 0
   @State private var waitedFor: String?
   @State private var isReviewIntroOpen = false
   @AccessibilityFocusState private var isStartFocused: Bool
@@ -77,7 +79,10 @@ struct UpNextScreen: View {
         isStartFocused = true
       }
     }
-    .taskThroughPush(id: FollowedStop(key: stop.key, writing: writing(stop), waits: waits)) {
+    .taskThroughPush(
+      id: FollowedStop(
+        key: stop.key, writing: writing(stop), waits: waits, connections: connections)
+    ) {
       await follow(stop)
     }
     .onChange(of: isWriting, initial: true) { _, writing in
@@ -86,7 +91,7 @@ struct UpNextScreen: View {
     .onChange(of: isWrittenWhileWaiting(stop)) { _, written in
       if written, stop.kind == .lesson { announceWritten() }
     }
-    .announcesStatus(refusedLine(readiness))
+    .announcesStatus(refusedLine(stop, readiness: readiness))
     .studySkipOptions(
       stop.canSkip && !starting.isRunning && !moving.isRunning
         ? .next(StopPlace(stop, goalID: goalID), stop, skipped: skipped) : nil,
@@ -179,10 +184,18 @@ struct UpNextScreen: View {
             title: MockPreparing.title, goalID: goalID, surface: "nextStop",
             read: { [exam, goalID] in await exam.mockWriting(goalId: goalID, planned: true) },
             written: {
-              ended = stop.key
+              ended = EndedRun(key: stop.key, end: .written)
               return true
             },
-            stopped: { ended = stop.key })
+            ended: { ended = EndedRun(key: stop.key, end: $0) }
+          )
+          .listRowSeparator(.hidden, edges: .top)
+        } else if readiness == .writing, lost == stop.key {
+          GenerationFailureNotice(failure: .connection) {
+            lost = nil
+            connections += 1
+          }
+          .listRowSeparator(.hidden, edges: .top)
         } else if readiness == .writing {
           WritingSteps(wait: steps(stop), name: writingName(stop))
             .listRowSeparator(.hidden, edges: .top)
@@ -299,11 +312,11 @@ struct UpNextScreen: View {
     writingSteps = shown
   }
 
-  private func refusedLine(_ readiness: StopReadiness) -> String? {
+  private func refusedLine(_ stop: GoalStop, readiness: StopReadiness) -> String? {
     switch readiness {
     case .refused(let refusal): LessonUnavailableView(refusal: refusal) {}.said
     case .setAside: [Self.setAsideTitle, Self.setAsideReason].joinedSentences()
-    case .failed: Self.unfinished
+    case .failed: failedLine(stop)
     case .ready, .writing: nil
     }
   }
@@ -403,7 +416,8 @@ struct UpNextScreen: View {
 
   private func readiness(_ stop: GoalStop) -> StopReadiness {
     StopReadiness(
-      stop: stop, read: lessonRead, writing: writing(stop), runEnded: ended == stop.key)
+      stop: stop, read: lessonRead, writing: writing(stop),
+      runEnd: ended.flatMap { $0.key == stop.key ? $0.end : nil })
   }
 
   private func writing(_ stop: GoalStop) -> StopWriting? {
@@ -462,7 +476,7 @@ struct UpNextScreen: View {
 
     let request = StopPlace(stop, goalID: goalID)
     let shown = self.stop?.key
-    let afterWriting = ended == stop.key
+    let afterWriting = ended?.key == stop.key
     startingKey = stop.key
 
     starting.run {
@@ -484,6 +498,7 @@ struct UpNextScreen: View {
     case .upNext(let place) where place.stopKey == shown:
       lessonRead = nil
       ended = nil
+      lost = nil
       waits += 1
     case .changed(let next):
       draw(next)
@@ -523,12 +538,19 @@ struct UpNextScreen: View {
     if stop.kind == .lesson, let lessonID = stop.lessonId {
       await followLesson(stop, lessonID: lessonID)
     } else if case .writing(let content, let run) = writing(stop), content != .mock {
-      if let run {
-        await store.followStopRun(run) { run, event in record(event, of: run, for: stop) }
+      guard let run else {
+        ended = EndedRun(key: stop.key, end: .written)
+        return
       }
 
-      if !Task.isCancelled {
-        ended = stop.key
+      let end = await store.followStopRun(run) { run, event in record(event, of: run, for: stop) }
+
+      guard !Task.isCancelled else { return }
+
+      if let end {
+        ended = EndedRun(key: stop.key, end: end)
+      } else {
+        lost = stop.key
       }
     }
   }
@@ -602,6 +624,12 @@ private struct FollowedStop: Equatable {
   let key: String
   let writing: StopWriting?
   let waits: Int
+  let connections: Int
+}
+
+private struct EndedRun {
+  let key: String
+  let end: StopRunEnd
 }
 
 private struct StopSteps {
@@ -659,7 +687,8 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   }
 
   private var offersLessons: Bool {
-    firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
+    guard let lessonID else { return false }
+    return firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
   }
 
   @ViewBuilder private var bar: some View {

@@ -2,7 +2,7 @@
 <!-- eloqnt-fingerprints-v1
 {
   "generation_connection_lost": "744522c5aa4b807009fac622f166fcea91f22e04f51531a24a55a5aa5b516d7c",
-  "generation_connection_lost_description": "0ab176b8ba6dfb5f00c74b6a65f949f4976561b8113027cfc4488f1b7286c6da",
+  "generation_connection_lost_description": "e3b5685b0154b3c461d40878c954ad8e867e3c419ea84df9b2bdba72c529ea8c",
   "generation_curriculum": "8c596c484908aa8002b3ebc3da360455a8a913c0bf5e85274d94e1e869c4141c",
   "generation_curriculum_plan": "736e70150b840ad616eae4321d8e615d80e1c17799bef77c9b7397ad03614123",
   "generation_failed_ours": "e2bb7ce5272a1873d407f6d7c85402dd5ea0ba00767df69020c4eb47133bd86d",
@@ -25,7 +25,8 @@
 -->
 <resources>
     <string name="generation_connection_lost">Bağlantı kesildi</string>
-    <string name="generation_connection_lost_description">Güncellemeleri alamıyoruz. İşlem hâlâ sürüyor olabilir.</string>
+    <!-- Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready. -->
+    <string name="generation_connection_lost_description">Hâlâ hazırlanıyor olabilir.</string>
     <string name="generation_reconnect">Yeniden bağlan</string>
     <!-- The title of a notice over something being prepared for the learner (a lesson, a list, a map) that failed or never started. A Try again button follows. -->
     <string name="generation_failed_ours">Bizden kaynaklanan bir sorun oluştu</string>
