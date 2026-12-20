@@ -136,15 +136,6 @@ private struct CauseEffectCanvas: View {
       learnerLinks: learnerLinks, isChecked: isChecked, isGuided: isGuided)
 
     VStack(alignment: .leading, spacing: 12) {
-      if learnerLinks != nil, case .interaction = context.check {
-        ActivityCaption(
-          Text(
-            "\(links.count) of \(fields.links.count) links", tableName: "Activities",
-            comment: "How many cause-effect links the learner made, of how many there are")
-        )
-        .frame(maxWidth: .infinity, alignment: .trailing)
-      }
-
       VStack(spacing: 8) {
         ForEach(fields.orderedNodes) { node in
           nodeCard(node)
