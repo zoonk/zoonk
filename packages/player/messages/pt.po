@@ -976,22 +976,22 @@ msgid "Square {number}, {row} and {column}:"
 msgstr "Quadrado {number}, {row} e {column}:"
 
 #. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "gws3gs"
 msgid "Squares showing {what}: {count} of {total}"
 msgstr "Quadrados com {what}: {count} de {total}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
 msgstr "{count} de {total, plural, =0 {# quadrados corretos} one {# quadrado correto} other {# quadrados corretos}}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
 msgstr "{count} de {total, plural, =0 {# quadrados preenchidos} one {# quadrado preenchido} other {# quadrados preenchidos}}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}: {dominantCount} de {total} · {recessive}: {recessiveCount} de {total}"

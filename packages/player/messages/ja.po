@@ -976,22 +976,22 @@ msgid "Square {number}, {row} and {column}:"
 msgstr "マス{number}、{row}と{column}："
 
 #. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "gws3gs"
 msgid "Squares showing {what}: {count} of {total}"
 msgstr "「{what}」を示すマス：{total}マス中{count}マス"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
 msgstr "{total, plural, =0 {全#マス中} other {全#マス中}}{count}マス正解"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
 msgstr "{total, plural, =0 {全#マス中} other {全#マス中}}{count}マス入力済み"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}：{dominantCount}マス（全{total}マス） · {recessive}：{recessiveCount}マス（全{total}マス）"
