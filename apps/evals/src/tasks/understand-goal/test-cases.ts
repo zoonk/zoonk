@@ -22,7 +22,7 @@ function testCase(
   };
 }
 
-const support = "Help me study for a developer support engineering role at RevenueCat";
+const support = "Help me study for a developer support engineering role at Lumora";
 const work = "I want to get better at work";
 const nurse = "What work do you do?\nI'm a nurse";
 export const TEST_CASES: UnderstandGoalCase[] = [
@@ -56,12 +56,13 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "en",
   }),
   testCase("en-clarify-interview", {
-    clarifications: "What are you getting ready for?\nA job interview at RevenueCat",
+    clarifications: "What are you getting ready for?\nA job interview at Lumora",
     expected: {
       goals: [
         {
           breadth: "bounded",
-          institution: /RevenueCat/iu,
+          displayName: /interview/iu,
+          institution: /Lumora/iu,
           kind: "learn",
           purpose: "interview",
           targetPosition: /support/iu,
@@ -84,7 +85,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       goals: [
         {
           breadth: "bounded",
-          institution: /RevenueCat/iu,
+          institution: /Lumora/iu,
           kind: "learn",
           purpose: "interview",
           title: /entrevista/iu,
@@ -92,7 +93,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       ],
       route: "goals",
     },
-    goal: "Quero me preparar para suporte técnico na RevenueCat",
+    goal: "Quero me preparar para suporte técnico na Lumora",
     language: "pt",
   }),
   testCase("en-clarify-work", {
@@ -639,7 +640,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       goals: [
         {
           kind: "learn",
-          purpose: "work",
+          purpose: "teaching",
           role: /teacher/iu,
           subjectIsDiscipline: true,
           title: /persuasive writing unit/iu,
@@ -655,7 +656,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
       goals: [
         {
           kind: "learn",
-          purpose: "work",
+          purpose: "teaching",
           role: /professor/iu,
           subjectIsDiscipline: true,
           title: /plano de aula|ciclo da água/iu,
@@ -668,7 +669,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("ko-learn-teacher-quiz", {
     expected: {
-      goals: [{ kind: "learn", purpose: "work", role: /교사|선생/u, title: /퀴즈/u }],
+      goals: [{ kind: "learn", purpose: "teaching", role: /교사|선생/u, title: /퀴즈/u }],
       route: "goals",
     },
     goal: "우리 반 학생들을 위한 광합성 단원 퀴즈 만들기",
@@ -1178,11 +1179,17 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "수학 기말고사 대비",
     language: "ko",
   }),
-  testCase("en-finals-as-a-second-goal-ask-nothing", {
+  testCase("en-finals-as-a-second-goal-asks-their-subjects", {
+    expected: { choices: [], question: /subject|class/iu, route: "unclear" },
+    goal: "I want to learn French and get ready for my finals",
+    language: "en",
+  }),
+  testCase("en-finals-as-a-second-goal-answered", {
+    clarifications: "Which subjects do you have finals in?\nBiology and history",
     expected: {
       goals: [
         { kind: "language", targetLanguage: "fr" },
-        { examName: null, kind: "exam" },
+        { classTest: true, examName: null, kind: "exam" },
       ],
       route: "goals",
     },
