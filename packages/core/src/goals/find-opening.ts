@@ -152,14 +152,16 @@ async function findCourseStart({
   details,
   goal,
   client,
+  skipFinished = true,
 }: {
   client: TransactionClient;
   course: OpeningCourse;
   details: JsonObject;
   goal: OpeningGoal;
+  skipFinished?: boolean;
 }) {
   const { userId } = goal;
-  const from = { client, skipFinished: true, userId };
+  const from = { client, skipFinished, userId };
   const started = readCourseStart(details);
 
   if (started?.chapterId) {
@@ -222,4 +224,24 @@ export async function findOpening(
       skill: { ...start.skill, area: start.skill.area ?? course.title },
     },
   };
+}
+
+/**
+ * Internal: whether the Library already outlined the band a language learner starts in, even when
+ * this learner finished its first chapter. Such a band is never opened with a chapter written beside it.
+ */
+export async function hasLanguageBand(
+  goal: OpeningGoal,
+  client: TransactionClient = prisma,
+): Promise<boolean> {
+  if (goal.kind !== "language") {
+    return false;
+  }
+
+  const details = isJsonObject(goal.details) ? goal.details : {};
+  const course = await findOpeningCourse(goal, details, client);
+
+  return Boolean(
+    course && (await findCourseStart({ client, course, details, goal, skipFinished: false })),
+  );
 }

@@ -20,6 +20,7 @@ import { answerProfileQuestion } from "@zoonk/core/profile/questions/answer-prof
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import {
   chapterSkillFixture,
   courseChapterFixture,
@@ -1304,6 +1305,86 @@ describe("a learn goal's opening", () => {
       status: "completed",
       step: "firstLessonReady",
     });
+  });
+
+  it("writes no opening beside a language band the learner already started in the Library", async () => {
+    const { goal, user } = await newGoal({
+      details: { answered: ["level"], level: "basic" },
+      kind: "language",
+      language: "pt",
+      planRevealedAt: null,
+      prompt: `Quero aprender irlandês ${crypto.randomUUID().slice(0, 8)}`,
+      targetLanguage: "ga",
+    });
+
+    const bands = ["beginner", "intermediate", "advanced"] as const;
+
+    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
+      ...taskResult({
+        ...graph,
+        skills: graph.skills.map((skill, index) => ({
+          ...skill,
+          level: bands[index % 3] ?? skill.level,
+        })),
+      }),
+      repaired: [],
+    });
+
+    const { chapters } = await openingCourseFixture({
+      format: "language",
+      language: "pt",
+      targetLanguage: "ga",
+      title: "Irlandês",
+    });
+
+    await Promise.all(
+      (chapters[0]?.lessons ?? []).map((lesson) =>
+        learningEventFixture({ contentIds: { lessonId: lesson.id }, userId: user.id }),
+      ),
+    );
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(generateGoalOpening).not.toHaveBeenCalled();
+  });
+
+  it("opens a language in the band the learner answers once the goal has started", async () => {
+    const { goal } = await newGoal({
+      details: { answered: [], onboardingId: crypto.randomUUID() },
+      kind: "language",
+      language: "pt",
+      planRevealedAt: null,
+      prompt: `Quero aprender islandês ${crypto.randomUUID().slice(0, 8)}`,
+      targetLanguage: "is",
+    });
+
+    const bands = ["beginner", "intermediate", "advanced"] as const;
+
+    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
+      ...taskResult({
+        ...graph,
+        skills: graph.skills.map((skill, index) => ({
+          ...skill,
+          level: bands[index % 3] ?? skill.level,
+        })),
+      }),
+      repaired: [],
+    });
+
+    vi.mocked(sleep).mockImplementationOnce(async () => {
+      await prisma.goal.update({
+        data: {
+          details: { answered: ["level"], level: "advanced", onboardingId: crypto.randomUUID() },
+        },
+        where: { id: goal.id },
+      });
+    });
+
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(generateGoalOpening).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ courseLevel: "advanced", goalKind: "language" }),
+    );
   });
 
   it("reports readiness without waiting for other learners' replans", async () => {
