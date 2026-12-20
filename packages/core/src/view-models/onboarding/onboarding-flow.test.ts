@@ -20,7 +20,6 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
 import { examTestGoalFixture } from "../../learner/_test-utils/exam-test-goal";
-import { lowGuessTapItems } from "../../learner/_test-utils/placement-tap-items";
 import { getCurrentUserMemory } from "../../memory/get-current-user-memory";
 import { proposeOnboardingMemory, rememberMemoryCandidate } from "../../memory/memory-follow-ups";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
@@ -253,7 +252,7 @@ describe("onboarding a new goal", () => {
     });
   });
 
-  it("offers a ready course, and keeps a cold course when the learner asks for the test", async () => {
+  it("offers the course test while its questions are still being written", async () => {
     const user = await useLearner();
 
     const goal = await goalFixture({
@@ -272,10 +271,15 @@ describe("onboarding a new goal", () => {
     });
 
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-      onboarding: { placement: null },
+      onboarding: {
+        placement: {
+          mode: "offer",
+          test: { kind: "course", offer: { estimatedMinutes: 2, questions: 4 } },
+        },
+      },
     });
 
-    await expect(getSteps(goal.id)).resolves.not.toContain("placement");
+    await expect(getSteps(goal.id)).resolves.toContain("placement");
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
 
     await answerPathOnboardingQuestion({
@@ -286,24 +290,56 @@ describe("onboarding a new goal", () => {
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
       onboarding: { placement: { mode: "direct", test: { kind: "course" } } },
     });
+  });
 
-    await expect(getSteps(goal.id)).resolves.toContain("placement");
+  it("offers the longest course test while the plan is still being built", async () => {
+    const user = await useLearner();
 
-    await answerPathOnboardingQuestion({
-      goalId: goal.id,
-      input: { level: "basic", question: "level" },
+    const goal = await goalFixture({
+      details: { answered: GOAL_QUESTIONS, level: "basic" },
+      kind: "learn",
+      planRevealedAt: null,
+      userId: user.id,
     });
-
-    await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
 
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
       onboarding: {
         placement: {
           mode: "offer",
-          test: { kind: "course", offer: { estimatedMinutes: 2, questions: 4 } },
+          test: { kind: "course", offer: { estimatedMinutes: 4, questions: 8 } },
         },
       },
     });
+
+    await expect(listOwed(user.id)).resolves.toStrictEqual([]);
+  });
+
+  it("offers no course test when the course is too short for one or its plan failed", async () => {
+    const user = await useLearner();
+
+    const short = await goalFixture({
+      details: { answered: GOAL_QUESTIONS, level: "basic" },
+      kind: "learn",
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await planFixture({
+      goalId: short.id,
+      graph: { skills: plannedSkills([await skillFixture()]) },
+    });
+
+    const failed = await goalFixture({
+      details: { answered: GOAL_QUESTIONS, level: "basic" },
+      kind: "learn",
+      planRevealedAt: null,
+      userId: user.id,
+    });
+
+    await planFixture({ buildFailedAt: new Date(), goalId: failed.id, graph: { skills: [] } });
+
+    await expect(getSteps(short.id)).resolves.not.toContain("placement");
+    await expect(getSteps(failed.id)).resolves.not.toContain("placement");
   });
 
   it("offers Focus only when the opening subject can serve a question", async () => {
@@ -335,7 +371,7 @@ describe("onboarding a new goal", () => {
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
   });
 
-  it("reads the learner's language bank without starting its writer", async () => {
+  it("offers the level test before its language's questions exist, without starting their writer", async () => {
     const user = await useLearner();
     const language = "pt";
     const targetLanguage = `en-x-${randomUUID().slice(0, 5)}`;
@@ -350,7 +386,7 @@ describe("onboarding a new goal", () => {
     });
 
     await expect(getPathOnboarding({ goalId: goal.id })).resolves.toMatchObject({
-      onboarding: { placement: null },
+      onboarding: { placement: { mode: "offer", test: { kind: "language" } } },
     });
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
@@ -472,6 +508,7 @@ describe("onboarding a new goal", () => {
     await expect(getSteps(goalId)).resolves.toStrictEqual([
       "buddy",
       ...ENGLISH_PROFILE_STEPS,
+      "placement",
       "plan",
     ]);
 

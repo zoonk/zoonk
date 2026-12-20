@@ -73,7 +73,7 @@ function trackAnswer({
 }): void {
   if (changed && previousGoal && input.question === "placement") {
     after(async () => {
-      const event = await readOnboardingPlacementEvent({ goal: previousGoal, input });
+      const event = readOnboardingPlacementEvent({ goal: previousGoal, input });
 
       if (event) {
         await trackLearnerEvents({ events: [event], goalId: goal.id, userId: goal.userId });
