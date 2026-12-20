@@ -10196,64 +10196,6 @@
         }
       }
     },
-    "Your argument is ready. Check it, or take a part out to change it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Argument ist fertig. Prüfe es oder entferne einen Teil, um es zu ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu argumento está listo. Compruébalo o quita una parte para cambiarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton argument est prêt. Vérifie-le ou retire une partie pour le modifier."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua argomentazione è pronta. Controllala o togli una parte per modificarla."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "主張がまとまりました。答え合わせをするか、一部を外して変更できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "논증이 완성됐어요. 확인하거나, 바꾸고 싶은 부분을 빼 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twój argument jest gotowy. Sprawdź go lub usuń jedną z części, żeby ją zmienić."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu argumento está pronto. Confira ou retire uma parte para mudar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Argümanın hazır. Kontrol et ya da değiştirmek için bir parçasını çıkar."
-          }
-        }
-      }
-    },
     "Your first pick: %@" : {
       "comment" : "Under a solved step: the move the learner first picked on it, which was wrong",
       "localizations" : {
