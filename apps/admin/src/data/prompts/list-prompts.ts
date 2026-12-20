@@ -51,7 +51,8 @@ function promptPageSql({
 
 const cachedListPrompts = cacheAdminData(
   async (limit: number, offset: number, outcome?: PromptOutcome, search?: string) => {
-    const where = promptSearchSql(search);
+    // Staff and Firebase Test Lab robots aren't learners, as on the stats pages.
+    const where = sql`u.analytics_disabled = FALSE AND ${promptSearchSql(search)}`;
     const outcomeFilter = outcome ? sql`outcome = ${outcome}` : sql`TRUE`;
 
     const [rows, [count]] = await Promise.all([
