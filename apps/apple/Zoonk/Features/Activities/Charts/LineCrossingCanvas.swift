@@ -61,9 +61,9 @@ struct LineCrossingCanvas: View {
 
       chart(after: after, changes: changeText(yChange: yChange, xChange: xChange))
 
-      VStack(alignment: .leading, spacing: 4) {
-        changeRow(fields.yLabel, change: yChange)
-        changeRow(fields.xLabel, change: xChange)
+      FlowLayout(spacing: 16, alignment: .firstTextBaseline, rowSpacing: 4) {
+        changeRow(fields.yLabel, change: isMoved ? yChange : .up)
+        changeRow(fields.xLabel, change: isMoved ? xChange : .up)
       }
       .typeStyle(.body.weight(.medium))
       .opacity(isMoved ? 1 : 0)
@@ -347,16 +347,18 @@ struct LineCrossingCanvas: View {
       case .down: "arrow.down"
       }
 
-    // Each reading holds the room of the longest, so a drag never rewraps what's under it.
-    return Label {
-      ZStack(alignment: .leading) {
-        ForEach([LineCrossingModel.Change.up, .down, .same], id: \.self) { each in
-          Text(verbatim: changeWords(label, each))
-            .opacity(each == change ? 1 : 0)
-        }
-      }
-    } icon: {
+    // Each reading holds the room of its longer move, so a drag never rewraps what's under it.
+    return HStack(alignment: .firstTextBaseline, spacing: 6) {
       Image(systemName: symbol)
+        .imageScale(.small)
+
+      ZStack(alignment: .leading) {
+        ForEach([LineCrossingModel.Change.up, .down], id: \.self) { each in
+          Text(verbatim: changeWords(label, each)).hidden()
+        }
+
+        Text(verbatim: changeWords(label, change))
+      }
     }
   }
 
