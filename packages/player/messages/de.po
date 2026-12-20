@@ -1715,9 +1715,9 @@ msgid "Undone."
 msgstr "Rückgängig gemacht."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "aLEh4n"
-msgid "{atom} selected."
-msgstr "{atom} ausgewählt."
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom} ist ausgewählt. Wähl ein anderes Atom, um beide zu verbinden, oder ein Element, um ein neues Atom hinzuzufügen und mit dem ausgewählten zu verbinden."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
@@ -1800,16 +1800,6 @@ msgstr "{count, plural, one {# Atom hat offene Bindungen, die als Punkte dargest
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
 msgstr "Jedes Atom hat alle seine Bindungen."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "esd72m"
-msgid "Pick an atom."
-msgstr "Wähle ein Atom."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom} ist ausgewählt. Wähl ein anderes Atom, um beide zu verbinden, oder ein Element, um ein neues Atom hinzuzufügen und mit dem ausgewählten zu verbinden."
 
 #. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts

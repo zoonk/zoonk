@@ -1715,9 +1715,9 @@ msgid "Undone."
 msgstr "되돌렸어요."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "aLEh4n"
-msgid "{atom} selected."
-msgstr "{atom}을(를) 선택했어요."
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom}을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
@@ -1800,16 +1800,6 @@ msgstr "{count, plural, other {원자 #개에 결합할 자리가 남아 있어�
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
 msgstr "모든 원자의 결합 자리가 채워졌어요."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "esd72m"
-msgid "Pick an atom."
-msgstr "원자를 하나 선택해 보세요."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom}을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
 
 #. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts

@@ -1715,9 +1715,9 @@ msgid "Undone."
 msgstr "Geri alındı."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "aLEh4n"
-msgid "{atom} selected."
-msgstr "{atom} seçildi."
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom} seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
@@ -1800,16 +1800,6 @@ msgstr "{count, plural, one {# atomun açıkta kalan bağları noktalarla göste
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
 msgstr "Her atomun tüm bağları tamam."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "esd72m"
-msgid "Pick an atom."
-msgstr "Bir atom seç."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom} seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç."
 
 #. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts

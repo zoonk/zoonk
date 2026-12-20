@@ -79,7 +79,12 @@ function useChangeAnnouncement() {
       return t("Undone.");
     }
 
-    return what.atom ? t("{atom} selected.", { atom: named(what.atom) }) : t("Nothing selected.");
+    return what.atom
+      ? t(
+          "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it.",
+          { atom: named(what.atom) },
+        )
+      : t("Nothing selected.");
   };
 }
 
@@ -135,12 +140,7 @@ function MoleculeQuestion({ answer, content, labelId, onAnswerChange, phase }: M
             t("Built: {formula}", { formula: formulaText(builtCounts(build), order) })}
         </ActivityCanvasLabel>
 
-        <MoleculeStatus
-          build={build}
-          elements={elements}
-          isChecked={isChecked}
-          selectedName={selected ? nameOf(selected) : null}
-        />
+        <MoleculeStatus build={build} />
 
         <MoleculeTools
           canUndo={builder.canUndo}
