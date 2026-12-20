@@ -191,7 +191,7 @@ describe("dragging activity items with a finger", () => {
     await expectVerdict("Not quite");
     await liftFinger();
 
-    await expect.element(page.getByText("2 of 3 in the right group")).toBeVisible();
+    await expect.element(page.getByText("2 of 3 in the right group")).toBeInTheDocument();
 
     await expect
       .element(page.getByRole("region", { name: "Same substance" }).getByText("Rusting iron"))

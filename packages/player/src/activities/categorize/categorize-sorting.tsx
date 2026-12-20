@@ -28,7 +28,7 @@ function groupPreview({
   return { latest: latest?.text ?? null, others: Math.max(sortedHere.length - 1, 0) };
 }
 
-export function useSortedLabel() {
+function useSortedLabel() {
   const t = useExtracted();
 
   return ({ sorted, total }: { sorted: number; total: number }) =>

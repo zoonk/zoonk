@@ -73,7 +73,7 @@ export function CategorizeActivity({
   const [announcement, setAnnouncement] = useState("");
   const groupsRef = useRef<HTMLDivElement>(null);
   const undoRef = useRef<HTMLButtonElement>(null);
-  const statusRef = useRef<HTMLParagraphElement>(null);
+  const sortedRef = useRef<HTMLDivElement>(null);
   const card = isChecked ? null : (unplacedItems(items, state.placements)[0] ?? null);
   const rowId = (itemId: string) => `${domPrefix}-${itemId}`;
 
@@ -106,7 +106,7 @@ export function CategorizeActivity({
     flushSync(() => commit(next, announce.placed(card, group)));
 
     if (hadFocus) {
-      statusRef.current?.focus();
+      sortedRef.current?.focus();
     }
   }
 
@@ -190,7 +190,7 @@ export function CategorizeActivity({
             onMove={move}
             placements={state.placements}
             rowId={rowId}
-            statusRef={statusRef}
+            sortedRef={sortedRef}
           />
         )}
       </ActivityDragDrop>
