@@ -75,11 +75,7 @@ function findEarlierSubjectEnd({
   return ends.findLast((index) => index >= 0) ?? -1;
 }
 
-/**
- * A reference's topic that names nothing it builds on fills a gap the graph's own course left, so
- * it comes after that course's skills and before the outcome work that closes the path: at the
- * start, an academic syllabus's topic would open a path ahead of what the learner came for.
- */
+/** At the start, a reference's topic that builds on nothing would open the path ahead of what the learner came for. */
 function findCourseEnd({
   course,
   graph,

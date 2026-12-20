@@ -14,9 +14,7 @@ export type CareerPlansRepair =
   | { status: "forbidden" | "missingScope" | "unauthorized" }
   | {
       status: "ready";
-      /** Each career change goal that still holds university syllabi its research found. */
       goals: { goalId: string; references: number; revealed: boolean }[];
-      /** The goals whose references were dropped and whose plan is being written again. */
       rebuilt: number;
     };
 

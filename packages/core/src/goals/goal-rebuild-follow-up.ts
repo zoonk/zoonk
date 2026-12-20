@@ -25,7 +25,6 @@ function includesOtherChanges(input: unknown): boolean {
   return !getAudienceRebuildTarget(input) || (isJsonObject(input) && input.otherChanges === true);
 }
 
-/** A rebuild staff owed to repair a plan a release fixed, which its learner never pays for. */
 export function isRepairRebuild(input: unknown): boolean {
   return isJsonObject(input) && input.repair === true;
 }
