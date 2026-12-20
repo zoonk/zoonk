@@ -16,6 +16,8 @@ import { isDomainHome, isSamePage } from "./site-addresses";
 /** Brand pages one link from its homepage read for the product: a catalog, its page about it. */
 const MAX_REACHED_PAGES = 6;
 const PATH_WORD = /[\p{L}\p{N}]{3,}/gu;
+/** Brands tried for one product page; each costs a homepage and the pages it reaches. */
+const MAX_BRAND_DOMAINS = 4;
 
 export type BrandHome = {
   domain: string;
@@ -250,5 +252,5 @@ export function listBrandDomains({
       ...linked.filter((domain) => named.has(domain)),
       ...own,
     ]),
-  ];
+  ].slice(0, MAX_BRAND_DOMAINS);
 }

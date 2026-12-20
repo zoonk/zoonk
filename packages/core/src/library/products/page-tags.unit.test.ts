@@ -57,7 +57,8 @@ describe(readPageTags, () => {
       <h1>Lumen products</h1><p>Tools we build and run.</p>
       <h2>Orbit Notes</h2><p>Take notes.</p><a href="https://orbit.example/">Visit</a>
       <a href="https://lumen.example/beam"><h3>Beam</h3></a>
-      <a href="https://glow.example/" aria-label="Glow website"></a></body></html>`;
+      <a href="https://glow.example/" aria-label="Glow website"></a>
+      <a href="https://dot.example/"><svg></svg></a></body></html>`;
 
     expect(readHtml(html)).toMatchObject({
       heading: {
@@ -67,9 +68,10 @@ describe(readPageTags, () => {
       },
       namedLinks: [
         { name: "Home", url: "https://orbit.example/" },
-        { name: "Visit Orbit Notes", url: "https://orbit.example/" },
-        { name: "Beam Orbit Notes", url: "https://lumen.example/beam" },
-        { name: "Glow website Beam", url: "https://glow.example/" },
+        { name: "Visit", url: "https://orbit.example/" },
+        { name: "Beam", url: "https://lumen.example/beam" },
+        { name: "Glow website", url: "https://glow.example/" },
+        { name: "Beam", url: "https://dot.example/" },
       ],
       textLength: 78,
     });

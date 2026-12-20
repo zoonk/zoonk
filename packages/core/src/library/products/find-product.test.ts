@@ -81,14 +81,19 @@ describe(findProduct, () => {
     expect(found?.product.id).toBe(product.id);
   });
 
-  it("never takes a code host's domain for a product whose site is a repository there", async () => {
-    const name = uniqueName("Tool");
+  it("never takes a shared host's domain for a product on a repository or a tenant site there", async () => {
     const host = `code-${randomUUID()}.test`;
-    await storedProduct({ name, website: `https://${host}/someone/tool` });
+    const repository = uniqueName("Tool");
+    const tenant = uniqueName("Blog");
+    await storedProduct({ name: repository, website: `https://${host}/someone/tool` });
+    await storedProduct({ name: tenant, website: `https://someone.${host}/` });
 
-    const found = await findProduct({ hints: hints({ name, officialDomains: [host] }) });
+    for (const name of [repository, tenant]) {
+      // oxlint-disable-next-line no-await-in-loop -- One lookup at a time keeps the failing one clear.
+      const found = await findProduct({ hints: hints({ name, officialDomains: [host] }) });
 
-    expect(found).toBeNull();
+      expect(found).toBeNull();
+    }
   });
 
   it("never links a namesake whose brand's domain the hints don't name", async () => {

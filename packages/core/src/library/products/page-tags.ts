@@ -15,7 +15,7 @@ export type PageTags = {
   heading: PageHeading;
   /** Absolute addresses of the page's links, without their fragment. */
   links: string[];
-  /** Each link with the words that name it: its text, its label and the nearest heading before it. */
+  /** Each link with the words that name it: its own, or the nearest heading's for a link with none. */
   namedLinks: { name: string; url: string }[];
   iconUrl: string | null;
   imageUrl: string | null;
@@ -118,7 +118,11 @@ function collapse(text: string): string {
   return text.replaceAll(SPACES, " ").trim();
 }
 
-/** Pairs each link with the nearest heading before it, in document order. */
+/**
+ * Names each link by its own words (text, label, title, an image's alt); a link with none, such as
+ * an icon, takes the nearest heading before it. A link never takes a heading when it names itself, so
+ * a section's other links don't pass for the product it's about.
+ */
 function nameLinks({
   elements,
   resolve,
@@ -134,10 +138,23 @@ function nameLinks({
     }
 
     const url = element.tagName === "a" ? resolve(readAttribute(element, "href")) : null;
-    const label = [readAttribute(element, "aria-label"), readAttribute(element, "title")];
-    const name = [readText(element), ...label, heading].filter(Boolean).join(" ");
 
-    return url ? [{ name, url }] : [];
+    if (!url) {
+      return [];
+    }
+
+    const own = [
+      readText(element),
+      readAttribute(element, "aria-label"),
+      readAttribute(element, "title"),
+      ...element.childNodes.flatMap((child) =>
+        "tagName" in child && child.tagName === "img" ? [readAttribute(child, "alt")] : [],
+      ),
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return [{ name: own || heading, url }];
   });
 }
 

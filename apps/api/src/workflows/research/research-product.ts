@@ -138,10 +138,10 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
   const reading = await readProductPagesStep({
     analytics,
     brandDomain: sites.brand.domain,
-    brandPageIds:
-      brandPage && sites.brand.domain !== sites.product.domain ? [brandPage.sourceId] : [],
+    brandPageIds: brandPage ? [brandPage.sourceId] : [],
     hints,
     language: plan.language,
+    productDomain: sites.product.domain,
     releasesPageIds: releases ? [releases.sourceId] : [],
     sourceIds: [...new Set(pageIds)],
   });

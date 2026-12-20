@@ -1,6 +1,5 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { PermanentDocumentError } from "../sources/fetch-document";
 import {
   inspectBrandHome,
   listBrandDomains,
@@ -9,13 +8,7 @@ import {
   toJudgedBrand,
   toSites,
 } from "./brand-proofs";
-import {
-  type Fetched,
-  type InspectedPage,
-  inspectAll,
-  isReadable,
-  toJudgedPage,
-} from "./inspected-page";
+import { type InspectedPage, inspectAll, isReadable, toJudgedPage } from "./inspected-page";
 import { toNameKey } from "./product-keys";
 import { listProductPageIds } from "./product-pages";
 import {
@@ -64,17 +57,6 @@ export function isOfficialPage({ sites, url }: { sites: ProductSites; url: strin
       (toPath(product.url) === "" && domain === product.domain) ||
       [product.url, ...product.links].some((link) => isPublishedAt({ link, url })))
   );
-}
-
-/** A page that failed for a reason worth retrying fails the step when nothing else answered. */
-function throwIfOnlyTransient(fetched: readonly Fetched[]): void {
-  const transient = fetched.find(
-    (result) => result.error && !(result.error instanceof PermanentDocumentError),
-  );
-
-  if (transient && !fetched.some((result) => isReadable(result.page))) {
-    throw transient.error;
-  }
 }
 
 async function inspectCandidate({
@@ -182,7 +164,6 @@ export async function inspectProductSites({
   const own = await inspectAll(productUrls);
   const answered = own.some((result) => isReadable(result.page));
   const fetched = answered ? own : [...own, ...(await inspectAll(makerUrls))];
-  throwIfOnlyTransient(fetched);
 
   const nameKey = toNameKey(productName);
   const products = fetched.flatMap((result) => (isReadable(result.page) ? [result.page] : []));

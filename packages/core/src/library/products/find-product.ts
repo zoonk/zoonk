@@ -3,6 +3,7 @@ import { type ProductRelease, prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { toNameKey, toVersionKey, whereProductNamed } from "./product-keys";
 import { toRegistrableDomain } from "./registrable-domain";
+import { isDomainHome } from "./site-addresses";
 
 const FRESH_RELEASES_DAYS = 7;
 
@@ -49,13 +50,11 @@ function isNamedBrand({
 }
 
 /**
- * A product's own site (nextjs.org for Vercel's Next.js) names it too; a page with a path, such as
- * a repository on a code host, never makes that host's domain the product's.
+ * A product's own site (nextjs.org for Vercel's Next.js) names it too; a page with a path or a
+ * tenant's subdomain on a shared host never makes that host's domain the product's.
  */
 function toOwnSiteDomain(website: string): string | null {
-  return URL.canParse(website) && new URL(website).pathname === "/"
-    ? toRegistrableDomain(website)
-    : null;
+  return URL.canParse(website) && isDomainHome(website) ? toRegistrableDomain(website) : null;
 }
 
 function findNamedRelease({
