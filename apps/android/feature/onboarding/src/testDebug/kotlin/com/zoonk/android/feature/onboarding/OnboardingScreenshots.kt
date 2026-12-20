@@ -106,6 +106,7 @@ import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestPreparingResult
 import com.zoonk.api.models.LanguageLevelTestResult
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -431,6 +432,19 @@ class OnboardingScreenshots {
         openCard()
         write("understood-class-test-phone-screen", compose.onRoot().captureRender().asAndroidBitmap())
     }
+
+    /** The screens this change draws, at a phone's size. */
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun limitAndOutcomes() =
+        capture(
+            "phone-screen",
+            screens =
+                SCREENS.filter {
+                    it.first in
+                        setOf("start-goals-at-once", "course-start-goals-at-once", "instrument")
+                },
+        )
 
     /** The card says when some of the goal's material can't be read anymore, with what's left of it or with none. */
     @Test
@@ -1341,7 +1355,9 @@ class OnboardingScreenshots {
                 },
                 "course-start" to { CourseStart(AppRoute.CourseStart(COURSE)) },
                 "course-start-chapter" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE)) },
-                "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT) },
+                "course-start-goals-at-once" to { CourseStart(AppRoute.CourseStart(COURSE), AT_THE_LIMIT, activeGoals()) },
+                "start-goals-at-once" to
+                    { Start(FakeOnboardingApi(), AppRoute.StartGoal(), limit = AT_THE_LIMIT, heldGoals = activeGoals()) },
                 "course-start-monthly-goals" to { CourseStart(AppRoute.CourseStart(COURSE, chapterId = CHAPTER_ONE), MONTHLY_GOALS_USED) },
                 "material-notices" to { MaterialNotices() },
                 // As a declined question's explanation frames it.
@@ -1448,6 +1464,7 @@ class OnboardingScreenshots {
         private fun CourseStart(
             route: AppRoute.CourseStart,
             limit: AllowanceResponse? = null,
+            heldGoals: List<LearnerSummaryGoal>? = null,
         ) {
             val session = remember { FakeSession(AuthenticatedSession("ana", "token-a", "local-a")) }
             val cache = remember { AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
@@ -1463,6 +1480,7 @@ class OnboardingScreenshots {
                 signedIn = limit != null,
                 existingGoalId = null,
                 navigator = rememberAppNavigator(),
+                heldGoals = heldGoals,
             )
         }
 
@@ -1487,6 +1505,8 @@ class OnboardingScreenshots {
             visitor: Boolean = false,
             guest: Boolean = false,
             uploadsLeft: Int? = null,
+            limit: AllowanceResponse? = null,
+            heldGoals: List<LearnerSummaryGoal>? = null,
         ) {
             val session = remember { FakeSession(AuthenticatedSession("ana", "token-a", "local-a")) }
             val cache = remember { AppCache(session, CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) }
@@ -1495,13 +1515,15 @@ class OnboardingScreenshots {
                 route,
                 store,
                 remember {
-                    uploadsLeft?.let { left ->
-                        cache.resource(Audience.SignedIn) { uploadAllowance(left) }
-                    } ?: cache.noAllowance()
+                    limit?.let { value -> cache.resource<AllowanceResponse>(Audience.SignedIn) { value } }
+                        ?: uploadsLeft?.let { left ->
+                            cache.resource(Audience.SignedIn) { uploadAllowance(left) }
+                        } ?: cache.noAllowance()
                 },
                 sessionKey = if (visitor) null else "local-a",
                 canAttach = !visitor && !guest,
                 rememberAppNavigator(),
+                heldGoals = heldGoals,
             )
         }
 

@@ -3241,7 +3241,9 @@ msgctxt "_b0lor"
 msgid "A ready course in the catalog"
 msgstr "목록에서 바로 시작할 수 있는 코스"
 
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/conversation/tutor-feature-offers.tsx
+#: src/onboarding/entry/goal-attachments.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
@@ -10219,16 +10221,15 @@ msgctxt "I5Nteo"
 msgid "Pick your date"
 msgstr "날짜 선택하기"
 
-#. Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date.
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "KuZTTr"
-msgid "Know the date? Set it here."
-msgstr "날짜를 알고 있나요? 여기서 설정해 주세요."
+msgctxt "VerbgY"
+msgid "The official date comes out in the exam’s notice."
+msgstr "공식 날짜는 시험 공고에 나와요."
 
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "Fm2nbj"
-msgid "{document, select, notice {The official date comes out in the exam’s notice. Know it already? Set it here.} other {The official date comes out on the exam’s official calendar. Know it already? Set it here.}}"
-msgstr "{document, select, notice {공식 시험일은 시험 공고에 나와요. 이미 알고 있나요? 여기서 설정하세요.} other {공식 시험일은 공식 일정표에 나와요. 이미 알고 있나요? 여기서 설정하세요.}}"
+msgctxt "2p5Skj"
+msgid "The official date comes out on the exam’s official calendar."
+msgstr "공식 시험일은 시험 공식 일정표에 나와요."
 
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "97y0NN"
@@ -10309,11 +10310,6 @@ msgstr "이렇게 이해했어요"
 msgctxt "YC2aql"
 msgid "What you wrote"
 msgstr "작성한 내용"
-
-#: src/onboarding/understood/understood-words.tsx
-msgctxt "Xd1Num"
-msgid "We’ll read it again. To fix one detail, use its pencil below."
-msgstr "다시 읽어 볼게요. 한 가지만 고치려면 아래에서 해당 항목의 연필 아이콘을 누르세요."
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "Q47TXB"
@@ -12684,6 +12680,13 @@ msgctxt "goalSwitcher.zbkRbA"
 msgid "Ready to start"
 msgstr "바로 시작 가능"
 
+#: src/shell/goal-slots.tsx
+#: src/shell/goal-switcher.tsx
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.OXDyuT"
+msgid "Your goals"
+msgstr "내 목표"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12699,12 +12702,6 @@ msgstr "일시 중지됨"
 msgctxt "goalSwitcher.Q25Oon"
 msgid "New goal"
 msgstr "새 목표"
-
-#: src/shell/goal-switcher.tsx
-#: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.OXDyuT"
-msgid "Your goals"
-msgstr "내 목표"
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx

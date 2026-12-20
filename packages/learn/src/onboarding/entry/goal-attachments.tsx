@@ -14,6 +14,7 @@ import {
 } from "react";
 import { useFocusOnRemovedControl } from "../../_components/suggestion-focus";
 import { useAppLocale } from "../../_utils/locale";
+import { GoalSlots, useHeldGoals } from "../../shell/goal-slots";
 import { type GoalError, useGoalLimitWords } from "../goal-errors";
 import {
   type AttachedSource,
@@ -317,6 +318,8 @@ export function GoalStartEntry({
 const AT_ACTIVE_GOALS = { reason: "activeGoals" } as const;
 
 function GoalLimitScreen() {
+  const t = useExtracted();
+  const heldGoals = useHeldGoals();
   const words = useGoalLimitWords()(AT_ACTIVE_GOALS);
 
   return (
@@ -325,6 +328,17 @@ function GoalLimitScreen() {
         <OnboardingTitle>{words.title}</OnboardingTitle>
         {words.line && <OnboardingDescription>{words.line}</OnboardingDescription>}
       </OnboardingHeading>
+
+      <GoalSlots
+        goals={heldGoals}
+        waiting={{
+          label: t({
+            description:
+              "Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.",
+            message: "New goal",
+          }),
+        }}
+      />
     </OnboardingColumn>
   );
 }

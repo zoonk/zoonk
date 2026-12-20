@@ -447,14 +447,13 @@ class UnderstoodRows(
                     id = "targetDate",
                     label = text(R.string.onboarding_row_exam_date),
                     value = toBeConfirmed(ExamSittings.examMonth(draft.details), examYear(draft, examDates)),
+                    // Only a public exam the learner names has a notice or a calendar; a class test on their notes doesn't.
                     note =
-                        text(
-                            when {
-                                draft.details.text("examName").isNullOrEmpty() -> R.string.onboarding_row_date_unknown
-                                isGuide(draft) -> R.string.onboarding_row_date_not_out_guide
-                                else -> R.string.onboarding_row_date_not_out_notice
-                            },
-                        ),
+                        when {
+                            draft.details.text("examName").isNullOrEmpty() -> null
+                            isGuide(draft) -> text(R.string.onboarding_row_date_not_out_guide)
+                            else -> text(R.string.onboarding_row_date_not_out_notice)
+                        },
                     editable = EditableField.TargetDate,
                 )
 

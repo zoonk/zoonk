@@ -46,6 +46,7 @@ import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.ui.components.HeldSlot
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.isWideBar
+import com.zoonk.android.ui.components.markLetter
 import com.zoonk.android.ui.components.taskBarColumn
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.format.withWords
@@ -233,7 +234,7 @@ internal fun CharacterAvatar(
         modifier = Modifier.clearAndSetSemantics {},
     ) {
         Box(Modifier.size(markSide()), contentAlignment = Alignment.Center) {
-            Text(name.trim().take(1).uppercase(), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+            Text(markLetter(name), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
         }
     }
 }

@@ -3241,7 +3241,9 @@ msgctxt "_b0lor"
 msgid "A ready course in the catalog"
 msgstr "Un corso già pronto nel catalogo"
 
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/conversation/tutor-feature-offers.tsx
+#: src/onboarding/entry/goal-attachments.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
@@ -10219,16 +10221,15 @@ msgctxt "I5Nteo"
 msgid "Pick your date"
 msgstr "Scegli la data"
 
-#. Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date.
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "KuZTTr"
-msgid "Know the date? Set it here."
-msgstr "Sai la data? Impostala qui."
+msgctxt "VerbgY"
+msgid "The official date comes out in the exam’s notice."
+msgstr "La data ufficiale sarà pubblicata nel bando dell’esame."
 
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "Fm2nbj"
-msgid "{document, select, notice {The official date comes out in the exam’s notice. Know it already? Set it here.} other {The official date comes out on the exam’s official calendar. Know it already? Set it here.}}"
-msgstr "{document, select, notice {La data ufficiale viene pubblicata nel bando d’esame. La conosci già? Impostala qui.} other {La data ufficiale viene pubblicata sul calendario ufficiale dell’esame. La conosci già? Impostala qui.}}"
+msgctxt "2p5Skj"
+msgid "The official date comes out on the exam’s official calendar."
+msgstr "La data ufficiale viene pubblicata nel calendario ufficiale dell’esame."
 
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "97y0NN"
@@ -10309,11 +10310,6 @@ msgstr "Ecco cosa abbiamo capito"
 msgctxt "YC2aql"
 msgid "What you wrote"
 msgstr "Quello che hai scritto"
-
-#: src/onboarding/understood/understood-words.tsx
-msgctxt "Xd1Num"
-msgid "We’ll read it again. To fix one detail, use its pencil below."
-msgstr "Lo rileggeremo. Per correggere un dettaglio, usa la matita accanto alla voce qui sotto."
 
 #: src/onboarding/understood/understood-words.tsx
 msgctxt "Q47TXB"
@@ -12684,6 +12680,13 @@ msgctxt "goalSwitcher.zbkRbA"
 msgid "Ready to start"
 msgstr "Puoi iniziare"
 
+#: src/shell/goal-slots.tsx
+#: src/shell/goal-switcher.tsx
+#: src/shell/make-room-sheet.tsx
+msgctxt "goalSwitcher.OXDyuT"
+msgid "Your goals"
+msgstr "I tuoi obiettivi"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12699,12 +12702,6 @@ msgstr "In pausa"
 msgctxt "goalSwitcher.Q25Oon"
 msgid "New goal"
 msgstr "Nuovo obiettivo"
-
-#: src/shell/goal-switcher.tsx
-#: src/shell/make-room-sheet.tsx
-msgctxt "goalSwitcher.OXDyuT"
-msgid "Your goals"
-msgstr "I tuoi obiettivi"
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx
