@@ -110,9 +110,57 @@ export function validatePicture({
 }
 
 /**
+ * Screens showing one picture request show one drawing, as lesson generation draws it once. Only
+ * pictures the fix draws or links are held to it, and a screen staff took the picture off keeps it
+ * off.
+ */
+function checkOneDrawing({
+  lesson,
+  list,
+  problems,
+  screens,
+}: {
+  lesson: ScreenLesson;
+  list: ScreenList;
+  problems: string[];
+  screens: Screen[];
+}) {
+  const drawn = (screen: Screen) => Boolean(list.screens[screen.position]?.picture);
+
+  const touched = (screen: Screen) => {
+    const entry = list.screens[screen.position];
+
+    const original =
+      entry && "id" in entry ? lesson.before.screens.find(({ id }) => id === entry.id) : undefined;
+
+    return drawn(screen) || screen.mediaAssetId !== (original?.mediaAssetId ?? null);
+  };
+
+  const shown = screens.filter(
+    (screen) => getPictureKey(screen) && (drawn(screen) || screen.mediaAssetId),
+  );
+
+  const groups = [...Map.groupBy(shown, (screen) => getPictureKey(screen)).values()].filter(
+    (group) => group.some((screen) => touched(screen)),
+  );
+
+  for (const [first, ...others] of groups) {
+    const differ = others.filter(
+      (screen) =>
+        first && (drawn(screen) !== drawn(first) || screen.mediaAssetId !== first.mediaAssetId),
+    );
+
+    for (const screen of differ) {
+      problems.push(
+        `screens[${String(screen.position)}]: it shows the same picture as screens[${String(first?.position)}] but another drawing. Give both the same picture to draw it anew, or link the same mediaAssetId.`,
+      );
+    }
+  }
+}
+
+/**
  * One drawing per picture request, linked to every screen that asks for it, as a lesson draws a
- * picture it shows on several screens once. A redraw reaches every screen showing that picture,
- * or the lesson would show two drawings of it.
+ * picture it shows on several screens once.
  */
 export function preparePictures({
   lesson,
@@ -149,15 +197,7 @@ export function preparePictures({
       first ? [{ ...first, key: `picture:${String(first.position)}`, others }] : [],
   );
 
-  for (const screen of screens) {
-    const drawing = drawings.find(({ pictureKey }) => pictureKey === getPictureKey(screen));
-
-    if (drawing && !list.screens[screen.position]?.picture) {
-      problems.push(
-        `screens[${String(screen.position)}].picture: this screen shows the picture screens[${String(drawing.position)}] draws anew. Give it the same picture so both show the new drawing.`,
-      );
-    }
-  }
+  checkOneDrawing({ lesson, list, problems, screens });
 
   return {
     links: drawings.flatMap(({ key, others, position }) =>

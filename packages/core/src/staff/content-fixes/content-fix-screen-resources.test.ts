@@ -143,7 +143,19 @@ describe("resources reviewed with a screen list", () => {
         { check: true },
       ),
     ).resolves.toMatchObject({
-      message: expect.stringContaining("screens[2].picture"),
+      message: expect.stringContaining("screens[2]: it shows the same picture as screens[0]"),
+      status: "invalid",
+    });
+
+    const another = await mediaAssetFixture({ checkOwedAt: null });
+
+    await expect(
+      proposeContentFix(
+        change([{ id: reading.id }, { id: check.id }, { id: other.id, mediaAssetId: another.id }]),
+        { check: true },
+      ),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("screens[2]: it shows the same picture as screens[0]"),
       status: "invalid",
     });
 
@@ -191,6 +203,50 @@ describe("resources reviewed with a screen list", () => {
       { mediaAssetId: asset.id },
       { mediaAssetId: asset.id },
     ]);
+  });
+
+  it("redraws a picture without bringing it back to a screen staff took it off", async () => {
+    const { lesson, reading, check } = await publishedLesson();
+    const previous = await mediaAssetFixture({ checkOwedAt: null });
+    const shown = { ...intro, image: { alt: "Three pears", prompt: "Three pears on a plate" } };
+
+    const [detached] = await Promise.all([
+      libraryStepFixture({
+        content: shown,
+        lessonId: lesson.id,
+        pictureRemovedAt: new Date(),
+        position: 2,
+      }),
+      prisma.step.update({
+        data: { content: shown, mediaAssetId: previous.id },
+        where: { id: reading.id },
+      }),
+    ]);
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix(
+        {
+          changes: [
+            {
+              id: lesson.id,
+              model: "Lesson",
+              setScreens: {
+                screens: [
+                  { id: reading.id, picture: shown.image },
+                  { id: check.id },
+                  { id: detached.id },
+                ],
+                version: 1,
+              },
+            },
+          ],
+          reason: "Redraw the pears.",
+        },
+        { check: true },
+      ),
+    ).resolves.not.toMatchObject({ status: "invalid" });
   });
 
   it.each([
