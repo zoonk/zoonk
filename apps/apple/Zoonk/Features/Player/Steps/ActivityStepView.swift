@@ -280,17 +280,23 @@ struct NumericAnswerField: View {
   }
 }
 
+/// On the page; in a bar, "Try again" is the bar's second action with `title`.
 struct PracticeRetry: View {
+  static let title = LocalizedStringResource(
+    "Try again", table: "Player",
+    comment: "Repeat a completed practice without changing the original answer")
+
   let action: () -> Void
   var body: some View {
     Button(action: action) {
       Label {
-        Text(
-          "Try again", tableName: "Player",
-          comment: "Repeat a completed practice without changing the original answer")
+        Text(Self.title)
       } icon: {
         Image(systemName: "arrow.counterclockwise")
       }
-    }.buttonStyle(.outline.tight)
+    }
+    .buttonStyle(.ghost)
+    .buttonTone(.quiet)
+    .controlSize(.small)
   }
 }

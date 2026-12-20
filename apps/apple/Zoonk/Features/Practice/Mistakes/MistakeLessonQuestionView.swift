@@ -263,7 +263,7 @@ struct MistakeLessonQuestionView: View {
       if grade?.answerId != nil, case .activity(let content) = replay.step.content,
         content.practice != nil
       {
-        PracticeRetry {
+        PracticeSecondaryButton(title: PracticeRetry.title, icon: nil, isTight: true) {
           isExplaining = false
           state.repeatPractice(round: (state.rounds[replay.step.id] ?? 0) + 1)
           work = ActivityWork(template: content.template, fields: [:])

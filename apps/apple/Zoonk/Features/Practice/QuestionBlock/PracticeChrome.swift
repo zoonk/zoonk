@@ -285,7 +285,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
         VStack(spacing: 0) {
           if band != nil, let note {
             noteLines(note)
-              .barNoteInBar()
+              .cappedBarNote()
               .barNoteBackdrop(overVerdict: true)
           }
 
