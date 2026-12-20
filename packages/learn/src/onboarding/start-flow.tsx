@@ -241,8 +241,7 @@ function GoalStartFlow({
 
   const { bar, buddyPick, closeCard, editing } = useStartBar({
     buddyPicked,
-    clearError: creation.clearError,
-    isCreating: busy,
+    creation: { clearError: creation.clearError, isCreating: busy },
     onBack: getBack({ editDraft, question: material.question, showEntry, state }),
     setState,
     state,
