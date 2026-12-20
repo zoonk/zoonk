@@ -169,9 +169,11 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "質問する"
 
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "新しい目標"

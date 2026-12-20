@@ -6,6 +6,7 @@ import { PublicPage, PublicPageSkeleton } from "@/components/public/public-page"
 import { StartBlock, getStartControlClassName } from "@/components/public/public-start";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { Link, redirect } from "@/i18n/navigation";
+import { getHeldGoals } from "@/lib/goals/held-goals";
 import { readLearnerSummary } from "@/lib/learner/read-learner-summary";
 import { getPlanLinkStartHref } from "@/lib/public/public-hrefs";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
@@ -73,12 +74,7 @@ async function loadHeldGoals(signedIn: boolean) {
 
   const summary = await readLearnerSummary();
 
-  const goals = (summary?.goals ?? []).flatMap(
-    ({ displayName, id, kind, languageFlag, status, targetLanguage, targetRegion }) =>
-      status === "active" && kind !== "explain"
-        ? [{ displayName, id, languageFlag, targetLanguage, targetRegion }]
-        : [],
-  );
+  const goals = getHeldGoals(summary?.goals ?? []);
 
   return { goalRoom: getGoalRoom({ active: goals.length, limit: limit.limit }), goals };
 }

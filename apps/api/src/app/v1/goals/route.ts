@@ -42,7 +42,7 @@ async function createGoal(request: NextRequest) {
   if (result.status === "invalidReference") {
     return createErrorResponse({
       code: planErrorCodes.goalReferenceNotFound,
-      message: "The exam or course isn't available",
+      message: "The exam, course or onboarding card isn't available",
       status: httpStatus.unprocessableEntity,
     });
   }

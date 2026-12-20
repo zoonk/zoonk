@@ -32,7 +32,7 @@ test.describe("Onboarding API", () => {
       apiContext.post("/v1/goal-understandings", { data: { goal: "physics", language: "en" } }),
       apiContext.get(`/v1/goals/${goalId}/onboarding`),
       apiContext.post(`/v1/goals/${goalId}/onboarding/answers`, {
-        data: { purpose: "deep", question: "purpose" },
+        data: { level: "basic", question: "level" },
       }),
       apiContext.get(`/v1/goals/${goalId}/explanation`),
       apiContext.post(`/v1/goals/${goalId}/plan-reveal/views`),
@@ -56,7 +56,6 @@ test.describe("Onboarding API", () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -67,7 +66,6 @@ test.describe("Onboarding API", () => {
           },
         ],
         route: "goals",
-        studyTime: "20:00",
       },
       userId: user.id,
     });
@@ -126,16 +124,16 @@ test.describe("Onboarding API", () => {
 
     const answered = await readBody({
       response: await apiContext.post(`/v1/goals/${goalId}/onboarding/answers`, {
-        data: { purpose: "overview", question: "purpose" },
+        data: { level: "basic", question: "level" },
       }),
       schema: onboardingResponseSchema,
     });
 
-    expect(answered.steps).not.toContain("purpose");
-    expect(answered.goal.details).toMatchObject({ purpose: "overview" });
+    expect(answered.steps).not.toContain("level");
+    expect(answered.goal.details).toMatchObject({ level: "basic" });
 
     const invalid = await apiContext.post(`/v1/goals/${goalId}/onboarding/answers`, {
-      data: { purpose: "everything", question: "purpose" },
+      data: { purpose: "overview", question: "purpose" },
     });
 
     expect(invalid.status()).toBe(400);
@@ -150,7 +148,6 @@ test.describe("Onboarding API", () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,

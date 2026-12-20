@@ -4,7 +4,6 @@ import { postAsLearner } from "@/lib/api/learner-api";
 import { refusedLimitSchema } from "@/lib/api/refused-limit-schema";
 import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { logRefusedInput } from "@/lib/refused-input";
-import { type AllowanceLimit } from "@zoonk/core/entitlements/contract";
 import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { getOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-onboarding-draft";
 import {
@@ -14,7 +13,6 @@ import {
 import { pathOnboardingDraftEditSchema } from "@zoonk/core/view-models/onboarding/onboarding-draft-edit-contract";
 import { onboardingDraftViewSchema } from "@zoonk/core/view-models/onboarding/onboarding-view-schemas";
 import { revisePathOnboardingDraft } from "@zoonk/core/view-models/onboarding/revise-onboarding-draft";
-import { startGoalUnderstanding } from "@zoonk/core/view-models/onboarding/start-goal-understanding";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
@@ -40,16 +38,12 @@ function toLimitOutcome({
   period,
   resource,
   tier,
-}: Pick<AllowanceLimit, "period" | "tier"> & {
-  availableAt?: Date | string | null;
-  resource: string;
-}): StartUnderstandingOutcome {
+}: z.infer<typeof refusedLimitSchema>): StartUnderstandingOutcome {
   if (tier === "guest" && GOAL_LIMITS.has(resource)) {
     return { status: "needsAccount" };
   }
 
-  const at = availableAt instanceof Date ? availableAt.toISOString() : availableAt;
-  return { availableAt: at ?? null, period, status: "limitReached", tier };
+  return { availableAt: availableAt ?? null, period, status: "limitReached", tier };
 }
 
 /** When the API's slow-down answer can't be read. */
@@ -59,14 +53,28 @@ const slowDownSchema = z.object({
   error: z.object({ details: z.object({ retryAfterSeconds: z.number() }) }),
 });
 
-async function startRun(draft: OnboardingDraftView): Promise<StartUnderstandingOutcome> {
-  const response = await postAsLearner({
-    path: `/v1/goal-understandings/${encodeURIComponent(draft.id)}/generations`,
-  });
+const missingMaterialSchema = z.object({
+  error: z.object({
+    code: z.literal("MATERIAL_UNAVAILABLE"),
+    details: z.object({ sourceIds: z.array(z.string()) }),
+  }),
+});
+
+async function startRun(
+  input: Parameters<typeof postAsLearner>[0],
+  draft?: OnboardingDraftView,
+): Promise<StartUnderstandingOutcome> {
+  const response = await postAsLearner(input);
 
   if (response.ok) {
-    const started = onboardingDraftViewSchema.safeParse(response.json);
-    return { draft: started.data ?? draft, status: "started" };
+    const started = onboardingDraftViewSchema.safeParse(response.json).data ?? draft;
+    return started ? { draft: started, status: "started" } : { status: "failed" };
+  }
+
+  const missing = missingMaterialSchema.safeParse(response.json).data;
+
+  if (missing) {
+    return { sourceIds: missing.error.details.sourceIds, status: "materialUnavailable" };
   }
 
   if (signUpRequiredSchema.safeParse(response.json).success) {
@@ -87,7 +95,7 @@ async function startRun(draft: OnboardingDraftView): Promise<StartUnderstandingO
     return { retryAfterSeconds, status: "slowDown" };
   }
 
-  return { draft, status: "startFailed" };
+  return draft ? { draft, status: "startFailed" } : { status: "failed" };
 }
 
 export async function startUnderstandingAction(input: unknown): Promise<StartUnderstandingOutcome> {
@@ -102,30 +110,7 @@ export async function startUnderstandingAction(input: unknown): Promise<StartUnd
     return { status: "signUpRequired" };
   }
 
-  const { data: result, error } = await safeAsync(() => startGoalUnderstanding(parsed.data));
-
-  if (error) {
-    reportFailure("Failed to save a typed goal", { error, key: "startUnderstandingAction" });
-    return { status: "failed" };
-  }
-
-  if (result.status === "understanding") {
-    return startRun(result.draft);
-  }
-
-  if (result.status === "understood") {
-    return { draft: result.draft, status: "started" };
-  }
-
-  if (result.status === "limitReached") {
-    return toLimitOutcome(result.limit);
-  }
-
-  return result.status === "slowDown" ||
-    result.status === "signUpRequired" ||
-    result.status === "materialUnavailable"
-    ? result
-    : { status: "failed" };
+  return startRun({ body: parsed.data, path: "/v1/goal-understandings" });
 }
 
 export async function getUnderstandingAction(draftId: string): Promise<OnboardingDraftView | null> {
@@ -156,7 +141,12 @@ export async function retryUnderstandingAction(
     return { status: "signUpRequired" };
   }
 
-  return draft.status === "understood" ? { draft, status: "started" } : startRun(draft);
+  return draft.status === "understood"
+    ? { draft, status: "started" }
+    : startRun(
+        { path: `/v1/goal-understandings/${encodeURIComponent(draft.id)}/generations` },
+        draft,
+      );
 }
 
 export async function reviseUnderstandingAction(

@@ -36,7 +36,7 @@ class GoalSetupReadsTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val api = CountingApi(mapOf(SETUP to ApiJson.encodeToString(setupView(listOf("purpose", "plan")))))
+    private val api = CountingApi(mapOf(SETUP to ApiJson.encodeToString(setupView(listOf("level", "plan")))))
 
     @After
     fun stop() = api.close()

@@ -6,6 +6,7 @@ import { type ProductHints } from "@zoonk/ai/tasks/research/source-research-plan
 import { type ProductWhereInput, prisma } from "@zoonk/db";
 import { toNameKey, whereProductNamed } from "./product-keys";
 import { type CheckedProductReading, checkProductReading } from "./product-reading";
+import { toRegistrableDomain } from "./registrable-domain";
 
 /** The name keys, names and aliases, of the products `where` finds. */
 async function listProductKeys(where: ProductWhereInput): Promise<string[]> {
@@ -20,6 +21,8 @@ async function listProductKeys(where: ProductWhereInput): Promise<string[]> {
 type ReadSource = {
   contentHash: string;
   id: string;
+  /** The brand's own page when the product's site is on another domain (`ReadProductPage`). */
+  isBrandPage?: boolean;
   /** Research chose and verified it as the product's releases page, or its named release's page. */
   isReleasesPage: boolean;
   text: string;
@@ -27,10 +30,32 @@ type ReadSource = {
   url: string;
 };
 
+/**
+ * When the product's site is on another domain than its brand's, the brand's pages are its homepage
+ * or the page that proved the tie, and every page on the brand's domain, such as its docs.
+ */
+function isBrandSide({
+  brand,
+  id,
+  url,
+}: {
+  brand: BrandSide | undefined;
+  id: string;
+  url: string;
+}): boolean {
+  return (
+    brand !== undefined && (brand.pageIds.includes(id) || toRegistrableDomain(url) === brand.domain)
+  );
+}
+
+type BrandSide = { domain: string; pageIds: readonly string[] };
+
 async function loadReadSources({
+  brand,
   releasesPageIds,
   sourceIds,
 }: {
+  brand?: BrandSide;
   releasesPageIds: readonly string[];
   sourceIds: readonly string[];
 }): Promise<ReadSource[]> {
@@ -47,6 +72,7 @@ async function loadReadSources({
           {
             contentHash: row.contentHash,
             id,
+            isBrandPage: isBrandSide({ brand, id, url: row.url }),
             isReleasesPage: releasesPageIds.includes(id),
             text: row.extractedText,
             title: row.title,
@@ -81,16 +107,27 @@ type ReadInput = {
  */
 export async function readProductSources({
   brandDomain,
+  brandPageIds = [],
+  productDomain,
   releasesPageIds,
   sourceIds,
   ...input
 }: ReadInput & {
   /** The brand's domain, whose saved products tell this product's names from its siblings'. */
   brandDomain: string;
+  /** The brand's homepage or the page that proved the tie, as stored. */
+  brandPageIds?: readonly string[];
+  /** The product site's domain; on another domain than the brand's, the brand's pages are told apart. */
+  productDomain?: string;
   releasesPageIds: readonly string[];
   sourceIds: readonly string[];
 }): Promise<ProductSourcesReading> {
-  const sources = await loadReadSources({ releasesPageIds, sourceIds });
+  const brand =
+    productDomain && productDomain !== brandDomain
+      ? { domain: brandDomain, pageIds: brandPageIds }
+      : undefined;
+
+  const sources = await loadReadSources({ brand, releasesPageIds, sourceIds });
 
   const named = whereProductNamed(toNameKey(input.hints.name));
   const organization = { domain: brandDomain };
@@ -129,7 +166,12 @@ export async function readSourceVersions({
   ]);
 
   const checked = checkProductReading({
-    pages: sources.map(({ isReleasesPage, text }) => ({ isReleasesPage, language, text })),
+    pages: sources.map(({ isBrandPage, isReleasesPage, text }) => ({
+      isBrandPage,
+      isReleasesPage,
+      language,
+      text,
+    })),
     productKeys,
     productName: hints.name,
     reading: data,

@@ -22,7 +22,6 @@ import { type OnboardingMissionsView } from "../../onboarding-missions/onboardin
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
-import { saveWorkAnswerFromGoals } from "../../profile/questions/infer-work-answer";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
 import { answerProfileOnboardingQuestion } from "./_utils/answer-profile-onboarding-question";
 import { type GoalAnswerInput } from "./_utils/onboarding-answer-details";
@@ -205,10 +204,6 @@ async function saveOwnedAnswer({
   });
 
   await settleGoalAnswer({ goal, input });
-
-  if (input.question === "role" || input.question === "purpose") {
-    await saveWorkAnswerFromGoals({ goalIds: [goalId], userId: goal.userId });
-  }
 
   if (goal.kind === "exam") {
     await settleExamBackgroundPlacement(goalId);

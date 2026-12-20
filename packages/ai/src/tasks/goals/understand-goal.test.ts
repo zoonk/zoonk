@@ -27,7 +27,13 @@ function listNodes(node: unknown): Record<string, unknown>[] {
 
 async function countSentUnions(material: Parameters<typeof understandGoal>[0]["material"]) {
   vi.mocked(generateText).mockResolvedValue(
-    createGenerateTextResult({ goals: [], instrument: "", question: "", route: "unclear" }),
+    createGenerateTextResult({
+      choices: [],
+      goals: [],
+      instrument: "",
+      question: "",
+      route: "unclear",
+    }),
   );
 
   await understandGoal({ goal: "Learn statistics", language: "en", material, today: "2026-12-10" });

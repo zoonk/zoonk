@@ -28,6 +28,8 @@
     <string name="onboarding_go_to_plan">See plan</string>
     <!-- The new-goal page for a learner already studying as many goals at once as they can. -->
     <string name="onboarding_goals_at_once_title">That’s all the goals you can study at once</string>
+    <!-- Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot. -->
+    <string name="onboarding_new_goal_slot">New goal</string>
     <string name="onboarding_goals_at_once_line">Pause one in your Plan, or subscribe to study more at once.</string>
     <string name="onboarding_create_account">Create a free account</string>
     <string name="onboarding_guest_gate_title">Create a free account to start another goal</string>
@@ -44,11 +46,10 @@
     <string name="onboarding_understood_locked_title">More goals at once need a subscription</string>
     <string name="onboarding_understood_locked_line_one">Pause another goal to start this one.</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">Pause another goal to start these.</string>
+    <string name="onboarding_understood_locked_line_more">Pause another goal to start one of these.</string>
     <string name="onboarding_looks_right">Looks right</string>
     <string name="onboarding_fix_something">Fix something</string>
     <string name="onboarding_what_you_wrote">What you wrote</string>
-    <string name="onboarding_rewrite_hint">We’ll read it again. To fix one detail, use its pencil below.</string>
     <string name="onboarding_read_again">Read it again</string>
     <string name="onboarding_cancel">Cancel</string>
     <string name="onboarding_save">Save</string>
@@ -75,6 +76,8 @@
     <!-- Where the course is taught. %1$s is an institution's name, kept as a label because its article varies. -->
     <string name="onboarding_row_where_note">Where: %1$s</string>
     <string name="onboarding_row_where">Where</string>
+    <!-- The goal card's row for what the learner wants from a goal, like "Prepare for an interview". -->
+    <string name="onboarding_row_for">For</string>
     <!-- For someone changing careers. -->
     <string name="onboarding_row_role_you_want">The role you want</string>
     <string name="onboarding_row_position">Position</string>
@@ -107,12 +110,10 @@
     <string name="onboarding_row_to_be_confirmed">To be confirmed</string>
     <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s, to be confirmed</string>
+    <string name="onboarding_row_date_not_out_notice">The official date comes out in the exam’s notice.</string>
+    <string name="onboarding_row_date_not_out_guide">The official date comes out on the exam’s official calendar.</string>
     <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s, to be confirmed</string>
-    <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
-    <string name="onboarding_row_date_unknown">Know the date? Set it here.</string>
-    <string name="onboarding_row_date_not_out_notice">The official date comes out in the exam’s notice. Know it already? Set it here.</string>
-    <string name="onboarding_row_date_not_out_guide">The official date comes out on the exam’s official calendar. Know it already? Set it here.</string>
     <string name="onboarding_row_dates_estimated">From its usual dates. We’ll tell you when the official ones are out.</string>
     <string name="onboarding_row_pick_date">Pick your date</string>
     <string name="onboarding_row_several_sittings">This exam is held several times a year. Until you pick one, your plan uses the first.</string>
@@ -126,15 +127,9 @@
     <string name="onboarding_declined_description">Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?</string>
     <string name="onboarding_try_another_goal">New goal</string>
     <string name="onboarding_learn_title">What do you want to learn?</string>
-    <string name="onboarding_unclear_description">Try something like “speak French on my trip” or “pass my driving test”.</string>
-    <string name="onboarding_unclear_exam_title">Which exam are you taking?</string>
-    <string name="onboarding_unclear_exam_description">Add its name or what it covers, like “IELTS” or “a biology test on cells”.</string>
-    <string name="onboarding_unclear_task_title">What would you like to learn to do?</string>
-    <string name="onboarding_unclear_task_description">We can teach you how to do it yourself, like writing an essay or fixing a bug.</string>
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">We can’t teach %1$s yet</string>
     <string name="onboarding_instrument_description">You can start with the basics of music today: reading notes, rhythm and training your ear.</string>
-    <string name="onboarding_musicianship_card">Musicianship for %1$s: hear chords, read short melodies and keep the beat. No microphone needed.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Start</string>
     <string name="onboarding_join_waitlist">Join waitlist</string>
@@ -253,7 +248,6 @@
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_purpose_title">What do you want from it?</string>
-    <string name="onboarding_purpose_label">What you want from it</string>
     <string name="onboarding_purpose_overview">Get an overview</string>
     <string name="onboarding_purpose_overview_description">I want a quick look at the big ideas</string>
     <string name="onboarding_purpose_deep">Understand it well</string>
@@ -263,7 +257,10 @@
     <string name="onboarding_purpose_career_change_description">I want to learn what I need for a new role and build a portfolio</string>
     <string name="onboarding_purpose_refresh">Refresh what I studied</string>
     <string name="onboarding_purpose_refresh_description">I want to get back to the level I had</string>
-    <string name="onboarding_purpose_other">Something else</string>
+    <string name="onboarding_purpose_interview">Prepare for an interview</string>
+    <string name="onboarding_purpose_competition">Enter a competition</string>
+    <string name="onboarding_purpose_teaching">Teach others</string>
+    <string name="onboarding_something_else">Something else</string>
     <string name="onboarding_level_title">How much do you already know?</string>
     <string name="onboarding_level_label">Your level</string>
     <!-- Screen reader, as a one-answer question moves on: the answer picked. -->
@@ -312,13 +309,6 @@
     <string name="onboarding_reason_title">Why are you learning it?</string>
     <string name="onboarding_score_title">What score do you need?</string>
     <string name="onboarding_score_placeholder">E.g., band 7, 100 points</string>
-    <string name="onboarding_your_answer">Your answer</string>
-    <string name="onboarding_role_work_title">What do you do at work?</string>
-    <string name="onboarding_role_wanted_placeholder">E.g., data analyst, nurse</string>
-    <string name="onboarding_role_now_placeholder">E.g., teacher, student</string>
-    <string name="onboarding_role_placeholder">E.g., nurse, teacher</string>
-    <string name="onboarding_role_tasks">What you’ll use it for</string>
-    <string name="onboarding_role_tasks_placeholder">E.g., reports, A/B tests</string>
     <string name="onboarding_exam_expected">This is the expected date until the notice confirms it.</string>
     <string name="onboarding_another_date">Another date</string>
     <string name="onboarding_date_title_booked">When is your exam?</string>
@@ -464,7 +454,6 @@
     <string name="onboarding_why_exam_choice">Each one is a different exam, so I need yours to build your plan.</string>
     <!-- The buddy on an optional question: what its answer changes. -->
     <string name="onboarding_why_level">This tells me where your lessons should start.</string>
-    <string name="onboarding_why_purpose">This tells me how deep your lessons should go.</string>
     <string name="onboarding_why_reason">This tells me which situations to practice first.</string>
     <!-- A language goal's level test, offered once: "Already know some Hebrew?" -->
     <string name="onboarding_level_offer_title">Already know some %1$s?</string>

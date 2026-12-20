@@ -18,7 +18,7 @@ export const WEB_UNDERSTANDING_ACTIONS: UnderstandingActions = {
     const guest = await ensureGuestSession();
 
     if (guest.status === "ready") {
-      return startUnderstandingAction({ ...input, timeZone: getLocalTimeZone() });
+      return noteAppWrite(startUnderstandingAction({ ...input, timeZone: getLocalTimeZone() }));
     }
 
     return { status: "failed" };

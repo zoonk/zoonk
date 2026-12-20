@@ -32,6 +32,6 @@ An eval's job is to find the cheapest model that serves the task as well as a pr
 - A real input the task fails is the case to keep. Never swap it for an easier input to make an eval pass: a failing case is the eval doing its job. Fix the task or the pipeline and keep the case.
 - When code can verify the flaw, the task's scorer reuses the validator the generation pipeline runs before saving (for example `@zoonk/utils/text-flaws` or `findSkillGraphProblems`), so evals and production judge output the same way. Otherwise, write the expectation so a reader can check it.
 - New cases can come from published shared Library content (lessons, specs), read through the staff CLI and marked `origin: "production"`.
-- Cases hold Library content, public documents and test learners' inputs, never a real learner's data.
+- Cases hold Library content, public documents and test learners' inputs, never a real learner's data. A case drawn from a learner's goal keeps what it tests: a company or product they named becomes another real brand, never a made-up one, since the app ties a named brand to the real one through its brand and product search.
 - A changed case or prompt is a new input: outputs written before the change don't stand in for outputs after it.
 - After changing a scorer or a case's expectations, rescore every saved model's results on the cases it affects, not only the models you're comparing, since the leaderboard reads saved scores as they are. A comparison keeps the expectations it froze, so check the change with a new one.

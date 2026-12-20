@@ -9,15 +9,6 @@ function answer(
 }
 
 describe("a changed setup answer replaces the one before it", () => {
-  it("drops a role field the learner cleared", () => {
-    const details = { purpose: "work", role: "Teacher", tasks: "Reports" };
-
-    expect(answer(details, { question: "role", role: "Teacher", tasks: null })).toStrictEqual({
-      purpose: "work",
-      role: "Teacher",
-    });
-  });
-
   it("drops the exam target the learner skipped", () => {
     const details = { examTarget: "score", targetScore: "720" };
 

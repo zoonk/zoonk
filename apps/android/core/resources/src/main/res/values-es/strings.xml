@@ -85,6 +85,7 @@
   "verdict_count_of": "ab472a8724a3ef3296281222f39ac51b2d1a59e75b16d61c8e43cb83d5fe435f",
   "verdict_explain": "6c39dea3ca2d335f46471526614dc76c88df3a5242a640e0e55cf5dd5e50939a",
   "verdict_fixed": "d514219be627bfbf522d6d39fbe7c6abe37bf0b44af07fe7fd4436b6e1685118",
+  "verdict_later": "1c3d3d82a04273c980326ddcc418847511d2bdf0f51cdc8e67bb7d66779ec47b",
   "verdict_missing": "436bc2153a6d59b42da4b75416afd2a5d45b2679da65ae54ac1e60d8b9e073d0",
   "verdict_saved": "fcaa1247d3840c562003a03153ced63e244dba85c3fab0306f7be7e3161b064c",
   "verdict_saved_said": "2eb38ba1b55aeb68cf4a91b4b8f42804f6340eb6464c4d3f1d77fbf1fe8e7eaf",
@@ -206,6 +207,7 @@
     <string name="verdict_saved_said">Guardado en tu cuaderno de errores</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Corregido</string>
+    <string name="verdict_later">Mañana</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Explicar</string>

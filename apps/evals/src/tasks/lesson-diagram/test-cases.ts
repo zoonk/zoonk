@@ -69,6 +69,28 @@ const WRITTEN_CASES: {
       "two round clocks side by side, the left one showing 3:00 and the right one showing 7:30 with its hour hand halfway between 7 and 8",
   },
   {
+    alt: "A web page where five lines, from Pet Care down to Care for pets while you are away., all look like the same large bold heading.",
+    id: "page-lines-one-size-en",
+    labels: [
+      ["Pet Care", "first line of the page, as a large bold heading"],
+      ["Dog Walking", "second line of the page, the same size"],
+      ["Walks tailored to your dog.", "third line of the page, the same size"],
+      ["Pet Sitting", "fourth line of the page, the same size"],
+      ["Care for pets while you are away.", "fifth line of the page, the same size"],
+    ],
+    language: "en",
+    objects:
+      "a web page in a browser window with five lines of text stacked top to bottom, every line the same large bold size",
+  },
+  {
+    alt: "Trois pizzas coupées en quatre ; une part de chacune est colorée, avec l'étiquette Pour une personne : 3/4 de pizza.",
+    id: "caption-under-pizzas-fr",
+    labels: [["Pour une personne : 3/4 de pizza", "below the three pizzas, as one caption"]],
+    language: "fr",
+    objects:
+      "three identical pizzas seen from above, side by side, each cut into four equal slices with one slice colored bright orange",
+  },
+  {
     alt: "A knight on a 4 by 4 board with dots marking each square it can reach.",
     id: "knight-moves-en",
     labels: [],

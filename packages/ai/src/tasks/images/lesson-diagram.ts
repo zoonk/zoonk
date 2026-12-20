@@ -30,6 +30,7 @@ const schema = z.object({
       y: z.number(),
       size: z.number(),
       style: z.enum(["pill", "plain"]),
+      align: z.enum(["center", "left"]),
       color: z.enum(["dark", "white"]),
       pointTo: z.object({ x: z.number(), y: z.number() }).nullable(),
     }),

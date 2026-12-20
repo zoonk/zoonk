@@ -1,5 +1,5 @@
 import { type Goal, type ProfileQuestion } from "@zoonk/db";
-import { isJsonObject, readStringArray } from "@zoonk/utils/json";
+import { readStringArray } from "@zoonk/utils/json";
 import { type CourseStart, readCourseStart } from "../../goals/course-start-details";
 import { readLanguageAim } from "../../language/aims/language-aims";
 import { isPlacementSkipped } from "../../learner/placement/placement-contract";
@@ -33,10 +33,10 @@ type StepGoal = {
 
 /** A learner can leave for their first lesson at any question, so what matters most comes first. */
 const ONBOARDING_QUESTION_ORDER = {
-  exam: ["contentCountry", "examChoice", "target", "targetDate", "level", "followUps"],
+  exam: ["contentCountry", "examChoice", "target", "targetDate", "level"],
   explain: ONBOARDING_QUESTIONS,
-  language: ["level", "reason", "followUps"],
-  learn: ["contentCountry", "level", "purpose", "role", "followUps"],
+  language: ["level", "reason"],
+  learn: ["contentCountry", "level"],
 } as const satisfies Record<StepGoal["kind"], readonly OnboardingQuestion[]>;
 
 type StepProfile = {
@@ -47,17 +47,6 @@ type StepProfile = {
 
 function hasText(value: unknown): boolean {
   return typeof value === "string" && value.trim().length > 0;
-}
-
-function isRolePurpose(purpose: unknown): boolean {
-  return purpose === "work" || purpose === "careerChange";
-}
-
-/** Career changes ask for the target role; work goals ask for the current role. */
-function hasRoleAnswer(details: Record<string, unknown>): boolean {
-  return details.purpose === "careerChange"
-    ? hasText(details.targetPosition)
-    : hasText(details.role);
 }
 
 const EXAM_TARGETS = ["admission", "position", "score"] as const;
@@ -106,27 +95,6 @@ export function isPlacementAhead(details: Record<string, unknown>): boolean {
   return !getAnsweredQuestions(details).includes("placement") && !isPlacementSkipped({ details });
 }
 
-/** A skipped question keeps a null answer. */
-export function getFollowUps(
-  details: Record<string, unknown>,
-): { answer: string | null; question: string }[] {
-  const followUps = details.followUps;
-
-  if (!Array.isArray(followUps)) {
-    return [];
-  }
-
-  return followUps.flatMap((item: unknown) =>
-    isJsonObject(item) && typeof item.question === "string"
-      ? [{ answer: typeof item.answer === "string" ? item.answer : null, question: item.question }]
-      : [],
-  );
-}
-
-export function getFollowUpQuestions(details: Record<string, unknown>): string[] {
-  return getFollowUps(details).map(({ question }) => question);
-}
-
 /** Course starts already choose subject/depth/order; chapter starts also choose the starting level. */
 function isAskedAtCourseStart({
   courseStart,
@@ -167,18 +135,12 @@ function isQuestionMissing({ goal, question }: { goal: StepGoal; question: Onboa
   switch (question) {
     case "contentCountry":
       return asksContentCountry(goal);
-    case "purpose":
-      return kind === "learn" && !hasText(details.purpose);
-    case "role":
-      return kind === "learn" && isRolePurpose(details.purpose) && !hasRoleAnswer(details);
     case "reason":
       return kind === "language" && readLanguageAim(details) === null && !goal.planRevealed;
     case "target":
       return kind === "exam" && !hasExamTarget(details);
     case "targetDate":
       return isDateMissing(goal);
-    case "followUps":
-      return getFollowUpQuestions(details).length > 0;
     case "examChoice":
       return kind === "exam" && goal.hasUnpickedChoice === true;
     case "level":
@@ -288,16 +250,15 @@ export function getPathOnboardingSteps({
 }
 
 const STEPS_THAT_DECIDE_WHAT_FOLLOWS = {
-  exam: ["contentCountry", "examChoice", "purpose"],
+  exam: ["contentCountry", "examChoice"],
   explain: [],
   language: ["reason"],
-  learn: ["purpose"],
+  learn: [],
 } as const satisfies Record<GoalKind, readonly OnboardingStep[]>;
 
 /**
  * Steps a client keeps on screen until the answer saves because it can change the goal, the next
- * question, or what that question asks (the purpose decides whether the role question follows
- * and which one). Answered ones count too: Back reopens them.
+ * question, or what that question asks. Answered ones count too: Back reopens them.
  */
 export function getStepsThatDecideWhatFollows(kind: GoalKind): OnboardingStep[] {
   return [...STEPS_THAT_DECIDE_WHAT_FOLLOWS[kind]];

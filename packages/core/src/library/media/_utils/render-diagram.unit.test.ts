@@ -8,6 +8,7 @@ type Labels = ReturnType<typeof testDiagram>["labels"];
 
 function label(text: string, overrides?: Partial<Labels[number]>): Labels[number] {
   return {
+    align: "center",
     color: "dark",
     pointTo: null,
     size: 52,
@@ -18,6 +19,8 @@ function label(text: string, overrides?: Partial<Labels[number]>): Labels[number
     ...overrides,
   };
 }
+
+const LONG_LINE = "We will take your dog on a walk whenever you are away from home.";
 
 function render({ asked, labels, shapes }: { asked: string[]; labels: Labels; shapes?: string }) {
   return renderDiagram({
@@ -91,8 +94,42 @@ describe(renderDiagram, () => {
       flaw: "cover each other",
       labels: [label("Start"), label("Finish")],
     },
+    {
+      asked: [LONG_LINE],
+      flaw: "doesn't fit across the picture",
+      labels: [label(LONG_LINE, { align: "left", x: 200 })],
+    },
   ])("refuses labels that $flaw", async ({ asked, flaw, labels }) => {
     await expect(render({ asked, labels })).rejects.toThrow(flaw);
+  });
+
+  it("starts left-aligned lines at the same margin, whatever their length", async () => {
+    const lines = ["Pet Care", "Walks tailored to your dog."];
+
+    const image = await render({
+      asked: lines,
+      labels: lines.map((text, index) =>
+        label(text, { align: "left", x: 200, y: 300 + index * 200 }),
+      ),
+      shapes: `<circle cx="1400" cy="900" r="20" fill="#8b93f8"/>`,
+    });
+
+    const [short = 0, long = 0] = await Promise.all(
+      lines.map(async (_, index) => {
+        const band = await sharp(image)
+          .extract({ height: 120, left: 0, top: 240 + index * 200, width: 1536 })
+          .toBuffer();
+
+        const { info } = await sharp(band)
+          .trim({ background: "#ffffff" })
+          .toBuffer({ resolveWithObject: true });
+
+        return Math.abs(info.trimOffsetLeft ?? 0);
+      }),
+    );
+
+    expect(Math.abs(short - 200)).toBeLessThan(8);
+    expect(Math.abs(long - short)).toBeLessThan(8);
   });
 
   it("draws a numbered label's pointer and a clipped shape as they were calculated", async () => {

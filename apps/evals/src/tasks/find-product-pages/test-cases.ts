@@ -3,6 +3,38 @@ import { type FindProductPagesParams } from "@zoonk/ai/tasks/research/find-produ
 import { type FindProductPagesExpected } from "./task";
 
 export const TEST_CASES: TestCase<FindProductPagesExpected, FindProductPagesParams>[] = [
+  // The makers' main sites refuse our crawler (measured from Vercel, 19 Dec 2026), so search is asked
+  // again for the pages their other sites serve.
+  {
+    expected: { tried: ["aps.autodesk.com"] },
+    id: "autocad-refused",
+    language: "en",
+    userInput: {
+      hints: { brand: "Autodesk", name: "AutoCAD", release: null },
+      officialDomains: ["autodesk.com"],
+      unreachable: ["autodesk.com"],
+    },
+  },
+  {
+    expected: { tried: ["sony.jp", "sony.co.jp"] },
+    id: "sony-a7-iv-refused",
+    language: "en",
+    userInput: {
+      hints: { brand: "Sony", name: "Sony α7 IV", release: null },
+      officialDomains: ["sony.com"],
+      unreachable: ["sony.com", "electronics.sony.com", "sony.co.uk"],
+    },
+  },
+  {
+    expected: { tried: ["3ds.com"] },
+    id: "solidworks-refused",
+    language: "en",
+    userInput: {
+      hints: { brand: "Dassault Systèmes", name: "SolidWorks", release: null },
+      officialDomains: ["solidworks.com", "3ds.com"],
+      unreachable: ["solidworks.com"],
+    },
+  },
   {
     expected: {
       brandUrl: ["vercel.com"],

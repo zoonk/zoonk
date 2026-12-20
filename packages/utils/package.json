@@ -45,7 +45,7 @@
     "./exam-groups": "./src/exam-groups.ts",
     "./facts": "./src/facts.ts",
     "./form": "./src/form.ts",
-    "./goal-clarification": "./src/goal-clarification.ts",
+    "./goal-purpose": "./src/goal-purpose.ts",
     "./hashed-uuid": "./src/hashed-uuid.ts",
     "./http-status": "./src/http-status.ts",
     "./identity-key": "./src/identity-key.ts",

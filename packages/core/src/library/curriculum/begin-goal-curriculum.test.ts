@@ -17,7 +17,7 @@ import {
 import { mockSession } from "../../_test-utils/mock-session";
 import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
 import { EGE_ROW } from "../exams/words/_test-utils/ege-exam";
-import { beginGoalCurriculum, recordFollowUpsRead } from "./begin-goal-curriculum";
+import { beginGoalCurriculum } from "./begin-goal-curriculum";
 
 describe(beginGoalCurriculum, () => {
   it("refuses graph inputs whose exam names have no wording", async () => {
@@ -54,17 +54,17 @@ describe(beginGoalCurriculum, () => {
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { purpose: "work", question: "purpose" },
+      input: { level: "intermediate", question: "level" },
     });
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { purpose: "deep", question: "purpose" },
+      input: { level: "advanced", question: "level" },
     });
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { purpose: "deep", question: "purpose" },
+      input: { level: "advanced", question: "level" },
     });
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([
@@ -75,41 +75,6 @@ describe(beginGoalCurriculum, () => {
       prisma.followUp.findFirstOrThrow({ where: { userId: user.id } }),
     ).resolves.toMatchObject({ revision: 1 });
   });
-
-  it.each([false, true])(
-    "uses the gate's scope for an edited role (private: %s)",
-    async (privateScope) => {
-      const user = await userFixture();
-      mockSession(user.id);
-
-      const goal = await goalFixture({
-        details: {
-          level: "basic",
-          onboardingId: crypto.randomUUID(),
-          purpose: "work",
-          role: "Analyst",
-        },
-        planRevealedAt: null,
-        userId: user.id,
-      });
-
-      await beginGoalCurriculum({
-        goalId: goal.id,
-        scope: { ownerId: privateScope ? user.id : null },
-      });
-
-      await answerPathOnboardingQuestion({
-        goalId: goal.id,
-        input: { question: "role", role: "Engineer" },
-      });
-
-      const owed = await listOwed(user.id);
-
-      expect(owed.filter((task) => task.kind === "rebuildGoalCurriculum")).toHaveLength(
-        privateScope ? 1 : 0,
-      );
-    },
-  );
 
   it.each(["exam", "language"] as const)(
     "owes no graph for a shared %s level edit",
@@ -187,17 +152,17 @@ describe(beginGoalCurriculum, () => {
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { purpose: "deep", question: "purpose" },
+      input: { level: "advanced", question: "level" },
     });
 
     const begun = await beginGoalCurriculum({ goalId: goal.id, scope: { ownerId: null } });
 
-    expect(begun?.graphPrompt.purpose).toBe("deep");
+    expect(begun?.graphPrompt.ownLevel).toBe("advanced");
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { purpose: "overview", question: "purpose" },
+      input: { level: "none", question: "level" },
     });
 
     await expect(listOwed(user.id)).resolves.toHaveLength(1);
@@ -219,7 +184,7 @@ describe(beginGoalCurriculum, () => {
 
     const answering = answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { purpose: "deep", question: "purpose" },
+      input: { level: "advanced", question: "level" },
     });
 
     try {
@@ -233,7 +198,7 @@ describe(beginGoalCurriculum, () => {
     const owed = await listOwed(user.id);
 
     expect(
-      begun?.graphPrompt.purpose === "deep" ||
+      begun?.graphPrompt.ownLevel === "advanced" ||
         owed.some(({ kind }) => kind === "rebuildGoalCurriculum"),
     ).toBe(true);
   });
@@ -257,51 +222,16 @@ describe(beginGoalCurriculum, () => {
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { purpose: "overview", question: "purpose" },
+      input: { level: "basic", question: "level" },
     });
 
     await prisma.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goal.id } });
 
     await answerPathOnboardingQuestion({
       goalId: goal.id,
-      input: { purpose: "work", question: "purpose" },
+      input: { level: "intermediate", question: "level" },
     });
 
     await expect(listOwed(user.id)).resolves.toStrictEqual([]);
-  });
-});
-
-describe(recordFollowUpsRead, () => {
-  it("rebuilds a shared plan when a follow-up answer lands after the scope classifier read the goal", async () => {
-    const user = await userFixture();
-    mockSession(user.id);
-
-    const goal = await goalFixture({
-      details: {
-        followUps: [{ answer: null, question: "Which subjects do your finals cover?" }],
-        level: "basic",
-        onboardingId: crypto.randomUUID(),
-        purpose: "overview",
-      },
-      generationRunId: "writing-first-lesson",
-      planRevealedAt: null,
-      userId: user.id,
-    });
-
-    await recordFollowUpsRead(goal.id);
-    await beginGoalCurriculum({ goalId: goal.id, scope: { ownerId: null } });
-
-    await expect(prisma.goal.findUniqueOrThrow({ where: { id: goal.id } })).resolves.toMatchObject({
-      curriculumQuestions: expect.arrayContaining(["followUps"]),
-    });
-
-    await answerPathOnboardingQuestion({
-      goalId: goal.id,
-      input: { answers: ["Chemistry and history"], question: "followUps" },
-    });
-
-    await expect(listOwed(user.id)).resolves.toStrictEqual([
-      { input: { goalId: goal.id }, key: goal.id, kind: "rebuildGoalCurriculum" },
-    ]);
   });
 });

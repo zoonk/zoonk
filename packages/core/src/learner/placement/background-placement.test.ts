@@ -7,13 +7,13 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
+import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { listOwed } from "../../_test-utils/follow-ups";
 import { mockSession } from "../../_test-utils/mock-session";
 import { getDailySpendBudgetMicros } from "../../entitlements/limits";
 import { type GoalDraft } from "../../goals/goal-contract";
 import { getProfileQuestions } from "../../profile/questions/get-profile-questions";
 import { answerPathOnboardingQuestion } from "../../view-models/onboarding/answer-onboarding-question";
-import { createPathOnboardingGoals } from "../../view-models/onboarding/create-onboarding-goals";
 import { getPathOnboarding } from "../../view-models/onboarding/get-onboarding";
 import { getPathOnboardingSteps } from "../../view-models/onboarding/onboarding-steps";
 import { isPlacementSkipped } from "./placement-contract";
@@ -53,7 +53,7 @@ async function startGoal(details: GoalDraft["details"] = {}, kind: "exam" | "lea
   const user = await userFixture();
   mockSession(user.id);
 
-  const result = await createPathOnboardingGoals({ goals: [draft(details, kind)] });
+  const result = await confirmCardGoals({ goals: [draft(details, kind)] });
 
   if (result.status !== "created" || !result.goals[0]) {
     throw new Error(`Goal wasn't created: ${result.status}`);
@@ -72,7 +72,6 @@ async function answer(
 }
 
 async function answerAsNurseUpToTheLastScreen(goalId: string, kind: "exam" | "learn" = "exam") {
-  await answer(goalId, { purpose: "deep", question: "purpose" });
   await answer(goalId, { level: "none", question: "level" });
 
   if (kind === "exam") {
@@ -173,7 +172,6 @@ describe("a background in the goal's field", () => {
     mockVerdict(true);
     const { goalId } = await startGoal();
 
-    await answer(goalId, { purpose: "deep", question: "purpose" });
     await answer(goalId, { level: "none", question: "level" });
 
     await answer(goalId, {
@@ -264,7 +262,6 @@ describe("a background in the goal's field", () => {
     mockVerdict(true);
     const { goalId } = await startGoal();
 
-    await answer(goalId, { purpose: "deep", question: "purpose" });
     await answer(goalId, { level: "none", question: "level" });
 
     await answer(goalId, {
@@ -298,8 +295,8 @@ describe("a background in the goal's field", () => {
     await answerAsNurse(goalId);
     vi.mocked(judgeBackgroundPlacement).mockClear();
 
-    const next = await createPathOnboardingGoals({
-      goals: [draft({ answered: ["purpose", "level"], level: "none", purpose: "deep" })],
+    const next = await confirmCardGoals({
+      goals: [draft({ answered: ["level"], level: "none", purpose: "deep" })],
     });
 
     const nextId = next.status === "created" ? (next.goals[0]?.id ?? "") : "";
@@ -357,10 +354,10 @@ describe("the work answer a goal already gave", () => {
   });
 
   it("saves a work goal's current role as the learner's job", async () => {
-    const { goalId, user } = await startGoal();
-
-    await answer(goalId, { purpose: "work", question: "purpose" });
-    await answer(goalId, { question: "role", role: "  ICU nurse ", tasks: "read lab trends" });
+    const { user } = await startGoal(
+      { purpose: "work", role: "  ICU nurse ", tasks: "read lab trends" },
+      "learn",
+    );
 
     const fact = await prisma.memoryFact.findFirstOrThrow({
       where: { sourceRef: { equals: "work", path: ["id"] }, status: "active", userId: user.id },
@@ -376,7 +373,7 @@ describe("the work answer a goal already gave", () => {
     const user = await userFixture();
     mockSession(user.id);
 
-    await createPathOnboardingGoals({
+    await confirmCardGoals({
       goals: [draft({ classTest: true }), draft({ purpose: "work", role: "Cashier" })],
     });
 
@@ -388,10 +385,10 @@ describe("the work answer a goal already gave", () => {
   });
 
   it("leaves a career change's current role to the learner, since it may be what they study", async () => {
-    const { goalId, user } = await startGoal();
-
-    await answer(goalId, { purpose: "careerChange", question: "purpose" });
-    await answer(goalId, { question: "role", role: "student", targetPosition: "Nurse" });
+    const { user } = await startGoal(
+      { purpose: "careerChange", role: "student", targetPosition: "Nurse" },
+      "learn",
+    );
 
     await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
   });
@@ -404,8 +401,7 @@ describe("the work answer a goal already gave", () => {
       question: "work",
     });
 
-    await answer(own.goalId, { purpose: "work", question: "purpose" });
-    await answer(own.goalId, { question: "role", role: "Pharmacist" });
+    await confirmCardGoals({ goals: [draft({ purpose: "work", role: "Pharmacist" }, "learn")] });
 
     await expect(
       prisma.memoryFact.findFirst({
@@ -421,7 +417,7 @@ describe("the work answer a goal already gave", () => {
     await learningProfileFixture({ memoryEnabled: false, userId: user.id });
     mockSession(user.id);
 
-    await createPathOnboardingGoals({ goals: [draft({ classTest: true })] });
+    await confirmCardGoals({ goals: [draft({ classTest: true })] });
 
     await expect(prisma.profileAnswer.count({ where: { userId: user.id } })).resolves.toBe(0);
   });

@@ -1,6 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -404,6 +404,9 @@ describe("the summary's ready mistakes", () => {
     const { goal, items, skills, user } = await learnerWithPlannedGoal();
     const [elsewhere, other] = await Promise.all([skillFixture(), userFixture()]);
     const outsideItem = await itemFixture({ content: choiceItemContent(), skillId: elsewhere.id });
+    const otherGoal = await goalFixture({ userId: user.id });
+
+    await planFixture({ goalId: otherGoal.id, graph: { skills: plannedSkills([elsewhere]) } });
 
     await Promise.all([
       mistakeFixture({

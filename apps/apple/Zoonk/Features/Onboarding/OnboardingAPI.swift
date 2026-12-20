@@ -335,7 +335,7 @@ struct OnboardingAPI: Sendable {
 
   func understand(
     goal: String, material: SentMaterial, replacing: Components.Schemas.SetupReplacement?,
-    token: String
+    answering: Components.Schemas.GoalClarificationAnswer?, token: String
   ) async throws
     -> OnboardingDraft
   {
@@ -343,6 +343,7 @@ struct OnboardingAPI: Sendable {
       try await client.createGoalUnderstanding(
         body: .json(
           .init(
+            answering: answering.map { .init(value1: $0) },
             goal: goal,
             language: Self.language,
             materialIntent: material.intent,

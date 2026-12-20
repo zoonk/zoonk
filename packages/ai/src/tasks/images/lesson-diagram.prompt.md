@@ -26,6 +26,7 @@ The canvas is {{WIDTH}} wide and {{HEIGHT}} high, on white; x grows right and y 
 Each entry of TEXT appears once, spelled exactly as given, never joined, shortened or repeated. A short one (a name, a point with its coordinates, an amount) stays on one line. A long one may break onto a second or third line with a line break inside `text`, between its words, or inside one very long word with the hyphen its language writes there (never a hyphen in a name from code). Beyond TEXT you may add only plain numbers along an axis, and only when TEXT has entries; when TEXT is "none", `labels` is empty.
 
 - `x`, `y`: the label's center.
+- `align`: `center`, or `left` for lines of text that start at one margin (the lines of a page, a list, a message): then `x` is where the text starts, the same for each of those lines.
 - `size`: 52 for most labels, 44 when many share the picture and never less, up to 72 for one or two letters.
 - `style`: `pill` for a label beside the part it names, which the app draws on a small white pill; `plain` for text written on an object (a box's name, an axis number), which must fit inside it or beside its tick.
 - `color`: `dark`, or `white` on a dark shape.

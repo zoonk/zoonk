@@ -11,12 +11,9 @@ import { findGivenAnswer } from "./_utils/answered-step";
 import { getExamTarget } from "./_utils/onboarding-view-reads";
 import {
   startDate,
-  startFollowUps,
   startKnownSubjects,
   startLevel,
-  startPurpose,
   startReason,
-  startRole,
   startTarget,
 } from "./_utils/question-starts";
 import {
@@ -34,26 +31,16 @@ import { ExamChoiceStep } from "./steps/exam-choice-step";
 import { PlacementStepScreen } from "./steps/placement-step-screen";
 import { PlanReveal } from "./steps/plan-reveal";
 import { ProfileStepScreen, type ProfileStepState } from "./steps/profile-step";
-import {
-  type FollowUpPage,
-  FollowUpsStep,
-  LevelStep,
-  PurposeStep,
-  TextStep,
-} from "./steps/question-steps";
+import { LevelStep, TextStep } from "./steps/question-steps";
 import { ReasonStep } from "./steps/reason-step";
-import { RoleStep } from "./steps/role-step";
 import { SubjectsLevelStep } from "./steps/subjects-level-step";
 import { type WaitStop } from "./steps/wait-run";
 
 const QUESTION_STEPS = [
   "contentCountry",
-  "purpose",
-  "role",
   "reason",
   "target",
   "targetDate",
-  "followUps",
   "examChoice",
   "level",
 ] as const;
@@ -65,20 +52,16 @@ function isQuestionStep(step: PathOnboardingStep): step is QuestionStep {
 }
 
 function QuestionStepScreen({
-  followUp,
   given,
   onAnswer,
   pending,
   step,
-  subject,
   view,
 }: {
-  followUp: FollowUpPage;
   given: readonly OnboardingAnswer[];
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
   step: QuestionStep;
-  subject: string;
   view: PathOnboardingView;
 }) {
   const props = { onAnswer, pending };
@@ -92,16 +75,6 @@ function QuestionStepScreen({
           {...view.contentCountry}
           exam={view.goal.kind === "exam"}
           language={view.goal.language}
-        />
-      );
-    case "purpose":
-      return <PurposeStep {...props} initialPurpose={startPurpose(start)} />;
-    case "role":
-      return (
-        <RoleStep
-          {...props}
-          initialRole={startRole(start)}
-          purpose={view.goal.details.purpose === "careerChange" ? "careerChange" : "work"}
         />
       );
     case "reason":
@@ -134,16 +107,6 @@ function QuestionStepScreen({
           timeZone={view.goal.timezone}
         />
       );
-    case "followUps":
-      return (
-        <FollowUpsStep
-          {...props}
-          initialAnswers={startFollowUps(start)}
-          page={followUp}
-          questions={view.followUps}
-          subject={subject}
-        />
-      );
     case "examChoice":
       return <ExamChoiceStep {...props} choices={view.examChoices} />;
     case "level":
@@ -173,7 +136,6 @@ export function OnboardingStepScreen(props: Parameters<typeof StepScreen>[0]) {
 function StepScreen({
   actions,
   firstLesson,
-  followUp,
   given,
   initialTest,
   lessonStop,
@@ -193,7 +155,6 @@ function StepScreen({
 }: {
   actions: OnboardingActions;
   firstLesson: GenerationFirstLesson | null;
-  followUp: FollowUpPage;
   given: readonly OnboardingAnswer[];
   initialTest: InitialTest | null;
   lessonStop: WaitStop | null;
@@ -218,16 +179,7 @@ function StepScreen({
   const props = { onAnswer, pending };
 
   if (isQuestionStep(step)) {
-    return (
-      <QuestionStepScreen
-        {...props}
-        followUp={followUp}
-        given={given}
-        step={step}
-        subject={subject}
-        view={view}
-      />
-    );
+    return <QuestionStepScreen {...props} given={given} step={step} view={view} />;
   }
 
   if (isProfileQuestion(step)) {

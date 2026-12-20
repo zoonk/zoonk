@@ -81,6 +81,7 @@ describe(findOpening, () => {
         findLessonId({ ...goal, hasMaterial: true }),
         findLessonId({ ...goal, kind: "exam" }),
         findLessonId({ ...goal, details: { ...goal.details, breadth: "bounded" } }),
+        findLessonId({ ...goal, details: { ...goal.details, purpose: "interview" } }),
         findLessonId({ ...goal, details: { ...goal.details, subject: "Tide pools" } }),
         findLessonId({
           ...goal,
@@ -88,7 +89,7 @@ describe(findOpening, () => {
           details: { ...goal.details, countryDependent: true },
         }),
       ]),
-    ).resolves.toStrictEqual([null, null, null, null, null]);
+    ).resolves.toStrictEqual([null, null, null, null, null, null]);
 
     await openingCourseFixture({ title: subject });
 
