@@ -1,9 +1,11 @@
+import { type ChartPair } from "@zoonk/ai/tasks/tutor/check-screen-figure";
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
-import { evaluateOrNull } from "../../library/activities/templates/_utils/template-helpers";
+import { evaluateOrNull, onGrid } from "../../library/activities/templates/_utils/template-helpers";
 import { drawShapes } from "../../library/activities/templates/shapes";
 import { type FigureContent } from "../teaching-change-contract";
 
 const DIGITS = 4;
+const RELATIVE_ERROR = 1e-9;
 
 function round(value: number): number {
   return Number(value.toPrecision(DIGITS));
@@ -13,7 +15,7 @@ function round(value: number): number {
  * A figure as it first shows, in words a checker reads: its sliders at their start, what it reads
  * out there and every mark it draws with its numbers. Other templates are given as their fields.
  */
-export function describeFigureAtStart(content: FigureContent, language: string): string {
+function describeFigureAtStart(content: FigureContent, language: string): string {
   if (content.template !== "formulaModel") {
     return JSON.stringify(content.fields);
   }
@@ -80,4 +82,53 @@ export function describeFigureAtStart(content: FigureContent, language: string):
   ]
     .filter((line) => line !== null)
     .join("\n");
+}
+
+export function describeFigureForCheck(content: FigureContent, language: string) {
+  return {
+    figureAtStart: describeFigureAtStart(content, language),
+    readings:
+      content.template === "formulaModel" && !content.fields.shapes
+        ? content.fields.outputs.map((output) => output.label)
+        : undefined,
+  };
+}
+
+export function chartMismatch({
+  content,
+  pairs,
+}: {
+  content: FigureContent;
+  pairs: readonly ChartPair[];
+}): string | null {
+  if (content.template !== "formulaModel") {
+    return null;
+  }
+
+  const { variables, outputs } = content.fields;
+  const [axis] = variables;
+
+  if (!axis) {
+    return null;
+  }
+
+  for (const { input, reading, expected } of pairs) {
+    if (!onGrid(axis, input)) {
+      return `The slider "${axis.label}" must reach ${input}`;
+    }
+
+    const output = outputs.find((item) => item.label === reading);
+
+    if (!output) {
+      return `Missing ${reading} at ${axis.label} = ${input}, expected ${expected}`;
+    }
+
+    const actual = evaluateOrNull(output.formula, { [axis.name]: input });
+
+    if (actual === null || Math.abs(actual - expected) > Math.abs(expected) * RELATIVE_ERROR) {
+      return `At ${axis.label} = ${input}, "${output.label}" must be ${expected}, got ${actual}`;
+    }
+  }
+
+  return null;
 }
