@@ -70,23 +70,16 @@ export async function readGoalRebuildRequest({
   };
 }
 
-/** A staff repair's rebuild stays free for the learner when it's retried. */
-export function isStaffRepairRebuild(input: unknown): boolean {
-  return isJsonObject(input) && input.staffRepair === true;
-}
-
 async function oweRebuild({
   audience,
   otherChanges,
   db,
   goal,
-  staffRepair = false,
 }: {
   audience?: GoalAudienceChoice;
   otherChanges: boolean;
   db: TransactionClient;
   goal: Pick<Goal, "id" | "userId">;
-  staffRepair?: boolean;
 }): Promise<void> {
   await oweFollowUps({
     db,
@@ -95,7 +88,6 @@ async function oweRebuild({
         input: {
           ...(audience && { audience, ...(otherChanges && { otherChanges: true as const }) }),
           goalId: goal.id,
-          ...(staffRepair && { staffRepair: true as const }),
         },
         kind: "rebuildGoalCurriculum",
       },
@@ -161,7 +153,6 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
         db: tx,
         goal,
         otherChanges: includesOtherChanges(owed.input),
-        staffRepair: isStaffRepairRebuild(owed.input),
       });
 
       const retried = await tx.followUp.findUniqueOrThrow({ where });

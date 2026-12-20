@@ -1,6 +1,7 @@
 "use client";
 
 import { takeHeldMicrophone } from "@zoonk/ui/lib/held-microphone";
+import { holdReload } from "@zoonk/utils/release";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type MicrophoneProblem,
@@ -108,7 +109,13 @@ export function useCallMicrophone() {
       return false;
     }
 
-    stopAudio.current = audio.stop;
+    const release = holdReload();
+
+    stopAudio.current = () => {
+      release();
+      audio.stop();
+    };
+
     setBlocked(audio.blocked);
     return true;
   }, []);

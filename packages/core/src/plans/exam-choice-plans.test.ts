@@ -19,7 +19,7 @@ import { getMock } from "../exams/mocks/get-mock";
 import { startAnytimeMock } from "../exams/mocks/start-anytime-mock";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
 import { type PlanGraph, parsePlanGraph } from "./path/plan-state";
 
 /** A Monday in 2020, before other tests' learning events, so pace estimates stay out of it. */

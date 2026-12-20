@@ -74,8 +74,7 @@ struct Stage<Object: View, Readouts: View>: View {
   /// The line right under the title, such as what kind of call it was (main's `StageLabel` beside
   /// its title).
   let detail: Text?
-  /// Whether VoiceOver reads the object, as a call's stars, each with what earned it; most objects
-  /// are pictures the title already names.
+  /// Whether VoiceOver reads the object. Most are pictures the title already names.
   let objectSpeaks: Bool
   let object: Object
   let readouts: Readouts

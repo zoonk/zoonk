@@ -1,8 +1,14 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import {
+  CURRENT_STEPS,
+  stepsOfVersion,
+  stepsPlayableBy,
+} from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
+import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { type LessonPlace } from "../lesson-place-contract";
 
 export const playableStepInclude = {
   mediaAsset: true,
@@ -53,10 +59,7 @@ function lessonVersion({
   version: number | null;
 }) {
   return {
-    steps: {
-      orderBy: { position: "asc" as const },
-      where: version === null ? CURRENT_STEPS : { version },
-    },
+    steps: { orderBy: { position: "asc" as const }, where: stepsOfVersion(version) },
     where: {
       id: lessonId,
       ...(version === null && { contentStatus: "completed" as const }),
@@ -114,35 +117,68 @@ export async function findPlayableLessonRow({
   });
 }
 
+/** The version of the learner's newest answer since `since`, else of the screens `stepIds` name (newest first). */
 export async function findOpenedVersion({
+  client = prisma,
   lessonId,
   since,
   stepIds = [],
   userId,
 }: {
+  client?: TransactionClient;
   lessonId: string;
   since?: Date;
   stepIds?: readonly string[];
   userId: string;
 }): Promise<number | null> {
-  const opened =
-    stepIds.length > 0
-      ? await prisma.step.findFirst({
-          select: { version: true },
-          where: { id: { in: [...stepIds] }, lessonId },
-        })
-      : await prisma.attempt
-          .findFirst({
-            orderBy: { answeredAt: "desc" },
-            select: { step: { select: { version: true } } },
-            where: { answeredAt: { gte: since }, step: { lessonId }, userId },
-          })
-          .then((attempt) => attempt?.step ?? null);
+  const answered = since
+    ? await client.attempt.findFirst({
+        orderBy: { answeredAt: "desc" },
+        select: { step: { select: { version: true } } },
+        where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, step: { lessonId }, userId },
+      })
+    : null;
 
-  return opened?.version ?? null;
+  if (answered?.step || stepIds.length === 0) {
+    return answered?.step?.version ?? null;
+  }
+
+  const named = await client.step.findFirst({
+    orderBy: { version: "desc" },
+    select: { version: true },
+    where: { id: { in: [...stepIds] }, lessonId, staged: false },
+  });
+
+  return named?.version ?? null;
 }
 
-/** Includes replaced screens for already-open runs; recording still requires an open run of a published lesson. */
+/**
+ * The version the learner's unfinished sittings play, even after a background fix replaced it:
+ * their newest answer's, else the screens they reached. Null when they have no progress yet.
+ */
+export function findSittingVersion({
+  client,
+  lessonId,
+  places,
+  since,
+  userId,
+}: {
+  client?: TransactionClient;
+  lessonId: string;
+  places: readonly LessonPlace[];
+  since: Date;
+  userId: string;
+}): Promise<number | null> {
+  return findOpenedVersion({
+    client,
+    lessonId,
+    since,
+    stepIds: places.map((place) => place.stepId),
+    userId,
+  });
+}
+
+/** Recording still requires an open run of a published lesson. */
 export async function findPlayableStepRows({
   stepIds,
   tx = prisma,
@@ -174,7 +210,7 @@ export async function findPlayableStepRows({
         },
       },
     },
-    where: { id: { in: [...stepIds] }, lesson: libraryRowsVisibleTo(userId) },
+    where: { id: { in: [...stepIds] }, ...stepsPlayableBy(userId) },
   });
 }
 

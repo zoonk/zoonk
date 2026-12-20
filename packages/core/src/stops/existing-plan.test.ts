@@ -11,8 +11,8 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
-import { decidePathChange } from "../plans/decide-plan-change";
 import { getGoalPath } from "../plans/get-goal-plan";
+import { decidePathChange } from "../plans/path/decide-path-change";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import {
   PATH_NOW,

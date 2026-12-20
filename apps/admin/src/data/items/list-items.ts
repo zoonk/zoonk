@@ -2,17 +2,18 @@ import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import { ITEM_PROMPT_KEYS } from "@/lib/item-label";
 import { type ItemFormat, prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 
 /** A question's own words: its `question`, or the claim a true-or-false one states. */
 function promptContains(search: string) {
   return ITEM_PROMPT_KEYS.map((key) => ({
-    content: { mode: "insensitive" as const, path: [key], string_contains: search },
+    content: { mode: "insensitive" as const, path: [key], string_contains: escapeLike(search) },
   }));
 }
 
 function skillNameContains(search: string) {
-  return { skill: { normalizedName: { contains: normalizeString(search) } } };
+  return { skill: { normalizedName: { contains: escapeLike(normalizeString(search)) } } };
 }
 
 const cachedListItems = cacheAdminData(

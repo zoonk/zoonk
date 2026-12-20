@@ -23,7 +23,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import { analytics } from "../../_test-utils/test-boundaries";
 import * as ownedGoalFact from "../../learner/facts/owned-goal";
-import { decidePathChange } from "../../plans/decide-plan-change";
+import { decidePathChange } from "../../plans/path/decide-path-change";
 import { skipAlphabetIntro } from "../alphabet/skip-alphabet-intro";
 import { showLevelTestOptions } from "./_utils/level-test-shown-order";
 import { readLevelTestProgress } from "./_utils/level-test-state";

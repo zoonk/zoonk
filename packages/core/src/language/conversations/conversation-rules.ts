@@ -1,5 +1,4 @@
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { getPassMark, hasPassedCheckpoint } from "../../checkpoints/checkpoint-rules";
 import { type CheckpointKind, EMPTY_OUTCOME, getOutcomeBonus } from "../../sessions/brain-power";
 
 const CHECKPOINT_MINUTES: Readonly<Record<CefrLevel, number>> = {
@@ -11,7 +10,8 @@ const CHECKPOINT_MINUTES: Readonly<Record<CefrLevel, number>> = {
   C2: 4,
 };
 
-const POINTS_PER_OBJECTIVE = 10;
+const CALL_POINTS = 20;
+const POINTS_PER_PART = 10;
 
 export function getUnitCallMinutes(level: CefrLevel): number {
   return level === "A1" ? 1 : 2;
@@ -19,32 +19,6 @@ export function getUnitCallMinutes(level: CefrLevel): number {
 
 export function getCheckpointMinutes(level: CefrLevel): number {
   return CHECKPOINT_MINUTES[level];
-}
-
-export function hasPassedConversation({
-  objectives,
-  objectivesMet,
-}: {
-  objectives: number;
-  objectivesMet: number;
-}): boolean {
-  return (
-    objectives > 0 &&
-    hasPassedCheckpoint({ correct: objectivesMet, passMark: getPassMark(objectives) })
-  );
-}
-
-export function getConversationStars({
-  objectives,
-  objectivesMet,
-  usedHelp,
-}: {
-  objectives: number;
-  objectivesMet: number;
-  usedHelp: boolean;
-}): number {
-  const allMet = objectives > 0 && objectivesMet >= objectives;
-  return 1 + (allMet ? 1 : 0) + (usedHelp ? 0 : 1);
 }
 
 export function getMetObjectives({
@@ -61,10 +35,14 @@ export function getMetObjectives({
 
 export function getConversationBrainPower({
   checkpoint,
-  objectivesMet,
+  spoke,
+  testParts,
 }: {
   checkpoint: { kind: CheckpointKind; passed: boolean } | null;
-  objectivesMet: number;
+  spoke: boolean;
+  testParts: number | null;
 }): number {
-  return objectivesMet * POINTS_PER_OBJECTIVE + getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint });
+  const practicePoints = spoke ? CALL_POINTS : 0;
+  const points = testParts === null ? practicePoints : testParts * POINTS_PER_PART;
+  return points + getOutcomeBonus({ ...EMPTY_OUTCOME, checkpoint });
 }

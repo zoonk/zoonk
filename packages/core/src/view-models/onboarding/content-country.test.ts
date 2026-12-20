@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { resolveNewGoalCountry } from "../../goals/_utils/goal-content-country";
 import { type GoalDraft } from "../../goals/goal-contract";
-import { updatePathGoal } from "../../goals/update-goal";
+import { updatePathGoal } from "../../goals/update-path-goal";
 import { saveAnswerInputs } from "./_utils/save-onboarding-answer";
 import { getPathOnboarding } from "./get-onboarding";
 

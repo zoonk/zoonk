@@ -10,12 +10,14 @@ import {
   sharedMindMapImageQuerySchema,
 } from "../schemas/own-mind-maps";
 import {
+  authenticatedErrors,
+  authenticatedResourceErrors,
+  jsonResponse,
   notFoundResponse,
-  unauthorizedResponse,
   validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY, PUBLIC_SECURITY } from "../security";
-import { ownErrors, ownMindMapEnvelopeSchema } from "./own-mind-maps";
+import { PUBLIC_SECURITY } from "../security";
+import { ownMindMapEnvelopeSchema } from "./own-mind-maps";
 
 const TAGS = ["Mind maps"];
 
@@ -28,10 +30,7 @@ export const libraryMindMapPaths = {
       operationId: "getLibraryMindMap",
       requestParams: { path: mindMapSlugPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: publicMindMapSchema } },
-          description: "The public map",
-        },
+        "200": jsonResponse(publicMindMapSchema, "The public map"),
         "400": validationErrorResponse,
         "404": notFoundResponse,
       },
@@ -47,14 +46,9 @@ export const libraryMindMapPaths = {
       operationId: "getSavedLibraryMindMap",
       requestParams: { path: mindMapSlugPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: libraryMindMapSaveSchema } },
-          description: "The learner's row for the map, or null",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(libraryMindMapSaveSchema, "The learner's row for the map, or null"),
+        ...authenticatedErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get whether a public mind map is saved",
       tags: TAGS,
     },
@@ -64,13 +58,9 @@ export const libraryMindMapPaths = {
       operationId: "saveLibraryMindMap",
       requestParams: { path: mindMapSlugPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: ownMindMapEnvelopeSchema } },
-          description: "The learner's row for the map",
-        },
-        ...ownErrors,
+        "200": jsonResponse(ownMindMapEnvelopeSchema, "The learner's row for the map"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Save a public mind map",
       tags: TAGS,
     },
@@ -86,10 +76,7 @@ export const sharedMindMapPaths = {
       operationId: "getSharedMindMap",
       requestParams: { path: mindMapCodePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: sharedMindMapSchema } },
-          description: "The shared map",
-        },
+        "200": jsonResponse(sharedMindMapSchema, "The shared map"),
         "400": validationErrorResponse,
         "404": notFoundResponse,
       },

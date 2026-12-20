@@ -941,17 +941,17 @@ describe(findNoticeReading, () => {
       sourceId: source.id,
     });
 
-    await expect(
-      findNoticeReading({ identity: examIdentity, sourceId: source.id }),
-    ).resolves.toStrictEqual({
-      problems: [],
-      read: true,
-      subjects: read.structure.subjects.map((subject) => subject.name),
-    });
+    const reading = await findNoticeReading({ identity: examIdentity, sourceId: source.id });
+
+    expect(reading).toMatchObject({ problems: [], read: true });
+
+    expect(reading.confirmed?.subjects.map(({ name }) => name)).toStrictEqual(
+      read.structure.subjects.map(({ name }) => name),
+    );
 
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: next.id }),
-    ).resolves.toStrictEqual({ problems: [], read: false, subjects: [] });
+    ).resolves.toStrictEqual({ confirmed: null, problems: [], read: false });
 
     await prisma.source.update({
       data: { contentHash: `corrected-${randomUUID()}` },
@@ -960,7 +960,7 @@ describe(findNoticeReading, () => {
 
     await expect(
       findNoticeReading({ identity: examIdentity, sourceId: source.id }),
-    ).resolves.toStrictEqual({ problems: [], read: false, subjects: [] });
+    ).resolves.toStrictEqual({ confirmed: null, problems: [], read: false });
   });
 
   it("keeps a read notice read when its check found something left out, with what it found and not a heading it holds", async () => {

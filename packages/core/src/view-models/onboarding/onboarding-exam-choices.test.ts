@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
@@ -18,6 +19,7 @@ import {
   specialtyBlueprintFixture,
   twoChoiceBlueprintFixture,
 } from "../../exams/choices/_test-utils/choice-blueprint";
+import { linkGoalToExamBlueprint } from "../../library/exams/exam-learners";
 import { unplannedGoalFixture } from "../../plans/_test-utils/plan-library";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
@@ -64,6 +66,15 @@ async function loadOnboarding(goalId: string) {
   }
 
   return result.onboarding;
+}
+
+async function publicStructure(goalId: string) {
+  const goal = await prisma.goal.findUniqueOrThrow({
+    include: { examBlueprint: true },
+    where: { id: goalId },
+  });
+
+  return goal.examBlueprint?.structure;
 }
 
 async function loadChoices(planId: string) {
@@ -178,22 +189,39 @@ describe("onboarding an exam with a choice", () => {
     });
   });
 
-  it("refuses an option the exam doesn't offer and asks again", async () => {
+  it("asks again with the options of the notice the goal moved to while the screen was open", async () => {
     const { goal, plan } = await setup();
+    const shown = await loadOnboarding(goal.id);
+
+    expect(shown.examChoices).toMatchObject([{ group: FOREIGN }]);
+
+    // The learner's own copy of the notice names the choice and its options its own way.
+    const renamed = JSON.stringify(await publicStructure(goal.id))
+      .replaceAll(FOREIGN, "Idioma")
+      .replaceAll(ENGLISH, "Inglês")
+      .replaceAll(SPANISH, "Espanhol");
+
+    const uploaded = await examBlueprintFixture({
+      language: "pt",
+      name: "ENEM",
+      ownerId: goal.userId,
+      structure: JSON.parse(renamed),
+    });
 
     await expect(
-      answerPathOnboardingQuestion({
-        goalId: goal.id,
-        input: {
-          choices: [{ group: FOREIGN, subjects: ["Língua Francesa"] }],
-          question: "examChoice",
-        },
-      }),
-    ).resolves.toStrictEqual({ status: "invalid" });
+      linkGoalToExamBlueprint({ examBlueprintId: uploaded.id, goalId: goal.id }),
+    ).resolves.toBe(true);
 
+    const answered = await answerPathOnboardingQuestion({
+      goalId: goal.id,
+      input: { choices: [{ group: FOREIGN, subjects: [ENGLISH] }], question: "examChoice" },
+    });
+
+    expect(answered).toMatchObject({ status: "saved" });
     await expect(loadChoices(plan.id)).resolves.toStrictEqual([]);
 
     await expect(loadOnboarding(goal.id)).resolves.toMatchObject({
+      examChoices: [{ group: "Idioma", options: [{ name: "Inglês" }, { name: "Espanhol" }] }],
       steps: expect.arrayContaining(["examChoice"]),
     });
   });

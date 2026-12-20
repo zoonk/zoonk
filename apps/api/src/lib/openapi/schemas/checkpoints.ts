@@ -52,9 +52,9 @@ const rewardSchema = z
   });
 
 const checkpointResultSchema = z.object({
-  correct: z.number().int().min(0),
+  correct: z.int().min(0),
   passed: z.boolean(),
-  total: z.number().int().min(0),
+  total: z.int().min(0),
 });
 
 export const checkpointResponseSchema = z
@@ -123,7 +123,7 @@ export const checkpointResponseSchema = z
       description: "The number of the stage its fight ends; null for any other checkpoint",
     }),
     status: studyBlockSchema.shape.status,
-    timeLimitMinutes: z.number().int().min(0).nullable(),
+    timeLimitMinutes: z.int().min(0).nullable(),
     title: z.string().nullable(),
     trueFalseLabels: trueFalseLabelsSchema,
     weeklyActivity: weeklyActivitySchema.optional(),
@@ -142,19 +142,8 @@ export const challengeResponseSchema = z
     call: z
       .object({
         characterName: z.string().optional(),
-        goals: z
-          .array(
-            z.object({
-              description: z
-                .string()
-                .meta({ description: "Why or how, in the learner's language" }),
-              label: z.string().meta({ description: "What to get across, in `targetLanguage`" }),
-            }),
-          )
-          .nullable()
-          .meta({ description: "What to get across; null until the unit's call is written" }),
         level: z.enum(CEFR_LEVELS).meta({ description: "The level the learner speaks at now" }),
-        minutes: z.number().int().min(0).meta({ description: "Minutes of talk" }),
+        minutes: z.int().min(0).meta({ description: "Minutes of talk" }),
         targetLanguage: z.string().meta({ description: "The language the call is in" }),
         title: z
           .string()

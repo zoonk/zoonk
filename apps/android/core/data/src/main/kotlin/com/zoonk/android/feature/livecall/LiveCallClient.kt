@@ -46,7 +46,7 @@ interface LiveCallClient {
     /** Has the server hang up: whether it already had at the call's deadline, null if unconfirmed. */
     suspend fun end(connectionId: UUID): Boolean?
 
-    /** What was said on [connectionId] checked against the goals: every goal met so far, a mutual goodbye, and what to tell the character; null when it didn't run. */
+    /** Detects a mutual goodbye and, in speaking mocks, checks the parts covered so far. */
     suspend fun checkObjectives(
         connectionId: UUID,
         turns: List<LanguageConversationTurn>,

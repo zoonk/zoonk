@@ -147,8 +147,10 @@ export async function saveAnswerInputs({
         tx,
       });
 
+      // Options the goal's exam doesn't offer come from a screen drawn before research moved the
+      // goal to another notice: nothing is saved, and the steps returned ask again with its options.
       if (!operations) {
-        return unchanged({ status: "invalid" });
+        return unchanged({ status: "saved" });
       }
 
       const applied = applyPlanOperations({ goalKind: current.kind, operations, state, today });

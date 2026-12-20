@@ -31,10 +31,6 @@ struct Namespace {
       ]),
   ]
 
-  func isShard(_ url: URL) -> Bool {
-    url.lastPathComponent.hasPrefix(file.dropLast(".swift".count) + "+")
-  }
-
   func split(_ source: String, into count: Int) throws -> (kept: String, shards: [String]) {
     var lines = source.split(separator: "\n", omittingEmptySubsequences: false)[...]
 

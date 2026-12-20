@@ -37,18 +37,6 @@ fun planDate(
     return PlanDateWords(formatted, spoken, date = true)
 }
 
-/** Main's `NearPlanDate`: a day the plan holds soon, "Today" and "Tomorrow" in words, its date after that. */
-@Composable
-fun nearPlanDate(
-    date: LocalDate,
-    today: LocalDate,
-): PlanDateWords =
-    when {
-        date <= today -> stringResource(R.string.plan_today).let { PlanDateWords(it, it) }
-        date == today.plusDays(1) -> stringResource(R.string.session_summary_tomorrow).let { PlanDateWords(it, it) }
-        else -> planDate(date, today)
-    }
-
 /** Main's `usePathStageName`: a stage by its number. */
 @Composable
 fun stageName(number: Long): String = stringResource(R.string.plan_stage_number, number)

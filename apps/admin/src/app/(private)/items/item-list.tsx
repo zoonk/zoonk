@@ -7,6 +7,7 @@ import {
 import { AdminPagination } from "@/components/pagination";
 import { getItemAnswerStats, readItemAnswerStats } from "@/data/items/get-item-answer-stats";
 import { listItems } from "@/data/items/list-items";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { type ItemFormat } from "@zoonk/db";
 import { parseItemListFilters } from "./_utils/item-list-params";
@@ -23,7 +24,7 @@ const columns: AdminTableColumn[] = [
 /** Resolves the URL into primitive filters so each list state is its own cache entry. */
 export async function ItemList({ searchParams }: Pick<PageProps<"/items">, "searchParams">) {
   const params = await searchParams;
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
   const filters = parseItemListFilters(params);
 
   return (
@@ -31,7 +32,6 @@ export async function ItemList({ searchParams }: Pick<PageProps<"/items">, "sear
       format={filters.format}
       language={filters.language}
       limit={limit}
-      offset={offset}
       page={page}
       search={filters.search}
     />
@@ -42,20 +42,27 @@ async function CachedItemList({
   format,
   language,
   limit,
-  offset,
   page,
   search,
 }: {
   format?: ItemFormat;
   language?: string;
   limit: number;
-  offset: number;
   page: number;
   search?: string;
 }) {
   "use cache: private";
 
-  const { items, total } = await listItems({ format, language, limit, offset, search });
+  const {
+    items,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listItems({ format, language, limit, offset, search }),
+    page,
+  });
+
   const itemIds = items.map((item) => item.id);
 
   const answerStats = await getItemAnswerStats(itemIds);
@@ -79,10 +86,10 @@ async function CachedItemList({
       <AdminPagination
         basePath="/items"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ format, language }}
         search={search}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

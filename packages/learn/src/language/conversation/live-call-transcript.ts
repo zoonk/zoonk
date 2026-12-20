@@ -4,7 +4,11 @@ import {
   MAX_CONVERSATION_TURN_LENGTH,
 } from "@zoonk/core/language/conversations/conversation-turn-limits";
 
-export type TranscriptTurn = ConversationTurn & { endMs: number | null; startMs: number | null };
+export type TranscriptTurn = ConversationTurn & {
+  fragments?: TranscriptFragment[];
+  endMs: number | null;
+  startMs: number | null;
+};
 
 type TranscriptFragment = {
   delta: string;
@@ -19,7 +23,43 @@ const UTTERANCE_PAUSE_MS = 1000;
  * Fragments carry their own spaces, so they're appended as received, except the first of words
  * said after a pause, which comes without one.
  */
+function fragmentsOf(turn: TranscriptTurn): TranscriptFragment[] {
+  if (turn.startMs === null || turn.endMs === null) {
+    return [];
+  }
+
+  return (
+    turn.fragments ?? [
+      { delta: turn.text, endMs: turn.endMs, speaker: turn.speaker, startMs: turn.startMs },
+    ]
+  );
+}
+
 export function addTranscriptFragment(
+  turns: readonly TranscriptTurn[],
+  fragment: TranscriptFragment,
+): TranscriptTurn[] {
+  const last = turns.at(-1);
+
+  if (
+    !last ||
+    last.startMs === null ||
+    (last.fragments?.at(-1)?.startMs ?? last.startMs) <= fragment.startMs
+  ) {
+    return appendFragment(turns, fragment);
+  }
+
+  const boundary = turns.findLastIndex((turn) => turn.startMs === null) + 1;
+
+  return [...turns.slice(boundary).flatMap((turn) => fragmentsOf(turn)), fragment]
+    .toSorted((a, b) => a.startMs - b.startMs)
+    .reduce<TranscriptTurn[]>(
+      (result, item) => appendFragment(result, item),
+      turns.slice(0, boundary),
+    );
+}
+
+function appendFragment(
   turns: readonly TranscriptTurn[],
   fragment: TranscriptFragment,
 ): TranscriptTurn[] {
@@ -29,7 +69,16 @@ export function addTranscriptFragment(
     const paused = last.endMs !== null && fragment.startMs - last.endMs >= UTTERANCE_PAUSE_MS;
     const spaced = /\s$/u.test(last.text) || /^\s/u.test(fragment.delta);
     const text = `${last.text}${paused && !spaced ? " " : ""}${fragment.delta}`;
-    return [...turns.slice(0, -1), { ...last, endMs: fragment.endMs, text }];
+
+    return [
+      ...turns.slice(0, -1),
+      {
+        ...last,
+        endMs: Math.max(last.endMs ?? 0, fragment.endMs),
+        fragments: [...fragmentsOf(last), fragment],
+        text,
+      },
+    ];
   }
 
   return [

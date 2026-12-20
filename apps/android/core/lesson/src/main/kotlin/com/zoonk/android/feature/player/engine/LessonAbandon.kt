@@ -7,6 +7,7 @@ fun LessonPlayerState.abandonEvent(): AnalyticsEvent.ActivityAbandoned? {
     if (run !is LessonRun.Started || phase == LessonPhase.Completed) return null
     return AnalyticsEvent.ActivityAbandoned(
         lessonId = lessonId,
+        runId = run.runId,
         screen = position + 1,
         stepKind = currentStep?.kind,
         wrongInARow = wrongInARow(),

@@ -452,13 +452,7 @@ describe("a language checkpoint's challenge intro", () => {
     const intro = await introOf(boss.id);
 
     expect(intro).toMatchObject({
-      call: {
-        goals: RENTING_SCENARIO.objectives,
-        level: "A2",
-        minutes: 2,
-        targetLanguage: "en",
-        title: RENTING_SCENARIO.title,
-      },
+      call: { level: "A2", minutes: 2, targetLanguage: "en", title: RENTING_SCENARIO.title },
       passMark: null,
       questions: 0,
       recordings: 0,
@@ -484,13 +478,7 @@ describe("a language checkpoint's challenge intro", () => {
     const intro = await introOf(boss.id);
 
     expect(intro).toMatchObject({
-      call: {
-        goals: RENTING_SCENARIO.objectives,
-        level: "A2",
-        minutes: 2,
-        targetLanguage: "en",
-        title: RENTING_SCENARIO.title,
-      },
+      call: { level: "A2", minutes: 2, targetLanguage: "en", title: RENTING_SCENARIO.title },
       passMark: null,
     });
   });
@@ -501,7 +489,6 @@ describe("a language checkpoint's challenge intro", () => {
 
     expect(intro).toMatchObject({
       call: {
-        goals: null,
         level: "B1",
         minutes: 2,
         targetLanguage: "en",

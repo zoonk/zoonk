@@ -59,16 +59,7 @@ struct ReminderAskTime: View {
         Text("Reminder time", tableName: "Reminders", comment: "The time study reminders go out")
       )
       .accessibilityValue(Text(verbatim: time))
-      .popover(isPresented: $isPicking) {
-        DatePicker(selection: selection, displayedComponents: .hourAndMinute) {
-          Text("Reminder time", tableName: "Reminders", comment: "The time study reminders go out")
-        }
-        .datePickerStyle(.wheel)
-        .labelsHidden()
-        .environment(\.timeZone, .gmt)
-        .padding(.horizontal)
-        .presentationCompactAdaptation(.popover)
-      }
+      .reminderTimePicker(isPresented: $isPicking, selection: selection)
 
       Text(verbatim: ask.label)
         .typeStyle(.body)

@@ -301,8 +301,3 @@ fun SaveErrorText(
         }
     }
 }
-
-@Composable
-fun NoteText(text: String) {
-    Text(text = text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-}

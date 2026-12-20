@@ -106,7 +106,7 @@ async function MockExamAnalysis({ statsPeriod }: { statsPeriod: StatsPeriod }) {
 
   return (
     <AdminAnalysisTrend
-      comparison={{ comparisonLabel, current: score ?? 0, previous: getScore(previousRows) ?? 0 }}
+      comparison={{ comparisonLabel, current: score, previous: getScore(previousRows) }}
       description={`Average score of ${finished.toLocaleString()} mock exams (an exam goal's weekly Big Challenge) finished in the selected period.`}
       value={formatPercent(score)}
     >

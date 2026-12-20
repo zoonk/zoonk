@@ -73,17 +73,25 @@ function StudyLinksView({ places }: { places?: LearnerSummaryPlaces }) {
   );
 }
 
+/** Until the learner is read (`undefined`), a placeholder: a learner without a level keeps the page's own icon. */
+function getLevelIcon(level?: LearnerSummary["level"]): React.ReactNode {
+  if (level === undefined) {
+    return <Skeleton aria-hidden="true" as="span" className="size-4 shrink-0 rounded-sm" />;
+  }
+
+  return level ? <Belt className="size-4" color={level.color} /> : undefined;
+}
+
 /** Every number on these pages covers all of the learner's goals, so the group never changes with the goal. */
-function StatsLinks({ level }: { level?: LearnerSummary["level"] | null }) {
+function StatsLinks({ level }: { level?: LearnerSummary["level"] }) {
   const t = useExtracted();
   const pages = useStatsPages();
-  const belt = level && <Belt className="size-4" color={level.color} />;
 
   return (
     <SidebarSection className="mt-auto" aria-label={t("Statistics")} label={t("Statistics")}>
       {pages.map((page) => (
         <LearnSidebarLink
-          icon={page.menu === "level" ? belt : undefined}
+          icon={page.menu === "level" ? getLevelIcon(level) : undefined}
           key={page.menu}
           label={page.label}
           menu={page.menu}

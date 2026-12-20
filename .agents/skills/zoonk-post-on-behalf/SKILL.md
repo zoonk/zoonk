@@ -11,7 +11,7 @@ A post from the user's account is read as the user's own words, and they answer 
 
 - Get the user's go-ahead for this post. A public post can be cached or indexed even after it's deleted, and a go-ahead for one post doesn't cover the next. A standing approval in the user's own instructions, such as one for upstream bug reports through [zoonk-upstream-issue](../zoonk-upstream-issue/SKILL.md), counts, and the task's own PR here and its replies are [already approved](../zoonk-pull-request/SKILL.md#1-open-it).
 - Check that the active account (`gh auth status`) is the one the user wants to post from.
-- Keep private things out: product, company and customer names unless the user wants them, internal links and paths, private repositories, secrets, and logs with user data.
+- Apply the [public GitHub check](../../guides/public-github.md). Leave out product, company and customer names unless the user wants them.
 - Claim only what you verified. Say "once in about 200 builds", not "often".
 - When a project's form asks whether AI wrote or helped with the post, answer truthfully.
 

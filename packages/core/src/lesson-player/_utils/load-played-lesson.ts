@@ -1,9 +1,10 @@
 import { type LearningEvent, prisma } from "@zoonk/db";
 import { findCompletionLesson, findOpenedVersion } from "./lesson-rows";
 import { loadProgressRuns } from "./lesson-runs";
+import { readPlaces } from "./saved-place";
 import { readUncheckedStepIds } from "./unchecked-answers";
 
-/** Skipped writing, unchecked answers and screens the app couldn't show identify the opened version when no recorded answer does. */
+/** Skipped writing, unchecked answers, screens the app couldn't show and the learner's place identify the opened version when no recorded answer does. */
 export async function loadPlayedLesson({
   lessonId,
   run,
@@ -30,12 +31,14 @@ export async function loadPlayedLesson({
   ];
 
   const since = sittings[0]?.startedAt;
+  const placeStepIds = readPlaces(sittings).map((place) => place.stepId);
 
-  const version =
-    (await findOpenedVersion({ lessonId, since, userId })) ??
-    (excusedStepIds.length > 0
-      ? await findOpenedVersion({ lessonId, stepIds: excusedStepIds, userId })
-      : null);
+  const version = await findOpenedVersion({
+    lessonId,
+    since,
+    stepIds: [...excusedStepIds, ...placeStepIds],
+    userId,
+  });
 
   // An excused first answer leaves no attempt to identify the version the learner opened.
   const retired =

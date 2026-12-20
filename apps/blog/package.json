@@ -17,6 +17,7 @@
     "@vercel/analytics": "catalog:",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
+    "botid": "1.5.16",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",

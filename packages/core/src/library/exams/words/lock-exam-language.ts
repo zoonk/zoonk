@@ -1,12 +1,13 @@
 import { type TransactionClient } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { lockSourceBlueprint } from "../../../plans/_utils/plan-source-publication";
 import { lockPlanInputWrite } from "../../_utils/plan-input-write";
 
 export function inLanguage(language: string) {
   return [
-    { language: { equals: language, mode: "insensitive" as const } },
-    { language: { mode: "insensitive" as const, startsWith: `${language}-` } },
-    { language: { mode: "insensitive" as const, startsWith: `${language}\\_` } },
+    { language: { equals: escapeLike(language), mode: "insensitive" as const } },
+    { language: { mode: "insensitive" as const, startsWith: escapeLike(`${language}-`) } },
+    { language: { mode: "insensitive" as const, startsWith: escapeLike(`${language}_`) } },
   ];
 }
 

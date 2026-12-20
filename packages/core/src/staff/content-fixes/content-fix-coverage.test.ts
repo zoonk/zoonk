@@ -1,7 +1,6 @@
-import { ItemFormat } from "@zoonk/db/enums";
+import { ItemFormat, StepKind } from "@zoonk/db/enums";
 import { databaseSchema } from "@zoonk/db/schema";
 import { describe, expect, it } from "vitest";
-import { type StepContentByKind } from "../../library/steps/contract/step-contract";
 import { FIXABLE_MODELS, FIX_HANDLERS } from "./handlers/registry";
 
 const PROPOSABLE = new Set(
@@ -93,6 +92,7 @@ const NOT_FIXED: Record<string, string> = {
   MockExamAnswer: ONE_LEARNERS,
   MockItemUse: ONE_LEARNERS,
   ModelGrade: BOOKKEEPING,
+  NewsletterSubscriber: "One person's newsletter address and language, never shared content.",
   OauthAccessToken: SIGN_IN,
   OauthClient: SIGN_IN,
   OauthClientAssertion: SIGN_IN,
@@ -152,7 +152,7 @@ const STEP_SET = "Step set";
 const WORD_PATHS = ["Word set", "LessonWord set", "Word revoice"];
 const SENTENCE_PATHS = ["Sentence set", "LessonSentence set", "Sentence revoice"];
 
-const SCREEN_PATHS: Record<keyof StepContentByKind, readonly string[]> = {
+const SCREEN_PATHS: Record<StepKind, readonly string[]> = {
   activity: [STEP_SET, "Step setOptions"],
   alphabet: [STEP_SET],
   check: [STEP_SET, "Step setOptions", "Item set"],
@@ -205,7 +205,7 @@ describe("content fix coverage", () => {
 
   it("routes every screen kind and question format to operations the registry proposes", () => {
     const paths = [
-      ...Object.values(SCREEN_PATHS).flat(),
+      ...Object.values(StepKind).flatMap((kind) => SCREEN_PATHS[kind]),
       ...Object.values(ItemFormat).flatMap((format) => QUESTION_PATHS[format]),
       ...Object.values(FIXED_THROUGH),
     ];

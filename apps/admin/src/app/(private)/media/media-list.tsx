@@ -2,6 +2,7 @@ import { AdminSectionEmpty } from "@/components/admin-section";
 import { AdminPagination } from "@/components/pagination";
 import { type ListedMediaAsset, listMedia } from "@/data/media/list-media";
 import { languageName } from "@/lib/language-filter";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { type LibraryVisibility, type MediaKind } from "@zoonk/db";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -19,14 +20,13 @@ const SKELETON_CARDS = 12;
 
 export async function MediaList({ searchParams }: Pick<PageProps<"/media">, "searchParams">) {
   const params = await searchParams;
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
   const filters = parseMediaListFilters(params);
 
   return (
     <CachedMediaList
       kind={filters.kind}
       limit={limit}
-      offset={offset}
       page={page}
       visibility={filters.visibility}
     />
@@ -36,19 +36,25 @@ export async function MediaList({ searchParams }: Pick<PageProps<"/media">, "sea
 async function CachedMediaList({
   kind,
   limit,
-  offset,
   page,
   visibility,
 }: {
   kind?: MediaKind;
   limit: number;
-  offset: number;
   page: number;
   visibility?: LibraryVisibility;
 }) {
   "use cache: private";
 
-  const { assets, total } = await listMedia({ kind, limit, offset, visibility });
+  const {
+    assets,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
+    limit,
+    load: ({ offset }) => listMedia({ kind, limit, offset, visibility }),
+    page,
+  });
 
   if (assets.length === 0) {
     return <AdminSectionEmpty>No media yet.</AdminSectionEmpty>;
@@ -67,9 +73,9 @@ async function CachedMediaList({
       <AdminPagination
         basePath="/media"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ kind, visibility }}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );

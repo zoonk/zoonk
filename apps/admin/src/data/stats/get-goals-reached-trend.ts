@@ -1,8 +1,8 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
 import {
-  trackedAnalyticsUserRelationWhere,
-  trackedAnalyticsUserSql,
+  registeredAnalyticsUserRelationWhere,
+  registeredAnalyticsUserSql,
 } from "@/data/stats/_utils/analytics-user-filter";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
@@ -25,7 +25,7 @@ export const getGoalsReachedTrend = cacheAdminData(
       FROM goals
       JOIN users ON users.id = goals.user_id
       WHERE
-        ${trackedAnalyticsUserSql}
+        ${registeredAnalyticsUserSql}
         AND goals.status = 'completed'
         AND goals.updated_at >= ${range.start}
         AND goals.updated_at <= ${range.end}
@@ -42,7 +42,7 @@ export const countGoalsByStatus = cacheAdminData(async () => {
     _count: { status: true },
     by: ["status"],
     orderBy: { status: "asc" },
-    where: trackedAnalyticsUserRelationWhere,
+    where: registeredAnalyticsUserRelationWhere,
   });
 
   return rows.map((row) => ({ count: row._count.status, status: row.status }));

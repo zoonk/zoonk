@@ -21,17 +21,18 @@ import {
 } from "../schemas/onboarding";
 import { goalPathParamsSchema, goalUnderstandingPathParamsSchema } from "../schemas/paths";
 import {
+  authenticatedErrors,
+  authenticatedResourceErrors,
   conflictResponse,
+  errorResponse,
   guestRefusalResponse,
+  jsonBody,
   jsonResponse,
   notFoundResponse,
   paymentRequiredResponse,
   tooManyRequestsResponse,
   unauthorizedResponse,
-  unprocessableEntityResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 const location = z.object({
   Location: z
@@ -39,22 +40,13 @@ const location = z.object({
     .meta({ description: "The typed goal's URL: GET /goal-understandings/{understandingId}" }),
 });
 
-const goalErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-} as const;
-
 export const onboardingPaths = {
   "/goal-understandings": {
     post: {
       description:
         "Saves a goal typed in the learner's own words as a draft and starts reading it: goals to plan, each with a draft for POST /goals holding every fact the words already give (an exam's dates for the year named, from its stored notice with the source or estimated), a quick question for an explanation, an instrument, a declined goal, or a question to clarify the request. An answer in `answering` continues the owned draft with its words, material and earlier answers. An earlier answer (`turn`) may change while the draft still reads the question after it. A foreign or already answered draft returns 409, except the same answer sent again (`answer` and `turn`, with the same `goal`), which answers with the draft that answer made, as a retry after a lost response needs. Material sent in `sourceIds` is read together with the words, and the draft's main goal is created with it; when any id isn't one of the learner's uploads, it answers `MATERIAL_UNAVAILABLE` (422) with those ids in `details.sourceIds`, before anything is charged. The same words in the same language on the same day are understood at once (201) unless they name an exam, whose dates a run looks up, or come with material. Otherwise a run reads them (202): stream GET /generations/{generationId}/events for `readGoal`, `findExamDates` (only when the words name an exam), then `understandingReady`, and read the draft again. The same words, language and material sent again before their draft is understood answer with that draft (202): its run still reading them at no cost, or, when that run ended without finishing, a new run counted like a retry, so a retry after a lost response or a second tab reads them once. A run is one of the learner's small AI calls: a refusal is `SLOW_DOWN` (429) or `USAGE_LIMIT_REACHED` with `details.limit` (403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later). Guests can call it.",
       operationId: "createGoalUnderstanding",
-      requestBody: {
-        content: { "application/json": { schema: goalUnderstandingInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(goalUnderstandingInputSchema),
       responses: {
         "201": {
           content: { "application/json": { schema: pathOnboardingDraftViewSchema } },
@@ -66,24 +58,16 @@ export const onboardingPaths = {
           description: "Saved; a run is reading it",
           headers: location,
         },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "402": {
-          ...paymentRequiredResponse,
-          description: "The free plan's small AI calls are used up for now",
-        },
+        ...authenticatedErrors,
+        "402": errorResponse("The free plan's small AI calls are used up for now"),
         "403": guestRefusalResponse,
         "409": conflictResponse,
-        "422": {
-          ...unprocessableEntityResponse,
-          description:
-            "`MATERIAL_UNAVAILABLE`: ids in `sourceIds` name none of the learner's uploads, listed in `details.sourceIds`. Nothing is saved or charged",
-        },
+        "422": errorResponse(
+          "`MATERIAL_UNAVAILABLE`: ids in `sourceIds` name none of the learner's uploads, listed in `details.sourceIds`. Nothing is saved or charged",
+        ),
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Understand a typed goal",
-      tags: ["Onboarding"],
     },
   },
   "/goal-understandings/{understandingId}": {
@@ -94,38 +78,25 @@ export const onboardingPaths = {
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "200": jsonResponse(pathOnboardingDraftViewSchema, "The typed goal"),
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a goal understanding",
-      tags: ["Onboarding"],
     },
     patch: {
       description:
         "One fix on the \"Here's what we understood\" card, recomputing the fields that depend on it: the learner's own date (any full date, such as the notice's day it offers) replaces the exam's dates, and null brings them back; dates apply to exam goals. 409 while it's being read or once goals were created from it; 422 when the fix doesn't apply to that goal or its date is out of range. Fixing the words themselves is a new understanding.",
       operationId: "reviseGoalUnderstanding",
-      requestBody: {
-        content: { "application/json": { schema: pathOnboardingDraftEditSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(pathOnboardingDraftEditSchema),
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "200": jsonResponse(pathOnboardingDraftViewSchema, "The card with the fix"),
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        ...authenticatedResourceErrors,
         "409": conflictResponse,
-        "422": {
-          ...unprocessableEntityResponse,
-          description:
-            "UNPROCESSABLE_ENTITY when the card has no such goal; TARGET_DATE_OUT_OF_RANGE when the date is before the day after the learner's today in the draft's `timeZone` or after calendar day 3,650 from it, as POST /goals refuses it. Nothing was saved; details give the nearest accepted date.",
-        },
+        "422": errorResponse(
+          "UNPROCESSABLE_ENTITY when the card has no such goal; TARGET_DATE_OUT_OF_RANGE when the date is before the day after the learner's today in the draft's `timeZone` or after calendar day 3,650 from it, as POST /goals refuses it. Nothing was saved; details give the nearest accepted date.",
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Fix a goal understanding",
-      tags: ["Onboarding"],
     },
   },
   "/goal-understandings/{understandingId}/generations": {
@@ -137,19 +108,13 @@ export const onboardingPaths = {
       responses: {
         "200": jsonResponse(pathOnboardingDraftViewSchema, "Already understood"),
         "202": jsonResponse(pathOnboardingDraftViewSchema, "A run is reading it"),
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "402": {
-          ...paymentRequiredResponse,
-          description: "The free plan's small AI calls are used up for now",
-        },
+        ...authenticatedErrors,
+        "402": errorResponse("The free plan's small AI calls are used up for now"),
         "403": guestRefusalResponse,
         "404": notFoundResponse,
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Read a goal understanding",
-      tags: ["Onboarding"],
     },
   },
   "/goal-understandings/{understandingId}/release": {
@@ -157,23 +122,17 @@ export const onboardingPaths = {
       description:
         "Reopens a confirmed draft for corrections. Archives all its goals together only if the supplied IDs still match the entire active setup, no plan was revealed and the learner can start a replacement. Past usage still counts.",
       operationId: "releaseConfirmedSetup",
-      requestBody: {
-        content: { "application/json": { schema: releaseConfirmedSetupInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(releaseConfirmedSetupInputSchema),
       requestParams: { path: goalUnderstandingPathParamsSchema },
       responses: {
         "204": { description: "The draft can be edited again" },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        ...authenticatedErrors,
         "402": paymentRequiredResponse,
         "403": guestRefusalResponse,
         "409": conflictResponse,
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Reopen a confirmed goal for editing",
-      tags: ["Onboarding"],
     },
   },
   "/goals/{goalId}/explanation": {
@@ -183,12 +142,10 @@ export const onboardingPaths = {
       operationId: "getExplanation",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...goalErrors,
+        ...authenticatedResourceErrors,
         "200": jsonResponse(explanationResponseSchema, "The explanation"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a quick explanation",
-      tags: ["Onboarding"],
     },
   },
   "/goals/{goalId}/onboarding": {
@@ -198,35 +155,25 @@ export const onboardingPaths = {
       operationId: "getOnboarding",
       requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
-        ...goalErrors,
+        ...authenticatedResourceErrors,
         "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a goal's onboarding",
-      tags: ["Onboarding"],
     },
   },
   "/goals/{goalId}/onboarding/answers": {
     post: {
       description:
-        "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
+        "Saves an answer and returns the remaining setup, as GET with the same `tailor` does. An exam date can be null when it is unknown. An `examChoice` naming an option the goal's exam doesn't offer, such as one from the notice the goal read before research moved it to another, saves nothing, and the setup returned carries the exam's current `examChoices`. A language goal that names a certificate can move to an exam goal, in which case the response carries the new goal.",
       operationId: "answerOnboardingQuestion",
-      requestBody: {
-        content: { "application/json": { schema: pathOnboardingAnswerInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(pathOnboardingAnswerInputSchema),
       requestParams: { path: goalPathParamsSchema, query: onboardingQuerySchema },
       responses: {
-        ...goalErrors,
+        ...authenticatedResourceErrors,
         "200": jsonResponse(onboardingResponseSchema, "The screens still ahead"),
-        "422": {
-          ...unprocessableEntityResponse,
-          description: "The answer cannot be applied to this goal",
-        },
+        "422": errorResponse("The answer cannot be applied to this goal"),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Answer an onboarding question",
-      tags: ["Onboarding"],
     },
   },
   "/goals/{goalId}/plan-reveal/views": {
@@ -236,15 +183,13 @@ export const onboardingPaths = {
       operationId: "markPlanRevealed",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        ...goalErrors,
+        ...authenticatedResourceErrors,
         "200": jsonResponse(
           onboardingMissionsResponseSchema,
           "Recorded; the onboarding missions after it, `finished` naming those the first press finished",
         ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Mark the plan reveal as seen",
-      tags: ["Onboarding"],
     },
   },
   "/me/onboarding-resume": {
@@ -256,9 +201,7 @@ export const onboardingPaths = {
         "200": jsonResponse(onboardingResumeSchema, "Where to continue"),
         "401": unauthorizedResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get where to continue",
-      tags: ["Onboarding"],
     },
   },
   "/onboarding/material": {
@@ -270,32 +213,22 @@ export const onboardingPaths = {
         "200": jsonResponse(startMaterialSchema, "The learner's current material"),
         "401": unauthorizedResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get material for an unsent goal",
-      tags: ["Onboarding"],
     },
     put: {
       description:
         "Replaces the signed-in learner's list with existing uploads. Repeated ids count once. A stale revision or an unavailable upload leaves the list unchanged.",
       operationId: "saveStartMaterial",
-      requestBody: {
-        content: { "application/json": { schema: startMaterialInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(startMaterialInputSchema),
       responses: {
         "200": jsonResponse(startMaterialSchema, "The saved material and its new revision"),
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "409": { ...conflictResponse, description: "The material changed since this revision" },
-        "422": {
-          ...unprocessableEntityResponse,
-          description:
-            "MATERIAL_UNAVAILABLE when an id no longer names one of the learner's uploads",
-        },
+        ...authenticatedErrors,
+        "409": errorResponse("The material changed since this revision"),
+        "422": errorResponse(
+          "MATERIAL_UNAVAILABLE when an id no longer names one of the learner's uploads",
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Save material for an unsent goal",
-      tags: ["Onboarding"],
     },
   },
 };

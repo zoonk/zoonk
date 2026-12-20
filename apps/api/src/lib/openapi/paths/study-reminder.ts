@@ -8,16 +8,18 @@ import {
 import { z } from "zod";
 import { accessErrorCodes } from "../../access-error-codes";
 import {
-  badRequestResponse,
+  authenticatedErrors,
+  errorResponse,
+  jsonBody,
+  jsonResponse,
   unauthorizedResponse,
-  unprocessableEntityResponse,
   validationErrorResponse,
 } from "../schemas/responses";
 import {
   studyReminderUnsubscribeQuerySchema,
   studyReminderUnsubscribeResponseSchema,
 } from "../schemas/study-reminder";
-import { AUTHENTICATED_SECURITY, PUBLIC_SECURITY } from "../security";
+import { PUBLIC_SECURITY } from "../security";
 
 const reminderResponse = {
   content: { "application/json": { schema: studyReminderResponseSchema } },
@@ -35,30 +37,21 @@ export const studyReminderPaths = {
         "One reminder a day, by email and by push to one phone, each on or off. Reading never saves anything.",
       operationId: "getCurrentUserStudyReminder",
       responses: { "200": reminderResponse, "401": unauthorizedResponse },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get current user's study reminder",
-      tags: ["Account"],
     },
     patch: {
       description:
         "Send only the fields the learner changed, with the app's language. A language alone changes nothing until reminders are saved once.",
       operationId: "updateCurrentUserStudyReminder",
-      requestBody: {
-        content: { "application/json": { schema: studyReminderUpdateSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(studyReminderUpdateSchema),
       responses: {
         "200": reminderResponse,
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "422": {
-          ...unprocessableEntityResponse,
-          description: `A guest turned email on (${accessErrorCodes.accountRequired}), push was turned on with no phone selected (${accessErrorCodes.phoneRequired}), or the time isn't on a quarter hour (${accessErrorCodes.timeNotOnQuarterHour}).`,
-        },
+        ...authenticatedErrors,
+        "422": errorResponse(
+          `A guest turned email on (${accessErrorCodes.accountRequired}), push was turned on with no phone selected (${accessErrorCodes.phoneRequired}), or the time isn't on a quarter hour (${accessErrorCodes.timeNotOnQuarterHour}).`,
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Update current user's study reminder",
-      tags: ["Account"],
     },
   },
   "/me/study-reminder/offer": {
@@ -66,21 +59,15 @@ export const studyReminderPaths = {
       description:
         "A learner's offer is claimed once: `claimed` is true only for the call that claimed it.",
       operationId: "claimCurrentUserStudyReminderOffer",
-      requestBody: {
-        content: { "application/json": { schema: studyReminderOfferClaimSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(studyReminderOfferClaimSchema),
       responses: {
-        "200": {
-          content: { "application/json": { schema: studyReminderOfferResultSchema } },
-          description: "Whether this call marked the offer shown",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(
+          studyReminderOfferResultSchema,
+          "Whether this call marked the offer shown",
+        ),
+        ...authenticatedErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Claim the study reminder offer",
-      tags: ["Account"],
     },
   },
   "/me/study-reminder/phone": {
@@ -88,18 +75,9 @@ export const studyReminderPaths = {
       description:
         "Makes this phone the one push goes to (Use this phone), or refreshes its token when it changes. The phone is bound to the calling session: signing out or session expiry disconnects it. Push stays as it was; turn it on with PATCH. Another account that had this device token loses it.",
       operationId: "selectCurrentUserStudyReminderPhone",
-      requestBody: {
-        content: { "application/json": { schema: studyReminderPhoneSchema } },
-        required: true,
-      },
-      responses: {
-        "200": reminderResponse,
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-      },
-      security: AUTHENTICATED_SECURITY,
+      requestBody: jsonBody(studyReminderPhoneSchema),
+      responses: { "200": reminderResponse, ...authenticatedErrors },
       summary: "Select the phone for study reminders",
-      tags: ["Account"],
     },
   },
   "/unsubscribe/study-reminders": {
@@ -114,7 +92,6 @@ export const studyReminderPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Open the study reminder unsubscribe page",
-      tags: ["Account"],
     },
     post: {
       description:
@@ -125,18 +102,11 @@ export const studyReminderPaths = {
       },
       requestParams: { query: studyReminderUnsubscribeQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: studyReminderUnsubscribeResponseSchema } },
-          description: "Email reminders are off",
-        },
-        "400": {
-          ...badRequestResponse,
-          description: "The token isn't valid (INVALID_UNSUBSCRIBE_TOKEN), or it's missing.",
-        },
+        "200": jsonResponse(studyReminderUnsubscribeResponseSchema, "Email reminders are off"),
+        "400": errorResponse("The token isn't valid (INVALID_UNSUBSCRIBE_TOKEN), or it's missing."),
       },
       security: PUBLIC_SECURITY,
       summary: "Unsubscribe from study reminder email",
-      tags: ["Account"],
     },
   },
 };

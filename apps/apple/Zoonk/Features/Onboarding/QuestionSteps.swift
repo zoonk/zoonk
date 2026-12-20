@@ -46,7 +46,9 @@ struct QuestionStep: View {
         problem: problem,
         today: GoalDate.today(now: .now, timeZone: view.goal.timezone), onAnswer: onAnswer)
     case .examChoice:
+      // The picks start over from the choices the server sends, which research can change.
       ExamChoiceQuestion(subject: subject, choices: view.examChoices, onAnswer: onAnswer)
+        .id(view.examChoices)
     case .level:
       if view.examSubjects.count > 1 {
         SubjectsLevelQuestion(
@@ -1169,35 +1171,31 @@ private struct ExamChoiceQuestion: View {
         choices.map { ($0.group, $0.subjects) }, uniquingKeysWith: { first, _ in first }))
   }
 
-  @Environment(\.isRequiredStep) private var isRequired
-
-  /// One choice to make is the screen's own question, its title.
-  private var lone: Components.Schemas.ExamChoice? {
-    choices.count == 1 ? choices.first : nil
+  /// One choice that makes up the whole exam is the screen's question, with the buddy saying why.
+  private var asked: Components.Schemas.ExamChoice? {
+    choices.count == 1 && choices.first?.required == true ? choices.first : nil
   }
 
   var body: some View {
     QuestionForm {
       StepHeader(
         subject: subject,
-        title: lone.map {
+        title: asked.map {
           Text.examChoiceQuestion(group: $0.group, take: $0.take, unavailable: $0.unavailable)
         }
           ?? Text(
             "Subjects", tableName: "Onboarding", comment: "Exam subjects to choose or review"),
-        says: isRequired
-          ? Text(
+        says: asked.map { _ in
+          Text(
             "Each option is a different exam, so I need yours to build your plan.",
             tableName: "Onboarding",
             comment: "The buddy, under an exam's required choice, such as which subject test")
-          : Text(
-            "This tells me which parts of the exam to put in your plan.", tableName: "Onboarding",
-            comment: "The buddy, under an exam's optional choices, such as a language section")
+        }
       )
 
       ForEach(choices, id: \.group) { choice in
         let question =
-          lone == nil
+          asked == nil
           ? Text.examChoiceQuestion(
             group: choice.group, take: choice.take, unavailable: choice.unavailable) : nil
         let options = choice.options.map {
@@ -1254,11 +1252,14 @@ private struct ExamChoiceQuestion: View {
   }
 
   private func submit() {
+    let chosen = choices.compactMap { choice -> [String: Any]? in
+      let subjects = choice.options.map(\.name).filter((picks[choice.group] ?? []).contains)
+      return subjects.isEmpty ? nil : ["group": choice.group, "subjects": subjects]
+    }
+
+    // A screen Back reopens after research left the exam no choice has nothing to pick.
     onAnswer([
-      "choices": choices.compactMap { choice -> [String: Any]? in
-        let subjects = choice.options.map(\.name).filter((picks[choice.group] ?? []).contains)
-        return subjects.isEmpty ? nil : ["group": choice.group, "subjects": subjects]
-      },
+      "choices": chosen.isEmpty ? NSNull() : chosen,
       "question": "examChoice",
       "timeZone": TimeZone.current.identifier,
     ])

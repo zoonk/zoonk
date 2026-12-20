@@ -6,6 +6,7 @@ import {
 } from "@/components/admin-table-columns";
 import { AdminPagination } from "@/components/pagination";
 import { listLessonQuestions } from "@/data/questions/list-lesson-questions";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import {
   getQuestionListQueryParams,
@@ -26,14 +27,13 @@ export async function QuestionList({
   searchParams: PageProps<"/questions">["searchParams"];
 }) {
   const params = await searchParams;
-  const { page, limit, offset, search } = parseSearchParams(params);
+  const { page, limit, search } = parseSearchParams(params);
   const { includeExcluded } = parseQuestionListFilters(params);
 
   return (
     <CachedQuestionList
       includeExcluded={includeExcluded}
       limit={limit}
-      offset={offset}
       page={page}
       search={search}
     />
@@ -43,26 +43,25 @@ export async function QuestionList({
 async function CachedQuestionList({
   includeExcluded,
   limit,
-  offset,
   page,
   search,
 }: {
   includeExcluded: boolean;
   limit: number;
-  offset: number;
   page: number;
   search?: string;
 }) {
   "use cache: private";
 
-  const { questions, total } = await listLessonQuestions({
-    includeExcluded,
+  const {
+    questions,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
     limit,
-    offset,
-    search,
+    load: ({ offset }) => listLessonQuestions({ includeExcluded, limit, offset, search }),
+    page,
   });
-
-  const totalPages = Math.ceil(total / limit);
 
   return (
     <>
@@ -83,7 +82,7 @@ async function CachedQuestionList({
       <AdminPagination
         basePath="/questions"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={getQuestionListQueryParams({ includeExcluded })}
         search={search}
         totalPages={totalPages}

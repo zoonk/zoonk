@@ -275,7 +275,6 @@ export function useLiveCall({
     getCallSoFar,
     leave,
     limit: problem.limit,
-    markHelpUsed: soFar.markHelpUsed,
     metLabels,
     micBlocked: microphone.blocked,
     /** A call started again without the intro couldn't use the microphone: ask the learner. */
@@ -290,7 +289,6 @@ export function useLiveCall({
     toggleMute,
     turn: ending.view,
     turns: soFar.savedTurns,
-    usedHelp: soFar.usedHelp,
   };
 }
 

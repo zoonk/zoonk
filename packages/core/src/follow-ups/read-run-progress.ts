@@ -1,6 +1,6 @@
 import "server-only";
+import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { API_URL } from "@zoonk/utils/url";
-import { getApiDeploymentHeaders } from "../security/api-deployment";
 import { FOLLOW_UP_SECRET_HEADER } from "./follow-up-contract";
 
 export async function readRunProgress(

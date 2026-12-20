@@ -35,7 +35,7 @@ enum AppTab: Hashable {
       switch tab {
       case .exam, .mockExam: places?.exam == true
       case .speaking: places?.speaking == true
-      case .mindMaps: places?.mindMaps == true
+      case .mindMaps: places?.mindMaps ?? true
       case .lessons: places?.lessons == true || selected == .lessons
       case .certificates: places?.certificates == true
       default: true

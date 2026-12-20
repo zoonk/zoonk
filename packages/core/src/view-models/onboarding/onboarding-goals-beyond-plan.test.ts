@@ -7,7 +7,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
 import { mockAccountSession } from "../../_test-utils/mock-session";
 import { pathGoalCreateInputSchema } from "../../goals/goal-path-contract";
-import { updatePathGoal } from "../../goals/update-goal";
+import { updatePathGoal } from "../../goals/update-path-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { parseStoredUnderstanding } from "./_utils/onboarding-draft";
 import { createPathOnboardingGoals } from "./create-onboarding-goals";

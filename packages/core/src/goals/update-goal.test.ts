@@ -8,7 +8,7 @@ import { mockSession } from "../_test-utils/mock-session";
 import { trackServerEvent } from "../analytics/server";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
-import { updatePathGoal } from "./update-goal";
+import { updatePathGoal } from "./update-path-goal";
 
 /** Before other tests' learning events, so their pace never changes these plans. */
 const MONDAY = new Date("2020-09-28T12:00:00Z");

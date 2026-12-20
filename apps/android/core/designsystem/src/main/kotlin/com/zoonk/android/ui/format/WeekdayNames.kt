@@ -38,6 +38,3 @@ private val weekdayNamesByLocale = ConcurrentHashMap<Locale, WeekdayNames>()
 
 /** Kept per locale: a lookup loads the locale's calendar data, slow enough on a loaded device to stall composition. */
 fun weekdayNames(locale: Locale): WeekdayNames = weekdayNamesByLocale.getOrPut(locale) { WeekdayNames(locale) }
-
-/** A plan's weekday number, Sunday 0 to Saturday 6, as the API counts them. */
-fun planWeekday(day: Int): DayOfWeek = DayOfWeek.of(if (day == 0) DayOfWeek.SUNDAY.value else day)

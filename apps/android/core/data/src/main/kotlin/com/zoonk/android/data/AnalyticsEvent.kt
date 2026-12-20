@@ -129,6 +129,7 @@ sealed class AnalyticsEvent(
     /** [screen] counts from 1. */
     data class ActivityAbandoned(
         val lessonId: String,
+        val runId: String,
         val screen: Int,
         val stepKind: StepKind?,
         val wrongInARow: Int,
@@ -136,6 +137,7 @@ sealed class AnalyticsEvent(
             "Activity Abandoned",
             mapOf(
                 "lesson_id" to lessonId,
+                "run_id" to runId,
                 "screen" to screen,
                 // The contract's step kinds are these names in lower camel case.
                 "step_kind" to (stepKind?.name?.replaceFirstChar(Char::lowercaseChar) ?: "unknown"),

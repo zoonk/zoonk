@@ -22,6 +22,9 @@ internal fun startErrorReporting(context: Context) {
     SentryAndroid.init(context) { options ->
         options.dsn = BuildConfig.SENTRY_DSN
         options.configureReporting(apiBaseUrl = BuildConfig.API_BASE_URL)
+        // Also reports a hang the app recovers from, on Android 11 and later; iOS uses the same bar.
+        options.nonFatalAnrSampleRate = 1.0
+        options.nonFatalAnrThresholdMs = 750
     }
     ShownFailures.reporter = shownFailureReporter(online = context::isOnline, capture = Sentry::captureEvent)
 }

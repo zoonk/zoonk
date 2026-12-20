@@ -1,13 +1,13 @@
 import { GENERATED_ITEM_SCHEMAS } from "@zoonk/ai/tasks/items/item-schemas";
+import { StepKind } from "@zoonk/db";
 import { z } from "zod";
 import { screenQuestionSchema } from "../../../../library/lessons/_utils/screen-question-item";
 import { stepImageRequestSchema } from "../../../../library/steps/contract/content-schemas";
-import { stepContentSchemas } from "../../../../library/steps/contract/step-contract";
 import { idSchema } from "../fix-handler";
 import { sourcePageSchema } from "../source-page";
 import { romanizationSchema } from "../vocabulary-row";
 
-const stepKind = z.object(stepContentSchemas).keyof();
+const stepKind = z.enum(StepKind);
 const text = z.string().trim().min(1);
 const texts = z.array(text);
 const content = z.record(z.string(), z.json());

@@ -1,6 +1,7 @@
 import "server-only";
 import { get } from "@vercel/blob";
 import { prisma } from "@zoonk/db";
+import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
 import { getPrivateBlobStore } from "@zoonk/utils/private-blob-store";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
@@ -25,7 +26,7 @@ const OWN_FILE_CACHE_CONTROL = "private, no-cache";
 async function ownsMediaAsset({ pathname, userId }: { pathname: string; userId: string }) {
   const picture = await prisma.mediaAsset.findFirst({
     select: { id: true },
-    where: { ownerId: userId, url: { endsWith: `/${pathname}` } },
+    where: { ownerId: userId, url: { endsWith: `/${escapeLike(pathname)}` } },
   });
 
   return picture !== null;
@@ -33,7 +34,7 @@ async function ownsMediaAsset({ pathname, userId }: { pathname: string; userId: 
 
 /** A chapter's or a standalone map's picture, still in the guest folder it was drawn in. */
 async function ownsMovedMindMap({ pathname, userId }: { pathname: string; userId: string }) {
-  const url = { endsWith: `/${pathname}` };
+  const url = { endsWith: `/${escapeLike(pathname)}` };
   const picture = [{ imageUrl: url }, { thumbnailUrl: url }];
 
   const [chapterMap, map] = await Promise.all([
@@ -51,7 +52,11 @@ async function ownsMovedMindMap({ pathname, userId }: { pathname: string; userId
 async function ownsKeptRecording({ pathname, userId }: { pathname: string; userId: string }) {
   const take = await prisma.spokenTake.findFirst({
     select: { id: true },
-    where: { ...unexpiredTakesWhere(), recordingUrl: { endsWith: `/${pathname}` }, userId },
+    where: {
+      ...unexpiredTakesWhere(),
+      recordingUrl: { endsWith: `/${escapeLike(pathname)}` },
+      userId,
+    },
   });
 
   return take !== null;

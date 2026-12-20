@@ -179,6 +179,20 @@ final class LiveCallTests: XCTestCase {
     XCTAssertTrue(transport.sent.contains(.append(typedReply.quoting("I'm here"))))
   }
 
+  func testLateCaptionsSplitAnAlreadyJoinedTurnWithoutCrossingTypedReplies() {
+    let turns = [TranscriptTurn]()
+      .adding("Hello", speaker: .character, startMs: 0, endMs: 200)
+      .addingTypedReply("Hi")
+      .adding("I", speaker: .learner, startMs: 0, endMs: 100)
+      .adding(" Yes.", speaker: .learner, startMs: 1900, endMs: 2100)
+      .adding("Really?", speaker: .character, startMs: 1000, endMs: 1800)
+      .adding(" like it.", speaker: .learner, startMs: 100, endMs: 800)
+
+    XCTAssertEqual(
+      turns.conversationTurns.map(\.text), ["Hello", "Hi", "I like it.", "Really?", "Yes."])
+    XCTAssertEqual(turns.spokenSeconds, 1)
+  }
+
   func testALateLearnerTranscriptStillGetsTheExchangeChecked() async {
     let transport = FakeTransport()
     let server = FakeServer()
@@ -205,13 +219,37 @@ final class LiveCallTests: XCTestCase {
     try? await Task.sleep(for: duplicateCheckWindow)
 
     XCTAssertEqual(server.checkedConnections, ["connection-1"])
+    XCTAssertEqual(call.turns.conversationTurns.map(\.text), ["Hi!", "Hello there", "Great."])
+  }
+
+  func testPracticeChecksOnlyEndTheCallOnAMutualGoodbye() async {
+    let transport = FakeTransport()
+    let server = FakeServer(holdsChecks: true)
+    let call = LiveCall(
+      conversation: .fixture(), client: server.client(transport), checkSettle: .milliseconds(100))
+    await call.start()
+    defer { call.leave() }
+    transport.onEvent?(.started)
+    transport.onEvent?(.transcript(speaker: .learner, delta: "Hello", startMs: 0, endMs: 500))
+    transport.onEvent?(.transcript(speaker: .character, delta: "Hi", startMs: 600, endMs: 900))
+    await settle { server.checkedConnections.count == 1 }
+    server.answerCheck(.init(goodbye: false))
+
+    transport.onEvent?(.transcript(speaker: .learner, delta: "Bye", startMs: 1000, endMs: 1500))
+    transport.onEvent?(.transcript(speaker: .character, delta: "Bye", startMs: 1600, endMs: 2000))
+    await settle { server.checkedConnections.count == 2 }
+    XCTAssertNil(call.signals.wrapUp)
+    server.answerCheck(.init(goodbye: true))
+    await settle { call.signals.wrapUp == .goodbye }
+    XCTAssertTrue(call.signals.isSayingGoodbye)
   }
 
   func testWordsArrivingDuringACheckDontLoseItsAnswer() async {
     let transport = FakeTransport()
     let server = FakeServer(holdsChecks: true)
     let call = LiveCall(
-      conversation: .fixture(), client: server.client(transport), checkSettle: .milliseconds(100))
+      conversation: .fixture(mock: true), client: server.client(transport),
+      checkSettle: .milliseconds(100))
 
     await call.start()
     transport.onEvent?(.started)
@@ -375,7 +413,6 @@ final class LiveCallTests: XCTestCase {
 
   func testCallingAgainCarriesOnTheCallSoFar() async {
     let first = await droppedCall()
-    first.useHelp()
 
     let earlier = Self.droppedTurns
     let transport = FakeTransport()
@@ -405,18 +442,16 @@ final class LiveCallTests: XCTestCase {
         .init(speaker: .learner, text: "Fine"),
       ])
     XCTAssertEqual(summary?.spokenSeconds, 3)
-    XCTAssertEqual(summary?.usedHelp, true)
   }
 
   func testANewCallStartsFromNothingButTheGoalsMet() async {
-    var soFar = CallSoFar.newCall(.fixture())
+    var soFar = CallSoFar.newCall(.fixture(mock: true))
     soFar.turns = [.init(speaker: .learner, text: "Hello", startMs: 0, endMs: 1000)]
     soFar.metLabels = ["Is it free?"]
-    soFar.usedHelp = true
     soFar.connectionId = "dropped"
     let server = FakeServer(continuesCall: false)
     let call = LiveCall(
-      conversation: .fixture(), client: server.client(FakeTransport()), soFar: soFar)
+      conversation: .fixture(mock: true), client: server.client(FakeTransport()), soFar: soFar)
     XCTAssertTrue(call.continuing)
 
     await call.start()
@@ -424,7 +459,6 @@ final class LiveCallTests: XCTestCase {
     XCTAssertEqual(server.redeemedTurns, [[]])
     XCTAssertTrue(call.turns.isEmpty)
     XCTAssertEqual(call.metLabels, ["Is it free?"])
-    XCTAssertFalse(call.usedHelp)
     // Nothing to save until it goes live, and a failure is its own.
     XCTAssertFalse(call.continuing)
     XCTAssertNil(call.soFar)
@@ -578,15 +612,6 @@ final class LiveCallTests: XCTestCase {
     XCTAssertNil(DroppedCall(continuing: true, phase: .connecting, failure: nil, micBlocked: true))
   }
 
-  func testHelpUsedBeforeTheSetupCountsForTheNewCall() async {
-    let call = LiveCall(conversation: .fixture(), client: FakeServer().client(FakeTransport()))
-
-    call.useHelp()
-    await call.start()
-
-    XCTAssertTrue(call.usedHelp)
-  }
-
   func testAnExamCueComesDueOnceAndOnlyTheLatestAfterADrop() {
     let times = [60, 120, 240]
 
@@ -597,8 +622,6 @@ final class LiveCallTests: XCTestCase {
     XCTAssertEqual(LiveCall.examCueDue(at: 250, times: times, sent: 1), 2)
     XCTAssertNil(LiveCall.examCueDue(at: 400, times: times, sent: 3))
   }
-
-  // MARK: The ending, on a fake clock: a 2-minute call that the server hangs up 45 s later.
 
   func testAtTheTalkTimeALearnerAnsweringGetsTheGoodbyeCueAtOnce() {
     var run = EndingRun()
@@ -1302,7 +1325,6 @@ extension Components.Schemas.LanguageConversationSetup {
         cues: .init(
           checkIn: cue(.commentary, "Ask if they're there."),
           goodbye: cue(.commentary, "Say goodbye."),
-          goodbyeDone: cue(.commentary, "Thank them and say goodbye."),
           noBackend: cue(.thinking, "Answer yourself."), opening: cue(.commentary, "Greet them."),
           typedReply: cue(.commentary, "They typed: ")),
         timing: .fixture),
@@ -1317,13 +1339,15 @@ extension LiveCallEnding.Timing {
 }
 
 extension LanguageConversation {
-  fileprivate static func fixture() -> Self {
+  fileprivate static func fixture(mock: Bool = false) -> Self {
     .init(
       character: .init(name: "Ana", place: "Toronto", role: "Landlord"),
       exam: nil, examTask: nil, goalId: nil,
-      hints: ["Is it available?"], id: "conversation-1", kind: .practice, level: .a2, locked: false,
+      hints: ["Is it available?"], id: "conversation-1", kind: mock ? .speakingMock : .practice,
+      level: .a2, locked: false,
       minutes: 2,
-      objectives: [.init(description: "Ask if it's free", label: "Is it free?", met: false)],
+      objectives: mock
+        ? [.init(description: "Ask if it's free", label: "Is it free?", met: false)] : nil,
       openingLine: "Hello, how can I help?", result: nil, runningMockId: nil,
       situation: "Renting a flat",
       status: .ready, targetLanguage: "en", title: "Renting", unit: nil)

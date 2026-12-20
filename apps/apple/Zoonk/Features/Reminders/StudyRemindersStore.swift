@@ -13,12 +13,15 @@ enum PushSetup: Equatable, Sendable {
 @Observable
 final class StudyRemindersStore {
   let reminder: Resource<StudyReminder>
+  /// Whether the account's address gets the newsletter; empty for a guest or an unverified address.
+  let newsletter: Resource<Bool>
 
   @ObservationIgnored private let api: any StudyRemindersAPIClient
   @ObservationIgnored private let cache: AppCache
   @ObservationIgnored private let push: any PushAccess
   @ObservationIgnored private let defaults: UserDefaults
   @ObservationIgnored private let saves: QueuedSaves<StudyReminder>
+  @ObservationIgnored private let newsletterSaves: QueuedSaves<Bool>
   /// Push turned on or off again while a setup waits wins, as on Android.
   @ObservationIgnored private var pushChoices = 0
   private static let tokenKey = "studyReminderPushToken"
@@ -44,6 +47,17 @@ final class StudyRemindersStore {
     }
     self.reminder = reminder
     saves = QueuedSaves(reminder, cache: cache)
+
+    let newsletter: Resource<Bool> = cache.resource(audience: .signedIn, domains: [.newsletter]) {
+      session in
+      guard let session else {
+        return nil
+      }
+
+      return try await api.getNewsletter(token: session.bearerToken)
+    }
+    self.newsletter = newsletter
+    newsletterSaves = QueuedSaves(newsletter, cache: cache)
   }
 
   /// The token this installation last gave Zoonk, kept across launches and learners.
@@ -87,17 +101,6 @@ final class StudyRemindersStore {
     await Task { await self.selectThisPhone(then: nil) }.value
   }
 
-  func turnOnEmail(at time: String) async -> Bool {
-    await Task {
-      let result = await self.cache.mutate(invalidating: [.studyReminder]) { [api] identity in
-        try await api.updateReminder(
-          token: identity.bearerToken, StudyReminderChange(time: time, emailOn: true))
-      }
-
-      return self.show(result)
-    }.value
-  }
-
   /// Settings' changes, saved in the order made. False when it didn't save.
   @discardableResult
   func change(_ change: StudyReminderChange) async -> Bool {
@@ -107,6 +110,23 @@ final class StudyRemindersStore {
 
     let result = await saves.save(change.applied, invalidating: [.studyReminder]) { [api] in
       try await api.updateReminder(token: $0.bearerToken, change)
+    } confirm: { _, saved in
+      saved
+    }
+
+    if case .failed = result {
+      return false
+    }
+
+    return true
+  }
+
+  /// Shows the switch at once and takes it back when it didn't save. False when it didn't save.
+  func setNewsletter(_ on: Bool) async -> Bool {
+    let turnedOn = { (_: Bool) in on }
+
+    let result = await newsletterSaves.save(turnedOn, invalidating: [.newsletter]) { [api] in
+      try await api.setNewsletter(token: $0.bearerToken, subscribed: on)
     } confirm: { _, saved in
       saved
     }

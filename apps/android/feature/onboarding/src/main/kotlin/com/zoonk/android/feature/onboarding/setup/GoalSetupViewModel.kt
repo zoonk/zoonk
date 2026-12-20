@@ -19,7 +19,6 @@ import com.zoonk.android.feature.profile.ProfileDraft
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.profile.profileSkipAll
 import com.zoonk.android.feature.profile.suggestedSupports
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.PathOnboarding
 import com.zoonk.api.models.PathOnboardingAnswerInput
@@ -398,14 +397,6 @@ internal class GoalSetupViewModel(
 
     fun skipProfiles(forever: Boolean) {
         answer(profileSkipAll(forever))
-    }
-
-    /** The time question's link to the date question: its Back returns to the time unchanged. */
-    fun changeDate() {
-        if (answerPending) return
-        exitRequested.clear()
-        clearFailure()
-        update(flow.opening(PathOnboardingStep.TARGET_DATE))
     }
 
     /** Start over archived what this setup made: the learner starts again from their words. */

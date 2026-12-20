@@ -5,7 +5,7 @@ description: Use when finishing a Zoonk task with its pull request, after pushin
 
 # Pull requests
 
-Use your harness's pull request, CI and review tools when it has them (T3 Code has all three); the `gh` commands below are the fallback.
+Before each post or edit, including review replies, [check what can go public](../../guides/public-github.md). Use your harness's pull request, CI and review tools when available, otherwise `gh`.
 
 A task is done when its one pull request delivers what the user asked for, checked against their own words ([scope](../../../AGENTS.md#scope-and-completion)). This skill gets that PR ready, green and reviewed; [merging is the user's call](../../../AGENTS.md#finishing-a-task).
 

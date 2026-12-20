@@ -12,7 +12,11 @@ import { findPassageLines } from "./passage-lines";
 type Extraction = BlueprintExtraction;
 type Subject = Extraction["subjects"][number];
 
-/** The count of a choice that takes several is its own claim: an option taken alone, such as a double-size one, would fail it. */
+/**
+ * The count of a choice that takes several is its own claim: an option taken alone, such as a
+ * double-size one, would fail it. A pick of one is scoped to the choice, since the same subject can
+ * be taken again elsewhere (a Matura language as an additional subject too).
+ */
 export function describeChoice({
   extraction,
   name,
@@ -26,7 +30,7 @@ export function describeChoice({
 
   return isSeveral
     ? `${name} is one of the options of "${subject.choiceGroup}"`
-    : `${name} is one of the options of "${subject.choiceGroup}", of which each candidate takes only one`;
+    : `${name} is one of the options of "${subject.choiceGroup}", of which each candidate picks one for it, whatever they may take elsewhere in the exam`;
 }
 
 /** A "line" longer than a paragraph is a page without line breaks, so the quote is cited as it is. */
@@ -90,7 +94,11 @@ function toFixedPickPassages({
  * takes `take`. An option that fills every place alone is a fixed pick, never a smaller count:
  * EXANI-II's Premedicina doesn't let a candidate take one ordinary module.
  */
-function toFewest({ fewest, fixedPicks, take }: Extraction["choiceGroups"][number]): number | null {
+export function toFewest({
+  fewest,
+  fixedPicks,
+  take,
+}: Extraction["choiceGroups"][number]): number | null {
   const isLone = fixedPicks.some((pick) => pick.options.length < take);
   return !isLone && fewest !== null && fewest >= 0 && fewest < take ? fewest : null;
 }

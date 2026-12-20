@@ -16,7 +16,7 @@ export const conversationScenarioTask: Task<
   codeChecks: checkScenario,
   criteria: CONVERSATION_SCENARIO_CRITERIA,
   description:
-    "Write a unit's role-play call at one level: goal, character, opening line, objectives, hints and a private brief for the voice model",
+    "Write a unit's role-play call at one level: one topic, character, opening line, hints and a private brief for the voice model",
   generate: generateConversationScenario,
   id: "conversation-scenario",
   name: "Conversation scenario",
@@ -26,7 +26,7 @@ export const conversationScenarioTask: Task<
         brief: "counts",
         languages: "counts",
         level: "counts",
-        objectives: "counts",
+        topic: "counts",
         unitFit: "counts",
       },
       preference: "canBlock",

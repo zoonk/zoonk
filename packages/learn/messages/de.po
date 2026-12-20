@@ -1122,7 +1122,7 @@ msgstr ", Erinnerung"
 
 #: src/_components/stage-readouts.tsx
 #: src/challenge/duel-intro.tsx
-#: src/language/conversation/call-stars-step.tsx
+#: src/language/conversation/conversation-result.tsx
 msgctxt "LEuDU7"
 msgid "Brain Power"
 msgstr "Brain Power"
@@ -2565,23 +2565,6 @@ msgctxt "GyTxyv"
 msgid "No certificates yet"
 msgstr "Noch keine Zertifikate"
 
-#: src/challenge/challenge-call-intro.tsx
-#: src/challenge/challenge-intro.tsx
-#: src/language/conversation/call-situation.tsx
-msgctxt "W3_4is"
-msgid "What you’ll practice"
-msgstr "Was du übst"
-
-#: src/challenge/challenge-call-intro.tsx
-#: src/challenge/challenge-intro.tsx
-#: src/language/conversation/call-objectives.tsx
-#: src/language/conversation/conversation-intro.tsx
-#: src/language/conversation/conversation-live.tsx
-#: src/language/conversation/conversation-result.tsx
-msgctxt "mwo6Fc"
-msgid "Call goals"
-msgstr "Gesprächsziele"
-
 #. A choice of what a language plan practices most: speaking with people, with short calls and practice said out loud.
 #. A week's live voice call in the language being learned, a lesson with no pass mark.
 #. The name of a study step: the week's live voice call in the language being learned.
@@ -2610,28 +2593,6 @@ msgstr "Gespräch dieser Einheit"
 msgctxt "YAmuVo"
 msgid "{time} · Level {level}"
 msgstr "{time} · Level {level}"
-
-#: src/challenge/challenge-call-intro.tsx
-msgctxt "xSBYc8"
-msgid "{count, plural, one {# goal} other {# goals}}"
-msgstr "{count, plural, one {# Ziel} other {# Ziele}}"
-
-#: src/challenge/challenge-call-intro.tsx
-msgctxt "u4uS38"
-msgid "{count} to win"
-msgstr "{count} für den Sieg"
-
-#. The learner passed this challenge, not just finished it.
-#: src/challenge/challenge-call-intro.tsx
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "odjFY1"
-msgid "Challenge passed"
-msgstr "Herausforderung bestanden"
-
-#: src/challenge/challenge-call-intro.tsx
-msgctxt "V2Yax2"
-msgid "{correct, plural, =0 {# of {total} goals} one {# of {total} goals} other {# of {total} goals}}"
-msgstr "{correct, plural, =0 {# von {total} Zielen} other {# von {total} Zielen}}"
 
 #: src/challenge/challenge-footer.tsx
 #: src/mock/mock-frame.tsx
@@ -5507,6 +5468,7 @@ msgstr "Wir hören zu…"
 
 #: src/language/conversation/call-control.tsx
 #: src/language/conversation/call-problem.tsx
+#: src/language/conversation/conversation-result.tsx
 msgctxt "eisS9Z"
 msgid "Call ended"
 msgstr "Gespräch beendet"
@@ -5597,6 +5559,13 @@ msgstr "Für Gespräche brauchst du ein kostenloses Konto"
 msgctxt "IvKi9v"
 msgid "Your call time is back"
 msgstr "Deine Gesprächszeit ist wieder verfügbar"
+
+#: src/language/conversation/call-objectives.tsx
+#: src/language/conversation/conversation-intro.tsx
+#: src/language/conversation/conversation-live.tsx
+msgctxt "mwo6Fc"
+msgid "Call goals"
+msgstr "Gesprächsziele"
 
 #: src/language/conversation/call-phrases.tsx
 msgctxt "L4PVup"
@@ -5743,48 +5712,10 @@ msgctxt "3GLH-d"
 msgid "Examples"
 msgstr "Beispiele"
 
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "EQpfkS"
-msgid "Finished"
-msgstr "Abgeschlossen"
-
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "I1hSLT"
-msgid "{met} of {total} goals"
-msgstr "{met} von {total} Zielen"
-
-#. Under the star a call earns when the learner didn't use Help.
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "SY3fp1"
-msgid "No help"
-msgstr "Keine Hilfe"
-
-#: src/language/conversation/call-stars-step.tsx
-#: src/language/exam-speaking/your-calls.tsx
-msgctxt "T1FmHH"
-msgid "{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}"
-msgstr "{stars, plural, =0 {# von 3 Sternen} other {# von 3 Sternen}}"
-
-#. [star-status] Indicates that the learner has earned the conversation star.
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "conversationStarEarned"
-msgid "Earned"
-msgstr "Erhalten"
-
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "JHhDJd"
-msgid "Not earned"
-msgstr "Nicht verdient"
-
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "1VpodI"
-msgid "Not this time"
-msgstr "Diesmal hat es nicht geklappt"
-
-#: src/language/conversation/call-stars-step.tsx
-msgctxt "3ekog5"
-msgid "Rematch next time you study"
-msgstr "Bei deiner nächsten Lerneinheit noch einmal"
+#: src/language/conversation/call-situation.tsx
+msgctxt "W3_4is"
+msgid "What you’ll practice"
+msgstr "Was du übst"
 
 #: src/language/conversation/challenge-call-gate.tsx
 msgctxt "QJJTto"
@@ -5877,6 +5808,11 @@ msgctxt "E6r0bc"
 msgid "Scroll to latest"
 msgstr "Zur neuesten Nachricht scrollen"
 
+#: src/language/conversation/conversation-live.tsx
+msgctxt "HmaKic"
+msgid "{time} left"
+msgstr "Noch {time}"
+
 #. [call-timer] Labels the timer or time progress for the current voice call.
 #: src/language/conversation/conversation-live.tsx
 msgctxt "6klpOH"
@@ -5894,20 +5830,10 @@ msgctxt "Dxp-r-"
 msgid "Call goals and phrases"
 msgstr "Gesprächsziele und Formulierungen"
 
-#: src/language/conversation/conversation-live.tsx
-msgctxt "HmaKic"
-msgid "{time} left"
-msgstr "Noch {time}"
-
 #: src/language/conversation/conversation-parts.tsx
 msgctxt "faIr2X"
 msgid "Listen to {text}"
 msgstr "{text} anhören"
-
-#: src/language/conversation/conversation-result.tsx
-msgctxt "sCsjxI"
-msgid "Phrases you said well"
-msgstr "Gelungene Formulierungen"
 
 #. [correction-label] On-screen label for the learner’s original wording in a correction.
 #: src/language/conversation/conversation-result.tsx
@@ -5921,24 +5847,22 @@ msgid "Better"
 msgstr "Besser"
 
 #: src/language/conversation/conversation-result.tsx
-msgctxt "Y03Zze"
-msgid "Still to get across"
-msgstr "Noch zu vermitteln"
+msgctxt "emrMOH"
+msgid "What went well"
+msgstr "Was gut lief"
 
 #: src/language/conversation/conversation-result.tsx
 msgctxt "Ogdmi_"
 msgid "Words to practice saying"
 msgstr "Wörter zum Üben der Aussprache"
 
+#. [noun] Names a review activity.
 #: src/language/conversation/conversation-result.tsx
-msgctxt "emrMOH"
-msgid "What went well"
-msgstr "Was gut lief"
-
-#: src/language/conversation/conversation-result.tsx
-msgctxt "A4Mc64"
-msgid "To improve"
-msgstr "Was du verbessern kannst"
+#: src/missions/onboarding-mission-words.tsx
+#: src/session/use-review-title.ts
+msgctxt "R-J5ox"
+msgid "Review"
+msgstr "Wiederholung"
 
 #: src/language/conversation/conversation-result.tsx
 #: src/language/conversation/speaking-mock-result.tsx
@@ -7905,13 +7829,6 @@ msgstr "Dein Level prüfen"
 msgctxt "SedhMm"
 msgid "See your plan"
 msgstr "Deinen Plan ansehen"
-
-#. [noun] Names a review activity.
-#: src/missions/onboarding-mission-words.tsx
-#: src/session/use-review-title.ts
-msgctxt "R-J5ox"
-msgid "Review"
-msgstr "Wiederholung"
 
 #: src/missions/onboarding-mission-words.tsx
 msgctxt "atfok5"
@@ -11979,6 +11896,12 @@ msgstr "Konto erstellen, um E-Mail-Erinnerungen zu bekommen"
 msgctxt "QacXkK"
 msgid "Email reminders"
 msgstr "E-Mail-Erinnerungen"
+
+#. A switch on the Reminders page: Zoonk's newsletter, emailed to the address shown under it.
+#: src/reminders/reminders-screen.tsx
+msgctxt "qu34d4"
+msgid "News and offers"
+msgstr "Neuigkeiten und Angebote"
 
 #: src/reminders/reminders-screen.tsx
 msgctxt "Awq32I"

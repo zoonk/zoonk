@@ -746,17 +746,17 @@ final class TutorConversationTests: XCTestCase {
 
   /// Main's one-tap questions about a call: the first two that apply.
   func testACallOffersTheFirstTwoQuestionsThatApply() {
-    func call(feedback: Bool = true, missed: Bool = false, better: Bool = false, word: String?)
+    func call(feedback: Bool = true, better: Bool = false, word: String?)
       -> [String]
     {
-      TutorSuggestion.call(hasFeedback: feedback, missedGoal: missed, betterWay: better, word: word)
+      TutorSuggestion.call(hasFeedback: feedback, betterWay: better, word: word)
         .map(\.id)
     }
 
-    XCTAssertEqual(call(missed: true, better: true, word: "cuenta"), ["goals", "better"])
+    XCTAssertEqual(call(better: true, word: "cuenta"), ["better", "word"])
     XCTAssertEqual(call(word: "cuenta"), ["word", "next"])
     XCTAssertEqual(call(word: nil), ["next"])
-    XCTAssertEqual(call(feedback: false, missed: true, word: nil), ["approach"])
+    XCTAssertEqual(call(feedback: false, word: nil), ["approach"])
     XCTAssertEqual(TutorSuggestion.speaking(graded: true).map(\.id), ["estimate", "first"])
     XCTAssertEqual(TutorSuggestion.speaking(graded: false).map(\.id), ["first"])
   }

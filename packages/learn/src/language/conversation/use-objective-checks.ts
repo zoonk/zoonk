@@ -18,9 +18,9 @@ import {
 
 /** What a check found, for the transcript as it was at `snapshotAt`. */
 export type ObjectiveCheckResult = {
-  allMet: boolean;
+  allMet?: boolean;
   goodbye: boolean;
-  progress: LiveCallCue | null;
+  progress?: LiveCallCue | null;
   snapshotAt: number;
 };
 
@@ -55,12 +55,16 @@ function useObjectiveChecks({
     running.current = false;
 
     if (found) {
-      if (found.objectivesMet.length > met.current.length) {
+      if (found.objectivesMet && found.objectivesMet.length > met.current.length) {
         met.current = found.objectivesMet;
         setMetLabels(found.objectivesMet);
       }
 
-      onChecked({ ...found, objectivesMet: met.current, snapshotAt });
+      onChecked({
+        ...found,
+        ...(found.objectivesMet && { objectivesMet: met.current }),
+        snapshotAt,
+      });
     }
   }, [checkObjectives, getTurns, onChecked]);
 
@@ -127,14 +131,16 @@ export function useCallObjectives({
   metBefore: string[];
   onResult: (result: ObjectiveCheckResult) => void;
 }) {
-  const labels = useMemo(() => conversation.objectives.map((item) => item.label), [conversation]);
+  const labels = useMemo(() => conversation.objectives?.map((item) => item.label), [conversation]);
 
   const onChecked = useCallback(
     ({ goodbye, objectivesMet, progress, snapshotAt }: ObjectiveCheck & { snapshotAt: number }) =>
       onResult({
-        allMet: labels.length > 0 && labels.every((label) => objectivesMet.includes(label)),
+        ...(labels && {
+          allMet: labels.length > 0 && labels.every((label) => objectivesMet?.includes(label)),
+          progress,
+        }),
         goodbye,
-        progress,
         snapshotAt,
       }),
     [labels, onResult],

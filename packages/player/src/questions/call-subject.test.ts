@@ -2,24 +2,24 @@ import { describe, expect, it } from "vitest";
 import { getCallSubject } from "./call-subject";
 
 const MET = { met: true };
-const MISSED = { met: false };
 const FIX = { better: "¿Me pone un café con leche?", said: "Quiero café.", why: "Más cortés." };
 
 function practice({
   improve = null,
-  objectives = [MET, MET],
   words = [],
 }: {
   improve?: typeof FIX | null;
-  objectives?: { met: boolean }[];
   words?: string[];
 }) {
   return {
     examTask: null,
     kind: "practice" as const,
-    objectives,
     result: {
-      feedback: { improve, kind: "call" as const, pronunciation: words.map((word) => ({ word })) },
+      feedback: {
+        corrections: improve ? [improve] : [],
+        kind: "call" as const,
+        pronunciation: words.map((word) => ({ word })),
+      },
     },
   };
 }
@@ -40,9 +40,10 @@ function examTask(graded: string[]) {
 
 describe(getCallSubject, () => {
   it("offers the first two practice questions that fit what the result shows", () => {
-    expect(
-      getCallSubject(practice({ improve: FIX, objectives: [MET, MISSED], words: ["leche"] })),
-    ).toStrictEqual({ about: "call", suggestions: [{ kind: "missedGoal" }, { kind: "otherWay" }] });
+    expect(getCallSubject(practice({ improve: FIX, words: ["leche"] }))).toStrictEqual({
+      about: "call",
+      suggestions: [{ kind: "otherWay" }, { kind: "word", word: "leche" }],
+    });
 
     expect(getCallSubject(practice({ words: ["leche", "cuenta"] })).suggestions).toStrictEqual([
       { kind: "word", word: "leche" },
@@ -53,7 +54,7 @@ describe(getCallSubject, () => {
   });
 
   it("asks how to approach the situation alone when the call has no feedback", () => {
-    const silent = { ...practice({ objectives: [MISSED] }), result: { feedback: null } };
+    const silent = { ...practice({}), result: { feedback: null } };
 
     expect(getCallSubject(silent)).toStrictEqual({
       about: "call",

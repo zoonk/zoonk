@@ -90,6 +90,7 @@ export const boundaries = {
     generateAlphabetLesson: vi.fn(),
   },
   "@zoonk/ai/tasks/language/assess-pronunciation": { assessPronunciation: vi.fn() },
+  "@zoonk/ai/tasks/language/call-goodbye": { checkCallGoodbye: vi.fn() },
   "@zoonk/ai/tasks/language/check-level-test-questions": {
     checkLevelTestQuestions: vi.fn(checkLikeTheKeys),
   },

@@ -1,7 +1,7 @@
 "use client";
 import { type CallHistory } from "@zoonk/core/language/conversations/call-page-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { CheckCircleIcon, StarIcon } from "lucide-react";
+import { CheckCircleIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import {
@@ -18,7 +18,6 @@ import {
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../../_components/page";
 import { useCountOf } from "../../_utils/count-of";
 import { useFormatMomentDate } from "../../_utils/iso-date";
-import { CallGoalCount } from "../conversation/call-goal-count";
 import { useBandRange } from "../conversation/use-band-range";
 
 export type HistoryProps = {
@@ -27,13 +26,10 @@ export type HistoryProps = {
   resultHref: (id: string) => string;
 };
 
-const STARS = [1, 2, 3];
-
 function Score({ item }: { item: CallHistory["items"][number] }) {
   const range = useBandRange();
   const count = useCountOf();
-  const t = useExtracted();
-  const { bandHigh, bandLow, stars } = item;
+  const { bandHigh, bandLow } = item;
 
   if (bandHigh !== null && bandLow !== null) {
     return range({ bandHigh, bandLow });
@@ -47,33 +43,7 @@ function Score({ item }: { item: CallHistory["items"][number] }) {
     );
   }
 
-  if (stars === null) {
-    return null;
-  }
-
-  return (
-    <>
-      <CallGoalCount done={item.met} total={item.goals} />
-      <span
-        className="flex"
-        aria-label={t(
-          "{stars, plural, =0 {# of 3 stars} one {# of 3 stars} other {# of 3 stars}}",
-          { stars },
-        )}
-        role="img"
-      >
-        {STARS.map((number) => (
-          <StarIcon
-            key={number}
-            aria-hidden="true"
-            className={
-              number <= stars ? "fill-success text-success size-3" : "text-muted-foreground size-3"
-            }
-          />
-        ))}
-      </span>
-    </>
-  );
+  return null;
 }
 
 export function YourCalls({ history, more, resultHref }: HistoryProps) {

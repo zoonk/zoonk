@@ -71,6 +71,7 @@ async function checkCitedFactsStep(input: Parameters<typeof checkSourceFacts>[0]
 export async function extractBlueprint({
   analytics,
   background,
+  confirmed,
   corrections = [],
   exam,
   namedSubjects,
@@ -115,6 +116,7 @@ export async function extractBlueprint({
   ]);
 
   const { batches, extraction, facts } = await prepareBlueprintChecksStep({
+    confirmed,
     documents,
     exam,
     gradings,

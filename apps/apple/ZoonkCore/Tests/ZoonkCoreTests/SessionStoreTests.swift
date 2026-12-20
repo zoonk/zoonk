@@ -4,12 +4,13 @@ import XCTest
 
 final class SessionStoreTests: XCTestCase {
   @MainActor
-  func testBuddyNameFollowsTheRestoredAccountAndClearsOnSignOut() async throws {
+  func testBuddyTabFollowsTheRestoredAccountAndClearsOnSignOut() async throws {
     let suite = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path
     let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
     defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
     let memory = BuddyTabMemory(defaults: defaults)
-    memory.remember("Milo", accountID: "learner")
+    let milo = buddyTab("Milo", kind: "otto", energy: 82)
+    memory.remember(milo, accountID: "learner", sessionToken: "stored-session")
 
     let api = SessionStoreAPIStub(
       currentAccountResult: .success(makeAccount(userID: "learner")),
@@ -19,26 +20,49 @@ final class SessionStoreTests: XCTestCase {
       api: api, credentialStore: credentials,
       googleAuthentication: GoogleAuthenticationSpy(), buddyTabMemory: memory)
 
-    XCTAssertEqual(session.rememberedBuddyTabName, "Milo")
+    XCTAssertEqual(session.rememberedBuddyTab, milo)
     await session.restore()
-    XCTAssertEqual(session.rememberedBuddyTabName, "Milo")
-    XCTAssertNil(memory.name(for: "unrelated"))
-    session.rememberBuddyTabName("Rex", accountID: "unrelated")
-    XCTAssertEqual(session.rememberedBuddyTabName, "Milo")
+    XCTAssertEqual(session.rememberedBuddyTab, milo)
+    XCTAssertNil(memory.tab(for: "unrelated"))
+    session.rememberBuddyTab(buddyTab("Rex"), accountID: "unrelated")
+    XCTAssertEqual(session.rememberedBuddyTab, milo)
 
     let other = makeAccount(userID: "other")
     api.currentAccountResult = .success(other)
     await session.signInWithEmailCode(email: other.user.email, code: "123456")
     XCTAssertEqual(session.account?.user.id, "other")
-    XCTAssertNil(session.rememberedBuddyTabName)
-    XCTAssertNil(memory.lastName)
+    XCTAssertNil(session.rememberedBuddyTab)
+    XCTAssertNil(memory.last)
 
-    session.rememberBuddyTabName("Noodle", accountID: "other")
-    XCTAssertEqual(session.rememberedBuddyTabName, "Noodle")
+    let noodle = buddyTab("Noodle", kind: "noodle", energy: nil)
+    session.rememberBuddyTab(noodle, accountID: "other")
+    XCTAssertEqual(session.rememberedBuddyTab, noodle)
     await session.signOut()
-    XCTAssertNil(session.rememberedBuddyTabName)
-    XCTAssertNil(memory.lastName)
+    XCTAssertNil(session.rememberedBuddyTab)
+    XCTAssertNil(memory.last)
     XCTAssertNil(credentials.token)
+  }
+
+  @MainActor
+  func testBuddyTabWaitsForTheSessionWhenTheStoredCredentialIsAnotherSignIn() throws {
+    let suite = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString).path
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { try? FileManager.default.removeItem(atPath: suite + ".plist") }
+    let memory = BuddyTabMemory(defaults: defaults)
+    memory.remember(buddyTab("Milo"), accountID: "learner", sessionToken: "learner-session")
+
+    let session = SessionStore(
+      api: SessionStoreAPIStub(currentAccountResult: .success(makeAccount(userID: "other"))),
+      credentialStore: SessionCredentialStoreSpy(token: "synced-other-session"),
+      googleAuthentication: GoogleAuthenticationSpy(), buddyTabMemory: memory)
+
+    XCTAssertNil(session.rememberedBuddyTab)
+  }
+
+  private func buddyTab(_ name: String, kind: String = "zu", energy: Double? = nil)
+    -> RememberedBuddyTab
+  {
+    RememberedBuddyTab(name: name, kind: kind, glasses: "round", belt: "green", energy: energy)
   }
 
   @MainActor

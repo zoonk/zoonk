@@ -7,8 +7,8 @@ import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
 import { createGoalPath } from "./create-goal-plan";
-import { decidePathChange } from "./decide-plan-change";
-import { proposePathChange } from "./propose-plan-change";
+import { decidePathChange } from "./path/decide-path-change";
+import { proposePathChange } from "./path/edit-path";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 /** A rejected sibling must finish before the body releases its clock and authenticated actor. */

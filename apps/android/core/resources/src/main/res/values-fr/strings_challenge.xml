@@ -5,12 +5,8 @@
   "challenge_call_detail": "8b1122b3ce464258b6d5ad8cac285b766f053101e28ccb115430c352f1db9b06",
   "challenge_call_gate": "c6bccc268b51d278c138462b247af0d6146dadb283d641364afd951a9eb1f332",
   "challenge_call_gate_line": "46966342fc309689dadc52b3bf01066e53b20679507a1ca4d110d00155b472df",
-  "challenge_call_goals": "7489f446f33979be3830a6104a35c59827f39ea1c1b77fdde4dd624a73a85d0c",
   "challenge_call_level": "4b619c2c7889c3b0098db40a58f0d7a9dca4976e9a4470bf0d3f6599cc9c8f0f",
-  "challenge_call_passed": "0d5387c84ebc0e3aa2571b3d89d7590ee05f212c0f0abdb65fbb808f182a34fb",
-  "challenge_call_result": "8fc5b678d4c5fb0b6f9d0de7587c52433d30ea99aedb60f377ef12c91f4230f4",
   "challenge_call_title": "3f3643f75963e39898c2830d1dfcb0784a65a2ac62b01fc3453caff7a204e46b",
-  "challenge_call_to_win": "32b146b6f456c5648b7eaed0f31947f06ac59a751789716e7e44e08f3de28818",
   "challenge_continue": "985e1fea9e8bacefacb4416291980ae13770ca19a2f7c4b9aadae0b3c9a6f4c6",
   "challenge_mock_gate": "58f42c9dfa6fb8a8111b261790be21497f4839b15e337355b920ee0efb60e25d",
   "challenge_prize": "f2310295adcdfc7cfb2ea5daeafa4ce06bdafd877b438b8943b4a970f57c6819",
@@ -72,20 +68,6 @@
     <string name="challenge_call_detail">Un appel en direct pour te faire comprendre. Parle ou écris.</string>
     <!-- %1$s is the call's length; %2$s its level, like B1. -->
     <string name="challenge_call_level">%1$s · Niveau %2$s</string>
-    <plurals name="challenge_call_goals">
-        <item quantity="one">%d objectif</item>
-        <item quantity="many">%d objectifs</item>
-        <item quantity="other">%d objectifs</item>
-    </plurals>
-    <!-- %1$s is how many goals win the call. -->
-    <string name="challenge_call_to_win">%1$s pour gagner</string>
-    <string name="challenge_call_passed">Défi réussi</string>
-    <!-- The goals the learner got across (%1$d) out of all of them (%2$d). -->
-    <plurals name="challenge_call_result">
-        <item quantity="one">%1$d objectif sur %2$d</item>
-        <item quantity="many">%1$d objectifs sur %2$d</item>
-        <item quantity="other">%1$d objectifs sur %2$d</item>
-    </plurals>
     <!-- [start-button] Starts the challenge from its opening screen. -->
     <string name="challenge_start">Commencer</string>
     <string name="challenge_mock_gate">Il faut un abonnement pour les examens blancs</string>

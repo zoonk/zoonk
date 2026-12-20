@@ -2,42 +2,19 @@ import { type SpeakingMockExam } from "@zoonk/ai/tasks/language/exam-speaking-ex
 import { z } from "zod";
 import { SPEAKING_MOCK_CRITERIA, SPEAKING_MOCK_SCALES } from "./speaking-mock-format";
 
+const occurrenceSchema = z.object({ better: z.string(), said: z.string() });
+
 export const callFeedbackSchema = z
   .object({
-    encouragement: z.string(),
-    improve: z
-      .object({ better: z.string(), said: z.string(), why: z.string() })
-      .nullable()
-      .meta({ description: "The one thing to fix, with what the learner said and a better way" }),
+    communication: z.string(),
+    corrections: z.array(
+      z.object({ occurrences: z.array(occurrenceSchema).min(1), why: z.string() }),
+    ),
     kind: z.literal("call"),
-    missedGoals: z
-      .array(
-        z.object({
-          better: z
-            .string()
-            .meta({ description: "A line that would have reached the goal, at the call's level" }),
-          label: z.string().meta({ description: "The goal's `label`, one of `objectives`" }),
-          said: z
-            .string()
-            .nullable()
-            .meta({
-              description:
-                "The learner's closest attempt, copied from one thing they said; null when nothing they said tried it",
-            }),
-          why: z.string().meta({ description: "What was missing, in the learner's language" }),
-        }),
-      )
-      .default([])
-      .meta({
-        description:
-          "A note on each goal the learner didn't reach. Empty when they reached every goal, and on calls reviewed before notes were written",
-      }),
-    pronunciation: z
-      .array(z.object({ respelling: z.string(), tip: z.string(), word: z.string() }))
-      .meta({
-        description: "Words the learner said that are often hard to say, usually none to two",
-      }),
-    wentWell: z.array(z.string()).meta({ description: "Phrases the learner said well" }),
+    pronunciation: z.array(
+      z.object({ heard: z.string(), respelling: z.string(), tip: z.string(), word: z.string() }),
+    ),
+    strength: z.string().nullable(),
   })
   .meta({ id: "LanguageCallFeedback" });
 

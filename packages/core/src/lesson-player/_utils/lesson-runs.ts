@@ -9,7 +9,7 @@ import {
 } from "@zoonk/db";
 import { MS_PER_WEEK } from "@zoonk/utils/date";
 import { getString } from "@zoonk/utils/json";
-import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
+import { stepsOfVersion } from "../../library/lessons/lesson-versions";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 
@@ -304,7 +304,7 @@ export async function loadProgressAnswers({
     where: {
       ...NOT_MISTAKE_PRACTICE,
       answeredAt: { gte: since },
-      step: { lessonId, ...(version === null ? CURRENT_STEPS : { version }) },
+      step: { lessonId, ...stepsOfVersion(version) },
       userId,
     },
   });

@@ -268,10 +268,7 @@ describe(proposeCallMemory, () => {
     expect(extractMemoryFacts).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         language: "pt",
-        scenario: {
-          objectives: RENTING_SCENARIO.objectives.map((objective) => objective.description),
-          situation: RENTING_SCENARIO.situation,
-        },
+        scenario: { situation: RENTING_SCENARIO.situation },
         source: "call",
         targetLanguage: "en",
         turns: CALL_TURNS,

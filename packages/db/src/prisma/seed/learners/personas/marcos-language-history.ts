@@ -14,14 +14,9 @@ const rentingCall = {
     "Can I see it on Saturday?",
     "Are utilities included?",
   ],
-  objectives: [
-    { description: "Perguntar se o apartamento ainda está livre", label: "Is it available?" },
-    { description: "Marcar um horário para ver o apartamento", label: "Book a viewing" },
-    { description: "Perguntar quanto é a caução", label: "Ask about the deposit" },
-  ],
   openingLine: "Hi! Are you calling about the apartment on Queen Street?",
   situation:
-    "Você viu um anúncio de apartamento em Toronto e liga para a proprietária para saber se ainda está disponível e marcar uma visita.",
+    "Você viu um anúncio de apartamento em Toronto e liga para a proprietária para conversar sobre o imóvel.",
   title: "Ligar para marcar uma visita",
 };
 
@@ -30,10 +25,6 @@ const arrivingCall = {
   characterBrief:
     "You are a calm immigration officer at Toronto Pearson airport. Ask why the traveler is in Canada, how long they will stay and where they will live. Be polite and brief.",
   hints: ["I'm moving here to work.", "I'll stay with my wife.", "Here is my work permit."],
-  objectives: [
-    { description: "Explicar por que você está no Canadá", label: "Explain your visit" },
-    { description: "Dizer onde você vai morar", label: "Say where you'll live" },
-  ],
   openingLine: "Good morning. What brings you to Canada?",
   situation: "Você acabou de chegar em Toronto e o agente de imigração faz algumas perguntas.",
   title: "Passar pela imigração",
@@ -45,27 +36,22 @@ export const marcosLanguageHistory: SeedLanguageHistory = {
       chapter: "arriving",
       day: -9,
       feedback: {
-        encouragement: "Você se fez entender do começo ao fim. Muito bom!",
-        improve: {
-          better: "I'm moving here to work.",
-          said: "I move here for work.",
-          why: "Para um plano que já está acontecendo, o inglês usa I'm moving, não I move.",
-        },
-        kind: "call",
-        pronunciation: [
+        communication: "Você explicou por que está se mudando para o Canadá e onde vai morar.",
+        corrections: [
           {
-            respelling: "PÉR-mit",
-            tip: "A força vai no começo, e o r quase não aparece.",
-            word: "permit",
+            occurrences: [{ better: "I'm moving here to work.", said: "I moving here to work." }],
+            why: "Use “am” antes de “moving” para falar do que está acontecendo agora.",
           },
         ],
-        wentWell: ["Here is my work permit.", "I will live in Toronto with my wife."],
+        kind: "call",
+        pronunciation: [],
+        strength: "Here is my work permit.",
       },
       kind: "checkpoint",
       level: "A2",
       minutes: 1,
-      objectivesMet: ["Explain your visit", "Say where you'll live"],
       spokenSeconds: 64,
+      unitEvidence: true,
     },
   ],
   levels: [

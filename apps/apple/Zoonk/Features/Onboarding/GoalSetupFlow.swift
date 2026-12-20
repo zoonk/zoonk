@@ -152,12 +152,6 @@ final class GoalSetupFlow {
     return madeAt - arrivedAt < SecondTap.window
   }
 
-  /// The learner's own press changed the bar's buttons, as "Answer first" does: a second touch of
-  /// the same tap presses nothing.
-  func changedBar(at now: ContinuousClock.Instant = .now) {
-    shownByTouchAt = takeTouch(at: now) ? now : nil
-  }
-
   func retry() {
     answers.retry()
     sendNext()

@@ -35,7 +35,7 @@ const LABEL_STATES = { labeled: { label: { not: null } }, unlabeled: { label: nu
  */
 export async function listDisputedTakesForAdmin(
   input: DisputedTakeListInput,
-): Promise<AdminTakeResult<{ pageSize: number; takes: DisputedTakeRow[]; total: number }>> {
+): Promise<AdminTakeResult<{ takes: DisputedTakeRow[]; total: number }>> {
   const staff = await getStaffSessionUser();
 
   if (staff.status !== "ready") {
@@ -65,12 +65,7 @@ export async function listDisputedTakesForAdmin(
     prisma.spokenTake.count({ where }),
   ]);
 
-  return {
-    pageSize: DISPUTED_TAKES_PAGE_SIZE,
-    status: "ready",
-    takes: takes.map((take) => toDisputedTakeRow(take)),
-    total,
-  };
+  return { status: "ready", takes: takes.map((take) => toDisputedTakeRow(take)), total };
 }
 
 /**

@@ -2,22 +2,14 @@ import { skillOutlineSchema } from "@zoonk/core/lookahead/skill-outline-contract
 import { z } from "zod";
 import { goalSkillPathParamsSchema } from "../schemas/paths";
 import {
+  authenticatedResourceErrors,
+  errorResponse,
   guestRefusalResponse,
-  notFoundResponse,
+  jsonResponse,
   paymentRequiredResponse,
   tooManyRequestsResponse,
-  unauthorizedResponse,
-  unprocessableEntityResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
 import { skillOutlineGenerationSchema } from "../schemas/skill-outlines";
-import { AUTHENTICATED_SECURITY } from "../security";
-
-const readErrors = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
-  "404": notFoundResponse,
-} as const;
 
 export const skillOutlinePaths = {
   "/goals/{goalId}/skills/{skillId}/outline": {
@@ -27,15 +19,10 @@ export const skillOutlinePaths = {
       operationId: "getSkillOutline",
       requestParams: { path: goalSkillPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: skillOutlineSchema } },
-          description: "The topic's lesson plan",
-        },
-        ...readErrors,
+        "200": jsonResponse(skillOutlineSchema, "The topic's lesson plan"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a far topic's lesson plan",
-      tags: ["Learner"],
     },
   },
   "/goals/{goalId}/skills/{skillId}/outline/generations": {
@@ -45,10 +32,7 @@ export const skillOutlinePaths = {
       operationId: "createSkillOutlineGeneration",
       requestParams: { path: goalSkillPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: skillOutlineGenerationSchema } },
-          description: "The topic's chapters exist",
-        },
+        "200": jsonResponse(skillOutlineGenerationSchema, "The topic's chapters exist"),
         "202": {
           content: { "application/json": { schema: skillOutlineGenerationSchema } },
           description: "Its lesson plan is being written",
@@ -62,19 +46,15 @@ export const skillOutlinePaths = {
               }),
           }),
         },
-        ...readErrors,
+        ...authenticatedResourceErrors,
         "402": paymentRequiredResponse,
         "403": guestRefusalResponse,
-        "422": {
-          ...unprocessableEntityResponse,
-          description:
-            "The plan has nothing left to write for the topic: studied, settled or left out",
-        },
+        "422": errorResponse(
+          "The plan has nothing left to write for the topic: studied, settled or left out",
+        ),
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Write a far topic's lesson plan",
-      tags: ["Learner"],
     },
   },
 };

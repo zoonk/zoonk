@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { mockAccountSession, mockSession } from "../../_test-utils/mock-session";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { markPlanRevealed } from "../../goals/mark-plan-revealed";
-import { updatePathGoal } from "../../goals/update-goal";
+import { updatePathGoal } from "../../goals/update-path-goal";
 import { learnerGoalFixture } from "../../learner/_test-utils/learner-goal";
 import { getLearnerSummary } from "../../learner/summary/get-learner-summary";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";

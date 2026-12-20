@@ -343,3 +343,8 @@ export function pickAvailableSlug({
 
 /** A syllabus item's own number at the start of a topic ("3.2.3 ", "4. ", "2) "). */
 export const ITEM_NUMBER = /^\s*\d+(?:\.\d+)*[.)]?\s+/u;
+
+/** One form per inbox: case and stray spaces only, since dots and plus tags can be another inbox. */
+export function normalizeEmailAddress(email: string): string {
+  return email.trim().toLowerCase();
+}

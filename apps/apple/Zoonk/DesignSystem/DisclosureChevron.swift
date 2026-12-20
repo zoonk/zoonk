@@ -46,15 +46,6 @@ extension View {
     }
     .contentShape(.rect)
   }
-
-  /// A row that's locked: the lock in the chevron's slot, as main's locked path rows.
-  func disclosureLock() -> some View {
-    HStack(spacing: MarkColumnMetrics.gap) {
-      self.environment(\.rowHasChevron, true)
-      DisclosureMark(symbol: "lock")
-    }
-    .contentShape(.rect)
-  }
 }
 
 /// The plus that ends a row starting something new, or the lock on one that opens what it needs,

@@ -706,8 +706,6 @@ private const val SWIPE_DISTANCE = 96f
 
 private val STEP_PADDING = 16.dp
 
-private val REVEAL_MARGIN = 16.dp
-
 @Composable
 private fun Content(
     state: LessonPlayerState,

@@ -1,14 +1,11 @@
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
+import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import {
   type LiveConversationInstructionsParams,
   buildLiveConversationInstructions,
   getLiveConversationLanguageName,
   hasLiveCallVariety,
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
-import {
-  buildLiveCallScript,
-  getObjectivesProgressCue,
-} from "@zoonk/core/language/conversations/_utils/live-call-script";
+import { buildLiveCallScript } from "@zoonk/core/language/conversations/_utils/live-call-script";
 import { type LanguageConversationSetup } from "@zoonk/core/language/conversations/conversation-contract";
 import { openGeminiLiveCall } from "./gemini-live-call";
 import {
@@ -29,10 +26,7 @@ export type LiveConversationInput = { call: RolePlayCall; learner: SimulatedLear
 type LiveCallRun = LiveConversationInput & { model: string };
 
 type CallProgress = {
-  met: string[];
   turns: CallTurn[];
-  allMet: boolean;
-  saidGoodbye: boolean;
   /** Milliseconds from each cue to the first transcript of the character's reply. */
   latencies: (number | null)[];
 };
@@ -55,7 +49,7 @@ function toTypedReplyCue(cue: LiveCallCue, reply: string): LiveCallCue {
 }
 
 function characterTurn(text: string): CallTurn {
-  return { objectivesMet: [], speaker: "character", text };
+  return { speaker: "character", text };
 }
 
 /** What the character said after falling quiet and before the next cue went out. */
@@ -66,17 +60,14 @@ function addUnprompted(turns: CallTurn[], before: string): CallTurn[] {
 async function say({
   context: { cues, live },
   line,
-  note,
   progress,
 }: {
   context: CallContext;
   line: string;
-  note?: LiveCallCue;
   progress: CallProgress;
 }): Promise<CallProgress> {
   const { before, firstTextMs, reply } = await live.exchange(
     toTypedReplyCue(cues.typedReply, line),
-    note,
   );
 
   return {
@@ -84,56 +75,12 @@ async function say({
     latencies: [...progress.latencies, firstTextMs],
     turns: [
       ...addUnprompted(progress.turns, before),
-      { objectivesMet: [], speaker: "learner", text: line },
+      { speaker: "learner", text: line },
       characterTurn(reply),
     ],
   };
 }
 
-/**
- * The production check the app runs once the character has answered, on the objectives still
- * open; the learner's line before that answer gets the marks.
- */
-async function checkObjectives({
-  call,
-  progress,
-}: {
-  call: RolePlayCall;
-  progress: CallProgress;
-}): Promise<CallProgress> {
-  const open = call.scenario.objectives.filter(
-    (objective) => !progress.met.includes(objective.label),
-  );
-
-  const { data } = await checkConversationObjectives({
-    characterNotes: call.scenario.characterBrief,
-    learnerLanguage: call.learnerLanguage,
-    objectives: open,
-    situation: call.scenario.situation,
-    targetLanguage: call.targetLanguage,
-    turns: progress.turns.map(({ speaker, text }) => ({ speaker, text })),
-  });
-
-  const marked = [...new Set(data.met.map((objective) => objective.label))];
-  const met = [...progress.met, ...marked];
-  const learnerIndex = progress.turns.findLastIndex((turn) => turn.speaker === "learner");
-
-  return {
-    ...progress,
-    allMet: open.every((objective) => met.includes(objective.label)),
-    met,
-    saidGoodbye: data.goodbye,
-    turns: progress.turns.map((turn, index) =>
-      index === learnerIndex ? { ...turn, objectivesMet: marked } : turn,
-    ),
-  };
-}
-
-/**
- * One learner line per step: the check of the last answer runs while the learner writes, as it runs
- * while they speak in the app, and its progress cue goes out with their line. Once every objective
- * is met or the plan has run out, the learner's line is followed by the app's goodbye cue.
- */
 async function playStep({
   context,
   progress,
@@ -143,37 +90,25 @@ async function playStep({
   progress: CallProgress;
   step: number;
 }): Promise<CallProgress> {
-  const { call, cues, learner, learnerPrompt, live } = context;
+  const { cues, learner, learnerPrompt, live } = context;
   const instruction = learner.plan[step] ?? CLOSING_STEP;
 
   const [checked, line] = await Promise.all([
-    step === 0 ? null : checkObjectives({ call, progress }),
+    step === 0 ? null : checkCallGoodbye({ turns: progress.turns }),
     writeLearnerLine({ step: instruction, systemPrompt: learnerPrompt, turns: progress.turns }),
   ]);
 
-  const heard = checked ?? progress;
-
-  if (heard.saidGoodbye) {
-    return heard;
+  if (checked?.data.goodbye) {
+    return progress;
   }
 
-  const labels = call.scenario.objectives.map((objective) => objective.label);
-  const open = labels.filter((label) => !heard.met.includes(label));
+  const answered = await say({ context, line, progress });
 
-  const note =
-    heard.met.length > progress.met.length
-      ? getObjectivesProgressCue({ met: heard.met, open })
-      : undefined;
-
-  const answered = await say({ context, line, note, progress: heard });
-
-  if (!heard.allMet && step < learner.plan.length) {
+  if (step < learner.plan.length) {
     return playStep({ context, progress: answered, step: step + 1 });
   }
 
-  const { before, firstTextMs, reply } = await live.exchange(
-    heard.allMet ? cues.goodbyeDone : cues.goodbye,
-  );
+  const { before, firstTextMs, reply } = await live.exchange(cues.goodbye);
 
   return {
     ...answered,
@@ -183,7 +118,7 @@ async function playStep({
 }
 
 /**
- * A practice call as the app runs it, with the production instructions, cues and objective check.
+ * A practice call as the app runs it, with the production instructions, cues and goodbye check.
  * A cheap text model plays the learner from the case's plan, typing each line once the character
  * falls quiet, and answers what the character says.
  */
@@ -225,13 +160,10 @@ export async function runLiveCall({ call, learner, model }: LiveCallRun) {
     const ended = await playStep({
       context,
       progress: {
-        allMet: false,
         // When the first cue goes unanswered, the learner waits through the retry too.
         latencies: [
           opening.firstTextMs === null ? null : opening.sentAt + opening.firstTextMs - first.sentAt,
         ],
-        met: [],
-        saidGoodbye: false,
         turns: [characterTurn(opening.reply)],
       },
       step: 0,

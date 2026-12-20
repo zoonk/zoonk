@@ -37,9 +37,19 @@ const INTENSITY_CLASSES = [
 const LEVELS = INTENSITY_CLASSES.length - 1;
 
 /** Relative bands, so quieter days still tell apart from busier ones. */
-function intensityClass({ longest, seconds }: { longest: number; seconds: number }): string {
-  if (seconds === 0 || longest === 0) {
+function intensityClass({
+  longest,
+  seconds,
+}: {
+  longest: number;
+  seconds: number | undefined;
+}): string {
+  if (seconds === undefined) {
     return INTENSITY_CLASSES[0];
+  }
+
+  if (longest === 0) {
+    return INTENSITY_CLASSES[1];
   }
 
   return INTENSITY_CLASSES[Math.max(1, Math.ceil((seconds / longest) * LEVELS))] ?? "";
@@ -55,7 +65,7 @@ function ActivityWeek({ longest, week }: { longest: number; week: ActivityDay[] 
       {month ? <ContributionCalendarPeriod>{formatMonth(month)}</ContributionCalendarPeriod> : null}
       {week.map((day) => (
         <ContributionCalendarDay
-          className={intensityClass({ longest, seconds: day.row?.timeSpentSeconds ?? 0 })}
+          className={intensityClass({ longest, seconds: day.row?.timeSpentSeconds })}
           index={day.index}
           key={day.index}
         />
@@ -95,12 +105,12 @@ export async function UserActivity({ userId }: { userId: string }) {
   ]);
 
   const weeks = groupContributionCalendarDaysByWeek(days);
-  const studied = days.filter((day) => (day.row?.timeSpentSeconds ?? 0) > 0).length;
+  const studied = days.filter((day) => day.row).length;
 
   const studiedRecently = weeks
     .slice(-PHONE_WEEKS)
     .flat()
-    .filter((day) => (day.row?.timeSpentSeconds ?? 0) > 0).length;
+    .filter((day) => day.row).length;
 
   return (
     <AdminSection

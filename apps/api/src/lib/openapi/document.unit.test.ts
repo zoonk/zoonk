@@ -213,9 +213,9 @@ const documentContractSchema = z
   .loose();
 
 /** A schema property named `examples` (an activity's formula examples) is data, not the keyword. */
-function hasExamplesKeyword(value: unknown, parentKey?: string): boolean {
+function hasKeyword(value: unknown, keyword: string, parentKey?: string): boolean {
   if (Array.isArray(value)) {
-    return value.some((item) => hasExamplesKeyword(item));
+    return value.some((item) => hasKeyword(item, keyword));
   }
 
   if (typeof value !== "object" || value === null) {
@@ -224,7 +224,7 @@ function hasExamplesKeyword(value: unknown, parentKey?: string): boolean {
 
   return Object.entries(value).some(
     ([key, child]) =>
-      (key === "examples" && parentKey !== "properties") || hasExamplesKeyword(child, key),
+      (key === keyword && parentKey !== "properties") || hasKeyword(child, keyword, key),
   );
 }
 
@@ -326,11 +326,17 @@ describe("OpenAPI document", () => {
     });
 
     expect(swiftDocument.openapi).toBe("3.0.3");
-    expect(hasExamplesKeyword(swiftDocument)).toBe(false);
+    expect(hasKeyword(swiftDocument, "examples")).toBe(false);
 
     expect(swiftDocument.components?.securitySchemes?.cookieAuth).toMatchObject({
       name: "__Secure-better-auth.session_token",
     });
+  });
+
+  it("marks nothing deprecated, which the Swift client's own generated code would reference and fail to build", () => {
+    const document = createOpenAPIDocument({ cookieName: "token", openapi: "3.0.3" });
+
+    expect(hasKeyword(document, "deprecated")).toBe(false);
   });
 
   it("never intersects closed objects in practice questions, which strict clients can't decode", () => {

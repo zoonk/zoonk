@@ -1,9 +1,24 @@
 import "server-only";
 import { type StepWhereInput, type TransactionClient, prisma, sql } from "@zoonk/db";
+import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 
-/** Read by step id without this filter when finishing a learner's already-open retired version. */
+/** What a lesson serves next; a screen a learner acts on is found by `stepsPlayableBy` instead. */
 export const CURRENT_STEPS = { retiredAt: null, staged: false } as const;
+
+/**
+ * Screens a learner may act on by id (answer, hint, ask about, report): any published version of a
+ * lesson they can see. A replaced one counts, since `getPlayableLibraryLesson` keeps serving the
+ * version they started until its screens are deleted.
+ */
+export function stepsPlayableBy(userId: string | null): StepWhereInput {
+  return { lesson: libraryRowsVisibleTo(userId), staged: false };
+}
+
+/** A learner's opened version, replaced or not; null is the current one. */
+export function stepsOfVersion(version: number | null): StepWhereInput {
+  return version === null ? CURRENT_STEPS : { staged: false, version };
+}
 
 const RETIRED_STEPS_KEPT_MS = 86_400_000;
 

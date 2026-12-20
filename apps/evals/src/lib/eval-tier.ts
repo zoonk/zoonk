@@ -11,11 +11,19 @@ import { summarizeLatency } from "./latency";
 import { type ModelCall, type OutputEntry } from "./types";
 
 /**
- * No learner waits on an eval, so every call asks for flex, about half the standard price and a
- * quarter of priority's. A model without flex (Anthropic's, GPT-6.2 Sol) answers at its standard
- * tier. Only a latency sample (`eval:run --latency`) runs at the tier production pays for.
+ * No learner waits on an eval, so a call asks for flex, about half the standard price and a quarter
+ * of priority's. A model without flex (Anthropic's, GPT-6.2 Sol) answers at its standard tier. Only
+ * a latency sample (`eval:run --latency`) runs at the tier production pays for.
  */
 const EVAL_SERVICE_TIER: ServiceTier = "flex";
+
+/**
+ * Flex's queue counts against a call's deadline (a `timeout`, which reaches the model as an abort
+ * signal), so it failed readings and spread their calls past the cache they share.
+ */
+function evalTierFor({ abortSignal }: { abortSignal?: AbortSignal }): ServiceTier | undefined {
+  return abortSignal ? undefined : EVAL_SERVICE_TIER;
+}
 
 /**
  * One run of a case varied little from the next on saved runs, and only a model near the budget
@@ -52,7 +60,7 @@ const evalTierMiddleware: LanguageModelMiddleware = {
 
     const serviceTier = getOfferedServiceTier({
       chain: chainOf(model.modelId, gateway.models),
-      serviceTier: sampled ? taskServiceTier(sampled) : EVAL_SERVICE_TIER,
+      serviceTier: sampled ? taskServiceTier(sampled) : evalTierFor(params),
     });
 
     return {
@@ -68,11 +76,6 @@ export function routeEvalCalls(): void {
     languageModelMiddleware: evalTierMiddleware,
     provider: zoonkDefaultProvider,
   });
-}
-
-/** The tier the eval runs a model at. */
-export function evalTier(modelId: string): ServiceTier | undefined {
-  return getOfferedServiceTier({ chain: [{ model: modelId }], serviceTier: EVAL_SERVICE_TIER });
 }
 
 /** The tier production runs a model at for the task. */

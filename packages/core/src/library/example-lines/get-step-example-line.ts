@@ -3,7 +3,6 @@ import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { getSession } from "../../users/get-session";
-import { canViewLibraryRow } from "../_utils/library-visibility";
 import { loadExampleLineContext } from "./_utils/example-line-context";
 import {
   type LessonLines,
@@ -20,14 +19,9 @@ type StepExampleLineResult =
 
 const writing = new Map<string, Promise<LessonLines>>();
 
-async function findExplanation(stepId: string) {
-  const step = await loadLessonOfStep(stepId);
-
-  if (step?.kind !== "explanation" || !(await canViewLibraryRow(step.lesson))) {
-    return null;
-  }
-
-  return step;
+async function findExplanation({ stepId, userId }: { stepId: string; userId: string }) {
+  const step = await loadLessonOfStep({ stepId, userId });
+  return step?.kind === "explanation" ? step : null;
 }
 
 function writeLessonLinesOnce(input: LessonLinesInput): Promise<LessonLines> {
@@ -76,7 +70,7 @@ async function resolveStepExampleLine({
   }
 
   const userId = session.user.id;
-  const screen = isUuid(stepId) ? await findExplanation(stepId) : null;
+  const screen = isUuid(stepId) ? await findExplanation({ stepId, userId }) : null;
 
   if (!screen) {
     return { status: "notFound" };

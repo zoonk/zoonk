@@ -14,7 +14,7 @@ import {
   coursePathParamsSchema,
   lessonPathParamsSchema,
 } from "../schemas/paths";
-import { notFoundResponse, validationErrorResponse } from "../schemas/responses";
+import { jsonResponse, notFoundResponse, validationErrorResponse } from "../schemas/responses";
 import { OPTIONAL_AUTHENTICATION_SECURITY, PUBLIC_SECURITY } from "../security";
 
 const resourceNotFoundResponses = { "400": validationErrorResponse, "404": notFoundResponse };
@@ -30,10 +30,7 @@ export const catalogResourcePaths = {
       operationId: "getCatalogLesson",
       requestParams: { path: lessonPathParamsSchema, query: catalogLessonQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: catalogLessonSchema } },
-          description: "The lesson's public page",
-        },
+        "200": jsonResponse(catalogLessonSchema, "The lesson's public page"),
         ...resourceNotFoundResponses,
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
@@ -46,10 +43,10 @@ export const catalogResourcePaths = {
       operationId: "searchCatalog",
       requestParams: { query: catalogSearchQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: catalogSearchResponseSchema } },
-          description: "Bounded matching course and chapter resources",
-        },
+        "200": jsonResponse(
+          catalogSearchResponseSchema,
+          "Bounded matching course and chapter resources",
+        ),
         "400": validationErrorResponse,
       },
       security: PUBLIC_SECURITY,
@@ -63,10 +60,7 @@ export const catalogResourcePaths = {
       operationId: "getChapter",
       requestParams: { path: chapterPathParamsSchema, query: chapterCourseContextQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: chapterResourceSchema } },
-          description: "Chapter metadata in the course",
-        },
+        "200": jsonResponse(chapterResourceSchema, "Chapter metadata in the course"),
         ...resourceNotFoundResponses,
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
@@ -80,10 +74,10 @@ export const catalogResourcePaths = {
       operationId: "listChapterLessons",
       requestParams: { path: chapterPathParamsSchema, query: chapterCourseContextQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: chapterLessonListResponseSchema } },
-          description: "Every lesson of the chapter in order",
-        },
+        "200": jsonResponse(
+          chapterLessonListResponseSchema,
+          "Every lesson of the chapter in order",
+        ),
         ...resourceNotFoundResponses,
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
@@ -98,10 +92,7 @@ export const catalogResourcePaths = {
       operationId: "getCourse",
       requestParams: { path: coursePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: courseResourceSchema } },
-          description: "Course metadata",
-        },
+        "200": jsonResponse(courseResourceSchema, "Course metadata"),
         ...resourceNotFoundResponses,
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,
@@ -116,10 +107,10 @@ export const catalogResourcePaths = {
       operationId: "listCourseChapters",
       requestParams: { path: coursePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: courseChapterListResponseSchema } },
-          description: "Every chapter of the course in reading order, from overview to advanced",
-        },
+        "200": jsonResponse(
+          courseChapterListResponseSchema,
+          "Every chapter of the course in reading order, from overview to advanced",
+        ),
         ...resourceNotFoundResponses,
       },
       security: OPTIONAL_AUTHENTICATION_SECURITY,

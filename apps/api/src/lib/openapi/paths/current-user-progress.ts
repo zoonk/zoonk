@@ -7,7 +7,6 @@ import {
   currentUserScoreResponseSchema,
 } from "../schemas/current-user-progress";
 import { internalErrorResponse, unauthorizedResponse } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 const requestTimeZoneDescription =
   "Calendar boundaries use the validated timezone resolved from the request and fall back to UTC.";
@@ -41,9 +40,7 @@ export const currentUserProgressPaths = {
         description: "Current learner progress summary",
         schema: currentUserProgressResponseSchema,
       }),
-      security: AUTHENTICATED_SECURITY,
       summary: "Get current learner progress",
-      tags: ["Progress"],
     },
   },
   "/me/progress/activity": {
@@ -54,9 +51,7 @@ export const currentUserProgressPaths = {
         description: "Current learner activity",
         schema: currentUserActivityResponseSchema,
       }),
-      security: AUTHENTICATED_SECURITY,
       summary: "Get current learner activity",
-      tags: ["Progress"],
     },
   },
   "/me/progress/energy": {
@@ -67,9 +62,7 @@ export const currentUserProgressPaths = {
         description: "Current learner Energy",
         schema: currentUserEnergyResponseSchema,
       }),
-      security: AUTHENTICATED_SECURITY,
       summary: "Get current learner Energy",
-      tags: ["Progress"],
     },
   },
   "/me/progress/level": {
@@ -79,9 +72,7 @@ export const currentUserProgressPaths = {
         description: "Current learner belt and level",
         schema: currentUserLevelResponseSchema,
       }),
-      security: AUTHENTICATED_SECURITY,
       summary: "Get current learner level",
-      tags: ["Progress"],
     },
   },
   "/me/progress/score": {
@@ -92,9 +83,7 @@ export const currentUserProgressPaths = {
         description: "Current learner Score",
         schema: currentUserScoreResponseSchema,
       }),
-      security: AUTHENTICATED_SECURITY,
       summary: "Get current learner Score",
-      tags: ["Progress"],
     },
   },
   "/me/progress/score/patterns": {
@@ -105,9 +94,7 @@ export const currentUserProgressPaths = {
         description: "Current learner Score patterns",
         schema: currentUserScorePatternsResponseSchema,
       }),
-      security: AUTHENTICATED_SECURITY,
       summary: "Get current learner Score patterns",
-      tags: ["Progress"],
     },
   },
 };

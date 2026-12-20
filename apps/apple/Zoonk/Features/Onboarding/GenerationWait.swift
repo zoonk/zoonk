@@ -588,10 +588,6 @@ enum GenerationFailure: Equatable, Sendable {
   case connection
   case generation
 
-  /// The run won't finish, so its wait is over; a lost connection may still finish.
-  var endsWait: Bool {
-    self != .connection
-  }
 }
 
 /// A run as a wait shows it, and what it reported on the side.
@@ -1126,13 +1122,6 @@ extension GenerationWait {
       case .waiting: 0
       }
     }
-  }
-}
-
-enum GenerationClock {
-  /// Main's `formatClock`: whole seconds rounded up, as "0:18" or "1:02:05".
-  static func text(_ seconds: TimeInterval) -> String {
-    PlanDate.clock(seconds: Int(max(0, seconds.rounded(.up))))
   }
 }
 

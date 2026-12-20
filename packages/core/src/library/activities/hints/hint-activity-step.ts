@@ -10,7 +10,7 @@ import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { type RefusedUsage } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
 import { getSession } from "../../../users/get-session";
-import { libraryRowsVisibleTo } from "../../_utils/library-visibility";
+import { stepsOfVersion, stepsPlayableBy } from "../../lessons/lesson-versions";
 import { parseStepContent } from "../../steps/contract/step-contract";
 import { type ActivityStepContent } from "../activity-templates";
 import { type ActivityHint, type ActivityHintInput } from "./activity-hint-contract";
@@ -162,10 +162,12 @@ async function findTaught({
   lessonId,
   position,
   skillId,
+  version,
 }: {
   lessonId: string;
   position: number;
   skillId: string | null;
+  version: number;
 }): Promise<string[]> {
   const steps = await prisma.step.findMany({
     orderBy: { position: "asc" },
@@ -174,8 +176,7 @@ async function findTaught({
       kind: { in: ["explanation", "workedExample"] },
       lessonId,
       position: { lt: position },
-      retiredAt: null,
-      staged: false,
+      ...stepsOfVersion(version),
       ...(skillId ? { OR: [{ skillId }, { skillId: null }] } : {}),
     },
   });
@@ -249,8 +250,9 @@ export async function hintActivityStep({
       lessonId: true,
       position: true,
       skillId: true,
+      version: true,
     },
-    where: { id: stepId, kind: "activity", lesson: libraryRowsVisibleTo(userId), retiredAt: null },
+    where: { id: stepId, kind: "activity", ...stepsPlayableBy(userId) },
   });
 
   if (!step) {
@@ -273,6 +275,7 @@ export async function hintActivityStep({
     lessonId: step.lessonId,
     position: step.position,
     skillId: step.skillId,
+    version: step.version,
   });
 
   const result = await runMetered({

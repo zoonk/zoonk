@@ -20,7 +20,7 @@ import {
   writeNoticeStep,
 } from "./steps/save-blueprint-step";
 
-const NOT_READ: NoticeReading = { problems: [], read: false, subjects: [] };
+const NOT_READ: NoticeReading = { confirmed: null, problems: [], read: false };
 
 export type SavedBlueprint = {
   created: boolean;
@@ -153,7 +153,11 @@ export async function readExamBlueprint({
   const shared = identity.ownerId === null;
   const read = { analytics, background, exam: describeExam(identity), shared, sourceIds };
   // Plans, exam words and skill graphs know subjects by name, so a re-read keeps the stored names.
-  const earlier = { corrections: stored.problems, namedSubjects: stored.subjects };
+  const earlier = {
+    confirmed: stored.confirmed,
+    corrections: stored.problems,
+    namedSubjects: stored.confirmed?.subjects.map((subject) => subject.name),
+  };
   // A learner's research has no later check to try again, so a reading that fails after its retries
   // counts as one that found nothing usable, and the learner is asked for the notice.
   const reading = await extractBlueprintWithCorrections({ ...read, ...earlier }).catch(
@@ -181,18 +185,12 @@ export async function readExamBlueprint({
   }
 
   // Shares only refine the plan, so a reading whose share read fails is saved without them.
-  const shares = await readDomainSharesStep({ ...read, reading }).catch(async (error: unknown) => {
-    await reportFromWorkflow("Reading an exam's domain shares failed", { error });
-    return { reading, unkept: [] };
-  });
-
-  if (shares.unkept.length > 0) {
-    await reportFromWorkflow("An exam's stated domain shares failed their checks", {
-      error: new Error(shares.unkept.join("; ")),
-    });
-  }
-
-  const withShares = shares.reading;
+  const withShares = await readDomainSharesStep({ ...read, reading }).catch(
+    async (error: unknown) => {
+      await reportFromWorkflow("Reading an exam's domain shares failed", { error });
+      return reading;
+    },
+  );
 
   // A subject's numbers per part only refine its share, so a reading whose read of them fails after
   // its retries is saved without them, with the failure on record.

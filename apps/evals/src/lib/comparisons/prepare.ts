@@ -11,6 +11,7 @@ import { assertTakesNewRuns, supportsModel } from "../models";
 import { GENERATION_CONCURRENCY, generateComparisonRun } from "../output-generator";
 import { isPricedFromOutputs, recordCalls } from "../spend-meter";
 import { assertPromptsCurrent } from "../stale-prompts";
+import { getTestCaseRunId, pricingRuns } from "../test-case-runs";
 import { type RegisteredTask } from "../types";
 import { assertControlLanguages } from "./controls";
 import { confirmForecast, forecastKeySolves, forecastReads } from "./forecast";
@@ -462,6 +463,9 @@ type Run = z.infer<typeof runSchema>;
 const runFile = (dir: string, { caseId, run }: Pick<Run, "caseId" | "run">) =>
   path.join(dir, "runs", `${hash(JSON.stringify([caseId, run]))}.json`);
 
+const runIdOf = ({ caseId, run }: Pick<Run, "caseId" | "run">) =>
+  getTestCaseRunId({ runNumber: run, testCaseId: caseId });
+
 // A resume can reach runs never generated. They take the same retirement check and, unless this
 // invocation confirms, the same forecast against its own limit that a first freeze takes.
 async function checkPendingGeneration({
@@ -494,11 +498,18 @@ async function checkPendingGeneration({
 
   const pending = runs.filter((run) => !sealed.includes(run));
 
-  const history = slotForecastCosts(
-    sealed.flatMap((run, index) =>
-      run?.challenger && !frozen.slots[index]?.challenger ? [run.challenger] : [],
+  const saved = await source(options.task.id, `${frozen.challengerModel}@current`);
+
+  const history = [
+    ...slotForecastCosts(
+      sealed.flatMap((run, index) =>
+        run?.challenger && !frozen.slots[index]?.challenger
+          ? [{ runId: runIdOf(run), slot: run.challenger }]
+          : [],
+      ),
     ),
-  );
+    ...saved.forecastCosts,
+  ];
 
   const blobs = new Map(
     Object.entries(await readOutputs(dir, { controls: frozen.controls, runsCompared: runs })),
@@ -729,15 +740,18 @@ function generationForecast({
     return 0;
   }
 
-  const production = mean(history.production);
-  const flex = mean(history.eval) ?? production;
+  const prices = missing.map((slot) => {
+    const runs = pricingRuns(history, runIdOf(slot));
+    const production = mean(runs.map((run) => run.production));
 
-  if (production === null || flex === null) {
-    return null;
-  }
+    if (isLatencySample({ frozen: plan, run: slot })) {
+      return production;
+    }
 
-  return missing.reduce(
-    (sum, slot) => sum + (isLatencySample({ frozen: plan, run: slot }) ? production : flex),
-    0,
-  );
+    return mean(runs.flatMap((run) => (run.eval === null ? [] : [run.eval]))) ?? production;
+  });
+
+  return prices.every((price) => price !== null)
+    ? prices.reduce((sum, price) => sum + price, 0)
+    : null;
 }

@@ -1,17 +1,8 @@
 import "server-only";
 import { z } from "zod";
+import { callFeedbackSchema } from "../../language/conversations/call-feedback-contract";
 
 const rangeSchema = z.object({ high: z.number(), low: z.number() });
-const learnerFixSchema = z.object({ better: z.string(), said: z.string(), why: z.string() });
-const wordSchema = z.object({ respelling: z.string(), tip: z.string(), word: z.string() });
-
-const rolePlayReviewSchema = z.object({
-  encouragement: z.string(),
-  improve: learnerFixSchema.nullable(),
-  kind: z.literal("call"),
-  pronunciation: z.array(wordSchema),
-  wentWell: z.array(z.string()),
-});
 
 const mockCriterionSchema = z.object({
   estimate: rangeSchema,
@@ -57,7 +48,7 @@ const examTaskReviewSchema = z.object({
 });
 
 const reviewSchema = z.discriminatedUnion("kind", [
-  rolePlayReviewSchema,
+  callFeedbackSchema,
   speakingMockReviewSchema,
   examTaskReviewSchema,
 ]);
@@ -86,18 +77,11 @@ const examTaskSchema = z.object({
   }),
 });
 
-const objectiveSchema = z.object({
-  description: z.string(),
-  label: z.string(),
-  met: z.boolean(),
-  note: z.object({ better: z.string(), said: z.string().nullable(), why: z.string() }).nullable(),
-});
+const objectiveSchema = z.object({ description: z.string(), label: z.string(), met: z.boolean() });
 
 const resultSchema = z.object({
   brainPower: z.number(),
   challenge: z.enum(["boss", "finalBoss", "weekly"]).nullable(),
-  passed: z.boolean(),
-  stars: z.object({ everyGoal: z.boolean(), withoutHelp: z.boolean() }),
 });
 
 export const callScopeSnapshotSchema = z.object({
@@ -110,11 +94,10 @@ export const callScopeSnapshotSchema = z.object({
     targetRegion: z.string().nullable(),
     title: z.string(),
     unit: z.string().nullable(),
-    usedHelp: z.boolean(),
   }),
   examTask: examTaskSchema.nullable(),
   language: z.string(),
-  objectives: z.array(objectiveSchema),
+  objectives: z.array(objectiveSchema).optional(),
   result: resultSchema.nullable(),
   review: reviewSchema.nullable(),
   scenario: z.object({

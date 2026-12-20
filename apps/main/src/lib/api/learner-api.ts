@@ -1,5 +1,5 @@
 import "server-only";
-import { getApiDeploymentHeaders } from "@zoonk/core/security/api-deployment";
+import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { API_URL } from "@zoonk/utils/url";

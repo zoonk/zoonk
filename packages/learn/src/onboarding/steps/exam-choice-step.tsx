@@ -13,15 +13,24 @@ import { StepForm } from "./step-form";
 
 type Picks = Record<string, string[]>;
 
-export function ExamChoiceStep({
-  choices,
-  onAnswer,
-  pending,
-}: {
+type ExamChoiceStepProps = {
   choices: ExamChoiceView[];
   onAnswer: (input: OnboardingAnswer) => void;
   pending: boolean;
-}) {
+};
+
+/** The picks start over from the choices the server sends, which research can change while it's open. */
+export function ExamChoiceStep(props: ExamChoiceStepProps) {
+  const offered = props.choices.map((choice) => [
+    choice.group,
+    choice.options.map((option) => option.name),
+    choice.subjects,
+  ]);
+
+  return <ExamChoiceForm key={JSON.stringify(offered)} {...props} />;
+}
+
+function ExamChoiceForm({ choices, onAnswer, pending }: ExamChoiceStepProps) {
   const t = useExtracted();
 
   const [picks, setPicks] = useState<Picks>(() =>
@@ -35,20 +44,24 @@ export function ExamChoiceStep({
   const [only] = choices;
   const asked = choices.length === 1 && only?.required ? only : null;
 
-  const answerWith = (picked: Picks) =>
+  const answerWith = (picked: Picks) => {
+    const chosen = choices.flatMap((choice) => {
+      const names = picked[choice.group] ?? [];
+
+      const subjects = choice.options.flatMap((option) =>
+        names.includes(option.name) ? [option.name] : [],
+      );
+
+      return subjects.length > 0 ? [{ group: choice.group, subjects }] : [];
+    });
+
+    // A screen Back reopens after research left the exam no choice has nothing to pick.
     onAnswer({
-      choices: choices.flatMap((choice) => {
-        const names = picked[choice.group] ?? [];
-
-        const subjects = choice.options.flatMap((option) =>
-          names.includes(option.name) ? [option.name] : [],
-        );
-
-        return subjects.length > 0 ? [{ group: choice.group, subjects }] : [];
-      }),
+      choices: chosen.length > 0 ? chosen : null,
       question: "examChoice",
       timeZone: getLocalTimeZone(),
     });
+  };
 
   return (
     <StepForm

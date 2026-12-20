@@ -21,12 +21,7 @@ describe("POST /v1/language-conversations/{conversationId}/completions", () => {
 
     const response = await completeConversation(
       new NextRequest(`http://localhost/v1/language-conversations/${conversationId}/completions`, {
-        body: JSON.stringify({
-          connectionId: crypto.randomUUID(),
-          spokenSeconds: 0,
-          turns: [],
-          usedHelp: false,
-        }),
+        body: JSON.stringify({ connectionId: crypto.randomUUID(), spokenSeconds: 0, turns: [] }),
         headers: { "Content-Type": "application/json" },
         method: "POST",
       }),

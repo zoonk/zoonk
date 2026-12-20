@@ -1,6 +1,7 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { findDomainShares } from "@zoonk/ai/tasks/research/find-domain-shares";
+import { logWarning } from "@zoonk/utils/logger";
 import { loadSourceDocuments } from "../sources/load-source-documents";
 import { type ResearchAnalytics } from "../sources/research-analytics";
 import { type BlueprintContent } from "./blueprint-contract";
@@ -9,7 +10,8 @@ import { applyDomainShares, listShareSubjects } from "./domain-shares";
 /**
  * Each heading's official share of its subject or scored part, read from the reading's own
  * documents. Copied from the text when it's readable, which the shares' check compares with.
- * `unkept` says, by number and counts, why shares the read named for a subject or part weren't kept.
+ * Shares the check can't keep are only logged: the plan is sized without them, and a page's layout
+ * (a table's counts printed apart from its names) can make them uncheckable for good.
  */
 export async function readDomainShares({
   analytics,
@@ -23,11 +25,11 @@ export async function readDomainShares({
   exam: string;
   content: BlueprintContent;
   sourceIds: string[];
-}): Promise<{ content: BlueprintContent; unkept: string[] }> {
+}): Promise<BlueprintContent> {
   const subjects = listShareSubjects(original);
 
   if (subjects.length === 0) {
-    return { content: original, unkept: [] };
+    return original;
   }
 
   const documents = await loadSourceDocuments(sourceIds, { preferText: true });
@@ -46,5 +48,9 @@ export async function readDomainShares({
     findings: data,
   });
 
-  return { content, unkept };
+  if (unkept.length > 0) {
+    logWarning("[domain-shares] Shares the read named failed their checks:", unkept);
+  }
+
+  return content;
 }

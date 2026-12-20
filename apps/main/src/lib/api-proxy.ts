@@ -1,4 +1,4 @@
-import { getApiDeploymentHeaders } from "@zoonk/core/security/api-deployment";
+import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { API_URL } from "@zoonk/utils/url";
 import { type NextRequest, NextResponse } from "next/server";
 

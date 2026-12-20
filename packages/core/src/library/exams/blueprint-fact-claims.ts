@@ -21,7 +21,8 @@ export function describePoints(points: number): string {
 
 /**
  * A settled claim is kept once its passage is found, without the cited-fact check: a learner's own
- * notes cover the subjects they name, and a rare refusal would leave them without a plan.
+ * notes cover the subjects they name, and the stored reading of the same documents already confirmed
+ * it, so a rare refusal would leave a learner without a plan or without a module they study.
  */
 type Claim = { id: string; settled?: boolean; statement: string };
 

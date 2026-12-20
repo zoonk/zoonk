@@ -14,7 +14,7 @@ export const examMockProgressSchema = z
     mocks: z.array(
       z.object({
         finishedAt: z.iso.datetime(),
-        number: z.number().int().min(1),
+        number: z.int().min(1),
         percent: z
           .number()
           .int()
@@ -44,7 +44,7 @@ export const examMockProgressSchema = z
         colorKey: examAreaColorKeySchema,
         name: z.string(),
         percents: z
-          .array(z.number().int())
+          .array(z.int())
           .meta({ description: "Its share right in each mock that asked it, oldest first" }),
       }),
     ),

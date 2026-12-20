@@ -80,7 +80,7 @@ export async function writeSpeakingMock({ exam, goal, level }: SpeakingMockSetup
     level,
     markChanged: true,
     minutes: SPEAKING_MOCK_MINUTES,
-    scenario: { ...scenario, exam },
+    scenario,
     targetLanguage: SPEAKING_MOCK_LANGUAGE,
     userId: goal.userId,
   });

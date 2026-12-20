@@ -1,14 +1,12 @@
 import { spokenAnswerGradeSchema } from "@zoonk/core/library/language/spoken-answer-contract";
 import { spokenAnswerRequestSchema } from "../schemas/language";
 import {
-  notFoundResponse,
+  authenticatedResourceErrors,
+  errorResponse,
+  jsonResponse,
   smallAiHelpRefusalResponses,
-  unauthorizedResponse,
-  unprocessableEntityResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
 import { stepPathParamsSchema } from "../schemas/steps";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 export const languagePaths = {
   "/steps/{stepId}/spoken-answers": {
@@ -22,23 +20,14 @@ export const languagePaths = {
       },
       requestParams: { path: stepPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: spokenAnswerGradeSchema } },
-          description: "What we heard and how each word came out",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "422": {
-          ...unprocessableEntityResponse,
-          description:
-            "`NO_SPEECH` when no words were heard. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words, or the whole short sentence. Neither outcome records or scores the take.",
-        },
+        "200": jsonResponse(spokenAnswerGradeSchema, "What we heard and how each word came out"),
+        ...authenticatedResourceErrors,
+        "422": errorResponse(
+          "`NO_SPEECH` when no words were heard. `MISSED_START` when `micStartupMs` shows the microphone started too late to hear the opening words, or the whole short sentence. Neither outcome records or scores the take.",
+        ),
         ...smallAiHelpRefusalResponses,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Answer a speaking screen",
-      tags: ["Language"],
     },
   },
 };

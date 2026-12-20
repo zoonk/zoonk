@@ -6,16 +6,14 @@ import {
   contentFixPathParamsSchema,
 } from "../schemas/content-fixes";
 import {
+  authenticatedErrors,
   forbiddenResponse,
+  jsonResponse,
   notFoundResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 const errorResponses = {
-  "400": validationErrorResponse,
-  "401": unauthorizedResponse,
+  ...authenticatedErrors,
   "403": forbiddenResponse,
   "404": notFoundResponse,
 };
@@ -31,15 +29,13 @@ export const contentFixPaths = {
       },
       requestParams: { path: contentFixBatchPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: contentFixDecisionResponseSchema } },
-          description: "Where each fix of the batch stands, or why the approval wasn't accepted",
-        },
+        "200": jsonResponse(
+          contentFixDecisionResponseSchema,
+          "Where each fix of the batch stands, or why the approval wasn't accepted",
+        ),
         ...errorResponses,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Approve or reject a batch of content fixes (staff)",
-      tags: ["Content fixes"],
     },
   },
   "/content-fixes/{fixId}/media-retries": {
@@ -49,15 +45,13 @@ export const contentFixPaths = {
       operationId: "createContentFixMediaRetry",
       requestParams: { path: contentFixPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: contentFixMediaRetryResponseSchema } },
-          description: "How many failed media are being made again",
-        },
+        "200": jsonResponse(
+          contentFixMediaRetryResponseSchema,
+          "How many failed media are being made again",
+        ),
         ...errorResponses,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Retry a content fix's failed media (staff)",
-      tags: ["Content fixes"],
     },
   },
 };

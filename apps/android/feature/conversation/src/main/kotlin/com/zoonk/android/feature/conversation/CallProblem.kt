@@ -10,7 +10,6 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.livecall.LiveCallFailure
-import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
@@ -131,20 +130,6 @@ internal fun CallLimitMessage(
             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
         }
     }
-}
-
-/** A language plan's challenge call a free learner tried, in place under its result; [titled] is false under a title that says it. */
-@Composable
-internal fun ChallengeCallGate(
-    onSubscribe: () -> Unit,
-    titled: Boolean = true,
-) {
-    TrackShown(AnalyticsEvent.SubscriptionGateShown)
-    SubscribeGate(
-        stringResource(R.string.conversation_challenge_gate_title).takeIf { titled },
-        onSubscribe,
-        line = stringResource(R.string.conversation_challenge_gate_line),
-    )
 }
 
 /** What ran out, or none once its day has come. */

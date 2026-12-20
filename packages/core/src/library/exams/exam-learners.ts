@@ -254,6 +254,7 @@ export async function getResearchGoal(goalId: string) {
     select: {
       contentCountry: true,
       details: true,
+      examBlueprintId: true,
       goalSources: {
         orderBy: { createdAt: "asc" },
         select: { sourceId: true },

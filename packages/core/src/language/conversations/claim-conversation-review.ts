@@ -2,7 +2,7 @@ import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 
 export type ReviewClaim =
-  | { status: "owner" }
+  | { status: "owner"; test: boolean }
   | { runId: string; status: "joined" }
   | { status: "settled" }
   | { status: "conversationEnded" | "notFound" | "takenOver" };
@@ -39,8 +39,10 @@ export async function claimConversationReview({
       return unchanged({ status: "settled" as const });
     }
 
+    const test = conversation.kind === "speakingMock" || conversation.kind === "examSpeaking";
+
     if (conversation.reviewRunId === runId) {
-      return unchanged({ status: "owner" as const });
+      return unchanged({ status: "owner" as const, test });
     }
 
     if (latest?.id !== connectionId) {
@@ -60,6 +62,6 @@ export async function claimConversationReview({
       where: { id: conversationId },
     });
 
-    return { status: "owner" as const };
+    return { status: "owner" as const, test };
   });
 }

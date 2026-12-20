@@ -14,6 +14,7 @@ import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDay } from "@/lib/format";
 import { formatDuration } from "@/lib/format-duration";
 import { getLearnerLabel } from "@/lib/learner-label";
+import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { getRollingDateWindowStarts } from "@/lib/rolling-date-windows";
 import { TableCell } from "@zoonk/ui/components/table";
@@ -29,9 +30,9 @@ import {
 const COLUMNS: AdminTableColumn[] = [
   { label: "Learner" },
   { align: "right", label: "Brain Power" },
-  { align: "right", label: "Lessons" },
+  { align: "right", label: "Activities" },
   { align: "right", label: "Time learning", size: "wide" },
-  { align: "right", label: "Last lesson" },
+  { align: "right", label: "Last finish" },
 ];
 
 export async function BrainPowerLeaderboard({
@@ -40,30 +41,22 @@ export async function BrainPowerLeaderboard({
   searchParams: PageProps<"/leaderboard">["searchParams"];
 }) {
   const [params, timeZone] = await Promise.all([searchParams, getAdminTimeZone()]);
-  const { limit, offset, page } = parseSearchParams(params);
+  const { limit, page } = parseSearchParams(params);
   const period = parseLeaderboardPeriod(params.period);
 
   return (
-    <CachedBrainPowerLeaderboard
-      limit={limit}
-      offset={offset}
-      page={page}
-      period={period}
-      timeZone={timeZone}
-    />
+    <CachedBrainPowerLeaderboard limit={limit} page={page} period={period} timeZone={timeZone} />
   );
 }
 
 /** Primitive props make each leaderboard state its own cache entry. */
 async function CachedBrainPowerLeaderboard({
   limit,
-  offset,
   page,
   period,
   timeZone,
 }: {
   limit: number;
-  offset: number;
   page: number;
   period: LeaderboardPeriod;
   timeZone: string;
@@ -78,11 +71,15 @@ async function CachedBrainPowerLeaderboard({
     lastDay: today,
   });
 
-  const { leaders, total } = await listBrainPowerLeaders({
-    endDate: today,
+  const {
+    leaders,
+    page: shownPage,
+    totalPages,
+  } = await loadAdminPage({
     limit,
-    offset,
-    startDate: currentPeriodStart,
+    load: ({ offset }) =>
+      listBrainPowerLeaders({ endDate: today, limit, offset, startDate: currentPeriodStart }),
+    page,
   });
 
   return (
@@ -100,9 +97,9 @@ async function CachedBrainPowerLeaderboard({
       <AdminPagination
         basePath="/leaderboard"
         limit={limit}
-        page={page}
+        page={shownPage}
         queryParams={{ period: period === DEFAULT_LEADERBOARD_PERIOD ? undefined : period }}
-        totalPages={Math.ceil(total / limit)}
+        totalPages={totalPages}
       />
     </>
   );
@@ -126,12 +123,12 @@ function LeaderRow({ leader }: { leader: BrainPowerLeader }) {
       </TableCell>
 
       <TableCell numeric>{leader.brainPower.toLocaleString("en")}</TableCell>
-      <TableCell numeric>{leader.lessonsCompleted.toLocaleString("en")}</TableCell>
+      <TableCell numeric>{leader.activitiesCompleted.toLocaleString("en")}</TableCell>
       <TableCell className="whitespace-normal" numeric>
         {formatDuration(leader.timeSpentSeconds)}
       </TableCell>
       <TableCell className="text-muted-foreground">
-        {leader.lastLessonDate ? formatDay(leader.lastLessonDate) : "—"}
+        {leader.lastActivityDate ? formatDay(leader.lastActivityDate) : "—"}
       </TableCell>
     </AdminTableRow>
   );

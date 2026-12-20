@@ -17,12 +17,13 @@ import {
 } from "../schemas/memory";
 import { memoryFactPathParamsSchema, memoryInsightPathParamsSchema } from "../schemas/paths";
 import {
-  conflictResponse,
-  notFoundResponse,
+  authenticatedErrors,
+  authenticatedResourceErrors,
+  errorResponse,
+  jsonBody,
+  jsonResponse,
   unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 export const memoryPaths = {
   "/me/memory": {
@@ -31,35 +32,21 @@ export const memoryPaths = {
         "Every active fact Zoonk remembers about the learner, newest first, with the memory switch.",
       operationId: "getCurrentUserMemory",
       responses: {
-        "200": {
-          content: { "application/json": { schema: memoryResponseSchema } },
-          description: "The learner's memory",
-        },
+        "200": jsonResponse(memoryResponseSchema, "The learner's memory"),
         "401": unauthorizedResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get the current learner's memory",
-      tags: ["Memory"],
     },
     patch: {
       description:
         "Turns memory off or on. Off, Zoonk learns no new facts and no task reads them; the facts stay listed.",
       operationId: "updateCurrentUserMemorySettings",
-      requestBody: {
-        content: { "application/json": { schema: memorySettingsUpdateSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(memorySettingsUpdateSchema),
       responses: {
-        "200": {
-          content: { "application/json": { schema: memorySettingsResponseSchema } },
-          description: "The memory switch",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(memorySettingsResponseSchema, "The memory switch"),
+        ...authenticatedErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Turn the current learner's memory on or off",
-      tags: ["Memory"],
     },
   },
   "/me/memory/change-reversals": {
@@ -67,25 +54,15 @@ export const memoryPaths = {
       description:
         'Undoes the changes a "Memory updated" notice or a deletion returned: an added fact is taken back, a replaced fact returns in place of the new one, and a deleted fact returns with the facts it had replaced. All changes are undone or none are.',
       operationId: "createMemoryChangeReversal",
-      requestBody: {
-        content: { "application/json": { schema: memoryUndoInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(memoryUndoInputSchema),
       responses: {
-        "200": {
-          content: { "application/json": { schema: memoryChangeReversalSchema } },
-          description: "What the undo took back and brought back",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "409": {
-          ...conflictResponse,
-          description: `A change was already undone or has changed since. Error code: ${memoryErrorCodes.changeAlreadyUndone}.`,
-        },
+        "200": jsonResponse(memoryChangeReversalSchema, "What the undo took back and brought back"),
+        ...authenticatedErrors,
+        "409": errorResponse(
+          `A change was already undone or has changed since. Error code: ${memoryErrorCodes.changeAlreadyUndone}.`,
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Undo memory changes",
-      tags: ["Memory"],
     },
   },
   "/me/memory/facts/{factId}": {
@@ -95,39 +72,25 @@ export const memoryPaths = {
       operationId: "deleteMemoryFact",
       requestParams: { path: memoryFactPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: memoryFactDeletionSchema } },
-          description: "The deletion, as a change that can be undone",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(
+          memoryFactDeletionSchema,
+          "The deletion, as a change that can be undone",
+        ),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Delete a memory fact",
-      tags: ["Memory"],
     },
     post: {
       description:
         "Saves the learner's correction of a fact in place; the old wording isn't kept. The fact then counts as something the learner said. A corrected statement is checked for sensitive details after the response.",
       operationId: "updateMemoryFact",
-      requestBody: {
-        content: { "application/json": { schema: memoryFactUpdateSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(memoryFactUpdateSchema),
       requestParams: { path: memoryFactPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: memoryFactResponseSchema } },
-          description: "The corrected fact",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(memoryFactResponseSchema, "The corrected fact"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Correct a memory fact",
-      tags: ["Memory"],
     },
   },
   "/me/memory/insights/current": {
@@ -137,43 +100,26 @@ export const memoryPaths = {
       operationId: "getCurrentMemoryInsight",
       requestParams: { query: memoryInsightQuerySchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: currentMemoryInsightResponseSchema } },
-          description: "The current insight, or null",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(currentMemoryInsightResponseSchema, "The current insight, or null"),
+        ...authenticatedErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get the current memory insight",
-      tags: ["Memory"],
     },
   },
   "/me/memory/insights/{insightId}": {
     patch: {
       description: "Accepts or dismisses an insight.",
       operationId: "answerMemoryInsight",
-      requestBody: {
-        content: { "application/json": { schema: memoryInsightAnswerSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(memoryInsightAnswerSchema),
       requestParams: { path: memoryInsightPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: memoryInsightResultSchema } },
-          description: "The answered insight",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `The insight was already answered. Error code: ${memoryErrorCodes.insightAlreadyAnswered}.`,
-        },
+        "200": jsonResponse(memoryInsightResultSchema, "The answered insight"),
+        ...authenticatedResourceErrors,
+        "409": errorResponse(
+          `The insight was already answered. Error code: ${memoryErrorCodes.insightAlreadyAnswered}.`,
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Answer a memory insight",
-      tags: ["Memory"],
     },
   },
 };

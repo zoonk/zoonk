@@ -81,7 +81,7 @@ function useYourTurnDetail({
 
   const next = conversation.examTask
     ? undefined
-    : conversation.objectives.find((objective) => !call.metLabels.includes(objective.label));
+    : conversation.objectives?.find((objective) => !call.metLabels.includes(objective.label));
 
   if (call.turn?.quietHint) {
     return t("Take your time.");

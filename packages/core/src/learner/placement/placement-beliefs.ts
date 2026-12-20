@@ -7,7 +7,6 @@ import {
   collectRelated,
   getBandRank,
 } from "./placement-graph";
-import { PLACEMENT_CONFIDENCE } from "./placement-status";
 import { type OwnLevel } from "./placement-steps";
 
 type PlacementOutcome = "correct" | "dontKnow" | "wrong";
@@ -62,20 +61,6 @@ function getLikelihoods(evidence: PlacementEvidence) {
 function getPosterior({ evidence, prior }: { evidence: PlacementEvidence; prior: number }): number {
   const { known, unknown } = getLikelihoods(evidence);
   return (prior * known) / (prior * known + (1 - prior) * unknown);
-}
-
-function countRightAnswersFrom({ belief, format }: { belief: number; format: ItemFormat }): number {
-  if (belief >= PLACEMENT_CONFIDENCE) {
-    return 0;
-  }
-
-  const evidence: PlacementEvidence = { format, outcome: "correct", skillId: "" };
-  return 1 + countRightAnswersFrom({ belief: getPosterior({ evidence, prior: belief }), format });
-}
-
-/** Assumes no prior knowledge of the skill. */
-export function countRightAnswersToKnow(format: ItemFormat): number {
-  return countRightAnswersFrom({ belief: PRIOR_BELIEF, format });
 }
 
 function getSkillDepth(skill: PlacementSkill | undefined): number | null {

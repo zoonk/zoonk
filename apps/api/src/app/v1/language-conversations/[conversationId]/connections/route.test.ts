@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { authenticatedCallFixture } from "@/workflows/calls/_test-utils/live-call-fixtures";
 import { liveCallDeadlineWorkflow } from "@/workflows/calls/live-call-deadline-workflow";
-import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
+import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import {
   createLiveCallSession,
   hangUpLiveCallSession,
@@ -14,7 +14,7 @@ import {
   liveCallSdpResponseSchema,
 } from "@zoonk/core/language/conversations/conversation-contract";
 import { prisma } from "@zoonk/db";
-import { LIVE_CALL_SDP_OFFER, RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
+import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
 import { recordFailureReports } from "@zoonk/utils/_test-utils/failure-reports";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
@@ -25,9 +25,7 @@ import { POST as end } from "./[connectionId]/end/route";
 import { POST as redeem } from "./[connectionId]/sdp/route";
 import { POST as reserve } from "./route";
 
-vi.mock("@zoonk/ai/tasks/language/conversation-objectives", () => ({
-  checkConversationObjectives: vi.fn(),
-}));
+vi.mock("@zoonk/ai/tasks/language/call-goodbye", () => ({ checkCallGoodbye: vi.fn() }));
 
 vi.mock("@zoonk/ai/tasks/language/live-call-session", () => ({
   createLiveCallSession: vi.fn(),
@@ -269,16 +267,14 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
     expect(createLiveCallSession).not.toHaveBeenCalled();
   });
 
-  it("answers an objective check with the goals met and the progress cue", async () => {
+  it("returns only the goodbye decision on a practice call", async () => {
     const { conversationId } = await authenticatedCallFixture();
     const setup = await setupOf(reserveCall(conversationId));
 
     await expect(statusOf(redeemCall(conversationId, setup.connectionId))).resolves.toBe(201);
 
-    const [first, second] = RENTING_SCENARIO.objectives;
-
-    vi.mocked(checkConversationObjectives).mockResolvedValueOnce({
-      data: { goodbye: false, met: [{ label: first?.label ?? "", learnerWords: "Is it free?" }] },
+    vi.mocked(checkCallGoodbye).mockResolvedValueOnce({
+      data: { goodbye: false },
       provenance: {
         generatedAt: new Date().toISOString(),
         latencyMs: 1,
@@ -309,15 +305,6 @@ describe("Live-call API adapters with real core and PostgreSQL", () => {
 
     const check = languageConversationObjectiveCheckSchema.parse(await response.json());
 
-    expect(check).toStrictEqual({
-      goodbye: false,
-      objectivesMet: [first?.label],
-      progress: {
-        channel: "thinking",
-        text: expect.stringContaining(`achieved "${first?.label}"`),
-      },
-    });
-
-    expect(check.progress?.text).not.toContain(String(second?.label));
+    expect(check).toStrictEqual({ goodbye: false });
   });
 });

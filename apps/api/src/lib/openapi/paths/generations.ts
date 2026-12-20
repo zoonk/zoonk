@@ -1,5 +1,6 @@
 import { generationPathParamsSchema } from "../schemas/paths";
 import {
+  jsonResponse,
   notFoundResponse,
   serviceUnavailableResponse,
   validationErrorResponse,
@@ -17,17 +18,16 @@ export const generationPaths = {
       operationId: "getGeneration",
       requestParams: { path: generationPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: generationResourceSchema } },
-          description: "Current generation status. A stalled run reports `failed`.",
-        },
+        "200": jsonResponse(
+          generationResourceSchema,
+          "Current generation status. A stalled run reports `failed`.",
+        ),
         "400": validationErrorResponse,
         "404": notFoundResponse,
         "503": serviceUnavailableResponse,
       },
       security: PUBLIC_SECURITY,
       summary: "Get a generation",
-      tags: ["Workflows"],
     },
   },
   "/generations/{generationId}/events": {
@@ -47,7 +47,6 @@ export const generationPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Stream generation events (SSE)",
-      tags: ["Workflows"],
     },
   },
 };

@@ -3,7 +3,6 @@ import {
   studyBlockStartInputSchema,
   studySessionTimeZoneInputSchema,
 } from "@zoonk/core/sessions/contract";
-import { z } from "zod";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import {
   challengeGenerationSchema,
@@ -12,16 +11,18 @@ import {
 import { challengeResponseSchema, checkpointResponseSchema } from "../schemas/checkpoints";
 import { challengePathParamsSchema, checkpointPathParamsSchema } from "../schemas/paths";
 import {
-  conflictResponse,
+  acceptedResponse,
+  authenticatedErrors,
+  authenticatedResourceErrors,
+  errorResponse,
   forbiddenResponse,
   guestRefusalResponse,
+  jsonBody,
+  jsonResponse,
   notFoundResponse,
   paymentRequiredResponse,
   tooManyRequestsResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 export const checkpointPaths = {
   "/challenges/{planItemId}": {
@@ -31,15 +32,9 @@ export const checkpointPaths = {
       operationId: "getChallenge",
       requestParams: { path: challengePathParamsSchema, query: studySessionTimeZoneInputSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: challengeResponseSchema } },
-          description: "The challenge",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(challengeResponseSchema, "The challenge"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a challenge",
       tags: ["Study sessions"],
     },
@@ -51,27 +46,14 @@ export const checkpointPaths = {
       operationId: "createChallengeGeneration",
       requestParams: { path: challengePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: challengeGenerationSchema } },
-          description: "The challenge has its questions",
-        },
-        "202": {
-          content: { "application/json": { schema: challengeGenerationSchema } },
-          description: "A run is writing the questions",
-          headers: z.object({
-            Location: z
-              .string()
-              .meta({ description: "The run's status URL: GET /generations/{generationId}" }),
-          }),
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(challengeGenerationSchema, "The challenge has its questions"),
+        "202": acceptedResponse(challengeGenerationSchema, "A run is writing the questions"),
+        ...authenticatedErrors,
         "402": paymentRequiredResponse,
         "403": guestRefusalResponse,
         "404": notFoundResponse,
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Write a challenge's questions",
       tags: ["Study sessions"],
     },
@@ -81,30 +63,20 @@ export const checkpointPaths = {
       description:
         "Starts or resumes a challenge, however many of its lessons are left. A lost fight can start again immediately. The response names the block where the challenge is played.",
       operationId: "startChallenge",
-      requestBody: {
-        content: { "application/json": { schema: studyBlockStartInputSchema } },
-        required: true,
-      },
+      requestBody: jsonBody(studyBlockStartInputSchema),
       requestParams: { path: challengePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: challengeStartResponseSchema } },
-          description: "Where it's played",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "402": {
-          ...paymentRequiredResponse,
-          description: `The learner's plan leaves it to Plus (\`status\` \`plusRequired\` on the challenge): a language unit's call on Free, or one not opened today after Plus lapses. Error code: ${studySessionErrorCodes.plusRequired}.`,
-        },
+        "200": jsonResponse(challengeStartResponseSchema, "Where it's played"),
+        ...authenticatedErrors,
+        "402": errorResponse(
+          `The learner's plan leaves it to Plus (\`status\` \`plusRequired\` on the challenge): a language unit's call on Free, or one not opened today after Plus lapses. Error code: ${studySessionErrorCodes.plusRequired}.`,
+        ),
         "403": forbiddenResponse,
         "404": notFoundResponse,
-        "409": {
-          ...conflictResponse,
-          description: `The challenge was completed, or its questions are being written (error code ${studySessionErrorCodes.questionsNeeded}).`,
-        },
+        "409": errorResponse(
+          `The challenge was completed, or its questions are being written (error code ${studySessionErrorCodes.questionsNeeded}).`,
+        ),
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Start a challenge",
       tags: ["Study sessions"],
     },
@@ -116,15 +88,9 @@ export const checkpointPaths = {
       operationId: "getCheckpoint",
       requestParams: { path: checkpointPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: checkpointResponseSchema } },
-          description: "The checkpoint",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(checkpointResponseSchema, "The checkpoint"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a checkpoint",
       tags: ["Study sessions"],
     },
@@ -136,15 +102,9 @@ export const checkpointPaths = {
       operationId: "getLanguageCheckpointCall",
       requestParams: { path: checkpointPathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: languageCheckpointCallSchema } },
-          description: "Where the call stands",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
-        "404": notFoundResponse,
+        "200": jsonResponse(languageCheckpointCallSchema, "Where the call stands"),
+        ...authenticatedResourceErrors,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Get a language checkpoint's call",
       tags: ["Language"],
     },

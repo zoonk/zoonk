@@ -15,6 +15,16 @@ export const scenarioSchema = z.object({
   situation: z.string(),
   character: z.object({ name: z.string(), role: z.string(), place: z.string() }),
   characterBrief: z.string(),
+  openingLine: z.string(),
+  hints: hintPairsSchema,
+});
+
+/** A speaking mock follows the exam's parts, in order, and the app shows them as the call goes. */
+export const mockScenarioSchema = z.object({
+  title: z.string(),
+  situation: z.string(),
+  character: z.object({ name: z.string(), role: z.string(), place: z.string() }),
+  characterBrief: z.string(),
   objectives: z.array(z.object({ label: z.string(), description: z.string() })).min(1),
   openingLine: z.string(),
   hints: hintPairsSchema,

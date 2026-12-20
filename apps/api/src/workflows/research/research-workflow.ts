@@ -226,6 +226,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
       ownerId: isPrivate ? goal.userId : null,
       role: plan.role,
     },
+    linkedBlueprintId: goal.examBlueprintId,
     searchTerms: plan.searchTerms,
   });
 

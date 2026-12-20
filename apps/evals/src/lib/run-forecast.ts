@@ -6,17 +6,17 @@ import {
   getCallCost,
   getCallsCost,
   getRunCost,
+  priceAtEvalTier,
   priceAtProductionTier,
 } from "./cost";
 import { loadScores, outputsToScore } from "./eval-runner";
-import { evalTier } from "./eval-tier";
 import { formatDollars } from "./format";
 import { type JudgeMode, SCORING_JUDGE_MODEL_ID } from "./judge";
-import { average } from "./math";
+import { average, sum } from "./math";
 import { type ModelConfig } from "./models";
 import { runsToGenerate } from "./output-generator";
 import { getAllOutputsForTask } from "./output-loader";
-import { getTestCaseRunId } from "./test-case-runs";
+import { getBaseTestCaseId, getTestCaseRunId, pricingRuns } from "./test-case-runs";
 import { type ModelCall, type OutputEntry, type RegisteredTask } from "./types";
 
 type Price = { basis: string; usd: number } | null;
@@ -29,7 +29,7 @@ export type ModelForecast = {
   run: Price;
 };
 
-function tryPrice(price: () => number): number | null {
+function tryPrice(price: () => number | null): number | null {
   try {
     return price();
   } catch {
@@ -37,50 +37,109 @@ function tryPrice(price: () => number): number | null {
   }
 }
 
+function priceEach<T extends { testCaseId: string }>({
+  history,
+  planned,
+  price,
+}: {
+  history: T[];
+  planned: string[];
+  price: (runs: T[]) => number | null;
+}): number | null {
+  const usd = planned.map((runId) => price(pricingRuns(history, runId)));
+
+  return usd.every((value) => value !== null) ? average(usd) : null;
+}
+
+function describeHistory({
+  history,
+  noun,
+  planned,
+  verb,
+}: {
+  history: { testCaseId: string }[];
+  noun: string;
+  planned: string[];
+  verb: string;
+}): string {
+  const cases = new Set(planned.map((runId) => getBaseTestCaseId(runId)));
+  const known = history.filter((run) => cases.has(getBaseTestCaseId(run.testCaseId)));
+  const unknown = cases.size - new Set(known.map((run) => getBaseTestCaseId(run.testCaseId))).size;
+  const ownCases = `${verb} from ${plural(known.length, noun)} of the same cases`;
+  const task = `the task's average over ${plural(history.length, noun)}`;
+
+  if (unknown === 0) {
+    return ownCases;
+  }
+
+  return known.length === 0
+    ? `${verb} from ${task}`
+    : `${ownCases}, and ${task} for ${plural(unknown, "new case")}`;
+}
+
 /**
  * A model's own saved runs on the task price its next ones at the tier they'll run at, with the
  * calls the eval made around them. A text model new to the task is priced at its rates on the
- * tokens the task's other models spent, a rough guide; anything else new to the task has no price
- * to go on. A run that measured $0 billed in units no output recorded (seconds of audio, say), so
- * its price is unknown too.
+ * tokens the task's other models spent in every call of a run, a rough guide; anything else new to
+ * the task has no price to go on. A run that measured $0 without recording that it made no call
+ * billed in units no output recorded (seconds of audio, say), so its price is unknown too.
  */
 function priceRun({
   model,
   outputs,
+  planned,
   prices,
   tier,
 }: {
   model: ModelConfig;
   outputs: Map<string, OutputEntry[]>;
+  planned: string[];
   prices: GatewayPrices;
   tier: Projection;
 }): Price {
   const own = outputs.get(model.id) ?? [];
 
   if (own.length > 0 && (model.kind === "speech" || model.kind === "transcription")) {
-    const costs = own.map((run) => audioRunCost({ prices, run }));
+    const usd = priceEach({
+      history: own,
+      planned,
+      price: (runs) => {
+        const costs = runs.map((run) => audioRunCost({ prices, run }));
+        return costs.every((cost) => cost.known) ? average(costs.map((cost) => cost.usd)) : null;
+      },
+    });
 
-    return costs.every((cost) => cost.known)
-      ? { basis: `measured on ${own.length} runs`, usd: average(costs.map((cost) => cost.usd)) }
-      : null;
+    return usd === null
+      ? null
+      : { basis: describeHistory({ history: own, noun: "run", planned, verb: "measured" }), usd };
   }
 
   if (own.length > 0) {
     const usd = tryPrice(() =>
-      average(
-        own.map(
-          (run) =>
-            getRunCost({
-              model,
-              prices,
-              projection: model.kind === "generation" ? tier : undefined,
-              run,
-            }) + getCallsCost({ calls: run.extraCalls ?? [], prices }),
-        ),
-      ),
+      priceEach({
+        history: own,
+        planned,
+        price: (runs) => {
+          const cost = average(
+            runs.map(
+              (run) =>
+                getRunCost({
+                  model,
+                  prices,
+                  projection: model.kind === "generation" ? tier : undefined,
+                  run,
+                }) + getCallsCost({ calls: run.extraCalls ?? [], prices }),
+            ),
+          );
+
+          return cost > 0 || runs.every((run) => run.calls?.length === 0) ? cost : null;
+        },
+      }),
     );
 
-    return usd ? { basis: `estimated from ${own.length} runs`, usd } : null;
+    return usd === null
+      ? null
+      : { basis: describeHistory({ history: own, noun: "run", planned, verb: "estimated" }), usd };
   }
 
   const others = [...outputs.values()].flat();
@@ -90,13 +149,29 @@ function priceRun({
   }
 
   const usd = tryPrice(() =>
-    getCallCost({
-      modelId: model.gatewayModelId,
-      prices,
-      serviceTier: tier(model.gatewayModelId),
-      usage: {
-        inputTokens: average(others.map((run) => run.inputTokens)),
-        outputTokens: average(others.map((run) => run.outputTokens)),
+    priceEach({
+      history: others,
+      planned,
+      price: (runs) => {
+        const usage = runs.map((run) =>
+          run.calls?.length ? run.calls.map((call) => call.usage) : [run],
+        );
+
+        return (
+          getCallCost({
+            modelId: model.gatewayModelId,
+            prices,
+            serviceTier: tier({ modelId: model.gatewayModelId, serviceTier: undefined }),
+            usage: {
+              inputTokens: average(
+                usage.map((calls) => sum(calls.map((call) => call.inputTokens))),
+              ),
+              outputTokens: average(
+                usage.map((calls) => sum(calls.map((call) => call.outputTokens))),
+              ),
+            },
+          }) + average(runs.map((run) => getCallsCost({ calls: run.extraCalls ?? [], prices })))
+        );
       },
     }),
   );
@@ -112,35 +187,52 @@ function priceRun({
 function priceJudgment({
   attempts,
   mode,
+  planned,
   prices,
 }: {
-  attempts: ModelCall[][];
+  attempts: { calls: ModelCall[]; testCaseId: string }[];
   mode: JudgeMode;
+  planned: string[];
   prices: GatewayPrices;
 }): Price {
   if (
     attempts.length === 0 ||
-    attempts.some((calls) => calls.some((call) => call.costUsd === null))
+    attempts.some(({ calls }) => calls.some((call) => call.costUsd === null))
   ) {
     return null;
   }
 
   const usd = tryPrice(() =>
-    average(
-      attempts.map((calls) =>
-        getCallsCost({
-          calls: calls.map((call) =>
-            call.modelId === SCORING_JUDGE_MODEL_ID
-              ? { ...call, serviceTier: mode === "batch" ? "batch" : undefined }
-              : call,
+    priceEach({
+      history: attempts,
+      planned,
+      price: (runs) =>
+        average(
+          runs.map(({ calls }) =>
+            getCallsCost({
+              calls: calls.map((call) =>
+                call.modelId === SCORING_JUDGE_MODEL_ID
+                  ? { ...call, serviceTier: mode === "batch" ? "batch" : undefined }
+                  : call,
+              ),
+              prices,
+            }),
           ),
-          prices,
-        }),
-      ),
-    ),
+        ),
+    }),
   );
 
-  return usd === null ? null : { basis: `measured on ${attempts.length} paid attempts`, usd };
+  return usd === null
+    ? null
+    : {
+        basis: describeHistory({
+          history: attempts,
+          noun: "paid attempt",
+          planned,
+          verb: "measured",
+        }),
+        usd,
+      };
 }
 
 /** Counts the work with the same checks the run uses to decide what to generate and score. */
@@ -173,16 +265,7 @@ export async function forecastTask({
     [...saved.keys()].map((modelId) => loadScores(task.id, modelId)),
   );
 
-  const judgment =
-    judging === "off"
-      ? null
-      : priceJudgment({
-          attempts: savedResults.flatMap((savedModel) =>
-            savedModel.scoringCalls.map((run) => run.calls),
-          ),
-          mode: judging,
-          prices,
-        });
+  const attempts = savedResults.flatMap((savedModel) => savedModel.scoringCalls);
 
   return Promise.all(
     models.map(async (model) => {
@@ -198,12 +281,15 @@ export async function forecastTask({
           )
         : [...runIds];
 
-      const judged = new Set([...generated, ...toScore.map((output) => output.testCaseId)]);
+      const judged = [...new Set([...generated, ...toScore.map((output) => output.testCaseId)])];
 
       return {
         generate: generated.length,
-        judge: judging === "off" ? 0 : judged.size,
-        judgment,
+        judge: judging === "off" ? 0 : judged.length,
+        judgment:
+          judging === "off"
+            ? null
+            : priceJudgment({ attempts, mode: judging, planned: judged, prices }),
         modelId: model.id,
         run:
           generated.length === 0
@@ -211,8 +297,9 @@ export async function forecastTask({
             : priceRun({
                 model,
                 outputs,
+                planned: generated,
                 prices,
-                tier: latency ? priceAtProductionTier(task.id) : evalTier,
+                tier: latency ? priceAtProductionTier(task.id) : priceAtEvalTier,
               }),
       };
     }),

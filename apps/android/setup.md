@@ -115,7 +115,7 @@ The bundle carries the native libraries' debug symbols for Play's crash and ANR 
 
 ## Crash reports
 
-Release builds send crashes and errors to the `zoonk-android` project in Sentry. Debug builds and tests don't report.
+Release builds send crashes, hangs and errors to the `zoonk-android` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as iOS; Sentry reports one the app recovers from only on Android 11 and later, and below that only a full ANR. Debug builds and tests don't report.
 
 `pnpm android:release` uploads the bundle's R8 mapping, so crash reports show our code instead of obfuscated names. Before your first release, run `brew install getsentry/tools/sentry-cli`, then `sentry-cli login` once; the upload uses that saved login and fails without it. Other builds, `pnpm android:build` included, upload nothing.
 

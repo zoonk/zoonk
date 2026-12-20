@@ -3777,12 +3777,6 @@ msgctxt "q97C0S"
 msgid "Why did I get this estimate?"
 msgstr "¿Por qué obtuve esta estimación?"
 
-#. A question the learner can send their study buddy after a call where they didn't say everything the call's goals asked for.
-#: src/questions/call-tutor-drawer.tsx
-msgctxt "3XId8P"
-msgid "Why didn’t I get every goal across?"
-msgstr "¿Por qué no comuniqué todos los objetivos?"
-
 #. A question the learner can send their study buddy after a call; 'it' is the phrase the call's review suggests saying better.
 #: src/questions/call-tutor-drawer.tsx
 msgctxt "ozep4E"

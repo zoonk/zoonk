@@ -75,7 +75,7 @@ export function ResultHeaderTitle({ page, title }: { page: ResultPage; title: st
 }
 
 /**
- * A result with a page of its own (a mock's report, a call's stars, a test's score), then what the
+ * A result with a page of its own (a mock's report, a call's review, a test's score), then what the
  * task earned one screen each. The way on moves to the last screen there is. A stop
  * of the goal's set, which carries what comes next (`moment`), ends on Up next like any other.
  */

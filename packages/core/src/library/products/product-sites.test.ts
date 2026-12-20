@@ -76,6 +76,18 @@ describe(inspectProductSites, () => {
     });
   });
 
+  it("takes a homepage at a path when the brand's root redirects to it", async () => {
+    serve({
+      "https://lumen.example/": { redirect: "https://lumen.example/en-us/home" },
+      "https://lumen.example/en-us/home": [],
+      "https://lumen.example/en-us/orbit": [],
+    });
+
+    await expect(
+      inspect("https://lumen.example/en-us/home", "https://lumen.example/en-us/orbit"),
+    ).resolves.toMatchObject({ brand: { url: "https://lumen.example/en-us/home" } });
+  });
+
   it("ties a repository on a code host that the brand links to", async () => {
     serve({
       "https://code.example/lumen/orbit": ["https://lumen.example/"],
@@ -100,7 +112,12 @@ describe(inspectProductSites, () => {
   });
 
   it("refuses a brand page with a path, such as an organization's page on a code host", async () => {
-    serve({ "https://code.example/lumen": [], "https://code.example/lumen/orbit": [] });
+    serve({
+      "https://code.example/": { redirect: "https://code.example/product" },
+      "https://code.example/lumen": [],
+      "https://code.example/lumen/orbit": [],
+      "https://code.example/product": [],
+    });
 
     await expect(
       inspect("https://code.example/lumen", "https://code.example/lumen/orbit"),
@@ -140,6 +157,16 @@ describe(inspectProductSites, () => {
       "https://lumen.example/": ["/careers"],
       "https://lumen.example/products/orbit-notes": ["https://orbit.example/"],
       "https://orbit.example/": ["https://lumen.example/"],
+    });
+
+    await expect(inspect("https://lumen.example/")).resolves.toBeNull();
+  });
+
+  it("refuses a partner the brand's partner directory lists", async () => {
+    serve({
+      "https://lumen.example/": ["/partners"],
+      "https://lumen.example/partners": ["https://orbit.example/"],
+      "https://orbit.example/": ["https://lumen.example/partners"],
     });
 
     await expect(inspect("https://lumen.example/")).resolves.toBeNull();

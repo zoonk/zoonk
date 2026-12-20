@@ -10,32 +10,28 @@ enum CallFixtures {
       "exam": null, "examTask": null, "goalId": "\(goalID)",
       "hints": ["¿Me pone…?"], "id": "11111111-1111-4111-8111-111111111111",
       "kind": "practice", "level": "A2", "locked": false, "minutes": 5,
-      "objectives": [
-        {"description": "Order a coffee with milk", "label": "Pedir un café con leche", "met": true},
-        {"description": "Ask how much it is", "label": "Preguntar el precio", "met": true},
-        {"description": "Ask for the bill", "label": "Pedir la cuenta", "met": false}
-      ],
       "openingLine": "¡Hola! ¿Qué te pongo?",
       "result": {
-        "brainPower": 30, "passed": true, "spokenSeconds": 180, "stars": 2,
+        "brainPower": 30, "spokenSeconds": 180,
         "feedback": {
-          "kind": "call", "encouragement": "Nice work.",
-          "missedGoals": [
+          "kind": "call", "communication": "You ordered a coffee and asked for the bill.",
+          "strength": null,
+          "corrections": [
             {
-              "label": "Pedir la cuenta", "said": null,
-              "better": "¿Me trae la cuenta, por favor?",
-              "why": "You didn't ask for the bill before saying goodbye."
+              "why": "Use “con” to say what you want in your coffee.",
+              "occurrences": [{"said": "Un café de leche.", "better": "Un café con leche."}]
+            },
+            {
+              "why": "Use “la” with feminine nouns like “cuenta” and “leche”.",
+              "occurrences": [
+                {"said": "El cuenta, por favor.", "better": "La cuenta, por favor."},
+                {"said": "¿Tiene el leche fría?", "better": "¿Tiene la leche fría?"}
+              ]
             }
           ],
-          "improve": {
-            "said": "Quiero un café con leche.",
-            "better": "¿Me pone un café con leche, por favor?",
-            "why": "“¿Me pone…?” is how people order at a café in Spain."
-          },
           "pronunciation": [
-            {"word": "cuenta", "respelling": "KWEN-tah", "tip": "Say “ue” as one quick sound."}
-          ],
-          "wentWell": ["¿Cuánto es?", "Gracias, muy amable."]
+            {"heard": "cuenta", "word": "cuenta", "respelling": "KWEN-tah", "tip": "Say “ue” as one quick sound."}
+          ]
         }
       },
       "runningMockId": null, "situation": "Ordering at a café", "status": "completed", "targetLanguage": "es",
@@ -50,23 +46,12 @@ enum CallFixtures {
       "exam": null, "examTask": null, "goalId": "\(goalID)",
       "hints": [], "id": "22222222-2222-4222-8222-222222222222",
       "kind": "checkpoint", "level": "A2", "locked": false, "minutes": 5,
-      "objectives": [
-        {"description": "Give your name", "label": "Decir tu nombre", "met": true},
-        {"description": "Ask for a quiet room", "label": "Pedir una habitación tranquila", "met": false}
-      ],
       "openingLine": "Buenas tardes.",
       "result": {
-        "brainPower": 20, "passed": false, "spokenSeconds": 120, "stars": 1,
+        "brainPower": 20, "spokenSeconds": 120,
         "feedback": {
-          "kind": "call", "encouragement": "Keep going.", "improve": null,
-          "missedGoals": [
-            {
-              "label": "Pedir una habitación tranquila", "said": "Una habitación, por favor.",
-              "better": "¿Tiene una habitación tranquila?",
-              "why": "You asked for a room but not for a quiet one."
-            }
-          ],
-          "pronunciation": [], "wentWell": ["Me llamo Ana."]
+          "kind": "call", "communication": "You checked in and asked for a quiet room.",
+          "strength": "¿Tiene una habitación tranquila?", "corrections": [], "pronunciation": []
         }
       },
       "runningMockId": null, "situation": "Checking in at a hotel", "status": "completed", "targetLanguage": "es",
@@ -83,7 +68,7 @@ enum CallFixtures {
       "kind": "speakingMock", "level": "B2", "locked": false, "minutes": 12,
       "objectives": [], "openingLine": "Good morning.",
       "result": {
-        "brainPower": 40, "passed": true, "spokenSeconds": 600, "stars": 0,
+        "brainPower": 40, "spokenSeconds": 600,
         "feedback": {
           "kind": "speakingMock", "exam": "ielts", "focus": "lexicalResource",
           "overall": {"bandLow": 6.0, "bandHigh": 6.5},
@@ -113,7 +98,7 @@ enum CallFixtures {
       "kind": "speakingMock", "level": "B2", "locked": false, "minutes": 12,
       "objectives": [], "openingLine": "Good morning.",
       "result": {
-        "brainPower": 40, "passed": true, "spokenSeconds": 600, "stars": 0,
+        "brainPower": 40, "spokenSeconds": 600,
         "feedback": {
           "kind": "speakingMock", "exam": "toefl", "focus": "vocabulary",
           "overall": {"bandLow": 5.0, "bandHigh": 5.5},
@@ -169,7 +154,7 @@ enum CallFixtures {
       "kind": "examSpeaking", "level": "B1", "locked": false, "minutes": 3,
       "objectives": [], "openingLine": "Describe la foto.",
       "result": {
-        "brainPower": 25, "passed": true, "spokenSeconds": 150, "stars": 0,
+        "brainPower": 25, "spokenSeconds": 150,
         "feedback": {
           "kind": "examSpeaking", "brief": false, "heard": true, "focus": "accuracy",
           "criteria": [

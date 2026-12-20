@@ -5,7 +5,7 @@ description: Use when filing or updating a Zoonk GitHub issue (its type, priorit
 
 # GitHub issues
 
-Record the user's problem and desired outcome in the requested repository. A request to create or update an issue authorizes that action; a request to draft or plan does not authorize publication. Inspect the target issue before updating it and preserve unrelated content and metadata.
+Record the user's problem and desired outcome in the requested repository. For the issue, edits and comments, [check what can go public](../../guides/public-github.md) before sending. A request to create or update an issue authorizes that action; a request to draft or plan does not authorize publication. Inspect the target issue before updating it and preserve unrelated content and metadata.
 
 In the middle of a task, a find the task covers (its cause, fix, the scope the user asked for, or a step its outcome needs) is never filed: it's done in that task's PR ([scope](../../../AGENTS.md#scope-and-completion)). Only a find outside the task gets an issue.
 

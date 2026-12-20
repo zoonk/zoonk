@@ -1,6 +1,6 @@
 # Show the change
 
-A reviewer sees what the change did without running it, from evidence of both sides measured the same way. `pnpm pr:prove` runs both sides for you, before or after you edit ([capturing screens](capture.md)); a reviewer can't check a before you describe from memory.
+For performance work, put the measured change in the PR description, even when the data behind it is [private](../../../guides/public-github.md). For example, show the median time and SQL statements per catalog load and leave out the catalog totals. Measure both sides the same way. `pnpm pr:prove` runs both sides for you, before or after you edit ([capturing screens](capture.md)); a reviewer can't check a before you describe from memory.
 
 | The change                                                                                                    | The PR shows                                                                              |
 | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |

@@ -16,7 +16,6 @@ import { pickPlacementItemSkillIds } from "../learner/placement/placement-item-p
 import { isOwnMaterialTest } from "../learner/placement/placement-material";
 import {
   type PlacementQuickFormat,
-  getConfirmingCount,
   getPlacementQuickFormat,
 } from "../learner/placement/placement-quick-format";
 import { getWritingSkillIds } from "../learner/writing-skills";
@@ -86,8 +85,6 @@ export type PlacementItemPick = PlacementItemSkill & { needsQuick: boolean; taps
 
 export type PlacementItemPicks = {
   prioritySkillIds: string[];
-  /** The quick questions each picked skill gets beyond the first (`getConfirmingCount`). */
-  confirmingCount: number;
   quickFormat: PlacementQuickFormat;
   skills: PlacementItemPick[];
 };
@@ -281,13 +278,6 @@ export async function pickPlacementItemSkills({
   const quickFormat =
     formats?.find((format) => isQuickFormat(format)) ?? getPlacementQuickFormat(structure);
 
-  const confirmingCount = getConfirmingCount({
-    forPlacement,
-    formats: formats?.filter((format) => isQuickFormat(format)),
-    quickFormat,
-    writesTyped: writesTaps,
-  });
-
   const fitsAudience = (item: SkillItem) =>
     !ownExamOnly || item.examBlueprintId === exam?.blueprintId;
 
@@ -317,9 +307,7 @@ export async function pickPlacementItemSkills({
 
   const picks = picked
     .map((id) => skills.find((row) => row.id === id))
-    .map((row) =>
-      row ? toPick({ ...rules, quickNeeded: quickNeeded + confirmingCount, row }) : null,
-    )
+    .map((row) => (row ? toPick({ ...rules, quickNeeded, row }) : null))
     .filter((pick) => pick !== null);
 
   const usedSituations = await loadUsedSituations({
@@ -329,7 +317,6 @@ export async function pickPlacementItemSkills({
   });
 
   return {
-    confirmingCount,
     prioritySkillIds: probes?.prioritySkillIds ?? [],
     quickFormat,
     skills: picks.map((pick) => ({ ...pick, usedSituations: usedSituations.get(pick.id) ?? [] })),

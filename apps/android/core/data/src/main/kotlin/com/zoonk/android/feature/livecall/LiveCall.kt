@@ -49,7 +49,6 @@ data class CallSoFar(
     val connectionId: UUID? = null,
     val turns: List<TranscriptTurn> = emptyList(),
     val spokenMs: Double = 0.0,
-    val usedHelp: Boolean = false,
     val metLabels: List<String> = emptyList(),
     val examCuesSent: Int = 0,
 )
@@ -64,7 +63,6 @@ data class LiveCallState(
     val limit: Limit.Reached? = null,
     val turns: List<TranscriptTurn> = emptyList(),
     val metLabels: List<String> = emptyList(),
-    val usedHelp: Boolean = false,
     val muted: Boolean = false,
     val micBlocked: Boolean = false,
     val reconnecting: Boolean = false,
@@ -89,7 +87,6 @@ data class LiveCallSummary(
     val connectionId: UUID,
     val spokenSeconds: Long,
     val turns: List<LanguageConversationTurn>,
-    val usedHelp: Boolean,
 )
 
 /**
@@ -110,9 +107,8 @@ class LiveCall(
     soFar: CallSoFar = CallSoFar(),
 ) {
     private var earlier = soFar
-    private var helped = false
     private val mutableState =
-        MutableStateFlow(LiveCallState(turns = soFar.turns, metLabels = (task.met + soFar.metLabels).distinct(), usedHelp = soFar.usedHelp))
+        MutableStateFlow(LiveCallState(turns = soFar.turns, metLabels = (task.met + soFar.metLabels).distinct()))
     val state: StateFlow<LiveCallState> = mutableState.asStateFlow()
 
     private val phase get() = mutableState.value.phase
@@ -221,11 +217,6 @@ class LiveCall(
         advance()
     }
 
-    fun help() {
-        helped = true
-        mutableState.update { it.copy(usedHelp = true) }
-    }
-
     /**
      * What a call started again on this screen continues, nothing until one of its connections went
      * live; earlier turns lose their timeline, so new words never join them.
@@ -238,7 +229,6 @@ class LiveCall(
                 connectionId = id,
                 turns = current.turns.map { TranscriptTurn(it.speaker, it.text) },
                 spokenMs = earlier.spokenMs + current.turns.spokenMs,
-                usedHelp = current.usedHelp,
                 metLabels = current.metLabels,
                 examCuesSent = examCuesSent,
             )
@@ -257,7 +247,7 @@ class LiveCall(
         release()
         val call = soFar
         val id = call.connectionId ?: return null
-        return LiveCallSummary(id, (call.spokenMs / 1000).roundToLong(), call.turns.conversationTurns, call.usedHelp)
+        return LiveCallSummary(id, (call.spokenMs / 1000).roundToLong(), call.turns.conversationTurns)
     }
 
     /**
@@ -358,13 +348,13 @@ class LiveCall(
         return answer
     }
 
-    /** The server opened a new call: the earlier one's words and help aren't this one's. Goals met stay met for the conversation. */
+    /** The server opened a new call: the earlier one's words aren't this one's. Goals met stay met for the conversation. */
     private fun startOver() {
         val dropped = earlier.turns.size
         earlier = CallSoFar()
         examCuesSent = 0
         clockZeroAt = null
-        mutableState.update { it.copy(turns = it.turns.drop(dropped), usedHelp = helped, reconnecting = false, elapsedSeconds = 0) }
+        mutableState.update { it.copy(turns = it.turns.drop(dropped), reconnecting = false, elapsedSeconds = 0) }
     }
 
     private fun failure(reservation: CallReservation) =
@@ -521,7 +511,7 @@ class LiveCall(
                 }
 
                 is LiveCallEnding.Step.SayGoodbye -> {
-                    val cue = if (step.reason == EndingReason.Done) script.cues.goodbyeDone else script.cues.goodbye
+                    val cue = script.cues.goodbyeDone?.takeIf { step.reason == EndingReason.Done } ?: script.cues.goodbye
                     // Measured: said aloud at once, a goodbye talked over a learner pausing mid-answer;
                     // as context to keep in mind, it waited for them.
                     val channel = if (step.whileLearnerSpeaks) LiveCallCue.Channel.THINKING else cue.channel
@@ -580,18 +570,19 @@ class LiveCall(
             val check = client.checkObjectives(id, turns) ?: return
             if (phase != LiveCallPhase.Live) return
             val machine = ending ?: return
-            if (check.objectivesMet.size > mutableState.value.metLabels.size) {
-                mutableState.update { it.copy(metLabels = check.objectivesMet) }
-            }
-            if (machine.reason == null) {
-                check.progress?.let {
-                    note = it
-                    machine.noteArrived()
-                }
-            }
             if (check.goodbye) machine.saidGoodbye(checkedAt)
-            if (task.objectives.isNotEmpty() && check.objectivesMet.containsAll(task.objectives)) {
-                now()?.let(machine::goalsMet)
+            if (task.objectives.isNotEmpty()) {
+                val met = check.objectivesMet.orEmpty()
+                if (met.size > mutableState.value.metLabels.size) {
+                    mutableState.update { it.copy(metLabels = met) }
+                }
+                if (machine.reason == null) {
+                    check.progress?.let {
+                        note = it
+                        machine.noteArrived()
+                    }
+                }
+                if (met.containsAll(task.objectives)) now()?.let(machine::goalsMet)
             }
             advance()
         } finally {

@@ -354,6 +354,37 @@ describe(checkLanguageDraft, () => {
     });
   });
 
+  it("drafts a flagged conversation again on the next run", async () => {
+    const lesson = await publishedLesson(uniqueDraft());
+    const published = await stepsOf(lesson.id);
+
+    const firstTurn = published.findIndex(({ kind }) =>
+      ["spokenAnswer", "typedAnswer", "summary"].includes(kind),
+    );
+
+    mockActivities({ conversation: languageConversation(), patternTable: null });
+    mockCheck([{ fix: "Change the cue.", problem: "Ambiguous.", screen: firstTurn }]);
+
+    await expect(draftLessonActivities({ lessonId: lesson.id })).resolves.toMatchObject({
+      reason: expect.stringContaining("flagged the conversation"),
+      status: "skipped",
+    });
+
+    mockActivities({ conversation: languageConversation(), patternTable: null });
+    mockCheck([]);
+
+    const second = await draftLessonActivities({ lessonId: lesson.id });
+
+    expect(second).toMatchObject({
+      added: [{ template: "conversation" }, { template: "conversation" }],
+      status: "drafted",
+    });
+
+    expect(generateLanguageLessonActivities).toHaveBeenCalledTimes(2);
+
+    await expectProposable(second);
+  });
+
   it("rewrites the conversation of a lesson that has one in its place, keeping its pattern table", async () => {
     const draft = uniqueDraft();
 

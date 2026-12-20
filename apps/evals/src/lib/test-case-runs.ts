@@ -27,3 +27,14 @@ export function getTestCaseRunIds({
     ),
   );
 }
+
+/**
+ * The saved runs that price a planned one: its case's own when it has any, since a case's input
+ * sets its size, else every run of the task.
+ */
+export function pricingRuns<T extends { testCaseId: string }>(runs: T[], runId: string): T[] {
+  const caseId = getBaseTestCaseId(runId);
+  const own = runs.filter((run) => getBaseTestCaseId(run.testCaseId) === caseId);
+
+  return own.length > 0 ? own : runs;
+}

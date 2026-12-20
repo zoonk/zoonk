@@ -13,7 +13,6 @@ export type SimulatedLearner = {
 export type CallTurn = {
   speaker: "character" | "learner";
   text: string;
-  objectivesMet: string[];
   /** The character said it after falling quiet, while the learner was still writing. */
   unprompted?: boolean;
 };

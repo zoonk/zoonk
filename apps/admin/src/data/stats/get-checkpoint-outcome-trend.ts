@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getStatsTimestampBucketSql } from "@/data/stats/_utils/stats-date-bucket";
 import { getZonedRange } from "@/lib/zoned-range";
 import { PASS_SHARE } from "@zoonk/core/checkpoints/checkpoint-rules";
@@ -49,7 +49,7 @@ export const getCheckpointOutcomeTrend = cacheAdminData(
       FROM learning_events
       JOIN users ON users.id = learning_events.user_id
       WHERE
-        ${trackedAnalyticsUserSql}
+        ${registeredAnalyticsUserSql}
         AND learning_events.kind = ${kind}::"LearningEventKind"
         AND learning_events.ended_at >= ${range.start}
         AND learning_events.ended_at <= ${range.end}

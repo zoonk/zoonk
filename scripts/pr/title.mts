@@ -19,15 +19,15 @@ export function titleProblem(title: string): string | null {
   const types = TYPES.join(", ");
 
   if (!TYPES.includes(type)) {
-    return `The title "${title}" doesn't start with a commit type (${types}). Write it as \`fix(<scope>): ${message}\` with the type that fits. ${SCOPE_RULE}`;
+    return `The title doesn't start with a commit type (${types}). Write it as \`fix(<scope>): message\` with the type that fits. ${SCOPE_RULE}`;
   }
 
   if (!scope || !SCOPE.test(scope)) {
-    return `The title "${title}" has no scope. Write it as \`${type}(<scope>): ${message}\`. ${SCOPE_RULE}`;
+    return `The title has no scope. Write it as \`${type}(<scope>): message\`. ${SCOPE_RULE}`;
   }
 
   if (!title.startsWith(`${type}(${scope}): `) || message.trim() === "") {
-    return `The title "${title}" isn't \`type(scope): message\`. Write \`${type}(${scope}): \` and then what the change does.`;
+    return `The title isn't \`type(scope): message\`. Write \`${type}(<scope>): \` and then what the change does.`;
   }
 
   return null;

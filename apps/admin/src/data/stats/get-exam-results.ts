@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheAdminData } from "@/data/_utils/admin-data-cache";
-import { trackedAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
+import { registeredAnalyticsUserSql } from "@/data/stats/_utils/analytics-user-filter";
 import { getZonedRange } from "@/lib/zoned-range";
 import { prisma } from "@zoonk/db";
 
@@ -36,7 +36,7 @@ export const getExamResults = cacheAdminData(async (start: Date, end: Date, time
     FROM exam_results
     JOIN users ON users.id = exam_results.user_id
     WHERE
-      ${trackedAnalyticsUserSql}
+      ${registeredAnalyticsUserSql}
       AND exam_results.reported_at >= ${range.start}
       AND exam_results.reported_at <= ${range.end}
     GROUP BY exam_results.exam_name

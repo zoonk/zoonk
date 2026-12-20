@@ -3,13 +3,12 @@ import { goalStartResponseSchema } from "../schemas/goals";
 import { coursePathParamsSchema } from "../schemas/paths";
 import { targetDateOutOfRangeResponse } from "../schemas/plan-errors";
 import {
+  authenticatedErrors,
   guestRefusalResponse,
+  jsonResponse,
   notFoundResponse,
   tooManyRequestsResponse,
-  unauthorizedResponse,
-  validationErrorResponse,
 } from "../schemas/responses";
-import { AUTHENTICATED_SECURITY } from "../security";
 
 export const courseGoalPaths = {
   "/courses/{courseId}/goals": {
@@ -27,24 +26,15 @@ export const courseGoalPaths = {
       },
       requestParams: { path: coursePathParamsSchema },
       responses: {
-        "200": {
-          content: { "application/json": { schema: goalStartResponseSchema } },
-          description: "The learner's goal already on this course",
-        },
-        "201": {
-          content: { "application/json": { schema: goalStartResponseSchema } },
-          description: "The new goal",
-        },
-        "400": validationErrorResponse,
-        "401": unauthorizedResponse,
+        "200": jsonResponse(goalStartResponseSchema, "The learner's goal already on this course"),
+        "201": jsonResponse(goalStartResponseSchema, "The new goal"),
+        ...authenticatedErrors,
         "403": guestRefusalResponse,
         "404": notFoundResponse,
         "422": targetDateOutOfRangeResponse,
         "429": tooManyRequestsResponse,
       },
-      security: AUTHENTICATED_SECURITY,
       summary: "Start a course as a goal",
-      tags: ["Goals"],
     },
   },
 };

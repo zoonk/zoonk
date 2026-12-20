@@ -99,14 +99,27 @@ class LiveCallEventsTest {
 
         assertEquals(
             listOf(
-                TranscriptTurn(Speaker.CHARACTER, "Hola, ¿qué desea?", 0.0, 900.0),
-                TranscriptTurn(Speaker.LEARNER, "Un café", 1000.0, 1700.0),
-                TranscriptTurn(Speaker.LEARNER, "con leche"),
-                TranscriptTurn(Speaker.LEARNER, "por favor", 3000.0, 3900.0),
+                LanguageConversationTurn(Speaker.CHARACTER, "Hola, ¿qué desea?"),
+                LanguageConversationTurn(Speaker.LEARNER, "Un café"),
+                LanguageConversationTurn(Speaker.LEARNER, "con leche"),
+                LanguageConversationTurn(Speaker.LEARNER, "por favor"),
             ),
-            turns,
+            turns.conversationTurns,
         )
         assertEquals(1600.0, turns.spokenMs, 0.0)
+    }
+
+    @Test
+    fun lateCaptionsCanSplitAnAlreadyJoinedTurnWithoutLosingTheLearnersWordsOrTime() {
+        val turns =
+            emptyList<TranscriptTurn>()
+                .adding(learnerSays("I", 0.0, 100.0))
+                .adding(learnerSays(" Yes.", 900.0, 1000.0))
+                .adding(characterSays("Really?", 500.0, 800.0))
+                .adding(learnerSays(" like it.", 100.0, 400.0))
+
+        assertEquals(listOf("I like it.", "Really?", "Yes."), turns.conversationTurns.map { it.text })
+        assertEquals(500.0, turns.spokenMs, 0.0)
     }
 
     @Test

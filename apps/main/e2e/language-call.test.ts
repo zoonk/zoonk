@@ -51,7 +51,6 @@ function createCall({
   });
 }
 
-/** Two of its three goals met, with a line to say better. */
 function createFinishedCall({
   chapterId,
   goalId,
@@ -61,23 +60,21 @@ function createFinishedCall({
   goalId: string;
   userId: string;
 }) {
-  const [available, viewing] = RENTING_SCENARIO.objectives;
-
   return prisma.languageConversation.create({
     data: {
       chapterId,
       endedAt: new Date(),
       feedback: {
-        encouragement: "You kept the call going.",
-        improve: {
-          better: "Can I see it on Saturday?",
-          said: "I want see Saturday.",
-          why: "Pergunte com “Can I”.",
-        },
+        communication: "You kept the call going.",
+        corrections: [
+          {
+            occurrences: [{ better: "Can I see it on Saturday?", said: "I want see Saturday." }],
+            why: "Pergunte com “Can I”.",
+          },
+        ],
         kind: "call",
-        missedGoals: [],
         pronunciation: [],
-        wentWell: ["Is it still available?"],
+        strength: "Is it still available?",
       },
       goalId,
       kind: "practice",
@@ -85,8 +82,8 @@ function createFinishedCall({
       level: "A2",
       liveModel: "openai/gpt-live-1.1",
       minutes: 2,
-      objectivesMet: [available?.label, viewing?.label].filter((label) => label !== undefined),
       scenario: RENTING_SCENARIO,
+      spoke: true,
       spokenSeconds: 70,
       startedAt: new Date(),
       status: "completed",
@@ -225,7 +222,7 @@ test.describe("Language calls", () => {
 
     await page.clock.fastForward("00:04");
 
-    await expect(page.getByRole("list", { name: "2 of 3 stars" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
     await expect(
       prisma.languageConversation.findUniqueOrThrow({ where: { id: call.id } }),
@@ -235,10 +232,6 @@ test.describe("Language calls", () => {
     const wayOn = page.getByRole("link", { name: /^Continue/u });
 
     const enter = () => page.keyboard.press("Enter");
-
-    await expect(wayOn).toBeHidden();
-
-    await pressThrough(page, enter, page.getByRole("heading", { level: 1, name: "To improve" }));
 
     await expect(wayOn).toBeHidden();
 
@@ -345,7 +338,7 @@ test.describe("Language calls", () => {
       userId: user.id,
     });
 
-    const answer = "Your call never asked about the deposit.";
+    const answer = "Could I come by on Saturday?";
 
     await stubBuddy({ answers: [{ answer }], page });
     await page.goto(`/conversation/${call.id}`);
@@ -361,7 +354,7 @@ test.describe("Language calls", () => {
     await expect(drawer.getByText("Ask questions about this call")).toBeVisible();
     await expect(drawer.getByRole("button", { name: "How else could I say it?" })).toBeVisible();
 
-    await drawer.getByRole("button", { name: "Why didn’t I get every goal across?" }).click();
+    await drawer.getByRole("button", { name: "How else could I say it?" }).click();
 
     await expect(drawer.getByText(answer)).toBeVisible();
 
@@ -375,7 +368,7 @@ test.describe("Language calls", () => {
     await page.reload();
     await ask.click();
 
-    await expect(drawer.getByText("Why didn’t I get every goal across?")).toBeVisible();
+    await expect(drawer.getByText("How else could I say it?")).toBeVisible();
     await expect(drawer.getByText(answer)).toBeVisible();
 
     await page.context().close();

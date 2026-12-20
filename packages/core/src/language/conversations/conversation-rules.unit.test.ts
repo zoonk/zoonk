@@ -1,31 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  getConversationBrainPower,
-  getConversationStars,
-  getMetObjectives,
-  hasPassedConversation,
-} from "./conversation-rules";
-
-describe(hasPassedConversation, () => {
-  it("uses the checkpoint pass mark: most of what the call asked for", () => {
-    expect(hasPassedConversation({ objectives: 4, objectivesMet: 3 })).toBe(true);
-    expect(hasPassedConversation({ objectives: 4, objectivesMet: 2 })).toBe(false);
-    expect(hasPassedConversation({ objectives: 3, objectivesMet: 3 })).toBe(true);
-    expect(hasPassedConversation({ objectives: 3, objectivesMet: 2 })).toBe(false);
-  });
-
-  it("never passes a call without objectives", () => {
-    expect(hasPassedConversation({ objectives: 0, objectivesMet: 0 })).toBe(false);
-  });
-});
-
-describe(getConversationStars, () => {
-  it("gives a star for finishing, one for every objective and one without help", () => {
-    expect(getConversationStars({ objectives: 3, objectivesMet: 3, usedHelp: false })).toBe(3);
-    expect(getConversationStars({ objectives: 3, objectivesMet: 3, usedHelp: true })).toBe(2);
-    expect(getConversationStars({ objectives: 3, objectivesMet: 1, usedHelp: true })).toBe(1);
-  });
-});
+import { getConversationBrainPower, getMetObjectives } from "./conversation-rules";
 
 describe(getMetObjectives, () => {
   it("keeps the scenario's labels once each, in the scenario's order", () => {
@@ -41,24 +15,34 @@ describe(getMetObjectives, () => {
 });
 
 describe(getConversationBrainPower, () => {
-  it("pays each objective met", () => {
-    expect(getConversationBrainPower({ checkpoint: null, objectivesMet: 2 })).toBe(20);
+  it("pays for participating, including typed answers", () => {
+    expect(getConversationBrainPower({ checkpoint: null, spoke: false, testParts: null })).toBe(0);
+    expect(getConversationBrainPower({ checkpoint: null, spoke: true, testParts: null })).toBe(20);
   });
 
   it("adds the boss bonus only when the checkpoint call is won", () => {
     expect(
-      getConversationBrainPower({ checkpoint: { kind: "boss", passed: true }, objectivesMet: 3 }),
-    ).toBe(430);
+      getConversationBrainPower({
+        checkpoint: { kind: "boss", passed: true },
+        spoke: true,
+        testParts: null,
+      }),
+    ).toBe(420);
 
     expect(
       getConversationBrainPower({
         checkpoint: { kind: "finalBoss", passed: true },
-        objectivesMet: 3,
+        spoke: true,
+        testParts: null,
       }),
-    ).toBe(430);
+    ).toBe(420);
 
     expect(
-      getConversationBrainPower({ checkpoint: { kind: "boss", passed: false }, objectivesMet: 1 }),
-    ).toBe(10);
+      getConversationBrainPower({
+        checkpoint: { kind: "boss", passed: false },
+        spoke: true,
+        testParts: null,
+      }),
+    ).toBe(20);
   });
 });

@@ -30,7 +30,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.text.Normalizer
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -631,10 +630,3 @@ private fun words(text: String): String {
     val plain = Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
     return " " + plain.replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim() + " "
 }
-
-private fun parseTime(value: String): LocalTime? =
-    try {
-        LocalTime.parse(value)
-    } catch (e: java.time.format.DateTimeParseException) {
-        null
-    }
