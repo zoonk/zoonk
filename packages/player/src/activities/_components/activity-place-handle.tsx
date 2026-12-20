@@ -143,7 +143,6 @@ export function ActivityPlaceHandle({
   className,
   cx,
   cy,
-  descriptionId,
   disabled,
   label,
   onChange,
@@ -158,7 +157,6 @@ export function ActivityPlaceHandle({
   className?: string;
   cx: number;
   cy: number;
-  descriptionId?: string;
   disabled?: boolean;
   label: string;
   onChange: (value: number) => void;
@@ -184,7 +182,6 @@ export function ActivityPlaceHandle({
 
   return (
     <g
-      aria-describedby={descriptionId}
       aria-disabled={disabled || undefined}
       aria-label={label}
       aria-orientation={orientation}
