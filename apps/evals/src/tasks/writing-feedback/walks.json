@@ -282,7 +282,7 @@
     "answers": [
       {
         "id": "pt-vague",
-        "expectations": "Explain why looking carefully leaves the job open when the sender needs the file.",
+        "expectations": "Explain why looking carefully leaves the job open when the sender needs the file. The presentation is already named. Do not ask to name it.",
         "texts": [
           "Nayara, vou usar a apresentação amanhã. Veja a apresentação com bastante atenção, por favor."
         ]

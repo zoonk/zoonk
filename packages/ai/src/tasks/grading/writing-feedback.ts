@@ -37,7 +37,8 @@ export function groundedFeedback(input: WritingFeedbackInput, output: unknown) {
 }
 
 // Across two passes of the 21 writing-feedback walks, Luna grounded all 42 passages and
-// corrected all six false claims within the wait budget. Haiku was slower, Gemini strayed off task.
+// corrected all six false claims within the wait budget. Sonnet also resolved the
+// astronomy comparison both times. Haiku and Gemini treated a valid answer as a mistake.
 export async function giveWritingFeedback({
   analytics,
   model = "openai/gpt-6-luna",
@@ -69,7 +70,7 @@ export async function giveWritingFeedback({
   ].join("\n\n");
 
   const providerOptions = buildProviderOptions({
-    fallbackModels: ["anthropic/claude-haiku-5.5"],
+    fallbackModels: ["anthropic/claude-sonnet-5.5"],
     model,
     serviceTier: taskServiceTier("writing-feedback"),
     useFallback,
