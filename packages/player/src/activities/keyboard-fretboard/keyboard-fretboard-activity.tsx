@@ -160,12 +160,9 @@ function PianoBoard(props: KeyboardFretboardProps) {
           />
         )}
 
-        {showKeyboard && listening.instruction}
-
         {!showKeyboard && (
           <KeyboardSoundName isChecked={isChecked} target={fields.target}>
             {listening.soundAsText}
-            {listening.instruction}
           </KeyboardSoundName>
         )}
 

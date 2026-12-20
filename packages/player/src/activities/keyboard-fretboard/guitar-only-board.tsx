@@ -209,7 +209,6 @@ export function GuitarOnlyBoard({
 
         <FretWindow firstFret={firstFret} isChecked={isChecked} setFirstFret={setFirstFret} />
 
-        {listening.instruction}
         <ActivitySoundNote status={guitar.status} />
 
         <ActivityTextAlternative>
