@@ -4,15 +4,11 @@ import {
   type AppliedFigure,
   type TeachingChangeAnswerView,
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
-import { type ReactNode, createContext, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { type LessonPlayerAdapters } from "../lesson-player-types";
+import { AppliedFigures, UpdateFigure } from "./applied-figures-context";
 
 const DRAWING_INTERVAL = 4000;
-
-export const AppliedFigures = createContext<AppliedFigure[]>([]);
-export const UpdateFigure = createContext<
-  ((stepId: string, decision: TeachingChangeAnswerView) => void) | null
->(null);
 
 export function AppliedFiguresProvider({
   children,
