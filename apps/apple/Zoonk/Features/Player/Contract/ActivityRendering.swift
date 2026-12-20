@@ -46,7 +46,12 @@ struct ActivityChecked {
   let work: ActivityWork?
 }
 
+enum CanvasQuestion {
+  case filling, editing, filled, ready
+}
+
 struct ActivityRenderer: Sendable {
+  let question: @MainActor @Sendable (ActivityStepContent, ActivityWork) -> CanvasQuestion
   let template: String
   let advanceTitle: LocalizedStringResource?
   let personalHints: Bool
@@ -105,9 +110,14 @@ struct ActivityRenderer: Sendable {
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canAnswer: @escaping @Sendable (Fields) -> Bool = { _ in true },
     explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
+    question: (@MainActor @Sendable (Fields, ActivityWork) -> CanvasQuestion)? = nil,
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
   ) {
     self.template = template
+    self.question = { content, work in
+      guard let question, let fields = try? content.fields(as: Fields.self) else { return .ready }
+      return question(fields, work)
+    }
     self.advanceTitle = advanceTitle
     self.personalHints = personalHints
     self.continuesAfterCheck = continuesAfterCheck

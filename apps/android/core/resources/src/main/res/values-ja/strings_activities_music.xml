@@ -25,6 +25,7 @@
   "activities_music_frets": "ed0775607a3bd03a6536d5fc4192059e5d59365317de86788ee59393c9d9a465",
   "activities_music_get_ready": "50f9397ed304a9b55597c6a49004b343ecffcc312100c8b6cd8acd4dd5d8a047",
   "activities_music_guitar_strings": "9adde9ff0ea67d46bdfa716f7b3f72bae2469b60f2b5a7b6419d04901abed33c",
+  "activities_music_half_step": "dff16e9cb41b4a69d0c8bbc7f9960281cda12a60495e900f1ea0c29741fe2891",
   "activities_music_hear_your_notes": "e156c2f152f2f82e12b36e362a749b7210cf913fa4ffc80a30492cb0d3c22cc4",
   "activities_music_higher_frets": "39d296f6fc4ae05761c6a8af05afbaef0aa617b6d71d74b26a149832ce6a867a",
   "activities_music_legend_muted": "e57dbec3c97c14cb641e0c6526919720d54c96f72ce2ec1a10fd409c394a1500",
@@ -110,6 +111,7 @@
     <string name="activities_music_can_listen_now">今は音を聞ける</string>
     <string name="activities_music_sound_notes">再生される音：%1$s</string>
     <string name="activities_music_sound_unavailable">音を読み込めませんでした。音符はすべて表示されます。</string>
+    <string name="activities_music_half_step">半音とは、黒鍵も含めて隣り合う鍵盤の音の間隔です。</string>
     <string name="activities_music_piano_keys">ピアノの鍵盤</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">%1$sから%2$sまでのピアノの鍵盤です。押した鍵盤：%3$s。</string>

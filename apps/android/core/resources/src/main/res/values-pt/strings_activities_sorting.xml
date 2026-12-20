@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "5290c0ddaa76200ac8797029afbff63a762ce67d937c4778e64ce1ddf636aff9",
   "activities_sorting_led_to": "c92915ce0e5cbb2e38b8a495930031f32027b2724d8695ddca5869aabb6e78be",
   "activities_sorting_linked": "3d20ca6ad6edee721f7f7b2cadc4b2b9a5b0c12447b79dc71fff756b977a8a68",
-  "activities_sorting_links_count": "25136868103c2318116261a22ffe7584fad262896ecf3ea23235fd097d3d8cd8",
   "activities_sorting_missed_link": "87d07643c2380abb1708d1bde273cc94bdc90869be57f98e1508bd4a0ad80422",
   "activities_sorting_more_count": "7b958f5f529897cee96a37c7b9aa297089b846500cd6b7ea2094a2431e9f8755",
   "activities_sorting_move_to": "3f293dbde1083e1c96d1cae03d14fc66f978be4494a6ea53e6d119ca69cdb91c",
@@ -107,12 +106,6 @@
     <string name="activities_sorting_step_you_had_it_at">Passo %1$d, você colocou na posição %2$d:</string>
     <string name="activities_sorting_cards_to_match">Cartões para formar pares</string>
     <string name="activities_sorting_pick_cause">Escolha uma causa e depois escolha a consequência dela.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d de %2$d ligação</item>
-        <item quantity="many">%1$d de %2$d ligações</item>
-        <item quantity="other">%1$d de %2$d ligações</item>
-    </plurals>
     <string name="activities_sorting_cause">Causa</string>
     <string name="activities_sorting_not_straight">Aqui, %1$s não levou diretamente a %2$s. Tente outra ligação.</string>
     <string name="activities_sorting_removed">A ligação de %1$s para %2$s foi removida.</string>

@@ -86,7 +86,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.LocalEventTracker
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.activities.rememberCanvasQuestion
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
@@ -802,6 +804,7 @@ private fun Content(
                     state.round(step.id),
                     state.original?.round(step.id) ?: state.firstAttempts[step.id]?.round,
                 )
+            val canvasQuestion = rememberCanvasQuestion(work)
 
             LaunchedEffect(screenKey) {
                 if (scrolledTo != screenKey) {
@@ -834,6 +837,7 @@ private fun Content(
             CompositionLocalProvider(
                 LocalScreenWork provides work,
                 LocalBoardMisses provides boardMisses,
+                LocalCanvasQuestion provides canvasQuestion,
                 LocalScreenArrival provides arrived,
             ) {
                 BoxWithConstraints(

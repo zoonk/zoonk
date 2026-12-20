@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "5992a450bb1a51603c7679b9ed8c36bf755885435cc37c5ced403a1ae9f275ba",
   "activities_sorting_led_to": "abdbd1606c5408ff6386f9219426996ae1d7f85317119f64a4eed3ebff541b2f",
   "activities_sorting_linked": "be6d5e2718a585b6ec06901614802be75133f461aa820d3ef816b20ea54bbbb2",
-  "activities_sorting_links_count": "ba89b7be2e98938166cb67ff700748d0279c64aaffcfe6d79b83acfb99edb667",
   "activities_sorting_missed_link": "148d5a8690b9dd428edefbc6bf7531625d3f7745743635014f1ab0fdc25b8bbf",
   "activities_sorting_more_count": "4b6f2f760871c9a9682a6efb6b4b63314c677099ae28ee041f05355531953671",
   "activities_sorting_move_to": "42b7d223ceb85d06ec12bc97ee10e9de26f078f708c63a93674ca5d41cd27ef1",
@@ -103,10 +102,6 @@
     <string name="activities_sorting_step_you_had_it_at">단계 %1$d, %2$d번 위치에 있었음:</string>
     <string name="activities_sorting_cards_to_match">짝을 맞출 카드</string>
     <string name="activities_sorting_pick_cause">원인을 고른 다음 그 결과를 고르세요.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="other">연결 고리 %1$d/%2$d개 완성</item>
-    </plurals>
     <string name="activities_sorting_cause">원인</string>
     <string name="activities_sorting_not_straight">여기서는 %1$s에서 %2$s(으)로 바로 이어지지 않았어요. 다른 연결 고리를 만들어 보세요.</string>
     <string name="activities_sorting_removed">%1$s에서 %2$s(으)로 이어지는 연결 고리를 지웠어요.</string>

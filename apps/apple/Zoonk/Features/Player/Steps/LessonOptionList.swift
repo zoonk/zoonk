@@ -28,6 +28,7 @@ struct LessonOptionList: View {
   let isChecked: Bool
   var pickedCorrect: Bool?
   let isLocked: Bool
+  var takesNumberKeys = true
   /// A guess is never wrong: a missed pick says "Your guess".
   var isGuess = false
   /// Picture options are still being drawn: a missing picture shows its placeholder.
@@ -67,14 +68,15 @@ struct LessonOptionList: View {
       VStack(spacing: 8) {
         ForEach(shown, id: \.option.id) { marker, option in
           AnswerOption(
-            marker: marker, isPicked: option.id == selectedId, result: result(option),
+            marker: takesNumberKeys ? marker : nil, isPicked: option.id == selectedId,
+            result: result(option),
             isGuessed: isGuess, isLocked: isLocked || isChecked,
             text: LessonRichText.typeset(option.text), detail: option.detail
           ) {
             select(option.id)
           }
           .practiceFocus(marker == 1 ? .answer : nil)
-          .onScrollVisibilityChange(threshold: 1) { visible in
+          .onScrollVisibilityChange(threshold: 0.99) { visible in
             if option.isCorrect == true { visibleRightId = visible ? option.id : nil }
           }
           .preference(

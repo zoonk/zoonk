@@ -12,12 +12,14 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.insert
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,7 +82,13 @@ fun NumericAnswerField(
     question: String? = null,
 ) {
     val locale = entry.numberLocale(currentLocale())
-    val field = rememberTextFieldState(initialValue?.let { formatNumber(it, locale, initialDigits, grouping = false) }.orEmpty())
+    val number = initialValue?.let { formatNumber(it, locale, initialDigits, grouping = false) }
+    val field = rememberTextFieldState(number.orEmpty())
+    LaunchedEffect(initialValue) {
+        if (number != null && parseEntryAnswer(entry, field.text.toString(), locale) != initialValue) {
+            field.setTextAndPlaceCursorAtEnd(number)
+        }
+    }
     val shown = checkedText?.takeIf { mark != null }?.let { readOnlyFieldState(it) } ?: field
     var invalid by rememberSaveable { mutableStateOf(false) }
     val locked = !enabled || mark != null

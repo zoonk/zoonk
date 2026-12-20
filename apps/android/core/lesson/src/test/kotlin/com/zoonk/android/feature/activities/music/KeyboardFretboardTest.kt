@@ -1,7 +1,9 @@
 package com.zoonk.android.feature.activities.music
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Expected values come from running main's `keyboard-fretboard-notes.ts`. */
@@ -13,6 +15,16 @@ class KeyboardFretboardTest {
     fun targetsReadAsPitchClasses() {
         assertEquals(listOf(0, 3, 7), cMinor.pitches)
         assertEquals(listOf(7, 11, 2), NoteTarget.Notes(listOf("G", "B", "D4")).pitches)
+    }
+
+    @Test
+    fun onlyOneNoteMovesByAHalfStepIncludingAcrossTheOctave() {
+        assertTrue(KeyboardFretboard.changesOneHalfStep(cMajor.pitches, cMinor.pitches))
+        assertTrue(KeyboardFretboard.changesOneHalfStep(listOf(4, 7, 11), cMajor.pitches))
+        assertFalse(KeyboardFretboard.changesOneHalfStep(cMajor.pitches, listOf(0, 2, 7)))
+        assertFalse(KeyboardFretboard.changesOneHalfStep(cMajor.pitches, listOf(0, 3, 6)))
+        assertFalse(KeyboardFretboard.changesOneHalfStep(cMajor.pitches, listOf(0, 4, 7, 11)))
+        assertFalse(KeyboardFretboard.changesOneHalfStep(emptyList(), cMinor.pitches))
     }
 
     @Test

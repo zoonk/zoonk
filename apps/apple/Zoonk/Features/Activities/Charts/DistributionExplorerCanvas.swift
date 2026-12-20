@@ -337,19 +337,15 @@ struct DistributionExplorerCanvas: View {
           localized:
             "\(ActivityNumberFormat.format(value, unit: fields.unit)). \(percentText(between)) between the handles.",
           table: "ActivitiesCharts"),
-        isEnabled: !isChecked
+        isEnabled: !isChecked,
+        drag: { point in
+          if let raw: Double = proxy.value(atX: point.x - plot.minX) {
+            move(key, to: raw, range: range)
+          }
+        }
       ) { steps in
         move(key, to: value + Double(steps) * step, range: range)
       }
-      .gesture(
-        DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-          .onChanged { drag in
-            if let raw: Double = proxy.value(atX: drag.location.x - plot.minX) {
-              move(key, to: raw, range: range)
-            }
-          },
-        isEnabled: !isChecked
-      )
       .position(x: x, y: plot.maxY - (crowded ? 44 : 0))
   }
 

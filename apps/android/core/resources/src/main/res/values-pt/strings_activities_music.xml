@@ -25,6 +25,7 @@
   "activities_music_frets": "56ca5cafc53beaa1508972f19498651c8bb3ce8770d28d32a13780080659a764",
   "activities_music_get_ready": "3aed43296b707290a4ad34e4a1e9f0a4770433f5240c57d000150ce1ed903253",
   "activities_music_guitar_strings": "db28db32fd9d3de1fe2cebbdcf0c0c372e4c97cdc3318ea09f8a2b1ab95054b4",
+  "activities_music_half_step": "17de92146505e460babe7799be52e86b5511b1b85e0e3e87ecfa63215c04a968",
   "activities_music_hear_your_notes": "1fea352bbc3c2d53a0e4cd51d7fada4ad4fdfcbc112fdcb29bb999a47d939b97",
   "activities_music_higher_frets": "553b2b9a5fe9fb59cc8fe715727d4a4a165fc77259832a49f934832eaa6583ff",
   "activities_music_legend_muted": "01624d3dd235bd25341a444204389cf3f55b39db19d032487ad3b5ece2572d83",
@@ -112,6 +113,7 @@
     <string name="activities_music_can_listen_now">Posso ouvir agora</string>
     <string name="activities_music_sound_notes">O som tem estas notas: %1$s</string>
     <string name="activities_music_sound_unavailable">O som não carregou. Você ainda pode ver todas as notas.</string>
+    <string name="activities_music_half_step">Um semitom é a distância até a próxima tecla, incluindo as teclas pretas.</string>
     <string name="activities_music_piano_keys">Teclas do piano</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">Um teclado de piano de %1$s a %2$s. Teclas pressionadas: %3$s.</string>

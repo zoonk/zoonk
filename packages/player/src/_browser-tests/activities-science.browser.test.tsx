@@ -9,6 +9,7 @@ import {
   openActivity,
   openExplain,
   press,
+  readTheQuestion,
   valueInput,
 } from "../_test-utils/activity-player";
 import { moveWithKeyboard } from "../_test-utils/keyboard";
@@ -122,13 +123,26 @@ describe("science activities", () => {
     openActivity({ template: "combinationGrid" });
     await fillSquare(["Pp", "Pp", "pp", "pp"]);
 
-    await expect.element(page.getByText("Purple: 2 of 4 · White: 2 of 4")).toBeVisible();
+    await expect.element(page.getByText("Purple: 2 of 4 · White: 2 of 4")).toBeInTheDocument();
 
+    await readTheQuestion();
     await page.getByRole("radio", { name: /1 in 2/u }).click();
     await checkActivity();
     await expectVerdict("Correct!");
 
-    await expect.element(page.getByText("Squares showing White: 2 of 4")).toBeVisible();
+    await expect.element(page.getByText("Squares showing White: 2 of 4")).toBeInTheDocument();
+  });
+
+  it("Punnett grid: two quick clicks on one value fill two squares", async () => {
+    openActivity({ template: "combinationGrid" });
+    await fillSquare(["Pp"]);
+    await cellOption("pp").dblClick();
+
+    await expect
+      .element(page.getByRole("button", { name: /^Square 3,.*: empty$/u }))
+      .not.toBeInTheDocument();
+
+    await expect.element(page.getByRole("button", { name: /^Square 4,.*: empty$/u })).toBeVisible();
   });
 
   it("Punnett grid: number keys fill a square picked to change, not the share question", async () => {
@@ -179,7 +193,7 @@ describe("science activities", () => {
     await checkActivity();
     await expectVerdict("Correct!");
 
-    await expect.element(page.getByText("Squares showing 7: 6 of 36")).toBeVisible();
+    await expect.element(page.getByText("Squares showing 7: 6 of 36")).toBeInTheDocument();
   });
 });
 

@@ -700,11 +700,6 @@ msgid "Pick a cause, then pick what it led to."
 msgstr "Wybierz przyczynę, a potem jej skutek."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "m4T6j3"
-msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr "{count} z {total, plural, one {# związku} other {# związków}}"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
 msgid "Causes and effects"
 msgstr "Przyczyny i skutki"
@@ -714,12 +709,6 @@ msgctxt "WHQHly"
 msgid "Causes and effects in time order: {nodes}."
 msgstr "Przyczyny i skutki w kolejności chronologicznej: {nodes}."
 
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "skutek:"
-
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
@@ -728,7 +717,6 @@ msgid "Not a link in this story"
 msgstr "W tej historii nie ma takiego związku"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "hqD1Uy"
 msgid "Missed link"
 msgstr "Brakujący związek"
@@ -748,6 +736,11 @@ msgstr "Twoje związki przyczynowo-skutkowe"
 msgctxt "RWwSzE"
 msgid "Remove the link from {cause} to {effect}"
 msgstr "Usuń związek między przyczyną „{cause}” a skutkiem „{effect}”"
+
+#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
+msgctxt "ytruWX"
+msgid "led to"
+msgstr "skutek:"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -1038,22 +1031,22 @@ msgid "Square {number}, {row} and {column}:"
 msgstr "Pole {number}, {row} i {column}:"
 
 #. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "gws3gs"
 msgid "Squares showing {what}: {count} of {total}"
 msgstr "Pola z wynikiem {what}: {count} z {total}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
 msgstr "Poprawnie wypełniono {count} z {total, plural, =0 {# pól} one {# pola} other {# pól}}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
 msgstr "Wypełniono {count} z {total, plural, =0 {# pól} one {# pola} other {# pól}}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}: {dominantCount} z {total} · {recessive}: {recessiveCount} z {total}"

@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.pointer.pointerInput
@@ -20,7 +21,9 @@ import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
+import com.zoonk.android.feature.activities.CanvasQuestion
 import com.zoonk.android.feature.activities.LocalActivityNote
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.LocalPracticeWork
 import com.zoonk.android.feature.activities.PracticeHints
@@ -56,6 +59,7 @@ import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
+import com.zoonk.android.feature.activities.reasoning.fillsGridFirst
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
 import com.zoonk.android.feature.activities.reasoning.markTextRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
@@ -92,9 +96,12 @@ import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.NumericEntry
 import com.zoonk.android.feature.questions.NumericUnit
 import com.zoonk.android.feature.questions.spokenItemLine
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.DataNote
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
@@ -208,6 +215,7 @@ internal fun ActivityView(
             )
         }
     }
+    val fillsFirst = renderer == combinationGridRenderer && remember(content.content) { fillsGridFirst(content.content) }
     val props =
         ActivityProps(
             content.content,
@@ -289,7 +297,9 @@ internal fun ActivityView(
             } else if (!preview && !canvasOnScreen) {
                 canvas()
             }
-            if (!preview) check()
+            if (!preview) {
+                if (fillsFirst) QuestionAfterCanvas(check) else check()
+            }
             if (!preview && practice != null) {
                 if (result == null) {
                     if (help != null && !help.personal) PracticeHints(state, actions, help.hint)
@@ -324,6 +334,18 @@ internal fun ActivityView(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun QuestionAfterCanvas(question: @Composable () -> Unit) {
+    val stage = LocalCanvasQuestion.current?.value ?: CanvasQuestion.Ready
+    val picking = stage != CanvasQuestion.Ready
+    val guard = rememberPressGuard(picking, arrives = true)
+    if (stage != CanvasQuestion.Waiting) {
+        CompositionLocalProvider(LocalOptionKeys provides (!picking && LocalOptionKeys.current)) {
+            Box(Modifier.pressGuard(guard.takeUnless { picking })) { question() }
         }
     }
 }
@@ -406,7 +428,10 @@ private fun NumericCheckField(
                 },
             mark = isCorrect?.let { if (it) AnswerMark.Correct else AnswerMark.Wrong },
             enabled = !locked,
-            onAnswer = { onAnswerChange((it as? Answer.Numeric)?.let { typed -> numericAnswer(typed.value, answer) }) },
+            onAnswer = {
+                val typed = (it as? Answer.Numeric)?.value
+                if (typed != value) onAnswerChange(typed?.let { number -> numericAnswer(number, answer) })
+            },
             // An edit's observer runs a dispatch later, so the answer goes to the player again as Done is pressed.
             onSubmit = {
                 (it as? Answer.Numeric)?.let { typed -> onAnswerChange(numericAnswer(typed.value, answer)) }

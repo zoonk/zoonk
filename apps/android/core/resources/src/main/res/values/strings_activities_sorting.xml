@@ -47,11 +47,6 @@
     <string name="activities_sorting_cards_to_match">Cards to match</string>
 
     <string name="activities_sorting_pick_cause">Pick a cause, then pick what it led to.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d of %2$d link</item>
-        <item quantity="other">%1$d of %2$d links</item>
-    </plurals>
     <string name="activities_sorting_cause">Cause</string>
     <string name="activities_sorting_not_straight">%1$s didn’t lead straight to %2$s here. Try another link.</string>
     <string name="activities_sorting_removed">Removed: %1$s led to %2$s.</string>

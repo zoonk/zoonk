@@ -15,16 +15,15 @@ const MARKER_TIP_EDGE = MARKER_BOX - 1 + ARC_STROKE / 2;
 
 const HEAD_REACH = ((MARKER_TIP_EDGE - MARKER_REF_X) * MARKER_SIZE) / MARKER_BOX;
 
-type ArcState = LinkResult["state"] | "pending" | "made";
+/** A checked chain draws the story's links only: a wrong link keeps its mark in its row. */
+type ArcState = Exclude<LinkResult["state"], "incorrect"> | "made";
 
-const ARC_STATES: readonly ArcState[] = ["correct", "incorrect", "made", "missed", "pending"];
+const ARC_STATES: readonly ArcState[] = ["correct", "made", "missed"];
 
 const ARC_CLASS: Record<ArcState, string> = {
   correct: "text-success-text",
-  incorrect: "text-destructive-text",
   made: "text-foreground",
   missed: "text-success-text/70",
-  pending: "text-viz-highlight/70",
 };
 
 export function CauseEffectArcs({
@@ -42,7 +41,7 @@ export function CauseEffectArcs({
   return (
     <svg
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 left-0 h-full overflow-visible"
+      className="pointer-events-none absolute inset-y-0 inset-s-0 h-full overflow-visible rtl:-scale-x-100"
       width={ARC_GUTTER}
     >
       <defs>
@@ -79,9 +78,6 @@ export function CauseEffectArcs({
 
         const span = Math.abs(order.indexOf(link.to) - order.indexOf(link.from));
 
-        const isDashed =
-          link.state === "incorrect" || link.state === "missed" || link.state === "pending";
-
         return (
           <path
             className={cn("fill-none stroke-current", ARC_CLASS[link.state])}
@@ -94,7 +90,7 @@ export function CauseEffectArcs({
             })}
             key={`${link.from}-${link.to}-${link.state}`}
             markerEnd={heads[index] ? `url(#${markerId}-${link.state})` : undefined}
-            strokeDasharray={isDashed ? "5 5" : undefined}
+            strokeDasharray={link.state === "missed" ? "5 5" : undefined}
             strokeLinecap="round"
             strokeWidth={ARC_STROKE}
           />

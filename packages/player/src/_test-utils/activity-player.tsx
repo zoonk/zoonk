@@ -12,6 +12,15 @@ import { buildAdapters, renderLessonPlayer, runAnswer, startedRun } from "./rend
 
 type ActivityTemplate = keyof typeof activityContentFixtures;
 
+/** Longer than the press guard's window: no learner reads the step's question faster. */
+const READING_MS = 500;
+
+export function readTheQuestion() {
+  return new Promise((resolve) => {
+    setTimeout(resolve, READING_MS);
+  });
+}
+
 export function openActivity({
   content,
   image,

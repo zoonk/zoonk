@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "28d1d737c794e2c85e56483ff0ad8529b8bc3f32eb2bc12dc5955ebd8b060e34",
   "activities_sorting_led_to": "c457a872bba5ff3068fed915dcdbb1d8786571e38e9b01625e61a6cc794d1226",
   "activities_sorting_linked": "658a49260514b3426631757e5b21d77b538eb8954df306b950b80934977b64e8",
-  "activities_sorting_links_count": "ac5a9f89fb20e6e950d0e899e256ea18f0645806e8c12a770f4e9000f116fb44",
   "activities_sorting_missed_link": "5a8db6c0364d630b3a0d71ae2cf467549be07b48e990c60663f65c8b2b776369",
   "activities_sorting_more_count": "94dcf367f7c1104dab559046cccecd4508b01183a3bcaba04e84c12a64602ee0",
   "activities_sorting_move_to": "8bd21cbec94f9e97872604641b66734b54d693b48aa6e5486ab5897cc2a9391c",
@@ -105,11 +104,6 @@
     <string name="activities_sorting_step_you_had_it_at">Schritt %1$d, den du an Stelle %2$d hattest:</string>
     <string name="activities_sorting_cards_to_match">Karten zum Zuordnen</string>
     <string name="activities_sorting_pick_cause">Wähl eine Ursache und dann, wozu sie geführt hat.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d von %2$d Verbindung</item>
-        <item quantity="other">%1$d von %2$d Verbindungen</item>
-    </plurals>
     <string name="activities_sorting_cause">Ursache</string>
     <string name="activities_sorting_not_straight">Hier gab es keine direkte Verbindung von „%1$s“ zu „%2$s“. Versuch eine andere Verbindung.</string>
     <string name="activities_sorting_removed">Entfernt: %1$s führte zu %2$s.</string>

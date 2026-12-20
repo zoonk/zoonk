@@ -15,11 +15,12 @@ struct ChartsCanvas<Content: View>: View {
 struct ChartsReadout: View {
   let text: String
   var style: Color = .primary
+  var type: TypeStyle = .readout.weight(.medium)
 
   var body: some View {
     // Main's `ActivityReadout`: medium, where a page's readouts are semibold.
     Text(verbatim: text)
-      .typeStyle(.readout.weight(.medium))
+      .typeStyle(type)
       .foregroundStyle(style)
       .contentTransition(.numericText())
   }
@@ -38,6 +39,7 @@ struct ChartsSum: View {
   var totalStyle: Color = .primary
   /// The question asks for the total, so it's a "?" until the check.
   let hidesTotal: Bool
+  var type: TypeStyle = .readout.weight(.medium)
 
   @ScaledMetric(relativeTo: .title2) private var space = 6.0
 
@@ -46,15 +48,15 @@ struct ChartsSum: View {
       ForEach(parts.indices, id: \.self) { index in
         HStack(alignment: .firstTextBaseline, spacing: space) {
           if index > 0 {
-            ChartsReadout(text: "+")
+            ChartsReadout(text: "+", type: type)
           }
-          ChartsReadout(text: parts[index].text, style: parts[index].style)
+          ChartsReadout(text: parts[index].text, style: parts[index].style, type: type)
         }
       }
 
       HStack(alignment: .firstTextBaseline, spacing: space) {
-        ChartsReadout(text: "=")
-        ChartsAskedTotal(total: total, style: totalStyle, hides: hidesTotal)
+        ChartsReadout(text: "=", type: type)
+        ChartsAskedTotal(total: total, style: totalStyle, hides: hidesTotal, type: type)
       }
     }
   }
@@ -66,12 +68,13 @@ struct ChartsAskedTotal: View {
   let total: String
   var style: Color = .primary
   let hides: Bool
+  var type: TypeStyle = .readout.weight(.medium)
 
   var body: some View {
     ZStack(alignment: .leading) {
-      ChartsReadout(text: total, style: style)
+      ChartsReadout(text: total, style: style, type: type)
         .opacity(hides ? 0 : 1)
-      ChartsReadout(text: "?", style: style)
+      ChartsReadout(text: "?", style: style, type: type)
         .opacity(hides ? 1 : 0)
     }
   }
@@ -138,9 +141,11 @@ extension View {
     label: Text,
     value: String,
     isEnabled: Bool = true,
+    drag: ((CGPoint) -> Void)? = nil,
     move: @escaping (_ steps: Int) -> Void
   ) -> some View {
-    modifier(ChartsAdjustable(label: label, value: value, isEnabled: isEnabled, move: move))
+    modifier(
+      ChartsAdjustable(label: label, value: value, isEnabled: isEnabled, drag: drag, move: move))
   }
 }
 
@@ -148,6 +153,7 @@ private struct ChartsAdjustable: ViewModifier {
   let label: Text
   let value: String
   let isEnabled: Bool
+  let drag: ((CGPoint) -> Void)?
   let move: (Int) -> Void
 
   @FocusState private var isFocused: Bool
@@ -167,11 +173,17 @@ private struct ChartsAdjustable: ViewModifier {
       }
       .focusable(isEnabled, interactions: .edit)
       .focused($isFocused)
-      // Touching or clicking a handle gives it the keyboard, as clicking a slider does on the web.
+      .gesture(
+        DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
+          .onChanged { value in
+            if !isFocused { isFocused = true }
+            drag?(value.location)
+          }, isEnabled: isEnabled && drag != nil
+      )
       .simultaneousGesture(
         DragGesture(minimumDistance: 0).onChanged { _ in
           if !isFocused { isFocused = true }
-        }, isEnabled: isEnabled
+        }, isEnabled: isEnabled && drag == nil
       )
       .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .pageUp, .pageDown]) {
         press in

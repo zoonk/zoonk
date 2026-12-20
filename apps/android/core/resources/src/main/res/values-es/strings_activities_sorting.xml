@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "b7eb41131e6ce010e75fb04c207199a6d5d10eacfa0e1a5952290d76330a13aa",
   "activities_sorting_led_to": "5fb8ded2d7cd5f915d13450d8b451e0e76cd07e69989ade65bced1a1feaab2be",
   "activities_sorting_linked": "d31b700e3e09e1eecf6b3a6669b415f9a2f2f93d4c60e4a76afc22e493020f74",
-  "activities_sorting_links_count": "8dcdb59e730052cfede1cb3e90a01dbab0d87af3f32f4129aa3d42263ea6e88d",
   "activities_sorting_missed_link": "f4ea5abd4e95bef7f3a767cdb8ed536658d8934d459eb8d53f85bb884dacaccc",
   "activities_sorting_more_count": "5ede1bf2d5e3435a5f16bd85b1cfcb0321c7ec95fbc73b5a69f47f755e7e99a8",
   "activities_sorting_move_to": "8c3239f7f100cb9a5d18c909e38fdaa5fd01d2361a89b9a5e1ae8b21b11d6c69",
@@ -107,12 +106,6 @@
     <string name="activities_sorting_step_you_had_it_at">Paso %1$d, lo tenías en %2$d:</string>
     <string name="activities_sorting_cards_to_match">Tarjetas para emparejar</string>
     <string name="activities_sorting_pick_cause">Elige una causa y luego su consecuencia.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d de %2$d relación</item>
-        <item quantity="many">%1$d de %2$d relaciones</item>
-        <item quantity="other">%1$d de %2$d relaciones</item>
-    </plurals>
     <string name="activities_sorting_cause">Causa</string>
     <string name="activities_sorting_not_straight">Aquí no hay una relación directa de %1$s a %2$s. Prueba con otra relación.</string>
     <string name="activities_sorting_removed">Relación eliminada: %1$s, causa de %2$s.</string>

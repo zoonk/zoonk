@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -154,7 +156,7 @@ private fun AreaGrid(
             .copy(fontWeight = FontWeight.SemiBold)
     val ink = MaterialTheme.colorScheme.onSurface
     val accent = MaterialTheme.zoonk.vizAccent
-    val tones = listOf(accent.copy(alpha = SOFT), accent.copy(alpha = MEDIUM), accent.copy(alpha = STRONG))
+    val tones = listOf(MaterialTheme.zoonk.vizAccentSoft, accent.copy(alpha = MEDIUM), accent.copy(alpha = STRONG))
     val widths = cutsToParts(width.cuts, width.total)
     val heights = cutsToParts(height.cuts, height.total)
     val edgeHeight = measurer.measure("0", edgeStyle).size.height
@@ -333,6 +335,7 @@ private fun CutHandle(
     onCut: (List<Double>) -> Unit,
 ) {
     val across = orientation == PlaceOrientation.Horizontal
+    val ink = MaterialTheme.colorScheme.onSurfaceVariant
     ActivityPlaceHandle(
         center = center,
         scale = scale,
@@ -351,10 +354,19 @@ private fun CutHandle(
                         if (across) PILL_SHORT else PILL_LONG,
                         if (across) PILL_LONG else PILL_SHORT,
                     ).alpha(if (disabled) 0f else 1f),
-            shape = RoundedCornerShape(PILL_SHORT / 2),
+            shape = RoundedCornerShape(4.dp),
             color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant),
-        ) {}
+            border = BorderStroke(1.dp, ink),
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val half = 4.dp.toPx()
+                for (shift in listOf(-2.dp.toPx(), 2.dp.toPx())) {
+                    val from = if (across) Offset(shift, -half) else Offset(-half, shift)
+                    val to = if (across) Offset(shift, half) else Offset(half, shift)
+                    drawLine(ink, this.center + from, this.center + to, 1.5.dp.toPx(), StrokeCap.Round)
+                }
+            }
+        }
     }
 }
 
@@ -372,8 +384,8 @@ private const val SOFT = 0.18f
 private const val MEDIUM = 0.25f
 private const val STRONG = 0.4f
 private val EDGE_GAP = 10.dp
-private val PILL_LONG = 26.dp
-private val PILL_SHORT = 12.dp
+private val PILL_LONG = 32.dp
+private val PILL_SHORT = 16.dp
 private val GRID_BOTTOM = 4.dp
 private val GRID_SIDE = 44.dp
 private val MIN_GRID = 140.dp

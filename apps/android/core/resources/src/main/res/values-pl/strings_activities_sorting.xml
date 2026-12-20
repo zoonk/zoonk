@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "1a4f5582e20b50aac78eaf2714ddd4fb791042ade9c3887d7741c091977ed067",
   "activities_sorting_led_to": "c8ba54c29200190e33db066651ea76dbc7a1ceaf40343a1c3ef737da6657bf8b",
   "activities_sorting_linked": "b44e091c869e9fc8953b2049c34de03ee267d1674b0c44a8fb92cbe1716702a9",
-  "activities_sorting_links_count": "d9b85ef8503cc2f3a9bd594838f13a72ac01f3cda95cb6b8e2c8cc7111c5a5ab",
   "activities_sorting_missed_link": "98bcb89ad8c613df3973ff8c440b0afd0ec010baaa381ac367b99e795eba89f3",
   "activities_sorting_more_count": "950b2be5274702b1a8def01c6be69df9edeff2a0eac52092ba6cca919af88a29",
   "activities_sorting_move_to": "0abd2ec1d8afe250e5820bd0ce78bfc67ded593be9c78659ed577da1d5422511",
@@ -109,13 +108,6 @@
     <string name="activities_sorting_step_you_had_it_at">Krok %1$d, był na miejscu %2$d:</string>
     <string name="activities_sorting_cards_to_match">Karty do dopasowania</string>
     <string name="activities_sorting_pick_cause">Wybierz przyczynę, a potem jej skutek.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d z %2$d związku</item>
-        <item quantity="few">%1$d z %2$d związków</item>
-        <item quantity="many">%1$d z %2$d związków</item>
-        <item quantity="other">%1$d z %2$d związków</item>
-    </plurals>
     <string name="activities_sorting_cause">Przyczyna</string>
     <string name="activities_sorting_not_straight">Przyczyna „%1$s” nie prowadzi tu bezpośrednio do skutku: %2$s. Spróbuj innego związku.</string>
     <string name="activities_sorting_removed">Usunięto związek. Przyczyna: %1$s. Skutek: %2$s.</string>

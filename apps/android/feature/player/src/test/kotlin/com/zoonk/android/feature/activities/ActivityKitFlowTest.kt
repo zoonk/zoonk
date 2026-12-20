@@ -1,11 +1,13 @@
 package com.zoonk.android.feature.activities
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.R
@@ -22,6 +25,7 @@ import com.zoonk.android.feature.player.runAnswerJson
 import com.zoonk.android.ui.testing.appLocale
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.testing.hasAppText
+import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepAnswer.LessonStepAnswerActivityValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerNumericValue
 import kotlinx.serialization.json.buildJsonObject
@@ -149,6 +153,25 @@ class ActivityKitFlowTest {
 
         rule.onNodeWithText(decimalAnswer).assertExists()
         rule.onNode(hasAppText(R.string.questions_right_answer, "252")).assertExists()
+    }
+
+    @Test
+    fun movingTheLineAfterTypingShowsTheNumberSentForGrading() {
+        harness.play(listOf(ActivityFixtures.step("lineCrossing.breakEven")))
+        val cost = rule.onNodeWithContentDescription(appString(R.string.activities_geometry_line_move, "Cost"))
+        val field = rule.onNode(hasSetTextAction())
+        field.performTextReplacement("250")
+        cost.performSemanticsAction(SemanticsActions.SetProgress) { check(it(875f)) }
+
+        val decimal = DecimalFormatSymbols.getInstance(appLocale()).decimalSeparator
+        rule.onNode(hasSetTextAction() and hasText("287${decimal}5")).assertExists()
+        harness.tap(appString(R.string.player_action_check))
+        rule.waitUntil { harness.api.checks.isNotEmpty() }
+        val submitted =
+            harness.api.checks
+                .single()
+                .second.answer as LessonStepAnswer.LessonStepAnswerActivityValue
+        assertEquals(numericAnswer(287.5), submitted.value.answer)
     }
 
     private companion object {

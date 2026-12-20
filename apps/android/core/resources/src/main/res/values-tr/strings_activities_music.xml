@@ -25,6 +25,7 @@
   "activities_music_frets": "10141cfd5790919122822cab5d50a11aaed505da7b8c1c434de8017648b34b60",
   "activities_music_get_ready": "059742dd37ece293aafbec98576f1a78d12b20f812f4960c826b8d03b0912dcb",
   "activities_music_guitar_strings": "5b002e3fc8de61a75a954563bb84635f7ada4d85cba3b183733472e6d0c499dc",
+  "activities_music_half_step": "21941415a52ed537083a23359dd6612251844cd87aff37e3331fc16e723fdef8",
   "activities_music_hear_your_notes": "8e6519517f4fcb988cf2b45c912f25e40fde9cf89642517dac76ca62a1519330",
   "activities_music_higher_frets": "36af27b488d6b6a4126a2acea7e3ad2ec869f490ee6cc432f86fc6fdc2b5a777",
   "activities_music_legend_muted": "1ede58a80538ff21b712c67159ed993a6f40295e1ba41f4d11bdccd60780eb9e",
@@ -111,6 +112,7 @@
     <string name="activities_music_can_listen_now">Artık dinleyebilirim</string>
     <string name="activities_music_sound_notes">Çalınan notalar: %1$s</string>
     <string name="activities_music_sound_unavailable">Ses yüklenemedi. Yine de tüm notaları görebilirsin.</string>
+    <string name="activities_music_half_step">Yarım ses, siyah tuşlar da sayıldığında bir sonraki tuşa olan uzaklıktır.</string>
     <string name="activities_music_piano_keys">Piyano tuşları</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">%1$s ile %2$s aralığında bir piyano klavyesi. Basılan tuşlar: %3$s.</string>

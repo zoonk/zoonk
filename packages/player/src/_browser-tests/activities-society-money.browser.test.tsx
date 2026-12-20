@@ -236,7 +236,9 @@ describe("money and society activities with a keyboard only", () => {
     await focusOn(dust);
     await press("Enter");
 
-    await expect.element(page.getByText("2 of 2 links")).toBeVisible();
+    await expect
+      .poll(() => page.getByRole("list", { name: "Your links" }).getByRole("listitem").elements())
+      .toHaveLength(2);
 
     await focusOn(page.getByRole("button", { name: "Check" }));
     await press("Enter");
@@ -338,7 +340,9 @@ describe("money and society activities reopened from their saved answer", () => 
     await expectVerdict("Correct!");
     await reopenSaved();
 
-    await expect.element(page.getByText("2 of 2 links")).toBeVisible();
+    await expect
+      .poll(() => page.getByRole("list", { name: "Your links" }).getByRole("listitem").elements())
+      .toHaveLength(2);
   });
 
   it("unit circle: the wheel comes back at the angle it was checked at", async () => {

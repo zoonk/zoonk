@@ -25,6 +25,7 @@
   "activities_music_frets": "9fad439eec2e9fea7698b38c3ed218829cf7d46fcca8a73f91eef424d2aa91a1",
   "activities_music_get_ready": "686cf2caceda5c875709a0cb2a98613f09cb84295330cb2fe06482ba2759bf16",
   "activities_music_guitar_strings": "d77cec8c76524edb4fa09cf8e2c61c384f978d2bcffe6252e05043a3bf78e4b7",
+  "activities_music_half_step": "69899b30b328ac0a30388e6faec659042ccb6f5d933ac713daae3d87c2b4ebe5",
   "activities_music_hear_your_notes": "6ab03786453d3e0260988f4b89a545b30b0f77cd4a2c2b8cf4925899c708bb0c",
   "activities_music_higher_frets": "5e15017098e502dead78b3fa62375ad9b655191140092209cfa1caf40e0af1f2",
   "activities_music_legend_muted": "43ac968f853ffd394a8de20bb464ec7db91830a5e442006e020500ffb16fbf90",
@@ -113,6 +114,7 @@
     <string name="activities_music_can_listen_now">Mogę teraz słuchać</string>
     <string name="activities_music_sound_notes">Odtwarzane dźwięki: %1$s</string>
     <string name="activities_music_sound_unavailable">Nie udało się wczytać dźwięku. Wszystkie nuty są nadal widoczne.</string>
+    <string name="activities_music_half_step">Półton to odległość do następnego klawisza, licząc też czarne.</string>
     <string name="activities_music_piano_keys">Klawisze pianina</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">Klawiatura pianina od %1$s do %2$s. Naciśnięte klawisze: %3$s.</string>

@@ -9,7 +9,6 @@ import {
   ACTIVITY_CARD_CLASS,
   ACTIVITY_PRESS_CLASS,
   ActivityCanvas,
-  ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { usePracticeState } from "../_utils/use-practice-state";
@@ -205,23 +204,16 @@ export function CauseEffectChainActivity({
           {notice || t("Pick a cause, then pick what it led to.")}
         </p>
       )}
-      {!isLessonChain && check.kind === "interaction" && (
-        <ActivityCanvasLabel className="self-end tabular-nums">
-          {t("{count} of {total, plural, one {# link} other {# links}}", {
-            count: format(links.length),
-            total: fields.links.length,
-          })}
-        </ActivityCanvasLabel>
-      )}
+      <div className="relative" style={{ paddingInlineStart: ARC_GUTTER }}>
+        <CauseEffectArcs
+          centers={centers}
+          links={arcs.flatMap(({ state, ...link }) =>
+            state === "incorrect" ? [] : [{ ...link, state }],
+          )}
+          order={order}
+        />
 
-      <div className="relative" style={{ paddingLeft: ARC_GUTTER }}>
-        <CauseEffectArcs centers={centers} links={arcs} order={order} />
-
-        <ol
-          aria-label={t("Causes and effects")}
-          className="grid auto-rows-fr gap-2"
-          ref={containerRef}
-        >
+        <ol aria-label={t("Causes and effects")} className="grid gap-2" ref={containerRef}>
           {nodes.map((node) => (
             <NodeCard
               cardRef={register(node.id)}
@@ -245,12 +237,14 @@ export function CauseEffectChainActivity({
       </div>
 
       {/* The chain's rows share the cards' edge; the arrows keep the room before it. */}
-      <div className="flex flex-col gap-3 empty:hidden" style={{ paddingLeft: ARC_GUTTER }}>
+      <div className="flex flex-col gap-3 empty:hidden" style={{ paddingInlineStart: ARC_GUTTER }}>
         <CauseEffectLinkList
           explanations={fields.links}
           isLessonChain={isLessonChain}
           labelOf={labelOf}
-          links={arcs.filter((link) => link.state !== "missed")}
+          links={arcs.flatMap(({ state, ...link }) =>
+            state === "missed" ? [] : [{ ...link, state }],
+          )}
           onRemove={(link) => linkTo(link.to, link.from)}
           remove={removeRoom}
           showWhy={results === null && (isGuided || isLocked)}

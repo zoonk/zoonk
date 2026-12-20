@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "6083737a92d82f05b18cce08773656bdac2c47ad2aec72115b91e173e8aeafa3",
   "activities_sorting_led_to": "ffb0523fb63dc03ec6b750b52ab7641832f59d43ed3bbc095980fc5b1d142568",
   "activities_sorting_linked": "f6a13120ebbbb55f8a83ef74cbfbaa3f2eb293c931c76675dcb3813b7f5d542a",
-  "activities_sorting_links_count": "ab27d2e8612e4f2b601e10e443ae5525fb32f4d6e44a581f3f4d5e5e2f6d3acc",
   "activities_sorting_missed_link": "5966dd79e4cb93263808aeb77b5d047abb8bc926da4e6d3f48326b737b1de3d6",
   "activities_sorting_more_count": "fa678324a1a5ae31b29690a1092476d2d13a5bea0ab26bd2bf1c90f63c92d198",
   "activities_sorting_move_to": "fc3f63a947add199cef818d2a8ab96851ef53ee6ab8f725331c5b364413ce6ab",
@@ -107,12 +106,6 @@
     <string name="activities_sorting_step_you_had_it_at">Passaggio %1$d, lo avevi messo in posizione %2$d:</string>
     <string name="activities_sorting_cards_to_match">Carte da abbinare</string>
     <string name="activities_sorting_pick_cause">Scegli una causa, poi scegli il suo effetto.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d nesso su %2$d</item>
-        <item quantity="many">%1$d nessi su %2$d</item>
-        <item quantity="other">%1$d nessi su %2$d</item>
-    </plurals>
     <string name="activities_sorting_cause">Causa</string>
     <string name="activities_sorting_not_straight">In questa storia non c’è un nesso diretto da %1$s a %2$s. Prova un altro nesso.</string>
     <string name="activities_sorting_removed">Nesso rimosso: da %1$s a %2$s.</string>

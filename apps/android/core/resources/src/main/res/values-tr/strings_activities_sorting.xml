@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "2ae15d228982d7b268d3d8536fbba747f6faf1b36236505a06ac7cf453e626e4",
   "activities_sorting_led_to": "aa196169303041db547ec25114e31a1b878e0945e996686eb2d21816d92efc2e",
   "activities_sorting_linked": "99d19c77c5322db8b220e7a1656c0b3057b4b95bea6c87eefe6000f2f985d7eb",
-  "activities_sorting_links_count": "4072fb0849d794739add44e253a0a120bb457c3fbdd1fad6b8f02939e30d190e",
   "activities_sorting_missed_link": "6260f01011fb1bcac47412d3942d24fb2a8e0f1caf9b915addf8c125fd06ac4f",
   "activities_sorting_more_count": "ab03ad8d2edd5f87bec1df7a33fc23411c12ed70cd7e5e47195946a5f785c810",
   "activities_sorting_move_to": "d44369de16dcf47076d0a5ef1aaf405a08496c4b13f44b5e0ecdfd75f57fc4af",
@@ -105,11 +104,6 @@
     <string name="activities_sorting_step_you_had_it_at">%1$d. adım, %2$d. sıraya koymuştun:</string>
     <string name="activities_sorting_cards_to_match">Eşleştirilecek kartlar</string>
     <string name="activities_sorting_pick_cause">Bir neden seç, ardından yol açtığı sonucu seç.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d ilişki kuruldu (toplam %2$d)</item>
-        <item quantity="other">%1$d ilişki kuruldu (toplam %2$d)</item>
-    </plurals>
     <string name="activities_sorting_cause">Neden</string>
     <string name="activities_sorting_not_straight">%1$s burada doğrudan %2$s sonucuna yol açmadı. Başka bir ilişki dene.</string>
     <string name="activities_sorting_removed">İlişki kaldırıldı: %1$s, %2$s sonucuna yol açtı.</string>
