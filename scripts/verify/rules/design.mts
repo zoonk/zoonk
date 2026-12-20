@@ -27,7 +27,7 @@ export const DESIGN_RULES: Rule[] = [
   },
   {
     files: SCREEN,
-    line: /(?<![\w-])(?:border(?:-[bestxy])?|divide-[xy])(?=[\s"'`]|$)|<(?:Separator|hr)\b|\b(?:Horizontal|Vertical)?Divider\(|\.(?:border|strokeBorder)\(|\bBorderStroke\(/u,
+    line: /(?<![\w-])(?:border(?:-[bestxylr])?|divide-[xy])(?:-(?:2|4|8))?(?=[\s"'`]|$)|<(?:Separator|hr)\b|\b(?:Horizontal|Vertical)?Divider\(|\.(?:border|strokeBorder)\(|\bBorderStroke\(/u,
     name: "A line on a screen",
     question:
       "What two things does each line separate, and would space alone separate them? A line stays only between a list's rows (none over the first or under the last), between two regions with different jobs, on a bar's edge over scrolling content, as a control's own outline, or around one self-contained panel (zoonk-design's \"Space separates\").",
