@@ -107,16 +107,19 @@ function savedPlaces<Item extends ChapterLesson>({
 
 /**
  * A kept stage is where the learner is, so it waits for nothing. A lesson in it they haven't reached
- * that now builds on a topic the kept stages don't teach before it leaves for its own place.
+ * leaves for its own place when it now builds on a topic the kept stages don't teach before it, or
+ * when it sits ahead of the goal's lesson 1, which leads.
  */
 function keepReached<Item extends ChapterLesson>({
   items,
+  opening,
   places,
   prerequisites,
   saved,
   studiedSkillIds,
 }: {
   items: Slice<Item>[];
+  opening: ReadonlySet<string>;
   places: Map<string, Place>;
   prerequisites: ReadonlyMap<string, readonly string[]>;
   saved: readonly SavedStop[];
@@ -131,9 +134,14 @@ function keepReached<Item extends ChapterLesson>({
     .filter((item) => at(item).stage !== null)
     .toSorted((a, b) => at(a).section - at(b).section || at(a).position - at(b).position);
 
-  for (const item of staged) {
-    const reached = item.status !== "todo" || started.has(item.key);
-    const ready = needs(item).every((other) => kept.has(other.key) || isWorkFinished(other.status));
+  const lead = staged.findIndex((item) => opening.has(item.key));
+
+  for (const [index, item] of staged.entries()) {
+    const reached = item.status !== "todo" || started.has(item.key) || opening.has(item.key);
+    const ahead = index < lead;
+
+    const ready =
+      !ahead && needs(item).every((other) => kept.has(other.key) || isWorkFinished(other.status));
 
     if (reached || ready) {
       kept.add(item.key);
@@ -196,7 +204,7 @@ export function keepStages<Item extends ChapterLesson>({
   studiedSkillIds?: ReadonlySet<string>;
 }) {
   const places = savedPlaces({ fixed, items, saved });
-  const kept = keepReached({ items, places, prerequisites, saved, studiedSkillIds });
+  const kept = keepReached({ items, opening, places, prerequisites, saved, studiedSkillIds });
   const arranged = arrange(items, places);
   const group = new Map<string, string>();
   const stageOf = (item: Item) => places.get(item.key)?.stage ?? null;

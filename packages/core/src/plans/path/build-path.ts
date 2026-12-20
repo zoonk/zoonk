@@ -189,12 +189,18 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   const isStarted = (item: PathItem) =>
     item.id !== null && Boolean(input.startedItemIds?.has(item.id));
 
-  // Until the learner begins the plan, it opens on the lesson written for them.
-  const begun = saved.some(
-    (item) => item.status === "done" || item.status === "skipped" || isStarted(item),
+  const openingChapter = input.lessons.find(
+    (lesson) => lesson.lessonId === input.startLessonId,
+  )?.chapterId;
+
+  // The plan opens on the lesson written for the learner until they begin something else.
+  const movedOn = saved.some(
+    (item) =>
+      (item.status === "done" || item.status === "skipped" || isStarted(item)) &&
+      !(item.chapterId !== null && item.chapterId === openingChapter),
   );
 
-  const startLessonId = begun ? null : input.startLessonId;
+  const startLessonId = movedOn ? null : input.startLessonId;
   const additions = saved.filter((item) => item.lessonId && included.has(item.lessonId));
   const chosenKeys = new Set(additions.map((item) => item.key));
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);

@@ -99,7 +99,7 @@ describe("the first lesson a goal opens on", () => {
     expect(new Set(items.map((item) => item.key)).size).toBe(items.length);
   });
 
-  it("stays first through a refresh until the learner begins the plan, then the plan order decides", () => {
+  it("leads through a refresh until the learner begins another chapter, then the plan order decides", () => {
     const first = shortExam({
       prerequisites: new Map([["S2", ["S0", "S1"]]]),
       startLessonId: "S2-0",
@@ -109,10 +109,29 @@ describe("the first lesson a goal opens on", () => {
 
     expect(listLessons({ ...first, items })[0]).toBe("S2-0");
 
+    const taking = items.map((item) =>
+      item.lessonId === "S2-0" ? { ...item, status: "done" as const } : item,
+    );
+
+    expect(listLessons({ ...first, items: taking }).slice(0, 2)).toStrictEqual(["S2-0", "S2-1"]);
+
     const begun = items.map((item) =>
       item.lessonId === "S0-0" ? { ...item, status: "done" as const } : item,
     );
 
     expect(listLessons({ ...first, items: begun })[0]).toBe("S0-0");
+  });
+
+  it("moves to the front once the learner starts it where an earlier plan put it", () => {
+    const input = shortExam({
+      prerequisites: new Map([["S2", ["S0", "S1"]]]),
+      startLessonId: "S2-0",
+    });
+
+    const items = saveItems({ ...input, startLessonId: null });
+    const started = items.find((item) => item.lessonId === "S2-0")?.id ?? "";
+
+    expect(items.findIndex((item) => item.lessonId === "S2-0")).toBeGreaterThan(40);
+    expect(listLessons({ ...input, items, startedItemIds: new Set([started]) })[0]).toBe("S2-0");
   });
 });
