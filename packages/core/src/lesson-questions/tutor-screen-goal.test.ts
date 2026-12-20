@@ -11,6 +11,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { afterEach, assert, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../_test-utils/mock-session";
+import { FREE_LESSON_LIMIT } from "../entitlements/limits";
 import {
   setupPlayableLesson,
   stepOfKind,
@@ -505,6 +506,49 @@ describe("the buddy on a screen inside a goal", () => {
       ).resolves.toBe(0);
     },
   );
+
+  it("draws the open lesson when the limit stops only the lesson after it", async () => {
+    const { lesson, steps, user } = await setupPlayableLesson({
+      steps: ["explanation", "explanation"],
+    });
+
+    const goal = await goalWithEmptyPlan(user.id);
+    const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: goal.id } });
+    const next = await playableLessonFixture();
+
+    await Promise.all(
+      [lesson.id, next.lesson.id].map((lessonId, position) =>
+        planItemFixture({ lessonId, planId: plan.id, position }),
+      ),
+    );
+
+    await usageRecordsFixture({ count: FREE_LESSON_LIMIT - 1, createdAt: NOW, userId: user.id });
+    await startLibraryLesson({ input: { goalId: goal.id }, lessonId: lesson.id });
+    const step = stepOfKind(steps, "explanation");
+    const question = "Use charts whenever possible";
+
+    const { claim, questionId } = await askAndClaim({
+      context: { kind: "step", stepId: step.id, stepNumber: 2 },
+      question,
+      target: { kind: "lesson", lessonId: lesson.id },
+    });
+
+    await expect(
+      proposeTeachingChange({
+        questionId,
+        revision: claim.revision,
+        teaching: { form: "chart", scope: "standing", sentence: question },
+      }),
+    ).resolves.toMatchObject({ status: "applied" });
+
+    await expect(
+      prisma.tutorFigure.count({ where: { step: { lessonId: lesson.id } } }),
+    ).resolves.toBe(2);
+
+    await expect(
+      prisma.tutorFigure.count({ where: { step: { lessonId: next.lesson.id } } }),
+    ).resolves.toBe(0);
+  });
 
   it("saves the form from a check without drawing the check", async () => {
     const { lesson, steps, user } = await setupPlayableLesson();

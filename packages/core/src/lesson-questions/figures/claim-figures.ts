@@ -42,7 +42,7 @@ export async function claimFigures({
 
   const byStep = new Map(claimed.map(({ id, stepId }) => [stepId, id]));
   const followUps: FollowUp[] = [];
-  const refused: string[] = [];
+  const refused: { figureIds: string[]; preparing: boolean }[] = [];
 
   for (const batch of batches) {
     const [first, ...rest] = batch.stepIds.flatMap((stepId) => byStep.get(stepId) ?? []);
@@ -52,20 +52,25 @@ export async function claimFigures({
       if (!batch.start || (await reserveLessonDrawings({ ...batch.start, targetId: first, tx }))) {
         followUps.push({ input: { figureIds: [first, ...rest] }, kind: "drawTutorFigure" });
       } else {
-        refused.push(first, ...rest);
+        refused.push({ figureIds: [first, ...rest], preparing: batch.start.preparing });
       }
     }
   }
 
   if (refused.length > 0) {
-    await tx.tutorFigure.deleteMany({ where: { id: { in: refused } } });
+    await tx.tutorFigure.deleteMany({
+      where: { id: { in: refused.flatMap((batch) => batch.figureIds) } },
+    });
   }
 
   if (followUps.length > 0) {
     await oweFollowUps({ db: tx, followUps, userId });
   }
 
-  return { recorded: followUps.length > 0, refused: refused.length > 0 };
+  return {
+    openLessonRefused: refused.some((batch) => !batch.preparing),
+    recorded: followUps.length > 0,
+  };
 }
 
 type Goal = { goalId: string; tx: TransactionClient; userId: string };
@@ -137,7 +142,7 @@ export async function oweLessonFigures({
   const owner = viewer ?? (await getEntitlementViewerFor(userId, tx));
 
   if (!owner) {
-    return { recorded: false, refused: true };
+    return { openLessonRefused: true, recorded: false };
   }
 
   if (!viewer) {

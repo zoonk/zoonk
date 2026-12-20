@@ -67,5 +67,5 @@ export async function applyTeachingChange({
     userId,
   });
 
-  return drawings && drawings.refused ? "limit" : "applied";
+  return drawings && drawings.openLessonRefused ? "limit" : "applied";
 }
