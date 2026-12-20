@@ -165,6 +165,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   @Environment(\.isTaskScreen) private var isTask
   @State private var columns: [ColumnMargins] = []
   @State private var hasMoreBelow = false
+  @State private var paneHasMoreBelow = false
 
   private var column: ColumnMargins? { columns.count == 1 ? columns.first : nil }
 
@@ -175,11 +176,11 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   /// The bar stands on the page's own surface with no line, as main's does, until something
   /// scrolls under it: the line then says there's more. The bar draws it itself, since iOS draws no
   /// scroll edge in some sheets.
-  private var hasHairline: Bool { hasMoreBelow }
+  private var hasHairline: Bool { hasMoreBelow || paneHasMoreBelow }
 
   func body(content: Content) -> some View {
     content
-      .barNote(note, inBar: noteIsInBar) {
+      .barNote(note, inBar: noteIsInBar, hairline: hasHairline) {
         $0.barNoteLines(isWide: isWide).barColumn(column, isTask: isTask, spansWideBar: isWide)
       }
       .onPreferenceChange(ColumnMarginsKey.self) { columns = $0 }
@@ -210,6 +211,7 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
       .scrollEdgeEffectStyle(.hard, for: .bottom)
       .scrollEdgeEffectHidden(noteIsInBar || note != nil, for: .bottom)
       .modifier(MoreBelow { hasMoreBelow = $0 })
+      .onPreferenceChange(BarMoreBelowKey.self) { paneHasMoreBelow = $0 }
   }
 
   private var bar: some View {
@@ -238,8 +240,9 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
   }
 }
 
-/// Whether more of the page waits under its bar.
-private struct MoreBelow: ViewModifier {
+/// Whether more of the page waits under its bar. It reads the page's first scroll view: a page with
+/// two side by side under one bar marks the other with `reportsMoreBelow()`.
+struct MoreBelow: ViewModifier {
   let report: (Bool) -> Void
 
   func body(content: Content) -> some View {
@@ -250,6 +253,32 @@ private struct MoreBelow: ViewModifier {
     } action: { _, hasMore in
       report(hasMore)
     }
+  }
+}
+
+extension View {
+  /// A second scroll view under the page's bar, such as a pane beside the page's list: the bar draws
+  /// its line while either has more below.
+  func reportsMoreBelow() -> some View {
+    modifier(MoreBelowReport())
+  }
+}
+
+private struct MoreBelowReport: ViewModifier {
+  @State private var hasMore = false
+
+  func body(content: Content) -> some View {
+    content
+      .modifier(MoreBelow { hasMore = $0 })
+      .preference(key: BarMoreBelowKey.self, value: hasMore)
+  }
+}
+
+struct BarMoreBelowKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
   }
 }
 
@@ -345,12 +374,13 @@ extension View {
   func barNote(
     _ note: BarNote?,
     inBar: Bool = false,
+    hairline: Bool,
     @ViewBuilder column: (BarNote) -> some View
   ) -> some View {
     safeAreaInset(edge: .bottom, spacing: 0) {
       if let note, !inBar {
         column(note)
-          .barNoteBackdrop()
+          .barNoteBackdrop(hairline: hairline)
       }
     }
     .announcesStatus(note?.politeLine)

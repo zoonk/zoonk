@@ -212,7 +212,8 @@ private fun BarHairline(edge: BarEdge?) {
 class BarEdge {
     private val scrolls = mutableStateListOf<ScrollableState>()
 
-    val hasMoreBelow: Boolean get() = scrolls.any { it.canScrollForward }
+    // A scroll state no scroller has measured yet (a page not shown) reads as endless, so only measured ones count.
+    val hasMoreBelow: Boolean get() = scrolls.any { it.canScrollForward && (it as? ScrollState)?.maxValue != Int.MAX_VALUE }
 
     internal fun add(scroll: ScrollableState) {
         scrolls += scroll

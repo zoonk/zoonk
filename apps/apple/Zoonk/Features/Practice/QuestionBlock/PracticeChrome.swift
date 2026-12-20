@@ -155,6 +155,7 @@ private struct PracticeBar: ViewModifier {
   let readableWidth: CGFloat
   let isWide: Bool
   let hasNote: Bool
+  let hasMoreBelow: Bool
   var tone: VerdictTone?
 
   @Environment(\.passageBeside) private var passageBeside
@@ -172,7 +173,7 @@ private struct PracticeBar: ViewModifier {
       .padding(.top, room)
       .barFootRoom(room)
       .frame(maxWidth: .infinity)
-      .barBackdrop(hairline: !hasNote, tone: tone)
+      .barBackdrop(hairline: !hasNote && hasMoreBelow, tone: tone)
   }
 }
 
@@ -259,6 +260,7 @@ struct QuestionSpread<Header: View, Stimulus: View, Response: View, Actions: Vie
 
 struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
   @Environment(\.isWideBar) private var isWide
+  @State private var hasMoreBelow = false
 
   let readableWidth: CGFloat
   let spacing: CGFloat
@@ -277,7 +279,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
       centersContent: centersContent, content: content
     )
     .pageHeader(header)
-    .barNote(note, inBar: usesPracticeBar && band != nil) {
+    .barNote(note, inBar: usesPracticeBar && band != nil, hairline: hasMoreBelow) {
       noteLines($0)
     }
     .bottomSafeAreaBar {
@@ -286,7 +288,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
           if band != nil, let note {
             noteLines(note)
               .barNoteInBar()
-              .barNoteBackdrop(overVerdict: true)
+              .barNoteBackdrop(overVerdict: true, hairline: hasMoreBelow)
           }
 
           VStack(spacing: 16) {
@@ -298,7 +300,8 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
           }
           .modifier(
             PracticeBar(
-              readableWidth: readableWidth, isWide: isWide, hasNote: note != nil, tone: band?.tone)
+              readableWidth: readableWidth, isWide: isWide, hasNote: note != nil,
+              hasMoreBelow: hasMoreBelow, tone: band?.tone)
           )
           .bandArrival(band)
         }
@@ -307,6 +310,7 @@ struct QuestionColumn<Header: View, Content: View, Actions: View>: View {
       }
     }
     .scrollEdgeEffectHidden(band != nil, for: .bottom)
+    .modifier(MoreBelow { hasMoreBelow = $0 })
   }
 
   private func noteLines(_ note: BarNote) -> some View {

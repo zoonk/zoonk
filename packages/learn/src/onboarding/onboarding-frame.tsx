@@ -302,7 +302,7 @@ export function OnboardingPrimaryButton({
  */
 const OTHER_ACTION_CLASS = cn(
   TASK_WRAPPING_ACTION_CLASS,
-  "text-muted-foreground max-lg:[[data-stacked]>&:first-child]:-mt-[calc(max(16px,var(--page-gutter))-0.5rem)]",
+  "text-muted-foreground max-lg:[[data-stacked]>&:first-child:not(:last-child)]:-mt-[calc(max(16px,var(--page-gutter))-0.5rem)]",
 );
 
 /** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1. */

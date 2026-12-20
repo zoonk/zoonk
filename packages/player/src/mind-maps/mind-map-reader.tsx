@@ -221,7 +221,7 @@ function Reader({
       }
     >
       <div
-        className="min-h-0 flex-1 overflow-x-clip overflow-y-auto"
+        className="bar-scroller min-h-0 flex-1 overflow-x-clip overflow-y-auto"
         data-slot="mind-map-reader"
         ref={body}
       >

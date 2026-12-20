@@ -68,6 +68,7 @@ fun TaskActions(
     ask: (@Composable () -> Unit)? = null,
     content: @Composable (main: Modifier) -> Unit,
 ) {
+    val quietLift = (LocalBarRoom.current - BAR_GAP).coerceAtLeast(0.dp)
     CompositionLocalProvider(LocalInTaskActions provides true) {
         Layout(
             content = {
@@ -83,14 +84,11 @@ fun TaskActions(
                     }
 
                     LocalStackedTaskActions.current -> {
-                        BarActionsPolicy(
-                            BarLayout.Stacked,
-                            (LocalBarRoom.current - BAR_GAP).coerceAtLeast(0.dp),
-                        )
+                        BarActionsPolicy(BarLayout.Stacked, quietLift)
                     }
 
                     else -> {
-                        BarActionsPolicy(BarLayout.Compact)
+                        BarActionsPolicy(BarLayout.Compact, quietLift)
                     }
                 },
         )
@@ -138,7 +136,7 @@ private class BarItemNode(
 private enum class BarLayout { Compact, Stacked, Wide }
 
 /**
- * A [QuietAction] alone on the first of the stacked lines draws no edge, so it rises by [quietLift] into the bar's room over its
+ * A [QuietAction] alone on the first of a narrow bar's lines draws no edge, so it rises by [quietLift] into the bar's room over its
  * buttons: its words sit as far under the bar's top as over the line below, and its box keeps its height.
  */
 private data class BarActionsPolicy(
