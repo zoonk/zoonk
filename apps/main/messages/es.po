@@ -7172,14 +7172,14 @@ msgid "A nudge at <em>your</em> time."
 msgstr "Un recordatorio a <em>tu</em> hora."
 
 #: src/components/marketing/pages/study-reminders.tsx
-msgctxt "marketing.1IJgYS"
-msgid "The time you pick"
-msgstr "La hora que elijas"
-
-#: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.jUCIq5"
 msgid "On or off anytime"
 msgstr "Actívalos o desactívalos cuando quieras"
+
+#: src/components/marketing/pages/study-reminders.tsx
+msgctxt "marketing.1IJgYS"
+msgid "The time you pick"
+msgstr "La hora que elijas"
 
 #: src/components/marketing/pages/study-reminders.tsx
 msgctxt "marketing.CHLOY0"

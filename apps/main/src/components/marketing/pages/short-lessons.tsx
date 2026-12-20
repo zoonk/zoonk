@@ -81,8 +81,8 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.42, side: "left", text: t("Worked out one step at a time") },
-            { at: 0.83, side: "left", text: t("Ending on the answer") },
+            { at: 0.7, side: "left", text: t("Worked out one step at a time") },
+            { at: 0.93, side: "left", text: t("Ending on the answer") },
             { at: 0.52, side: "right", text: t("Done in a few minutes") },
           ]}
         >

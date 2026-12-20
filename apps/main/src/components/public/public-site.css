@@ -1856,15 +1856,16 @@
   text-wrap: pretty;
 }
 
+/*
+ * A plate ends with its picture. In a row, a shorter cell leaves the room under it to the page,
+ * never a blank band inside its ring.
+ */
 .st-cell .st-plate {
   margin-top: 24px;
-}
 
-/* A screen that is a card of its own (a certificate) sits in the middle of a taller row's plate. */
-.st-plate[data-center] {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  @media (width >= 64rem) {
+    align-self: start;
+  }
 }
 
 /* A split cell: two screens side by side, a rule between; stacked on a phone. */
@@ -2571,12 +2572,11 @@
   }
 }
 
-/* A tool's box over the map it made; a map alone, in the middle of its row. */
+/* A tool's box over the map it made; a map alone. */
 .st-plate-tool,
 .st-plate-map {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 12px;
   padding: 12px;
 }

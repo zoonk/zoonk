@@ -44,14 +44,12 @@ type Names = Awaited<ReturnType<typeof getFeatureNames>>;
 /** A cell that shows one real screen. */
 function ScreenCell({
   alt,
-  center,
   names,
   plate,
   slug,
   span,
 }: {
   alt: string;
-  center?: boolean;
   names: Names;
   plate: PlateName;
   slug: FeatureSlug;
@@ -59,7 +57,7 @@ function ScreenCell({
 }) {
   return (
     <Cell href={getFeatureHref(slug)} name={names[slug].name} span={span} what={names[slug].line}>
-      <Plate alt={alt} center={center} name={plate} />
+      <Plate alt={alt} name={plate} />
     </Cell>
   );
 }
@@ -241,7 +239,6 @@ async function PracticeGroup({ names, word }: { names: Names; word: string }) {
       </Cell>
       <ScreenCell
         alt={t("A certificate of completion with the learner’s name.")}
-        center
         names={names}
         plate="featuresCertificate"
         slug="certificates"

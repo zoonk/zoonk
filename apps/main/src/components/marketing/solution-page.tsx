@@ -42,14 +42,7 @@ type SolutionIdea = {
 };
 
 /** A cell under "Also in your plan": a feature, its line and the real screen that shows it. */
-type SolutionCell = {
-  alt: string;
-  /** A card-like screen (a certificate, a setting) sits in the middle of a taller row's plate. */
-  center?: boolean;
-  feature: FeatureSlug;
-  plate: PlateName;
-  what: string;
-};
+type SolutionCell = { alt: string; feature: FeatureSlug; plate: PlateName; what: string };
 
 export type SolutionContent = {
   /** A third of the row each for three cells, half for two. */
@@ -113,7 +106,7 @@ async function AlsoInYourPlan({ also }: { also: SolutionContent["also"] }) {
           span={also.span}
           what={cell.what}
         >
-          <Plate alt={cell.alt} center={cell.center} name={cell.plate} />
+          <Plate alt={cell.alt} name={cell.plate} />
         </Cell>
       ))}
     </CellsSection>

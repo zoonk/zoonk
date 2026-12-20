@@ -31,7 +31,7 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
-            { at: 0.48, side: "left", text: t("Your name") },
+            { at: 0.52, side: "left", text: t("Your name") },
             { at: 0.6, side: "right", text: t("The course you finished, and its level") },
           ]}
           solo

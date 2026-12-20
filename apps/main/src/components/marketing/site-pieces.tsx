@@ -100,24 +100,18 @@ function plateLimits(name: PlateName): CSSPropertiesWithVariables {
   };
 }
 
-/** A real screen in the plate's ring and shadow; `center` holds a card-like screen in a taller row's middle. */
+/** A real screen in the plate's ring and shadow. */
 export function Plate({
   alt,
-  center = false,
   className,
   name,
 }: {
   alt: string;
-  center?: boolean;
   className?: string;
   name: PlateName;
 }) {
   return (
-    <div
-      className={cn("st-plate", className)}
-      data-center={center || undefined}
-      style={plateLimits(name)}
-    >
+    <div className={cn("st-plate", className)} style={plateLimits(name)}>
       <StillPicture alt={alt} name={name} />
     </div>
   );

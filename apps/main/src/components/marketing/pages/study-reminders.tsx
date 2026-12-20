@@ -31,8 +31,8 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
         <i aria-hidden="true" className="st-drop" />
         <Stage
           notes={[
+            { at: 0.24, side: "right", text: t("On or off anytime") },
             { at: 0.66, side: "left", text: t("The time you pick") },
-            { at: 0.14, side: "right", text: t("On or off anytime") },
           ]}
           solo
         >

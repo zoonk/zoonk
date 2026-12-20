@@ -33,7 +33,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
           notes={[
             { at: 0.25, side: "left", text: t("A wrong answer, back on another day") },
             { at: 0.56, side: "left", text: t("Right this time") },
-            { at: 0.36, side: "right", text: t("Fixed, in your notebook") },
+            { at: 0.46, side: "right", text: t("Fixed, in your notebook") },
             { at: 0.83, side: "right", text: t("Grouped by lesson") },
           ]}
         >

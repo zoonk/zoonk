@@ -46,14 +46,12 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
       cells: [
         {
           alt: t("A certificate for a quantum physics course, with the learner’s name."),
-          center: true,
           feature: "certificates",
           plate: "anythingCertificate",
           what: t("One for each course or level you finish"),
         },
         {
           alt: t("An email reminder set for the time you picked."),
-          center: true,
           feature: "study-reminders",
           plate: "remindersWide",
           what: t("An email at the time you pick"),
