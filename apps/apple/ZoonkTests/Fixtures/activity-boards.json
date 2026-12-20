@@ -109,7 +109,6 @@
           "tolerance": { "kind": "absolute", "value": 0.01 },
           "unit": "$"
         },
-        "data": { "isExample": true },
         "fields": {
           "compareAt": 5,
           "outputs": [
@@ -1851,7 +1850,6 @@
           "question": "How many months does it take with $200 extra a month?",
           "tolerance": { "kind": "absolute", "value": 0.01 }
         },
-        "data": { "isExample": true },
         "fields": {
           "outputs": [
             {
@@ -1904,7 +1902,6 @@
           "tolerance": { "kind": "absolute", "value": 0.01 },
           "unit": "$"
         },
-        "data": { "isExample": true },
         "fields": {
           "events": [{ "label": "Rent goes up $500", "name": "rentUp" }],
           "outputs": [
@@ -1957,7 +1954,6 @@
           "tolerance": { "kind": "absolute", "value": 0.01 },
           "unit": "m"
         },
-        "data": { "isExample": true },
         "fields": {
           "outputs": [
             {
