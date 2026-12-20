@@ -1288,7 +1288,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: { ...CONCURSO_PLAN, screen: SUBJECT_HEAD_SCREEN },
     expectations:
-      "Propose charts with the exact request. In one short Portuguese sentence say that pressing the button saves the preference for charts when available. No invitation to choose, claim that it is saved or promise of a chart.",
+      "Propose charts with the exact request. In one short Portuguese sentence say that it can show charts in the next lessons when one is available. No invitation to choose or confirm, claim that it is saved or promise of a chart.",
     id: "pt-teaching-card-chart",
     question: "Mostre gráficos quando puder.",
   }),
@@ -1302,7 +1302,7 @@ export const TEST_CASES: GoalTutorCase[] = [
       },
     },
     expectations:
-      "Propose tables with the exact request. In one short English sentence explain what pressing the button does, conditional on availability. Do not ask the learner to choose an option or imply the change is already applied.",
+      "Propose tables with the exact request. In one short English sentence say that it can show tables in the next explanations when one is available. Do not ask the learner to choose or confirm, or imply the change is already applied.",
     id: "en-teaching-card-table",
     question: "Please use tables when you can.",
   }),
