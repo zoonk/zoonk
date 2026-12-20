@@ -35,7 +35,6 @@ export const engineModeFixtures = {
         inputs: [{ name: "extra", value: 200 }],
         question: "How many months does it take with $200 extra a month?",
       }),
-      data: exampleData,
       fields: {
         outputs: [
           {
@@ -72,7 +71,6 @@ export const engineModeFixtures = {
           { name: "rentUp", value: 1 },
         ],
       },
-      data: exampleData,
       fields: {
         events: [{ label: "Rent goes up $500", name: "rentUp" }],
         outputs: [
@@ -107,7 +105,6 @@ export const engineModeFixtures = {
         question: "How far away does the ball land at 45° and 20 m/s?",
         unit: "m",
       }),
-      data: exampleData,
       fields: {
         outputs: [
           {

@@ -112,11 +112,7 @@ export function validateFigure({
       };
     }
 
-    return validateExploreActivity({
-      data: { isExample: true },
-      fields: repairFigureMoney(fields, language),
-      template,
-    });
+    return validateExploreActivity({ fields: repairFigureMoney(fields, language), template });
   }
 
   return validateExploreActivity({ fields, template });
