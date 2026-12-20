@@ -704,6 +704,9 @@ struct LabeledField: View {
   var hideLabel = false
   /// The screen's, where it moves focus into the field itself.
   var focus: FocusState<Bool>.Binding?
+  var focusesOnAppear = false
+  /// Return sends the answer instead of starting a line.
+  var onSubmit: (() -> Void)?
 
   @FocusState private var ownFocus: Bool
 
@@ -721,8 +724,16 @@ struct LabeledField: View {
             .focused(focus)
         }
       } else {
-        MultilineTextField(text: $text, limit: limit, prompt: placeholder, label: label)
-          .focused(focus)
+        MultilineTextField(
+          text: $text, limit: limit, prompt: placeholder, label: label,
+          returnKey: onSubmit == nil ? .default : .continue, onSubmit: onSubmit
+        )
+        .focused(focus)
+      }
+    }
+    .onAppear {
+      if focusesOnAppear {
+        focus.wrappedValue = true
       }
     }
   }
