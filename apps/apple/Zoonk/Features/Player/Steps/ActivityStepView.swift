@@ -52,8 +52,14 @@ struct ActivityStepView: View {
     }
   }
 
+  // A lesson opens a new page for the debrief. A replay keeps its question in place and puts
+  // corrections in Explain, except for an ungraded solution, which has no verdict bar.
+  private var showsDebrief: Bool {
+    context.practiceView == .debrief || context.result?.checked == false
+  }
+
   private var title: String {
-    if content.practice != nil, context.result != nil {
+    if content.practice != nil, showsDebrief {
       if answer?.kind == "revealed" {
         return String(
           localized: "Solution", table: "ActivitiesCode", comment: "Worked solution to a practice")
@@ -82,12 +88,12 @@ struct ActivityStepView: View {
         Chip(Text(badge.title), systemImage: badge.systemImage)
       }
 
-      if content.practice != nil, context.result != nil {
+      if content.practice != nil, showsDebrief {
         QuestionTitle(text: title, isMuted: false)
       } else {
         LessonQuestionText(text: title)
       }
-      if let practice = content.practice, context.practiceView == nil, context.result == nil {
+      if let practice = content.practice, context.practiceView == nil, !showsDebrief {
         LessonRichText(practice.bridge.text).typeStyle(.body).foregroundStyle(.mutedForeground)
       }
       LessonPictureView(
@@ -98,7 +104,7 @@ struct ActivityStepView: View {
       }
     case .turn:
       turn
-      if content.practice != nil, let result = context.result {
+      if content.practice != nil, showsDebrief, let result = context.result {
         if let explanation, result.practiceFeedback == nil,
           !result.checked || explanation != result.feedback
         {
@@ -140,7 +146,8 @@ struct ActivityStepView: View {
   @ViewBuilder
   private var canvas: some View {
     let canvasContext = ActivityCanvasContext(
-      preview: context.practiceView == .bridge, result: context.result, template: content.template,
+      preview: context.practiceView == .bridge, showsDebrief: showsDebrief,
+      result: context.result, template: content.template,
       payload: content.payload, check: content.check,
       phase: context.result.map { .checked(isCorrect: $0.isCorrect) } ?? .answering,
       answer: context.practiceView == .bridge ? nil : answer,

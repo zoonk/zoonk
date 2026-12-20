@@ -84,6 +84,7 @@ val mapExplorerRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { MapExplorerActivity(it) },
+        explain = regionExplain,
         practice = regionPractice,
         showsData = { true },
     )

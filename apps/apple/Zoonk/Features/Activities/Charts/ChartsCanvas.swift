@@ -325,10 +325,10 @@ struct ChartsCaption: View {
 }
 
 extension View {
-  /// VoiceOver reads the chart's summary and its handles, not each mark. Hides the whole chart:
-  /// Swift Charts also hides a mark's annotation from sight when the mark itself is hidden.
+  /// A parent showing the chart again can override accessibilityHidden. The summary and the
+  /// adjustable handles outside the plot already describe its marks.
   func chartsMarksHidden() -> some View {
-    accessibilityHidden(true)
+    accessibilityRepresentation { EmptyView() }
   }
 }
 

@@ -4,6 +4,7 @@ import SwiftUI
 /// reports changes with `setAnswer`.
 struct ActivityCanvasContext {
   var preview = false
+  var showsDebrief = false
   var result: LessonStepResult?
   var isPractice: Bool { payload["practice"] != nil }
   let template: String
