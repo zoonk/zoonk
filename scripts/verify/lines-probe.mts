@@ -83,9 +83,15 @@ export function readLines(): LinePage {
       element instanceof HTMLTextAreaElement ||
       element instanceof HTMLSelectElement;
 
-    const labelText = field ? (element.labels?.[0]?.textContent ?? "") : "";
-    const firstLine = labelText.split("\n").find((line) => line.trim()) ?? "";
-    const words = firstLine.trim() || label(element, !field);
+    const holder = field ? element.labels?.[0] : undefined;
+    const walker = holder ? document.createTreeWalker(holder, NodeFilter.SHOW_TEXT) : null;
+    let first = walker?.nextNode();
+
+    while (first && !first.textContent?.trim()) {
+      first = walker?.nextNode();
+    }
+
+    const words = first?.textContent?.trim() || label(element, !field);
     const text = words.replaceAll(/\s+/gu, " ").slice(0, LABEL_LENGTH);
     return text ? `"${text}"` : element.tagName.toLowerCase();
   }
