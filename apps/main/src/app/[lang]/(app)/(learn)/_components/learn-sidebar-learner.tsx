@@ -31,11 +31,7 @@ function StudyLinksList({ places }: { places?: Partial<LearnerSummaryPlaces> }) 
 
   return (
     <>
-      <LearnSidebarLink
-        count={places?.readyMistakes}
-        label={t("Mistakes notebook")}
-        menu="mistakes"
-      />
+      <LearnSidebarLink label={t("Mistakes notebook")} menu="mistakes" />
       {(places?.mindMaps ?? true) && <LearnSidebarLink label={t("Mind maps")} menu="mindMaps" />}
       {places?.exam && <LearnSidebarLink label={t("Mock exam")} menu="mock" />}
       {places?.exam && <LearnSidebarLink label={t("Your exam")} menu="exam" />}

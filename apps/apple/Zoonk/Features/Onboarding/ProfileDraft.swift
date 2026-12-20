@@ -351,7 +351,3 @@ struct ProfileDraft: Equatable {
     ["answer": ["declined": true], "question": question.rawValue]
   }
 }
-
-private func trimmed(_ text: String) -> String {
-  text.trimmingCharacters(in: .whitespacesAndNewlines)
-}

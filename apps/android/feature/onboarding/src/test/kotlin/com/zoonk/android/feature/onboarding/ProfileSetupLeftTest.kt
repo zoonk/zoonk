@@ -7,8 +7,8 @@ import org.junit.Test
 class ProfileSetupLeftTest {
     @Test
     fun questionsAheadNeverHoldTodayOrThePlan() {
-        assertEquals(OnboardingLeft.Reveal, setupView(listOf("purpose", "level", "plan"), planReady = true).left())
-        assertNull(setupView(listOf("purpose", "level", "plan"), planReady = false).left())
+        assertEquals(OnboardingLeft.Reveal, setupView(listOf("target", "level", "plan"), planReady = true).left())
+        assertNull(setupView(listOf("target", "level", "plan"), planReady = false).left())
         assertNull(setupView(listOf("plan"), planReady = true, planRevealed = true).left())
     }
 }

@@ -42,6 +42,8 @@ export function useStopTitle() {
         });
       case "trickster":
         return tStop("The Trickster");
+      case "mistakes":
+        return tStop("Mistakes");
       case "call":
         return tStop({
           description: "The name of a study step: a live voice call in the language being learned.",

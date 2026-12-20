@@ -75,7 +75,6 @@ import com.zoonk.api.models.TutorToolOfferChapterTest
 import com.zoonk.api.models.TutorToolOfferConversationCall
 import com.zoonk.api.models.TutorToolOfferCountry
 import com.zoonk.api.models.TutorToolOfferEssay
-import com.zoonk.api.models.TutorToolOfferMistakes
 import com.zoonk.api.models.TutorToolOfferMockExam
 import com.zoonk.api.models.TutorToolOfferPronunciation
 import com.zoonk.api.models.TutorToolOfferStartGoal
@@ -131,7 +130,7 @@ internal fun TutorOffer(
         }
 
         is TutorToolOffer.TutorToolOfferMistakesValue -> {
-            MistakesOffer(offer.value, routes, modifier)
+            MistakesOffer(routes, modifier)
         }
 
         is TutorToolOffer.TutorToolOfferPronunciationValue -> {
@@ -402,15 +401,12 @@ private fun EssayOffer(
 
 @Composable
 private fun MistakesOffer(
-    offer: TutorToolOfferMistakes,
     routes: TutorRoutes,
     modifier: Modifier,
 ) {
-    val count = offer.`open`.toInt()
-
     OfferCard(
         title = stringResource(R.string.tutor_offer_mistakes),
-        description = pluralStringResource(R.plurals.tutor_offer_mistakes_open, count, count),
+        description = null,
         tile = { KindDot(LearnKind.Mistakes) },
         modifier = modifier,
     ) { OfferButton(stringResource(R.string.tutor_offer_open)) { routes.open(AppRoute.Mistakes) } }

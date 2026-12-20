@@ -50,7 +50,8 @@ function withOnboardingId({ id, understanding }: { id: string; understanding: ob
 export async function onboardingDraftFixture({
   understanding,
   ...attrs
-}: FixtureAttrs<OnboardingDraft, "understanding"> & Pick<OnboardingDraft, "userId">) {
+}: FixtureAttrs<OnboardingDraft, "clarifications" | "understanding"> &
+  Pick<OnboardingDraft, "userId">) {
   const id = attrs.id ?? randomUUID();
   const prompt = attrs.prompt ?? "Understand quantum physics";
   const status = attrs.status ?? "understood";

@@ -130,13 +130,17 @@ describe("test-outs across goals", () => {
     ).resolves.toStrictEqual(fixture.block);
 
     const beforeRetry = await prisma.plan.findMany({
+      orderBy: { id: "asc" },
       where: { id: { in: [fixture.other.id, fixture.paused.id] } },
     });
 
     await fixture.testOut();
 
     await expect(
-      prisma.plan.findMany({ where: { id: { in: [fixture.other.id, fixture.paused.id] } } }),
+      prisma.plan.findMany({
+        orderBy: { id: "asc" },
+        where: { id: { in: [fixture.other.id, fixture.paused.id] } },
+      }),
     ).resolves.toStrictEqual(beforeRetry);
   });
 

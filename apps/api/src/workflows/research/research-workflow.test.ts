@@ -47,7 +47,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createHook, sleep } from "workflow";
+import { createHook } from "workflow";
 import { getRun, start } from "workflow/api";
 import { saveAnswerInputs } from "../../../../../packages/core/src/view-models/onboarding/_utils/save-onboarding-answer";
 import { mockHookConflict } from "../../../mocks/workflow";
@@ -2150,28 +2150,8 @@ describe("research for goals that aren't exams", () => {
     });
   });
 
-  it("waits for the purpose onboarding is about to ask, and plans nothing for an overview", async () => {
-    const onboardingId = randomUUID();
-    const goal = await learnGoal({ answered: [], onboardingId });
-    vi.mocked(detectChangingFacts).mockResolvedValue("none");
-
-    vi.mocked(sleep).mockImplementationOnce(async () => {
-      await prisma.goal.update({
-        data: { details: { answered: ["purpose"], onboardingId, purpose: "overview" } },
-        where: { id: goal.id },
-      });
-    });
-
-    await expect(researchWorkflow({ goalId: goal.id })).resolves.toStrictEqual({
-      status: "notNeeded",
-    });
-
-    expect(vi.mocked(sleep)).toHaveBeenCalledWith("3s");
-    expect(generateSourceResearchPlan).not.toHaveBeenCalled();
-  });
-
   it("searches nothing for a subject no university course teaches", async () => {
-    const goal = await learnGoal({ purpose: "careerChange" });
+    const goal = await learnGoal({ purpose: "deep" });
     vi.mocked(detectChangingFacts).mockResolvedValue("none");
 
     vi.mocked(generateSourceResearchPlan).mockResolvedValue({

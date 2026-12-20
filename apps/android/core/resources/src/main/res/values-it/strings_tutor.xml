@@ -94,7 +94,6 @@
   "tutor_offer_memory": "8196b1069e9075c93b10eeb7f1891625da88bf6489b590f49a5da010b1a53508",
   "tutor_offer_memory_description": "fd183b6d66e4d1094cba5d1695254f48eaf474944e97d8b950f90485a112bdce",
   "tutor_offer_mistakes": "69cb321e65897a4f6f7276f6f08ac3fb0a120999e005860c20c527c4855d9420",
-  "tutor_offer_mistakes_open": "573bb76bc72c05f7b9f52a4b3f8f38df4397d73807773d192eb34a807e2e7ebc",
   "tutor_offer_mock": "bcb4d9cfa63e739c6622a3ba60f3eb8ea6a3ecf49b3ed033b239a831ca90ea52",
   "tutor_offer_mock_by_subject": "628f45a6d26f38041fc0b85f913143c84bc3455ccab3438f912a4a3854f9bf2d",
   "tutor_offer_mock_description": "8d7b0fee870893e253b7c557ffaca9d1b4e2a56721d69157155eb72ca9986223",
@@ -286,11 +285,6 @@
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Esercitazioni nelle ultime settimane prima dell’esame, con un voto per ogni bozza.</string>
     <string name="tutor_offer_mistakes">Quaderno degli errori</string>
-    <plurals name="tutor_offer_mistakes_open">
-        <item quantity="one">%d errore da correggere, con esercizi che te lo ripropongono.</item>
-        <item quantity="many">%d errori da correggere, con esercizi che te li ripropongono.</item>
-        <item quantity="other">%d errori da correggere, con esercizi che te li ripropongono.</item>
-    </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">Di’ di nuovo %d parola</item>
         <item quantity="many">Di’ di nuovo %d parole</item>

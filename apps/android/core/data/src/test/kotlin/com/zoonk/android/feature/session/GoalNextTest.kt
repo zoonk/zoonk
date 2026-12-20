@@ -52,6 +52,22 @@ class GoalNextTest {
     }
 
     @Test
+    fun theStagesMistakesComeFirstOverTheBlock() {
+        for (name in listOf("mistakes-next", "mistakes-under-way")) {
+            val view = studyNext(name)
+            val mistakes = requireNotNull(view.mistakes) { name }
+            assertEquals(name, StopKind.Mistakes, mistakes.kind)
+            assertEquals(name, mistakes, view.next)
+            assertEquals(name, mistakes, view.rows.first())
+            assertEquals(name, false, mistakes in view.blockRows)
+        }
+        val mistakes = studyNext("mistakes-next").mistakes
+        val preparing = GoalNextView.Preparing(writing = false, mistakes = mistakes)
+        assertEquals(mistakes, preparing.next)
+        assertEquals(listOf(mistakes), preparing.rows)
+    }
+
+    @Test
     fun onlyTheLessonsCoreHoldsAreHeld() {
         val held = studyNext("lesson-held")
         assertEquals(listOf(false, true, true, false), held.block.stops.map { it.hold != null })

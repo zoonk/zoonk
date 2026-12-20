@@ -4,7 +4,12 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import livekit.org.webrtc.AudioSource
 import livekit.org.webrtc.AudioTrack
 import livekit.org.webrtc.DataChannel
@@ -58,6 +63,7 @@ class WebRtcLiveCallTransport(
 
     override suspend fun makeOffer(): String {
         val webRtc = WebRtc.get(context)
+        check(!closed) { "The call closed" }
         webRtc.audio.setAudioRecordEnabled(microphone)
         route.start()
 
@@ -245,23 +251,29 @@ private class MicrophoneEnergy(
 
 private fun RTCStats.number(key: String) = (members[key] as? Number)?.toDouble()
 
-/** One factory and audio device for the process, made on the first call. */
+/**
+ * One factory and audio device for the process, made on the first call off the main thread: loading
+ * WebRTC's native library and building them takes long enough to freeze the screen.
+ */
 private class WebRtc private constructor(
     val factory: PeerConnectionFactory,
     val audio: JavaAudioDeviceModule,
 ) {
     companion object {
+        @Volatile
         private var shared: WebRtc? = null
+        private val building = Mutex()
 
-        fun get(context: Context): WebRtc =
-            shared ?: run {
-                PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context).createInitializationOptions())
-                val audio = JavaAudioDeviceModule.builder(context).createAudioDeviceModule()
-                WebRtc(
-                    PeerConnectionFactory.builder().setAudioDeviceModule(audio).createPeerConnectionFactory(),
-                    audio,
-                ).also { shared = it }
+        suspend fun get(context: Context): WebRtc =
+            shared ?: building.withLock {
+                shared ?: withContext(NonCancellable + Dispatchers.IO) { build(context).also { shared = it } }
             }
+
+        private fun build(context: Context): WebRtc {
+            PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context).createInitializationOptions())
+            val audio = JavaAudioDeviceModule.builder(context).createAudioDeviceModule()
+            return WebRtc(PeerConnectionFactory.builder().setAudioDeviceModule(audio).createPeerConnectionFactory(), audio)
+        }
     }
 }
 

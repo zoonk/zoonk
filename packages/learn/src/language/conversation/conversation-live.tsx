@@ -91,7 +91,7 @@ function CallBody({
       {/* The scroller keeps the newest line in place; the browser's own anchoring would move it twice. */}
       <MessageScrollerViewport
         aria-label={t("Call")}
-        className="scroll-smooth [overflow-anchor:none] motion-reduce:scroll-auto"
+        className="bar-scroller scroll-smooth [overflow-anchor:none] motion-reduce:scroll-auto"
       >
         <TaskBody>
           <CharacterRow

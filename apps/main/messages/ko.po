@@ -169,9 +169,11 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "물어보기"
 
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "새 목표"
@@ -6202,14 +6204,14 @@ msgid "Later"
 msgstr "나중에"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing._dbuBn"
-msgid "A question you miss returns in your review on a later day, so you know the fix stuck."
-msgstr "틀린 문제는 나중에 복습에 다시 나와요. 제대로 익혔는지 확인할 수 있어요."
+msgctxt "marketing.JA7LWc"
+msgid "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
+msgstr "문제를 틀리면 계획의 다음 부분을 시작할 때 다시 나와서, 고친 내용을 제대로 익혔는지 확인할 수 있어요."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.5tziKL"
-msgid "Today’s lessons in a study plan, with a review among them."
-msgstr "복습이 포함된 학습 계획의 오늘 레슨."
+msgctxt "marketing.lUo-TK"
+msgid "Today in a study plan, with mistakes from earlier days before the next lessons."
+msgstr "오늘의 학습 계획에서 다음 레슨 전에 지난날의 실수를 보여 주는 장면"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.xadx1w"

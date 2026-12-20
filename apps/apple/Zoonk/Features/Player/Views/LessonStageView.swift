@@ -542,6 +542,10 @@ struct LessonActionBar: View {
     }
     .disabled(primary.isDisabled)
     .keyboardShortcut(.defaultAction)
+    // Main's Right Arrow turns only to the screen Continue goes to: it never checks an answer.
+    .shortcut(.next, isEnabled: primary.action == .continueLesson && !primary.isDisabled) {
+      store.continueLesson()
+    }
     .buttonStyle(.mainAction)
   }
 

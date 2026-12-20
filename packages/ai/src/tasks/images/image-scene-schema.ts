@@ -1,15 +1,6 @@
 import { z } from "zod";
 
-/**
- * Numbers and prices don't count as words, so "you pay $60" is two. Six labels let a whole show the
- * parts its screen names while an image model still writes each one legibly. Code sets a diagram's
- * labels, so it carries one for each of its marks.
- */
-const IMAGE_SCENE_LIMITS = {
-  maxLabelWords: 4,
-  maxLabels: { diagram: 12, illustration: 6 },
-  maxSupportingObjects: 2,
-} as const;
+const IMAGE_SCENE_LIMITS = { maxLabels: 12, maxSupportingObjects: 2 } as const;
 
 const IMAGE_SCENE_LAYOUTS = ["single", "comparison", "sequence"] as const;
 
@@ -45,14 +36,6 @@ export function imageSceneAnswerSchema(textAllowed: boolean) {
     .omit({ kind: true, ...(!textAllowed && { labels: true }) })
     .extend({ kind: imageKindSchema });
 }
-type ImageLabel = z.infer<typeof imageLabelSchema>;
-
-const LETTER_PATTERN = /\p{L}/u;
-
-function countWords(text: string): number {
-  return text.split(/\s+/u).filter((token) => LETTER_PATTERN.test(token)).length;
-}
-
 /** Scene fields are joined into sentences, so their own trailing periods are dropped. */
 function cleanText(value: string): string {
   return value.trim().replace(/[.\s]+$/u, "");
@@ -62,20 +45,17 @@ function toOptionalText(value: string | null): string | null {
   return cleanText(value ?? "") || null;
 }
 
-function isShortLabel(label: ImageLabel): boolean {
-  return label.text.length > 0 && countWords(label.text) <= IMAGE_SCENE_LIMITS.maxLabelWords;
-}
-
 /**
- * A label that is too long is dropped: long text in an image is where spelling errors come from.
+ * No label is dropped for its length: the picture's alt reads every text to learners, so a picture
+ * drawn without one is rejected by its check however often it's redrawn.
  */
 export function normalizeImageScene(
   scene: Omit<ImageScene, "labels"> & Partial<Pick<ImageScene, "labels">>,
 ): ImageScene {
   const labels = (scene.labels ?? [])
     .map((label) => ({ target: label.target.trim(), text: label.text.trim() }))
-    .filter((label) => isShortLabel(label))
-    .slice(0, IMAGE_SCENE_LIMITS.maxLabels[scene.kind ?? "illustration"]);
+    .filter((label) => label.text.length > 0)
+    .slice(0, IMAGE_SCENE_LIMITS.maxLabels);
 
   return {
     focalObject: cleanText(scene.focalObject),

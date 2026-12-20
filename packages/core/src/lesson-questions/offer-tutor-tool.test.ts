@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { mistakeFixture, playableMistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
@@ -599,10 +599,16 @@ describe("every feature the buddy can suggest", () => {
       status: "unavailable",
     });
 
-    const [otherSkill, finer] = await Promise.all([skillFixture(), skillFixture()]);
+    const [otherSkill, finer, otherGoal] = await Promise.all([
+      skillFixture(),
+      skillFixture(),
+      goalFixture({ userId: user.id }),
+    ]);
+
     const skillId = library.skills[0]?.id ?? null;
 
     await Promise.all([
+      planFixture({ goalId: otherGoal.id, graph: { skills: plannedSkills([otherSkill]) } }),
       lessonSkillFixture({ lessonId: library.lessons[0]?.id ?? "", skillId: finer.id }),
       playableMistakeFixture({ skillId, userId: user.id }),
       playableMistakeFixture({ skillId: finer.id, userId: user.id }),
@@ -614,7 +620,7 @@ describe("every feature the buddy can suggest", () => {
     const again = await askBuddy(goal.id, "Can I review my mistakes?");
 
     await expect(offerTutorTool({ ...again, tool: "mistakes" })).resolves.toStrictEqual({
-      offer: { goalId: goal.id, kind: "mistakes", open: 2 },
+      offer: { goalId: goal.id, kind: "mistakes" },
       status: "offered",
     });
   });
@@ -777,6 +783,27 @@ describe("every feature the buddy can suggest", () => {
           languageFlag: "pt",
         },
       },
+    ]);
+  });
+
+  it("keeps a notebook card saved when it still counted the open mistakes", async () => {
+    const { goal } = await learnSetup();
+    const asked = await askBuddy(goal.id, "Can I go over my mistakes?");
+
+    await prisma.lessonQuestion.update({
+      data: { toolOffer: { goalId: goal.id, kind: "mistakes", open: 2 } },
+      where: { id: asked.questionId },
+    });
+
+    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+
+    const thread = await getLessonQuestionThread({
+      contextKind: "plan",
+      target: buddyTarget(goal.id),
+    });
+
+    expect(thread.status === "ready" ? thread.thread?.questions : null).toMatchObject([
+      { toolOffer: { goalId: goal.id, kind: "mistakes" } },
     ]);
   });
 

@@ -255,7 +255,6 @@ private struct MindMapsPage: View {
     }
     .buttonStyle(.outline)
     .controlSize(.small)
-    .keyboardShortcut("n", modifiers: .command)
   }
 
   /// Each tab with what Study opens on it.

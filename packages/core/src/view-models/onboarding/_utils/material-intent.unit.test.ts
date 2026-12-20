@@ -9,7 +9,6 @@ function goals(goal: {
   kind: "exam" | "language" | "learn";
 }): GoalUnderstanding {
   return {
-    followUps: [],
     goals: [
       {
         countryDependent: false,

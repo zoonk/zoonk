@@ -40,7 +40,6 @@ async function storeUnderstanding(
 }
 
 const QUANTUM: Understanding = {
-  followUps: [],
   goals: [
     {
       countryDependent: false,
@@ -54,7 +53,6 @@ const QUANTUM: Understanding = {
 };
 
 const ARGENTINE_SPANISH: Understanding = {
-  followUps: [],
   goals: [
     {
       countryDependent: false,
@@ -372,12 +370,6 @@ test.describe("Onboarding from a typed goal", () => {
     const { id } = await prisma.goal.findFirstOrThrow({ where: { prompt: goal } });
     const proceed = page.getByRole("button", { exact: true, name: "Continue" });
     await page.getByRole("radio", { name: /^The basics/u }).click();
-    await proceed.click();
-    await page.getByRole("radio", { name: /Change careers/u }).click();
-    await proceed.click();
-    const role = page.getByRole("textbox", { name: "The role you want" });
-
-    await expect(role).toBeVisible();
 
     const saving = Promise.withResolvers<null>();
     const release = Promise.withResolvers<null>();
@@ -388,20 +380,17 @@ test.describe("Onboarding from a typed goal", () => {
       await route.continue();
     });
 
-    await role.fill("Data analyst");
     await proceed.click();
     await saving.promise;
 
     await reachProfileQuestion(page, "Do you work or study?");
 
-    // Queued behind the role's write, which is still on its way.
+    // Queued behind the level's write, which is still on its way.
     await page.getByRole("button", { exact: true, name: "Skip" }).press("Enter");
 
     await expect(page.getByRole("heading", { name: "What have you studied?" })).toBeVisible();
 
     await page.getByRole("button", { name: "Back to Do you work or study?" }).click();
-    await page.getByRole("button", { name: "Back to Change careers" }).click();
-    await page.getByRole("button", { name: "Back to What you want from it" }).click();
     await page.getByRole("button", { name: "Back to Your level" }).click();
     const back = page.getByRole("button", { name: "Back to Quantum physics" });
     await back.click();
@@ -414,7 +403,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id } });
 
-    expect(saved.details).toMatchObject({ targetPosition: "Data analyst" });
+    expect(saved.details).toMatchObject({ level: "basic" });
 
     await expect(
       prisma.profileAnswer.findMany({
@@ -466,25 +455,6 @@ test.describe("Onboarding from a typed goal", () => {
     ).toBeVisible();
 
     await page.getByRole("radio", { name: /^The basics/u }).click();
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
-
-    // A career change adds the role question once its answer is saved, at the next move after that.
-    const purposeSaved = page.waitForResponse(
-      (response) =>
-        response.request().method() === "POST" &&
-        new URL(response.url()).pathname === `/v1/goals/${created.id}/onboarding/answers`,
-    );
-
-    await page.getByRole("radio", { name: /Change careers/u }).click();
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-    await purposeSaved;
-
-    await expect(page.getByRole("heading", { name: "Change careers" })).toBeVisible();
-
-    await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
-    await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
     await reachProfileQuestion(page, "Do you work or study?");
@@ -543,7 +513,7 @@ test.describe("Onboarding from a typed goal", () => {
             .map((event) => event.data.question),
         ),
       ])
-      .toEqual(["level", "purpose", "role", "work"]);
+      .toEqual(["level", "work"]);
 
     expect(events).toContainEqual(
       expect.objectContaining({
@@ -557,11 +527,8 @@ test.describe("Onboarding from a typed goal", () => {
     );
 
     expect(saved.details).toMatchObject({
-      answered: expect.arrayContaining(["purpose", "role", "level"]),
+      answered: expect.arrayContaining(["level"]),
       level: "basic",
-      purpose: "careerChange",
-      role: "Teacher",
-      targetPosition: "Data analyst",
     });
 
     const profile = await prisma.userLearningProfile.findUniqueOrThrow({
@@ -622,22 +589,8 @@ test("a learner who starts another goal from Today lands on it, never on the goa
 
   const created = await prisma.goal.findFirstOrThrow({ where: { prompt: words } });
 
-  // A career change adds the role question once its answer is saved, at the next move after that.
-  const purposeSaved = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      new URL(response.url()).pathname === `/v1/goals/${created.id}/onboarding/answers`,
-  );
-
   await page.getByRole("radio", { name: /^The basics/u }).click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
-  await page.getByRole("radio", { name: /Change careers/u }).click();
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
-  await purposeSaved;
-  await page.getByRole("textbox", { name: "The role you want" }).fill("Data analyst");
-  await page.getByRole("textbox", { name: "What you do now" }).fill("Teacher");
-  await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
   await reachProfileQuestion(page, "Do you work or study?");
 
   await page.getByRole("button", { exact: true, name: "More" }).click();

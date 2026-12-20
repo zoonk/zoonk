@@ -3,21 +3,24 @@ import SwiftUI
 /// Compact bars give the main action the row with the bar's icons. Secondary labels take their
 /// own lines above it when there are icons or more than two actions. Two labeled buttons can
 /// share the row while they fit. Wide bars wrap at the end, with the way back at the start.
-/// Compact sheet footers without a way back put the primary action on top.
+/// Compact sheet footers without a way back put the primary action on top. A quiet action alone on
+/// the first line (`quietAction()`) keeps its box to press but draws no edge, so its blank over and
+/// under its words is all the room it needs: it rises by `quietLift`, the room over the lines, and
+/// the line under it follows with no gap, its words close and even between the two.
 struct BarLines<Content: View>: View {
   var spacing: CGFloat
   var isWide = false
   var isFooter = false
+  var quietLift: CGFloat = 0
   @ViewBuilder let content: Content
 
   @Environment(\.displayScale) private var displayScale
   @Environment(\.stacksContent) private var isStacked
-  @Environment(\.barStacksSecondary) private var stacksSecondary
 
   var body: some View {
     BarLinesLayout(
       spacing: spacing, isWide: isWide, stacks: isStacked, isFooter: isFooter,
-      stacksSecondary: stacksSecondary, scale: displayScale
+      quietLift: quietLift, scale: displayScale
     ) {
       content
     }
@@ -31,20 +34,26 @@ struct BarLinesLayout: Layout {
     var isMain = false
     var isGlyph = false
     var isWayBack = false
+    /// A quiet action (`quietAction()`), which takes its own line over the main one on a narrow bar.
+    var isQuiet = false
   }
 
   var spacing: CGFloat
   var isWide = false
   var stacks = false
   var isFooter = false
-  var stacksSecondary = false
+  var quietLift: CGFloat = 0
   var scale: CGFloat = 1
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? subviews.reduce(0) { $0 + $1.sizeThatFits(.unspecified).width }
-    let heights = lineHeights(lines(subviews, width: width), subviews)
+    let lines = lines(subviews, width: width)
+    let heights = lineHeights(lines, subviews)
+    let tucked = isQuietFirst(lines, subviews)
     return CGSize(
-      width: width, height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0)))
+      width: width,
+      height: heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0))
+        - (tucked ? quietLift + spacing : 0))
   }
 
   func placeSubviews(
@@ -52,9 +61,10 @@ struct BarLinesLayout: Layout {
   ) {
     let lines = lines(subviews, width: bounds.width)
     let heights = lineHeights(lines, subviews)
-    var y = bounds.minY
+    let tucked = isQuietFirst(lines, subviews)
+    var y = bounds.minY - (tucked ? quietLift : 0)
 
-    for (placed, height) in zip(lines, heights) {
+    for (lineIndex, (placed, height)) in zip(lines, heights).enumerated() {
       var line = placed
 
       // On a wide bar the way back keeps the bar's start, away from the actions at its end.
@@ -77,8 +87,14 @@ struct BarLinesLayout: Layout {
         x += width + spacing
       }
 
-      y += height + spacing
+      y += height + (tucked && lineIndex == 0 ? 0 : spacing)
     }
+  }
+
+  /// A quiet action alone on the first of several lines.
+  private func isQuietFirst(_ lines: [[(Int, CGFloat)]], _ subviews: Subviews) -> Bool {
+    guard lines.count > 1, let first = lines.first, first.count == 1 else { return false }
+    return subviews[first[0].0].containerValues.isBarQuiet
   }
 
   private func place(_ subview: LayoutSubview, x: CGFloat, y: CGFloat, _ width: CGFloat) {
@@ -97,12 +113,13 @@ struct BarLinesLayout: Layout {
       return Slot(
         oneLine: subview.sizeThatFits(.unspecified).width,
         isMain: index == main, isGlyph: index != main && isGlyph(subview),
-        isWayBack: subview.containerValues.isBarWayBack)
+        isWayBack: subview.containerValues.isBarWayBack, isQuiet: subview.containerValues.isBarQuiet
+      )
     }
 
     return Self.lines(
       slots, width: width, gap: spacing, isWide: isWide, stacks: stacks, isFooter: isFooter,
-      stacksSecondary: stacksSecondary, scale: scale)
+      scale: scale)
   }
 
   private func isGlyph(_ subview: LayoutSubview) -> Bool {
@@ -120,11 +137,11 @@ struct BarLinesLayout: Layout {
   /// Each line's buttons, as their indexes in `slots` and widths. Every width is whole pixels:
   /// drawing rounds each edge to the nearest pixel, and a label that loses a fraction of a point of
   /// its one-line width to that wraps.
-  /// `stacksSecondary`: on a narrow bar every action but the main one takes its own full line above
-  /// it, as onboarding's quiet Skip does over Continue (main's `stackSecondary`).
+  /// A quiet action on a narrow bar sends every action but the main one to its own full line above
+  /// it, as onboarding's quiet Skip does over Continue (main's `OnboardingActions`).
   static func lines(
     _ slots: [Slot], width: CGFloat, gap: CGFloat, isWide: Bool = false, stacks: Bool = false,
-    isFooter: Bool = false, stacksSecondary: Bool = false, scale: CGFloat = 1
+    isFooter: Bool = false, scale: CGFloat = 1
   ) -> [[(Int, CGFloat)]] {
     let width = (width * scale).rounded(.down) / scale
     var slots = slots.map { slot in
@@ -142,7 +159,8 @@ struct BarLinesLayout: Layout {
     let hasWayBack = slots.contains(where: \.isWayBack)
     let stacksFooter = isFooter && !isWide && !hasWayBack
     let stacksEach = (stacks || stacksFooter) && !keepsIcons && !hasWayBack
-    let splits = !isWide && (slots.count > 2 || keepsIcons || stacksSecondary)
+    let splits =
+      !isWide && (slots.count > 2 || keepsIcons || slots.contains(where: \.isQuiet))
 
     let above =
       splits ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph } : []
@@ -226,12 +244,6 @@ extension View {
   }
 }
 
-extension EnvironmentValues {
-  /// Onboarding's bar on a phone: the main action full width and last, the one other action on its
-  /// own line above it.
-  @Entry var barStacksSecondary = false
-}
-
 extension ContainerValues {
   /// A bar's way back one screen (`StepBackButton`), which sends the bar's labeled answers to the line
   /// above (`BarLines`).
@@ -239,4 +251,7 @@ extension ContainerValues {
 
   /// A replay icon keeps its size in the same row as the main action.
   @Entry var isBarReplay = false
+
+  /// A quiet action (`quietAction()`), which draws no edge.
+  @Entry var isBarQuiet = false
 }

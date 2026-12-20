@@ -169,9 +169,11 @@ msgctxt "ZT0z9z"
 msgid "Ask"
 msgstr "Ask"
 
+#. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-no-goal.tsx
 #: src/app/[lang]/(app)/(learn)/today/today-goal-paused.tsx
+#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "New goal"
@@ -6202,14 +6204,14 @@ msgid "Later"
 msgstr "Later"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing._dbuBn"
-msgid "A question you miss returns in your review on a later day, so you know the fix stuck."
-msgstr "A question you miss returns in your review on a later day, so you know the fix stuck."
+msgctxt "marketing.JA7LWc"
+msgid "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
+msgstr "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.5tziKL"
-msgid "Today’s lessons in a study plan, with a review among them."
-msgstr "Today’s lessons in a study plan, with a review among them."
+msgctxt "marketing.lUo-TK"
+msgid "Today in a study plan, with mistakes from earlier days before the next lessons."
+msgstr "Today in a study plan, with mistakes from earlier days before the next lessons."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.xadx1w"

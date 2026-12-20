@@ -1,11 +1,14 @@
 import "server-only";
+import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import {
   type Course,
+  type CourseLevel,
   type Goal,
   type TransactionClient,
   getPublishedCourseWhere,
   prisma,
 } from "@zoonk/db";
+import { readGoalPurpose } from "@zoonk/utils/goal-purpose";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
@@ -86,7 +89,10 @@ async function findSubjectCourse(
   details: JsonObject,
   client: TransactionClient,
 ): Promise<OpeningCourse | null> {
-  if (readBreadth(details.breadth) !== "field" || goal.productId) {
+  const breadth = readBreadth(details.breadth);
+  const purpose = readGoalPurpose(details.purpose);
+
+  if (!breadth || goal.productId || buildsBoundedPath({ breadth, goalKind: "learn", purpose })) {
     return null;
   }
 
@@ -128,19 +134,39 @@ async function findOpeningCourse(
     : findSubjectCourse(goal, details, client);
 }
 
+/** The band the learner starts in: a language's level, once placed, outranks the one they gave. */
+export async function readGoalStartBand({
+  client = prisma,
+  details,
+  goal,
+}: {
+  client?: TransactionClient;
+  details: JsonObject;
+  goal: Pick<Goal, "details" | "kind" | "targetLanguage" | "userId">;
+}): Promise<CourseLevel> {
+  const currentLevel = await loadCurrentLanguageLevel(goal, { db: client });
+
+  return getGoalStartLevel({
+    details: { ...details, ...(currentLevel && { level: currentLevel }) },
+    kind: goal.kind,
+  });
+}
+
 async function findCourseStart({
   course,
   details,
   goal,
   client,
+  skipFinished = true,
 }: {
   client: TransactionClient;
   course: OpeningCourse;
   details: JsonObject;
   goal: OpeningGoal;
+  skipFinished?: boolean;
 }) {
   const { userId } = goal;
-  const from = { client, skipFinished: true, userId };
+  const from = { client, skipFinished, userId };
   const started = readCourseStart(details);
 
   if (started?.chapterId) {
@@ -150,12 +176,7 @@ async function findCourseStart({
     });
   }
 
-  const currentLevel = await loadCurrentLanguageLevel(goal, { db: client });
-
-  const level = getGoalStartLevel({
-    details: { ...details, ...(currentLevel && { level: currentLevel }) },
-    kind: goal.kind,
-  });
+  const level = await readGoalStartBand({ client, details, goal });
 
   // A course started whole opens on its own first chapter, whatever band that is.
   if (started && goal.kind === "learn" && level === "beginner") {
@@ -208,4 +229,24 @@ export async function findOpening(
       skill: { ...start.skill, area: start.skill.area ?? course.title },
     },
   };
+}
+
+/**
+ * Internal: whether the Library already outlined the band a language learner starts in, even when
+ * this learner finished its first chapter. Such a band is never opened with a chapter written beside it.
+ */
+export async function hasLanguageBand(
+  goal: OpeningGoal,
+  client: TransactionClient = prisma,
+): Promise<boolean> {
+  if (goal.kind !== "language") {
+    return false;
+  }
+
+  const details = isJsonObject(goal.details) ? goal.details : {};
+  const course = await findOpeningCourse(goal, details, client);
+
+  return Boolean(
+    course && (await findCourseStart({ client, course, details, goal, skipFinished: false })),
+  );
 }

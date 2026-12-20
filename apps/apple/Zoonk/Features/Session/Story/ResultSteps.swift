@@ -431,28 +431,19 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
 
   /// Main's Right Arrow on a keyboard: into a step's own steps, or on to the next screen. What ends
   /// the steps, skips, sends or rewrites stays a press.
-  @ViewBuilder
   private func forwardKey(step: ResultStep, shown: ResultStep, isLast: Bool, wide: Bool)
     -> some View
   {
     let opens = step.inner != nil && current.opens(shapes, wide: wide)
 
-    if (opens || !isLast) && shown.skipLabel == nil {
-      Button {
+    return Color.clear
+      .shortcut(.next, isEnabled: (opens || !isLast) && shown.skipLabel == nil) {
         if opens {
           leaving(wide: wide) { $0.open() }
         } else {
           moveOn(wide: wide)
         }
-      } label: {
-        EmptyView()
       }
-      .keyboardShortcut(.rightArrow, modifiers: [])
-      // Only a key: no size to tap behind Back, and nothing to see or read.
-      .frame(width: 0, height: 0)
-      .opacity(0)
-      .accessibilityHidden(true)
-    }
   }
 
   /// The last step's way on, quiet: into what was earned, or the host's own; while what was earned

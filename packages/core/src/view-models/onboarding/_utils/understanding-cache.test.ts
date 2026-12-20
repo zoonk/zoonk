@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import { findCachedUnderstanding } from "./understanding-cache";
 
 const RESULT = {
-  followUps: [],
   goals: [
     {
       countryDependent: false,
@@ -37,7 +36,6 @@ describe(findCachedUnderstanding, () => {
     await goalUnderstandingFixture({
       goal,
       result: {
-        followUps: [],
         goals: [
           { countryDependent: false, kind: "learn", subject: "Civil engineering", title: goal },
         ],
@@ -61,6 +59,19 @@ describe(findCachedUnderstanding, () => {
     await expect(
       prisma.goalUnderstanding.findUnique({ where: { id: row.id } }),
     ).resolves.toBeNull();
+  });
+
+  it("ignores a cached reading with no question", async () => {
+    const user = await userFixture();
+    const goal = `write my essay ${randomUUID()}`;
+
+    await goalUnderstandingFixture({
+      goal,
+      result: { route: "unclear", unclearReason: "task" },
+      userId: user.id,
+    });
+
+    await expect(readCached({ goal, userId: user.id })).resolves.toBeNull();
   });
 
   it("reuses today's reading whatever prompt version wrote it", async () => {

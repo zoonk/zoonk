@@ -4,13 +4,23 @@ import scenes from "./scenes.json" with { type: "json" };
 
 export type LessonDiagramInput = Required<Pick<LessonDiagramParams, "alt" | "scene">> & {
   language: string;
+  /**
+   * The palette role the picture is mostly drawn in, for a lesson whose pictures show the same thing
+   * on several screens and must keep its colors from one to the next.
+   */
+  mainColor?: "surface";
 };
 
 /** Library pictures an image model drew wrong, from the scenes planned for them. */
-const PRODUCTION_CASES = scenes.map(({ alt, id, language, scene }) => ({
-  id: `production-${id}`,
+const PRODUCTION_CASES = scenes.map((entry) => ({
+  id: `production-${entry.id}`,
   origin: "production" as const,
-  userInput: { alt, language, scene: imageSceneSchema.parse(scene) } satisfies LessonDiagramInput,
+  userInput: {
+    alt: entry.alt,
+    language: entry.language,
+    ...("mainColor" in entry && { mainColor: "surface" as const }),
+    scene: imageSceneSchema.parse(entry.scene),
+  } satisfies LessonDiagramInput,
 }));
 
 const WRITTEN_CASES: {
@@ -67,6 +77,28 @@ const WRITTEN_CASES: {
     language: "fr",
     objects:
       "two round clocks side by side, the left one showing 3:00 and the right one showing 7:30 with its hour hand halfway between 7 and 8",
+  },
+  {
+    alt: "A web page where five lines, from Pet Care down to Care for pets while you are away., all look like the same large bold heading.",
+    id: "page-lines-one-size-en",
+    labels: [
+      ["Pet Care", "first line of the page, as a large bold heading"],
+      ["Dog Walking", "second line of the page, the same size"],
+      ["Walks tailored to your dog.", "third line of the page, the same size"],
+      ["Pet Sitting", "fourth line of the page, the same size"],
+      ["Care for pets while you are away.", "fifth line of the page, the same size"],
+    ],
+    language: "en",
+    objects:
+      "a web page in a browser window with five lines of text stacked top to bottom, every line the same large bold size",
+  },
+  {
+    alt: "Trois pizzas coupées en quatre ; une part de chacune est colorée, avec l'étiquette Pour une personne : 3/4 de pizza.",
+    id: "caption-under-pizzas-fr",
+    labels: [["Pour une personne : 3/4 de pizza", "below the three pizzas, as one caption"]],
+    language: "fr",
+    objects:
+      "three identical pizzas seen from above, side by side, each cut into four equal slices with one slice colored bright orange",
   },
   {
     alt: "A knight on a 4 by 4 board with dots marking each square it can reach.",

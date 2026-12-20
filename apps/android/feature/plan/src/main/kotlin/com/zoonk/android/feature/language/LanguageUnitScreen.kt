@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -101,6 +100,7 @@ import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DETAIL_GAP
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.theme.chip
@@ -132,7 +132,6 @@ fun LanguageUnitScreen(
     UnitEntry(chapterId, app, navigator)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UnitEntry(
     chapterId: UUID,
@@ -271,6 +270,7 @@ internal fun UnitPage(
         },
     ) { asideBeside ->
         val next = lessons.firstOrNull { it.next }
+        TrackBarEdge(listState)
         Column(Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,

@@ -5,7 +5,6 @@ import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-p
 import { readLessonGoalIds } from "../learner/facts/lesson-goal-ids";
 import { readReadingScripts } from "../learner/facts/reading-scripts";
 import { readRecentCountries } from "../learner/facts/recent-countries";
-import { countReadyMistakes } from "../mistakes/mistake-availability";
 import { getSession } from "../users/get-session";
 import { loadGoalCountryViews } from "./_utils/goal-country-views";
 import { toGoalSettings } from "./_utils/goal-view";
@@ -48,13 +47,9 @@ export async function getActiveGoalPractice(goalId: string) {
   const goal = await activeGoal();
 
   if (!goal || goal.id !== goalId) {
-    return { lessons: false, mistakes: { ready: 0 } };
+    return { lessons: false };
   }
 
-  const [lessons, ready] = await Promise.all([
-    readLessonGoalIds(goal.userId),
-    countReadyMistakes({ goalId, userId: goal.userId }),
-  ]);
-
-  return { lessons: lessons.includes(goalId), mistakes: { ready } };
+  const lessons = await readLessonGoalIds(goal.userId);
+  return { lessons: lessons.includes(goalId) };
 }

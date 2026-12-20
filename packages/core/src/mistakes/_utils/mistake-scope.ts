@@ -1,8 +1,7 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
 import { readExamPicks } from "../../exams/choices/exam-choices";
-import { getMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
-import { readGoalPlan } from "../../learner/_utils/read-goal-plan";
+import { readNotebookSkillIds } from "../../learner/facts/notebook-skills";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
 import { loadExamStructure } from "../../sessions/_utils/exam-structure";
@@ -23,15 +22,15 @@ export function narrowToSkill({
   return !scopeSkillIds || scopeSkillIds.includes(skillId) ? [skillId] : [];
 }
 
-/** Null means no skill filter. */
-export async function getScopeSkillIds(
-  input: Pick<MistakeListInput, "goalId" | "skillId">,
-): Promise<string[] | null> {
-  const plan = input.goalId ? await readGoalPlan(input.goalId) : null;
-
+/** Null means no skill filter. Caller must authorize the learner and scoped goal first. */
+export async function getScopeSkillIds({
+  goalId,
+  skillId,
+  userId,
+}: Pick<MistakeListInput, "goalId" | "skillId"> & { userId: string }): Promise<string[] | null> {
   return narrowToSkill({
-    scopeSkillIds: plan && getMistakeSkillIds(plan.skills),
-    skillId: input.skillId,
+    scopeSkillIds: goalId ? await readNotebookSkillIds(userId, goalId) : null,
+    skillId,
   });
 }
 

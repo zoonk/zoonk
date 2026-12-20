@@ -14,5 +14,8 @@ export async function resolvePracticeScope({ goalId }: { goalId: string | undefi
     return null;
   }
 
-  return { goal: owned.goal, skillIds: await getScopeSkillIds({ goalId }) };
+  return {
+    goal: owned.goal,
+    skillIds: await getScopeSkillIds({ goalId, userId: owned.goal.userId }),
+  };
 }

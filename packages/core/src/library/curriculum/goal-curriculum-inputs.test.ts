@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import {
   brandFixture,
   productFixture,
@@ -163,7 +164,7 @@ describe(loadGoalCurriculumInputs, () => {
     expect(inputs[1]?.graphPrompt).toMatchObject({ context: undefined, ownLevel: "none" });
   });
 
-  it("asks a career change for the role they're aiming for", async () => {
+  it("gives a career change's private graph the learner's current role", async () => {
     const user = await userFixture();
 
     const goal = await goalFixture({
@@ -182,23 +183,29 @@ describe(loadGoalCurriculumInputs, () => {
     expect(inputs).toMatchObject({
       graphPrompt: { context: '{"role":"Teacher"}', purpose: "careerChange" },
       sharedContext: undefined,
-      unansweredQuestions: expect.arrayContaining(["role"]),
     });
   });
 
   it("gives a shared curriculum the goal's general form and fixed choices, never the learner's words", async () => {
     const user = await userFixture();
 
+    const draft = await onboardingDraftFixture({
+      clarifications: [
+        { answer: "Na escola Santa Rita, em Pelotas", choices: [], question: "Onde?" },
+      ],
+      userId: user.id,
+    });
+
     const goal = await goalFixture({
       details: {
         field: "design",
-        followUps: [{ answer: "Na escola Santa Rita, em Pelotas", question: "Onde?" }],
         level: "none",
         purpose: "careerChange",
         reason: "Cansei de dar aula para a Maria",
         role: "Professora",
         targetPosition: "UX designer",
       },
+      onboardingDraftId: draft.id,
       prompt: "Sou a Joana, professora em Pelotas, e quero virar UX designer",
       title: "Tornar-se UX designer",
       userId: user.id,
@@ -227,7 +234,7 @@ describe(loadGoalCurriculumInputs, () => {
       /Joana|Pelotas|Professora|Maria|Santa Rita|Tornar-se/u,
     );
 
-    expect(owned.goal).toBe(goal.prompt);
+    expect(owned.goal).toBe(`${goal.prompt}\n\nOnde?\nNa escola Santa Rita, em Pelotas`);
     expect(owned.context).toMatch(/Professora/u);
 
     expect(shared.ownLevel).toBe("none");
@@ -254,14 +261,18 @@ describe(loadGoalCurriculumInputs, () => {
   it("writes a class test's shared graph from its general subject, never the class's name for the test or the learner's answers", async () => {
     const user = await userFixture();
 
+    const draft = await onboardingDraftFixture({
+      clarifications: [
+        { answer: "Colégio Santa Rita, em Pelotas", choices: [], question: "Qual escola?" },
+      ],
+      userId: user.id,
+    });
+
     const goal = await goalFixture({
-      details: {
-        classTest: true,
-        examName: "Prova do Prof. Lima, turma 3B",
-        followUps: [{ answer: "Colégio Santa Rita, em Pelotas", question: "Qual escola?" }],
-      },
+      details: { classTest: true, examName: "Prova do Prof. Lima, turma 3B" },
       kind: "exam",
       language: "pt",
+      onboardingDraftId: draft.id,
       prompt: "Passar na prova de Cálculo 1 do Prof. Lima",
       title: "Prova do Prof. Lima",
       userId: user.id,
@@ -473,7 +484,6 @@ describe(isAwaitingGraphAnswers, () => {
       const user = await userFixture();
 
       const personal = {
-        followUps: [{ answer: "Budgeting at work", question: "Which tasks?" }],
         role: "Accountant",
         tasks: "Monthly reports",
         ...(kind !== "learn" && {
@@ -489,7 +499,6 @@ describe(isAwaitingGraphAnswers, () => {
         onboardingId: crypto.randomUUID(),
         ...(kind === "learn" && { level: "basic", purpose: "work" }),
         ...(kind === "exam" && { examName: "ENEM", examTarget: "score" }),
-        followUps: [{ answer: null, question: "Which tasks?" }],
       };
 
       const goal = await goalFixture({
@@ -502,7 +511,7 @@ describe(isAwaitingGraphAnswers, () => {
       const before = await loadGoalCurriculumInputs(goal.id);
 
       await prisma.goal.update({
-        data: { details: { ...details, ...personal, answered: ["role", "followUps"] } },
+        data: { details: { ...details, ...personal } },
         where: { id: goal.id },
       });
 
@@ -520,14 +529,14 @@ describe(isAwaitingGraphAnswers, () => {
       const beforePrompt = toScopedGraphPrompt({ inputs: before, scope });
       const afterPrompt = toScopedGraphPrompt({ inputs: after, scope });
 
-      expect(getGraphQuestions({ inputs: before, scope }).includes("role")).toBe(readsAnswers);
+      expect(getGraphQuestions({ inputs: before, scope }).includes("reason")).toBe(readsAnswers);
       expect(isAwaitingGraphAnswers({ inputs: before, scope })).toBe(false);
 
       expect(JSON.stringify(afterPrompt) === JSON.stringify(beforePrompt)).toBe(!readsAnswers);
     },
   );
 
-  it.each(["purpose"] as const)(
+  it.each(["level"] as const)(
     "a shared learn graph still reads and waits for %s",
     async (question) => {
       const user = await userFixture();
@@ -604,18 +613,18 @@ describe(isAwaitingGraphAnswers, () => {
   });
 });
 
-const learn = { kind: "learn" as const, targetDate: null };
+const learn = { kind: "learn" as const };
 
 function bounded(details: Record<string, unknown>) {
   return getReferenceSyllabusNeed({ ...learn, details: { breadth: "bounded", ...details } });
 }
 
 describe(getReferenceSyllabusNeed, () => {
-  it("checks a learn goal against reference syllabi when the learner goes deep or changes careers", () => {
+  it("checks a learn goal against reference syllabi only when the learner goes deep", () => {
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "deep" } })).toBe("needed");
 
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "careerChange" } })).toBe(
-      "needed",
+      "notNeeded",
     );
 
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "overview" } })).toBe(
@@ -625,28 +634,19 @@ describe(getReferenceSyllabusNeed, () => {
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "work" } })).toBe("notNeeded");
   });
 
-  it("never checks a bounded goal against a field's syllabus, unless it turns out a career change", () => {
+  it("never checks a bounded goal against a field's syllabus", () => {
     expect(bounded({ purpose: "deep" })).toBe("notNeeded");
-    expect(bounded({ answered: ["purpose"], onboardingId: crypto.randomUUID() })).toBe("notNeeded");
-    expect(bounded({ purpose: "careerChange" })).toBe("needed");
-    expect(bounded({ onboardingId: crypto.randomUUID() })).toBe("awaitingPurpose");
   });
 
-  it("waits while onboarding may still ask the purpose, and never for other goals", () => {
-    const onboardingId = crypto.randomUUID();
-
-    expect(getReferenceSyllabusNeed({ ...learn, details: { onboardingId } })).toBe(
-      "awaitingPurpose",
+  it("checks no syllabus for an occasion, a goal whose purpose is unsaid or other kinds", () => {
+    expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "interview" } })).toBe(
+      "notNeeded",
     );
-
-    expect(
-      getReferenceSyllabusNeed({ ...learn, details: { answered: ["purpose"], onboardingId } }),
-    ).toBe("notNeeded");
 
     expect(getReferenceSyllabusNeed({ ...learn, details: {} })).toBe("notNeeded");
 
-    expect(
-      getReferenceSyllabusNeed({ details: { purpose: "deep" }, kind: "exam", targetDate: null }),
-    ).toBe("notNeeded");
+    expect(getReferenceSyllabusNeed({ details: { purpose: "deep" }, kind: "exam" })).toBe(
+      "notNeeded",
+    );
   });
 });

@@ -70,6 +70,17 @@ class ApiRuntimeTest {
         }
 
     @Test
+    fun onlyATestLabRobotTellsTheApiItIsOne() =
+        runTest {
+            val robot = ApiClients(server.url("/v1/"), apiHttpClient(testLab = true))
+            repeat(2) { server.enqueue(MockResponse.Builder().code(204).build()) }
+            perform { robot.clients(ana).sessions.deleteCurrentSession() }
+            perform { api.clients(ana).sessions.deleteCurrentSession() }
+            assertEquals("firebase-test-lab", server.takeRequest().headers["Zoonk-Automated-Test"])
+            assertNull(server.takeRequest().headers["Zoonk-Automated-Test"])
+        }
+
+    @Test
     fun requestsAskForTheLanguageTheAppShows() =
         runTest {
             val device = Locale.getDefault()

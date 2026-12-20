@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
@@ -27,7 +25,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -84,10 +81,7 @@ import com.zoonk.api.models.ExamChoicePick
 import com.zoonk.api.models.PathOnboardingAnswerInput
 import com.zoonk.api.models.PathOnboardingAnswerInputBuddy
 import com.zoonk.api.models.PathOnboardingAnswerInputExamChoice
-import com.zoonk.api.models.PathOnboardingAnswerInputFollowUps
 import com.zoonk.api.models.PathOnboardingAnswerInputLevel
-import com.zoonk.api.models.PathOnboardingAnswerInputPurpose
-import com.zoonk.api.models.PathOnboardingAnswerInputRole
 import com.zoonk.api.models.PathOnboardingAnswerInputTarget
 import com.zoonk.api.models.PathOnboardingAnswerInputTargetDate
 import com.zoonk.api.models.PathOnboardingDateProblem
@@ -124,6 +118,8 @@ internal fun ColumnScope.StepForm(
     why: String? = null,
     /** What comes before the question, such as the words it answers. */
     lead: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Said beside the bar's buttons, such as why the answer couldn't be sent. */
+    notice: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(continueStep: () -> Unit) -> Unit = {},
 ) {
     // A question the plan can't be made without has no Skip.
@@ -142,7 +138,7 @@ internal fun ColumnScope.StepForm(
         StepHeading(title, description, why = why)
         content(continueStep)
         PlanStartNotice()
-        PageActions {
+        PageActions(note = notice) {
             StepActions(skip, skipLabel, skipIcon, pending, sender, canContinue, continueLabel, send, continueStep)
         }
     }
@@ -216,65 +212,6 @@ private fun PlanStartNotice() {
             ),
         description = stringResource(R.string.onboarding_plan_answers_saved),
     )
-}
-
-@Composable
-internal fun ColumnScope.PurposeStep(
-    subject: String,
-    initial: PathOnboardingAnswerInputPurpose.Purpose?,
-    pending: Boolean,
-    onAnswer: (PathOnboardingAnswerInput) -> Unit,
-) {
-    var purpose by rememberSaveable { mutableStateOf(initial) }
-    val answer = { picked: PathOnboardingAnswerInputPurpose.Purpose ->
-        onAnswer(
-            PathOnboardingAnswerInput.PathOnboardingAnswerInputPurposeValue(
-                PathOnboardingAnswerInputPurpose(picked, PathOnboardingAnswerInputPurpose.Question.PURPOSE),
-            ),
-        )
-    }
-    val choices =
-        listOf(
-            Choice(
-                PathOnboardingAnswerInputPurpose.Purpose.OVERVIEW,
-                stringResource(R.string.onboarding_purpose_overview),
-                stringResource(R.string.onboarding_purpose_overview_description),
-            ),
-            Choice(
-                PathOnboardingAnswerInputPurpose.Purpose.DEEP,
-                stringResource(R.string.onboarding_purpose_deep),
-                stringResource(R.string.onboarding_purpose_deep_description),
-            ),
-            Choice(PathOnboardingAnswerInputPurpose.Purpose.WORK, stringResource(R.string.onboarding_purpose_work)),
-            Choice(
-                PathOnboardingAnswerInputPurpose.Purpose.CAREER_CHANGE,
-                stringResource(R.string.onboarding_purpose_career_change),
-                stringResource(R.string.onboarding_purpose_career_change_description),
-            ),
-            Choice(
-                PathOnboardingAnswerInputPurpose.Purpose.REFRESH,
-                stringResource(R.string.onboarding_purpose_refresh),
-                stringResource(R.string.onboarding_purpose_refresh_description),
-            ),
-        )
-
-    StepForm(
-        title = stringResource(R.string.onboarding_purpose_title),
-        why = stringResource(R.string.onboarding_why_purpose),
-        subject = subject,
-        canContinue = purpose != null,
-        pending = pending,
-        onContinue = { purpose?.let(answer) },
-        onSkip = { answer(PathOnboardingAnswerInputPurpose.Purpose.OTHER) },
-    ) {
-        ChoiceList(
-            choices = choices,
-            value = purpose,
-            label = stringResource(R.string.onboarding_purpose_label),
-            onChange = { purpose = it },
-            readOnly = pending,
-        )
-    }
 }
 
 @Composable
@@ -466,134 +403,6 @@ internal fun ColumnScope.TextStep(
             words.fields[0],
             onDone = { if (words.values[0].isNotBlank() && !pending) continueStep() },
         )
-    }
-}
-
-@Composable
-internal fun ColumnScope.FollowUpsStep(
-    subject: String,
-    questions: List<String>,
-    index: Int,
-    pending: Boolean,
-    words: UnsentWords,
-    onNext: () -> Unit,
-    onAnswer: (PathOnboardingAnswerInput) -> Unit,
-) {
-    val question = questions.getOrNull(index) ?: return
-    val field = words.fields[index]
-
-    fun advance(skip: Boolean) {
-        if (index < questions.lastIndex) {
-            if (skip) field.clearText()
-            onNext()
-            return
-        }
-
-        val answers =
-            words.values.mapIndexed { position, value ->
-                if (skip && position == index) null else value.trim().ifEmpty { null }
-            }
-        onAnswer(
-            PathOnboardingAnswerInput.PathOnboardingAnswerInputFollowUpsValue(
-                PathOnboardingAnswerInputFollowUps(answers, PathOnboardingAnswerInputFollowUps.Question.FOLLOW_UPS),
-            ),
-        )
-    }
-
-    key(index) {
-        StepForm(
-            title = question,
-            subject = subject,
-            canContinue = field.text.isNotBlank(),
-            pending = pending,
-            onContinue = { advance(skip = false) },
-            onSkip = { advance(skip = true) },
-        ) {
-            AnswerField(
-                label = question,
-                hideLabel = true,
-                placeholder = stringResource(R.string.onboarding_your_answer),
-                state = field,
-            )
-        }
-    }
-}
-
-@Composable
-internal fun ColumnScope.RoleStep(
-    subject: String,
-    careerChange: Boolean,
-    pending: Boolean,
-    words: UnsentWords,
-    onAnswer: (PathOnboardingAnswerInput) -> Unit,
-) {
-    val role = words.values[0]
-    val second = words.values[1]
-    val answer = { text: String -> text.trim().ifEmpty { null } }
-
-    StepForm(
-        title = stringResource(if (careerChange) R.string.onboarding_purpose_career_change else R.string.onboarding_role_work_title),
-        subject = subject,
-        canContinue = (if (careerChange) second else role).isNotBlank(),
-        pending = pending,
-        onContinue = {
-            onAnswer(
-                PathOnboardingAnswerInput.PathOnboardingAnswerInputRoleValue(
-                    if (careerChange) {
-                        PathOnboardingAnswerInputRole(
-                            PathOnboardingAnswerInputRole.Question.ROLE,
-                            role = answer(role),
-                            targetPosition = answer(second),
-                        )
-                    } else {
-                        PathOnboardingAnswerInputRole(
-                            PathOnboardingAnswerInputRole.Question.ROLE,
-                            role = answer(role),
-                            tasks = answer(second),
-                        )
-                    },
-                ),
-            )
-        },
-        onSkip = {
-            onAnswer(
-                PathOnboardingAnswerInput.PathOnboardingAnswerInputRoleValue(
-                    PathOnboardingAnswerInputRole(PathOnboardingAnswerInputRole.Question.ROLE),
-                ),
-            )
-        },
-    ) {
-        if (careerChange) {
-            AnswerField(
-                stringResource(
-                    R.string.onboarding_row_role_you_want,
-                ),
-                stringResource(R.string.onboarding_role_wanted_placeholder),
-                words.fields[1],
-            )
-            AnswerField(
-                stringResource(
-                    R.string.onboarding_row_what_you_do,
-                ),
-                stringResource(R.string.onboarding_role_now_placeholder),
-                words.fields[0],
-                focusFirst = false,
-            )
-        } else {
-            AnswerField(
-                stringResource(R.string.onboarding_row_your_role),
-                stringResource(R.string.onboarding_role_placeholder),
-                words.fields[0],
-            )
-            AnswerField(
-                stringResource(
-                    R.string.onboarding_role_tasks,
-                ),
-                stringResource(R.string.onboarding_role_tasks_placeholder),
-                words.fields[1],
-                focusFirst = false,
-            )
-        }
     }
 }
 
@@ -789,7 +598,6 @@ internal fun goalZone(timeZone: String?): ZoneId = timeZone?.let { runCatching {
 internal fun targetDateBounds(today: LocalDate): ClosedRange<LocalDate> =
     today.plusDays(1)..today.plusDays(com.zoonk.android.feature.plan.MAX_PLAN_DAYS)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TargetDatePicker(
     today: LocalDate,

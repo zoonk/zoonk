@@ -56,10 +56,10 @@ describe(getOnboardingResume, () => {
     },
   );
 
-  it("doesn't bring back a declined or unclear goal", async () => {
+  it("doesn't bring back a declined goal", async () => {
     const user = await signedInGuest();
 
-    await onboardingDraftFixture({ understanding: { status: "unclear" }, userId: user.id });
+    await onboardingDraftFixture({ understanding: { status: "unsafe" }, userId: user.id });
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({ resume: null, status: "ready" });
   });
@@ -152,6 +152,32 @@ describe(getOnboardingResume, () => {
 
     await expect(getOnboardingResume()).resolves.toStrictEqual({
       resume: { draftId: newer.id, kind: "draft", prompt: "learn Spanish" },
+      status: "ready",
+    });
+  });
+
+  it("continues the draft a changed answer made, even when the one it replaced finishes reading later", async () => {
+    const user = await signedInGuest();
+    const replaced = await onboardingDraftFixture({ status: "understanding", userId: user.id });
+
+    await prisma.onboardingDraft.update({
+      data: { createdAt: new Date(Date.now() - 60_000) },
+      where: { id: replaced.id },
+    });
+
+    const current = await onboardingDraftFixture({ prompt: "pass the SAT", userId: user.id });
+
+    await prisma.onboardingDraft.update({
+      data: {
+        status: "understood",
+        understanding: current.understanding ?? {},
+        updatedAt: new Date(Date.now() + 1000),
+      },
+      where: { id: replaced.id },
+    });
+
+    await expect(getOnboardingResume()).resolves.toStrictEqual({
+      resume: { draftId: current.id, kind: "draft", prompt: "pass the SAT" },
       status: "ready",
     });
   });

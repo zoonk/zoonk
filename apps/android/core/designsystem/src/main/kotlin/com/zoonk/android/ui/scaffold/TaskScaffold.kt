@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
@@ -84,7 +83,6 @@ class TaskAside(
  * out, centered over the page before it, as main's title sits over the task's column; the actions
  * stay at the bar's end, past it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskTopBar(
     title: @Composable () -> Unit,
@@ -123,7 +121,6 @@ private fun TaskTopBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CenteredTopBar(
     foldStart: Dp?,
@@ -187,14 +184,13 @@ private val LocalTaskAsideBeside = compositionLocalOf { false }
 
 /**
  * A task's frame (main's `TaskFrame`): the whole window, leave at the top start, its title centered
- * with any actions at the end, one column, and its actions pinned to the bottom over a hairline.
+ * with any actions at the end, one column, and its actions pinned to the bottom (a hairline over them only while the page goes on under them).
  * An [aside] shows beside the frame where there's room, the frame and its bars keeping to the rest.
  * With an [exitConfirmation], leaving (the close action or back) asks first. [closeLabel] says what
  * closing does when it's more than leaving, as ending a practice that keeps its answers. A [lonePage]
  * task is one decision, such as a status or a gate: across an unfolded book's fold it keeps to the
  * page before it, its bars with it, and the page after it stays blank.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskScaffold(
     onClose: () -> Unit,
@@ -296,38 +292,41 @@ private fun TaskAsideRail(aside: TaskAside) {
             WindowInsetsSides.Top + WindowInsetsSides.End
         }
 
-    Surface(color = MaterialTheme.colorScheme.background) {
-        Row {
-            VerticalDivider()
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(sides))
-                    .semantics { aside.title?.let { paneTitle = it } },
-            ) {
-                aside.title?.let { title ->
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(
-                                min = TopAppBarDefaults.TopAppBarExpandedHeight,
-                            ).padding(horizontal = margin),
-                        contentAlignment = Alignment.CenterStart,
-                    ) { SectionHeader(title) }
+    // The rail's own scroll tells its footer's bar, never the task's.
+    ProvideBarEdge {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Row {
+                VerticalDivider()
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(sides))
+                        .semantics { aside.title?.let { paneTitle = it } },
+                ) {
+                    aside.title?.let { title ->
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(
+                                    min = TopAppBarDefaults.TopAppBarExpandedHeight,
+                                ).padding(horizontal = margin),
+                            contentAlignment = Alignment.CenterStart,
+                        ) { SectionHeader(title) }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) {
+                        Column(
+                            Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberBarScrollState())
+                                .padding(horizontal = margin)
+                                .padding(top = if (aside.title == null) margin else 0.dp, bottom = margin),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            content = aside.content,
+                        )
+                        if (aside.footer != null) SnackbarHost(LocalSnackbarHostState.current, Modifier.align(Alignment.BottomCenter))
+                    }
+                    aside.footer?.let { TaskBottomBar(it) }
                 }
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    Column(
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = margin)
-                            .padding(top = if (aside.title == null) margin else 0.dp, bottom = margin),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
-                        content = aside.content,
-                    )
-                    if (aside.footer != null) SnackbarHost(LocalSnackbarHostState.current, Modifier.align(Alignment.BottomCenter))
-                }
-                aside.footer?.let { TaskBottomBar(it) }
             }
         }
     }

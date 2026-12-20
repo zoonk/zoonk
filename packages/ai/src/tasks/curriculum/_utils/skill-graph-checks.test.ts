@@ -155,6 +155,19 @@ describe(findSkillGraphProblems, () => {
 
     expect(deep?.keys).toStrictEqual(long.map((item) => item.key).toReversed());
   });
+
+  it("doesn't count a career's closing work, one outcome skill after another, as a deep chain", () => {
+    const field = Array.from({ length: 10 }, (_, index) =>
+      skill({ key: `s${index}`, prerequisites: index === 0 ? [] : [`s${index - 1}`] }),
+    );
+
+    const closing = ["project", "caseStudy", "portfolio", "resume", "applications"].map(
+      (key, index, keys) =>
+        skill({ key, outcome: true, prerequisites: [index === 0 ? "s9" : keys[index - 1]!] }),
+    );
+
+    expect(codes([...field, ...closing], false)).toStrictEqual([]);
+  });
 });
 
 describe(toSkillNameKey, () => {

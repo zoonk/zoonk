@@ -1,5 +1,5 @@
 import { prisma } from "@zoonk/db";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
+import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
@@ -139,16 +139,20 @@ test.describe("Today", () => {
       goal: { createdAt: new Date(Date.now() - 5 * MS_PER_DAY) },
     });
 
-    const item = chapters[1]?.items[0];
+    const skill = chapters[1]?.skill;
 
-    if (!item) {
-      throw new Error("Review needs a question from this plan");
+    if (!skill) {
+      throw new Error("Review needs a skill from this plan");
     }
 
-    await mistakeFixture({
-      createdAt: new Date(Date.now() - 3 * MS_PER_DAY),
-      itemId: item.id,
-      skillId: item.skillId,
+    await learnerSkillFixture({
+      difficulty: 5,
+      due: new Date(Date.now() - MS_PER_DAY),
+      lastReviewedAt: new Date(Date.now() - 3 * MS_PER_DAY),
+      reps: 2,
+      skillId: skill.id,
+      stability: 3,
+      state: "learning",
       userId: user.id,
     });
 

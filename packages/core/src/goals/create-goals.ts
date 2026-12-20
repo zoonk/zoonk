@@ -23,7 +23,8 @@ import { toIsoDate } from "../plans/path/plan-date";
 import { assertTargetDates, withPlannableDate } from "../plans/target-date-range";
 import { saveWorkAnswerFromGoals } from "../profile/questions/infer-work-answer";
 import { type OnboardingFirstLesson } from "../view-models/onboarding/onboarding-contract";
-import { type CardPlace, type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
+import { type CardPlace } from "./_utils/card-goal";
+import { type CourseGoalOrigin, createGoal } from "./_utils/create-goal-records";
 import { findActiveGoalId, loadGoalViews } from "./_utils/goal-view";
 import { type GoalReading } from "./goal-breadth";
 import {
@@ -160,6 +161,7 @@ type CreatedGoals = {
   exams: string[];
   existingId?: string;
   ids: string[];
+  invalid?: boolean;
   refused: GoalRefusal[];
 };
 
@@ -211,7 +213,7 @@ async function saveGoals({
       async (previous, draft, index) => {
         const state = await previous;
 
-        if (state.existingId) {
+        if (state.existingId || state.invalid) {
           return state;
         }
 
@@ -232,6 +234,10 @@ async function saveGoals({
           userId,
           viewer,
         });
+
+        if (decision.status === "invalidReference") {
+          return { ...state, invalid: true };
+        }
 
         if (decision.status === "existing") {
           return courseStart || sourcePlanId
@@ -270,6 +276,10 @@ async function saveGoals({
   }
 
   const [mainId] = results.ids;
+
+  if (results.invalid && !mainId) {
+    return { status: "invalidReference" };
+  }
 
   if (!mainId) {
     return { refused: results.refused, status: "refused" };

@@ -95,7 +95,7 @@ export async function listCurrentUserMistakes(
   await io();
 
   const [skillIds, structure, readyIds, timeZone] = await Promise.all([
-    getScopeSkillIds(input),
+    getScopeSkillIds({ goalId: input.goalId, skillId: input.skillId, userId }),
     readMistakeStructure(goal),
     loadMistakePracticeAvailability({ goalId: input.goalId, skillId: input.skillId, userId }),
     getPracticeTimeZone({ goal, timeZone: input.timeZone, userId }),

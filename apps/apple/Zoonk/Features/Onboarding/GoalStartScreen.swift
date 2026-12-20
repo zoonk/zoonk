@@ -93,6 +93,8 @@ private struct GuestGoalGate: View {
 
 private enum StartPage: Hashable {
   case draft
+  /// An earlier question of the shown draft, opened again by Back, with the answer given.
+  case answered(Int)
   /// What to do with material sent with no words.
   case intent
   /// With the words a learner sent with their material, asked first.
@@ -122,6 +124,7 @@ private struct GoalStartFlow: View {
   @State private var goalID: String?
   @State private var visit = DraftVisit()
   @State private var sending: Task<Void, Never>?
+  @State private var answering = VisitRequest<ClarificationOutcome>()
   /// Each sending of the goal's words, which joins its events before the goal exists.
   @State private var attemptID: String?
   @State private var composer: MaterialComposer
@@ -237,6 +240,12 @@ private struct GoalStartFlow: View {
           if let gate = limitGate {
             StepHeader(title: gate.title, description: gate.line)
               .announcesAlert(gate.said)
+
+            if let goals = learner.summary.value?.activeFollowedGoals {
+              Section {
+                GoalSlots(goals: goals, waitingName: nil, label: GoalSlots.newGoal)
+              }
+            }
           } else {
             StepHeader(
               title: Text(
@@ -271,6 +280,8 @@ private struct GoalStartFlow: View {
             switch page {
             case .draft:
               draftPage
+            case .answered(let turn):
+              answeredPage(turn)
             case .intent:
               MaterialIntentView(composer: composer, onPick: pick)
             case .questions(let ask):
@@ -283,7 +294,6 @@ private struct GoalStartFlow: View {
           .barName(title)
         }
       }
-      .environment(\.barStacksSecondary, true)
       // Today's box sent the words with the tap that opened this screen.
       .task {
         if onboarding.takeSentGoal() != nil, case .sending(let goal) = draft {
@@ -291,6 +301,11 @@ private struct GoalStartFlow: View {
         }
       }
       .onChange(of: path) { previous, path in
+        // A refused answer belongs to the question it answered.
+        if !answering.isRunning {
+          answering.outcome = nil
+        }
+
         // A page over the entry ends its visit: how adding material went is gone, and an addition
         // still out says nothing when it lands. What was typed and pasted stays.
         if previous.isEmpty, !path.isEmpty {
@@ -301,6 +316,7 @@ private struct GoalStartFlow: View {
         // shows up.
         if path.isEmpty, goalID == nil {
           sending?.cancel()
+          answering.leave()
 
           if let shown = shownDraft {
             edit(SentGoal(draft: shown, keeping: composer.items))
@@ -320,9 +336,18 @@ private struct GoalStartFlow: View {
         draft = .draft(id: id, sentHere: false)
         path = [.questions(ask: ask)]
       }
+      // Back from a question opens the one before it, so a draft opened with answers given
+      // has them under its page.
+      .onChange(of: shownDraft.map(questionsBehind), initial: true) { _, behind in
+        guard let behind, !behind.isEmpty, path == [.draft] else { return }
+        var instantly = Transaction()
+        instantly.disablesAnimations = true
+        withTransaction(instantly) { path = behind + [.draft] }
+      }
       .onDisappear {
         composer.leave()
         sending?.cancel()
+        answering.leave()
       }
     }
   }
@@ -380,9 +405,86 @@ private struct GoalStartFlow: View {
         sentHere: sentHere && onboarding.draft(id: id).value?.materialQuestion == nil,
         onRewrite: rewrite,
         onBack: { path = [] },
-        onGoal: open, visit: visit)
+        onGoal: open, visit: visit, answering: answering,
+        onAnswer: { answer($0, turn: nil) })
     case nil:
       EmptyView()
+    }
+  }
+
+  /// The questions a draft asked before the one it shows, or before the one it's still reading: one
+  /// page each, so Back opens them in turn. A confirmed card's answers stay as they are.
+  private func questionsBehind(_ draft: OnboardingDraft) -> [StartPage] {
+    guard visit.confirmation == nil, draft.goalId == nil,
+      draft.status == .understood || draft.status == .understanding
+    else {
+      return []
+    }
+
+    return (draft.clarifications ?? []).indices.map(StartPage.answered)
+  }
+
+  @ViewBuilder
+  private func answeredPage(_ turn: Int) -> some View {
+    if let shown = shownDraft, let asked = shown.clarifications, asked.indices.contains(turn) {
+      let asked = asked[turn]
+
+      ClarificationQuestion(
+        question: asked.question, choices: asked.choices, initial: asked.answer,
+        error: answering.outcome?.error
+      ) { answer($0, turn: turn) }
+      .environment(\.isSavingAnswer, answering.isRunning)
+      .holdsBack(answering.isRunning)
+      .id("\(shown.id):\(turn)")
+    }
+  }
+
+  /// Main's `clarify`: the same answer to an earlier question goes on to the next one; any other
+  /// is sent, and the server reads the goal again from that question on. `turn` is nil for the
+  /// question the draft asks now.
+  private func answer(_ answer: String, turn: Int?) {
+    guard let shown = shownDraft, !answering.isRunning else { return }
+    let asked = shown.clarifications ?? []
+
+    if let turn, asked.indices.contains(turn), asked[turn].answer == answer {
+      answering.leave()
+      path.append(turn + 1 < asked.count ? .answered(turn + 1) : .draft)
+      return
+    }
+
+    let attempt = UUID().uuidString.lowercased()
+    attemptID = attempt
+    UsageAnalytics.track(.goalTyped(hasAttachment: false, attemptID: attempt, submittedAt: .now))
+    let sent = Components.Schemas.GoalClarificationAnswer(
+      answer: answer, draftId: shown.id, turn: turn)
+
+    answering.run {
+      do {
+        let id = try await onboarding.understand(
+          goal: shown.prompt, material: SentMaterial(), answering: sent)
+        UsageAnalytics.track(
+          .onboardingProgressed(.attemptLinked(attemptID: attempt, onboardingID: id), at: .now))
+        return .answered(draftID: id)
+      } catch is CancellationError {
+        return nil
+      } catch {
+        return .refused(GoalError.starting(error))
+      }
+    } then: { outcome in
+      guard case .answered(let id) = outcome else { return }
+      answering.leave()
+      draft = .draft(id: id, sentHere: true)
+      let next = (onboarding.draft(id: id).value.map(questionsBehind) ?? []) + [.draft]
+
+      // The next question slides in over the one answered; a reading still on its way takes the
+      // answered question's place, as main's does.
+      if next.count > path.count, next.starts(with: path.dropLast()) {
+        path = next
+      } else {
+        var instantly = Transaction()
+        instantly.disablesAnimations = true
+        withTransaction(instantly) { path = next }
+      }
     }
   }
 
@@ -435,10 +537,14 @@ private struct GoalStartFlow: View {
     visit.confirmation = nil
   }
 
+  /// A new reading has none of the old draft's answers, so Back from it goes to the box.
   private func rewrite(_ revision: DraftRevision) {
     guard let shown = shownDraft else { return }
     let goal = SentGoal(draft: shown, keeping: composer.items, revision: revision)
     edit(goal)
+    var instantly = Transaction()
+    instantly.disablesAnimations = true
+    withTransaction(instantly) { path = [.draft] }
     send(goal.words, intent: goal.intent)
   }
 
@@ -525,6 +631,8 @@ struct DraftView: View {
   let onBack: () -> Void
   let onGoal: (String, GoalOpens) -> Void
   var visit = DraftVisit()
+  var answering = VisitRequest<ClarificationOutcome>()
+  var onAnswer: (String) -> Void = { _ in }
 
   @Environment(OnboardingStore.self) private var onboarding
   @State private var retryError: GoalError?
@@ -549,24 +657,8 @@ struct DraftView: View {
         PageLoading()
       }
     }
-    // Hiding the system's Back also stops the edge swipe; the one in its place says Back waits.
     .disabled(visit.isReleasing)
-    .navigationBarBackButtonHidden(!creation.canLeave || visit.isReleasing)
-    .toolbar {
-      if !creation.canLeave || visit.isReleasing {
-        ToolbarItem(placement: .topBarLeading) {
-          Button {
-          } label: {
-            Label {
-              Text("Back", tableName: "Onboarding", comment: "Goes back to the previous question")
-            } icon: {
-              Image(systemName: "chevron.backward")
-            }
-          }
-          .disabled(true)
-        }
-      }
-    }
+    .holdsBack(!creation.canLeave || visit.isReleasing || answering.isRunning)
     // One saved as a goal meanwhile goes on with that goal's setup.
     .onChange(
       of: visit.confirmation == nil && creation.canLeave ? card.freshValue?.goalId : nil,
@@ -594,7 +686,7 @@ struct DraftView: View {
     case .understood:
       ReadDraftView(
         card: card, visit: visit, draft: draft, creation: creation, sentHere: sentHere,
-        onRewrite: onRewrite,
+        onRewrite: onRewrite, answering: answering, onAnswer: onAnswer,
         onBack: onBack, onCreated: onGoal)
     }
   }

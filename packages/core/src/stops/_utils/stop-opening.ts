@@ -4,7 +4,8 @@ import { readBlockPayload } from "../../sessions/block-payload";
 import { type GoalStop } from "../goal-next-contract";
 
 /**
- * Where a client opens a stop's block once it's started. The Trickster's fight opens on his intro
+ * Where a client opens a stop's block once it's started. A stage's mistakes open in the mistakes
+ * player, on the block. The Trickster's fight opens on his intro
  * until its first answer, so the rule and the prize come before his first question wherever the
  * fight starts.
  */
@@ -28,7 +29,9 @@ export function getStopOpening({
   }
 
   if (block.kind !== "checkpoint") {
-    return { ...ids, kind: "session" };
+    return readBlockPayload(block).mistakeIds.length > 0
+      ? { ...ids, kind: "mistakesPractice" }
+      : { ...ids, kind: "session" };
   }
 
   const { checkpoint, checkpointAnswers } = readBlockPayload(block);

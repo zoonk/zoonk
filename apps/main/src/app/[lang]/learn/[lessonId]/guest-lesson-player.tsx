@@ -3,10 +3,8 @@
 import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { Link } from "@/i18n/navigation";
 import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
-import { TASK_WRAPPING_ACTION_CLASS } from "@zoonk/learn/_components/task-layout";
 import { GuestLessonFit, GuestSignUpLink } from "@zoonk/learn/onboarding/guest-lesson-ending";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
+import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { GuestPlanStart } from "./guest-plan-start";
@@ -39,10 +37,7 @@ function LearnElseLink() {
   const t = useExtracted();
 
   return (
-    <Link
-      className={cn(buttonVariants({ size: "xl", variant: "outline" }), TASK_WRAPPING_ACTION_CLASS)}
-      href="/start"
-    >
+    <Link className={ONBOARDING_ACTION_LINK_CLASS.other} href="/start">
       {t("Learn something else")}
     </Link>
   );

@@ -1,6 +1,7 @@
 import { setTimeout } from "node:timers/promises";
 import { type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { test as base, expect } from "./fixtures";
@@ -372,7 +373,9 @@ async function releaseMicrophone(page: Page) {
 
 async function openUnitCall({ learner, page }: { learner: Learner; page: Page }) {
   await page.goto(`/content/units/${learner.renting.id}`);
-  await page.getByRole("link", { name: "Practice a conversation" }).click();
+  const practice = page.getByRole("link", { name: "Practice a conversation" });
+  await expectHydrated(practice);
+  await practice.click();
   await page.getByText("1 min", { exact: true }).click();
 
   await expect(page.getByRole("radio", { exact: true, name: "1 min" })).toBeChecked();

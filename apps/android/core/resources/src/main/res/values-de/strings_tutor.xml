@@ -94,7 +94,6 @@
   "tutor_offer_memory": "3258f756cff36c4aa2cb173adc5084e8c30a09230b37f75df9e07665087cc399",
   "tutor_offer_memory_description": "43f7a2a2e1dc06f920c9a4bd48cc67f1cad1dbc0864c0fa4b90b8b9bb39f44e6",
   "tutor_offer_mistakes": "84aaa07838fd7a8afd90cc0f7948159d73ccbd6e01ceb15ea3c97ba9f1f43b7c",
-  "tutor_offer_mistakes_open": "dd6a7ac8d4afca8200e2f802e00a9361b76ff4e9edcb22e3750dfb6f321afabe",
   "tutor_offer_mock": "4a927c580b1b2bc19da0e0f37ccd73f06e1e4626035288b09d6e92753e097707",
   "tutor_offer_mock_by_subject": "be09d8bd53f4d79705822440a7d1577e14048dbbbf77747ce186e51788f96e3b",
   "tutor_offer_mock_description": "b95d7cf5736b061a4fe738e35cbe72bb5a4e4529d0cdfd99551ce59901b1659b",
@@ -284,10 +283,6 @@
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Aufsatzübungen in den letzten Wochen vor der Prüfung. Jeder Entwurf wird bewertet.</string>
     <string name="tutor_offer_mistakes">Fehlerheft</string>
-    <plurals name="tutor_offer_mistakes_open">
-        <item quantity="one">%d Fehler zum Korrigieren, mit Übungen, die ihn noch einmal aufgreifen.</item>
-        <item quantity="other">%d Fehler zum Korrigieren, mit Übungen, die jeden davon noch einmal aufgreifen.</item>
-    </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">Sag %d Wort noch einmal</item>
         <item quantity="other">Sag %d Wörter noch einmal</item>

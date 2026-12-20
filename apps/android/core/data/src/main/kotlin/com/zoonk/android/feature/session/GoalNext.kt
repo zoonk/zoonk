@@ -17,7 +17,7 @@ import com.zoonk.api.models.NextLevelOffer
 import com.zoonk.api.models.PathNextLevelOffer
 import java.util.UUID
 
-enum class StopKind { Lesson, Practice, Trickster, Call, Mock, Essay, Test, Review }
+enum class StopKind { Lesson, Practice, Trickster, Call, Mock, Essay, Test, Review, Mistakes }
 
 enum class StopStatus { Later, Todo, Active, Done, Skipped, Known }
 
@@ -121,11 +121,14 @@ sealed interface GoalNextView {
     /** A full mock the learner dated, shown over what's next until it's taken or skipped. */
     val datedMock: PathStop?
 
-    /** Every stop the learner can take now, in the order they're listed. */
-    val rows: List<PathStop> get() = listOfNotNull(datedMock)
+    /** The goal's mistakes from earlier days, offered as its stage starts, over the block or the wait for its lessons. */
+    val mistakes: PathStop? get() = null
 
-    /** The stop that comes next: without a block to study, only a dated mock can. */
-    val next: PathStop? get() = datedMock
+    /** Every stop the learner can take now, in the order they're listed. */
+    val rows: List<PathStop> get() = listOfNotNull(datedMock, mistakes)
+
+    /** The stop that comes next: without a block to study, a dated mock, then the stage's mistakes. */
+    val next: PathStop? get() = datedMock ?: mistakes
 
     /** The stage the next stop is in; null for a goal with no stages. */
     val stage: PathStageView? get() = null
@@ -142,11 +145,16 @@ sealed interface GoalNextView {
         override val exam: ExamSoon?,
         override val stage: PathStageView? = null,
         override val datedMock: PathStop? = null,
+        override val mistakes: PathStop? = null,
     ) : GoalNextView {
-        /** A dated mock, the block's stops with the day's Review in its place among them, then the lesson that came back. */
+        /**
+         * A dated mock, the stage's mistakes, the block's stops with the day's Review in its place among them, then the
+         * lesson that came back.
+         */
         override val rows: List<PathStop> =
             buildList {
                 datedMock?.let(::add)
+                mistakes?.let(::add)
                 addAll(blockRows)
                 returning?.let(::add)
             }
@@ -167,6 +175,7 @@ sealed interface GoalNextView {
         override val exam: ExamSoon? = null,
         override val stage: PathStageView? = null,
         override val datedMock: PathStop? = null,
+        override val mistakes: PathStop? = null,
     ) : GoalNextView
 
     /** [left] holds a lesson the learner asked to go over again, then the Trickster's fights still to win. */
@@ -193,6 +202,7 @@ fun GoalNext.toView(): GoalNextView? =
                 value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
                 value.stage?.toView(),
                 value.datedMock?.toPathStop(),
+                value.mistakes?.toPathStop(),
             )
         }
 
@@ -227,6 +237,7 @@ private fun GoalNextStudy.toView(): GoalNextView.Study =
         exam = exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
         stage = stage?.toView(),
         datedMock = datedMock?.toPathStop(),
+        mistakes = mistakes?.toPathStop(),
     )
 
 fun GoalStopKind.toStopKind(): StopKind? =
@@ -239,6 +250,7 @@ fun GoalStopKind.toStopKind(): StopKind? =
         GoalStopKind.ESSAY -> StopKind.Essay
         GoalStopKind.TEST -> StopKind.Test
         GoalStopKind.REVIEW -> StopKind.Review
+        GoalStopKind.MISTAKES -> StopKind.Mistakes
         GoalStopKind.UNKNOWN_DEFAULT_OPEN_API -> null
     }
 

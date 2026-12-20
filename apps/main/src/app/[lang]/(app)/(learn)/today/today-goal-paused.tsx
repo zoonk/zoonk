@@ -61,6 +61,7 @@ export async function TodayGoalPaused({ banner }: { banner: React.ReactNode }) {
           {...practice}
           className="min-[72rem]:flex"
           lessonsHref={getMenu("lessons").url}
+          mistakes
           mistakesHref={getMenu("mistakes").url}
         />
       )}

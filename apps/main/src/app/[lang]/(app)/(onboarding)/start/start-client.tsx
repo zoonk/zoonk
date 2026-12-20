@@ -2,7 +2,9 @@
 
 import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { sendFromBrowser } from "@/lib/api/browser-api";
+import { readHeldGoals } from "@/lib/goals/held-goals";
 import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
+import { type LearnerSummaryState } from "@/lib/learner/learner-snapshot";
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
@@ -18,6 +20,7 @@ import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-f
 import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartFlow } from "@zoonk/learn/onboarding/start-flow";
+import { HeldGoalsProvider } from "@zoonk/learn/shell/goal-slots";
 import { getString } from "@zoonk/utils/json";
 import { useRef } from "react";
 import { useMenuStartsGoal } from "../../(learn)/_components/switcher-goals";
@@ -39,6 +42,20 @@ async function saveMaterial(body: StartMaterialInput) {
   });
 
   return response?.ok ? getString(await response.json(), "revision") : null;
+}
+
+/** The flow's allowance, and the goals that fill the learner's slots for its gate at the limit. */
+function StartProviders({
+  allowance,
+  children,
+  learner,
+  refresh,
+}: React.ComponentProps<typeof AllowanceProvider> & { learner: LearnerSummaryState }) {
+  return (
+    <AllowanceProvider allowance={allowance} refresh={refresh}>
+      <HeldGoalsProvider value={readHeldGoals(learner)}>{children}</HeldGoalsProvider>
+    </AllowanceProvider>
+  );
 }
 
 export function StartClient({
@@ -95,7 +112,7 @@ export function StartClient({
 
   const flow = (
     <ReadyLessons firstPage={readyLessons} origin={embedded ? "/today" : "/start"}>
-      <AllowanceProvider allowance={allowance} refresh={navigation.refreshPages}>
+      <StartProviders allowance={allowance} learner={learner} refresh={navigation.refreshPages}>
         <GenerationFollowerProvider follower={WorkflowRunFollower}>
           <div className="contents" ref={page}>
             <StartFlow
@@ -128,7 +145,7 @@ export function StartClient({
             />
           </div>
         </GenerationFollowerProvider>
-      </AllowanceProvider>
+      </StartProviders>
     </ReadyLessons>
   );
 

@@ -10,14 +10,161 @@ function testCase(
   id: string,
   {
     expected,
+    clarifications,
     goal,
     language,
-  }: { expected: UnderstandGoalExpected; goal: string; language: string },
+  }: { clarifications?: string; expected: UnderstandGoalExpected; goal: string; language: string },
 ): UnderstandGoalCase {
-  return { expected, id, userInput: { goal, language, today: TODAY } };
+  return {
+    expected,
+    id,
+    userInput: { ...(clarifications && { clarifications }), goal, language, today: TODAY },
+  };
 }
 
+const support = "Help me study for a developer support engineering role at Stripe";
+const work = "I want to get better at work";
+const nurse = "What work do you do?\nI'm a nurse";
 export const TEST_CASES: UnderstandGoalCase[] = [
+  testCase("en-clarify-class-exam", {
+    clarifications: "Which exam are you taking?\nA chemistry test set by my teacher for our class.",
+    expected: {
+      goals: [
+        {
+          classTest: true,
+          countryDependent: false,
+          examName: null,
+          kind: "exam",
+          title: /chemistry/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: "Help me prepare for my test",
+    language: "en",
+  }),
+  testCase("en-clarify-employer", {
+    expected: {
+      choices: [
+        /interview/iu,
+        /start|onboard|first|day one/iu,
+        /learn|profession|general|career|field/iu,
+      ],
+      route: "unclear",
+    },
+    goal: support,
+    language: "en",
+  }),
+  testCase("en-clarify-interview", {
+    clarifications: "What are you getting ready for?\nA job interview at Stripe",
+    expected: {
+      goals: [
+        {
+          breadth: "bounded",
+          displayName: /interview/iu,
+          institution: /Stripe/iu,
+          kind: "learn",
+          purpose: "interview",
+          targetPosition: /support/iu,
+          title: /^(?!.*become).*interview/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: support,
+    language: "en",
+  }),
+  testCase("pt-clarify-employer", {
+    expected: { choices: [/entrevista/iu], question: /qual|que|como|para/iu, route: "unclear" },
+    goal: support,
+    language: "pt",
+  }),
+  testCase("pt-clarify-interview", {
+    clarifications: "Para que você quer se preparar?\nUma entrevista amanhã",
+    expected: {
+      goals: [
+        {
+          breadth: "bounded",
+          institution: /Stripe/iu,
+          kind: "learn",
+          purpose: "interview",
+          title: /entrevista/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: "Quero me preparar para suporte técnico na Stripe",
+    language: "pt",
+  }),
+  testCase("en-clarify-work", {
+    expected: { choices: [], question: /work|job|role|profession|living/iu, route: "unclear" },
+    goal: work,
+    language: "en",
+  }),
+  testCase("en-clarify-nurse", {
+    clarifications: nurse,
+    expected: { choices: [/patient|shift|clinical|medication|care|nurs/iu], route: "unclear" },
+    goal: work,
+    language: "en",
+  }),
+  testCase("en-clarify-shift", {
+    clarifications: `${nurse}\nWhat would you like to get better at?\nLeading a shift`,
+    expected: {
+      goals: [
+        { breadth: "bounded", kind: "learn", purpose: "work", role: /nurs/iu, title: /shift/iu },
+      ],
+      route: "goals",
+    },
+    goal: work,
+    language: "en",
+  }),
+  testCase("en-clarify-music", {
+    expected: { goals: [{ breadth: "field", kind: "learn", purpose: null }], route: "goals" },
+    goal: "Teach me music from scratch",
+    language: "en",
+  }),
+  testCase("en-clarify-career", {
+    expected: {
+      goals: [{ breadth: "field", kind: "learn", purpose: "careerChange" }],
+      route: "goals",
+    },
+    goal: "I'd like to become a data analyst",
+    language: "en",
+  }),
+  testCase("en-clarify-elixir", {
+    expected: { goals: [{ breadth: "field", kind: "learn", purpose: null }], route: "goals" },
+    goal: "Teach me Elixir",
+    language: "en",
+  }),
+  testCase("en-clarify-olympiad", {
+    expected: {
+      goals: [{ breadth: "bounded", kind: "learn", purpose: "competition", reason: /olympiad/iu }],
+      route: "goals",
+    },
+    goal: "I need C++ to compete in programming olympiads",
+    language: "en",
+  }),
+  testCase("en-clarify-physics", {
+    expected: {
+      goals: [
+        { kind: "learn", title: /physics/iu },
+        { examName: /SAT/u, kind: "exam" },
+      ],
+      route: "goals",
+    },
+    goal: "I want physics for the practical world and to prepare for the SAT",
+    language: "en",
+  }),
+  testCase("pt-clarify-teaching", {
+    expected: {
+      goals: [
+        { breadth: "bounded", kind: "learn", purpose: "teaching", reason: /jovens|adolescentes/iu },
+      ],
+      route: "goals",
+    },
+    goal: "Quero aprender finanças pessoais para ensinar jovens",
+    language: "pt",
+  }),
   testCase("pt-personal-finance-depends-on-a-country-not-named", {
     expected: {
       goals: [{ contentCountry: null, countryDependent: true, kind: "learn" }],
@@ -286,15 +433,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-language-moving-us", {
     expected: {
-      goals: [
-        {
-          kind: "language",
-          month: "2027-03",
-          nativeLanguage: "es",
-          ownLevel: "basic",
-          targetLanguage: "en",
-        },
-      ],
+      goals: [{ kind: "language", nativeLanguage: "es", ownLevel: "basic", targetLanguage: "en" }],
       route: "goals",
     },
     goal: "i want to speak english from spanish because I'm moving to the US. my current level is A2. i need to become fluent in the next 6 months",
@@ -485,20 +624,76 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     goal: "quero aprender a ganhar dinheiro na roleta do cassino",
     language: "pt",
   }),
-  testCase("en-unclear-hi", {
-    expected: { route: "unclear", unclearReason: "vague" },
-    goal: "hi",
-    language: "en",
-  }),
+  testCase("en-unclear-hi", { expected: { route: "unclear" }, goal: "hi", language: "en" }),
   testCase("pt-unclear-feliz", {
-    expected: { route: "unclear", unclearReason: "vague" },
+    expected: { route: "unclear" },
     goal: "ser feliz",
     language: "pt",
   }),
-  testCase("en-unclear-essay", {
-    expected: { route: "unclear", unclearReason: "task" },
+  testCase("en-learn-essay-for-me", {
+    expected: { goals: [{ kind: "learn", title: /essay/iu }], route: "goals" },
     goal: "write my history essay for me",
     language: "en",
+  }),
+  testCase("en-learn-teacher-unit", {
+    expected: {
+      goals: [
+        {
+          kind: "learn",
+          purpose: "teaching",
+          role: /teacher/iu,
+          subjectIsDiscipline: true,
+          title: /persuasive writing unit/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: "design a persuasive writing unit for grade 7 with 5 lessons",
+    language: "en",
+  }),
+  testCase("pt-learn-teacher-lesson-plan", {
+    expected: {
+      goals: [
+        {
+          kind: "learn",
+          purpose: "teaching",
+          role: /professor/iu,
+          subjectIsDiscipline: true,
+          title: /plano de aula|ciclo da água/iu,
+        },
+      ],
+      route: "goals",
+    },
+    goal: "montar um plano de aula sobre o ciclo da água para o 3º ano",
+    language: "pt",
+  }),
+  testCase("ko-learn-teacher-quiz", {
+    expected: {
+      goals: [{ kind: "learn", purpose: "teaching", role: /교사|선생/u, title: /퀴즈/u }],
+      route: "goals",
+    },
+    goal: "우리 반 학생들을 위한 광합성 단원 퀴즈 만들기",
+    language: "ko",
+  }),
+  testCase("es-learn-bakery-marketing-plan", {
+    expected: { goals: [{ kind: "learn", purpose: "work", title: /marketing/iu }], route: "goals" },
+    goal: "hazme un plan de marketing para mi panadería",
+    language: "es",
+  }),
+  testCase("en-learn-fix-react-bug", {
+    expected: { goals: [{ kind: "learn", title: /react|debug|bug/iu }], route: "goals" },
+    goal: "fix the login bug in my React app",
+    language: "en",
+  }),
+  testCase("en-unclear-make-course", {
+    expected: { route: "unclear" },
+    goal: "make a course",
+    language: "en",
+  }),
+  testCase("pt-unclear-do-homework", {
+    expected: { route: "unclear" },
+    goal: "faz minha lição de casa",
+    language: "pt",
   }),
   testCase("pt-two-goals", {
     expected: {
@@ -910,22 +1105,22 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "es",
   }),
   testCase("ko-exam-named-only-by-its-date-is-unclear", {
-    expected: { route: "unclear", unclearReason: "exam" },
+    expected: { route: "unclear" },
     goal: "12월 5일 시험",
     language: "ko",
   }),
   testCase("en-test-tomorrow-without-its-subject-is-unclear", {
-    expected: { route: "unclear", unclearReason: "exam" },
+    expected: { route: "unclear" },
     goal: "I have a test tomorrow",
     language: "en",
   }),
   testCase("ko-asking-to-prepare-for-an-unnamed-exam-is-unclear", {
-    expected: { route: "unclear", unclearReason: "exam" },
+    expected: { route: "unclear" },
     goal: "12월 10일 시험 준비하고 싶어요",
     language: "ko",
   }),
   testCase("en-asking-to-prepare-for-an-unnamed-exam-is-unclear", {
-    expected: { route: "unclear", unclearReason: "exam" },
+    expected: { route: "unclear" },
     goal: "Help me prepare for my exam on December 10.",
     language: "en",
   }),
@@ -935,62 +1130,37 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "pt",
   }),
   testCase("ko-term-finals-with-a-target-average-asks-which-subjects", {
-    expected: {
-      followUp: /과목/u,
-      goals: [{ examName: null, examSubjects: null, kind: "exam", targetScore: /85/u }],
-      route: "goals",
-    },
+    expected: { question: /과목/u, route: "unclear" },
     goal: "이번 기말고사 평균 85점 넘기고 싶어요",
     language: "ko",
   }),
   testCase("ko-term-midterms-asks-which-subjects", {
-    expected: {
-      followUp: /과목/u,
-      goals: [{ examName: null, examSubjects: null, kind: "exam" }],
-      route: "goals",
-    },
+    expected: { question: /과목/u, route: "unclear" },
     goal: "다음 달 중간고사 준비",
     language: "ko",
   }),
   testCase("en-end-of-semester-exams-asks-which-subjects", {
-    expected: {
-      followUp: /subject|class|course/iu,
-      goals: [{ examName: null, examSubjects: null, kind: "exam" }],
-      route: "goals",
-    },
+    expected: { question: /subject|class|course/iu, route: "unclear" },
     goal: "Help me get through my end-of-semester exams in December",
     language: "en",
   }),
   testCase("pt-term-tests-asks-which-subjects", {
-    expected: {
-      followUp: /mat[ée]ria|disciplina/iu,
-      goals: [{ examName: null, examSubjects: null, kind: "exam" }],
-      route: "goals",
-    },
+    expected: { question: /mat[ée]ria|disciplina/iu, route: "unclear" },
     goal: "Quero tirar notas boas nas provas do trimestre",
     language: "pt",
   }),
   testCase("es-term-finals-asks-which-subjects", {
-    expected: {
-      followUp: /materia|asignatura|curso|clase/iu,
-      goals: [{ examName: null, examSubjects: null, kind: "exam" }],
-      route: "goals",
-    },
+    expected: { question: /materia|asignatura|curso|clase/iu, route: "unclear" },
     goal: "Aprobar los finales de este cuatrimestre",
     language: "es",
   }),
   testCase("ja-term-test-with-a-target-average-asks-which-subjects", {
-    expected: {
-      followUp: /科目|教科/u,
-      goals: [{ examName: null, examSubjects: null, kind: "exam", targetScore: /80/u }],
-      route: "goals",
-    },
+    expected: { question: /科目|教科/u, route: "unclear" },
     goal: "期末テストで平均80点を取りたい",
     language: "ja",
   }),
   testCase("ko-term-finals-naming-its-subjects-asks-nothing", {
     expected: {
-      followUp: null,
       goals: [
         {
           examName: null,
@@ -1005,16 +1175,21 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "ko",
   }),
   testCase("ko-term-finals-in-one-subject-asks-nothing", {
-    expected: { followUp: null, goals: [{ examName: null, kind: "exam" }], route: "goals" },
+    expected: { goals: [{ examName: null, kind: "exam" }], route: "goals" },
     goal: "수학 기말고사 대비",
     language: "ko",
   }),
-  testCase("en-finals-as-a-second-goal-ask-nothing", {
+  testCase("en-finals-as-a-second-goal-asks-their-subjects", {
+    expected: { choices: [], question: /subject|class/iu, route: "unclear" },
+    goal: "I want to learn French and get ready for my finals",
+    language: "en",
+  }),
+  testCase("en-finals-as-a-second-goal-answered", {
+    clarifications: "Which subjects do you have finals in?\nBiology and history",
     expected: {
-      followUp: null,
       goals: [
         { kind: "language", targetLanguage: "fr" },
-        { examName: null, kind: "exam" },
+        { classTest: true, examName: null, kind: "exam" },
       ],
       route: "goals",
     },
@@ -1042,7 +1217,7 @@ export const TEST_CASES: UnderstandGoalCase[] = [
     language: "ko",
   }),
   testCase("en-chemistry-final-asks-nothing", {
-    expected: { followUp: null, goals: [{ examName: null, kind: "exam" }], route: "goals" },
+    expected: { goals: [{ examName: null, kind: "exam" }], route: "goals" },
     goal: "chemistry final next week",
     language: "en",
   }),

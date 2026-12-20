@@ -313,7 +313,7 @@ export function TaskSkeleton({
         {children}
       </div>
 
-      <div className="border-border border-t">
+      <div className="scroll-hairline-bar border-t">
         <div
           className={cn(
             TASK_BAR_ROW_CLASS,

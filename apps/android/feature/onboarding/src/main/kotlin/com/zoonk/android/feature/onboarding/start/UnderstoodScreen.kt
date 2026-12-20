@@ -86,6 +86,7 @@ import com.zoonk.api.models.PathOnboardingDraftEditContentCountry
 import com.zoonk.api.models.PathOnboardingDraftEditDetails
 import com.zoonk.api.models.PathOnboardingDraftEditLanguageFocus
 import com.zoonk.api.models.PathOnboardingDraftEditName
+import com.zoonk.api.models.PathOnboardingDraftEditPurpose
 import com.zoonk.api.models.PathOnboardingDraftEditReadingScript
 import com.zoonk.api.models.PathOnboardingDraftEditTargetDate
 import com.zoonk.api.models.PathOnboardingDraftEditTargetRegion
@@ -308,6 +309,7 @@ private fun LockedGoalsNote(
 }
 
 @Composable
+@Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
 private fun RewriteWords(
     words: String,
     disabled: Boolean,
@@ -331,7 +333,6 @@ private fun RewriteWords(
             maxLength = MAX_GOAL_LENGTH,
             modifier = Modifier.fillMaxWidth().submitOnEnter(valueField) { submit() },
             label = stringResource(R.string.onboarding_what_you_wrote),
-            supportingText = { Text(stringResource(R.string.onboarding_rewrite_hint)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
             onKeyboardAction = { submit() },
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 2),
@@ -363,6 +364,7 @@ internal class FactEdits(
 )
 
 @Composable
+@Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
 private fun FactRow(
     row: UnderstoodRow,
     languageAim: com.zoonk.api.models.LanguageAim? = null,
@@ -457,7 +459,8 @@ private fun FactRow(
                     // A row whose edit is a list of choices opens them, as main's own pickers do.
                     painterResource(
                         if (languageAim != null ||
-                            editor == EditorKind.Focus
+                            editor == EditorKind.Focus ||
+                            editor == EditorKind.Purpose
                         ) {
                             R.drawable.ic_expand_more
                         } else {
@@ -488,6 +491,9 @@ private fun FactRow(
             pending = saving,
             failed = failed,
         )
+    }
+    if (editing && editor == EditorKind.Purpose) {
+        PurposeSheet(value = editValue, onDismiss = { onEdit(false) }, onPick = save, pending = saving, failed = failed)
     }
     if (editing && languageAim != null) {
         com.zoonk.android.feature.plan.LanguageAimSheet(
@@ -592,7 +598,7 @@ private fun editValue(
     row: UnderstoodRow,
 ): String =
     when (row.editable) {
-        null, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry -> {
+        null, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry, EditableField.Purpose -> {
             row.editDefault ?: row.value
         }
 
@@ -633,6 +639,16 @@ private fun draftEdit(
                     PathOnboardingDraftEditReadingScript.Field.READING_SCRIPT,
                     goal.toLong(),
                     ReadingScript.entries.first { it.value == value },
+                ),
+            )
+        }
+
+        EditableField.Purpose -> {
+            PathOnboardingDraftEdit.PathOnboardingDraftEditPurposeValue(
+                PathOnboardingDraftEditPurpose(
+                    PathOnboardingDraftEditPurpose.Field.PURPOSE,
+                    goal.toLong(),
+                    PathOnboardingDraftEditPurpose.Value.entries.first { it.value == value },
                 ),
             )
         }

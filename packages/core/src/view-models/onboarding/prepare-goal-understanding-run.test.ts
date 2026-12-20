@@ -155,7 +155,6 @@ describe(prepareGoalUnderstandingRun, () => {
     await goalUnderstandingFixture({
       goal: prompt,
       result: {
-        followUps: [],
         goals: [
           {
             countryDependent: false,

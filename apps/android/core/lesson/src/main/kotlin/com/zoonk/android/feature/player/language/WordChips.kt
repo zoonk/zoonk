@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
@@ -45,7 +44,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.ui.components.AnswerResult
-import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
@@ -130,7 +128,6 @@ internal fun TargetDirection(
  * The words to build an answer from. A placed word keeps its place in the bank, empty, so the
  * others don't move under the learner's finger.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WordBank(
     words: List<WordBankOption>,
@@ -141,7 +138,6 @@ internal fun WordBank(
     onPlace: (Int) -> Unit,
 ) {
     val label = stringResource(R.string.player_language_word_bank)
-    val picks = LocalAnswerPick.current
 
     TargetDirection(language) {
         FlowRow(
@@ -154,10 +150,7 @@ internal fun WordBank(
                     word = option.tileWord ?: option.word,
                     romanization = option.romanization,
                     language = language,
-                    onClick = {
-                        picks()
-                        onPlace(index)
-                    },
+                    onClick = { onPlace(index) },
                     modifier = with(focus) { Modifier.tile(index) }.alpha(if (!enabled && !used[index]) 0.5f else 1f),
                     enabled = enabled,
                     hidden = used[index],

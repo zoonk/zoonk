@@ -132,7 +132,6 @@ describe(goalUnderstandingWorkflow, () => {
       .mockRejectedValueOnce(new Error("The model is down"))
       .mockResolvedValue(
         taskResult({
-          followUps: [],
           goals: [
             {
               countryDependent: false,
@@ -178,7 +177,6 @@ describe(goalUnderstandingWorkflow, () => {
 
     vi.mocked(understandGoal).mockResolvedValue(
       taskResult({
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -202,7 +200,11 @@ describe(goalUnderstandingWorkflow, () => {
 
     await Promise.all([
       learnerSourceFixture({ sourceId: notes.id, userId: user.id }),
-      goalUnderstandingFixture({ goal: prompt, result: { route: "unclear" }, userId: user.id }),
+      goalUnderstandingFixture({
+        goal: prompt,
+        result: { choices: [], question: "Which subject?", route: "unclear" },
+        userId: user.id,
+      }),
     ]);
 
     const draft = await onboardingDraftFixture({
@@ -230,7 +232,9 @@ describe(goalUnderstandingWorkflow, () => {
 
     await expect(
       prisma.goalUnderstanding.findMany({ select: { result: true }, where: { userId: user.id } }),
-    ).resolves.toStrictEqual([{ result: { route: "unclear" } }]);
+    ).resolves.toStrictEqual([
+      { result: { choices: [], question: "Which subject?", route: "unclear" } },
+    ]);
 
     await expect(
       prisma.onboardingDraft.findUniqueOrThrow({ where: { id: draft.id } }),
@@ -250,7 +254,6 @@ describe(goalUnderstandingWorkflow, () => {
 
       vi.mocked(understandGoal).mockResolvedValue(
         taskResult({
-          followUps: [],
           goals: [
             {
               countryDependent: false,
@@ -302,7 +305,11 @@ describe(goalUnderstandingWorkflow, () => {
     async ({ readState, text }) => {
       vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
       vi.mocked(classifyCourseIntent).mockResolvedValue(taskResult({ intent: "learn" as const }));
-      vi.mocked(understandGoal).mockResolvedValue(taskResult({ route: "unclear" }));
+
+      vi.mocked(understandGoal).mockResolvedValue(
+        taskResult({ choices: [], question: "Which subject?", route: "unclear" }),
+      );
+
       const wordless = text === null || text === "[illegible]";
 
       vi.mocked(transcribeMaterial).mockImplementation(async () => {
@@ -396,7 +403,6 @@ describe(goalUnderstandingWorkflow, () => {
 
     vi.mocked(understandGoal).mockResolvedValue(
       taskResult({
-        followUps: [],
         goals: [
           {
             countryDependent: false,
@@ -432,7 +438,9 @@ describe(goalUnderstandingWorkflow, () => {
   });
 
   it("reads an upload merged into a shared copy after the draft was saved", async () => {
-    vi.mocked(understandGoal).mockResolvedValue(taskResult({ route: "unclear" }));
+    vi.mocked(understandGoal).mockResolvedValue(
+      taskResult({ choices: [], question: "Which subject?", route: "unclear" }),
+    );
 
     const user = await userFixture();
     const sharedText = `Interphase and mitosis ${randomUUID()}`;
@@ -452,6 +460,7 @@ describe(goalUnderstandingWorkflow, () => {
     ]);
 
     await understandGoalWords({
+      clarifications: [{ answer: "Cell biology", choices: [], question: "Which subject?" }],
       id: randomUUID(),
       language: "en",
       materialIntent: "exam",
@@ -464,6 +473,7 @@ describe(goalUnderstandingWorkflow, () => {
 
     expect(understandGoal).toHaveBeenCalledWith(
       expect.objectContaining({
+        clarifications: "Which subject?\nCell biology",
         material: { intent: "exam", overview: expect.stringContaining(sharedText) },
       }),
     );
@@ -505,7 +515,6 @@ describe(goalUnderstandingWorkflow, () => {
 
     vi.mocked(understandGoal).mockResolvedValue(
       taskResult({
-        followUps: [],
         goals: [
           {
             countryDependent: false,
