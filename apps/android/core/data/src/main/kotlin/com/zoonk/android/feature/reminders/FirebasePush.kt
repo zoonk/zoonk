@@ -11,9 +11,12 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.installations.FirebaseInstallations
 import com.google.firebase.messaging.FirebaseMessaging
 import com.zoonk.android.R
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -22,8 +25,11 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 class FirebasePush(
     private val context: Context,
+    private val scope: CoroutineScope,
+    private val background: CoroutineContext = Dispatchers.IO,
 ) : PushAddress {
-    private val saved by lazy { context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE) }
+    // Opened with the app, so the file has loaded on its own thread before a screen reads the token.
+    private val saved = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
     override val token: String?
         get() = saved.getString(TOKEN, null)
@@ -60,6 +66,10 @@ class FirebasePush(
      * app's language again.
      */
     fun opened() {
+        scope.launch(background) { clearDelivered() }
+    }
+
+    private fun clearDelivered() {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.activeNotifications
             .filter { it.notification.channelId == CHANNEL }

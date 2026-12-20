@@ -257,7 +257,7 @@ class AppContainer private constructor(
             isForeground = isForeground,
         )
     val learningProfile = LearningProfileStore(LiveLearningProfileApi(api), cache)
-    val push = FirebasePush(context)
+    val push = FirebasePush(context, scope)
     val reminders =
         StudyReminderStore(LiveStudyReminderApi(api), cache, push, sessions) {
             context.resources.configuration

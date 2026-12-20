@@ -163,7 +163,7 @@ class ReminderAdversarialReviewTest {
                 .edit()
                 .clear()
                 .commit()
-            val push = FirebasePush(context)
+            val push = FirebasePush(context, backgroundScope)
             push.save("fid-old")
             val api = ReviewReminderApi()
             api.saved[ANA] = reviewReminder("fid-old", on = true)

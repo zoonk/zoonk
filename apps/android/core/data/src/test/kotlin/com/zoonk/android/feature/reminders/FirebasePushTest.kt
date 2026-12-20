@@ -7,6 +7,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,7 +37,7 @@ class FirebasePushTest {
         post(FirebasePush.CHANNEL, tag = "study-reminder")
         post("live_call", tag = "call")
 
-        FirebasePush(context).opened()
+        FirebasePush(context, CoroutineScope(Job()), Dispatchers.Unconfined).opened()
 
         val left = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.tag }
         assertEquals(listOf("call"), left)
