@@ -153,7 +153,7 @@ function PianoBoard(props: KeyboardFretboardProps) {
           />
         )}
 
-        <KeyboardHalfStepHint start={start} target={target} />
+        {!fields.byEar && <KeyboardHalfStepHint start={start} target={target} />}
         <ActivitySoundNote status={piano.status} />
 
         <ActivityTextAlternative>
