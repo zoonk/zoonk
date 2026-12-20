@@ -997,21 +997,24 @@ struct GenerationMeter: View {
     return String(localized: "About \(duration) left", table: "Mock")
   }
 
+  /// The step it's on shimmers while the run works on it, as main's does.
+  private var isWorking: Bool { share < 1 }
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: compact ? 8 : 12) {
       FilledParts(share: share, weights: weights, states: states, compact: compact)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: share)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-      if !compact, step != nil || time != nil {
+      if step != nil || time != nil {
         ViewThatFits(in: .horizontal) {
           HStack(alignment: .firstTextBaseline, spacing: 12) {
-            step?.fixedSize()
+            step?.fixedSize().shimmering(isWorking)
             Spacer(minLength: 0)
             if let time { Text(time).fixedSize() }
           }
           VStack(alignment: .leading, spacing: 4) {
-            step
+            step?.shimmering(isWorking)
             if let time { Text(time) }
           }
         }

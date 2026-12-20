@@ -15,8 +15,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -27,16 +25,11 @@ import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.progress
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.ui.components.GenerationProgressBar
+import com.zoonk.android.ui.components.WaitLine
 import com.zoonk.android.ui.components.rememberGenerationProgress
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.factsLine
-import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.scaffold.barNoteAlignment
 import com.zoonk.android.ui.scaffold.barNoteTextAlign
 import kotlinx.coroutines.CoroutineScope
-import kotlin.math.ceil
-
-private const val SECONDS_PER_MINUTE = 60
 
 /**
  * Main's `MockPreparingNote`: a mock being prepared, over the buttons where Start goes. It follows
@@ -93,25 +86,14 @@ fun MockWritingProgress(
         val kind = GenerationKind.MockPaper
         val share = rememberGenerationProgress(kind, run)
         val progress = kind.progress(run)
+        val done = run.status == GenerationRun.Status.Ready
         val step = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
-        val seconds = progress.phases.sumOf { it.phase.seconds } * (1 - share)
-        val minutes = ceil(seconds / SECONDS_PER_MINUTE).toLong().coerceAtLeast(1)
-        val left = stringResource(R.string.mock_writing_time_left, formatDuration(minutes * SECONDS_PER_MINUTE, currentLocale()))
-        val line =
-            if (run.status == GenerationRun.Status.Ready) {
-                stringResource(R.string.mock_writing_done)
-            } else {
-                listOf(step, left).factsLine()
-            }
 
-        // The bar's note is a live region: TalkBack hears the line as it changes (a step, a minute), not every tick of the bar.
-        Column(
-            Modifier.clearAndSetSemantics { contentDescription = line },
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            horizontalAlignment = barNoteAlignment(),
-        ) {
-            GenerationProgressBar(kind, run, share)
-            Text(line, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, textAlign = align)
-        }
+        GenerationProgressBar(kind, run, share)
+        WaitLine(
+            step = if (done) stringResource(R.string.mock_writing_done) else step,
+            remainingSeconds = progress.phases.sumOf { it.phase.seconds } * (1 - share),
+            working = !done,
+        )
     }
 }

@@ -238,7 +238,7 @@ test.describe("A lesson that isn't written yet", () => {
     await page.goto("/session");
 
     const start = page.getByRole("button", { exact: true, name: "Start" });
-    const writing = page.getByRole("list", { name: "Writing your lesson" });
+    const writing = page.getByRole("progressbar", { name: "Writing your lesson" });
     await expectHydrated(start);
 
     await expect(writing).toHaveCount(0);
@@ -307,7 +307,7 @@ test.describe("A lesson that isn't written yet", () => {
     await page.unroute(readiness);
     await retry.click();
 
-    await expect(page.getByRole("list", { name: "Writing your lesson" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
     await expect(retry).toHaveCount(0);
 
     await expect.poll(() => readRunId(lesson.id)).not.toBe(runId);
@@ -336,14 +336,9 @@ test.describe("A lesson that isn't written yet", () => {
     await confirmLessonWriter({ lessonId: lesson.id, page, runId });
     await page.goto("/session");
 
-    await expect(
-      page.getByRole("list", { name: "Writing your lesson" }).getByRole("listitem"),
-    ).toHaveText([
-      /^Planning the lesson, done/u,
-      /^Writing the lesson, in progress/u,
-      /^Highlighting the key ideas, not started yet/u,
-      /^Drawing the pictures, not started yet/u,
-    ]);
+    await expect(page.getByRole("progressbar", { name: "Writing your lesson" })).toBeVisible();
+
+    await expect(page.getByRole("status").filter({ hasText: "Writing the lesson" })).toBeAttached();
 
     await writeStudyLesson(lesson.id);
     events.push({ entityId: lesson.id, status: "completed", step: "lessonReady" });

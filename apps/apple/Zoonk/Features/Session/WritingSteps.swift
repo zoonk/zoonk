@@ -1,52 +1,25 @@
 import SwiftUI
 
-/// Main's `WritingSteps`: the next stop being written, as one line under its title: a dot for each
-/// of the run's real steps and the name of the one it's on. `name`, when the stop calls what's
-/// written something else than its run does, such as a practice's questions.
+/// Main's `WritingSteps`: the next stop being written, under its title: its bar filling as the run
+/// goes, the step it's on and about how long is left. `name`, when the stop calls what's written
+/// something else than its run does, such as a practice's questions.
 struct WritingSteps: View {
   let wait: GenerationWait
   var name: LocalizedStringResource?
 
   var body: some View {
-    let phases = wait.visiblePhases
     let title = name ?? wait.kind.name
-    let step = wait.workingLabel ?? String(localized: title)
 
-    HStack(spacing: 16) {
-      HStack(spacing: 10) {
-        ForEach(phases) { phase in
-          StepDot(state: phase.state)
-        }
-      }
-      .padding(.horizontal, 2)
-      .accessibilityHidden(true)
+    TimelineView(.periodic(from: .now, by: 1)) { context in
+      let phases = wait.visiblePhases
 
-      Text(verbatim: step)
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-        .frame(maxWidth: .infinity, alignment: .leading)
+      GenerationMeter(
+        label: Text(title), share: wait.shownShare(at: context.date),
+        weights: phases.map(\.seconds), states: phases.map(\.state),
+        step: Text(wait.workingLabel ?? String(localized: title)), compact: true)
     }
-    .frame(minHeight: 24)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(title))
-    .accessibilityValue(Text(verbatim: step))
-  }
-}
-
-/// Main's step dot: done and working filled, the working one ringed; one still to come is a track.
-private struct StepDot: View {
-  let state: GenerationWait.PhaseState
-
-  var body: some View {
-    Circle()
-      .fill(state == .waiting ? Color.surface3 : Color.success)
-      .frame(width: 8, height: 8)
-      .overlay {
-        if state == .working {
-          Circle()
-            .strokeBorder(Color.success, lineWidth: 2)
-            .frame(width: 16, height: 16)
-        }
-      }
+    .frame(maxWidth: 320)
+    .frame(maxWidth: .infinity)
+    .accessibilityElement(children: .combine)
   }
 }

@@ -7,6 +7,7 @@ import {
   GenerationTimelineStatus,
 } from "@zoonk/ui/components/generation-timeline";
 import { useAnimatedProgress } from "@zoonk/ui/hooks/use-animated-progress";
+import { cn } from "@zoonk/ui/lib/utils";
 import { formatDuration } from "@zoonk/utils/duration";
 import { sumOf } from "@zoonk/utils/number";
 import { useExtracted } from "next-intl";
@@ -61,20 +62,29 @@ export function PhaseStatusText({ status }: { status: PhaseStatus }) {
 
 const ESTIMATE_STEP_SECONDS = 15;
 
-function WaitMeter({
+/**
+ * A followed run as it goes: its bar, the step it's on (shimmering while it runs) and about how
+ * long is left. Every wait that follows a run's steps draws it, so each moves the same way.
+ */
+export function WaitMeter({
+  className,
+  compact = false,
+  done,
   label,
+  statuses,
   step,
   value,
   weights,
-  statuses,
-  done,
-}: {
+  ...props
+}: Omit<React.ComponentProps<"div">, "children"> & {
+  /** The app's 6px meter, for a wait under a title or in a note. */
+  compact?: boolean;
+  done: boolean;
   label: string;
+  statuses: PhaseStatus[];
   step: string | null;
   value: number;
   weights: number[];
-  statuses: PhaseStatus[];
-  done: boolean;
 }) {
   const locale = useAppLocale();
   const t = useExtracted();
@@ -91,16 +101,21 @@ function WaitMeter({
         });
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col text-sm", compact ? "gap-2" : "gap-3", className)} {...props}>
       <GenerationTimelineProgress
         aria-label={label}
+        className={cn(compact && "*:h-1.5")}
         statuses={statuses}
         value={value}
         weights={weights}
       />
       {(step || time) && (
-        <div className="text-muted-foreground flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
-          {step && <span data-slot="generation-activity">{step}</span>}
+        <div className="text-muted-foreground flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          {step && (
+            <span className={cn(!done && "shimmer")} data-slot="generation-activity">
+              {step}
+            </span>
+          )}
           {time && <span className="ms-auto tabular-nums">{time}</span>}
         </div>
       )}
