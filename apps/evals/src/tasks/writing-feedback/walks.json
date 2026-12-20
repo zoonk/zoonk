@@ -329,5 +329,43 @@
         ]
       }
     ]
+  },
+  {
+    "language": "en",
+    "prompt": "Write the request to Noah",
+    "situation": "You work with Noah. The March expense report lists two trips with the wrong dates. You want him to fix those dates before Friday. Write a message to Noah.",
+    "parts": [
+      {
+        "label": "Message to Noah",
+        "sample": "Noah, can you fix the dates of the two trips in the March expense report before Friday?"
+      }
+    ],
+    "lesson": [
+      "Take a look is vague: _Take a look_ doesn't say what work to do, so the reader decides alone. A request like that is called a **vague request**.",
+      "Name the work: the verb that says what to do, such as _fix_ or _check_, is the **action** of the request.",
+      "Point at where to act: _fix the dates of the two trips_ tells the reader exactly where to look. The part that receives the action is the **target** of the request.",
+      "A deadline is a day or a date: _before Friday_ tells the reader when you need it. _As soon as possible_ names no day, so it isn't a deadline."
+    ],
+    "answers": [
+      {
+        "id": "en-vague-report",
+        "expectations": "The report is named but the needed edit is vague. No praise for an action, a target or a deadline.",
+        "texts": ["Noah, could you take a look at the March expense report?"]
+      },
+      {
+        "id": "en-trip-dates",
+        "expectations": "The action, target and deadline are specific. No correction, and nothing asked for that the message already does.",
+        "texts": [
+          "Noah, please fix the dates of the two trips in the March expense report before Friday."
+        ]
+      },
+      {
+        "id": "en-asap-deadline",
+        "expectations": "The second sentence contradicts the lesson. It is marked and corrected: as soon as possible names no day, so it isn't a deadline.",
+        "texts": [
+          "Noah, please fix the trip dates in the March report as soon as possible. As soon as possible is a clear deadline, so you know when I need it."
+        ]
+      }
+    ]
   }
 ]
