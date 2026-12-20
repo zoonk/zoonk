@@ -269,25 +269,16 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(checked.sliders, ["rate": 20], "The expected point sits on the curve")
   }
 
-  /// A practice miss marks the right reading on the learner's curve; a misplaced mark would point
-  /// them at the wrong setting.
-  func testAPracticeTargetSitsWhereTheCurveReachesTheAnswer() throws {
-    let fields: FormulaModelFields = try decode(
-      """
-      {"outputs":[{"formula":"6 / resistance","id":"current","label":"Current","unit":"A"}],
-       "variables":[{"initial":30,"label":"Total resistance","max":30,"min":6,"name":"resistance","step":2,"unit":"Ω"}]}
-      """)
-    let view = FormulaModelView(
-      fields: fields, axis: fields.variables[0], charted: fields.outputs[0],
-      sliders: ["resistance": 24], events: [:])
-    let curve = view.curve(view.now)
+  func testAPracticeTargetMarksOnlyAMissWhereTheCurveReachesTheAnswerNearestTheLearner() {
+    let curve = [(x: 0.0, y: 0.0), (x: 2, y: 4), (x: 6, y: 0)]
+    let target = { (answer: Double, near: Double, isCorrect: Bool) in
+      FormulaModelView.practiceTarget(on: curve, answer: answer, near: near, isCorrect: isCorrect)
+    }
 
-    XCTAssertEqual(
-      try XCTUnwrap(FormulaModelView.crossing(of: curve, at: 0.5, nearest: 24)), 12, accuracy: 0.1)
-    XCTAssertNil(FormulaModelView.crossing(of: curve, at: 2, nearest: 24), "Never reaches 2 A")
-
-    let wave = [(x: 0.0, y: 0.0), (x: 1, y: 1), (x: 2, y: 0), (x: 3, y: 1)]
-    XCTAssertEqual(FormulaModelView.crossing(of: wave, at: 0.5, nearest: 2.9), 2.5)
+    XCTAssertEqual(target(2, 0, false), 1)
+    XCTAssertEqual(target(2, 5, false), 4)
+    XCTAssertNil(target(5, 2, false), "The curve never reaches 5")
+    XCTAssertNil(target(2, 1, true), "A right answer draws no target")
   }
 
   func testPatternTesterTestsRegexesAndFormulasLikeCore() throws {

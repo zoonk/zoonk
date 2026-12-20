@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { curvePointAt, outputCurve } from "./formula-model";
+import { outputCurve, practiceTarget } from "./formula-model";
 
 const variables = [
   { initial: 3, max: 6, min: 2, name: "price" },
@@ -19,29 +19,22 @@ describe(outputCurve, () => {
   });
 });
 
-describe(curvePointAt, () => {
-  const resistance = { initial: 30, max: 30, min: 6, name: "resistance" };
-  const current = outputCurve({ formula: "6 / resistance", values: {}, variable: resistance });
+describe(practiceTarget, () => {
+  const points = [
+    { x: 0, y: 0 },
+    { x: 2, y: 4 },
+    { x: 6, y: 0 },
+  ];
 
-  it("marks where the curve the learner left reaches the graded value", () => {
-    const target = curvePointAt({ near: 22, points: current, y: 0.5 });
-
-    expect(target?.y).toBe(0.5);
-    expect(target?.x).toBeCloseTo(12, 1);
-  });
-
-  it("marks nothing when that curve never reaches it", () => {
-    expect(curvePointAt({ near: 22, points: current, y: 2 })).toBeNull();
-  });
-
-  it("takes the place nearest the learner's when the curve reaches it twice", () => {
-    const arch = outputCurve({
-      formula: "x * (10 - x)",
-      values: {},
-      variable: { initial: 0, max: 10, min: 0, name: "x" },
-    });
-
-    expect(curvePointAt({ near: 9, points: arch, y: 9 })?.x).toBeCloseTo(9, 1);
-    expect(curvePointAt({ near: 2, points: arch, y: 9 })?.x).toBeCloseTo(1, 1);
-  });
+  it.each([
+    { answer: 2, expected: { x: 1, y: 2 }, isCorrect: false, near: 0 },
+    { answer: 2, expected: { x: 4, y: 2 }, isCorrect: false, near: 5 },
+    { answer: 5, expected: null, isCorrect: false, near: 2 },
+    { answer: 2, expected: null, isCorrect: true, near: 1 },
+  ])(
+    "marks only a miss, where the drawn curve reaches $answer nearest $near (right: $isCorrect)",
+    ({ answer, expected, isCorrect, near }) => {
+      expect(practiceTarget({ answer, isCorrect, near, points })).toStrictEqual(expected);
+    },
+  );
 });

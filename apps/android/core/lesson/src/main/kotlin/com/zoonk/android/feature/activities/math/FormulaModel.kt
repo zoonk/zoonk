@@ -58,17 +58,22 @@ internal fun answerX(
     axis: ModelVariable,
 ): Double = inputs?.lastOrNull { it.name == axis.name }?.`value` ?: axis.initial
 
-internal fun PlotPoints.targetX(
-    y: Double,
+internal fun PlotPoints.practiceTargetX(
+    answer: Double,
     near: Double,
+    isCorrect: Boolean,
 ): Double? =
-    zipWithNext { (x1, y1), (x2, y2) ->
-        when {
-            y !in min(y1, y2)..max(y1, y2) -> null
-            y1 == y2 -> x1
-            else -> x1 + (y - y1) * (x2 - x1) / (y2 - y1)
-        }
-    }.filterNotNull().minByOrNull { abs(it - near) }
+    if (isCorrect) {
+        null
+    } else {
+        zipWithNext { (x1, y1), (x2, y2) ->
+            when {
+                answer !in min(y1, y2)..max(y1, y2) -> null
+                y1 == y2 -> x1
+                else -> x1 + (answer - y1) * (x2 - x1) / (y2 - y1)
+            }
+        }.filterNotNull().minByOrNull { abs(it - near) }
+    }
 
 internal fun startingValues(variables: List<ModelVariable>): ModelValues = variables.associate { it.name to it.initial }
 

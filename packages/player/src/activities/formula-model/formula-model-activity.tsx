@@ -7,7 +7,7 @@ import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-can
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
 import { ActivityOutputReadouts } from "../_components/activity-output-readouts";
 import { computeActivityValue } from "../_utils/compute-activity-value";
-import { type ModelValues, curvePointAt } from "../_utils/formula-model";
+import { type ModelValues, practiceTarget } from "../_utils/formula-model";
 import { tickLabels } from "../_utils/plot-ticks";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ActivityModelSliders } from "./activity-model-sliders";
@@ -44,7 +44,7 @@ function chartAxis(fields: Fields) {
 
 type Tone = "right" | "wrong";
 
-/** A practice graded on the model's reading shows its verdict there; a typed answer has its own field. */
+/** A typed answer marks its own field. */
 function gradedTone({
   content,
   isChecked,
@@ -67,8 +67,7 @@ function gradedTone({
   return isCorrect ? "right" : "wrong";
 }
 
-/** On a practice miss, the target sits where the curve the learner left reaches the graded value. */
-function practiceTarget({
+function practiceMark({
   content,
   formatOutput,
   tone,
@@ -81,11 +80,17 @@ function practiceTarget({
 }) {
   const { check } = content;
 
-  if (tone !== "wrong" || check.kind !== "numeric") {
+  if (!tone || check.kind !== "numeric") {
     return null;
   }
 
-  const target = curvePointAt({ near: view.x, points: view.current, y: check.answer });
+  const target = practiceTarget({
+    answer: check.answer,
+    isCorrect: tone === "right",
+    near: view.x,
+    points: view.current,
+  });
+
   return target && { ...target, label: formatOutput(check.answer) };
 }
 
@@ -149,7 +154,7 @@ function FormulaModelChart({
     }
 
     return content.practice
-      ? practiceTarget({ content, formatOutput: formatCharted, tone, view })
+      ? practiceMark({ content, formatOutput: formatCharted, tone, view })
       : expectedPoint({ axis, content, expected, formatOutput: formatCharted });
   }
 

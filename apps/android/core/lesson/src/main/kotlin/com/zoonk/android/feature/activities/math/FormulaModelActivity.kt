@@ -244,8 +244,8 @@ private fun FormulaModelBoard(
                                 null
                             }
 
-                            graded == false -> {
-                                view.current.targetX(numeric.answer, view.x)?.let { x ->
+                            graded != null -> {
+                                view.current.practiceTargetX(numeric.answer, view.x, isCorrect = graded)?.let { x ->
                                     AnswerPoint(x, numeric.answer, formatOutput(charted, numeric.answer))
                                 }
                             }

@@ -211,17 +211,19 @@ public struct FormulaModelView {
 
   public var chartedNow: Double? { outputAt(charted, now) }
 
-  /// Main's `curvePointAt`: where a drawn curve reaches `y`, read off its straight segments, the
-  /// crossing nearest `x` when it reaches it more than once. Nil when it never does.
-  public static func crossing(of curve: [(x: Double, y: Double)], at y: Double, nearest x: Double)
-    -> Double?
-  {
-    zip(curve, curve.dropFirst()).compactMap { a, b -> Double? in
-      guard min(a.y, b.y) <= y, y <= max(a.y, b.y) else {
+  public static func practiceTarget(
+    on curve: [(x: Double, y: Double)], answer: Double, near x: Double, isCorrect: Bool
+  ) -> Double? {
+    guard !isCorrect else {
+      return nil
+    }
+
+    return zip(curve, curve.dropFirst()).compactMap { a, b -> Double? in
+      guard min(a.y, b.y) <= answer, answer <= max(a.y, b.y) else {
         return nil
       }
 
-      return a.y == b.y ? a.x : a.x + (y - a.y) * (b.x - a.x) / (b.y - a.y)
+      return a.y == b.y ? a.x : a.x + (answer - a.y) * (b.x - a.x) / (b.y - a.y)
     }
     .min { abs($0 - x) < abs($1 - x) }
   }

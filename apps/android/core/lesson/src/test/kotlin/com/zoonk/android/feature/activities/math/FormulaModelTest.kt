@@ -49,12 +49,13 @@ class FormulaModelTest {
     }
 
     @Test
-    fun aMissMarksTheNearestCrossingOnTheDrawnCurveOnlyWhenItReachesTheTarget() {
+    fun aPracticeTargetMarksOnlyAMissWhereTheCurveReachesTheAnswerNearestTheLearner() {
         val curve = listOf(0.0 to 0.0, 2.0 to 4.0, 6.0 to 0.0)
 
-        assertEquals(1.0, curve.targetX(2.0, near = 0.0)!!, 1e-9)
-        assertEquals(4.0, curve.targetX(2.0, near = 5.0)!!, 1e-9)
-        assertNull(curve.targetX(5.0, near = 2.0))
+        assertEquals(1.0, curve.practiceTargetX(2.0, near = 0.0, isCorrect = false)!!, 1e-9)
+        assertEquals(4.0, curve.practiceTargetX(2.0, near = 5.0, isCorrect = false)!!, 1e-9)
+        assertNull(curve.practiceTargetX(5.0, near = 2.0, isCorrect = false))
+        assertNull(curve.practiceTargetX(2.0, near = 1.0, isCorrect = true))
     }
 
     @Test

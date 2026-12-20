@@ -47,8 +47,7 @@ struct FormulaModelCanvas: View {
     return false
   }
 
-  /// A checked practice graded on the model's reading: its verdict, which the learner's point and
-  /// the reading wear as every board's marks do. A typed answer marks its own field.
+  /// A typed answer marks its own field.
   private var verdict: Bool? {
     guard context.isPractice, entry == nil, case .numeric = context.check,
       case .checked(let isCorrect) = context.phase
@@ -59,7 +58,6 @@ struct FormulaModelCanvas: View {
     return isCorrect
   }
 
-  /// The learner's own marks: teal like the curve until a verdict colors them.
   private var primaryStyle: Color {
     verdict.map { $0 ? .successText : .destructiveText } ?? .vizAccent
   }
@@ -193,8 +191,7 @@ struct FormulaModelCanvas: View {
             Text(verbatim: item.label).typeStyle(.note).foregroundStyle(.mutedForeground)
           }
           ChartsReadout(text: item.value, style: item.isPrimary ? primaryStyle : .primary)
-          // Only a what-if compares with before, so only a model with switches holds its room and
-          // switching one moves nothing.
+          // Holds the "before" line's room so switching a what-if moves nothing.
           if item.note != nil || holdsNote {
             Text(verbatim: item.note ?? " ").typeStyle(.meta.monospacedDigit()).foregroundStyle(
               .mutedForeground)
@@ -352,13 +349,12 @@ struct FormulaModelCanvas: View {
     return (x, answer, label)
   }
 
-  /// On a miss, the right reading where the curve the learner left reaches it, nearest their own
-  /// point. A curve that never reaches it has none: the verdict says it.
   private func practiceTarget(_ view: FormulaModelView, curve: [(x: Double, y: Double)])
     -> (x: Double, y: Double, label: String)?
   {
-    guard verdict == false, let label = answerLabel, let answer = context.check?.numericAnswer,
-      let x = FormulaModelView.crossing(of: curve, at: answer, nearest: view.x)
+    guard let verdict, let label = answerLabel, let answer = context.check?.numericAnswer,
+      let x = FormulaModelView.practiceTarget(
+        on: curve, answer: answer, near: view.x, isCorrect: verdict)
     else {
       return nil
     }
