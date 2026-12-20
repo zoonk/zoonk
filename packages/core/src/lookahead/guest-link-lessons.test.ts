@@ -32,4 +32,14 @@ describe("a guest's lessons after they make an account", () => {
       },
     ]);
   });
+
+  it("leaves the account's own goals alone", async () => {
+    const [guestId, accountId] = await Promise.all([learner(true), learner(false)]);
+    const own = await goalFixture({ userId: accountId });
+    await planFixture({ goalId: own.id });
+
+    await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
+
+    await expect(listOwed(accountId)).resolves.toStrictEqual([]);
+  });
 });

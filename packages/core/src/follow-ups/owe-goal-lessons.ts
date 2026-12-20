@@ -93,17 +93,17 @@ export async function oweOpeningLessons(
 }
 
 /**
- * A guest is written lesson 1 only, so the account they make to keep going asks for each goal's
- * next lessons in the link's transaction. Returns whether it owes work, for the link to start once
- * it commits.
+ * A guest is written lesson 1 only, so the account they make to keep going asks for the next
+ * lessons of the goals they brought, in the link's transaction. Returns whether it owes work, for
+ * the link to start once it commits.
  */
 export async function recordPlannedGoalLessons(
   db: TransactionClient,
-  userId: string,
+  { goalIds, userId }: { goalIds: readonly string[]; userId: string },
 ): Promise<boolean> {
   const goals = await db.goal.findMany({
     select: { id: true },
-    where: { kind: { not: "explain" }, status: "active", userId },
+    where: { id: { in: [...goalIds] }, kind: { not: "explain" }, status: "active", userId },
   });
 
   const followUps: FollowUp[] = [];

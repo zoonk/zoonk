@@ -154,6 +154,11 @@ async function moveGuestData({
         throw new LinkRollbackError("alreadyLinked");
       }
 
+      const guestGoals = await transaction.goal.findMany({
+        select: { id: true },
+        where: { userId: guestUserId },
+      });
+
       await mergeOnboardingMissions(context);
       await moveTutorThreads(context);
       await movePrivateCourses(context);
@@ -170,7 +175,11 @@ async function moveGuestData({
       await mergeLearningProfile({ ...context, ...guestAnswers, sessionId });
       await mergeStudyReminder({ ...context, guestSessionId, sessionId });
       const movedWork = await moveFollowUps(context);
-      const linkWork = await handleGuestLink(transaction, userId);
+
+      const linkWork = await handleGuestLink(transaction, {
+        goalIds: guestGoals.map((goal) => goal.id),
+        userId,
+      });
 
       // Removed here, not in Better Auth's post-link cleanup, so no course is created for the guest in between.
       await transaction.user.delete({ where: { id: guestUserId } });
