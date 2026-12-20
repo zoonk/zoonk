@@ -9,13 +9,7 @@ const SCALABLE = 10_000;
 type Element = DefaultTreeAdapterMap["element"];
 
 /** What the site's owner writes to say what a page is, never an entry or a comment on it. */
-export type PageHeading = {
-  description: string;
-  /** The first paragraph after the first heading. */
-  intro: string;
-  title: string;
-  topHeading: string;
-};
+export type PageHeading = { description: string; title: string; topHeading: string };
 
 export type PageTags = {
   heading: PageHeading;
@@ -25,13 +19,17 @@ export type PageTags = {
   namedLinks: { name: string; url: string }[];
   iconUrl: string | null;
   imageUrl: string | null;
-  /** Words a reader sees in the page's body; a script-drawn shell has almost none. */
-  words: number;
+  /** Characters of body text a reader sees, up to 2,000; a script-drawn shell has almost none. */
+  textLength: number;
 };
 
 const HEADINGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 const SPACES = /\s+/gu;
 const MAX_FIELD_LENGTH = 300;
+/** Nodes one short field may walk: a link's name or a heading never needs more. */
+const MAX_FIELD_NODES = 2000;
+/** Body text read to tell a readable page from a shell; more never changes the answer. */
+const MAX_BODY_TEXT = 2000;
 
 function toAbsoluteUrl({ base, href }: { base: string; href: string | undefined }): string | null {
   if (!href || !URL.canParse(href.trim(), base)) {
@@ -73,35 +71,51 @@ function listElements(html: string): Element[] {
 
 type Node = DefaultTreeAdapterMap["childNode"];
 
-function collectText(node: Node, parts: string[]): void {
-  if (node.nodeName === "#text" && "value" in node) {
-    parts.push(node.value);
-  }
+/**
+ * The text a reader sees under `element`, up to `limit` characters and `maxNodes` nodes. A walk, not
+ * recursion, so a page nested thousands deep reads like any other, and a short field never walks a
+ * huge subtree.
+ */
+function readText(
+  element: Element | undefined,
+  {
+    limit = MAX_FIELD_LENGTH,
+    maxNodes = MAX_FIELD_NODES,
+  }: { limit?: number; maxNodes?: number } = {},
+): string {
+  const parts: string[] = [];
+  const pending: Node[] = element ? [element] : [];
+  let length = 0;
+  let visited = 0;
 
-  if ("childNodes" in node && node.nodeName !== "script" && node.nodeName !== "style") {
-    for (const child of node.childNodes) {
-      collectText(child, parts);
+  for (
+    let node = pending.pop();
+    node && length < limit && visited < maxNodes;
+    node = pending.pop()
+  ) {
+    visited += 1;
+
+    const text = node.nodeName === "#text" && "value" in node ? collapse(node.value) : "";
+
+    if (text) {
+      parts.push(text);
+      length += text.length + 1;
+    }
+
+    if ("childNodes" in node && node.nodeName !== "script" && node.nodeName !== "style") {
+      // One at a time: spreading a directory's 100,000 siblings into `push` overflows the stack.
+      for (const child of node.childNodes.toReversed()) {
+        pending.push(child);
+      }
     }
   }
+
+  return parts.join(" ").slice(0, limit);
 }
 
-function readFullText(element: Element | undefined): string {
-  const parts: string[] = [];
-
-  if (element) {
-    collectText(element, parts);
-  }
-
-  return parts.join(" ").replaceAll(SPACES, " ").trim();
-}
-
-function readText(element: Element | undefined): string {
-  return readFullText(element).slice(0, MAX_FIELD_LENGTH);
-}
-
-function countWords(elements: Element[]): number {
-  const body = readFullText(elements.find((element) => element.tagName === "body"));
-  return body === "" ? 0 : body.split(" ").length;
+/** A page's indentation is whitespace a reader never sees, so it never counts as text. */
+function collapse(text: string): string {
+  return text.replaceAll(SPACES, " ").trim();
 }
 
 /** Pairs each link with the nearest heading before it, in document order. */
@@ -128,8 +142,6 @@ function nameLinks({
 }
 
 function readHeading(elements: Element[]): PageHeading {
-  const topIndex = elements.findIndex((element) => element.tagName === "h1");
-
   const description = elements.find(
     (element) =>
       element.tagName === "meta" && readAttribute(element, "name")?.toLowerCase() === "description",
@@ -139,13 +151,8 @@ function readHeading(elements: Element[]): PageHeading {
     description: description
       ? (readAttribute(description, "content") ?? "").trim().slice(0, MAX_FIELD_LENGTH)
       : "",
-    intro: readText(
-      topIndex === -1
-        ? undefined
-        : elements.slice(topIndex).find((element) => element.tagName === "p"),
-    ),
     title: readText(elements.find((element) => element.tagName === "title")),
-    topHeading: readText(elements[topIndex]),
+    topHeading: readText(elements.find((element) => element.tagName === "h1")),
   };
 }
 
@@ -204,6 +211,9 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
     imageUrl: shareImage ? resolve(readAttribute(shareImage, "content")) : null,
     links: [...new Set(links)],
     namedLinks: nameLinks({ elements, resolve }),
-    words: countWords(elements),
+    textLength: readText(
+      elements.find((element) => element.tagName === "body"),
+      { limit: MAX_BODY_TEXT, maxNodes: Number.POSITIVE_INFINITY },
+    ).length,
   };
 }

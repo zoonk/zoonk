@@ -62,7 +62,6 @@ describe(readPageTags, () => {
     expect(readHtml(html)).toMatchObject({
       heading: {
         description: "Everything Lumen makes.",
-        intro: "Tools we build and run.",
         title: "Our products | Lumen",
         topHeading: "Lumen products",
       },
@@ -72,7 +71,19 @@ describe(readPageTags, () => {
         { name: "Beam Orbit Notes", url: "https://lumen.example/beam" },
         { name: "Glow website Beam", url: "https://glow.example/" },
       ],
-      words: 14,
+      textLength: 78,
     });
+  });
+
+  it("reads a page nested thousands of elements deep", () => {
+    const html = `${"<div>".repeat(50_000)}<h1>Orbit Notes</h1>${"</div>".repeat(50_000)}`;
+
+    expect(readHtml(html).heading.topHeading).toBe("Orbit Notes");
+  });
+
+  it("counts only the text a reader sees, never the page's indentation", () => {
+    const indented = `<body>${`<div>\n${" ".repeat(400)}<p>Orbit</p>\n</div>`.repeat(10)}</body>`;
+
+    expect(readHtml(indented).textLength).toBe("Orbit ".repeat(10).trim().length);
   });
 });
