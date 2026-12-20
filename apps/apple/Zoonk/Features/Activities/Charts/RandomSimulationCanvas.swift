@@ -133,7 +133,6 @@ private struct ChanceSimulationView: View {
           }
         }
         .opacity(isRunning ? 1 : 0)
-        .accessibilityHidden(!isRunning)
 
         ViewThatFits(in: .horizontal) {
           HStack {
