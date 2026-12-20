@@ -3,7 +3,6 @@ package com.zoonk.android.feature.exam
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
@@ -107,7 +106,6 @@ private fun DayLeaves(exam: ExamView) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ComingDay(exam: ExamView) {
     val today = LocalDate.now()

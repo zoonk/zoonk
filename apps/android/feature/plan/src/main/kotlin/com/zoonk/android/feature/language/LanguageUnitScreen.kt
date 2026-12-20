@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -132,7 +131,6 @@ fun LanguageUnitScreen(
     UnitEntry(chapterId, app, navigator)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UnitEntry(
     chapterId: UUID,

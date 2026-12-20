@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -49,7 +48,6 @@ import kotlin.math.min
  * beside it. The measure opens what it counts. [suggestion] is what the plan suggests now; a paused goal says so under
  * it.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PlanSummary(
     page: PlanPageState,

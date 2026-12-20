@@ -95,7 +95,6 @@ fun supportingPaneBeside(
  * spread is, or inside a [SpreadScreen] or [ResultScreen] where that screen's pages show, so a
  * result's frame keeps both pages at any text size.
  */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun pageDirective(
     width: Dp,
@@ -138,7 +137,6 @@ fun pageDirective(
 }
 
 /** The space beside a centered main column when the top bar spans both panes. */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 internal fun supportingPaneWidth(
     width: Dp,

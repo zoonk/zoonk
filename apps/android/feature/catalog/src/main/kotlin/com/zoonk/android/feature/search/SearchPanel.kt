@@ -18,7 +18,6 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.material3.ExpandedDockedSearchBar
 import androidx.compose.material3.ExpandedFullScreenSearchBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -98,7 +97,6 @@ import java.util.UUID
  * Main's "Search or ask…" box at the top of its sidebar: on a window wide enough for the drawer, a
  * Material `SearchBar` heads it, and the one search ([SearchHost]) opens docked under it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DrawerSearchBar(modifier: Modifier = Modifier) {
     val search = LocalAppSearch.current ?: return
@@ -122,7 +120,6 @@ fun DrawerSearchBar(modifier: Modifier = Modifier) {
  * keeps the same search. What the app already has filters as the learner types; only the catalog
  * is searched on the server.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SearchPanel(
     app: AppContainer,
@@ -219,7 +216,6 @@ internal fun SearchPanel(
 }
 
 /** The field search opens from and types in: the drawer's and the open search's are the same field. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SearchField(
     search: AppSearch,

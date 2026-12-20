@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -93,7 +92,6 @@ fun ActivitySlider(
  * The kit's one slider look: Material's slider over whole positions, filled up to the thumb with
  * [fill] for an amount, or unfilled for a place, with [marks] drawn over the track.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ActivitySliderTrack(
     position: Int,
