@@ -8,7 +8,30 @@ import { type ActivityRendererProps } from "../activity-renderer";
 
 type Props = ActivityRendererProps<"shortWriting">;
 
-function Comparison({ answer, content }: Pick<Props, "answer" | "content">) {
+function MarkedAnswer({ text, quote }: { text: string; quote?: string }) {
+  const start = quote ? text.indexOf(quote) : -1;
+
+  if (!quote || start < 0) {
+    return text;
+  }
+
+  return (
+    <>
+      {text.slice(0, start)}
+      <mark className="bg-warning/15 text-foreground rounded-meter box-decoration-clone underline underline-offset-2">
+        {quote}
+      </mark>
+      {text.slice(start + quote.length)}
+    </>
+  );
+}
+
+function Comparison({
+  answer,
+  content,
+  readings: result,
+}: Pick<Props, "answer" | "content" | "readings">) {
+  const quote = result?.kind === "shortWriting" ? result.feedback?.quote : undefined;
   const t = useExtracted();
   const { parts } = content.fields;
   const { readings } = readWriting(content.fields, answer);
@@ -18,7 +41,9 @@ function Comparison({ answer, content }: Pick<Props, "answer" | "content">) {
     return (
       <div className="flex flex-col gap-2 border-y py-3">
         <p className="text-muted-foreground text-sm">{parts[0]?.label}</p>
-        <p className="font-medium whitespace-pre-wrap">{readings.parts[0]?.text}</p>
+        <p className="font-medium whitespace-pre-wrap">
+          <MarkedAnswer text={readings.parts[0]?.text ?? ""} quote={quote} />
+        </p>
       </div>
     );
   }
@@ -43,7 +68,7 @@ function Comparison({ answer, content }: Pick<Props, "answer" | "content">) {
               {original ?? label}
             </th>
             <td className="py-3 ps-2 font-medium whitespace-pre-wrap">
-              {readings.parts[index]?.text}
+              <MarkedAnswer text={readings.parts[index]?.text ?? ""} quote={quote} />
             </td>
           </tr>
         ))}
@@ -59,6 +84,7 @@ export function ShortWritingActivity({
   onAnswerChange,
   phase,
   preview,
+  readings: result,
 }: Props) {
   const t = useExtracted();
   const { fields } = content;
@@ -69,7 +95,7 @@ export function ShortWritingActivity({
   return (
     <ActivityCanvas className="gap-4 bg-transparent p-0 wrap-anywhere" labelId={labelId}>
       {phase === "checked" ? (
-        <Comparison answer={answer} content={content} />
+        <Comparison answer={answer} content={content} readings={result} />
       ) : (
         <>
           <p className="whitespace-pre-wrap">{fields.situation}</p>

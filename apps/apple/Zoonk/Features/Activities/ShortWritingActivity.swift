@@ -4,11 +4,10 @@ extension ActivityRenderer {
   static let shortWriting = ActivityRenderer(
     template: ShortWritingFields.template, answersOnCanvas: true, preview: { _ in true },
     panel: false,
-    resultTitle: { _, result in
-      result.practiceFeedback?.observation
-        ?? String(
-          localized: "Result", table: "Activities",
-          comment: "Heading for a written practice result without an observation")
+    resultTitle: { _, _ in
+      String(
+        localized: "Result", table: "Activities",
+        comment: "Heading for a written practice result without an observation")
     },
     canvas: { context, fields in
       ShortWritingCanvas(context: context, fields: fields)
@@ -27,7 +26,7 @@ private struct ShortWritingCanvas: View {
       if case .checked = context.phase {
         comparison
         if let note = context.result?.practiceFeedback {
-          LessonRichText(note.suggestion).typeStyle(.body)
+          Text(verbatim: note.explanation).typeStyle(.body)
         } else {
           VStack(alignment: .leading, spacing: 4) {
             Text("Example", tableName: "Activities", comment: "Sample answer for a writing task")
@@ -85,6 +84,15 @@ private struct ShortWritingCanvas: View {
       isFocused: focused == part.id, minHeight: 48)
   }
 
+  private func markedAnswer(_ text: String) -> Text {
+    var answer = AttributedString(text)
+    if let quote = context.result?.practiceFeedback?.quote, let range = answer.range(of: quote) {
+      answer[range].swiftUI.backgroundColor = Color.warning.opacity(0.15)
+      answer[range].swiftUI.underlineStyle = .single
+    }
+    return Text(answer)
+  }
+
   private var comparison: some View {
     let rewrite = fields.parts.contains { $0.original != nil }
     return VStack(alignment: .leading, spacing: 12) {
@@ -106,7 +114,7 @@ private struct ShortWritingCanvas: View {
         layout {
           Text(verbatim: part.original ?? part.label).typeStyle(single ? .note : .body)
             .foregroundStyle(.mutedForeground).frame(maxWidth: .infinity, alignment: .leading)
-          Text(verbatim: pairs[part.id] ?? "").typeStyle(.body.weight(.medium))
+          markedAnswer(pairs[part.id] ?? "").typeStyle(.body.weight(.medium))
             .frame(maxWidth: .infinity, alignment: .leading)
         }.accessibilityElement(children: .combine)
       }

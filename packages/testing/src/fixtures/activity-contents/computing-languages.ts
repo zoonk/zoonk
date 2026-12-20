@@ -138,13 +138,6 @@ export const computingLanguagesActivities = {
       kind: "explore",
     },
     fields: {
-      criteria: [
-        {
-          observed: "You address Sam directly.",
-          suggestion: "Name Sam so the team knows who should act.",
-        },
-        { observed: "You ask for the price list.", suggestion: "Ask for the price list by name." },
-      ],
       parts: [
         {
           id: "message",
@@ -154,7 +147,6 @@ export const computingLanguagesActivities = {
         },
       ],
       situation: "Sam has the price list you need for a customer.",
-      stretch: "Try putting the request before the reason.",
     },
     practice: {
       bridge: {

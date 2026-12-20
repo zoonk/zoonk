@@ -1,0 +1,333 @@
+[
+  {
+    "language": "pt",
+    "prompt": "Escreva o pedido para Tainá",
+    "situation": "Você trabalha com Tainá. Na planilha de estoque, alguns nomes de produtos na coluna Produto estão escritos errado. Você quer que ela corrija esses nomes. Escreva uma mensagem para Tainá.",
+    "parts": [
+      {
+        "label": "Mensagem para Tainá",
+        "sample": "Tainá, você pode corrigir os nomes dos produtos na coluna Produto da planilha de estoque?"
+      }
+    ],
+    "lesson": [
+      "Dar uma olhada é vago: _Dar uma olhada_ não diz qual trabalho fazer. Então quem recebe decide sozinho. O colega de Kauã entendeu que era para melhorar a aparência, e fez só isso. Um pedido assim se chama **pedido vago**.",
+      "Gentileza não define a tarefa: Ser gentil deixa a mensagem agradável, mas não diz o que fazer. Para ter a revisão de que precisa, Kauã troca _dar uma olhada_ por _conferir os totais_. O verbo que diz o trabalho é a **ação** do pedido.",
+      "Aponte onde agir: _Conferir_ ainda pode valer para o relatório todo. Com _conferir os totais da tabela de vendas_, o colega sabe exatamente onde olhar. A parte que recebe a ação se chama **alvo** do pedido.",
+      "Os totais do relatório de Kauã estão errados. Como transformar _Dá uma olhada no relatório?_ em um pedido claro? Primeiro, escolha a ação, o trabalho que você quer. Kauã precisa que os números sejam verificados, então a ação é _conferir_. Depois, indique o alvo. O problema está nos totais da tabela de vendas, então o alvo é _os totais da tabela de vendas_. Por fim, junte a ação e o alvo em uma pergunta e diga de qual arquivo se trata. Com os dois, o pedido já fica claro. _Você pode conferir os totais da tabela de vendas do relatório?_ Agora o colega sabe o que fazer e onde, sem adivinhar.",
+      "Um pedido fica claro quando junta uma ação específica, como corrigir, com um alvo, como os nomes da coluna Produto. A gentileza e o tamanho da mensagem podem variar. São a ação e o alvo que dizem a Tainá o que fazer."
+    ],
+    "answers": [
+      {
+        "id": "pt-inventory",
+        "expectations": "The spreadsheet is named but the needed edit is vague.",
+        "texts": ["Tainá, pode conferir a planilha de estoque?"]
+      },
+      {
+        "id": "pt-product-names",
+        "expectations": "The action and column are specific. No correction.",
+        "texts": [
+          "Tainá, por favor, corrija os nomes escritos errado na coluna Produto da planilha de estoque."
+        ]
+      }
+    ]
+  },
+  {
+    "language": "pt",
+    "prompt": "Escreva a abertura para Rosana",
+    "situation": "Para Rosana, colega da equipe de tecnologia. Os computadores vão passar por manutenção. Você quer saber se o acesso às pastas compartilhadas vai ser interrompido durante a manutenção.",
+    "parts": [
+      {
+        "label": "Primeira frase depois da saudação",
+        "sample": "Quero confirmar se a manutenção dos computadores vai interromper o acesso às pastas compartilhadas."
+      }
+    ],
+    "lesson": [
+      "Diga logo por que chamou: Numa conversa, você diz logo por que chamou a pessoa: _Quero saber se meu cadastro foi aprovado_. Assim ela não fica adivinhando. No e-mail, a primeira frase depois da saudação faz esse papel. Essa frase é a **abertura**.",
+      "A pergunta mostra o que falta: _Meu cadastro já foi aprovado?_ não usa a palavra objetivo, mas mostra qual informação falta. Já _Escrevo com o objetivo de tratar do cadastro_ anuncia que existe um objetivo sem dizer qual é. Por isso o colega continua procurando.",
+      "Tema não é finalidade: _Sobre o cadastro_ diz só o assunto. Nomear o tema não basta: o colega sabe do que se trata, mas não o que você quer saber. Já _Quero confirmar quais documentos faltam no cadastro_ revela a finalidade e orienta a leitura do resto.",
+      "Pergunta não vira pedido: Você quer saber se já existe um relatório de vendas de junho. Pedir que alguém o produza troca sua dúvida por outra tarefa. A abertura mantém sua intenção quando pergunta só o que você quer saber: _Gostaria de saber se já existe um relatório de vendas de junho_.",
+      "Você precisa saber se o treinamento de segurança da próxima semana será presencial ou remoto. Como abrir o e-mail para o colega que organiza o treinamento? Primeiro, identifique a informação que falta: o formato do treinamento. É isso que a resposta do colega precisa trazer. Depois, transforme essa falta numa dúvida clara: _Quero confirmar se o treinamento será presencial ou remoto_. Por fim, confira se a intenção continua a mesma. A frase pergunta pelo formato e não pede que ele mude. _Prefiro que o treinamento seja remoto_ já seria outro pedido. A abertura fica _Quero confirmar se o treinamento será presencial ou remoto_. Logo na primeira frase, o colega vê qual informação você precisa.",
+      "Uma abertura que diz qual informação falta permite que Rosana responda sem procurar o motivo do contato. Pedir outra ação, como adiar a manutenção, mudaria a sua intenção."
+    ],
+    "answers": [
+      {
+        "id": "pt-folders",
+        "expectations": "Access is explicit. The maintenance window is missing.",
+        "texts": ["Você sabe se vamos ficar sem acesso às pastas compartilhadas?"]
+      },
+      {
+        "id": "pt-maintenance",
+        "expectations": "A direct question already asks about access during maintenance. No correction.",
+        "texts": [
+          "Durante a manutenção dos computadores, vamos conseguir acessar as pastas compartilhadas?"
+        ]
+      },
+      {
+        "id": "pt-access",
+        "expectations": "A direct question already asks about access during maintenance. No correction.",
+        "texts": ["O acesso às pastas compartilhadas continuará disponível durante a manutenção?"]
+      }
+    ]
+  },
+  {
+    "language": "pt",
+    "prompt": "Escolha o modelo e justifique",
+    "situation": "Um frasco do laboratório tem a etiqueta água pura. Na imagem, a esfera vermelha grande é oxigênio e a esfera branca pequena é hidrogênio. Conte os átomos de cada tipo em um conjunto de A e em um de B e escreva qual modelo combina com a etiqueta.",
+    "parts": [
+      {
+        "label": "Modelo compatível e por quê",
+        "sample": "O modelo A, porque cada conjunto tem dois átomos de hidrogênio para um de oxigênio, como na água pura."
+      }
+    ],
+    "lesson": [
+      "Mais água, mesmo material: Uma gota e um copo de água pura são feitos do mesmo material. O copo só tem mais água. Ter mais água não muda do que ela é feita, só muda a quantidade.",
+      "A água por dentro: A água é feita de unidades pequenas demais para ver. Essas unidades se chamam **átomos**. Na água, cada conjunto tem dois átomos de hidrogênio ligados a um de oxigênio, que são dois tipos diferentes de átomo.",
+      "A proporção não muda: Em toda água pura, de chuva ou de poço, cada conjunto tem 2 átomos de hidrogênio para 1 de oxigênio. A fonte não muda essa proporção. Isso se chama **composição definida**. Por isso, massas iguais de água pura dão massas iguais de cada gás.",
+      "A água é uma substância: Um material com composição definida, como a água pura, se chama **substância química**. Uma substância pode ter mais de um tipo de átomo. Por isso a água do teste de Débora pôde dar dois gases diferentes.",
+      "A água pura tem composição definida: cada conjunto tem 2 hidrogênios para 1 oxigênio. Cada conjunto do modelo A tem 1 oxigênio e 2 hidrogênios, então segue essa proporção. Cada conjunto do modelo B tem 2 oxigênios e 2 hidrogênios: os mesmos tipos de átomo, mas em outra quantidade, então é outro material."
+    ],
+    "answers": [
+      {
+        "id": "pt-water-b",
+        "expectations": "Correct the choice of B. Count two hydrogens per oxygen in A. Do not ask for a choice.",
+        "texts": ["Escolho B porque todos os conjuntos são iguais."]
+      },
+      {
+        "id": "pt-water-a",
+        "expectations": "Both models and their ratios are there. No correction.",
+        "texts": [
+          "Escolho A porque cada grupo tem dois hidrogênios e um oxigênio, como a água pura. Em B há dois hidrogênios e dois oxigênios por grupo."
+        ]
+      }
+    ]
+  },
+  {
+    "language": "pt",
+    "prompt": "Escolha e justifique um modelo",
+    "situation": "Legenda para visitantes. Modelo A: globo de vidro com uma lâmpada acesa dentro, claro mesmo na sala escura. Modelo B: esfera prateada que só fica clara quando um holofote aponta para ela. Qual mostra melhor a luz do Sol, e por quê?",
+    "parts": [
+      {
+        "label": "Legenda da exposição",
+        "sample": "O modelo A mostra melhor o Sol: a luz nasce dentro do globo, assim como o Sol produz a própria luz. O B só brilha com luz de fora."
+      }
+    ],
+    "lesson": [
+      "Brilhar não é produzir luz: Com um espelho, você pode jogar uma mancha clara na parede. Mas o espelho só devolve a luz que chega nele. Então, parecer brilhante não quer dizer produzir luz.",
+      "A energia vem de dentro: O Sol produz energia no seu interior o tempo todo. Essa energia sai pela superfície em forma de luz. Por isso o Sol brilha mesmo sem receber luz de nenhum lugar, ao contrário do espelho.",
+      "Luz própria: O Sol brilha com a luz que ele mesmo produz. A luz que um corpo produz sozinho se chama **luz própria**. A mancha clara do espelho na parede não é luz própria: é luz do Sol devolvida.",
+      "O Sol é uma estrela: O Sol é uma **estrela**: uma bola enorme de gás muito quente que produz energia no seu interior e emite luz própria. Produzir a própria luz é uma marca das estrelas, e é isso que separa o Sol de um espelho, que só devolve luz.",
+      "O Sol produz energia no seu interior e emite luz própria, então continua brilhando sem receber luz. Um modelo com a fonte de luz dentro se parece com isso. Um modelo que só fica claro com luz de fora funciona como um espelho."
+    ],
+    "answers": [
+      {
+        "id": "pt-silver",
+        "expectations": "Address B reflecting light versus the Sun producing it, despite the reordered sentence.",
+        "texts": ["porque a superfície prateada reflete muita luz.O modelo B brilha como o Sol"]
+      },
+      {
+        "id": "pt-lamp",
+        "expectations": "A has its own source. No correction.",
+        "texts": [
+          "O modelo A representa melhor o Sol, pois a luz vem de dentro dele, mesmo sem iluminação externa."
+        ]
+      },
+      {
+        "id": "pt-reflection",
+        "expectations": "Quote and correct the claim about the Sun reflecting starlight. It makes its own light. A choice was made.",
+        "texts": [
+          "O modelo B representa melhor o Sol porque reflete muita luz, assim como o Sol reflete a luz das outras estrelas."
+        ]
+      },
+      {
+        "id": "pt-spotlight",
+        "expectations": "Both means A and the Sun. B’s spotlight is explicit. No correction.",
+        "texts": [
+          "O modelo A representa melhor o Sol. Os dois geram luz internamente. O modelo B precisa da luz de um holofote e apenas a reflete."
+        ]
+      }
+    ]
+  },
+  {
+    "language": "pt",
+    "prompt": "Explique as compras de Renan",
+    "situation": "Renan compra duas batedeiras. Uma prepara o café da manhã da família. A outra bate a massa dos salgados que ele vende por encomenda. As duas ficam na casa dele. Explique o caso para um colega que estuda com você.",
+    "parts": [
+      {
+        "label": "Em qual compra ele é destinatário final",
+        "sample": "Renan é destinatário final na compra da batedeira que prepara o café da manhã da família."
+      },
+      {
+        "label": "Por que a outra compra é diferente",
+        "sample": "A outra batedeira faz a massa dos salgados vendidos a clientes. Ela participa da produção, mesmo ficando com ele."
+      }
+    ],
+    "lesson": [
+      "Onde o produto para: Uma família compra um forno para fazer as próprias refeições. O forno para ali: ele atende à casa e não ajuda a produzir nada para clientes. Quem dá esse destino ao produto é o seu **destinatário final**.",
+      "Ficar com o produto não basta: O forno de Iara não vai para nenhum cliente, mas trabalha para eles: ele assa os bolos que ela vende. Por isso, pela regra básica, essa compra não termina no consumo próprio, e Iara não é destinatária final do forno.",
+      "Comprar para revender: Jussara compra dez caixas de sabonete para vender cada unidade na sua loja. O sabonete ainda vai seguir para outro comprador. Por isso, nessa compra, Jussara não é a destinatária final: quem vai usar o sabonete é o cliente dela.",
+      "Otávio compra dois pacotes de arroz. Um é para o almoço da família. O outro vai virar as marmitas que ele vende. Em qual compra ele é destinatário final, pela regra básica? Primeiro, veja o destino de cada pacote. O primeiro vai para a mesa da família. O segundo vai para dentro das marmitas que os clientes compram. Agora separe os usos. O almoço da família atende à casa. Marmita vendida é produção para clientes, mesmo que Otávio nunca revenda o arroz no pacote fechado. Por fim, conclua: só o pacote do almoço termina no consumo de Otávio e da família dele. Otávio é destinatário final só na compra do arroz do almoço. O arroz das marmitas chega aos clientes dentro de outro produto.",
+      "Usar também conta: Kauã ganha uma cafeteira de presente e a usa para fazer o café de casa. Ele não pagou nada. Mesmo assim, pode ser consumidor, porque a lei brasileira de defesa do consumidor (art. 2º) protege quem compra ou quem usa o produto como destinatário final.",
+      "A batedeira do café da manhã atende à família, então essa é a compra de destinatário final. A outra participa da produção dos salgados vendidos. Por isso, pela regra básica, Renan não é destinatário final dela, mesmo ficando com o aparelho."
+    ],
+    "answers": [
+      {
+        "id": "pt-both-mixers",
+        "expectations": "Correct the inference from keeping both mixers at home. Producing food for sale matters.",
+        "texts": ["Acho que nas duas, pois ambas ficam em casa.", "Ele não revende nenhuma delas."]
+      },
+      {
+        "id": "pt-family",
+        "expectations": "Both uses and the distinction despite keeping the mixer are present. No correction.",
+        "texts": [
+          "Na compra da batedeira do café da manhã, usada pela família.",
+          "A outra é usada na produção de salgados para vender aos clientes, mesmo ficando em casa."
+        ]
+      }
+    ]
+  },
+  {
+    "language": "pt",
+    "prompt": "Explique a história do trecho",
+    "situation": "Adaptação livre do capítulo da borboleta preta, de Memórias póstumas de Brás Cubas: “Uma borboleta entrou no quarto. Tentei afastá-la com uma toalha; ela caiu e ainda se movia.” Explique a um colega de leitura como o trecho conta uma história.",
+    "parts": [
+      {
+        "label": "Como o trecho conta uma história",
+        "sample": "Os fatos vêm em ordem: a borboleta entra, ele tenta afastá-la com a toalha e ela cai ainda viva. Esse caminho faz o leitor imaginar a cena."
+      }
+    ],
+    "lesson": [
+      "Acompanhar acontecimentos: Quando uma amiga conta que perdeu a chave e depois achou no bolso do casaco, você acompanha fatos que vêm um depois do outro. Isso se chama **narrativa**. Com Brás Cubas é igual: você acompanha o que acontece com ele, a começar pela morte.",
+      "O impossível vale na história: Na vida real, quem morreu não conta nada. Mas dentro do livro, Brás Cubas continua morto e conta a vida inteira, e ninguém corrige isso como um engano. O livro não precisa provar que alguém faria isso fora dele.",
+      "Acontecimentos como arte: O livro não começa pela morte só para informar um fato. Essa situação foi criada para você imaginar e pensar sobre uma vida vista do fim. Quando os fatos são trabalhados assim, como criação artística, temos uma **narrativa literária**.",
+      "Contar fatos não basta: Num relatório, a frase _O trem saiu às 8h e chegou às 9h_ conta uma viagem. Há narrativa aí, porque um fato vem depois do outro. Mas o texto só registra a viagem para informar. Ele não foi trabalhado como criação para você imaginar.",
+      "Fatos reais também servem: Uma viagem que alguém viveu de verdade pode virar um conto. O que faz o texto ser literário é o jeito de contar, trabalhado para você acompanhar e imaginar a experiência. Ter algo impossível, como um morto que conta a vida, não é obrigatório.",
+      "O trecho conta uma história porque os acontecimentos se seguem: a borboleta entra, quem conta tenta afastá-la com a toalha e ela cai ainda viva. Contados assim, eles deixam você imaginar a cena. Por isso há várias formas boas de explicar."
+    ],
+    "answers": [
+      {
+        "id": "pt-real-events",
+        "expectations": "Quote the claim that real events can never become literature. Explain that they can and how.",
+        "texts": [
+          "A borboleta entra no quarto e depois cai. Isso só pode ser literatura porque fatos reais nunca podem virar uma narrativa literária."
+        ]
+      },
+      {
+        "id": "pt-butterfly",
+        "expectations": "The answer connects events to imagination and sympathy. No claim of a title, a classification or a towel. No correction.",
+        "texts": [
+          "O narrador tenta afastar a borboleta que entrou no quarto e ela cai. Ao dizer que ela ainda se movia, ele me faz imaginar a cena e sentir pena dela."
+        ]
+      }
+    ]
+  },
+  {
+    "language": "pt",
+    "prompt": "Resuma a nota da revista",
+    "situation": "Você vai apresentar à equipe esta nota de uma revista: A revista publica os resultados completos das pesquisas. Um glossário explica palavras técnicas. Resumos em linguagem comum acompanham os artigos.",
+    "parts": [
+      {
+        "label": "Ideia central da nota",
+        "sample": "A revista divulga pesquisas completas e oferece recursos para que leitores leigos consigam entendê-las."
+      },
+      {
+        "label": "Como um detalhe a sustenta",
+        "sample": "O glossário explica palavras técnicas, então mostra um dos recursos que tornam as pesquisas compreensíveis."
+      }
+    ],
+    "lesson": [
+      "A frase que reúne o recado: O boletim diz: _A biblioteca empresta furadeiras e oferece oficinas de reparo. Seus serviços vão além da leitura._ Se você fosse contar esse recado em poucas palavras, ficaria com a última frase, porque ela reúne as outras. A afirmação que dá conta do texto inteiro se chama **ideia central**.",
+      "Ideia que não está escrita: Sem a última frase, sobram as ferramentas e as oficinas. Juntas, elas ainda mostram que a biblioteca faz mais do que emprestar livros. Quando a ideia central se conclui da soma das informações, sem estar escrita, ela é **implícita**. Davi tomou uma só atividade pelo boletim inteiro.",
+      "Tema não é ideia central: _Biblioteca_ só diz de que o boletim fala. Já _a biblioteca oferece serviços além da leitura_ diz o que o boletim afirma sobre ela. O assunto de que um texto trata se chama **tema**. A ideia central vai além: ela diz algo sobre o tema.",
+      "Exemplos desenvolvem a mensagem: O empréstimo de furadeiras deixa concreta a ideia de que a biblioteca vai além da leitura. Trechos que desenvolvem a mensagem assim são **informações de apoio**. Mas um apoio sozinho não basta como ideia central: as furadeiras deixam as oficinas de fora.",
+      "Um museu publica: _No museu, réplicas das esculturas podem ser tocadas. Áudios descrevem as obras. Diferentes recursos ampliam o acesso à exposição._ Qual é a ideia central? Primeiro, reconheça o tema: o texto fala do museu e da sua exposição. Isso ainda não diz nada sobre eles. Depois, veja o que réplicas e áudios têm em comum: os dois deixam mais gente aproveitar as obras, inclusive quem não enxerga. A expressão _diferentes recursos_ retoma réplicas e áudios em uma só ideia, sem listar cada um. Por fim, descarte a primeira frase como resposta: ela é só um exemplo e deixaria os áudios de fora. A ideia central é que diferentes recursos ampliam o acesso à exposição. Réplicas e áudios são informações de apoio.",
+      "A ideia central da nota soma duas coisas: a revista divulga pesquisas completas e oferece meios de entendê-las. Glossário e resumos são informações de apoio, e cada um mostra só uma parte da mensagem."
+    ],
+    "answers": [
+      {
+        "id": "pt-glossary",
+        "expectations": "Both the central idea and supporting detail are present. No length advice or correction.",
+        "texts": [
+          "A revista publica pesquisas e ajuda o público a entendê-las.",
+          "O glossário explica termos que o leitor pode não conhecer."
+        ]
+      },
+      {
+        "id": "pt-abstracts",
+        "expectations": "The second field explains accessibility. Publication of the research itself is implicit. No length advice.",
+        "texts": [
+          "A revista facilita a leitura de estudos científicos.",
+          "Os resumos em linguagem comum ajudam quem não domina o assunto."
+        ]
+      }
+    ]
+  },
+  {
+    "language": "pt",
+    "prompt": "Reescreva o pedido",
+    "situation": "Você vai usar amanhã a apresentação que sua colega Nayara montou e precisa receber o arquivo dela. Seu rascunho de mensagem para Nayara diz só: Veja a apresentação.",
+    "parts": [
+      {
+        "label": "Seu pedido para Nayara",
+        "sample": "Nayara, me envie o arquivo da apresentação, por favor.",
+        "original": "Veja a apresentação."
+      }
+    ],
+    "lesson": [
+      "Um pedido que dá para fazer: Quando você lê _Envie a proposta_, sabe na hora o que fazer: mandar o arquivo. Isso acontece porque o pedido aponta uma ação que você consegue executar.",
+      "Mais palavras, mesma dúvida: _Análise completa_ parece mais detalhado, mas não escolhe o trabalho. Débora pode comentar a escrita da proposta e nem tocar nos preços, que era o que Otávio queria.",
+      "O que fazer e onde: _Corrija os preços da proposta_ diz o trabalho, corrigir, e a parte do material, os preços. Assim Débora faz o que Otávio esperava. Isso se chama **ação concreta**.",
+      "Faltam nomes na lista de participantes de um evento. O pedido ao colega diz só _Cuide da lista de participantes_. Como deixar a ação concreta? Primeiro, escolha o trabalho. Como faltam nomes, o trabalho é incluir. Depois, diga o que deve ser incluído: os nomes das pessoas inscritas. Por fim, junte numa frase o trabalho, o que incluir e o material onde ele entra. O pedido fica _Inclua os nomes das pessoas inscritas na lista de participantes_. Agora o colega sabe o que fazer e em qual material.",
+      "Um pedido funciona quando diz o trabalho e o material. Veja a apresentação deixa Nayara escolher o que fazer. Um verbo como enviar, junto com o arquivo da apresentação, mostra o que você espera."
+    ],
+    "answers": [
+      {
+        "id": "pt-vague",
+        "expectations": "Explain why looking carefully leaves the job open when the sender needs the file.",
+        "texts": [
+          "Nayara, vou usar a apresentação amanhã. Veja a apresentação com bastante atenção, por favor."
+        ]
+      },
+      {
+        "id": "pt-file",
+        "expectations": "Sending the presentation file is explicit. No correction.",
+        "texts": [
+          "Oi, Nayara! Você pode me mandar o arquivo da apresentação que montou? Vou usá-la amanhã."
+        ]
+      }
+    ]
+  },
+  {
+    "language": "pt",
+    "prompt": "Escreva o pedido à Tainá",
+    "situation": "Você prepara os materiais da oficina de fotografia. Tainá controla as inscrições. Você precisa do total de inscritos confirmados em 12/08. Escreva a ela um e-mail de até 240 caracteres.",
+    "parts": [
+      {
+        "label": "Seu e-mail para Tainá",
+        "sample": "Tainá, estou preparando os materiais da oficina de fotografia. Pode me informar o total de inscritos confirmados na posição de 12/08?"
+      }
+    ],
+    "lesson": [
+      "Comece pela situação: A colega de Kauã cuida de vários relatórios e não sabe de qual ele fala. A frase _Estou fechando o relatório de estoque de abril_ diz em que trabalho ele está e por que escreve. Isso se chama **contexto**.",
+      "Diga a ação que você espera: Saber que Kauã fecha o relatório de abril não diz à colega o que fazer. Por isso, o pedido precisa dizer exatamente qual informação ela deve enviar. Por exemplo: _Pode informar quantas unidades de cada produto há no estoque?_ Isso é uma **solicitação específica**.",
+      "Diga de quando é a informação: O estoque muda todo dia. Sem uma data, a colega pode mandar o estoque de hoje, mas Kauã precisa fechar abril. Acrescentar _na posição de 30/04_ marca o dia exato dos números. Essa é a **data de referência** do pedido.",
+      "Kauã vai reescrever o e-mail para a colega mandar, de primeira, o estoque de abril. Como ele monta o pedido? Primeiro, ele situa o trabalho, para a colega saber de qual relatório se trata: _Estou fechando o relatório de estoque de abril._ Depois, ele diz a ação exata que espera dela: _Pode informar a quantidade de cada produto_ Por fim, ele marca a data, porque o estoque muda todo dia: _na posição de 30/04?_ Pedido completo: _Estou fechando o relatório de estoque de abril. Pode informar a quantidade de cada produto na posição de 30/04?_ A colega sabe o que mandar sem perguntar nada.",
+      "Um pedido claro diz em que trabalho você está e qual informação precisa, com a data. Assim Tainá responde de primeira, sem perguntar quais dados enviar."
+    ],
+    "answers": [
+      {
+        "id": "pt-deadline",
+        "expectations": "Quote and correct the claim that a reference date is a reply deadline. It dates the figures, here the count on 12/08.",
+        "texts": [
+          "Tainá, estou preparando os materiais da oficina de fotografia. Pode mandar o total de inscritos confirmados hoje? A data de referência é o prazo para você responder."
+        ]
+      },
+      {
+        "id": "pt-date",
+        "expectations": "Both the purpose and count on 12/08 are present. No correction.",
+        "texts": [
+          "Oi, Tainá! Estou separando materiais para a oficina de fotografia. Pode me dizer quantas pessoas estavam com inscrição confirmada em 12/08?"
+        ]
+      }
+    ]
+  }
+]

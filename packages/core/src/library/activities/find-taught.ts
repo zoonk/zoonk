@@ -1,0 +1,60 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { stepsOfVersion } from "../lessons/lesson-versions";
+import { parseStepContent } from "../steps/contract/step-contract";
+
+const MAX_TAUGHT_CHARACTERS = 6000;
+
+function teachingText(step: { content: unknown; kind: string }): string | null {
+  if (step.kind === "explanation") {
+    const content = parseStepContent("explanation", step.content);
+    return [content.title, content.text].filter(Boolean).join(": ");
+  }
+
+  if (step.kind === "workedExample") {
+    const content = parseStepContent("workedExample", step.content);
+    return [content.problem, ...content.steps.map((item) => item.text), content.result].join(" ");
+  }
+
+  return null;
+}
+
+/** The lesson's teaching screens before this one, on its skill, for a hint or feedback. */
+export async function findTaught({
+  lessonId,
+  position,
+  skillId,
+  version,
+}: {
+  lessonId: string;
+  position: number;
+  skillId: string | null;
+  version: number;
+}): Promise<string[]> {
+  const steps = await prisma.step.findMany({
+    orderBy: { position: "asc" },
+    select: { content: true, kind: true },
+    where: {
+      kind: { in: ["explanation", "workedExample"] },
+      lessonId,
+      position: { lt: position },
+      ...stepsOfVersion(version),
+      ...(skillId ? { OR: [{ skillId }, { skillId: null }] } : {}),
+    },
+  });
+
+  const texts = steps.flatMap((step) => teachingText(step) ?? []);
+  const kept: string[] = [];
+  let length = 0;
+
+  for (const text of texts.toReversed()) {
+    if (length + text.length > MAX_TAUGHT_CHARACTERS) {
+      break;
+    }
+
+    kept.unshift(text);
+    length += text.length;
+  }
+
+  return kept;
+}

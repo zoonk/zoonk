@@ -203,9 +203,8 @@ function canvasKey(content: ActivityStepProps["content"], answer: ActivityStepPr
     : "task";
 }
 
-function renderer(content: ActivityStepProps["content"]) {
-  const tool = activityRenderers[content.template];
-  return content.practice ? { ...tool, badge: () => null } : tool;
+function activityBadge(content: ActivityStepProps["content"]) {
+  return content.practice ? null : activityRenderers[content.template].badge(content);
 }
 
 function ActivityTitle({
@@ -229,15 +228,15 @@ export function ActivityStep({
   onAnswerChange,
   phase,
   picture,
+  readings,
   restored,
 }: ActivityStepProps & { restored?: boolean }) {
   const labelId = useId();
   const { arrives } = useAnswerFeel();
-  const { answersOnCanvas, badge, loadExplain } = renderer(content);
-  const display = getActivityRoundedAnswer(content);
-  const places = display?.places ?? null;
+  const { answersOnCanvas, loadExplain } = activityRenderers[content.template];
+  const places = getActivityRoundedAnswer(content)?.places ?? null;
   const expected = phase === "checked" ? getActivityExpected(content) : null;
-  const badgeKind = badge(content);
+  const badgeKind = activityBadge(content);
 
   useEffect(() => {
     if (phase === "checked") {
@@ -308,6 +307,7 @@ export function ActivityStep({
           <BrowserCanvas
             key={canvasKey(content, answer)}
             answer={canvasAnswer}
+            readings={readings}
             content={content}
             expected={expected}
             labelId={labelId}

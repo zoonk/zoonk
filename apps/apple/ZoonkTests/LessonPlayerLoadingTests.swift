@@ -677,7 +677,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertTrue(before.isEmpty)
     await store.check()
     XCTAssertEqual(
-      store.state?.currentResult?.practiceFeedback?.suggestion, "Ask for the price list by name.")
+      store.state?.currentResult?.practiceFeedback?.explanation, "Ask for the price list by name.")
     XCTAssertEqual(store.state?.currentResult?.checked, false)
     store.repeatPractice()
     XCTAssertEqual(store.state?.currentAnswer, sent)
@@ -2390,7 +2390,7 @@ private actor OpeningStartTransport: ClientTransport {
     if stepId == "message" {
       let note =
         input.retryRound == nil
-        ? #","feedback":{"observation":"You address Sam directly.","suggestion":"Ask for the price list by name."}"#
+        ? #","feedback":{"quote":"can you help","explanation":"Ask for the price list by name."}"#
         : ""
       return (
         HTTPResponse(status: .ok, headerFields: headers),

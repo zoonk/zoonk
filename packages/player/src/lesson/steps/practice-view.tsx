@@ -78,7 +78,8 @@ export function PracticeView(props: Props) {
   const checked = phase === "checked";
   const solution = checked && answer?.kind === "revealed";
 
-  const result = checked ? practice.result(state.results[stepId]?.readings) : undefined;
+  const readings = checked ? state.results[stepId]?.readings : undefined;
+  const result = checked ? practice.result(readings) : undefined;
 
   const after = checked ? (
     <Debrief {...props} feedback={result?.feedback} />
@@ -104,6 +105,7 @@ export function PracticeView(props: Props) {
         <ActivityStep
           {...props}
           isLocked={props.isLocked || state.phase === "checking"}
+          readings={readings}
           restored={screen.notebook && checked && renderer.restoreOnServer}
           title={solution ? t("Solution") : practiceTitle(content, result?.title)}
           before={

@@ -136,4 +136,5 @@ export const TASK_WAITS = {
   "write-item-set": "soon",
   "write-listening-set": "soon",
   "write-writing-prompt": "soon",
+  "writing-feedback": "learner",
 } as const satisfies Record<string, CallWait>;

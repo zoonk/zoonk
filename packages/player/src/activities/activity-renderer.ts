@@ -1,5 +1,6 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { type ActivityExpected } from "@zoonk/core/library/activities/activity-expected-answer";
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import {
   type ActivityContentFor,
   type ActivityStepContent,
@@ -11,6 +12,7 @@ export type ActivityPhase = "answering" | "checked" | "explore";
 
 type ActivityRendererSharedProps = {
   /** Controlled by the player reducer; renderers must not own a second answer state. */
+  readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   expected: ActivityExpected | null;
   labelId: string;
@@ -46,6 +48,7 @@ export type AnyActivityCheckedProps = {
 };
 
 export type ActivityStepProps = {
+  readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
   picture: React.ReactNode;

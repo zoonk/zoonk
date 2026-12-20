@@ -22,11 +22,11 @@ public struct LessonStepResult: Hashable, Sendable {
   }
 
   public struct PracticeFeedback: Hashable, Sendable {
-    public let observation: String?
-    public let suggestion: String
-    public init(observation: String?, suggestion: String) {
-      self.observation = observation
-      self.suggestion = suggestion
+    public let quote: String
+    public let explanation: String
+    public init(quote: String, explanation: String) {
+      self.quote = quote
+      self.explanation = explanation
     }
   }
   public var practiceFeedback: PracticeFeedback?

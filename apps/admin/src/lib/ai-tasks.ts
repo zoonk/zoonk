@@ -120,6 +120,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "work-field": "Sorts a learner's job into a field",
   "write-item-set": "Writes a question set around one passage",
   "write-listening-set": "Writes a listening recording and its questions",
+  "writing-feedback": "Explains a passage in a writing practice",
 };
 
 /** A task's name in words ("Lesson writer") and what it does, when Admin knows. */

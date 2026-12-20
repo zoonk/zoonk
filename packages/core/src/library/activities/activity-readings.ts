@@ -2,10 +2,7 @@ import { z } from "zod";
 import { idSchema } from "../steps/contract/content-schemas";
 import { namedValueSchema } from "./activity-schemas";
 
-export const writingFeedbackSchema = z.strictObject({
-  observation: z.string().nullable(),
-  suggestion: z.string(),
-});
+export const writingFeedbackSchema = z.strictObject({ explanation: z.string(), quote: z.string() });
 
 const boardReadings = z.strictObject({
   day: z.int(),
