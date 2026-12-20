@@ -45,7 +45,6 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.steps.LocalPrimaryFocus
 import com.zoonk.android.ui.components.AnswerResult
-import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.LocalRevealPage
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.reservesRoom
@@ -141,7 +140,6 @@ internal fun WordBank(
     onPlace: (Int) -> Unit,
 ) {
     val label = stringResource(R.string.player_language_word_bank)
-    val picks = LocalAnswerPick.current
 
     TargetDirection(language) {
         FlowRow(
@@ -154,10 +152,7 @@ internal fun WordBank(
                     word = option.tileWord ?: option.word,
                     romanization = option.romanization,
                     language = language,
-                    onClick = {
-                        picks()
-                        onPlace(index)
-                    },
+                    onClick = { onPlace(index) },
                     modifier = with(focus) { Modifier.tile(index) }.alpha(if (!enabled && !used[index]) 0.5f else 1f),
                     enabled = enabled,
                     hidden = used[index],

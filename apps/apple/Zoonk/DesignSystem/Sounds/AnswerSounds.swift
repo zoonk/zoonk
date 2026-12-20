@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// An answer that can be a pick: an option, a word from the bank, a card, an order. Typed and
-/// spoken answers aren't.
+/// An answer that can be a pick: an option, a card, an order. Typed and spoken answers aren't, and
+/// neither are words placed from a word bank, which learners found tiresome to hear on every word.
 protocol PickableAnswer: Equatable {
   var isPick: Bool { get }
 }
