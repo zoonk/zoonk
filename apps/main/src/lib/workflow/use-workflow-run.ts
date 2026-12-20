@@ -124,7 +124,8 @@ export function useWorkflowRun({
         : { giveUp: !onInterrupted, type: "connectionLost" },
     );
 
-    if (lookup !== "completed") {
+    // A lost connection leaves the host's own checks running: asking now would cut one off mid-answer.
+    if (lookup && lookup !== "completed") {
       onInterrupted?.();
     }
   }
