@@ -142,6 +142,36 @@ describe("spoken answers", () => {
     await expect.element(previous).toHaveAttribute("aria-disabled", "false");
   });
 
+  it("keeps “I can’t talk now” where it was when the verdict arrives", async () => {
+    allowMicrophone();
+    const pending = Promise.withResolvers<SpokenAnswerOutcome>();
+    openSpokenLesson({ gradeSpokenAnswer: vi.fn<GradeSpokenAnswer>(() => pending.promise) });
+    const wayOut = page.getByRole("button", { name: "I can’t talk now" });
+
+    await expect.element(wayOut).toBeVisible();
+
+    const top = wayOut.element().getBoundingClientRect().top;
+
+    await sayIt();
+
+    pending.resolve({
+      grade: {
+        attemptId: crypto.randomUUID(),
+        disputeId: null,
+        explanation: null,
+        isCorrect: true,
+        score: 1,
+        transcript: "",
+        words: [],
+        wordsToPractice: [],
+      },
+      status: "graded",
+    });
+
+    await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
+    expect(wayOut.element().getBoundingClientRect().top).toBe(top);
+  });
+
   it("never sends a spoken grade when the pending start is refused", async () => {
     allowMicrophone();
     const lesson = buildLesson([spokenSentenceStep(), teachingStep("summary")]);

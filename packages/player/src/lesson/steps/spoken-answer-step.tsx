@@ -48,8 +48,11 @@ function splitIssue(issue: LessonPlayerState["checkIssue"]) {
   return { limit: issue, problem: null };
 }
 
-/** Recording is this step's answer, so Record and Stop take the bar's place where Check is. */
-function RecordAnswer({ stepId }: { stepId: string }) {
+/**
+ * Recording is this step's answer, so Record and Stop take the bar's place where Check is. Checked,
+ * the cue keeps its room, so "I can't talk now" under it holds its place.
+ */
+function RecordAnswer({ isLocked, stepId }: { isLocked: boolean; stepId: string }) {
   const t = useExtracted();
   const { actions, state } = useLessonPlayer();
   const [micProblem, setMicProblem] = useState<MicrophoneProblem | null>(null);
@@ -96,6 +99,10 @@ function RecordAnswer({ stepId }: { stepId: string }) {
     recording: recorder.status === "acquiring" || isRecording,
     unavailable: micLine,
   });
+
+  if (isLocked) {
+    return <RecordCue checking recorder={recorder} />;
+  }
 
   return (
     <>
@@ -204,7 +211,7 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
         />
       )}
 
-      {answerMode.mode === "speak" && !isLocked && <RecordAnswer stepId={step.id} />}
+      {answerMode.mode === "speak" && <RecordAnswer isLocked={isLocked} stepId={step.id} />}
 
       {/* Only where nothing leaves this screen out, such as the mistakes notebook. */}
       {answerMode.mode === null && !answerMode.canSpeak && (
