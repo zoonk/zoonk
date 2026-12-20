@@ -2,7 +2,7 @@
 
 import { type TeachingChangeView } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { use, useCallback, useEffect } from "react";
-import { UpdateFigure } from "../lesson/steps/applied-figures";
+import { UpdateFigure } from "../lesson/steps/applied-figures-context";
 import {
   type LessonQuestionConnection,
   decideTeachingChangeRequest,
