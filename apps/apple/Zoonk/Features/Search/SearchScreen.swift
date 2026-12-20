@@ -137,7 +137,6 @@ struct SearchScreen: View {
             }
           }
           .disabled(item.id == "continue" && continuing.isRunning)
-          .badge(item.badge)
           .foregroundStyle(.primary)
         }
       } header: {

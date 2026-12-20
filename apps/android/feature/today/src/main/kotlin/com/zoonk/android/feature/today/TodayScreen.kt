@@ -291,7 +291,6 @@ private fun TodayRead(
                                 isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
                                 speaking = summary.value?.places?.speaking == true,
                                 lessons = summary.value?.places?.lessons == true,
-                                readyMistakes = summary.value?.places?.readyMistakes ?: 0,
                                 mockIsNext = read.next.next?.kind == StopKind.Mock,
                                 navigate = navigator::open,
                             )
@@ -403,7 +402,7 @@ internal fun FirstGoalPage(
     unfinished: @Composable () -> Unit = {},
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
-    val history = places?.takeIf { it.lessons || it.readyMistakes > 0 }
+    val history = places?.takeIf { it.lessons || it.mistakes }
     // A guest's material needs an account: their paperclip says so under the box, as main's does.
     var signUpAsked by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.padding(padding)) {
@@ -412,7 +411,7 @@ internal fun FirstGoalPage(
             if (explanation != null) ExplanationContinue(explanation, navigate)
             if (history != null) {
                 TodayPracticeRows(
-                    history.readyMistakes.takeIf { it > 0 },
+                    history.mistakes,
                     null,
                     speaking = false,
                     lessons = history.lessons,
@@ -520,7 +519,6 @@ private fun GoalAtRest(
         goal = goal,
         activeGoals = { modifier -> ActiveGoalsMenu(summary?.goals.orEmpty(), selectGoal, modifier) },
         lessons = summary?.places?.lessons == true,
-        readyMistakes = summary?.places?.readyMistakes ?: 0,
         viewModel = viewModel,
         today = app.today,
         mocks = app.mocks,
@@ -537,7 +535,6 @@ internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
     activeGoals: @Composable (Modifier) -> Unit,
     lessons: Boolean,
-    readyMistakes: Long,
     viewModel: TodayViewModel,
     today: TodayStore,
     mocks: MockStore,
@@ -582,7 +579,6 @@ internal fun GoalAtRestPage(
                 isExam = false,
                 speaking = false,
                 lessons = lessons,
-                readyMistakes = readyMistakes,
                 navigate = navigate,
             )
         }

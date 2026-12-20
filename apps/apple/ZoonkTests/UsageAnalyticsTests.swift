@@ -33,7 +33,7 @@ final class UsageAnalyticsTests: XCTestCase {
       nextChangeAt: .distantFuture,
       places: LearnerPlaces(
         certificates: false, exam: false, lessons: false, mindMaps: false,
-        readyMistakes: 0, speaking: false),
+        mistakes: false, speaking: false),
       readAt: .now,
       tier: .plus,
       timeZone: nil)

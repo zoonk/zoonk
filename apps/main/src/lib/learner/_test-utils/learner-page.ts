@@ -38,7 +38,7 @@ export function summaryOf(userId: string, activeGoalId: string | null = null): L
       exam: false,
       lessons: false,
       mindMaps: false,
-      readyMistakes: 0,
+      mistakes: false,
       speaking: false,
     },
     readAt: now,

@@ -45359,11 +45359,9 @@
                 "type": "boolean",
                 "description": "The learner has the Mind maps place: always true, since every learner can make maps of their own (`GET /mind-maps`). A learn or exam goal also has chapter maps there (`GET /goals/{goalId}/mind-maps`)"
               },
-              "readyMistakes": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Open mistakes with practice material in the current goal, or across the learner's history when no goal is selected"
+              "mistakes": {
+                "type": "boolean",
+                "description": "The learner has open mistakes with practice material in the current goal, or across their history when no goal is selected"
               },
               "speaking": {
                 "type": "boolean"
@@ -45374,7 +45372,7 @@
               "exam",
               "lessons",
               "mindMaps",
-              "readyMistakes",
+              "mistakes",
               "speaking"
             ],
             "description": "The places beside the tabs: the active goal's own, and the certificates"

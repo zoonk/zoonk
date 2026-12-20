@@ -275,7 +275,6 @@ export function TodayClient({
         buddy={data.buddy}
         examOver={data.examOver}
         lessons={data.lessons}
-        mistakes={data.mistakes}
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         notices={toHostNotices({ ...uploadAnswer, data, goalId })}
         readAt={readAt}

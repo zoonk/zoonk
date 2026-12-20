@@ -79,7 +79,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.HoldUntilFoldsRead
 import com.zoonk.android.ui.scaffold.PageSpan
@@ -453,7 +452,7 @@ private fun SearchResults(
                             item.detail?.let { detail ->
                                 { Text(detail.replaceFirstChar { it.titlecase(locale) }, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                             },
-                        meta = (item.meta ?: item.count?.let { formatNumber(it.toDouble(), locale) })?.let { meta -> { Text(meta) } },
+                        meta = item.meta?.let { meta -> { Text(meta) } },
                         chevron = false,
                     )
                 }

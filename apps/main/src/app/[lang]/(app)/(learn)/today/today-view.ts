@@ -5,7 +5,6 @@ import { getStudyTimeZone } from "@/lib/learner/learner-clock";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
-import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
 import { getLanguageTodayView } from "@zoonk/core/view-models/language/get-language-today-view";
 import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
@@ -20,7 +19,6 @@ export type TodayScreenData = {
   examOver: boolean;
   language: LanguageTodayView | null;
   lessons: boolean;
-  mistakes: Pick<MistakeAvailability, "ready">;
   mocks: MockOptionsView | null;
   today: GoalTodayView;
 };

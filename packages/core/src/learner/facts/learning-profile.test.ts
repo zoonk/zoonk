@@ -116,10 +116,7 @@ describe("learning profile request facts", () => {
     await expect(getActiveGoalSettings()).resolves.toBeNull();
     await expect(getTestGoal(selected.id)).resolves.toBeNull();
 
-    await expect(getActiveGoalPractice(selected.id)).resolves.toStrictEqual({
-      lessons: false,
-      mistakes: { ready: 0 },
-    });
+    await expect(getActiveGoalPractice(selected.id)).resolves.toStrictEqual({ lessons: false });
 
     const list = await countDatabaseStatements(listCurrentUserGoalPaths);
 

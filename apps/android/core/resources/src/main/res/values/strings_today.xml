@@ -58,10 +58,6 @@
     <string name="today_week_today">today</string>
     <string name="today_practice_anytime">Practice anytime</string>
     <string name="today_mistakes_notebook">Mistakes notebook</string>
-    <plurals name="today_mistakes_ready">
-        <item quantity="one">%d ready to practice</item>
-        <item quantity="other">%d ready to practice</item>
-    </plurals>
     <string name="today_take_mock">Take a mock exam</string>
     <string name="today_continue_mock">Continue your mock exam</string>
     <string name="today_notice_exam">Your exam</string>

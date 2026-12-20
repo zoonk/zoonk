@@ -1,6 +1,5 @@
 "use client";
 
-import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { useExtracted } from "next-intl";
@@ -34,8 +33,6 @@ import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
 export type { TodayHostNotices } from "./today-context";
 
 const WRITING_REFRESH_MS = 5000;
-
-const NO_MISTAKES = { ready: 0 };
 
 const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
@@ -152,7 +149,6 @@ export function TodayScreen({
   buddy,
   examOver = false,
   lessons = false,
-  mistakes = NO_MISTAKES,
   mockEntry = null,
   notices = NO_TODAY_HOST_NOTICES,
   readAt,
@@ -166,7 +162,6 @@ export function TodayScreen({
   buddy: LearnBuddy | null;
   examOver?: boolean;
   lessons?: boolean;
-  mistakes?: Pick<MistakeAvailability, "ready">;
   mockEntry?: React.ReactNode;
   notices?: TodayHostNotices;
   readAt: number;
@@ -202,7 +197,7 @@ export function TodayScreen({
             <TodayPractice
               lessons={lessons}
               lessonsHref={actions.lessonsHref}
-              mistakes={mistakes}
+              mistakes
               mistakesHref={actions.mistakesHref}
               mockEntry={isMockNext(today.next) ? null : mockEntry}
               speakingEntry={speakingEntry}

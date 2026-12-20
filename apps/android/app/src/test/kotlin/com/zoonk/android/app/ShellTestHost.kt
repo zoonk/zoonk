@@ -64,7 +64,7 @@ val everyPlace: LearnerSummary =
                 exam = true,
                 lessons = true,
                 mindMaps = true,
-                readyMistakes = 0,
+                mistakes = false,
                 speaking = true,
             ),
     )
