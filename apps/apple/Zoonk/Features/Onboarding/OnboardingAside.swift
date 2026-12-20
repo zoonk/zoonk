@@ -37,6 +37,7 @@ private struct OnboardingColumn<Lead: View>: ViewModifier {
     } content: { _ in
       content
     }
+    .environment(\.barStacksSecondary, true)
   }
 }
 
