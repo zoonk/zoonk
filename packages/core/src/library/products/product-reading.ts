@@ -15,6 +15,11 @@ import {
 
 /** A page's language names its months ("21 de outubro de 2025"). */
 export type ReadProductPage = {
+  /**
+   * The brand's own page, when the product's site is on another domain: there the brand's name must
+   * come from the product's side, or a brand's page would vouch for any site it names.
+   */
+  isBrandPage?: boolean;
   /** Research chose and verified it as the product's releases page, or its named release's page. */
   isReleasesPage?: boolean;
   language: string;
@@ -122,6 +127,19 @@ function isNamedOnPage({
 }): boolean {
   const page = pages[claim.document - 1];
   return page !== undefined && isNamed({ name, text: page.text });
+}
+
+/** A brand on another domain than the product's must be named on a page of the product's own. */
+function isBrandNamed({
+  brand,
+  pages,
+}: {
+  brand: { document: number; name: string };
+  pages: readonly ReadProductPage[];
+}): boolean {
+  return pages.some((page) => page.isBrandPage)
+    ? pages.some((page) => !page.isBrandPage && isNamed({ name: brand.name, text: page.text }))
+    : isNamedOnPage({ claim: brand, name: brand.name, pages });
 }
 
 type ProductContext = {
@@ -252,10 +270,7 @@ export function checkProductReading({
   const releases = reading.releases.flatMap((release) => checkRelease({ context, release }) ?? []);
 
   return {
-    brand:
-      brand && !brand.steward && isNamedOnPage({ claim: brand, name: brand.name, pages })
-        ? brand
-        : null,
+    brand: brand && !brand.steward && isBrandNamed({ brand, pages }) ? brand : null,
     learnerRelease: releases.some((release) => release.name === reading.learnerRelease)
       ? reading.learnerRelease
       : null,

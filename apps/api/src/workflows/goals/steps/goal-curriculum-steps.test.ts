@@ -3,6 +3,7 @@ import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specifici
 import { loadGoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it, vi } from "vitest";
@@ -123,18 +124,25 @@ describe(decideGoalScopeStep, () => {
     expect(scope).toMatchObject({ generalGoal: null, ownerId: user.id });
   });
 
-  it("finds a goal's shared subject from the learner's follow-up answers", async () => {
+  it("finds a goal's shared subject from the learner's answers to onboarding's questions", async () => {
     const user = await userFixture();
 
+    const draft = await onboardingDraftFixture({
+      clarifications: [
+        {
+          answer: "Chemistry, history",
+          choices: [],
+          question: "Which subjects do your finals cover?",
+        },
+      ],
+      userId: user.id,
+    });
+
     const finals = await goalFixture({
-      details: {
-        followUps: [
-          { answer: "Chemistry, history", question: "Which subjects do your finals cover?" },
-        ],
-        subject: "end-of-semester exams",
-      },
+      details: { subject: "end-of-semester exams" },
       kind: "exam",
       language: "en",
+      onboardingDraftId: draft.id,
       prompt: "Help me get through my end-of-semester exams",
       title: "Get through my end-of-semester exams",
       userId: user.id,
@@ -155,9 +163,7 @@ describe(decideGoalScopeStep, () => {
 
     expect(classifyGoalSpecificity).toHaveBeenCalledWith(
       expect.objectContaining({
-        followUps: [
-          { answer: "Chemistry, history", question: "Which subjects do your finals cover?" },
-        ],
+        goal: "Help me get through my end-of-semester exams\n\nWhich subjects do your finals cover?\nChemistry, history",
       }),
     );
 

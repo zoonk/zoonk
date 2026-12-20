@@ -60,23 +60,6 @@ describe(getPathOnboarding, () => {
     expect(counts.result.status).toBe("ready");
   });
 
-  it("keeps a learn goal's purpose on screen until it saves, answered or not, since it decides the role question", async () => {
-    const user = await userFixture();
-
-    const goal = await goalFixture({
-      details: { answered: ["purpose"], purpose: "work" },
-      kind: "learn",
-      userId: user.id,
-    });
-
-    mockSession(user.id);
-    const result = await getPathOnboarding({ goalId: goal.id });
-
-    expect(result.status === "ready" && result.onboarding.decidesWhatFollows).toStrictEqual([
-      "purpose",
-    ]);
-  });
-
   it("reports the goal's first lesson as writing until its run completes it", async () => {
     const user = await userFixture();
 

@@ -6,36 +6,81 @@ import {
   type GoalOpeningParams,
   generateGoalOpening,
 } from "@zoonk/ai/tasks/curriculum/goal-opening";
+import { normalizeString } from "@zoonk/utils/string";
 import { type GoalOpeningExpected, TEST_CASES } from "./test-cases";
 
 type GoalOpeningOutput = Awaited<ReturnType<typeof generateGoalOpening>>["data"];
 
-/** Every learner of the course meets the first skill in its band, whatever this learner's level. */
-const checkOpeningBand: TaskCodeChecks<GoalOpeningExpected> = ({ output, testCase }) => {
-  const maxLevel = testCase.expected?.maxLevel;
-  const { skill } = JSON.parse(output) as GoalOpeningOutput;
+function includesAny(text: string, terms: readonly string[]): boolean {
+  const normalized = normalizeString(text);
+  return terms.some((term) => normalized.includes(normalizeString(term)));
+}
+
+/** The first skill is what the goal asks, and neither it nor its first three lessons teach generic basics. */
+function findOffGoalLessons({
+  expected,
+  opening,
+}: {
+  expected: NonNullable<GoalOpeningExpected["firstLessons"]>;
+  opening: GoalOpeningOutput;
+}): string[] {
+  const { skill } = opening;
+  const skillText = `${skill.name} ${skill.description}`;
+
+  const lessons = opening.chapter.lessons
+    .slice(0, 3)
+    .map(({ description, title }) => ({ name: title, text: `${title} ${description}` }));
+
+  const generic = [{ name: skill.name, text: skillText }, ...lessons].filter(
+    ({ text }) => expected.none && includesAny(text, expected.none),
+  );
+
+  return [
+    ...(includesAny(skillText, expected.terms)
+      ? []
+      : [`"${skill.name}" isn't what the goal asks.`]),
+    ...generic.map(({ name }) => `"${name}" teaches generic basics.`),
+  ];
+}
+
+/**
+ * Every learner of the course meets the first skill in its band, whatever this learner's level, and
+ * a focused goal opens on its own work.
+ */
+const checkOpening: TaskCodeChecks<GoalOpeningExpected> = ({ output, testCase }) => {
+  const { firstLessons, maxLevel } = testCase.expected ?? {};
+  const opening = JSON.parse(output) as GoalOpeningOutput;
+  const { skill } = opening;
   const above = maxLevel !== undefined && isAboveBand({ level: skill.level, max: maxLevel });
-  const problems = above ? [`"${skill.name}" sits in ${skill.level}, above ${maxLevel}.`] : [];
+  const offGoal = firstLessons ? findOffGoalLessons({ expected: firstLessons, opening }) : [];
+
+  const problems = [
+    ...(above ? [`"${skill.name}" sits in ${skill.level}, above ${maxLevel}.`] : []),
+    ...offGoal,
+  ];
 
   return {
-    criteria: above ? ["firstSkill"] : [],
+    criteria: [
+      ...(above || offGoal.length > 0 ? ["firstSkill"] : []),
+      ...(offGoal.length > 0 ? ["firstChapter"] : []),
+    ],
     judgedOutput: output,
-    passed: above ? 0 : 1,
+    passed: (above ? 0 : 1) + (firstLessons && offGoal.length === 0 ? 1 : 0),
     problems,
-    total: 1,
+    total: firstLessons ? 2 : 1,
   };
 };
 
 const scoreOpening: TaskScorer<GoalOpeningExpected> = ({ criteria, output, testCase }) =>
   scoreWithCodeChecks({
-    check: (value) => checkOpeningBand({ output: value, testCase }),
+    check: (value) => checkOpening({ output: value, testCase }),
     criteria,
     output,
     testCase,
   });
 
 export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpeningExpected> = {
-  codeChecks: checkOpeningBand,
+  codeChecks: checkOpening,
   criteria: [
     {
       expectations:

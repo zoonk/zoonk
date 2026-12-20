@@ -6,6 +6,10 @@ import {
   examChoicePickSchema,
 } from "../../exams/choices/exam-choice-contract";
 import { type SuggestedCountry, countryCodeSchema } from "../../goals/country-contract";
+import {
+  type GoalClarification,
+  MAX_CLARIFICATION_ANSWER_LENGTH,
+} from "../../goals/goal-clarifications";
 import { type GoalView } from "../../goals/goal-contract";
 import { MAX_GOAL_PROMPT_LENGTH, MAX_GOAL_SOURCES } from "../../goals/goal-input-limits";
 import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
@@ -39,6 +43,25 @@ export type MaterialIntent = (typeof MATERIAL_INTENTS)[number];
 
 export const goalUnderstandingInputSchema = z
   .object({
+    answering: z
+      .strictObject({
+        answer: z.string().trim().min(1).max(MAX_CLARIFICATION_ANSWER_LENGTH),
+        draftId: uuidSchema(),
+        turn: z
+          .int()
+          .nonnegative()
+          .optional()
+          .meta({
+            description:
+              "Zero-based index of an earlier answer to change, discarding later answers. Omitted for the pending question.",
+          }),
+      })
+      .meta({
+        description:
+          "Answers a question on the learner's current draft. The original words and material come from that draft.",
+        id: "GoalClarificationAnswer",
+      })
+      .optional(),
     goal: z
       .string()
       .trim()
@@ -74,6 +97,9 @@ export const goalUnderstandingInputSchema = z
     timeZone: timeZoneSchema,
   })
   .strict()
+  .refine((input) => !input.answering || !input.replacing, {
+    error: "An answer cannot replace a confirmed setup",
+  })
   .refine((input) => !input.materialIntent || Boolean(input.sourceIds?.length), {
     error: "A material intent needs the material in sourceIds",
     path: ["materialIntent"],
@@ -85,17 +111,6 @@ export type GoalUnderstandingInput = z.infer<typeof goalUnderstandingInputSchema
 const ownLevelSchema = z.enum(["none", "basic", "intermediate", "advanced"]);
 
 export type OnboardingOwnLevel = z.infer<typeof ownLevelSchema>;
-
-export const ONBOARDING_PURPOSES = [
-  "overview",
-  "deep",
-  "work",
-  "careerChange",
-  "refresh",
-  "other",
-] as const;
-
-export type OnboardingPurpose = (typeof ONBOARDING_PURPOSES)[number];
 
 export const ONBOARDING_DRAFT_STATUSES = ["understanding", "understood", "failed"] as const;
 
@@ -130,6 +145,7 @@ export type OnboardingDraftView = DraftOpening & {
   activeGoalsLeft: number | null;
   /** The run reading the words; null when none is needed (a cached understanding) or none started. */
   generationId: string | null;
+  clarifications?: GoalClarification[];
   goalId: string | null;
   id: string;
   /** What the learner wants from `sources`; null when they didn't choose or sent none. */
@@ -152,12 +168,9 @@ export type OnboardingResumeView =
 
 export const ONBOARDING_QUESTIONS = [
   "contentCountry",
-  "purpose",
-  "role",
   "reason",
   "target",
   "targetDate",
-  "followUps",
   "examChoice",
   "level",
 ] as const;
@@ -205,7 +218,6 @@ export type OnboardingView = {
   /** knownSubjects must send notice names, not display short names. */
   examSubjects: { name: string; shortName: string | null }[];
   firstLesson: OnboardingFirstLesson | null;
-  followUps: string[];
   /** Follow via GET /v1/generations/{id}/events; null until the run starts. */
   generationId: string | null;
   goal: GoalView;
@@ -238,19 +250,6 @@ export const onboardingAnswerInputSchema = z
         question: z.literal("contentCountry"),
       })
       .strict(),
-    z.object({ purpose: z.enum(ONBOARDING_PURPOSES), question: z.literal("purpose") }).strict(),
-    z
-      .object({
-        question: z.literal("role"),
-        role: skippableAnswer.meta({ description: "The learner's current role" }),
-        targetPosition: nullableAnswer
-          .optional()
-          .meta({ description: "For a career change, the role they're aiming for" }),
-        tasks: nullableAnswer
-          .optional()
-          .meta({ description: "For work, what they use the subject for in their job" }),
-      })
-      .strict(),
     reasonAnswerSchema,
     z.object({ question: z.literal("target"), target: skippableAnswer }).strict(),
     z
@@ -265,9 +264,6 @@ export const onboardingAnswerInputSchema = z
               "The learner's deadline, or null for none: after their today (an earlier one is refused with 422) and at most 3,650 days after it (a later one with 422 TARGET_DATE_OUT_OF_RANGE)",
           }),
       })
-      .strict(),
-    z
-      .object({ answers: z.array(nullableAnswer).max(2), question: z.literal("followUps") })
       .strict(),
     z
       .object({

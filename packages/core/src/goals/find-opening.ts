@@ -1,4 +1,5 @@
 import "server-only";
+import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import {
   type Course,
   type CourseLevel,
@@ -7,6 +8,7 @@ import {
   getPublishedCourseWhere,
   prisma,
 } from "@zoonk/db";
+import { readGoalPurpose } from "@zoonk/utils/goal-purpose";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
@@ -87,7 +89,10 @@ async function findSubjectCourse(
   details: JsonObject,
   client: TransactionClient,
 ): Promise<OpeningCourse | null> {
-  if (readBreadth(details.breadth) !== "field" || goal.productId) {
+  const breadth = readBreadth(details.breadth);
+  const purpose = readGoalPurpose(details.purpose);
+
+  if (!breadth || goal.productId || buildsBoundedPath({ breadth, goalKind: "learn", purpose })) {
     return null;
   }
 

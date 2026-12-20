@@ -2,6 +2,7 @@ import { waitForSleep } from "@workflow/vitest";
 import { generateWholeSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph-calls";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
 import { classifyMistakeCause } from "@zoonk/ai/tasks/mistakes/mistake-cause";
+import { oweGoalCurriculumRebuild } from "@zoonk/core/goals/goal-rebuild-follow-up";
 import { requestGoalPlacement } from "@zoonk/core/learner/placement/request-goal-placement";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { prisma } from "@zoonk/db";
@@ -13,7 +14,7 @@ import { heldInitialCurriculum } from "../_test-utils/held-initial-curriculum";
 import { taskResult } from "../_test-utils/recorded-outputs";
 import { wakeUntilEnded } from "../_test-utils/wake-until-ended";
 import { getGoalContentToken } from "../goals/goal-content-workflow";
-import { dispatch, editPurpose, goalRun, retry, savedGoal } from "./_test-utils/rebuild-follow-up";
+import { dispatch, editLevel, goalRun, retry, savedGoal } from "./_test-utils/rebuild-follow-up";
 
 /* oxlint-disable no-await-in-loop -- Tests wake each durable sleep before waiting for the next. */
 
@@ -74,7 +75,7 @@ describe("a learner's owed rebuild recovery", () => {
         };
       });
 
-      await editPurpose(goal.id);
+      await prisma.$transaction((db) => oweGoalCurriculumRebuild({ db, goal }));
       vi.mocked(requestGoalPlacement).mockRejectedValue(new Error("placement failed"));
       await dispatch(user.id);
       const failed = await goalRun(goal.id);
@@ -116,7 +117,7 @@ describe("a learner's owed rebuild recovery", () => {
       const firstSleep = await waitForSleep(first);
 
       try {
-        await editPurpose(goal.id);
+        await editLevel(goal.id);
         await dispatch(user.id);
         const rebuild = await goalRun(goal.id);
 

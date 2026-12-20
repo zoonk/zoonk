@@ -236,22 +236,35 @@ fun VerdictStreak(count: Int) {
     VerdictEndMark(R.drawable.ic_bolt, count.toString(), said)
 }
 
-enum class VerdictSave { Fixed, Pending, Saved }
+enum class VerdictSave { Fixed, Later, Pending, Saved }
 
 /**
- * What the miss did to the notebook, as its mark and one word. [VerdictSave.Pending] keeps the mark's room empty until the save
- * is known, so its arrival moves nothing and is never read out on its own.
+ * What the answer did to the notebook, as its mark and one word: a miss is saved, a right answer fixes it, and one on the day of
+ * the miss waits for another day. [VerdictSave.Pending] keeps the mark's room empty until the save is known, so its arrival
+ * moves nothing and is never read out on its own.
  */
 @Composable
 fun VerdictSaveMark(save: VerdictSave) {
-    val fixed = save == VerdictSave.Fixed
     VerdictEndMark(
-        icon = if (fixed) R.drawable.ic_check else R.drawable.ic_edit_square,
-        word = stringResource(if (fixed) R.string.verdict_fixed else R.string.verdict_saved),
+        icon =
+            when (save) {
+                VerdictSave.Fixed -> R.drawable.ic_check
+                VerdictSave.Later -> R.drawable.ic_calendar_month
+                VerdictSave.Pending, VerdictSave.Saved -> R.drawable.ic_edit_square
+            },
+        word =
+            stringResource(
+                when (save) {
+                    VerdictSave.Fixed -> R.string.verdict_fixed
+                    VerdictSave.Later -> R.string.verdict_later
+                    VerdictSave.Pending, VerdictSave.Saved -> R.string.verdict_saved
+                },
+            ),
         said =
             when (save) {
                 VerdictSave.Pending -> null
                 VerdictSave.Fixed -> pluralStringResource(R.plurals.story_mistakes_fixed, 1, 1)
+                VerdictSave.Later -> stringResource(R.string.mistakes_practice_later_day)
                 VerdictSave.Saved -> stringResource(R.string.verdict_saved_said)
             },
         modifier = if (save == VerdictSave.Pending) Modifier.alpha(0f) else Modifier,

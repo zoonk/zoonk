@@ -79,8 +79,7 @@ private fun MakeRoomLine(held: HeldGoals) {
 internal fun AllowanceResponse.heldGoals(goals: List<LearnerSummaryGoal>): HeldGoals? {
     val limit = activeGoals.limit ?: return null
     if (tier == AllowanceResponse.Tier.GUEST || activeGoals.used < limit) return null
-    val active = goals.filter { it.kind != LearnerSummaryGoal.Kind.EXPLAIN && it.status == LearnerSummaryGoal.Status.ACTIVE }
-    return HeldGoals(active, activeGoals.used, limit)
+    return HeldGoals(goals.held(), activeGoals.used, limit)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

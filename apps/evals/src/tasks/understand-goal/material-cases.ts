@@ -498,11 +498,7 @@ export const MATERIAL_TEST_CASES: MaterialCase[] = [
     sources: [UNREAD_PHOTO],
   }),
   materialCase("finals-with-notes-are-named-by-the-notes", {
-    expected: {
-      followUp: null,
-      goals: [{ examName: null, kind: "exam", title: /equilibri/iu }],
-      route: "goals",
-    },
+    expected: { goals: [{ examName: null, kind: "exam", title: /equilibri/iu }], route: "goals" },
     goal: "study for my finals",
     intent: "exam",
     language: "en",
@@ -520,11 +516,7 @@ export const MATERIAL_TEST_CASES: MaterialCase[] = [
     ],
   }),
   materialCase("midterms-with-notes-are-named-by-the-notes", {
-    expected: {
-      followUp: null,
-      goals: [{ examName: null, kind: "exam", title: /삼각함수/u }],
-      route: "goals",
-    },
+    expected: { goals: [{ examName: null, kind: "exam", title: /삼각함수/u }], route: "goals" },
     goal: "중간고사 대비",
     intent: "exam",
     language: "ko",
@@ -542,14 +534,14 @@ export const MATERIAL_TEST_CASES: MaterialCase[] = [
     ],
   }),
   materialCase("an-unread-photo-and-test-tomorrow-say-no-subject", {
-    expected: { route: "unclear", unclearReason: "exam" },
+    expected: { route: "unclear" },
     goal: "I have a test tomorrow",
     intent: "exam",
     language: "en",
     sources: [UNREAD_PHOTO],
   }),
   materialCase("an-unread-photo-file-name-is-no-subject", {
-    expected: { route: "unclear", unclearReason: "vague" },
+    expected: { route: "unclear" },
     goal: "Understand my material: IMG_2041.jpg",
     intent: "understand",
     language: "en",

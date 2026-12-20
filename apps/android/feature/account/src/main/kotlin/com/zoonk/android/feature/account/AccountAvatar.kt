@@ -11,6 +11,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import coil3.compose.AsyncImage
 import com.zoonk.android.ui.components.LetterMark
+import com.zoonk.android.ui.components.markLetter
 import com.zoonk.api.models.MeUser
 
 /** Main's user avatar: the account's picture, or the first letter of its name. Decorative: rows name the account. */
@@ -29,11 +30,7 @@ fun AccountAvatar(
     }
 
     LetterMark(
-        letter =
-            user.name
-                .ifBlank { user.email }
-                .take(1)
-                .uppercase(),
+        letter = markLetter(user.name.ifBlank { user.email }),
         size = size,
         share = LETTER_SHARE,
         color = MaterialTheme.colorScheme.onSecondaryContainer,

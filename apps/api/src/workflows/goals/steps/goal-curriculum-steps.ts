@@ -1,10 +1,7 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
-import {
-  beginGoalCurriculum,
-  recordFollowUpsRead,
-} from "@zoonk/core/library/curriculum/begin-goal-curriculum";
+import { beginGoalCurriculum } from "@zoonk/core/library/curriculum/begin-goal-curriculum";
 import {
   type RunScope,
   checkGraphCoverage,
@@ -44,12 +41,6 @@ export async function loadGoalCurriculumStep(goalId: string): Promise<GoalCurric
   "use step";
 
   return loadGoalCurriculumInputs(goalId);
-}
-
-export async function recordFollowUpsReadStep(goalId: string) {
-  "use step";
-
-  return recordFollowUpsRead(goalId);
 }
 
 export async function classifyGoalScopeStep(input: RunScope & { inputs: GoalCurriculumInputs }) {

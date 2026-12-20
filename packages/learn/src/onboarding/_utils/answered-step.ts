@@ -369,12 +369,9 @@ export function goBack(state: FlowState): FlowState {
 
 const STEP_SCREENS = new Set<string>([
   "contentCountry",
-  "purpose",
-  "role",
   "reason",
   "target",
   "targetDate",
-  "followUps",
   "examChoice",
   "level",
   "buddy",

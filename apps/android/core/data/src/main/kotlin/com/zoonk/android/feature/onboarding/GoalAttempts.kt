@@ -2,6 +2,7 @@ package com.zoonk.android.feature.onboarding
 
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.EventTracker
+import com.zoonk.api.models.GoalClarificationAnswer
 import com.zoonk.api.models.GoalUnderstandingInput
 import com.zoonk.api.models.PathOnboardingDraft
 import com.zoonk.api.models.SetupReplacement
@@ -16,9 +17,10 @@ suspend fun OnboardingStore.sendAttempt(
     sourceIds: List<UUID>? = null,
     materialIntent: GoalUnderstandingInput.MaterialIntent? = null,
     replacement: SetupReplacement? = null,
+    answering: GoalClarificationAnswer? = null,
 ): WriteOutcome<PathOnboardingDraft> {
     analytics.track(attempt)
-    return sendGoal(goal, language, sourceIds, materialIntent, replacement).also { outcome ->
+    return sendGoal(goal, language, sourceIds, materialIntent, replacement, answering).also { outcome ->
         if (outcome is WriteOutcome.Done) {
             analytics.track(
                 AnalyticsEvent.OnboardingProgressed(

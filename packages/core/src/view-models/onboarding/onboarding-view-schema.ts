@@ -94,7 +94,7 @@ export const onboardingViewSchema = z
       .array(onboardingStepSchema)
       .meta({
         description:
-          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`; a `purpose`, which decides whether `role` follows and what it asks), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
+          "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves",
       }),
     examChoices: z
       .array(examChoiceViewSchema)
@@ -144,11 +144,6 @@ export const onboardingViewSchema = z
       .meta({
         description:
           "The first lesson of a learn, exam or language goal, which its plan starts with. It's picked when the goal is created if the Library has it written, else by the goal's run, so the learner can start it before the plan is shown. The run reports it live (`writeFirstLesson`, then `firstLessonReady`); this read is the truth after a reconnect. Once the learner starts it, no later plan replaces it. Null until it's picked",
-      }),
-    followUps: z
-      .array(z.string())
-      .meta({
-        description: "Questions asked about an unusual goal, answered on the `followUps` screen",
       }),
     generationId: z
       .string()

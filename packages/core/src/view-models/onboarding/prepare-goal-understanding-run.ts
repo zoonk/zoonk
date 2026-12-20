@@ -1,6 +1,5 @@
 import "server-only";
 import { type OnboardingDraft } from "@zoonk/db";
-import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
@@ -9,7 +8,7 @@ import { type RefusedUsage, type UsageDecision } from "../../entitlements/contra
 import { findGuestGoalLimit } from "../../entitlements/find-guest-goal-limit";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { completeDraft, findOwnedDraft, loadDraftView } from "./_utils/onboarding-draft";
-import { findCompletableUnderstanding } from "./_utils/understanding-cache";
+import { findCompletableUnderstanding, readingKey } from "./_utils/understanding-cache";
 import { type OnboardingDraftView } from "./onboarding-contract";
 
 type Admission =
@@ -48,7 +47,7 @@ export async function prepareGoalUnderstandingRun({
       ? null
       : await findCompletableUnderstanding({
           language: draft.language,
-          normalizedPrompt: normalizeString(draft.prompt),
+          normalizedPrompt: readingKey(draft),
           now: new Date(),
           userId: viewer.userId,
         });
