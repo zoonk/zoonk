@@ -12,7 +12,7 @@ function useBuildState(build: Build) {
   const open = build.atoms.filter((atom) => atomFill(build, atom) === "open").length;
 
   if (build.atoms.length === 0) {
-    return { text: t("Pick an element to start your molecule."), tone: "muted" as const };
+    return { text: null, tone: "muted" as const };
   }
 
   if (over) {
@@ -103,6 +103,7 @@ export function MoleculeStatus({
     <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm leading-snug">
       <p
         className={cn(
+          "min-h-lh",
           state.tone === "muted" && "text-muted-foreground",
           state.tone === "destructive" && "text-destructive-text font-medium",
           state.tone === "success" && "text-success-text font-medium",
