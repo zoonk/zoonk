@@ -223,7 +223,17 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     kind: "plan",
     today: toToday(await getSolutionPlan("learn-anything"), { end: "trickster" }),
   }),
-  reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
+  reminders: async () => ({ kind: "reminders", reminder: await getReminderStory("19:00") }),
+  "reminders-anything": async () => ({
+    kind: "reminders",
+    reminder: await getReminderStory("12:15"),
+  }),
+  "reminders-language": async () => ({
+    kind: "reminders",
+    reminder: await getReminderStory("07:30"),
+  }),
+  "review-exam": async () => lessonStory(await getExamLesson("price")),
+  "review-maps": async () => lessonStory(await getExamLesson("growth")),
   "review-question": async () => lessonStory(await getReviewLesson()),
   "review-school": async () => lessonStory(await getMatrixReviewLesson()),
   "test-out": () => Promise.resolve({ kind: "testOut", testOut: getTestOutStory() }),

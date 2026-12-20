@@ -3684,6 +3684,14 @@ msgctxt "marketing.XsttEh"
 msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "Bir ürünün fiyatı önce {up} artıyor, sonra {down} düşüyor. Son fiyat ne oluyor?"
 
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/components/demo/demo-exam-lesson.ts
+#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "Tekrar"
+
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
 #. An output's label in an example drawing on a public page.
@@ -3987,13 +3995,6 @@ msgstr "Bu, ilk denklemin tersten yazılmış hâli. Önce x, sonra y, ardından
 msgctxt "marketing.bpPigB"
 msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
 msgstr "x + 2y = 5 ve 3x − y = 4. Bu denklemlerin matrisindeki ilk satır nedir?"
-
-#. [noun] The title of a review session in an example study plan on a public page.
-#: src/components/demo/demo-lesson-stories.ts
-#: src/components/demo/demo-percent-story.ts
-msgctxt "marketing.exampleReviewTitle"
-msgid "Review"
-msgstr "Tekrar"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
@@ -6756,9 +6757,9 @@ msgid "Ending on the answer"
 msgstr "Cevapla bitiyor"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.Nz4nZU"
-msgid "Done in a few minutes"
-msgstr "Birkaç dakikada biter"
+msgctxt "marketing.dcRwV1"
+msgid "Your progress"
+msgstr "İlerlemen"
 
 #. The Ask a question box's first word, before what the visitor asked, as in “Explain how percent change works”.
 #. The Ask a question box starts with this word; the visitor types what to explain after it, as in “Explain how inflation works”.

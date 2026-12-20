@@ -3684,6 +3684,14 @@ msgctxt "marketing.XsttEh"
 msgid "A price goes up {up}, then down {down}. Where does it end?"
 msgstr "El precio sube {up} y luego baja {down}. ¿Con qué precio termina?"
 
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/components/demo/demo-exam-lesson.ts
+#: src/components/demo/demo-lesson-stories.ts
+#: src/components/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "Repaso"
+
 #. An example lesson's title on a public page.
 #. A topic of an example exam's study plan, on a public page.
 #. An output's label in an example drawing on a public page.
@@ -3987,13 +3995,6 @@ msgstr "Esa es la primera ecuación al revés. Conserva x, luego y y después la
 msgctxt "marketing.bpPigB"
 msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
 msgstr "x + 2y = 5 y 3x − y = 4. ¿Cuál es la primera fila de su matriz?"
-
-#. [noun] The title of a review session in an example study plan on a public page.
-#: src/components/demo/demo-lesson-stories.ts
-#: src/components/demo/demo-percent-story.ts
-msgctxt "marketing.exampleReviewTitle"
-msgid "Review"
-msgstr "Repaso"
 
 #. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
 #: src/components/demo/demo-lesson-stories.ts
@@ -6756,9 +6757,9 @@ msgid "Ending on the answer"
 msgstr "Termina con la respuesta"
 
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.Nz4nZU"
-msgid "Done in a few minutes"
-msgstr "Termina en unos minutos"
+msgctxt "marketing.dcRwV1"
+msgid "Your progress"
+msgstr "Tu progreso"
 
 #. The Ask a question box's first word, before what the visitor asked, as in “Explain how percent change works”.
 #. The Ask a question box starts with this word; the visitor types what to explain after it, as in “Explain how inflation works”.

@@ -1868,15 +1868,29 @@
   }
 }
 
-/* A split cell: two screens side by side, a rule between; stacked on a phone. */
+/* Two 266px captures need their full six columns. The neighboring illustration can shrink. */
+@media (width >= 64rem) {
+  .st-split-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 588px minmax(0, 1fr);
+    column-gap: 24px;
+
+    & > .st-cell[data-span="half"] {
+      grid-column: auto;
+    }
+  }
+}
+
 .st-split {
   display: grid;
-  grid-template-columns: 1fr 1px 1fr;
+  grid-template-columns: 1fr 0 1fr;
   column-gap: 20px;
   align-items: center;
 
   & > i {
     align-self: stretch;
+    min-width: 1px;
     background: var(--st-line);
   }
 

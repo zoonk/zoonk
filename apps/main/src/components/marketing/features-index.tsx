@@ -150,36 +150,38 @@ async function LearnGroup({ names, word }: { names: Names; word: string }) {
 
   return (
     <Group id="learn" line={t("Lessons you’ll actually finish.")} word={word}>
-      <Cell
-        href={getFeatureHref("short-lessons")}
-        name={names["short-lessons"].name}
-        span="half"
-        what={names["short-lessons"].line}
-      >
-        <SplitPlate
-          first={{
-            alt: t("A slider changes the discount and shows the bike’s new price."),
-            name: "featuresLessonTry",
-          }}
-          second={{
-            alt: t("A finished lesson, with the Brain Power it earned."),
-            name: "featuresLessonDone",
-          }}
-        />
-      </Cell>
-      <Cell
-        href={getFeatureHref("mind-maps")}
-        name={names["mind-maps"].name}
-        span="half"
-        what={names["mind-maps"].line}
-      >
-        <div className="st-plate st-plate-map">
-          <MapPicture
-            alt={t("A mind map of how small an atom is, a whole lesson on one page.")}
-            id="atom"
+      <div className="st-split-row">
+        <Cell
+          href={getFeatureHref("short-lessons")}
+          name={names["short-lessons"].name}
+          span="half"
+          what={names["short-lessons"].line}
+        >
+          <SplitPlate
+            first={{
+              alt: t("A slider changes the discount and shows the bike’s new price."),
+              name: "featuresLessonTry",
+            }}
+            second={{
+              alt: t("A finished lesson, with the Brain Power it earned."),
+              name: "featuresLessonDone",
+            }}
           />
-        </div>
-      </Cell>
+        </Cell>
+        <Cell
+          href={getFeatureHref("mind-maps")}
+          name={names["mind-maps"].name}
+          span="half"
+          what={names["mind-maps"].line}
+        >
+          <div className="st-plate st-plate-map">
+            <MapPicture
+              alt={t("A mind map of how small an atom is, a whole lesson on one page.")}
+              id="atom"
+            />
+          </div>
+        </Cell>
+      </div>
       <ScreenCell
         {...common}
         alt={t("The personal tutor answering a question about the exercise on screen.")}
@@ -226,24 +228,26 @@ async function PracticeGroup({ names, word }: { names: Names; word: string }) {
         plate="featuresWriting"
         slug="writing-feedback"
       />
-      <Cell
-        href={getFeatureHref("challenges")}
-        name={names.challenges.name}
-        span="half"
-        what={names.challenges.line}
-      >
-        <SplitPlate
-          first={{ alt: t("A challenge question against the Trickster."), name: "featuresDuel" }}
-          second={{ alt: t("The challenge won."), name: "featuresDuelWon" }}
+      <div className="st-split-row">
+        <Cell
+          href={getFeatureHref("challenges")}
+          name={names.challenges.name}
+          span="half"
+          what={names.challenges.line}
+        >
+          <SplitPlate
+            first={{ alt: t("A challenge question against the Trickster."), name: "featuresDuel" }}
+            second={{ alt: t("The challenge won."), name: "featuresDuelWon" }}
+          />
+        </Cell>
+        <ScreenCell
+          alt={t("A certificate of completion with the learner’s name.")}
+          names={names}
+          plate="featuresCertificate"
+          slug="certificates"
+          span="half"
         />
-      </Cell>
-      <ScreenCell
-        alt={t("A certificate of completion with the learner’s name.")}
-        names={names}
-        plate="featuresCertificate"
-        slug="certificates"
-        span="half"
-      />
+      </div>
     </Group>
   );
 }
