@@ -167,10 +167,10 @@
   "onboarding_material_unreadable_some": "a79e3e2820dbe5c83512553a01b983376d808952b75d918f1e286bd085ba4ec8",
   "onboarding_material_unreadable_state": "86b3de672e4e7417672734b20a7815e1822ffb71803b6cfa604a1c90be5341a4",
   "onboarding_more": "30a21b5381a26aa3356be8e8d3d53a92c2a4b89755d9785c6fe84d6aba663908",
-  "onboarding_musicianship_card": "a108cbc56c8b1c6b4aa3236eed9aeb27ad2cfbd05841369a30283d2eb8576358",
   "onboarding_musicianship_subject": "178964df2d04795b2d81227f43cdb21b267085c92f0b414f28720c834242a33f",
   "onboarding_musicianship_title": "43c5796332c547281b086e159119f6a00dc3e88877bb71675d8d834b5925fd8f",
   "onboarding_my_notes": "2240228e835b0b63a6641fa64c2913fd2d6adfb0086d9cc4246075a4a04ef2ec",
+  "onboarding_new_goal_slot": "f521ab644399a89b22ddfe0980bcacf804ef8eccc2b0aedaaa444aef73f9473a",
   "onboarding_open_text": "686c1a60f581db40c32ad0883fad87ccc4a4c13c839758991842d3fd3073ba71",
   "onboarding_over_bound_characters": "a9ccbb1ed60a686aadc752bcc88e5e02b5e5be60fa915a4594081eb66e23f3b2",
   "onboarding_over_bound_pages": "197c9601b988a2feca3b223dcc382006d83e3cf937dde0d24c37f8bc9a5d7e6c",
@@ -237,7 +237,6 @@
   "onboarding_reveal_stages": "6ebd1e75d8fa9115aa63d647477877fbdf8925cb53a02169b4b62a287714585d",
   "onboarding_reveal_start": "52ab050bd17908a219d5c5edb1744bd6ce272dbfe651b7931d48eaab10b1cff4",
   "onboarding_reveal_start_here": "fdde1867ce437954dfc357171d520063a0ffb4770309e80e6a6a20b14b6c2f43",
-  "onboarding_rewrite_hint": "98a412a75e544f62c86cfef4ad557ed420347c17ab4c331546ca144155fa20ee",
   "onboarding_role_now_placeholder": "4fe28db03a0a163362c1b855c724e3e7c11998fde78feaef3c892354981f2d9f",
   "onboarding_role_placeholder": "bf5518359919f938ed36db0a0795b54483b949f4874043721ef5b50bc4e540ef",
   "onboarding_role_tasks": "515379c1e11a972fc1a4cda168f75eab757ba235f97d0e3d64d88f6380131a8d",
@@ -246,10 +245,9 @@
   "onboarding_role_work_title": "b7b50f8e915a9893f7eeaec5c84ecc24d958a7ac4ebcb753acdaf632c28a50d4",
   "onboarding_row_course": "8c5bba924835ec5575b5a810233db74578bfeadd2153d9d2d3a1dfadb8ce2f73",
   "onboarding_row_cutoff_score": "e466c71621973468333d24343ff871622822f655c55ec895253a27fc60805152",
-  "onboarding_row_date_not_out_guide": "d5b3fa82df4d4c5a6b5d5757f8dd61a90ca025c3ee61e625a243f954121d93da",
-  "onboarding_row_date_not_out_notice": "4caa8ce17b82f95868cd843c0896b11f014942841f704529171b019bcd2c05f3",
+  "onboarding_row_date_not_out_guide": "bce8dcd7ad1b75ba41eb8a23d2702bdf94865286841070a4c490ef0647762d04",
+  "onboarding_row_date_not_out_notice": "3008a300ef30c106ae2df1dcf3428d68b39538376073f2fbd1e7b581af5587a3",
   "onboarding_row_date_to_be_confirmed": "9cdd233988c418d827dc00905277b738e52c67bf90ecf5973fd0890541571650",
-  "onboarding_row_date_unknown": "6f10895b04cf737013aaa2b737b6e694c075b0cdf1a312cc9e8e3147ddd71aa8",
   "onboarding_row_dates_estimated": "a824b7737dac1a68d36a9e18bb783bfc96d17f4d03ec96b41003fc9a50ac5009",
   "onboarding_row_days_left": "1a06005862ba6a2ad16aa5b0f02f25081e7535df15740299a7d7606379857fe8",
   "onboarding_row_exam_date": "60b026997554379d4303d38e95ef51440969e2db70ab1931d88e3d82d3faa253",
@@ -364,6 +362,8 @@
     <string name="onboarding_go_to_plan">Ver plano</string>
     <!-- The new-goal page for a learner already studying as many goals at once as they can. -->
     <string name="onboarding_goals_at_once_title">Você já estuda o máximo de objetivos ao mesmo tempo</string>
+    <!-- Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot. -->
+    <string name="onboarding_new_goal_slot">Novo objetivo</string>
     <string name="onboarding_goals_at_once_line">Pause um objetivo no seu Plano ou assine para estudar mais ao mesmo tempo.</string>
     <string name="onboarding_create_account">Criar uma conta grátis</string>
     <string name="onboarding_guest_gate_title">Crie uma conta grátis para começar outro objetivo</string>
@@ -382,7 +382,6 @@
     <string name="onboarding_looks_right">Está certo</string>
     <string name="onboarding_fix_something">Corrigir algo</string>
     <string name="onboarding_what_you_wrote">O que você escreveu</string>
-    <string name="onboarding_rewrite_hint">A gente vai ler de novo. Para corrigir um detalhe, use o lápis correspondente abaixo.</string>
     <string name="onboarding_read_again">Ler de novo</string>
     <string name="onboarding_cancel">Cancelar</string>
     <string name="onboarding_save">Salvar</string>
@@ -441,12 +440,10 @@
     <string name="onboarding_row_to_be_confirmed">A confirmar</string>
     <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s, a confirmar</string>
+    <string name="onboarding_row_date_not_out_notice">A data oficial sai no edital da prova.</string>
+    <string name="onboarding_row_date_not_out_guide">A data oficial sai no calendário oficial da prova.</string>
     <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s, a confirmar</string>
-    <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
-    <string name="onboarding_row_date_unknown">Sabe a data? Defina aqui.</string>
-    <string name="onboarding_row_date_not_out_notice">A data oficial sai no edital da prova. Já sabe qual é? Informe aqui.</string>
-    <string name="onboarding_row_date_not_out_guide">A data oficial sai no calendário oficial da prova. Já sabe qual é? Informe aqui.</string>
     <string name="onboarding_row_dates_estimated">Com base nas datas habituais. A gente te avisa quando as oficiais forem divulgadas.</string>
     <string name="onboarding_row_pick_date">Escolha sua data</string>
     <string name="onboarding_row_several_sittings">Essa prova acontece várias vezes ao ano. Até você escolher uma data, seu plano usa a primeira.</string>
@@ -467,7 +464,6 @@
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">A gente ainda não ensina %1$s</string>
     <string name="onboarding_instrument_description">Você pode começar pelo básico da música hoje: ler notas, aprender ritmo e treinar o ouvido.</string>
-    <string name="onboarding_musicianship_card">Formação musical para %1$s: reconhecer acordes de ouvido, ler melodias curtas e manter o ritmo. Não precisa de microfone.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Começar</string>
     <string name="onboarding_join_waitlist">Entrar na lista de espera</string>

@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.app.shell.GoalSlots
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
@@ -41,10 +42,10 @@ import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathGoalUnderstandingStatus.UnclearReason
 
 /**
@@ -133,11 +134,25 @@ internal fun ColumnScope.GoalLimitWall(
 /** Main's `GoalLimitScreen`: at the goals-at-once limit, starting a goal is only the gate, its words as the heading and [GoalLimitBar] pinned under it. */
 @Composable
 internal fun GoalLimitScreen(
+    heldGoals: List<LearnerSummaryGoal>?,
     onSubscribe: () -> Unit,
     onOpenPlan: () -> Unit,
 ) {
     OnboardingHeading(stringResource(R.string.onboarding_goals_at_once_title), stringResource(R.string.onboarding_goals_at_once_line))
+    HeldGoalSlots(heldGoals, stringResource(R.string.onboarding_new_goal_slot), waitingName = null)
     OnboardingActions { GoalLimitBar(onSubscribe, onOpenPlan) }
+}
+
+/** The slots keep their row's room until the learner's goals are read, so nothing moves when they come. */
+@Composable
+internal fun HeldGoalSlots(
+    heldGoals: List<LearnerSummaryGoal>?,
+    waitingLabel: String,
+    waitingName: String?,
+) {
+    Box(Modifier.heightIn(min = 84.dp)) {
+        if (heldGoals != null) GoalSlots(heldGoals, waitingLabel, waitingName)
+    }
 }
 
 /** Main's `GoalLimitBar`: the Plan, where a goal can be paused, before Subscribe, the main action. */
@@ -272,12 +287,6 @@ internal fun ColumnScope.InstrumentGoal(
         stringResource(R.string.onboarding_instrument_title, instrument),
         stringResource(R.string.onboarding_instrument_description),
     )
-    OutlinedCard {
-        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(painterResource(R.drawable.ic_music_note), contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(stringResource(R.string.onboarding_musicianship_card, instrument), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
 
     val status = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
     when (waitlist) {

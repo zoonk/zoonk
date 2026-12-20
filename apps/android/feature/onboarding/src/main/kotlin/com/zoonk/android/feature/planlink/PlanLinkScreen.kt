@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.shell.GoalSlots
 import com.zoonk.android.app.shell.MakeRoomContent
 import com.zoonk.android.app.shell.MakeRoomSheet
 import com.zoonk.android.app.shell.heldGoals
@@ -196,7 +197,10 @@ internal fun PlanLinkScreen(
                     ) {
                         Heading(shown.value)
                         if (room != null) {
-                            GoalSlots(room.held, shown.value.title())
+                            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                                SectionHeader(stringResource(R.string.goal_switcher_your_goals))
+                                GoalSlots(room.held.active, stringResource(R.string.planlink_this_plan), shown.value.title())
+                            }
                             if (vm.roomOpen) {
                                 MakeRoomSheet(onDismiss = vm::closeRoom) {
                                     when {

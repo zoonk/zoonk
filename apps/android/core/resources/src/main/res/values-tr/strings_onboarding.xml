@@ -167,10 +167,10 @@
   "onboarding_material_unreadable_some": "17864d965f3d906aff5fffd7615478b00589971f193ccfab0f329ae5c2edc7cf",
   "onboarding_material_unreadable_state": "10164d9d433f17c1a86f192006409924d0486b190b71ca7bc40f936a3a918ac1",
   "onboarding_more": "1daeea72788ea0cfb99253d08e70b9ccbaf958fae02b0f86ce91cf60008e97b1",
-  "onboarding_musicianship_card": "8067ca626acf7f4b2a151b9d428be123399c5e91cea07710128fb20619022906",
   "onboarding_musicianship_subject": "e8d9e0067be725df54f0ce978ff9992bc63f102b8b5ce6610cd85515d10d303e",
   "onboarding_musicianship_title": "af40183226a94d6b613d3c8c63d20b9c35005518b2243c3edc8bd124fb779f41",
   "onboarding_my_notes": "a5abc8f031e851552bb8edc62bc0ff50f4c9f4f433694632e8fc7e7b0f4b6f0b",
+  "onboarding_new_goal_slot": "3cd986cbdf7a5c9f4dbeb2c072b20fb410e305252ae7b75e3169df00de638a57",
   "onboarding_open_text": "d68db186b92b415fae9c488f723ac93fc7d244608ae7e2425a16688c427231ef",
   "onboarding_over_bound_characters": "9397acf98a657c1e00de4f6bc708308ed82f6148da71067e143c08ac9a287abb",
   "onboarding_over_bound_pages": "3151e0d5bfbf89820edda23582ac54fe227b6e6282faafa206cab4e586f3a862",
@@ -237,7 +237,6 @@
   "onboarding_reveal_stages": "9f52b6d80741ebf91f6a531c661a9da9cead9d813d872b60e49e4605a283f308",
   "onboarding_reveal_start": "cf1d5489f55a69dd4bdb49074cd7f86fea3e95334cf0a01bd5ea86ec1101ca3c",
   "onboarding_reveal_start_here": "20cba9a08a3fc5766740dc7acc8e8792ae16714d8e11dc901de88b8df3d36449",
-  "onboarding_rewrite_hint": "2af415ea69ca1cfd259146bc336d242a098feb34fa1355d824ea1660b11b6803",
   "onboarding_role_now_placeholder": "3763786292dc1fd75d43163458014668dd878f67b6efed84b476b7a3d5d7e61c",
   "onboarding_role_placeholder": "6d21ca39184a25826ce383dd46918e29c2ed629af13b5ed48e06041410881038",
   "onboarding_role_tasks": "c67d7a3632c46e4c4b3602eab12b90376edfc41e4058f47a6cf37ea3dfb30f4f",
@@ -246,10 +245,9 @@
   "onboarding_role_work_title": "a6add58090435895fe9f143c582c4e30338493065c1cd3cd1cedad714702b738",
   "onboarding_row_course": "78d7359ff111ffaf05389fd3093fbd4d256f6a77ea464ce9dfe86b9dec14d96f",
   "onboarding_row_cutoff_score": "0058d0d7ffd1eb5d5b2a59b0a0d5b105e714d4f47b9b0825aa7fca16ef779462",
-  "onboarding_row_date_not_out_guide": "71ec1b0ec127394a869f8bb8303a56ea00c28fe5241dbca24c52c9742a9455f8",
-  "onboarding_row_date_not_out_notice": "aa91e89eaa9ac97d1baa9799e8135094e8b7791ec8ec07d2d53b9cc8657f6c8a",
+  "onboarding_row_date_not_out_guide": "2a2ec31b9ad440c33f38da67f9d56cbc42df51454960947665a079248724e52b",
+  "onboarding_row_date_not_out_notice": "22e58e46b7b8cb01d64b7614aeaa0eccfd1f466067ff105cddb1f542799a388c",
   "onboarding_row_date_to_be_confirmed": "3b289be8763213ceab9df640c82fc72403a3a9db228b6d9084071ad88fca4bcc",
-  "onboarding_row_date_unknown": "3221426b382eb6aef5cd4ebf13ed5d90f17526a8ad586249b1f9b670781ea4af",
   "onboarding_row_dates_estimated": "6e04ddb367fcbeedf716864b1ea2180fe122008ca801c25b7ad266d941a62710",
   "onboarding_row_days_left": "c52e4c56cefe1f7a12a23479f37c70f3a0a08c1aefd16033edd7cf708d3f7f9b",
   "onboarding_row_exam_date": "03a2f325b82a1a0b6a240b92ef85f4ec3004b6645995e015402036387bcb64fe",
@@ -364,6 +362,8 @@
     <string name="onboarding_go_to_plan">Planı gör</string>
     <!-- The new-goal page for a learner already studying as many goals at once as they can. -->
     <string name="onboarding_goals_at_once_title">Aynı anda çalışabileceğin hedef sınırına ulaştın</string>
+    <!-- Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot. -->
+    <string name="onboarding_new_goal_slot">Yeni hedef</string>
     <string name="onboarding_goals_at_once_line">Plan bölümünde bir hedefi duraklat veya aynı anda daha fazla hedef üzerinde çalışmak için abone ol.</string>
     <string name="onboarding_create_account">Ücretsiz hesap oluştur</string>
     <string name="onboarding_guest_gate_title">Başka bir hedefe başlamak için ücretsiz hesap oluştur</string>
@@ -382,7 +382,6 @@
     <string name="onboarding_looks_right">Onayla</string>
     <string name="onboarding_fix_something">Düzeltme yap</string>
     <string name="onboarding_what_you_wrote">Yazdıkların</string>
-    <string name="onboarding_rewrite_hint">Yazdıklarını tekrar okuyacağız. Bir ayrıntıyı düzeltmek için aşağıdaki ilgili kalem simgesini kullan.</string>
     <string name="onboarding_read_again">Tekrar oku</string>
     <string name="onboarding_cancel">İptal et</string>
     <string name="onboarding_save">Kaydet</string>
@@ -440,12 +439,10 @@
     <string name="onboarding_row_to_be_confirmed">Henüz kesinleşmedi</string>
     <!-- [bare-year-row] %1$s is a year. -->
     <string name="onboarding_row_year_to_be_confirmed">%1$s, henüz kesinleşmedi</string>
+    <string name="onboarding_row_date_not_out_notice">Resmî tarih sınav ilanında açıklanır.</string>
+    <string name="onboarding_row_date_not_out_guide">Resmî tarih sınavın resmî takviminde açıklanır.</string>
     <!-- [formatted-date-row] %1$s is a month and year, like "November 2027". -->
     <string name="onboarding_row_date_to_be_confirmed">%1$s, henüz kesinleşmedi</string>
-    <!-- Under the date of a test with no official notice, such as a class test, when the learner hasn't given its date. -->
-    <string name="onboarding_row_date_unknown">Tarihi biliyor musun? Buradan ayarla.</string>
-    <string name="onboarding_row_date_not_out_notice">Sınavın resmî tarihi ilanda açıklanır. Zaten biliyor musun? Buradan belirle.</string>
-    <string name="onboarding_row_date_not_out_guide">Kesin tarih sınavın resmî takviminde açıklanır. Tarihi şimdiden biliyor musun? Buradan belirle.</string>
     <string name="onboarding_row_dates_estimated">Sınavın genelde yapıldığı tarihlere göre tahmin edildi. Resmî tarihler açıklanınca haber vereceğiz.</string>
     <string name="onboarding_row_pick_date">Tarihini seç</string>
     <string name="onboarding_row_several_sittings">Bu sınav yılda birkaç kez yapılır. Birini seçene kadar planın ilk sınav tarihini temel alır.</string>
@@ -466,7 +463,6 @@
     <!-- %1$s is an instrument's name, such as "guitar". -->
     <string name="onboarding_instrument_title">Henüz %1$s dersleri veremiyoruz</string>
     <string name="onboarding_instrument_description">Bugün müziğin temelleriyle başlayabilirsin: nota okuma, ritim ve kulak eğitimi.</string>
-    <string name="onboarding_musicianship_card">%1$s için müzik temelleri: akorları dinle, kısa melodileri oku ve ritim tut. Mikrofona gerek yok.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Başla</string>
     <string name="onboarding_join_waitlist">Bekleme listesine katıl</string>
