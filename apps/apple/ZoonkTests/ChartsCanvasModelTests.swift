@@ -87,8 +87,8 @@ final class ChartsCanvasModelTests: XCTestCase {
       events: ["cell": 1])
     let readout = try XCTUnwrap(view.readouts(places: 1).first)
 
-    XCTAssertEqual(readout.value, "0.5 A")
-    XCTAssertEqual(readout.note, "0.3 A before")
+    XCTAssertEqual(readout.value, ActivityNumberFormat.format(0.5, unit: "A"))
+    XCTAssertEqual(readout.note, "\(ActivityNumberFormat.format(0.3, unit: "A")) before")
   }
 
   func testPatternTableEndingsAndGrading() throws {
