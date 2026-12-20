@@ -115,13 +115,19 @@ internal fun chartedOutput(
 internal fun chartAxis(fields: FormulaFields): ModelVariable? =
     fields.variables.find { it.name == fields.plot?.x } ?: fields.variables.firstOrNull()
 
+/** A reading shown at the answer's [places] changes by the difference of the readings as shown, so 0,2 A to 0,3 A is +0,1 A. */
 private fun shownChange(
     output: ModelOutput,
     value: Double?,
     before: Double?,
+    places: Int?,
 ): Change? {
     if (value == null || before == null) return null
     val unit = output.unit
+    if (places != null) {
+        val amount = roundForDisplay(roundForDisplay(value, unit, places) - roundForDisplay(before, unit, places), unit, places)
+        return if (amount == 0.0) null else Change(amount, places)
+    }
     val amount = roundForDisplay(value, unit) - roundForDisplay(before, unit)
     val shared = min(displayDigits(value, unit), displayDigits(before, unit))
     return if (amount == 0.0) null else Change(amount, max(displayDigits(amount, unit), shared))
@@ -133,7 +139,10 @@ internal fun modelView(
     charted: ModelOutput,
     sliders: ModelValues,
     events: ModelValues,
+    rounded: String? = null,
+    places: Int? = null,
 ): ModelView {
+    val placesOf = { output: ModelOutput -> places.takeIf { output.id == rounded } }
     val now = sliders + events
     val x = sliders[axis.name] ?: axis.initial
     val anyEventOn = events.values.any { it == 1.0 }
@@ -160,7 +169,7 @@ internal fun modelView(
         fields.outputs.map { output ->
             val value = outputAt(output, now)
             val before = readoutBaseline?.let { outputAt(output, it.values) }
-            ModelReadout(output, value, before, shownChange(output, value, before))
+            ModelReadout(output, value, before, shownChange(output, value, before, placesOf(output)))
         }
     val compared = fields.compareAt?.let { at -> outputAt(charted, now + (axis.name to at))?.let { at to it } }
 
@@ -176,7 +185,7 @@ internal fun modelView(
         chartedNow = chartedNow,
         compared = compared,
         current = curveAt(now),
-        delta = if (baseline?.kind == BaselineKind.WhatIf) shownChange(charted, chartedNow, chartedBefore) else null,
+        delta = if (baseline?.kind == BaselineKind.WhatIf) shownChange(charted, chartedNow, chartedBefore, placesOf(charted)) else null,
         readoutBaseline = readoutBaseline,
         readouts = readouts,
         x = x,
