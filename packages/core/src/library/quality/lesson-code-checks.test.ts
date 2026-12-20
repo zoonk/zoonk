@@ -497,6 +497,16 @@ describe(checkWrittenLesson, () => {
     expect(codesOf(typed, { shortAnswers: true })).toStrictEqual([]);
   });
 
+  it("keeps exam answers closed even when the exam permits short answers", () => {
+    const open = {
+      ...writtenTypedAnswer(),
+      acceptedAnswers: [],
+      question: "Explain the temperature change.",
+    };
+
+    expect(codesOf(withScreen(6, open), { shortAnswers: true })).toStrictEqual([[6, "answerKey"]]);
+  });
+
   it("rejects a typed answer whose sample gives none of the accepted answers", () => {
     const contradicting = {
       ...writtenTypedAnswer(),

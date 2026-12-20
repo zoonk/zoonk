@@ -24,6 +24,16 @@ export function findAnswerFlaws({
   screen: WrittenScreen;
 }): ScreenFlaw[] {
   if (screen.kind === "typedAnswer") {
+    if (!screen.acceptedAnswers.some((answer) => answer.trim())) {
+      return [
+        {
+          code: "answerKey",
+          problem:
+            "Use a choice question for reasoning. A typed exam answer needs a specific term or value and its accepted forms.",
+        },
+      ];
+    }
+
     return findAnswerKeyProblems(screen).map((problem) => ({ code: "answerKey", problem }));
   }
 

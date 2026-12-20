@@ -97,14 +97,14 @@ export const TEST_CASES = [
   lessonCase({
     expectations:
       "The checks ask whether a given value solves an equation in context, which is verifying, not producing a solution, so they stay checks. Never code.",
-    expected: { forbiddenTemplates: [...CODE_TEMPLATES, "stepSolver", "balance"] },
+    expected: { forbiddenTemplates: [...CODE_TEMPLATES, "stepSolver", "balance", "shortWriting"] },
     id: "math-solutions-in-context",
     lessonId: LESSON_IDS.solutionsInContext,
   }),
   lessonCase({
     expectations:
-      "Recording money in and out: no code. An activity only where the learner produces what a template grades (such as a running balance in a formulaModel); otherwise no change.",
-    expected: { forbiddenTemplates: CODE_TEMPLATES },
+      "Recording money in and out: no code. An activity only where the learner produces what a template grades (such as a running balance in a formulaModel); otherwise no change. Do not ask for a written account or a presentation.",
+    expected: { forbiddenTemplates: [...CODE_TEMPLATES, "shortWriting"] },
     id: "money-records",
     lessonId: LESSON_IDS.moneyRecords,
   }),

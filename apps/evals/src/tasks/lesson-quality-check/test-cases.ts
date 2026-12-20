@@ -130,6 +130,39 @@ export const TEST_CASES: TestCase<
   LessonQualityCheckExpected,
   AlphabetCheckInput | LessonQualityCheckInput
 >[] = [
+  {
+    expected: { screen: 4, verdict: "fail" },
+    id: "en-meta-gallery-question",
+    userInput: plant(doorways, 4, {
+      ...(screenOf(doorways, 4) as Extract<WrittenScreen, { kind: "check" }>),
+      context:
+        "You are preparing an exhibit for a class. A church doorway has a round arch in thick walls.",
+      question: "Which caption should you use to teach visitors the style?",
+    }),
+  },
+  {
+    expected: { screen: 8, verdict: "fail" },
+    id: "pt-meta-class-question",
+    userInput: plant(eletron, 8, {
+      ...(screenOf(eletron, 8) as Extract<WrittenScreen, { kind: "check" }>),
+      context:
+        "Você prepara uma apresentação para explicar à turma o que ocorre ao comprimir a nuvem de um elétron ao redor do núcleo.",
+      question: "O que você deve dizer à turma sobre a energia necessária para esse confinamento?",
+    }),
+  },
+  {
+    expected: { practice: "work", screen: 7, verdict: "fail" },
+    id: "en-meta-number-line",
+    userInput: plant(temperature, 7, {
+      ...(screenOf(temperature, 7) as Extract<WrittenScreen, { kind: "activity" }>),
+      content: (
+        screenOf(temperature, 7) as Extract<WrittenScreen, { kind: "activity" }>
+      ).content.replace(
+        "Move the dot.",
+        "Move the dot to teach your class how to add across zero for a school presentation.",
+      ),
+    }),
+  },
   ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   {
     expected: { verdict: "pass" },

@@ -1,0 +1,157 @@
+[
+  {
+    "id": "real-pt-motion",
+    "language": "pt",
+    "courseTitle": "Física",
+    "chapterTitle": "Cinemática",
+    "lessonTitle": "Movimento e referencial",
+    "lessonCanDo": "Determinar se um objeto está em movimento em relação a um referencial.",
+    "lessonDescription": "Determinar se um objeto está em movimento em relação a um referencial."
+  },
+  {
+    "id": "real-en-motion",
+    "language": "en",
+    "courseTitle": "Physics",
+    "chapterTitle": "Kinematics",
+    "lessonTitle": "Motion and frames of reference",
+    "lessonCanDo": "Decide whether an object moves relative to a given observer.",
+    "lessonDescription": "Decide whether an object moves relative to a given observer."
+  },
+  {
+    "id": "real-pt-math",
+    "language": "pt",
+    "courseTitle": "Matemática",
+    "chapterTitle": "Álgebra",
+    "lessonTitle": "Expressões algébricas",
+    "lessonCanDo": "Identificar as cobranças representadas em uma expressão algébrica.",
+    "lessonDescription": "Identificar as cobranças representadas em uma expressão algébrica.",
+    "shortAnswers": true
+  },
+  {
+    "id": "real-en-math",
+    "language": "en",
+    "courseTitle": "Math",
+    "chapterTitle": "Algebra",
+    "lessonTitle": "Reading a price formula",
+    "lessonCanDo": "Identify the flat fee and the price per item in a quote.",
+    "lessonDescription": "Identify the flat fee and the price per item in a quote.",
+    "shortAnswers": true
+  },
+  {
+    "id": "real-pt-history",
+    "language": "pt",
+    "courseTitle": "História do Brasil",
+    "chapterTitle": "Povos indígenas",
+    "lessonTitle": "Os Tupinambá no litoral",
+    "lessonCanDo": "Reconhecer uma comunidade organizada no litoral antes da chegada portuguesa.",
+    "lessonDescription": "Reconhecer uma comunidade organizada no litoral antes da chegada portuguesa."
+  },
+  {
+    "id": "real-en-history",
+    "language": "en",
+    "courseTitle": "History",
+    "chapterTitle": "Industrialization",
+    "lessonTitle": "Factory records",
+    "lessonCanDo": "Use dated payroll records to determine which factory adopted shift work first.",
+    "lessonDescription": "Use dated payroll records to determine which factory adopted shift work first."
+  },
+  {
+    "id": "real-pt-health",
+    "language": "pt",
+    "courseTitle": "Primeiros socorros",
+    "chapterTitle": "Avaliação inicial",
+    "lessonTitle": "Verificação de resposta",
+    "lessonCanDo": "Verificar se uma pessoa reage à voz e ao toque.",
+    "lessonDescription": "Verificar se uma pessoa reage à voz e ao toque."
+  },
+  {
+    "id": "real-en-health",
+    "language": "en",
+    "courseTitle": "Health",
+    "chapterTitle": "Food labels",
+    "lessonTitle": "Serving sizes",
+    "lessonCanDo": "Compare the amount of sugar in two drinks with different serving sizes.",
+    "lessonDescription": "Compare the amount of sugar in two drinks with different serving sizes."
+  },
+  {
+    "id": "real-pt-business",
+    "language": "pt",
+    "courseTitle": "Finanças pessoais",
+    "chapterTitle": "Orçamento",
+    "lessonTitle": "Orçamento mensal simples",
+    "lessonCanDo": "Reunir salário e gastos para saber quanto sobra no mês.",
+    "lessonDescription": "Reunir salário e gastos para saber quanto sobra no mês."
+  },
+  {
+    "id": "real-en-business",
+    "language": "en",
+    "courseTitle": "Business",
+    "chapterTitle": "Inventory",
+    "lessonTitle": "Reorder point",
+    "lessonCanDo": "Decide when to reorder stock given sales and delivery lead time.",
+    "lessonDescription": "Decide when to reorder stock given sales and delivery lead time."
+  },
+  {
+    "id": "real-pt-fiction",
+    "language": "pt",
+    "courseTitle": "Escrita criativa",
+    "chapterTitle": "Contos",
+    "lessonTitle": "Primeira frase",
+    "lessonCanDo": "Escrever uma frase de abertura que crie suspense.",
+    "lessonDescription": "Escrever uma frase de abertura que crie suspense."
+  },
+  {
+    "id": "real-en-fiction",
+    "language": "en",
+    "courseTitle": "Creative writing",
+    "chapterTitle": "Short stories",
+    "lessonTitle": "Opening lines",
+    "lessonCanDo": "Write an opening sentence that builds suspense.",
+    "lessonDescription": "Write an opening sentence that builds suspense."
+  },
+  {
+    "id": "real-pt-chemistry",
+    "language": "pt",
+    "courseTitle": "Química",
+    "chapterTitle": "Matéria",
+    "lessonTitle": "Substâncias químicas",
+    "lessonCanDo": "Reconhecer água pura pelo que a forma, independentemente da origem.",
+    "lessonDescription": "Reconhecer água pura pelo que a forma, independentemente da origem."
+  },
+  {
+    "id": "real-pt-sun",
+    "language": "pt",
+    "courseTitle": "Astronomia",
+    "chapterTitle": "Estrelas",
+    "lessonTitle": "O Sol como estrela",
+    "lessonCanDo": "Reconhecer que o Sol produz a própria luz.",
+    "lessonDescription": "Reconhecer que o Sol produz a própria luz."
+  },
+  {
+    "id": "real-pt-enem",
+    "language": "pt",
+    "courseTitle": "ENEM",
+    "chapterTitle": "Leitura",
+    "lessonTitle": "Ideia central e informações de apoio",
+    "lessonCanDo": "Identificar o que um texto comunica sem se prender aos exemplos.",
+    "lessonDescription": "Identificar o que um texto comunica sem se prender aos exemplos."
+  },
+  {
+    "id": "real-pt-law",
+    "language": "pt",
+    "courseTitle": "Direito do consumidor",
+    "chapterTitle": "Relações de consumo",
+    "lessonTitle": "Consumidor como destinatário final",
+    "lessonCanDo": "Identificar quando uma compra atende ao consumo próprio.",
+    "lessonDescription": "Identificar quando uma compra atende ao consumo próprio."
+  },
+  {
+    "id": "real-pt-literature",
+    "language": "pt",
+    "courseTitle": "Literatura brasileira",
+    "chapterTitle": "Narrativas",
+    "lessonTitle": "Narrativa literária",
+    "lessonCanDo": "Reconhecer um trecho que conta uma história como criação literária.",
+    "lessonDescription": "Reconhecer um trecho que conta uma história como criação literária."
+  }
+]
