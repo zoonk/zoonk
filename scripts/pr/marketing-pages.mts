@@ -37,6 +37,9 @@ const MARKETING_CONTENT = [
   // all may list nothing after them.
   "apps/main/public/marketing/",
   "apps/main/src/lib/public/marketing-pages.ts",
+  // The App Store and Google Play listings' words.
+  "apps/apple/store-listing/",
+  "apps/android/store-listing/",
 ];
 
 /** The header's menus and the phone's sheet, which every page draws: changing them changes no page's content. */
