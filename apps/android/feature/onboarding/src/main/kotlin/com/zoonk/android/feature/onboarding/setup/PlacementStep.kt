@@ -57,6 +57,7 @@ import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.wait.Announced
+import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.ReadyStrip
 import com.zoonk.android.feature.wait.StoppedStrip
 import com.zoonk.android.feature.wait.WaitStrip
@@ -168,10 +169,11 @@ internal fun ColumnScope.PlacementWaiting(
                     }
                 }
             } else {
-                TaskActions {
+                TaskActions { main ->
                     QuietAction(busy = pending, onClick = onSkip) {
                         Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
                     }
+                    LocalSetupWait.current.lessons?.let { PlayLessonNow(it, main) }
                 }
             }
         }

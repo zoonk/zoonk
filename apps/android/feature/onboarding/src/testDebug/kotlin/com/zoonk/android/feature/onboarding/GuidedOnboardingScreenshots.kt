@@ -193,6 +193,46 @@ class GuidedOnboardingScreenshots {
         }
 
     @Test
+    fun courseTestWaiting() {
+        val api =
+            setupOf(
+                setupView(
+                    listOf("placement", "plan"),
+                    placement = """{"mode":"offer","test":{"kind":"course","offer":{"estimatedMinutes":4,"questions":8}}}""",
+                    guide = draftGuide(),
+                ),
+            ).apply {
+                placement = placementOf(status = "done", next = null)
+                sitting = { placementOf(status = "waitingForQuestions", next = null).copy(attempt = placementAttemptOf()) }
+            }
+        compose.setContent { ZoonkTheme { Surface { Setup(api) } } }
+        compose.onNodeWithText(appString(R.string.placementtest_start)).tapForRender()
+        compose.waitForIdle()
+        write("26-course-test-waiting", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
+    fun levelTestWaiting() {
+        val api =
+            setupOf(
+                setupView(
+                    listOf("placement", "plan"),
+                    kind = "language",
+                    targetLanguage = "he",
+                    placement = """{"mode":"offer","test":{"kind":"language"}}""",
+                    guide = draftGuide(testMinutes = 4),
+                ),
+            ).apply {
+                levelTest = preparingTestOf()
+                startedLevelTest = { preparingTestOf(attemptId = "a1b2c3d4-0000-4000-8000-000000000001") }
+            }
+        compose.setContent { ZoonkTheme { Surface { Setup(api) } } }
+        compose.onNodeWithText(appString(R.string.onboarding_level_offer_start)).tapForRender()
+        compose.waitForIdle()
+        write("27-level-test-waiting", compose.onRoot().captureRender().asAndroidBitmap())
+    }
+
+    @Test
     fun aboutYou() = shot("10-about-you") { Setup(setupOf(setupView(listOf("work", "plan"), guide = draftGuide(aboutYouQuestions = 10)))) }
 
     @Test

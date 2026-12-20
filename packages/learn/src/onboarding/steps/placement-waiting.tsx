@@ -11,6 +11,7 @@ import { type GenerationKind } from "../../generation/generation-kinds";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
 import { GenerationWait } from "../../generation/generation-wait";
+import { PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
 import { ReadyStrip, StoppedStrip, WaitStrip, useRunWait } from "../../wait/wait-strip";
 import { useOnboardingWait } from "../onboarding-clock";
 import {
@@ -155,9 +156,12 @@ export function PlacementWaiting({
                 })}
               </OnboardingPrimaryButton>
             ) : (
-              <OnboardingSecondaryButton busy={skipping} onClick={onSkip}>
-                {skip.label}
-              </OnboardingSecondaryButton>
+              <>
+                <OnboardingSecondaryButton busy={skipping} onClick={onSkip}>
+                  {skip.label}
+                </OnboardingSecondaryButton>
+                <PlayLessonNowButton />
+              </>
             )}
           </OnboardingActions>
         </div>

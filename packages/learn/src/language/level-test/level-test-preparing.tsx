@@ -11,6 +11,7 @@ import {
   OnboardingSecondaryButton,
   OnboardingTitle,
 } from "../../onboarding/onboarding-frame";
+import { PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
 
 export function LevelTestPreparing({
   leave,
@@ -35,6 +36,7 @@ export function LevelTestPreparing({
           <OnboardingSecondaryButton busy={skipping} onClick={onSkip}>
             {leave.label}
           </OnboardingSecondaryButton>
+          <PlayLessonNowButton />
         </OnboardingActions>
       }
     >

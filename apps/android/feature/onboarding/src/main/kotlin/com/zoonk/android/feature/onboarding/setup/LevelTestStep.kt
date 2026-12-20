@@ -73,6 +73,7 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.Question
 import com.zoonk.android.feature.questions.QuestionFormat
 import com.zoonk.android.feature.questions.Select
+import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.FilledIconButton
@@ -259,10 +260,11 @@ private fun ColumnScope.LevelTestWaiting(
             OnboardingHeading(stringResource(R.string.generation_placement))
         }
         PageActions(note = waitNote(R.string.focustest_skip_note.takeIf { onboarding })) {
-            TaskActions {
+            TaskActions { main ->
                 QuietAction(busy = pending, onClick = onSkip) {
                     Text(stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
                 }
+                LocalSetupWait.current.lessons?.let { PlayLessonNow(it, main) }
             }
         }
     }
