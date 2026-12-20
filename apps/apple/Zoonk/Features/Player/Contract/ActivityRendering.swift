@@ -20,6 +20,8 @@ struct ActivityCanvasContext {
   var baseMap: ActivityBaseMap?
   /// A numeric check's answer as the verdict writes it.
   var roundedAnswer: ActivityRoundedAnswer? = nil
+  /// The template's tolerance floor, which a numeric check also accepts.
+  var minTolerance: ActivityCheck.Tolerance? = nil
   var codeLanguage: CodeLanguageDescriptor? = nil
 
   func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {

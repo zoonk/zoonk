@@ -124,10 +124,10 @@ public enum LessonGrading {
           content.roundedAnswer?.places.map { roundToPlaces(number, $0) }
         } ?? raw
       let isCorrect =
-        if controlValue != nil {
-          ([tolerance] + [content.minTolerance].compactMap { $0 }).contains {
-            isWithin(value, of: expected, tolerance: $0)
-          }
+        if let controlValue {
+          acceptsReading(
+            controlValue, expected: expected, tolerance: tolerance,
+            minTolerance: content.minTolerance, places: content.roundedAnswer?.places)
         } else {
           isNumericAnswerRight(
             value, expected: expected, tolerance: tolerance, minTolerance: content.minTolerance)
@@ -171,6 +171,19 @@ public enum LessonGrading {
       return LocalGrade(
         isCorrect: isCorrect, answerText: nil, correctAnswer: correctAnswer,
         feedback: explanation)
+    }
+  }
+
+  /// Core's grade of a control's reading: rounded to the places the answer is written at, then
+  /// within the check's tolerance or the template's floor.
+  public static func acceptsReading(
+    _ reading: Double, expected: Double, tolerance: ActivityCheck.Tolerance,
+    minTolerance: ActivityCheck.Tolerance?, places: Int?
+  ) -> Bool {
+    let value = places.map { roundToPlaces(reading, $0) } ?? reading
+
+    return ([tolerance] + [minTolerance].compactMap { $0 }).contains {
+      isWithin(value, of: expected, tolerance: $0)
     }
   }
 
