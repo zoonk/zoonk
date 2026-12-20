@@ -83,8 +83,10 @@ const screenSchema = z.object({
   visualKind: z.enum(LESSON_VISUAL_KINDS),
 });
 
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: whether the skill is writing is settled from the goal before a case or a tool is chosen. */
 const lessonSchema = z.object({
   canDo: z.string(),
+  writingSkill: z.boolean(),
   description: z.string(),
   practiceFit: missingToolSchema.extend({
     limitation: missingToolSchema.shape.limitation.nullable(),
@@ -92,8 +94,8 @@ const lessonSchema = z.object({
   screens: z.array(screenSchema),
   skills: z.array(skillSchema),
   title: z.string(),
-  writingSkill: z.boolean(),
 });
+/* oxlint-enable eslint/sort-keys */
 
 const schema = z.object({ lessons: z.array(lessonSchema) });
 

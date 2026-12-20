@@ -28,7 +28,9 @@ const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRule
 const defaultModel = "openai/gpt-6.1-sol";
 const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as const;
 
+/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: whether the skill is writing is settled from the goal before a tool is chosen. */
 const schema = z.object({
+  writingSkill: z.boolean(),
   missingTool: missingToolSchema.nullable(),
   screens: z.array(
     z.object({
@@ -38,8 +40,8 @@ const schema = z.object({
       visual: z.string().nullable(),
     }),
   ),
-  writingSkill: z.boolean(),
 });
+/* oxlint-enable eslint/sort-keys */
 
 type ActivityTemplateOption = { id: string; description: string; explore: boolean };
 
