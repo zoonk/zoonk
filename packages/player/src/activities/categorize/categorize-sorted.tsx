@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { CategorizeGroupList } from "./categorize-group";
 import { type Placements, misplacedItems } from "./categorize-placements";
@@ -16,7 +15,7 @@ export function CategorizeSorted({
   onMove,
   placements,
   rowId,
-  statusRef,
+  sortedRef,
 }: {
   checkedPairs: Readonly<Record<string, string>> | null;
   groups: readonly Group[];
@@ -24,7 +23,7 @@ export function CategorizeSorted({
   onMove: (itemId: string, groupId: string) => void;
   placements: Placements;
   rowId: (itemId: string) => string;
-  statusRef: React.Ref<HTMLParagraphElement>;
+  sortedRef: React.Ref<HTMLDivElement>;
 }) {
   const t = useExtracted();
 
@@ -34,29 +33,15 @@ export function CategorizeSorted({
 
   return (
     <>
-      {/* Each line holds the other's room, the same words unseen, so the score arriving moves nothing. */}
-      <p
-        className="grid text-sm font-medium tabular-nums outline-none *:col-start-1 *:row-start-1"
-        ref={statusRef}
-        tabIndex={-1}
-      >
-        <span className={cn(!checkedPairs && "invisible")}>
-          {t("{right} of {total} in the right group", {
+      <p aria-live="polite" className="sr-only">
+        {checkedPairs &&
+          t("{right} of {total} in the right group", {
             right: String(items.length - misplaced.length),
             total: String(items.length),
           })}
-        </span>
-
-        <span className={cn(checkedPairs && "invisible")}>
-          {t({
-            description:
-              "Shown once every card has a group. Choosing a card opens a menu that moves it to another group.",
-            message: "All sorted. Choose a card to move it.",
-          })}
-        </span>
       </p>
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2.5 outline-none" ref={sortedRef} tabIndex={-1}>
         {groups.map((group) => {
           const cards = items.filter((item) => placements[item.id] === group.id);
 

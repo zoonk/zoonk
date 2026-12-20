@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "2ae15d228982d7b268d3d8536fbba747f6faf1b36236505a06ac7cf453e626e4",
   "activities_sorting_led_to": "aa196169303041db547ec25114e31a1b878e0945e996686eb2d21816d92efc2e",
   "activities_sorting_linked": "99d19c77c5322db8b220e7a1656c0b3057b4b95bea6c87eefe6000f2f985d7eb",
-  "activities_sorting_links_count": "4072fb0849d794739add44e253a0a120bb457c3fbdd1fad6b8f02939e30d190e",
   "activities_sorting_missed_link": "6260f01011fb1bcac47412d3942d24fb2a8e0f1caf9b915addf8c125fd06ac4f",
   "activities_sorting_more_count": "ab03ad8d2edd5f87bec1df7a33fc23411c12ed70cd7e5e47195946a5f785c810",
   "activities_sorting_move_to": "d44369de16dcf47076d0a5ef1aaf405a08496c4b13f44b5e0ecdfd75f57fc4af",
@@ -28,7 +27,6 @@
   "activities_sorting_no_cards": "ea5d04714303498b9b700a573b74ab0fb56dede8e77714d822828173da839ca6",
   "activities_sorting_not_a_link": "3f79f58bdad2f5ec5b80b445316d8139fa90861db6915747596db52d9810bfa5",
   "activities_sorting_not_straight": "42aab88b7384b4337f1925c07343804e9592cdb51acefb92d5ecf7402ae0da43",
-  "activities_sorting_now_pick": "d0f4982536dbc61289a6f7b0b9ab146146f9376cbeef01525087bae51b8bbcd8",
   "activities_sorting_pick_a_name": "9c7a572aca6a5fb59d96f557f2909d36548a50c585ee336827ba709f4cf28a71",
   "activities_sorting_pick_cause": "72124d23fe8dcc78f2db92943197a2b4415a86f90e03bc1725b67b7c5880c03b",
   "activities_sorting_place_on_timeline": "c09e91a7e7ea4746c448f9ad3a4e84f94c5546f1e9412c6282248cfdf9dcb349",
@@ -106,13 +104,6 @@
     <string name="activities_sorting_step_you_had_it_at">%1$d. adım, %2$d. sıraya koymuştun:</string>
     <string name="activities_sorting_cards_to_match">Eşleştirilecek kartlar</string>
     <string name="activities_sorting_pick_cause">Bir neden seç, ardından yol açtığı sonucu seç.</string>
-    <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
-    <string name="activities_sorting_now_pick">Şimdi %1$s sonucunda ne olduğunu seç.</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d ilişki kuruldu (toplam %2$d)</item>
-        <item quantity="other">%1$d ilişki kuruldu (toplam %2$d)</item>
-    </plurals>
     <string name="activities_sorting_cause">Neden</string>
     <string name="activities_sorting_not_straight">%1$s burada doğrudan %2$s sonucuna yol açmadı. Başka bir ilişki dene.</string>
     <string name="activities_sorting_removed">İlişki kaldırıldı: %1$s, %2$s sonucuna yol açtı.</string>

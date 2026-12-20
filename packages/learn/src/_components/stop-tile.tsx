@@ -4,16 +4,93 @@ import { CircleAlertIcon } from "lucide-react";
 import { KindIcon, type LearnKind, kindTintClass } from "./kind-tile";
 
 const MARK_CLASS = "size-10 [@media(height<36em)]:size-7";
+const WRITING_MARK_CLASS = "size-8 [@media(height<36em)]:size-6";
 
-function TileMark({ failed, kind }: { failed: boolean; kind: LearnKind }) {
+function TileMark({
+  failed,
+  kind,
+  writing,
+}: {
+  failed: boolean;
+  kind: LearnKind;
+  writing: boolean;
+}) {
   if (failed) {
     return <CircleAlertIcon aria-hidden="true" className={MARK_CLASS} />;
   }
 
-  return kind === "challenge" ? (
-    <TricksterFace className="size-16 [@media(height<36em)]:size-11" />
-  ) : (
-    <KindIcon className={MARK_CLASS} kind={kind} />
+  if (kind === "challenge") {
+    return (
+      <TricksterFace
+        className={
+          writing ? "size-12 [@media(height<36em)]:size-9" : "size-16 [@media(height<36em)]:size-11"
+        }
+      />
+    );
+  }
+
+  return <KindIcon className={writing ? WRITING_MARK_CLASS : MARK_CLASS} kind={kind} />;
+}
+
+const RING_RADIUS = 42;
+
+/**
+ * An activity being written: its mark, smaller, inside a ring that fills as the writing goes. The
+ * ring takes the tile's place, so the tile that replaces it once it's written stands where it did.
+ */
+function WritingTile({
+  className,
+  kind,
+  label,
+  value,
+}: {
+  className?: string;
+  kind: LearnKind;
+  label: string;
+  value: number;
+}) {
+  return (
+    <span
+      aria-label={label}
+      aria-valuemax={100}
+      aria-valuemin={0}
+      aria-valuenow={Math.round(value)}
+      className={cn(
+        "relative flex size-22 items-center justify-center [@media(height<36em)]:size-16",
+        className,
+      )}
+      data-slot="stop-tile"
+      data-state="writing"
+      role="progressbar"
+    >
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 size-full -rotate-90 rtl:-scale-y-100"
+        viewBox="0 0 88 88"
+      >
+        <circle
+          className="stroke-surface-3"
+          cx="44"
+          cy="44"
+          fill="none"
+          r={RING_RADIUS}
+          strokeWidth="3"
+        />
+        <circle
+          className="stroke-success duration-base transition-[stroke-dashoffset] ease-out motion-reduce:transition-none"
+          cx="44"
+          cy="44"
+          fill="none"
+          pathLength={100}
+          r={RING_RADIUS}
+          strokeDasharray="100"
+          strokeDashoffset={100 - value}
+          strokeLinecap="round"
+          strokeWidth="3"
+        />
+      </svg>
+      <TileMark failed={false} kind={kind} writing />
+    </span>
   );
 }
 
@@ -27,21 +104,30 @@ function getTone({ failed, kind }: { failed: boolean; kind: LearnKind }): string
 }
 
 /**
- * One activity as a screen's object: its kind's mark, large on its hue. It stays as it is while the
- * activity is written, and turns to a warning when that failed. `label` names the kind where the
- * screen's title doesn't.
+ * One activity as a screen's object: its kind's mark, large on its hue. While the activity is
+ * written (`writing`), the mark sits small inside a ring that fills as it goes, and it turns to a
+ * warning when that failed. `label` names the kind where the screen's title doesn't.
  */
 export function StopTile({
   className,
   failed = false,
   kind,
   label,
+  writing,
 }: {
   className?: string;
   failed?: boolean;
   kind: LearnKind;
   label?: string;
+  /** How far the writing is (0–100) and the ring's name. */
+  writing?: { label: string; value: number };
 }) {
+  if (writing && !failed) {
+    return (
+      <WritingTile className={className} kind={kind} label={writing.label} value={writing.value} />
+    );
+  }
+
   return (
     <span
       aria-hidden={label ? undefined : true}
@@ -55,7 +141,7 @@ export function StopTile({
       data-state={failed ? "failed" : "ready"}
       role={label ? "img" : undefined}
     >
-      <TileMark failed={failed} kind={kind} />
+      <TileMark failed={failed} kind={kind} writing={false} />
     </span>
   );
 }

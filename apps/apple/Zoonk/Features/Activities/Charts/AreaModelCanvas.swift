@@ -106,13 +106,6 @@ struct AreaModelCanvas: View {
     let total = pieces.reduce(0, +)
 
     ChartsCanvas {
-      // Checked, the board no longer splits, so the hint goes, in room it keeps.
-      Text("Move a line to split", tableName: "ActivitiesCharts")
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
-
       if fields.isArea {
         AreaGrid(sides: $sides, isEnabled: !isChecked)
           .chartsPlotText()
@@ -130,7 +123,8 @@ struct AreaModelCanvas: View {
 
       ChartsSum(
         parts: pieces.map { ChartsSum.Part(text: ActivityNumberFormat.format($0)) },
-        total: ActivityNumberFormat.format(total, unit: unit), hidesTotal: hidesTotal
+        total: ActivityNumberFormat.format(total, unit: unit), hidesTotal: hidesTotal,
+        type: .stepHeading.weight(.regular).monospacedDigit()
       )
       .accessibilityHidden(true)
     }
@@ -143,8 +137,9 @@ struct AreaModelCanvas: View {
       return 180
     }
 
-    let drawn = (width - 48) * sides[1].total / sides[0].total
-    return min(max(drawn, 140), 260) + 32
+    let drawn =
+      (width - gridInset.leading - gridInset.trailing) * sides[1].total / sides[0].total
+    return min(max(drawn, 140), 260) + gridInset.top + gridInset.bottom
   }
 
   private func summary(total: Double) -> String {
@@ -166,13 +161,19 @@ struct AreaModelCanvas: View {
   }
 }
 
+private let gridInset = EdgeInsets(top: 33, leading: 44, bottom: 4, trailing: 44)
+
 private struct AreaGrid: View {
   @Binding var sides: [AreaModelSide]
   let isEnabled: Bool
 
+  private static let tones: [Color] = [
+    .vizAccentSoft, Color.vizAccent.opacity(0.25), Color.vizAccent.opacity(0.4),
+  ]
+
   var body: some View {
     GeometryReader { geometry in
-      let inset = EdgeInsets(top: 28, leading: 40, bottom: 4, trailing: 8)
+      let inset = gridInset
       let frame = CGRect(
         x: inset.leading, y: inset.top, width: geometry.size.width - inset.leading - inset.trailing,
         height: geometry.size.height - inset.top - inset.bottom)
@@ -186,42 +187,40 @@ private struct AreaGrid: View {
           ForEach(Array(width.parts.enumerated()), id: \.offset) { column, columnPart in
             let cell = CGRect(
               x: xs[column], y: ys[row], width: xs[column + 1] - xs[column],
-              height: ys[row + 1] - ys[row])
+              height: ys[row + 1] - ys[row]
+            ).insetBy(dx: areaGap / 2, dy: areaGap / 2)
 
-            Rectangle()
-              .fill(Color.vizAccent.opacity((row + column).isMultiple(of: 2) ? 0.18 : 0.3))
-              .overlay { Rectangle().strokeBorder(Color.vizAccent, lineWidth: 1) }
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+              .fill(Self.tones[(row + column) % Self.tones.count])
               .overlay {
-                Text(verbatim: ActivityNumberFormat.format(columnPart * rowPart))
-                  .typeStyle(.meta.weight(.semibold).monospacedDigit())
-                  .minimumScaleFactor(0.5)
-                  .lineLimit(1)
-                  .padding(2)
+                let area = ActivityNumberFormat.format(columnPart * rowPart)
+                if cell.height >= 20, cell.width >= CGFloat(area.count) * 9 + 8 {
+                  AreaNumber(text: area).padding(4)
+                }
               }
-              .frame(width: cell.width, height: cell.height)
+              .frame(width: max(cell.width, 1), height: max(cell.height, 1))
               .position(x: cell.midX, y: cell.midY)
           }
         }
 
         ForEach(Array(width.parts.enumerated()), id: \.offset) { index, part in
-          Text(verbatim: ActivityNumberFormat.format(part))
-            .typeStyle(.meta.monospacedDigit())
-            .foregroundStyle(.mutedForeground)
-            .position(x: (xs[index] + xs[index + 1]) / 2, y: frame.minY - 14)
+          AreaNumber(text: ActivityNumberFormat.format(part))
+            .position(x: (xs[index] + xs[index + 1]) / 2, y: frame.minY - 10 - pillLong / 2 + 4)
         }
 
         ForEach(Array(height.parts.enumerated()), id: \.offset) { index, part in
-          Text(verbatim: ActivityNumberFormat.format(part))
-            .typeStyle(.meta.monospacedDigit())
-            .foregroundStyle(.mutedForeground)
-            .position(x: frame.minX - 20, y: (ys[index] + ys[index + 1]) / 2)
+          AreaNumber(text: ActivityNumberFormat.format(part))
+            .fixedSize()
+            .frame(width: frame.minX - pillLong / 2, alignment: .leading)
+            .position(x: (frame.minX - pillLong / 2) / 2, y: (ys[index] + ys[index + 1]) / 2)
         }
 
         ForEach(width.cuts.indices, id: \.self) { index in
           SplitHandle(
             label: Text(
               "Split across the width", tableName: "ActivitiesCharts"),
-            value: ActivityNumberFormat.format(width.cuts[index]), isEnabled: isEnabled
+            value: width.parts.map { ActivityNumberFormat.format($0) }.joined(separator: " + "),
+            orientation: .vertical, isEnabled: isEnabled
           ) { steps in
             sides[0] = width.moving(index, to: width.cuts[index] + Double(steps) * width.step)
           } drag: { location in
@@ -235,7 +234,8 @@ private struct AreaGrid: View {
           SplitHandle(
             label: Text(
               "Split across the height", tableName: "ActivitiesCharts"),
-            value: ActivityNumberFormat.format(height.cuts[index]), isEnabled: isEnabled
+            value: height.parts.map { ActivityNumberFormat.format($0) }.joined(separator: " + "),
+            orientation: .horizontal, isEnabled: isEnabled
           ) { steps in
             sides[1] = height.moving(index, to: height.cuts[index] + Double(steps) * height.step)
           } drag: { location in
@@ -254,30 +254,40 @@ private struct AreaBar: View {
   @Binding var sides: [AreaModelSide]
   let isEnabled: Bool
 
+  private static let tones: [Color] = [.vizAccentSoft, .vizHighlightSoft, .vizSecondarySoft]
+  private static let thickness: CGFloat = 48
+
   var body: some View {
     GeometryReader { geometry in
       let bar = sides[0]
       let frame = CGRect(
-        x: 8, y: 32, width: geometry.size.width - 16, height: geometry.size.height - 40)
+        x: 8, y: 32, width: geometry.size.width - 16, height: Self.thickness)
       let xs = edges(bar).map { frame.minX + frame.width * $0 / bar.total }
+      let bracket = frame.minY - 12
 
       ZStack(alignment: .topLeading) {
-        Text(verbatim: ActivityNumberFormat.format(bar.total))
-          .typeStyle(.meta.weight(.medium).monospacedDigit())
-          .foregroundStyle(.mutedForeground)
-          .position(x: frame.midX, y: frame.minY - 16)
+        Path { path in
+          path.move(to: CGPoint(x: frame.minX, y: bracket + 6))
+          path.addLine(to: CGPoint(x: frame.minX, y: bracket))
+          path.addLine(to: CGPoint(x: frame.maxX, y: bracket))
+          path.addLine(to: CGPoint(x: frame.maxX, y: bracket + 6))
+        }
+        .stroke(Color.mutedForeground, lineWidth: 1.5)
+
+        AreaNumber(text: ActivityNumberFormat.format(bar.total))
+          .position(x: frame.midX, y: bracket - 14)
 
         ForEach(Array(bar.parts.enumerated()), id: \.offset) { index, part in
-          Rectangle()
-            .fill(Color.vizAccent.opacity(index.isMultiple(of: 2) ? 0.18 : 0.3))
-            .overlay { Rectangle().strokeBorder(Color.vizAccent, lineWidth: 1) }
+          let width = xs[index + 1] - xs[index]
+
+          RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(Self.tones[index % Self.tones.count])
             .overlay {
-              Text(verbatim: ActivityNumberFormat.format(part))
-                .typeStyle(.meta.weight(.semibold).monospacedDigit())
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
+              if width >= 28 {
+                AreaNumber(text: ActivityNumberFormat.format(part))
+              }
             }
-            .frame(width: xs[index + 1] - xs[index], height: frame.height)
+            .frame(width: max(width - areaGap, 1), height: frame.height)
             .position(x: (xs[index] + xs[index + 1]) / 2, y: frame.midY)
         }
 
@@ -285,18 +295,34 @@ private struct AreaBar: View {
           SplitHandle(
             label: Text(
               "Split across the width", tableName: "ActivitiesCharts"),
-            value: ActivityNumberFormat.format(bar.cuts[index]), isEnabled: isEnabled
+            value: bar.parts.map { ActivityNumberFormat.format($0) }.joined(separator: " + "),
+            orientation: .vertical, isEnabled: isEnabled
           ) { steps in
             sides[0] = bar.moving(index, to: bar.cuts[index] + Double(steps) * bar.step)
           } drag: { location in
             sides[0] = bar.moving(index, to: (location.x - frame.minX) / frame.width * bar.total)
           }
-          .position(x: xs[index + 1], y: frame.minY)
+          .position(x: xs[index + 1], y: frame.midY)
         }
       }
       .coordinateSpace(.named(ChartsPlot.space))
     }
-    .frame(height: 96)
+    .frame(height: 88)
+  }
+}
+
+private let areaGap: CGFloat = 2
+private let pillLong: CGFloat = 32
+
+private struct AreaNumber: View {
+  let text: String
+
+  var body: some View {
+    Text(verbatim: text)
+      .typeStyle(.body.weight(.semibold).monospacedDigit())
+      .foregroundStyle(Color(.foreground))
+      .minimumScaleFactor(0.5)
+      .lineLimit(1)
   }
 }
 
@@ -307,16 +333,40 @@ private func edges(_ side: AreaModelSide) -> [Double] {
 private struct SplitHandle: View {
   let label: Text
   let value: String
+  let orientation: Axis
   let isEnabled: Bool
   let move: (Int) -> Void
   let drag: (CGPoint) -> Void
 
   var body: some View {
-    ChartsHandle(isEnabled: isEnabled)
-      .chartsAdjustable(label: label, value: value, isEnabled: isEnabled, move: move)
-      .gesture(
-        DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-          .onChanged { drag($0.location) },
-        isEnabled: isEnabled)
+    let isUpright = orientation == .vertical
+    let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+
+    shape
+      .fill(Color(.background))
+      .overlay { shape.strokeBorder(Color.mutedForeground, lineWidth: 1) }
+      .overlay {
+        Canvas { context, size in
+          let (cx, cy) = (size.width / 2, size.height / 2)
+          var grip = Path()
+          for shift in [-2.0, 2.0] {
+            if isUpright {
+              grip.move(to: CGPoint(x: cx + shift, y: cy - 4))
+              grip.addLine(to: CGPoint(x: cx + shift, y: cy + 4))
+            } else {
+              grip.move(to: CGPoint(x: cx - 4, y: cy + shift))
+              grip.addLine(to: CGPoint(x: cx + 4, y: cy + shift))
+            }
+          }
+          context.stroke(
+            grip, with: .color(.mutedForeground),
+            style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+        }
+      }
+      .frame(width: isUpright ? 16 : pillLong, height: isUpright ? pillLong : 16)
+      .opacity(isEnabled ? 1 : 0)
+      .frame(width: 44, height: 44)
+      .contentShape(.rect)
+      .chartsAdjustable(label: label, value: value, isEnabled: isEnabled, drag: drag, move: move)
   }
 }

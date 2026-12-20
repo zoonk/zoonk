@@ -52,8 +52,11 @@ class VoiceRecording(
 class VoiceRecorder(
     private val context: Context,
     private val scope: CoroutineScope,
-    private val opener: CoroutineDispatcher = Dispatchers.IO,
+    microphone: CoroutineDispatcher = Dispatchers.IO,
 ) {
+    /** Opening and closing the microphone block, so they run off the main thread, one at a time: a take opens after the last one let go. */
+    private val microphone = microphone.limitedParallelism(1)
+
     sealed interface Status {
         data object Idle : Status
 
@@ -130,7 +133,7 @@ class VoiceRecorder(
             var startedAt = pressedAt
             try {
                 // Opening can't be interrupted halfway, so a cancel while it runs closes the microphone once it returns.
-                withContext(NonCancellable + opener) {
+                withContext(NonCancellable + microphone) {
                     recorder = open(file, attempt)
                     startedAt = SystemClock.elapsedRealtime()
                 }
@@ -140,10 +143,12 @@ class VoiceRecorder(
                     take = Take(opened, file, focus, onRecorded, startedAt - pressedAt, watch(opened))
                     status.value = Status.Recording(startedAt)
                 } else {
-                    opened?.release()
-                    file.delete()
-                    audio.abandonAudioFocusRequest(focus)
                     if (attempt == opening) status.value = if (isActive) Status.Unavailable else Status.Idle
+                    withContext(NonCancellable + microphone) {
+                        opened?.release()
+                        file.delete()
+                        audio.abandonAudioFocusRequest(focus)
+                    }
                 }
             }
         }
@@ -216,23 +221,22 @@ class VoiceRecorder(
         take.watch.cancel()
         val started = (status.value as? Status.Recording)?.startedAt ?: SystemClock.elapsedRealtime()
         val durationMs = (SystemClock.elapsedRealtime() - started).coerceAtMost(MAX_DURATION_MS)
-        // A take stopped before any audio was written throws.
-        val complete = runCatching { take.recorder.stop() }.isSuccess
-        take.recorder.release()
-        audio.abandonAudioFocusRequest(take.focus)
         status.value = Status.Idle
         recentLevels.value = emptyList()
         // A ViewModel closes its scope before onCleared throws the take away.
-        if (!complete || !deliver || !scope.isActive) {
-            take.file.delete()
-            return
-        }
-        scope.launch {
+        val keep = deliver && scope.isActive
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val bytes =
-                withContext(NonCancellable + Dispatchers.IO) {
-                    runCatching { take.file.readBytes() }.getOrNull().also { take.file.delete() }
+                withContext(NonCancellable + microphone) {
+                    // A take stopped before any audio was written throws.
+                    val complete = runCatching { take.recorder.stop() }.isSuccess
+                    take.recorder.release()
+                    audio.abandonAudioFocusRequest(take.focus)
+                    val bytes = if (complete && keep) runCatching { take.file.readBytes() }.getOrNull() else null
+                    take.file.delete()
+                    bytes
                 }
-            if (isActive && bytes != null && bytes.isNotEmpty()) {
+            if (bytes != null && bytes.isNotEmpty()) {
                 take.onRecorded(VoiceRecording(bytes, durationMs, take.micStartupMs.coerceAtMost(MAX_MIC_STARTUP_MS)))
             }
         }

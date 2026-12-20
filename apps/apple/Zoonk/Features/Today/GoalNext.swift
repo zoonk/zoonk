@@ -4,10 +4,13 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   case study(StudyNext)
   /// The goal has lessons left and the next ones aren't outlined; `writing` while a run does it.
   case preparing(
-    writing: Bool, exam: StudyNext.Exam? = nil, stage: PathStage? = nil, datedMock: GoalStop? = nil)
+    writing: Bool, exam: StudyNext.Exam? = nil, stage: PathStage? = nil, datedMock: GoalStop? = nil,
+    mistakes: GoalStop? = nil)
   case finished(FinishedNext, exam: StudyNext.Exam? = nil)
 
-  private enum CodingKeys: String, CodingKey { case datedMock, exam, stage, status, writing }
+  private enum CodingKeys: String, CodingKey {
+    case datedMock, exam, mistakes, stage, status, writing
+  }
 
   init(from decoder: any Decoder) throws {
     let fields = try decoder.container(keyedBy: CodingKeys.self)
@@ -19,7 +22,8 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
       self = .preparing(
         writing: try fields.decode(Bool.self, forKey: .writing), exam: exam,
         stage: try fields.decodeIfPresent(PathStage.self, forKey: .stage),
-        datedMock: try fields.decodeIfPresent(GoalStop.self, forKey: .datedMock))
+        datedMock: try fields.decodeIfPresent(GoalStop.self, forKey: .datedMock),
+        mistakes: try fields.decodeIfPresent(GoalStop.self, forKey: .mistakes))
     case "finished": self = .finished(try FinishedNext(from: decoder), exam: exam)
     default: throw UnsupportedAPIEnum()
     }
@@ -29,7 +33,7 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   var exam: StudyNext.Exam? {
     switch self {
     case .study(let next): next.exam
-    case .preparing(_, let exam, _, _), .finished(_, let exam): exam
+    case .preparing(_, let exam, _, _, _), .finished(_, let exam): exam
     }
   }
 
@@ -37,7 +41,7 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   var stage: PathStage? {
     switch self {
     case .study(let next): next.stage
-    case .preparing(_, _, let stage, _): stage
+    case .preparing(_, _, let stage, _, _): stage
     case .finished: nil
     }
   }
@@ -46,28 +50,38 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
   var datedMock: GoalStop? {
     switch self {
     case .study(let next): next.datedMock
-    case .preparing(_, _, _, let mock): mock
+    case .preparing(_, _, _, let mock, _): mock
     case .finished(let next, _): next.datedMock
+    }
+  }
+
+  /// The stage's mistakes, over the block or the wait for its lessons.
+  var mistakes: GoalStop? {
+    switch self {
+    case .study(let next): next.mistakes
+    case .preparing(_, _, _, _, let mistakes): mistakes
+    case .finished: nil
     }
   }
 
   /// A run is outlining the next lessons now.
   var isWriting: Bool {
-    if case .preparing(true, _, _, _) = self { true } else { false }
+    if case .preparing(true, _, _, _, _) = self { true } else { false }
   }
 
   init(_ next: Components.Schemas.GoalNext) throws {
     self = try StudyJSON.recode(next)
   }
 
-  /// The block, or a dated mock on its own while the goal has no block to study.
+  /// The block, or a dated mock and the stage's mistakes on their own while the goal has no block
+  /// to study.
   var shown: StudyNext? {
     switch self {
     case .study(let next): next
-    case .preparing(_, let exam, let stage, let mock):
-      mock.map { StudyNext(only: $0, exam: exam, stage: stage) }
+    case .preparing(_, let exam, let stage, let mock, let mistakes):
+      StudyNext(only: mock, mistakes: mistakes, exam: exam, stage: stage)
     case .finished(let next, let exam):
-      next.datedMock.map { StudyNext(only: $0, exam: exam) }
+      StudyNext(only: next.datedMock, exam: exam)
     }
   }
 
@@ -76,7 +90,7 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
     shown.flatMap { $0.next == nil ? nil : $0 }
   }
 
-  /// The stop that comes next: without a block to study, only a dated mock can.
+  /// The stop that comes next: without a block to study, a dated mock, then the stage's mistakes.
   var upNext: GoalStop? { shown?.next }
 
   /// Every stop the learner can take now: a finished goal keeps a lesson to redo and fights to win.
@@ -84,7 +98,7 @@ enum GoalNext: OmittableAPIContent, Hashable, Sendable {
     switch self {
     case .study(let next): next.stops
     case .finished(let next, _): [next.datedMock].compactMap(\.self) + next.stops
-    case .preparing(_, _, _, let mock): [mock].compactMap(\.self)
+    case .preparing(_, _, _, let mock, let mistakes): [mock, mistakes].compactMap(\.self)
     }
   }
 }
@@ -130,6 +144,9 @@ struct StudyNext: Decodable, Hashable, Sendable {
   let block: StudyBlock
   /// A mock the learner asked for on a day they named: over the block and never part of it.
   let datedMock: GoalStop?
+  /// The goal's mistakes from earlier days, offered as the stage starts: over the block and never
+  /// part of it.
+  var mistakes: GoalStop?
   /// In its last 30 days; nil outside them.
   let exam: Exam?
   let following: Following?
@@ -141,14 +158,20 @@ struct StudyNext: Decodable, Hashable, Sendable {
   /// explanation.
   var stage: PathStage?
 
-  /// A dated mock, the block's stops with the day's review where it comes, then the lesson that
-  /// came back, as Today's list and Up next show them.
+  /// A dated mock, the stage's mistakes, the block's stops with the day's review where it comes,
+  /// then the lesson that came back, as Today's list and Up next show them.
   var stops: [GoalStop] {
-    [datedMock].compactMap(\.self) + blockStops + [returning].compactMap(\.self)
+    ownStops + blockStops + [returning].compactMap(\.self)
   }
+
+  /// What the goal offers outside the block: a mock the learner dated, then the stage's mistakes.
+  var ownStops: [GoalStop] { [datedMock, mistakes].compactMap(\.self) }
 
   /// Whether the stop is the mock the learner dated, which isn't part of the block.
   func isDated(_ stop: GoalStop) -> Bool { datedMock?.key == stop.key }
+
+  /// Whether the stop is outside the block: a dated mock or the stage's mistakes.
+  func isOwn(_ stop: GoalStop) -> Bool { ownStops.contains { $0.key == stop.key } }
 
   /// The block's stops with the day's review where it comes, as Today lists them under the block.
   var blockStops: [GoalStop] {
@@ -175,11 +198,16 @@ struct StudyNext: Decodable, Hashable, Sendable {
 }
 
 extension StudyNext {
-  /// A dated mock alone, while the goal's next lessons are on their way or its plan is finished.
-  fileprivate init(only mock: GoalStop, exam: Exam?, stage: PathStage? = nil) {
+  /// A dated mock and the stage's mistakes alone, while the goal's next lessons are on their way or
+  /// its plan is finished; nil when neither is offered.
+  fileprivate init?(
+    only mock: GoalStop?, mistakes: GoalStop? = nil, exam: Exam?, stage: PathStage? = nil
+  ) {
+    guard let first = mock ?? mistakes else { return nil }
     self.init(
-      block: StudyBlock(kind: .longTask, stops: [], title: nil), datedMock: mock, exam: exam,
-      following: nil, nextKey: mock.key, returning: nil, review: nil, stage: stage)
+      block: StudyBlock(kind: .longTask, stops: [], title: nil), datedMock: mock,
+      mistakes: mistakes, exam: exam, following: nil, nextKey: first.key, returning: nil,
+      review: nil, stage: stage)
   }
 }
 
@@ -232,7 +260,7 @@ struct HeldStart: Decodable, Hashable, Sendable {
 
 struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   enum Kind: String, OmittableAPIContent, Sendable {
-    case lesson, practice, trickster, call, mock, essay, test, review
+    case lesson, practice, trickster, call, mock, essay, test, review, mistakes
   }
 
   enum Status: String, OmittableAPIContent, Sendable {

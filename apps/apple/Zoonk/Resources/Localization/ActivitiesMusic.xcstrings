@@ -3762,64 +3762,6 @@
         }
       }
     },
-    "Play the sound, then pick." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spiel den Ton ab und wähl dann aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproduce el sonido y luego elige."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Écoute le son, puis choisis."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ascolta il suono, poi scegli."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "音を再生してから選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "소리를 재생한 뒤 골라 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Odtwórz dźwięk, a potem wybierz."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouça o som e depois escolha."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sesi çal, sonra seç."
-          }
-        }
-      }
-    },
     "Rhythm hits" : {
       "localizations" : {
         "de" : {
@@ -5239,6 +5181,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notaların"
+          }
+        }
+      }
+    },
+    "A half step is the distance to the next key, counting black keys." : {
+      "comment" : "Under the piano when one note moves a half step",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Halbtonschritt ist der Abstand zur nächsten Taste, ob schwarz oder weiß."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un semitono es la distancia a la siguiente tecla, incluidas las negras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un demi-ton sépare deux touches voisines, touches noires comprises."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un semitono è la distanza tra un tasto e il successivo, contando anche i tasti neri."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半音とは、黒鍵も含めて隣り合う鍵盤の音の間隔です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반음은 검은 건반을 포함해 바로 옆 건반까지의 간격이에요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Półton to odległość do następnego klawisza, licząc też czarne."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um semitom é a distância até a próxima tecla, incluindo as teclas pretas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarım ses, siyah tuşlar da sayıldığında bir sonraki tuşa olan uzaklıktır."
           }
         }
       }

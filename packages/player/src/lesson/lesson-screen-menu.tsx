@@ -1,5 +1,6 @@
 "use client";
 
+import { usePlacedQuestionOption } from "@zoonk/learn/_components/question-option";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
 import { TaskHeaderMenu, useTaskAsideShown } from "@zoonk/learn/_components/task-header";
 import {
@@ -151,6 +152,7 @@ export function LessonScreenMenu() {
   const { lesson, slots } = useLessonPlayerConfig();
   const { actions, screen, state } = useLessonPlayer();
   const canSkipWriting = useCanSkipWriting();
+  const option = usePlacedQuestionOption();
   const skip = useStudyBlockSkip();
   const isDone = state.phase === "completed";
   const mapSheet = useMapSheet(isDone);
@@ -175,6 +177,7 @@ export function LessonScreenMenu() {
         <DropdownMenuSeparator />
         <SoundsItem />
         <LatinLettersItem />
+        {option}
 
         {canSkipWriting && (
           <DropdownMenuItem

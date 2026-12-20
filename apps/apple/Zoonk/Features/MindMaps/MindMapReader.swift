@@ -117,23 +117,18 @@ struct MindMapReader: View {
           store.remember(MindMapPosition(card), goalId: goalId, tab: tab)
         }
       }
-      .onKeyPress(.rightArrow) {
-        guard index < cards.count - 1 else {
-          return .ignored
-        }
-
+      .shortcut(.next, isEnabled: index < cards.count - 1) {
         move(to: cards[index + 1])
-        return .handled
       }
       .bottomBar {
         actionBar(cards, index: index)
       }
       .taskTitle(Text(title))
       .announcesStatus(title)
+      .savesMindMapOnKey(save?.target, goalId: goalId, server: save?.server ?? false)
       .taskAction(isShown: save != nil) {
         if let save {
           MindMapSaveButton(target: save.target, goalId: goalId, server: save.server)
-            .keyboardShortcut("s", modifiers: [])
         }
       }
       .taskOptions(
@@ -508,9 +503,9 @@ private struct MindMapZoom: View {
           }
           .keyboardShortcut(.cancelAction)
         }
+        .savesMindMapOnKey(map.target, goalId: goalId, server: saved)
         .taskAction {
           MindMapSaveButton(target: map.target, goalId: goalId, server: saved)
-            .keyboardShortcut("s", modifiers: [])
         }
         .mindMapSaveVisit()
     }

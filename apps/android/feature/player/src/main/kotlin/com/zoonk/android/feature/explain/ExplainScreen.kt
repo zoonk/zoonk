@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,6 +67,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.QUICK_EXPLANATION_MINUTES
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.ShimmerText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.taskBarColumn
@@ -455,7 +457,11 @@ internal fun ExplainEnding(
             ExplainHeading(stringResource(R.string.explain_now_you_know), subtitle = explanation.title, eyebrow = {})
 
             if (saving) {
-                Text(stringResource(R.string.player_saving_progress), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                ShimmerText(
+                    stringResource(R.string.player_saving_progress),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = LocalTextStyle.current,
+                )
             } else {
                 LessonReadouts(state)
             }

@@ -338,11 +338,6 @@ msgid "{note} minor seventh"
 msgstr "{note} 마이너 세븐스"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "mdWfPC"
-msgid "Move a line to split"
-msgstr "선을 움직여 나누기"
-
-#: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
 msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
 msgstr "{count, plural, other {#개}}로 나뉘어 있어요: {parts}."
@@ -402,11 +397,6 @@ msgstr "다음: 인용문이 주장을 어떻게 뒷받침하는지 설명하기
 msgctxt "Aw3qRf"
 msgid "Reasoning"
 msgstr "논리적 설명"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "T_sgLI"
-msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "논증이 완성됐어요. 확인하거나, 바꾸고 싶은 부분을 빼 보세요."
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "Ezea5B"
@@ -650,12 +640,6 @@ msgctxt "Y4KaZD"
 msgid "{right} of {total} in the right group"
 msgstr "올바르게 분류한 항목 {right}/{total}개"
 
-#. Shown once every card has a group. Choosing a card opens a menu that moves it to another group.
-#: src/activities/categorize/categorize-sorted.tsx
-msgctxt "-oG-_W"
-msgid "All sorted. Choose a card to move it."
-msgstr "모두 분류했어요. 옮길 카드를 선택하세요."
-
 #. Progress while sorting: how many of the cards already have a group.
 #: src/activities/categorize/categorize-sorting.tsx
 msgctxt "6BdpHo"
@@ -716,11 +700,6 @@ msgid "Pick a cause, then pick what it led to."
 msgstr "원인을 고른 다음 그 결과를 고르세요."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "m4T6j3"
-msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr "연결 고리 {count}/{total, plural, other {#개}}"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
 msgid "Causes and effects"
 msgstr "원인과 결과"
@@ -730,12 +709,6 @@ msgctxt "WHQHly"
 msgid "Causes and effects in time order: {nodes}."
 msgstr "시간순으로 나열한 원인과 결과: {nodes}."
 
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "그 결과"
-
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
@@ -744,7 +717,6 @@ msgid "Not a link in this story"
 msgstr "이 이야기에는 없는 연결 고리"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "hqD1Uy"
 msgid "Missed link"
 msgstr "놓친 연결 고리"
@@ -764,6 +736,11 @@ msgstr "내 연결 고리"
 msgctxt "RWwSzE"
 msgid "Remove the link from {cause} to {effect}"
 msgstr "{cause}에서 {effect}(으)로 이어지는 연결 고리 삭제하기"
+
+#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
+msgctxt "ytruWX"
+msgid "led to"
+msgstr "그 결과"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -949,21 +926,6 @@ msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
 msgstr "출력 {line}번째 줄은 `{actual}`이지만 `{expected}`가 있어야 해요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "JBfTsD"
-msgid "We’ll stop for you to predict a value."
-msgstr "값을 예상해 볼 수 있도록 잠시 멈출게요."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "Av2xxz"
-msgid "That’s the whole run."
-msgstr "실행이 모두 끝났어요."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "QUqKDT"
-msgid "That’s the whole run. Check your predictions when you’re ready."
-msgstr "실행이 모두 끝났어요. 준비가 되면 예상이 맞는지 확인하세요."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "ZyQ9Lj"
 msgid "Line {line} ran."
 msgstr "{line}번째 줄을 실행했어요."
@@ -987,16 +949,6 @@ msgstr "첫 줄 실행 전"
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
 msgstr "{current}단계, 전체 {total}단계"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "yNCbcT"
-msgid "Predict first. Then step forward to see what happens."
-msgstr "먼저 예상해 보세요. 그다음 한 단계 진행해 결과를 확인해 보세요."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "5vWdFH"
-msgid "Step forward to see if you’re right."
-msgstr "다음 단계로 넘어가 예상이 맞는지 확인해 보세요."
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -1079,30 +1031,25 @@ msgid "Square {number}, {row} and {column}:"
 msgstr "{number}번 칸, {row} 및 {column}:"
 
 #. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "gws3gs"
 msgid "Squares showing {what}: {count} of {total}"
 msgstr "결과가 {what}인 칸: {count}/{total}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
 msgstr "{count}/{total, plural, =0 {#칸} other {#칸}} 정답"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
 msgstr "{count}/{total, plural, =0 {#칸} other {#칸}} 채움"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}: {dominantCount}/{total}칸 · {recessive}: {recessiveCount}/{total}칸"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "FkQX7P"
-msgid "Every square is filled. Choose one to change it."
-msgstr "모든 칸이 채워졌어요. 바꿀 칸을 선택하세요."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -1289,7 +1236,6 @@ msgid "At {x}, {y}. {summary}"
 msgstr "좌표: {x}, {y}. {summary}"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
-#: src/activities/number-line/number-line-activity.tsx
 msgctxt "RB6TJL"
 msgid "Drag it, or use the arrow keys to move it one grid step."
 msgstr "드래그하거나 방향키로 한 칸씩 움직이세요."
@@ -1338,6 +1284,12 @@ msgstr "짧은 두 변에 그린 정사각형의 넓이: {parts}."
 msgctxt "R7SakI"
 msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 msgstr "짧은 두 변에 그린 정사각형: {parts}. 가장 긴 변에 그린 정사각형: {total}."
+
+#: src/activities/keyboard-fretboard/by-ear-choice.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "소리 재생하기"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
@@ -1426,19 +1378,9 @@ msgid "On the keys: {notes}"
 msgstr "누른 건반의 음: {notes}"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "소리 재생하기"
-
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "X9t3Pl"
 msgid "Hear your notes"
 msgstr "선택한 음 듣기"
-
-#: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
-msgctxt "9uJ5mO"
-msgid "Play the sound, then pick."
-msgstr "소리를 재생한 뒤 골라 보세요."
 
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"
@@ -1552,26 +1494,6 @@ msgstr "{line}은(는) 위로 이동했어요."
 msgctxt "Vw4Ib6"
 msgid "{line} moved down."
 msgstr "{line}은(는) 아래로 이동했어요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "K-pwvx"
-msgid "Drag a line left or right by its handle."
-msgstr "손잡이를 잡고 선을 좌우로 옮기세요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "5xSynH"
-msgid "Drag a line left or right by its handle, or use the arrow keys."
-msgstr "손잡이를 잡고 선을 좌우로 옮기거나 방향키를 사용하세요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "TvX9Up"
-msgid "Drag a line up or down by its handle."
-msgstr "손잡이를 잡고 선을 위아래로 옮기세요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Ku-lfL"
-msgid "Drag a line up or down by its handle, or use the arrow keys."
-msgstr "손잡이를 잡고 선을 위아래로 옮기거나 방향키를 사용하세요."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -1829,6 +1751,11 @@ msgid "Two columns of cards. Pick a card on the left and one on the right to mat
 msgstr "카드가 두 열로 나뉘어 있어요. 왼쪽과 오른쪽에서 카드를 하나씩 골라 짝을 맞추세요. {matched, plural, other {맞춘 짝은 #쌍이고, 전체는 {total}쌍이에요.}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom}을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
+
+#: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
 msgstr "{atom}을(를) 추가해 {other}에 결합했어요."
@@ -1853,11 +1780,6 @@ msgstr "{atom}을(를) 제거했어요."
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "되돌렸어요."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "aLEh4n"
-msgid "{atom} selected."
-msgstr "{atom}을(를) 선택했어요."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
@@ -1927,11 +1849,6 @@ msgid "Remove"
 msgstr "빼기"
 
 #: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "0ktP9z"
-msgid "Pick an element to start your molecule."
-msgstr "분자를 만들려면 원소를 선택하세요."
-
-#: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "zL2gBh"
 msgid "{atom} has more bonds than it can make."
 msgstr "{atom}의 결합 수가 최대치를 넘었어요."
@@ -1945,16 +1862,6 @@ msgstr "{count, plural, other {원자 #개에 결합할 자리가 남아 있어�
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
 msgstr "모든 원자의 결합 자리가 채워졌어요."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "esd72m"
-msgid "Pick an atom."
-msgstr "원자를 하나 선택해 보세요."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom}을(를) 선택했어요. 결합할 다른 원자를 고르거나, 원소를 골라 이 원자와 결합된 새 원자를 추가하세요."
 
 #. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts
@@ -3000,16 +2907,6 @@ msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "단어를 골라 답을 만드세요"
 
-#: src/components/cant-listen-switch.tsx
-msgctxt "xAzh1Y"
-msgid "I can listen now"
-msgstr "이제 들을 수 있어요"
-
-#: src/components/cant-listen-switch.tsx
-msgctxt "VNboNe"
-msgid "I can’t listen now"
-msgstr "지금은 들을 수 없어요"
-
 #. Keyboard hint under an answer box, right after a picture of the Enter key: pressing Enter checks the answer. Lowercase, one word if possible.
 #: src/components/enter-hint.tsx
 msgctxt "3W8LgY"
@@ -3134,6 +3031,16 @@ msgstr "지금까지의 대화"
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "이 뜻에 맞는 건 무엇인가요?"
+
+#: src/components/use-listening-option.tsx
+msgctxt "xAzh1Y"
+msgid "I can listen now"
+msgstr "이제 들을 수 있어요"
+
+#: src/components/use-listening-option.tsx
+msgctxt "VNboNe"
+msgid "I can’t listen now"
+msgstr "지금은 들을 수 없어요"
 
 #: src/components/vocabulary-step.tsx
 msgctxt "lqtP-R"

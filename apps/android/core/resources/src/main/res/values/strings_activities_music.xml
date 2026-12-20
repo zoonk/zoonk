@@ -23,7 +23,6 @@
     <string name="activities_music_no_notes">No notes yet</string>
     <string name="activities_music_on_the_keys">On the keys: %1$s</string>
     <string name="activities_music_play_sound">Play the sound</string>
-    <string name="activities_music_play_then_pick">Play the sound, then pick.</string>
     <string name="activities_music_legend_open">Play without pressing a fret</string>
     <string name="activities_music_legend_muted">Don’t play this string</string>
     <string name="activities_music_your_notes">Your notes</string>
@@ -32,6 +31,7 @@
     <string name="activities_music_sound_notes">The sound plays: %1$s</string>
     <string name="activities_music_sound_unavailable">The sound couldn’t load. You can still see every note.</string>
 
+    <string name="activities_music_half_step">A half step is the distance to the next key, counting black keys.</string>
     <string name="activities_music_piano_keys">Piano keys</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">A piano keyboard from %1$s to %2$s. Pressed: %3$s.</string>

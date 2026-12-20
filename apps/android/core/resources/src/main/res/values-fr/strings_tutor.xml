@@ -99,7 +99,6 @@
   "tutor_offer_memory": "155213c0a47f41d8bdf42c5ccc4226b3db62362bf7f8877089d6b6c03f46135f",
   "tutor_offer_memory_description": "3c0c0a9c7ebc39a18a4d4ddd3fb9b786c9b43f4e3f5c0b59c7a14948f2cc726f",
   "tutor_offer_mistakes": "442bb23d36523b5fa8fd40f5cca2af2e593d21f75c6752011dca6498ef4ddd62",
-  "tutor_offer_mistakes_open": "3d9f4ab9a9f6c82409af969f1cddc1b4b7f8a4a8b16d557318cfe8d8350beab8",
   "tutor_offer_mock": "76cfdda71965fcc0f599d7ae23aa66fcf9427ee5ca04c5aa2ba4eb84d0359917",
   "tutor_offer_mock_by_subject": "cd29cf01085ad5b2d60122f1d77df84edb8ac8837c4f2b8059ef1fbbb9bba6e6",
   "tutor_offer_mock_description": "72b965f3431d323128a7234d35e03789707fafa9cd04516c97c0e7371708bbb2",
@@ -295,11 +294,6 @@
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Entraînement dans les dernières semaines avant l’examen, avec une évaluation de chaque version.</string>
     <string name="tutor_offer_mistakes">Carnet d’erreurs</string>
-    <plurals name="tutor_offer_mistakes_open">
-        <item quantity="one">%d erreur à corriger, avec des exercices pour la retravailler.</item>
-        <item quantity="many">%d erreurs à corriger, avec des exercices pour les retravailler.</item>
-        <item quantity="other">%d erreurs à corriger, avec des exercices pour les retravailler.</item>
-    </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">Redis %d mot</item>
         <item quantity="many">Redis %d mots</item>

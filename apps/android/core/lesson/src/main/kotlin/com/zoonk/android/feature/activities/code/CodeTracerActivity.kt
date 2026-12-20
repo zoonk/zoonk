@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -58,7 +59,6 @@ import com.zoonk.android.ui.code.CodeLineTone
 import com.zoonk.android.ui.code.CodeListing
 import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.OutlinedIconButton
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.GeistMono
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -94,8 +94,7 @@ private fun TutorActivityCodeTracerFields.tracedText(pause: Pause): String =
         .orEmpty()
 
 private data class PauseResult(
-    val step: Int,
-    val question: String,
+    val pause: IndexedValue<Pause>,
     val guess: String,
     val traced: String,
     val isRight: Boolean,
@@ -143,7 +142,10 @@ private fun CodeTracerActivity(props: ActivityProps) {
         onAnswerChange(tracerAnswer(fields.pauses, predictions))
     }
 
-    val revealed = predictionResults(fields, predictions, expectedPairs).filter { furthest >= it.step }
+    val logged =
+        predictionResults(fields, predictions, expectedPairs).filter {
+            if (props.isChecked) it.pause.index != asking?.index else isRevealed(it.pause.value)
+        }
     val inputStates = inputLineStates(input.size, readByStep, step)
     val position =
         if (step < 0) {
@@ -182,7 +184,6 @@ private fun CodeTracerActivity(props: ActivityProps) {
                 asking,
                 picked,
                 isLocked = props.isLocked || props.isChecked,
-                isChecked = props.isChecked,
                 result = { optionId ->
                     when {
                         !props.isChecked -> null
@@ -192,25 +193,8 @@ private fun CodeTracerActivity(props: ActivityProps) {
                     }
                 },
             ) { predict(asking.index, it) }
-        } else {
-            // Main's `RunHint`: before the end, only a reminder that predictions are still ahead.
-            val hint =
-                when {
-                    step >= lastStep && props.isExploring -> R.string.activities_code_whole_run_explored
-                    step >= lastStep -> R.string.activities_code_whole_run
-                    !asksNothing && tracerAnswer(fields.pauses, predictions) == null -> R.string.activities_code_predict_ahead
-                    else -> null
-                }
-            hint?.let {
-                Text(
-                    stringResource(it),
-                    Modifier.then(if (props.isChecked) Modifier.reservesRoom() else Modifier),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
         }
-        PredictionLog(revealed)
+        PredictionLog(logged)
     }
 }
 
@@ -304,8 +288,8 @@ private fun TracerPanel(
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
             )
-            StepButton(stringResource(R.string.activities_code_step_back), R.drawable.ic_skip_previous, canGoBack, onBack)
-            StepButton(stringResource(R.string.activities_code_step_forward), R.drawable.ic_skip_next, canGoForward, onForward)
+            StepButton(stringResource(R.string.activities_code_step_back), back = true, canGoBack, onBack)
+            StepButton(stringResource(R.string.activities_code_step_forward), back = false, canGoForward, onForward)
         }
         val current = stringResource(R.string.activities_code_current_line)
         CodeListing(
@@ -416,12 +400,12 @@ private fun Modifier.bleed(amount: Dp): Modifier =
 @Composable
 private fun StepButton(
     label: String,
-    icon: Int,
+    back: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
     OutlinedIconButton(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = label }, enabled = enabled) {
-        Icon(painterResource(icon), contentDescription = null)
+        Icon(painterResource(R.drawable.ic_step), contentDescription = null, modifier = Modifier.scale(if (back) -1f else 1f, 1f))
     }
 }
 
@@ -430,7 +414,6 @@ private fun Prediction(
     pause: IndexedValue<Pause>,
     pickedId: String?,
     isLocked: Boolean,
-    isChecked: Boolean,
     result: (String) -> AnswerResult?,
     onPick: (String) -> Unit,
 ) {
@@ -447,12 +430,6 @@ private fun Prediction(
                 Text(option.text, fontFamily = GeistMono)
             }
         }
-        Text(
-            stringResource(if (pickedId == null) R.string.activities_code_predict_first else R.string.activities_code_step_to_see),
-            Modifier.then(if (isChecked) Modifier.reservesRoom() else Modifier),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
-        )
     }
 }
 
@@ -487,8 +464,7 @@ private fun predictionResults(
         val guess = predictions[indexed.index.toString()] ?: return@mapNotNull null
         val pause = indexed.value
         PauseResult(
-            step = pause.step.toInt(),
-            question = pause.question,
+            pause = indexed,
             guess =
                 pause.options
                     .firstOrNull { it.id == guess }
@@ -524,7 +500,7 @@ private fun PredictionLog(results: List<PauseResult>) {
                     )
                 }
                 Column(Modifier.weight(1f)) {
-                    RichText(result.question, style = style.copy(color = colors.onSurfaceVariant))
+                    RichText(result.pause.value.question, style = style.copy(color = colors.onSurfaceVariant))
                     Text(
                         if (result.isRight) {
                             stringResource(R.string.activities_code_you_said_right, result.guess)

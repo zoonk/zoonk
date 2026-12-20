@@ -110,6 +110,7 @@ struct FormulaModelCanvas: View {
               Text(verbatim: event.label).typeStyle(.body.weight(.medium))
             }
             .toggleStyle(.switch)
+            .tint(Color(.primary))
             .frame(minHeight: 44)
             .disabled(isChecked || context.preview)
           }

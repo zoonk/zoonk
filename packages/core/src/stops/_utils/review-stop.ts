@@ -3,7 +3,7 @@ import { toIsoDate } from "../../plans/path/plan-date";
 import { isReviewOff } from "../../plans/path/study-choices";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type GoalNext, type GoalStop, getReviewKey } from "../goal-next-contract";
-import { buildDailyReview, findDailyReview } from "./daily-review";
+import { buildDailyReview } from "./daily-review";
 import { type NextContext } from "./goal-agenda";
 import { toReviewFields } from "./stop-view";
 
@@ -88,17 +88,11 @@ export async function loadReviewStop({
   readReviewClaims,
   readReviewPlan,
   readBlueprint,
-  sized = true,
   stops,
 }: Omit<NextContext, "now"> & {
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
   longTask: boolean;
   nextIndex: number;
-  /**
-   * False when only whether there's a Review matters while it waits for the day's lesson: its
-   * questions are then left unchosen when a mistake already makes one (`sizeReviewStop`).
-   */
-  sized?: boolean;
   stops: readonly GoalStop[];
 }): Promise<ReviewStop | null> {
   const { lessonDone, record, studied } = await loadReviewDay({ client, facts, goal });
@@ -141,40 +135,12 @@ export async function loadReviewStop({
   }
 
   const status = waitsForLesson ? "later" : "todo";
-  const day = toReviewDay({ facts, goal, readBlueprint, readReviewClaims, readReviewPlan });
 
-  if (!sized && status === "later") {
-    const presence = await findDailyReview(day);
-
-    return presence
-      ? toReviewStop({
-          afterKey,
-          block: null,
-          key,
-          questions: presence === true ? null : presence.questions,
-          status,
-        })
-      : null;
-  }
-
-  const review = await buildDailyReview(day);
+  const review = await buildDailyReview(
+    toReviewDay({ facts, goal, readBlueprint, readReviewClaims, readReviewPlan }),
+  );
 
   return (
     review && toReviewStop({ afterKey, block: null, key, questions: review.questions, status })
   );
-}
-
-/** Chooses the questions of a Review `loadReviewStop` left unsized, for a screen that shows them. */
-export async function sizeReviewStop(
-  input: ReviewInput & { stop: ReviewStop | null },
-): Promise<ReviewStop | null> {
-  const { stop } = input;
-
-  if (stop?.questions !== null) {
-    return stop;
-  }
-
-  const review = await buildDailyReview(toReviewDay(input));
-
-  return review && { ...stop, questions: review.questions };
 }

@@ -8,6 +8,7 @@ import {
   findCurrentBlock,
 } from "./current-block";
 import { type TurnState, readDatedMockKey } from "./dated-mocks";
+import { readMistakesKeyStage } from "./mistakes-key";
 import { type ActiveBlock, type PathFacts } from "./path-facts";
 import { type ReturningLesson, findReturningBlock, readReturningKey } from "./returning-lesson";
 
@@ -20,6 +21,8 @@ export type PathStop = BlockPlace & {
 
 export type StopTarget =
   | { kind: "review" }
+  /** A stage's mistakes: the run under way for it, or the offer at its start, checked under the lock. */
+  | { kind: "mistakes"; stage: number }
   /** A mock the learner dated, from its day until it's taken or skipped. */
   | { kind: "turn"; turn: TurnState }
   | (PathStop & { kind: "path" })
@@ -121,6 +124,12 @@ export function findStopTarget({
 
   if (reviewDate) {
     return reviewDate === toIsoDate(facts.today) ? { kind: "review" } : { kind: "changed" };
+  }
+
+  const mistakesStage = readMistakesKeyStage(stopKey);
+
+  if (mistakesStage !== null) {
+    return { kind: "mistakes", stage: mistakesStage };
   }
 
   const turnId = readDatedMockKey(stopKey);

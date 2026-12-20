@@ -338,11 +338,6 @@ msgid "{note} minor seventh"
 msgstr "{note} molowy z septymą małą"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "mdWfPC"
-msgid "Move a line to split"
-msgstr "Przesuń linię, aby podzielić"
-
-#: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
 msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
 msgstr "Podzielono na {count, plural, one {# część} other {# części}}: {parts}."
@@ -402,11 +397,6 @@ msgstr "Dalej: wyjaśnij, jak cytat potwierdza tezę"
 msgctxt "Aw3qRf"
 msgid "Reasoning"
 msgstr "Uzasadnienie"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "T_sgLI"
-msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "Twój argument jest gotowy. Sprawdź go lub usuń jedną z części, żeby ją zmienić."
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "Ezea5B"
@@ -650,12 +640,6 @@ msgctxt "Y4KaZD"
 msgid "{right} of {total} in the right group"
 msgstr "{right} z {total} we właściwej grupie"
 
-#. Shown once every card has a group. Choosing a card opens a menu that moves it to another group.
-#: src/activities/categorize/categorize-sorted.tsx
-msgctxt "-oG-_W"
-msgid "All sorted. Choose a card to move it."
-msgstr "Wszystko posortowane. Wybierz kartę, aby ją przenieść."
-
 #. Progress while sorting: how many of the cards already have a group.
 #: src/activities/categorize/categorize-sorting.tsx
 msgctxt "6BdpHo"
@@ -716,11 +700,6 @@ msgid "Pick a cause, then pick what it led to."
 msgstr "Wybierz przyczynę, a potem jej skutek."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "m4T6j3"
-msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr "{count} z {total, plural, one {# związku} other {# związków}}"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
 msgid "Causes and effects"
 msgstr "Przyczyny i skutki"
@@ -730,12 +709,6 @@ msgctxt "WHQHly"
 msgid "Causes and effects in time order: {nodes}."
 msgstr "Przyczyny i skutki w kolejności chronologicznej: {nodes}."
 
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "skutek:"
-
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
@@ -744,7 +717,6 @@ msgid "Not a link in this story"
 msgstr "W tej historii nie ma takiego związku"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "hqD1Uy"
 msgid "Missed link"
 msgstr "Brakujący związek"
@@ -764,6 +736,11 @@ msgstr "Twoje związki przyczynowo-skutkowe"
 msgctxt "RWwSzE"
 msgid "Remove the link from {cause} to {effect}"
 msgstr "Usuń związek między przyczyną „{cause}” a skutkiem „{effect}”"
+
+#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
+msgctxt "ytruWX"
+msgid "led to"
+msgstr "skutek:"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -949,21 +926,6 @@ msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
 msgstr "Wiersz {line} zawiera `{actual}`, ale powinno być `{expected}`."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "JBfTsD"
-msgid "We’ll stop for you to predict a value."
-msgstr "Zatrzymamy się, by dać ci czas na przewidzenie wartości."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "Av2xxz"
-msgid "That’s the whole run."
-msgstr "To już koniec działania programu."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "QUqKDT"
-msgid "That’s the whole run. Check your predictions when you’re ready."
-msgstr "To już koniec działania programu. Sprawdź swoje przewidywania, kiedy zechcesz."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "ZyQ9Lj"
 msgid "Line {line} ran."
 msgstr "Wykonano wiersz {line}."
@@ -987,16 +949,6 @@ msgstr "Przed pierwszym wierszem"
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
 msgstr "Krok {current} z {total}"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "yNCbcT"
-msgid "Predict first. Then step forward to see what happens."
-msgstr "Najpierw przewidź wynik. Potem przejdź o krok dalej i zobacz, co się stanie."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "5vWdFH"
-msgid "Step forward to see if you’re right."
-msgstr "Przejdź o krok dalej, by sprawdzić, czy masz rację."
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -1079,30 +1031,25 @@ msgid "Square {number}, {row} and {column}:"
 msgstr "Pole {number}, {row} i {column}:"
 
 #. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "gws3gs"
 msgid "Squares showing {what}: {count} of {total}"
 msgstr "Pola z wynikiem {what}: {count} z {total}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
 msgstr "Poprawnie wypełniono {count} z {total, plural, =0 {# pól} one {# pola} other {# pól}}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
 msgstr "Wypełniono {count} z {total, plural, =0 {# pól} one {# pola} other {# pól}}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}: {dominantCount} z {total} · {recessive}: {recessiveCount} z {total}"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "FkQX7P"
-msgid "Every square is filled. Choose one to change it."
-msgstr "Każde pole jest wypełnione. Wybierz jedno, aby je zmienić."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -1289,7 +1236,6 @@ msgid "At {x}, {y}. {summary}"
 msgstr "Współrzędne: {x}, {y}. {summary}"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
-#: src/activities/number-line/number-line-activity.tsx
 msgctxt "RB6TJL"
 msgid "Drag it, or use the arrow keys to move it one grid step."
 msgstr "Przeciągnij go lub przesuń o jedno pole siatki klawiszami strzałek."
@@ -1338,6 +1284,12 @@ msgstr "Kwadraty na dwóch krótszych bokach: {parts}."
 msgctxt "R7SakI"
 msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 msgstr "Kwadraty na dwóch krótszych bokach: {parts}. Kwadrat na najdłuższym boku: {total}."
+
+#: src/activities/keyboard-fretboard/by-ear-choice.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "Odtwórz dźwięk"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
@@ -1426,19 +1378,9 @@ msgid "On the keys: {notes}"
 msgstr "Na klawiszach: {notes}"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "Odtwórz dźwięk"
-
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "X9t3Pl"
 msgid "Hear your notes"
 msgstr "Posłuchaj wybranych dźwięków"
-
-#: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
-msgctxt "9uJ5mO"
-msgid "Play the sound, then pick."
-msgstr "Odtwórz dźwięk, a potem wybierz."
 
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"
@@ -1552,26 +1494,6 @@ msgstr "Linia „{line}” przesunęła się w górę."
 msgctxt "Vw4Ib6"
 msgid "{line} moved down."
 msgstr "Linia „{line}” przesunęła się w dół."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "K-pwvx"
-msgid "Drag a line left or right by its handle."
-msgstr "Przeciągnij uchwyt linii w lewo lub w prawo."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "5xSynH"
-msgid "Drag a line left or right by its handle, or use the arrow keys."
-msgstr "Przeciągnij uchwyt linii w lewo lub w prawo albo użyj klawiszy strzałek."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "TvX9Up"
-msgid "Drag a line up or down by its handle."
-msgstr "Przeciągnij uchwyt linii w górę lub w dół."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Ku-lfL"
-msgid "Drag a line up or down by its handle, or use the arrow keys."
-msgstr "Przeciągnij uchwyt linii w górę lub w dół albo użyj klawiszy strzałek."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -1829,6 +1751,11 @@ msgid "Two columns of cards. Pick a card on the left and one on the right to mat
 msgstr "Dwie kolumny kart. Wybierz kartę po lewej i jedną po prawej, aby połączyć je w parę. {matched, plural, other {Dopasowano # z {total} par.}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "Wybrany atom: {atom}. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym."
+
+#: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
 msgstr "Dodano atom: {atom}. Połączono go z: {other}."
@@ -1853,11 +1780,6 @@ msgstr "Usunięto atom: {atom}."
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "Cofnięto."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "aLEh4n"
-msgid "{atom} selected."
-msgstr "Wybrano atom: {atom}."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
@@ -1927,11 +1849,6 @@ msgid "Remove"
 msgstr "Usuń"
 
 #: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "0ktP9z"
-msgid "Pick an element to start your molecule."
-msgstr "Wybierz pierwiastek, aby rozpocząć budowanie cząsteczki."
-
-#: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "zL2gBh"
 msgid "{atom} has more bonds than it can make."
 msgstr "{atom} ma więcej wiązań, niż może utworzyć."
@@ -1945,16 +1862,6 @@ msgstr "{count, plural, one {# atom ma wolne wiązania oznaczone kropkami.} few 
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
 msgstr "Każdy atom ma komplet wiązań."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "esd72m"
-msgid "Pick an atom."
-msgstr "Wybierz atom."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "Wybrany atom: {atom}. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym."
 
 #. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts
@@ -3000,16 +2907,6 @@ msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "Wybierz słowa, aby ułożyć odpowiedź"
 
-#: src/components/cant-listen-switch.tsx
-msgctxt "xAzh1Y"
-msgid "I can listen now"
-msgstr "Mogę teraz słuchać"
-
-#: src/components/cant-listen-switch.tsx
-msgctxt "VNboNe"
-msgid "I can’t listen now"
-msgstr "Nie mogę teraz słuchać"
-
 #. Keyboard hint under an answer box, right after a picture of the Enter key: pressing Enter checks the answer. Lowercase, one word if possible.
 #: src/components/enter-hint.tsx
 msgctxt "3W8LgY"
@@ -3134,6 +3031,16 @@ msgstr "Dotychczasowa rozmowa"
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "Które słowo ma takie znaczenie?"
+
+#: src/components/use-listening-option.tsx
+msgctxt "xAzh1Y"
+msgid "I can listen now"
+msgstr "Mogę teraz słuchać"
+
+#: src/components/use-listening-option.tsx
+msgctxt "VNboNe"
+msgid "I can’t listen now"
+msgstr "Nie mogę teraz słuchać"
 
 #: src/components/vocabulary-step.tsx
 msgctxt "lqtP-R"

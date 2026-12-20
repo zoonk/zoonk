@@ -17,7 +17,6 @@
   "activities_sorting_is_in_next": "413d71c8577a84ae299deb932a462ad039cfa1dd7bf4dea845f1afea78df2980",
   "activities_sorting_led_to": "6f2ae9167809f43668993d066e8858872e92636cf46684128ec5aca318e2ffb4",
   "activities_sorting_linked": "90b6708705af1eea8501e6c619e9bdd162fabfba24a301af9219988db68faff1",
-  "activities_sorting_links_count": "330aaeecab9fec20b5fd31dcd48f43c74cb7982be53e2027645617bcd1e2e439",
   "activities_sorting_missed_link": "2172b0dff79516a630835c23aa9d198ac07953105bd228dc2c5407c16abaafd7",
   "activities_sorting_more_count": "79e0717426423621d0046dcfafaedc18da7113bd7493bcfafdb61e3445cf6918",
   "activities_sorting_move_to": "15581946bdc27992947aa54acc8f38b750f40075ac3a073b2fe2c2e4c0e70687",
@@ -28,7 +27,6 @@
   "activities_sorting_no_cards": "8175d67e16195c5191b34fb4f367c6f9fbe891be6bb796d1fa56a6608b0e26e9",
   "activities_sorting_not_a_link": "4d64ee1f7528461075f6502388a7e783dbfb72ec8ca2013a358346403f4880a7",
   "activities_sorting_not_straight": "23703a6be7001420524f4e0aa22294208a82bc3a96f53c342463eb8818352ef8",
-  "activities_sorting_now_pick": "da20f56bbc131d177731f855706dd03fe53a08d9cdb22657ce82e70f7551040e",
   "activities_sorting_pick_a_name": "d3778bf3b0affaf58f67900740ffa4ab93f350873ff1ae3d3d48a5604b9dbbb8",
   "activities_sorting_pick_cause": "9989566db95ccde10a72713daf392468c549705cb2c2a8c9522dfb12287e2856",
   "activities_sorting_place_on_timeline": "3cca138157d867f78bf57359d522cfaf27b56d14d219975d620b6840d8f3a0a0",
@@ -108,14 +106,6 @@
     <string name="activities_sorting_step_you_had_it_at">Étape %1$d, tu l’avais mis à l’emplacement %2$d :</string>
     <string name="activities_sorting_cards_to_match">Cartes à associer</string>
     <string name="activities_sorting_pick_cause">Choisis une cause, puis sa conséquence.</string>
-    <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
-    <string name="activities_sorting_now_pick">Choisis maintenant la conséquence de « %1$s ».</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="one">%1$d lien sur %2$d</item>
-        <item quantity="many">%1$d liens sur %2$d</item>
-        <item quantity="other">%1$d liens sur %2$d</item>
-    </plurals>
     <string name="activities_sorting_cause">Cause</string>
     <string name="activities_sorting_not_straight">Ici, %1$s n’a pas directement mené à %2$s. Essaie un autre lien.</string>
     <string name="activities_sorting_removed">Lien supprimé entre la cause « %1$s » et l’effet « %2$s ».</string>

@@ -25,6 +25,7 @@
   "activities_music_frets": "7b76f1d4b98599e7fd6db5f029f0abd50888911f8c2eedde57f9f32f35b476fd",
   "activities_music_get_ready": "c8c4a4ac5aa55571ee9f50ef4dea6d88e8a1378013a3aa9730338c9018f9728f",
   "activities_music_guitar_strings": "0c499161f8c2f35a644a539ce102caabba0717774f037073c42f986272d68310",
+  "activities_music_half_step": "ff54510ec97669fca21751f7bb9d1c7a67e9d8e77e9ef8c0ba7f5126bf20de19",
   "activities_music_hear_your_notes": "8071c45798be09216d08fe80cf678fcad1373aedafee31dd0fe152bc3038d6ee",
   "activities_music_higher_frets": "14424c5ee6dad81b9c862aa9b39a428029751b8e652f22987986308fb4224a6a",
   "activities_music_legend_muted": "817f5dccfa02aba051c77a3a188f7998a9b60b5be6f4a78a4ff4fade639b5724",
@@ -47,7 +48,6 @@
   "activities_music_piano_pressed": "83d119c978bd6d27e88f7ca67df2028b5c6162d12e696b25df955780918a4930",
   "activities_music_play_melody": "40b3210458f3d8714a1cade9392b161ddbe0161ec72de6beaf5d21e406db359f",
   "activities_music_play_sound": "460870d52c09ae579a7d5a0ae150ad8d2e86597b6a61dee034f303405dde5d0f",
-  "activities_music_play_then_pick": "b4951ab9d88d7c084adc3b0ad481a8a260e73bab7545cd747e405729c8734622",
   "activities_music_rhythm_description": "d22d349c1bd69e31628646ef69ecd533ba5f570989b73b6728a81520eb89ff93",
   "activities_music_rhythm_hits": "1a9266d3945244859619ad969de4b4904c75d4383ccf66043ad417e3e6084190",
   "activities_music_rhythm_round": "28253d2493622c37386e6e31c6605303d03a94ac496fbda13346e6c6e74c3c13",
@@ -105,7 +105,6 @@
     <string name="activities_music_no_notes">Noch keine Töne</string>
     <string name="activities_music_on_the_keys">Auf den Tasten: %1$s</string>
     <string name="activities_music_play_sound">Ton abspielen</string>
-    <string name="activities_music_play_then_pick">Spiel den Ton ab und wähl dann aus.</string>
     <string name="activities_music_legend_open">Spielen, ohne einen Bund zu greifen</string>
     <string name="activities_music_legend_muted">Diese Saite nicht spielen</string>
     <string name="activities_music_your_notes">Deine Noten</string>
@@ -113,6 +112,7 @@
     <string name="activities_music_can_listen_now">Ich kann wieder zuhören</string>
     <string name="activities_music_sound_notes">Die Tonfolge lautet: %1$s</string>
     <string name="activities_music_sound_unavailable">Der Ton konnte nicht geladen werden. Du kannst weiterhin alle Noten sehen.</string>
+    <string name="activities_music_half_step">Ein Halbtonschritt ist der Abstand zur nächsten Taste, ob schwarz oder weiß.</string>
     <string name="activities_music_piano_keys">Klaviertasten</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">Eine Klaviertastatur von %1$s bis %2$s. Gedrückt: %3$s.</string>

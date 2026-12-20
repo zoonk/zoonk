@@ -338,11 +338,6 @@ msgid "{note} minor seventh"
 msgstr "{note} minör yedili"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "mdWfPC"
-msgid "Move a line to split"
-msgstr "Bölmek için bir çizgiyi hareket ettir"
-
-#: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
 msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
 msgstr "{count, plural, other {# parçaya}} bölündü: {parts}."
@@ -402,11 +397,6 @@ msgstr "Sıradaki adım: Alıntının iddiayı nasıl kanıtladığını açıkl
 msgctxt "Aw3qRf"
 msgid "Reasoning"
 msgstr "Gerekçe"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "T_sgLI"
-msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "Argümanın hazır. Kontrol et ya da değiştirmek için bir parçasını çıkar."
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "Ezea5B"
@@ -650,12 +640,6 @@ msgctxt "Y4KaZD"
 msgid "{right} of {total} in the right group"
 msgstr "{right} / {total} öğe doğru grupta"
 
-#. Shown once every card has a group. Choosing a card opens a menu that moves it to another group.
-#: src/activities/categorize/categorize-sorted.tsx
-msgctxt "-oG-_W"
-msgid "All sorted. Choose a card to move it."
-msgstr "Hepsi gruplandı. Taşımak istediğin kartı seç."
-
 #. Progress while sorting: how many of the cards already have a group.
 #: src/activities/categorize/categorize-sorting.tsx
 msgctxt "6BdpHo"
@@ -716,11 +700,6 @@ msgid "Pick a cause, then pick what it led to."
 msgstr "Bir neden seç, ardından yol açtığı sonucu seç."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "m4T6j3"
-msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr "{count} / {total, plural, other {# ilişki}}"
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
 msgid "Causes and effects"
 msgstr "Nedenler ve sonuçlar"
@@ -730,12 +709,6 @@ msgctxt "WHQHly"
 msgid "Causes and effects in time order: {nodes}."
 msgstr "Zaman sırasına göre nedenler ve sonuçlar: {nodes}."
 
-#: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
-msgctxt "ytruWX"
-msgid "led to"
-msgstr "sonucunda"
-
 #. Marks a cause-and-effect link the learner made that isn't part of the story.
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
 #: src/activities/cause-effect-chain/cause-effect-link-list.tsx
@@ -744,7 +717,6 @@ msgid "Not a link in this story"
 msgstr "Bu hikâyede böyle bir ilişki yok"
 
 #: src/activities/cause-effect-chain/cause-effect-chain-explain.tsx
-#: src/activities/cause-effect-chain/cause-effect-link-list.tsx
 msgctxt "hqD1Uy"
 msgid "Missed link"
 msgstr "Gözden kaçan ilişki"
@@ -764,6 +736,11 @@ msgstr "Kurduğun ilişkiler"
 msgctxt "RWwSzE"
 msgid "Remove the link from {cause} to {effect}"
 msgstr "{cause} ile {effect} arasındaki ilişkiyi kaldır"
+
+#: src/activities/cause-effect-chain/cause-effect-link-name.tsx
+msgctxt "ytruWX"
+msgid "led to"
+msgstr "sonucunda"
 
 #: src/activities/chart-reader/chart-reader-activity.tsx
 msgctxt "pljLCT"
@@ -949,21 +926,6 @@ msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
 msgstr "{line}. çıktı satırı `{actual}`, ama `{expected}` olması bekleniyor."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "JBfTsD"
-msgid "We’ll stop for you to predict a value."
-msgstr "Bir değeri tahmin etmen için duraklayacağız."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "Av2xxz"
-msgid "That’s the whole run."
-msgstr "Çalıştırma tamamlandı."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "QUqKDT"
-msgid "That’s the whole run. Check your predictions when you’re ready."
-msgstr "Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "ZyQ9Lj"
 msgid "Line {line} ran."
 msgstr "{line}. satır çalıştırıldı."
@@ -987,16 +949,6 @@ msgstr "İlk satırdan önce"
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
 msgstr "Adım {current} / {total}"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "yNCbcT"
-msgid "Predict first. Then step forward to see what happens."
-msgstr "Önce tahmin et. Sonra ne olduğunu görmek için bir adım ilerle."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "5vWdFH"
-msgid "Step forward to see if you’re right."
-msgstr "Tahmininin doğru olup olmadığını görmek için bir adım ilerle."
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -1079,30 +1031,25 @@ msgid "Square {number}, {row} and {column}:"
 msgstr "{number}. kare, {row} ve {column}:"
 
 #. How many squares of the grid show one result, such as "Squares showing 7: 6 of 36". {what} is that result.
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "gws3gs"
 msgid "Squares showing {what}: {count} of {total}"
 msgstr "{what} değerini gösteren kareler: {count} / {total}"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "d2pFBx"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} right"
 msgstr "{count} / {total, plural, =0 {# kare} other {# kare}} doğru"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "7Pftj-"
 msgid "{count} of {total, plural, =0 {# squares} one {# square} other {# squares}} filled"
 msgstr "{count} / {total, plural, =0 {# kare} other {# kare}} dolu"
 
-#: src/activities/combination-grid/grid-caption.tsx
+#: src/activities/combination-grid/grid-counts.tsx
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}: {dominantCount} / {total} · {recessive}: {recessiveCount} / {total}"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "FkQX7P"
-msgid "Every square is filled. Choose one to change it."
-msgstr "Tüm kareler dolu. Değiştirmek için birini seç."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -1289,7 +1236,6 @@ msgid "At {x}, {y}. {summary}"
 msgstr "{x}, {y} noktasında. {summary}"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
-#: src/activities/number-line/number-line-activity.tsx
 msgctxt "RB6TJL"
 msgid "Drag it, or use the arrow keys to move it one grid step."
 msgstr "Sürükle ya da ok tuşlarıyla ızgarada bir birim kaydır."
@@ -1338,6 +1284,12 @@ msgstr "İki kısa kenardaki karelerin alanları: {parts}."
 msgctxt "R7SakI"
 msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 msgstr "İki kısa kenardaki kareler: {parts}. En uzun kenardaki kare: {total}."
+
+#: src/activities/keyboard-fretboard/by-ear-choice.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "Sesi çal"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
@@ -1426,19 +1378,9 @@ msgid "On the keys: {notes}"
 msgstr "Tuşlardaki notalar: {notes}"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "Sesi çal"
-
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "X9t3Pl"
 msgid "Hear your notes"
 msgstr "Notalarını dinle"
-
-#: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
-msgctxt "9uJ5mO"
-msgid "Play the sound, then pick."
-msgstr "Sesi çal, sonra seç."
 
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"
@@ -1552,26 +1494,6 @@ msgstr "{line} yukarı kaydı."
 msgctxt "Vw4Ib6"
 msgid "{line} moved down."
 msgstr "{line} aşağı kaydı."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "K-pwvx"
-msgid "Drag a line left or right by its handle."
-msgstr "Bir çizgiyi tutamacından sola veya sağa sürükle."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "5xSynH"
-msgid "Drag a line left or right by its handle, or use the arrow keys."
-msgstr "Bir çizgiyi tutamacından sola veya sağa sürükle ya da ok tuşlarını kullan."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "TvX9Up"
-msgid "Drag a line up or down by its handle."
-msgstr "Bir çizgiyi tutamacından yukarı veya aşağı sürükle."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Ku-lfL"
-msgid "Drag a line up or down by its handle, or use the arrow keys."
-msgstr "Bir çizgiyi tutamacından yukarı veya aşağı sürükle ya da ok tuşlarını kullan."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -1829,6 +1751,11 @@ msgid "Two columns of cards. Pick a card on the left and one on the right to mat
 msgstr "Kartlar iki sütun halinde. Eşleştirmek için soldan ve sağdan birer kart seç. {matched, plural, other {# / {total} çift eşleştirildi.}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom} seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç."
+
+#: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
 msgstr "{atom} eklendi ve {other} atomuna bağlandı."
@@ -1853,11 +1780,6 @@ msgstr "{atom} kaldırıldı."
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "Geri alındı."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "aLEh4n"
-msgid "{atom} selected."
-msgstr "{atom} seçildi."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
@@ -1927,11 +1849,6 @@ msgid "Remove"
 msgstr "Kaldır"
 
 #: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "0ktP9z"
-msgid "Pick an element to start your molecule."
-msgstr "Molekülünü oluşturmaya başlamak için bir element seç."
-
-#: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "zL2gBh"
 msgid "{atom} has more bonds than it can make."
 msgstr "{atom} atomunun yapabileceğinden fazla bağı var."
@@ -1945,16 +1862,6 @@ msgstr "{count, plural, one {# atomun açıkta kalan bağları noktalarla göste
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
 msgstr "Her atomun tüm bağları tamam."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "esd72m"
-msgid "Pick an atom."
-msgstr "Bir atom seç."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom} seçili. Bağ kurmak için başka bir atom, seçili atoma bağlı yeni bir atom eklemek için bir element seç."
 
 #. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts
@@ -3000,16 +2907,6 @@ msgctxt "PKEwrP"
 msgid "Pick words to build your answer"
 msgstr "Cevabını oluşturmak için kelimeleri seç"
 
-#: src/components/cant-listen-switch.tsx
-msgctxt "xAzh1Y"
-msgid "I can listen now"
-msgstr "Artık dinleyebilirim"
-
-#: src/components/cant-listen-switch.tsx
-msgctxt "VNboNe"
-msgid "I can’t listen now"
-msgstr "Şu an dinleyemiyorum"
-
 #. Keyboard hint under an answer box, right after a picture of the Enter key: pressing Enter checks the answer. Lowercase, one word if possible.
 #: src/components/enter-hint.tsx
 msgctxt "3W8LgY"
@@ -3134,6 +3031,16 @@ msgstr "Şu ana kadarki konuşma"
 msgctxt "anLbqe"
 msgid "Which one means this?"
 msgstr "Hangisi bu anlama geliyor?"
+
+#: src/components/use-listening-option.tsx
+msgctxt "xAzh1Y"
+msgid "I can listen now"
+msgstr "Artık dinleyebilirim"
+
+#: src/components/use-listening-option.tsx
+msgctxt "VNboNe"
+msgid "I can’t listen now"
+msgstr "Şu an dinleyemiyorum"
 
 #: src/components/vocabulary-step.tsx
 msgctxt "lqtP-R"

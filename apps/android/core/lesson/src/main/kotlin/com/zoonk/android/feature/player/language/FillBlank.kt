@@ -3,7 +3,6 @@ package com.zoonk.android.feature.player.language
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
@@ -44,7 +43,6 @@ private val WORD = Regex("""\S+\s*""")
 private val WORD_SPACE = 6.dp
 
 /** Main's `FillBlankStep`: words from the bank fill the sentence's blanks in order; a tap empties one. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FillBlankView(
     content: FillBlankContent,

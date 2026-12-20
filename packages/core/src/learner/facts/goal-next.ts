@@ -13,7 +13,7 @@ import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprin
 import { readPathItems } from "../../plans/path/path-items";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { loadGoalMissionPicks } from "../../sessions/missions/goal-missions";
-import { completeGoalNext, loadPathAgenda, sizePathAgenda } from "../../stops/_utils/goal-agenda";
+import { completeGoalNext, loadPathAgenda } from "../../stops/_utils/goal-agenda";
 import { loadPathFacts } from "../../stops/_utils/path-facts";
 import { getStudyTimeZone } from "../_utils/goal-time-zone";
 import { readGoalPlan } from "../_utils/read-goal-plan";
@@ -103,10 +103,7 @@ function toAgendaContext(
   };
 }
 
-/**
- * The goal's current stops for a read that only counts on the day's Review being there, such as the
- * missions and the learner summary: a Review waiting for the day's lesson may be left unsized.
- */
+/** The goal's current stops, shared by its next read, the missions and the learner summary. */
 export async function readGoalStops(userId: string, goalId: string, timeZone: string) {
   "use cache: private";
 
@@ -114,9 +111,7 @@ export async function readGoalStops(userId: string, goalId: string, timeZone: st
 
   const context = await readGoalPathContext(userId, goalId, timeZone);
 
-  return context
-    ? loadPathAgenda({ ...toAgendaContext(userId, goalId, context), sized: false })
-    : null;
+  return context ? loadPathAgenda(toAgendaContext(userId, goalId, context)) : null;
 }
 
 export async function readGoalNext(userId: string, goalId: string, timeZone: string) {
@@ -133,8 +128,7 @@ export async function readGoalNext(userId: string, goalId: string, timeZone: str
     return null;
   }
 
-  const input = toAgendaContext(userId, goalId, context);
-  return completeGoalNext(input, sizePathAgenda(input, stops));
+  return completeGoalNext(toAgendaContext(userId, goalId, context), stops);
 }
 
 /** The day's mission picks with how much of each was done; they rest only on which stops are left. */

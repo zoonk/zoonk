@@ -5,10 +5,10 @@ import { pathStageSchema } from "../plans/path-stage-contract";
 import { studyNextHoldSchema } from "../sessions/next-hold-contract";
 
 export const stopKindSchema = z
-  .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review"])
+  .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review", "mistakes"])
   .meta({
     description:
-      "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review",
+      "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts",
     id: "GoalStopKind",
   });
 
@@ -51,7 +51,7 @@ export const stopSchema = z
       .min(1)
       .meta({
         description:
-          "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's",
+          "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)",
       }),
     kind: stopKindSchema,
     lessonId: uuidSchema().nullable(),
@@ -101,7 +101,8 @@ export const stopSchema = z
       .positive()
       .nullable()
       .meta({
-        description: "How many questions it asks. Null for a lesson, and until they're chosen",
+        description:
+          "How many questions it asks. Null for a lesson, and until they're chosen: a stage's mistakes are chosen when it starts",
       }),
     sessionId: uuidSchema()
       .nullable()
@@ -150,7 +151,7 @@ const studyBlockViewSchema = z
       .min(1)
       .meta({
         description:
-          "In order, the closing one last. The day's review and a lesson that came back aren't among them",
+          "In order, the closing one last. The stage's mistakes, the day's review and a lesson that came back aren't among them",
       }),
     subject: z
       .string()
@@ -181,6 +182,13 @@ const currentStageSchema = pathStageSchema
   .nullable()
   .meta({ description: "The stage the next stop is in; null for a goal with no stages" });
 
+const mistakesSchema = stopSchema
+  .nullable()
+  .meta({
+    description:
+      "The goal's own mistakes from earlier days, offered as its stage starts: until a lesson of the stage is started or finished, and once started until it's finished or skipped, whatever the stage then. Null before the goal's first finished lesson, beside a mock, a test or an essay, when no mistake can be asked, and once skipped or finished",
+  });
+
 const datedMockSchema = stopSchema
   .nullable()
   .meta({
@@ -202,12 +210,13 @@ export const goalNextSchema = z
             description:
               "What the block after this one teaches and how many lessons it holds. Null when no lesson follows",
           }),
+        mistakes: mistakesSchema,
         nextKey: z
           .string()
           .nullable()
           .meta({
             description:
-              "The `key` of the stop that comes next: one under way, then the dated mock, then the first one to do, or the day's review once it's due. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+              "The `key` of the stop that comes next: one under way, then the dated mock, then the stage's mistakes, then the day's review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
           }),
         returning: stopSchema
           .nullable()
@@ -238,6 +247,7 @@ export const goalNextSchema = z
       .object({
         datedMock: datedMockSchema,
         exam: examLineSchema.optional(),
+        mistakes: mistakesSchema,
         stage: currentStageSchema,
         status: z.literal("preparing"),
         writing: z
@@ -278,10 +288,12 @@ export type GoalNext = z.infer<typeof goalNextSchema>;
 
 /** The current stops shared by the day, its missions, and the learner summary. */
 export type GoalAgenda =
-  | (Pick<Extract<GoalNext, { status: "study" }>, "datedMock" | "nextKey" | "review" | "status"> & {
-      block: Pick<StudyBlockView, "stops">;
-    })
-  | { status: "finished" | "preparing" };
+  | (Pick<
+      Extract<GoalNext, { status: "study" }>,
+      "datedMock" | "mistakes" | "nextKey" | "review" | "status"
+    > & { block: Pick<StudyBlockView, "stops"> })
+  | Pick<Extract<GoalNext, { status: "preparing" }>, "mistakes" | "status">
+  | { status: "finished" };
 
 export type GoalNextResult =
   | { next: GoalNext; status: "ready" }

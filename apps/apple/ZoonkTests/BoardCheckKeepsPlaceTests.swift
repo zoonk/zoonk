@@ -34,10 +34,8 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
   ]
 
   /// A labeled diagram's wrong spot puts the right name beside the struck one, and where the two
-  /// don't fit on the spot's line, the right name goes under it and the row grows by that name's
-  /// lines and the gap above them, measured at the size swept. Every spot is checked: a right one
-  /// keeps its size, a wrong one grows by only that, and only with large text, where the two can
-  /// fail to fit; the rest moves down only by what the wrong rows above it grew.
+  /// don't fit on the spot's line, the right name goes under it. The rest moves down only by
+  /// what the wrong rows above it grew.
   private static let rowsAtCheck: [String: (JSONValue, LessonAnswer) -> [Row]] = [
     "activity-labeledDiagram": { fields, missed in
       guard case .activity(let answer) = missed, case .array(let parts) = fields["parts"] else {
@@ -53,9 +51,11 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     }
   ]
 
-  /// A cause-effect chain adds the links the learner missed under theirs, as dashed rows, so the
-  /// board grows below what was on the screen and moves none of it.
-  private static let growsBelowAtCheck: Set<String> = ["activity-causeEffectChain"]
+  /// A code trace logs the predictions its screen isn't asking, so the board grows below what was on
+  /// the screen and moves none of it.
+  private static let growsBelowAtCheck: Set<String> = [
+    "activity-codeTracer", "activity-codeTracer-input",
+  ]
 
   func testAMissedCheckKeepsWhatWasOnTheScreenInPlace() async throws {
     try await readsWhatVoiceOverReads()
@@ -145,7 +145,7 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
 
       let grew = now.height - was.height
       if grew >= 1, canWrap, let correction = row.correction,
-        Self.isCorrectionLine(grew, correction: correction, line: line)
+        Self.fitsCorrection(height: now.height, correction: correction, line: line)
       {
         grown.append((was.top, grew))
       } else if abs(grew) >= 1 {
@@ -253,16 +253,13 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     return word.replacing(#/^Position \d+: /#, with: "")
   }
 
-  /// The gap a wrong spot puts between its struck name and the right one under it.
-  private static let correctionGap: CGFloat = 2
-
-  /// Whether a wrong spot grew by the right name on lines of its own: the gap, then whole lines,
-  /// at most one per word of the name.
-  private static func isCorrectionLine(_ grew: CGFloat, correction: String, line: CGFloat)
-    -> Bool
-  {
+  /// The numbered circle is taller than the fixture's single-line names. Check the wrapped
+  /// stack's height directly, since some of the correction fits in the space beside the circle.
+  private static func fitsCorrection(height: CGFloat, correction: String, line: CGFloat) -> Bool {
+    let padding: CGFloat = 2 * 10
+    let gap: CGFloat = 2
     let words = max(1, correction.split(separator: " ").count)
-    return (1...words).contains { abs(grew - correctionGap - CGFloat($0) * line) < 1 }
+    return (1...words).contains { abs(height - padding - gap - CGFloat(1 + $0) * line) < 1 }
   }
 
   /// One line of a spot's right name, as the board sets it at `size`.

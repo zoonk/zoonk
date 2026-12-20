@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_math_area_drag_to_split": "1b354c0dc9e06225a27e02e126bbed88a8de452dcdae0fc51a509a8d13ac4997",
   "activities_math_area_parts": "2ca5ea0a8c95ea1f54ebef23cb6184ede3e88c6af2b4a03e87992f6966b8aab7",
   "activities_math_area_split_height": "cbe7d67ead56c7cb9183542a14ddc4ddbc5f8da481e9b10f81fc999e90028a75",
   "activities_math_area_split_width": "ac9aaa8a7a6a65bbf1fa89bfafe47e090d1370b9dd8d8c94ac427ec5341f9c47",
@@ -54,7 +53,7 @@
   "activities_math_number_line_description": "3c6a3568d33d9bad9fe1b4837d5ab91330da0399cc18d8a96ade1f905169798e",
   "activities_math_number_line_explore_description": "e6104e1bfee9c9f576c3219fb934ed8ac406fe66db30e2814055a5d58bc41be6",
   "activities_math_number_line_jumps": "2fe0b42c7faf568118306abd97c5a1b8d864fa4d69116b8168ef42b30fcac02b",
-  "activities_math_number_line_label": "bf17305b60f2cffcab8625645bd03c60004046e20306b4a3e24668f32e7816b5",
+  "activities_math_number_line_label": "8a6932113d04a0fb871d64db9e5d734e2df1172728690066bef6d172c642622e",
   "activities_math_run_again": "657db57bf04c7bef2ae285cb25614cd31bfcc13fe0581752df496f200e0d5aee",
   "activities_math_sampling_done": "bec3161118a3a1cef73ce519b17778a9aad683358abe1ad6b41afa830132d7ea",
   "activities_math_sampling_margin": "7ce752ee7a31f74f086f9ed8e15f39833447649fb4760afe5783c82ba79f2ffc",
@@ -79,8 +78,8 @@
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
     <string name="activities_math_badge_predict_first">Najpierw przewidź</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
-    <string name="activities_math_number_line_label">%1$s w %2$s</string>
+    <!-- A number line's name, then the unit its values are measured in, like "Temperature (°C)" or "Distance (km)". -->
+    <string name="activities_math_number_line_label">%1$s (%2$s)</string>
     <string name="activities_math_number_line_answer">Twoja odpowiedź na osi liczbowej</string>
     <string name="activities_math_number_line_description">Oś liczbowa: %1$s, od %2$s do %3$s. Wartość początkowa: %4$s, twój punkt jest przy %5$s.</string>
     <string name="activities_math_number_line_explore_description">Oś liczbowa: %1$s, od %2$s do %3$s. Wartość początkowa: %4$s.</string>
@@ -116,8 +115,6 @@
         <item quantity="other">Podzielono na %1$d części: %2$s.</item>
     </plurals>
     <string name="activities_math_area_total">Razem dają %1$s.</string>
-    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">Przesuń linię, aby podzielić</string>
     <string name="activities_math_area_split_width">Podział szerokości</string>
     <string name="activities_math_area_split_height">Podział wysokości</string>
     <string name="activities_math_balance_description">Waga. Lewa szalka: %1$s. Prawa szalka: %2$s.</string>

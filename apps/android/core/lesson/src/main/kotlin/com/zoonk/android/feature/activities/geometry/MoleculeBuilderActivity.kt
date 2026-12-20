@@ -242,19 +242,6 @@ private fun MoleculeBuilderActivity(props: ActivityProps) {
         ).joinSentences()
 
     ActivityCanvas(description = description) {
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            val style = MaterialTheme.typography.bodyMedium.withTabularFigures()
-            val muted = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(stringResource(R.string.activities_geometry_molecule_target, formula), color = muted, style = style)
-            if (build.atoms.isNotEmpty()) {
-                Text(
-                    stringResource(R.string.activities_geometry_molecule_built, Molecule.formulaText(Molecule.counts(build), order)),
-                    color = muted,
-                    style = style,
-                )
-            }
-        }
-
         MoleculeBoard(
             build = build,
             layout = builder.layout,
@@ -269,12 +256,32 @@ private fun MoleculeBuilderActivity(props: ActivityProps) {
                     Molecule.valenceOf(atom.element),
                 )
             },
+            bondAction = { atom ->
+                selected?.takeIf { it != atom && enabled && !props.isChecked }?.let {
+                    bondText(resources, atomName(it), atomName(atom), Molecule.nextBondOrder(build, it.id, atom.id))
+                }
+            },
             onPress = ::press,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MoleculeStatus(build, props.isChecked, selected?.let(atomName), announcement, atomName, Modifier.weight(1f))
-            // A checked build keeps its tools and elements where they were, out of reach.
+        MoleculeStatus(build, announcement, atomName, Modifier.fillMaxWidth())
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f)) {
+                if (build.atoms.isNotEmpty()) {
+                    val formula = Molecule.formulaText(Molecule.counts(build), order)
+                    val built = stringResource(R.string.activities_geometry_molecule_built, formula)
+                    Text(
+                        formula,
+                        Modifier.clearAndSetSemantics { contentDescription = built },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                    )
+                }
+            }
             val tools = Modifier.size(48.dp)
             val live = enabled && !props.isChecked
             OutlinedIconButton(onClick = ::undo, enabled = live && history.isNotEmpty(), modifier = tools) {
@@ -333,6 +340,7 @@ private fun MoleculeBoard(
     selectedId: String?,
     enabled: Boolean,
     atomLabel: @Composable (BuildAtom) -> String,
+    bondAction: (BuildAtom) -> String?,
     onPress: (String) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -360,6 +368,7 @@ private fun MoleculeBoard(
                         center = shown.getValue(atom.id),
                         radius = with(density) { (MoleculeLayout.ATOM_RADIUS.toFloat() * scale).toDp() },
                         label = atomLabel(atom),
+                        bondAction = bondAction(atom),
                         selected = atom.id == selectedId,
                         enabled = enabled,
                         onClick = { onPress(atom.id) },
@@ -385,6 +394,7 @@ private fun AtomButton(
     center: Offset,
     radius: Dp,
     label: String,
+    bondAction: String?,
     selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
@@ -399,7 +409,7 @@ private fun AtomButton(
             .absoluteOffset { IntOffset((center.x - size.toPx() / 2).roundToInt(), (center.y - size.toPx() / 2).roundToInt()) }
             .size(size)
             .drawBehind { if (focused) drawCircle(ring, (radius + FOCUS_GAP).toPx(), style = Stroke(2.5.dp.toPx())) }
-            .clickable(interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .clickable(interactions, indication = null, enabled = enabled, onClickLabel = bondAction, role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = label
                 this.selected = selected
@@ -492,8 +502,6 @@ private fun DrawScope.dotGrid(color: Color) {
 @Composable
 private fun MoleculeStatus(
     build: MoleculeBuild,
-    isChecked: Boolean,
-    selectedName: String?,
     announcement: String,
     atomName: (BuildAtom) -> String,
     modifier: Modifier,
@@ -506,7 +514,7 @@ private fun MoleculeStatus(
     val (status, color, statusStyle) =
         when {
             build.atoms.isEmpty() -> {
-                Triple(stringResource(R.string.activities_geometry_molecule_start), muted, style)
+                Triple(null, muted, style)
             }
 
             over != null -> {
@@ -525,31 +533,15 @@ private fun MoleculeStatus(
                 Triple(stringResource(R.string.activities_geometry_molecule_full), MaterialTheme.colorScheme.onTertiaryContainer, strong)
             }
         }
-    // The hint leaves at a check and keeps its room.
-    val hint =
-        when {
-            build.atoms.isEmpty() -> null
-            selectedName != null -> stringResource(R.string.activities_geometry_molecule_selected_hint, selectedName)
-            else -> stringResource(R.string.activities_geometry_molecule_select_hint)
-        }
-
-    // TalkBack hears what each tap did first, as main's live announcement says it.
-    Column(
+    val spoken = listOfNotNull(announcement.ifEmpty { null }, status).joinSentences()
+    Box(
         modifier.semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite
-            contentDescription = listOfNotNull(announcement.ifEmpty { null }, status, hint.takeUnless { isChecked }).joinSentences()
+            if (spoken.isNotEmpty()) contentDescription = spoken
         },
-        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(status, color = color, style = statusStyle)
-        hint?.let {
-            Text(
-                it,
-                if (isChecked) Modifier.reservesRoom() else Modifier,
-                color = muted,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        Text(pluralStringResource(R.plurals.activities_geometry_molecule_open, 1, 1), Modifier.reservesRoom(), style = style)
+        if (status != null) Text(status, color = color, style = statusStyle)
     }
 }
 
@@ -565,44 +557,38 @@ private fun MoleculeElements(
     val border = MaterialTheme.colorScheme.outlineVariant
     val shape = RoundedCornerShape(ZoonkRadius.xl)
 
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val minWidth = ELEMENT_MIN_WIDTH * LocalDensity.current.fontScale.coerceAtLeast(1f)
-        val columns = ((maxWidth + GAP) / (minWidth + GAP)).toInt().coerceAtLeast(1)
-        Column(verticalArrangement = Arrangement.spacedBy(GAP)) {
-            elements.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    row.forEach { element ->
-                        val name = names[element] ?: element
-                        val label =
-                            selectedName?.let { stringResource(R.string.activities_geometry_molecule_add_bonded, name, it) }
-                                ?: stringResource(R.string.activities_geometry_molecule_add, name)
-                        Row(
-                            Modifier
-                                .weight(1f)
-                                .heightIn(min = 48.dp)
-                                .clip(shape)
-                                .background(MaterialTheme.colorScheme.surface)
-                                .border(1.dp, border, shape)
-                                .clickable(enabled = enabled, role = Role.Button) { onAdd(element) }
-                                .semantics(mergeDescendants = true) { contentDescription = label }
-                                .padding(horizontal = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            ElementSwatch(element, Modifier.padding(vertical = 8.dp))
-                            Text(
-                                pluralStringResource(
-                                    R.plurals.activities_geometry_molecule_bonds,
-                                    Molecule.valenceOf(element),
-                                    Molecule.valenceOf(element),
-                                ),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
-                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
-                }
+    FlowRow(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(GAP),
+        verticalArrangement = Arrangement.spacedBy(GAP),
+    ) {
+        elements.forEach { element ->
+            val name = names[element] ?: element
+            val label =
+                selectedName?.let { stringResource(R.string.activities_geometry_molecule_add_bonded, name, it) }
+                    ?: stringResource(R.string.activities_geometry_molecule_add, name)
+            Row(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surface)
+                    .border(1.dp, border, shape)
+                    .clickable(enabled = enabled, role = Role.Button) { onAdd(element) }
+                    .semantics(mergeDescendants = true) { contentDescription = label }
+                    .padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ElementSwatch(element, Modifier.padding(vertical = 8.dp))
+                Text(
+                    pluralStringResource(
+                        R.plurals.activities_geometry_molecule_bonds,
+                        Molecule.valenceOf(element),
+                        Molecule.valenceOf(element),
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
     }
@@ -775,7 +761,6 @@ private val MIN_TARGET = 48.dp
 private val FOCUS_GAP = 8.dp
 private val DOT_STEP = 18.dp
 private val GAP = 8.dp
-private val ELEMENT_MIN_WIDTH = 104.dp
 private val SWATCH = 28.sp
 private val SWATCH_LETTER = 12.sp
 private const val MAX_ATOMS = 16

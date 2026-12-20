@@ -1,30 +1,11 @@
 "use client";
 
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
-import { ArrowRight } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ExplainLine, ExplainLines } from "../_components/activity-explain-lines";
 import { type ActivityCheckedProps } from "../activity-renderer";
-import { type Link, compareLinks, sameLink } from "./cause-effect-links";
-
-type Fields = ActivityCheckedProps<"causeEffectChain">["content"]["fields"];
-
-function LinkName({ fields, link }: { fields: Fields; link: Link }) {
-  const t = useExtracted();
-  const labelOf = (id: string) => fields.nodes.find((node) => node.id === id)?.label ?? id;
-
-  return (
-    <span className="flex flex-wrap items-center gap-x-1.5">
-      <span>{labelOf(link.from)}</span>
-      <ArrowRight
-        aria-label={t("led to")}
-        className="text-muted-foreground size-3.5 shrink-0"
-        role="img"
-      />
-      <span>{labelOf(link.to)}</span>
-    </span>
-  );
-}
+import { CauseEffectLinkName } from "./cause-effect-link-name";
+import { compareLinks, sameLink } from "./cause-effect-links";
 
 /** Why each link of the story holds, the ones the learner missed named, and the links that aren't in it. */
 export function CauseEffectChainExplain({
@@ -35,6 +16,7 @@ export function CauseEffectChainExplain({
   const { fields } = content;
   const learner = answer?.kind === "links" ? answer.links : [];
   const results = compareLinks(learner, fields.links);
+  const labelOf = (id: string) => fields.nodes.find((node) => node.id === id)?.label ?? id;
 
   return (
     <ExplainLines>
@@ -60,7 +42,7 @@ export function CauseEffectChainExplain({
             )
           }
         >
-          <LinkName fields={fields} link={link} />
+          <CauseEffectLinkName cause={labelOf(link.from)} effect={labelOf(link.to)} />
         </ExplainLine>
       ))}
     </ExplainLines>

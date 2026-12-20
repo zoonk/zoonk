@@ -10,7 +10,7 @@ import { type TaskFrameAside } from "../shell/task-frame";
 import { type NextStopFacts, NextStopScreen } from "./next-stop-screen";
 import { ReviewIntro } from "./review-intro";
 import { type LessonReadiness } from "./session-types";
-import { type StartStop, getSetRows, getStopKind, getStopStarts } from "./set-stops";
+import { type StartStop, findSetStop, getSetRows, getStopKind, getStopStarts } from "./set-stops";
 import { StopSkipMenu } from "./study-block-skip-menu";
 
 export type UpNextActions = {
@@ -27,15 +27,17 @@ export type UpNextActions = {
 type DefaultedFact = "generationId" | "lesson" | "notWritten";
 
 /**
- * The block beside Up next from a laptop up: every stop as a row, the one shown highlighted. A dated
- * mock isn't part of the block, so it's listed alone, with no block's name over it.
+ * The block beside Up next from a laptop up: every stop as a row, the one shown highlighted. A stop
+ * from outside the block, such as a dated mock or the stage's mistakes, is listed alone, with no
+ * block's name over it.
  */
 function useSetAside({ next, stopKey }: { next: GoalNext; stopKey: string }): TaskFrameAside {
   const t = useExtracted();
-  const dated = next.datedMock?.key === stopKey ? next.datedMock : null;
-  const block = next.status === "study" && !dated ? next : null;
-  const rows = block ? getSetRows(block) : [dated].filter((stop) => stop !== null);
-  const title = block?.block.title ?? null;
+  const blockRows = next.status === "study" ? getSetRows(next) : [];
+  const inBlock = blockRows.some((stop) => stop.key === stopKey);
+  const outside = inBlock ? null : findSetStop(next, (stop) => stop.key === stopKey);
+  const rows = outside ? [outside] : blockRows;
+  const title = (!outside && next.status === "study" && next.block.title) || null;
 
   return {
     children: (

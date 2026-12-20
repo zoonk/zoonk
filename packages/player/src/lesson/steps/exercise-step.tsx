@@ -2,7 +2,6 @@
 
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { AlphabetStep } from "../../components/alphabet-step";
-import { CantListenSwitch } from "../../components/cant-listen-switch";
 import { FillBlankStep } from "../../components/fill-blank-step";
 import { ListeningStep } from "../../components/listening-step";
 import { MatchColumnsStep } from "../../components/match-columns-step";
@@ -10,6 +9,7 @@ import { MultipleChoiceStep } from "../../components/multiple-choice-step";
 import { ReadingStep } from "../../components/reading-step";
 import { ReplyStep } from "../../components/reply-step";
 import { TranslationStep } from "../../components/translation-step";
+import { useListeningOption } from "../../components/use-listening-option";
 import { VocabularyStep } from "../../components/vocabulary-step";
 import { getPlayerStepAudioUrl } from "../../player-step";
 import { type SelectedAnswer, type StepResult } from "../../step-answer";
@@ -21,7 +21,6 @@ import {
   type PlayableWordHints,
 } from "../lesson-player-types";
 import { useScreenArrival } from "../screen-arrival";
-import { CANT_LISTEN_TODAY, useTodayChoice } from "../use-today-choice";
 import { type LessonStepViewProps } from "./lesson-step-view-props";
 import { WordHints } from "./word-hints";
 
@@ -62,7 +61,11 @@ export function ExerciseStepView({
   step,
 }: LessonStepViewProps<PlayableLanguageStep>) {
   const { exercise } = step;
-  const [cantListen, setCantListen] = useTodayChoice(CANT_LISTEN_TODAY);
+
+  const cantListen = useListeningOption({
+    asksByEar: step.kind === "listening" && !isLocked && getPlayerStepAudioUrl(exercise) !== null,
+  });
+
   const selectedAnswer = toSelectedAnswer(answer);
   const definesWords = useDefinesWords();
   const { lesson } = useLessonPlayerConfig();
@@ -114,22 +117,7 @@ export function ExerciseStepView({
     case "fillBlank":
       return <FillBlankStep {...shared} isLocked={isLocked} result={stepResult} />;
     case "listening":
-      return (
-        <ListeningStep
-          {...shared}
-          isLocked={isLocked}
-          result={stepResult}
-          wayOuts={
-            getPlayerStepAudioUrl(exercise) !== null && (
-              <CantListenSwitch
-                cantListen={cantListen}
-                disabled={isLocked}
-                onChange={setCantListen}
-              />
-            )
-          }
-        />
-      );
+      return <ListeningStep {...shared} isLocked={isLocked} result={stepResult} />;
     case "matchColumns":
       return <MatchColumnsStep {...shared} revealed={Boolean(result && !answer)} />;
     case "multipleChoice":

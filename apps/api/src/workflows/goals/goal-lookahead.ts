@@ -1,6 +1,7 @@
 import { type CallWait } from "@zoonk/ai/provider-options";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type GoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
+import { type GoalLearner } from "@zoonk/core/lookahead/learner-lookahead";
 import { sleep } from "workflow";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
@@ -12,6 +13,7 @@ import { listGoalPreparationStep } from "../sessions/steps/session-preparation-s
 import { type LessonRun, reportPlanLesson } from "./first-lesson-progress";
 import {
   createGoalGenerationManifestStep,
+  readGoalLearnerStep,
   readPlanOpeningTokenStep,
 } from "./steps/goal-lookahead-steps";
 
@@ -19,26 +21,43 @@ const OUTLINE_POLL = "5s";
 const MAX_OUTLINE_POLLS = 48;
 const FOLLOW_POLLS = 60;
 
-type Followed = { openingToken: string | null | undefined; started: string[] };
+type Opening = {
+  learner: GoalLearner | null;
+  preparation: GoalPreparation | null;
+  token: string | null;
+};
 
-async function waitForOpening(input: { goalId: string; userId: string }) {
-  const { preparation } = await repeatUntil<{ preparation: GoalPreparation; token: string | null }>(
-    {
-      done: ({ preparation: ready }) =>
-        ready.plannedLessonIds.length > 0 || ready.standInSkillIds.length === 0,
-      run: async (previous) => {
-        const token = await readPlanOpeningTokenStep(input.goalId);
+/**
+ * The plan's opening as the goal's learner has it now: a guest who makes an account while the plan
+ * is built gets the account's lessons, not the guest's spent allowance.
+ */
+async function readOpening(goalId: string, previous?: Opening): Promise<Opening> {
+  const [token, learner] = await Promise.all([
+    readPlanOpeningTokenStep(goalId),
+    readGoalLearnerStep(goalId),
+  ]);
 
-        return previous?.token === token
-          ? previous
-          : { preparation: await listGoalPreparationStep(input), token };
-      },
-      times: MAX_OUTLINE_POLLS,
-      wait: () => sleep(OUTLINE_POLL),
-    },
-  );
+  if (previous?.token === token && previous.learner?.userId === learner?.userId) {
+    return previous;
+  }
 
-  return preparation;
+  const preparation = learner
+    ? await listGoalPreparationStep({ goalId, userId: learner.userId })
+    : null;
+
+  return { learner, preparation, token };
+}
+
+function waitForOpening(goalId: string): Promise<Opening> {
+  return repeatUntil<Opening>({
+    done: ({ preparation }) =>
+      !preparation ||
+      preparation.plannedLessonIds.length > 0 ||
+      preparation.standInSkillIds.length === 0,
+    run: (previous) => readOpening(goalId, previous),
+    times: MAX_OUTLINE_POLLS,
+    wait: () => sleep(OUTLINE_POLL),
+  });
 }
 
 type LessonWriter = { analytics: ContentAnalytics; forExam: boolean; guestId: string | null };
@@ -46,14 +65,16 @@ type LessonWriter = { analytics: ContentAnalytics; forExam: boolean; guestId: st
 function toWriter({
   context,
   inputs,
+  learner,
 }: {
   context: { analytics: ContentAnalytics };
   inputs: GoalCurriculumInputs;
+  learner: GoalLearner;
 }): LessonWriter {
   return {
     analytics: context.analytics,
     forExam: inputs.goal.kind === "exam",
-    guestId: inputs.isGuest ? inputs.goal.userId : null,
+    guestId: learner.isGuest ? learner.userId : null,
   };
 }
 
@@ -119,9 +140,14 @@ export async function startLikelyLessons({
   inputs: GoalCurriculumInputs;
   reportedLessonId: string | null;
 }): Promise<LikelyLessons> {
-  const { id: goalId, userId } = inputs.goal;
-  const writer = toWriter({ context, inputs });
-  const preparation = await waitForOpening({ goalId, userId });
+  const goalId = inputs.goal.id;
+  const { learner, preparation } = await waitForOpening(goalId);
+
+  if (!learner || !preparation) {
+    return { firstLesson: Promise.resolve(), started: [] };
+  }
+
+  const writer = toWriter({ context, inputs, learner });
   const [first] = preparation.plannedLessonIds;
 
   const opening = await writeLessons({
@@ -144,6 +170,8 @@ export async function startLikelyLessons({
   };
 }
 
+type Followed = { opening: Opening | undefined; started: string[] };
+
 export async function followPlanStart({
   context,
   inputs,
@@ -153,41 +181,37 @@ export async function followPlanStart({
   inputs: GoalCurriculumInputs;
   started: string[];
 }): Promise<void> {
-  const writer = toWriter({ context, inputs });
-
-  const initial: Followed = { openingToken: undefined, started };
+  const goalId = inputs.goal.id;
+  const initial: Followed = { opening: undefined, started };
 
   await repeatUntil<Followed>({
     // A guest's start is followed once, for placement moving it: later lessons go through the
     // guest's lesson limit as they ask for them.
-    done: (followed) => inputs.isGuest && followed.started.length > started.length,
+    done: ({ opening, started: followed }) =>
+      Boolean(opening?.learner?.isGuest) && followed.length > started.length,
     run: async (previous = initial) => {
-      const openingToken = await readPlanOpeningTokenStep(inputs.goal.id);
+      const opening = await readOpening(goalId, previous.opening);
 
-      if (openingToken === previous.openingToken) {
-        return previous;
+      if (opening === previous.opening || !opening.learner || !opening.preparation) {
+        return { opening, started: previous.started };
       }
 
-      const { lessonIds, plannedLessonIds } = await listGoalPreparationStep({
-        goalId: inputs.goal.id,
-        userId: inputs.goal.userId,
-      });
-
+      const { lessonIds, plannedLessonIds } = opening.preparation;
       const [first] = plannedLessonIds;
 
       if (!first || !lessonIds.includes(first) || previous.started.includes(first)) {
-        return { openingToken, started: previous.started };
+        return { opening, started: previous.started };
       }
 
       const written = await writeLessons({
-        goalId: inputs.goal.id,
+        goalId,
         lessonIds: [first],
         wait: "learner",
-        writer,
+        writer: toWriter({ context, inputs, learner: opening.learner }),
       });
 
       return {
-        openingToken,
+        opening,
         started: [...previous.started, ...written.map(({ lessonId }) => lessonId)],
       };
     },

@@ -23,8 +23,10 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.Resource
+import com.zoonk.android.feature.activities.LocalCanvasQuestion
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
+import com.zoonk.android.feature.activities.rememberCanvasQuestion
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.TakeDispute
 import com.zoonk.android.feature.audio.VoiceRecording
@@ -143,6 +145,7 @@ internal fun MistakeLessonQuestion(
     val lesson = state.lesson ?: return
     val screen = lesson.screen()
     val stepKeys = remember { StepKeys() }
+    val canvasQuestion = rememberCanvasQuestion(state.run.index)
     val actions =
         object : StepActions {
             override fun hint(stepId: String) = viewModel.showHint(stepId)
@@ -334,6 +337,7 @@ internal fun MistakeLessonQuestion(
             LocalCodeSandbox provides app.codeSandbox,
             LocalCodeRuns provides app.codeRuns,
             LocalBoardMisses provides boardMisses,
+            LocalCanvasQuestion provides canvasQuestion,
             LocalOptionKeys provides true,
         ) {
             if (ideas) {

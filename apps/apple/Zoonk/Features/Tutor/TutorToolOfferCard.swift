@@ -244,15 +244,12 @@ struct TutorToolOfferCard: View {
         title: Text(essay.subject),
         description: essayCadence(lessonsBetween: essay.lessonsBetween),
         action: .open(open, .subject(subjectKey: essay.subjectKey)))
-    case .TutorToolOfferMistakes(let mistakes):
+    case .TutorToolOfferMistakes:
       return Content(
         tile: .kind(.mistakes),
         title: Text(
           "Mistakes notebook", tableName: "Tutor"
         ),
-        description: Text(
-          "\(mistakes.open) mistakes to fix, with practice that brings each one back.",
-          tableName: "Tutor", comment: "What the mistakes notebook holds"),
         action: .open(open, .mistakes))
     case .TutorToolOfferPronunciation(let pronunciation):
       return Content(

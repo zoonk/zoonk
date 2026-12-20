@@ -109,12 +109,18 @@ internal object Molecule {
     ): Int = build.bonds.firstOrNull { it.joins(first, second) }?.order ?: 0
 
     /** One more bond between two atoms, back to none after a triple. */
+    fun nextBondOrder(
+        build: MoleculeBuild,
+        first: String,
+        second: String,
+    ): Int = (bondOrder(build, first, second) + 1) % (MAX_BOND_ORDER + 1)
+
     fun stepBond(
         build: MoleculeBuild,
         first: String,
         second: String,
     ): MoleculeBuild {
-        val order = (bondOrder(build, first, second) + 1) % (MAX_BOND_ORDER + 1)
+        val order = nextBondOrder(build, first, second)
         val others = build.bonds.filter { !it.joins(first, second) }
         return build.copy(bonds = if (order == 0) others else others + BuildBond(first, order, second))
     }

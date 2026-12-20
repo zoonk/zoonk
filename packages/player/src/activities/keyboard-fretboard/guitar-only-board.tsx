@@ -91,7 +91,7 @@ export function GuitarOnlyBoard(props: ActivityRendererProps<"keyboardFretboard"
 
   const played = isMelody ? melody.map((midi) => midi % OCTAVE) : voicingPitches(voicing);
   const expectedSet = expectedPitches(expected, targetPitches(fields.target));
-  const showAnswer = isChecked && (check.kind === "interaction" || Boolean(fields.byEar));
+  const showAnswer = isChecked && check.kind === "interaction";
 
   function updateMelody(next: number[]) {
     guitar.stop();
@@ -138,7 +138,7 @@ export function GuitarOnlyBoard(props: ActivityRendererProps<"keyboardFretboard"
     const pitch =
       fret === null || fret === undefined ? null : stringNoteMidi(stringIndex, fret) % OCTAVE;
 
-    if (isMelody || !showAnswer || check.kind !== "interaction" || pitch === null) {
+    if (isMelody || !showAnswer || pitch === null) {
       return "new" as const;
     }
 
@@ -174,60 +174,53 @@ export function GuitarOnlyBoard(props: ActivityRendererProps<"keyboardFretboard"
   });
 
   return (
-    <>
-      <ActivityCanvas labelId={labelId}>
-        {!preview && (
-          <KeyboardFretboardHeader
-            byEar={listening.earControls}
-            checked={isChecked}
-            interaction={check.kind === "interaction"}
-            isMelody={isMelody}
-            heading={keyboardHeading({ content, phase, shown: played })}
-            notes={played.map((pitch) => spell(pitch))}
-            onHear={hearNotes}
-            onUndo={() => {
-              const next = melody.slice(0, -1);
-              const previous = lastFret(next);
-              setVoicing(previous);
-              setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
-              updateMelody(next);
-            }}
-            start={fields.start}
-            target={fields.target}
-          />
-        )}
-
-        <GuitarFretboard
-          {...labels}
-          disabled={isChecked}
-          firstFret={firstFret}
-          label={t("Guitar strings")}
+    <ActivityCanvas labelId={labelId}>
+      {!preview && (
+        <KeyboardFretboardHeader
+          byEar={listening.earControls}
+          checked={isChecked}
+          interaction={check.kind === "interaction"}
           isMelody={isMelody}
-          markOf={markOf}
-          nameOf={(midi) => display(spell(midi))}
-          onChange={handleChange}
-          voicing={voicing}
+          heading={keyboardHeading({ content, phase, shown: played })}
+          notes={played.map((pitch) => spell(pitch))}
+          onHear={hearNotes}
+          onUndo={() => {
+            const next = melody.slice(0, -1);
+            const previous = lastFret(next);
+            setVoicing(previous);
+            setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
+            updateMelody(next);
+          }}
+          start={fields.start}
+          target={fields.target}
         />
+      )}
 
-        {listening.soundAsText}
+      <GuitarFretboard
+        {...labels}
+        disabled={isChecked}
+        firstFret={firstFret}
+        label={t("Guitar strings")}
+        isMelody={isMelody}
+        markOf={markOf}
+        nameOf={(midi) => display(spell(midi))}
+        onChange={handleChange}
+        voicing={voicing}
+      />
 
-        <FretWindow firstFret={firstFret} isChecked={isChecked} setFirstFret={setFirstFret} />
+      {listening.soundAsText}
 
-        {listening.instruction}
-        <ActivitySoundNote status={guitar.status} />
+      <FretWindow firstFret={firstFret} isChecked={isChecked} setFirstFret={setFirstFret} />
 
-        <ActivityTextAlternative>
-          {t("A guitar neck. Playing: {notes}.", {
-            notes:
-              played.length > 0
-                ? played.map((pitch) => spoken(spell(pitch))).join(", ")
-                : t("none"),
-          })}
-        </ActivityTextAlternative>
-      </ActivityCanvas>
+      <ActivitySoundNote status={guitar.status} />
 
-      {listening.wayOut}
-    </>
+      <ActivityTextAlternative>
+        {t("A guitar neck. Playing: {notes}.", {
+          notes:
+            played.length > 0 ? played.map((pitch) => spoken(spell(pitch))).join(", ") : t("none"),
+        })}
+      </ActivityTextAlternative>
+    </ActivityCanvas>
   );
 }
 

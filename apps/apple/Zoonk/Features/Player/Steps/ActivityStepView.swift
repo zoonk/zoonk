@@ -1,11 +1,17 @@
 import SwiftUI
 
+extension View {
+  func activityCheckQuestion() -> some View {
+    typeStyle(.snugReading.weight(.semibold))
+  }
+}
+
 struct ActivityStepView: View {
-  /// The typed answer, which the lesson keeps in sight over its verdict once checked.
   static let answerId = "activity-answer"
 
   @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.isPaneSplit) private var isPaneSplit
+  @State private var acceptsTap = false
 
   @Environment(ActivityWork.self) private var work
   let step: LessonStep
@@ -179,18 +185,42 @@ struct ActivityStepView: View {
         ? ActivityWork() : work)
   }
 
+  private var canvasQuestion: CanvasQuestion {
+    guard context.result == nil else { return .ready }
+    let stage = activityRenderers.renderer(for: content.template)?.question(content, work) ?? .ready
+    return stage == .filling && answer != nil ? .ready : stage
+  }
+
   @ViewBuilder
   private var checkArea: some View {
+    if canvasQuestion != .filling {
+      question
+        .allowsHitTesting(canvasQuestion != .filled || acceptsTap)
+        .task(id: canvasQuestion) {
+          guard canvasQuestion == .filled else {
+            acceptsTap = false
+            return
+          }
+          try? await Task.sleep(for: SecondTap.window)
+          if !Task.isCancelled { acceptsTap = true }
+        }
+    }
+  }
+
+  @ViewBuilder
+  private var question: some View {
     switch content.check {
     case .choice(let question, let options, _, _):
       LessonRichText(question)
-        .typeStyle(.body.weight(.semibold))
+        .activityCheckQuestion()
       LessonOptionList(
         options: options.map { LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect) },
         selectedId: answer?.optionId,
         isChecked: context.result != nil,
-        isLocked: context.isLocked
+        isLocked: context.isLocked, takesNumberKeys: canvasQuestion != .editing
       ) { context.select(.activity(.choice(optionId: $0))) }
+      .padding(.bottom, 16)
+      .id(Self.answerId)
     case .numeric:
       if !content.usesControls
         && activityRenderers.renderer(for: content.template)?.answersOnCanvas != true
@@ -206,7 +236,7 @@ struct ActivityStepView: View {
   private var numericQuestion: some View {
     if case .numeric(let question, let expected, let tolerance, let unit, _, _, _) = content.check {
       LessonRichText(question)
-        .typeStyle(.body.weight(.semibold))
+        .activityCheckQuestion()
       NumericAnswerField(
         question: question, value: answer?.number, expected: expected, tolerance: tolerance,
         unit: unit, rule: content.roundedAnswer?.places.map { decimalEntryRule($0) },
@@ -218,6 +248,7 @@ struct ActivityStepView: View {
         context.select(
           number.map { .activity(content.renderer?.numeric($0, work) ?? .numeric($0)) })
       }
+      .padding(.bottom, 16)
       .id(Self.answerId)
     }
   }
@@ -270,7 +301,8 @@ struct NumericAnswerField: View {
       text: Binding(get: { checkedText ?? typed ?? shown }, set: type), unit: unit,
       unitLeads: unit.map { ActivityNumberFormat.unitLeads($0) } ?? false, rule: rule,
       isRight: isRight, isLocked: isLocked,
-      label: Text(verbatim: LessonRichText.spoken(question))
+      label: Text(verbatim: LessonRichText.spoken(question)),
+      placeholder: Text("Your answer", tableName: "Practice")
     )
     .onChange(of: value) {
       // An answer set elsewhere (going back to the screen) shows as itself.

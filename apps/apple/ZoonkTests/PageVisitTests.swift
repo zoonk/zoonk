@@ -190,7 +190,7 @@ struct OneGoalSummary: LearnerSummaryAPIClient {
       level: level, nextChangeAt: .distantFuture,
       places: LearnerPlaces(
         certificates: false, exam: kind == .exam, lessons: false, mindMaps: false,
-        readyMistakes: 0, speaking: true),
+        mistakes: false, speaking: true),
       readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo")
   }
 

@@ -42,8 +42,6 @@
   "activities_geometry_line_axis_up": "ebcccd1aefd0d086cf47f1e1bafb3f750ecf4e6a5ed74e3a5fadffae90c27117",
   "activities_geometry_line_before": "5fce03df3e82528371b3da9b99d340941093b94617997f3442e9a502a44bb80d",
   "activities_geometry_line_description": "07b1625e8ecdbefb21ab7930a2c41900bee463050f02fee28e087d282023709a",
-  "activities_geometry_line_hint_sideways": "b5506c7ef0656e8d5c9101f02d084e5e857aa06959d7471111fbbcdcd4f148e5",
-  "activities_geometry_line_hint_up_down": "4e6a1c6850275769aaaf5686736cc0aff67b9d0bea56d74a37815dc3c2345185",
   "activities_geometry_line_move": "4be8a3b918167d64408234b66ed2b15249f48d59ee789a994f163e887dde14df",
   "activities_geometry_line_moved_down": "deccdc9d6817c313ab226a3d866a0980898d6e59cd330fc9282ff01ceb59c980",
   "activities_geometry_line_moved_left": "8588f01d38a7fc433c2818345f56c9c89a775038f620b2efe4c5cf743e34e94a",
@@ -76,12 +74,8 @@
   "activities_geometry_molecule_remove": "5b9be9b5ed31dab60f6804e26a71d01ddf61815aef89df43c098410b5ec4297f",
   "activities_geometry_molecule_remove_selected": "f574663318ae5ac1f4f00dc6d4a0f011bae95af26741780e1216a66174d4b173",
   "activities_geometry_molecule_removed": "d19880ec01edb0add67602d5bf8ae4f4ee58130610912451542a0de247188403",
-  "activities_geometry_molecule_select_hint": "cfec029cc4eadfbd0442a1ea0d14af3e244dce4841c98e4e40a98b1016c5e8bd",
   "activities_geometry_molecule_selected": "f4c06b35ab652cfeb2a4b258809120382b6616011682ce7b1436d5a6943b58c0",
-  "activities_geometry_molecule_selected_hint": "f625652159e4d94a1209e582ef1345dc892b2ba5a30f5dbb8c3354f9304527f5",
   "activities_geometry_molecule_single_bond": "3e2733793809314240f65a78bf90bdeefa261aa7ea80d72e00955c58ae965d20",
-  "activities_geometry_molecule_start": "242449145ea837083c7cd6eb117262ccc7eeaef23661a952a7980fe4a840ef92",
-  "activities_geometry_molecule_target": "d78a667b68f8a49655fea93c11d3e201ba6d66d7b97fe816c4f4205e04772ac8",
   "activities_geometry_molecule_triple_bond": "e9cc98b360c1f499481463048ab56c42e5a15a847df5339752c07a1d678d2579",
   "activities_geometry_molecule_undo": "8a08e36a75a50754622c73a746ab77b91923a3f0274a4e0baa945bc0a72d3c95",
   "activities_geometry_molecule_undone": "eda8ef5e2c20ef54096ccc2bd6d79c7aa6b2490f7a0d057b775c9a2175e8b65b",
@@ -142,8 +136,6 @@
     <string name="activities_geometry_board_straight_line">linia prosta</string>
     <string name="activities_geometry_board_full_turn">pełny obrót</string>
     <string name="activities_geometry_board_area">Pole</string>
-    <!-- The molecule to build, like "Target: CO₂". -->
-    <string name="activities_geometry_molecule_target">Cel: %1$s</string>
     <string name="activities_geometry_molecule_built">Zbudowano: %1$s</string>
     <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>
@@ -178,7 +170,6 @@
     <string name="activities_geometry_molecule_undo">Cofnij</string>
     <string name="activities_geometry_molecule_remove">Usuń: %1$s</string>
     <string name="activities_geometry_molecule_remove_selected">Usuń wybrany atom</string>
-    <string name="activities_geometry_molecule_start">Wybierz pierwiastek, aby rozpocząć budowanie cząsteczki.</string>
     <string name="activities_geometry_molecule_over">%1$s ma więcej wiązań, niż może utworzyć.</string>
     <plurals name="activities_geometry_molecule_open">
         <item quantity="one">%1$d atom ma wolne wiązania oznaczone kropkami.</item>
@@ -187,8 +178,6 @@
         <item quantity="other">%1$d atomów ma wolne wiązania oznaczone kropkami.</item>
     </plurals>
     <string name="activities_geometry_molecule_full">Każdy atom ma komplet wiązań.</string>
-    <string name="activities_geometry_molecule_selected_hint">Wybrany atom: %1$s. Wybierz inny atom, aby połączyć je wiązaniem, lub pierwiastek, aby dodać atom połączony z wybranym.</string>
-    <string name="activities_geometry_molecule_select_hint">Wybierz atom.</string>
     <string name="activities_geometry_molecule_added">Dodano atom: %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Dodano atom: %1$s. Połączono go z: %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
@@ -223,8 +212,6 @@
     <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
     <string name="activities_geometry_line_axis_down">%1$s: spadek</string>
     <string name="activities_geometry_line_axis_same">%1$s: bez zmian</string>
-    <string name="activities_geometry_line_hint_sideways">Przeciągnij uchwyt linii w lewo lub w prawo.</string>
-    <string name="activities_geometry_line_hint_up_down">Przeciągnij uchwyt linii w górę lub w dół.</string>
     <string name="activities_geometry_line_before">Wcześniej</string>
     <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">Co się stało</string>

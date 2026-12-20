@@ -17,6 +17,13 @@ import { type MissionDocument } from "../../sessions/missions/catalog";
 import { withTurn } from "./dated-mocks";
 import { appendBlock, ensureDayRecord } from "./day-record";
 import { type PathFacts, countStudied, loadPathFacts } from "./path-facts";
+import {
+  type MistakesInputs,
+  findStageMistakes,
+  loadEligibleMistakes,
+  pickStageMistakes,
+  toMistakesBlock,
+} from "./stage-mistakes";
 import { type StopBlockPlan } from "./stop-block-plan";
 import { findStopTarget } from "./stop-target";
 
@@ -27,6 +34,8 @@ export type StopStart = {
   goal: Goal;
   /** The day's missions, picked before the transaction when the day has no record yet. */
   missions: MissionDocument | null;
+  /** What picks a stage's mistakes, for a start of them. */
+  mistakes?: MistakesInputs;
   mockSetup?: AnytimeMockSetup;
   now: Date;
   /** The block to start with, built before the transaction; null to go on with the stop's own. */
@@ -151,6 +160,7 @@ export async function startPathStop(
     !facts ||
     !target ||
     target.kind === "changed" ||
+    target.kind === "mistakes" ||
     target.kind === "review" ||
     target.kind === "turn"
   ) {
@@ -172,6 +182,43 @@ export async function startPathStop(
   return plan.starts
     ? startBlock(tx, { blockId, facts, record, start })
     : { blockId, sessionId: record.id, status: "started" };
+}
+
+/**
+ * Starts the mistakes a stage offers at its start, or goes on with the goal's run under way, whichever
+ * stage it began in. The offer is checked again and its mistakes picked here, under the learner's
+ * lock, and the stage's claim is unique, so two starts make one run.
+ */
+export async function startStageMistakes(
+  tx: TransactionClient,
+  start: StopStart & { stage: number },
+): Promise<StopStartOutcome> {
+  const { goal, mistakes: inputs, stage } = start;
+  const facts = await loadStartFacts(tx, start);
+  const found = facts && (await findStageMistakes({ client: tx, facts, goal, stage }));
+
+  if (!facts || !found || !inputs) {
+    return { status: "changed" };
+  }
+
+  if (found.active) {
+    return resumeBlock(tx, { blockId: found.active.id, facts, start });
+  }
+
+  const eligible = await loadEligibleMistakes({ client: tx, facts, goal, inputs });
+  const picked = pickStageMistakes(eligible);
+
+  if (picked.length === 0) {
+    return { status: "changed" };
+  }
+
+  const { blockId, record } = await createBlock(tx, {
+    facts,
+    plan: { block: toMistakesBlock({ facts, picked, stage }), starts: true, status: "ready" },
+    start,
+  });
+
+  return startBlock(tx, { blockId, facts, record, start });
 }
 
 /**

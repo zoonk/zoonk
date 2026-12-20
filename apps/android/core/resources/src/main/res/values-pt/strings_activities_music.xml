@@ -25,6 +25,7 @@
   "activities_music_frets": "56ca5cafc53beaa1508972f19498651c8bb3ce8770d28d32a13780080659a764",
   "activities_music_get_ready": "3aed43296b707290a4ad34e4a1e9f0a4770433f5240c57d000150ce1ed903253",
   "activities_music_guitar_strings": "db28db32fd9d3de1fe2cebbdcf0c0c372e4c97cdc3318ea09f8a2b1ab95054b4",
+  "activities_music_half_step": "17de92146505e460babe7799be52e86b5511b1b85e0e3e87ecfa63215c04a968",
   "activities_music_hear_your_notes": "1fea352bbc3c2d53a0e4cd51d7fada4ad4fdfcbc112fdcb29bb999a47d939b97",
   "activities_music_higher_frets": "553b2b9a5fe9fb59cc8fe715727d4a4a165fc77259832a49f934832eaa6583ff",
   "activities_music_legend_muted": "01624d3dd235bd25341a444204389cf3f55b39db19d032487ad3b5ece2572d83",
@@ -47,7 +48,6 @@
   "activities_music_piano_pressed": "7d3d8f4dbd5338ea2cb81689aba8ad243d1ba5a4fa03cd5d873db8fd213004ce",
   "activities_music_play_melody": "30113408f4ef22f8cf7c4beed7dfa0339833e6163f80ea2906486288b34609a7",
   "activities_music_play_sound": "750ddae3bbfab2ac890757df24c3609d685ca20d1ec0971cd43a1bdfc0fee378",
-  "activities_music_play_then_pick": "abd7f51ec5ca3d34ddc16d94d8a862eb6f7d95d6678711a11b2ec8a32131142d",
   "activities_music_rhythm_description": "dd1c9fbde90cf569972cee0b75bbda8bcf2581c290e8b39489d87c7bbf2538e7",
   "activities_music_rhythm_hits": "9dbac3738a78e6fadecce96bde26a4b3e69741027024b6d711986759d60e3e19",
   "activities_music_rhythm_round": "a35c61bdf22342cbd64a95301a775764961b5c02d1cb6927fa9de7a38771413b",
@@ -106,7 +106,6 @@
     <string name="activities_music_no_notes">Nenhuma nota ainda</string>
     <string name="activities_music_on_the_keys">Nas teclas: %1$s</string>
     <string name="activities_music_play_sound">Reproduzir o som</string>
-    <string name="activities_music_play_then_pick">Ouça o som e depois escolha.</string>
     <string name="activities_music_legend_open">Toque a corda solta</string>
     <string name="activities_music_legend_muted">Não toque essa corda</string>
     <string name="activities_music_your_notes">Suas notas</string>
@@ -114,6 +113,7 @@
     <string name="activities_music_can_listen_now">Posso ouvir agora</string>
     <string name="activities_music_sound_notes">O som tem estas notas: %1$s</string>
     <string name="activities_music_sound_unavailable">O som não carregou. Você ainda pode ver todas as notas.</string>
+    <string name="activities_music_half_step">Um semitom é a distância até a próxima tecla, incluindo as teclas pretas.</string>
     <string name="activities_music_piano_keys">Teclas do piano</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">Um teclado de piano de %1$s a %2$s. Teclas pressionadas: %3$s.</string>

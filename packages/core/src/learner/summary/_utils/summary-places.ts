@@ -11,19 +11,19 @@ export function getPlaces({
   activeGoal,
   facts,
   goal,
-  readyMistakes,
+  mistakes,
 }: {
   activeGoal: Goal | null;
   facts: LearnerFacts;
   goal: LearnerSummaryGoal | null;
-  readyMistakes: number;
+  mistakes: boolean;
 }): LearnerSummaryPlaces {
   return {
     certificates: facts.hasCertificates,
     exam: goal?.kind === "exam",
     lessons: activeGoal ? facts.lessonGoalIds.includes(activeGoal.id) : facts.hasCompletedLesson,
     mindMaps: true,
-    readyMistakes,
+    mistakes,
     speaking: hasCalls(activeGoal),
   };
 }

@@ -72,6 +72,24 @@ struct StudyAPI: StudyAPIClient {
   }
 
   func startStop(token: String, request: StopPlace, afterWriting: Bool) async throws -> StopStart {
+    if let start = try await sendStart(token: token, request: request, afterWriting: afterWriting) {
+      return start
+    }
+
+    // A run that wrote too little leaves nothing to start with, so the same press asks for another,
+    // as on main.
+    guard let start = try await sendStart(token: token, request: request, afterWriting: false)
+    else {
+      throw APIError.unavailable
+    }
+
+    return start
+  }
+
+  /// Nil when a start after the run finds too few questions to start with.
+  private func sendStart(token: String, request: StopPlace, afterWriting: Bool) async throws
+    -> StopStart?
+  {
     try await clients.perform(token: token) { client in
       switch try await client.startGoalStop(
         path: .init(goalId: request.goalID),
@@ -111,6 +129,7 @@ struct StudyAPI: StudyAPIClient {
         switch try response.body.json.error.code {
         case "EXAM_CHOICE_REQUIRED": return .needsChoice
         case "LESSON_SET_ASIDE": return .waiting(.setAside)
+        case "QUESTIONS_NEEDED" where afterWriting: return nil
         default: throw APIError.unavailable
         }
       case .unauthorized:

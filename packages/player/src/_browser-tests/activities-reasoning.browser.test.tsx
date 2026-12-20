@@ -17,9 +17,6 @@ async function matchCards(left: string, right: string) {
   await page.getByRole("button", { exact: true, name: right }).click();
 }
 
-const sortedStatus = () =>
-  page.getByRole("paragraph").filter({ hasText: "All sorted. Choose a card to move it." });
-
 describe("reasoning activities", () => {
   it("categorize: Undo takes back the last card", async () => {
     openActivity({ template: "categorize" });
@@ -125,7 +122,7 @@ describe("reasoning activities with only a keyboard", () => {
     await press("1");
     await press("1");
 
-    await expect.element(sortedStatus()).toHaveFocus();
+    await expect.poll(() => document.activeElement?.textContent ?? "").toContain("Burning wood");
 
     await press("Enter");
     await expectVerdict("Correct!");

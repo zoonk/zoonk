@@ -131,7 +131,7 @@ function SimpleOptionContent({
 }: {
   item: Exclude<PaletteItem, ChapterPaletteItem | CoursePaletteItem>;
 }) {
-  const { buddy, chip, count, icon: Icon, meta } = item;
+  const { buddy, chip, icon: Icon, meta } = item;
 
   return (
     <>
@@ -157,10 +157,6 @@ function SimpleOptionContent({
       </span>
 
       {item.kind === "shortcuts" && <ShortcutKbd shortcut="shortcuts" />}
-
-      {Boolean(count) && (
-        <span className="text-muted-foreground font-mono text-xs tabular-nums">{count}</span>
-      )}
     </>
   );
 }

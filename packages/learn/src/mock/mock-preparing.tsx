@@ -1,21 +1,15 @@
 "use client";
 
-import {
-  GenerationTimelineProgress,
-  GenerationTimelineStatus,
-} from "@zoonk/ui/components/generation-timeline";
-import { FACT_SEPARATOR } from "@zoonk/utils/facts";
-import { sumOf } from "@zoonk/utils/number";
+import { GenerationTimelineStatus } from "@zoonk/ui/components/generation-timeline";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { GateWords } from "../_components/subscribe-gate";
-import { useFormatDuration } from "../_utils/time-format";
 import { getPhaseProgress } from "../generation/_utils/phase-progress";
 import { FollowedRun } from "../generation/generation-follower";
 import { getGenerationKind } from "../generation/generation-kinds";
 import { type GenerationRun } from "../generation/generation-run";
 import { useGenerationStepLabel } from "../generation/generation-step-label";
-import { useGenerationProgress } from "../generation/generation-wait";
+import { WaitMeter, useGenerationProgress } from "../generation/generation-wait";
 import { useGenerationCopy } from "../generation/use-generation-copy";
 import { useVisibleWait } from "../generation/use-visible-wait";
 import { useLearnAnalytics } from "../learn-context";
@@ -33,8 +27,6 @@ export type MockWritingWait = {
   written: () => void;
 };
 
-const SECONDS_PER_MINUTE = 60;
-
 function MockPreparingWords({ title }: { title: string }) {
   const t = useExtracted();
 
@@ -48,16 +40,6 @@ function MockPreparingWords({ title }: { title: string }) {
       title={title}
     />
   );
-}
-
-function useTimeLeft({ seconds, value }: { seconds: number; value: number }): string {
-  const t = useExtracted();
-  const duration = useFormatDuration();
-  const left = (seconds * (100 - value)) / 100;
-
-  return t("About {time} left", {
-    time: duration(Math.max(1, Math.ceil(left / SECONDS_PER_MINUTE))),
-  });
 }
 
 export function MockWritingProgress({ run, title }: { run: GenerationRun; title?: string }) {
@@ -76,27 +58,21 @@ function PaperProgress({ name, run }: { name: string; run: GenerationRun }) {
   const step = useGenerationStepLabel({ kind: "mockPaper", run });
   const value = useGenerationProgress({ kind: "mockPaper", run });
   const progress = getPhaseProgress({ definition: getGenerationKind("mockPaper"), run });
-  const weights = progress.phases.map((phase) => phase.seconds);
-  const timeLeft = useTimeLeft({ seconds: sumOf(weights), value });
 
   // The bar's note reads out what changes in it; the step's status says each step once instead
   // of every tick of the bar and the time left.
   return (
     <>
-      <div aria-live="off" className="flex flex-col gap-1.5">
-        <GenerationTimelineProgress
-          aria-label={name}
-          className="*:h-1.5"
-          statuses={progress.phases.map((phase) => phase.status)}
-          value={value}
-          weights={weights}
-        />
-
-        <p className="text-muted-foreground text-sm">
-          {progress.progress === 100 ? step : [step, timeLeft].filter(Boolean).join(FACT_SEPARATOR)}
-        </p>
-      </div>
-
+      <WaitMeter
+        aria-live="off"
+        compact
+        done={progress.progress === 100}
+        label={name}
+        statuses={progress.phases.map((phase) => phase.status)}
+        step={step}
+        value={value}
+        weights={progress.phases.map((phase) => phase.seconds)}
+      />
       <GenerationTimelineStatus>{step}</GenerationTimelineStatus>
     </>
   );

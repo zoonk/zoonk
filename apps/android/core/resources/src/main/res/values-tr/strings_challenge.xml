@@ -24,12 +24,16 @@
   "challenge_win_line_recordings": "e423c02146094ccb956cb2543465eacc3aa78b9724ba9f0756a3421a14535723",
   "challenge_win_line_right": "20d3aa1e9713691e783a27fc940ca0b560fe3bfd8f2fe335cd1cd07e952bb8f5",
   "challenge_writing": "a2b6e2da3700bb12944f7d5d12a9b3f0f64a7eb11102fafd46a83805be2486ef",
+  "challenge_writing_practice": "cc5daa86d45b48a28ef0f09df88104b2663cb771fc1f983eab12934e10520d7b",
   "challenge_writing_questions": "63635f3be88cb105871fd60d1df5b094e1226017bf9917362757edb0e5b88cde",
+  "challenge_writing_test": "0145b194b0af0279c12dafb787fa4ddddb054b9ae767c3dc61062772984ac747",
   "challenge_writing_title": "3adda4ea6d96b15a5fe6ec41a1c6408937c6f1f234fbc2a17a0251cbc9767fcb"
 }
 -->
 <resources>
     <string name="challenge_writing">Meydan okumanı hazırlıyoruz</string>
+    <string name="challenge_writing_practice">Alıştırmanı hazırlıyoruz</string>
+    <string name="challenge_writing_test">Testini hazırlıyoruz</string>
     <string name="challenge_writing_questions">Çalıştıklarınla ilgili sorular hazırlıyoruz</string>
     <string name="challenge_writing_title">Meydan okumanı hazırlıyoruz</string>
     <!-- Title of a Trickster duel's intro. -->

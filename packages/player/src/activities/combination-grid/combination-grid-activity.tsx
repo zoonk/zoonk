@@ -10,7 +10,7 @@ import { useCanvasQuestion } from "../_utils/canvas-question";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { GridBoard } from "./grid-board";
-import { GridCaption, type GridCaptionSays } from "./grid-caption";
+import { GridCounts, type GridCountsSay } from "./grid-counts";
 import {
   type GridFields,
   type GridFill,
@@ -73,7 +73,7 @@ function countedCells({
 }
 
 /** A grid being filled always says how far it's come; a grid read, not filled, says what its check counted once checked. */
-function showsCaption({
+function saysCounts({
   counts,
   fields,
   isChecked,
@@ -207,21 +207,12 @@ export function CombinationGridActivity({
   const counts = countedCells({ content, output, right });
   const counted = isChecked ? counts : null;
 
-  function captionAt(checked: boolean): GridCaptionSays | null {
-    if (!showsCaption({ counts: counts.size, fields, isChecked: checked, phase })) {
-      return null;
-    }
-
-    return {
-      counted: checked && content.check.kind !== "interaction" ? counts.size : null,
-      expected: checked && !isReadOnly ? right : [],
-    };
-  }
-
-  // The caption holds the room of what it says before and after the check, so the check moves nothing under it.
-  const captionRoom = (phase === "explore" ? [false] : [false, true]).flatMap(
-    (checked) => captionAt(checked) ?? [],
-  );
+  const says: GridCountsSay | null = saysCounts({ counts: counts.size, fields, isChecked, phase })
+    ? {
+        counted: isChecked && content.check.kind !== "interaction" ? counts.size : null,
+        expected: isChecked && !isReadOnly ? right : [],
+      }
+    : null;
 
   useCanvasQuestion(fillsFirst({ answer, content, fill, isLocked }));
 
@@ -240,15 +231,7 @@ export function CombinationGridActivity({
         traits={traits}
       />
 
-      {captionRoom.length > 0 && (
-        <GridCaption
-          fill={fill}
-          outputName={outputName(fields, output)}
-          room={captionRoom}
-          says={captionAt(isChecked)}
-          traits={traits}
-        />
-      )}
+      <GridCounts fill={fill} outputName={outputName(fields, output)} says={says} traits={traits} />
 
       {!isReadOnly && (
         <GridPalette

@@ -41,20 +41,35 @@ private struct KeyboardFretboardCanvas: View {
   var body: some View {
     MusicCanvas(audio: audio) {
       if isPickedByEar {
-        ByEarChoiceBoard(fields: fields, context: context, audio: audio, cantListen: $cantListen)
+        ByEarChoiceBoard(fields: fields, context: context, audio: audio, cantListen: cantListen)
       } else if fields.showsPiano {
-        PianoBoard(fields: fields, context: context, audio: audio, cantListen: $cantListen)
+        PianoBoard(fields: fields, context: context, audio: audio, cantListen: cantListen)
       } else {
-        GuitarOnlyBoard(fields: fields, context: context, audio: audio, cantListen: $cantListen)
+        GuitarOnlyBoard(fields: fields, context: context, audio: audio, cantListen: cantListen)
       }
     }
-    .onChange(of: cantListen) { LessonTodayChoices.standard.setChosenToday(.cantListen, $1) }
+    .lessonAnswerOption(answerOption) {
+      cantListen.toggle()
+      LessonTodayChoices.standard.setChosenToday(.cantListen, cantListen)
+      if cantListen {
+        announcePolitely(SoundAsText.spoken(fields.target.spelling))
+      }
+    }
     .onChange(of: audio.isUnavailable) { _, isUnavailable in
       if !context.preview, isUnavailable, fields.isByEar, context.phase == .answering, !cantListen {
         announcePolitely(SoundAsText.spoken(fields.target.spelling))
       }
     }
     .onDisappear { audio.close() }
+  }
+
+  private var answerOption: LessonAnswerOption.Kind? {
+    guard !context.preview, fields.isByEar, context.phase == .answering,
+      cantListen || !audio.isUnavailable
+    else {
+      return nil
+    }
+    return cantListen ? .listen : .stopListening
   }
 
   /// A sound to name by ear from choices needs no instrument, as on main: only the sound.
@@ -68,22 +83,20 @@ private struct KeyboardFretboardCanvas: View {
   }
 }
 
-/// Main's by-ear choice board: the sound to play, and its name at the check in the room its hint
-/// had, so the choices under it hold still.
+/// Main's by-ear choice board: the sound to play, with its name beside it at the check in a room
+/// held for it, so the choices under it hold still.
 private struct ByEarChoiceBoard: View {
   let fields: KeyboardFretboardFields
   let context: ActivityCanvasContext
   let audio: MusicAudio
-  @Binding var cantListen: Bool
+  let cantListen: Bool
 
   private var isChecked: Bool {
     if case .checked = context.phase { true } else { false }
   }
 
   var body: some View {
-    let readsSound = cantListen || audio.isUnavailable
-
-    VStack(alignment: .leading, spacing: 12) {
+    FlowLayout(spacing: 12, alignment: .center) {
       if !cantListen {
         MusicSoundButton(
           title: Text(
@@ -96,39 +109,16 @@ private struct ByEarChoiceBoard: View {
       }
 
       ZStack(alignment: .leading) {
-        Group {
-          if readsSound {
-            Text(
-              "The sound plays: \(fields.target.spelling.map(MusicLabels.display).joined(separator: ", "))",
-              tableName: "ActivitiesMusic"
-            )
-            .accessibilityLabel(SoundAsText.spoken(fields.target.spelling))
-          } else {
-            Text(
-              "Play the sound, then pick.", tableName: "ActivitiesMusic"
-            )
-            .foregroundStyle(.mutedForeground)
-          }
+        if cantListen || audio.isUnavailable {
+          SoundAsText(notes: fields.target.spelling)
+            .opacity(isChecked ? 0 : 1)
+            .accessibilityHidden(isChecked)
         }
-        .typeStyle(.body)
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
 
         Text(targetName)
           .typeStyle(.section)
           .opacity(isChecked ? 1 : 0)
           .accessibilityHidden(!isChecked)
-      }
-
-      if cantListen || !audio.isUnavailable {
-        CantListenButton(cantListen: cantListen) {
-          cantListen.toggle()
-
-          if cantListen {
-            announcePolitely(SoundAsText.spoken(fields.target.spelling))
-          }
-        }
-        .disabled(isChecked)
       }
     }
   }
@@ -192,7 +182,7 @@ private struct KeyboardFretboardState {
 
 private struct PianoBoard: View {
   @ActivityState private var pressed: [Int]
-  @Binding var cantListen: Bool
+  let cantListen: Bool
 
   let fields: KeyboardFretboardFields
   let context: ActivityCanvasContext
@@ -200,12 +190,12 @@ private struct PianoBoard: View {
 
   init(
     fields: KeyboardFretboardFields, context: ActivityCanvasContext, audio: MusicAudio,
-    cantListen: Binding<Bool>
+    cantListen: Bool
   ) {
     self.fields = fields
     self.context = context
     self.audio = audio
-    _cantListen = cantListen
+    self.cantListen = cantListen
     _pressed = ActivityState(
       wrappedValue: KeyboardFretboardState(fields: fields, context: context).initialPitches,
       "pressed")
@@ -261,20 +251,29 @@ private struct PianoBoard: View {
       onPress: state.isChecked ? nil : { press($0) })
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if !context.preview, fields.isByEar, context.phase != .explore {
-      SoundAsText(
-        cantListen: $cantListen, isAnswering: context.phase == .answering || state.isChecked,
-        notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable
-      )
-      .opacity(state.isChecked ? 0 : 1)
-      .disabled(state.isChecked)
-      .accessibilityHidden(state.isChecked)
+    if !context.preview, fields.isByEar, context.phase != .explore,
+      cantListen || audio.isUnavailable
+    {
+      SoundAsText(notes: fields.target.spelling)
+        .opacity(state.isChecked ? 0 : 1)
+        .accessibilityHidden(state.isChecked)
     }
 
     if fields.showsGuitar {
       GuitarMirror(
         pitches: fields.isMelody ? Array(shown.suffix(1)) : shown, spell: spell,
         isChecked: state.showsAnswer)
+    }
+
+    if !context.preview, !fields.isByEar, let start = fields.start,
+      KeyboardFretboard.changesOneHalfStep(start: start.pitches, target: fields.target.pitches)
+    {
+      Text(
+        "A half step is the distance to the next key, counting black keys.",
+        tableName: "ActivitiesMusic", comment: "Under the piano when one note moves a half step"
+      )
+      .typeStyle(.body)
+      .foregroundStyle(.mutedForeground)
     }
   }
 
@@ -320,7 +319,7 @@ private struct GuitarOnlyBoard: View {
   @ActivityState private var melody: [Int]
   @ActivityState private var voicing: GuitarVoicing
   @ActivityState private var firstFret: Int
-  @Binding var cantListen: Bool
+  let cantListen: Bool
 
   let fields: KeyboardFretboardFields
   let context: ActivityCanvasContext
@@ -328,12 +327,12 @@ private struct GuitarOnlyBoard: View {
 
   init(
     fields: KeyboardFretboardFields, context: ActivityCanvasContext, audio: MusicAudio,
-    cantListen: Binding<Bool>
+    cantListen: Bool
   ) {
     self.fields = fields
     self.context = context
     self.audio = audio
-    _cantListen = cantListen
+    self.cantListen = cantListen
 
     let initial = KeyboardFretboardState(fields: fields, context: context).initialPitches
     let source = context.phase == .explore ? fields.target : (fields.start ?? fields.target)
@@ -414,14 +413,12 @@ private struct GuitarOnlyBoard: View {
       ))
 
     // Checked, the sound's words keep their room, so the name landing in the header moves nothing.
-    if !context.preview, fields.isByEar, context.phase != .explore {
-      SoundAsText(
-        cantListen: $cantListen, isAnswering: context.phase == .answering || state.isChecked,
-        notes: fields.target.spelling, isSoundUnavailable: audio.isUnavailable
-      )
-      .opacity(state.isChecked ? 0 : 1)
-      .disabled(state.isChecked)
-      .accessibilityHidden(state.isChecked)
+    if !context.preview, fields.isByEar, context.phase != .explore,
+      cantListen || audio.isUnavailable
+    {
+      SoundAsText(notes: fields.target.spelling)
+        .opacity(state.isChecked ? 0 : 1)
+        .accessibilityHidden(state.isChecked)
     }
 
     // Checked, the neck stays as played, its window locked.
@@ -581,7 +578,7 @@ private struct KeyboardFretboardHeader: View {
   private func readout(_ readout: NoteReadout) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       title(readout.heading)
-        .typeStyle(.body.weight(.semibold))
+        .typeStyle(.stepHeading)
 
       Text(noteLine(readout.notes))
         .typeStyle(.note)
@@ -641,26 +638,28 @@ private struct KeyboardFretboardHeader: View {
         action: onPlayTarget)
     }
 
-    MusicSoundButton(
-      title: asksByEar
-        ? Text("Hear your notes", tableName: "ActivitiesMusic")
-        : Text("Play the sound", tableName: "ActivitiesMusic"),
-      isDisabled: notes.isEmpty || (asksByEar && isChecked && !fields.isMelody),
-      action: onHear)
+    HStack(spacing: 8) {
+      MusicSoundButton(
+        title: asksByEar
+          ? Text("Hear your notes", tableName: "ActivitiesMusic")
+          : Text("Play the sound", tableName: "ActivitiesMusic"),
+        isDisabled: notes.isEmpty || (asksByEar && isChecked && !fields.isMelody),
+        action: onHear)
 
-    if fields.isMelody {
-      Button(action: onUndo) {
-        Label {
-          Text("Undo", tableName: "Activities")
-        } icon: {
-          Image(systemName: "arrow.uturn.backward")
+      if fields.isMelody {
+        Button(action: onUndo) {
+          Label {
+            Text("Undo", tableName: "Activities")
+          } icon: {
+            Image(systemName: "arrow.uturn.backward")
+          }
+          .labelStyle(.iconOnly)
         }
-        .labelStyle(.iconOnly)
+        .buttonStyle(.outline.icon)
+        .disabled(notes.isEmpty || isChecked)
+        .opacity(isChecked ? 0 : 1)
+        .accessibilityHidden(isChecked)
       }
-      .buttonStyle(.outline.icon)
-      .disabled(notes.isEmpty || isChecked)
-      .opacity(isChecked ? 0 : 1)
-      .accessibilityHidden(isChecked)
     }
   }
 
@@ -688,7 +687,6 @@ private struct KeyboardFretboardHeader: View {
 /// A by-ear sound's notes in the order it plays them, for a learner who can't listen, and at once
 /// when the sound can't play. "I can't listen now" holds for the rest of the day, as on main.
 private struct SoundAsText: View {
-  /// VoiceOver hears the notes as they appear, since focus stays on the button that showed them.
   static func spoken(_ notes: [String]) -> String {
     String(
       localized:
@@ -697,31 +695,15 @@ private struct SoundAsText: View {
     )
   }
 
-  @Binding var cantListen: Bool
-
-  let isAnswering: Bool
   let notes: [String]
-  let isSoundUnavailable: Bool
 
   var body: some View {
-    if cantListen || isSoundUnavailable {
-      Text(
-        "The sound plays: \(notes.map(MusicLabels.display).joined(separator: ", "))",
-        tableName: "ActivitiesMusic"
-      )
-      .typeStyle(.body)
-      .accessibilityLabel(Self.spoken(notes))
-    }
-
-    if isAnswering, cantListen || !isSoundUnavailable {
-      CantListenButton(cantListen: cantListen) {
-        cantListen.toggle()
-
-        if cantListen {
-          announcePolitely(Self.spoken(notes))
-        }
-      }
-    }
+    Text(
+      "The sound plays: \(notes.map(MusicLabels.display).joined(separator: ", "))",
+      tableName: "ActivitiesMusic"
+    )
+    .typeStyle(.body)
+    .accessibilityLabel(Self.spoken(notes))
   }
 }
 

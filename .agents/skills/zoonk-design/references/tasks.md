@@ -18,7 +18,7 @@ A task is a full-screen flow where the learner does the work: a lesson, a sessio
 
 ## Answers, results and intros
 
-- **An answer said out loud** is recorded from the bar, where Check is on every other question: one `RecordButton` (`@zoonk/learn/speech/record-button`), placed by a question through `MainActionSlot` and by a screen of its own in its own bar. Stopping sends the answer. The way out without speaking ("I can't talk now") stays a quiet button in the column.
+- **An answer said out loud** is recorded from the bar, where Check is on every other question: one `RecordButton` (`@zoonk/learn/speech/record-button`), placed by a question through `MainActionSlot` and by a screen of its own in its own bar. Stopping sends the answer. The task’s ⋯ menu holds “I can’t talk now” and “I can’t listen now” where they apply, along with the choice to turn each back on.
 - **An answer written over several lines** keeps Enter as a new line, so nothing sends it or leaves it by Enter: while its field is on screen, the bar's main action is `enter="off"` and draws no ⏎.
 - **A recap the learner only reads** (the weekly summary, `/logbook`) is one screen read top to bottom and closed by Done: no progress segments, no Back, no chart that needs its own sentence.
 - **Dense results become `Steps`**: one card per thing to say, Continue and Back, and a step with nothing to say is skipped. A result's first step is the one number or verdict that matters. A step's second choice is the bar's outline button, never a text link, and what the task earned follows as its story (`ResultStory`). A step that sits in the aside renders both arrangements on the server, so a reload at any width paints the right one.

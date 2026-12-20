@@ -24,11 +24,13 @@ import {
 } from "./_utils/path-facts";
 import { requestStopWriting } from "./_utils/request-stop-writing";
 import { savePathFor } from "./_utils/save-path";
+import { loadStartMistakesInputs } from "./_utils/stage-mistakes";
 import {
   type StopStart,
   startDailyReview,
   startDatedMock,
   startPathStop,
+  startStageMistakes,
 } from "./_utils/start-on-path";
 import { type StopBlockPlan } from "./_utils/stop-block-plan";
 import { planReviewBlock, planStopBlock } from "./_utils/stop-blocks";
@@ -43,7 +45,7 @@ type Startable = Exclude<StopTarget, { kind: "changed" }>;
 
 type Refusal = Exclude<StartStudyBlockResult, { status: "ready" }>;
 
-function isUnderWay(target: Exclude<Startable, { kind: "review" }>): boolean {
+function isUnderWay(target: Exclude<Startable, { kind: "mistakes" | "review" }>): boolean {
   switch (target.kind) {
     case "longTask":
       return target.longTask.active !== null;
@@ -74,6 +76,11 @@ async function planTarget({
   target: Startable;
 }): Promise<StopBlockPlan | "resume"> {
   const input = { afterWriting, asPractice, facts, goal, now, readBlueprint };
+
+  // A stage's mistakes are picked under the lock, where their run under way is found too.
+  if (target.kind === "mistakes") {
+    return "resume";
+  }
 
   if (target.kind !== "review") {
     return isUnderWay(target) ? "resume" : planStopBlock({ ...input, target });
@@ -272,6 +279,7 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     afterWriting,
     goal,
     missions: await loadNewDayMissions({ facts, goal, now, readBlueprint }),
+    mistakes: target.kind === "mistakes" ? await loadStartMistakesInputs(goal) : undefined,
     mockSetup,
     now,
     plan: plan !== "resume" && plan.status === "ready" ? plan : null,
@@ -283,6 +291,10 @@ async function startOwnedStop(attempt: Attempt): Promise<StartStopResult> {
     writeStop({ facts, goal, timeZone }, (tx) => {
       if (target.kind === "turn") {
         return startDatedMock(tx, start);
+      }
+
+      if (target.kind === "mistakes") {
+        return startStageMistakes(tx, { ...start, stage: target.stage });
       }
 
       return target.kind === "review" ? startDailyReview(tx, start) : startPathStop(tx, start);

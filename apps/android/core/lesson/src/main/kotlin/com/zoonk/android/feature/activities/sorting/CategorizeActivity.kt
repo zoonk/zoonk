@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,6 +74,7 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.parseRichInline
@@ -148,11 +148,15 @@ private fun CategorizeActivity(props: ActivityProps) {
             if (following != null) {
                 resources.getString(R.string.activities_sorting_is_in_next, name, groupName, cardNames.getValue(following.id))
             } else {
-                // Compose can't move TalkBack's focus to the status line, so the status is said after the card.
                 val placed = resources.getString(R.string.activities_sorting_is_in, name, groupName)
                 "$placed ${resources.getString(R.string.activities_sorting_all_sorted)}"
             }
-        if (following == null && (focus.inGroups || focus.onUndo)) focus.toStatusLine = true
+        if (following == null &&
+            (focus.inGroups || focus.onUndo)
+        ) {
+            focus.toRow =
+                groups.firstNotNullOf { target -> items.firstOrNull { next[it.id] == target.id }?.id }
+        }
         return true
     }
 
@@ -172,7 +176,7 @@ private fun CategorizeActivity(props: ActivityProps) {
         if (!editable) return
         place(placements + (item.id to group.id))
         announcement = resources.getString(R.string.activities_sorting_is_in, cardNames.getValue(item.id), groupNames.getValue(group.id))
-        focus.toMovedRow = item.id
+        focus.toRow = item.id
     }
 
     val sortByKey by rememberUpdatedState { index: Int -> groups.getOrNull(index)?.let(::sort) == true }
@@ -202,14 +206,14 @@ private fun CategorizeActivity(props: ActivityProps) {
 
     ActivityDragDrop(dragDrop) {
         ActivityCanvas {
-            val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
-            val statusStyle = MaterialTheme.typography.labelMedium.withTabularFigures()
             if (card != null && !props.isChecked) {
                 val label = pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
                 if (sorted == 0) {
-                    Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = statusStyle)
+                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                        Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    }
                 } else {
-                    QuietDisclosure(label) {
+                    QuietDisclosure(label, leadingChevron = true) {
                         groups.forEach { group ->
                             val placed = items.filter { placements[it.id] == group.id }
                             if (placed.isNotEmpty()) {
@@ -220,29 +224,6 @@ private fun CategorizeActivity(props: ActivityProps) {
                             }
                         }
                     }
-                }
-            } else {
-                // The count holds the room of the other one too, at its widest, so a check that takes more lines moves nothing.
-                Box {
-                    Text(
-                        if (right != null) {
-                            pluralStringResource(R.plurals.activities_sorting_sorted_count, items.size, items.size, items.size)
-                        } else {
-                            pluralStringResource(R.plurals.activities_sorting_right_count, items.size, items.size, items.size)
-                        },
-                        Modifier.reservesRoom(),
-                        style = statusStyle,
-                    )
-                    Text(
-                        if (right != null) {
-                            pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size)
-                        } else {
-                            pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
-                        },
-                        Modifier.focusRequester(focus.statusLine).focusable(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = statusStyle,
-                    )
                 }
             }
             if (card == null || props.isChecked) {
@@ -315,20 +296,19 @@ private fun CategorizeActivity(props: ActivityProps) {
             }
         }
     }
-    ActivityAnnouncement(announcement)
+    val right = expected?.let { pairs -> items.count { placements[it.id] == pairs[it.id] } }
+    ActivityAnnouncement(
+        if (right == null) announcement else pluralStringResource(R.plurals.activities_sorting_right_count, right, right, items.size),
+    )
 
-    LaunchedEffect(focus.toStatusLine) {
-        if (focus.toStatusLine) focus.statusLine.requestFocus()
-        focus.toStatusLine = false
-    }
-    LaunchedEffect(focus.toMovedRow) {
-        focus.toMovedRow?.let { focus.rows[it]?.requestFocus() }
-        focus.toMovedRow = null
+    LaunchedEffect(focus.toRow) {
+        focus.toRow?.let { focus.rows[it]?.requestFocus() }
+        focus.toRow = null
     }
 }
 
 /**
- * Where keyboard focus goes when what held it leaves the screen: from a group or Undo to the status line once
+ * Where keyboard focus goes when what held it leaves the screen: from a group or Undo to the first row once
  * every card is sorted, from Undo to the first group once nothing is left to take back, and to a moved card's row.
  */
 private class CategorizeFocus(
@@ -337,11 +317,9 @@ private class CategorizeFocus(
 ) {
     val groups = List(groupCount) { FocusRequester() }
     val rows = ids.associateWith { FocusRequester() }
-    val statusLine = FocusRequester()
     var inGroups = false
     var onUndo = false
-    var toStatusLine by mutableStateOf(false)
-    var toMovedRow by mutableStateOf<String?>(null)
+    var toRow by mutableStateOf<String?>(null)
 }
 
 /**
@@ -469,8 +447,7 @@ private fun SortedGroup(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .then(if (over) Modifier.background(tone.container).border(tone.border, shape) else Modifier),
+            .then(if (over) Modifier.background(tone.container, shape).border(tone.border, shape) else Modifier),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         RichInlineText(
@@ -487,14 +464,12 @@ private fun SortedGroup(
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
-            val listShape = RoundedCornerShape(ZoonkRadius.md)
             Column(
                 Modifier
-                    .padding(top = 12.dp)
+                    .padding(top = 10.dp)
+                    .bleed(ROW_INSET)
                     .fillMaxWidth()
-                    .clip(listShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, listShape),
+                    .clip(RoundedCornerShape(ZoonkRadius.md)),
             ) {
                 cards.forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
@@ -583,7 +558,7 @@ private fun CheckedRow(
     ) {
         RowMark(
             if (right) R.drawable.ic_check else R.drawable.ic_close,
-            if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+            if (right) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onErrorContainer,
         )
     }
 }
@@ -599,7 +574,7 @@ private fun CardRow(
     val nameStyle = MaterialTheme.typography.bodyMedium
     val firstLine = with(LocalDensity.current) { nameStyle.lineHeight.toDp() }
     Row(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = ROW_INSET, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -613,7 +588,7 @@ private fun CardRow(
             if (others.isNotEmpty()) {
                 // The tallest possible correction holds the room before Check, including when a label wraps.
                 Box {
-                    val tint = MaterialTheme.colorScheme.tertiary
+                    val tint = MaterialTheme.colorScheme.onTertiaryContainer
                     others.forEach { group ->
                         Row(
                             if (group.id == correction) Modifier else Modifier.reservesRoom(),
@@ -677,6 +652,7 @@ private fun CategorizeExplain(checked: ActivityChecked) {
     }
 }
 
+private val ROW_INSET = 12.dp
 private val ROW_MARK = 16.sp
 
 @kotlinx.serialization.Serializable

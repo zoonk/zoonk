@@ -8,6 +8,7 @@ import { getActivityExpected } from "@zoonk/core/library/activities/activity-exp
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { type PressGuard, usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
 import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -105,13 +106,27 @@ function ActivityCheckArea({
   return null;
 }
 
-/** Stops the step's question from answering number keys the canvas is using, its key badges hidden in place. */
-function QuestionKeys({ children, paused }: { children: React.ReactNode; paused: boolean }) {
+/**
+ * Stops the step's question from answering number keys the canvas is using, its key badges hidden in
+ * place. When the canvas lets them go (the grid's values leave), the question takes the values' place,
+ * so `guard` drops a quick second press meant for them.
+ */
+function QuestionKeys({
+  children,
+  guard,
+  paused,
+}: {
+  children: React.ReactNode;
+  guard: PressGuard;
+  paused: boolean;
+}) {
   const interactionState = usePlayerInteractionState();
 
   return (
     <PlayerInteractionContext value={paused ? "paused" : interactionState}>
-      <div className={cn("contents", paused && "**:data-[slot=kbd]:invisible")}>{children}</div>
+      <div className={cn("contents", paused && "**:data-[slot=kbd]:invisible")} {...guard}>
+        {children}
+      </div>
     </PlayerInteractionContext>
   );
 }
@@ -211,6 +226,7 @@ export function ActivityStep({
 
   const [canvasAsks, setCanvasAsks] = useState(false);
   const [canvasHasKeys, setCanvasHasKeys] = useState(false);
+  const questionGuard = usePressGuard(String(canvasHasKeys), { arrives: true });
   const [typedValue, setTypedValue] = useState<number>();
   const value = numericValue(answer);
   const { check } = content;
@@ -284,7 +300,7 @@ export function ActivityStep({
         </ActivityBoard>
 
         {!canvasAsks && !onCanvas && (
-          <QuestionKeys paused={canvasHasKeys}>
+          <QuestionKeys guard={questionGuard} paused={canvasHasKeys}>
             <ActivityCheckArea
               isCorrect={isCorrect}
               answer={answer}

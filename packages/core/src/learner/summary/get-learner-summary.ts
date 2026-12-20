@@ -17,7 +17,7 @@ import { currentGoal } from "../../goals/_utils/current-goal";
 import { getCourseGoalIds } from "../../goals/_utils/find-course-goal";
 import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
 import { type PlanNextFacts, loadPlanNextFacts } from "../../goals/_utils/plan-next-facts";
-import { countReadyMistakes } from "../../mistakes/mistake-availability";
+import { hasReadyMistakes } from "../../mistakes/mistake-availability";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
 import { toGoalMissions } from "../../sessions/missions/goal-missions";
@@ -82,8 +82,8 @@ function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
     return null;
   }
 
-  const { block, nextKey, review } = next;
-  const stop = review?.key === nextKey ? review : block.stops.find(({ key }) => key === nextKey);
+  const { block, mistakes, nextKey, review } = next;
+  const stop = [mistakes, review, ...block.stops].find((shown) => shown?.key === nextKey);
 
   return stop
     ? {
@@ -187,12 +187,12 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });
 
-  const [subscription, facts, { listed, nextFacts }, day, ready] = await Promise.all([
+  const [subscription, facts, { listed, nextFacts }, day, mistakes] = await Promise.all([
     isAnonymous ? null : getActiveSubscription(),
     loadLearnerFacts(userId, toIsoDate(localDate)),
     loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
     loadSummaryDay({ goal: activeGoal, timeZone }),
-    countReadyMistakes({ goalId: activeGoal?.id, userId }),
+    hasReadyMistakes({ goalId: activeGoal?.id, userId }),
   ]);
 
   const tier = getTier({ isAnonymous, subscription });
@@ -232,7 +232,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
       subscription,
       timeZone,
     }),
-    places: getPlaces({ activeGoal, facts, goal: current, readyMistakes: ready }),
+    places: getPlaces({ activeGoal, facts, goal: current, mistakes }),
     readAt: now.getTime(),
     soundsEnabled: profile?.soundsEnabled ?? true,
     tier,

@@ -620,7 +620,7 @@ describe("every feature the buddy can suggest", () => {
     const again = await askBuddy(goal.id, "Can I review my mistakes?");
 
     await expect(offerTutorTool({ ...again, tool: "mistakes" })).resolves.toStrictEqual({
-      offer: { goalId: goal.id, kind: "mistakes", open: 2 },
+      offer: { goalId: goal.id, kind: "mistakes" },
       status: "offered",
     });
   });
@@ -783,6 +783,27 @@ describe("every feature the buddy can suggest", () => {
           languageFlag: "pt",
         },
       },
+    ]);
+  });
+
+  it("keeps a notebook card saved when it still counted the open mistakes", async () => {
+    const { goal } = await learnSetup();
+    const asked = await askBuddy(goal.id, "Can I go over my mistakes?");
+
+    await prisma.lessonQuestion.update({
+      data: { toolOffer: { goalId: goal.id, kind: "mistakes", open: 2 } },
+      where: { id: asked.questionId },
+    });
+
+    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+
+    const thread = await getLessonQuestionThread({
+      contextKind: "plan",
+      target: buddyTarget(goal.id),
+    });
+
+    expect(thread.status === "ready" ? thread.thread?.questions : null).toMatchObject([
+      { toolOffer: { goalId: goal.id, kind: "mistakes" } },
     ]);
   });
 

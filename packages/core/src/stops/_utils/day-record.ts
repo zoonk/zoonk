@@ -33,7 +33,7 @@ export async function loadNewDayMissions({
     return null;
   }
 
-  const next = loadPathAgenda({ client: prisma, facts, goal, now, readBlueprint, sized: false });
+  const next = loadPathAgenda({ client: prisma, facts, goal, now, readBlueprint });
 
   return loadMissionDocument({
     goal,

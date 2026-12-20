@@ -8,8 +8,8 @@
     <string name="activities_math_badge_predict_first">Predict first</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
 
-    <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
-    <string name="activities_math_number_line_label">%1$s in %2$s</string>
+    <!-- A number line's name, then the unit its values are measured in, like "Temperature (°C)" or "Distance (km)". -->
+    <string name="activities_math_number_line_label">%1$s (%2$s)</string>
     <string name="activities_math_number_line_answer">Your answer on the number line</string>
     <string name="activities_math_number_line_description">A number line for %1$s from %2$s to %3$s. It starts at %4$s, and your dot is at %5$s.</string>
     <string name="activities_math_number_line_explore_description">A number line for %1$s from %2$s to %3$s. It starts at %4$s.</string>
@@ -46,8 +46,6 @@
         <item quantity="other">Split into %1$d parts: %2$s.</item>
     </plurals>
     <string name="activities_math_area_total">Together they make %1$s.</string>
-    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">Move a line to split</string>
     <string name="activities_math_area_split_width">Split across the width</string>
     <string name="activities_math_area_split_height">Split across the height</string>
     <string name="activities_math_balance_description">A balance. Left pan: %1$s. Right pan: %2$s.</string>

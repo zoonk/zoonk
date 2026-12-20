@@ -78,13 +78,13 @@ export async function loadMistakePracticeAvailability(scope: {
   return new Set(eligible.map((mistake) => mistake.id));
 }
 
-export async function countReadyMistakes({
+export async function hasReadyMistakes({
   goalId,
   userId,
 }: {
   goalId?: string;
   userId: string;
-}): Promise<number> {
+}): Promise<boolean> {
   "use cache: private";
 
   cacheTag(getGoalsCacheTag(userId), getLearnerModelCacheTag(userId));
@@ -95,11 +95,11 @@ export async function countReadyMistakes({
   });
 
   if (!candidate) {
-    return 0;
+    return false;
   }
 
   const mistakes = await loadPracticeEligibleMistakes({ goalId, userId });
-  return mistakes.length;
+  return mistakes.length > 0;
 }
 
 export async function countChapterMistakes({

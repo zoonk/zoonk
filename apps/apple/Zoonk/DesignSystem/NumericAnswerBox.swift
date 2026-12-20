@@ -17,6 +17,7 @@ struct NumericAnswerBox: View {
   var focusesOnAppear = false
   /// What VoiceOver calls the field, such as the question it answers.
   var label = Text("Your answer", tableName: "Practice")
+  var placeholder: Text?
   var onSubmit: () -> Void = {}
 
   @FocusState private var isFocused: Bool
@@ -50,7 +51,7 @@ struct NumericAnswerBox: View {
 
       LabeledTextField(
         text: editor.binding(number, onChange: { text = $0 }), selection: editor.$selection,
-        prompt: Text(verbatim: "")
+        prompt: placeholder ?? Text(verbatim: "")
       ) {
         label
       }

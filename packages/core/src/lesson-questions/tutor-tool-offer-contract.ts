@@ -133,7 +133,6 @@ export const tutorToolOfferSchema = z
       .object({
         goalId: uuidSchema(),
         kind: z.literal("mistakes").meta({ description: "The goal's mistakes notebook" }),
-        open: z.int().min(1).meta({ description: "Mistakes waiting to be fixed" }),
       })
       .strict(),
     z

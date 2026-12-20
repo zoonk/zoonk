@@ -54,8 +54,6 @@
   "activities_code_phase_compiling": "ea6af2ca1cd715e9a6a3ca743c03c8f460c52108f100ca0f5280c1dbdcb8b351",
   "activities_code_phase_running": "afe7369ced922478d733d83d5296a980f4c4e6c7d0741e4d7ac3b58d614e3b1c",
   "activities_code_phase_starting": "0bf2b6ae585c19de56a819b86b7b6eb30938511a876e49c5ed520fb5c6f977ff",
-  "activities_code_predict_ahead": "b0bfa45fae183dd9001845767c0da8ec5a21b302cc289e714bdbdc428c8a5399",
-  "activities_code_predict_first": "45229a8cd18930abdb524fde6561383050f2860382a59483a4411bf957bd152f",
   "activities_code_query": "4615bfb261331a733ecba4dffa01f152f04fc5f3b3b40d638431a728f24ebe7b",
   "activities_code_query_that_works": "c0e98c850be4db6558fe8d44c735c8906a3117de74c0df7a5e9b2a5e77f6326d",
   "activities_code_query_timeout": "b18367aad55ac5d32cfdfd1d1f43566781380144302aa287f077d6ca7ddf2111",
@@ -114,7 +112,6 @@
   "activities_code_step_forward": "7dbf37b8bb39d5f46a05d51debc6f3c72c7e97561869b4ebc397c16e2574330b",
   "activities_code_step_input_read": "58777803a51e0cec0500cf6165b69e605899f0f2bd0055fd1132e536a71c172e",
   "activities_code_step_of": "e83fa25b492209e02bb7133c8b21d5b859f8339dd15d68c5b2a06f4c7a21db88",
-  "activities_code_step_to_see": "08b83149deb5c548c05daac965202e714fa00d02b73aade454a32b3f7778dae6",
   "activities_code_stopped_after": "c0df0036cbb47c10a15e99336eae1d523a7c7edc257a041d438f1646bc243959",
   "activities_code_symbols": "bb09d909752614e4ab2e3434807b5df65d26e168bdc0c2d68e49f2f7250d9362",
   "activities_code_syntax_hint": "c8ebe5983afa950d7c03441829135b3ff63fb3650ccd5caea8edfa70a9dc83d3",
@@ -125,8 +122,6 @@
   "activities_code_took_too_long": "92ffa6927bda98fd492026a9e38a64751b233c9e42ebdda30b888d8451759ecf",
   "activities_code_value_was": "d9768b14a185a3c5988c29ea4cf5a97e72987e0da048d7cfb9b268d81e34b7be",
   "activities_code_variables": "e2e61799f5f694cf3ae725f66668335a0f3e033e9cbeab245f2ee847516ab6c4",
-  "activities_code_whole_run": "b1b1a761ddb5b3d7ded8cb35b04ac658645549ffea2e76c15be715a8af4099d5",
-  "activities_code_whole_run_explored": "1b3a0502e30c04021c05c9377289f3c7652c11ede59042986fe4d3b1a0a566f4",
   "activities_code_you_said_right": "16bccf5a79e90cdd0cb858949fb2eaa0b91d2822a885205aa2e890efe3f70b30",
   "activities_code_you_said_wrong": "a7f2527edb22ef346851fae3dd2cf3b3abd31feb45c0520e77d150558dde8177",
   "activities_code_your_formula": "adf08bfa2d955a4db389b6860db6ae607d1e3760a8c01a540677976214e38193",
@@ -302,11 +297,6 @@
         <item quantity="one">%1$s. %2$d / %3$d girdi satırı okundu.</item>
         <item quantity="other">%1$s. %3$d girdi satırının %2$d tanesi okundu.</item>
     </plurals>
-    <string name="activities_code_predict_first">Önce tahmin et. Sonra ne olduğunu görmek için bir adım ilerle.</string>
-    <string name="activities_code_step_to_see">Tahmininin doğru olup olmadığını görmek için bir adım ilerle.</string>
-    <string name="activities_code_predict_ahead">Bir değeri tahmin etmen için duraklayacağız.</string>
-    <string name="activities_code_whole_run">Çalıştırma tamamlandı. Hazır olduğunda tahminlerini kontrol et.</string>
-    <string name="activities_code_whole_run_explored">Çalıştırma tamamlandı.</string>
     <string name="activities_code_your_predictions">Tahminlerin</string>
     <string name="activities_code_you_said_right">%1$s dedin, doğru çıktı.</string>
     <string name="activities_code_you_said_wrong">%1$s dedin; doğru değer %2$s.</string>

@@ -281,13 +281,15 @@ internal fun TextMeasurer.measureLine(
 )
 
 @Composable
-internal fun plotStart(labels: List<String>): Dp {
+internal fun plotStart(
+    labels: List<String>,
+    style: TextStyle = MaterialTheme.typography.labelSmall.withTabularFigures(),
+): Dp {
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelSmall.withTabularFigures()
-    return with(LocalDensity.current) { maxOf(MIN_LEFT, labels.maxOf { measurer.measure(it, style).size.width }.toDp() + LABEL_GAP) }
+    return with(LocalDensity.current) { maxOf(PLOT_TICK_ROOM, labels.maxOf { measurer.measure(it, style).size.width }.toDp() + LABEL_GAP) }
 }
 
-private val MIN_LEFT = 44.dp
+internal val PLOT_TICK_ROOM = 44.dp
 internal val PLOT_RIGHT = 12.dp
 private val TOP = 12.dp
 private val TITLE_GAP = 4.dp

@@ -47,9 +47,10 @@ class LessonReadinessFollower(
         }
     }
 
-    /** Follows [generationId] unless it's the run already followed and still going. */
+    /** Follows [generationId] unless it's the run already followed and still going; one whose updates dropped keeps what it reported. */
     fun followRun(generationId: String?) {
         if (generationId == null || follower.isFollowing(generationId)) return
-        follower.follow(generationId)
+        val run = follower.run.value
+        if (run.id == generationId && run.failure == GenerationFailure.Connection) follower.retry() else follower.follow(generationId)
     }
 }

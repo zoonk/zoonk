@@ -25,6 +25,7 @@
   "activities_music_frets": "7e209be521a107f68a1ed91503b066ccd5fe1b1dafb3015b393aeb41379c48fe",
   "activities_music_get_ready": "13b8115e14e22364ed844243288076129dafff618ed0f3055dfa637831865da7",
   "activities_music_guitar_strings": "9806939a9d7cd04483f7504c70f7839b2e1c6a363743234d024f4385752004fc",
+  "activities_music_half_step": "87e03719c3ac42bf1a861fd16ba267400a20d4a0fee1fd25058cff849c53c574",
   "activities_music_hear_your_notes": "730fe47f49b1e685d731b344e494f535ea5a89047cf8a7eadaf4691ea29d1c82",
   "activities_music_higher_frets": "9a3544ccbdb5ac80bc07f11ea7f7ba199b16c8144201793186c6327f4aa7136a",
   "activities_music_legend_muted": "530ddb3374aac6c860f5a6bfffc4df3f3d39a7ce1317e233237a3a6db18a1127",
@@ -47,7 +48,6 @@
   "activities_music_piano_pressed": "638df0d10b49fa77a099a3f35c5f4a069043f44a70aa9aa363c75c6615e27bd0",
   "activities_music_play_melody": "26d8877564c04f039914167fb921cc563a28f9f5bf81d023f6f06c7378876c96",
   "activities_music_play_sound": "0948269bfffd316d0fe2087e011d8430dd2164185200be9a10b792edd3391e7a",
-  "activities_music_play_then_pick": "bdad6e70478ed21a0febf307cb228a71969d9be546c9540417e2a9a251c31b49",
   "activities_music_rhythm_description": "51fbfc0e7aeab4dec445d74b24fd06662d3a7401bce7066a96efb7757763ce96",
   "activities_music_rhythm_hits": "bf7103781a87995a51fb33bd88bf261ad00ffcba66b0dddb1bffa591017d5b1c",
   "activities_music_rhythm_round": "c79f9e396571c6a15220637e45a4e3c73dc5cb79f46d3fe2dd4d1a2370addf1c",
@@ -104,7 +104,6 @@
     <string name="activities_music_no_notes">아직 누른 음이 없어요</string>
     <string name="activities_music_on_the_keys">누른 건반의 음: %1$s</string>
     <string name="activities_music_play_sound">소리 재생하기</string>
-    <string name="activities_music_play_then_pick">소리를 재생한 뒤 골라 보세요.</string>
     <string name="activities_music_legend_open">프렛을 누르지 않고 연주</string>
     <string name="activities_music_legend_muted">이 줄은 연주하지 않음</string>
     <string name="activities_music_your_notes">내가 고른 음</string>
@@ -112,6 +111,7 @@
     <string name="activities_music_can_listen_now">이제 들을 수 있어요</string>
     <string name="activities_music_sound_notes">재생되는 음: %1$s</string>
     <string name="activities_music_sound_unavailable">소리를 불러오지 못했어요. 그래도 모든 음표를 볼 수 있어요.</string>
+    <string name="activities_music_half_step">반음은 검은 건반을 포함해 바로 옆 건반까지의 간격이에요.</string>
     <string name="activities_music_piano_keys">피아노 건반</string>
     <!-- For TalkBack: the checked piano keyboard, its lowest and highest notes, then the notes the learner pressed, like "A piano keyboard from C to B. Pressed: C, E flat, G." -->
     <string name="activities_music_piano_pressed">%1$s부터 %2$s까지의 피아노 건반이에요. 누른 음: %3$s.</string>

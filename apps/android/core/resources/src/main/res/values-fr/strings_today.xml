@@ -25,7 +25,6 @@
   "today_lesson_skipped": "1677ade0e73649563e779268373df30f8014aac6d058411e1c7dde467524541c",
   "today_missions_row": "744cd85e78382420cb7e7133827ad13fcdbdebbf45670ae1893e6dc0f91fa2d5",
   "today_mistakes_notebook": "607690686e6d99b3d3657370c402bca72522bc438a8aeba76e1039ec6855c8be",
-  "today_mistakes_ready": "013104b11faea43922c8453eb5de005f3c48e4ff467635ce6eaecbb1bd23002a",
   "today_next_lessons": "e0e09679114a72ba5a91ae89cfc3afeac34e9c33bf13d52e587fb6b7c1e73bfc",
   "today_next_preparing": "efaf09b287289d5861cb0d2b06b7f526da81372a1b41e6ee02f55a415ffc83e5",
   "today_noted": "bf1c0ae5d4ebf8f997e3cc30d131e08dedb148acaf1e2d237ce6131b1d9856d2",
@@ -122,11 +121,6 @@
     <string name="today_week_today">aujourd’hui</string>
     <string name="today_practice_anytime">S’entraîner à tout moment</string>
     <string name="today_mistakes_notebook">Carnet d’erreurs</string>
-    <plurals name="today_mistakes_ready">
-        <item quantity="one">%d erreur prête à corriger</item>
-        <item quantity="many">%d erreurs prêtes à corriger</item>
-        <item quantity="other">%d erreurs prêtes à corriger</item>
-    </plurals>
     <string name="today_take_mock">Passer un examen blanc</string>
     <string name="today_continue_mock">Reprendre ton examen blanc</string>
     <string name="today_notice_exam">Ton examen</string>

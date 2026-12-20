@@ -37,7 +37,7 @@ import org.junit.runner.RunWith
 class AnswerOptionKeysTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val keys = ScreenKeys()
+    private val keys = ScreenKeys(showShortcuts = {})
     private var picks by mutableStateOf(emptyList<Int>())
     private var checked by mutableStateOf(false)
     private var mainPresses by mutableIntStateOf(0)

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_math_area_drag_to_split": "78f763bc1458a627d76fa42a8b7a33154321489a2b19fc0932b909dca8b45e4b",
   "activities_math_area_parts": "7102416df6e57ca0b86ac10128a44f654784d5baa16fda924c5744cfbba525a2",
   "activities_math_area_split_height": "8a5aa0dd57af2febd4c29354100a4a35d9a16f7cd0c4d36bcc19d6b02a1cc490",
   "activities_math_area_split_width": "366ba549e444fce55c052f65d8f3df13ab01615595dcfb3b174b413c3ab98428",
@@ -54,7 +53,7 @@
   "activities_math_number_line_description": "e10cb87ffac02d86d20974ada864cd3ea2056af7b1aff699826ffd8953f16fcd",
   "activities_math_number_line_explore_description": "90bc7bb36a8cab8235b9e92b5223495330f0127b9db35132acc27b9f204f9ab2",
   "activities_math_number_line_jumps": "14e41e7734ce0ac87b505e0a01af11ad3b2ad5c10169ef035cae19051eb6b8a1",
-  "activities_math_number_line_label": "daf2dde7b0aabf7f979fe94c8ae582192b9a58abb88ee130809bf77a5694844a",
+  "activities_math_number_line_label": "cb457eb09e965adbcbc4a58e3425bfab0f92692356bf374cd6f8c82bf69b6b13",
   "activities_math_run_again": "d88cc8bd25ada14bdd56c6f07928fda5b095040e4f66181210399d8d3164d23f",
   "activities_math_sampling_done": "726a3744862d1a4ee918e587c825fd4c21ae3ffae4b44a6d45e69aa404722f7b",
   "activities_math_sampling_margin": "6acc41ed146bd92c142657db866595520d55e3dbe869d5174aa7a7ab9e85cb3c",
@@ -79,7 +78,7 @@
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
     <string name="activities_math_badge_predict_first">まず予想する</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
+    <!-- A number line's name, then the unit its values are measured in, like "Temperature (°C)" or "Distance (km)". -->
     <string name="activities_math_number_line_label">%1$s（%2$s）</string>
     <string name="activities_math_number_line_answer">数直線上の答え</string>
     <string name="activities_math_number_line_description">%1$sを表す数直線で、範囲は%2$sから%3$sです。開始位置は%4$sで、置いた点は%5$sにあります。</string>
@@ -113,8 +112,6 @@
         <item quantity="other">%1$d個の部分に分かれています：%2$s。</item>
     </plurals>
     <string name="activities_math_area_total">合わせると%1$sです。</string>
-    <!-- Over the rectangle or bar, saying its split handles can be dragged. -->
-    <string name="activities_math_area_drag_to_split">線を動かして分割する</string>
     <string name="activities_math_area_split_width">幅の分割位置</string>
     <string name="activities_math_area_split_height">高さの分割位置</string>
     <string name="activities_math_balance_description">てんびんです。左の皿は%1$s、右の皿は%2$sです。</string>

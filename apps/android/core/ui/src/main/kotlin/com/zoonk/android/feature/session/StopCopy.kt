@@ -28,6 +28,7 @@ val StopKind.learnKind: LearnKind
             StopKind.Test -> LearnKind.Test
             StopKind.Essay -> LearnKind.Essay
             StopKind.Review -> LearnKind.Review
+            StopKind.Mistakes -> LearnKind.Mistakes
         }
 
 val PathStop.lineStop: LineStop get() = lineStop(kind, status)
@@ -59,6 +60,7 @@ fun stopKindName(kind: StopKind): String =
             StopKind.Essay -> R.string.story_kind_writing
             StopKind.Test -> R.string.session_stop_test_every_topic
             StopKind.Review -> R.string.session_block_review
+            StopKind.Mistakes -> R.string.story_kind_mistakes
         },
     )
 
@@ -109,7 +111,7 @@ val StopKind.skipNoun: SkipNoun
     get() =
         when (this) {
             StopKind.Lesson -> SkipNoun.Lesson
-            StopKind.Practice -> SkipNoun.Practice
+            StopKind.Practice, StopKind.Mistakes -> SkipNoun.Practice
             StopKind.Trickster -> SkipNoun.Challenge
             StopKind.Mock -> SkipNoun.Mock
             StopKind.Test -> SkipNoun.Test

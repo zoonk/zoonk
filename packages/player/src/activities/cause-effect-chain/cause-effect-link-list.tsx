@@ -3,40 +3,22 @@
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { ArrowRight, Check, CircleDashed, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { ACTIVITY_CARD_CLASS, ACTIVITY_LINE_CLASS } from "../_components/activity-canvas";
+import { CauseEffectLinkName } from "./cause-effect-link-name";
 import { type Link, type LinkResult, sameLink } from "./cause-effect-links";
 
-type ListedLink = Link & { state: LinkResult["state"] | "made" };
+type ListedLink = Link & { state: Exclude<LinkResult["state"], "missed"> | "made" };
 
 function StateIcon({ state }: { state: ListedLink["state"] }) {
   if (state === "correct") {
     return <Check aria-hidden="true" className="text-success-text mt-0.5 size-4 shrink-0" />;
   }
 
-  if (state === "incorrect") {
-    return <X aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />;
-  }
-
-  return state === "missed" ? (
-    <CircleDashed aria-hidden="true" className="text-success-text mt-0.5 size-4 shrink-0" />
+  return state === "incorrect" ? (
+    <X aria-hidden="true" className="text-destructive-text mt-0.5 size-4 shrink-0" />
   ) : null;
-}
-
-function useStateLabel() {
-  const t = useExtracted();
-
-  return function stateLabel(state: ListedLink["state"]) {
-    if (state === "incorrect") {
-      return t({
-        description: "Marks a cause-and-effect link the learner made that isn't part of the story.",
-        message: "Not a link in this story",
-      });
-    }
-
-    return state === "missed" ? t("Missed link") : null;
-  };
 }
 
 /**
@@ -61,7 +43,6 @@ export function CauseEffectLinkList({
   showWhy: boolean;
 }) {
   const t = useExtracted();
-  const stateLabel = useStateLabel();
 
   if (links.length === 0) {
     return null;
@@ -78,12 +59,20 @@ export function CauseEffectLinkList({
             })
           : t("Your links")
       }
-      className="grid auto-rows-fr gap-2"
+      className="grid gap-2"
       data-slot="cause-effect-links"
     >
       {links.map((link) => {
         const why = explanations.find((item) => sameLink(item, link))?.why;
-        const note = stateLabel(link.state);
+
+        const note =
+          link.state === "incorrect"
+            ? t({
+                description:
+                  "Marks a cause-and-effect link the learner made that isn't part of the story.",
+                message: "Not a link in this story",
+              })
+            : null;
 
         return (
           <li
@@ -92,21 +81,12 @@ export function CauseEffectLinkList({
               "flex items-start gap-2 text-sm",
               link.state === "correct" && cn(ACTIVITY_LINE_CLASS.right, "bg-success/10"),
               link.state === "incorrect" && cn(ACTIVITY_LINE_CLASS.wrong, "bg-destructive/10"),
-              link.state === "missed" && "border-dashed",
             )}
             key={`${link.from}-${link.to}`}
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <p className="flex flex-wrap items-center gap-x-1.5 font-medium">
-                <span>{labelOf(link.from)}</span>
-                <span className="flex min-w-0 items-center gap-x-1.5">
-                  <ArrowRight
-                    aria-label={t("led to")}
-                    className="text-muted-foreground size-3.5 shrink-0"
-                    role="img"
-                  />
-                  <span>{labelOf(link.to)}</span>
-                </span>
+              <p className="font-medium">
+                <CauseEffectLinkName cause={labelOf(link.from)} effect={labelOf(link.to)} />
               </p>
 
               {note && (
