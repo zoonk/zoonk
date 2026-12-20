@@ -356,6 +356,8 @@ private enum DiagramSpotState {
 }
 
 private struct DiagramSpotNumber: View {
+  @ScaledMetric(relativeTo: TypeStyle.note.relativeTo) private var diameter = 24.0
+
   let number: String
   let state: DiagramSpotState
 
@@ -363,7 +365,7 @@ private struct DiagramSpotNumber: View {
     Text(verbatim: number)
       .typeStyle(.note.weight(.semibold).monospacedDigit())
       .foregroundStyle(foreground)
-      .frame(width: 24, height: 24)
+      .frame(width: diameter, height: diameter)
       .background(background, in: .circle)
       .overlay {
         switch state {
