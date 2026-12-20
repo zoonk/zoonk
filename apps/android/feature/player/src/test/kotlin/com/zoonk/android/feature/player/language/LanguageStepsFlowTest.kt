@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -139,6 +140,11 @@ class LanguageStepsFlowTest {
             .onFirst()
             .performClick()
 
+    private fun turnListeningOff() {
+        rule.onNodeWithContentDescription(appString(R.string.player_screen_options)).performClick()
+        tap(appString(R.string.player_cant_listen_now))
+    }
+
     /** A card on the board, scrolled to as a learner would, since the board can reach under the bar. */
     private fun tapCard(text: String) =
         rule
@@ -182,7 +188,7 @@ class LanguageStepsFlowTest {
         play(listOf(dictation("dictation"), listening("listening", "https://audio.zoonk.test/sentence.mp3")))
         rule.onNodeWithText(appString(R.string.player_language_what_do_you_hear)).assertExists()
 
-        tap(appString(R.string.player_cant_listen_now))
+        turnListeningOff()
         rule.waitForIdle()
 
         rule.onNodeWithText("Yo veo un gato.").assertExists()
@@ -192,7 +198,7 @@ class LanguageStepsFlowTest {
     @Test
     fun turningListeningOffKeepsReadingTilesQuiet() {
         play(listOf(dictation("dictation"), reading("read", audioUrl = "https://audio.zoonk.test/un.mp3")))
-        tap(appString(R.string.player_cant_listen_now))
+        turnListeningOff()
         tap("un")
         rule.runOnIdle { assertNull(speech.playback.value) }
     }
@@ -200,7 +206,7 @@ class LanguageStepsFlowTest {
     @Test
     fun turningListeningOffKeepsTranslationChoicesQuiet() {
         play(listOf(dictation("dictation"), translation("translate", audioUrl = "https://audio.zoonk.test/perro.mp3")))
-        tap(appString(R.string.player_cant_listen_now))
+        turnListeningOff()
         tap("perro")
         rule.runOnIdle { assertNull(speech.playback.value) }
     }

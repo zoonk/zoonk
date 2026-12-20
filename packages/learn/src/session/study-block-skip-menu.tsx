@@ -140,22 +140,25 @@ export function TaskStudyBlockSkipItem({
 export function TaskStudyBlockSkipMenu({
   beforeSkip,
   canSkip = true,
+  children,
   disabled = false,
   label,
 }: {
   beforeSkip?: () => Promise<boolean>;
   canSkip?: boolean;
+  children?: React.ReactNode;
   disabled?: boolean;
   label?: string;
 }) {
   const offer = useStudyBlockSkip();
 
-  if (!offer || disabled || !canSkip) {
+  if ((!offer && !children) || disabled || !canSkip) {
     return null;
   }
 
   return (
     <TaskHeaderMenu label={label}>
+      {children}
       <TaskStudyBlockSkipItem beforeSkip={beforeSkip} />
     </TaskHeaderMenu>
   );

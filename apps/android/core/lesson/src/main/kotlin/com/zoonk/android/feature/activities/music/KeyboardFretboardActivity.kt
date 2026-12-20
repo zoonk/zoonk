@@ -45,7 +45,7 @@ import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.player.model.ActivityStepContent
-import com.zoonk.android.feature.player.steps.StepWayOut
+import com.zoonk.android.feature.player.steps.StepMenuOption
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.ProvideLayoutDirection
@@ -119,16 +119,19 @@ private fun KeyboardFretboardActivity(props: ActivityProps) {
     val audio = rememberMusicAudio()
     val labels = rememberMusicLabels()
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ActivityCanvas {
-            when {
-                board.isByEarChoice -> ByEarChoiceBoard(props, board, audio, labels)
-                board.showsPiano -> PianoBoard(props, board, audio, labels)
-                else -> GuitarOnlyBoard(props, board, audio, labels)
-            }
-            MusicSoundNote(audio)
+    ActivityCanvas {
+        when {
+            board.isByEarChoice -> ByEarChoiceBoard(props, board, audio, labels)
+            board.showsPiano -> PianoBoard(props, board, audio, labels)
+            else -> GuitarOnlyBoard(props, board, audio, labels)
         }
-        ListenWayOut(board, props, audio.isUnavailable)
+        MusicSoundNote(audio)
+    }
+    if (board.asksByEar && !props.isLocked && !props.isChecked && (props.cantListen || !audio.isUnavailable)) {
+        StepMenuOption(
+            if (props.cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
+            stringResource(if (props.cantListen) R.string.activities_music_can_listen_now else R.string.activities_music_cant_listen_now),
+        ) { props.onCantListenChange(!props.cantListen) }
     }
 }
 
@@ -552,24 +555,6 @@ private fun SoundAsText(
         },
         style = MaterialTheme.typography.bodyMedium,
     )
-}
-
-/** Main's "I can't listen now", under the board: it stays through the check, off, so nothing moves. */
-@Composable
-private fun ListenWayOut(
-    board: Board,
-    props: ActivityProps,
-    isSoundUnavailable: Boolean,
-) {
-    if (!board.asksByEar) return
-
-    if (props.cantListen || !isSoundUnavailable) {
-        StepWayOut(
-            if (props.cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
-            stringResource(if (props.cantListen) R.string.activities_music_can_listen_now else R.string.activities_music_cant_listen_now),
-            enabled = !props.isLocked && !props.isChecked,
-        ) { props.onCantListenChange(!props.cantListen) }
-    }
 }
 
 @Composable

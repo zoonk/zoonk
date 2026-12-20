@@ -53,6 +53,7 @@
     "./_components/page": "./src/_components/page.tsx",
     "./_components/picture-box": "./src/_components/picture-box.ts",
     "./_components/question-actions": "./src/_components/question-actions.tsx",
+    "./_components/question-option": "./src/_components/question-option.tsx",
     "./_components/question-pages": "./src/_components/question-pages.tsx",
     "./_components/question-title": "./src/_components/question-title.tsx",
     "./_components/returning-row": "./src/_components/returning-row.tsx",
