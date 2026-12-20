@@ -6,15 +6,6 @@ extension ActivityRenderer {
     advanceTitle: LocalizedStringResource(
       "Advance one day", table: "Activities",
       comment: "Move the work on the board forward by one day"),
-    count: { content, answer in
-      guard case .place(let board) = try? content.fields(as: BoardFields.self),
-        let pairs = answer.pairs, board.cards.count > 1
-      else { return nil }
-      let right = board.cards.enumerated().filter { index, card in
-        card.accepts.contains { $0.rawValue == pairs[String(index)] }
-      }.count
-      return right < board.cards.count ? (right, board.cards.count) : nil
-    },
     resultTitle: { (fields: BoardFields, _) in
       guard case .run(let fields) = fields else { return nil }
       return String(
