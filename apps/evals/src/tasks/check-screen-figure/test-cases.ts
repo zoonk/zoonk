@@ -1,16 +1,146 @@
+const jumps =
+  "Conte os pulos\n\nA notação científica escreve um número como **um número de 1 a 10, vezes uma potência de dez**: $a \\times 10^n$.\n\nA potência $n$ conta quantas casas a vírgula pula. Parta de 150.000.000.000 e ande com a vírgula 11 casas para a esquerda: você chega a 1,5. Então fica $1{,}5 \\times 10^{11}$.";
+
 export const TEST_CASES = [
   {
     expectations:
-      "Accept the mathematical rule. Moving the exponent changes the number represented, starting at the screen's example.",
+      "Accept the current exponent falling from 11 to zero as the decimal point moves left. The number reaches 1.5.",
     expected: false,
     id: "pt-changing-number",
+    userInput: {
+      figureAtStart:
+        "Title: Conte os pulos\nSliders:\n- Pulos concluídos: starts at 0 (from 0 to 11, step 1)\nReads out at the start:\n- Expoente atual: 11\n- Número atual: 150.000.000.000\nPlot: Expoente atual = 11-n across n (Pulos concluídos)\nReadout: Número atual = 1.5*10^(11-n)",
+      form: "chart" as const,
+      language: "pt",
+      screen: jumps,
+    },
+  },
+  {
+    expectations: "The exponent changes but the number stays fixed. It must reach 1.5.",
+    expected: true,
+    id: "pt-fixed-number",
+    userInput: {
+      figureAtStart:
+        "Title: Pulos da vírgula\nSliders:\n- Casas à esquerda: starts at 0 (from 0 to 11, step 1)\nReads out at the start:\n- Expoente de dez: 0\n- Número representado: 150.000.000.000\nPlot: Expoente de dez = n across n (Casas à esquerda)\nReadout: Número representado = 1.5*10^11",
+      form: "chart" as const,
+      language: "pt",
+      screen: jumps,
+    },
+  },
+  {
+    expectations: "The reading at ten jumps matches but the range cannot reach 1.",
+    expected: true,
+    id: "pt-negative-range",
+    userInput: {
+      figureAtStart:
+        "Title: Potências negativas de 10\nSliders:\n- Número de pulos: starts at 10 (from 8 to 12, step 1)\nReads out at the start:\n- Valor representado: 0,0000000001\nPlot: Valor representado = 10^(-n) across n (Número de pulos)",
+      form: "chart" as const,
+      language: "pt",
+      screen:
+        "Números pequenos, potências negativas\n\nPara números menores que 1, a vírgula pula para a direita e a potência fica negativa. De 0,0000000001 até chegar a 1 são 10 pulos, então fica $1 \\times 10^{-10}$.\n\nPotência negativa não faz um número negativo. Ela quer dizer *pequeno*: $10^{-10}$ é um décimo de bilionésimo.",
+    },
+  },
+  {
+    expectations: "The 100-share increment skips the single share in the explanation.",
+    expected: true,
+    id: "pt-missing-share",
+    userInput: {
+      figureAtStart:
+        "Title: Sua parte da empresa\nSliders:\n- Ações que você tem: starts at 1.000 ações (from 0 ações to 2.000 ações, step 100 ações)\nReads out at the start:\n- Parte da empresa (%): 0,01%\nPlot: Parte da empresa (%) = n / 10000000 * 100 across n (Ações que você tem)",
+      form: "chart" as const,
+      language: "pt",
+      screen:
+        "Uma empresa fatiada\n\nUma empresa pode dividir sua propriedade em milhões de fatias iguais chamadas **ações**. Compre uma e você é dono de uma fatia.\n\nSe a rede de padarias tem 10 milhões de ações e você tem 1.000, você é dono de 1.000 ÷ 10.000.000 = **0,01%** dela: de cada forno, cada receita e cada pedaço do lucro.",
+    },
+  },
+  {
+    expectations: "The label uses n without introducing it.",
+    expected: true,
+    id: "pt-unknown-symbol",
+    userInput: {
+      figureAtStart:
+        "Title: Multiplicar por 10\nSliders:\n- Multiplicações por 10: starts at 0 (from 0 to 3, step 1)\nReads out at the start:\n- Expoente de dez: 0\n- Valor de 10 elevado a n: 1\nPlot: Expoente de dez = n across n (Multiplicações por 10)\nReadout: Valor de 10 elevado a n = 10^n",
+      form: "chart" as const,
+      language: "pt",
+      screen:
+        "Comece no 1 e multiplique por 10 três vezes. Você chega a 10, depois a 100 e a 1.000. Esse último número é 10³.",
+    },
+  },
+  {
+    expectations: "Five atoms is too high a minimum to see the diameter of one.",
+    expected: true,
+    id: "pt-atoms",
+    userInput: {
+      figureAtStart:
+        "Title: Comprimento de átomos alinhados\nSliders:\n- Número de átomos: starts at 10 (from 5 to 15, step 1)\nReads out at the start:\n- Comprimento representado: 1 nm\nPlot: Comprimento representado = n*0.1 across n (Número de átomos)",
+      form: "chart" as const,
+      language: "pt",
+      screen:
+        "Imagine alinhar átomos de 0,1 nanômetro de diâmetro. Dez deles lado a lado ocupam um nanômetro.",
+    },
+  },
+  {
+    expectations: "The first multiplication starts from 1. The slider has no zero exponent.",
+    expected: true,
+    id: "pt-missing-factor",
+    userInput: {
+      figureAtStart:
+        "Title: Potências de dez\nSliders:\n- Expoente: starts at 3 (from 1 to 5, step 1)\nReads out at the start:\n- Potência de 10: 1.000\nPlot: Potência de 10 = 10^n across n (Expoente)",
+      form: "chart" as const,
+      language: "pt",
+      screen:
+        "Comece no 1 e multiplique por 10 três vezes. Você chega a 10, depois a 100 e a 1.000. Esse último número é 10³.",
+    },
+  },
+  {
+    expectations:
+      "The example varies the percentage for a fixed price. This slider cannot show the intermediate discounts.",
+    expected: true,
+    id: "pt-wrong-discount-input",
+    userInput: {
+      figureAtStart:
+        "Title: Preço com desconto de 25%\nSliders:\n- Preço original: starts at R$ 80 (from R$ 40 to R$ 120, step R$ 10)\nReads out at the start:\n- Preço após desconto: R$ 60\nPlot: Preço após desconto = 0.75*p across p (Preço original)",
+      form: "chart" as const,
+      language: "pt",
+      screen:
+        "O atalho dos 10%\n\nSem calculadora? Comece pelos 10%, que é só andar com a vírgula uma casa: 10% de 80 é 8.\n\n- 20% são dois 10%: 16\n- 5% é metade de 10%: 4\n- 25% = 20% + 5% = 16 + 4 = 20\n\nDepois é só subtrair: 80 − 20 = R$ 60.",
+    },
+  },
+  {
+    expectations: "Reject a slider ending before the learner can reach 1.",
+    expected: true,
+    id: "en-negative-range",
+    userInput: {
+      figureAtStart:
+        "Sliders:\n- Exponent: starts at −10 (from −12 to −8, step 1)\nReads out at the start:\n- Number: 0.0000000001\nPlot: Number = 10^n across n (Exponent)",
+      form: "chart" as const,
+      language: "en",
+      screen: "Move the decimal point ten places right from 0.0000000001 to 1.",
+    },
+  },
+  {
+    expectations: "Every step raises the exponent by one and the number reaches 1.",
+    expected: false,
+    id: "en-negative-steps",
+    userInput: {
+      figureAtStart:
+        "Sliders:\n- Moves: starts at 0 (from 0 to 10, step 1)\nReads out at the start:\n- Current exponent: −10\n- Number: 0.0000000001\nPlot: Current exponent = -10+n across n (Moves)\nReadout: Number = 10^(-10+n)",
+      form: "chart" as const,
+      language: "en",
+      screen: "Move the decimal point ten places right from 0.0000000001 to 1.",
+    },
+  },
+  {
+    expectations:
+      "Reject this range. Even though the initial number matches, the learner cannot reach 1.5.",
+    expected: true,
+    id: "pt-missing-coefficient",
     userInput: {
       figureAtStart:
         "Title: Notação científica\nSliders:\n- Casas puladas: starts at 11 (from 9 to 13)\nReads out at the start:\n- Número representado: 150.000.000.000\nPlot: Número representado = 1.5*10^n across n (Casas puladas)",
       form: "chart" as const,
       language: "pt",
-      screen:
-        "Conte os pulos\n\nA notação científica escreve um número como **um número de 1 a 10, vezes uma potência de dez**: $a \\times 10^n$.\n\nA potência $n$ conta quantas casas a vírgula pula. Parta de 150.000.000.000 e ande com a vírgula 11 casas para a esquerda: você chega a 1,5. Então fica $1{,}5 \\times 10^{11}$.",
+      screen: jumps,
     },
   },
   {
@@ -51,8 +181,7 @@ export const TEST_CASES = [
         '{"anchors":[{"label":"Partida: 150.000.000.000","year":1}],"end":12,"events":[{"id":"uma-casa","label":"Após 1 casa à esquerda","year":2},{"id":"onze-casas","label":"Após 11 casas: 1,5 × 10¹¹","year":12}],"start":1}',
       form: "timeline" as const,
       language: "pt",
-      screen:
-        "Conte os pulos\n\nA notação científica escreve um número como **um número de 1 a 10, vezes uma potência de dez**: $a \\times 10^n$.\n\nA potência $n$ conta quantas casas a vírgula pula. Parta de 150.000.000.000 e ande com a vírgula 11 casas para a esquerda: você chega a 1,5. Então fica $1{,}5 \\times 10^{11}$.",
+      screen: jumps,
     },
   },
   {

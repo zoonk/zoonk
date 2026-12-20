@@ -162,7 +162,9 @@ struct FormulaModelCanvas: View {
 
   private func readoutGrid(_ readouts: [FormulaModelView.Readout]) -> some View {
     LazyVGrid(
-      columns: [GridItem(.adaptive(minimum: 140), alignment: .topLeading)], alignment: .leading,
+      columns: [
+        GridItem(.adaptive(minimum: fields.shapes == nil ? 192 : 140), alignment: .topLeading)
+      ], alignment: .leading,
       spacing: 12
     ) {
       ForEach(readouts) { item in
