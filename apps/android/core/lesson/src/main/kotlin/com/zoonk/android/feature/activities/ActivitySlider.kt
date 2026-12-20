@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -126,7 +128,16 @@ internal fun ActivitySliderTrack(
         colors = colors,
         track = { state ->
             Box {
-                SliderDefaults.Track(state, enabled = enabled, colors = colors, drawStopIndicator = null, drawTick = { _, _ -> })
+                // Material insets interior steps by the corner radius. Round the ends outside its scale.
+                SliderDefaults.Track(
+                    state,
+                    trackCornerSize = 0.dp,
+                    modifier = Modifier.clip(CircleShape),
+                    enabled = enabled,
+                    colors = colors,
+                    drawStopIndicator = null,
+                    drawTick = { _, _ -> },
+                )
                 Canvas(Modifier.matchParentSize(), onDraw = marks)
             }
         },
