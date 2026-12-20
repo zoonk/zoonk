@@ -4082,64 +4082,6 @@
         }
       }
     },
-    "Every spot has a name. Pick a spot to change it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jede Stelle hat einen Namen. Wähl eine aus, um ihn zu ändern."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos los puntos tienen nombre. Elige uno para cambiar su nombre."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque emplacement a un nom. Choisis-en un pour changer son nom."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ogni punto ha un nome. Scegli un punto per cambiarne il nome."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべての場所に名前が付いています。変更する場所を選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "모든 자리에 이름이 있어요. 바꾸려면 자리를 고르세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Każde miejsce ma nazwę. Wybierz miejsce, aby ją zmienić."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todos os pontos têm um nome. Escolha um ponto para mudar o nome."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her noktaya bir ad verildi. Değiştirmek için bir nokta seç."
-          }
-        }
-      }
-    },
     "Every square is filled. Choose one to change it." : {
       "localizations" : {
         "de" : {
@@ -6605,64 +6547,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bir ad seç"
-          }
-        }
-      }
-    },
-    "Pick a name for spot %@, or drag it onto any spot." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähl einen Namen für Stelle %@ aus oder zieh ihn auf eine beliebige Stelle."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige un nombre para el punto %@ o arrástralo a cualquier punto."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis un nom pour l’emplacement %@ ou fais-le glisser sur l’emplacement de ton choix."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli un nome per il punto %@, oppure trascinalo su un punto qualsiasi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@番に付ける名前を選ぶか、名前を好きな場所にドラッグしてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@번 자리에 넣을 이름을 고르거나 원하는 자리로 끌어다 놓으세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz nazwę dla miejsca %@ lub przeciągnij ją na dowolne miejsce."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha um nome para o ponto %@ ou arraste um nome para qualquer ponto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ numaralı nokta için bir ad seç veya bir adı istediğin noktaya sürükle."
           }
         }
       }

@@ -3,6 +3,7 @@
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
+import { ACTIVITY_COLOR } from "../_utils/activity-colors";
 import { ActivityCanvasLabel, ActivityReadout } from "./activity-canvas";
 
 type Readout = {
@@ -10,6 +11,7 @@ type Readout = {
   isPrimary: boolean;
   label: string;
   note: string | null;
+  tone?: "right" | "wrong" | null;
   value: string;
 };
 
@@ -42,7 +44,12 @@ export function ActivityOutputReadouts({
             </ActivityCanvasLabel>
           </dt>
           <dd className="flex flex-col gap-0.5">
-            <ActivityReadout className={cn("wrap-break-word", item.isPrimary && "text-viz-accent")}>
+            <ActivityReadout
+              className={cn(
+                "wrap-break-word",
+                item.isPrimary && (item.tone ? ACTIVITY_COLOR[item.tone].text : "text-viz-accent"),
+              )}
+            >
               {item.value}
             </ActivityReadout>
 

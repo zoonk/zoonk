@@ -2,6 +2,8 @@ package com.zoonk.android.feature.activities.math
 
 import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ActivityCheckNumeric
+import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -49,6 +51,48 @@ class FormulaModelTest {
     }
 
     @Test
+    fun aMissMarksTheNearestPassingStopOnTheLearnersCurve() {
+        val axis = ModelVariable(0.0, "Width", 10.0, 0.0, "R", 1.0)
+        val exact = ActivityExpectedFormulaTolerance(ActivityExpectedFormulaTolerance.Kind.ABSOLUTE, 0.0)
+        val check = ActivityCheckNumeric(11.0, "Area", ActivityCheckNumeric.Kind.NUMERIC, "Area?", exact)
+
+        fun target(
+            formula: String,
+            near: Double,
+            answer: Double,
+            max: Double = 10.0,
+        ) = practiceTarget(
+            axis.copy(max = max),
+            ModelOutput(formula, "area", "Area"),
+            mapOf("R" to near),
+            check.copy(answer = answer),
+            places = 2,
+            isCorrect = false,
+        )
+
+        assertEquals(2.0 to 11.0, target("R * (7.5 - R)", 6.0, 11.0, max = 7.0))
+        assertEquals(6.0 to 36.0, target("R * (12 - R)", 5.0, 36.0))
+        assertEquals(2.0 to 12.0, target("R * (8 - R)", 4.0, 12.0))
+        assertEquals(6.0 to 12.0, target("R * (8 - R)", 5.0, 12.0))
+        assertNull(target("R * (8 - R)", 4.0, 11.0))
+    }
+
+    @Test
+    fun onlyAMissPlotsTheActualReadingAcceptedAfterRounding() {
+        val axis = ModelVariable(30.0, "Resistance", 30.0, 6.0, "R", 2.0)
+        val output = ModelOutput("(V + cell) / R", "current", "Current")
+        val values = mapOf("R" to 22.0, "V" to 5.0, "cell" to 1.0)
+        val tolerance = ActivityExpectedFormulaTolerance(ActivityExpectedFormulaTolerance.Kind.ABSOLUTE, 0.0)
+        val check = ActivityCheckNumeric(0.5, "Current", ActivityCheckNumeric.Kind.NUMERIC, "Current?", tolerance)
+
+        assertEquals(12.0 to 0.5, practiceTarget(axis, output, values, check, 1, false))
+        assertNull(practiceTarget(axis, output, values, check, 1, true))
+        assertNull(practiceTarget(axis, output, values, check, 1, null))
+        val tolerant = check.copy(tolerance = tolerance.copy(`value` = 0.1))
+        assertEquals(16.0 to 0.375, practiceTarget(axis, output, values, tolerant, 1, false))
+    }
+
+    @Test
     fun computesAnOutputAtTheCheckInputsWithWhatIfsOffUnlessTurnedOn() {
         assertEquals(1000.0, formulaValue(fields("formulaModel.scenario"), mapOf("price" to 4.0, "rentUp" to 1.0))!!, 1e-9)
         assertEquals(38.31570319208596, formulaValue(fields("formulaModel.simulation"), mapOf("angle" to 35.0))!!, 1e-9)
@@ -66,22 +110,13 @@ class FormulaModelTest {
         assertEquals(1000.0, on.chartedNow!!, 1e-9)
         assertEquals(1500.0, on.chartedBefore!!, 1e-9)
         assertEquals(Change(-500.0, 0), on.delta)
+        assertEquals(1500.0, on.readouts.single().before!!, 1e-9)
+        assertNull(off.readouts.single().before)
         assertEquals(listOf("Rent goes up $500"), on.activeLabels)
         assertEquals(683.59375, on.baselineCurve!![10].second, 1e-9)
         assertEquals(-1000.0..2000.0, on.yDomain)
         assertNull(off.baseline)
         assertEquals(-1000.0..2000.0, off.yDomain)
-    }
-
-    @Test
-    fun aReadoutChangesByWhatItShowsSoOneThatRoundsToItsStartHasNoChange() {
-        val changes = { angle: Double ->
-            view("formulaModel.simulation", mapOf("angle" to angle, "speed" to 20.0)).readouts.associate { it.output.id to it.change }
-        }
-
-        assertEquals(mapOf("distance" to null, "peak" to Change(15.3 - 5.1, 1)), changes(60.0))
-        assertEquals(mapOf("distance" to Change(40.8 - 35.3, 2), "peak" to Change(10.2 - 5.1, 2)), changes(45.0))
-        assertEquals(Change(0.0 - 35.3, 1), changes(90.0)["distance"])
     }
 
     @Test
@@ -91,11 +126,11 @@ class FormulaModelTest {
                 ApiJson.decodeFromString(
                     FormulaFields.serializer(),
                     """
-                    {"outputs":[{"formula":"x","id":"x","label":"Position","unit":"m"}],
+                    {"events":[{"label":"Move","name":"move"}],"outputs":[{"formula":"x + move * ($x - x)","id":"x","label":"Position","unit":"m"}],
                      "variables":[{"initial":$initial,"label":"Position","max":10,"min":-10,"name":"x","step":0.005}]}
                     """,
                 )
-            modelView(fields, fields.variables.first(), fields.outputs.first(), mapOf("x" to x), emptyMap()).readouts.first().change
+            modelView(fields, fields.variables.first(), fields.outputs.first(), mapOf("x" to initial), mapOf("move" to 1.0)).delta
         }
 
         assertEquals(Change(1.01 - 1.0, 4), change(1.0, 1.005))
@@ -108,15 +143,20 @@ class FormulaModelTest {
             ApiJson.decodeFromString(
                 FormulaFields.serializer(),
                 """
-                {"outputs":[{"formula":"6 / R","id":"current","label":"Current","unit":"A"}],
+                {"events":[{"label":"Bypass","name":"bypass"}],"outputs":[{"formula":"6 / (30 + bypass * (R - 30))","id":"current","label":"Current","unit":"A"}],
                  "variables":[{"initial":30,"label":"Total resistance","max":30,"min":6,"name":"R","step":2,"unit":"Ω"}]}
                 """,
             )
         val change = { resistance: Double ->
-            modelView(fields, fields.variables.first(), fields.outputs.first(), mapOf("R" to resistance), emptyMap(), "current", 1)
-                .readouts
-                .first()
-                .change
+            modelView(
+                fields,
+                fields.variables.first(),
+                fields.outputs.first(),
+                mapOf("R" to resistance),
+                mapOf("bypass" to 1.0),
+                "current",
+                1,
+            ).delta
         }
 
         assertEquals(Change(0.1, 1), change(22.0))

@@ -149,16 +149,19 @@ public struct FormulaModelView {
   public let fields: FormulaModelFields
   public let axis: FormulaModelFields.Variable
   public let charted: FormulaModelFields.Output
+  public let places: Int?
   public let sliders: [String: Double]
   public let events: [String: Double]
 
   public init(
     fields: FormulaModelFields, axis: FormulaModelFields.Variable,
-    charted: FormulaModelFields.Output, sliders: [String: Double], events: [String: Double]
+    charted: FormulaModelFields.Output, sliders: [String: Double], events: [String: Double],
+    places: Int? = nil
   ) {
     self.fields = fields
     self.axis = axis
     self.charted = charted
+    self.places = places
     self.sliders = sliders
     self.events = events
   }
@@ -211,6 +214,26 @@ public struct FormulaModelView {
 
   public var chartedNow: Double? { outputAt(charted, now) }
 
+  /// After a miss, the slider stop nearest the learner's whose reading the check accepts, the lower
+  /// one on a tie, with every other control where the learner left it. None for a right answer, a
+  /// revealed solution (no verdict) or when no stop passes.
+  public func practiceTarget(verdict: Bool?, accepts: (Double) -> Bool) -> (x: Double, y: Double)? {
+    guard verdict == false else {
+      return nil
+    }
+
+    let stops = Int(((axis.max - axis.min) / axis.step).rounded())
+
+    return (0...stops).compactMap { index -> (x: Double, y: Double)? in
+      let stop = min(axis.min + Double(index) * axis.step, axis.max)
+      var values = now
+      values[axis.name] = stop
+
+      return outputAt(charted, values).flatMap { accepts($0) ? (stop, $0) : nil }
+    }
+    .min { abs($0.x - x) < abs($1.x - x) }
+  }
+
   public var chartedBefore: Double? {
     baseline.flatMap { baseline in
       var values = baseline.values
@@ -231,19 +254,18 @@ public struct FormulaModelView {
   }
 
   public var delta: ShownChange? {
-    baseline?.kind == .whatIf ? shownChange(charted, chartedNow, chartedBefore) : nil
-  }
-
-  public func shownChange(
-    _ output: FormulaModelFields.Output, _ value: Double?, _ before: Double?
-  )
-    -> ShownChange?
-  {
-    guard let value, let before else {
+    guard baseline?.kind == .whatIf, let value = chartedNow, let before = chartedBefore else {
       return nil
     }
 
-    let unit = output.unit
+    if let places {
+      let difference =
+        LessonGrading.roundToPlaces(value, places) - LessonGrading.roundToPlaces(before, places)
+      let amount = LessonGrading.roundToPlaces(difference, places)
+      return amount == 0 ? nil : ShownChange(amount: amount, digits: places)
+    }
+
+    let unit = charted.unit
     let amount =
       ActivityNumberFormat.roundedForDisplay(value, unit: unit)
       - ActivityNumberFormat.roundedForDisplay(before, unit: unit)
@@ -256,32 +278,6 @@ public struct FormulaModelView {
       : ShownChange(
         amount: amount,
         digits: max(ActivityNumberFormat.displayDigits(amount, unit: unit), shared))
-  }
-
-  public struct Change {
-    public let before: Double
-    public let now: Double
-    public let label: String?
-
-    public init(before: Double, now: Double, label: String?) {
-      self.before = before
-      self.now = now
-      self.label = label
-    }
-  }
-
-  /// Left out under 1/11 of the chart's height, as on the web, where the dots would cover it. Once
-  /// checked, the right answer's label takes the change label's place; the readouts still say it.
-  public func change(in domain: ClosedRange<Double>, showsAnswer: Bool, locale: Locale) -> Change? {
-    guard let delta, abs(delta.amount) >= (domain.upperBound - domain.lowerBound) / 11,
-      let before = chartedBefore, let now = chartedNow
-    else {
-      return nil
-    }
-
-    return Change(
-      before: before, now: now,
-      label: showsAnswer ? nil : delta.label(unit: charted.unit, locale: locale))
   }
 
   public var compared: (x: Double, y: Double)? {

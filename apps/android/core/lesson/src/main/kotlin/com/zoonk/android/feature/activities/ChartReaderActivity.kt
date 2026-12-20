@@ -41,7 +41,6 @@ val chartReaderRenderer =
     ActivityRenderer(
         badge = { null },
         canvas = { ChartReaderActivity(it) },
-        showsData = { true },
     )
 
 /**

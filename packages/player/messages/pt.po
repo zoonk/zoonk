@@ -1253,11 +1253,6 @@ msgctxt "rnVZYF"
 msgid "{value} before"
 msgstr "{value} antes"
 
-#: src/activities/formula-model/formula-model-view.ts
-msgctxt "SyTAdx"
-msgid "{change} from the start"
-msgstr "{change} desde o início"
-
 #: src/activities/geometry-board/board-corner.tsx
 msgctxt "TNTtw-"
 msgid "movable corner"
@@ -1494,21 +1489,6 @@ msgstr "O que cada número indica"
 msgctxt "jG0-gv"
 msgid "Put {name} on spot {number}"
 msgstr "Colocar {name} no ponto {number}"
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "J7KJCP"
-msgid "Every spot has a name. Pick a spot to change it."
-msgstr "Todos os pontos têm um nome. Escolha um ponto para mudar o nome."
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "uuB8t6"
-msgid "Pick a name for spot {number}, or drag it onto any spot."
-msgstr "Escolha um nome para o ponto {number} ou arraste um nome para qualquer ponto."
-
-#: src/activities/labeled-diagram/name-bank.tsx
-msgctxt "mRm4Dc"
-msgid "{count, plural, one {# name doesn’t belong on the diagram.} other {# names don’t belong on the diagram.}}"
-msgstr "{count, plural, one {# nome não tem lugar no diagrama.} other {# nomes não têm lugar no diagrama.}}"
 
 #: src/activities/labeled-diagram/name-bank.tsx
 msgctxt "bBwSdi"

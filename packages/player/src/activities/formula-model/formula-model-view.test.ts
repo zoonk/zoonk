@@ -91,20 +91,24 @@ describe(startingModel, () => {
 });
 
 describe(modelView, () => {
-  it("reads each change off the rounded readouts", () => {
-    expect(changes(viewAt(simulation, { sliders: { angle: 45, speed: 20 } }))).toStrictEqual({
-      distance: "+6",
-      peak: "+5.1",
-    });
-  });
+  it("compares a what-if switch with the switch off, by the difference of the shown readings", () => {
+    const secondCell = {
+      ...ohmsLaw,
+      fields: {
+        ...ohmsLaw.fields,
+        events: [{ label: "Add a 1 V cell", name: "cell" }],
+        outputs: [
+          { formula: "(6 + cell) / resistance", id: "current", label: "Current", unit: "A" },
+        ],
+      },
+    };
 
-  it("changes a reading shown at the answer's places by the difference of the shown readings", () => {
-    expect(changes(viewAt(ohmsLaw, { sliders: { resistance: 22 } }))).toStrictEqual({
-      current: "+0.1",
-    });
+    expect(
+      changes(viewAt(secondCell, { events: { cell: 1 }, sliders: { resistance: 12 } })),
+    ).toStrictEqual({ current: "+0.1" });
 
-    expect(changes(viewAt(ohmsLaw, { sliders: { resistance: 28 } }))).toStrictEqual({
-      current: null,
-    });
+    expect(
+      changes(viewAt(secondCell, { events: { cell: 1 }, sliders: { resistance: 22 } })),
+    ).toStrictEqual({ current: null });
   });
 });

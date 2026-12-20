@@ -160,9 +160,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   const firstTry = template === "matchPairs" || template === "stepSolver";
 
   const count =
-    shown.fixing || !shown.result.checked || template === "categorize"
-      ? null
-      : getVerdictCount(shown);
+    shown.fixing || !shown.result.checked ? null : getVerdictCount({ ...shown, firstTry });
 
   if (end || save || count) {
     return (

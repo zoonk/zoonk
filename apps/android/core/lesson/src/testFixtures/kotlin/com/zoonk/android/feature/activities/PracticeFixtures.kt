@@ -95,9 +95,6 @@ object PracticeFixtures {
                 },
                 "unit": "A"
               },
-              "data": {
-                "isExample": true
-              },
               "fields": {
                 "outputs": [
                   {

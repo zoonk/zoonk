@@ -1,10 +1,6 @@
 import { getActivityRoundedAnswer } from "@zoonk/core/library/activities/activity-answers";
 import { type PlotPoint } from "@zoonk/core/library/activities/expression/sample-formula";
-import {
-  displayDigits,
-  roundForDisplay,
-  useFormatNumber,
-} from "@zoonk/learn/_utils/use-format-number";
+import { displayDigits, roundForDisplay } from "@zoonk/learn/_utils/use-format-number";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
 import { useExtracted } from "next-intl";
 import {
@@ -215,7 +211,7 @@ export function modelView({
 
   const readouts = fields.outputs.map((output) => {
     const value = outputAt(output, now);
-    const before = readoutBaseline ? outputAt(output, readoutBaseline.values) : null;
+    const before = baseline?.kind === "whatIf" ? outputAt(output, baseline.values) : null;
     const change = shownChange({ before, output, places: placesOf(output), value });
     return { before, change, output, value };
   });
@@ -259,18 +255,13 @@ export function useModelReadouts({
   view: ModelView;
 }) {
   const t = useExtracted();
-  const format = useFormatNumber();
 
   function changeNote({ before, change, output }: Readout) {
     if (!change || output.states) {
       return null;
     }
 
-    return view.readoutBaseline?.kind === "whatIf"
-      ? t("{value} before", { value: formatOutput(output, before) })
-      : t("{change} from the start", {
-          change: format(change.amount, changeFormat(change, output.unit)),
-        });
+    return t("{value} before", { value: formatOutput(output, before) });
   }
 
   return view.readouts.map((readout) => ({

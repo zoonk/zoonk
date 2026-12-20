@@ -51,8 +51,7 @@ struct BarLinesLayout: Layout {
     var isMain = false
     var isGlyph = false
     var isWayBack = false
-    /// A quiet action (`quietAction()`), which takes its own line over the main one on a narrow bar.
-    var isQuiet = false
+    var ownLine = false
   }
 
   var spacing: CGFloat
@@ -130,7 +129,8 @@ struct BarLinesLayout: Layout {
       return Slot(
         oneLine: subview.sizeThatFits(.unspecified).width,
         isMain: index == main, isGlyph: index != main && isGlyph(subview),
-        isWayBack: subview.containerValues.isBarWayBack, isQuiet: subview.containerValues.isBarQuiet
+        isWayBack: subview.containerValues.isBarWayBack,
+        ownLine: subview.containerValues.isBarQuiet || subview.containerValues.isBarOwnLine
       )
     }
 
@@ -177,7 +177,7 @@ struct BarLinesLayout: Layout {
     let stacksFooter = isFooter && !isWide && !hasWayBack
     let stacksEach = (stacks || stacksFooter) && !keepsIcons && !hasWayBack
     let splits =
-      !isWide && (slots.count > 2 || keepsIcons || slots.contains(where: \.isQuiet))
+      !isWide && (slots.count > 2 || keepsIcons || slots.contains(where: \.ownLine))
 
     let above =
       splits ? slots.indices.filter { !slots[$0].isMain && !slots[$0].isGlyph } : []
@@ -279,6 +279,7 @@ extension ContainerValues {
 
   @Entry var isBarMain = false
   @Entry var isBarAsk = false
+  @Entry var isBarOwnLine = false
 
   /// A quiet action (`quietAction()`), which draws no edge.
   @Entry var isBarQuiet = false

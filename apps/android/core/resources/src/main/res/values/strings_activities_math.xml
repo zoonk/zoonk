@@ -18,7 +18,6 @@
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">%1$s before</string>
-    <string name="activities_math_formula_from_start">%1$s from the start</string>
     <string name="activities_math_formula_description">Sliders and a chart of %1$s across %2$s.</string>
     <string name="activities_math_formula_no_what_ifs">No what ifs switched on.</string>
     <string name="activities_math_formula_what_ifs_on">What ifs switched on: %1$s.</string>

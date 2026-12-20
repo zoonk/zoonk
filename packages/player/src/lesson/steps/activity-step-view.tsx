@@ -99,7 +99,7 @@ export function ActivityStepView({
         stepId={step.id}
         answer={answer?.kind === "activity" ? answer.answer : null}
         content={step.content}
-        isCorrect={result ? result.isCorrect : null}
+        isCorrect={result?.checked ? result.isCorrect : null}
         isLocked={isRequiredPictureDrawing}
         onAnswerChange={(value) => {
           if (!isLocked) {

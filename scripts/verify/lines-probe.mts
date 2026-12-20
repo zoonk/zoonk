@@ -1,4 +1,4 @@
-/* oxlint-disable max-lines-per-function, max-statements, unicorn/consistent-function-scoping -- `readLines` is sent to the page as one function, so its helpers live inside it (`probe.mts`). */
+/* oxlint-disable max-statements -- `readLines` is sent to the page as one function, so its helpers live inside it (`probe.mts`). */
 
 /** A horizontal rule: one drawn side of an element that isn't a box, or a thin filled bar (`Separator`, `<hr>`). */
 export type Rule = { label: string; left: number; right: number; top: number };

@@ -2,7 +2,7 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let matchPairs = ActivityRenderer(
-    template: "matchPairs", checksEachPair: true, firstTry: true, count: MatchPairs.firstTryCount,
+    template: "matchPairs", checksEachPair: true, firstTryCount: MatchPairs.firstTryCount,
     misses: MatchPairs.misses,
     grade: MatchPairs.grade
   ) { context, fields in

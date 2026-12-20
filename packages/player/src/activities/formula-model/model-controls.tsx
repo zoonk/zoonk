@@ -83,11 +83,7 @@ export function useModelControls({
 
   const controls = fields.variables.filter(({ control }) => control !== "answer");
 
-  const enhanced =
-    fields.variables.some(({ control, choices }) => control || choices) ||
-    fields.outputs.some(({ states }) => states);
-
-  return { controls, enhanced, entry, events, sliders, typed, update };
+  return { controls, entry, events, sliders, typed, update };
 }
 
 export function ModelAnswer({

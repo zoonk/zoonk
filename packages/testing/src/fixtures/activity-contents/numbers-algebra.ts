@@ -1,5 +1,5 @@
 /* oxlint-disable no-magic-numbers -- Fixture content is literal lesson data. */
-import { exampleData, explained, numericCheck, reasonedChoice } from "./activity-checks";
+import { explained, numericCheck, reasonedChoice } from "./activity-checks";
 
 export const numbersAlgebraActivities = {
   areaModel: {
@@ -63,7 +63,6 @@ export const numbersAlgebraActivities = {
       question: "What is $1,000 worth after 20 years at 7% a year?",
       unit: "$",
     }),
-    data: exampleData,
     fields: {
       compareAt: 5,
       outputs: [

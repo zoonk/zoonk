@@ -43,7 +43,6 @@
   "activities_math_formula_before_curve": "b8b898230bd5293f5e23b39bdf56beb13b3fdb747800221e389872650ad6bfaf",
   "activities_math_formula_comparison": "497e9fbfa9ab0e10149b46c78cd841f27f55635e73e08ef37bb3e622d18379ca",
   "activities_math_formula_description": "a4254371708af0422afa2843a4ef24df6c58daf5c88130a3839578a3a1cfe736",
-  "activities_math_formula_from_start": "42fa96fd08c1941cbd538a9b33571691981c60b9e0e4fb32b12290ac12ebadfc",
   "activities_math_formula_no_what_ifs": "476931632398fe2b164818c4211b094ff27125567063eec28dcf5e88d927f258",
   "activities_math_formula_now": "41c55bbca7e9353de050601d2eb52bd8f9e193cf04f52a36087c0acc23a0cde9",
   "activities_math_formula_readout": "fa18543fb6d1a41141b4d48ae33e75241c6e35c755b73bd32a15dd8813a2e0ed",
@@ -89,7 +88,6 @@
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">%1$s przed zmianą</string>
-    <string name="activities_math_formula_from_start">%1$s od początku</string>
     <string name="activities_math_formula_description">Suwaki i wykres. Wynik: %1$s. Oś pozioma: %2$s.</string>
     <string name="activities_math_formula_no_what_ifs">Nie włączono żadnego scenariusza „co by było, gdyby”.</string>
     <string name="activities_math_formula_what_ifs_on">Włączone scenariusze: %1$s.</string>

@@ -2,8 +2,8 @@ import SwiftUI
 
 extension ActivityRenderer {
   static let stepSolver = ActivityRenderer(
-    template: "stepSolver", badge: .always(.stepByStep), firstTry: true,
-    count: { content, answer in
+    template: "stepSolver", badge: .always(.stepByStep),
+    firstTryCount: { content, answer in
       guard let fields = try? content.fields(as: StepSolverFields.self),
         let picks = answer.pairs, fields.steps.allSatisfy({ picks[$0.id] != nil })
       else { return nil }

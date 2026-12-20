@@ -158,22 +158,13 @@ final class LessonPlayerStore {
   var isAsking = false
   private var askingOffer: LessonTutorOffer?
   /// The lesson shows as a spread, where Ask and Explain open beside it; elsewhere they're sheets.
-  /// Kept by the stage, which measures it. One open as a sheet moves beside the lesson when it
-  /// spreads, as rotating an iPad does; once beside it, closing iPhone Duo or rotating back doesn't
-  /// bring its sheet back.
   var isSpread = false {
     didSet {
-      if isSpread {
-        isAskingInSheet = false
-      } else if oldValue {
+      if !isSpread, oldValue {
         explaining = nil
       }
     }
   }
-  /// Ask was opened where it's a sheet over the lesson. Only such a tap shows the sheet: closing
-  /// iPhone Duo with Ask beside the lesson keeps the lesson in view, and opening it again brings Ask
-  /// back beside it.
-  private(set) var isAskingInSheet = false
 
   private let api: LessonPlayerAPI
   private let cache: AppCache
@@ -341,7 +332,6 @@ final class LessonPlayerStore {
     askingOffer = lesson?.tutorSuggestions.first { $0.id.rawValue == suggestionId }.map {
       LessonTutorOffer(suggestion: $0, stepId: state?.currentStep?.id, sendsAtOnce: sendsAtOnce)
     }
-    isAskingInSheet = !isSpread
     isAsking = true
   }
 

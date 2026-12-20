@@ -205,7 +205,6 @@ export function validateFigure({
     }
 
     const checked = validateExploreActivity({
-      data: { isExample: true },
       fields: repairFigureMoney(fields, language),
       template,
     });
@@ -215,8 +214,7 @@ export function validateFigure({
     }
 
     const issues = form === "chart" ? chartIssues(checked.content.fields) : [];
-    const { data: _data, ...content } = checked.content;
-    return issues.length > 0 ? { issues, ok: false } : { content, ok: true };
+    return issues.length > 0 ? { issues, ok: false } : checked;
   }
 
   return validateExploreActivity({ fields, template });

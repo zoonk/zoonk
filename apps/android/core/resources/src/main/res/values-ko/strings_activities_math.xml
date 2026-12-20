@@ -43,7 +43,6 @@
   "activities_math_formula_before_curve": "9566386d8548d0fa0ff0eb708cdef97ef128e4f5db3f3d5cd386e564c3d6deb3",
   "activities_math_formula_comparison": "9618fe88750d38697c8195e82257950ebf605af96af00cfe7af12febcc95ffc2",
   "activities_math_formula_description": "287b94f12606a1c9349da77d512bc23a9550a320db0d42af2a47ed0c5763b986",
-  "activities_math_formula_from_start": "21f5cce2c245400c0255d9526d5d58dd6f6f94b3f0a9590e3af92817aa8600ab",
   "activities_math_formula_no_what_ifs": "74aef646f42eaa066a9a107140040fc57240a38f6bbc592214d8b90c32dfabd6",
   "activities_math_formula_now": "655dcba06312127af45e66794a9585de25fd9729ce395903d06a71f35e96c78b",
   "activities_math_formula_readout": "c53a0db2ed65aedf6015d59d41ae315c72163af2987ae6c3616703deb7bf6ce1",
@@ -89,7 +88,6 @@
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">변경 전 %1$s</string>
-    <string name="activities_math_formula_from_start">처음보다 %1$s</string>
     <string name="activities_math_formula_description">%1$s 값이 %2$s에 따라 어떻게 달라지는지 보여 주는 슬라이더와 그래프예요.</string>
     <string name="activities_math_formula_no_what_ifs">적용 중인 가정이 없어요.</string>
     <string name="activities_math_formula_what_ifs_on">적용 중인 가정: %1$s.</string>
