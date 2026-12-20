@@ -712,11 +712,15 @@ private struct RewritableWords: View {
 
   @State private var value = ""
 
+  /// The same words keep their reading and the answers given to it, as main's do.
   private func rewrite() {
     let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !isDisabled, !trimmed.isEmpty else { return }
     rewriting = false
-    onRewrite(trimmed)
+
+    if trimmed != words.trimmingCharacters(in: .whitespacesAndNewlines) {
+      onRewrite(trimmed)
+    }
   }
 
   var body: some View {

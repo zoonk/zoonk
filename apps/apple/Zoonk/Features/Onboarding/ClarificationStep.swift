@@ -57,7 +57,7 @@ struct ClarificationQuestion: View {
 
       if choices.isEmpty {
         Section {
-          field(hidesLabel: true)
+          field(label: title, hidesLabel: true)
         }
         .locksWhileSaving()
       } else {
@@ -85,7 +85,7 @@ struct ClarificationQuestion: View {
         // Under the list, so picking moves no row.
         if picked == "" {
           Section {
-            field(hidesLabel: false)
+            field(label: ownWords, hidesLabel: false)
           }
           .locksWhileSaving()
         }
@@ -103,14 +103,22 @@ struct ClarificationQuestion: View {
     }
   }
 
-  private func field(hidesLabel: Bool) -> some View {
+  private var ownWords: Text {
+    Text(
+      "In your own words", tableName: "Onboarding",
+      comment: "Box for the learner's own answer to a question about their goal")
+  }
+
+  private func field(label: Text, hidesLabel: Bool) -> some View {
     LabeledField(
-      label: Text(
-        "In your own words", tableName: "Onboarding",
-        comment: "Box for the learner's own answer to a question about their goal"),
-      prompt: nil, text: $words,
+      label: label, prompt: nil, text: $words,
       limit: question.isEmpty ? SentGoal.promptLimit : clarificationAnswerLimit,
-      hideLabel: hidesLabel, focus: $typing)
+      hideLabel: hidesLabel, focus: $typing, focusesOnAppear: true
+    ) {
+      if canContinue, error?.needsAccount != true {
+        onAnswer(answer)
+      }
+    }
   }
 }
 

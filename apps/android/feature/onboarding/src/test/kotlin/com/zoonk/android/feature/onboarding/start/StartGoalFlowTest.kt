@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -1090,6 +1091,40 @@ class StartGoalFlowTest {
         next.performClick()
         rule.waitForIdle()
         assertEquals(GoalClarificationAnswer("A promotion", secondId, turn = 0), api.understandCalls.last().answering)
+    }
+
+    @Test
+    fun aQuestionWithNoChoicesNamesItsFieldByTheQuestion() {
+        api.draft = understoodDraft(understanding = clarifyingUnderstanding("What work do you do?"))
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+
+        rule.onNode(hasContentDescription("What work do you do?") and hasSetTextAction()).assertIsFocused()
+    }
+
+    @Test
+    fun backWhileTheNextQuestionIsReadOpensTheAnswerJustGiven() {
+        val asked = listOf("A job interview", "Starting the job")
+        val secondId = UUID.fromString("7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d")
+        val reading =
+            readingDraft().copy(
+                id = secondId,
+                clarifications = listOf(GoalClarification("A job interview", asked, "What are you getting ready for?")),
+            )
+        api.draft = understoodDraft(understanding = clarifyingUnderstanding("What are you getting ready for?", asked))
+        api.understood = { reading.also { api.draft = it } }
+        show(AppRoute.StartGoal(draftId = DRAFT_ID))
+        val next = rule.onNodeWithText(appString(R.string.onboarding_continue))
+
+        rule.onNodeWithText("A job interview").performClick()
+        next.performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
+
+        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
+        rule.onNodeWithText("A job interview").assertIsSelected()
+        next.performClick()
+
+        rule.onNodeWithText(appString(R.string.onboarding_understanding_title)).assertIsDisplayed()
+        assertEquals(1, api.understandCalls.size)
     }
 
     @Test

@@ -241,7 +241,7 @@ internal fun ColumnScope.ClarificationStep(
     val words = rememberTextFieldState(if (initial in choices) "" else initial)
     val answer = if (choices.isEmpty() || picked == "") words.text.toString().trim() else picked.orEmpty()
     val canContinue = answer.isNotEmpty() && (question.isNotEmpty() || answer != initial.trim())
-    val label = stringResource(R.string.onboarding_reason_your_words)
+    val label = if (choices.isEmpty()) title else stringResource(R.string.onboarding_reason_your_words)
 
     @Composable
     fun OwnWords(onDone: () -> Unit) =
