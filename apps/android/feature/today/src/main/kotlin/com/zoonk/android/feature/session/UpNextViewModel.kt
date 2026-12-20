@@ -22,9 +22,12 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.GoalStopWriting
 import com.zoonk.api.models.LessonReadiness
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -120,6 +123,11 @@ class UpNextViewModel(
         private set
     var followedStop by mutableStateOf(false)
         private set
+
+    /** Counts the waits a start of the shown stop answered with, so each is followed afresh, even under the same run. */
+    var stopAttempt by mutableStateOf(0)
+        private set
+    private var stopScope: CoroutineScope? = null
     private var reconnect: (() -> Unit)? = null
 
     private val moveFailure = visit.outcome<Unit>()
@@ -166,8 +174,14 @@ class UpNextViewModel(
             when (val result = stops.start(stop, afterWriting)) {
                 is MutationResult.Done -> {
                     when (val answer = result.value) {
-                        is StopStart.Open -> route.send(started, answer.route)
-                        is StopStart.Changed -> if (started == visit.number) show(answer.next)
+                        is StopStart.Open -> {
+                            if (afterWriting && (answer.route as? AppRoute.Session)?.writing != null) forgetStop()
+                            route.send(started, answer.route)
+                        }
+
+                        is StopStart.Changed -> {
+                            if (started == visit.number) show(answer.next)
+                        }
                     }
                 }
 
@@ -223,21 +237,23 @@ class UpNextViewModel(
     ) {
         if (followedStop) return
         followedStop = true
+        val scope = CoroutineScope(viewModelScope.coroutineContext + Job(viewModelScope.coroutineContext.job))
+        stopScope = scope
         val followed =
             if (wait == StopWait.Mock) {
-                val paper = mockPaper(viewModelScope, goalId)
+                val paper = mockPaper(scope, goalId)
                 paper.start()
                 reconnect = paper::retry
                 paper.run to paper.idle
             } else {
                 if (generationId == null) return
-                val stopFollower = GenerationFollower(wait.kind, viewModelScope, source)
+                val stopFollower = GenerationFollower(wait.kind, scope, source)
                 stopFollower.follow(generationId)
                 reconnect = stopFollower::retry
                 stopFollower.run to MutableStateFlow(false)
             }
         stopRun = followed.first
-        viewModelScope.launch {
+        scope.launch {
             combine(followed.first, followed.second, ::endOf).collect { end ->
                 stopEnd = end
                 if (end != null) stopRun = null
@@ -248,6 +264,17 @@ class UpNextViewModel(
     /** Follows the stop's run again after its updates were lost. */
     fun reconnectStop() {
         reconnect?.invoke()
+    }
+
+    /** A start after the run answered with another wait, which may name the same run (a mock's never names one): it's followed afresh. */
+    private fun forgetStop() {
+        stopScope?.cancel()
+        stopScope = null
+        reconnect = null
+        stopRun = null
+        stopEnd = null
+        followedStop = false
+        stopAttempt++
     }
 }
 

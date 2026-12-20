@@ -217,7 +217,7 @@ internal fun UpNextScreen(
             val lessonId = followed ?: return@LaunchedEffect
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followLesson(lessonId, shown.asked, shown.generationId) }
         }
-        LaunchedEffect(wait) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
+        LaunchedEffect(wait, viewModel.stopAttempt) { wait?.let { viewModel.followStop(it, goalId, shown.generationId) } }
 
         fun start(target: PathStop) {
             viewModel.start(target.ref(goalId), afterWriting = target.key == stop.key && wait != null)

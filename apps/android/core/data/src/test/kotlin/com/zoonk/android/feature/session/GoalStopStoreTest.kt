@@ -6,6 +6,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.player.LessonWriting
 import com.zoonk.android.feature.today.FakeTodayApi
@@ -92,9 +93,16 @@ class GoalStopStoreTest {
                 throw StopWritingAnswer(GoalStopWriting("run-2", GoalStopWriting.Kind.QUESTIONS, GoalStopWriting.Status.PREPARING))
             }
 
-            val waiting = AppRoute.Session(TODAY_GOAL.toString(), lesson.key, writing = "questions", generationId = "run-2")
-            assertEquals(MutationResult.Done(StopStart.Open(waiting)), stops.start(lesson, afterWriting = true))
-            assertEquals(listOf(true, null), api.starts.map { it.second.afterWriting })
+            val shown = mutableListOf<Any>()
+            ShownFailures.reporter = { shown += it }
+            try {
+                val waiting = AppRoute.Session(TODAY_GOAL.toString(), lesson.key, writing = "questions", generationId = "run-2")
+                assertEquals(MutationResult.Done(StopStart.Open(waiting)), stops.start(lesson, afterWriting = true))
+                assertEquals(listOf(true, null), api.starts.map { it.second.afterWriting })
+                assertEquals(emptyList<Any>(), shown)
+            } finally {
+                ShownFailures.reporter = null
+            }
         }
 
     @Test

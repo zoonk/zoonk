@@ -16,6 +16,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.LessonReadiness
+import com.zoonk.api.models.MockWriting
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,6 +28,8 @@ import java.util.UUID
 internal class UpNextHarness(
     private val readiness: suspend () -> LessonReadiness = { error("The stop is written") },
     private val generations: GenerationSource = writing,
+    /** Who's writing the goal's mock paper, as `GET /goals/{goalId}/mock-writing` answers. */
+    private val mockWriting: suspend () -> MockWriting? = { null },
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) {
     val ana = AuthenticatedSession("ana", "token-a", "local-a")
@@ -43,7 +46,7 @@ internal class UpNextHarness(
             cache,
             readiness = { _, _ -> readiness() },
             generations = { generations },
-            mockPaper = { paper, _ -> MockPaperWait(paper, { generations }) { null } },
+            mockPaper = { paper, _ -> MockPaperWait(paper, { generations }) { mockWriting() } },
         )
     val skips = StopSkipViewModel(stops, EventTracker {})
     lateinit var navigator: AppNavigator

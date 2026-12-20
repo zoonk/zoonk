@@ -43,10 +43,13 @@ const STOP_WAITS: Readonly<Partial<Record<StopWritingKind, StopWait>>> = {
 export function useStartStop({
   learner,
   onNext,
+  onWriting,
 }: {
   /** The learner the page was drawn for, so a tap made for someone who left does nothing. */
   learner?: string;
   onNext: (next: GoalNext) => void;
+  /** The stop waits for a new writing run, which may keep the run id the screen already follows. */
+  onWriting?: (stopKey: string) => void;
 }) {
   const router = useRouter();
   const go = useGoToStudyDestination();
@@ -68,6 +71,8 @@ export function useStartStop({
             router.push(`/challenge/${fightId}`);
             return true;
           }
+
+          onWriting?.(stopKey);
 
           openSession({
             generationId: outcome.generationId ?? undefined,
@@ -97,7 +102,7 @@ export function useStartStop({
           return outcome satisfies never;
       }
     },
-    [go, onNext, openSession, router],
+    [go, onNext, onWriting, openSession, router],
   );
 
   return useCallback(

@@ -3,6 +3,7 @@ package com.zoonk.android.feature.session
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -23,9 +24,12 @@ import com.zoonk.android.ui.components.LimitPeriod
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.testing.appString
 import com.zoonk.android.ui.theme.ZoonkTheme
+import com.zoonk.api.StopWritingAnswer
 import com.zoonk.api.models.Generation
 import com.zoonk.api.models.GoalMockDeferralInput
+import com.zoonk.api.models.GoalStopWriting
 import com.zoonk.api.models.LessonReadiness
+import com.zoonk.api.models.MockWriting
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flow
 import org.junit.Assert.assertEquals
@@ -258,6 +262,44 @@ class UpNextTest {
                 .single()
                 .second.afterWriting,
         )
+    }
+
+    /** A paper's Try again answers with another wait that names no run, as every mock's does: it's followed afresh. */
+    @Test
+    fun aPapersTryAgainFollowsTheNextWaitThoughItNamesNoRun() {
+        var reads = 0
+        var connections = 0
+        val harness =
+            UpNextHarness(
+                generations =
+                    object : GenerationSource {
+                        override fun events(id: String) =
+                            flow {
+                                val status = if (++connections == 1) "error" else "completed"
+                                emit(GenerationEvent(status = status, step = "mockPaperReady"))
+                            }
+
+                        override suspend fun status(id: String) = Generation.Status.FAILED
+                    },
+                mockWriting = {
+                    reads++
+                    MockWriting(generationId = "paper-$reads", namespace = "mock-paper:goal:paper", status = MockWriting.Status.WRITING)
+                },
+            )
+        harness.api.start = {
+            throw StopWritingAnswer(GoalStopWriting(null, GoalStopWriting.Kind.MOCK, GoalStopWriting.Status.PREPARING))
+        }
+        show(ShownStop(TODAY_GOAL, reviewLater, reviewLater.next!!, wait = StopWait.Mock), harness)
+        after(5_000)
+
+        rule.onNodeWithText(appString(R.string.session_next_stop_failed)).assertExists()
+        rule.onNodeWithText(appString(R.string.load_failed_try_again)).performClick()
+        rule.waitForIdle()
+        after(5_000)
+
+        assertEquals(2, reads)
+        rule.onNodeWithText(appString(R.string.session_next_stop_failed)).assertDoesNotExist()
+        rule.onNodeWithText(appString(R.string.session_next_start)).assertIsEnabled()
     }
 
     @Test
