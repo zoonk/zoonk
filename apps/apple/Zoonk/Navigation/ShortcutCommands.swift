@@ -10,11 +10,10 @@ struct ShortcutCommands: Commands {
   var body: some Commands {
     CommandMenu(Text(ShortcutGroup.anywhere.title)) {
       Button(Shortcut.search.line) {
-        router?.select(.search)
+        router?.openSearch()
       }
       .keyboardShortcut("k", modifiers: .command)
-      // Search is a tab: a task or a sheet over it would hide it.
-      .disabled(router.map { !$0.tasks.isEmpty || $0.hasSheet } ?? true)
+      .disabled(router?.hasSheet ?? true)
 
       Button(Shortcut.shortcuts.line) {
         router?.present(.keyboardShortcuts)

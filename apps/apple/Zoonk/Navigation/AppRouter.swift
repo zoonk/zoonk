@@ -12,6 +12,8 @@ enum AppSheet: Hashable, Identifiable {
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
   case mindMapMaker
+  /// Main's ⌘K palette over a task, which closing leaves where it was.
+  case search
   case signIn
   case signInAfterLesson
   case subscription
@@ -332,6 +334,16 @@ final class AppRouter {
       openSheets.insert(id)
     } else {
       openSheets.remove(id)
+    }
+  }
+
+  /// Main's ⌘K: Search from its start. Over a task it opens as a sheet, so closing it goes back to
+  /// the lesson; elsewhere it's the Search tab, whatever was pushed on it before.
+  func openSearch() {
+    if tasks.isEmpty {
+      showRoot(of: .search)
+    } else {
+      present(.search)
     }
   }
 

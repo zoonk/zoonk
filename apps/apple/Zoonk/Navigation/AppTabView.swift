@@ -342,6 +342,12 @@ struct AppSheetView: View {
         SharedPlanRoomSheet(displayName: name)
       case .mindMapMaker:
         MindMapMakerSheet()
+      case .search:
+        NavigationStack {
+          SearchScreen(isFieldActive: true)
+            .sheetClose { router.sheet = nil }
+        }
+        .closesOnNavigation()
       case .signIn:
         AccountSheet(signsIn: true)
       case .signInAfterLesson:
