@@ -256,11 +256,13 @@ struct LessonStageView: View {
               }
             }
             // Raising the keyboard reveals only a field's text; the learner's turn shows whole above
-            // the action bar instead. Typing to Ask leaves the lesson where it is.
+            // the action bar instead. A practice's turn is its whole canvas, which can hold several
+            // fields, so there the field being typed in keeps the place iOS gives it. Typing to Ask
+            // leaves the lesson where it is.
             .task {
               for await _ in NotificationCenter.default.notifications(
                 named: UIResponder.keyboardDidShowNotification)
-              where !store.isAsking {
+              where !store.isAsking && step.practice == nil {
                 withAnimation {
                   scroll.scrollTo(Self.turnId, anchor: .bottom)
                 }
