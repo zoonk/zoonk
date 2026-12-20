@@ -5,6 +5,7 @@ import {
   expectVerdict,
   openActivity,
   press,
+  readTheQuestion,
   sortCard,
   sortedCard,
 } from "../_test-utils/activity-player";
@@ -151,7 +152,7 @@ describe("dragging activity items with a finger", () => {
     await expect.element(page.getByRole("button", { name: "Spot 1: Aorta" })).toBeVisible();
   });
 
-  it("Punnett grid: a quick second tap on the last value picks no share", async () => {
+  it("Punnett grid: a quick second tap on a value that fills the grid picks no share", async () => {
     openActivity({ template: "combinationGrid" });
 
     for (const value of ["Pp Purple", "pp White", "Pp Purple"]) {
@@ -163,6 +164,18 @@ describe("dragging activity items with a finger", () => {
 
     await expect.element(page.getByRole("radio").first()).toBeVisible();
     await expect.element(page.getByRole("radio", { checked: true })).not.toBeInTheDocument();
+
+    const share = page.getByRole("radio", { name: /1 in 2/u });
+    await readTheQuestion();
+    await tap(share);
+
+    await expect.element(share).toBeChecked();
+
+    await tap(page.getByRole("button", { name: /^Square 1,/u }));
+    await doubleTap(page.getByRole("button", { exact: true, name: "pp White" }));
+
+    await expect.element(page.getByRole("radio").first()).toBeVisible();
+    await expect.element(share).toBeChecked();
   });
 
   it("categorize: the card held and dragged onto a group sorts it", async () => {
