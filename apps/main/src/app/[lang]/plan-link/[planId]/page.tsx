@@ -36,6 +36,15 @@ type Props = PageProps<"/[lang]/plan-link/[planId]">;
 const READOUT_CLASS =
   "text-muted-foreground text-compact font-medium [&_strong]:text-foreground [&_strong]:me-1";
 
+/** The learn screens' words and routes, which a start's actions and the goal slots read. */
+function LearnScope({ children }: { children: React.ReactNode }) {
+  return (
+    <ClientMessagesProvider scope="learn">
+      <MainLearnProvider>{children}</MainLearnProvider>
+    </ClientMessagesProvider>
+  );
+}
+
 function strongLessons(chunks: React.ReactNode) {
   return <strong className="text-readout sm:text-readout-public">{chunks}</strong>;
 }
@@ -153,23 +162,21 @@ async function PlanLinkBody({ params }: Props) {
           )}
 
           {heldGoals && (
-            <ClientMessagesProvider scope="learn">
-              <MainLearnProvider>
-                <SharedPlanAtLimit
-                  goalRoom={heldGoals.goalRoom}
-                  goals={heldGoals.goals}
-                  planId={planId}
-                  title={title}
-                />
-              </MainLearnProvider>
-            </ClientMessagesProvider>
+            <LearnScope>
+              <SharedPlanAtLimit
+                goalRoom={heldGoals.goalRoom}
+                goals={heldGoals.goals}
+                planId={planId}
+                title={title}
+              />
+            </LearnScope>
           )}
 
           {startsHere && !heldGoals && (
             <div className="mt-7 flex max-w-sm flex-col gap-3 sm:mt-9">
-              <ClientMessagesProvider scope="learn">
+              <LearnScope>
                 <StartPlanForm action={startPlanAction.bind(null, planId)} note={makeItYours} />
-              </ClientMessagesProvider>
+              </LearnScope>
             </div>
           )}
 
