@@ -113,10 +113,8 @@ struct MoleculeBuilderCanvas: View {
 
     return VStack(alignment: .leading, spacing: 4) {
       if build.atoms.isEmpty {
-        Text(
-          "Pick an element to start your molecule.", tableName: "ActivitiesCharts"
-        )
-        .foregroundStyle(.mutedForeground)
+        Text(verbatim: " ")
+          .accessibilityHidden(true)
       } else if let over {
         Text(
           "\(MoleculeWords.name(over)) has more bonds than it can make.",
@@ -138,24 +136,45 @@ struct MoleculeBuilderCanvas: View {
         .typeWeight(.medium)
       }
 
-      if !build.atoms.isEmpty {
-        Group {
-          if let selectedName {
-            Text(
-              "\(selectedName) is selected. Pick another atom to bond them, or an element to add one bonded to it.",
-              tableName: "ActivitiesCharts")
-          } else {
-            Text(
-              "Pick an atom.", tableName: "ActivitiesCharts",
-              comment: "How to start bonding atoms")
-          }
+      // Sized by every hint it can show, so the tools under it hold still from the first atom on.
+      ZStack(alignment: .topLeading) {
+        ForEach(guidanceVariants(build), id: \.self) { text in
+          Text(verbatim: text).hidden()
         }
-        .foregroundStyle(.mutedForeground)
-        .opacity(isChecked ? 0 : 1)
-        .accessibilityHidden(isChecked)
+
+        if let selectedName {
+          Text(verbatim: Self.bondGuidance(selectedName))
+        } else if !build.atoms.isEmpty {
+          Text(verbatim: Self.pickGuidance)
+        }
       }
+      .foregroundStyle(.mutedForeground)
+      .opacity(isChecked ? 0 : 1)
+      .accessibilityHidden(isChecked)
     }
     .typeStyle(.body)
+  }
+
+  private static var pickGuidance: String {
+    String(
+      localized: "Pick an atom.", table: "ActivitiesCharts", comment: "How to start bonding atoms")
+  }
+
+  private static func bondGuidance(_ atom: String) -> String {
+    String(
+      localized:
+        "\(atom) is selected. Pick another atom to bond them, or an element to add one bonded to it.",
+      table: "ActivitiesCharts")
+  }
+
+  private func guidanceVariants(_ build: MoleculeBuild) -> [String] {
+    let names =
+      fields.elements.map {
+        MoleculeWords.name(element: $0, number: String(MoleculeWords.maxAtoms))
+      }
+      + build.atoms.map(MoleculeWords.name)
+    var seen = Set<String>()
+    return ([Self.pickGuidance] + names.map(Self.bondGuidance)).filter { seen.insert($0).inserted }
   }
 
   private func tools(selectedName: String?) -> some View {
@@ -211,7 +230,7 @@ struct MoleculeBuilderCanvas: View {
           .padding(.vertical, 6)
         }
         .buttonStyle(ChartsChoiceStyle())
-        .disabled(state.build.atoms.count >= 16)
+        .disabled(state.build.atoms.count >= MoleculeWords.maxAtoms)
         .accessibilityLabel(
           selectedName.map {
             Text(
@@ -476,10 +495,16 @@ enum MoleculeWords {
     }
   }
 
+  /// Main's `MAX_ATOMS`.
+  static let maxAtoms = 16
+
   static func name(_ atom: MoleculeBuild.Atom) -> String {
-    let number = String(atom.id.drop { !$0.isNumber })
-    return String(
-      localized: "\(elementName(atom.element)) \(number)", table: "ActivitiesCharts",
+    name(element: atom.element, number: String(atom.id.drop { !$0.isNumber }))
+  }
+
+  static func name(element: String, number: String) -> String {
+    String(
+      localized: "\(elementName(element)) \(number)", table: "ActivitiesCharts",
       comment: "[joined-parts] An atom's name, like Oxygen 2")
   }
 
