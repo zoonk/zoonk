@@ -20,7 +20,19 @@ struct FormulaModelCanvas: View {
       || fields.outputs.contains { $0.states != nil }
   }
 
+  /// A revealed solution sits where the check worked out its answer.
+  private var solution: (sliders: [String: Double], events: [String: Double])? {
+    guard context.answer?.kind == "revealed",
+      case .numeric(_, _, _, _, _, let inputs, _) = context.check
+    else {
+      return nil
+    }
+
+    return fields.start(at: inputs ?? [])
+  }
+
   private var sliders: [String: Double] {
+    if let solution { return solution.sliders }
     guard let values = context.answer?.positions else { return localSliders }
     return fields.startingValues.merging(
       values.filter { fields.startingValues[$0.key] != nil && $0.key != entry?.name }
@@ -30,6 +42,7 @@ struct FormulaModelCanvas: View {
   }
 
   private var events: [String: Double] {
+    if let solution { return solution.events }
     guard let values = context.answer?.positions else { return localEvents }
     return fields.eventsOff.merging(values.filter { fields.eventsOff[$0.key] != nil }) { $1 }
   }
@@ -47,10 +60,10 @@ struct FormulaModelCanvas: View {
     return false
   }
 
-  /// A typed answer marks its own field.
+  /// Only a scored attempt has one; a typed answer marks its own field.
   private var verdict: Bool? {
     guard context.isPractice, entry == nil, case .numeric = context.check,
-      case .checked(let isCorrect) = context.phase
+      context.result?.checked == true, case .checked(let isCorrect) = context.phase
     else {
       return nil
     }
@@ -206,7 +219,7 @@ struct FormulaModelCanvas: View {
 
   private func chart(_ view: FormulaModelView) -> some View {
     let current = view.curve(view.now)
-    let expected = context.isPractice ? practiceTarget(view, curve: current) : expectedPoint(view)
+    let expected = context.isPractice ? practiceTarget(view) : expectedPoint(view)
     let domain = view.yDomain
     let change = view.change(in: domain, showsAnswer: expected != nil)
     let now = view.chartedNow
@@ -341,7 +354,7 @@ struct FormulaModelCanvas: View {
 
   /// Its label is written as the feedback writes it, with the digits the learner's answer needs.
   private func expectedPoint(_ view: FormulaModelView) -> (x: Double, y: Double, label: String)? {
-    guard isChecked, let label = answerLabel,
+    guard isChecked, let label = answerLabel(),
       case .numeric(_, let answer, _, _, _, let inputs, _) = context.check
     else {
       return nil
@@ -351,20 +364,25 @@ struct FormulaModelCanvas: View {
     return (x, answer, label)
   }
 
-  private func practiceTarget(_ view: FormulaModelView, curve: [(x: Double, y: Double)])
-    -> (x: Double, y: Double, label: String)?
-  {
-    guard let verdict, let label = answerLabel, let answer = context.check?.numericAnswer,
-      let x = FormulaModelView.practiceTarget(
-        on: curve, answer: answer, near: view.x, isCorrect: verdict)
+  private func practiceTarget(_ view: FormulaModelView) -> (x: Double, y: Double, label: String)? {
+    guard case .numeric(_, let answer, let tolerance, _, _, _, _) = context.check,
+      let target = view.practiceTarget(
+        verdict: verdict,
+        accepts: {
+          LessonGrading.acceptsReading(
+            $0, expected: answer, tolerance: tolerance, minTolerance: context.minTolerance,
+            places: context.roundedAnswer?.places)
+        }),
+      let label = answerLabel(target.y)
     else {
       return nil
     }
 
-    return (x, answer, label)
+    return (target.x, target.y, label)
   }
 
-  private var answerLabel: String? {
+  /// The answer, or the target's reading, written with the digits the answer is written with.
+  private func answerLabel(_ reading: Double? = nil) -> String? {
     guard case .numeric(_, let answer, let tolerance, let unit, _, _, _) = context.check else {
       return nil
     }
@@ -373,7 +391,8 @@ struct FormulaModelCanvas: View {
     let exactDigits = exactFractionDigitsFor(
       expected: answer, tolerance: tolerance, value: context.answer?.number)
     return ActivityNumberFormat.format(
-      rounded?.value ?? answer, unit: unit, digits: rounded?.places ?? exactDigits)
+      reading ?? rounded?.value ?? answer, unit: unit, digits: rounded?.places ?? exactDigits,
+      rounding: .toNearestOrAwayFromZero)
   }
 
   private func legend(_ kind: FormulaModelView.BaselineKind, activeLabels: [String]) -> some View {

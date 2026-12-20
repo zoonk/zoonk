@@ -211,21 +211,24 @@ public struct FormulaModelView {
 
   public var chartedNow: Double? { outputAt(charted, now) }
 
-  public static func practiceTarget(
-    on curve: [(x: Double, y: Double)], answer: Double, near x: Double, isCorrect: Bool
-  ) -> Double? {
-    guard !isCorrect else {
+  /// After a miss, the slider stop nearest the learner's whose reading the check accepts, the lower
+  /// one on a tie, with every other control where the learner left it. None for a right answer, a
+  /// revealed solution (no verdict) or when no stop passes.
+  public func practiceTarget(verdict: Bool?, accepts: (Double) -> Bool) -> (x: Double, y: Double)? {
+    guard verdict == false else {
       return nil
     }
 
-    return zip(curve, curve.dropFirst()).compactMap { a, b -> Double? in
-      guard min(a.y, b.y) <= answer, answer <= max(a.y, b.y) else {
-        return nil
-      }
+    let stops = Int(((axis.max - axis.min) / axis.step).rounded())
 
-      return a.y == b.y ? a.x : a.x + (answer - a.y) * (b.x - a.x) / (b.y - a.y)
+    return (0...stops).compactMap { index -> (x: Double, y: Double)? in
+      let stop = min(axis.min + Double(index) * axis.step, axis.max)
+      var values = now
+      values[axis.name] = stop
+
+      return outputAt(charted, values).flatMap { accepts($0) ? (stop, $0) : nil }
     }
-    .min { abs($0 - x) < abs($1 - x) }
+    .min { abs($0.x - x) < abs($1.x - x) }
   }
 
   public var chartedBefore: Double? {

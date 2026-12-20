@@ -269,16 +269,56 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(checked.sliders, ["rate": 20], "The expected point sits on the curve")
   }
 
-  func testAPracticeTargetMarksOnlyAMissWhereTheCurveReachesTheAnswerNearestTheLearner() {
-    let curve = [(x: 0.0, y: 0.0), (x: 2, y: 4), (x: 6, y: 0)]
-    let target = { (answer: Double, near: Double, isCorrect: Bool) in
-      FormulaModelView.practiceTarget(on: curve, answer: answer, near: near, isCorrect: isCorrect)
+  /// The target is a slider stop the check accepts: the reading is rounded to the answer's places
+  /// and compared with the tolerance, never a point between stops on the drawn curve.
+  func testAPracticeTargetIsTheNearestStopTheCheckAccepts() throws {
+    func target(
+      _ formula: String, min: Double, max: Double, step: Double, learner: Double, answer: Double,
+      places: Int, verdict: Bool? = false
+    ) throws -> (x: Double, y: Double)? {
+      let fields: FormulaModelFields = try decode(
+        """
+        {"outputs":[{"formula":"\(formula)","id":"y","label":"Y"}],
+         "variables":[{"initial":\(min),"label":"X","max":\(max),"min":\(min),"name":"R","step":\(step)}]}
+        """)
+      let view = FormulaModelView(
+        fields: fields, axis: fields.variables[0], charted: fields.outputs[0],
+        sliders: ["R": learner], events: [:])
+      return view.practiceTarget(verdict: verdict) {
+        LessonGrading.acceptsReading(
+          $0, expected: answer, tolerance: .init(kind: .absolute, value: 0), minTolerance: nil,
+          places: places)
+      }
     }
 
-    XCTAssertEqual(target(2, 0, false), 1)
-    XCTAssertEqual(target(2, 5, false), 4)
-    XCTAssertNil(target(5, 2, false), "The curve never reaches 5")
-    XCTAssertNil(target(2, 1, true), "A right answer draws no target")
+    let ohm = try XCTUnwrap(
+      target("6 / R", min: 6, max: 30, step: 2, learner: 22, answer: 0.5, places: 1))
+    XCTAssertEqual(ohm.x, 12)
+    XCTAssertEqual(ohm.y, 0.5, accuracy: 1e-9)
+    XCTAssertEqual(
+      try target("6 / R", min: 6, max: 30, step: 2, learner: 24, answer: 0.5, places: 1)?.x, 12)
+
+    XCTAssertEqual(
+      try target("R * (7.5 - R)", min: 0, max: 7, step: 1, learner: 6, answer: 11, places: 2)?.x,
+      2, "Neither 5 nor 6 reads 11, though the curve crosses it between them")
+    XCTAssertEqual(
+      try target("R * (12 - R)", min: 0, max: 10, step: 1, learner: 5, answer: 36, places: 2)?.x,
+      6, "The curve's top is a stop")
+    XCTAssertEqual(
+      try target("(R - 5) ^ 2", min: 0, max: 10, step: 1, learner: 5, answer: 1, places: 2)?.x,
+      4, "The lower of two stops as near")
+
+    XCTAssertNil(
+      try target("6 / R", min: 6, max: 30, step: 2, learner: 22, answer: 0.55, places: 2),
+      "No stop reads 0.55")
+    XCTAssertNil(
+      try target(
+        "6 / R", min: 6, max: 30, step: 2, learner: 12, answer: 0.5, places: 1, verdict: true),
+      "A right answer draws no target")
+    XCTAssertNil(
+      try target(
+        "6 / R", min: 6, max: 30, step: 2, learner: 30, answer: 0.5, places: 1, verdict: nil),
+      "A revealed solution has no verdict, so no target")
   }
 
   func testPatternTesterTestsRegexesAndFormulasLikeCore() throws {

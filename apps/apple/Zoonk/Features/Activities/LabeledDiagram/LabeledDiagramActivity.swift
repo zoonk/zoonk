@@ -341,7 +341,11 @@ private struct LabeledDiagramCanvas: View {
             .typeWeight(.medium)
         }
         .frame(minHeight: 32)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+          Text(
+            "Spot \(slot.key): \(slot.label)", tableName: "Activities",
+            comment: "VoiceOver: a numbered spot and its name"))
       }
     }
   }
