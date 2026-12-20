@@ -203,7 +203,10 @@ private struct CodeHintButton: View {
     let waiting =
       !hints.isPractice && !running && !progress.asked && !progress.offered
       && scenePhase == .active
-    BusyButton(isBusy: progress.pending, icon: progress.solution ? .code : .explain) {
+    BusyButton(
+      isBusy: progress.pending,
+      icon: progress.solution ? (hints.isPractice ? .reveal : .code) : .explain
+    ) {
       hints.ask(work: work, complete: complete)
     } label: {
       ZStack {
@@ -221,7 +224,7 @@ private struct CodeHintButton: View {
         .opacity(progress.solution ? 1 : 0).accessibilityHidden(!progress.solution)
       }
     }
-    .buttonStyle(.ghost)
+    .buttonStyle(.ghost.onEdge(.leading))
     .controlSize(.small)
     .disabled(running)
     .overlay(alignment: .topTrailing) {

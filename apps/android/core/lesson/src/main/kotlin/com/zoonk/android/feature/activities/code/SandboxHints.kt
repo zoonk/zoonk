@@ -42,6 +42,7 @@ import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Limit
@@ -392,8 +393,12 @@ private fun HintButton(
             },
             enabled = !isRunning && !model.loading,
             busy = model.loading,
-            leadingIcon = { ButtonIcon(if (model.solution) R.drawable.ic_code else R.drawable.ic_lightbulb) },
+            leadingIcon = {
+                val solutionIcon = if (LocalPracticeHelp.current != null) R.drawable.ic_visibility else R.drawable.ic_code
+                ButtonIcon(if (model.solution) solutionIcon else R.drawable.ic_lightbulb)
+            },
             size = ButtonSize.Small,
+            edge = ButtonEdge.Start,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.activities_code_hint), if (model.solution) Modifier.reservesRoom() else Modifier)

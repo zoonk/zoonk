@@ -93,6 +93,8 @@ enum ActionIcon: String {
   case dismiss = "xmark"
   case download = "square.and.arrow.down"
   case explain = "lightbulb"
+  /// Shows what was hidden: a practice's solution.
+  case reveal = "eye"
   /// Next, continue, see the result: it moves on. A chevron, never an arrow (main's rule 6).
   case forward = "chevron.forward"
   case lesson = "book"
