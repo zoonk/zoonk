@@ -124,6 +124,7 @@ function MoleculeQuestion({ answer, content, labelId, onAnswerChange, phase }: M
   const isChecked = phase === "checked";
   const selected = build.atoms.find((atom) => atom.id === selectedId);
   const hintedAtom = isChecked ? undefined : selected;
+  const built = formulaText(builtCounts(build), order);
 
   return (
     <ActivityCanvas labelId={labelId}>
@@ -148,9 +149,14 @@ function MoleculeQuestion({ answer, content, labelId, onAnswerChange, phase }: M
         <MoleculeStatus build={build} />
 
         <div className="flex items-center gap-3">
+          {/* "Built: CO₂" beside a wrong verdict reads as "I built it", so the word is spoken only. */}
           <ActivityCanvasLabel className="min-w-0 flex-1 text-sm tabular-nums">
-            {build.atoms.length > 0 &&
-              t("Built: {formula}", { formula: formulaText(builtCounts(build), order) })}
+            {build.atoms.length > 0 && (
+              <>
+                <span className="sr-only">{t("Built: {formula}", { formula: built })}</span>
+                <span aria-hidden="true">{built}</span>
+              </>
+            )}
           </ActivityCanvasLabel>
 
           <MoleculeTools
