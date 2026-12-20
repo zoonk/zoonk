@@ -34,10 +34,13 @@ export function registerServerSinks(): void {
   });
 
   registerGuestLinkSink(async (tx, userId) => {
-    const { settleOnboardingMissions } =
-      await import("./onboarding-missions/settle-onboarding-missions");
+    const [{ settleOnboardingMissions }, { recordPlannedGoalLessons }] = await Promise.all([
+      import("./onboarding-missions/settle-onboarding-missions"),
+      import("./follow-ups/owe-goal-lessons"),
+    ]);
 
     await settleOnboardingMissions(tx, { userId });
+    return recordPlannedGoalLessons(tx, userId);
   });
 
   registerPlusGrantSink(async (tx, userId) => {

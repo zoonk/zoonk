@@ -169,13 +169,13 @@ async function moveGuestData({
       await mergeDailyProgress(context);
       await mergeLearningProfile({ ...context, ...guestAnswers, sessionId });
       await mergeStudyReminder({ ...context, guestSessionId, sessionId });
-      const owesWork = await moveFollowUps(context);
-      await handleGuestLink(transaction, userId);
+      const movedWork = await moveFollowUps(context);
+      const linkWork = await handleGuestLink(transaction, userId);
 
       // Removed here, not in Better Auth's post-link cleanup, so no course is created for the guest in between.
       await transaction.user.delete({ where: { id: guestUserId } });
 
-      return { owesWork };
+      return { owesWork: movedWork || linkWork };
     }),
   );
 
