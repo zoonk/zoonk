@@ -190,8 +190,14 @@ final class GoalClarificationShots: XCTestCase {
       return opened != nil
     }
     let words = try XCTUnwrap(opened)
+    // The box fills itself with the words as it opens; typing waits for that, as a person's does.
+    try await Task.sleep(for: .milliseconds(600))
     words.becomeFirstResponder()
     words.insertText(" as a nurse")
+    try await waitForTestCondition("The new words never reached the box") {
+      try await Task.sleep(for: .milliseconds(300))
+      return words.text == "\(FreeAnswerServer.prompt) as a nurse"
+    }
     try await activate("Read it again", in: window)
     try await waitForTestCondition("The new words were never read") {
       server.rewrites == ["\(FreeAnswerServer.prompt) as a nurse"]
