@@ -128,6 +128,7 @@ private val sizes =
     )
 
 private class Place(
+    val pageId: Int,
     val id: Int,
     val text: String,
     val top: Float,
@@ -150,7 +151,7 @@ private class Pages(
 /**
  * Main's board sweep (`check-keeps-place.browser.test.tsx`): every board with a renderer, played in the real player with the miss
  * main checks held, keeps every piece of text and every picture that was on its screen in place when the miss is checked. The
- * board draws the right state on what is already there; the words a check adds go to the bar or to Explain.
+ * board draws the right state on what is already there. A tracer checked away from its pause appends the prediction log.
  *
  * Named exceptions, as on main: the process order's steps and the timeline's events move into place on purpose, and a pattern
  * table's last column on a phone puts the right form under a wrong one, and a grid's wrong square shows the right value in the
@@ -250,12 +251,19 @@ class BoardCheckKeepsPlaceTest(
                     "“${place.text.take(48)}” moved ${shift.roundToInt()}dp from ${place.top.roundToInt()}"
                 }
             }
-        // Words a check adds go to the bar or to Explain, and what it takes away keeps its room, so the board keeps its size.
+        val appendedLog =
+            if (template == "codeTracer") {
+                val label = rule.activity.getString(R.string.activities_code_your_predictions)
+                after.places.firstOrNull { it.text == label && before.places.none { place -> place.text == label } }
+            } else {
+                null
+            }
         val grown =
             before.ends.mapNotNull { (page, end) ->
                 val now = after.ends[page] ?: return@mapNotNull null
                 val change = now - end - growth.sum()
                 when {
+                    change >= 1f && appendedLog?.pageId == page && appendedLog.top >= end -> null
                     change >= 1f -> "the page grew ${change.roundToInt()}dp"
                     -change >= 1f -> "the page shrank ${(-change).roundToInt()}dp"
                     else -> null
@@ -369,7 +377,7 @@ class BoardCheckKeepsPlaceTest(
             if (page != null && !words.isNullOrBlank() && node.size.height > 0 && !node.saysInside(words)) {
                 val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()
                 val top = node.positionInRoot.y - page.positionInRoot.y + scrolled
-                places += Place(node.id, words, top / density)
+                places += Place(page.id, node.id, words, top / density)
             }
             node.children.forEach(::visit)
         }

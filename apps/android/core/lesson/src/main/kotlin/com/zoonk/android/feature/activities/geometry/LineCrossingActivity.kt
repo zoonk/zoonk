@@ -19,7 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -44,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityBadge
 import com.zoonk.android.feature.activities.ActivityCanvas
-import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityChecked
 import com.zoonk.android.feature.activities.ActivityExplain
 import com.zoonk.android.feature.activities.ActivityPlaceHandle
@@ -53,6 +51,7 @@ import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.ExplainLine
 import com.zoonk.android.feature.activities.ExplainLines
+import com.zoonk.android.feature.activities.LineMarker
 import com.zoonk.android.feature.activities.PlaceOrientation
 import com.zoonk.android.feature.activities.axisTitle
 import com.zoonk.android.feature.activities.drawPlotAxes
@@ -195,27 +194,13 @@ private fun LineCrossingActivity(props: ActivityProps) {
             onMove = ::move,
         )
 
-        if (moved) {
-            FlowRow(
-                Modifier.clearAndSetSemantics {},
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                ChangeRow(fields.yLabel, yChange)
-                ChangeRow(fields.xLabel, xChange)
-            }
-        } else {
-            // Checked, the drag hint keeps its room; the chart draws what happened beside the learner's line.
-            ActivityCanvasLabel(
-                stringResource(
-                    if (axis == PlaceOrientation.Horizontal) {
-                        R.string.activities_geometry_line_hint_sideways
-                    } else {
-                        R.string.activities_geometry_line_hint_up_down
-                    },
-                ),
-                if (props.isChecked) Modifier.reservesRoom() else Modifier,
-            )
+        FlowRow(
+            if (moved) Modifier.clearAndSetSemantics {} else Modifier.reservesRoom(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            ChangeRow(fields.yLabel, if (moved) yChange else Change.Up)
+            ChangeRow(fields.xLabel, if (moved) xChange else Change.Up)
         }
     }
 }
@@ -499,9 +484,19 @@ private fun ChangeRow(
             Change.Up -> R.drawable.ic_arrow_upward
             Change.Down -> R.drawable.ic_arrow_downward
         }
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
-        Text(changeText(axisLabel, change), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium))
+    val style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        LineMarker(style) { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp)) }
+        Box {
+            Change.entries.forEach { reading ->
+                if (reading == Change.Same && change != Change.Same) return@forEach
+                Text(
+                    changeText(axisLabel, reading),
+                    if (reading == change) Modifier else Modifier.reservesRoom(),
+                    style = style,
+                )
+            }
+        }
     }
 }
 

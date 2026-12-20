@@ -5,6 +5,7 @@ import { useExtracted } from "next-intl";
 import { CategorizeGroupList } from "./categorize-group";
 import { type Placements, misplacedItems } from "./categorize-placements";
 import { CategorizeMoveRow, CategorizeResultRow } from "./categorize-row";
+import { useSortedLabel } from "./categorize-sorting";
 
 type Item = { groupId: string; id: string; text: string; why: string };
 type Group = { id: string; label: string; rule: string };
@@ -27,6 +28,7 @@ export function CategorizeSorted({
   statusRef: React.Ref<HTMLParagraphElement>;
 }) {
   const t = useExtracted();
+  const sortedLabel = useSortedLabel();
 
   const misplaced = checkedPairs
     ? misplacedItems({ expected: checkedPairs, items, placements })
@@ -36,23 +38,21 @@ export function CategorizeSorted({
     <>
       {/* Each line holds the other's room, the same words unseen, so the score arriving moves nothing. */}
       <p
-        className="grid text-sm font-medium tabular-nums outline-none *:col-start-1 *:row-start-1"
+        className="grid items-center tabular-nums outline-none *:col-start-1 *:row-start-1"
         ref={statusRef}
         tabIndex={-1}
       >
-        <span className={cn(!checkedPairs && "invisible")}>
+        <span className={cn("text-sm font-medium", !checkedPairs && "invisible")}>
           {t("{right} of {total} in the right group", {
             right: String(items.length - misplaced.length),
             total: String(items.length),
           })}
         </span>
 
-        <span className={cn(checkedPairs && "invisible")}>
-          {t({
-            description:
-              "Shown once every card has a group. Choosing a card opens a menu that moves it to another group.",
-            message: "All sorted. Choose a card to move it.",
-          })}
+        <span
+          className={cn("text-muted-foreground text-xs font-medium", checkedPairs && "invisible")}
+        >
+          {sortedLabel({ sorted: items.length, total: items.length })}
         </span>
       </p>
 

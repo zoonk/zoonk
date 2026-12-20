@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "792ba0ee2ea1fdb1bbadfbdc8c26ee5591c0a69b04ebaeb73746fef29e43a051",
   "activities_reasoning_claim": "34d5127f8c9c0c16887ce20296f7531579a18eedec90cc545c5f6cd74b57f4a3",
   "activities_reasoning_evidence": "d75866c34f201cf39ed09cc5cdcc87362b5e19cab7628bc8868f998140543bd9",
   "activities_reasoning_evidence_chosen": "7e36992aeaa3514f410a9a3a01c96e671add92beab2fc0441a4ae04b14b014ab",
   "activities_reasoning_evidence_hint": "9d6a5ac3e8604b60f9bb4eb1e86e59988be8cd129cba5a6ad01c94baab6d4487",
-  "activities_reasoning_grid_all_filled": "1d3d3ef34dab7629d3cd880ffb3a6ce03b857c8c0a3b6fd47aeea6741b8cbb3e",
   "activities_reasoning_grid_counted": "9e00571a32c9ad5a76c4f0047015d38a30f96f6b19d963da5d3e47b984c850b3",
   "activities_reasoning_grid_filled": "0dd90b63d54d6fb1f01610e09d9d45cd127e88bd865e0b67f55c398ac69bbbba",
+  "activities_reasoning_grid_highlighted": "bdacc3e80837bfa49aa39fca8cf394f868af03ae29570d30cfd99e26aab4f674",
   "activities_reasoning_grid_products": "a187f2180f5a800e46b62c4e5ac7b18dc198d9d08ec3c941c9f4f70ef7afffa5",
   "activities_reasoning_grid_punnett": "3af561c773bbbda6d28bdf8ab4923dcbe13d9c65d7fa73d37976e950cf872c89",
   "activities_reasoning_grid_right": "cb5d6021be41df8b2f16d6d523efca47b0695a50c27e9c8feca16c8f7ccb2040",
@@ -17,8 +16,6 @@
   "activities_reasoning_grid_sums": "ec128e0b2eadc8fd9bb89e0fde550a2c0e5974279f44981d8355b70238314a6d",
   "activities_reasoning_grid_traits": "95b743f46c4d62d5cce305adc5671dac3bc4ca6902f851edca82798eca7eb4eb",
   "activities_reasoning_grid_value_trait": "399b7b8ba5a70437048d3438e9f85ac25fd413afeacd5a643f31a4595a96e2aa",
-  "activities_reasoning_grid_what_goes": "0aa580822227f773727798a6dc9b677ea59ea26250aa1cd0809ed3429bc3cbdd",
-  "activities_reasoning_grid_which_genotype": "85b0d089adf7350b1360716c74ee50d95408321f1caecc92b3dadb5aec52553a",
   "activities_reasoning_map_africa": "71670c39074c74554f2baf4b6e11aae2d805a192f00088d60f554bb80f2f8687",
   "activities_reasoning_map_americas": "5a80e95faad3dd8c88ea00cbe8932b3af7cdde48075011110e7dd7c6c9b56352",
   "activities_reasoning_map_asia": "2bdd70b08cfd88b3889d9b8efc63091bddf8b430c223caf6570f791be8eb87d2",
@@ -108,11 +105,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s : %2$d sur %5$d · %3$s : %4$d sur %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Toutes les cases sont remplies. Choisis-en une pour la modifier.</string>
-    <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
-    <string name="activities_reasoning_grid_which_genotype">Quel génotype va dans la case %1$d ?</string>
-    <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
-    <string name="activities_reasoning_grid_what_goes">Que faut-il mettre dans la case %1$d ?</string>
+    <string name="activities_reasoning_grid_highlighted">Que faut-il mettre dans la case en surbrillance ?</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">Marquer : %1$s</string>
@@ -214,7 +207,6 @@
     <string name="activities_reasoning_use_as_evidence">Utiliser comme preuve</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">Utiliser comme raisonnement</string>
-    <string name="activities_reasoning_argument_ready">Ton argument est prêt. Vérifie-le ou retire une partie pour le modifier.</string>
     <string name="activities_reasoning_strong">Solide</string>
     <string name="activities_reasoning_weak">Faible</string>
     <string name="activities_reasoning_stronger_evidence">Preuve plus solide</string>

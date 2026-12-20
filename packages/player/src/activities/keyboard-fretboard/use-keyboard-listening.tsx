@@ -28,7 +28,6 @@ export function useKeyboardListening({
 
   return {
     earControls: asksByEar ? { onPlay: cantListen ? null : onPlay } : null,
-    instruction: asksByEar && !readsSound && <PlayThenPick isHeld={isHeld} />,
     soundAsText: asksByEar && readsSound && (
       <SoundAsText isHeld={isHeld} notes={targetSpelling(target)} />
     ),
@@ -36,17 +35,6 @@ export function useKeyboardListening({
       <CantListenSwitch cantListen={cantListen} disabled={isHeld} onChange={setCantListen} />
     ),
   };
-}
-
-/** What helps a learner answer by ear leaves at the check and keeps its room. */
-function PlayThenPick({ isHeld }: { isHeld: boolean }) {
-  const t = useExtracted();
-
-  return (
-    <p className={cn("text-muted-foreground text-sm", isHeld && "invisible")}>
-      {t("Play the sound, then pick.")}
-    </p>
-  );
 }
 
 /** The notes a by-ear sound plays, as text for a learner who can't listen, and at once when the sound can't load. */
