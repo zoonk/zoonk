@@ -388,5 +388,132 @@
         "a second horizontal black strip below the first, with eight thin vertical lines on it, from left to right a violet line, a blue line, a second blue line, a blue-green line, a green line, a bright yellow line, a red line and a deep red line near the right end, all at different places along the strip, with an identical rainbow color scale directly beneath it running violet on the left to red on the right"
       ]
     }
+  },
+  {
+    "alt": "Fluxo do contêiner ao DelegatingFilterProxy e ao bean com o FilterChainProxy, que se ramifica para Cadeia A e Cadeia B, selecionando no máximo uma.",
+    "id": "spring-filter-chain-flow-pt",
+    "language": "pt",
+    "scene": {
+      "focalObject": "a horizontal flow diagram on a light background with a rectangle on the far left, a horizontal arrow to a rectangle in the middle, a horizontal arrow to a large rectangle on the right containing a smaller nested rectangle, and two arrows branching rightward from the large rectangle to an upper-right rectangle and a lower-right rectangle",
+      "kind": "diagram",
+      "labels": [
+        { "target": "on the far-left rectangle", "text": "Contêiner Servlet" },
+        { "target": "on the middle rectangle", "text": "DelegatingFilterProxy" },
+        {
+          "target": "at the top inside the large rectangle on the right",
+          "text": "Bean springSecurityFilterChain"
+        },
+        {
+          "target": "inside the small nested rectangle inside the large right rectangle",
+          "text": "FilterChainProxy"
+        },
+        { "target": "on the upper far-right rectangle", "text": "Cadeia A" },
+        { "target": "on the lower far-right rectangle", "text": "Cadeia B" },
+        {
+          "target": "centered below the two branching arrows leaving the large right rectangle",
+          "text": "seleciona no máximo uma"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Arrows run from the far-left rectangle through the middle rectangle into the large right rectangle, and branch from that large rectangle to the upper and lower far-right rectangles",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right, labeled at both ends.",
+    "id": "guitar-neck-thickest-thinnest-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "an upright front-facing guitar neck, a long vertical rectangle with six clearly separated vertical strings running its length, visibly thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost string", "text": "thickest" },
+        { "target": "next to the rightmost string", "text": "thinnest" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings run vertically along the neck, decreasing in thickness from left to right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A guitar neck with six strings; the thickest is labeled E, lowest sound, and the thinnest E, highest sound.",
+    "id": "guitar-neck-two-e-strings-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright with six vertical strings getting thinner from left to right, the thickest string on the left and the thinnest on the right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost thickest string", "text": "E, lowest sound" },
+        { "target": "next to the rightmost thinnest string", "text": "E, highest sound" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings run vertically along the upright neck from thickest on the left to thinnest on the right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A guitar neck with six strings; from the left, E lowest sound and A are labeled, and the thinnest is E, highest sound.",
+    "id": "guitar-neck-e-a-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright, with six vertical strings getting thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the first string on the left", "text": "E, lowest sound" },
+        { "target": "next to the second string from the left", "text": "A" },
+        { "target": "next to the rightmost string", "text": "E, highest sound" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Six strings run along the neck, getting thinner from left to right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A guitar neck with six strings; from the left, E lowest sound, A and D are labeled, and the thinnest is E, highest sound.",
+    "id": "guitar-neck-e-a-d-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright with six vertical strings getting thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost thickest string", "text": "E, lowest sound" },
+        { "target": "next to the second string from the left", "text": "A" },
+        { "target": "next to the third string from the left", "text": "D" },
+        { "target": "next to the rightmost thinnest string", "text": "E, highest sound" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The strings run vertically along the neck, thickest on the left and thinnest on the right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A guitar neck with six strings; from the left, E lowest sound, A, D and G are labeled, and the thinnest is E, highest sound.",
+    "id": "guitar-neck-e-a-d-g-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright, with six strings getting thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost string", "text": "E, lowest sound" },
+        { "target": "next to the second string from the left", "text": "A" },
+        { "target": "next to the third string from the left", "text": "D" },
+        { "target": "next to the fourth string from the left", "text": "G" },
+        { "target": "next to the rightmost thinnest string", "text": "E, highest sound" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
   }
 ]
