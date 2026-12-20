@@ -18,10 +18,12 @@ import { type ProductHints } from "./source-research-plan";
 const defaultModel = "google/gemini-3.8-flash";
 const fallbackModels = ["anthropic/claude-haiku-5.5"] as const;
 const defaultSearchTool: ResearchSearchTool = "parallel";
+const MAX_MAKER_URLS = 3;
 
 const schema = z.object({
   brandUrl: z.string().nullable(),
   docsUrl: z.string().nullable(),
+  makerUrls: z.array(z.string()),
   productUrl: z.string().nullable(),
   releaseUrl: z.string().nullable(),
   releasesUrl: z.string().nullable(),
@@ -49,6 +51,8 @@ export type FindProductPagesParams = {
   officialDomains: readonly string[];
   /** A saved product missing the learner's release: only that release's page is searched. */
   knownWebsite?: string | null;
+  /** Hosts that refused the app and pages that showed it no text, so search looks elsewhere. */
+  unreachable?: readonly string[];
   searchTool?: ResearchSearchTool;
   useFallback?: boolean;
   model?: string;
@@ -61,12 +65,17 @@ function toUserPrompt({
   hints,
   knownWebsite,
   officialDomains,
-}: Pick<FindProductPagesParams, "hints" | "knownWebsite" | "officialDomains">): string {
+  unreachable = [],
+}: Pick<
+  FindProductPagesParams,
+  "hints" | "knownWebsite" | "officialDomains" | "unreachable"
+>): string {
   return [
     `TODAY: ${new Date().toISOString().slice(0, 10)}`,
     `PRODUCT:\n${JSON.stringify(hints, null, 2)}`,
     `OFFICIAL_DOMAINS: ${officialDomains.join(", ") || "none"}`,
     knownWebsite && `KNOWN_WEBSITE: ${knownWebsite}`,
+    unreachable.length > 0 && `UNREACHABLE: ${unreachable.join(", ")}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -82,10 +91,17 @@ export async function findProductPages({
   reasoning,
   searchTool = defaultSearchTool,
   serviceTier,
+  unreachable = [],
   useFallback,
 }: FindProductPagesParams) {
-  const userPrompt = toUserPrompt({ hints, knownWebsite, officialDomains });
-  const variants = { known: Boolean(knownWebsite), release: hints.release !== null };
+  const userPrompt = toUserPrompt({ hints, knownWebsite, officialDomains, unreachable });
+
+  const variants = {
+    known: Boolean(knownWebsite),
+    release: hints.release !== null,
+    unreachable: unreachable.length > 0,
+  };
+
   const systemPrompt = selectPromptVariants({ template: promptTemplate, variants });
 
   const { isSearched, output, provenance, searchCalls, usage } = await runSearchTask({
@@ -108,6 +124,9 @@ export async function findProductPages({
     data: {
       brandUrl: keep(output.brandUrl),
       docsUrl: keep(output.docsUrl),
+      makerUrls: (output.makerUrls ?? [])
+        .flatMap((url) => keep(url) ?? [])
+        .slice(0, MAX_MAKER_URLS),
       productUrl: keep(output.productUrl),
       releaseUrl: keep(output.releaseUrl),
       releasesUrl: keep(output.releasesUrl),

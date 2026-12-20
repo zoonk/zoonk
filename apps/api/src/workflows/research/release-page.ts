@@ -4,6 +4,7 @@ import { type ResearchAnalytics } from "./_utils/research-analytics";
 import {
   type KnownProduct,
   findProductPagesStep,
+  isOwnersPageStep,
   readProductPagesStep,
   saveProductResearchStep,
   storeProductPageStep,
@@ -39,9 +40,21 @@ export async function readReleasePage({
     serviceTier,
   });
 
-  const page = pages.releaseUrl
-    ? await storeProductPageStep({ language, sites, url: pages.releaseUrl })
-    : null;
+  // A release page on the brand's own domain counts only as its own page about the product.
+  const isOwners =
+    pages.releaseUrl !== null &&
+    (await isOwnersPageStep({
+      analytics,
+      brand: { domain: sites.brand.domain, title: brand.name, topHeading: "" },
+      product: product.name,
+      sites,
+      url: pages.releaseUrl,
+    }));
+
+  const page =
+    pages.releaseUrl && isOwners
+      ? await storeProductPageStep({ language, sites, url: pages.releaseUrl })
+      : null;
 
   if (!page) {
     return null;

@@ -8,6 +8,7 @@ export const TASK_WAITS = {
   "answer-from-material": "learner",
   "assess-pronunciation": "learner",
   "background-placement": "learner",
+  "brand-page-kind": "learner",
   "call-goodbye": "learner",
   "changing-facts": "soon",
   "check-cited-facts": "learner",

@@ -13,12 +13,15 @@ export async function searchProductPages({
   knownWebsite,
   officialDomains,
   serviceTier = learnerTier,
+  unreachable,
 }: {
   analytics: ResearchAnalytics;
   hints: ProductHints;
   knownWebsite?: string;
   officialDomains: string[];
   serviceTier?: ServiceTier;
+  /** Hosts whose pages research couldn't open, so search looks on the maker's other sites. */
+  unreachable?: string[];
 }) {
   const { data } = await findProductPages({
     analytics,
@@ -26,6 +29,7 @@ export async function searchProductPages({
     knownWebsite,
     officialDomains,
     serviceTier,
+    unreachable,
   });
 
   return data;
