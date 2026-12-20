@@ -6204,9 +6204,9 @@ msgid "Later"
 msgstr "後で"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.FDuhme"
-msgid "A question you miss comes back as you start the next part of your plan, so you know the fix stuck."
-msgstr "学習計画の次の内容に進むと、間違えた問題がもう一度出てくるので、克服できたか確かめられます。"
+msgctxt "marketing.JA7LWc"
+msgid "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
+msgstr "問題を間違えると、学習計画の次のパートを始めたときにもう一度出てくるので、ちゃんと身についたとわかります。"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.lUo-TK"

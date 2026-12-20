@@ -6204,9 +6204,9 @@ msgid "Later"
 msgstr "Sonra"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.FDuhme"
-msgid "A question you miss comes back as you start the next part of your plan, so you know the fix stuck."
-msgstr "Planının bir sonraki kısmına başlarken yanlış yaptığın bir soru yeniden karşına çıkar; böylece düzeltmenin aklında kaldığını anlarsın."
+msgctxt "marketing.JA7LWc"
+msgid "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
+msgstr "Bir soruyu yanlış cevapladığında, planının sonraki aşamasına başlayınca soru yeniden karşına çıkar; böylece hatanı gerçekten düzelttiğini anlarsın."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.lUo-TK"
