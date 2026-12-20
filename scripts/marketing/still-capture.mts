@@ -10,6 +10,7 @@ import sharp from "sharp";
 import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
 
 export const MAIN = resolve(import.meta.dirname, "../../apps/main");
+const LIGHTEST_INK = 200;
 const STILLS = join(MAIN, "public/marketing/stills");
 
 /** Device pixels for each CSS pixel of a capture: sharp on a laptop's and most phones' screens. */
@@ -35,6 +36,36 @@ const CAPTURE_IDLE_MS = 30_000;
 
 /** How much of a still's content hash its file name carries. */
 const HASH_LENGTH = 8;
+
+export async function saveFrame({
+  file,
+  height,
+  image,
+  width,
+}: {
+  file: string;
+  height: number;
+  image: Buffer;
+  width: number;
+}) {
+  const composed = sharp(image);
+
+  const [{ channels }, { data, info }] = await Promise.all([
+    composed.clone().stats(),
+    composed.removeAlpha().png().toBuffer({ resolveWithObject: true }),
+  ]);
+
+  if (channels.every(({ min }) => min > LIGHTEST_INK)) {
+    throw new Error(`Empty frame: ${file}`);
+  }
+
+  if (info.width !== width || info.height !== height || info.channels !== 3) {
+    throw new Error(`Unexpected output size or channels for ${file}`);
+  }
+
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, data);
+}
 
 /**
  * Saves a still under a name that carries its content's hash, such as `mock-result/en-light-w470-

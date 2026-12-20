@@ -1,17 +1,14 @@
 /* oxlint-disable no-console -- Report each file written by the CLI. */
-import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { type Browser, type Page, chromium } from "@playwright/test";
-import sharp from "sharp";
 import { z } from "zod";
 import { PLATES } from "../../apps/main/src/lib/public/plate-stills.ts";
 import { STORE_FRAMES } from "../../apps/main/src/lib/public/store-frames.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { captureScreen } from "./capture-plates.mts";
-import { loadCapture, openScreen } from "./still-capture.mts";
+import { loadCapture, openScreen, saveFrame } from "./still-capture.mts";
 
-const LIGHTEST_INK = 200;
 const PHONE_WIDTH = 360;
 const TABLET_COLUMN = 600;
 const MEASURE_HEIGHT = 1400;
@@ -129,6 +126,20 @@ function fitProduct({ end, height, id, limit, max, pinned }: ReturnType<typeof c
     id === "map" ? "[data-slot=detail-title]" : "[data-slot=step-title-number]",
   );
 
+  function measurePrompt() {
+    const composer = id === "tutor" ? document.querySelector("textarea") : null;
+    const prompt = composer?.cloneNode();
+
+    if (!composer || !(prompt instanceof HTMLElement)) {
+      return () => true;
+    }
+
+    prompt.style.cssText = "position: absolute; visibility: hidden; width: max-content";
+    composer.after(prompt);
+    return () => prompt.clientWidth < composer.clientWidth;
+  }
+
+  const promptFits = measurePrompt();
   const line = document.createRange();
 
   if (title) {
@@ -150,7 +161,12 @@ function fitProduct({ end, height, id, limit, max, pinned }: ReturnType<typeof c
     const barHeight = bar?.getBoundingClientRect().height ?? 0;
     const cut = Math.ceil(bottom - top + barHeight + size * inset);
 
-    if (cut <= limit && root.scrollWidth <= innerWidth && line.getClientRects().length <= 1) {
+    if (
+      cut <= limit &&
+      root.scrollWidth <= innerWidth &&
+      line.getClientRects().length <= 1 &&
+      promptFits()
+    ) {
       const row = last.matches("[data-slot=stop-row], [data-slot=mistake-entry]");
       const edge = row ? Math.floor(bottom - top) - 1 : cut;
       return { height: pinned ? height : edge, y: Math.round(top) };
@@ -316,8 +332,7 @@ async function capture(browser: Browser, job: Job) {
   const { device, locale, name } = job;
   const { height, width, viewport, store } = device;
   const scale = width / viewport;
-  const folder = join(out, store, locale, device.id);
-  const file = join(folder, `${name}.png`);
+  const file = join(out, store, locale, device.id, `${name}.png`);
 
   const page = await browser.newPage({
     colorScheme: "light",
@@ -333,24 +348,9 @@ async function capture(browser: Browser, job: Job) {
 
   await compose(browser, page, job);
 
-  const composed = sharp(await screenshot());
+  const image = await screenshot();
   await page.close();
-
-  const [{ channels }, { data, info }] = await Promise.all([
-    composed.clone().stats(),
-    composed.removeAlpha().png().toBuffer({ resolveWithObject: true }),
-  ]);
-
-  if (channels.every(({ min }) => min > LIGHTEST_INK)) {
-    throw new Error(`Empty frame: ${file}`);
-  }
-
-  if (info.width !== width || info.height !== height || info.channels !== 3) {
-    throw new Error(`Unexpected output size or channels for ${file}`);
-  }
-
-  await mkdir(folder, { recursive: true });
-  await writeFile(file, data);
+  await saveFrame({ file, height, image, width });
   console.log(file);
 }
 
