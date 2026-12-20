@@ -246,8 +246,9 @@ export function CauseEffectChainActivity({
           remove={removeRoom}
           showWhy={results === null && (isGuided || isLocked)}
         />
+        {/* At the check the cards lock, so the refusal leaves and keeps its room. */}
         {refusal && (
-          <p aria-hidden className="text-muted-foreground text-sm">
+          <p aria-hidden className={cn("text-muted-foreground text-sm", isChecked && "invisible")}>
             {refusal}
           </p>
         )}
