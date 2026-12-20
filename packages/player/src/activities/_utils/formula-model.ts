@@ -1,8 +1,13 @@
+import { checkActivityAnswer } from "@zoonk/core/library/activities/activity-answers";
+import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import {
   type PlotPoint,
   sampleFormula,
 } from "@zoonk/core/library/activities/expression/sample-formula";
 import { niceDomain } from "@zoonk/utils/plot-scale";
+import { computeActivityValue } from "./compute-activity-value";
+import { controlAnswer } from "./practice-controls";
+import { type SnapRange, snapToStep } from "./snap-value";
 
 type Variable = { initial: number; max: number; min: number; name: string };
 
@@ -44,39 +49,39 @@ export function outputCurve({
 }
 
 export function practiceTarget({
-  answer,
+  axis,
+  content,
   isCorrect,
-  near,
-  points,
+  values,
 }: {
-  answer: number;
-  isCorrect: boolean;
-  near: number;
-  points: readonly PlotPoint[];
+  axis: SnapRange & { name: string };
+  content: ActivityStepContent;
+  isCorrect: boolean | null;
+  values: ModelValues;
 }): PlotPoint | null {
-  if (isCorrect) {
+  const { check } = content;
+
+  if (isCorrect !== false || check.kind !== "numeric") {
     return null;
   }
 
-  const xs = points.slice(1).flatMap((to, index) => {
-    const from = points[index];
+  const near = values[axis.name] ?? axis.min;
+  const at = (x: number) => ({ ...values, [axis.name]: x });
 
-    if (!from || (from.y - answer) * (to.y - answer) > 0) {
-      return [];
-    }
+  const x = Array.from({ length: Math.round((axis.max - axis.min) / axis.step) + 1 }, (_, index) =>
+    snapToStep(axis.min + index * axis.step, axis),
+  )
+    .filter((stop) => checkActivityAnswer(content, controlAnswer(at(stop))))
+    .reduce<number | null>(
+      (best, stop) =>
+        best === null || Math.abs(stop - near) < Math.abs(best - near) ? stop : best,
+      null,
+    );
 
-    return [
-      from.y === to.y ? from.x : from.x + ((answer - from.y) * (to.x - from.x)) / (to.y - from.y),
-    ];
-  });
+  const y =
+    x === null ? null : computeActivityValue(content, { inputs: at(x), output: check.output });
 
-  const x = xs.reduce<number | null>(
-    (best, candidate) =>
-      best === null || Math.abs(candidate - near) < Math.abs(best - near) ? candidate : best,
-    null,
-  );
-
-  return x === null ? null : { x, y: answer };
+  return x === null || y === null ? null : { x, y };
 }
 
 export function eventCombinations(names: readonly string[]): Record<string, number>[] {

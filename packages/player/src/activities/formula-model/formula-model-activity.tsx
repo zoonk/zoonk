@@ -67,33 +67,6 @@ function gradedTone({
   return isCorrect ? "right" : "wrong";
 }
 
-function practiceMark({
-  content,
-  formatOutput,
-  tone,
-  view,
-}: {
-  content: Content;
-  formatOutput: (value: number) => string;
-  tone: Tone | null;
-  view: ReturnType<typeof modelView>;
-}) {
-  const { check } = content;
-
-  if (!tone || check.kind !== "numeric") {
-    return null;
-  }
-
-  const target = practiceTarget({
-    answer: check.answer,
-    isCorrect: tone === "right",
-    near: view.x,
-    points: view.current,
-  });
-
-  return target && { ...target, label: formatOutput(check.answer) };
-}
-
 function expectedPoint({
   axis,
   content,
@@ -133,6 +106,7 @@ function FormulaModelChart({
   formatX,
   isChecked,
   tone,
+  values,
   view,
 }: {
   axis: Fields["variables"][number];
@@ -144,6 +118,7 @@ function FormulaModelChart({
   formatX: (value: number) => string;
   isChecked: boolean;
   tone: Tone | null;
+  values: ModelValues;
   view: ReturnType<typeof modelView>;
 }) {
   const formatCharted = (value: number) => formatOutput(charted, value);
@@ -153,9 +128,18 @@ function FormulaModelChart({
       return null;
     }
 
-    return content.practice
-      ? practiceMark({ content, formatOutput: formatCharted, tone, view })
-      : expectedPoint({ axis, content, expected, formatOutput: formatCharted });
+    if (!content.practice) {
+      return expectedPoint({ axis, content, expected, formatOutput: formatCharted });
+    }
+
+    const target = practiceTarget({
+      axis,
+      content,
+      isCorrect: tone ? tone === "right" : null,
+      values,
+    });
+
+    return target && { ...target, label: formatCharted(target.y) };
   }
 
   const t = useExtracted();
@@ -290,6 +274,7 @@ function FormulaModelBoard({
           formatX={formatX}
           isChecked={isChecked}
           tone={tone}
+          values={{ ...sliders, ...events }}
           view={view}
         />
       )}
