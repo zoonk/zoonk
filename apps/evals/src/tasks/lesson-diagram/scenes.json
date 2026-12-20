@@ -435,7 +435,8 @@
       "motion": null,
       "relation": "The six strings run vertically along the neck, decreasing in thickness from left to right",
       "supportingObjects": []
-    }
+    },
+    "mainColor": "surface"
   },
   {
     "alt": "A guitar neck with six strings; the thickest is labeled E, lowest sound, and the thinnest E, highest sound.",
@@ -452,7 +453,8 @@
       "motion": null,
       "relation": "The six strings run vertically along the upright neck from thickest on the left to thinnest on the right",
       "supportingObjects": []
-    }
+    },
+    "mainColor": "surface"
   },
   {
     "alt": "A guitar neck with six strings; from the left, E lowest sound and A are labeled, and the thinnest is E, highest sound.",
@@ -470,7 +472,8 @@
       "motion": null,
       "relation": "Six strings run along the neck, getting thinner from left to right",
       "supportingObjects": []
-    }
+    },
+    "mainColor": "surface"
   },
   {
     "alt": "A guitar neck with six strings; from the left, E lowest sound, A and D are labeled, and the thinnest is E, highest sound.",
@@ -489,7 +492,8 @@
       "motion": null,
       "relation": "The strings run vertically along the neck, thickest on the left and thinnest on the right",
       "supportingObjects": []
-    }
+    },
+    "mainColor": "surface"
   },
   {
     "alt": "A guitar neck with six strings; from the left, E lowest sound, A, D and G are labeled, and the thinnest is E, highest sound.",
@@ -509,6 +513,7 @@
       "motion": null,
       "relation": null,
       "supportingObjects": []
-    }
+    },
+    "mainColor": "surface"
   }
 ]

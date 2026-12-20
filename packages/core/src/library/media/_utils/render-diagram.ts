@@ -9,7 +9,7 @@ import { DiagramFlawError, readDiagramShapes } from "./diagram-shapes";
 
 type DiagramLabel = LessonDiagram["labels"][number];
 type Box = { height: number; width: number; x: number; y: number };
-type PlacedLabel = DiagramLabel & { box: Box; fontSize: number };
+type PlacedLabel = DiagramLabel & { box: Box; fontSize: number; lineBoxes: Box[] };
 
 const FONT = "Geist";
 const FONT_WEIGHT = 600;
@@ -128,9 +128,8 @@ async function placeLabel({
   const lines = readLines(label.text);
   const height = size * (1 + (lines.length - 1) * LINE_HEIGHT) + padding.y * 2;
 
-  const textWidth = Math.max(
-    ...(await Promise.all(lines.map((text) => measureWidth({ size, text })))),
-  );
+  const lineWidths = await Promise.all(lines.map((text) => measureWidth({ size, text })));
+  const textWidth = Math.max(...lineWidths);
 
   const width = Math.max(textWidth + padding.x * 2, label.style === "pill" ? height : 0);
   const asked = label.align === "left" ? label.x - padding.x : label.x - width / 2;
@@ -146,10 +145,18 @@ async function placeLabel({
   const left = clamp(asked, EDGE, room);
   const top = clamp(label.y - height / 2, EDGE, canvas.height - height - EDGE);
 
+  const lineBoxes = lineWidths.map((lineWidth, index) => ({
+    height: size,
+    width: lineWidth,
+    x: label.align === "left" ? left + padding.x : left + (width - lineWidth) / 2,
+    y: top + padding.y + index * size * LINE_HEIGHT,
+  }));
+
   return {
     ...label,
     box: { height, width, x: left, y: top },
     fontSize: size,
+    lineBoxes,
     x: left + width / 2,
     y: top + height / 2,
   };

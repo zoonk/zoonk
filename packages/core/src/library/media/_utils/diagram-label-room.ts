@@ -3,14 +3,14 @@ import sharp from "sharp";
 import { DiagramFlawError } from "./diagram-shapes";
 
 type Box = { height: number; width: number; x: number; y: number };
-type WrittenLabel = { box: Box; style: "pill" | "plain"; text: string };
+type WrittenLabel = { box: Box; lineBoxes: readonly Box[]; style: "pill" | "plain"; text: string };
 
 /** The color the drawing prompt gives a grid's lines. */
 const GRID = { blue: 225, green: 213, red: 203 } as const;
 const GRID_PIXEL = [GRID.red, GRID.green, GRID.blue];
 
-/** How far a pixel's channels may stray from the shape under a label before it counts as another part. */
-const COLOR_TOLERANCE = 24;
+/** How far a pixel's channels may stray from a color and still count as it: enough for smoothing, not for a pale surface. */
+const COLOR_TOLERANCE = 8;
 
 /** The room text written on a shape keeps from the shape's edge and from lines drawn on it. */
 const TEXT_ROOM = { x: 8, y: 6 } as const;
@@ -26,9 +26,16 @@ function readPixel({ raster, x, y }: Pixel & { raster: Raster }): number[] {
   return [...raster.data.subarray(start, start + 3)];
 }
 
+function isNear(first: readonly number[], second: readonly number[]): boolean {
+  return first.every(
+    (channel, index) => Math.abs(channel - (second[index] ?? 0)) <= COLOR_TOLERANCE,
+  );
+}
+
 /**
- * Whether a pixel belongs to the shape whose color is `under`. A grid's light lines count as part of
- * it, as do the soft edges they blend into it, since a graph's numbers are written over its grid.
+ * Whether a pixel belongs to the shape whose color is `under`: that color, or a grid's light line on
+ * it and the soft edge the line blends into it, since a graph's numbers are written over its grid. A
+ * pale surface is neither, so text that runs off a pale box onto white still counts as off it.
  */
 function isOnShape({
   pixel,
@@ -37,14 +44,14 @@ function isOnShape({
   pixel: readonly number[];
   under: readonly number[];
 }): boolean {
-  return pixel.every((channel, index) => {
-    const ends = [under[index] ?? 0, GRID_PIXEL[index] ?? 0];
+  const toGrid = GRID_PIXEL.map((grid, index) => grid - (under[index] ?? 0));
+  const toPixel = pixel.map((channel, index) => channel - (under[index] ?? 0));
+  const length = toGrid.reduce((sum, step) => sum + step * step, 0);
+  const along = toGrid.reduce((sum, step, index) => sum + step * (toPixel[index] ?? 0), 0);
+  const share = length === 0 ? 0 : Math.min(Math.max(along / length, 0), 1);
+  const blend = under.map((channel, index) => channel + share * (toGrid[index] ?? 0));
 
-    return (
-      channel >= Math.min(...ends) - COLOR_TOLERANCE &&
-      channel <= Math.max(...ends) + COLOR_TOLERANCE
-    );
-  });
+  return isNear(pixel, blend);
 }
 
 /** The whole pixels from `from` to `to`, kept inside the picture. */
@@ -92,14 +99,8 @@ function mostCommon(pixels: readonly number[][]): number[] {
   return [...counts.values()].reduce((best, next) => (next.count > best.count ? next : best)).pixel;
 }
 
-/**
- * What the label needs on its shape, and what the shape leaves it, when that's too little. Its shape
- * is the color most of its room lies on, so a grid line through its middle doesn't count as one.
- */
-function findSpill({ label, raster }: { label: WrittenLabel; raster: Raster }): string | null {
-  const { box, text } = label;
-  const center = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
-
+/** The pixels a box of text covers, with the room it keeps around it. */
+function readRoom({ box, raster }: { box: Box; raster: Raster }): number[][] {
   const columns = span({
     from: box.x - TEXT_ROOM.x,
     limit: raster.width,
@@ -112,14 +113,30 @@ function findSpill({ label, raster }: { label: WrittenLabel; raster: Raster }): 
     to: box.y + box.height + TEXT_ROOM.y,
   });
 
-  const pixels = rows.flatMap((y) => columns.map((x) => readPixel({ raster, x, y })));
-  const under = mostCommon(pixels);
-  const off = pixels.filter((pixel) => !isOnShape({ pixel, under })).length;
+  return rows.flatMap((y) => columns.map((x) => readPixel({ raster, x, y })));
+}
 
-  if (off <= OFF_SHAPE_SHARE * pixels.length) {
+/**
+ * What the label needs on its shape, and what the shape leaves it, when that's too little. Its shape
+ * is the color most of its room lies on, so a grid line through its middle doesn't count as one, and
+ * each line is held to its own width, so a short line may sit where a round shape narrows.
+ */
+function findSpill({ label, raster }: { label: WrittenLabel; raster: Raster }): string | null {
+  const { box, lineBoxes, text } = label;
+  const rooms = lineBoxes.map((lineBox) => readRoom({ box: lineBox, raster }));
+  const under = mostCommon(rooms.flat());
+
+  const spills = rooms.some(
+    (pixels) =>
+      pixels.filter((pixel) => !isOnShape({ pixel, under })).length >
+      OFF_SHAPE_SHARE * pixels.length,
+  );
+
+  if (!spills) {
     return null;
   }
 
+  const center = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
   const reachTo = (step: Pixel) => reach({ center, limit: raster.width, raster, step, under });
 
   const room = {

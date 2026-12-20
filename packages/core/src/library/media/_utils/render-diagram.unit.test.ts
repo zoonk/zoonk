@@ -120,6 +120,31 @@ describe(renderDiagram, () => {
     ).rejects.toThrow("leaves it");
   });
 
+  it.each(["#e0ecfd", "#f7f5ef"])(
+    "refuses a name that runs off a pale %s box onto the white canvas",
+    async (fill) => {
+      const text = "Bean springSecurityFilterChain";
+
+      await expect(
+        render({
+          asked: [text],
+          labels: [label(text, { x: 600, y: 500 })],
+          shapes: `<rect x="460" y="420" width="280" height="160" rx="20" fill="${fill}"/>`,
+        }),
+      ).rejects.toThrow("leaves it");
+    },
+  );
+
+  it("keeps a name whose short lines sit where a round shape narrows", async () => {
+    await expect(
+      render({
+        asked: ["Bean springSecurityFilterChain"],
+        labels: [label("Bean\nspringSecurity\nFilterChain", { size: "small", x: 600, y: 500 })],
+        shapes: `<ellipse cx="600" cy="500" rx="200" ry="115" fill="#e4e6fd"/>`,
+      }),
+    ).resolves.toBeInstanceOf(Uint8Array);
+  });
+
   it("refuses a name written across an arrow", async () => {
     const box = `<rect x="400" y="400" width="600" height="160" rx="20" fill="#e4e6fd"/>`;
     const arrow = `<line x1="300" y1="480" x2="1100" y2="480" stroke="#64748b" stroke-width="7"/>`;
