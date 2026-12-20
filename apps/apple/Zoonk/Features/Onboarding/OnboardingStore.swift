@@ -63,16 +63,19 @@ final class OnboardingStore {
     }
   }
 
-  /// The new draft's id, once its card has been read, so the card opens on it.
+  /// The new draft's id, once its card has been read, so the card opens on it. `answering` answers
+  /// a draft's question: the server reads that draft's words and material again with the answer.
   func understand(
-    goal: String, material: SentMaterial, replacing: Components.Schemas.SetupReplacement? = nil
+    goal: String, material: SentMaterial, replacing: Components.Schemas.SetupReplacement? = nil,
+    answering: Components.Schemas.GoalClarificationAnswer? = nil
   ) async throws -> String {
     try await ensureSession()
     let created = try await cache.onboardingWrite(
       invalidating: replacing == nil ? [] : [.goals, .learningProfile]
     ) { [api] identity in
       try await api.understand(
-        goal: goal, material: material, replacing: replacing, token: identity.bearerToken)
+        goal: goal, material: material, replacing: replacing, answering: answering,
+        token: identity.bearerToken)
     }
 
     resume.invalidate()
@@ -317,9 +320,6 @@ final class OnboardingStore {
       try await api.answer(answer, goalID: goalID, tailor: tailor, token: identity.bearerToken)
     }
 
-    if case .PathOnboardingAnswerInputFollowUps(let pair) = answer, pair.answers.count > 1 {
-      FollowUpDraft(goalID: goalID).saved(pair.answers[0] ?? "")
-    }
     onboarding(goalID: updated.goal.id, tailor: tailor).update { _ in updated }
     return updated
   }
@@ -381,7 +381,6 @@ final class OnboardingStore {
         try await group.waitForAll()
       }
     }
-    for goalID in goalIDs { FollowUpDraft(goalID: goalID).clear() }
   }
 
   /// A new resource on each call, for the screen that opens on it to keep for one visit: the next

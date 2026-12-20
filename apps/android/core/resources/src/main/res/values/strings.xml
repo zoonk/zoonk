@@ -114,6 +114,7 @@
     <string name="verdict_saved_said">Saved to your mistakes</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">Fixed</string>
+    <string name="verdict_later">Tomorrow</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">Explain</string>

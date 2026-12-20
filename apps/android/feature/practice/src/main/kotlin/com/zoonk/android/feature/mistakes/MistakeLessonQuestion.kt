@@ -389,6 +389,7 @@ internal fun practiceVerdict(
         when {
             feedback == null -> null
             feedback.fixedCount > 0 && shown.result.isCorrect -> VerdictSave.Fixed
+            feedback.requiresLaterDay -> VerdictSave.Later
             feedback.savedToNotebook -> VerdictSave.Saved
             else -> null
         }

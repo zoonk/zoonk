@@ -37,7 +37,6 @@ import { PlanReceipt } from "./plan-receipt";
 import { useAnswersWithMoments, useSetupIntro } from "./setup-intro";
 import { StepsBarEnd } from "./start-over-menu";
 import { useProfileStepState } from "./steps/profile-step";
-import { useFollowUpPage } from "./steps/question-steps";
 import { getRunStop } from "./steps/wait-run";
 import { useAnswerQueue } from "./use-answer-queue";
 import { useFirstLesson } from "./use-first-lesson";
@@ -104,25 +103,6 @@ function StepsFrame({
   );
 }
 
-/** The waits and the plan are where the questions led: leaving, not going back. */
-function getPrevious({
-  backLabel,
-  followUp,
-  state,
-  toCard,
-}: {
-  backLabel: string | undefined;
-  followUp: { back?: (() => void) | null; previousQuestion?: string | null };
-  state: FlowState;
-  toCard: (() => void) | undefined;
-}) {
-  if (state.current === "plan") {
-    return {};
-  }
-
-  return { backLabel: followUp.previousQuestion ?? backLabel, onBack: followUp.back ?? toCard };
-}
-
 /** The dashes count the questions: a required one and the waits have none. */
 function showsDashes({ current, view }: FlowState): boolean {
   return current !== "plan" && !view.required.includes(current);
@@ -142,6 +122,22 @@ function FlowScreen({
   ) : (
     children
   );
+}
+
+function previousStep({
+  backLabel,
+  state,
+  setState,
+  toCard,
+}: {
+  backLabel: string | undefined;
+  state: FlowState;
+  setState: React.Dispatch<React.SetStateAction<FlowState>>;
+  toCard: (() => void) | undefined;
+}) {
+  return state.current === "plan"
+    ? {}
+    : { backLabel, onBack: state.history.length > 0 ? () => setState(goBack) : toCard };
 }
 
 export function StepsFlow({
@@ -190,12 +186,11 @@ export function StepsFlow({
     return Promise.resolve(true);
   };
 
-  const followUp = useFollowUpPage(state, () => setState(goBack));
   const required = state.view.required.includes(state.current);
   // One goal has one name: the one the choice, Today and the Plan show.
   const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
-  const pressGuard = usePressGuard(followUp.screen);
+  const pressGuard = usePressGuard(state.current);
   const backLabel = useStepLabel({ step: state.history.at(-1), view: state.view });
 
   const intro = useSetupIntro({
@@ -209,14 +204,11 @@ export function StepsFlow({
     state,
   });
 
-  useFocusTitleOnNewScreen(intro ? "intro" : followUp.screen);
+  useFocusTitleOnNewScreen(intro ? "intro" : state.current);
 
-  const toPrevious = getPrevious({
-    backLabel,
-    followUp,
-    state,
-    toCard: onBackToCard && queue.leaveControl("card", restart.pending).onPress,
-  });
+  const toCard = onBackToCard ? queue.leaveControl("card", restart.pending).onPress : undefined;
+
+  const toPrevious = previousStep({ backLabel, setState, state, toCard });
 
   return (
     <OnboardingBuddyProvider buddy={buddy ?? null}>
@@ -237,10 +229,7 @@ export function StepsFlow({
             />
           ),
           leave: queue.leaveControl("close", restart.pending),
-          middle:
-            tailor &&
-            showsDashes(state) &&
-            stepBarProgress({ ...shown, followUpIndex: followUp.page.index }),
+          middle: tailor && showsDashes(state) && stepBarProgress(shown),
           pressGuard,
         }}
         failure={
@@ -252,7 +241,6 @@ export function StepsFlow({
             <OnboardingStepScreen
               actions={actions}
               firstLesson={firstLesson}
-              followUp={followUp.page}
               given={state.queue.given}
               initialTest={state.view === onboarding ? initialTest : null}
               lessonStop={getRunStop(followed)}

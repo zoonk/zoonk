@@ -600,7 +600,7 @@ describe(completeLibraryLesson, () => {
     const runId = await startRun(lesson.id);
 
     await expect(complete({ lessonId: lesson.id, runId })).resolves.toMatchObject({
-      completion: { planReveal: { planQuestions: 2, questionsLater: true, testMinutes: null } },
+      completion: { planReveal: { planQuestions: 1, questionsLater: true, testMinutes: null } },
       status: "completed",
     });
   });

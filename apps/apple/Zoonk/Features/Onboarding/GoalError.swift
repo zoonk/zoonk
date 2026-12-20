@@ -300,7 +300,7 @@ struct GoalLimitActions: View {
           "See plan", tableName: "Onboarding",
           comment: "Opens the Plan, whose menu pauses a goal and keeps its progress")
       }
-      .buttonStyle(.outline)
+      .quietAction()
     }
 
     SubscribeButton()

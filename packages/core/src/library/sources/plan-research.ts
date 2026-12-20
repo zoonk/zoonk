@@ -15,6 +15,7 @@ import {
 } from "@zoonk/ai/tasks/research/source-research-plan";
 import { type GoalKind } from "@zoonk/db";
 import { formatExamName } from "../../exams/exam-name";
+import { type GoalClarification } from "../../goals/goal-clarifications";
 import { type ReferenceSyllabusNeed } from "../curriculum/goal-curriculum-inputs";
 import { type ExamIdentity } from "../exams/exam-identity";
 import { getResearchGoal, toLearnerWords, toResearchPlanInput } from "../exams/exam-learners";
@@ -23,6 +24,8 @@ import { type ResearchAnalytics, toPlanAnalytics } from "./research-analytics";
 export type ResearchGoal = {
   /** An exam each country runs its own version of, whose country the learner hasn't given yet. */
   awaitingCountry: boolean;
+  /** What onboarding asked about the learner's words, and their answers. */
+  clarifications: GoalClarification[];
   contentCountry: string | null;
   details: string;
   /** The notice the goal reads now, such as the one onboarding found. */

@@ -16128,7 +16128,7 @@
             }
           },
           "422": {
-            "description": "GOAL_REFERENCE_NOT_FOUND when an exam or course isn't available; TARGET_DATE_OUT_OF_RANGE when a new explicit date is before tomorrow or after calendar day 3,650 from the learner's today (a goal from an onboarding card starts without such a date instead). A range refusal writes no goal or plan; details give the nearest accepted date.",
+            "description": "GOAL_REFERENCE_NOT_FOUND when an exam or course isn't available, or `details.onboardingId` names no card of the learner's (one a changed answer replaced included), before anything is charged or written; TARGET_DATE_OUT_OF_RANGE when a new explicit date is before tomorrow or after calendar day 3,650 from the learner's today (a goal from an onboarding card starts without such a date instead). A range refusal writes no goal or plan; details give the nearest accepted date.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21696,12 +21696,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Only mistakes on this goal's skills",
+              "description": "Only this goal's mistakes: on its skills, or on no goal's",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only mistakes on this goal's skills"
+            "description": "Only this goal's mistakes: on its skills, or on no goal's"
           },
           {
             "in": "query",
@@ -22082,12 +22082,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Only mistakes on this goal's skills",
+              "description": "Only this goal's mistakes: on its skills, or on no goal's",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only mistakes on this goal's skills"
+            "description": "Only this goal's mistakes: on its skills, or on no goal's"
           },
           {
             "in": "query",
@@ -23835,7 +23835,7 @@
     },
     "/goal-understandings": {
       "post": {
-        "description": "Saves a goal typed in the learner's own words as a draft and starts reading it: goals to plan, each with a draft for POST /goals holding every fact the words already give (an exam's dates for the year named, from its stored notice with the source or estimated), a quick question for an explanation, an instrument, or something unsafe or too vague. Material sent in `sourceIds` is read together with the words, and the draft's main goal is created with it; when any id isn't one of the learner's uploads, it answers `MATERIAL_UNAVAILABLE` (422) with those ids in `details.sourceIds`, before anything is charged. The same words in the same language on the same day are understood at once (201) unless they name an exam, whose dates a run looks up, or come with material. Otherwise a run reads them (202): stream GET /generations/{generationId}/events for `readGoal`, `findExamDates` (only when the words name an exam), then `understandingReady`, and read the draft again. The same words, language and material sent again before their draft is understood answer with that draft (202): its run still reading them at no cost, or, when that run ended without finishing, a new run counted like a retry, so a retry after a lost response or a second tab reads them once. A run is one of the learner's small AI calls: a refusal is `SLOW_DOWN` (429) or `USAGE_LIMIT_REACHED` with `details.limit` (403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later). Guests can call it.",
+        "description": "Saves a goal typed in the learner's own words as a draft and starts reading it: goals to plan, each with a draft for POST /goals holding every fact the words already give (an exam's dates for the year named, from its stored notice with the source or estimated), a quick question for an explanation, an instrument, a declined goal, or a question to clarify the request. An answer in `answering` continues the owned draft with its words, material and earlier answers. An earlier answer (`turn`) may change while the draft still reads the question after it. A foreign or already answered draft returns 409, except the same answer sent again (`answer` and `turn`, with the same `goal`), which answers with the draft that answer made, as a retry after a lost response needs. Material sent in `sourceIds` is read together with the words, and the draft's main goal is created with it; when any id isn't one of the learner's uploads, it answers `MATERIAL_UNAVAILABLE` (422) with those ids in `details.sourceIds`, before anything is charged. The same words in the same language on the same day are understood at once (201) unless they name an exam, whose dates a run looks up, or come with material. Otherwise a run reads them (202): stream GET /generations/{generationId}/events for `readGoal`, `findExamDates` (only when the words name an exam), then `understandingReady`, and read the draft again. The same words, language and material sent again before their draft is understood answer with that draft (202): its run still reading them at no cost, or, when that run ended without finishing, a new run counted like a retry, so a retry after a lost response or a second tab reads them once. A run is one of the learner's small AI calls: a refusal is `SLOW_DOWN` (429) or `USAGE_LIMIT_REACHED` with `details.limit` (403 asks a guest to sign up, 402 a free learner to subscribe, 429 Plus to come back later). Guests can call it.",
         "operationId": "createGoalUnderstanding",
         "security": [
           {
@@ -28166,10 +28166,6 @@
               "$ref": "#/components/schemas/LanguageConversationTurn"
             },
             "description": "What was said so far, in order, as the voice model transcribed it"
-          },
-          "usedHelp": {
-            "description": "Ignored",
-            "type": "boolean"
           }
         },
         "required": [
@@ -30727,7 +30723,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "goalId": {
-            "description": "Only mistakes on this goal's skills",
+            "description": "Only this goal's mistakes: on its skills, or on no goal's",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -31058,6 +31054,13 @@
       "GoalUnderstandingInput": {
         "type": "object",
         "properties": {
+          "answering": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalClarificationAnswer"
+              }
+            ]
+          },
           "goal": {
             "type": "string",
             "minLength": 1,
@@ -31106,6 +31109,33 @@
         ],
         "additionalProperties": false
       },
+      "GoalClarificationAnswer": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "draftId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "turn": {
+            "description": "Zero-based index of an earlier answer to change, discarding later answers. Omitted for the pending question.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "answer",
+          "draftId"
+        ],
+        "additionalProperties": false,
+        "description": "Answers a question on the learner's current draft. The original words and material come from that draft."
+      },
       "SetupReplacement": {
         "type": "object",
         "properties": {
@@ -31132,6 +31162,9 @@
       },
       "PathOnboardingDraftEdit": {
         "oneOf": [
+          {
+            "$ref": "#/components/schemas/PathOnboardingDraftEditPurpose"
+          },
           {
             "$ref": "#/components/schemas/PathOnboardingDraftEditContentCountry"
           },
@@ -31179,12 +31212,6 @@
             "$ref": "#/components/schemas/PathOnboardingAnswerInputContentCountry"
           },
           {
-            "$ref": "#/components/schemas/PathOnboardingAnswerInputPurpose"
-          },
-          {
-            "$ref": "#/components/schemas/PathOnboardingAnswerInputRole"
-          },
-          {
             "$ref": "#/components/schemas/PathOnboardingAnswerInputReason"
           },
           {
@@ -31192,9 +31219,6 @@
           },
           {
             "$ref": "#/components/schemas/PathOnboardingAnswerInputTargetDate"
-          },
-          {
-            "$ref": "#/components/schemas/PathOnboardingAnswerInputFollowUps"
           },
           {
             "$ref": "#/components/schemas/PathOnboardingAnswerInputExamChoice"
@@ -63404,6 +63428,13 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "clarifications": {
+            "description": "Questions already answered in order, when the learner clarified their goal.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalClarification"
+            }
+          },
           "generationId": {
             "nullable": true,
             "description": "The run reading the words, followed live at `GET /v1/generations/{generationId}/events` (`readGoal`, `findExamDates` when the words name an exam, then `understandingReady`); null when none is needed or none started yet",
@@ -63520,6 +63551,28 @@
           "status",
           "timeZone",
           "understanding"
+        ]
+      },
+      "GoalClarification": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "answer",
+          "choices",
+          "question"
         ]
       },
       "OnboardingGuide": {
@@ -63685,7 +63738,10 @@
             "$ref": "#/components/schemas/PathGoalUnderstandingInstrument"
           },
           {
-            "$ref": "#/components/schemas/PathGoalUnderstandingStatus"
+            "$ref": "#/components/schemas/PathGoalUnderstandingUnclear"
+          },
+          {
+            "$ref": "#/components/schemas/PathGoalUnderstandingUnsafe"
           },
           {
             "$ref": "#/components/schemas/PathGoalUnderstandingUnknown"
@@ -63697,7 +63753,7 @@
         "type": "object",
         "properties": {
           "breadth": {
-            "description": "Learn goals only: whether the words ask for a whole subject (`field`) or one bounded thing inside one (`bounded`). The goal takes it from the stored card, never from a request",
+            "description": "Learn goals only: whether the words ask for a whole subject (`field`) or one bounded topic or occasion (`bounded`). The goal takes it from the stored card, never from a request",
             "type": "string",
             "enum": [
               "field",
@@ -64224,7 +64280,7 @@
             "items": {
               "$ref": "#/components/schemas/PathOnboardingStep"
             },
-            "description": "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`; a `purpose`, which decides whether `role` follows and what it asks), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves"
+            "description": "Steps whose answer decides which goal or questions follow (a language goal's `reason`, which a certificate moves to an exam goal; an exam goal's `contentCountry` and `examChoice`), answered or not, since Back reopens them. Keep the learner on these until the answer is saved; every other answer can show the next step at once while it saves"
           },
           "examChoices": {
             "type": "array",
@@ -64298,13 +64354,6 @@
                 "$ref": "#/components/schemas/OnboardingFirstLesson"
               }
             ]
-          },
-          "followUps": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Questions asked about an unusual goal, answered on the `followUps` screen"
           },
           "generationId": {
             "nullable": true,
@@ -64472,7 +64521,6 @@
           "examDays",
           "examSubjects",
           "firstLesson",
-          "followUps",
           "generationId",
           "goal",
           "goalIds",
@@ -64491,12 +64539,9 @@
         "type": "string",
         "enum": [
           "contentCountry",
-          "purpose",
-          "role",
           "reason",
           "target",
           "targetDate",
-          "followUps",
           "examChoice",
           "level",
           "addressForm",
@@ -69637,6 +69682,42 @@
           "isTrue"
         ]
       },
+      "PathOnboardingDraftEditPurpose": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "purpose"
+            ]
+          },
+          "goal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9,
+            "description": "Which goal of the card, in order: 0 is the main goal"
+          },
+          "value": {
+            "type": "string",
+            "enum": [
+              "overview",
+              "deep",
+              "work",
+              "careerChange",
+              "refresh",
+              "interview",
+              "competition",
+              "teaching"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "goal",
+          "value"
+        ],
+        "additionalProperties": false
+      },
       "PathOnboardingDraftEditContentCountry": {
         "type": "object",
         "properties": {
@@ -69869,70 +69950,6 @@
         ],
         "additionalProperties": false
       },
-      "PathOnboardingAnswerInputPurpose": {
-        "type": "object",
-        "properties": {
-          "purpose": {
-            "type": "string",
-            "enum": [
-              "overview",
-              "deep",
-              "work",
-              "careerChange",
-              "refresh",
-              "other"
-            ]
-          },
-          "question": {
-            "type": "string",
-            "enum": [
-              "purpose"
-            ]
-          }
-        },
-        "required": [
-          "purpose",
-          "question"
-        ],
-        "additionalProperties": false
-      },
-      "PathOnboardingAnswerInputRole": {
-        "type": "object",
-        "properties": {
-          "question": {
-            "type": "string",
-            "enum": [
-              "role"
-            ]
-          },
-          "role": {
-            "default": null,
-            "description": "The learner's current role",
-            "nullable": true,
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "targetPosition": {
-            "description": "For a career change, the role they're aiming for",
-            "nullable": true,
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "tasks": {
-            "description": "For work, what they use the subject for in their job",
-            "nullable": true,
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          }
-        },
-        "required": [
-          "question"
-        ],
-        "additionalProperties": false
-      },
       "PathOnboardingAnswerInputReason": {
         "type": "object",
         "properties": {
@@ -70010,32 +70027,6 @@
           }
         },
         "required": [
-          "question"
-        ],
-        "additionalProperties": false
-      },
-      "PathOnboardingAnswerInputFollowUps": {
-        "type": "object",
-        "properties": {
-          "answers": {
-            "maxItems": 2,
-            "type": "array",
-            "items": {
-              "nullable": true,
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          },
-          "question": {
-            "type": "string",
-            "enum": [
-              "followUps"
-            ]
-          }
-        },
-        "required": [
-          "answers",
           "question"
         ],
         "additionalProperties": false
@@ -101844,25 +101835,40 @@
           "status"
         ]
       },
-      "PathGoalUnderstandingStatus": {
+      "PathGoalUnderstandingUnclear": {
+        "type": "object",
+        "properties": {
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Suggested answers. Empty for a free-text answer."
+          },
+          "question": {
+            "type": "string",
+            "description": "The next question in the learner’s language. Empty for an older draft that needs the learner’s words again."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "unclear"
+            ]
+          }
+        },
+        "required": [
+          "choices",
+          "question",
+          "status"
+        ]
+      },
+      "PathGoalUnderstandingUnsafe": {
         "type": "object",
         "properties": {
           "status": {
             "type": "string",
             "enum": [
-              "unclear",
               "unsafe"
-            ],
-            "description": "Too vague to plan, or a goal the app declines"
-          },
-          "unclearReason": {
-            "description": "Why a goal is unclear. An exam lacks a name or subject, a task asks for work to be done, or the goal is vague. Absent on older readings and declined goals.",
-            "type": "string",
-            "enum": [
-              "exam",
-              "task",
-              "vague",
-              "__unknown_api_value__"
             ]
           }
         },

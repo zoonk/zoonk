@@ -58,7 +58,7 @@ describe("onboarding writes", () => {
             return failUnderstandingDraft(draft.id);
           case "complete":
             return completeUnderstandingDraft({
-              draft,
+              draft: { ...draft, clarifications: [] },
               exams: [],
               understanding: { route: "unsafe" },
             });

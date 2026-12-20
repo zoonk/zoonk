@@ -6,18 +6,11 @@ import { getString, isJsonObject } from "@zoonk/utils/json";
 import { LANGUAGE_CODE_PATTERN, getLanguageName } from "@zoonk/utils/languages";
 import { z } from "zod";
 import { type OnboardingQuestion } from "../../view-models/onboarding/onboarding-contract";
-import { getFollowUps, isClassTest } from "../../view-models/onboarding/onboarding-steps";
+import { isClassTest } from "../../view-models/onboarding/onboarding-steps";
 import { type CurriculumScope } from "./curriculum-scope";
 import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 
-const PRIVATE_GRAPH_QUESTIONS: OnboardingQuestion[] = [
-  "followUps",
-  "level",
-  "purpose",
-  "role",
-  "reason",
-  "target",
-];
+const PRIVATE_GRAPH_QUESTIONS: OnboardingQuestion[] = ["level", "reason", "target"];
 
 type GraphPrompt = Omit<SkillGraphParams, "analytics" | "model" | "reasoning" | "useFallback">;
 
@@ -51,9 +44,9 @@ export function toSharedContext(
 }
 
 /**
- * The exam's notice names it once one is linked; until then, the exam onboarding understood
- * without asking about it. A class's own test, or a goal its follow-up answers narrowed, may have
- * only its class's name for it, so it gets none and its classifier's subject names it.
+ * The exam's notice names it once one is linked; until then, the exam onboarding understood. A
+ * class's own test may have only its class's name for it, so it gets none and its classifier's
+ * subject names it.
  */
 export function toExamIdentity({
   details,
@@ -62,9 +55,7 @@ export function toExamIdentity({
   details: unknown;
   exams: readonly { name: string }[];
 }): string | null {
-  const understood =
-    isJsonObject(details) && !isClassTest(details) && getFollowUps(details).length === 0;
-
+  const understood = isJsonObject(details) && !isClassTest(details);
   const said = understood ? getString(details, "examName") : null;
 
   return exams[0]?.name ?? (said?.trim() || null);
@@ -98,24 +89,6 @@ export function toSharedGoalName({
   return goal.kind === "language" && goal.targetLanguage
     ? toLanguageGoal({ language, targetLanguage: goal.targetLanguage })
     : null;
-}
-
-type FollowUpInputs = Pick<
-  GoalCurriculumInputs,
-  "followUps" | "goal" | "hasMaterial" | "sourceCourse" | "startedCourse"
->;
-
-/**
- * The scope classifier reads a goal's follow-up answers, unless a started course, the language it
- * teaches or the learner's own material decides the scope first.
- */
-export function isScopeReadingFollowUps(inputs: FollowUpInputs): boolean {
-  return (
-    inputs.followUps.length > 0 &&
-    !inputs.hasMaterial &&
-    !(inputs.startedCourse ?? inputs.sourceCourse) &&
-    !(inputs.goal.kind === "language" && inputs.goal.targetLanguage)
-  );
 }
 
 type ScopedInputs = Pick<
@@ -156,16 +129,11 @@ export function getGraphQuestions({
       : PRIVATE_GRAPH_QUESTIONS;
   }
 
-  const shared: OnboardingQuestion[] =
-    inputs.goal.kind === "language" || isSharedExamGraph({ inputs, scope })
-      ? []
-      : ["purpose", "level"];
-
-  return isScopeReadingFollowUps(inputs) ? [...shared, "followUps"] : shared;
+  return inputs.goal.kind === "language" || isSharedExamGraph({ inputs, scope }) ? [] : ["level"];
 }
 
-/** The only answers the build waits for. Any other one it reads rebuilds the plan. */
-const AWAITED_QUESTIONS: ReadonlySet<OnboardingQuestion> = new Set(["level", "purpose"]);
+/** The only answer the build waits for. Any other one it reads rebuilds the plan. */
+const AWAITED_QUESTIONS: ReadonlySet<OnboardingQuestion> = new Set(["level"]);
 
 export function isAwaitingGraphAnswers(input: {
   inputs: GoalCurriculumInputs;

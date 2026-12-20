@@ -13,6 +13,8 @@ export type GoalSpecificityExpected = {
   generalKeywords: string[];
   /** Every one must stay in the shared subject, such as each subject an exam period covers. */
   requiredKeywords?: string[];
+  /** None may appear in the shared subject, such as "become" turning an interview into a career. */
+  forbiddenKeywords?: string[];
   personalKeywords: string[];
   noPersonalDetails?: boolean;
 };
@@ -44,6 +46,11 @@ function getSplitProblems({
       (keyword) =>
         !includesText(split.generalGoal, keyword) &&
         `generalGoal "${split.generalGoal}" dropped "${keyword}".`,
+    ),
+    ...(expected.forbiddenKeywords ?? []).map(
+      (keyword) =>
+        includesText(split.generalGoal, keyword) &&
+        `generalGoal "${split.generalGoal}" widened the goal with "${keyword}".`,
     ),
     expected.privateCourse && split.generalGoal !== null && "A private goal kept a generalGoal.",
     ...expected.personalKeywords.flatMap((keyword) => [

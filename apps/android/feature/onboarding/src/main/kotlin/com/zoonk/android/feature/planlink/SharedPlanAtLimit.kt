@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.shell.HeldGoals
+import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LetterMark
 import com.zoonk.android.ui.components.OutlinedButton
@@ -133,3 +134,18 @@ private val SLOT_SIZE = 56.dp
 private val SLOT_WIDTH = 72.dp
 private val SLOT_RADIUS = 16.dp
 private val SLOTS_WIDTH = 576.dp
+
+/** Main's `CourseStartFailureNote` under a shared plan: the Plan, where a goal can be paused, beside Subscribe. */
+@Composable
+internal fun LimitBar(
+    limit: GoalLimitReason,
+    onSubscribe: () -> Unit,
+    onOpenPlan: () -> Unit,
+) {
+    TaskActions { main ->
+        if (limit == GoalLimitReason.ActiveGoals) {
+            OutlinedButton(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
+        }
+        Button(onClick = onSubscribe, modifier = main) { Text(stringResource(R.string.subscription_subscribe)) }
+    }
+}

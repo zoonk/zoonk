@@ -130,6 +130,12 @@ struct MistakePracticeGrade: Equatable {
   var requiresLaterDay = false
   var lessonResult: LessonStepResult? = nil
   var workedSteps: [String] = []
+
+  /// What ends the verdict's line: the entry is fixed, or waits for a right answer on another day.
+  var notebookMark: VerdictSave? {
+    if !fixedMistakeIds.isEmpty && lessonResult?.isCorrect != false { return .fixed }
+    return requiresLaterDay ? .later : nil
+  }
 }
 
 struct NoticedPattern: Equatable, Sendable {

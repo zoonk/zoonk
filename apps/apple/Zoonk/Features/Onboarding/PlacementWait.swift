@@ -103,7 +103,7 @@ struct PlacementWaitScreen: View {
         BusyButton(isBusy: skip.isBusy, action: skip.action) {
           skip.label
         }
-        .buttonStyle(.outline)
+        .quietAction()
         .buttonSizing(.flexible)
         .disabled(isActing)
       }

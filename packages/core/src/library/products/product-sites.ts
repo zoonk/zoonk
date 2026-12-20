@@ -1,126 +1,30 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
-import { decodePage } from "../sources/decode-page";
-import { fetchDocument } from "../sources/fetch-document";
-import { type PageTags } from "./page-tags";
+import {
+  inspectBrandHome,
+  listBrandDomains,
+  pickReachablePages,
+  proveTie,
+  toJudgedBrand,
+  toSites,
+} from "./brand-proofs";
+import { type InspectedPage, inspectAll, isReadable, toJudgedPage } from "./inspected-page";
 import { toNameKey } from "./product-keys";
 import { listProductPageIds } from "./product-pages";
+import {
+  type ProductSites,
+  type SiteCandidate,
+  type SiteInspection,
+  toPageKindKey,
+} from "./product-proofs";
 import { toRegistrableDomain } from "./registrable-domain";
+import { isDomainHome, isSamePage, readPathUnder, toHost, toPath } from "./site-addresses";
 
-type InspectedPage = { domain: string; tags: PageTags; url: string };
-
-export type ProductSites = {
-  brand: { domain: string; iconUrl: string | null; url: string };
-  product: { domain: string; imageUrl: string | null; links: string[]; url: string };
-};
-
-const TRAILING_SLASHES = /\/+$/u;
-const WWW = /^www\./u;
 /** What a code host's maker publishes, on GitHub's and GitLab's paths alike. */
 const RELEASES_PATH = /^(?:\/-)?\/(?:releases|tags)(?:\/|$)/u;
 const RELEASES_PAGE = /\/(?:releases|tags)$/u;
 /** Where anyone may write on a code host, even when the product page links straight to it. */
 const COLLABORATION_PATH = /\/(?:issues|discussions|pulls?|merge_requests|wikis?)(?:\/|$)/u;
-
-function toPath(url: string): string {
-  return new URL(url).pathname.replace(TRAILING_SLASHES, "");
-}
-
-function toHost(url: string): string {
-  return new URL(url).hostname.replace(WWW, "");
-}
-
-/** The path after `base`'s on the same host ("" for `base` itself); null when `url` isn't under it. */
-function readPathUnder({ base, url }: { base: string; url: string }): string | null {
-  const [basePath, path] = [toPath(base), toPath(url)];
-
-  if (toHost(base) !== toHost(url)) {
-    return null;
-  }
-
-  return path === basePath || path.startsWith(`${basePath}/`) ? path.slice(basePath.length) : null;
-}
-
-/**
- * A homepage's site is its whole registrable domain. A page with a path, such as a repository on a
- * code host, speaks only for itself and the pages under it: the rest of that host is other people's.
- */
-function isOnProductSite({ productUrl, url }: { productUrl: string; url: string }): boolean {
-  return toPath(productUrl) === ""
-    ? toRegistrableDomain(url) === toRegistrableDomain(productUrl)
-    : readPathUnder({ base: productUrl, url }) !== null;
-}
-
-function linksToDomain({ domain, page }: { domain: string; page: InspectedPage }): boolean {
-  return page.tags.links.some((link) => toRegistrableDomain(link) === domain);
-}
-
-function linksToProduct({ page, product }: { page: InspectedPage; product: InspectedPage }) {
-  return page.tags.links.some((link) => isOnProductSite({ productUrl: product.url, url: link }));
-}
-
-/** Enough for a homepage's menu entry and a footer link about the product. */
-const MAX_PRODUCT_LINKS = 3;
-
-/**
- * The brand links to the product's site from its homepage, or from one of its own pages about the
- * product (an address carrying the product's name) one hop away, as many brands do.
- */
-async function vouchesFor({
-  brand,
-  product,
-  productName,
-}: {
-  brand: InspectedPage;
-  product: InspectedPage;
-  productName: string;
-}): Promise<boolean> {
-  if (linksToProduct({ page: brand, product })) {
-    return true;
-  }
-
-  const nameKey = toNameKey(productName);
-
-  const pages = brand.tags.links
-    .filter(
-      (link) =>
-        link !== brand.url &&
-        toRegistrableDomain(link) === brand.domain &&
-        nameKey !== "" &&
-        toNameKey(new URL(link).pathname).includes(nameKey),
-    )
-    .slice(0, MAX_PRODUCT_LINKS);
-
-  // oxlint-disable-next-line zoonk/no-silent-catch -- A brand's page that doesn't answer just isn't evidence that it links to the product.
-  const visited = await Promise.allSettled(pages.map((url) => inspectPage(url)));
-
-  return visited.some(
-    (result) =>
-      result.status === "fulfilled" &&
-      result.value?.domain === brand.domain &&
-      linksToProduct({ page: result.value, product }),
-  );
-}
-
-/**
- * Decision 4: one registrable domain, or each site links to the other. A product page linking to a
- * brand alone would let any third-party page claim the brand.
- */
-async function isProductOfBrand({
-  brand,
-  product,
-  productName,
-}: {
-  brand: InspectedPage;
-  product: InspectedPage;
-  productName: string;
-}): Promise<boolean> {
-  return (
-    brand.domain === product.domain ||
-    (linksToDomain({ domain: brand.domain, page: product }) &&
-      (await vouchesFor({ brand, product, productName })))
-  );
-}
 
 /**
  * Under a page with a path, such as a code repository where anyone may open an issue or a pull
@@ -149,85 +53,172 @@ export function isOfficialPage({ sites, url }: { sites: ProductSites; url: strin
   return (
     domain !== null &&
     (domain === sites.brand.domain ||
+      (sites.brand.evidence !== null && isSamePage(url, sites.brand.evidence)) ||
       (toPath(product.url) === "" && domain === product.domain) ||
       [product.url, ...product.links].some((link) => isPublishedAt({ link, url })))
   );
 }
 
-async function inspectPage(url: string): Promise<InspectedPage | null> {
-  const fetched = await fetchDocument(url);
-  const domain = toRegistrableDomain(fetched.url);
-
-  if (!domain || !fetched.contentType.includes("html")) {
-    return null;
-  }
-
-  const { readPageTags } = await import("./page-tags");
-
-  return {
-    domain,
-    tags: readPageTags({
-      html: decodePage({ bytes: fetched.bytes, charset: fetched.charset, isHtml: true }),
-      url: fetched.url,
-    }),
-    url: fetched.url,
-  };
-}
-
-/**
- * A brand is a site, named by its homepage; one that redirects to another domain names none. With no
- * brand page found, a product site at its own domain's root is its maker's site, and a product on a
- * subdomain ("developer.lumen.example") belongs to its domain's homepage. A page with a path, such
- * as an organization on a code host, names no brand, nor does a product under a path on a host of
- * its own.
- */
-async function inspectBrand({
+async function inspectCandidate({
+  brandName,
   brandUrl,
+  makerUrls,
+  nameKey,
+  officialDomains,
   product,
 }: {
+  brandName: string;
   brandUrl: string | null;
+  makerUrls: readonly string[];
+  nameKey: string;
+  officialDomains: readonly string[];
   product: InspectedPage;
-}): Promise<InspectedPage | null> {
-  if (!brandUrl && toHost(product.url) === product.domain) {
-    return toPath(product.url) === "" ? product : null;
-  }
+}): Promise<{ candidates: SiteCandidate[]; pages: InspectedPage[]; refused: string[] }> {
+  const searched = brandUrl ? toRegistrableDomain(brandUrl) : null;
+  const searchedHome = searched ? await inspectBrandHome({ brandUrl, domain: searched }) : null;
+  const movedTo = searchedHome && "movedTo" in searchedHome ? searchedHome.movedTo : null;
 
-  const home = brandUrl ?? `https://${product.domain}/`;
-  const brand = toPath(home) === "" ? await inspectPage(home) : null;
+  const domains = listBrandDomains({
+    brandName,
+    makerUrls,
+    movedTo,
+    officialDomains,
+    product,
+    searched,
+  });
 
-  return brand?.domain === toRegistrableDomain(home) ? brand : null;
+  const homes = await Promise.all(
+    domains.map((domain) =>
+      domain === searched ? Promise.resolve(searchedHome) : inspectBrandHome({ brandUrl, domain }),
+    ),
+  );
+
+  const brands = homes.flatMap((home) => (home && "home" in home ? [home] : []));
+
+  const inspected = await Promise.all(
+    brands.map(async (brand) => {
+      const urls =
+        brand.home && brand.domain !== product.domain
+          ? pickReachablePages({ brandUrl, home: brand.home, makerUrls, nameKey, product })
+          : [];
+
+      const fetched = await inspectAll(urls);
+      const reached = fetched.flatMap((result) => result.page ?? []);
+      return { brand, reached };
+    }),
+  );
+
+  return {
+    candidates: inspected.flatMap(({ brand, reached }) => {
+      const proofs = proveTie({ brand, nameKey, product, reached });
+
+      return proofs.length > 0
+        ? [
+            {
+              brand: toJudgedBrand(brand),
+              brandHome: brand.home?.url ?? null,
+              proofs,
+              sites: toSites({ brand, product }),
+            },
+          ]
+        : [];
+    }),
+    pages: [product, ...inspected.flatMap(({ reached }) => reached)],
+    refused: brands.flatMap((brand) => (brand.home ? [] : [toHost(brand.url)])),
+  };
+}
+
+/** Candidates up to the first that needs no judgment, since a later one is never chosen. */
+function untilProven(candidates: readonly SiteCandidate[]): SiteCandidate[] {
+  const proven = candidates.findIndex((candidate) =>
+    candidate.proofs.some((proof) => proof.length === 0),
+  );
+
+  return proven === -1 ? [...candidates] : candidates.slice(0, proven + 1);
 }
 
 /**
- * Brand identity is the domain of the homepage the server fetched, never a model's word. Null when a
- * page isn't HTML on a registrable domain or the sites aren't tied.
+ * Brand identity is the domain of a page the server fetched, never a model's word: the brand-page
+ * judgment only says what a brand's page is. Product candidates are tried in order (the product page
+ * search found, then the maker pages); a page that refuses us or is an empty shell is skipped and
+ * its host listed for a search on the maker's other sites.
  */
 export async function inspectProductSites({
+  brandName,
   brandUrl,
+  makerUrls = [],
+  officialDomains = [],
   productName,
-  productUrl,
+  productUrls,
 }: {
+  /** Search's hint for the brand's name, which only adds a linked domain named after it to try. */
+  brandName: string;
   brandUrl: string | null;
-  /** A search hint, only choosing which brand pages to read for a link to the product. */
+  makerUrls?: readonly string[];
+  officialDomains?: readonly string[];
   productName: string;
-  productUrl: string;
-}): Promise<ProductSites | null> {
-  const product = await inspectPage(productUrl);
-  const brand = product && (await inspectBrand({ brandUrl, product }));
+  productUrls: readonly string[];
+}): Promise<SiteInspection> {
+  // Maker pages stand in for the product's page only when it doesn't answer: a page about the product
+  // on another of the maker's sites isn't its site when its own site reads fine.
+  const own = await inspectAll(productUrls);
+  const answered = own.some((result) => isReadable(result.page));
+  const fetched = answered ? own : [...own, ...(await inspectAll(makerUrls))];
 
-  if (!product || !brand || !(await isProductOfBrand({ brand, product, productName }))) {
-    return null;
-  }
+  const nameKey = toNameKey(productName);
+  const products = fetched.flatMap((result) => (isReadable(result.page) ? [result.page] : []));
+
+  const results = await Promise.all(
+    products.map((product) =>
+      inspectCandidate({ brandName, brandUrl, makerUrls, nameKey, officialDomains, product }),
+    ),
+  );
+
+  const candidates = untilProven(results.flatMap((result) => result.candidates));
+  const pages = new Map(results.flatMap((result) => result.pages).map((page) => [page.url, page]));
+
+  const needed = candidates.flatMap((candidate) =>
+    candidate.proofs.flat().flatMap((need) => {
+      const page = pages.get(need.url);
+      return page ? [{ brand: candidate.brand, page: toJudgedPage(page) }] : [];
+    }),
+  );
+
+  // A host that refused us is named whole; a page that answered with no text, alone.
+  const unreachable = fetched.flatMap((result) => {
+    if (isReadable(result.page)) {
+      return [];
+    }
+
+    return [result.error ? toHost(result.url) : result.url];
+  });
 
   return {
-    brand: { domain: brand.domain, iconUrl: brand.tags.iconUrl, url: brand.url },
-    product: {
-      domain: product.domain,
-      imageUrl: product.tags.imageUrl,
-      links: product.tags.links,
-      url: product.url,
-    },
+    candidates,
+    pages: [
+      ...new Map(
+        needed.map((item) => [toPageKindKey({ brand: item.brand, url: item.page.url }), item]),
+      ).values(),
+    ],
+    unreachable: [...new Set([...unreachable, ...results.flatMap((result) => result.refused)])],
   };
+}
+
+/**
+ * A docs or releases page on the brand's domain or the product's own site, other than the product
+ * page, can be a forum post or a user's page there, so it's stored only when the brand-page judgment
+ * finds it's the brand's own page about the product. A repository's releases are scoped by
+ * `isPublishedAt`.
+ */
+export function needsOwnerJudgment({ sites, url }: { sites: ProductSites; url: string }): boolean {
+  const domain = toRegistrableDomain(url);
+  const ownSite = toPath(sites.product.url) === "" && domain === sites.product.domain;
+
+  return (
+    (domain === sites.brand.domain || ownSite) &&
+    !isDomainHome(url) &&
+    !isSamePage(url, sites.product.url)
+  );
 }
 
 /**
@@ -255,7 +246,7 @@ export async function loadProductSites({
   });
 
   return {
-    brand: { domain: brand.domain, iconUrl: null, url: brand.website },
+    brand: { domain: brand.domain, evidence: null, iconUrl: null, url: brand.website },
     product: {
       domain: productDomain,
       imageUrl: null,

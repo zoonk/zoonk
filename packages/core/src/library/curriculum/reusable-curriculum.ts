@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type LanguageSkillGraph, type TransactionClient, prisma } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { loadCourseOutline } from "../../goals/_utils/course-outline";
@@ -32,11 +31,6 @@ type SharedInputs = Parameters<typeof isSharedExamGraph>[0]["inputs"] &
 
 type GraphKey = { examBlueprintId: string; language: string };
 
-function countFollowUps(details: unknown): number {
-  const values = isJsonObject(details) ? details : {};
-  return Array.isArray(values.followUps) ? values.followUps.length : 0;
-}
-
 async function hasOnlySharedCourses(courseIds: readonly string[]): Promise<boolean> {
   const privateCourses = await prisma.course.count({
     where: { id: { in: [...courseIds] }, visibility: "private" },
@@ -45,14 +39,14 @@ async function hasOnlySharedCourses(courseIds: readonly string[]): Promise<boole
   return courseIds.length > 0 && privateCourses === 0;
 }
 
-async function findSharedExam({
+function findSharedExam({
   inputs,
   scope,
 }: {
   inputs: SharedInputs;
   scope: CurriculumScope;
-}): Promise<GraphKey | null> {
-  const { examBlueprintId, id, language } = inputs.goal;
+}): GraphKey | null {
+  const { examBlueprintId, language } = inputs.goal;
 
   const locale = getContentLocale(language);
 
@@ -60,9 +54,7 @@ async function findSharedExam({
     return null;
   }
 
-  const goal = await prisma.goal.findUnique({ select: { details: true }, where: { id } });
-
-  return countFollowUps(goal?.details) > 0 ? null : { examBlueprintId, language: locale };
+  return { examBlueprintId, language: locale };
 }
 
 /** A graph is kept in a language only once the exam's every text has a wording in it. */
@@ -85,7 +77,7 @@ export async function saveExamSkillGraph({
   provenance: { generatedAt: Date; model: string; promptVersion: string; runId: string };
   scope: CurriculumScope;
 }): Promise<void> {
-  const key = await findSharedExam({ inputs, scope });
+  const key = findSharedExam({ inputs, scope });
 
   if (!key || graph.skills.length === 0) {
     return;
@@ -152,15 +144,15 @@ export async function saveExamSkillGraph({
   });
 }
 
-async function findReusableExam({
+function findReusableExam({
   inputs,
   scope,
 }: {
   inputs: SharedInputs;
   scope: CurriculumScope;
-}): Promise<GraphKey | null> {
+}): GraphKey | null {
   const { startedCourse } = inputs;
-  const key = await findSharedExam({ inputs: { ...inputs, startedCourse: null }, scope });
+  const key = findSharedExam({ inputs: { ...inputs, startedCourse: null }, scope });
 
   return startedCourse?.ownerId ? null : key;
 }
@@ -213,7 +205,7 @@ async function findStoredGraph({
   inputs: SharedInputs;
   scope: CurriculumScope;
 }): Promise<StoredGraph | null> {
-  const key = await findReusableExam({ inputs, scope });
+  const key = findReusableExam({ inputs, scope });
 
   if (key) {
     return findExamSkillGraph(key);
