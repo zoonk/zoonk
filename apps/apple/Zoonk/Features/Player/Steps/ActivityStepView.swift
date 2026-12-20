@@ -134,6 +134,8 @@ struct ActivityStepView: View {
     }
   }
 
+  private var locksPractice: Bool { content.practice != nil && context.isLocked }
+
   @ViewBuilder
   private var canvas: some View {
     let canvasContext = ActivityCanvasContext(
@@ -162,9 +164,8 @@ struct ActivityStepView: View {
     }
     // A practice's result is read, not used: it takes no touches, and each renderer draws its
     // values instead of its controls once checked.
-    .disabled(
-      context.waitsForPicture || (content.practice != nil && context.isLocked && context.result == nil))
-    .allowsHitTesting(!(content.practice != nil && context.isLocked))
+    .disabled(context.waitsForPicture || (locksPractice && context.result == nil))
+    .allowsHitTesting(!locksPractice)
     .environment(answer?.kind == "revealed" && content.practice != nil ? ActivityWork() : work)
   }
 
