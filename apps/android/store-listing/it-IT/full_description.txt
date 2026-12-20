@@ -1,6 +1,6 @@
 Racconta a Zoonk cosa vuoi imparare e avrai un piano di studio su misura. Preparati alla maturità o a un test d’ingresso, esercitati a parlare inglese per un colloquio o scopri finalmente come funzionano le derivate.
 
-Impara con lezioni brevi e interattive. Il tuo tutor personale con IA risponde alle tue domande. Esercitati a voce con il tutor e scopri a che punto sei con le simulazioni d’esame.
+Impara con lezioni brevi e interattive. Il tuo tutor personale con IA risponde alle tue domande. Fai conversazione al telefono e scopri a che punto sei con le simulazioni d’esame.
 
 Usa Zoonk per ripassare in vista dell’orale di maturità, prepararti ai test d’ingresso all’università o ai concorsi pubblici, imparare una lingua o cambiare lavoro.
 
@@ -16,8 +16,8 @@ LEZIONI BREVI
 • Mappe mentali su qualsiasi argomento
 
 UN TUTOR AL TUO FIANCO
-• Chiedi quello che vuoi al tutor IA, per iscritto o a voce
-• Fai conversazione in un’altra lingua. Alla fine il tutor ti spiega ogni errore
+• Chiedi quello che vuoi al tutor IA
+• Chiama i personaggi creati con l’IA per fare conversazione in un’altra lingua. Alla fine trovi la spiegazione di ogni errore
 • Ricevi consigli sui tuoi temi e sugli altri testi che scrivi
 
 ESERCIZI E RIPASSO

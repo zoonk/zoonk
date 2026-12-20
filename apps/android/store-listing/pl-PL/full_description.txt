@@ -1,6 +1,6 @@
 Napisz, czego chcesz się nauczyć, a Zoonk ułoży dla ciebie plan nauki. Przygotuj się do matury lub egzaminu ósmoklasisty, przećwicz rozmowę o pracę po angielsku albo wreszcie zrozum, jak działają funkcje.
 
-Ucz się krok po kroku na krótkich, interaktywnych lekcjach. Na twoje pytania odpowie osobisty korepetytor AI. Rozmawiaj z nim w obcym języku. Na egzaminach próbnych sprawdzisz, jak ci idzie.
+Ucz się krok po kroku na krótkich, interaktywnych lekcjach. Na twoje pytania odpowie osobisty korepetytor AI. Ćwicz rozmowy telefoniczne w obcym języku. Na egzaminach próbnych sprawdzisz, jak ci idzie.
 
 W Zoonk możesz powtarzać materiał do egzaminu ósmoklasisty, ćwiczyć zadania z matematyki do matury, uczyć się języków lub przygotować się do zmiany zawodu.
 
@@ -16,8 +16,8 @@ KRÓTKIE LEKCJE
 • Mapy myśli na dowolny temat
 
 KOREPETYTOR POD RĘKĄ
-• Zapytaj korepetytora AI o wszystko, co chcesz, pisemnie lub głosowo
-• Rozmawiaj w obcym języku. Po rozmowie korepetytor wyjaśni każdy błąd
+• Zapytaj korepetytora AI o wszystko, co chcesz
+• Ćwicz mówienie w obcym języku, dzwoniąc do postaci AI. Po rozmowie dostaniesz wyjaśnienie każdego błędu
 • Dowiedz się, co poprawić w swoich wypracowaniach i innych tekstach
 
 ĆWICZENIA I POWTÓRKI
