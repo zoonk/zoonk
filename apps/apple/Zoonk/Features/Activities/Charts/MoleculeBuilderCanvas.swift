@@ -130,11 +130,10 @@ struct MoleculeBuilderCanvas: View {
 
     return HStack(spacing: 8) {
       if !build.atoms.isEmpty {
-        Text(
-          "Built: \(built)", tableName: "ActivitiesCharts"
-        )
-        .typeStyle(.meta.monospacedDigit())
-        .foregroundStyle(.mutedForeground)
+        Text(verbatim: built)
+          .typeStyle(.body.monospacedDigit())
+          .foregroundStyle(.mutedForeground)
+          .accessibilityLabel(Text("Built: \(built)", tableName: "ActivitiesCharts"))
       }
 
       Spacer(minLength: 0)
