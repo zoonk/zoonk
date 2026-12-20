@@ -68,7 +68,7 @@ export function LibraryPicture({
   mediaAssetId,
   pictures,
 }: {
-  /** What the screen asks the picture to tell learners who can't see it. */
+  /** What the screen tells learners who can't see the picture, which the player reads too. */
   alt?: string;
   mediaAssetId: string;
   pictures: ReviewPictures;
@@ -81,7 +81,7 @@ export function LibraryPicture({
 
   return (
     <Link className="w-fit rounded-xl" href={`/media/${mediaAssetId}`}>
-      <ReviewPicture alt={asset.alt ?? alt ?? "Picture"} url={asset.url} />
+      <ReviewPicture alt={alt ?? asset.alt ?? "Picture"} url={asset.url} />
     </Link>
   );
 }

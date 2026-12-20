@@ -206,6 +206,7 @@ function keptRow({
   change,
   marked,
   position,
+  redrawn,
   screen,
   sources,
   was,
@@ -214,13 +215,15 @@ function keptRow({
   before: SnapshotScreen;
   /** Whether the fix marks the screen's example box and underline again. */
   marked: boolean;
+  /** Whether the fix draws the screen's picture anew, even from the request it has. */
+  redrawn: boolean;
   change: StoredScreens;
   position: number;
   screen: SnapshotScreen;
   sources: readonly (number | null)[];
   was: number;
 }): ScreenRow {
-  const baseChanged = baseScreenChanged({ after: screen, before, change, sources });
+  const baseChanged = redrawn || baseScreenChanged({ after: screen, before, change, sources });
   const quotes = marked || !isDeepStrictEqual(quotesOf(before), quotesOf(screen));
 
   if (baseChanged || quotes) {
@@ -259,6 +262,10 @@ export function readScreenRows(change: StoredScreens): ScreenRow[] {
     (change.mediaLinks ?? []).flatMap((link) => (link.target === "marks" ? link.positions : [])),
   );
 
+  const redrawnPositions = new Set(
+    (change.mediaLinks ?? []).flatMap((link) => (link.target === "picture" ? [link.position] : [])),
+  );
+
   const rows: ScreenRow[] = [];
   let placed = 0;
 
@@ -291,6 +298,7 @@ export function readScreenRows(change: StoredScreens): ScreenRow[] {
           change,
           marked: markedPositions.has(screen.position),
           position: at + 1,
+          redrawn: redrawnPositions.has(screen.position),
           screen,
           sources,
           was: index + 1,
