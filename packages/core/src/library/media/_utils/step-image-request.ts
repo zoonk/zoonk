@@ -86,7 +86,6 @@ export function getStepImageRequest({
   };
 }
 
-/** A labeled diagram's content with `value` as the picture its fields ask for; null for any other screen. */
 function withDiagramPicture({
   content,
   kind,
@@ -139,7 +138,6 @@ export function withPictureRequest({
     : { content: { ...content, image: picture }, diagram: false };
 }
 
-/** A screen's content without the picture it asks for, to compare the rest of it. */
 export function withoutPictureRequest({
   content,
   kind,

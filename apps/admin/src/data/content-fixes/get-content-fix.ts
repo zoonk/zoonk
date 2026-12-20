@@ -169,7 +169,6 @@ async function loadRowLabels(changes: readonly StoredChange[]): Promise<Map<stri
   ]);
 }
 
-/** Each picture a fix's screens show or a picture change names, so the review draws it in place. */
 async function loadPictures(changes: readonly StoredChange[]) {
   const ids = [
     ...new Set(

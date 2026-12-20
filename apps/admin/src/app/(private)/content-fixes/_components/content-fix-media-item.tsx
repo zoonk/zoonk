@@ -62,7 +62,6 @@ function ReviewPicture({ alt, url }: { alt: string; url: string }) {
   );
 }
 
-/** A picture already in the Library, drawn in place; it opens the picture's own page. */
 export function LibraryPicture({
   alt,
   mediaAssetId,
