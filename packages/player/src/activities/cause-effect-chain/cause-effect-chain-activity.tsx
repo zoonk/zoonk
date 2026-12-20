@@ -214,11 +214,7 @@ export function CauseEffectChainActivity({
           order={order}
         />
 
-        <ol
-          aria-label={t("Causes and effects")}
-          className="grid auto-rows-fr gap-2"
-          ref={containerRef}
-        >
+        <ol aria-label={t("Causes and effects")} className="grid gap-2" ref={containerRef}>
           {nodes.map((node) => (
             <NodeCard
               cardRef={register(node.id)}
