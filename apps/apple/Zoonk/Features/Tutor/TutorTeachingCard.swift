@@ -30,6 +30,7 @@ struct TutorTeachingCard: View {
           if figure.status == .ready, let content = figure.content?.value1 {
             LessonFigureView(content: content)
               .environment(decisions.preview(for: figure.id))
+              .frame(minHeight: change.form == .table ? 184 : nil, alignment: .top)
           } else {
             drawing
           }
