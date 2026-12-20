@@ -269,9 +269,9 @@ test("Continue right after Back goes on, since Back is no tap on the question's 
   await page.getByRole("radio", { name: /^The basics/u }).click();
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-  const purpose = page.getByRole("heading", { name: "What do you want from it?" });
+  const next = page.getByRole("heading", { level: 1, name: "About you" });
 
-  await expect(purpose).toBeVisible();
+  await expect(next).toBeVisible();
 
   await page
     .getByRole("button", { name: /^Back/u })
@@ -284,18 +284,14 @@ test("Continue right after Back goes on, since Back is no tap on the question's 
     .getByRole("button", { exact: true, name: "Continue" })
     .evaluate(deliverTap, { afterMs: 0, tap: await page.evaluateHandle(createTap) });
 
-  await expect(purpose).toBeVisible();
+  await expect(next).toBeVisible();
 });
 
 test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and Tailor my plan asks what's left", async ({
   browser,
 }) => {
   const { goal, lesson, user } = await createStudySet({
-    goal: {
-      details: { answered: ["buddy", "level"] },
-      openingStartedAt: new Date(),
-      planRevealedAt: null,
-    },
+    goal: { details: { answered: ["buddy"] }, openingStartedAt: new Date(), planRevealedAt: null },
   });
 
   await prisma.goal.update({ data: { openingLessonId: lesson.id }, where: { id: goal.id } });
@@ -319,7 +315,7 @@ test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and 
   await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Your plan is ready" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeHidden();
+  await expect(page.getByRole("heading", { name: "How much do you already know?" })).toBeHidden();
 
   await expect
     .poll(async () => {
@@ -330,7 +326,7 @@ test("finishing lesson 1 ends on the goal's steps, See plan opens the plan, and 
 
   await page.getByRole("button", { name: "Tailor my plan" }).click();
 
-  await expect(page.getByRole("heading", { name: "What do you want from it?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How much do you already know?" })).toBeVisible();
 
   await page.context().close();
 });
