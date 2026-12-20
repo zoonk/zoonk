@@ -326,11 +326,6 @@ msgid "{note} minor seventh"
 msgstr "{note} 마이너 세븐스"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "mdWfPC"
-msgid "Move a line to split"
-msgstr "선을 움직여 나누기"
-
-#: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
 msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
 msgstr "{count, plural, other {#개}}로 나뉘어 있어요: {parts}."
@@ -390,11 +385,6 @@ msgstr "다음: 인용문이 주장을 어떻게 뒷받침하는지 설명하기
 msgctxt "Aw3qRf"
 msgid "Reasoning"
 msgstr "논리적 설명"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "T_sgLI"
-msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "논증이 완성됐어요. 확인하거나, 바꾸고 싶은 부분을 빼 보세요."
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "Ezea5B"
@@ -588,12 +578,6 @@ msgstr ", {group}에 들어가요"
 msgctxt "Y4KaZD"
 msgid "{right} of {total} in the right group"
 msgstr "올바르게 분류한 항목 {right}/{total}개"
-
-#. Shown once every card has a group. Choosing a card opens a menu that moves it to another group.
-#: src/activities/categorize/categorize-sorted.tsx
-msgctxt "-oG-_W"
-msgid "All sorted. Choose a card to move it."
-msgstr "모두 분류했어요. 옮길 카드를 선택하세요."
 
 #. Progress while sorting: how many of the cards already have a group.
 #: src/activities/categorize/categorize-sorting.tsx
@@ -887,21 +871,6 @@ msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
 msgstr "출력 {line}번째 줄은 `{actual}`이지만 `{expected}`가 있어야 해요."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "JBfTsD"
-msgid "We’ll stop for you to predict a value."
-msgstr "값을 예상해 볼 수 있도록 잠시 멈출게요."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "Av2xxz"
-msgid "That’s the whole run."
-msgstr "실행이 모두 끝났어요."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "QUqKDT"
-msgid "That’s the whole run. Check your predictions when you’re ready."
-msgstr "실행이 모두 끝났어요. 준비가 되면 예상이 맞는지 확인하세요."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "ZyQ9Lj"
 msgid "Line {line} ran."
 msgstr "{line}번째 줄을 실행했어요."
@@ -925,16 +894,6 @@ msgstr "첫 줄 실행 전"
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
 msgstr "{current}단계, 전체 {total}단계"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "yNCbcT"
-msgid "Predict first. Then step forward to see what happens."
-msgstr "먼저 예상해 보세요. 그다음 한 단계 진행해 결과를 확인해 보세요."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "5vWdFH"
-msgid "Step forward to see if you’re right."
-msgstr "다음 단계로 넘어가 예상이 맞는지 확인해 보세요."
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -1036,11 +995,6 @@ msgstr "{count}/{total, plural, =0 {#칸} other {#칸}} 채움"
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}: {dominantCount}/{total}칸 · {recessive}: {recessiveCount}/{total}칸"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "FkQX7P"
-msgid "Every square is filled. Choose one to change it."
-msgstr "모든 칸이 채워졌어요. 바꿀 칸을 선택하세요."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -1231,7 +1185,6 @@ msgid "At {x}, {y}. {summary}"
 msgstr "좌표: {x}, {y}. {summary}"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
-#: src/activities/number-line/number-line-activity.tsx
 msgctxt "RB6TJL"
 msgid "Drag it, or use the arrow keys to move it one grid step."
 msgstr "드래그하거나 방향키로 한 칸씩 움직이세요."
@@ -1378,11 +1331,6 @@ msgid "Hear your notes"
 msgstr "선택한 음 듣기"
 
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
-msgctxt "9uJ5mO"
-msgid "Play the sound, then pick."
-msgstr "소리를 재생한 뒤 골라 보세요."
-
-#: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"
 msgid "The sound plays: {notes}"
 msgstr "재생되는 음: {notes}"
@@ -1509,26 +1457,6 @@ msgstr "{line}은(는) 위로 이동했어요."
 msgctxt "Vw4Ib6"
 msgid "{line} moved down."
 msgstr "{line}은(는) 아래로 이동했어요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "K-pwvx"
-msgid "Drag a line left or right by its handle."
-msgstr "손잡이를 잡고 선을 좌우로 옮기세요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "5xSynH"
-msgid "Drag a line left or right by its handle, or use the arrow keys."
-msgstr "손잡이를 잡고 선을 좌우로 옮기거나 방향키를 사용하세요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "TvX9Up"
-msgid "Drag a line up or down by its handle."
-msgstr "손잡이를 잡고 선을 위아래로 옮기세요."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Ku-lfL"
-msgid "Drag a line up or down by its handle, or use the arrow keys."
-msgstr "손잡이를 잡고 선을 위아래로 옮기거나 방향키를 사용하세요."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -1857,11 +1785,6 @@ msgstr "{atom} 제거"
 msgctxt "removeSelectedAtom"
 msgid "Remove"
 msgstr "빼기"
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "0ktP9z"
-msgid "Pick an element to start your molecule."
-msgstr "분자를 만들려면 원소를 선택하세요."
 
 #: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "zL2gBh"
