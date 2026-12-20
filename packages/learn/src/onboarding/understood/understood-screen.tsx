@@ -40,32 +40,6 @@ function isField(row: UnderstoodRow, field: Field | null): boolean {
   return field !== null && row.editable?.key === field;
 }
 
-function useGoalRows({
-  callsRequirePlus,
-  countryAsked,
-  goal,
-  timeZone,
-}: {
-  callsRequirePlus: boolean;
-  countryAsked?: boolean;
-  goal: UnderstoodGoalView;
-  timeZone: string;
-}) {
-  return useUnderstoodRows(timeZone)({
-    breadth: goal.breadth,
-    contentCountry: goal.contentCountry,
-    countryAsked,
-    cutoff: goal.cutoff,
-    draft: goal.draft,
-    examDates: goal.examDates,
-    focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
-    languageAim: goal.languageAim,
-    regionChoices: goal.regionChoices,
-    scriptChoices: goal.scriptChoices,
-    suggested: goal.suggested,
-  });
-}
-
 function GoalCard({
   callsRequirePlus,
   edited,
@@ -89,7 +63,19 @@ function GoalCard({
 }) {
   const countryAsked = useFirstValue(Boolean(goal.draft.targetRegion));
 
-  const goalRows = useGoalRows({ callsRequirePlus, countryAsked, goal, timeZone });
+  const goalRows = useUnderstoodRows(timeZone)({
+    breadth: goal.breadth,
+    contentCountry: goal.contentCountry,
+    countryAsked,
+    cutoff: goal.cutoff,
+    draft: goal.draft,
+    examDates: goal.examDates,
+    focus: goal.languageFocus ? { callsRequirePlus, value: goal.languageFocus } : null,
+    languageAim: goal.languageAim,
+    regionChoices: goal.regionChoices,
+    scriptChoices: goal.scriptChoices,
+    suggested: goal.suggested,
+  });
 
   return (
     <ul className="flex flex-col [&>li+li]:border-t">
@@ -111,23 +97,32 @@ function GoalCard({
   );
 }
 
-function LockedGoalCard({
-  callsRequirePlus,
-  goal,
-  timeZone,
+/**
+ * A goal the card can't start yet shows only its name, with what unlocks it right under it: the
+ * card can't change its details, which its own setup and Plan show once it starts.
+ */
+function LockedGoals({
+  children,
+  goals,
 }: {
-  callsRequirePlus: boolean;
-  goal: UnderstoodGoalView;
-  timeZone: string;
+  children?: React.ReactNode;
+  goals: UnderstoodGoalView[];
 }) {
-  const rows = useGoalRows({ callsRequirePlus, goal, timeZone });
+  const t = useExtracted();
 
   return (
-    <ul className="flex flex-col [&>li+li]:border-t">
-      {rows.map((row) => (
-        <UnderstoodFactItem key={row.id} row={row} />
-      ))}
-    </ul>
+    <div className="flex flex-col">
+      <ul className="flex flex-col [&>li+li]:border-t">
+        {goals.map((understood, index) => (
+          <UnderstoodFactItem
+            // oxlint-disable-next-line react/no-array-index-key -- Locked goals can't be edited; their place is their identity.
+            key={index}
+            row={{ id: "displayName", label: t("Goal"), value: understood.draft.displayName ?? "" }}
+          />
+        ))}
+      </ul>
+      {children && <div className="pb-3 sm:ps-39">{children}</div>}
+    </div>
   );
 }
 
@@ -147,7 +142,7 @@ function LockedGoalsNote({
     const title = t("More goals at once need a subscription");
 
     const line = t(
-      "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start these.}}",
+      "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}",
       { count },
     );
 
@@ -298,17 +293,7 @@ export function UnderstoodScreen({
       ))}
 
       {draft.lockedGoals.length > 0 && (
-        <div className="flex flex-col gap-3">
-          {draft.lockedGoals.map((understood, index) => (
-            <LockedGoalCard
-              callsRequirePlus={draft.callsRequirePlus}
-              goal={understood}
-              // oxlint-disable-next-line react/no-array-index-key -- Locked goals can't be edited; their place is their identity.
-              key={index}
-              timeZone={draft.timeZone}
-            />
-          ))}
-
+        <LockedGoals goals={draft.lockedGoals}>
           {draft.goals.length > 0 && (
             <LockedGoalsNote
               count={draft.lockedGoals.length}
@@ -316,7 +301,7 @@ export function UnderstoodScreen({
               offersRemedy={!plusLimit && !error?.needsAccount}
             />
           )}
-        </div>
+        </LockedGoals>
       )}
 
       {!plusLimit && <GoalErrorMessage error={editError ?? cardError} />}

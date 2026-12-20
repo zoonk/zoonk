@@ -359,37 +359,40 @@ private struct UnderstoodCard: View {
         }
       }
 
-      ForEach(locked, id: \.self) { index in
+      // A goal the card can't start yet shows only its name, with what unlocks it right under it:
+      // the card can't change its details, which its own setup and Plan show once it starts.
+      if !locked.isEmpty {
+        // Only goals started from this card make the rest wait in the learner's goals.
+        let waits = !startable.isEmpty
+
         Section {
-          ForEach(rows(goal: index).map(\.readOnly)) { row in
-            UnderstoodRowView(
-              row: row, timeZone: draft.timeZone, edit: edit, isEditing: false, onEdit: { _ in },
-              onSave: { _ in false })
+          ForEach(locked, id: \.self) { index in
+            if let name = lockedName(goal: index) {
+              UnderstoodRowView(
+                row: name, timeZone: draft.timeZone, edit: edit, isEditing: false,
+                onEdit: { _ in }, onSave: { _ in false }
+              )
+              .listRowSeparator(
+                waits && index == locked.last ? .hidden : .automatic, edges: .bottom)
+            }
+          }
+
+          if waits {
+            LockedGoalsNote(
+              count: locked.count,
+              isGuest: isGuest,
+              offersRemedy: error?.limit?.isPlusLimit != true && error?.needsAccount != true
+            )
+            .listRowSeparator(.hidden, edges: .top)
           }
         }
       }
 
-      // Only goals started from this card make the rest wait in the learner's goals.
-      if !startable.isEmpty, !locked.isEmpty {
-        Section {
-          LockedGoalsNote(
-            count: locked.count,
-            isGuest: isGuest,
-            offersRemedy: error?.limit?.isPlusLimit != true && error?.needsAccount != true)
-        }
-      }
-
-      if startable.isEmpty, !isGuest {
-        GoalLimitNoticeSection(reason: .activeGoals)
-      } else if let limit = shownError?.limit, limit.isPlusLimit {
-        GoalLimitNoticeSection(reason: limit, replacesStart: true)
-      } else {
-        if let shownError {
-          GoalErrorSection(error: shownError)
-        }
+      if plusLimit == nil, let shownError {
+        GoalErrorSection(error: shownError)
       }
     }
-    .bottomBar {
+    .bottomBar(note: plusLimit.map(limitWords)) {
       OpeningClock(availableAt: shownError?.limit?.availableAt) { now in
         stepButtons(now)
       }
@@ -475,6 +478,8 @@ private struct UnderstoodCard: View {
           comment: "Opens the typed words to change and read again"),
         onContinue: onDone,
         onSkip: rewriting ? nil : { rewriting = true })
+    } else if let plusLimit, GoalLimitGate(plusLimit, at: now) != nil {
+      GoalLimitActions(limit: plusLimit)
     } else if !(startable.isEmpty && !isGuest), shownError?.limit?.holdsStart(at: now) != true,
       shownError?.needsAccount != true
     {
@@ -554,12 +559,42 @@ private struct UnderstoodCard: View {
     return GoalError(message: GoalLimitReason.guest.message, needsAccount: true, limit: .guest)
   }
 
+  /// Main's `GoalLimitBar`: a limit only subscribing lifts takes the start's place in the bar, its
+  /// words over it, while it holds.
+  private var plusLimit: GoalLimitReason? {
+    if startable.isEmpty, !isGuest {
+      return .activeGoals
+    }
+
+    return shownError?.limit.flatMap { $0.isPlusLimit ? $0 : nil }
+  }
+
+  private func limitWords(_ limit: GoalLimitReason) -> BarNote {
+    BarNote {
+      OpeningClock(availableAt: limit.availableAt) { now in
+        if let gate = GoalLimitGate(limit, at: now) {
+          GateWords(title: gate.title, line: gate.line)
+            .announcesAlert(gate.said)
+        }
+      }
+    }
+  }
+
   private var startable: Range<Int> {
     understood.startableGoals(left: draft.activeGoalsLeft).indices
   }
 
   private var locked: Range<Int> {
     startable.upperBound..<understood.goals.endIndex
+  }
+
+  private func lockedName(goal index: Int) -> UnderstoodRow? {
+    guard var name = rows(goal: index).first(where: { $0.field == .displayName }) else {
+      return nil
+    }
+
+    name.field = nil
+    return name
   }
 
   private func rows(goal index: Int) -> [UnderstoodRow] {
@@ -630,8 +665,6 @@ private struct LockedGoalsNote: View {
   let isGuest: Bool
   let offersRemedy: Bool
 
-  @Environment(AppRouter.self) private var router
-
   var body: some View {
     if !isGuest {
       if offersRemedy {
@@ -639,22 +672,10 @@ private struct LockedGoalsNote: View {
       } else {
         GateWords(title: subscriberTitle, line: pauseLine)
       }
+    } else if offersRemedy {
+      CreateAccountGate(title: guestTitle)
     } else {
-      VStack(alignment: .leading, spacing: 8) {
-        GateWords(title: guestTitle)
-
-        if offersRemedy {
-          Button {
-            router.present(.signIn)
-          } label: {
-            Text(
-              "Create a free account", tableName: "Onboarding",
-              comment: "Opens sign-up; a guest's plan and progress come with them")
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
-        }
-      }
+      GateWords(title: guestTitle)
     }
   }
 
@@ -672,7 +693,7 @@ private struct LockedGoalsNote: View {
         "Pause another goal to start this one.", tableName: "Onboarding",
         comment: "Under the one goal a card can't start yet; pausing a goal keeps its progress")
       : Text(
-        "Pause another goal to start these.", tableName: "Onboarding",
+        "Pause another goal to start one of these.", tableName: "Onboarding",
         comment: "Under the goals a card can't start yet; pausing a goal keeps its progress")
   }
 
@@ -688,17 +709,6 @@ private struct LockedGoalsNote: View {
 extension Components.Schemas.PathGoalUnderstandingGoals {
   fileprivate func startableGoals(left: Int?) -> ArraySlice<Components.Schemas.PathUnderstoodGoal> {
     goals.prefix(left ?? goals.count)
-  }
-}
-
-extension UnderstoodRow {
-  fileprivate var readOnly: UnderstoodRow {
-    var row = self
-    row.field = nil
-    row.editsMaterial = false
-    row.suggestedDate = nil
-    row.choiceDates = []
-    return row
   }
 }
 
@@ -1085,7 +1095,7 @@ private struct RowEditor: View {
   }
 }
 
-private struct OutcomeHeader: View {
+struct OutcomeHeader: View {
   @ScaledMetric(relativeTo: .title2) private var handInset = 4.0
 
   let systemImage: String

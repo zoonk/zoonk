@@ -304,8 +304,8 @@
   "onboarding_try_another_goal": "bbfcd5192b993aed7a7dfc6e3373180842f47a798e9acd76173e2f6dd932f3bf",
   "onboarding_understanding_title": "8649cae50c669b02f9528e6b4e3b69d9d2e022015d690055bb602adcfe93045c",
   "onboarding_understood_free_account_title": "fb91f3980ea9b8c72373d7abe14ab74c7f3957f66ed75754a4f9b0380fde1796",
-  "onboarding_understood_locked_line_more": "30c6bc606ec915e4771439c8f82527aca1787671a229a45389465b78f993c67e",
-  "onboarding_understood_locked_line_one": "3f6f65a856ccc9c0df6d4d66b896b9299ad9d4306af5c2fd299693c14ea64d0b",
+  "onboarding_understood_locked_line_more": "e3120ebb2acf20e96b0c6004c11f93866a481fa6ec2b76272ddaeaf5bf99965e",
+  "onboarding_understood_locked_line_one": "5a33f9eb83a3ec111f1f1a1ab220390676d376af7f372da49e1a8340b4072e5b",
   "onboarding_understood_locked_title": "4f179b8567ebe41f1de69797add6065fbcce3486c826db61a05823539e07865d",
   "onboarding_understood_title": "d878be2b60349ec10810184e9aa79dc47b3d6feea1e032518970557d027e4b2c",
   "onboarding_uploads_left": "01e003805d57adcfc1d6d561841e49dcbe3598dacc67ebf4a1b28963bca5e303",
@@ -366,9 +366,9 @@
     <string name="onboarding_understood_free_account_title">Con una cuenta gratis puedes estudiar más objetivos a la vez</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
     <string name="onboarding_understood_locked_title">Necesitas una suscripción para estudiar más objetivos a la vez</string>
-    <string name="onboarding_understood_locked_line_one">Pausa otro objetivo para crear este.</string>
+    <string name="onboarding_understood_locked_line_one">Pausa otro objetivo para empezar este.</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">Pausa otro objetivo para crear estos.</string>
+    <string name="onboarding_understood_locked_line_more">Pausa otro objetivo para empezar uno de estos.</string>
     <string name="onboarding_looks_right">Confirmar</string>
     <string name="onboarding_fix_something">Corregir algo</string>
     <string name="onboarding_what_you_wrote">Lo que escribiste</string>

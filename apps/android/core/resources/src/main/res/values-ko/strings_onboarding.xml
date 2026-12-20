@@ -304,8 +304,8 @@
   "onboarding_try_another_goal": "ea602afd566b2d4091ab17524a56dd21374576fe24c3fe9a972ebf85a8d2b077",
   "onboarding_understanding_title": "d7adb4154f726d5ea3eecfe0d535013d68664bc1b2002b89ccad3341dcd95a1f",
   "onboarding_understood_free_account_title": "1b81c1742ac9c6ad8144b3a722e966e97820876e7a7921798f88fee9b9e2f0b9",
-  "onboarding_understood_locked_line_more": "c7b1a5ed05aad6ff561e33b54683fbf04b0c57d7090b46fdadb7708a2e80dca3",
-  "onboarding_understood_locked_line_one": "f168f1ec8acbebe19730bdf7a5b574fcd21e0a35efc14403b22f60d8d54aa588",
+  "onboarding_understood_locked_line_more": "092c9893e55a005d190004446efd6e8a2ce3fdb194e2cb33e01c1d69d2c594e8",
+  "onboarding_understood_locked_line_one": "c46c4e4a98b92b9179a8f1f53a171fc57a5fb7f71459c798dfa451017c63b074",
   "onboarding_understood_locked_title": "8a60b122a6f14458901201bcc8d45fb83a27d0b3e0c765a7382c0c0383cd7bc5",
   "onboarding_understood_title": "a761c5aefb2cb224ad4eeaf934258f8112abfd3e5b2691694da03d1179b0c163",
   "onboarding_uploads_left": "50e9449df7112973b8957c963de95b0be69c59a6c6b24e8e815dcf6e287cfa51",
@@ -366,9 +366,9 @@
     <string name="onboarding_understood_free_account_title">무료 계정을 만들면 더 많은 목표를 동시에 학습할 수 있어요</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
     <string name="onboarding_understood_locked_title">더 많은 목표를 동시에 학습하려면 구독이 필요해요</string>
-    <string name="onboarding_understood_locked_line_one">새 목표를 시작하려면 다른 목표를 일시 중지하세요.</string>
+    <string name="onboarding_understood_locked_line_one">이 목표를 시작하려면 다른 목표를 일시 중지하세요.</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">새 목표를 시작하려면 다른 목표를 일시 중지하세요.</string>
+    <string name="onboarding_understood_locked_line_more">이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요.</string>
     <string name="onboarding_looks_right">맞아요</string>
     <string name="onboarding_fix_something">수정하기</string>
     <string name="onboarding_what_you_wrote">작성한 내용</string>

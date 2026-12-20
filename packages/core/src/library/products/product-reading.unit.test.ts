@@ -138,6 +138,20 @@ describe(checkProductReading, () => {
     expect(checked.product?.name).toBe("Orbit");
   });
 
+  it("keeps a brand on another domain only when the product's own pages name it", () => {
+    const brandPage = { isBrandPage: true, language: "en", text: "Lumen Works builds tools." };
+
+    const check = (productText: string) =>
+      checkProductReading({
+        pages: [brandPage, { language: "en", text: productText }],
+        productName: "Orbit Notes",
+        reading: reading(),
+      }).brand;
+
+    expect(check("Orbit Notes, by Lumen Works.")?.name).toBe("Lumen Works");
+    expect(check("Orbit Notes keeps your notes.")).toBeNull();
+  });
+
   it("drops a brand that only stewards the product", () => {
     const steward = reading().brand;
 

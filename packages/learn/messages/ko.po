@@ -9665,6 +9665,7 @@ msgid "To be confirmed"
 msgstr "추후 확정"
 
 #: src/onboarding/plan-receipt.tsx
+#: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/use-understood-rows.ts
 #: src/onboarding/use-step-label.ts
 msgctxt "0VV_sK"
@@ -10278,9 +10279,9 @@ msgid "More goals at once need a subscription"
 msgstr "더 많은 목표를 동시에 학습하려면 구독이 필요해요"
 
 #: src/onboarding/understood/understood-screen.tsx
-msgctxt "0f32R8"
-msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start these.}}"
-msgstr "{count, plural, other {새 목표를 시작하려면 다른 목표를 일시 중지하세요.}}"
+msgctxt "TwH3p9"
+msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
+msgstr "{count, plural, =1 {이 목표를 시작하려면 다른 목표를 일시 중지하세요.} other {이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요.}}"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "XR04oI"

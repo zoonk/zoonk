@@ -304,8 +304,8 @@
   "onboarding_try_another_goal": "4e598011ea570ecd9adeed130c55236a48fc08b0f5e525e750eb780b719761bf",
   "onboarding_understanding_title": "ac327d7e0f7b39ce9e9a063b49068d6e1808f4af92af6753522fca7b535f8981",
   "onboarding_understood_free_account_title": "1c70b5eafc57cddc388bfaa7d58ad1ae008102ebe3f5b7fdd70143c6a11f703d",
-  "onboarding_understood_locked_line_more": "672c0cd032667ab1906ecde2af0b4a7ae782b3b5d50d4d2ecc2d596860726fdc",
-  "onboarding_understood_locked_line_one": "5f9c347a9f193e3d72062ec998394c8ad1d098a7fd112a7a420a245601ccde1d",
+  "onboarding_understood_locked_line_more": "d7a9b2fc67f28c43f09f3ae757bb5f0fd7eca97f937a1145446070b17b9edbaa",
+  "onboarding_understood_locked_line_one": "e946c621412c3fd2fc8eed877b26f32d260f0cb6d3a1e663c1cb9a00cdfca61d",
   "onboarding_understood_locked_title": "ebf3bbb6a33f8671417437a2d0e6bacd3c8b5e622eb90f79872c3c4f64bc359f",
   "onboarding_understood_title": "892495441238869dff0aea60ce062ff559d651cd8d9fa90bc17ae8b1ab5b7519",
   "onboarding_uploads_left": "f5d6a10a1be23578aa7073d870822e3fddb43cf2fb96ada115fa900c068ee1b5",
@@ -366,9 +366,9 @@
     <string name="onboarding_understood_free_account_title">Więcej celów naraz z bezpłatnym kontem</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
     <string name="onboarding_understood_locked_title">Więcej celów naraz wymaga subskrypcji</string>
-    <string name="onboarding_understood_locked_line_one">Wstrzymaj inny cel, by zacząć realizować ten.</string>
+    <string name="onboarding_understood_locked_line_one">Wstrzymaj inny cel, aby rozpocząć ten.</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">Wstrzymaj inny cel, by zacząć realizować te cele.</string>
+    <string name="onboarding_understood_locked_line_more">Wstrzymaj inny cel, aby rozpocząć jeden z tych celów.</string>
     <string name="onboarding_looks_right">Potwierdź</string>
     <string name="onboarding_fix_something">Popraw coś</string>
     <string name="onboarding_what_you_wrote">Twój tekst</string>

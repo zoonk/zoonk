@@ -17,7 +17,7 @@ describe(readPageTags, () => {
     <a href="../docs#start">Docs</a><a href="https://lumen.example">Lumen</a>
     <a href="mailto:hi@orbit.example">Mail</a><a href=/pricing>Pricing</a></body></html>`;
 
-    expect(readHtml(html)).toStrictEqual({
+    expect(readHtml(html)).toMatchObject({
       iconUrl: "https://orbit.example/touch.png",
       imageUrl: "https://cdn.orbit.example/share.png?a=1&b=2",
       links: [
@@ -48,5 +48,44 @@ describe(readPageTags, () => {
     expect(
       readHtml(`<base href="https://cdn.orbit.example/"><a href="docs">Docs</a>`).links,
     ).toStrictEqual(["https://cdn.orbit.example/docs"]);
+  });
+
+  it("reads what the owner writes to say what the page is, never an entry on it", () => {
+    const html = `<html><head><title>Our products | Lumen</title>
+      <meta name="description" content="Everything Lumen makes."></head><body>
+      <nav><a href="/">Home</a></nav>
+      <h1>Lumen products</h1><p>Tools we build and run.</p>
+      <h2>Orbit Notes</h2><p>Take notes.</p><a href="https://orbit.example/">Visit</a>
+      <a href="https://lumen.example/beam"><h3>Beam</h3></a>
+      <a href="https://glow.example/" aria-label="Glow website"></a>
+      <a href="https://dot.example/"><svg></svg></a></body></html>`;
+
+    expect(readHtml(html)).toMatchObject({
+      heading: {
+        description: "Everything Lumen makes.",
+        title: "Our products | Lumen",
+        topHeading: "Lumen products",
+      },
+      namedLinks: [
+        { name: "Home", url: "https://orbit.example/" },
+        { name: "Visit", url: "https://orbit.example/" },
+        { name: "Beam", url: "https://lumen.example/beam" },
+        { name: "Glow website", url: "https://glow.example/" },
+        { name: "Beam", url: "https://dot.example/" },
+      ],
+      textLength: 78,
+    });
+  });
+
+  it("reads a page nested thousands of elements deep", () => {
+    const html = `${"<div>".repeat(50_000)}<h1>Orbit Notes</h1>${"</div>".repeat(50_000)}`;
+
+    expect(readHtml(html).heading.topHeading).toBe("Orbit Notes");
+  });
+
+  it("counts only the text a reader sees, never the page's indentation", () => {
+    const indented = `<body>${`<div>\n${" ".repeat(400)}<p>Orbit</p>\n</div>`.repeat(10)}</body>`;
+
+    expect(readHtml(indented).textLength).toBe("Orbit ".repeat(10).trim().length);
   });
 });

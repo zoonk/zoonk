@@ -65,7 +65,7 @@ import com.zoonk.android.ui.components.LineStop
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.NextStopState
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.TaskActions
@@ -441,7 +441,7 @@ private fun startLabel(shown: RevealShown): String =
 fun RevealBar(shown: RevealShown) {
     TaskActions { main ->
         shown.onTailor?.let { tailor ->
-            OutlinedButton(onClick = tailor) { Text(stringResource(R.string.onboarding_tailor_my_plan)) }
+            QuietAction(onClick = tailor) { Text(stringResource(R.string.onboarding_tailor_my_plan)) }
         }
         Button(busy = shown.starting, onClick = shown.onStart, modifier = main) { Text(startLabel(shown)) }
     }

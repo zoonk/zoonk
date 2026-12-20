@@ -98,7 +98,7 @@ struct CreateAccountGate: View {
     VStack(alignment: .leading, spacing: 8) {
       GateWords(title: title, line: line)
 
-      LimitWayOn(limit: .signUpRequired)
+      LimitWayOn(limit: .signUpRequired, carriesIcon: true)
         .buttonStyle(.outline)
         .controlSize(.small)
     }
@@ -192,7 +192,7 @@ struct LimitNotice: View {
       when: drawn ? when.map { Text($0) } : nil
     ) {
       if !isOpen {
-        LimitWayOn(limit: limit)
+        LimitWayOn(limit: limit, carriesIcon: true)
           .buttonStyle(.outline)
           .controlSize(actionSize)
       }
@@ -222,10 +222,13 @@ struct LimitWayOn: View {
   let limit: HelpLimit
   /// Replaces opening sign-up here, where the screen must close first.
   var createAccount: (() -> Void)?
+  /// Beside other words, "Create a free account" leads with its icon, as main's
+  /// `CreateAccountLink`; as a screen's main action it carries none.
+  var carriesIcon = false
 
   var body: some View {
     if limit.needsAccount {
-      Button {
+      BusyButton(isBusy: false, icon: carriesIcon ? .createAccount : nil) {
         if let createAccount {
           createAccount()
         } else {

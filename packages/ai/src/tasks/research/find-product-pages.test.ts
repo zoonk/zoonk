@@ -11,7 +11,7 @@ vi.mock("server-only", () => ({}));
 
 vi.mock("./find-product-pages.prompt.md", () => ({
   default:
-    "Find the pages.\n{{#known}}\nOnly the release page.\n{{/known}}\n{{#release}}\nThe named release.\n{{/release}}\n",
+    "Find the pages.\n{{#known}}\nOnly the release page.\n{{/known}}\n{{#release}}\nThe named release.\n{{/release}}\n{{#unreachable}}\nTry the maker's other sites.\n{{/unreachable}}\n",
 }));
 
 vi.mock("./research-search-tools", async (importOriginal) => ({
@@ -56,12 +56,12 @@ describe(findProductPages, () => {
 
   it.each([
     {
-      expected: ["brandUrl", "productUrl", "docsUrl", "releasesUrl"],
+      expected: ["brandUrl", "productUrl", "docsUrl", "releasesUrl", "makerUrls"],
       params: { hints: HINTS },
       title: "a product's own pages when the learner named no release",
     },
     {
-      expected: ["brandUrl", "productUrl", "docsUrl", "releasesUrl", "releaseUrl"],
+      expected: ["brandUrl", "productUrl", "docsUrl", "releasesUrl", "makerUrls", "releaseUrl"],
       params: { hints: { ...HINTS, release: "Orbit Notes 5" } },
       title: "a named release's page too",
     },
@@ -86,6 +86,18 @@ describe(findProductPages, () => {
       .parse(format?.type === "json" ? format.schema : null);
 
     expect(Object.keys(schema.properties).toSorted()).toStrictEqual(expected.toSorted());
+  });
+
+  it("gives a search the hosts that refused and the pages that showed no text", async () => {
+    vi.mocked(generateText).mockResolvedValue(createGenerateTextResult({ makerUrls: [] }));
+
+    const { userPrompt } = await findProductPages({
+      hints: HINTS,
+      officialDomains: ["lumen.example"],
+      unreachable: ["lumen.example", "https://help.lumen.example/orbit"],
+    });
+
+    expect(userPrompt).toContain("UNREACHABLE: lumen.example, https://help.lumen.example/orbit");
   });
 
   it("keeps the learner's product hints away from providers that train, even for shared research", async () => {
