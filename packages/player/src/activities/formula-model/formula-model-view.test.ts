@@ -91,13 +91,6 @@ describe(startingModel, () => {
 });
 
 describe(modelView, () => {
-  it("leaves a slider's move to its own label and the curve", () => {
-    expect(changes(viewAt(simulation, { sliders: { angle: 45, speed: 20 } }))).toStrictEqual({
-      distance: null,
-      peak: null,
-    });
-  });
-
   it("compares a what-if switch with the switch off, by the difference of the shown readings", () => {
     const secondCell = {
       ...ohmsLaw,

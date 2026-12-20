@@ -22,7 +22,7 @@ describe(getVerdictCount, () => {
     expect(count).toStrictEqual({ right: 2, total: 3 });
   });
 
-  it("counts the first try on each card before and after resuming a match", () => {
+  it("counts first tries before and after resuming a match, and only on a board that ends all right", () => {
     const result = {
       ...MISS,
       expected: {
@@ -59,28 +59,16 @@ describe(getVerdictCount, () => {
       result: { ...result, isCorrect: true },
     });
 
+    const marksEachPart = getVerdictCount({
+      answer: { answer: { kind: "links", links }, kind: "activity" },
+      firstTry,
+      result,
+    });
+
     expect(live).toStrictEqual({ right: 2, total: 4 });
     expect(resumed).toStrictEqual(live);
     expect(credited).toBeNull();
-  });
-
-  it("has no count for a board that marks each part", () => {
-    const count = getVerdictCount({
-      answer: {
-        answer: { kind: "assignment", pairs: { ice: "new", iron: "new", wood: "same" } },
-        kind: "activity",
-      },
-      firstTry,
-      result: {
-        ...MISS,
-        expected: {
-          answer: { kind: "assignment", pairs: { ice: "same", iron: "new", wood: "new" } },
-          kind: "interaction",
-        },
-      },
-    });
-
-    expect(count).toBeNull();
+    expect(marksEachPart).toBeNull();
   });
 
   it("has no count when every key point is there and the miss is in the form", () => {
