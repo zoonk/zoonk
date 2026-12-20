@@ -224,11 +224,10 @@ async function loadRunMistakes({
 
   if (block) {
     const { mistakes, replays } = await loadPendingBlockMistakes({
+      blockId: block.block.id,
       mistakeIds: ["completed", "skipped"].includes(block.block.status)
         ? []
         : (pending ?? getUnservedMistakeIds(readBlockPayload(block.block))),
-      now,
-      timeZone,
       userId,
     });
 
