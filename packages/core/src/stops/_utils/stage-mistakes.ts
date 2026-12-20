@@ -101,7 +101,9 @@ async function isStageUnclaimed({
   goal: Goal;
   stage: number;
 }): Promise<boolean> {
-  const [claim, lesson] = await Promise.all([
+  const itemIds = facts.items.flatMap((item) => (item.stage === stage && item.id ? [item.id] : []));
+
+  const [claim, lesson, started] = await Promise.all([
     client.studySessionBlock.findUnique({
       select: { id: true },
       where: { stageMistakes: { mistakesPlanId: facts.planId, mistakesStage: stage } },
@@ -110,9 +112,20 @@ async function isStageUnclaimed({
       select: { id: true },
       where: { kind: "learn", session: { goalId: goal.id }, status: "completed" },
     }),
+    // A lesson started and then skipped leaves no active block, but the stage was begun all the same.
+    itemIds.length > 0
+      ? client.studySessionBlock.findFirst({
+          select: { id: true },
+          where: {
+            OR: itemIds.map((id) => ({ payload: { equals: id, path: ["planItemId"] } })),
+            session: { goalId: goal.id },
+            startedAt: { not: null },
+          },
+        })
+      : null,
   ]);
 
-  return !claim && lesson !== null;
+  return !claim && !started && lesson !== null;
 }
 
 function isSpoken({ replay }: Eligible): boolean {

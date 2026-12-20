@@ -305,14 +305,19 @@ describe("a stage's mistakes", () => {
     ).resolves.toMatchObject({ status: "changed" });
   });
 
-  it("passes over an unstarted offer once a lesson of the stage starts", async () => {
+  it("passes over an unstarted offer once a lesson of the stage starts, and after that lesson is skipped", async () => {
     setClock();
     const fixture = await stageTwoFixture();
     const { goal, stageItems } = fixture;
+    const stopKey = `lesson:${pick(stageItems, 0).lessonId}`;
 
     await missed({ days: 3, fixture, skill: 1 });
 
-    await startedStop({ goalId: goal.id, stopKey: `lesson:${pick(stageItems, 0).lessonId}` });
+    await startedStop({ goalId: goal.id, stopKey });
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: null });
+
+    await skippedStop({ goalId: goal.id, stopKey });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: null });
   });
