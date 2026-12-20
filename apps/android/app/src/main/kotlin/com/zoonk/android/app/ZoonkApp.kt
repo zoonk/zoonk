@@ -193,6 +193,8 @@ fun ZoonkApp(
 
     LaunchedEffect(navigator) { for (missions in app.missionMoments.finished) navigator.celebrate(missions) }
 
+    AsksForRating(app.ratings, navigator)
+
     LaunchedEffect(link) {
         if (link != null) {
             navigator.openLink(link)
