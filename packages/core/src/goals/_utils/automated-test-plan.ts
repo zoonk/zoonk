@@ -42,6 +42,9 @@ export async function findAutomatedTestPlanId(
       goal: {
         kind: draft.kind,
         language: draft.language,
+        // A card's goals share its words, so its exam or language tells them apart.
+        ...(draft.kind === "exam" && { examBlueprintId: draft.examBlueprintId ?? null }),
+        ...(draft.kind === "language" && { targetLanguage: draft.targetLanguage }),
         prompt: { equals: draft.prompt.trim(), mode: "insensitive" },
         status: { not: "archived" },
         user: { analyticsDisabled: true },

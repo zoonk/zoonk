@@ -80,14 +80,21 @@ describe("goals from a Firebase Test Lab robot", () => {
     );
   });
 
-  it("builds a learner's goal as always, and never copies a learner's plan for a robot", async () => {
+  it("builds a learner's goal as always, even when a plan for the same words is there to copy", async () => {
+    const words = exampleWords();
+    await laidOutGoal({ analyticsDisabled: true, words });
+
+    const goal = await guestCreatesExample({ fromTestLab: false, words });
+
+    expect(goal.sourcePlanId).toBeNull();
+  });
+
+  it("never copies a learner's plan for a robot", async () => {
     const words = exampleWords();
     await laidOutGoal({ analyticsDisabled: false, words });
 
-    const learnerGoal = await guestCreatesExample({ fromTestLab: false, words });
-    const robotGoal = await guestCreatesExample({ fromTestLab: true, words });
+    const goal = await guestCreatesExample({ fromTestLab: true, words });
 
-    expect(learnerGoal.sourcePlanId).toBeNull();
-    expect(robotGoal.sourcePlanId).toBeNull();
+    expect(goal.sourcePlanId).toBeNull();
   });
 });
