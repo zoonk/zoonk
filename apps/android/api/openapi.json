@@ -21319,12 +21319,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Only this goal's mistakes: on its skills, or on no goal's",
+              "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only this goal's mistakes: on its skills, or on no goal's"
+            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this."
           },
           {
             "in": "query",
@@ -30009,7 +30009,7 @@
             "type": "boolean"
           },
           "goalId": {
-            "description": "The goal the run practiced. Omit for a mock run.",
+            "description": "The goal the run practiced. A mock's or a block's run follows its own goal and ignores this.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -30065,7 +30065,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "goalId": {
-            "description": "Only this goal's mistakes: on its skills, or on no goal's",
+            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -68733,7 +68733,7 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
               "goalId": {
-                "description": "The goal the run practiced. Omit for a mock run.",
+                "description": "The goal the run practiced. A mock's or a block's run follows its own goal and ignores this.",
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -68811,7 +68811,7 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
               "goalId": {
-                "description": "The goal the run practiced. Omit for a mock run.",
+                "description": "The goal the run practiced. A mock's or a block's run follows its own goal and ignores this.",
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"

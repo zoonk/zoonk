@@ -509,6 +509,58 @@ describe("a stage's mistakes", () => {
     });
   });
 
+  it("plays on under its own goal while the learner has another goal open", async () => {
+    setClock();
+    const fixture = await stageTwoFixture();
+    const { goal, key, user } = fixture;
+    const other = await goalFixture({ createdAt: goal.createdAt, userId: user.id });
+
+    await missed({ days: 3, fixture, skill: 1 });
+    const { opening } = await startedStop({ goalId: goal.id, stopKey: key });
+    const blockId = opening.kind === "mistakesPractice" ? opening.blockId : "";
+    const read = { blockId, goalId: other.id, includeAllFormats: true, timeZone: PATH_ZONE };
+    const batch = await getMistakePractice(read);
+
+    if (batch.status !== "ready") {
+      throw new Error(`Expected the run's practice, got ${batch.status}`);
+    }
+
+    const { mistakeId, questions, showing } = pick(batch.practice, 0);
+
+    await expect(
+      answerMistakePractice({
+        input: {
+          answer: await pickInMistake({ mistakeId, right: true }),
+          attemptId: randomUUID(),
+          durationMs: 1000,
+          itemId: pick(questions, 0).itemId,
+          run: { answerIds: [], blockId, goalId: other.id, roundId: batch.roundId },
+          showing,
+          timeZone: PATH_ZONE,
+        },
+        mistakeId,
+      }),
+    ).resolves.toMatchObject({ status: "ready" });
+
+    await expect(
+      finishMistakePractice({
+        answerIds: [],
+        blockId,
+        ended: true,
+        goalId: other.id,
+        roundId: batch.roundId,
+        timeZone: PATH_ZONE,
+      }),
+    ).resolves.toMatchObject({ result: { total: 1 }, status: "ready" });
+
+    await expect(
+      prisma.learningEvent.findMany({
+        select: { goalId: true },
+        where: { lessonKind: "mistakePractice", userId: user.id },
+      }),
+    ).resolves.toStrictEqual([{ goalId: goal.id }]);
+  });
+
   it("earns nothing from a run whose every mistake couldn't be shown", async () => {
     setClock();
     const fixture = await stageTwoFixture();

@@ -331,9 +331,7 @@ function validScope(
     return Boolean(mock && !input.blockId);
   }
 
-  return (
-    !input.blockId || Boolean(block && (!input.goalId || block.session.goalId === input.goalId))
-  );
+  return !input.blockId || block !== null;
 }
 
 /** Names every mission the activity finished, whichever of its writes settled it. */
