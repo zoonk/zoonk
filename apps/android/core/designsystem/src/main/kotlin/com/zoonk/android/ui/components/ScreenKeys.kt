@@ -18,6 +18,7 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
@@ -57,7 +58,17 @@ class ScreenKeys(
         }
     }
 
-    private fun KeyEvent.showsShortcuts(): Boolean = opensShortcutList().also { if (it) showShortcuts() }
+    internal fun KeyEvent.showsShortcuts(): Boolean = opensShortcutList().also { if (it) showShortcuts() }
+}
+
+/**
+ * For a field that stands for a button until it opens, as main's sidebar search does: while [asButton], `?` opens the
+ * list of keys there instead of typing, since Android focuses the first field when a keyboard's first key leaves touch.
+ */
+@Composable
+fun Modifier.shortcutListKey(asButton: Boolean): Modifier {
+    val keys = LocalScreenKeys.current
+    return if (keys == null || !asButton) this else onPreviewKeyEvent { with(keys) { it.showsShortcuts() } }
 }
 
 @Composable

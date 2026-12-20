@@ -77,6 +77,7 @@ import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.rowMarkSize
+import com.zoonk.android.ui.components.shortcutListKey
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
@@ -228,6 +229,7 @@ private fun SearchField(
         textFieldState = text,
         searchBarState = search.state,
         onSearch = { onSearch() },
+        modifier = Modifier.shortcutListKey(asButton = !expanded),
         placeholder = { Text(stringResource(R.string.search_placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = {
             if (expanded) {

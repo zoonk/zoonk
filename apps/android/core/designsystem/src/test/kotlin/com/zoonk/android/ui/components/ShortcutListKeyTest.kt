@@ -49,6 +49,7 @@ class ShortcutListKeyTest {
                     Column {
                         Button(onClick = {}) { Text("Check") }
                         BasicTextField(rememberTextFieldState(), Modifier.testTag("field"))
+                        BasicTextField(rememberTextFieldState(), Modifier.testTag("search").shortcutListKey(asButton = true))
                     }
                 }
             }
@@ -81,5 +82,14 @@ class ShortcutListKeyTest {
         questionMark(field)
         compose.runOnIdle { assertEquals(1, shown) }
         field.assertTextEquals("?")
+    }
+
+    @Test
+    fun `from a search field that stands for a button`() {
+        show(keyboard = true)
+        val search = compose.onNodeWithTag("search").requestFocus()
+        search.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.Slash) } }
+        compose.runOnIdle { assertEquals(1, shown) }
+        search.assertTextEquals("")
     }
 }
