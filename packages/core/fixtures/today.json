@@ -147,6 +147,7 @@
       },
       "exam": null,
       "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
       "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
       "returning": null,
       "review": {
@@ -330,6 +331,7 @@
       },
       "exam": null,
       "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
       "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
       "returning": null,
       "review": null,
@@ -429,6 +431,7 @@
       },
       "exam": { "daysLeft": 23, "estimated": false, "name": "CGU" },
       "following": { "lessons": 3, "title": "Internal control" },
+      "mistakes": null,
       "nextKey": "mock:15",
       "returning": null,
       "review": null,
@@ -485,6 +488,7 @@
     "missions": [],
     "next": {
       "exam": null,
+      "mistakes": null,
       "stage": {
         "end": {
           "kind": "trickster",

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
@@ -90,6 +89,7 @@ import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.GoalMindMaps
@@ -673,7 +673,7 @@ private fun ChapterSlide(
         val page = fold?.let { Modifier.width(it.start) } ?: Modifier.fillMaxWidth()
 
         if (image == null) {
-            Column(page.fillMaxHeight().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(page.fillMaxHeight().verticalScroll(rememberBarScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.taskColumn().padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(
                         stringResource(R.string.mindmaps_as_text_note),
@@ -693,7 +693,7 @@ private fun ChapterSlide(
             key(asText) {
                 if (asText) {
                     Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        Modifier.fillMaxSize().verticalScroll(rememberBarScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         MindMapOutlineText(map.outline, Modifier.taskColumn().padding(vertical = 16.dp), titled = true)
@@ -774,7 +774,7 @@ private fun LessonSlide(content: StepContent.Map) {
     BoxWithConstraints(Modifier.fillMaxSize().onPageSpan { span = it }) {
         val fold = pageFold(maxWidth, span)
         Column(
-            (fold?.let { Modifier.width(it.start) } ?: Modifier.fillMaxWidth()).fillMaxHeight().verticalScroll(rememberScrollState()),
+            (fold?.let { Modifier.width(it.start) } ?: Modifier.fillMaxWidth()).fillMaxHeight().verticalScroll(rememberBarScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.taskColumn().padding(vertical = 16.dp)) { LessonMapView(content) }

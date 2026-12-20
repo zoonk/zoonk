@@ -11,7 +11,7 @@ function label(text: string, overrides?: Partial<Labels[number]>): Labels[number
     align: "center",
     color: "dark",
     pointTo: null,
-    size: 52,
+    size: "medium",
     style: "plain",
     text,
     weight: "bold",
@@ -124,6 +124,94 @@ describe(renderDiagram, () => {
     ]);
 
     expect(regular).toBeLessThan(bold * 0.85);
+  });
+
+  it.each([
+    { name: "a narrow box", width: 195 },
+    { name: "a darker box nested in a pale one", width: 330 },
+  ])("refuses a name that runs past $name", async ({ width }) => {
+    const nested = `<rect x="60" y="200" width="${String(width + 80)}" height="400" rx="20" fill="#e4e6fd"/>`;
+    const box = `<rect x="100" y="400" width="${String(width)}" height="120" rx="20" fill="#8b93f8"/>`;
+    const text = "FilterChainProxy";
+
+    await expect(
+      render({
+        asked: [text],
+        labels: [label(text, { size: "small", x: 100 + width / 2, y: 460 })],
+        shapes: nested + box,
+      }),
+    ).rejects.toThrow("leaves it");
+  });
+
+  it.each(["#e0ecfd", "#f7f5ef"])(
+    "refuses a name that runs off a pale %s box onto the white canvas",
+    async (fill) => {
+      const text = "Bean springSecurityFilterChain";
+
+      await expect(
+        render({
+          asked: [text],
+          labels: [label(text, { x: 600, y: 500 })],
+          shapes: `<rect x="460" y="420" width="280" height="160" rx="20" fill="${fill}"/>`,
+        }),
+      ).rejects.toThrow("leaves it");
+    },
+  );
+
+  it("keeps a name whose short lines sit where a round shape narrows", async () => {
+    await expect(
+      render({
+        asked: ["Bean springSecurityFilterChain"],
+        labels: [label("Bean\nspringSecurity\nFilterChain", { size: "small", x: 600, y: 500 })],
+        shapes: `<ellipse cx="600" cy="500" rx="200" ry="115" fill="#e4e6fd"/>`,
+      }),
+    ).resolves.toBeInstanceOf(Uint8Array);
+  });
+
+  it("refuses a name written across an arrow", async () => {
+    const box = `<rect x="400" y="400" width="600" height="160" rx="20" fill="#e4e6fd"/>`;
+    const arrow = `<line x1="300" y1="480" x2="1100" y2="480" stroke="#64748b" stroke-width="7"/>`;
+
+    await expect(
+      render({
+        asked: ["Cadeia A"],
+        labels: [label("Cadeia A", { x: 700, y: 480 })],
+        shapes: box + arrow,
+      }),
+    ).rejects.toThrow("across a line");
+  });
+
+  it("keeps a graph's numbers written over its grid", async () => {
+    const grid = [300, 500, 700, 900, 1100]
+      .map(
+        (x) =>
+          `<line x1="${String(x)}" y1="100" x2="${String(x)}" y2="900" stroke="#CBD5E1" stroke-width="4"/>`,
+      )
+      .join("");
+
+    await expect(
+      render({
+        asked: ["-2", "3"],
+        labels: [label("-2", { x: 500, y: 560 }), label("3", { x: 900, y: 560 })],
+        shapes: grid,
+      }),
+    ).resolves.toBeInstanceOf(Uint8Array);
+  });
+
+  it("keeps a name that fits its box, and one beside a box on the white canvas", async () => {
+    const box = `<rect x="100" y="380" width="560" height="200" rx="20" fill="#e4e6fd"/><rect x="900" y="380" width="200" height="200" rx="20" fill="#8b93f8"/>`;
+    const names = ["Contêiner\nServlet", "seleciona no\nmáximo uma"];
+
+    await expect(
+      render({
+        asked: ["Contêiner Servlet", "seleciona no máximo uma"],
+        labels: [
+          label(names[0] ?? "", { x: 380, y: 480 }),
+          label(names[1] ?? "", { x: 1000, y: 760 }),
+        ],
+        shapes: box,
+      }),
+    ).resolves.toBeInstanceOf(Uint8Array);
   });
 
   it("starts left-aligned lines at the same margin, whatever their length", async () => {

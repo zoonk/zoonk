@@ -57,6 +57,7 @@ import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteInPage
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -402,6 +403,7 @@ internal fun PlanContent(
     val main =
         @Composable { asideBeside: Boolean ->
             val noteRoom = rememberBarNoteRoom(list)
+            TrackBarEdge(list)
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
                     LazyColumn(

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -103,6 +102,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.FreePlan
@@ -324,7 +324,7 @@ private fun PageColumn(
 ) {
     Column(
         Modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberBarScrollState())
             .padding(pagePadding())
             .widthIn(max = maxWidth)
             .fillMaxWidth(),

@@ -89,6 +89,7 @@ import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -241,7 +242,7 @@ private fun WritingScreen(
             Column(
                 beforeFold
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberBarScrollState())
                     .padding(vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -265,7 +266,7 @@ private fun CenteredColumn(
 ) {
     BeforeFold(modifier) { beforeFold ->
         Column(
-            beforeFold.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+            beforeFold.fillMaxSize().verticalScroll(rememberBarScrollState()).padding(vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(

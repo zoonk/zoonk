@@ -56,12 +56,16 @@ model StudySessionBlock {
   /// The learner-local date it was finished on, which can be later than its session's `localDate`.
   /// Null until the block is completed; a trigger refuses a completed block without it at commit.
   finishedOn       DateTime?             @map("finished_on") @db.Date
+  /// A stage's Mistakes stop: the plan and the stage it was started or skipped for, claimed once.
+  mistakesPlanId   String?               @map("mistakes_plan_id") @db.Uuid
+  mistakesStage    Int?                  @map("mistakes_stage") @db.SmallInt
   createdAt        DateTime              @default(now()) @map("created_at")
   updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
   mockExam         MockExam?
   conversation     LanguageConversation?
 
   @@unique([sessionId, position], name: "sessionPosition")
+  @@unique([mistakesPlanId, mistakesStage], name: "stageMistakes")
   @@index([lessonId])
   @@map("study_session_blocks")
 }

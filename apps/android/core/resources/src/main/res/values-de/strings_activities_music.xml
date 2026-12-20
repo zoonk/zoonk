@@ -47,7 +47,6 @@
   "activities_music_piano_pressed": "83d119c978bd6d27e88f7ca67df2028b5c6162d12e696b25df955780918a4930",
   "activities_music_play_melody": "40b3210458f3d8714a1cade9392b161ddbe0161ec72de6beaf5d21e406db359f",
   "activities_music_play_sound": "460870d52c09ae579a7d5a0ae150ad8d2e86597b6a61dee034f303405dde5d0f",
-  "activities_music_play_then_pick": "b4951ab9d88d7c084adc3b0ad481a8a260e73bab7545cd747e405729c8734622",
   "activities_music_rhythm_description": "d22d349c1bd69e31628646ef69ecd533ba5f570989b73b6728a81520eb89ff93",
   "activities_music_rhythm_hits": "1a9266d3945244859619ad969de4b4904c75d4383ccf66043ad417e3e6084190",
   "activities_music_rhythm_round": "28253d2493622c37386e6e31c6605303d03a94ac496fbda13346e6c6e74c3c13",
@@ -105,7 +104,6 @@
     <string name="activities_music_no_notes">Noch keine Töne</string>
     <string name="activities_music_on_the_keys">Auf den Tasten: %1$s</string>
     <string name="activities_music_play_sound">Ton abspielen</string>
-    <string name="activities_music_play_then_pick">Spiel den Ton ab und wähl dann aus.</string>
     <string name="activities_music_legend_open">Spielen, ohne einen Bund zu greifen</string>
     <string name="activities_music_legend_muted">Diese Saite nicht spielen</string>
     <string name="activities_music_your_notes">Deine Noten</string>

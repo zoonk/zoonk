@@ -65,6 +65,27 @@ final class GoalNextTests: XCTestCase {
     }
   }
 
+  /// A stage's mistakes are over its block, or over the wait for its lessons, and come first.
+  func testTheStagesMistakesComeNextOverTheBlock() throws {
+    for name in ["mistakes-next", "mistakes-under-way"] {
+      let next = try study(name)
+      let mistakes = try XCTUnwrap(next.mistakes, name)
+
+      XCTAssertEqual(mistakes.kind, .mistakes, name)
+      XCTAssertEqual(next.next?.key, mistakes.key, name)
+      XCTAssertEqual(next.stops.first?.key, mistakes.key, name)
+      XCTAssertTrue(next.isOwn(mistakes), name)
+      XCTAssertFalse(next.blockStops.contains { $0.key == mistakes.key }, name)
+      XCTAssertEqual(next.startableStop(mistakes.key)?.key, mistakes.key, name)
+    }
+
+    let mistakes = try XCTUnwrap(try study("mistakes-next").mistakes)
+    let preparing = GoalNext.preparing(writing: false, mistakes: mistakes)
+
+    XCTAssertEqual(preparing.upNext?.key, mistakes.key)
+    XCTAssertEqual(preparing.stops.map(\.key), [mistakes.key])
+  }
+
   func testEveryTodayFixtureReadsWithWhatComesNext() throws {
     let views = try JSONDecoder().decode(
       [String: TodayView].self, from: StudyFixtures.data("today"))

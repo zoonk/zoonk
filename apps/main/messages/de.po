@@ -6204,14 +6204,14 @@ msgid "Later"
 msgstr "Später"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing._dbuBn"
-msgid "A question you miss returns in your review on a later day, so you know the fix stuck."
-msgstr "Eine Frage, die du falsch beantwortest, kommt an einem späteren Tag in deiner Wiederholung wieder. So weißt du, dass du sie jetzt kannst."
+msgctxt "marketing.JA7LWc"
+msgid "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
+msgstr "Wenn du eine Frage falsch beantwortest, kommt sie wieder, sobald du den nächsten Abschnitt deines Plans beginnst. So weißt du, ob du dir die richtige Antwort gemerkt hast."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.5tziKL"
-msgid "Today’s lessons in a study plan, with a review among them."
-msgstr "Die heutigen Lektionen in einem Lernplan, darunter eine Wiederholung."
+msgctxt "marketing.lUo-TK"
+msgid "Today in a study plan, with mistakes from earlier days before the next lessons."
+msgstr "Heute im Lernplan: Fehler von früheren Tagen vor den nächsten Lektionen."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.xadx1w"

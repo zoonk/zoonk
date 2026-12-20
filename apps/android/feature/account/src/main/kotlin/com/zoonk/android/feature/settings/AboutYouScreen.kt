@@ -81,6 +81,7 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.ProfileQuestion
 import com.zoonk.api.models.ProfileQuestionView
@@ -508,7 +509,7 @@ private fun ProfilePage(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberBarScrollState()),
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     Column(

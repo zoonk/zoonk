@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -52,23 +51,26 @@ fun DetailPage(
                 {
                     Row {
                         VerticalDivider()
-                        Column(Modifier.semantics { paneTitle = asideLabel }) {
-                            Column(
-                                Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(if (mainBar == null) padding else pagePadding()),
-                                verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
-                                content = it,
-                            )
-                            asideBar?.let { bar -> BottomBar { bar() } }
+                        ProvideBarEdge {
+                            Column(Modifier.semantics { paneTitle = asideLabel }) {
+                                Column(
+                                    Modifier
+                                        .weight(1f)
+                                        .fillMaxWidth()
+                                        .verticalScroll(rememberBarScrollState())
+                                        .padding(if (mainBar == null) padding else pagePadding()),
+                                    verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
+                                    content = it,
+                                )
+                                asideBar?.let { bar -> BottomBar { bar() } }
+                            }
                         }
                     }
                 }
             },
     ) { asideBeside ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
+            TrackBarEdge(listState)
             Column(Modifier.widthIn(max = DETAIL_PAGE_WIDTH).fillMaxSize()) {
                 LazyColumn(
                     state = listState,

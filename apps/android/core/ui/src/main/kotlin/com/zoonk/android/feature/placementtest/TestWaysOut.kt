@@ -45,6 +45,7 @@ fun rememberWaysOut(): MutableState<Boolean> = rememberSaveable { mutableStateOf
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@Suppress("LoudOtherAction") // A sheet's own actions, as main's sheet draws them.
 fun TestWaysOut(
     stop: TestStop?,
     waysOut: MutableState<Boolean>,

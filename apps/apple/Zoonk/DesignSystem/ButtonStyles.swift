@@ -123,6 +123,7 @@ extension View {
   /// Onboarding's one other action on a phone: muted text on its own line above the main one.
   func quietAction() -> some View {
     buttonStyle(.ghost).buttonTone(.quiet)
+      .containerValue(\.isBarQuiet, true)
   }
 }
 

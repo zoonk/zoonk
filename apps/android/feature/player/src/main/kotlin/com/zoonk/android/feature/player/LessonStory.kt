@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import com.zoonk.android.ui.components.DoneMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.StepDots
 import com.zoonk.android.ui.components.TaskActionBar
@@ -46,6 +46,7 @@ import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.LibraryLessonCompletion
 
 @Composable
@@ -184,11 +185,11 @@ private fun LessonEnd(
 
                         guestActions -> {
                             if (ending.tried) {
-                                OutlinedButton(onClick = { exits.replace(AppRoute.StartGoal()) }) {
+                                QuietAction(onClick = { exits.replace(AppRoute.StartGoal()) }) {
                                     Text(stringResource(R.string.player_learn_something_else))
                                 }
                             } else {
-                                OutlinedButton(onClick = { exits.replace(AppRoute.Login) }) {
+                                QuietAction(onClick = { exits.replace(AppRoute.Login) }) {
                                     Text(stringResource(R.string.player_create_account_to_save))
                                 }
                             }
@@ -208,7 +209,7 @@ private fun LessonEnd(
         Column(
             Modifier
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberBarScrollState())
                 .taskColumn()
                 .padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),

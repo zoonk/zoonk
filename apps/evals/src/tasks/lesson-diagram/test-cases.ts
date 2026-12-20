@@ -4,6 +4,11 @@ import scenes from "./scenes.json" with { type: "json" };
 
 export type LessonDiagramInput = Required<Pick<LessonDiagramParams, "alt" | "scene">> & {
   language: string;
+  /**
+   * The palette role the picture is mostly drawn in, for a lesson whose pictures show the same thing
+   * on several screens and must keep its colors from one to the next.
+   */
+  mainColor?: "surface";
   /** Lines the scene asks for as ordinary text, which a bold drawing contradicts. */
   regularTexts?: string[];
 };
@@ -15,6 +20,7 @@ const PRODUCTION_CASES = scenes.map((entry) => ({
   userInput: {
     alt: entry.alt,
     language: entry.language,
+    ...("mainColor" in entry && { mainColor: "surface" as const }),
     ...("regularTexts" in entry && { regularTexts: entry.regularTexts }),
     scene: imageSceneSchema.parse(entry.scene),
   } satisfies LessonDiagramInput,

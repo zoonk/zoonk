@@ -309,6 +309,7 @@ private fun LockedGoalsNote(
 }
 
 @Composable
+@Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
 private fun RewriteWords(
     words: String,
     disabled: Boolean,
@@ -363,6 +364,7 @@ internal class FactEdits(
 )
 
 @Composable
+@Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
 private fun FactRow(
     row: UnderstoodRow,
     languageAim: com.zoonk.api.models.LanguageAim? = null,

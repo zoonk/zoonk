@@ -25,6 +25,7 @@
     "@zoonk/utils": "workspace:*",
     "ai": "catalog:",
     "esbuild": "0.28.2",
+    "sharp": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

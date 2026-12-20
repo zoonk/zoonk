@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -103,6 +102,7 @@ import com.zoonk.android.ui.components.LocalAnswerPick
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.FeedbackSubmissionContext
 import kotlinx.coroutines.launch
@@ -414,7 +414,7 @@ internal fun LessonFrame(
         bottomBar = bottomBar,
         lonePage = true,
     ) { padding ->
-        val scroll = if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier
+        val scroll = if (scrolls) Modifier.verticalScroll(rememberBarScrollState()) else Modifier
         Box(Modifier.fillMaxSize().padding(padding).then(scroll)) { content() }
     }
 }

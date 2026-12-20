@@ -2,7 +2,6 @@ package com.zoonk.android.feature.activities.code
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -46,7 +45,6 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
 /** Main's computing activity tests, played in the real player against a scripted sandbox. */
-@OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 class CodeFlowTest {
     @get:Rule

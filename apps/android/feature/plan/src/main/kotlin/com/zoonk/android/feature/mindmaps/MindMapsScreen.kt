@@ -81,6 +81,7 @@ import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.DETAIL_PAGE_WIDTH
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.theme.zoonkType
@@ -459,6 +460,7 @@ internal fun MindMapsPage(
                 },
         ) { beside ->
             SideEffect { notMadeBeside = beside }
+            TrackBarEdge(listState)
             MapsColumn(studyBar, Modifier.fillMaxSize()) { column ->
                 LazyColumn(column, listState, pagePadding()) {
                     item(key = "hero", contentType = "hero") {

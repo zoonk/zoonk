@@ -312,7 +312,7 @@ final class TodayStore {
           show(
             .preparing(
               writing: false, exam: view.next.exam, stage: view.next.stage,
-              datedMock: view.next.datedMock),
+              datedMock: view.next.datedMock, mistakes: view.next.mistakes),
             goalID: goalID)
           return
         }

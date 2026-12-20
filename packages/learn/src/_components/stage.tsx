@@ -30,7 +30,7 @@ export function Stage({
   return (
     <div
       className={cn(
-        "max-w-column @container/stage mx-auto grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] overflow-y-auto pb-16 [@media(height<36em)]:pb-4",
+        "bar-scroller max-w-column @container/stage mx-auto grid min-h-0 w-full flex-1 grid-cols-[minmax(0,1fr)] overflow-y-auto pb-16 [@media(height<36em)]:pb-4",
         STAGE_ALIGN[align],
         className,
       )}

@@ -21,6 +21,7 @@ struct MistakesScreen: View {
         MistakeListSections(resource: fixed, goalId: goalId, status: .fixed)
       }
       .loads(fixed)
+      .reportsMoreBelow()
     } content: { isBeside in
       let selection = isBeside && status == .fixed ? MistakeListStatus.open : status
       let shown = practice.mistakes(goalId: goalId, status: selection)

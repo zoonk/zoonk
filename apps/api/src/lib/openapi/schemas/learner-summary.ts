@@ -189,12 +189,11 @@ const learnerSummarySchema = z
             description:
               "The learner has the Mind maps place: always true, since every learner can make maps of their own (`GET /mind-maps`). A learn or exam goal also has chapter maps there (`GET /goals/{goalId}/mind-maps`)",
           }),
-        readyMistakes: z
-          .int()
-          .min(0)
+        mistakes: z
+          .boolean()
           .meta({
             description:
-              "Open mistakes with practice material in the current goal, or across the learner's history when no goal is selected",
+              "The learner has open mistakes with practice material in the current goal, or across their history when no goal is selected",
           }),
         speaking: z.boolean(),
       })

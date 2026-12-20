@@ -189,8 +189,10 @@ import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.pageFold
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.spreadShows
 import com.zoonk.api.models.LearnerSummaryBuddy
@@ -731,7 +733,7 @@ private fun Content(
 
     when {
         run is LessonRun.Refused -> {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberBarScrollState())) {
                 LessonAccessScreen(run.refusal, onRetry = viewModel::retryStart, buddy, freeLessons)
             }
         }
@@ -746,6 +748,8 @@ private fun Content(
             // opens or closes; the turn's page has its own.
             val scroll = rememberScrollState()
             val turnScroll = rememberScrollState()
+            TrackBarEdge(scroll)
+            TrackBarEdge(turnScroll)
             var span by remember { mutableStateOf<PageSpan?>(null) }
 
             // A new screen starts at its top; the same one recreated (the book folding, a rotation) stays where it was.

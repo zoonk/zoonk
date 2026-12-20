@@ -47,7 +47,6 @@
   "activities_music_piano_pressed": "7d3d8f4dbd5338ea2cb81689aba8ad243d1ba5a4fa03cd5d873db8fd213004ce",
   "activities_music_play_melody": "30113408f4ef22f8cf7c4beed7dfa0339833e6163f80ea2906486288b34609a7",
   "activities_music_play_sound": "750ddae3bbfab2ac890757df24c3609d685ca20d1ec0971cd43a1bdfc0fee378",
-  "activities_music_play_then_pick": "abd7f51ec5ca3d34ddc16d94d8a862eb6f7d95d6678711a11b2ec8a32131142d",
   "activities_music_rhythm_description": "dd1c9fbde90cf569972cee0b75bbda8bcf2581c290e8b39489d87c7bbf2538e7",
   "activities_music_rhythm_hits": "9dbac3738a78e6fadecce96bde26a4b3e69741027024b6d711986759d60e3e19",
   "activities_music_rhythm_round": "a35c61bdf22342cbd64a95301a775764961b5c02d1cb6927fa9de7a38771413b",
@@ -106,7 +105,6 @@
     <string name="activities_music_no_notes">Nenhuma nota ainda</string>
     <string name="activities_music_on_the_keys">Nas teclas: %1$s</string>
     <string name="activities_music_play_sound">Reproduzir o som</string>
-    <string name="activities_music_play_then_pick">Ouça o som e depois escolha.</string>
     <string name="activities_music_legend_open">Toque a corda solta</string>
     <string name="activities_music_legend_muted">Não toque essa corda</string>
     <string name="activities_music_your_notes">Suas notas</string>

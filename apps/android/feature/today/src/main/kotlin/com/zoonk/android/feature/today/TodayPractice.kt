@@ -7,10 +7,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.collectShown
@@ -24,8 +21,6 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.MockOptions
 import java.util.UUID
 
@@ -38,7 +33,6 @@ internal fun TodayPractice(
     isExam: Boolean,
     speaking: Boolean,
     lessons: Boolean,
-    readyMistakes: Long,
     mockIsNext: Boolean = false,
     navigate: (AppRoute) -> Unit,
 ) {
@@ -51,13 +45,13 @@ internal fun TodayPractice(
         } else {
             null
         }
-    TodayPracticeRows(readyMistakes, mocks, speaking, lessons, navigate)
+    TodayPracticeRows(mistakes = true, mocks, speaking, lessons, navigate)
 }
 
-/** A null [readyMistakes] leaves the notebook out: without a goal it has nothing to show until a mistake is in it. */
+/** A false [mistakes] leaves the notebook out: without a goal it has nothing to show until a mistake is in it. */
 @Composable
 fun TodayPracticeRows(
-    readyMistakes: Long?,
+    mistakes: Boolean,
     mocks: MockOptions?,
     speaking: Boolean,
     lessons: Boolean,
@@ -69,7 +63,7 @@ fun TodayPracticeRows(
         buildList<@Composable () -> Unit> {
             mock?.let { add { MockRow(it, navigate) } }
             if (speaking) add { SpeakingRow(navigate) }
-            if (readyMistakes != null) add { MistakesRow(readyMistakes.toInt(), navigate) }
+            if (mistakes) add { MistakesRow(navigate) }
             if (lessons) {
                 add {
                     PracticeRow(PlaceIcon.Lessons.icon, stringResource(R.string.navigation_lessons)) {
@@ -111,25 +105,10 @@ private fun SpeakingRow(navigate: (AppRoute) -> Unit) {
 }
 
 @Composable
-private fun MistakesRow(
-    ready: Int,
-    navigate: (AppRoute) -> Unit,
-) {
+private fun MistakesRow(navigate: (AppRoute) -> Unit) {
     PracticeRow(
         icon = PlaceIcon.Mistakes.icon,
         title = stringResource(R.string.today_mistakes_notebook),
-        trailing =
-            if (ready > 0) {
-                {
-                    val countLabel = pluralStringResource(R.plurals.today_mistakes_ready, ready, ready)
-                    Text(
-                        text = formatNumber(ready.toDouble(), currentLocale()),
-                        modifier = Modifier.semantics { contentDescription = countLabel },
-                    )
-                }
-            } else {
-                null
-            },
     ) { navigate(AppRoute.Mistakes) }
 }
 

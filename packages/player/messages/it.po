@@ -326,11 +326,6 @@ msgid "{note} minor seventh"
 msgstr "{note} minore settima"
 
 #: src/activities/area-model/area-model-activity.tsx
-msgctxt "mdWfPC"
-msgid "Move a line to split"
-msgstr "Sposta una linea per dividere"
-
-#: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"
 msgid "Split into {count, plural, one {# part} other {# parts}}: {parts}."
 msgstr "Suddivisione in {count, plural, one {# parte} other {# parti}}: {parts}."
@@ -390,11 +385,6 @@ msgstr "Poi: spiega come la citazione dimostra la tesi"
 msgctxt "Aw3qRf"
 msgid "Reasoning"
 msgstr "Ragionamento"
-
-#: src/activities/argument-builder/argument-builder-activity.tsx
-msgctxt "T_sgLI"
-msgid "Your argument is ready. Check it, or take a part out to change it."
-msgstr "La tua argomentazione è pronta. Controllala o togli una parte per modificarla."
 
 #: src/activities/argument-builder/argument-builder-activity.tsx
 msgctxt "Ezea5B"
@@ -588,12 +578,6 @@ msgstr ", appartiene al gruppo {group}"
 msgctxt "Y4KaZD"
 msgid "{right} of {total} in the right group"
 msgstr "{right} su {total} nel gruppo giusto"
-
-#. Shown once every card has a group. Choosing a card opens a menu that moves it to another group.
-#: src/activities/categorize/categorize-sorted.tsx
-msgctxt "-oG-_W"
-msgid "All sorted. Choose a card to move it."
-msgstr "Hai sistemato tutte le carte. Scegline una per spostarla."
 
 #. Progress while sorting: how many of the cards already have a group.
 #: src/activities/categorize/categorize-sorting.tsx
@@ -887,21 +871,6 @@ msgid "Output line {line} is `{actual}`, but `{expected}` is expected."
 msgstr "La riga di Output {line} contiene `{actual}`, ma è previsto `{expected}`."
 
 #: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "JBfTsD"
-msgid "We’ll stop for you to predict a value."
-msgstr "Ci fermeremo per permetterti di prevedere un valore."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "Av2xxz"
-msgid "That’s the whole run."
-msgstr "L’esecuzione finisce qui."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "QUqKDT"
-msgid "That’s the whole run. Check your predictions when you’re ready."
-msgstr "L’esecuzione finisce qui. Controlla le tue previsioni quando vuoi."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
 msgctxt "ZyQ9Lj"
 msgid "Line {line} ran."
 msgstr "La riga {line} è stata eseguita."
@@ -925,16 +894,6 @@ msgstr "Prima della prima riga"
 msgctxt "E_7YOR"
 msgid "Step {current} of {total}"
 msgstr "Passaggio {current} di {total}"
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "yNCbcT"
-msgid "Predict first. Then step forward to see what happens."
-msgstr "Prima fai una previsione. Poi vai avanti per vedere cosa succede."
-
-#: src/activities/code-tracer/code-tracer-activity.tsx
-msgctxt "5vWdFH"
-msgid "Step forward to see if you’re right."
-msgstr "Vai avanti per vedere se hai ragione."
 
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "tr0YPg"
@@ -1036,11 +995,6 @@ msgstr "Hai compilato {count} su {total, plural, =0 {# caselle} one {# casella} 
 msgctxt "hyp4AH"
 msgid "{dominant}: {dominantCount} of {total} · {recessive}: {recessiveCount} of {total}"
 msgstr "{dominant}: {dominantCount} su {total} · {recessive}: {recessiveCount} su {total}"
-
-#: src/activities/combination-grid/grid-palette.tsx
-msgctxt "FkQX7P"
-msgid "Every square is filled. Choose one to change it."
-msgstr "Tutte le caselle sono piene. Scegline una per modificarla."
 
 #: src/activities/combination-grid/grid-palette.tsx
 msgctxt "mLazZP"
@@ -1231,7 +1185,6 @@ msgid "At {x}, {y}. {summary}"
 msgstr "Alle coordinate {x}, {y}. {summary}"
 
 #: src/activities/geometry-board/geometry-board-activity.tsx
-#: src/activities/number-line/number-line-activity.tsx
 msgctxt "RB6TJL"
 msgid "Drag it, or use the arrow keys to move it one grid step."
 msgstr "Trascinalo o usa i tasti freccia per spostarlo di una casella sulla griglia."
@@ -1280,6 +1233,12 @@ msgstr "Aree dei quadrati sui due lati più corti: {parts}."
 msgctxt "R7SakI"
 msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 msgstr "Quadrati sui due lati più corti: {parts}. Quadrato sul lato più lungo: {total}."
+
+#: src/activities/keyboard-fretboard/by-ear-choice.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "Riproduci il suono"
 
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
@@ -1368,19 +1327,9 @@ msgid "On the keys: {notes}"
 msgstr "Sui tasti: {notes}"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "Riproduci il suono"
-
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "X9t3Pl"
 msgid "Hear your notes"
 msgstr "Ascolta le tue note"
-
-#: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
-msgctxt "9uJ5mO"
-msgid "Play the sound, then pick."
-msgstr "Ascolta il suono, poi scegli."
 
 #: src/activities/keyboard-fretboard/use-keyboard-listening.tsx
 msgctxt "b0QQkx"
@@ -1509,26 +1458,6 @@ msgstr "La linea {line} si è spostata verso l’alto."
 msgctxt "Vw4Ib6"
 msgid "{line} moved down."
 msgstr "La linea {line} si è spostata verso il basso."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "K-pwvx"
-msgid "Drag a line left or right by its handle."
-msgstr "Trascina una linea a sinistra o a destra usando la maniglia."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "5xSynH"
-msgid "Drag a line left or right by its handle, or use the arrow keys."
-msgstr "Trascina una linea a sinistra o a destra usando la maniglia, oppure usa i tasti freccia."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "TvX9Up"
-msgid "Drag a line up or down by its handle."
-msgstr "Trascina una linea in alto o in basso usando la maniglia."
-
-#: src/activities/line-crossing/line-crossing-parts.tsx
-msgctxt "Ku-lfL"
-msgid "Drag a line up or down by its handle, or use the arrow keys."
-msgstr "Trascina una linea in alto o in basso usando la maniglia, oppure usa i tasti freccia."
 
 #: src/activities/line-crossing/line-crossing-parts.tsx
 msgctxt "QqIq-i"
@@ -1762,6 +1691,11 @@ msgid "Two columns of cards. Pick a card on the left and one on the right to mat
 msgstr "Due colonne di carte. Scegli una carta a sinistra e una a destra per abbinarle. {matched, plural, one {Hai trovato # coppia su {total}.} other {Hai trovato # coppie su {total}.}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "Hai selezionato {atom}. Scegli un altro atomo per legarli, oppure un elemento per aggiungerne uno legato a quello selezionato."
+
+#: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
 msgstr "Aggiunto {atom}, legato a {other}."
@@ -1785,11 +1719,6 @@ msgstr "Rimosso {atom}."
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "Operazione annullata."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "aLEh4n"
-msgid "{atom} selected."
-msgstr "{atom} selezionato."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
@@ -1859,11 +1788,6 @@ msgid "Remove"
 msgstr "Rimuovi"
 
 #: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "0ktP9z"
-msgid "Pick an element to start your molecule."
-msgstr "Scegli un elemento per iniziare la tua molecola."
-
-#: src/activities/molecule-builder/molecule-status.tsx
 msgctxt "zL2gBh"
 msgid "{atom} has more bonds than it can make."
 msgstr "{atom} ha più legami di quanti ne possa formare."
@@ -1877,16 +1801,6 @@ msgstr "{count, plural, one {# atomo ha legami ancora da formare, indicati da pu
 msgctxt "htSBqW"
 msgid "Every atom has all its bonds."
 msgstr "Ogni atomo ha tutti i suoi legami."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "esd72m"
-msgid "Pick an atom."
-msgstr "Scegli un atomo."
-
-#: src/activities/molecule-builder/molecule-status.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "Hai selezionato {atom}. Scegli un altro atomo per legarli, oppure un elemento per aggiungerne uno legato a quello selezionato."
 
 #. [joined-parts] Joins an element name and the atom’s number for screen readers.
 #: src/activities/molecule-builder/use-atom-name.ts

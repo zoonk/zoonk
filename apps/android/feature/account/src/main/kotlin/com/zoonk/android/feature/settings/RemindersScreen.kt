@@ -3,7 +3,6 @@ package com.zoonk.android.feature.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -265,7 +264,6 @@ private fun ReminderSettings(
  * Main's `ReminderTimeReadout`: the time large and Change; the zone under it only when it isn't the phone's own and a reminder
  * has somewhere to go, since nothing goes to a guest without a phone.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TimeReadout(
     reminder: StudyReminder,

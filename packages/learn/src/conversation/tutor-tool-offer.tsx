@@ -205,7 +205,7 @@ export function TutorToolOfferCard({
     case "essay":
       return <EssayOffer href={hrefs.subject(offer.subjectKey)} offer={offer} />;
     case "mistakes":
-      return <MistakesOffer href={hrefs.mistakes} offer={offer} />;
+      return <MistakesOffer href={hrefs.mistakes} />;
     case "conversationCall":
       return <ConversationCallOffer actions={actions} offer={offer} />;
     case "pronunciation":

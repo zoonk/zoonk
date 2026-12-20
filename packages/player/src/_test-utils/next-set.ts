@@ -32,6 +32,7 @@ export const LESSON_NEXT: GoalNextStudy = {
   datedMock: null,
   exam: null,
   following: null,
+  mistakes: null,
   nextKey: LESSON_STOP.key,
   returning: null,
   review: null,

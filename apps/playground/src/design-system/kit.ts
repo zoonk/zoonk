@@ -181,6 +181,8 @@ export const KIT_PIECES = [
       { id: "test", label: "A test next" },
       { id: "call", label: "Ends in a call" },
       { id: "returning", label: "A lesson came back" },
+      { id: "mistakes", label: "Mistakes next" },
+      { id: "mistakesActive", label: "Mistakes under way" },
     ],
     summary:
       "The learner's stage of the plan (its number, its count and a bar with a part per lesson, ending in what ends it), then their next few lessons: the next stop as the large tile, the rest as rows with their kind, and what comes after them. Then the missions and the week as rows.",

@@ -671,7 +671,6 @@ private fun Duel.endBeats(outcome: Outcome): List<StoryBeat> {
     return listOf(showdown) + told.filterNot { it is StoryBeat.Done }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlainResult(
     duel: Duel,

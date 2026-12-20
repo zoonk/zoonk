@@ -94,7 +94,6 @@
   "tutor_offer_memory": "2b0ace53108ee9041fec1b110021346fb91983d25cba6f5da779bf9181667b30",
   "tutor_offer_memory_description": "0f39d60fd46f7a259f974b7f152ea14b3bd21ac2972461701e019df8b9cc16b8",
   "tutor_offer_mistakes": "bd7ee670a85d317813d76400a5322b7cc40ff1c7d2b4c4c7120ac986f7a3868f",
-  "tutor_offer_mistakes_open": "aea42e64faaa9a1ffaed7e2e5140bc875aee625babf6743640111cc27280aaef",
   "tutor_offer_mock": "d30bdfde534873170a86710b40c8da4c0c5e12ecfd1096b64d8e8c4189f73bf2",
   "tutor_offer_mock_by_subject": "3ecd8ecd8b9077ae10febce10330c7f98584e4d4244d6e8999b4a21699279ff9",
   "tutor_offer_mock_description": "ab5c06db23a7b2ead22c40fcf8d1a840a8b2432a1f74aca7d733b3cd2c37e1cd",
@@ -288,12 +287,6 @@
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Ćwiczenia w ostatnich tygodniach przed egzaminem, z oceną każdej wersji wypracowania.</string>
     <string name="tutor_offer_mistakes">Zeszyt błędów</string>
-    <plurals name="tutor_offer_mistakes_open">
-        <item quantity="one">%d błąd do poprawy. Wrócisz do niego w ćwiczeniach.</item>
-        <item quantity="few">%d błędy do poprawy. Wrócisz do nich w ćwiczeniach.</item>
-        <item quantity="many">%d błędów do poprawy. Wrócisz do nich w ćwiczeniach.</item>
-        <item quantity="other">%d błędów do poprawy. Wrócisz do nich w ćwiczeniach.</item>
-    </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">Powiedz jeszcze raz %d słowo</item>
         <item quantity="few">Powiedz jeszcze raz %d słowa</item>

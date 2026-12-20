@@ -138,6 +138,7 @@ const BLOCK_KINDS: Readonly<Record<StopKind, StudyBlockKind>> = {
   call: "checkpoint",
   essay: "produce",
   lesson: "learn",
+  mistakes: "practice",
   mock: "checkpoint",
   practice: "practice",
   review: "review",

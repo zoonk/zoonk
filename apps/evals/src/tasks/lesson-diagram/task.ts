@@ -2,10 +2,11 @@ import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskScorer } from "@/lib/types";
 import { type Reasoning } from "@zoonk/ai/provider-options";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
-import { getImagePalette } from "@zoonk/ai/tasks/images/image-style";
+import { type ImagePalette, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { DiagramFlawError } from "@zoonk/core/library/media/_utils/diagram-shapes";
 import { renderDiagram } from "@zoonk/core/library/media/_utils/render-diagram";
+import sharp from "sharp";
 import { type LessonDiagramInput, TEST_CASES } from "./test-cases";
 
 const TASK_ID = "lesson-diagram";
@@ -14,11 +15,59 @@ const REJECTED_SCORE = 4;
 
 type LessonDiagramOutput = { plan: string; problems: string[]; shapes: string };
 
+const PALETTE = getImagePalette("science");
+const HEX = /#[\da-f]{6}/iu;
+const WHITE = "#FFFFFF";
+
+function toHex(channels: Iterable<number>): string {
+  return `#${[...channels].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+}
+
+/** The color most of the picture is drawn in, white aside. */
+async function readMainColor(image: Uint8Array): Promise<string> {
+  const { data, info } = await sharp(image)
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const starts = Array.from(
+    { length: data.length / info.channels },
+    (_, index) => index * info.channels,
+  );
+
+  const counts = new Map<string, number>();
+
+  starts.forEach((start) => {
+    const hex = toHex(data.subarray(start, start + 3));
+    counts.set(hex, (counts.get(hex) ?? 0) + 1);
+  });
+
+  counts.delete(WHITE);
+  return [...counts].reduce((best, next) => (next[1] > best[1] ? next : best), ["", 0])[0];
+}
+
+/** A lesson's pictures of one thing keep its colors, so the thing is drawn in its palette role. */
+async function findColorProblems({
+  image,
+  mainColor,
+  palette,
+}: Pick<LessonDiagramInput, "mainColor"> & { image: Uint8Array; palette: ImagePalette }): Promise<
+  string[]
+> {
+  const expected = mainColor && HEX.exec(String(palette.colors[1]))?.[0].toUpperCase();
+  const drawn = expected ? await readMainColor(image) : null;
+
+  return expected && drawn !== expected
+    ? [`it's mostly ${String(drawn)}, not the palette's surface ${expected}`]
+    : [];
+}
+
 /** What production would do with the drawing: refuse it in code, or reject it once it's looked at. */
 async function findProblems({
   alt,
   diagram,
   language,
+  mainColor,
   regularTexts = [],
   scene,
 }: LessonDiagramInput & {
@@ -34,6 +83,7 @@ async function findProblems({
 
   try {
     const image = await renderDiagram({ canvas: "landscape", diagram, language, scene });
+    const colors = await findColorProblems({ image, mainColor, palette: PALETTE });
 
     const { data } = await checkLessonImage({
       alt,
@@ -42,7 +92,7 @@ async function findProblems({
       scene,
     });
 
-    return data.passed ? [] : ["rejected by the picture check", ...data.problems];
+    return data.passed ? colors : [...colors, "rejected by the picture check", ...data.problems];
   } catch (error) {
     if (error instanceof DiagramFlawError) {
       return [error.message];
@@ -62,7 +112,7 @@ async function generate({
   const { data, ...run } = await generateLessonDiagram({
     ...input,
     model,
-    palette: getImagePalette("science"),
+    palette: PALETTE,
     reasoning,
     useFallback,
   });

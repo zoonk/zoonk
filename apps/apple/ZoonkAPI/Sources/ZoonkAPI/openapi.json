@@ -21293,12 +21293,12 @@
             "in": "query",
             "name": "goalId",
             "schema": {
-              "description": "Only this goal's mistakes: on its skills, or on no goal's",
+              "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             },
-            "description": "Only this goal's mistakes: on its skills, or on no goal's"
+            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this."
           },
           {
             "in": "query",
@@ -29942,7 +29942,7 @@
             "type": "boolean"
           },
           "goalId": {
-            "description": "The goal the run practiced. Omit for a mock run.",
+            "description": "The goal the run practiced. A mock's or a block's run follows its own goal and ignores this.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -29998,7 +29998,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "goalId": {
-            "description": "Only this goal's mistakes: on its skills, or on no goal's",
+            "description": "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -44069,9 +44069,10 @@
           "essay",
           "test",
           "review",
+          "mistakes",
           "__unknown_api_value__"
         ],
-        "description": "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: the day's mistakes, a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review"
+        "description": "`practice`: questions on what the block taught. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: the goal's own mistakes from earlier days, ten at most, asked again as a stage starts"
       },
       "StudyStoryStop": {
         "type": "object",
@@ -45359,11 +45360,9 @@
                 "type": "boolean",
                 "description": "The learner has the Mind maps place: always true, since every learner can make maps of their own (`GET /mind-maps`). A learn or exam goal also has chapter maps there (`GET /goals/{goalId}/mind-maps`)"
               },
-              "readyMistakes": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Open mistakes with practice material in the current goal, or across the learner's history when no goal is selected"
+              "mistakes": {
+                "type": "boolean",
+                "description": "The learner has open mistakes with practice material in the current goal, or across their history when no goal is selected"
               },
               "speaking": {
                 "type": "boolean"
@@ -45374,7 +45373,7 @@
               "exam",
               "lessons",
               "mindMaps",
-              "readyMistakes",
+              "mistakes",
               "speaking"
             ],
             "description": "The places beside the tabs: the active goal's own, and the certificates"
@@ -45761,7 +45760,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -47276,9 +47275,18 @@
               "title"
             ]
           },
+          "mistakes": {
+            "nullable": true,
+            "description": "The goal's own mistakes from earlier days, offered as its stage starts: until a lesson of the stage is started or finished, and once started until it's finished or skipped, whatever the stage then. Null before the goal's first finished lesson, beside a mock, a test or an essay, when no mistake can be asked, and once skipped or finished",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
           "nextKey": {
             "nullable": true,
-            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the first one to do, or the day's review once it's due. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the stage's mistakes, then the day's review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
             "type": "string"
           },
           "returning": {
@@ -47320,6 +47328,7 @@
           "datedMock",
           "exam",
           "following",
+          "mistakes",
           "nextKey",
           "returning",
           "review",
@@ -47345,7 +47354,7 @@
             "items": {
               "$ref": "#/components/schemas/GoalStop"
             },
-            "description": "In order, the closing one last. The day's review and a lesson that came back aren't among them"
+            "description": "In order, the closing one last. The stage's mistakes, the day's review and a lesson that came back aren't among them"
           },
           "subject": {
             "nullable": true,
@@ -47410,7 +47419,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -47458,7 +47467,7 @@
           },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and until they're chosen",
+            "description": "How many questions it asks. Null for a lesson, and until they're chosen: a stage's mistakes are chosen when it starts",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -47673,7 +47682,7 @@
           "key": {
             "type": "string",
             "minLength": 1,
-            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's"
+            "description": "Names the stop in the requests that start or skip it. A review's carries its date (`review:2027-03-14`), so a request sent yesterday never reaches today's, and a stage's mistakes carry the stage (`mistakes:3`)"
           },
           "kind": {
             "$ref": "#/components/schemas/GoalStopKind"
@@ -47721,7 +47730,7 @@
           },
           "questions": {
             "nullable": true,
-            "description": "How many questions it asks. Null for a lesson, and until they're chosen",
+            "description": "How many questions it asks. Null for a lesson, and until they're chosen: a stage's mistakes are chosen when it starts",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -47881,6 +47890,15 @@
               "name"
             ]
           },
+          "mistakes": {
+            "nullable": true,
+            "description": "The goal's own mistakes from earlier days, offered as its stage starts: until a lesson of the stage is started or finished, and once started until it's finished or skipped, whatever the stage then. Null before the goal's first finished lesson, beside a mock, a test or an essay, when no mistake can be asked, and once skipped or finished",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
           "stage": {
             "nullable": true,
             "description": "The stage the next stop is in; null for a goal with no stages",
@@ -47903,6 +47921,7 @@
         },
         "required": [
           "datedMock",
+          "mistakes",
           "stage",
           "status",
           "writing"
@@ -68026,7 +68045,7 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
               "goalId": {
-                "description": "The goal the run practiced. Omit for a mock run.",
+                "description": "The goal the run practiced. A mock's or a block's run follows its own goal and ignores this.",
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -68104,7 +68123,7 @@
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
               },
               "goalId": {
-                "description": "The goal the run practiced. Omit for a mock run.",
+                "description": "The goal the run practiced. A mock's or a block's run follows its own goal and ignores this.",
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -92435,18 +92454,11 @@
               "mistakes"
             ],
             "description": "The goal's mistakes notebook"
-          },
-          "open": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "Mistakes waiting to be fixed"
           }
         },
         "required": [
           "goalId",
-          "kind",
-          "open"
+          "kind"
         ]
       },
       "TutorToolOfferPronunciation": {

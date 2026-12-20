@@ -73,12 +73,15 @@ export function CourseStartFailureNote({
   failure,
   onRetry,
   secondaryActionClassName,
+  withActions = true,
 }: {
   actionClassName?: string;
   className?: string;
   failure: CourseStartFailure | null;
   onRetry: () => void;
   secondaryActionClassName?: string;
+  /** Off where the page's bar holds the way on (`CourseStartBlockedAction`). */
+  withActions?: boolean;
 }) {
   const t = useExtracted();
   const limitText = useGoalLimitText(failure?.status === "limitReached" ? failure : null);
@@ -98,12 +101,14 @@ export function CourseStartFailureNote({
       </p>
 
       <div className="flex flex-wrap gap-2 empty:hidden">
-        <FailureAction
-          className={actionClassName ?? buttonVariants({ variant: "outline" })}
-          failure={failure}
-          onRetry={onRetry}
-          secondaryClassName={secondaryActionClassName ?? buttonVariants({ variant: "outline" })}
-        />
+        {withActions && (
+          <FailureAction
+            className={actionClassName ?? buttonVariants({ variant: "outline" })}
+            failure={failure}
+            onRetry={onRetry}
+            secondaryClassName={secondaryActionClassName ?? buttonVariants({ variant: "outline" })}
+          />
+        )}
       </div>
     </div>
   );

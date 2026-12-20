@@ -88,7 +88,9 @@ class VoiceAnswerModel(
     internal fun record() {
         issue.clear()
         failedTake.clear()
-        recorder.start(::check)
+        // A take finishes closing after Stop, so one that lands once the learner left the step (Can't talk now) is dropped.
+        val started = visit.number
+        recorder.start { if (visit.number == started) check(it) }
     }
 
     /** The learner said no to the microphone: for now ([lasting] false, Android asks again on Record) or until Settings. */

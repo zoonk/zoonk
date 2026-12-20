@@ -68,6 +68,11 @@ function toCurrentOffer(value: unknown): unknown {
     return cadence ? { ...offer, lessonsBetween: getLessonsBetweenEssays(cadence) } : offer;
   }
 
+  if (value.kind === "mistakes") {
+    const { open: _retired, ...offer } = value;
+    return offer;
+  }
+
   const { lessonVariety: _retired, ...offer } = value;
   return offer;
 }

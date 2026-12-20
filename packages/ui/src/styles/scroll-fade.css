@@ -165,6 +165,50 @@
   }
 }
 
+@theme inline {
+  @keyframes scroll-hairline-bar {
+    from {
+      border-top-color: var(--border);
+    }
+
+    to {
+      border-top-color: transparent;
+    }
+  }
+}
+
+/*
+ * A pinned bottom bar's hairline, drawn only while the page goes on under it: a page that ends above
+ * the bar, or one scrolled to its end, leaves the bar on the page's own white. Where scroll
+ * timelines aren't supported it stays drawn. It follows the scroller around it, or in a frame of
+ * fixed height that holds its bar beside the page (`bar-scroll-scope`), the page's own scroller
+ * (`bar-scroller`).
+ */
+@utility scroll-hairline-bar {
+  border-top-color: transparent;
+
+  @supports (animation-timeline: scroll()) {
+    animation: scroll-hairline-bar 1ms linear both;
+    animation-timeline: var(--bar-timeline, scroll(nearest y));
+    animation-range: calc(100% - 1px) 100%;
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    border-top-color: var(--border);
+  }
+}
+
+/* A frame of fixed height whose bottom bar sits beside the page's scroller rather than in it. */
+@utility bar-scroll-scope {
+  timeline-scope: --bar-scroll;
+  --bar-timeline: --bar-scroll;
+}
+
+/* The page's own scroller inside a `bar-scroll-scope`, which its bar's hairline follows. */
+@utility bar-scroller {
+  scroll-timeline: --bar-scroll y;
+}
+
 @utility scroll-footer-edge {
   --drawer-fade: min(33%, calc(var(--spacing) * 10));
   border-bottom: 1px solid transparent;

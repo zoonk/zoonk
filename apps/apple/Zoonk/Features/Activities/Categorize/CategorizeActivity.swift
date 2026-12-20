@@ -59,21 +59,17 @@ private struct CategorizeCanvas: View {
       } else {
         // Checked, the cards stay in the groups the learner chose, marked, and the line above them
         // says how many are right in the room both lines hold.
-        ZStack(alignment: .topLeading) {
-          Text(
-            "All sorted. Choose a card to move it.", tableName: "Activities",
-            comment:
-              "Shown once every card has a group. Choosing a card opens a menu that moves it to another group."
-          )
-          .opacity(expectedPairs == nil ? 1 : 0)
-          .accessibilityHidden(expectedPairs != nil)
+        ZStack(alignment: .leading) {
+          ActivityCaption(sortedCount(items.count))
+            .opacity(expectedPairs == nil ? 1 : 0)
+            .accessibilityHidden(expectedPairs != nil)
 
           rightCount
+            .typeStyle(.body.weight(.medium))
             .opacity(expectedPairs == nil ? 0 : 1)
             .accessibilityHidden(expectedPairs == nil)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .typeStyle(.body.weight(.medium))
         .focusable(expectedPairs == nil)
         .focused($focus, equals: .status)
         .accessibilityFocused($voiceOverFocus, equals: .status)
@@ -105,12 +101,15 @@ private struct CategorizeCanvas: View {
     .monospacedDigit()
   }
 
+  private func sortedCount(_ sorted: Int) -> Text {
+    Text(
+      "\(sorted) of \(items.count) sorted", tableName: "Activities",
+      comment: "Progress while sorting: how many of the cards already have a group.")
+  }
+
   private func dealing(_ card: CategorizeFields.Item) -> some View {
     let sorted = items.count - CategorizePlacements.unplaced(items, sorting.placements).count
-    let label = ActivityCaption(
-      Text(
-        "\(sorted) of \(items.count) sorted", tableName: "Activities",
-        comment: "Progress while sorting: how many of the cards already have a group."))
+    let label = ActivityCaption(sortedCount(sorted))
     return VStack(alignment: .leading, spacing: 0) {
       Group {
         if sorted > 0 {

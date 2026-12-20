@@ -16,7 +16,6 @@ import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.plan.PlanEffectDiff
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
@@ -28,7 +27,6 @@ import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
@@ -217,17 +215,19 @@ private fun outcomeLine(answer: ProposalAnswer): String =
         },
     )
 
+/** Main's small outlined Undo beside the answer's line, in the page. */
 @Composable
+@Suppress("LoudOtherAction") // In the page, not the bar.
 private fun Undo(
     answer: ProposalAnswer,
     plan: PlanControls,
 ) {
     if (answer.status != PathPlanChangeDecisionInput.Status.APPLIED || !answer.change.canUndo) return
-    TextButton(
+    OutlinedButton(
         onClick = { plan.onDecide(answer.change, PathPlanChangeDecisionInput.Status.UNDONE) },
-        edge = ButtonEdge.Start,
         busy = plan.deciding == PathPlanChangeDecisionInput.Status.UNDONE,
         leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
+        size = ButtonSize.Small,
     ) {
         Text(stringResource(R.string.focustest_undo))
     }
@@ -235,6 +235,7 @@ private fun Undo(
 
 /** The learner's choices about the result on their plan, each a row that opens a sheet. */
 @Composable
+@Suppress("LoudOtherAction") // Its buttons sit in the page, not the bar.
 private fun PlanRows(
     test: FocusTest,
     plan: PlanControls,

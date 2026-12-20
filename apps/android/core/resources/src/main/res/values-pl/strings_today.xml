@@ -25,7 +25,6 @@
   "today_lesson_skipped": "14f25f1347853381cb4717762a26e470c21c11b8bcf6b0aba2ff19b766bfac71",
   "today_missions_row": "332bda8275d10f93d8dc18092149db89f54ad3af609cad5d05a5954703892904",
   "today_mistakes_notebook": "7b4022c4bb3a9e6a20a1844fcef3431fcd7e10009de031e5e2ff2f2941713e1c",
-  "today_mistakes_ready": "924867ab1d5c7f2b7c229ab1e49a1bfd250047c83a1b108e057e6ab50998f91a",
   "today_next_lessons": "c6b7860437d72568ea562bab04bbe736e917afe43d5c485efb04b7f6d2fdc61c",
   "today_next_preparing": "5b648aed276e57be98ea69b75055cb17f1704ce88fda0141a56f57aa5e7f336a",
   "today_noted": "f9bf94c45eb561a89bb8abcc32ee4a945a551955f26b69d43c6b76998b6c74c2",
@@ -125,12 +124,6 @@
     <string name="today_week_today">dziś</string>
     <string name="today_practice_anytime">Ćwiczenia w dowolnej chwili</string>
     <string name="today_mistakes_notebook">Zeszyt błędów</string>
-    <plurals name="today_mistakes_ready">
-        <item quantity="one">%d do przećwiczenia</item>
-        <item quantity="few">%d do przećwiczenia</item>
-        <item quantity="many">%d do przećwiczenia</item>
-        <item quantity="other">%d do przećwiczenia</item>
-    </plurals>
     <string name="today_take_mock">Podejdź do egzaminu próbnego</string>
     <string name="today_continue_mock">Kontynuuj egzamin próbny</string>
     <string name="today_notice_exam">Twój egzamin</string>
