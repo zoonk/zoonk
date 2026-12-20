@@ -61,7 +61,7 @@ import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkStatus
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.StatusMark
 import com.zoonk.android.ui.components.TaskActions
@@ -154,7 +154,7 @@ internal fun ColumnScope.TestOffer(
             FinishFailed(failed)
             TaskActions { main ->
                 onNotNow?.let {
-                    OutlinedButton(onClick = it, enabled = pressed == null) { Text(stringResource(R.string.placementtest_not_now)) }
+                    QuietAction(onClick = it, enabled = pressed == null) { Text(stringResource(R.string.placementtest_not_now)) }
                 }
                 Button(busy = pressed == Pressed.Main, onClick = { onChoose(card.id) }, modifier = main, enabled = pressed == null) {
                     Text(

@@ -123,6 +123,7 @@ export const boundaries = {
   "@zoonk/ai/tasks/profile/practitioner-audience": { judgePractitionerAudience: vi.fn() },
   "@zoonk/ai/tasks/profile/suggest-profile-tools": { suggestProfileTools: vi.fn() },
   "@zoonk/ai/tasks/quality/lesson-quality-check": { checkLessonQuality: vi.fn() },
+  "@zoonk/ai/tasks/research/brand-page-kind": { judgeBrandPage: vi.fn() },
   "@zoonk/ai/tasks/research/changing-facts": { detectChangingFacts: vi.fn() },
   "@zoonk/ai/tasks/research/check-cited-facts": { checkCitedFacts: vi.fn() },
   "@zoonk/ai/tasks/research/check-exam-reading": { checkExamReading: vi.fn() },

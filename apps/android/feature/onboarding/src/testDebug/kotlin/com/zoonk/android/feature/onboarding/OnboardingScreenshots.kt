@@ -1290,8 +1290,6 @@ class OnboardingScreenshots {
                         },
                     )
                 },
-                "setup-purpose" to
-                    { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("purpose", "level", "plan")) } }) },
                 "setup-level" to { Setup(FakeOnboardingApi().apply { setup = { setupView(listOf("level", "plan")) } }) },
                 "setup-exam-date" to {
                     Setup(

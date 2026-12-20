@@ -19,7 +19,9 @@ export type MistakeAvailability = z.infer<typeof mistakeAvailabilitySchema>;
 export const mistakeListInputSchema = z
   .object({
     cause: z.enum(["gap", "misread", "trap", "time", "guess"] satisfies MistakeCause[]).optional(),
-    goalId: uuidSchema().optional().meta({ description: "Only mistakes on this goal's skills" }),
+    goalId: uuidSchema()
+      .optional()
+      .meta({ description: "Only this goal's mistakes: on its skills, or on no goal's" }),
     limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
     offset: z.coerce.number().int().min(0).default(0),
     skillId: uuidSchema().optional(),
@@ -47,7 +49,9 @@ function hasOnePracticeScope({
 export const mistakePracticeInputSchema = z
   .object({
     blockId: uuidSchema().optional().meta({ description: "The day block with frozen mistake IDs" }),
-    goalId: uuidSchema().optional().meta({ description: "Only mistakes on this goal's skills" }),
+    goalId: uuidSchema()
+      .optional()
+      .meta({ description: "Only this goal's mistakes: on its skills, or on no goal's" }),
     includeAllFormats: z
       .enum(["true", "false"])
       .transform((value) => value === "true")

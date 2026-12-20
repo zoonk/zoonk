@@ -17,6 +17,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -28,12 +32,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.app.shell.GoalSlots
+import com.zoonk.android.feature.onboarding.Choice
+import com.zoonk.android.feature.onboarding.ChoiceList
 import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
 import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.setup.AnswerField
-import com.zoonk.android.feature.onboarding.setup.MAX_ANSWER_LENGTH
 import com.zoonk.android.feature.onboarding.setup.PageActions
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.StepForm
@@ -41,12 +46,12 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LinkButton
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.StackedTaskActions
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.PathGoalUnderstandingStatus.UnclearReason
 
 /**
  * Main's `OnboardingSubject`: the chip over a test's title, with where the learner is ([position]) on its own line under
@@ -87,13 +92,15 @@ internal fun OutcomeIcon(
     Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Main's `OnboardingActions`: a screen's actions in the page's bottom bar, with [note] over it. */
+/** Main's `OnboardingActions`: a screen's actions in the page's bottom bar, stacked on a phone ([StackedTaskActions]), with [note] over it. */
 @Composable
 internal fun OnboardingActions(
     note: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    PageActions(note = note) { Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
+    PageActions(note = note) {
+        StackedTaskActions { Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
+    }
 }
 
 /** A goal that needs an account offers only that. */
@@ -131,7 +138,7 @@ internal fun ColumnScope.GoalLimitWall(
     ) { GoalLimitButtons(reason, onSubscribe, onOpenPlan) }
 }
 
-/** Main's `GoalLimitScreen`: at the goals-at-once limit, starting a goal is only the gate, its words as the heading and [GoalLimitBar] pinned under it. */
+/** Main's `GoalLimitScreen`: at the goals-at-once limit, starting a goal is only the gate, its words as the heading and [GoalLimitButtons] pinned under it. */
 @Composable
 internal fun GoalLimitScreen(
     heldGoals: List<LearnerSummaryGoal>?,
@@ -140,7 +147,7 @@ internal fun GoalLimitScreen(
 ) {
     OnboardingHeading(stringResource(R.string.onboarding_goals_at_once_title), stringResource(R.string.onboarding_goals_at_once_line))
     HeldGoalSlots(heldGoals, stringResource(R.string.onboarding_new_goal_slot), waitingName = null)
-    OnboardingActions { GoalLimitBar(onSubscribe, onOpenPlan) }
+    OnboardingActions { GoalLimitButtons(GoalLimitReason.ActiveGoals, onSubscribe, onOpenPlan) }
 }
 
 /** The slots keep their row's room until the learner's goals are read, so nothing moves when they come. */
@@ -157,18 +164,6 @@ internal fun HeldGoalSlots(
 
 /** Main's `GoalLimitBar`: the Plan, where a goal can be paused, before Subscribe, the main action. */
 @Composable
-private fun GoalLimitBar(
-    onSubscribe: () -> Unit,
-    onOpenPlan: () -> Unit,
-) {
-    TaskActions { main ->
-        OutlinedButton(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
-        Button(onClick = onSubscribe, modifier = main) { Text(stringResource(R.string.subscription_subscribe)) }
-    }
-}
-
-/** Main's `GoalLimitBar`: the Plan, where a goal can be paused, before Subscribe, the main action. */
-@Composable
 internal fun GoalLimitButtons(
     reason: GoalLimitReason,
     onSubscribe: () -> Unit,
@@ -176,7 +171,7 @@ internal fun GoalLimitButtons(
 ) {
     TaskActions { main ->
         if (reason == GoalLimitReason.ActiveGoals) {
-            OutlinedButton(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
+            QuietAction(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
         }
         Button(onClick = onSubscribe, modifier = main) { Text(stringResource(R.string.subscription_subscribe)) }
     }
@@ -229,43 +224,67 @@ internal fun ColumnScope.DeclinedGoal(
     }
 }
 
-/** Main's `UnclearGoal`: the learner answers here, and the answer is read with their goal as one more line of it. */
+/**
+ * Main's `ClarificationStep`: one question at a time, answered with a pick or, under "Something else", the learner's own
+ * words. A question with no choices is answered in words alone. With no question (an older draft that couldn't be read),
+ * it asks for the goal again, the learner's words in the field to finish rather than retype.
+ */
 @Composable
-internal fun ColumnScope.UnclearGoal(
-    goal: String,
-    reason: UnclearReason?,
+internal fun ColumnScope.ClarificationStep(
+    question: String,
+    choices: List<String>,
+    initial: String,
+    pending: Boolean,
+    error: GoalError?,
+    onCreateAccount: () -> Unit,
+    onOpenPlan: () -> Unit,
+    onSubscribe: () -> Unit,
     onAnswer: (String) -> Unit,
 ) {
-    val (title, description) =
-        when (reason) {
-            UnclearReason.EXAM -> R.string.onboarding_unclear_exam_title to R.string.onboarding_unclear_exam_description
-            UnclearReason.TASK -> R.string.onboarding_unclear_task_title to R.string.onboarding_unclear_task_description
-            else -> R.string.onboarding_learn_title to R.string.onboarding_unclear_description
-        }
-    // Their own words stay in the field, to finish rather than retype.
-    val answer = rememberTextFieldState(goal)
-    val trimmed = answer.text.toString().trim()
-    val canAnswer = trimmed.isNotEmpty() && trimmed != goal.trim()
-    val send = { onAnswer(trimmed) }
+    val title = question.ifEmpty { stringResource(R.string.onboarding_learn_title) }
+    // `""` is "Something else": the words in the field answer.
+    var picked by rememberSaveable { mutableStateOf(if (initial in choices) initial else initial.takeIf { it.isNotEmpty() }?.let { "" }) }
+    val words = rememberTextFieldState(if (initial in choices) "" else initial)
+    val answer = if (choices.isEmpty() || picked == "") words.text.toString().trim() else picked.orEmpty()
+    val canContinue = answer.isNotEmpty() && (question.isNotEmpty() || answer != initial.trim())
+    val label = if (choices.isEmpty()) title else stringResource(R.string.onboarding_reason_your_words)
+
+    @Composable
+    fun OwnWords(onDone: () -> Unit) =
+        AnswerField(
+            label = label,
+            placeholder = null,
+            state = words,
+            enabled = !pending,
+            hideLabel = choices.isEmpty(),
+            maxLength = if (question.isEmpty()) MAX_GOAL_LENGTH else MAX_CLARIFICATION_ANSWER_LENGTH,
+            onDone = { if (canContinue && !pending) onDone() },
+        )
 
     StepForm(
-        title = stringResource(title),
-        description = stringResource(description),
-        pending = false,
-        canContinue = canAnswer,
-        onContinue = send,
-    ) {
-        AnswerField(
-            label = stringResource(title),
-            placeholder = stringResource(R.string.onboarding_your_answer),
-            state = answer,
-            hideLabel = true,
-            maxLength = MAX_GOAL_LENGTH,
-            multiline = true,
-            onDone = { if (canAnswer) send() },
-        )
+        title = title,
+        pending = pending,
+        canContinue = canContinue,
+        onContinue = { onAnswer(answer) },
+        notice = error?.let { { GoalErrorAlert(it, onCreateAccount, onOpenPlan, onSubscribe) } },
+    ) { continueStep ->
+        if (choices.isEmpty()) {
+            OwnWords(continueStep)
+        } else {
+            ChoiceList(
+                choices = choices.map { Choice(it, it) } + Choice("", stringResource(R.string.onboarding_something_else)),
+                value = picked,
+                label = title,
+                readOnly = pending,
+                onChange = { picked = it },
+            )
+            if (picked == "") OwnWords(continueStep)
+        }
     }
 }
+
+/** Core's `MAX_CLARIFICATION_ANSWER_LENGTH`. */
+private const val MAX_CLARIFICATION_ANSWER_LENGTH = 500
 
 @Composable
 internal fun ColumnScope.InstrumentGoal(
@@ -324,7 +343,7 @@ internal fun ColumnScope.InstrumentGoal(
 
     GoalFooter(error, onCreateAccount, onOpenPlan, onSubscribe) {
         TaskActions { main ->
-            OutlinedButton(
+            QuietAction(
                 busy = isJoining,
                 onClick = onJoinWaitlist,
                 enabled = waitlist != WaitlistOutcome.Joined,
@@ -354,7 +373,7 @@ private fun GuestGoalBar(
     onBackToToday: () -> Unit,
 ) {
     TaskActions { main ->
-        OutlinedButton(onClick = onBackToToday) { Text(stringResource(R.string.onboarding_back_to_today)) }
+        QuietAction(onClick = onBackToToday) { Text(stringResource(R.string.onboarding_back_to_today)) }
         Button(onClick = onCreateAccount, modifier = main) { Text(stringResource(R.string.onboarding_create_account)) }
     }
 }

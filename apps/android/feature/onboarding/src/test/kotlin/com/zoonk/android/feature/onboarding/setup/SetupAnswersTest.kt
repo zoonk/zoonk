@@ -10,9 +10,7 @@ import com.zoonk.api.models.PathOnboardingStep.LEVEL
 import com.zoonk.api.models.PathOnboardingStep.LISTEN
 import com.zoonk.api.models.PathOnboardingStep.PLACEMENT
 import com.zoonk.api.models.PathOnboardingStep.PLAN
-import com.zoonk.api.models.PathOnboardingStep.PURPOSE
 import com.zoonk.api.models.PathOnboardingStep.REASON
-import com.zoonk.api.models.PathOnboardingStep.ROLE
 import com.zoonk.api.models.PathOnboardingStep.STUDIES
 import com.zoonk.api.models.PathOnboardingStep.TARGET
 import com.zoonk.api.models.PathOnboardingStep.TARGET_DATE
@@ -78,11 +76,11 @@ class SetupAnswersTest {
     }
 
     @Test
-    fun asksTheRoleAWorkPurposeAddsAtTheFirstMoveAfterItsReplyListsIt() {
-        val onLevel = start(PURPOSE, LEVEL, TARGET_DATE, TOOLS).answer(input("""{"question":"purpose","purpose":"work"}"""))
-        val saved = onLevel.saveNext(LEVEL, ROLE, TARGET_DATE, TOOLS)
+    fun asksTheQuestionAnAnswerAddsAtTheFirstMoveAfterItsReplyListsIt() {
+        val onLevel = start(REASON, LEVEL, TARGET_DATE, TOOLS).answer(input("""{"question":"reason","reason":"certificate"}"""))
+        val saved = onLevel.saveNext(LEVEL, TARGET, TARGET_DATE, TOOLS)
 
-        assertEquals(ROLE, saved.answer(LEVEL_BASIC).current)
+        assertEquals(TARGET, saved.answer(LEVEL_BASIC).current)
     }
 
     @Test
@@ -206,19 +204,19 @@ class SetupAnswersTest {
     }
 
     @Test
-    fun sendsAPurposeTheLearnerWentBackToPastARefusedToolAnswer() {
-        val work = input("""{"question":"purpose","purpose":"work"}""")
-        val onSchedule = start(PURPOSE, TOOLS).answer(work, waits = true).saveNext(TOOLS)
+    fun sendsAReasonTheLearnerWentBackToPastARefusedToolAnswer() {
+        val work = input("""{"question":"reason","reason":"work"}""")
+        val onSchedule = start(REASON, TOOLS).answer(work, waits = true).saveNext(TOOLS)
         val out = onSchedule.answer(input("""{"question":"tools","answer":null}"""))
         val sent = out.queue.toSend!!
         val refused = out.sending(sent.id).refused(sent.id)
 
-        val overview = input("""{"question":"purpose","purpose":"overview"}""")
-        val purposeAgain = refused.goingBack()!!.answer(overview, waits = true)
+        val travel = input("""{"question":"reason","reason":"travel"}""")
+        val reasonAgain = refused.goingBack()!!.answer(travel, waits = true)
 
-        assertEquals(PURPOSE, purposeAgain.current)
-        assertEquals(overview, purposeAgain.queue.toSend?.input)
-        assertEquals(TOOLS, purposeAgain.saveNext(TOOLS).current)
+        assertEquals(REASON, reasonAgain.current)
+        assertEquals(travel, reasonAgain.queue.toSend?.input)
+        assertEquals(TOOLS, reasonAgain.saveNext(TOOLS).current)
     }
 
     @Test
@@ -251,21 +249,21 @@ class SetupAnswersTest {
 
     @Test
     fun asksARefusedQuestionAgainAfterBackAndSendsNothingAfterItUntilItIsAnswered() {
-        val overview = input("""{"question":"purpose","purpose":"overview"}""")
-        val onBuddy = start(PURPOSE, LEVEL, BUDDY, TOOLS).answer(overview).answer(LEVEL_BASIC)
-        val savedPurpose = onBuddy.saveNext(LEVEL, BUDDY, TOOLS)
-        val sent = savedPurpose.queue.toSend!!
+        val travel = input("""{"question":"reason","reason":"travel"}""")
+        val onBuddy = start(REASON, LEVEL, BUDDY, TOOLS).answer(travel).answer(LEVEL_BASIC)
+        val savedReason = onBuddy.saveNext(LEVEL, BUDDY, TOOLS)
+        val sent = savedReason.queue.toSend!!
 
-        val refused = savedPurpose.sending(sent.id).refused(sent.id)
+        val refused = savedReason.sending(sent.id).refused(sent.id)
 
         assertEquals(LEVEL, refused.current)
 
-        val purposeAgain = refused.goingBack()!!.answer(overview)
+        val reasonAgain = refused.goingBack()!!.answer(travel)
 
-        assertEquals(LEVEL, purposeAgain.current)
-        assertNull(purposeAgain.queue.toSend)
+        assertEquals(LEVEL, reasonAgain.current)
+        assertNull(reasonAgain.queue.toSend)
 
-        val levelAgain = purposeAgain.answer(LEVEL_BASIC)
+        val levelAgain = reasonAgain.answer(LEVEL_BASIC)
 
         assertEquals(BUDDY, levelAgain.current)
         assertEquals(LEVEL, levelAgain.queue.toSend?.step)

@@ -2,6 +2,7 @@ import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { checkMemberCoverage } from "@zoonk/ai/tasks/curriculum/member-coverage";
 import { classifyGoalSpecificity } from "@zoonk/ai/tasks/identity/goal-specificity";
+import { composeGoalWords } from "../../goals/goal-clarifications";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { applyGraphCoverage } from "./add-coverage-skills";
 import { addMemberSkills } from "./add-member-skills";
@@ -13,12 +14,6 @@ import { type GoalSkillGraph } from "./save-goal-skills";
 import { toLanguageGoal, toScopedGraphPrompt } from "./shared-graph-prompt";
 
 export type RunScope = { analytics?: ContentAnalytics; workflowRunId: string };
-
-function toAnswered(followUps: GoalCurriculumInputs["followUps"]) {
-  return followUps.flatMap(({ answer, question }) =>
-    answer?.trim() ? [{ answer: answer.trim(), question }] : [],
-  );
-}
 
 export async function classifyGoalScope({
   analytics,
@@ -53,13 +48,13 @@ export async function classifyGoalScope({
     };
   }
 
-  // A class test or a goal narrowed by follow-up answers is shared when the classifier finds a
-  // general subject: the shared graph reads that subject, never the learner's words.
+  // A goal is shared when the classifier finds a general subject in the learner's words and
+  // answers: the shared graph reads that subject, never their words.
   const { data } = await classifyGoalSpecificity({
     analytics: toContentAnalytics({ analytics, scope: shared, workflowRunId }),
-    followUps: toAnswered(inputs.followUps),
-    goal: goal.prompt,
+    goal: composeGoalWords({ clarifications: inputs.clarifications, prompt: goal.prompt }),
     language: goal.language,
+    purpose: inputs.graphPrompt.purpose,
   });
 
   // A model's general form of the learner's words can still carry their target ("750 points for

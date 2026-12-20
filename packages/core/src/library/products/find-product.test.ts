@@ -17,7 +17,15 @@ function uniqueName(prefix: string): string {
   return `${prefix} ${randomUUID().slice(0, 8)} Pro`;
 }
 
-async function storedProduct({ aliases = [], name }: { aliases?: string[]; name: string }) {
+async function storedProduct({
+  aliases = [],
+  name,
+  website,
+}: {
+  aliases?: string[];
+  name: string;
+  website?: string;
+}) {
   const brand = await brandFixture({ name: uniqueName("Brand") });
 
   const product = await productFixture({
@@ -25,6 +33,7 @@ async function storedProduct({ aliases = [], name }: { aliases?: string[]; name:
     name,
     normalizedName: toNameKey(name),
     organizationId: brand.id,
+    ...(website && { website }),
   });
 
   return { brand, product };
@@ -60,6 +69,31 @@ describe(findProduct, () => {
     });
 
     expect(found?.product.id).toBe(product.id);
+  });
+
+  it("finds a product by its own site's domain when the hints name only that site", async () => {
+    const name = uniqueName("Framework");
+    const site = `framework-${randomUUID()}.test`;
+    const { product } = await storedProduct({ name, website: `https://${site}/` });
+
+    const found = await findProduct({ hints: hints({ name, officialDomains: [`docs.${site}`] }) });
+
+    expect(found?.product.id).toBe(product.id);
+  });
+
+  it("never takes a shared host's domain for a product on a repository or a tenant site there", async () => {
+    const host = `code-${randomUUID()}.test`;
+    const repository = uniqueName("Tool");
+    const tenant = uniqueName("Blog");
+    await storedProduct({ name: repository, website: `https://${host}/someone/tool` });
+    await storedProduct({ name: tenant, website: `https://someone.${host}/` });
+
+    for (const name of [repository, tenant]) {
+      // oxlint-disable-next-line no-await-in-loop -- One lookup at a time keeps the failing one clear.
+      const found = await findProduct({ hints: hints({ name, officialDomains: [host] }) });
+
+      expect(found).toBeNull();
+    }
   });
 
   it("never links a namesake whose brand's domain the hints don't name", async () => {

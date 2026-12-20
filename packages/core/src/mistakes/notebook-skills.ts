@@ -1,0 +1,67 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { isListedGoal } from "../goals/_utils/current-goal";
+import {
+  type GoalPlan,
+  getMistakeSkillIds,
+  loadGoalPlan,
+} from "../learner/_utils/goal-skill-graph";
+import { parsePlanGraph } from "../plans/path/plan-state";
+import { visibleMistakeWhere } from "./_utils/visible-mistake";
+
+function listPlannedSkillIds(plan: GoalPlan): string[] {
+  return plan.skills.flatMap((skill) => skill.memberSkillIds);
+}
+
+/**
+ * A goal's notebook holds the mistakes on its skills, and the ones on no goal the learner can
+ * open: a miss in a lesson outside every plan, or in a goal since archived or answered, is saved
+ * too and has no other notebook to show in. GETs read it through `readNotebookSkillIds`.
+ */
+export async function loadNotebookSkillIds({
+  goalId,
+  readPlan = (id) => loadGoalPlan(id),
+  userId,
+}: {
+  goalId: string;
+  readPlan?: (goalId: string) => Promise<GoalPlan>;
+  userId: string;
+}): Promise<string[]> {
+  const plan = await readPlan(goalId);
+  const own = getMistakeSkillIds(plan.skills);
+
+  const outside = await prisma.mistake.groupBy({
+    by: ["skillId"],
+    where: { ...visibleMistakeWhere, skillId: { notIn: listPlannedSkillIds(plan) }, userId },
+  });
+
+  if (outside.length === 0) {
+    return own;
+  }
+
+  const goals = await prisma.goal.findMany({
+    select: { id: true, kind: true, status: true },
+    where: { id: { not: goalId }, userId },
+  });
+
+  const others = goals.filter((goal) => isListedGoal(goal)).map((goal) => goal.id);
+
+  // A subject taken out of a plan leaves its path, and its mistakes stay hidden until it's back.
+  const [plans, graphs] = await Promise.all([
+    Promise.all(others.map((id) => readPlan(id))),
+    prisma.plan.findMany({
+      select: { graph: true },
+      where: { goalId: { in: [goalId, ...others] } },
+    }),
+  ]);
+
+  const elsewhere = new Set([
+    ...plans.flatMap((other) => listPlannedSkillIds(other)),
+    ...graphs.flatMap(({ graph }) => parsePlanGraph(graph).skills.map((skill) => skill.skillId)),
+  ]);
+
+  return [
+    ...own,
+    ...outside.flatMap(({ skillId }) => (skillId && !elsewhere.has(skillId) ? [skillId] : [])),
+  ];
+}

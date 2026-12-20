@@ -6,10 +6,10 @@ import { getTaughtRegion, getVarietyName } from "@zoonk/utils/language-regions";
 import { loadExamNoticeFacts } from "../../exams/_utils/exam-notice-facts";
 import { findActiveGoalId } from "../../goals/_utils/goal-view";
 import { readLanguageAim } from "../../language/aims/language-aims";
-import { loadGoalMistakeSkillIds } from "../../learner/_utils/goal-skill-graph";
 import { getLibraryCourse } from "../../library/courses/get-library-course";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
+import { loadNotebookSkillIds } from "../../mistakes/notebook-skills";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
@@ -108,7 +108,7 @@ function shorten(text: string | null | undefined): string | null {
 
 /** Fixed ones too: a learner who fixed a mistake still asks about it. */
 async function loadRecentMistakes(goal: Goal): Promise<NonNullable<PlanScopeContext["mistakes"]>> {
-  const skillIds = await loadGoalMistakeSkillIds(goal.id);
+  const skillIds = await loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });
 
   if (skillIds.length === 0) {
     return [];

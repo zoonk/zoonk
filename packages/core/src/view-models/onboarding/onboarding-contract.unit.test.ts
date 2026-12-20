@@ -35,11 +35,6 @@ describe("an onboarding answer", () => {
       targetDate: null,
     });
 
-    expect(onboardingAnswerInputSchema.parse({ question: "role" })).toStrictEqual({
-      question: "role",
-      role: null,
-    });
-
     expect(onboardingAnswerInputSchema.parse({ question: "level" })).toStrictEqual({
       level: null,
       question: "level",

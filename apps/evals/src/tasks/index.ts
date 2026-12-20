@@ -5,6 +5,7 @@ import { alphabetLessonTask } from "./alphabet-lesson/task";
 import { answerFromMaterialTask } from "./answer-from-material/task";
 import { assessPronunciationTask } from "./assess-pronunciation/task";
 import { backgroundPlacementTask } from "./background-placement/task";
+import { brandPageKindTask } from "./brand-page-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkCitedFactsTask } from "./check-cited-facts/task";
@@ -137,6 +138,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       understandGoalTask,
       courseIntentTask,
+      brandPageKindTask,
       changingFactsTask,
       goalSpecificityTask,
       goalOpeningTask,

@@ -78,7 +78,7 @@ struct StoppedRebuildAction: View {
   var body: some View {
     Group {
       if rebuild == .signUpRequired {
-        LimitWayOn(limit: .signUpRequired, createAccount: createAccount)
+        LimitWayOn(limit: .signUpRequired, createAccount: createAccount, carriesIcon: true)
       } else {
         BusyButton(isBusy: isRetrying, icon: .retry, action: retry) {
           Text("Try again", tableName: "Plan", comment: "Starts preparing the new plan again")

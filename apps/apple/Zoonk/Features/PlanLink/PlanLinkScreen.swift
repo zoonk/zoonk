@@ -196,7 +196,7 @@ struct PlanLinkScreen: View {
     ) {
       OpeningClock(availableAt: error?.limit?.availableAt) { now in
         if let limit = error?.limit, GoalLimitGate(limit, at: now) != nil {
-          GoalLimitActions(limit: limit)
+          LimitActions(limit: limit)
         } else if error?.needsAccount == true {
           CreateAccountButton()
         } else {
@@ -274,6 +274,30 @@ struct PlanLinkScreen: View {
               comment: "Starting from a shared plan failed"), isFailure: true)
       }
     }
+  }
+}
+
+/// Main's `CourseStartFailureNote` under a shared plan: the Plan, where a goal can be paused,
+/// beside Subscribe.
+private struct LimitActions: View {
+  let limit: GoalLimitReason
+
+  @Environment(AppRouter.self) private var router
+
+  var body: some View {
+    if limit == .activeGoals {
+      Button {
+        router.showRoot(of: .plan)
+      } label: {
+        Text(
+          "See plan", tableName: "Onboarding",
+          comment: "Opens the Plan, whose menu pauses a goal and keeps its progress")
+      }
+      .buttonStyle(.outline)
+    }
+
+    SubscribeButton()
+      .buttonStyle(.mainAction)
   }
 }
 

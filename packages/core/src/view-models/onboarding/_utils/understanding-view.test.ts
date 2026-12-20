@@ -22,7 +22,7 @@ async function cardOf({
   found?: (lookup: FoundExam["lookup"]) => FoundExam | null;
   goal: UnderstoodGoal;
 }) {
-  const understanding: GoalUnderstanding = { followUps: [], goals: [goal], route: "goals" };
+  const understanding: GoalUnderstanding = { goals: [goal], route: "goals" };
   const context = { goal: "a high score on the test", language: "en", onboardingId: randomUUID() };
 
   const exams = listExamLookups({

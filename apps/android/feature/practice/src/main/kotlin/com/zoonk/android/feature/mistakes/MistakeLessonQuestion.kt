@@ -373,6 +373,7 @@ internal fun practiceVerdict(
         when {
             feedback == null -> null
             feedback.fixedCount > 0 -> VerdictSave.Fixed
+            feedback.requiresLaterDay -> VerdictSave.Later
             feedback.savedToNotebook -> VerdictSave.Saved
             else -> null
         }

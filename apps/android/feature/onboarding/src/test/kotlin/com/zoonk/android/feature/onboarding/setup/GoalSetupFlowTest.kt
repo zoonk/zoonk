@@ -231,65 +231,6 @@ class GoalSetupFlowTest {
     }
 
     @Test
-    fun skippingOneFollowUpKeepsTheOtherUnderItsOwnQuestionOnBack() {
-        val save = CompletableDeferred<Unit>()
-        api.answerGate = save
-        val questions = listOf("Which instrument do you play?", "What music do you want to play?")
-        api.setup = { setupView(listOf("followUps", "level", "plan")).copy(followUps = questions) }
-        api.reply = { _, _ -> setupView(listOf("level", "plan")).copy(followUps = questions) }
-        // The dashes show only while the learner tailors the plan.
-        show(tailor = true)
-
-        val back = rule.onNodeWithContentDescription(appString(R.string.navigation_back))
-        val next = rule.onNodeWithText(appString(R.string.onboarding_continue))
-        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 1, 4)).assertIsDisplayed()
-        rule.onNodeWithContentDescription(questions.first()).performTextInput("Flute")
-        next.performClick()
-        next.assertIsNotEnabled()
-        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
-        rule.onNodeWithContentDescription(questions.last()).performTextInput("Jazz")
-        back.performClick()
-        rule.onNode(hasSetTextAction() and hasText("Flute")).assertIsDisplayed()
-        rule.runOnIdle { assertEquals(0, api.answers.size) }
-
-        rule.onNodeWithText(appString(R.string.onboarding_skip)).performClick()
-        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
-        rule.onNode(hasSetTextAction() and hasText("Jazz")).assertIsDisplayed()
-        next.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
-        rule.waitUntil(5_000) { api.answers.size == 1 }
-        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
-        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 3, 4)).assertIsDisplayed()
-        val sent = api.answers.single().second as PathOnboardingAnswerInput.PathOnboardingAnswerInputFollowUpsValue
-        assertEquals(listOf(null, "Jazz"), sent.value.answers)
-        save.complete(Unit)
-        rule.waitForIdle()
-
-        back.performClick()
-        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 2, 4)).assertIsDisplayed()
-        rule.onNode(hasSetTextAction() and hasText("Jazz")).assertIsDisplayed()
-        back.performClick()
-        next.assertIsNotEnabled()
-        rule.onNodeWithContentDescription(appString(R.string.steps_progress, 1, 4)).assertIsDisplayed()
-        rule.onNodeWithContentDescription(questions.first()).assertIsDisplayed()
-    }
-
-    @Test
-    fun backReopensASavedPurposeWithItsPick() {
-        api.setup = { setupView(listOf("purpose", "level", "plan")) }
-        api.reply = { _, _ -> setupView(listOf("level", "plan")) }
-        show()
-
-        rule.onNodeWithText(appString(R.string.onboarding_purpose_deep)).performScrollTo().performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
-        rule.runOnIdle { assertEquals(1, api.answers.size) }
-        rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
-
-        rule.onNodeWithText(appString(R.string.onboarding_purpose_deep)).assertIsSelected()
-        rule.onNodeWithText(appString(R.string.onboarding_continue)).assertIsEnabled()
-    }
-
-    @Test
     fun wordsTypedUnderSomethingElseReopenAsTypedThoughTheyNameAReason() {
         api.setup = {
             setupView(
@@ -303,7 +244,7 @@ class GoalSetupFlowTest {
         rule.onNodeWithText(appString(R.string.onboarding_level_title)).assertIsDisplayed()
         rule.onNodeWithContentDescription(appString(R.string.navigation_back)).performClick()
 
-        rule.onNodeWithText(appString(R.string.onboarding_purpose_other)).assertIsSelected()
+        rule.onNodeWithText(appString(R.string.onboarding_something_else)).assertIsSelected()
         rule.onNode(hasSetTextAction() and hasText("work")).performScrollTo().assertIsDisplayed()
     }
 
@@ -361,26 +302,26 @@ class GoalSetupFlowTest {
         second: CompletableDeferred<Unit>,
         onSecond: () -> Unit = {},
     ) {
-        api.setup = { setupView(listOf("purpose", "level", "role", "plan")) }
+        api.setup = { setupView(listOf("reason", "level", "target", "plan"), kind = "language") }
         api.answerGate = first
         api.reply = { _, answer ->
-            if (answer is PathOnboardingAnswerInput.PathOnboardingAnswerInputPurposeValue) {
+            if (answer is PathOnboardingAnswerInput.PathOnboardingAnswerInputReasonValue) {
                 api.answerGate = second
-                setupView(listOf("level", "role", "plan"))
+                setupView(listOf("level", "target", "plan"), kind = "language")
             } else {
                 onSecond()
-                setupView(listOf("role", "plan"))
+                setupView(listOf("target", "plan"), kind = "language")
             }
         }
         show()
         rule.runOnIdle { navigator.open(AppRoute.GoalSetup(GOAL_ID, personalize = true)) }
 
-        rule.onNodeWithText(appString(R.string.onboarding_purpose_overview)).performScrollTo().performClick()
+        rule.onNodeWithText(appString(R.string.onboarding_reason_travel)).performScrollTo().performClick()
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
         rule.mainClock.advanceTimeBy(500)
         rule.onNodeWithText(appString(R.string.onboarding_level_none)).performScrollTo().performClick()
         rule.onNodeWithText(appString(R.string.onboarding_continue)).performClick()
-        rule.onNodeWithText(appString(R.string.onboarding_role_work_title)).assertExists()
+        rule.onNodeWithText(appString(R.string.onboarding_admission_title)).assertExists()
         rule.runOnIdle { assertEquals(1, api.answers.size) }
     }
 

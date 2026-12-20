@@ -258,26 +258,12 @@ describe(findReusableCurriculum, () => {
     });
   });
 
-  it("never reuses or keeps a graph shaped by a learner's answers or scope", async () => {
+  it("never reuses a graph for a learner's private scope", async () => {
     const blueprint = await examBlueprintFixture({ language: "pt" });
-
-    await builtGoal({
-      blueprintId: blueprint.id,
-      details: { followUps: [{ answer: "Nurse", question: "What do you do?" }] },
-    });
-
-    const inputs = await newGoal({ blueprintId: blueprint.id });
-
-    await expect(findReusableCurriculum({ inputs, scope: SHARED })).resolves.toBeNull();
 
     await builtGoal({ blueprintId: blueprint.id });
 
-    const followedUp = await newGoal({
-      blueprintId: blueprint.id,
-      details: { followUps: [{ answer: "Nurse", question: "What do you do?" }] },
-    });
-
-    await expect(findReusableCurriculum({ inputs: followedUp, scope: SHARED })).resolves.toBeNull();
+    const inputs = await newGoal({ blueprintId: blueprint.id });
 
     await expect(
       findReusableCurriculum({ inputs, scope: { ...SHARED, ownerId: inputs.goal.userId } }),
@@ -542,8 +528,8 @@ describe("reusing an exam's graph for a learner who started its course", () => {
     expect(beyond).toStrictEqual(findBeyondNoticeSkillIds({ graph: estimated }));
   });
 
-  it("writes its own graph for a private, unrelated or followed-up course start", async () => {
-    const { blueprint, examCourse } = await storedExamGraph();
+  it("writes its own graph for a private or unrelated course start", async () => {
+    const { blueprint } = await storedExamGraph();
     const owner = await userFixture();
 
     const [privateCourse, otherCourse] = await Promise.all([
@@ -551,19 +537,13 @@ describe("reusing an exam's graph for a learner who started its course", () => {
       courseFixture({ isPublished: true, language: "pt" }),
     ]);
 
-    const [inPrivate, inOther, followedUp] = await Promise.all([
+    const [inPrivate, inOther] = await Promise.all([
       courseStart({ blueprintId: blueprint.id, course: privateCourse }),
       courseStart({ blueprintId: blueprint.id, course: otherCourse }),
-      courseStart({
-        blueprintId: blueprint.id,
-        course: examCourse,
-        details: { followUps: [{ answer: "Nurse", question: "What do you do?" }] },
-      }),
     ]);
 
     await expect(findReusableCurriculum(inPrivate)).resolves.toBeNull();
     await expect(findReusableCurriculum(inOther)).resolves.toBeNull();
-    await expect(findReusableCurriculum(followedUp)).resolves.toBeNull();
   });
 
   it("never keeps a course start's graph as the exam's", async () => {

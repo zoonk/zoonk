@@ -85,6 +85,7 @@
   "verdict_count_of": "6fa014a9762e4fd02e462f074e2665231d9b6d823b7af23974b74ec519bfec60",
   "verdict_explain": "76d4c4576fd9e83606c2e9f31bf953175f9279108fc39b8dbf39654688ae53b3",
   "verdict_fixed": "5694b6682d603a289a1de80b385cc8d92641b06b5260c5455d93d3c7202fa5a3",
+  "verdict_later": "b26a44662932af969f9a582eb0007cf55c6be908c9a3f30c79b0c52cb496e50b",
   "verdict_missing": "241f142d35bd5990b3ca9d9a704e40e973ba58e5ce3edb17be7a0cd580bd2394",
   "verdict_saved": "494693381043b48e24becfd86f80a8b21036186cdcfd927bef6876831aac0b44",
   "verdict_saved_said": "a3ecc600bc7fb53a57386076dbd138427a84b1aa55b161819c4c766fc88f5a16",
@@ -206,6 +207,7 @@
     <string name="verdict_saved_said">間違いノートに保存しました</string>
     <!-- [mistake-status] One word at a verdict's end: this mistake is fixed. -->
     <string name="verdict_fixed">克服済み</string>
+    <string name="verdict_later">明日</string>
     <!-- A row under a checked answer that opens the full explanation of that answer.
 Title of the panel that explains a checked answer in full. -->
     <string name="verdict_explain">解説</string>

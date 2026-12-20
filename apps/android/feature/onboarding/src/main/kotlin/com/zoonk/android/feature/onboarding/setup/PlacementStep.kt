@@ -69,7 +69,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.LoadFailedMessage
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.rememberGenerationProgress
@@ -168,8 +168,10 @@ internal fun ColumnScope.PlacementWaiting(
                     }
                 }
             } else {
-                OutlinedButton(busy = pending, onClick = onSkip, modifier = Modifier.fillMaxWidth()) {
-                    Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
+                TaskActions {
+                    QuietAction(busy = pending, onClick = onSkip) {
+                        Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
+                    }
                 }
             }
         }

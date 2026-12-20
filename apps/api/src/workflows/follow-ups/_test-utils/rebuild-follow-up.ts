@@ -62,12 +62,12 @@ export async function savedGoal() {
   };
 
   const goal = await goalFixture({
-    curriculumQuestions: ["purpose", "level"],
+    curriculumQuestions: ["level"],
     details: {
-      answered: ["purpose", "level", "placement", "schedule", "buddy", "targetDate"],
-      level: "basic",
+      answered: ["level", "placement", "buddy"],
+      level: "none",
       onboardingId: crypto.randomUUID(),
-      purpose: "overview",
+      purpose: "deep",
     },
     openingLessonId: lesson.id,
     openingSkill: opening,
@@ -113,8 +113,8 @@ export async function savedGoal() {
   return { course, goal, lesson, planGraph, skill, user };
 }
 
-export async function editPurpose(goalId: string) {
-  await answerPathOnboardingQuestion({ goalId, input: { purpose: "deep", question: "purpose" } });
+export async function editLevel(goalId: string) {
+  await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
 
   const row = await prisma.followUp.findFirstOrThrow({
     where: { key: goalId, kind: "rebuildGoalCurriculum" },

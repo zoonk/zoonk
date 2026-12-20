@@ -95,7 +95,7 @@ function reviseGoal({
   edit,
   goal,
 }: {
-  edit: Exclude<GoalEdit, { field: "languageFocus" }>;
+  edit: Exclude<GoalEdit, { field: "languageFocus" | "purpose" }>;
   goal: UnderstoodGoalView;
 }): UnderstoodGoalView | null {
   switch (edit.field) {
@@ -154,6 +154,10 @@ function reviseAnyGoal({
   edit: GoalEdit;
   goal: UnderstoodGoalView;
 }): UnderstoodGoalView | null {
+  if (edit.field === "purpose") {
+    return goal.draft.kind === "learn" ? setTextDetail({ edit, goal }) : null;
+  }
+
   if (edit.field !== "languageFocus") {
     return reviseGoal({ edit, goal });
   }

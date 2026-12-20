@@ -243,7 +243,7 @@ private struct TodayPreparing: View {
       if let view = setup.value, !view.required.isEmpty {
         setupLeft(title: Text(verbatim: displayName), action: Text(TestCopy.continueSetup))
       } else if revealLeft, let view = setup.value {
-        PlanStep(view: view)
+        PlanStep(view: view, offersTailor: view.canTailor)
       } else if let test = setup.value?.returningTest {
         setupLeft(
           title: Text(test.resultReady ? TestCopy.resultReady : TestCopy.resume),

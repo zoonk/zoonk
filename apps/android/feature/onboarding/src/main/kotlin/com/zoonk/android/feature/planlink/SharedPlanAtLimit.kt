@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.app.shell.HeldGoals
+import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
@@ -30,5 +31,20 @@ internal fun AtLimitBar(
     TaskActions { main ->
         OutlinedButton(onClick = onSubscribe) { Text(stringResource(R.string.subscription_subscribe)) }
         Button(onClick = onMakeRoom, modifier = main) { Text(stringResource(R.string.planlink_make_room)) }
+    }
+}
+
+/** Main's `CourseStartFailureNote` under a shared plan: the Plan, where a goal can be paused, beside Subscribe. */
+@Composable
+internal fun LimitBar(
+    limit: GoalLimitReason,
+    onSubscribe: () -> Unit,
+    onOpenPlan: () -> Unit,
+) {
+    TaskActions { main ->
+        if (limit == GoalLimitReason.ActiveGoals) {
+            OutlinedButton(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
+        }
+        Button(onClick = onSubscribe, modifier = main) { Text(stringResource(R.string.subscription_subscribe)) }
     }
 }

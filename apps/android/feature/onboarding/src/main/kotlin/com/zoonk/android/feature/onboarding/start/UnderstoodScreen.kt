@@ -61,15 +61,16 @@ import com.zoonk.android.feature.onboarding.setup.targetDateBounds
 import com.zoonk.android.feature.plan.ReadingScriptList
 import com.zoonk.android.feature.plan.Variety
 import com.zoonk.android.feature.plan.VarietySheet
+import com.zoonk.android.feature.subscription.CreateAccountButton
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.SubscribeGate
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.IconNote
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.iconButtonEdge
@@ -85,6 +86,7 @@ import com.zoonk.api.models.PathOnboardingDraftEditContentCountry
 import com.zoonk.api.models.PathOnboardingDraftEditDetails
 import com.zoonk.api.models.PathOnboardingDraftEditLanguageFocus
 import com.zoonk.api.models.PathOnboardingDraftEditName
+import com.zoonk.api.models.PathOnboardingDraftEditPurpose
 import com.zoonk.api.models.PathOnboardingDraftEditReadingScript
 import com.zoonk.api.models.PathOnboardingDraftEditTargetDate
 import com.zoonk.api.models.PathOnboardingDraftEditTargetRegion
@@ -213,7 +215,7 @@ internal fun ColumnScope.UnderstoodScreen(
 
     if (locked.isNotEmpty()) {
         val remedy = (if (hasAccount) onSubscribe else onCreateAccount).takeIf { plusLimit == null && shownError?.needsAccount != true }
-        LockedGoals(locked, rows, timeZone, waiting = startable.isNotEmpty(), hasAccount, remedy, callsRequirePlus)
+        LockedGoals(locked, rows, timeZone, waiting = startable.isNotEmpty(), hasAccount, remedy)
     }
 
     val submitEdit = saveEdit
@@ -222,7 +224,7 @@ internal fun ColumnScope.UnderstoodScreen(
     } else if (submitEdit != null) {
         OnboardingActions {
             TaskActions { main ->
-                OutlinedButton(onClick = { edits.onEdit(null) }, enabled = edits.saving == null) {
+                QuietAction(onClick = { edits.onEdit(null) }, enabled = edits.saving == null) {
                     Text(stringResource(R.string.onboarding_cancel))
                 }
                 Button(busy = edits.saving != null, onClick = submitEdit, modifier = main) {
@@ -234,7 +236,7 @@ internal fun ColumnScope.UnderstoodScreen(
         GoalFooter(shownError, onCreateAccount, onOpenPlan, onSubscribe) {
             TaskActions { main ->
                 if (!(onDone != null && rewriting)) {
-                    OutlinedButton(onClick = { rewriting = true }, enabled = !isCreating && !rewriting) {
+                    QuietAction(onClick = { rewriting = true }, enabled = !isCreating && !rewriting) {
                         Text(stringResource(R.string.onboarding_fix_something))
                     }
                 }
@@ -251,9 +253,10 @@ internal fun ColumnScope.UnderstoodScreen(
 }
 
 /**
- * Read as the card read them, with no fixes: they start later from the goal switcher, as they are. They wait in the
- * learner's goals only when a goal on the card starts ([waiting]); otherwise the plan's limit below explains them. A
- * guest's next step is a free account, which follows more goals at once; an account's is Plus.
+ * A goal the card can't start yet shows only its name, with what unlocks it right under it: the card can't change its
+ * details, which its own setup and Plan show once it starts from the goal switcher. They wait in the learner's goals
+ * only when a goal on the card starts ([waiting]); otherwise the plan's limit below explains them. A guest's next step
+ * is a free account, which follows more goals at once; an account's is Plus.
  */
 @Composable
 private fun LockedGoals(
@@ -263,48 +266,44 @@ private fun LockedGoals(
     waiting: Boolean,
     hasAccount: Boolean,
     onRemedy: (() -> Unit)?,
-    callsRequirePlus: Boolean,
 ) {
-    goals.forEach { goal ->
-        Column {
-            rows.rows(goal, callsRequirePlus = callsRequirePlus).forEachIndexed { place, row ->
-                if (place > 0) HorizontalDivider()
-                FactRow(
-                    row = row.copy(editable = null, suggestedDate = null, choiceDates = emptyList()),
-                    timeZone = timeZone,
-                    editValue = "",
-                    editing = false,
-                    saving = false,
-                    failed = false,
-                    onEdit = {},
-                    onSave = {},
-                )
-            }
+    Column {
+        goals.forEachIndexed { place, goal ->
+            if (place > 0) HorizontalDivider()
+            FactRow(
+                row = rows.nameRow(goal),
+                timeZone = timeZone,
+                editValue = "",
+                editing = false,
+                saving = false,
+                failed = false,
+                onEdit = {},
+                onSave = {},
+            )
+        }
+        if (waiting) {
+            Column(Modifier.padding(bottom = 12.dp)) { LockedGoalsNote(goals.size, hasAccount, onRemedy) }
         }
     }
-    if (!waiting) return
+}
+
+@Composable
+private fun LockedGoalsNote(
+    count: Int,
+    hasAccount: Boolean,
+    onRemedy: (() -> Unit)?,
+) {
     if (hasAccount) {
         val title = stringResource(R.string.onboarding_understood_locked_title)
         val line =
             stringResource(
-                if (goals.size ==
-                    1
-                ) {
-                    R.string.onboarding_understood_locked_line_one
-                } else {
-                    R.string.onboarding_understood_locked_line_more
-                },
+                if (count == 1) R.string.onboarding_understood_locked_line_one else R.string.onboarding_understood_locked_line_more,
             )
         if (onRemedy != null) SubscribeGate(title, onSubscribe = onRemedy, line = line) else GateWords(title, line)
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             GateWords(stringResource(R.string.onboarding_understood_free_account_title), line = null)
-            onRemedy?.let { createAccount ->
-                OutlinedButton(
-                    onClick = createAccount,
-                    size = ButtonSize.Small,
-                ) { Text(stringResource(R.string.onboarding_create_account)) }
-            }
+            onRemedy?.let { CreateAccountButton(it) }
         }
     }
 }
@@ -458,7 +457,8 @@ private fun FactRow(
                     // A row whose edit is a list of choices opens them, as main's own pickers do.
                     painterResource(
                         if (languageAim != null ||
-                            editor == EditorKind.Focus
+                            editor == EditorKind.Focus ||
+                            editor == EditorKind.Purpose
                         ) {
                             R.drawable.ic_expand_more
                         } else {
@@ -489,6 +489,9 @@ private fun FactRow(
             pending = saving,
             failed = failed,
         )
+    }
+    if (editing && editor == EditorKind.Purpose) {
+        PurposeSheet(value = editValue, onDismiss = { onEdit(false) }, onPick = save, pending = saving, failed = failed)
     }
     if (editing && languageAim != null) {
         com.zoonk.android.feature.plan.LanguageAimSheet(
@@ -593,7 +596,7 @@ private fun editValue(
     row: UnderstoodRow,
 ): String =
     when (row.editable) {
-        null, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry -> {
+        null, EditableField.TargetRegion, EditableField.ReadingScript, EditableField.ContentCountry, EditableField.Purpose -> {
             row.editDefault ?: row.value
         }
 
@@ -634,6 +637,16 @@ private fun draftEdit(
                     PathOnboardingDraftEditReadingScript.Field.READING_SCRIPT,
                     goal.toLong(),
                     ReadingScript.entries.first { it.value == value },
+                ),
+            )
+        }
+
+        EditableField.Purpose -> {
+            PathOnboardingDraftEdit.PathOnboardingDraftEditPurposeValue(
+                PathOnboardingDraftEditPurpose(
+                    PathOnboardingDraftEditPurpose.Field.PURPOSE,
+                    goal.toLong(),
+                    PathOnboardingDraftEditPurpose.Value.entries.first { it.value == value },
                 ),
             )
         }

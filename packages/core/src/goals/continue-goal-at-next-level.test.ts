@@ -1,6 +1,7 @@
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { runDeferredWork } from "../_test-utils/deferred-work";
@@ -9,6 +10,7 @@ import { trackServerEvent } from "../analytics/server";
 import { loadGoalCurriculumInputs } from "../library/curriculum/goal-curriculum-inputs";
 import { courseGoalFixture } from "../view-models/_test-utils/course-goal";
 import { continueGoalAtNextLevel } from "./continue-goal-at-next-level";
+import { findGoalClarifications } from "./find-goal-clarifications";
 import { startGoalAudienceBuild } from "./goal-audience-build";
 import { startCoursePath } from "./start-course-goal";
 
@@ -151,11 +153,22 @@ describe(continueGoalAtNextLevel, () => {
     },
   );
 
-  it("continues a bounded goal as the same ask one band deeper, under its own name", async () => {
-    const { goal } = await setup({ details: { breadth: "bounded" }, statuses: [...FINISHED] });
+  it("continues a bounded goal as the same ask one band deeper, under its own name and answers", async () => {
+    const { goal, user } = await setup({
+      details: { breadth: "bounded" },
+      statuses: [...FINISHED],
+    });
+
+    const turns = [{ answer: "Event horizons", choices: [], question: "Which part?" }];
+    const card = await onboardingDraftFixture({ clarifications: turns, userId: user.id });
 
     await prisma.goal.update({
-      data: { displayName: "Black holes", title: "Understand black holes" },
+      data: {
+        displayName: "Black holes",
+        onboardingDraftId: card.id,
+        onboardingPlace: 0,
+        title: "Understand black holes",
+      },
       where: { id: goal.id },
     });
 
@@ -164,9 +177,10 @@ describe(continueGoalAtNextLevel, () => {
 
     expect(next).toMatchObject({ displayName: "Black holes", title: "Understand black holes" });
 
-    await expect(
-      prisma.goal.findUniqueOrThrow({ select: { details: true }, where: { id: next?.id } }),
-    ).resolves.toMatchObject({ details: { breadth: "bounded", courseLevel: "beginner" } });
+    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: next?.id } });
+
+    expect(saved).toMatchObject({ details: { breadth: "bounded", courseLevel: "beginner" } });
+    await expect(findGoalClarifications(saved)).resolves.toStrictEqual(turns);
   });
 
   it("continues a goal once, whatever the learner later writes in the next goal's details", async () => {

@@ -2082,65 +2082,6 @@
         }
       }
     },
-    "Add its name or what it covers, like “IELTS” or “a biology test on cells”." : {
-      "comment" : "What to add to an exam goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ergänze den Namen oder das Thema, zum Beispiel „IELTS“ oder „Biologietest über Zellen“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade el nombre o los temas que cubre, como «IELTS» o «un examen de biología sobre las células»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoute son nom ou son sujet, par exemple « IELTS » ou « un contrôle de biologie sur les cellules »."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungi il nome o gli argomenti, come “IELTS” o “una verifica di biologia sulle cellule”."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「IELTS」や「細胞についての生物のテスト」のように、試験名や出題内容を追加してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“IELTS”나 “세포에 관한 생물 시험”처럼 시험 이름이나 범위를 추가해 주세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj jego nazwę lub zakres, np. „IELTS” albo „sprawdzian z biologii o komórkach”."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acrescente o nome ou o conteúdo da prova, como “IELTS” ou “prova de biologia sobre células”."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sınavın adını veya konusunu ekle. Örneğin “IELTS” veya “hücrelerle ilgili bir biyoloji sınavı”."
-          }
-        }
-      }
-    },
     "Added to your material: %@" : {
       "comment" : "Read by screen readers once material is added. {title} is a file's name, a link or “Your text”.",
       "localizations" : {
@@ -3433,6 +3374,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav tarihlerini kontrol ediyoruz"
+          }
+        }
+      }
+    },
+    "Choose" : {
+      "comment" : "The For row's value when the goal's purpose isn't known yet; opens the choices",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seç"
           }
         }
       }
@@ -5035,65 +5035,6 @@
         }
       }
     },
-    "E.g., data analyst, nurse" : {
-      "comment" : "Example roles a career change aims for",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z. B. Datenanalyst, Pflegekraft"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P. ej., analista de datos, profesional de enfermería"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex. : analyste de données, infirmier"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es. analista di dati, infermiere"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例：データアナリスト、看護師"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예: 데이터 분석가, 간호사"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Np. analityk danych, pielęgniarka"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex.: analista de dados, enfermeiro"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örn. veri analisti, hemşire"
-          }
-        }
-      }
-    },
     "E.g., medicine, 750 points" : {
       "comment" : "Example admission targets",
       "localizations" : {
@@ -5149,183 +5090,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Örn. tıp, 750 puan"
-          }
-        }
-      }
-    },
-    "E.g., nurse, teacher" : {
-      "comment" : "Example roles at work",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z. B. Pflegekraft, Lehrkraft"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P. ej., profesional de enfermería, docente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex. : infirmier, enseignant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es. infermiere, insegnante"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例：看護師、教師"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예: 간호사, 교사"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Np. pielęgniarka, nauczyciel"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex.: enfermeiro, professor"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örn. hemşire, öğretmen"
-          }
-        }
-      }
-    },
-    "E.g., reports, A/B tests" : {
-      "comment" : "Example uses at work",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z. B. Berichte, A/B-Tests"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P. ej., informes, pruebas A/B"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex. : rapports, tests A/B"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es. relazioni, test A/B"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例：報告書、A/Bテスト"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예: 보고서, A/B 테스트"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Np. raporty, testy A/B"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex.: relatórios, testes A/B"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örn. raporlar, A/B testleri"
-          }
-        }
-      }
-    },
-    "E.g., teacher, student" : {
-      "comment" : "Example current roles",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Z. B. Lehrkraft, Student"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P. ej., docente, estudiante"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex. : enseignant, étudiant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es. insegnante, studente"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "例：教師、学生"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "예: 교사, 학생"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Np. nauczyciel, student"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ex.: professor, estudante"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örn. öğretmen, öğrenci"
           }
         }
       }
@@ -5561,6 +5325,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Başlangıç"
+          }
+        }
+      }
+    },
+    "Enter a competition" : {
+      "comment" : "Purpose choice",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An einem Wettbewerb teilnehmen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Participar en una competencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Participer à un concours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partecipare a un concorso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンテストに出場する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대회 참가하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wziąć udział w konkursie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Participar de uma competição"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yarışmaya katılmak"
           }
         }
       }
@@ -6032,6 +5855,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Düzeltme yap"
+          }
+        }
+      }
+    },
+    "For" : {
+      "comment" : "Row with what a goal is for, such as Use it at work",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目的"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목적"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dla"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amaç"
           }
         }
       }
@@ -7512,65 +7394,6 @@
         }
       }
     },
-    "I’ll use examples from your work." : {
-      "comment" : "The buddy, under the question of the learner's work",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ich verwende Beispiele aus deinem Beruf."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usaré ejemplos de tu trabajo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je prendrai des exemples liés à ton travail."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Userò esempi legati al tuo lavoro."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仕事に関する例を使います。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "일과 관련된 예시를 활용할게요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wykorzystam przykłady związane z twoją pracą."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vou usar exemplos do seu trabalho."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İşinden örnekler kullanacağım."
-          }
-        }
-      }
-    },
     "I’ll use it for examples, money and units in your lessons." : {
       "comment" : "The buddy, under the question of which country the lessons are about",
       "localizations" : {
@@ -7926,7 +7749,7 @@
       }
     },
     "In your own words" : {
-      "comment" : "Box for a language learner's own reason\nUnder the Something else reason",
+      "comment" : "Box for a language learner's own reason\nBox for the learner's own answer to a question about their goal\nUnder the Something else reason",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11704,61 +11527,61 @@
         }
       }
     },
-    "Pause another goal to start these." : {
+    "Pause another goal to start one of these." : {
       "comment" : "Under the goals a card can't start yet; pausing a goal keeps its progress",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausier ein anderes Ziel, um diese Ziele zu starten."
+            "value" : "Pausiere ein anderes Ziel, um eines davon zu starten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa otro objetivo para crear estos."
+            "value" : "Pausa otro objetivo para empezar uno de estos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mets un autre objectif en pause pour commencer ceux-ci."
+            "value" : "Mets un autre objectif en pause pour commencer l’un de ceux-ci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metti in pausa un altro obiettivo per iniziare questi."
+            "value" : "Metti in pausa un altro obiettivo per iniziare uno di questi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい目標を始めるには、ほかの目標を一時停止してください。"
+            "value" : "別の目標を一時停止すると、これらの目標のいずれかを始められます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 목표를 시작하려면 다른 목표를 일시 중지하세요."
+            "value" : "이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstrzymaj inny cel, by zacząć realizować te cele."
+            "value" : "Wstrzymaj inny cel, aby rozpocząć jeden z tych celów."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause outro objetivo para começar estes."
+            "value" : "Pause outro objetivo para começar um destes."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu hedeflere başlamak için başka bir hedefi duraklat."
+            "value" : "Bunlardan birine başlamak için başka bir hedefi duraklat."
           }
         }
       }
@@ -11769,13 +11592,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausier ein anderes Ziel, um dieses Ziel zu starten."
+            "value" : "Pausiere ein anderes Ziel, um dieses zu starten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa otro objetivo para crear este."
+            "value" : "Pausa otro objetivo para empezar este."
           }
         },
         "fr" : {
@@ -11793,19 +11616,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい目標を始めるには、ほかの目標を一時停止してください。"
+            "value" : "別の目標を一時停止すると、この目標を始められます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 목표를 시작하려면 다른 목표를 일시 중지하세요."
+            "value" : "이 목표를 시작하려면 다른 목표를 일시 중지하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstrzymaj inny cel, by zacząć realizować ten."
+            "value" : "Wstrzymaj inny cel, aby rozpocząć ten."
           }
         },
         "pt" : {
@@ -12651,6 +12474,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Materyalimle ilgili bir sınava hazırlanmak: %@"
+          }
+        }
+      }
+    },
+    "Prepare for an interview" : {
+      "comment" : "Purpose choice",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorstellungsgespräch vorbereiten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararte para una entrevista"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se préparer à un entretien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prepararmi per un colloquio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "面接に備える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "면접 준비하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotować się do rozmowy kwalifikacyjnej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se preparar para uma entrevista"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir mülakata hazırlanmak"
           }
         }
       }
@@ -14663,7 +14545,7 @@
       }
     },
     "Something else" : {
-      "comment" : "Purpose choice",
+      "comment" : "Purpose choice\nThe last choice of a question, which opens a box for the learner's own words",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -15973,6 +15855,65 @@
         }
       }
     },
+    "Tailor my plan" : {
+      "comment" : "Opens the setup questions and tests the goal still has, from its revealed plan",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meinen Plan anpassen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizar mi plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnaliser mon plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personalizza il mio piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習計画をカスタマイズする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 계획 맞춤 설정하기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopasuj mój plan"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustar meu plano"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planımı özelleştir"
+          }
+        }
+      }
+    },
     "Take a test to skip %@" : {
       "localizations" : {
         "de" : {
@@ -16322,6 +16263,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hedef puan"
+          }
+        }
+      }
+    },
+    "Teach others" : {
+      "comment" : "Purpose choice",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen etwas beibringen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enseñar a otras personas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enseigner aux autres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insegnare agli altri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人に教える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 사람 가르치기"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uczyć innych"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensinar outras pessoas"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başkalarına öğretmek"
           }
         }
       }
@@ -17208,7 +17208,7 @@
       }
     },
     "The role you want" : {
-      "comment" : "Box for the role a career change aims for\nRow with the role a career change aims for",
+      "comment" : "Row with the role a career change aims for",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -17980,65 +17980,6 @@
         }
       }
     },
-    "This tells me what your lessons should help you do." : {
-      "comment" : "The buddy, under the question of what the learner wants from a goal",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daran erkenne ich, wobei dir deine Lektionen helfen sollen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto me indica qué deberían ayudarte a hacer tus lecciones."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça me permet de savoir ce que tes leçons doivent t’aider à faire."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo mi dice cosa dovrebbero aiutarti a fare le tue lezioni."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これをもとに、レッスンでできるようになることを決めます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 답변을 바탕으로 레슨에서 무엇을 도와야 할지 알 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dzięki temu wiem, w czym mają ci pomóc lekcje."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isso me ajuda a entender o que suas aulas devem ajudar você a fazer."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu, derslerinin sana ne yapmanda yardımcı olması gerektiğini gösterir."
-          }
-        }
-      }
-    },
     "This tells me what your plan should aim for." : {
       "comment" : "The buddy, under the question of the learner's target, such as a score",
       "localizations" : {
@@ -18743,65 +18684,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekrar dene"
-          }
-        }
-      }
-    },
-    "Try something like “speak French on my trip” or “pass my driving test”." : {
-      "comment" : "Examples of specific goals",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zum Beispiel „auf Reisen Französisch sprechen“ oder „die Führerscheinprüfung bestehen“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prueba con algo como «hablar francés en mi viaje» o «aprobar el examen de conducir»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Essaie par exemple « parler français en voyage » ou « réussir mon permis »."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prova a scrivere “parlare francese in viaggio” o “superare l’esame di guida”."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「旅行先でフランス語を話す」「運転免許試験に合格する」などと書いてみてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“여행 중에 프랑스어로 대화하기”나 “운전면허 시험에 합격하기”처럼 적어 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Napisz na przykład „mówić po francusku w podróży” lub „zdać egzamin na prawo jazdy”."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tente algo como “falar francês na viagem” ou “passar na prova de direção”."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Örneğin “seyahatimde Fransızca konuşmak” veya “ehliyet sınavını geçmek”."
           }
         }
       }
@@ -19818,65 +19700,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu belgeyi daha önce okuduk. Başka bir belge yükle."
-          }
-        }
-      }
-    },
-    "We can teach you how to do it yourself, like writing an essay or fixing a bug." : {
-      "comment" : "Turn a task into a skill to learn",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir zeigen dir, wie du selbst einen Aufsatz schreibst oder einen Fehler im Code behebst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podemos enseñarte a hacerlo por tu cuenta, como escribir un ensayo o corregir un error de programación."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On peut t’apprendre à le faire toi-même, comme rédiger une dissertation ou corriger un bug."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Possiamo insegnarti a farlo in autonomia, per esempio a scrivere un saggio o correggere un bug."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "作文の書き方やバグの直し方など、自分でできるようにお手伝いします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "에세이를 쓰거나 코드 오류를 고치는 등 직접 하는 방법을 알려 드릴게요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Możemy Cię nauczyć, jak samodzielnie napisać wypracowanie lub poprawić błąd w kodzie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podemos ensinar você a fazer isso por conta própria, como escrever uma redação ou corrigir um erro no código."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kompozisyon yazmak veya koddaki bir hatayı düzeltmek gibi işleri kendi başına yapmayı öğrenebilirsin."
           }
         }
       }
@@ -21067,67 +20890,8 @@
         }
       }
     },
-    "What do you do at work?" : {
-      "comment" : "Onboarding question",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was machst du beruflich?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué haces en tu trabajo?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Que fais-tu dans ton travail ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di cosa ti occupi al lavoro?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どんな仕事をしていますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "직장에서 어떤 일을 하세요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Czym zajmujesz się w pracy?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que você faz no trabalho?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İşinde neler yapıyorsun?"
-          }
-        }
-      }
-    },
     "What do you want from it?" : {
-      "comment" : "Onboarding question: what the learner hopes to get from learning it",
+      "comment" : "Asks what the learner hopes to get out of learning this subject.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21245,7 +21009,7 @@
       }
     },
     "What do you want to learn?" : {
-      "comment" : "A goal too vague to plan\nTitle of the start page, over the goal box",
+      "comment" : "Title of the start page, over the goal box",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21421,67 +21185,8 @@
         }
       }
     },
-    "What would you like to learn to do?" : {
-      "comment" : "A request to do a task for the learner",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was möchtest du selbst können?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué te gustaría aprender a hacer?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qu’aimerais-tu apprendre à faire ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cosa vorresti imparare a fare?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "どんなことができるようになりたいですか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "어떤 일을 직접 해 보고 싶나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Co chcesz umieć zrobić samodzielnie?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que você gostaria de aprender a fazer?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne yapmayı öğrenmek istersin?"
-          }
-        }
-      }
-    },
     "What you do now" : {
-      "comment" : "Box for the learner's work before a career change\nRow with the learner's current work before a career change",
+      "comment" : "Row with the learner's current work before a career change",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -21711,65 +21416,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yazdıkların"
-          }
-        }
-      }
-    },
-    "What you’ll use it for" : {
-      "comment" : "Box for what the learner uses the subject for at work",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wofür du es verwenden wirst"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para qué lo usarás"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce que tu en feras"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A cosa ti servirà"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仕事での使い道"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "업무 활용 목적"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zastosowanie w pracy"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para que você vai usar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne için kullanacağın"
           }
         }
       }
@@ -22298,65 +21944,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sınav tarihin hangisi?"
-          }
-        }
-      }
-    },
-    "Which exam are you taking?" : {
-      "comment" : "An exam with no name or subject",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welche Prüfung legst du ab?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Qué examen vas a hacer?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quel examen passes-tu ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quale esame devi sostenere?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "何の試験を受けますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "어떤 시험을 준비하고 있나요?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Do jakiego egzaminu się przygotowujesz?"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qual prova você vai fazer?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hangi sınava gireceksin?"
           }
         }
       }
@@ -23833,65 +23420,6 @@
         }
       }
     },
-    "Your answer" : {
-      "comment" : "Box answering a follow-up question",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Antwort"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu respuesta"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta réponse"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La tua risposta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "答え"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 답"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoja odpowiedź"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua resposta"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cevabın"
-          }
-        }
-      }
-    },
     "Your answers are kept" : {
       "comment" : "Under Finish later",
       "localizations" : {
@@ -24951,7 +24479,7 @@
       }
     },
     "Your role" : {
-      "comment" : "Box for the learner's role at work\nRow with the learner's role at work",
+      "comment" : "Row with the learner's role at work",
       "localizations" : {
         "de" : {
           "stringUnit" : {
