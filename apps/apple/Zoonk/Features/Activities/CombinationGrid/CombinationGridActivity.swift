@@ -5,10 +5,16 @@ extension ActivityRenderer {
     template: "combinationGrid",
     grade: ActivityExpectedAnswer.grader(CombinationGridFields.self) {
       .grid(CombinationGrid.cells($0))
-    }
-  ) { context, fields in
-    CombinationGridCanvas(fields: fields, context: context)
-  }
+    },
+    question: { fields, work in
+      guard CombinationGrid.isFillable(fields) else { return .ready }
+      guard let fill: [String?] = work.value("fill"), !fill.contains(nil) else { return .filling }
+      let active: Int? = work.value("activeCell")
+      return active == nil ? .filled : .editing
+    },
+    canvas: { context, fields in
+      CombinationGridCanvas(fields: fields, context: context)
+    })
 }
 
 private struct CombinationGridCanvas: View {
@@ -17,9 +23,8 @@ private struct CombinationGridCanvas: View {
 
   @ActivityState private var fill: [String?]
   @ActivityState private var activeCell: Int?
-  @ScaledMetric(relativeTo: .body) private var cellSize = 56.0
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
-  @ScaledMetric(relativeTo: .body) private var optionWidth = 68.0
+  @State private var paletteWidth: CGFloat = 0
 
   init(fields: CombinationGridFields, context: ActivityCanvasContext) {
     self.fields = fields
@@ -41,6 +46,8 @@ private struct CombinationGridCanvas: View {
   }
   private var isLocked: Bool { isChecked || isReadOnly }
   private var output: String? { CombinationGrid.output(fields, check: context.check) }
+  private var isAllele: Bool { fields.rule == "alleles" }
+  private var isCompact: Bool { fields.columns.values.count > 3 }
 
   /// Cells the check's question counts, marked once checked (none for a filled-in grid, which is
   /// graded cell by cell).
@@ -58,31 +65,10 @@ private struct CombinationGridCanvas: View {
 
   var body: some View {
     let caption = caption(checked: isChecked)
-    // The caption holds the room of what it says before and after the check, so the check moves
-    // nothing under it at any text size, and balances its lines so a count never ends alone.
-    let room = [false, true].compactMap { self.caption(checked: $0) }
 
-    VStack(alignment: .leading, spacing: 12) {
-      Text(fields.title)
-        .typeStyle(.body.weight(.semibold))
-
+    VStack(alignment: .leading, spacing: 16) {
       board
-
-      if !room.isEmpty {
-        ZStack(alignment: .topLeading) {
-          ForEach(Array(room.enumerated()), id: \.offset) { _, words in
-            ActivityCaption(Text(words))
-              .balancedLines()
-              .opacity(0)
-              .accessibilityHidden(true)
-          }
-
-          if let caption {
-            ActivityCaption(Text(caption))
-              .balancedLines()
-          }
-        }
-      }
+        .accessibilityValue(caption.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
 
       if !isReadOnly, let activeCell {
         palette(activeCell)
@@ -94,39 +80,38 @@ private struct CombinationGridCanvas: View {
 
   private var board: some View {
     let columns = fields.columns.values
+    let lit = isLocked ? nil : activeCell
 
-    return VStack(alignment: .leading, spacing: 4) {
-      Grid(horizontalSpacing: 6, verticalSpacing: 6) {
-        // The columns' name stands centered over them, so it never reads as the rows' name.
-        GridRow {
-          Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
-          Text(fields.columns.label)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .gridCellColumns(columns.count)
+    return Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+      GridRow {
+        Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+        Text(fields.columns.label)
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+          .multilineTextAlignment(.center)
+          .frame(maxWidth: .infinity)
+          .gridCellColumns(columns.count)
+      }
+
+      GridRow {
+        Text(fields.rows.label)
+          .typeStyle(.meta)
+          .foregroundStyle(.mutedForeground)
+          .multilineTextAlignment(.center)
+          .lineLimit(2)
+          .minimumScaleFactor(0.7)
+          .frame(maxWidth: .infinity)
+        ForEach(Array(columns.enumerated()), id: \.offset) { index, value in
+          header(value, isLit: lit.map { $0 % columns.count == index } ?? false)
         }
+      }
 
+      ForEach(Array(fields.rows.values.enumerated()), id: \.offset) { rowIndex, rowValue in
         GridRow {
-          Text(fields.rows.label)
-            .typeStyle(.meta)
-            .foregroundStyle(.mutedForeground)
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity)
-          ForEach(Array(columns.enumerated()), id: \.offset) { _, value in
-            header(value)
-          }
-        }
-
-        ForEach(Array(fields.rows.values.enumerated()), id: \.offset) { rowIndex, rowValue in
-          GridRow {
-            header(rowValue)
-            ForEach(columns.indices, id: \.self) { columnIndex in
-              cell(
-                rowIndex * columns.count + columnIndex, row: rowValue, column: columns[columnIndex])
-            }
+          header(rowValue, isLit: lit.map { $0 / columns.count == rowIndex } ?? false)
+          ForEach(columns.indices, id: \.self) { columnIndex in
+            cell(
+              rowIndex * columns.count + columnIndex, row: rowValue, column: columns[columnIndex])
           }
         }
       }
@@ -135,13 +120,17 @@ private struct CombinationGridCanvas: View {
     .accessibilityLabel(description)
   }
 
-  private func header(_ value: String) -> some View {
-    Text(value)
-      .typeStyle(.body.weight(.semibold).monospaced())
-      .lineLimit(1)
-      .minimumScaleFactor(0.5)
-      .frame(maxWidth: .infinity, minHeight: cellSize * 0.6)
-      .accessibilityHidden(true)
+  private func header(_ value: String, isLit: Bool) -> some View {
+    GridCellValue(
+      value: value, isAllele: isAllele,
+      style: isAllele ? .section : isCompact ? .body : .wideAnswer
+    )
+    .foregroundStyle(!isAllele && !isLit ? Color.mutedForeground : Color(.foreground))
+    .underline(isLit, color: .vizAccent)
+    .lineLimit(1)
+    .minimumScaleFactor(0.5)
+    .frame(maxWidth: .infinity, minHeight: 44)
+    .accessibilityHidden(true)
   }
 
   /// Checked, a square shows its right value, with a wrong answer struck under it, as main's does.
@@ -151,56 +140,76 @@ private struct CombinationGridCanvas: View {
     let learner = isReadOnly ? nil : fill[index]
     let shown = isChecked ? right[index] : fill[index]
     let isWrong = isChecked && learner.map { !CombinationGrid.same($0, right[index]) } ?? false
+    let isRight = isChecked && learner != nil && !isWrong
     let sample = CombinationGrid.options(fields).first ?? right[index]
     let isActive = !isLocked && activeCell == index
-    let mark: ActivityTileMark =
-      if isChecked, let learner {
-        CombinationGrid.same(learner, right[index]) ? .right : .wrong
-      } else if counted.contains(index) {
-        .right
+    let shape = RoundedRectangle(
+      cornerRadius: isCompact ? Radius.lg : Radius.xl, style: .continuous)
+    let line: (color: Color, width: CGFloat, dash: [CGFloat]) =
+      if isActive {
+        (.vizAccent, 2, [])
+      } else if isWrong {
+        (Color.destructive.opacity(0.6), 1, [])
+      } else if isRight {
+        (Color.success.opacity(0.6), 1, [])
       } else {
-        isActive ? .selected : .plain
+        (.border, 1, shown == nil && !isLocked ? [4, 3] : [])
+      }
+    let tint: Color =
+      if isActive {
+        .vizAccentSoft
+      } else if counted.contains(index) {
+        Color.success.opacity(0.1)
+      } else if isWrong {
+        Color.destructive.opacity(0.05)
+      } else {
+        .boxBackground
       }
 
     return Button {
       activeCell = index
     } label: {
       VStack(spacing: 2) {
-        Text(shown ?? sample)
-          .lineLimit(1)
-          .minimumScaleFactor(0.5)
-          .typeStyle(.body.weight(.semibold).monospaced())
-          .opacity(shown == nil ? 0 : 1)
+        GridCellValue(
+          value: shown ?? sample, isAllele: isAllele,
+          style: isCompact ? .body : .wideAnswer
+        )
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .opacity(shown == nil ? 0 : 1)
         if let traits = fields.traits {
-          Text(CombinationGrid.isDominant(shown ?? sample) ? traits.dominant : traits.recessive)
-            .typeStyle(.small)
-            .foregroundStyle(.mutedForeground)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+          GridTrait(traits: traits, value: shown ?? sample)
             .opacity(shown == nil ? 0 : 1)
         }
         if !isReadOnly {
           Text(learner ?? sample)
             .strikethrough()
-            .typeStyle(.data)
+            .typeStyle(.meta)
             .foregroundStyle(.destructiveText)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .opacity(isWrong ? 1 : 0)
         }
       }
-      .frame(maxWidth: .infinity, minHeight: cellSize)
+      .padding(.horizontal, 4)
+      .padding(.vertical, isCompact ? 4 : 8)
+      .frame(maxWidth: .infinity, minHeight: isCompact ? 44 : 72)
+      .background(tint, in: shape)
+      .overlay {
+        shape.strokeBorder(line.color, style: StrokeStyle(lineWidth: line.width, dash: line.dash))
+      }
+      .contentShape(shape)
     }
-    .buttonStyle(
-      ActivityTileStyle(
-        mark: mark, isCompact: true,
-        cornerRadius: fields.columns.values.count > 3 ? Radius.lg : Radius.xl)
-    )
+    .buttonStyle(.plain)
     .disabled(isLocked)
     .accessibilityLabel(
       cellLabel(index, row: row, column: column, shown: shown, wrong: isWrong ? learner : nil)
     )
-    .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
+    .accessibilityValue(
+      isChecked && learner != nil
+        ? (isWrong ? ActivityTileMark.wrong : ActivityTileMark.right).verdict ?? Text(verbatim: "")
+        : Text(verbatim: "")
+    )
     .accessibilityAddTraits(isActive ? .isSelected : [])
   }
 
@@ -302,12 +311,16 @@ private struct CombinationGridCanvas: View {
   }
 
   private func palette(_ activeCell: Int) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
+    let options = CombinationGrid.options(fields)
+    let minimum: CGFloat = isAllele ? 68 : 56
+    let count = max(1, min(options.count, Int((paletteWidth + 8) / (minimum + 8))))
+
+    return VStack(alignment: .leading, spacing: 8) {
       Text(
         "What goes in the highlighted square?", tableName: "Activities",
         comment: "Above the values to put in a grid's highlighted square"
       )
-      .typeStyle(.body.weight(.medium))
+      .typeStyle(.snugReading.weight(.semibold))
       .opacity(isChecked ? 0 : 1)
 
       let columns = fields.columns.values
@@ -315,35 +328,38 @@ private struct CombinationGridCanvas: View {
       let column = columns[activeCell % columns.count]
       let symbol = fields.rule == "sum" ? "+" : "×"
       Text(verbatim: "\(row) \(symbol) \(column)")
-        .typeStyle(.body.weight(.semibold))
+        .typeStyle(.reading.weight(.semibold))
         .opacity(isChecked ? 0 : 1)
 
       LazyVGrid(
-        columns: [GridItem(.adaptive(minimum: optionWidth), spacing: 8)], alignment: .leading,
-        spacing: 8
+        columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: count), spacing: 8
       ) {
-        ForEach(Array(CombinationGrid.options(fields).enumerated()), id: \.element) {
-          index, option in
+        ForEach(Array(options.enumerated()), id: \.element) { index, option in
           Button {
             pick(option)
           } label: {
             VStack(spacing: 2) {
-              Text(option)
-                .typeStyle(.body.weight(.semibold).monospaced())
+              GridCellValue(value: option, isAllele: isAllele, style: .reading)
               if let traits = fields.traits {
-                Text(CombinationGrid.isDominant(option) ? traits.dominant : traits.recessive)
-                  .typeStyle(.small)
-                  .foregroundStyle(.mutedForeground)
+                GridTrait(traits: traits, value: option)
               }
               if hasKeyboard && index < 10 {
                 KeyMarker(number: (index + 1) % 10).opacity(isChecked ? 0 : 1)
               }
             }
-            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .activityBox()
+            .contentShape(.rect)
           }
-          .buttonStyle(ActivityTileStyle(mark: .plain))
+          .buttonStyle(.plain)
           .modifier(PickKey(index: index))
         }
+      }
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.width
+      } action: {
+        paletteWidth = $0
       }
       .disabled(isChecked)
       .opacity(isChecked ? 0.6 : 1)
@@ -368,5 +384,58 @@ private struct CombinationGridCanvas: View {
     default:
       break
     }
+  }
+}
+
+private struct GridCellValue: View {
+  let value: String
+  let isAllele: Bool
+  let style: TypeStyle
+
+  var body: some View {
+    Text(attributed)
+      .typeStyle(style.weight(.semibold).monospacedDigit())
+      .tracking(0.4)
+  }
+
+  private var attributed: AttributedString {
+    var text = AttributedString(value)
+
+    guard isAllele else {
+      return text
+    }
+
+    for index in text.characters.indices where text.characters[index].isUppercase {
+      text[index..<text.characters.index(after: index)].foregroundColor = .vizAccent
+    }
+
+    return text
+  }
+}
+
+private struct GridTrait: View {
+  let traits: CombinationGridFields.Traits
+  let value: String
+
+  var body: some View {
+    let isDominant = CombinationGrid.isDominant(value)
+
+    HStack(spacing: 4) {
+      Circle()
+        .fill(isDominant ? Color(.foreground) : .clear)
+        .overlay {
+          if !isDominant {
+            Circle().strokeBorder(Color.mutedForeground, lineWidth: 1)
+          }
+        }
+        .frame(width: 8, height: 8)
+        .accessibilityHidden(true)
+
+      Text(isDominant ? traits.dominant : traits.recessive)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+    .typeStyle(.meta)
+    .foregroundStyle(.mutedForeground)
   }
 }

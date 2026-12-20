@@ -129,7 +129,13 @@ struct CodeLine<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, rowPadding)
         .padding(.horizontal, 6)
-        .background(background, in: .rect(cornerRadius: Radius.sm))
+        .background(
+          background,
+          in: UnevenRoundedRectangle(
+            topLeadingRadius: tone == .current ? 0 : Radius.lg,
+            bottomLeadingRadius: tone == .current ? 0 : Radius.lg,
+            bottomTrailingRadius: Radius.lg, topTrailingRadius: Radius.lg)
+        )
         .overlay(alignment: .leading) {
           if tone == .current || highlighted {
             Rectangle().fill(.vizHighlight).frame(width: 3)
@@ -137,7 +143,7 @@ struct CodeLine<Content: View>: View {
         }
         .overlay {
           if tone == .editable {
-            RoundedRectangle(cornerRadius: Radius.sm)
+            RoundedRectangle(cornerRadius: Radius.lg)
               .strokeBorder(Color.vizAccent.opacity(contrast == .increased ? 1 : 0.4))
           }
         }
@@ -165,7 +171,7 @@ struct CodeLine<Content: View>: View {
     if highlighted { return .vizHighlightSoft }
     return switch tone {
     case .plain: .clear
-    case .current: .vizHighlight.opacity(0.15)
+    case .current: .vizHighlightSoft
     case .editable: .boxBackground
     case .error: Color.destructive.opacity(0.12)
     }

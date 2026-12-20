@@ -147,19 +147,72 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(SamplingModel.digits(margin: 0.005, population: .proportion(0.5)), 1)
   }
 
-  func testLineCrossingHandleFitsMeasuredPlotIncludingFlatLines() {
+  func testLineCrossingHandleFitsMeasuredPlotIncludingFlatLines() throws {
+    let fields: LineCrossingFields = try decode(
+      """
+      {"change":"","feedback":{"wrongDirection":"","wrongLine":""},
+       "lines":[{"id":"cost","intercept":50,"label":"Cost","slope":0},
+                {"id":"revenue","intercept":0,"label":"Revenue","slope":7}],
+       "shift":{"amount":20,"direction":"up","line":"cost"},"xLabel":"Cups","yLabel":"Dollars"}
+      """)
+    let domain = LineCrossingModel.domain(fields)
     for plot in [LineCrossingModel.Point(x: 128, y: 130), .init(x: 300, y: 172)] {
-      for line in [
-        LineCrossingModel.Line(intercept: 100, slope: 0), .init(intercept: 10, slope: -1),
-        .init(intercept: -100, slope: 0),
-      ] {
-        let point = LineCrossingModel.handlePoint(
-          line, domain: .init(x: 100, y: 100), share: 0.8, plot: plot, radius: 11)
-        XCTAssertGreaterThanOrEqual(point.x / 100 * plot.x, 11)
-        XCTAssertLessThanOrEqual(point.x / 100 * plot.x, plot.x - 11)
-        XCTAssertGreaterThanOrEqual(point.y / 100 * plot.y, 11)
-        XCTAssertLessThanOrEqual(point.y / 100 * plot.y, plot.y - 11)
+      let slides = LineCrossingModel.slides(fields, plot: plot)
+      XCTAssertEqual(slides.count, 2)
+      for slide in slides {
+        XCTAssertTrue(slide.offsets.contains(0))
+        for offset in slide.offsets {
+          let point = slide.at(offset)
+          let x = (point.x - domain.min.x) / domain.size.x * plot.x
+          let y = (point.y - domain.min.y) / domain.size.y * plot.y
+          XCTAssertGreaterThanOrEqual(min(x, plot.x - x, y, plot.y - y), 16 - 1e-9)
+        }
       }
+    }
+  }
+
+  /// The handles rest where main's `chartSlides` puts them, so a learner on the web and on an
+  /// iPhone grabs the same spot on each line. Main's numbers for the same lines and plot.
+  func testLineCrossingHandlesRestWhereMainPutsThem() throws {
+    let eggs: LineCrossingFields = try decode(
+      """
+      {"change":"","feedback":{"wrongDirection":"","wrongLine":""},
+       "lines":[{"id":"supply","intercept":1,"label":"Supply","slope":0.5},
+                {"id":"demand","intercept":10,"label":"Demand","slope":-1}],
+       "shift":{"amount":2,"direction":"left","line":"supply"},"xLabel":"Eggs","yLabel":"Price"}
+      """)
+    let breakEven: LineCrossingFields = try decode(
+      """
+      {"change":"","feedback":{"wrongDirection":"","wrongLine":""},
+       "lines":[{"id":"cost","intercept":50,"label":"Cost","slope":2},
+                {"id":"revenue","intercept":0,"label":"Revenue","slope":7}],
+       "shift":{"amount":20,"direction":"up","line":"cost"},"xLabel":"Cups","yLabel":"Dollars"}
+      """)
+
+    for (fields, plot, rests, real) in [
+      (
+        eggs, LineCrossingModel.Point(x: 300, y: 200),
+        [(10.255555555555555, 6.127777777777777), (3.5, 6.5)],
+        (8.255555555555555, 6.127777777777777)
+      ),
+      (
+        breakEven, .init(x: 260, y: 192),
+        [(21.115384615384617, 92.23076923076923), (2.25, 15.75)],
+        (21.115384615384617, 112.23076923076923)
+      ),
+    ] {
+      let slides = LineCrossingModel.slides(fields, plot: plot)
+      XCTAssertEqual(slides.count, 2)
+      let first = try XCTUnwrap(slides.first)
+      XCTAssertEqual(first.offsets.count, 17)
+
+      for (slide, rest) in zip(slides, rests) {
+        XCTAssertEqual(slide.at(0).x, rest.0, accuracy: 1e-9)
+        XCTAssertEqual(slide.at(0).y, rest.1, accuracy: 1e-9)
+      }
+
+      XCTAssertEqual(first.at(fields.realOffset).x, real.0, accuracy: 1e-9)
+      XCTAssertEqual(first.at(fields.realOffset).y, real.1, accuracy: 1e-9)
     }
   }
 

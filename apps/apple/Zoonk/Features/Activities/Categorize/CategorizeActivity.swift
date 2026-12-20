@@ -21,7 +21,8 @@ extension ActivityRenderer {
 
 private struct CategorizeCanvas: View {
   private enum Focus: Hashable {
-    case undo, status
+    case undo
+    case heading(String)
     case group(String)
     case card(String)
   }
@@ -34,6 +35,7 @@ private struct CategorizeCanvas: View {
   @FocusState private var focus: Focus?
   @AccessibilityFocusState private var voiceOverFocus: Focus?
   @State private var targetedGroupId: String?
+  @State private var showsSorted = false
   @ScaledMetric(relativeTo: .footnote) private var trailingWidth = 18.0
 
   init(fields: CategorizeFields, context: ActivityCanvasContext) {
@@ -53,29 +55,12 @@ private struct CategorizeCanvas: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: 10) {
       if expectedPairs == nil, let card = sorting.cardInHand(from: items) {
         dealing(card)
       } else {
-        // Checked, the cards stay in the groups the learner chose, marked, and the line above them
-        // says how many are right in the room both lines hold.
-        ZStack(alignment: .leading) {
-          ActivityCaption(sortedCount(items.count))
-            .opacity(expectedPairs == nil ? 1 : 0)
-            .accessibilityHidden(expectedPairs != nil)
-
-          rightCount
-            .typeStyle(.body.weight(.medium))
-            .opacity(expectedPairs == nil ? 0 : 1)
-            .accessibilityHidden(expectedPairs == nil)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .focusable(expectedPairs == nil)
-        .focused($focus, equals: .status)
-        .accessibilityFocused($voiceOverFocus, equals: .status)
-
         ForEach(fields.groups) { group in
-          sortedGroup(group) { item in
+          sortedGroup(group, isFirst: group.id == fields.groups.first?.id) { item in
             if let expectedPairs {
               checkedRow(
                 item, isRight: expectedPairs[item.id] == group.id,
@@ -87,18 +72,18 @@ private struct CategorizeCanvas: View {
         }
       }
     }
+    .announcesStatus(score)
   }
 
-  private var rightCount: some View {
-    let misplaced = expectedPairs.map {
-      CategorizePlacements.misplaced(items, expected: $0, placements: sorting.placements).count
+  private var score: String? {
+    expectedPairs.map {
+      let right =
+        items.count
+        - CategorizePlacements.misplaced(items, expected: $0, placements: sorting.placements).count
+      return String(
+        localized: "\(right) of \(items.count) in the right group", table: "Activities",
+        locale: .appLanguage)
     }
-
-    return Text(
-      "\(items.count - (misplaced ?? 0)) of \(items.count) in the right group",
-      tableName: "Activities"
-    )
-    .monospacedDigit()
   }
 
   private func sortedCount(_ sorted: Int) -> Text {
@@ -113,25 +98,42 @@ private struct CategorizeCanvas: View {
     return VStack(alignment: .leading, spacing: 0) {
       Group {
         if sorted > 0 {
-          DisclosureGroup {
-            VStack(alignment: .leading, spacing: 6) {
-              ForEach(fields.groups) { group in
-                let placed = items.filter { sorting.placements[$0.id] == group.id }
-                if !placed.isEmpty {
-                  LessonRichText(group.label).typeStyle(.body.weight(.semibold))
-                  ForEach(placed) { item in
-                    LessonRichText(item.text).typeStyle(.body)
+          VStack(alignment: .leading, spacing: 0) {
+            Button {
+              showsSorted.toggle()
+            } label: {
+              HStack(spacing: 6) {
+                Image(systemName: "arrowtriangle.right.fill")
+                  .typeStyle(.small)
+                  .imageScale(.small)
+                  .foregroundStyle(.mutedForeground)
+                  .rotationEffect(.degrees(showsSorted ? 90 : 0))
+                label
+              }
+              .frame(minHeight: 44)
+              .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(showsSorted ? .isSelected : [])
+
+            if showsSorted {
+              VStack(alignment: .leading, spacing: 4) {
+                ForEach(fields.groups) { group in
+                  let placed = items.filter { sorting.placements[$0.id] == group.id }
+                  if !placed.isEmpty {
+                    LessonRichText(group.label).typeStyle(.body.weight(.semibold))
+                      .padding(.top, 8)
+                    ForEach(placed) { item in
+                      LessonRichText(item.text).typeStyle(.body)
+                    }
                   }
                 }
               }
+              .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 8)
-          } label: {
-            label
           }
         } else {
-          label
+          label.frame(minHeight: 44)
         }
       }
       .padding(.bottom, 8)
@@ -293,19 +295,23 @@ private struct CategorizeCanvas: View {
   }
 
   private func sortedGroup<Row: View>(
-    _ group: CategorizeFields.Group, @ViewBuilder row: @escaping (CategorizeFields.Item) -> Row
+    _ group: CategorizeFields.Group, isFirst: Bool,
+    @ViewBuilder row: @escaping (CategorizeFields.Item) -> Row
   ) -> some View {
     let inGroup = items.filter { sorting.placements[$0.id] == group.id }
 
-    return VStack(alignment: .leading, spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
+    return VStack(alignment: .leading, spacing: 10) {
+      VStack(alignment: .leading, spacing: 2) {
         LessonRichText(group.label)
-          .typeStyle(.body.weight(.medium))
+          .typeStyle(.shortReading.weight(.medium))
           .accessibilityAddTraits(.isHeader)
         LessonRichText(group.rule)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
       }
+      .focusable(isFirst && expectedPairs == nil)
+      .focused($focus, equals: .heading(group.id))
+      .accessibilityFocused($voiceOverFocus, equals: .heading(group.id))
 
       if inGroup.isEmpty {
         Text(
@@ -324,8 +330,8 @@ private struct CategorizeCanvas: View {
             row(item)
           }
         }
-        .activityBox(cornerRadius: Radius.xl)
-        .clipShape(.rect(cornerRadius: Radius.xl))
+        .clipShape(.rect(cornerRadius: Radius.lg))
+        .padding(.horizontal, -12)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -373,7 +379,7 @@ private struct CategorizeCanvas: View {
           .foregroundStyle(isRight ? Color.successText : Color.destructiveText)
       }
     }
-    .background(color.opacity(0.15), in: .rect)
+    .background(color.opacity(0.09), in: .rect)
     .accessibilityElement(children: .combine)
     .accessibilityValue(
       correction.map {
@@ -456,12 +462,14 @@ private struct CategorizeCanvas: View {
           localized: "\(item) is in \(label).", table: "Activities"))
 
       // The group or Undo that had focus is gone.
+      let heading = fields.groups.first.map { Focus.heading($0.id) }
+
       if focus != nil {
-        focus = .status
+        focus = heading
       }
 
       if voiceOverFocus != nil {
-        voiceOverFocus = .status
+        voiceOverFocus = heading
       }
     }
   }

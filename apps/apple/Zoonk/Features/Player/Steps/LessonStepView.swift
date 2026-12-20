@@ -548,7 +548,7 @@ private struct SpokenAnswerStepView: View {
           Text(translation).foregroundStyle(.mutedForeground)
         }
       }
-      if mode == .speak, !context.isLocked {
+      if mode == .speak {
         RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
       }
       modeSwitch

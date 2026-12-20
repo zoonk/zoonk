@@ -51,16 +51,18 @@ struct ActivityTileStyle: ButtonStyle {
 
   @ViewBuilder
   private func content(_ configuration: Configuration) -> some View {
-    if isCompact {
-      configuration.label
-        .frame(maxWidth: .infinity)
-        .overlay(alignment: .topTrailing) {
-          if let symbol = mark.symbol {
-            Image(systemName: symbol)
-              .typeStyle(.small.bold())
-              .accessibilityHidden(true)
-          }
+    if isCompact || isGridChoice {
+      HStack(spacing: 6) {
+        if let symbol = mark.symbol {
+          Image(systemName: symbol)
+            .fontWeight(.semibold)
+            .imageScale(.small)
+            .accessibilityHidden(true)
         }
+        configuration.label
+      }
+      .multilineTextAlignment(.center)
+      .frame(maxWidth: .infinity)
     } else {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
         configuration.label

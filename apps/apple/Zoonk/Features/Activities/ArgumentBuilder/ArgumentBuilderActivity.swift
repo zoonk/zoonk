@@ -82,7 +82,7 @@ private struct ArgumentBuilderCanvas: View {
         VStack(alignment: .leading, spacing: 2) {
           Text("Claim", tableName: "Activities")
             .typeStyle(.meta.weight(.semibold))
-            .foregroundStyle(.mutedForeground)
+            .foregroundStyle(.vizAccent)
           LessonRichText(fields.claim)
             .typeWeight(.medium)
         }
@@ -154,7 +154,7 @@ private struct ArgumentBuilderCanvas: View {
     let verdict: ActivityTileMark = isChecked ? (isStrong == true ? .right : .wrong) : .plain
 
     let verdictColor = isStrong == true ? Color.successText : Color.destructiveText
-    let labelColor = isOpen || filled != nil ? Color(.foreground) : .mutedForeground
+    let labelColor = isOpen || filled != nil ? Color.vizAccent : .mutedForeground
 
     let title =
       label

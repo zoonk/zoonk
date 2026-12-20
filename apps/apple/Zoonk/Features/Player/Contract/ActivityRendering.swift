@@ -40,10 +40,15 @@ struct ActivityChecked {
   let work: ActivityWork?
 }
 
+enum CanvasQuestion {
+  case filling, editing, filled, ready
+}
+
 /// A renderer draws the canvas only; the player owns the prompt, the check and the feedback. An
 /// `interaction` check's answer is the canvas's end state: the canvas calls `setAnswer` with it (nil
 /// while it isn't an answer yet).
 struct ActivityRenderer: Sendable {
+  let question: @MainActor @Sendable (ActivityStepContent, ActivityWork) -> CanvasQuestion
   let template: String
   /// Mirrors main's `badge`: none for most templates.
   let badge: ActivityBadge.Rule?
@@ -62,6 +67,8 @@ struct ActivityRenderer: Sendable {
   /// Explain for it.
   let explain: @MainActor @Sendable (ActivityChecked) -> AnyView?
 
+  /// `drawsPanel`: the canvas puts its board in an `ActivityCanvasPanel` itself, so it can set
+  /// something under the panel, such as main's way out of a question asked by ear.
   init<Fields: Decodable & Sendable, Canvas: View>(
     template: String,
     badge: ActivityBadge.Rule? = nil,
@@ -70,9 +77,15 @@ struct ActivityRenderer: Sendable {
     grade: (@Sendable (ActivityStepContent, ActivityAnswer) -> Bool)? = nil,
     canAnswer: @escaping @Sendable (Fields) -> Bool = { _ in true },
     explain: (@MainActor @Sendable (ActivityChecked, Fields) -> AnyView?)? = nil,
+    drawsPanel: Bool = false,
+    question: (@MainActor @Sendable (Fields, ActivityWork) -> CanvasQuestion)? = nil,
     @ViewBuilder canvas: @escaping @MainActor @Sendable (ActivityCanvasContext, Fields) -> Canvas
   ) {
     self.template = template
+    self.question = { content, work in
+      guard let question, let fields = try? content.fields(as: Fields.self) else { return .ready }
+      return question(fields, work)
+    }
     self.badge = badge
     self.showsCheckFirst = showsCheckFirst
     self.answersOnCanvas = answersOnCanvas
@@ -89,14 +102,23 @@ struct ActivityRenderer: Sendable {
     }
     self.canvas = { context in
       guard let fields = try? context.fields(as: Fields.self) else { return AnyView(EmptyView()) }
-      return AnyView(
-        VStack(alignment: .leading, spacing: 12) {
-          canvas(context, fields)
-          ActivityDataNote(data: context.data)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .activityPanel())
+      guard !drawsPanel else { return AnyView(canvas(context, fields)) }
+      return AnyView(ActivityCanvasPanel(data: context.data) { canvas(context, fields) })
     }
+  }
+}
+
+struct ActivityCanvasPanel<Content: View>: View {
+  let data: ActivityData?
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      content
+      ActivityDataNote(data: data)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .activityPanel()
   }
 }
 

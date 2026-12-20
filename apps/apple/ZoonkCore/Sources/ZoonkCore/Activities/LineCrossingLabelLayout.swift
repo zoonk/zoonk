@@ -26,6 +26,13 @@ public enum LineCrossingLabelLayout {
   }
 
   private static let clearance: CGFloat = 3
+  private static let shifts: [CGPoint] = {
+    var points: [CGPoint] = []
+    for y in -30...30 {
+      for x in -30...30 { points.append(CGPoint(x: x, y: y)) }
+    }
+    return points.sorted { hypot($0.x, $0.y) < hypot($1.x, $1.y) }
+  }()
 
   public static func chart(
     shown: [Label], revealed: [Label], in area: CGRect, guides: [Segment], obstacles: [CGRect]
@@ -73,14 +80,15 @@ public enum LineCrossingLabelLayout {
     _ label: Label, in area: CGRect, lines: [Segment], obstacles: [CGRect],
     placed: [CGRect], origin: CGRect? = nil, guides: [Segment], requiredLines: [Segment]
   ) -> CGRect? {
-    let end = label.segment.from.y < label.segment.to.y ? label.segment.from : label.segment.to
+    let end = label.segment.from.y <= label.segment.to.y ? label.segment.from : label.segment.to
     let start =
       origin
       ?? CGRect(
         x: end.x < area.midX ? end.x + 8 : end.x - 8 - label.size.width,
         y: label.isUpper ? end.y - 8 - label.size.height : end.y + 8, width: label.size.width,
         height: label.size.height)
-    let step = max(2, label.size.height / 6)
+    let step = label.size.height / 6
+    guard step > 0 else { return nil }
     let width = max(0, area.width - label.size.width)
     let height = max(0, area.height - label.size.height)
 
@@ -125,7 +133,8 @@ public enum LineCrossingLabelLayout {
     }
 
     func clearsRequired(_ box: CGRect) -> Bool {
-      requiredLines.allSatisfy { !touches(padded(box), $0) }
+      box.minX >= area.minX + 8 && area.contains(box)
+        && requiredLines.allSatisfy { !touches(padded(box), $0) }
     }
 
     let otherLines = lines.filter { $0 != label.segment }
@@ -136,8 +145,11 @@ public enum LineCrossingLabelLayout {
 
     func avoidsMarks(_ box: CGRect) -> Bool {
       let halo = padded(box)
-      return obstacles.allSatisfy { !halo.intersects($0) }
-        && placed.allSatisfy { !halo.intersects($0) }
+      return obstacles.allSatisfy { circle in
+        let dx = max(box.minX - circle.midX, 0, circle.midX - box.maxX)
+        let dy = max(box.minY - circle.midY, 0, circle.midY - box.maxY)
+        return hypot(dx, dy) >= circle.width / 2 + clearance
+      } && placed.allSatisfy { !halo.intersects($0) }
     }
 
     let strokes = [label.segment] + lines + guides
@@ -166,13 +178,19 @@ public enum LineCrossingLabelLayout {
       named(box) && belongsWith(box, named: label.segment, comparedTo: otherGuides)
     }
 
-    let coarse = boxes(spacing: step)
-    if let clear = nearest(coarse, { clearsStrokes($0) && avoidsMarks($0) && fits($0) }) {
-      return clear
+    func associated(_ box: CGRect) -> Bool {
+      avoidsMarks(box) && !touches(padded(box), label.segment) && fits(box)
     }
-    if let close = nearest(
-      coarse, { avoidsMarks($0) && !touches(padded($0), label.segment) && fits($0) })
-    {
+
+    var associatedBox: CGRect?
+    for shift in shifts {
+      let box = start.offsetBy(dx: shift.x * step, dy: shift.y * step)
+      guard associated(box) else { continue }
+      if origin == nil && hypot(shift.x, shift.y) > 12 { return associatedBox ?? box }
+      if clearsStrokes(box) { return box }
+      if associatedBox == nil { associatedBox = box }
+    }
+    if let close = associatedBox ?? nearest(boxes(spacing: label.size.height), associated) {
       return close
     }
     func offLine(_ box: CGRect) -> Bool {
@@ -182,7 +200,7 @@ public enum LineCrossingLabelLayout {
     // Every pass from here walks the plot point by point and needs a `safe` box, most a `named`
     // one, so those are found once: a name with no place left fails every pass, and the learner
     // waits for all of them when an answer is revealed.
-    let safeBoxes = boxes(spacing: 1).filter(safe)
+    let safeBoxes = boxes(spacing: min(1, step)).filter(safe)
     let namedBoxes = safeBoxes.filter(belongsToLine)
     func edgeBoxes() -> [CGRect] { boxes(spacing: 0.25, edgesOnly: true) }
 
@@ -202,7 +220,7 @@ public enum LineCrossingLabelLayout {
         namedBoxes,
         { box in
           let halo = padded(box)
-          return !touches(halo, label.segment) && obstacles.allSatisfy { !halo.intersects($0) }
+          return !touches(halo, label.segment)
             && fits(box)
         })
       ?? nearest(namedBoxes, fits)

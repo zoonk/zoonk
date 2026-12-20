@@ -52,7 +52,7 @@ public struct LineShiftAnswer: Codable, Hashable, Sendable {
 
 /// Mirrors main's `line-crossing-model.ts` and core's `shiftLine`/`crossing`: lines y = a + b·x.
 public enum LineCrossingModel {
-  public struct Line: Hashable {
+  public struct Line: Hashable, Sendable {
     public var intercept: Double
     public var slope: Double
 
@@ -64,7 +64,7 @@ public enum LineCrossingModel {
     public func y(at x: Double) -> Double { intercept + slope * x }
   }
 
-  public struct Point: Hashable {
+  public struct Point: Hashable, Sendable {
     public let x: Double
     public let y: Double
 
@@ -74,7 +74,7 @@ public enum LineCrossingModel {
     }
   }
 
-  public enum Axis {
+  public enum Axis: Sendable {
     case horizontal, vertical
   }
 
@@ -140,148 +140,230 @@ public enum LineCrossingModel {
     (-amount * 2, amount * 2, amount / 4)
   }
 
-  public static func domain(_ fields: LineCrossingFields) -> Point {
+  /// The chart's span, as main's `chartDomain`: from the origin to past every crossing the learner
+  /// can reach, reaching below zero only as far as it takes for the resting and the right crossings
+  /// to sit inside the handles' margin, with room to spare.
+  public struct Domain: Hashable, Sendable {
+    public let min: Point
+    public let max: Point
+
+    public var size: Point { Point(x: max.x - min.x, y: max.y - min.y) }
+  }
+
+  private static let headroom = 1.25
+  private static let keptMargin = 0.16
+
+  public static func domain(_ fields: LineCrossingFields) -> Domain {
     let axis = axis(of: fields.shift.direction)
     let reach = range(fields.shift.amount).max
     let lines = fields.lines.map(line)
 
     guard lines.count == 2 else {
-      return Point(x: 1, y: 1)
+      return Domain(min: Point(x: 0, y: 0), max: Point(x: 1, y: 1))
     }
 
-    let points = [-reach, 0, reach].flatMap { offset in
+    let reachable = [-reach, 0, reach].flatMap { offset in
       [
         crossing(moved(lines[0], by: offset, axis: axis), lines[1]),
         crossing(lines[0], moved(lines[1], by: offset, axis: axis)),
       ]
     }
+    let real = realOffsets(fields)
+    let kept = [
+      crossing(lines[0], lines[1]),
+      crossing(
+        moved(lines[0], by: real[0], axis: axis), moved(lines[1], by: real[1], axis: axis)),
+    ]
+    let upper = Point(
+      x: (reachable.map(\.x).max() ?? 1) * headroom,
+      y: ((reachable.map(\.y) + lines.map(\.intercept)).max() ?? 1) * headroom)
+    let lowerBound = { (lowest: Double, upper: Double) in
+      Swift.min(0, (lowest - keptMargin * upper) / (1 - keptMargin))
+    }
 
-    let x = max(points.map(\.x).max() ?? 1, 1)
-    let y = max(points.map(\.y).max() ?? 1, lines.map(\.intercept).max() ?? 1, 1)
-
-    return Point(x: x * 1.25, y: y * 1.25)
+    return Domain(
+      min: Point(
+        x: lowerBound(kept.map(\.x).min() ?? 0, upper.x),
+        y: lowerBound(kept.map(\.y).min() ?? 0, upper.y)),
+      max: upper)
   }
 
-  public static func segment(_ line: Line, domain: Point) -> (from: Point, to: Point) {
+  private static func realOffsets(_ fields: LineCrossingFields) -> [Double] {
+    fields.lines.map { $0.id == fields.shift.line ? fields.realOffset : 0 }
+  }
+
+  private static func spanInside(_ line: Line, low: Point, high: Point) -> (
+    from: Double, to: Double
+  )? {
     guard line.slope != 0 else {
-      return (Point(x: 0, y: line.intercept), Point(x: domain.x, y: line.intercept))
+      return line.intercept >= low.y && line.intercept <= high.y ? (low.x, high.x) : nil
     }
 
-    let atBottom = -line.intercept / line.slope
-    let atTop = (domain.y - line.intercept) / line.slope
-    let from = max(0, min(atBottom, atTop))
-    let to = min(domain.x, max(atBottom, atTop))
-    let (start, end) = from <= to ? (from, to) : (0, 0)
-
-    return (Point(x: start, y: line.y(at: start)), Point(x: end, y: line.y(at: end)))
+    let atLow = (low.y - line.intercept) / line.slope
+    let atHigh = (high.y - line.intercept) / line.slope
+    let from = Swift.max(low.x, Swift.min(atLow, atHigh))
+    let to = Swift.min(high.x, Swift.max(atLow, atHigh))
+    return from <= to ? (from, to) : nil
   }
 
-  public static func handlePoint(
-    _ line: Line, domain: Point, share: Double, plot: Point, radius: Double,
-    preferredX: Double? = nil
-  )
-    -> Point
-  {
-    let inset = ceil(radius)
-    let low = Point(x: domain.x * inset / plot.x, y: domain.y * inset / plot.y)
-    let high = Point(x: domain.x - low.x, y: domain.y - low.y)
-    let visible = segment(line, domain: domain)
-    let preferred = preferredX ?? (visible.from.x + (visible.to.x - visible.from.x) * share)
-    var x = min(max(preferred, low.x), high.x)
-    if line.slope != 0 {
-      let first = (low.y - line.intercept) / line.slope
-      let second = (high.y - line.intercept) / line.slope
-      let from = max(low.x, min(first, second))
-      let to = min(high.x, max(first, second))
-      if from <= to { x = min(max(preferred, from), to) }
+  public static func segment(_ line: Line, domain: Domain) -> (from: Point, to: Point) {
+    let span = spanInside(line, low: domain.min, high: domain.max) ?? (0, 0)
+    return (
+      Point(x: span.from, y: line.y(at: span.from)), Point(x: span.to, y: line.y(at: span.to))
+    )
+  }
+
+  public struct Slide: Sendable {
+    public let offsets: [Double]
+    let home: Double
+    let axis: Axis
+    let line: Line
+    let low: Point
+    let high: Point
+
+    public func at(_ offset: Double) -> Point {
+      let shifted = LineCrossingModel.moved(line, by: offset, axis: axis)
+      let preferred = axis == .horizontal ? home + offset : home
+      let span = LineCrossingModel.spanInside(shifted, low: low, high: high)
+      let x = span.map { ChartsMath.clamp(preferred, $0.from, $0.to) } ?? preferred
+      return Point(
+        x: ChartsMath.clamp(x, low.x, high.x),
+        y: ChartsMath.clamp(shifted.y(at: x), low.y, high.y))
     }
-    return Point(x: x, y: min(max(line.y(at: x), low.y), high.y))
+
+    public func nearest(to distance: (Point) -> Double) -> Double? {
+      offsets.min { distance(at($0)) < distance(at($1)) }
+    }
   }
 
-  private struct Option {
+  private struct HandleOption {
+    let slide: Slide
     let rest: Point
-    let answer: Point
-    let onWay: [Point]
-    let otherStops: [Point]
+    let stops: [Point]
     let crossings: [Point]
   }
 
-  /// As on web, choose the pair together so moving one line doesn't cover the other handle.
-  public static func handles(
-    _ fields: LineCrossingFields, offsets: [String: Double], plot: Point, radius: Double
-  ) -> [Point] {
+  public static let handleReach = ceil(14 + 2.5 / 2)
+  private static let handleShare = 0.82
+  private static let crossingGap = 0.135
+  private static let handlesApart = 0.2
+  private static let handleShares = (0...20).map { Double($0) / 20 }.enumerated()
+    .sorted {
+      let (first, second) = (abs($0.element - handleShare), abs($1.element - handleShare))
+      return first == second ? $0.offset < $1.offset : first < second
+    }
+    .map(\.element)
+
+  private static func handleOptions(
+    _ fields: LineCrossingFields, index: Int, rest: Point, plot: Point, domain: Domain
+  ) -> [HandleOption] {
+    let axis = axis(of: fields.shift.direction)
+    let line = line(fields.lines[index])
+    let other = self.line(fields.lines[1 - index])
+    let size = domain.size
+    let margin = Point(x: size.x * handleReach / plot.x, y: size.y * handleReach / plot.y)
+    let low = Point(x: domain.min.x + margin.x, y: domain.min.y + margin.y)
+    let high = Point(x: domain.max.x - margin.x, y: domain.max.y - margin.y)
+    let full = range(fields.shift.amount)
+    let count = Int(ChartsMath.jsRound((full.max - full.min) / full.step)) + 1
+    let offsets = (0..<count).map {
+      ChartsMath.snap(
+        full.min + Double($0) * full.step, min: full.min, max: full.max, step: full.step)
+    }
+    .filter { spanInside(moved(line, by: $0, axis: axis), low: low, high: high) != nil }
+    let visible = spanInside(line, low: domain.min, high: domain.max) ?? (0, 0)
+    let resting = spanInside(line, low: low, high: high) ?? visible
+    let crossings = offsets.map { crossing(moved(line, by: $0, axis: axis), other) }
+
+    let along = { (share: Double) in
+      ChartsMath.clamp(
+        visible.from + (visible.to - visible.from) * share, resting.from, resting.to)
+    }
+    let isClear = { (x: Double) in
+      hypot((x - rest.x) / size.x, (line.y(at: x) - rest.y) / size.y) >= crossingGap
+    }
+    let option = { (home: Double) in
+      let slide = Slide(offsets: offsets, home: home, axis: axis, line: line, low: low, high: high)
+      return HandleOption(
+        slide: slide, rest: slide.at(0), stops: offsets.map(slide.at), crossings: crossings)
+    }
+
+    let shares = handleShares.filter { isClear(along($0)) }
+    return (shares.isEmpty ? [handleShare] : shares).map { option(along($0)) }
+  }
+
+  private static func isOnTheWay(_ offset: Double, _ real: Double) -> Bool {
+    offset >= Swift.min(0, real) && offset <= Swift.max(0, real)
+  }
+
+  /// Main's `pairCost`, compared in order: on the screens that stay, at rest and at the real
+  /// answer, how far a handle runs onto the other or under the crossing; the stops on the way to
+  /// the answer where the moving handle lands on the other's rest; the same at the other stops; the
+  /// stops where the crossing, sliding along the other line, passes over a resting handle.
+  private static func pairCost(
+    _ first: HandleOption, _ second: HandleOption, real: [Double], realCrossing: Point,
+    domain: Domain
+  ) -> [Double] {
+    let size = domain.size
+    let distance = { (point: Point, to: Point) in
+      hypot((point.x - to.x) / size.x, (point.y - to.y) / size.y)
+    }
+    let near = { (points: [Point], to: Point, gap: Double) in
+      Double(points.count { distance($0, to) < gap })
+    }
+    let overlap = { (point: Point, to: Point, gap: Double) in
+      Swift.max(0, gap - distance(point, to))
+    }
+    let firstAtReal = first.slide.at(real[0])
+    let secondAtReal = second.slide.at(real[1])
+    let stops = { (option: HandleOption, real: Double, onTheWay: Bool) in
+      zip(option.stops, option.slide.offsets).filter { isOnTheWay($0.1, real) == onTheWay }
+        .map(\.0)
+    }
+    let handlesMet = { (onTheWay: Bool) in
+      near(stops(first, real[0], onTheWay), second.rest, handlesApart)
+        + near(stops(second, real[1], onTheWay), first.rest, handlesApart)
+    }
+
+    return [
+      overlap(first.rest, second.rest, handlesApart)
+        + overlap(firstAtReal, secondAtReal, handlesApart)
+        + overlap(firstAtReal, realCrossing, crossingGap)
+        + overlap(secondAtReal, realCrossing, crossingGap),
+      handlesMet(true),
+      handlesMet(false),
+      near(first.crossings, second.rest, crossingGap)
+        + near(second.crossings, first.rest, crossingGap),
+    ]
+  }
+
+  public static func slides(_ fields: LineCrossingFields, plot: Point) -> [Slide] {
+    guard fields.lines.count == 2, plot.x > 0, plot.y > 0 else {
+      return []
+    }
+
     let domain = domain(fields)
     let axis = axis(of: fields.shift.direction)
     let lines = fields.lines.map(line)
-    guard lines.count == 2 else { return [] }
-    let real = fields.lines.map { $0.id == fields.shift.line ? fields.realOffset : 0 }
     let rest = crossing(lines[0], lines[1])
-    let answer = crossing(
+    let real = realOffsets(fields)
+    let realCrossing = crossing(
       moved(lines[0], by: real[0], axis: axis), moved(lines[1], by: real[1], axis: axis))
-    let shares = (0...20).map { Double($0) / 20 }.sorted { abs($0 - 0.82) < abs($1 - 0.82) }
-    func distance(_ a: Point, _ b: Point) -> Double {
-      hypot((a.x - b.x) / domain.x, (a.y - b.y) / domain.y)
-    }
-    func position(_ index: Int, _ home: Point, _ offset: Double) -> Point {
-      let shifted = moved(lines[index], by: offset, axis: axis)
-      return handlePoint(
-        shifted, domain: domain, share: 0, plot: plot, radius: radius,
-        preferredX: home.x + (axis == .horizontal ? offset : 0))
-    }
-    func options(_ index: Int) -> [Option] {
-      let range = range(fields.shift.amount)
-      let offsets = (-8...8).map { Double($0) * range.step }.filter { amount in
-        let shifted = moved(lines[index], by: amount, axis: axis)
-        let p = handlePoint(shifted, domain: domain, share: 0.5, plot: plot, radius: radius)
-        return abs(shifted.y(at: p.x) - p.y) < 1e-8
-      }
-      let crossings = offsets.map {
-        crossing(moved(lines[index], by: $0, axis: axis), lines[1 - index])
-      }
-      let homes = shares.map {
-        handlePoint(lines[index], domain: domain, share: $0, plot: plot, radius: radius)
-      }
-      let clear = homes.filter { distance($0, rest) >= 0.135 }
-      let path = min(0, real[index])...max(0, real[index])
-      let onWay = offsets.filter { path.contains($0) }
-      let other = offsets.filter { !path.contains($0) }
-      return (clear.isEmpty ? Array(homes.prefix(1)) : clear).map { home in
-        Option(
-          rest: home, answer: position(index, home, real[index]),
-          onWay: onWay.map { position(index, home, $0) },
-          otherStops: other.map { position(index, home, $0) }, crossings: crossings)
-      }
-    }
-    func cost(_ a: Option, _ b: Option) -> [Double] {
-      func near(_ points: [Point], _ point: Point, _ gap: Double) -> Double {
-        Double(points.count { distance($0, point) < gap })
-      }
-      let overlap =
-        max(0, 0.2 - distance(a.rest, b.rest)) + max(0, 0.2 - distance(a.answer, b.answer))
-      let covered =
-        max(0, 0.135 - distance(a.answer, answer)) + max(0, 0.135 - distance(b.answer, answer))
-      return [
-        overlap + covered,
-        near(a.onWay, b.rest, 0.2) + near(b.onWay, a.rest, 0.2),
-        near(a.otherStops, b.rest, 0.2) + near(b.otherStops, a.rest, 0.2),
-        near(a.crossings, b.rest, 0.135) + near(b.crossings, a.rest, 0.135),
-      ]
-    }
-    let seconds = options(1)
-    var best = [Double.infinity]
-    var homes: [Point] = []
-    for first in options(0) {
+    let firsts = handleOptions(fields, index: 0, rest: rest, plot: plot, domain: domain)
+    let seconds = handleOptions(fields, index: 1, rest: rest, plot: plot, domain: domain)
+
+    var best: (cost: [Double], pair: [Slide])?
+    for first in firsts {
       for second in seconds {
-        let score = cost(first, second)
-        if score.lexicographicallyPrecedes(best) {
-          best = score
-          homes = [first.rest, second.rest]
+        let cost = pairCost(
+          first, second, real: real, realCrossing: realCrossing, domain: domain)
+        if best.map({ cost.lexicographicallyPrecedes($0.cost) }) ?? true {
+          best = (cost, [first.slide, second.slide])
         }
       }
     }
-    return homes.enumerated().map { index, home in
-      position(index, home, offsets[fields.lines[index].id] ?? 0)
-    }
+
+    return best?.pair ?? []
   }
 
   public enum Change {
