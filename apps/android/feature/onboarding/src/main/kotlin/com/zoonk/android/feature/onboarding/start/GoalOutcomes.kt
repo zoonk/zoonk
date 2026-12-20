@@ -150,7 +150,7 @@ internal fun HeldGoalSlots(
     waitingLabel: String,
     waitingName: String?,
 ) {
-    Box(Modifier.heightIn(min = 84.dp)) {
+    Box(Modifier.heightIn(min = 104.dp)) {
         if (heldGoals != null) GoalSlots(heldGoals, waitingLabel, waitingName)
     }
 }

@@ -123,7 +123,7 @@ private fun GoalSlot(
             fontWeight = if (dashed) FontWeight.Medium else null,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

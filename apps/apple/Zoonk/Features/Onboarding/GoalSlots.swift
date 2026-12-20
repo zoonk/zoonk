@@ -12,7 +12,9 @@ struct GoalSlots: View {
   @ScaledMetric(relativeTo: .body) private var slot = 56.0
 
   var body: some View {
-    LazyVGrid(columns: [GridItem(.adaptive(minimum: slot + 16), spacing: 12)], spacing: 16) {
+    LazyVGrid(
+      columns: [GridItem(.adaptive(minimum: slot + 16), spacing: 12)], spacing: 16
+    ) {
       ForEach(goals) { goal in
         item(letter: goal.displayName, flag: goal.languageFlag.flatMap(flagEmoji), dashed: false) {
           Text(goal.displayName)
@@ -60,7 +62,8 @@ struct GoalSlots: View {
 
       name()
         .typeStyle(.body)
-        .lineLimit(1)
+        .multilineTextAlignment(.center)
+        .lineLimit(2, reservesSpace: true)
     }
     .accessibilityElement(children: .combine)
   }

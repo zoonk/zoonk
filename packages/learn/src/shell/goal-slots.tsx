@@ -47,7 +47,7 @@ function GoalSlot({
       </span>
       <span
         className={cn(
-          "max-w-full truncate text-sm",
+          "line-clamp-2 max-w-full text-center text-sm text-balance wrap-break-word",
           dashed ? "font-medium" : "text-muted-foreground",
         )}
       >
@@ -65,14 +65,14 @@ export function GoalSlots({
   goals,
   waiting,
 }: {
-  /** Null until they're read: the row keeps a tile's, its gap's and a line's room meanwhile. */
+  /** Null until they're read: the row keeps a tile's, its gap's and two lines' room meanwhile. */
   goals: SlotGoal[] | null;
   waiting: { label: string; name?: string };
 }) {
   const t = useExtracted("goalSwitcher");
 
   if (!goals) {
-    return <div className="min-h-21" />;
+    return <div className="min-h-26" />;
   }
 
   return (
