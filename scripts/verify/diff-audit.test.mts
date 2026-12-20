@@ -79,6 +79,27 @@ describe("words a change puts on a screen", () => {
   });
 });
 
+function lineQuestions(path: string, added: string[]) {
+  return names([file(path, added)]).filter((name) => name.startsWith("A line on a screen"));
+}
+
+describe("lines a change draws on a screen", () => {
+  it("asks what each separates on every platform, and not about a border's color or its removal", () => {
+    assert.deepEqual(
+      [
+        ...lineQuestions("packages/player/src/activities/w.tsx", [
+          '<div className="flex flex-col gap-2 border-y py-3">',
+          '<ul className="divide-y">',
+          '<p className="border-destructive border-transparent border-0 text-sm">',
+        ]),
+        ...lineQuestions("apps/apple/Zoonk/Features/W.swift", ["Divider()", "Text(title)"]),
+        ...lineQuestions("apps/android/core/lesson/src/main/kotlin/W.kt", ["HorizontalDivider()"]),
+      ],
+      ["A line on a screen 1,2", "A line on a screen 1", "A line on a screen 1"],
+    );
+  });
+});
+
 describe("files that never belong in a commit", () => {
   it("blocks edits to an external skill unless a skills update rewrites the lock", () => {
     const edit = file(".agents/skills/workflow/SKILL.md", ["- a lesson learned here"]);
