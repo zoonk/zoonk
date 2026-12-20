@@ -112,8 +112,6 @@ private struct LabeledDiagramCanvas: View {
     let unplaced = names.filter { !placements.values.contains($0) }
     let activeNumber = isChecked ? nil : activeKey
 
-    // The highlighted spot, the chips' handles and each filled spot's ✕ say how to work it, so it
-    // needs no sentence. Checked, the names left over stay where they were, so nothing rises.
     return VStack(alignment: .leading, spacing: 16) {
       if !unplaced.isEmpty {
         // Each name as wide as its words, so a long one stays on one line beside the others.
@@ -145,7 +143,7 @@ private struct LabeledDiagramCanvas: View {
           .typeWeight(.medium)
       }
 
-      // Checked, a left-over name loses its handle and keeps its chip's width, centered in it.
+      // Checked, the handle goes and the chip keeps its width, so nothing moves.
       if isChecked {
         chip.hidden().overlay { Text(name).typeWeight(.medium) }
       } else {
@@ -349,12 +347,10 @@ private struct LabeledDiagramCanvas: View {
   }
 }
 
-/// Main's `SpotState`: where a spot stands, which its number and its box both show.
 private enum DiagramSpotState {
   case empty, active, filled, right, wrong
 }
 
-/// Main's `SpotNumber`: the spot's number on a disc, its state at a glance.
 private struct DiagramSpotNumber: View {
   let number: String
   let state: DiagramSpotState
@@ -392,14 +388,11 @@ private struct DiagramSpotNumber: View {
   private var foreground: Color {
     switch state {
     case .empty: Color(.foreground)
-    case .wrong: .white
     default: Color(.background)
     }
   }
 }
 
-/// Main's spot box: dashed while empty, the working teal line on the spot being named, and the
-/// verdict's ring once checked, each drawn inside it so nothing moves.
 private struct DiagramSpotStyle: ButtonStyle {
   let state: DiagramSpotState
 
@@ -410,8 +403,7 @@ private struct DiagramSpotStyle: ButtonStyle {
       .typeStyle(.body)
       .foregroundStyle(Color(.foreground))
       .multilineTextAlignment(.leading)
-      // A tile's padding, so a one-line spot is 44pt by its own content and a correction that
-      // wraps grows it by exactly its line.
+      // A tile's padding, so a correction that wraps grows the spot by exactly its line.
       .padding(.horizontal, 12)
       .padding(.vertical, 10)
       .frame(minHeight: 44)
