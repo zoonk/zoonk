@@ -601,7 +601,7 @@ struct LessonActionBar: View {
     step.flatMap(activityRenderers.grade(for:))
   }
 
-  enum PrimaryKind {
+  enum PrimaryKind: Equatable {
     case advance(ActivityAnswer)
     case check, continueLesson, dontKnow, tryAgain
   }
