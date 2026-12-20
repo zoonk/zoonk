@@ -2031,75 +2031,112 @@ msgctxt "marketing.KeiV4d"
 msgid "Back to {page}"
 msgstr "{page} 화면으로 돌아가기"
 
-#. [headline] Store screenshot headline. Mock exams have the same time limit as the real exam. Two very short lines, ending with the highlighted phrase.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.rJZS4Y"
-msgid "Mock exams, <em>timed like the real one</em>"
-msgstr "실제 시험과 시간 제한이 <em>같은 모의고사</em>"
+msgctxt "marketing.8T2ElB"
+msgid "Beat the <em>Trickster</em>"
+msgstr "트릭스터 <em>이기기</em>"
 
-#. Store screenshot headline. Two short lines, ending with the highlighted phrase.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.hkCmaZ"
-msgid "Learn in <em>short lessons</em>"
-msgstr "짧은 <em>레슨으로 배워요</em>"
+msgctxt "marketing.mKlyUJ"
+msgid "Label the <em>diagram</em>"
+msgstr "그림에 이름을 <em>붙여 보세요</em>"
 
-#. Store screenshot headline. Two short lines, ending with the highlighted phrase.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.Wyl-1w"
-msgid "A mind map of <em>any topic</em>"
-msgstr "어떤 <em>주제든 마인드맵으로</em>"
+msgctxt "marketing.B-GGQP"
+msgid "Say it <em>more naturally</em>"
+msgstr "더 자연스럽게 <em>말해 보세요</em>"
 
-#. Store screenshot headline. You get to try questions you missed again. Two short lines, ending with the highlighted phrase.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.2gRoAk"
-msgid "Your mistakes <em>come back</em>"
-msgstr "틀린 문제를 <em>다시 풀어요</em>"
+msgctxt "marketing.CmjENb"
+msgid "Practice <em>renting a flat</em>"
+msgstr "집을 구할 때 <em>쓸 표현 연습</em>"
 
-#. Store screenshot headline about using your class notes to study. Two short lines, ending with the highlighted phrase.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.t1jbpk"
-msgid "Learn from <em>your own notes</em>"
-msgstr "내 노트로 <em>배워 보세요</em>"
+msgctxt "marketing.s_EjX-"
+msgid "A plan for <em>Spanish</em>"
+msgstr "나만의 <em>영어 학습 계획</em>"
 
-#. Store screenshot headline. Two short sentences on two lines. End the second with the highlighted phrase, including its punctuation.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.dwdrhq"
-msgid "Type a goal. Get your <em>study plan.</em>"
-msgstr "목표를 입력하세요. <em>학습 계획을 받아 보세요.</em>"
+msgctxt "marketing.swb9Yl"
+msgid "Learn <em>by doing</em>"
+msgstr "직접 해 보며 <em>배워요</em>"
 
-#. Store screenshot headline for spoken language practice. Two short lines, ending with the highlighted phrase.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.xAYTLM"
-msgid "Practice <em>speaking out loud</em>"
-msgstr "소리 내어 <em>말해 보세요</em>"
+msgctxt "marketing.kukYjl"
+msgid "Try a timed <em>mock exam</em>"
+msgstr "시간을 재며 <em>모의시험 보기</em>"
 
-#. Store screenshot headline. Two short lines, ending with the highlighted phrase.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.HEawCY"
-msgid "Ask your tutor <em>anything</em>"
-msgstr "튜터에게 <em>무엇이든 물어보세요</em>"
+msgctxt "marketing.vEq60u"
+msgid "Move it. <em>See what changes.</em>"
+msgstr "움직이면 <em>무엇이 바뀔까요?</em>"
 
-#. Google Play feature graphic. One short line ending with the highlighted phrase.
+#. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
-msgctxt "marketing.6MPX3v"
-msgid "A study plan for <em>any goal</em>"
-msgstr "어떤 목표든 <em>계획을 세워요</em>"
+msgctxt "marketing.Eq63oV"
+msgid "Learn from <em>your notes</em>"
+msgstr "내 필기로 <em>공부해요</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.TfxkHB"
+msgid "Type a goal. <em>Get a study plan.</em>"
+msgstr "내 목표에 맞는 <em>학습 계획</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.YZFk7D"
+msgid "Build <em>your reply</em>"
+msgstr "단어를 골라 <em>답해 보세요</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.v-M2i3"
+msgid "See <em>your results</em>"
+msgstr "결과를 <em>확인하세요</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.u9ciPf"
+msgid "Try it <em>again</em>"
+msgstr "다시 <em>풀어 보세요</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.XJUJNf"
+msgid "Check <em>each answer</em>"
+msgstr "한 문제씩 <em>복습하세요</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.ebbKx5"
+msgid "Turn goals <em>into lessons</em>"
+msgstr "내 목표가 <em>수업으로</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.xVEwzK"
+msgid "Practice speaking <em>Spanish</em>"
+msgstr "영어 회화를 <em>연습해요</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.l3V8PG"
+msgid "Ask your <em>AI tutor</em>"
+msgstr "AI 튜터에게 <em>물어보세요</em>"
 
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.JoN8Mn"
 msgid "Requires Zoonk Plus"
 msgstr "Zoonk Plus가 필요해요"
-
-#: src/app/[lang]/demo/store/page.tsx
-#: src/components/marketing/pages/skip-what-you-know.tsx
-#: src/components/marketing/pages/study-plan.tsx
-#: src/components/marketing/solutions/career-change.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-#: src/components/marketing/solutions/grow-your-business.tsx
-#: src/components/marketing/solutions/language-learning.tsx
-msgctxt "marketing.lnZvgd"
-msgid "I want to"
-msgstr "하고 싶은 것"
 
 #: src/app/[lang]/device/cli-login-form.tsx
 msgctxt "deviceLogin.v_s6ET"
@@ -6749,6 +6786,16 @@ msgstr "이미 알고 있어 건너뛴 레슨"
 msgctxt "marketing.jAv9O7"
 msgid "Where you start"
 msgstr "시작 지점"
+
+#: src/components/marketing/pages/skip-what-you-know.tsx
+#: src/components/marketing/pages/study-plan.tsx
+#: src/components/marketing/solutions/career-change.tsx
+#: src/components/marketing/solutions/exam-prep.tsx
+#: src/components/marketing/solutions/grow-your-business.tsx
+#: src/components/marketing/solutions/language-learning.tsx
+msgctxt "marketing.lnZvgd"
+msgid "I want to"
+msgstr "하고 싶은 것"
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.L110w1"

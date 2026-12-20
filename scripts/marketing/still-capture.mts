@@ -11,6 +11,7 @@ import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
 
 export const MAIN = resolve(import.meta.dirname, "../../apps/main");
 const LIGHTEST_INK = 200;
+const MAX_FRAME_BYTES = 8_000_000;
 const STILLS = join(MAIN, "public/marketing/stills");
 
 /** Device pixels for each CSS pixel of a capture: sharp on a laptop's and most phones' screens. */
@@ -50,21 +51,24 @@ export async function saveFrame({
 }) {
   const composed = sharp(image);
 
-  const [{ channels }, { data, info }] = await Promise.all([
-    composed.clone().stats(),
-    composed.removeAlpha().png().toBuffer({ resolveWithObject: true }),
-  ]);
+  const [{ channels }, info] = await Promise.all([composed.stats(), composed.metadata()]);
 
   if (channels.every(({ min }) => min > LIGHTEST_INK)) {
     throw new Error(`Empty frame: ${file}`);
   }
 
-  if (info.width !== width || info.height !== height || info.channels !== 3) {
+  if (
+    info.width !== width ||
+    info.height !== height ||
+    info.channels !== 3 ||
+    info.format !== "png" ||
+    image.length > MAX_FRAME_BYTES
+  ) {
     throw new Error(`Unexpected output size or channels for ${file}`);
   }
 
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, data);
+  await writeFile(file, image);
 }
 
 /**

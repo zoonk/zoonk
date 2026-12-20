@@ -1,12 +1,56 @@
-import { type PlateName } from "./plate-stills.ts";
+export type StoreFrame =
+  | "duel"
+  | "earth"
+  | "exam"
+  | "examPlan"
+  | "feedback"
+  | "intro"
+  | "languagePlan"
+  | "lesson"
+  | "mock"
+  | "motion"
+  | "notes"
+  | "plan"
+  | "reply"
+  | "result"
+  | "retry"
+  | "review"
+  | "search"
+  | "speaking"
+  | "tutor"
+  | "work";
 
-export const STORE_FRAMES = [
-  { id: "plan", plate: "planExam" },
-  { id: "lesson", plate: "mistakeHeroAnswered" },
-  { id: "tutor", plate: "homeTutor" },
-  { id: "speaking", plate: "callHeroFeedback" },
-  { id: "mistakes", plate: "examNotebook" },
-  { id: "exams", plate: "examMock" },
-  { id: "map", plate: "mapsLibrary" },
-  { id: "notes", plate: "materialNotes" },
-] as const satisfies readonly { id: string; plate: PlateName }[];
+export const STORE_MARKETS = {
+  apple: [
+    "en-US",
+    "en-GB",
+    "de-DE",
+    "es-ES",
+    "es-MX",
+    "fr-FR",
+    "fr-CA",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt-BR",
+    "pt-PT",
+    "tr",
+  ],
+  play: [
+    "en-US",
+    "de-DE",
+    "es-ES",
+    "es-419",
+    "fr-FR",
+    "fr-CA",
+    "it-IT",
+    "ja-JP",
+    "ko-KR",
+    "pl-PL",
+    "pt-BR",
+    "pt-PT",
+    "tr-TR",
+  ],
+} as const;
+export type StoreMarket = (typeof STORE_MARKETS)[keyof typeof STORE_MARKETS][number];

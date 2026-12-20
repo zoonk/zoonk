@@ -4,25 +4,28 @@ Before making pictures, open every device tab and asset section in both consoles
 
 ## Show the product in action
 
-The first three screenshots should tell the story on their own. Show a local goal becoming a plan, a short lesson in progress and the tutor helping with that problem. A newcomer can see what they'll actually do next. Show different interactive lesson templates and tools mid-use, with the learner's action and the app's response visible together. A gallery of summary cards hides how studying works.
+Make the first three pictures one story across different subjects. A goal becomes a plan, the learner tries a lesson, and the tutor helps when they get stuck. A first swipe through algebra, a chord and a chemistry question shows the range. In pictures 4–6 name real problems people in that market search for. Show a local exam, a second need such as concursos in Brazil or SQL for work in the US, then a speaking task. Show preparation without promising a pass. Custom pages start with the matching task.
 
-Most leading apps sampled skipped preview video. Use each clip to show something a still can't, such as an answer changing the explanation. Capture the app itself for [Apple previews](https://developer.apple.com/app-store/app-previews/). Choose a readable poster frame and make the action clear with sound off.
+Let the tool fill the frame. Catch a real action and response together, such as a pressed piano key and the changed chord. Use a bold brand background, Zu reacting beside the work, and a short two-line sentence-case caption with its second line in the accent color. In the translated message mark that line with `<em>…</em>` and keep punctuation inside. Shorten the translation before shrinking the type. Avoid a row of summary cards on pale backgrounds.
 
-## Make the screenshots and feature graphic
+- Use sample data and the shipping controls without OS chrome. Check each pictured interaction in both release builds. A Plus feature carries the localized “Requires Zoonk Plus” even where other captions are omitted.
+- Keep the Play phone caption within the top fifth. On Play tablets and Chromebook omit promotional text. On wide screens pair two related moments large enough to read, such as a query and its result. Keep one caption scale per foldable aspect.
+- Compose the Apple header from real tools around Zu, without a headline. Keep the subject clear of Apple's controls and icon. The search crop needs a short promise, the typed goal and the actual interactive step. Keep the Play feature graphic’s center clear for its play button.
+- Use video for changes a still cannot show. Capture the app itself for [Apple previews](https://developer.apple.com/app-store/app-previews/). Pick a readable poster frame and make the action clear with sound off.
 
-Extend the [frame list](../../../../apps/main/src/lib/public/store-frames.ts) and capture script to cover any missing screenshots. Select the frames for each store separately so Play's limit never cuts Apple's set short. Main's [store page](../../../../apps/main/src/app/[lang]/demo/store/page.tsx) and [styles](../../../../apps/main/src/app/[lang]/demo/store/store.css) compose the pictures. Captions live in Main's marketing messages in [the catalog](../../../../apps/main/messages/) and follow the [translation guide](../../../guides/translations.md).
+## Make the screenshots and artwork
 
-- Use the real localized `/demo/[screen]` with sample data and no OS chrome. A frame selling a Plus feature says “Requires Zoonk Plus” in the picture's language, including on tablets.
-- Write each caption in sentence case. Aim for one benefit in two short lines, about 3–6 English words. End with one unbroken accent phrase in `<em>…</em>`, including any final punctuation. It forms the second line except on the plan, where the first sentence ends in `.` or `。` and the second ends with the accent. Shorten a long translation before shrinking the type.
-- On Play phones keep the tagline within 20% of the image. Omit marketing captions on both Play tablets so the UI fills the space. The Play feature graphic has the mark and one short line ending in the accent phrase. Keep both central so a crop preserves them.
+Choose the story and order in [frames.mts](../../../../scripts/marketing/store/frames.mts) and the supported markets and screens in [store-frames.ts](../../../../apps/main/src/lib/public/store-frames.ts). The [store page](../../../../apps/main/src/app/[lang]/demo/store/page.tsx) renders the player, calls, tutor and onboarding with [translated examples](../../../../apps/main/src/lib/public/examples/store/) and [market fixtures](../../../../apps/main/src/lib/public/store-markets.ts). Use the [Main catalogs](../../../../apps/main/messages/) for shared captions and the [translation guide](../../../guides/translations.md) for new copy.
 
-Start Main with `ZOONK_NO_AI_SPEND=1 pnpm start main`. In another terminal use the Main URL it prints and an absolute output folder outside the repository.
+The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) uses [the store modules](../../../../scripts/marketing/store/) to operate those scenes and existing `/demo/[screen]` views, compose the crops with [store.css](../../../../apps/main/src/app/[lang]/demo/store/store.css) and write opaque PNGs. Change the piece in `composition.mts`, the device layout in `portrait.mts` or `landscape.mts`, and the dimensions and placements in `galleries.mts`. Update `alternatives.mts` with each Play action in 140 characters or fewer.
+
+Start Main with `ZOONK_NO_AI_SPEND=1 pnpm start main`. In another terminal use its URL and an absolute folder outside the repository.
 
 ```sh
 pnpm --filter main store:screenshots --base <Main URL> --out <folder>
 ```
 
-The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) writes opaque PNGs for its supported sizes to `<folder>/<apple|play>/<lang>/<device>/`. Narrow a retake with `--locale ja --device tablet-10` or `--frame <id>`. The locale is the app language, so both `pt-BR` and `pt-PT` use `pt`.
+Find pictures in `<folder>/<apple|play>/<store locale>/<listing>/<device>/`. Narrow a retake with `--store play --locale fr-CA --listing default --device tablet-10 --frame lesson`. A language such as `pt` selects all matching markets. Render the complete listing to refresh its Play alt text. A full run also writes the shared Apple subscription images.
 
 ## Sizes and counts
 
@@ -40,6 +43,10 @@ Check [Apple screenshots](https://developer.apple.com/help/app-store-connect/ref
 | Play phone (`phone`)                          | 1440 × 2560                                               | 8 screenshots, up to 8 MB each                                        |
 | Play 7-inch tablet (`tablet-7`)               | 1440 × 2560                                               | 8 screenshots, up to 8 MB each                                        |
 | Play 10-inch tablet (`tablet-10`)             | 2560 × 1440                                               | 8 screenshots, up to 8 MB each                                        |
+| Play Foldable (`foldable`)                    | 1440 × 2304 folded, 1920 × 1920 and 2048 × 1536 unfolded  | 8 total covering all three shapes, up to 8 MB each                    |
+| Play Desktop (`desktop`)                      | 2560 × 1440                                               | 8 screenshots, up to 8 MB each                                        |
+| Play phone immersive header                   | Check the available slot in Play Console                  | Five square working drafts, confirm eligibility and size before use   |
+| Apple subscription promotion                  | 1024 × 1024                                               | One original image per promoted product                               |
 | Play feature graphic (`feature`)              | 1024 × 500                                                | One, up to 15 MB                                                      |
 | Play video                                    | YouTube URL                                               | One public or unlisted video, embeddable, ads off, no age restriction |
 | Play app icon                                 | 512 × 512                                                 | One, up to 1 MB                                                       |

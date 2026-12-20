@@ -49,10 +49,10 @@ function answersFor({ section, wrongPenalty }: { section: MockSection; wrongPena
   }));
 }
 
-export async function getMockStory(): Promise<DemoMockStory> {
+export async function getMockStory(practice?: MockSection): Promise<DemoMockStory> {
   const [t, { exam }] = await Promise.all([getExtracted("marketing"), getExampleSet()]);
-  const sections = exam.mock?.sections ?? (await getPracticeSections());
-  const wrongPenalty = exam.mock?.wrongPenalty ?? 0;
+  const sections = practice ? [practice] : (exam.mock?.sections ?? (await getPracticeSections()));
+  const wrongPenalty = practice ? 0 : (exam.mock?.wrongPenalty ?? 0);
   const net = wrongPenalty > 0;
   const answers = sections.flatMap((section) => answersFor({ section, wrongPenalty }));
 
