@@ -140,10 +140,7 @@ function findSavedCloser({
 
 type StageInput<Item> = {
   items: readonly Item[];
-  /**
-   * The goal's lesson 1, which the learner may already be playing: its chapter opens the path,
-   * whatever its topic builds on.
-   */
+  /** The goal's lesson 1, which the learner may already be playing: it opens the path. */
   openingKey?: string | null;
   saved: readonly SavedStop[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
@@ -169,25 +166,23 @@ function buildStages<Item extends ChapterLesson>({
   );
 
   const first = items.find((item) => item.key === openingKey);
+  const rest = first ? items.filter((item) => item !== first) : items;
 
-  const isOpening = (item: Item) =>
-    first !== undefined && item.round === first.round && chapterKey(item) === chapterKey(first);
+  const active = saved.flatMap((stop) =>
+    stop.started ? ["firstLessonKey" in stop ? stop.firstLessonKey : stop.key] : [],
+  );
 
-  const placed = new Set(items.filter((item) => isOpening(item)).map((item) => item.key));
+  const taking = first ?? items.find((item) => active.includes(item.key));
 
   const opening = [
-    ...(first ? [{ key: chapterKey(first), round: first.round }] : []),
+    ...(taking ? [{ key: chapterKey(taking), round: taking.round }] : []),
     ...listOpeningChapters({ items, kept: fixed, saved }),
   ];
 
-  const ordered = orderStageChapters({
-    items,
-    opening,
-    order,
-    placed,
-    prerequisites,
-    studiedSkillIds,
-  });
+  const ordered = [
+    ...(first ? [first] : []),
+    ...orderStageChapters({ items: rest, opening, order, prerequisites, studiedSkillIds }),
+  ];
 
   const levels = (rows: readonly Item[]) => runsOf(rows, (item) => item.courseLevel);
 
@@ -196,11 +191,13 @@ function buildStages<Item extends ChapterLesson>({
   }
 
   const sliced = levels(ordered).flatMap((level) => lessonBlocks(level).flat());
+  const keys = new Set(sliced.map((item) => item.key));
 
   const sections = keepStages({
+    current: first?.key ?? active.find((key) => keys.has(key)) ?? null,
     fixed,
     items: sliced,
-    opening: placed,
+    most: BLOCKS_PER_STAGE + 1,
     prerequisites,
     saved,
     studiedSkillIds,

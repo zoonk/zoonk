@@ -70,6 +70,51 @@ function saveItems(input: BuildPathInput): ExistingPlanItem[] {
   }));
 }
 
+function findNextLesson(input: BuildPathInput): string | null | undefined {
+  return buildPath(input).items.find((item) => item.kind === "lesson" && item.status === "todo")
+    ?.lessonId;
+}
+
+/** Keeps only the first lessons of S0, so its stages end before S1's. */
+function isShortS0(lessonId: string): boolean {
+  return !lessonId.startsWith("S0") || Number(lessonId.slice(3)) < 12;
+}
+
+/** One lesson per chapter letter, each teaching the skill it names. */
+function plan(
+  chapters: Record<string, string>,
+  extra: Partial<BuildPathInput> = {},
+): BuildPathInput {
+  const skills = [...new Set(Object.values(chapters))].map((skillId) => ({
+    area: "Life",
+    lessons: 0,
+    name: skillId,
+    round: 0,
+    skillId,
+    weight: 1,
+  }));
+
+  const lessons = Object.entries(chapters).map(([lessonId, skillId], index) => ({
+    chapterId: lessonId.slice(0, 1),
+    lessonId,
+    minutes: 5,
+    skillIds: [skillId],
+    title: `${skillId} ${index}`,
+  }));
+
+  return {
+    ...shortExam({}),
+    graph: {
+      skills: skills.map((skill) => ({
+        ...skill,
+        lessons: lessons.filter((lesson) => lesson.skillIds[0] === skill.skillId).length,
+      })),
+    },
+    lessons,
+    ...extra,
+  };
+}
+
 describe("the first lesson a goal opens on", () => {
   it("stays first once the graph gains a skill ahead of it, and the plan covers the same lessons", () => {
     expect(listLessons(shortExam({ withoutFirst: true }))[0]).toBe(WRITTEN);
@@ -99,7 +144,7 @@ describe("the first lesson a goal opens on", () => {
     expect(new Set(items.map((item) => item.key)).size).toBe(items.length);
   });
 
-  it("leads through a refresh until the learner begins another chapter, then the plan order decides", () => {
+  it("leads through refreshes until the learner finishes it or takes another lesson", () => {
     const first = shortExam({
       prerequisites: new Map([["S2", ["S0", "S1"]]]),
       startLessonId: "S2-0",
@@ -107,19 +152,18 @@ describe("the first lesson a goal opens on", () => {
 
     const items = saveItems(first);
 
-    expect(listLessons({ ...first, items })[0]).toBe("S2-0");
+    const mark = (lessonId: string) =>
+      items.map((item) =>
+        item.lessonId === lessonId ? { ...item, status: "done" as const } : item,
+      );
 
-    const taking = items.map((item) =>
-      item.lessonId === "S2-0" ? { ...item, status: "done" as const } : item,
-    );
+    expect(findNextLesson({ ...first, items })).toBe("S2-0");
+    expect(findNextLesson({ ...first, items: mark("S0-3") })).toBe("S2-0");
+    expect(findNextLesson({ ...first, items: mark("S2-0") })).toBe("S0-0");
 
-    expect(listLessons({ ...first, items: taking }).slice(0, 2)).toStrictEqual(["S2-0", "S2-1"]);
+    const other = items.find((item) => item.lessonId === "S0-2")?.id ?? "";
 
-    const begun = items.map((item) =>
-      item.lessonId === "S0-0" ? { ...item, status: "done" as const } : item,
-    );
-
-    expect(listLessons({ ...first, items: begun })[0]).toBe("S0-0");
+    expect(findNextLesson({ ...first, items, startedItemIds: new Set([other]) })).toBe("S0-2");
   });
 
   it("moves to the front once the learner starts it where an earlier plan put it", () => {
@@ -133,5 +177,76 @@ describe("the first lesson a goal opens on", () => {
 
     expect(items.findIndex((item) => item.lessonId === "S2-0")).toBeGreaterThan(40);
     expect(listLessons({ ...input, items, startedItemIds: new Set([started]) })[0]).toBe("S2-0");
+  });
+
+  describe("against the rest of the plan", () => {
+    it("leads its own chapter, and its chapter-mates keep what they build on", () => {
+      const input = plan(
+        { A0: "A", B0: "B", B1: "C" },
+        { prerequisites: new Map([["C", ["A"]]]), startLessonId: "B0" },
+      );
+
+      expect(listLessons(input)).toStrictEqual(["B0", "A0", "B1"]);
+    });
+
+    it("leads when an earlier lesson shares its title", () => {
+      const input = plan({ A0: "A", B0: "B" }, { startLessonId: "B0" });
+      const lessons = input.lessons.map((lesson) => ({ ...lesson, title: "Same" }));
+
+      expect(listLessons({ ...input, lessons })[0]).toBe("B0");
+    });
+
+    it("comes back to the front once started behind its own chapter's lessons", () => {
+      const input = plan(
+        { B0: "A", B1: "A", B2: "A", B3: "A", B4: "B" },
+        { prerequisites: new Map([["B", ["A"]]]) },
+      );
+
+      const items = saveItems(input);
+      const started = items.find((item) => item.lessonId === "B4")?.id ?? "";
+
+      expect(
+        listLessons({
+          ...input,
+          items,
+          startLessonId: "B4",
+          startedItemIds: new Set([started]),
+        })[0],
+      ).toBe("B4");
+    });
+
+    it("keeps a started lesson ahead of a topic the graph gains in an earlier round", () => {
+      const full = shortExam({ rounds: [0, 1, 1, 1] });
+
+      const first = {
+        ...full,
+        graph: {
+          skills: full.graph.skills.map((skill) =>
+            skill.skillId === "S0" ? { ...skill, lessons: 12 } : skill,
+          ),
+        },
+        lessons: full.lessons.filter((lesson) => isShortS0(lesson.lessonId)),
+      };
+
+      const items = saveItems(first).map((item) =>
+        item.skillId === "S0" ? { ...item, status: "done" as const } : item,
+      );
+
+      const started = items.find((item) => item.lessonId === "S1-0")?.id ?? "";
+
+      const early = {
+        area: "Life",
+        lessons: 8,
+        name: "early",
+        round: 0,
+        skillId: "early",
+        weight: 5,
+      };
+
+      const graph = { skills: [early, ...first.graph.skills] };
+      const input = { ...first, graph, items, startedItemIds: new Set([started]) };
+
+      expect(findNextLesson(input)).toBe("S1-0");
+    });
   });
 });
