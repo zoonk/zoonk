@@ -11,6 +11,7 @@ import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.challenge.CHALLENGE_QUESTIONS_NEEDED
 import com.zoonk.android.feature.essay.LiveEssayApi
 import com.zoonk.android.feature.essay.startRoute
 import com.zoonk.android.feature.player.LessonWriting
@@ -202,8 +203,10 @@ class GoalStopStore(
         stop: StopRef,
         afterWriting: Boolean = false,
     ): MutationResult<StopStart> {
+        // A run that wrote too little leaves nothing to start with, so the same press asks for another, as on main.
+        val tooLittle = { failed: MutationResult.Failed -> afterWriting && failed.code == CHALLENGE_QUESTIONS_NEEDED }
         val result =
-            cache.request(invalidating = STARTING) { session ->
+            cache.request(invalidating = STARTING, explained = tooLittle) { session ->
                 refusals -= stop.goalId to stop.key
                 try {
                     val body = GoalStopStartInput(stop.key, timeZone(), afterWriting.takeIf { it })
@@ -218,6 +221,7 @@ class GoalStopStore(
                     StopStart.Open(refused(stop, e) ?: throw e)
                 }
             }
+        if (result is MutationResult.Failed && tooLittle(result)) return start(stop)
         ((result as? MutationResult.Done)?.value as? StopStart.Changed)?.let { show(stop.goalId, it.next) }
         return result
     }

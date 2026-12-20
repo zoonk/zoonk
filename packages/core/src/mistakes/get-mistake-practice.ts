@@ -184,11 +184,7 @@ async function resolveRunScope(input: MistakePracticeInput, userId: string) {
 
   if (blockId) {
     const block = await findPracticeBlock({ blockId, userId });
-    const goal = block?.session.goal ?? null;
-
-    return block && (!goalId || goal?.id === goalId)
-      ? { block, goal, mockId: undefined, skillIds: null }
-      : null;
+    return block && { block, goal: block.session.goal, mockId: undefined, skillIds: null };
   }
 
   if (mockId) {
@@ -224,11 +220,10 @@ async function loadRunMistakes({
 
   if (block) {
     const { mistakes, replays } = await loadPendingBlockMistakes({
+      blockId: block.block.id,
       mistakeIds: ["completed", "skipped"].includes(block.block.status)
         ? []
         : (pending ?? getUnservedMistakeIds(readBlockPayload(block.block))),
-      now,
-      timeZone,
       userId,
     });
 

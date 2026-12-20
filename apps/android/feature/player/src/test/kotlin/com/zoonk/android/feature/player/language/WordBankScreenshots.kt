@@ -4,8 +4,10 @@ import android.app.UiModeManager
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.LayoutDirection
@@ -58,6 +60,16 @@ class WordBankScreenshots {
         writeRender(File(folder, "$name.png"), bitmap)
     }
 
+    private fun choose(
+        option: Int,
+        name: String,
+    ) {
+        rule.onNodeWithContentDescription(appString(R.string.player_screen_options)).tapForRender()
+        val menu = rule.onNode(isPopup()).captureRender().asAndroidBitmap()
+        writeRender(File(folder, "$name.png"), menu)
+        rule.onNodeWithText(appString(option)).tapForRender()
+    }
+
     private fun fallback(name: String) {
         val spoken = spokenStep("say", targetText = "Yo veo un gato.", translation = "I see a cat.")
         val heard = listening("hear", "unplayable", tileWords = mapOf("cat." to "cat")).content as StepContent.Language
@@ -67,15 +79,15 @@ class WordBankScreenshots {
             grade = { _, _ -> checkResult(isCorrect = false, correctAnswer = "I see a cat.") }
         }
         capture("$name-speak")
-        rule.onNodeWithText(appString(R.string.player_cant_talk_now)).tapForRender()
+        choose(R.string.player_cant_talk_now, "$name-speak-menu")
         capture("$name-bank")
         listOf("see", "a", "cat", "I").forEach { word -> rule.onNodeWithText(word).tapForRender() }
         capture("$name-built")
         if (name == "fallback-medium") restoration.emulateSavedInstanceStateRestore()
         if (name == "fallback-phone" || name == "fallback-quiet") {
-            rule.onNodeWithText(appString(R.string.player_cant_listen_now)).tapForRender()
+            choose(R.string.player_cant_listen_now, "$name-listen-menu")
             capture("$name-reading")
-            if (name == "fallback-phone") rule.onNodeWithText(appString(R.string.player_can_listen_now)).tapForRender()
+            if (name == "fallback-phone") choose(R.string.player_can_listen_now, "$name-reading-menu")
         }
         rule.onNodeWithText(appString(R.string.player_action_check)).tapForRender()
         capture("$name-first")

@@ -52,24 +52,26 @@ export function GridPalette({
   });
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn("flex flex-col gap-2", activeCell === null && "hidden")}>
       {/* Checked, it keeps the words it had, unseen, so the values under it hold still. */}
-      <ActivityCheckQuestion className={cn(isLocked && "invisible")} id={questionId}>
-        {activeCell === null
-          ? t("Every square is filled. Choose one to change it.")
-          : t("What goes in the highlighted square?")}
-      </ActivityCheckQuestion>
       {activeCell && (
-        <div aria-live="polite" className={cn("text-base font-semibold", isLocked && "invisible")}>
-          {activeCell.row} {rule === "sum" ? "+" : "×"} {activeCell.column}
-        </div>
+        <>
+          <ActivityCheckQuestion className={cn(isLocked && "invisible")} id={questionId}>
+            {t("What goes in the highlighted square?")}
+          </ActivityCheckQuestion>
+          <div
+            aria-live="polite"
+            className={cn("text-base font-semibold", isLocked && "invisible")}
+          >
+            {activeCell.row} {rule === "sum" ? "+" : "×"} {activeCell.column}
+          </div>
+        </>
       )}
 
       <div
         aria-labelledby={isLocked ? undefined : questionId}
         className={cn(
           "grid gap-2",
-          activeCell === null && "hidden",
           isAllele
             ? "grid-cols-[repeat(auto-fit,minmax(min(100%,4.25rem),1fr))]"
             : "grid-cols-[repeat(auto-fit,minmax(min(100%,3.5rem),1fr))]",

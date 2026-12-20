@@ -2,6 +2,7 @@ import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { expectCount, openActivity } from "../_test-utils/activity-player";
+import { openScreenOptions } from "../_test-utils/screen-options";
 
 const instrument = vi.hoisted(() => () => ({ ready: Promise.reject(new Error("offline")) }));
 
@@ -16,6 +17,7 @@ describe("music activities without sound", () => {
 
     await expect.element(page.getByText("The sound plays: C, G").first()).toBeVisible();
 
-    await expectCount(page.getByRole("button", { name: "I can’t listen now" }), 0);
+    await openScreenOptions();
+    await expectCount(page.getByRole("menuitem", { name: "I can’t listen now" }), 0);
   });
 });

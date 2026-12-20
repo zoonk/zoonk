@@ -16,7 +16,8 @@ import { findShownLesson, loadBlockTitle } from "./block-title";
 import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./current-block";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
-import { loadReviewStop, sizeReviewStop } from "./review-stop";
+import { loadReviewStop } from "./review-stop";
+import { loadMistakesStop } from "./stage-mistakes";
 import {
   toCloserStopView,
   toDatedMockStopView,
@@ -100,33 +101,32 @@ type PathAgenda =
   | {
       current: Extract<CurrentBlock, { kind: "preparing" }>;
       datedMock: DatedMock;
+      mistakes: GoalStop | null;
       status: "preparing";
     };
 
-/** What's under way goes on first; otherwise the mock the learner dated comes before the rest. */
+/**
+ * What's under way goes on first; otherwise the mock the learner dated, then the stage's mistakes,
+ * then the day's Review once it's due, before the rest.
+ */
 function pickNextKey({
   datedMock,
+  mistakes,
   nextIndex,
   review,
   stops,
 }: {
   datedMock: DatedMock;
+  mistakes: GoalStop | null;
   nextIndex: number;
   review: GoalStop | null;
   stops: readonly GoalStop[];
 }): string | null {
-  const shown = [...(datedMock ? [datedMock] : []), ...stops, ...(review ? [review] : [])];
+  const shown = [datedMock, mistakes, ...stops, review].filter((stop) => stop !== null);
   const active = shown.find((stop) => stop.status === "active");
+  const due = [datedMock, mistakes, review?.status === "todo" ? review : null];
 
-  if (active) {
-    return active.key;
-  }
-
-  if (datedMock) {
-    return datedMock.key;
-  }
-
-  return review?.status === "todo" ? review.key : (stops[nextIndex]?.key ?? null);
+  return (active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null;
 }
 
 export async function loadPathAgenda({
@@ -137,8 +137,7 @@ export async function loadPathAgenda({
   readReviewClaims,
   readReviewPlan,
   readBlueprint,
-  sized,
-}: NextContext & { sized?: boolean }): Promise<PathAgenda> {
+}: NextContext): Promise<PathAgenda> {
   const current = findCurrentBlock(facts);
   const context = { client, facts, goal, now };
   const dated = toDatedMockStopView({ ...context, readBlueprint });
@@ -147,17 +146,21 @@ export async function loadPathAgenda({
     return { datedMock: await dated, status: "finished" };
   }
 
+  const mistakes = loadMistakesStop({ ...context, current, readPlan: readReviewPlan });
+
   if (current.kind === "preparing") {
-    return { current, datedMock: await dated, status: "preparing" };
+    const [datedMock, shown] = await Promise.all([dated, mistakes]);
+    return { current, datedMock, mistakes: shown, status: "preparing" };
   }
 
-  const [stops, datedMock] = await Promise.all([
+  const [stops, datedMock, shown] = await Promise.all([
     current.kind === "longTask"
       ? toLongTaskStopView({ ...context, longTask: current.longTask, readBlueprint }).then(
           (stop) => [stop],
         )
       : toPathStops({ ...context, ...current }),
     dated,
+    mistakes,
   ]);
 
   const nextIndex = stops.findIndex((stop) => stop.status === "todo" || stop.status === "active");
@@ -171,7 +174,6 @@ export async function loadPathAgenda({
     readBlueprint,
     readReviewClaims,
     readReviewPlan,
-    sized,
     stops,
   });
 
@@ -179,20 +181,11 @@ export async function loadPathAgenda({
     block: { stops },
     current,
     datedMock,
-    nextKey: pickNextKey({ datedMock, nextIndex, review, stops }),
+    mistakes: shown,
+    nextKey: pickNextKey({ datedMock, mistakes: shown, nextIndex, review, stops }),
     review,
     status: "study",
   };
-}
-
-/** Chooses the questions of a Review `loadPathAgenda` left unsized. */
-export async function sizePathAgenda(
-  context: NextContext,
-  agenda: PathAgenda,
-): Promise<PathAgenda> {
-  return agenda.status === "study"
-    ? { ...agenda, review: await sizeReviewStop({ ...context, stop: agenda.review }) }
-    : agenda;
 }
 
 async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
@@ -249,7 +242,14 @@ export async function completeGoalNext(
       skillId: agenda.current.next.skillId,
     });
 
-    return { datedMock: agenda.datedMock, exam, stage, status: "preparing", writing };
+    return {
+      datedMock: agenda.datedMock,
+      exam,
+      mistakes: agenda.mistakes,
+      stage,
+      status: "preparing",
+      writing,
+    };
   }
 
   const { block } = agenda.current;
@@ -275,6 +275,7 @@ export async function completeGoalNext(
     datedMock: agenda.datedMock,
     exam,
     following,
+    mistakes: agenda.mistakes,
     nextKey: agenda.nextKey,
     returning,
     review: agenda.review,

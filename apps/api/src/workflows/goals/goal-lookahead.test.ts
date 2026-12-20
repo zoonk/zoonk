@@ -1,6 +1,7 @@
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
 import { prisma } from "@zoonk/db";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import {
   pathGoalFixture,
@@ -108,6 +109,24 @@ describe("a goal's own lesson launches for a guest", () => {
           where: { generated: true, userId: input.user.id },
         }),
       ).resolves.toStrictEqual([{ targetId: input.next.id }]);
+    },
+  );
+
+  it.each(Object.keys(launches) as (keyof typeof launches)[])(
+    "%s writes the next lesson as the account the guest made while their plan was built",
+    async (launch) => {
+      const input = await guestAfterLessonOne({ written: false });
+      const account = await userFixture();
+
+      // What the link leaves the run with: the goal is the account's, the run still says guest.
+      await prisma.goal.updateMany({
+        data: { userId: account.id },
+        where: { userId: input.user.id },
+      });
+
+      await launches[launch](input);
+
+      expect(startedLessons()).toContain(input.next.id);
     },
   );
 });

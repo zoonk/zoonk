@@ -54,8 +54,6 @@
   "activities_code_phase_compiling": "73a162ad76c5b47939fcdef56cdc7ff033754fcda81f606ef99e0cac272fd982",
   "activities_code_phase_running": "07bbbd9d4ea6701e45cff1a060de4843ce881b8f15064c39c8d03905ed9f0d80",
   "activities_code_phase_starting": "97d24822c242b286f75ce2d01682645e67ad7fe987b52e28109c5c1ee56676cd",
-  "activities_code_predict_ahead": "739f384358a8aee796a3f155ff3e131e4c33fa97988a37fb5b10aa68ef4e897a",
-  "activities_code_predict_first": "91f22d16cb18686320686fa5ed5f61718f0c2035ebead22b97df361bb8330000",
   "activities_code_query": "ec322ce8cb684a69f130bff439fedab755e21beeb6d54435f0b0216aa2cd69c5",
   "activities_code_query_that_works": "0f7db5af84480876b8cf8484e95dd44de085bd0ce7086cdb3615fea1525c39c5",
   "activities_code_query_timeout": "bfacc1e8b40ee0a1927832f6a686bed37f1e15184cc1ed8fb4dfdf7b095cb1b6",
@@ -114,7 +112,6 @@
   "activities_code_step_forward": "b32d2e0a6db63f13ae467f59a32390d9fba0ea7ad24d4d5ba53dfe1bda9f9d10",
   "activities_code_step_input_read": "75b78c8385a9cfcf0874a6cb858e6be71c8779825b6aa3aa29cfd7a78ed7c211",
   "activities_code_step_of": "f6c38f0e68438c9f1bbed356abaeb256c10cd7c28216aa08f2263d0ef35211b9",
-  "activities_code_step_to_see": "efbaf59de0e06ea458c3bfae4f576e0895d6e6368803c19a753ca5cea612777d",
   "activities_code_stopped_after": "cfe148fc4f935a57196e73f81c88445e9abd5540c69d5f6c3be4805ed3f9e4c4",
   "activities_code_symbols": "f50c37253c0f2908b6cd3a2c2473127497ff0ef8d5c963fcc91d8c727d92b0fb",
   "activities_code_syntax_hint": "9417f6537528b4af95422576ff021ae18ddd8f59af58ddb954816d084a5b91a3",
@@ -125,8 +122,6 @@
   "activities_code_took_too_long": "a6c3623129c7f8655d958f6244158d4f7456f06820aaf112914155b6b7e592e2",
   "activities_code_value_was": "c39dfeb968560570dfe0b57538bc3466510926bbfc0cb59ac2d5bff4e4962be6",
   "activities_code_variables": "59772e3028afe10390bb01e0c51f21fd1c20d983833608a960aa2cef895733c7",
-  "activities_code_whole_run": "767047e38f7ed0d4403400148eb24872de4714a4806673ac3f8ba2f5e1af1ac6",
-  "activities_code_whole_run_explored": "0ca8ce61827f28e1efa819e1d69be859db62d6f13749a89121966d1c4417ab88",
   "activities_code_you_said_right": "d701247a2ab14bf1b0c6e4f5c49062ffa17c35055cfd1da879d5f626862723e4",
   "activities_code_you_said_wrong": "a01dfac8d913c71ff908f2689b5638db8ec5e64b325175ae05cfbabc24e7c789",
   "activities_code_your_formula": "d15bca4a058f9c3fe858999fd724f50c3e7450da6422f8efa51e69c355e527be",
@@ -294,11 +289,6 @@
     <plurals name="activities_code_step_input_read">
         <item quantity="other">%1$s. 입력 줄 %3$d개 중 %2$d개 읽음.</item>
     </plurals>
-    <string name="activities_code_predict_first">먼저 예상해 보세요. 그다음 한 단계 진행해 결과를 확인해 보세요.</string>
-    <string name="activities_code_step_to_see">다음 단계로 넘어가 예상이 맞는지 확인해 보세요.</string>
-    <string name="activities_code_predict_ahead">값을 예상해 볼 수 있도록 잠시 멈출게요.</string>
-    <string name="activities_code_whole_run">실행이 모두 끝났어요. 준비가 되면 예상이 맞는지 확인하세요.</string>
-    <string name="activities_code_whole_run_explored">실행이 모두 끝났어요.</string>
     <string name="activities_code_your_predictions">내 예상</string>
     <string name="activities_code_you_said_right">예상대로 %1$s(이)가 나왔어요.</string>
     <string name="activities_code_you_said_wrong">%1$s(으)로 예상했지만, 실제로는 %2$s(이)가 나왔어요.</string>

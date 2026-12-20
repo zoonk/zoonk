@@ -1,12 +1,10 @@
 "use client";
 
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Fragment, useState } from "react";
 import {
   ActivityCanvas,
-  ActivityCanvasLabel,
   ActivityReadout,
   ActivityTextAlternative,
   AskedTotal,
@@ -92,9 +90,6 @@ export function AreaModelActivity({ content, labelId, phase }: AreaModelProps) {
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <ActivityCanvasLabel className={cn(isChecked && "invisible")}>
-        {t("Move a line to split")}
-      </ActivityCanvasLabel>
       <ActivityPlot
         height={gridHeight(fields)}
         padding={fields.model === "area" ? GRID_PADDING : BAR_PADDING}

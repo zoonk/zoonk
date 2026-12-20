@@ -33,6 +33,10 @@ data class StepTimes(
 /** A run that failed or never started waits for its Try again; a lost connection doesn't. */
 val GenerationRun.isStopped: Boolean get() = status == GenerationRun.Status.Failed && failure != GenerationFailure.Connection
 
+/** Main's `toAwaitedRun`: only the lesson's readiness says whether its writing stopped, so a lesson's wait shows a failed run as working. */
+val GenerationRun.awaited: GenerationRun
+    get() = if (status == GenerationRun.Status.Failed) copy(status = GenerationRun.Status.Following, failure = null) else this
+
 data class GenerationRun(
     val status: Status = Status.Waiting,
     val failure: GenerationFailure? = null,

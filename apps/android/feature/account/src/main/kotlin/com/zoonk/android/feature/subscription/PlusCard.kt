@@ -2,7 +2,6 @@ package com.zoonk.android.feature.subscription
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -67,7 +66,6 @@ internal fun PlusCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NameRow(state: PlusState) {
     FlowRow(
@@ -103,7 +101,6 @@ internal fun PlanStatus(state: PlusState) {
 }
 
 /** Main's `PlanDateReadout`: "renews Nov 27 2027" with the day big; TalkBack hears the plan's sentence. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlanDateReadout(date: PlanDate) {
     val locale = currentLocale()

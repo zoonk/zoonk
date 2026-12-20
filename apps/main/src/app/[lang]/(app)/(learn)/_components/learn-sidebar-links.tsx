@@ -4,7 +4,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { getMenu } from "@/lib/menu";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
 import { BusyIcon } from "@zoonk/ui/components/button";
-import { SIDEBAR_COUNT_CLASS, SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
+import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { BarSearch, SidebarSearch, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { MessageSquareIcon } from "lucide-react";
@@ -78,33 +78,13 @@ function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-type SidebarLinkProps = {
-  count?: number;
-  icon?: React.ReactNode;
-  label: string;
-  menu: SidebarMenu;
-};
+type SidebarLinkProps = { icon?: React.ReactNode; label: string; menu: SidebarMenu };
 
-function SidebarLinkView({
-  count,
-  current,
-  icon,
-  label,
-  menu,
-}: SidebarLinkProps & { current: boolean }) {
+function SidebarLinkView({ current, icon, label, menu }: SidebarLinkProps & { current: boolean }) {
   const { icon: Icon, url: href } = getMenu(menu);
 
-  const countMark = Boolean(count) && <span className={SIDEBAR_COUNT_CLASS}>{count}</span>;
-
   return (
-    <SidebarTooltip
-      label={
-        <>
-          {label}
-          {countMark}
-        </>
-      }
-    >
+    <SidebarTooltip label={label}>
       <Link
         aria-current={current ? "page" : undefined}
         className={SIDEBAR_ITEM_CLASS}
@@ -113,7 +93,6 @@ function SidebarLinkView({
       >
         {icon ?? <Icon aria-hidden="true" />}
         <span className="min-w-0 flex-1 truncate">{label}</span>
-        {countMark}
       </Link>
     </SidebarTooltip>
   );

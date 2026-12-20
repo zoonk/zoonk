@@ -33,11 +33,14 @@ final class StopReadinessTests: XCTestCase {
       .refused(.notFound))
   }
 
-  func testAMocksPaperStartsOnceItsRunEndsWhateverItWrote() throws {
+  /// As on main: a stop that isn't a lesson starts with what its run wrote, and a run that stopped
+  /// says so with Try again.
+  func testAStopsRunThatEndsStartsWithWhatItWroteAndOneThatStoppedFails() throws {
     let mock = try XCTUnwrap(try StudyFixtures.study("mock-next").next)
 
     XCTAssertEqual(readiness(mock, writing: .writing(.mock, run: nil)), .writing)
-    XCTAssertEqual(readiness(mock, writing: .writing(.mock, run: nil), runEnded: true), .ready)
+    XCTAssertEqual(readiness(mock, writing: .writing(.mock, run: nil), runEnd: .written), .ready)
+    XCTAssertEqual(readiness(mock, writing: .writing(.mock, run: nil), runEnd: .stopped), .failed)
   }
 
   private func read(_ stop: GoalStop, _ status: LessonStatus) -> LessonRead {
@@ -45,8 +48,9 @@ final class StopReadinessTests: XCTestCase {
   }
 
   private func readiness(
-    _ stop: GoalStop, read: LessonRead? = nil, writing: StopWriting? = nil, runEnded: Bool = false
+    _ stop: GoalStop, read: LessonRead? = nil, writing: StopWriting? = nil,
+    runEnd: StopRunEnd? = nil
   ) -> StopReadiness {
-    StopReadiness(stop: stop, read: read, writing: writing, runEnded: runEnded)
+    StopReadiness(stop: stop, read: read, writing: writing, runEnd: runEnd)
   }
 }

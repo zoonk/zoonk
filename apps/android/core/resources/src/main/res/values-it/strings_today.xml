@@ -25,7 +25,6 @@
   "today_lesson_skipped": "31a80efe2a7f723654de2f3c3b76b29a3288085450616cdfe01baa1c9a23b4dd",
   "today_missions_row": "c411131a0acdf5070624eeb8d98218ca60dfbc7c034c73cfb550cbb4804142f5",
   "today_mistakes_notebook": "4a3231ab7d8714bc7364e13703c0b36d45da08733bd50bbc2292ad9a5f199fa0",
-  "today_mistakes_ready": "c992c76f303ee4697f27642ae5e545cbd5cad67d1ea8a28732364dd609671e06",
   "today_next_lessons": "872f9cdd95e60e170681e43511ffbb29d845ce70364fd58600e30791740638b0",
   "today_next_preparing": "4cc86a44c299eb4d4023c63734be0c14e8617918831679323527da8cc93a0e84",
   "today_noted": "f9a86746e61a3255640674d7dc4dc2cce06d12aa4b16ec0325138ad5bb345523",
@@ -122,11 +121,6 @@
     <string name="today_week_today">oggi</string>
     <string name="today_practice_anytime">Esercizi quando vuoi</string>
     <string name="today_mistakes_notebook">Quaderno degli errori</string>
-    <plurals name="today_mistakes_ready">
-        <item quantity="one">%d pronto per esercitarti</item>
-        <item quantity="many">%d pronti per esercitarti</item>
-        <item quantity="other">%d pronti per esercitarti</item>
-    </plurals>
     <string name="today_take_mock">Fai una simulazione</string>
     <string name="today_continue_mock">Riprendi la simulazione</string>
     <string name="today_notice_exam">Il tuo esame</string>

@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "../_components/chip";
 import { PageSectionHeader, PageSectionTitle } from "../_components/page";
@@ -45,17 +45,14 @@ function TodayStop({ stop }: { stop: GoalStop }) {
   );
 }
 
-/** A mock the learner dated, over the block: it isn't part of it, so it sits above the block's name. */
-export function TodayDatedMock({
-  className,
-  mock,
-}: {
-  className?: string;
-  mock: NonNullable<GoalNext["datedMock"]>;
-}) {
+/**
+ * A stop the goal offers outside the block, such as a mock the learner dated or the stage's
+ * mistakes: it isn't part of the block, so it sits above the block's name.
+ */
+export function TodayOwnStop({ className, stop }: { className?: string; stop: GoalStop }) {
   return (
     <StopRows className={className}>
-      <TodayStop stop={mock} />
+      <TodayStop stop={stop} />
     </StopRows>
   );
 }
@@ -73,15 +70,16 @@ function SetTitle({ block: { subject, title } }: Pick<GoalNextStudy, "block">) {
 
 /**
  * What the learner studies now: the block by the name of what it teaches, and its stops with the
- * next one as the tile. A long task is the tile alone. A lesson that came back is offered over the
- * block, outside it.
+ * next one as the tile. A long task is the tile alone. The stage's mistakes and a lesson that came
+ * back are offered over the block, outside it.
  */
 export function TodaySet({ className, next }: { className?: string; next: GoalNextStudy }) {
   const { actions } = useTodayScreen();
-  const { block, following, returning } = next;
+  const { block, following, mistakes, returning } = next;
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", className)}>
+      {mistakes && <TodayOwnStop stop={mistakes} />}
       {returning && <ReturningRow open={actions.open(returning)} stop={returning} />}
 
       <section

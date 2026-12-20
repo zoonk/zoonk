@@ -695,5 +695,31 @@
       "relation": null,
       "supportingObjects": []
     }
+  },
+  {
+    "alt": "A web page with Pet Care as the main heading, Dog Walking as a smaller heading, and Walks tailored to your dog. as plain text below it.",
+    "id": "web-page-paragraph-drawn-bold",
+    "imageFile": "production-web-page-paragraph-drawn-bold.webp",
+    "language": "en",
+    "passed": false,
+    "scene": {
+      "focalObject": "a browser window seen flat from the front showing a web page with a plain white background",
+      "kind": "diagram",
+      "labels": [
+        {
+          "target": "at the top of the web page inside the browser window, the largest bold text",
+          "text": "Pet Care"
+        },
+        { "target": "below the main heading, smaller bold text", "text": "Dog Walking" },
+        {
+          "target": "directly under the Dog Walking heading, ordinary regular-size text",
+          "text": "Walks tailored to your dog."
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
   }
 ]

@@ -94,7 +94,6 @@
   "tutor_offer_memory": "15841997435827ffb42f7cbf26716f573046d8290a7d72dbe1776b27d2c3b312",
   "tutor_offer_memory_description": "2e07bdfa9718c2abf644fda9fa955578f144fe5f9f715da1ac330ca8bb15a732",
   "tutor_offer_mistakes": "0307d21ef863ec6430c08dec70b0986b6334bdf1d9889741a8b3de6475864c2d",
-  "tutor_offer_mistakes_open": "de6b5dc16b5817b069a0009ffcbe4efa17f89321babae6332048f9e6090df997",
   "tutor_offer_mock": "289207f11996d88de2f6c36315c47f899501c3b284f2e16fdb5908959f6a5a49",
   "tutor_offer_mock_by_subject": "cc9041a5603ef100741d4990030cb9ceccc80a68c549b83551831278d48d7ff2",
   "tutor_offer_mock_description": "1ef363be13f12135bbcdc450b17bf39082681b93e1051806a6332581a6a38248",
@@ -286,11 +285,6 @@
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Prática nas últimas semanas antes da prova, com correção de cada rascunho.</string>
     <string name="tutor_offer_mistakes">Caderno de erros</string>
-    <plurals name="tutor_offer_mistakes_open">
-        <item quantity="one">%d erro para corrigir, com prática para revisar.</item>
-        <item quantity="many">%d erros para corrigir, com prática para revisar cada um.</item>
-        <item quantity="other">%d erros para corrigir, com prática para revisar cada um.</item>
-    </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">Repita %d palavra</item>
         <item quantity="many">Repita %d palavras</item>

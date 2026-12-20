@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -34,7 +33,6 @@ val LocalTabRootBar = staticCompositionLocalOf<TabRootBar?> { null }
  * with the way back instead. On an unfolded book foldable the goal ends on the page before the
  * fold, as the page's first pane does.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TabRootScaffold(
     modifier: Modifier = Modifier,

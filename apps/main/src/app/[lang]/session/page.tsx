@@ -261,7 +261,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
 
   const storyId = readSessionStopParam(search[SESSION_STORY_PARAM]);
 
-  if (!next || (next.status !== "study" && !next.datedMock)) {
+  if (!next || (next.status !== "study" && !getUpNext(next))) {
     return storyId ? (
       <SessionMain>
         <SessionNextClient buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />

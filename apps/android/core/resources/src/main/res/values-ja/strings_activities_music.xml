@@ -47,7 +47,6 @@
   "activities_music_piano_pressed": "2c534ff11a66c668146ad7e8966234ebab2d0a4831ba4e56687394acd699c425",
   "activities_music_play_melody": "dfa8ef1bbed45101e1e2a3b2e653cd117f57806a996c0f99ddc217d49cb149db",
   "activities_music_play_sound": "1dabcd90dc8bb97cfd58c59a5a3beb6ce1d4d4b90d6fb81221c0f9f2c055355f",
-  "activities_music_play_then_pick": "4b8ce34be44262caff79322e29a6f3f3846428e5f8d36072b092974e263ee69c",
   "activities_music_rhythm_description": "f8da96d2313b0cf284c4798f84afaa5cbbbf0e1afbcd120ca33ee71f5cdaf629",
   "activities_music_rhythm_hits": "2d869ce3fe52b4ad60842fcb072f9f88539a06d4df72e557d3d01d59ec49e35b",
   "activities_music_rhythm_round": "7f14ece65f0ebdca8564cf3aa5fc05fa763285922facd5a4d9df53fbec83898a",
@@ -104,7 +103,6 @@
     <string name="activities_music_no_notes">まだ音を選んでいません</string>
     <string name="activities_music_on_the_keys">鍵盤で鳴る音：%1$s</string>
     <string name="activities_music_play_sound">音を再生する</string>
-    <string name="activities_music_play_then_pick">音を再生してから選んでください。</string>
     <string name="activities_music_legend_open">フレットを押さえずに弾く</string>
     <string name="activities_music_legend_muted">この弦は弾かない</string>
     <string name="activities_music_your_notes">選んだ音</string>

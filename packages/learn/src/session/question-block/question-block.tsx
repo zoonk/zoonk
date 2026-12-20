@@ -4,6 +4,7 @@ import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
+import { QuestionOptionProvider, usePlacedQuestionOption } from "../../_components/question-option";
 import { type TaskSegment } from "../../_components/task-header";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
@@ -107,9 +108,10 @@ function BlockMenu({ target }: { target: VoteTarget }) {
   const t = useExtracted();
 
   const label = t("Question options");
+  const option = usePlacedQuestionOption();
 
   if (!target) {
-    return <TaskStudyBlockSkipMenu label={label} />;
+    return <TaskStudyBlockSkipMenu label={label}>{option}</TaskStudyBlockSkipMenu>;
   }
 
   return (
@@ -231,11 +233,8 @@ export function QuestionBlock({
     </AnswerFeelContext>
   );
 
-  if (!tutor) {
-    return block;
-  }
-
-  return tutor.wrap(item, block);
+  const content = <QuestionOptionProvider>{block}</QuestionOptionProvider>;
+  return tutor ? tutor.wrap(item, content) : content;
 }
 
 function QuestionBlockBody({

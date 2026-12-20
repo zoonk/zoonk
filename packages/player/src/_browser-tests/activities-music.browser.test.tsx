@@ -17,6 +17,7 @@ import {
   press,
 } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { chooseScreenOption } from "../_test-utils/screen-options";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { CANT_LISTEN_TODAY } from "../lesson/use-today-choice";
@@ -285,6 +286,11 @@ describe("music activities", () => {
     await expect.element(page.getByText("2 notes", { exact: true })).not.toBeInTheDocument();
     await expect.element(pianoKey("C")).not.toHaveAttribute("aria-pressed");
 
+    await chooseScreenOption("I can’t listen now");
+
+    await expect.element(page.getByText("The sound plays: C, G").first()).toBeVisible();
+
+    await chooseScreenOption("I can listen now");
     await page.getByRole("button", { name: "Play the sound" }).click();
     await pianoKey("C").click();
     await pianoKey("G").click();

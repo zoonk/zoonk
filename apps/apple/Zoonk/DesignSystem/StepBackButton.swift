@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Main's `QuestionBack`: back one step.
 struct StepBackButton: View {
+  @Environment(\.isEnabled) private var isEnabled
+
   let label: Text
   let action: () -> Void
 
@@ -16,7 +18,7 @@ struct StepBackButton: View {
     }
     .buttonStyle(.outline.icon)
     .controlSize(.large)
-    .keyboardShortcut(.leftArrow, modifiers: [])
+    .shortcut(.previous, isEnabled: isEnabled, perform: action)
     .containerValue(\.isBarWayBack, true)
   }
 }

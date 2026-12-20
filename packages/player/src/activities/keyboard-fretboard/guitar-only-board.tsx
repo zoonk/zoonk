@@ -89,7 +89,7 @@ export function GuitarOnlyBoard({
   const [firstFret, setFirstFret] = useState(() => fretWindowStart(voicing, FRETBOARD_SPAN));
   const played = isMelody ? melody.map((midi) => midi % OCTAVE) : voicingPitches(voicing);
   const expectedSet = expectedPitches(expected, targetPitches(fields.target));
-  const showAnswer = isChecked && (check.kind === "interaction" || Boolean(fields.byEar));
+  const showAnswer = isChecked && check.kind === "interaction";
 
   function updateMelody(next: number[]) {
     guitar.stop();
@@ -136,7 +136,7 @@ export function GuitarOnlyBoard({
     const pitch =
       fret === null || fret === undefined ? null : stringNoteMidi(stringIndex, fret) % OCTAVE;
 
-    if (isMelody || !showAnswer || check.kind !== "interaction" || pitch === null) {
+    if (isMelody || !showAnswer || pitch === null) {
       return "new" as const;
     }
 
@@ -172,58 +172,51 @@ export function GuitarOnlyBoard({
   });
 
   return (
-    <>
-      <ActivityCanvas labelId={labelId}>
-        <KeyboardFretboardHeader
-          byEar={listening.earControls}
-          checked={isChecked}
-          interaction={check.kind === "interaction"}
-          isMelody={isMelody}
-          heading={keyboardHeading({ content, phase, shown: played })}
-          notes={played.map((pitch) => spell(pitch))}
-          onHear={hearNotes}
-          onUndo={() => {
-            const next = melody.slice(0, -1);
-            const previous = lastFret(next);
-            setVoicing(previous);
-            setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
-            updateMelody(next);
-          }}
-          start={fields.start}
-          target={fields.target}
-        />
+    <ActivityCanvas labelId={labelId}>
+      <KeyboardFretboardHeader
+        byEar={listening.earControls}
+        checked={isChecked}
+        interaction={check.kind === "interaction"}
+        isMelody={isMelody}
+        heading={keyboardHeading({ content, phase, shown: played })}
+        notes={played.map((pitch) => spell(pitch))}
+        onHear={hearNotes}
+        onUndo={() => {
+          const next = melody.slice(0, -1);
+          const previous = lastFret(next);
+          setVoicing(previous);
+          setFirstFret(fretWindowStart(previous, FRETBOARD_SPAN));
+          updateMelody(next);
+        }}
+        start={fields.start}
+        target={fields.target}
+      />
 
-        <GuitarFretboard
-          {...labels}
-          disabled={isChecked}
-          firstFret={firstFret}
-          label={t("Guitar strings")}
-          isMelody={isMelody}
-          markOf={markOf}
-          nameOf={(midi) => display(spell(midi))}
-          onChange={handleChange}
-          voicing={voicing}
-        />
+      <GuitarFretboard
+        {...labels}
+        disabled={isChecked}
+        firstFret={firstFret}
+        label={t("Guitar strings")}
+        isMelody={isMelody}
+        markOf={markOf}
+        nameOf={(midi) => display(spell(midi))}
+        onChange={handleChange}
+        voicing={voicing}
+      />
 
-        {listening.soundAsText}
+      {listening.soundAsText}
 
-        <FretWindow firstFret={firstFret} isChecked={isChecked} setFirstFret={setFirstFret} />
+      <FretWindow firstFret={firstFret} isChecked={isChecked} setFirstFret={setFirstFret} />
 
-        {listening.instruction}
-        <ActivitySoundNote status={guitar.status} />
+      <ActivitySoundNote status={guitar.status} />
 
-        <ActivityTextAlternative>
-          {t("A guitar neck. Playing: {notes}.", {
-            notes:
-              played.length > 0
-                ? played.map((pitch) => spoken(spell(pitch))).join(", ")
-                : t("none"),
-          })}
-        </ActivityTextAlternative>
-      </ActivityCanvas>
-
-      {listening.wayOut}
-    </>
+      <ActivityTextAlternative>
+        {t("A guitar neck. Playing: {notes}.", {
+          notes:
+            played.length > 0 ? played.map((pitch) => spoken(spell(pitch))).join(", ") : t("none"),
+        })}
+      </ActivityTextAlternative>
+    </ActivityCanvas>
   );
 }
 

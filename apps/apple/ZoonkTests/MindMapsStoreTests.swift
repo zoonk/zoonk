@@ -1197,7 +1197,7 @@ private struct OneGoalSummaryStub: LearnerSummaryAPIClient {
       level: nil, nextChangeAt: .distantFuture,
       places: LearnerPlaces(
         certificates: false, exam: false, lessons: false, mindMaps: true,
-        readyMistakes: 0, speaking: false),
+        mistakes: false, speaking: false),
       readAt: .now, tier: .free, timeZone: "America/Sao_Paulo")
   }
 

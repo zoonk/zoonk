@@ -3,7 +3,7 @@ import { type TransactionClient, prisma } from "@zoonk/db";
 import { askForLessons } from "../lookahead/lessons-ask";
 import { type FollowUp } from "./follow-up-contract";
 import { getFirstLessonWrite } from "./owe-asked-lessons";
-import { oweFollowUps } from "./owe-follow-ups";
+import { oweFollowUps, recordFollowUps } from "./owe-follow-ups";
 
 /**
  * A plan write can bring in topics whose lessons nobody started writing: the day reads as getting
@@ -90,4 +90,33 @@ export async function oweOpeningLessons(
     // oxlint-disable-next-line no-await-in-loop -- Each goal's ask is written in turn on the transaction's one connection.
     await oweGoalLessons({ db, goalId: goal.id, userId: goal.userId });
   }
+}
+
+/**
+ * A guest is written lesson 1 only, so the account they make to keep going asks for the next
+ * lessons of the goals they brought, in the link's transaction. Returns whether it owes work, for
+ * the link to start once it commits.
+ */
+export async function recordPlannedGoalLessons(
+  db: TransactionClient,
+  { goalIds, userId }: { goalIds: readonly string[]; userId: string },
+): Promise<boolean> {
+  const goals = await db.goal.findMany({
+    select: { id: true },
+    where: { id: { in: [...goalIds] }, kind: { not: "explain" }, status: "active", userId },
+  });
+
+  const followUps: FollowUp[] = [];
+
+  for (const goal of goals) {
+    // oxlint-disable-next-line no-await-in-loop -- Each goal's ask is written in turn on the transaction's one connection.
+    const lessonsAskedAt = await askForLessons({ db, goalId: goal.id });
+
+    if (lessonsAskedAt !== null) {
+      followUps.push({ input: { goalId: goal.id, lessonsAskedAt }, kind: "prepareGoalLessons" });
+    }
+  }
+
+  await recordFollowUps({ db, followUps, userId });
+  return followUps.length > 0;
 }

@@ -233,8 +233,7 @@ export type DayMissionPick = { done: number; pick: MissionPick };
 
 /**
  * Internal. The goal's picks on `now`'s day with how much of each was done, the same before and
- * after its first write saves them. They rest only on which stops are left, so `next` may hold an
- * unsized Review.
+ * after its first write saves them. They rest only on which stops are left.
  */
 export async function loadGoalMissionPicks(input: GoalMissionInput): Promise<DayMissionPick[]> {
   const { goal, now } = input;

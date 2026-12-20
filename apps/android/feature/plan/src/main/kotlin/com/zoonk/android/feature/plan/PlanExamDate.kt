@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
@@ -157,7 +156,6 @@ private fun examDateValue(examDate: PathExamDate): String {
  * so nothing is picked at first instead of a day they never chose; the exam's official day is one tap away. The Plan's
  * top and Adjust plan each open their own, so it always lands over what opened it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ExamDateSheet(
     examDate: PathExamDate,

@@ -2,7 +2,6 @@ package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,7 +30,6 @@ import com.zoonk.api.models.PlanLinkOutline
 import com.zoonk.api.models.PlanLinkStage
 import com.zoonk.api.models.PlanLinkTopic
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SharedPlanReadout(
     outline: PlanLinkOutline,

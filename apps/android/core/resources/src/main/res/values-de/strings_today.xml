@@ -25,7 +25,6 @@
   "today_lesson_skipped": "b17652155f31c17259df5e8644e49b61cad5178275c703428b6be0d490d279eb",
   "today_missions_row": "7c68c2e45cbcdc01e146c4bf47fc842ff8075c748265f69ac4c224c1b634be9d",
   "today_mistakes_notebook": "536f561cc0979f2b969c6ff8b749d4d8d047f6c6bec7976d43d5c946be14994f",
-  "today_mistakes_ready": "4c0de7ee5f72a8d51f12e0f9d8ef952fbd5fc02c8ca78413f89ec2453e72f0d7",
   "today_next_lessons": "6b98cecef5454150239646c0a24587166816b7f548d6930aefee6205a37e8caf",
   "today_next_preparing": "fd588388d04b2f5ef036d931557ce87a84d4c85cfaf7586142a7c5d7c2ce5aca",
   "today_noted": "2b5ce92a8f019993a9d8e6c06c89145854356caeed0346c4ec6e14d76d642d0a",
@@ -119,10 +118,6 @@
     <string name="today_week_today">heute</string>
     <string name="today_practice_anytime">Jederzeit üben</string>
     <string name="today_mistakes_notebook">Fehlerheft</string>
-    <plurals name="today_mistakes_ready">
-        <item quantity="one">%d zum Üben bereit</item>
-        <item quantity="other">%d zum Üben bereit</item>
-    </plurals>
     <string name="today_take_mock">Probeprüfung machen</string>
     <string name="today_continue_mock">Probeprüfung fortsetzen</string>
     <string name="today_notice_exam">Deine Prüfung</string>

@@ -38,7 +38,7 @@ export function Waiting({
   barHasMainAction: boolean;
   generationId: string | null;
   kind: "lesson" | StopWritingKind;
-  onInterrupted: () => void;
+  onInterrupted?: () => void;
   onReady: () => void;
   onRunStopped: () => void;
   /** How far the writing is, for the stop's mark to show as a ring. */

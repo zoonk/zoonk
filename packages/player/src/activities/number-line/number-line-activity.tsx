@@ -66,12 +66,6 @@ export function NumberLineActivity({
           : fields.label}
       </ActivityCanvasLabel>
 
-      {!isExploring && (
-        <ActivityCanvasLabel className={cn("text-sm", isChecked && "invisible")}>
-          {t("Drag it, or use the arrow keys to move it one grid step.")}
-        </ActivityCanvasLabel>
-      )}
-
       <ActivityPlot
         className={cn(!showsMoves && "pointer-events-none touch-pan-y touch-pinch-zoom")}
         height={PLOT_HEIGHT}

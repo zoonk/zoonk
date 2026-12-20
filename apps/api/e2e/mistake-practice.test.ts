@@ -233,9 +233,15 @@ test.describe("Mistake practice API", () => {
 
       expect(repeat).toMatchObject({ fixed: false, isCorrect: false, requiresLaterDay: false });
 
+      const withNotebookAnswer = await api.post(completionPath, {
+        data: { ...completion, answerIds: [feedback.answerId, repeat.answerId] },
+      });
+
+      expect(withNotebookAnswer.status()).toBe(422);
+
       const result = await readBody({
         response: await api.post(completionPath, {
-          data: { ...completion, answerIds: [feedback.answerId, repeat.answerId] },
+          data: { ...completion, answerIds: [feedback.answerId] },
         }),
         schema: mistakePracticeCompletionSchema,
       });

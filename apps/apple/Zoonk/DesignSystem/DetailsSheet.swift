@@ -37,10 +37,31 @@ struct DetailsSheet<Content: View, Footer: View>: View {
       homeIndicator = $0
     }
     // The home indicator's room the sheet adds itself.
-    .presentationDetents([
-      listHeight.map { .height($0 + max(0, footerRoom - homeIndicator)) } ?? .large
-    ])
+    .presentationDetents([contentHeight.map { .height($0) } ?? .large])
+    .presentationSizing(FormFittingContent(height: contentHeight))
     .zoonkSheet()
+  }
+
+  private var contentHeight: CGFloat? {
+    listHeight.map { $0 + max(0, footerRoom - homeIndicator) }
+  }
+}
+
+/// Where a sheet is a centered form (iPad), it grows to show every row, as main's dialog does,
+/// where detents only set a phone's sheet's height.
+private struct FormFittingContent: PresentationSizing {
+  let height: CGFloat?
+
+  func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext)
+    -> ProposedViewSize
+  {
+    var size = FormPresentationSizing.form.proposedSize(for: root, context: context)
+
+    if let height, let form = size.height, height > form {
+      size.height = height
+    }
+
+    return size
   }
 }
 

@@ -28,6 +28,7 @@ export function practiceScopeKey({ blockId, goalId, mockId, skillId }: MistakePr
   return `notebook:${goalId ?? ""}:${skillId ?? ""}`;
 }
 
+/** A notebook run is the day's; a block's run goes on across days until its block is over. */
 export function openPracticeRound({
   input,
   localDate,
@@ -38,7 +39,12 @@ export function openPracticeRound({
   userId: string;
 }) {
   return prisma.mistakePracticeRound.findFirst({
-    where: { endedAt: null, localDate, scope: practiceScopeKey(input), userId },
+    where: {
+      endedAt: null,
+      ...(!input.blockId && { localDate }),
+      scope: practiceScopeKey(input),
+      userId,
+    },
   });
 }
 

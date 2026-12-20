@@ -67,15 +67,26 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
       <div className="st-newsletter">
         <EmailSignupForm
           action={subscribeToNewsletterAction.bind(null, locale)}
-          done={t("Thanks for subscribing.")}
-          failed={t("Couldn’t subscribe. Try again.")}
+          description={t({
+            description:
+              "Under 'News and offers' in the site's footer: what Zoonk's newsletter sends.",
+            message: "Emails about new features, product updates and offers.",
+          })}
+          done={t({
+            description: "Replaces the newsletter's email field once the address is saved.",
+            message: "Thanks! Your email is in.",
+          })}
+          failed={t("Couldn’t add your email. Try again.")}
           label={t({
             description:
               "Above the email field in the site's footer: signing up for Zoonk's newsletter.",
             message: "News and offers",
           })}
           placeholder={t("Email")}
-          submit={t("Subscribe")}
+          submit={t({
+            description: "The button that adds an email to Zoonk's free newsletter.",
+            message: "Get updates",
+          })}
         />
       </div>
 

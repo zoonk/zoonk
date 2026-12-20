@@ -133,6 +133,7 @@ function fittedViewBox(layout: Layout): string {
 
 export function MoleculeCanvas({
   atomLabel,
+  bondHintId,
   build,
   className,
   description,
@@ -143,6 +144,8 @@ export function MoleculeCanvas({
   showsBondStatus = true,
 }: {
   atomLabel: (atom: BuildAtom) => string;
+  /** What pressing another atom does while one is selected, for screen readers. */
+  bondHintId?: string;
   build: Build;
   className?: string;
   description?: string;
@@ -188,6 +191,7 @@ export function MoleculeCanvas({
 
         return onAtomPress ? (
           <g
+            aria-describedby={atom.id === selectedId ? undefined : bondHintId}
             aria-label={atomLabel(atom)}
             aria-pressed={selectedId === atom.id}
             className="group cursor-pointer outline-none"
