@@ -645,7 +645,7 @@ private struct LockedGoalsNote: View {
         "Pause another goal to start this one.", tableName: "Onboarding",
         comment: "Under the one goal a card can't start yet; pausing a goal keeps its progress")
       : Text(
-        "Pause another goal to start these.", tableName: "Onboarding",
+        "Pause another goal to start one of these.", tableName: "Onboarding",
         comment: "Under the goals a card can't start yet; pausing a goal keeps its progress")
   }
 

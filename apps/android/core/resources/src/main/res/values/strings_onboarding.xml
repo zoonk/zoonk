@@ -44,7 +44,7 @@
     <string name="onboarding_understood_locked_title">More goals at once need a subscription</string>
     <string name="onboarding_understood_locked_line_one">Pause another goal to start this one.</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">Pause another goal to start these.</string>
+    <string name="onboarding_understood_locked_line_more">Pause another goal to start one of these.</string>
     <string name="onboarding_looks_right">Looks right</string>
     <string name="onboarding_fix_something">Fix something</string>
     <string name="onboarding_what_you_wrote">What you wrote</string>

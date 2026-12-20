@@ -11822,61 +11822,61 @@
         }
       }
     },
-    "Pause another goal to start these." : {
+    "Pause another goal to start one of these." : {
       "comment" : "Under the goals a card can't start yet; pausing a goal keeps its progress",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausier ein anderes Ziel, um diese Ziele zu starten."
+            "value" : "Pausiere ein anderes Ziel, um eines davon zu starten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa otro objetivo para crear estos."
+            "value" : "Pausa otro objetivo para empezar uno de estos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mets un autre objectif en pause pour commencer ceux-ci."
+            "value" : "Mets un autre objectif en pause pour commencer l’un de ceux-ci."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Metti in pausa un altro obiettivo per iniziare questi."
+            "value" : "Metti in pausa un altro obiettivo per iniziare uno di questi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい目標を始めるには、ほかの目標を一時停止してください。"
+            "value" : "別の目標を一時停止すると、これらの目標のいずれかを始められます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 목표를 시작하려면 다른 목표를 일시 중지하세요."
+            "value" : "이 목표 중 하나를 시작하려면 다른 목표를 일시 중지하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstrzymaj inny cel, by zacząć realizować te cele."
+            "value" : "Wstrzymaj inny cel, aby rozpocząć jeden z tych celów."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause outro objetivo para começar estes."
+            "value" : "Pause outro objetivo para começar um destes."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu hedeflere başlamak için başka bir hedefi duraklat."
+            "value" : "Bunlardan birine başlamak için başka bir hedefi duraklat."
           }
         }
       }
@@ -11887,13 +11887,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausier ein anderes Ziel, um dieses Ziel zu starten."
+            "value" : "Pausiere ein anderes Ziel, um dieses zu starten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa otro objetivo para crear este."
+            "value" : "Pausa otro objetivo para empezar este."
           }
         },
         "fr" : {
@@ -11911,19 +11911,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しい目標を始めるには、ほかの目標を一時停止してください。"
+            "value" : "別の目標を一時停止すると、この目標を始められます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새 목표를 시작하려면 다른 목표를 일시 중지하세요."
+            "value" : "이 목표를 시작하려면 다른 목표를 일시 중지하세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstrzymaj inny cel, by zacząć realizować ten."
+            "value" : "Wstrzymaj inny cel, aby rozpocząć ten."
           }
         },
         "pt" : {

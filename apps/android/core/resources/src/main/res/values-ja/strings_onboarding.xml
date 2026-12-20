@@ -312,8 +312,8 @@
   "onboarding_unclear_task_title": "ee995003194a3997f124e74737224941a18dc88d3ec80b15a0f3bfd33e48f7dd",
   "onboarding_understanding_title": "82d2ec7ee65659994f0df07c4596ec58939145a8f559e008df5f6f3cf1b1188a",
   "onboarding_understood_free_account_title": "6056c10eb4172f6f121923f702c1c3c7c9528a6504342e1aec0b4ad172ea8512",
-  "onboarding_understood_locked_line_more": "7bcc90e936cd0366968af0d2122bef91efbe7c1e3a601a799b3cf09b671c883e",
-  "onboarding_understood_locked_line_one": "1f2a8007e2bdbea1b3bc80cb2ae2583b0b4f316b748ab176ef3cdb4b136b35f9",
+  "onboarding_understood_locked_line_more": "1c6568c1fbad1f64af3cbb7efc774ce23021760032b5f76ccf1bf0070d39764a",
+  "onboarding_understood_locked_line_one": "2a696d1f72825068a9b8dcf17d6b328699c32b8e156c4a005341f9246dea18cd",
   "onboarding_understood_locked_title": "f2e339b4451d6ea2f5bd79fca1a58a6c2c8249c6c1515990eea3c4c93c126f38",
   "onboarding_understood_title": "0130335675ff6be9b5e39338701d07c48d8af18c8976d559cfff70804a011e94",
   "onboarding_uploads_left": "b6c2d3df5444fb8a9a90b68b1e8d2895ab6a64b29967bb21a615abf266edf95d",
@@ -376,9 +376,9 @@
     <string name="onboarding_understood_free_account_title">無料アカウントを作ると、同時に取り組める目標が増えます</string>
     <!-- Under the goals typed past the ones the learner can study at once. -->
     <string name="onboarding_understood_locked_title">同時に取り組む目標を増やすにはサブスクリプションが必要です</string>
-    <string name="onboarding_understood_locked_line_one">新しい目標を始めるには、ほかの目標を一時停止してください。</string>
+    <string name="onboarding_understood_locked_line_one">別の目標を一時停止すると、この目標を始められます。</string>
     <!-- More than one goal is locked. -->
-    <string name="onboarding_understood_locked_line_more">新しい目標を始めるには、ほかの目標を一時停止してください。</string>
+    <string name="onboarding_understood_locked_line_more">別の目標を一時停止すると、これらの目標のいずれかを始められます。</string>
     <string name="onboarding_looks_right">この内容で進む</string>
     <string name="onboarding_fix_something">内容を修正する</string>
     <string name="onboarding_what_you_wrote">入力した内容</string>

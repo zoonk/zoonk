@@ -141,7 +141,7 @@ function LockedGoalsNote({
     const title = t("More goals at once need a subscription");
 
     const line = t(
-      "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start these.}}",
+      "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}",
       { count },
     );
 

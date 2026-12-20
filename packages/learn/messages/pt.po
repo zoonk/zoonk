@@ -10346,9 +10346,9 @@ msgid "More goals at once need a subscription"
 msgstr "Para estudar mais objetivos ao mesmo tempo, é preciso assinar"
 
 #: src/onboarding/understood/understood-screen.tsx
-msgctxt "0f32R8"
-msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start these.}}"
-msgstr "{count, plural, one {Pause outro objetivo para começar este.} other {Pause outro objetivo para começar estes.}}"
+msgctxt "TwH3p9"
+msgid "{count, plural, one {Pause another goal to start this one.} other {Pause another goal to start one of these.}}"
+msgstr "{count, plural, one {Pause outro objetivo para começar este.} other {Pause outro objetivo para começar um destes.}}"
 
 #: src/onboarding/understood/understood-screen.tsx
 msgctxt "XR04oI"
