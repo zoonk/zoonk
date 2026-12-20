@@ -25,7 +25,7 @@ const CRITERIA: Criterion[] = [
   },
   {
     expectations:
-      "Labels appear only when a word, number or price makes the idea readable, and a whole shown with its parts labels each part its screen names; each is at most four words, in the lesson's language, spelled right, and numbers match the screen exactly. None for language courses. Labels that repeat the obvious or act as captions clutter the picture.",
+      "Labels appear only when a word, number or price makes the idea readable, and a whole shown with its parts labels each part its screen names; each is at most four words, in the lesson's language, spelled right, and numbers match the screen exactly. Words the request quotes for the picture, such as the lines of a poster, are labels word for word, however long. None for language courses. Labels that repeat the obvious or act as captions clutter the picture.",
     id: "labels",
     label: "Labels",
   },
@@ -61,33 +61,41 @@ function checkKind({ kind, scene }: { kind: ImageScene["kind"]; scene: ImageScen
     : `This picture needs to be drawn as ${kind === "diagram" ? "a diagram" : "an illustration"}.`;
 }
 
-function checkLabelNumbers({
-  scene,
-  screenText,
-}: {
-  scene: ImageScene;
-  screenText: string | null;
-}) {
-  const screenNumbers = new Set(screenText?.match(NUMBER_PATTERN));
+function checkLabelNumbers({ given, scene }: { given: readonly string[]; scene: ImageScene }) {
+  const known = new Set(given.flatMap((text) => text.match(NUMBER_PATTERN) ?? []));
   const labelNumbers = scene.labels.flatMap((label) => label.text.match(NUMBER_PATTERN) ?? []);
-  const unknown = labelNumbers.filter((value) => !screenNumbers.has(value));
+  const unknown = labelNumbers.filter((value) => !known.has(value));
 
   return unknown.length > 0 ? `Label numbers not on the screen: ${unknown.join(", ")}.` : null;
+}
+
+function checkTexts({ scene, texts }: { scene: ImageScene; texts: readonly string[] }) {
+  const labels = new Set(scene.labels.map((label) => label.text));
+  const missing = texts.filter((text) => !labels.has(text));
+
+  return missing.length > 0
+    ? `Texts the request quotes aren't labels word for word: ${missing.join("; ")}.`
+    : null;
 }
 
 const checkScene: TaskCodeChecks<ImageSceneExpected> = ({ output, testCase }) => {
   const scene = JSON.parse(output) as ImageScene;
   const expected = testCase.expected ?? { labels: "any" };
-  const screenText = getString(testCase.userInput, "screenText");
+
+  const given = ["screenText", "request"].flatMap(
+    (field) => getString(testCase.userInput, field) ?? [],
+  );
 
   const labelProblems = [
     checkLabelCount({ expected, scene }),
-    checkLabelNumbers({ scene, screenText }),
+    checkLabelNumbers({ given, scene }),
+    expected.texts ? checkTexts({ scene, texts: expected.texts }) : null,
   ].filter((problem) => problem !== null);
 
   const layoutProblem = expected.layout ? checkLayout({ layout: expected.layout, scene }) : null;
   const kindProblem = expected.kind ? checkKind({ kind: expected.kind, scene }) : null;
-  const total = 2 + (expected.layout ? 1 : 0) + (expected.kind ? 1 : 0);
+
+  const total = 2 + (expected.texts ? 1 : 0) + (expected.layout ? 1 : 0) + (expected.kind ? 1 : 0);
 
   const teachingProblems = [layoutProblem, kindProblem].filter((problem) => problem !== null);
   const problems = [...labelProblems, ...teachingProblems];

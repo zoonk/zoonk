@@ -133,7 +133,8 @@ async function placeLabel({
   );
 
   const width = Math.max(textWidth + padding.x * 2, label.style === "pill" ? height : 0);
-  const x = clamp(label.x, width / 2 + EDGE, canvas.width - width / 2 - EDGE);
+  const center = label.align === "left" ? label.x + width / 2 : label.x;
+  const x = clamp(center, width / 2 + EDGE, canvas.width - width / 2 - EDGE);
   const y = clamp(label.y, height / 2 + EDGE, canvas.height - height / 2 - EDGE);
 
   return { ...label, box: { height, width, x: x - width / 2, y: y - height / 2 }, size, x, y };
@@ -192,7 +193,9 @@ function drawPointer({ pointTo, x, y }: PlacedLabel): string {
 }
 
 function drawLabel({ language, label }: { label: PlacedLabel; language: string }): string {
-  const { box, color, size, style, text, x, y } = label;
+  const { align, box, color, size, style, text, y } = label;
+  const padding = style === "pill" ? PILL_PADDING.x : 0;
+  const x = align === "left" ? box.x + padding : label.x;
 
   const pill =
     style === "pill"
@@ -210,7 +213,7 @@ function drawLabel({ language, label }: { label: PlacedLabel; language: string }
     )
     .join("");
 
-  return `${pill}<text xml:lang="${language}" font-family="${FONT}" font-size="${String(size)}" font-weight="${String(FONT_WEIGHT)}" fill="${fill}" text-anchor="middle">${written}</text>`;
+  return `${pill}<text xml:lang="${language}" font-family="${FONT}" font-size="${String(size)}" font-weight="${String(FONT_WEIGHT)}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
 }
 
 /**

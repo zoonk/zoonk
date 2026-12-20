@@ -605,5 +605,95 @@
         "a wide horizontal black strip of the same width as the Hydrogen strip, directly below it, with exactly eight thin vertical colored lines at different horizontal positions from the Hydrogen lines, from left to right: violet, violet-blue, blue, blue-green, green, bright yellow, red, and deep red"
       ]
     }
+  },
+  {
+    "alt": "Cartaz com foto de duas mudas em vasos e os textos: Verde circulando, Traga uma muda e leve outra, Encontro de troca de plantas, Domingo, às 10h, no jardim comunitário.",
+    "id": "poster-drawn-where-alt-says-photo",
+    "imageFile": "production-poster-drawn-where-alt-says-photo.webp",
+    "language": "pt",
+    "passed": true,
+    "scene": {
+      "focalObject": "a vertical poster seen flat from the front and filling the picture, showing two small green seedlings in brown ceramic pots in the center",
+      "kind": "illustration",
+      "labels": [
+        { "target": "at the top of the poster, the largest text", "text": "Verde circulando" },
+        {
+          "target": "below the two seedlings in ceramic pots, centered on the poster",
+          "text": "Traga uma muda e leve outra"
+        },
+        {
+          "target": "below that text, centered on the poster",
+          "text": "Encontro de troca de plantas"
+        },
+        {
+          "target": "at the bottom of the poster, smaller text",
+          "text": "Domingo, às 10h, no jardim comunitário"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Cartaz com foto de bolo de chocolate e os textos: Bolo de estreia, Faça seu primeiro bolo, Encontro para quem nunca cozinhou, Sábado, às 15h, Espaço Girassol, Inscrições na recepção.",
+    "id": "poster-line-missing",
+    "imageFile": "production-poster-line-missing.webp",
+    "language": "pt",
+    "passed": false,
+    "scene": {
+      "focalObject": "a vertical poster seen flat from the front, filling the picture, with a layered chocolate cake with chocolate frosting in the center",
+      "kind": "illustration",
+      "labels": [
+        { "target": "at the top of the poster, the largest text", "text": "Bolo de estreia" },
+        {
+          "target": "in the lower part of the poster, the first line below the cake",
+          "text": "Faça seu primeiro bolo"
+        },
+        {
+          "target": "in the lower part of the poster, the second line below the cake",
+          "text": "Encontro para quem nunca cozinhou"
+        },
+        {
+          "target": "in the lower part of the poster, the third line below the cake",
+          "text": "Sábado, às 15h"
+        },
+        {
+          "target": "in the lower part of the poster, the fourth line below the cake",
+          "text": "Espaço Girassol"
+        },
+        { "target": "at the bottom of the poster, the last line", "text": "Inscrições na recepção" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "Cartaz com foto de um bebê sorrindo de macacão de tricô e os textos: Aprenda a tricotar a primeira roupinha do seu bebê; Oficina, sábado, 9h.",
+    "id": "poster-photo-pasted-in",
+    "imageFile": "production-poster-photo-pasted-in.webp",
+    "language": "pt",
+    "passed": false,
+    "scene": {
+      "focalObject": "a vertical poster seen flat from the front and filling the picture, with a smiling baby wearing a knitted onesie in the center",
+      "kind": "illustration",
+      "labels": [
+        {
+          "target": "at the top of the poster, the largest text",
+          "text": "Aprenda a tricotar a primeira roupinha do seu bebê"
+        },
+        {
+          "target": "at the bottom of the poster, under the baby, smaller text",
+          "text": "Oficina, sábado, 9h"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
   }
 ]
