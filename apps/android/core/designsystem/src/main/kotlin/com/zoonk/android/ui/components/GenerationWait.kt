@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -132,12 +133,18 @@ fun WaitLine(
 ) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val style = MaterialTheme.typography.bodyMedium
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Main's line wraps the time under the step when both don't fit, so the step is never squeezed.
+    FlowRow(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         ShimmerText(
             step.orEmpty(),
             color = color,
             style = style,
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.padding(end = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
             active = working && step != null,
         )
         if (working && remainingSeconds >= TIME_STEP) {
@@ -169,11 +176,12 @@ fun WritingSteps(
         modifier.widthIn(max = WRITING_STEPS_WIDTH).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        val done = progress.share >= 1f
         GenerationProgressBar(kind, run, share)
         WaitLine(
-            step = active ?: name,
+            step = if (done) stringResource(R.string.mock_writing_done) else active ?: name,
             remainingSeconds = progress.phases.sumOf { it.phase.seconds } * (1 - share),
-            working = true,
+            working = !done,
         )
     }
 }

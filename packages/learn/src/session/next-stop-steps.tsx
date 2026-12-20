@@ -6,7 +6,7 @@ import { type LearnKind } from "../_components/kind-tile";
 import { getPhaseProgress } from "../generation/_utils/phase-progress";
 import { type GenerationKind, getGenerationKind } from "../generation/generation-kinds";
 import { type GenerationRun } from "../generation/generation-run";
-import { getActiveStepLabel } from "../generation/generation-step-label";
+import { useGenerationStepLabel } from "../generation/generation-step-label";
 import { WaitMeter, useGenerationProgress } from "../generation/generation-wait";
 import { useGenerationCopy } from "../generation/use-generation-copy";
 
@@ -46,14 +46,15 @@ export function WritingSteps({
   const name = kind === "challengeQuestions" ? questionsName(stopKind) : copy.name;
   const progress = getPhaseProgress({ definition: getGenerationKind(kind), run });
   const value = useGenerationProgress({ kind, run });
-  const step = getActiveStepLabel({ copy: copy.phases, progress, run }) ?? name;
+  const done = progress.progress === 100;
+  const step = useGenerationStepLabel({ kind, run }) ?? name;
 
   return (
     <div className="mx-auto flex w-full max-w-xs flex-col lg:max-w-sm" data-slot="writing-steps">
       <WaitMeter
         className="lg:text-base"
         compact
-        done={false}
+        done={done}
         label={name}
         statuses={progress.phases.map((phase) => phase.status)}
         step={step}

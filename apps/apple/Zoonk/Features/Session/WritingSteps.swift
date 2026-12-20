@@ -16,10 +16,20 @@ struct WritingSteps: View {
       GenerationMeter(
         label: Text(title), share: wait.shownShare(at: context.date),
         weights: phases.map(\.seconds), states: phases.map(\.state),
-        step: Text(wait.workingLabel ?? String(localized: title)), compact: true)
+        step: step(title), compact: true)
     }
     .frame(maxWidth: 320)
     .frame(maxWidth: .infinity)
     .accessibilityElement(children: .combine)
+  }
+
+  /// The step it's on, and "Done" once it's written, while Up next reads the stop again.
+  private func step(_ title: LocalizedStringResource) -> Text {
+    guard !wait.isDone else {
+      return Text(
+        "Done", tableName: "Plan", comment: "[completion-status] Spoken state of a lesson done")
+    }
+
+    return Text(wait.workingLabel ?? String(localized: title))
   }
 }

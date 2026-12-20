@@ -206,7 +206,11 @@ struct GenerationWait: Equatable, Sendable {
     change(&self)
     let progress = self.progress
 
-    guard progress.share != drift.share || progress.target != drift.target else {
+    // A replayed report can name when the running stage began without moving the share, as a
+    // reload does: the bar then goes on from that start instead of from when the screen opened.
+    let learnedStart = drift.stageStart == nil && runningSince != nil
+
+    guard learnedStart || progress.share != drift.share || progress.target != drift.target else {
       return
     }
 
