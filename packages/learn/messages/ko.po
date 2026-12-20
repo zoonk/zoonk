@@ -9973,9 +9973,9 @@ msgid "Questions for later"
 msgstr "나중에 답할 질문"
 
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "xTrrrJ"
-msgid "While I write your first lesson, you can play one that’s ready."
-msgstr "첫 레슨을 만드는 동안 준비된 레슨을 해 볼 수 있어요."
+msgctxt "NVlL4T"
+msgid "Only your first lesson takes a while. I’ll have the next ones ready before you reach them."
+msgstr "첫 레슨만 준비하는 데 시간이 좀 걸려요. 다음 레슨들은 시작할 때쯤 미리 준비해 둘게요."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "L8oQfC"

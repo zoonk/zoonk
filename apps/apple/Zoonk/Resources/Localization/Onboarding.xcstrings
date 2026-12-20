@@ -10347,6 +10347,65 @@
         }
       }
     },
+    "Only your first lesson takes a while. I’ll have the next ones ready before you reach them." : {
+      "comment" : "The buddy while the learner's first lesson is written",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur deine erste Lektion dauert eine Weile. Ich habe die nächsten Lektionen fertig, bevor du so weit bist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tu primera lección tarda un poco. Tendré listas las siguientes antes de que llegues a ellas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seule ta première leçon prend un peu de temps. J’aurai préparé les suivantes avant que tu y arrives."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo la tua prima lezione richiede un po’ di tempo. Avrò pronte le prossime prima che tu ci arrivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のレッスンだけ、少し時間がかかります。次のレッスンは、取り組む前にわたしが用意しておきます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 레슨만 준비하는 데 시간이 좀 걸려요. 다음 레슨들은 시작할 때쯤 미리 준비해 둘게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko przygotowanie pierwszej lekcji trwa chwilę. Przygotuję następne, zanim do nich dotrzesz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só a sua primeira aula demora um pouco. Vou deixar tudo pronto antes de você chegar lá."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca ilk dersinin hazırlanması biraz zaman alıyor. Sen ona gelmeden sonraki dersleri hazırlamış olacağım."
+          }
+        }
+      }
+    },
     "Opens your text" : {
       "comment" : "VoiceOver hint on a chip of pasted text in the goal box",
       "localizations" : {
@@ -22121,65 +22180,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hangi branşları zaten iyi biliyorsun?"
-          }
-        }
-      }
-    },
-    "While I write your first lesson, you can play one that’s ready." : {
-      "comment" : "The buddy while the learner's first lesson is written",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Während ich deine erste Lektion erstelle, kannst du schon eine fertige Lektion machen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mientras preparo tu primera lección, puedes hacer una que ya esté lista."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pendant que je prépare ta première leçon, tu peux en suivre une qui est prête."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mentre preparo la tua prima lezione, puoi seguire quella già pronta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初のレッスンを作成している間、準備できているレッスンを学べます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 레슨을 만드는 동안 준비된 레슨을 해 볼 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowuję twoją pierwszą lekcję. W tym czasie możesz zacząć gotową."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enquanto crio sua primeira aula, você pode fazer uma que já está pronta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk dersini hazırlarken hazır olan bir dersi oynayabilirsin."
           }
         }
       }

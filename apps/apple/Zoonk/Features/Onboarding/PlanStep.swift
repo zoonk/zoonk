@@ -180,7 +180,7 @@ private struct PlanWaitView: View {
     case .stopped: nil
     case .lesson:
       Text(
-        "While I write your first lesson, you can play one that’s ready.",
+        "Only your first lesson takes a while. I’ll have the next ones ready before you reach them.",
         tableName: "Onboarding", comment: "The buddy while the learner's first lesson is written")
     case .lessonReady:
       Text(

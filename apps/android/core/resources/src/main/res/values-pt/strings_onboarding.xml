@@ -105,7 +105,7 @@
   "onboarding_guide_why_language": "03a4e38d1c97d8261e3d5b021b52b8e214054e57b2ed34b2a40224f3b930c036",
   "onboarding_guide_why_plan": "a9fba255352f3a27f85b987331b7027dccdbff26e593089b43a7e9b9925172d5",
   "onboarding_guide_why_ready": "fad89a9d19651c95d9c78f5bf665de080146f06a02ee8f53dbcb3680064f4814",
-  "onboarding_guide_why_wait": "9dc3f9ec927a8ffb069b543ce93227791f5eccaa1950b145db39ece9a29657d3",
+  "onboarding_guide_why_wait": "f4c5e31dfead80db672c871a58fd1a60083eca8710578083f70af1b1ce927526",
   "onboarding_instrument_description": "8f99bf3295d182c6201c232e4ef35f64f984d09e1a1817e036a3e1873b0909ed",
   "onboarding_instrument_title": "a8134e8fa8f8949dd7847d6ca4b0c3d54602f6b127aabb82a3dd82fbbfafa088",
   "onboarding_intent_exam": "eabdf6dac82c24dac510ecb234fa31777c1f05f482769c8640dbd5ed91249a77",
@@ -771,7 +771,7 @@
     <string name="onboarding_guide_why_language">Sou %1$s e vou usar suas respostas para escolher aulas adequadas ao que você já consegue falar.</string>
     <string name="onboarding_guide_why_exam">Sou %1$s e vou usar suas respostas para escolher aulas adequadas ao que você precisa praticar.</string>
     <!-- The buddy while lesson 1 is written, and once it's ready. -->
-    <string name="onboarding_guide_why_wait">Enquanto crio sua primeira aula, você pode fazer uma que já está pronta.</string>
+    <string name="onboarding_guide_why_wait">Só a sua primeira aula demora um pouco. Vou deixar tudo pronto antes de você chegar lá.</string>
     <string name="onboarding_guide_why_ready">Faça sua primeira aula para ver como funciona.</string>
     <string name="onboarding_guide_why_plan">Estou escolhendo o que vem depois da sua primeira aula.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->

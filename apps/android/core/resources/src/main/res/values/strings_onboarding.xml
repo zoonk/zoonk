@@ -446,7 +446,7 @@
     <string name="onboarding_guide_why_language">I’m %1$s, and I’ll use your answers to choose lessons that fit what you can already say.</string>
     <string name="onboarding_guide_why_exam">I’m %1$s, and I’ll use your answers to choose lessons that fit what you need to practice.</string>
     <!-- The buddy while lesson 1 is written, and once it's ready. -->
-    <string name="onboarding_guide_why_wait">While I write your first lesson, you can play one that’s ready.</string>
+    <string name="onboarding_guide_why_wait">Only your first lesson takes a while. I’ll have the next ones ready before you reach them.</string>
     <string name="onboarding_guide_why_ready">Try your first lesson to see how it works.</string>
     <string name="onboarding_guide_why_plan">I’m choosing what comes after your first lesson.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->

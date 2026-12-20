@@ -105,7 +105,7 @@
   "onboarding_guide_why_language": "3438f619d32fb4ba15eee2a42af10e228ce88f251a1034631872701b132425f9",
   "onboarding_guide_why_plan": "a7a88d355fae500cda860c43c503f7a0861bc700cc0515b20a0ba9ac06d912d8",
   "onboarding_guide_why_ready": "f250c0512a587015609b8b01ccb5864a76ae3b574fbaba27bc7305c669dadf8d",
-  "onboarding_guide_why_wait": "760452a75ee6b5f78722d2782b33da5918cf386afd17b3d67fdc2da6ea588a32",
+  "onboarding_guide_why_wait": "34fe534e1a467dd92294247981fc1024e181cacf2abbe08fa764db45090e64d3",
   "onboarding_instrument_description": "ac3f0293b7e89532c130360e8abe8c71b9608637df7ffdfc66bf8bdd46b3279e",
   "onboarding_instrument_title": "e423e57fbddbca94184aea6e8a6ece5c28d2e9a311917463ee30700ced83be23",
   "onboarding_intent_exam": "ac1fbcc9011a925f73ce826a4ef367ce0ef8400298695cd4b84939f1043f75a7",
@@ -751,7 +751,7 @@
     <string name="onboarding_guide_why_language">저는 %1$s예요. 답변을 바탕으로 이미 말할 수 있는 내용에 맞는 레슨을 고를게요.</string>
     <string name="onboarding_guide_why_exam">저는 %1$s예요. 답변을 바탕으로 연습이 필요한 내용에 맞는 레슨을 고를게요.</string>
     <!-- The buddy while lesson 1 is written, and once it's ready. -->
-    <string name="onboarding_guide_why_wait">첫 레슨을 만드는 동안 준비된 레슨을 해 볼 수 있어요.</string>
+    <string name="onboarding_guide_why_wait">첫 레슨만 준비하는 데 시간이 좀 걸려요. 다음 레슨들은 시작할 때쯤 미리 준비해 둘게요.</string>
     <string name="onboarding_guide_why_ready">첫 레슨을 해 보고 어떻게 진행되는지 알아보세요.</string>
     <string name="onboarding_guide_why_plan">첫 레슨 다음에 뭘 할지 고르고 있어요.</string>
     <!-- The buddy on a question the plan can't be made without: an exam's country, and an option that is a whole exam. -->
