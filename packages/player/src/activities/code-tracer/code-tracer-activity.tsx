@@ -45,34 +45,6 @@ function optionColumns(options: Pause["options"]): 1 | 2 | 3 {
   return options.length === 3 ? 3 : 2;
 }
 
-/** A hint that leaves at a check keeps its room, so the predictions under it stay put. */
-function RunHint({
-  asksAhead,
-  isExploring,
-  isHeld,
-  isLastStep,
-}: {
-  asksAhead: boolean;
-  isExploring: boolean;
-  isHeld: boolean;
-  isLastStep: boolean;
-}) {
-  const t = useExtracted();
-  const className = cn("text-muted-foreground text-xs", isHeld && "invisible");
-
-  if (!isLastStep) {
-    return asksAhead && <p className={className}>{t("We’ll stop for you to predict a value.")}</p>;
-  }
-
-  return (
-    <p className={className}>
-      {isExploring
-        ? t("That’s the whole run.")
-        : t("That’s the whole run. Check your predictions when you’re ready.")}
-    </p>
-  );
-}
-
 /** How many input lines were read before the step's line ran, and once it ran. */
 function inputRead({ fields, step }: { fields: Fields; step: number }) {
   const lines = fields.input ?? [];
@@ -178,8 +150,8 @@ export function CodeTracerActivity({
     onAnswerChange(tracerAnswer(fields.pauses, next));
   }
 
-  const revealed = predictionResults({ expected: expectedPairs, fields, predictions }).filter(
-    (result) => isRevealed(result.pause),
+  const logged = predictionResults({ expected: expectedPairs, fields, predictions }).filter(
+    (result) => (isChecked ? result.pause !== asked?.pause : isRevealed(result.pause)),
   );
 
   const askedResult = (optionId: string) => {
@@ -242,25 +214,10 @@ export function CodeTracerActivity({
               </ActivitySelectGridItem>
             ))}
           </ActivitySelectGrid>
-
-          <p className={cn("text-muted-foreground text-xs", isChecked && "invisible")}>
-            {predictions[String(asked.index)] === undefined
-              ? t("Predict first. Then step forward to see what happens.")
-              : t("Step forward to see if you’re right.")}
-          </p>
         </div>
       )}
 
-      {!asked && (
-        <RunHint
-          asksAhead={!asksNothing && tracerAnswer(fields.pauses, predictions) === null}
-          isExploring={isExploring}
-          isHeld={isChecked}
-          isLastStep={step >= lastStep}
-        />
-      )}
-
-      <TracerPredictionLog results={revealed} />
+      <TracerPredictionLog results={logged} />
 
       <TracerTextAlternative
         inputState={inputState}
