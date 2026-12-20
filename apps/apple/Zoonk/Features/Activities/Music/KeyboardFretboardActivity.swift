@@ -68,8 +68,8 @@ private struct KeyboardFretboardCanvas: View {
   }
 }
 
-/// Main's by-ear choice board: the sound to play, and its name at the check in a room held for it,
-/// so the choices under it hold still.
+/// Main's by-ear choice board: the sound to play, with its name beside it at the check in a room
+/// held for it, so the choices under it hold still.
 private struct ByEarChoiceBoard: View {
   let fields: KeyboardFretboardFields
   let context: ActivityCanvasContext
@@ -84,33 +84,35 @@ private struct ByEarChoiceBoard: View {
     let readsSound = cantListen || audio.isUnavailable
 
     VStack(alignment: .leading, spacing: 12) {
-      if !cantListen {
-        MusicSoundButton(
-          title: Text(
-            "Play the sound", tableName: "ActivitiesMusic")
-        ) {
-          audio.play(
-            KeyboardFretboard.targetSound(fields.target, byEar: fields.isByEar),
-            on: fields.showsPiano ? .piano : .guitar)
-        }
-      }
-
-      ZStack(alignment: .leading) {
-        if readsSound {
-          Text(
-            "The sound plays: \(fields.target.spelling.map(MusicLabels.display).joined(separator: ", "))",
-            tableName: "ActivitiesMusic"
-          )
-          .accessibilityLabel(SoundAsText.spoken(fields.target.spelling))
-          .typeStyle(.body)
-          .opacity(isChecked ? 0 : 1)
-          .accessibilityHidden(isChecked)
+      FlowLayout(spacing: 12, alignment: .center) {
+        if !cantListen {
+          MusicSoundButton(
+            title: Text(
+              "Play the sound", tableName: "ActivitiesMusic")
+          ) {
+            audio.play(
+              KeyboardFretboard.targetSound(fields.target, byEar: fields.isByEar),
+              on: fields.showsPiano ? .piano : .guitar)
+          }
         }
 
-        Text(targetName)
-          .typeStyle(.section)
-          .opacity(isChecked ? 1 : 0)
-          .accessibilityHidden(!isChecked)
+        ZStack(alignment: .leading) {
+          if readsSound {
+            Text(
+              "The sound plays: \(fields.target.spelling.map(MusicLabels.display).joined(separator: ", "))",
+              tableName: "ActivitiesMusic"
+            )
+            .accessibilityLabel(SoundAsText.spoken(fields.target.spelling))
+            .typeStyle(.body)
+            .opacity(isChecked ? 0 : 1)
+            .accessibilityHidden(isChecked)
+          }
+
+          Text(targetName)
+            .typeStyle(.section)
+            .opacity(isChecked ? 1 : 0)
+            .accessibilityHidden(!isChecked)
+        }
       }
 
       if cantListen || !audio.isUnavailable {

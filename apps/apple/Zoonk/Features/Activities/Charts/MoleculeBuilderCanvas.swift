@@ -62,7 +62,7 @@ struct MoleculeBuilderCanvas: View {
       .accessibilityHidden(isChecked)
 
     drawing(build)
-    status(build, selectedName: selectedName)
+    status(build)
 
     tools(selectedName: selectedName)
       .opacity(isChecked ? 0.6 : 1)
@@ -103,7 +103,7 @@ struct MoleculeBuilderCanvas: View {
     .animation(reduceMotion ? nil : .snappy, value: state.layout)
   }
 
-  private func status(_ build: MoleculeBuild, selectedName: String?) -> some View {
+  private func status(_ build: MoleculeBuild) -> some View {
     let over = build.atoms.first {
       MoleculeModel.bondsUsed(build, $0.id) > MoleculeModel.valence(of: $0.element)
     }
@@ -111,7 +111,7 @@ struct MoleculeBuilderCanvas: View {
       MoleculeModel.bondsUsed(build, $0.id) < MoleculeModel.valence(of: $0.element)
     }.count
 
-    return VStack(alignment: .leading, spacing: 4) {
+    return Group {
       if build.atoms.isEmpty {
         Text(verbatim: " ")
           .accessibilityHidden(true)
@@ -135,46 +135,8 @@ struct MoleculeBuilderCanvas: View {
         .foregroundStyle(.successText)
         .typeWeight(.medium)
       }
-
-      // Sized by every hint it can show, so the tools under it hold still from the first atom on.
-      ZStack(alignment: .topLeading) {
-        ForEach(guidanceVariants(build), id: \.self) { text in
-          Text(verbatim: text).hidden()
-        }
-
-        if let selectedName {
-          Text(verbatim: Self.bondGuidance(selectedName))
-        } else if !build.atoms.isEmpty {
-          Text(verbatim: Self.pickGuidance)
-        }
-      }
-      .foregroundStyle(.mutedForeground)
-      .opacity(isChecked ? 0 : 1)
-      .accessibilityHidden(isChecked)
     }
     .typeStyle(.body)
-  }
-
-  private static var pickGuidance: String {
-    String(
-      localized: "Pick an atom.", table: "ActivitiesCharts", comment: "How to start bonding atoms")
-  }
-
-  private static func bondGuidance(_ atom: String) -> String {
-    String(
-      localized:
-        "\(atom) is selected. Pick another atom to bond them, or an element to add one bonded to it.",
-      table: "ActivitiesCharts")
-  }
-
-  private func guidanceVariants(_ build: MoleculeBuild) -> [String] {
-    let names =
-      fields.elements.map {
-        MoleculeWords.name(element: $0, number: String(MoleculeWords.maxAtoms))
-      }
-      + build.atoms.map(MoleculeWords.name)
-    var seen = Set<String>()
-    return ([Self.pickGuidance] + names.map(Self.bondGuidance)).filter { seen.insert($0).inserted }
   }
 
   private func tools(selectedName: String?) -> some View {
