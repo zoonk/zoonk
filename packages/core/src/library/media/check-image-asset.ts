@@ -1,6 +1,5 @@
 import "server-only";
 import { chooseServiceTier } from "@zoonk/ai/provider-options";
-import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import {
   type ImageScene,
   describeImageScene,
@@ -17,6 +16,7 @@ import { type LibraryProvenance, toProvenanceData } from "../_utils/library-rows
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { drawImage, reviewImage } from "./_utils/draw-image";
 import { type ImageAnalytics } from "./_utils/draw-library-image";
+import { planSceneAgain } from "./_utils/plan-library-image";
 import { type ImageAssetFile, uploadImageFile } from "./_utils/save-image-asset";
 import { discardUnshownFile } from "./media-checks";
 
@@ -125,10 +125,6 @@ export async function checkImageAsset({
   return { status: "passed" };
 }
 
-/**
- * A picture that fails its check usually followed a plan that contradicts its alt, so redrawing
- * that plan fails the same way. Labels stay as they were: screens and questions point at them.
- */
 export async function planImageAssetAgain({
   analytics,
   assetId,
@@ -140,16 +136,13 @@ export async function planImageAssetAgain({
 }): Promise<ImageScene> {
   const asset = await readAsset(assetId);
 
-  const { data } = await generateImageScene({
+  return planSceneAgain({
     alt: asset.alt,
     analytics,
     findings,
     language: getAssetLanguage(asset),
-    request: asset.alt ?? describeImageScene(asset.scene),
-    textAllowed: asset.scene.labels.length > 0,
+    scene: asset.scene,
   });
-
-  return { ...data, labels: asset.scene.labels };
 }
 
 /** Throws on a drawing that can't be used, so the step drawing it retries. The redraw is stored, not yet shown. */

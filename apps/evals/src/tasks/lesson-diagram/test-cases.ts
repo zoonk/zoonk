@@ -9,6 +9,8 @@ export type LessonDiagramInput = Required<Pick<LessonDiagramParams, "alt" | "sce
    * on several screens and must keep its colors from one to the next.
    */
   mainColor?: "surface";
+  /** Lines the scene asks for as ordinary text, which a bold drawing contradicts. */
+  regularTexts?: string[];
 };
 
 /** Library pictures an image model drew wrong, from the scenes planned for them. */
@@ -19,6 +21,7 @@ const PRODUCTION_CASES = scenes.map((entry) => ({
     alt: entry.alt,
     language: entry.language,
     ...("mainColor" in entry && { mainColor: "surface" as const }),
+    ...("regularTexts" in entry && { regularTexts: entry.regularTexts }),
     scene: imageSceneSchema.parse(entry.scene),
   } satisfies LessonDiagramInput,
 }));

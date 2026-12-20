@@ -1,6 +1,7 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { z } from "zod";
 import { shouldOmitNumberedPicture } from "../../../lesson-player/picture-policy";
+import { PICTURE_REDRAWS } from "../../../library/media/removed-pictures";
 import { NOT_CURRENT_SCREEN, type Resolution, refuse } from "../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "./fix-handler";
 
@@ -123,8 +124,14 @@ export const stepAttachPicture = defineFixHandler({
 
 export const stepDetachPicture = defineFixHandler({
   apply: async (tx, stored, { now }) => {
+    // A picture staff took off is wrong for its screen, so the daily sweep never draws it again.
     await tx.step.update({
-      data: { mediaAssetId: null, pictureAvailableAt: null, pictureRemovedAt: now },
+      data: {
+        mediaAssetId: null,
+        pictureAvailableAt: null,
+        pictureRedraws: PICTURE_REDRAWS,
+        pictureRemovedAt: now,
+      },
       where: { id: stored.id },
     });
   },

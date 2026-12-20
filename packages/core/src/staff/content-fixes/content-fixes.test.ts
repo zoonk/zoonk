@@ -10,6 +10,7 @@ import {
 } from "@zoonk/testing/fixtures/library-steps";
 import { itemFixture, itemSetFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { headers } from "next/headers";
 import { describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../../auth/src/_test-utils/cli-tokens";
@@ -18,6 +19,7 @@ import {
   signApproval,
 } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { mockSession } from "../../_test-utils/mock-session";
+import { listRemovedPictures } from "../../library/media/removed-pictures";
 import { getSession } from "../../users/get-session";
 import {
   PROPOSE_SCOPES,
@@ -591,6 +593,11 @@ describe(approveContentFixes, () => {
       mediaAssetId: null,
       pictureRemovedAt: expect.any(Date),
     });
+
+    // Days later, when a picture that failed its check would be drawn again.
+    const later = await listRemovedPictures(new Date(Date.now() + 3 * MS_PER_DAY));
+
+    expect(later.map(({ lessonId }) => lessonId)).not.toContain(lesson.id);
 
     expect(steps.find((step) => step.id === peer.id)).toMatchObject({
       mediaAssetId: asset.id,

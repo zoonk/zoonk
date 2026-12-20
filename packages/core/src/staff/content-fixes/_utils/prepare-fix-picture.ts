@@ -5,7 +5,7 @@ import { type ImageScene, describeImageScene } from "@zoonk/ai/tasks/images/imag
 import { getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { readStoredFile } from "../../../files/read-stored-file";
 import { drawImage, reviewImage } from "../../../library/media/_utils/draw-image";
-import { planLibraryImageScene } from "../../../library/media/_utils/draw-library-image";
+import { planLibraryImageScene } from "../../../library/media/_utils/plan-library-image";
 import {
   saveCheckedImageAsset,
   uploadImageFile,

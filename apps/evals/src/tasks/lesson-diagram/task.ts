@@ -68,10 +68,19 @@ async function findProblems({
   diagram,
   language,
   mainColor,
+  regularTexts = [],
   scene,
 }: LessonDiagramInput & {
   diagram: Awaited<ReturnType<typeof generateLessonDiagram>>["data"];
 }): Promise<string[]> {
+  const bold = diagram.labels
+    .filter((label) => label.weight === "bold" && regularTexts.includes(label.text))
+    .map((label) => `"${label.text}" is drawn bold, not as ordinary text`);
+
+  if (bold.length > 0) {
+    return bold;
+  }
+
   try {
     const image = await renderDiagram({ canvas: "landscape", diagram, language, scene });
     const colors = await findColorProblems({ image, mainColor, palette: PALETTE });
@@ -96,6 +105,7 @@ async function findProblems({
 async function generate({
   model,
   reasoning,
+  regularTexts,
   useFallback,
   ...input
 }: LessonDiagramInput & { model: string; reasoning?: Reasoning; useFallback?: boolean }) {
@@ -107,7 +117,7 @@ async function generate({
     useFallback,
   });
 
-  const problems = await findProblems({ ...input, diagram: data });
+  const problems = await findProblems({ ...input, diagram: data, regularTexts });
   return { ...run, data: { plan: data.plan, problems, shapes: data.shapes } };
 }
 

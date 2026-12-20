@@ -244,7 +244,10 @@ model Step {
   /// Null on older links; ordinary screen edits never change it.
   pictureAvailableAt DateTime?           @map("picture_available_at")
   /// Set when its picture, or an option's, failed its checks and was taken out, so nothing waits for it.
+  /// The daily sweep clears it to draw the picture again from a fresh plan.
   pictureRemovedAt   DateTime?           @map("picture_removed_at")
+  /// Times the daily sweep drew a taken-out picture again; one that keeps failing isn't drawn again.
+  pictureRedraws     Int                 @default(0) @map("picture_redraws") @db.SmallInt
   /// Set when a screen whose lines learners can hear is written, and cleared once every line has a
   /// shared clip, so the daily sweep voices one whose voicing never ran or failed.
   clipsOwedAt        DateTime?           @map("clips_owed_at")
@@ -282,6 +285,7 @@ model Step {
   @@index([mediaAssetId])
   @@index([sourceId])
   @@index([clipsOwedAt])
+  @@index([pictureRemovedAt])
   @@map("library_steps")
 }
 

@@ -515,5 +515,44 @@
       "supportingObjects": []
     },
     "mainColor": "surface"
+  },
+  {
+    "alt": "A web page with Pet Care as the main heading, Dog Walking as a smaller heading, and Walks tailored to your dog. as plain text below it.",
+    "id": "page-paragraph-plain-en",
+    "language": "en",
+    "regularTexts": ["Walks tailored to your dog."],
+    "scene": {
+      "focalObject": "a browser window seen flat from the front showing a web page with a plain white background",
+      "kind": "diagram",
+      "labels": [
+        {
+          "target": "at the top of the web page inside the browser window, the largest bold text",
+          "text": "Pet Care"
+        },
+        { "target": "below the main heading, smaller bold text", "text": "Dog Walking" },
+        {
+          "target": "directly under the Dog Walking heading, ordinary regular-size text",
+          "text": "Walks tailored to your dog."
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A fingertip presses the thickest string near the tuning pegs while another hand is ready to pluck it over the guitar body.",
+    "id": "guitar-fingertip-first-fret-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "an angled view of a guitar with its thickest string highlighted, a fingertip pressing that string just behind the first fret nearest the tuning pegs, and another hand waiting above the guitar body ready to pluck the same string",
+      "kind": "diagram",
+      "labels": [],
+      "layout": "single",
+      "motion": null,
+      "relation": "The fingertip presses the thickest string against the neck near the tuning pegs while the other hand waits over the body to pluck the same string",
+      "supportingObjects": []
+    }
   }
 ]
