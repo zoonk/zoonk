@@ -10286,9 +10286,14 @@ msgid "Pick your date"
 msgstr "날짜 선택하기"
 
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "JNPCNc"
-msgid "{document, select, notice {The official date comes out in the exam’s notice.} other {The official date comes out on the exam’s official calendar.}}"
-msgstr "{document, select, notice {공식 시험일은 시험 공고에서 확인할 수 있어요.} other {공식 시험일은 시험 공식 일정에서 확인할 수 있어요.}}"
+msgctxt "VerbgY"
+msgid "The official date comes out in the exam’s notice."
+msgstr "공식 날짜는 시험 공고에 나와요."
+
+#: src/onboarding/understood/understood-date-row.ts
+msgctxt "2p5Skj"
+msgid "The official date comes out on the exam’s official calendar."
+msgstr "공식 시험일은 시험 공식 일정표에 나와요."
 
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "97y0NN"

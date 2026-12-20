@@ -30,6 +30,7 @@ import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.flagEmoji
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.components.goalSpokenName
+import com.zoonk.android.ui.components.markLetter
 import com.zoonk.api.models.LearnerSummaryGoal
 
 /** The goals that fill the learner's slots: those they follow now, without a quick explanation (main's `getHeldGoals`). */
@@ -106,7 +107,7 @@ private fun GoalSlot(
 
                 else -> {
                     LetterMark(
-                        letter = letter.firstOrNull()?.uppercase().orEmpty(),
+                        letter = markLetter(letter),
                         size = 24.dp * scale,
                         share = 0.75f,
                         color = colors.onSurface,

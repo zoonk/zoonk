@@ -10286,9 +10286,14 @@ msgid "Pick your date"
 msgstr "Elegir tu fecha"
 
 #: src/onboarding/understood/understood-date-row.ts
-msgctxt "JNPCNc"
-msgid "{document, select, notice {The official date comes out in the exam’s notice.} other {The official date comes out on the exam’s official calendar.}}"
-msgstr "{document, select, notice {La fecha oficial se publica en la convocatoria del examen.} other {La fecha oficial se publica en el calendario oficial del examen.}}"
+msgctxt "VerbgY"
+msgid "The official date comes out in the exam’s notice."
+msgstr "La fecha oficial se publica en la convocatoria del examen."
+
+#: src/onboarding/understood/understood-date-row.ts
+msgctxt "2p5Skj"
+msgid "The official date comes out on the exam’s official calendar."
+msgstr "La fecha oficial se publica en el calendario oficial del examen."
 
 #: src/onboarding/understood/understood-date-row.ts
 msgctxt "97y0NN"

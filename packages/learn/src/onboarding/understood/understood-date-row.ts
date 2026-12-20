@@ -266,13 +266,15 @@ export function useDateRow(timeZone: string) {
   const today = useTodayInZone(timeZone);
 
   // Only a public exam the learner names has a notice or a calendar; a class test on their notes doesn't.
-  const unknownDateNote = (draft: GoalDraft): string | undefined =>
-    draft.details?.examName
-      ? t(
-          "{document, select, notice {The official date comes out in the exam’s notice.} other {The official date comes out on the exam’s official calendar.}}",
-          { document: getExamDocument(draft) },
-        )
-      : undefined;
+  const unknownDateNote = (draft: GoalDraft): string | undefined => {
+    if (!draft.details?.examName) {
+      return undefined;
+    }
+
+    return getExamDocument(draft) === "notice"
+      ? t("The official date comes out in the exam’s notice.")
+      : t("The official date comes out on the exam’s official calendar.");
+  };
 
   return function toDateRow({
     draft,

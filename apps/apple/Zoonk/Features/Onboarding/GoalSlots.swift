@@ -48,6 +48,7 @@ struct GoalSlots: View {
         }
       }
       .typeStyle(.section)
+      .accessibilityHidden(true)
       .frame(width: slot, height: slot)
       .background(dashed ? AnyShapeStyle(.clear) : AnyShapeStyle(.muted), in: shape)
       .overlay {
