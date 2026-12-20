@@ -391,16 +391,16 @@ private fun Verdict(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            stringResource(if (strong) R.string.activities_reasoning_strong else R.string.activities_reasoning_weak),
-            color = color,
-            style = style,
-        )
         Icon(
             painterResource(if (strong) R.drawable.ic_check else R.drawable.ic_close),
             contentDescription = null,
             modifier = Modifier.size(SLOT_MARK),
             tint = color,
+        )
+        Text(
+            stringResource(if (strong) R.string.activities_reasoning_strong else R.string.activities_reasoning_weak),
+            color = color,
+            style = style,
         )
     }
 }
