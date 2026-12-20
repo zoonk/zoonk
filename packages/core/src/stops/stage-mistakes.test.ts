@@ -10,7 +10,7 @@ import {
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { pickInMistake } from "../_test-utils/shown-choice";
+import { mistakeShowing, pickInMistake } from "../_test-utils/shown-choice";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { finishMistakePractice } from "../mistakes/finish-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
@@ -434,6 +434,63 @@ describe("a stage's mistakes", () => {
     ).resolves.toMatchObject({ status: "completed" });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ mistakes: null });
+  });
+
+  it("counts only its own answers, never one given to its mistake in the notebook", async () => {
+    setClock();
+    const fixture = await stageTwoFixture();
+    const { goal, key } = fixture;
+
+    const rows = await Promise.all([1, 2].map((skill) => missed({ days: 3, fixture, skill })));
+    const { opening } = await startedStop({ goalId: goal.id, stopKey: key });
+    const blockId = opening.kind === "mistakesPractice" ? opening.blockId : "";
+    const elsewhere = pick(rows, 0);
+
+    const notebook = await answerMistakePractice({
+      input: {
+        answer: await pickInMistake({ mistakeId: elsewhere.id, right: false }),
+        attemptId: randomUUID(),
+        durationMs: 1000,
+        itemId: elsewhere.itemId ?? "",
+        run: { answerIds: [] },
+        showing: await mistakeShowing(elsewhere.id),
+        timeZone: PATH_ZONE,
+      },
+      mistakeId: elsewhere.id,
+    });
+
+    await answerFirst(blockId);
+    await answerFirst(blockId);
+    const done = await readPractice(blockId);
+
+    const doneBeat = expect.objectContaining({
+      correct: 2,
+      kind: "done",
+      marks: ["right", "right"],
+      total: 2,
+    });
+
+    await expect(
+      finishMistakePractice({
+        answerIds: notebook.status === "ready" ? [notebook.feedback.answerId] : [],
+        blockId,
+        ended: true,
+        timeZone: PATH_ZONE,
+      }),
+    ).resolves.toStrictEqual({ status: "invalid" });
+
+    await expect(
+      finishMistakePractice({
+        answerIds: [],
+        blockId,
+        ended: true,
+        roundId: done.roundId,
+        timeZone: PATH_ZONE,
+      }),
+    ).resolves.toMatchObject({
+      result: { story: { beats: expect.arrayContaining([doneBeat]) } },
+      status: "ready",
+    });
   });
 
   it("earns nothing from a run whose every mistake couldn't be shown", async () => {
