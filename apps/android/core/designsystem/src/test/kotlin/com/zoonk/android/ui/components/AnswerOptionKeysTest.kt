@@ -112,4 +112,14 @@ class AnswerOptionKeysTest {
 
         assertEquals(2, mainPresses)
     }
+
+    @Test
+    fun `a pick made away from the focused answer takes the focus to it`() {
+        showAnswers(Role.RadioButton)
+        focusSecondAnswer()
+
+        picks = listOf(2)
+
+        compose.onNodeWithText("Option 3").assertIsFocused()
+    }
 }

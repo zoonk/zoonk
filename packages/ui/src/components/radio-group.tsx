@@ -4,16 +4,20 @@ import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { BusySpinner } from "@zoonk/ui/components/button";
 import { Label } from "@zoonk/ui/components/label";
-import { cn } from "@zoonk/ui/lib/utils";
+import { useFocusFollowsPick } from "@zoonk/ui/hooks/use-focus-follows-pick";
+import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, createContext, useContext, useId } from "react";
 
 const OptionLabelContext = createContext<string | undefined>(undefined);
 
-function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
+function RadioGroup({ className, ref, ...props }: RadioGroupPrimitive.Props) {
+  const followPick = useFocusFollowsPick<HTMLDivElement>();
+
   return (
     <RadioGroupPrimitive
       className={cn("grid w-full gap-3", className)}
       data-slot="radio-group"
+      ref={mergeRefs(followPick, ref)}
       {...props}
     />
   );

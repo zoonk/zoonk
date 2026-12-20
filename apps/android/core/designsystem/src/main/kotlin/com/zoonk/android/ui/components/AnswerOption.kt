@@ -86,11 +86,13 @@ fun AnswerOptionGroup(
     stacked: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(
-        modifier.fillMaxWidth().selectableGroup(),
-        verticalArrangement = Arrangement.spacedBy(if (stacked) 12.dp else 8.dp),
-        content = content,
-    )
+    PickFocusGroup { followsPick ->
+        Column(
+            modifier.fillMaxWidth().selectableGroup().then(followsPick),
+            verticalArrangement = Arrangement.spacedBy(if (stacked) 12.dp else 8.dp),
+            content = content,
+        )
+    }
 }
 
 /**
@@ -151,6 +153,7 @@ fun AnswerOption(
     val keyGlyph = glyph ?: verdictGlyph
     val digit = pickKey(marker - 1)
     val interactions = remember { MutableInteractionSource() }
+    val followsPick = rememberFollowsPick(picked && role == Role.RadioButton)
     val indication = LocalIndication.current
     val inputModes = LocalInputModeManager.current
     val label = MaterialTheme.typography.labelLarge.copy(lineHeight = 24.sp)
@@ -175,6 +178,7 @@ fun AnswerOption(
                 .clip(shape)
                 .background(tone.container)
                 .border(tone.border, shape)
+                .then(followsPick)
                 .then(
                     when (role) {
                         null -> {

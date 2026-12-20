@@ -2,6 +2,7 @@
 
 import { Kbd } from "@zoonk/ui/components/kbd";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
+import { useFocusFollowsPick } from "@zoonk/ui/hooks/use-focus-follows-pick";
 import { SCREEN_ENTER, ignoreHeldEnter } from "@zoonk/ui/hooks/use-keyboard";
 import { cn, mergeRefs } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -39,6 +40,7 @@ export function AnswerOptionGroup({
 }: React.ComponentProps<"div"> & { arrives?: boolean; arrows?: "move" | "pick" }) {
   const t = useExtracted();
   const group = useRef<HTMLDivElement>(null);
+  const followPick = useFocusFollowsPick<HTMLDivElement>();
   const single = role === "radiogroup";
 
   useLayoutEffect(() => {
@@ -89,7 +91,7 @@ export function AnswerOptionGroup({
       data-arrives={arrives ? "" : undefined}
       data-slot="answer-option-group"
       onKeyDown={moveWithArrows}
-      ref={mergeRefs(group, ref)}
+      ref={mergeRefs(group, followPick, ref)}
       role={role}
       {...props}
     />

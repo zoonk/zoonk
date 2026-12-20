@@ -12,6 +12,7 @@
     "./hooks/use-clipboard": "./src/hooks/use-clipboard.ts",
     "./hooks/use-command-palette-search": "./src/hooks/use-command-palette-search.ts",
     "./hooks/use-first-value": "./src/hooks/use-first-value.ts",
+    "./hooks/use-focus-follows-pick": "./src/hooks/use-focus-follows-pick.ts",
     "./hooks/use-hide-element": "./src/hooks/use-hide-element.ts",
     "./hooks/use-hug-lines": "./src/hooks/use-hug-lines.ts",
     "./hooks/use-is-mounted": "./src/hooks/use-is-mounted.ts",
