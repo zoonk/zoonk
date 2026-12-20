@@ -10488,6 +10488,9 @@
     },
     "What goes in the highlighted square?" : {
       "comment" : "Above the values to put in a grid's highlighted square"
+    },
+    "Cause" : {
+      "comment" : "Marks the event picked as a cause"
     }
   },
   "version" : "1.0"

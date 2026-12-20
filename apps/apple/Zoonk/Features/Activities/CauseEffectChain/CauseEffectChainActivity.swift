@@ -157,10 +157,21 @@ private struct CauseEffectCanvas: View {
       press(node.id)
     } label: {
       VStack(alignment: .leading, spacing: 2) {
-        if let year = node.year {
-          Text(year, format: .number.grouping(.never))
-            .typeStyle(.data)
-            .foregroundStyle(.mutedForeground)
+        if node.year != nil || isCause {
+          HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if let year = node.year {
+              Text(year, format: .number.grouping(.never))
+                .typeStyle(.data)
+                .foregroundStyle(.mutedForeground)
+            }
+
+            if isCause {
+              Text("Cause", tableName: "Activities", comment: "Marks the event picked as a cause")
+                .typeStyle(.meta.weight(.semibold))
+                .foregroundStyle(.vizHighlightText)
+                .accessibilityHidden(true)
+            }
+          }
         }
         LessonRichText(node.label)
       }
