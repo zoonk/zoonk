@@ -8385,7 +8385,7 @@ msgstr "Rozwiązania"
 #: src/components/public/public-footer.tsx
 msgctxt "dDaVgG"
 msgid "Emails about new features, product updates and offers."
-msgstr "Wiadomości o nowych funkcjach, aktualizacjach produktu i ofertach."
+msgstr "Wiadomości o nowych funkcjach, aktualizacjach produktu i ofertach."
 
 #. Replaces the newsletter's email field once the address is saved.
 #: src/components/public/public-footer.tsx
