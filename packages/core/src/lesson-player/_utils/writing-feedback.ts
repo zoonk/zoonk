@@ -53,17 +53,11 @@ async function assess({ content, language, readings, row, userId }: Input) {
 async function writingFeedback(input: Input) {
   const { data, error } = await safeAsync(() =>
     runMetered({
-      hasResult: (feedback) => feedback !== null,
+      // A call still running past the wait keeps its claim: only a confirmed empty answer returns it.
+      hasResult: (outcome) => outcome.status === "timedOut" || outcome.value !== null,
       kind: "assist",
       requestId: getHashedUuid(`short-writing:${input.attemptId}`),
-      run: async () => {
-        const outcome = await settleWithin({
-          ms: FEEDBACK_TIMEOUT_MS,
-          request: () => assess(input),
-        });
-
-        return outcome.status === "settled" ? outcome.value : null;
-      },
+      run: () => settleWithin({ ms: FEEDBACK_TIMEOUT_MS, request: () => assess(input) }),
     }),
   );
 
@@ -72,7 +66,7 @@ async function writingFeedback(input: Input) {
     return null;
   }
 
-  return data.status === "ready" ? data.value : null;
+  return data.status === "ready" && data.value.status === "settled" ? data.value.value : null;
 }
 
 export function writingGrade({
