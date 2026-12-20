@@ -3,14 +3,13 @@ import { prisma } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { confirmCardGoals } from "../../_test-utils/card-goals";
 import { mockSession } from "../../_test-utils/mock-session";
-import { createPathGoals } from "../../goals/create-goals";
-import { getReferenceSyllabusNeed } from "../../library/curriculum/goal-curriculum-inputs";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getPathOnboarding } from "./get-onboarding";
 
 async function createGoal({ questionsLater }: { questionsLater?: true } = {}) {
-  const result = await createPathGoals({
+  const result = await confirmCardGoals({
     goals: [
       {
         details: { onboardingId: randomUUID(), subject: "Byzantine history" },
@@ -48,7 +47,7 @@ describe("the onboarding guide", () => {
     const goal = await createGoal();
     const first = await readOnboarding(goal.id);
 
-    expect(first.steps.slice(0, 3)).toStrictEqual(["buddy", "level", "purpose"]);
+    expect(first.steps.slice(0, 2)).toStrictEqual(["buddy", "level"]);
 
     expect(first.guide).toMatchObject({
       firstGoal: true,
@@ -62,7 +61,7 @@ describe("the onboarding guide", () => {
       ],
     });
 
-    expect(first.guide.planQuestions).toBeGreaterThan(1);
+    expect(first.guide.planQuestions).toBe(1);
     expect(first.guide.aboutYouQuestions).toBeGreaterThan(1);
 
     const second = await createGoal();
@@ -89,10 +88,6 @@ describe("the onboarding guide", () => {
         { key: "plan", state: "todo" },
       ],
     });
-
-    const saved = await prisma.goal.findUniqueOrThrow({ where: { id: created.id } });
-
-    expect(getReferenceSyllabusNeed(saved)).not.toBe("awaitingPurpose");
 
     const tailored = await getPathOnboarding({ goalId: created.id, tailor: true });
 

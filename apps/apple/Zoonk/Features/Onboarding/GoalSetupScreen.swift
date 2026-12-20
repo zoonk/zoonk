@@ -112,8 +112,8 @@ struct StepLoading: View {
 
 /// The screens Back returns to: placement sits between the questions; the plan isn't one.
 private let stepScreens: Set<Components.Schemas.PathOnboardingStep> = [
-  .contentCountry, .purpose, .role, .reason, .target, .targetDate, .followUps, .examChoice, .level,
-  .buddy, .placement, .addressForm, .work, .tools, .studies, .watch, .listen, .play,
+  .contentCountry, .reason, .target, .targetDate, .examChoice, .level, .buddy, .placement,
+  .addressForm, .work, .tools, .studies, .watch, .listen, .play,
   .read, .activities, .conditions, .learningSupport,
 ]
 
@@ -142,8 +142,7 @@ extension SetupProgress {
   init?(
     current: Components.Schemas.PathOnboardingStep,
     history: [Components.Schemas.PathOnboardingStep],
-    steps: [Components.Schemas.PathOnboardingStep],
-    followUpCount: Int, followUpIndex: Int
+    steps: [Components.Schemas.PathOnboardingStep]
   ) {
     func counting(_ step: Components.Schemas.PathOnboardingStep) -> Components.Schemas
       .PathOnboardingStep?
@@ -164,13 +163,7 @@ extension SetupProgress {
     var seen = Set<Components.Schemas.PathOnboardingStep>()
     let order = (behind + [current] + ahead).filter { seen.insert($0).inserted }
     guard let index = order.firstIndex(of: current) else { return nil }
-    guard let followUps = order.firstIndex(of: .followUps), followUpCount > 1 else {
-      self.init(step: index + 1, total: order.count)
-      return
-    }
-    let extra = followUpCount - 1
-    let offset = index == followUps ? followUpIndex : (index > followUps ? extra : 0)
-    self.init(step: index + offset + 1, total: order.count + extra)
+    self.init(step: index + 1, total: order.count)
   }
 }
 
@@ -243,11 +236,6 @@ private struct GoalSteps: View {
     flow.answers.current
   }
 
-  /// Follow-ups the server no longer asks aren't a screen to go back to.
-  private func returns(to step: Components.Schemas.PathOnboardingStep) -> Bool {
-    step != .followUps || !view.followUps.isEmpty
-  }
-
   /// The wait for lesson 1 and the plan closes with ✕: the questions are behind the learner.
   private var canGoBack: Bool {
     step != .plan && (hasPreviousQuestion || onBackToCard != nil)
@@ -259,7 +247,7 @@ private struct GoalSteps: View {
   }
 
   private var hasPreviousQuestion: Bool {
-    (step == .followUps && flow.followUpIndex > 0) || flow.answers.canGoBack(returns: returns)
+    flow.answers.canGoBack
   }
 
   private func confirmStartOver() {
@@ -324,9 +312,7 @@ private struct GoalSteps: View {
   }
 
   private var progress: SetupProgress? {
-    SetupProgress(
-      current: step, history: flow.answers.history, steps: stepsAhead,
-      followUpCount: view.followUps.count, followUpIndex: flow.followUpIndex)
+    SetupProgress(current: step, history: flow.answers.history, steps: stepsAhead)
   }
 
   var body: some View {
@@ -640,7 +626,7 @@ private struct GoalSteps: View {
       flow.leave(from: .finishLater, onSaved: onBackToCard)
     } else {
       cameBack = true
-      flow.back(followUpCount: view.followUps.count, returns: returns)
+      flow.back()
     }
   }
 

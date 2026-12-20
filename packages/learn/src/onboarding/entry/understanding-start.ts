@@ -105,6 +105,7 @@ export function getExplanationGoalInput({
 }
 
 export async function sendGoal({
+  answering,
   attempt,
   goal,
   language,
@@ -112,6 +113,7 @@ export async function sendGoal({
   signal,
   understanding,
 }: {
+  answering?: Parameters<UnderstandingActions["start"]>[0]["answering"];
   attempt?: OnboardingAttempt;
   goal: string;
   language: string;
@@ -125,7 +127,11 @@ export async function sendGoal({
   }
 
   const sentAt = attempt?.submittedAt ?? Date.now();
-  const { data } = await safeAsync(() => understanding.start({ goal, language, ...material }));
+
+  const { data } = await safeAsync(() =>
+    understanding.start({ goal, language, ...material, ...(answering && { answering }) }),
+  );
+
   const outcome: StartUnderstandingOutcome = data ?? { status: "failed" };
 
   if (attempt && (outcome.status === "started" || outcome.status === "startFailed")) {

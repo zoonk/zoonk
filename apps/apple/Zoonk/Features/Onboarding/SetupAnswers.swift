@@ -243,8 +243,8 @@ struct SetupAnswers: Equatable, Sendable {
   /// Back opens the screen before, at once, even while its answer is on its way. `returns` says
   /// whether a step in the history can still be shown, such as follow-ups the server no longer
   /// has.
-  mutating func back(returns: (Step) -> Bool = { _ in true }) {
-    guard let index = history.lastIndex(where: { $0 != current && returns($0) }) else {
+  mutating func back() {
+    guard let index = history.lastIndex(where: { $0 != current }) else {
       return
     }
 
@@ -257,7 +257,7 @@ struct SetupAnswers: Equatable, Sendable {
     }
   }
 
-  func canGoBack(returns: (Step) -> Bool = { _ in true }) -> Bool {
-    history.contains { $0 != current && returns($0) }
+  var canGoBack: Bool {
+    history.contains { $0 != current }
   }
 }

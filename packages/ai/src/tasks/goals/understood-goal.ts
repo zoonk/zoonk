@@ -1,10 +1,9 @@
-import { type UnclearReason } from "@zoonk/utils/goal-clarification";
+import { type GoalPurpose } from "@zoonk/utils/goal-purpose";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 
 type GoalUnderstandingRoute = "explain" | "goals" | "instrument" | "unclear" | "unsafe";
 export type UnderstoodGoalKind = "exam" | "language" | "learn";
 type UnderstoodOwnLevel = "advanced" | "basic" | "intermediate" | "none";
-type UnderstoodPurpose = "careerChange" | "deep" | "other" | "overview" | "refresh" | "work";
 
 /** A learn goal asks for a whole subject (`field`) or one bounded thing inside one (`bounded`). */
 type UnderstoodBreadth = "field" | "bounded";
@@ -32,14 +31,13 @@ export type RawUnderstoodGoal = {
   examSubjects: string[];
   examTarget: UnderstoodExamTarget | null;
   examYear: number | null;
-  followUps: string[];
   institution: string;
   kind: UnderstoodGoalKind;
   languageFocus: LanguageFocus | null;
   level: string;
   nativeLanguage: string;
   ownLevel: UnderstoodOwnLevel | null;
-  purpose: UnderstoodPurpose | null;
+  purpose: GoalPurpose | null;
   reason: string;
   role: string;
   subject: string;
@@ -57,7 +55,7 @@ export type RawGoalUnderstanding = {
   instrument: string;
   question: string;
   route: GoalUnderstandingRoute;
-  unclearReason?: UnclearReason | null;
+  choices: string[];
 };
 
 /** Fields the text didn't give are undefined, never null. */
@@ -105,7 +103,7 @@ export type UnderstoodGoal = {
   level?: string;
   nativeLanguage?: string;
   ownLevel?: UnderstoodOwnLevel;
-  purpose?: UnderstoodPurpose;
+  purpose?: GoalPurpose;
   reason?: string;
   role?: string;
   subject: string;
@@ -123,6 +121,6 @@ export type UnderstoodGoal = {
 export type GoalUnderstanding =
   | { route: "explain"; question: string }
   | { instrument: string; route: "instrument" }
-  | { route: "unclear"; unclearReason?: UnclearReason }
+  | { route: "unclear"; choices: string[]; question: string }
   | { route: "unsafe" }
-  | { followUps: string[]; goals: UnderstoodGoal[]; route: "goals" };
+  | { goals: UnderstoodGoal[]; route: "goals" };

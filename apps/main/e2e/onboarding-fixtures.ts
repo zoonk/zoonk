@@ -22,7 +22,7 @@ const ROUNDS = [
 ];
 
 /** The questions about the learner count as skipped, so these goals open past them. */
-export const ANSWERED = ["purpose", "targetDate", "level", "buddy", ...PROFILE_QUESTIONS];
+export const ANSWERED = ["targetDate", "level", "buddy", ...PROFILE_QUESTIONS];
 
 export function testQuestion(page: Page, number: number, total?: number): Locator {
   return page

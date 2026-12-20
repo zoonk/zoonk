@@ -182,7 +182,6 @@ describe("onboarding missions", () => {
 
   it.each<[string, "exam" | "language" | "learn", OnboardingAnswerInput]>([
     ["a skipped reason", "language", { question: "reason", reason: null }],
-    ["a skipped purpose", "learn", { purpose: "other", question: "purpose" }],
     ["skipped known subjects", "exam", { level: null, question: "level" }],
   ])("doesn't count %s as personalizing", async (_name, kind, input) => {
     const user = await enrolledLearner();

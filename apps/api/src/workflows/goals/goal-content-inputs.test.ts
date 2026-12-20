@@ -16,7 +16,6 @@ describe(waitForGraphInputs, () => {
       const goal = await goalFixture({
         details: {
           answered: [],
-          followUps: [{ answer: null, question: "Which tasks?" }],
           onboardingId: crypto.randomUUID(),
           ...(kind === "learn" && { level: "basic", purpose: "work" }),
         },
@@ -65,7 +64,7 @@ describe(waitForGraphInputs, () => {
     expect(sleep).toHaveBeenCalledTimes(9);
 
     const saved = await prisma.goal.findUniqueOrThrow({ where: { id: goal.id } });
-    await saveAnswerInputs({ goal: saved, input: { purpose: "deep", question: "purpose" } });
+    await saveAnswerInputs({ goal: saved, input: { level: "advanced", question: "level" } });
 
     await expect(prisma.followUp.findMany({ where: { userId: user.id } })).resolves.toMatchObject([
       { input: { goalId: goal.id }, kind: "rebuildGoalCurriculum" },

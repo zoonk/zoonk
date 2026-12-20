@@ -2,6 +2,7 @@ import Foundation
 
 enum UnderstoodField: String, Equatable, Sendable {
   case displayName
+  case purpose
   case targetDate
   case institution
   case reason
@@ -48,7 +49,7 @@ struct UnderstoodRow: Identifiable, Equatable {
   var focus: UnderstoodFocus?
 
   /// Edited by picking from a list, which its button opens.
-  var picksFromList: Bool { !aimChoices.isEmpty || focus != nil }
+  var picksFromList: Bool { !aimChoices.isEmpty || focus != nil || field == .purpose }
 }
 
 struct UnderstoodFocus: Equatable {
@@ -156,11 +157,15 @@ enum UnderstoodRows {
       rows.append(date)
     }
 
+    rows += languageRows(facts: facts, countryAsked: countryAsked, locale: locale)
+
     if let country = countryRow(goal) {
       rows.append(country)
     }
 
-    rows += languageRows(facts: facts, countryAsked: countryAsked, locale: locale)
+    if let purpose = purposeRow(facts: facts, breadth: goal.breadth) {
+      rows.append(purpose)
+    }
 
     if let index = rows.firstIndex(where: { $0.id == "readingScript" }),
       let scripts = ReadingScripts(
@@ -217,6 +222,28 @@ enum UnderstoodRows {
     }
 
     return rows
+  }
+
+  /// Main's For row, on a learn goal: what it's for, or a pick on a whole field whose purpose the
+  /// words left unsaid, so an overview or a refresh is one tap away.
+  static func purposeRow(
+    facts: UnderstoodFacts, breadth: Components.Schemas.PathUnderstoodGoal.BreadthPayload?
+  ) -> UnderstoodRow? {
+    let purpose = facts.details?.purpose.flatMap(GoalPurpose.init(rawValue:))
+
+    guard facts.kind == "learn", purpose != nil || breadth == .field else {
+      return nil
+    }
+
+    return UnderstoodRow(
+      id: "purpose",
+      label: LocalizedStringResource(
+        "For", table: "Onboarding", comment: "Row with what a goal is for, such as Use it at work"),
+      value: purpose?.label
+        ?? String(
+          localized: "Choose", table: "Onboarding",
+          comment: "The For row's value when the goal's purpose isn't known yet; opens the choices"),
+      field: .purpose, editValue: purpose?.rawValue)
   }
 
   /// Main's focus row: shown for both values, so a reading that missed what the learner asked for
@@ -366,9 +393,18 @@ enum UnderstoodRows {
     return value
   }
 
-  /// A detail the title already says isn't repeated: fixing the title fixes it.
+  /// A detail the title already says isn't repeated: fixing the title fixes it. Main's
+  /// `isSaidInTitle`: as whole words, ignoring accents and case, so "dev" isn't said in
+  /// "development".
   private static func isSaid(_ value: String, in title: String) -> Bool {
-    title.localizedStandardContains(value)
+    let words = wordsOf(value)
+    return !words.trimmingCharacters(in: .whitespaces).isEmpty && wordsOf(title).contains(words)
+  }
+
+  private static func wordsOf(_ text: String) -> String {
+    let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+    let words = folded.split { !$0.isLetter && !$0.isNumber }.joined(separator: " ")
+    return " \(words) "
   }
 
   static func languageRows(facts: UnderstoodFacts, countryAsked: Bool = false, locale: Locale)
@@ -425,9 +461,15 @@ enum UnderstoodRows {
       text(value).flatMap { isSaid($0, in: facts.displayName) ? nil : $0 }
     }
 
+    // A learn goal's place and position show even when its title names them: their rows are where
+    // they change.
+    func kept(_ value: String?) -> String? {
+      facts.kind == "learn" ? text(value) : unsaid(value)
+    }
+
     let details = facts.details
     let course = unsaid(details?.targetCourse)
-    let institution = unsaid(details?.institution)
+    let institution = kept(details?.institution)
     let isCareerChange = details?.purpose == "careerChange"
     var rows: [UnderstoodRow] = []
 
@@ -454,7 +496,7 @@ enum UnderstoodRows {
           value: institution, field: .institution, editValue: institution))
     }
 
-    if let position = unsaid(details?.targetPosition) {
+    if let position = kept(details?.targetPosition) {
       rows.append(
         UnderstoodRow(
           id: "targetPosition",

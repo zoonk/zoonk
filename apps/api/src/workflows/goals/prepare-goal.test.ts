@@ -117,7 +117,7 @@ describe(prepareGoal, () => {
 
     const response = await answerSetup(
       new NextRequest(`http://localhost/v1/goals/${goal.id}/onboarding/answers`, {
-        body: JSON.stringify({ purpose: "overview", question: "purpose" }),
+        body: JSON.stringify({ level: "basic", question: "level" }),
         method: "POST",
       }),
       { params: Promise.resolve({ goalId: goal.id }) },

@@ -67,6 +67,12 @@ fun understoodDraft(
         """{"activeGoalsLeft":$activeGoalsLeft,"opening":$opening,"guide":$guide,"generationId":null,"goalId":null,"id":"$DRAFT_ID","materialIntent":null,"materialMissing":false,"prompt":"$prompt","sources":[],"status":"understood","timeZone":"UTC","understanding":$understanding}""",
     )
 
+/** A reading that asks the learner [question]; no [choices] asks for their own words. */
+fun clarifyingUnderstanding(
+    question: String,
+    choices: List<String> = emptyList(),
+): String = """{"status":"unclear","question":"$question","choices":[${choices.joinToString { "\"$it\"" }}]}"""
+
 /**
  * A goal's guide: lesson 1 written when [preparationMinutes] is null. [steps] are the four steps' states, goal first; a
  * later goal passes [firstGoal] false.
@@ -179,7 +185,7 @@ fun setupView(
             ",",
         ) {
             "\"$it\""
-        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"followUps":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
+        }}],"contentCountry":{"picked":null,"defaultCountry":{"code":"US","name":"United States"},"suggested":[]},"dateProblem":null,"examChoices":$examChoices,"examDays":null,"examSubjects":[],"generationId":null,"goalIds":["$goalId"],"guide":$guide,"required":[${required.joinToString(
             ",",
         ) { "\"$it\"" }}],
          "canTailor":$canTailor,"placement":$placement,"languageAim":$languageAim,"firstLesson":$firstLesson,"planRevealed":$planRevealed,"profile":{"memoryEnabled":true,"questions":[]},"planReadiness":{"readingNotice":false,"ready":$planReady},"quickTestMinutes":2,"steps":[${steps.joinToString(

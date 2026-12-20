@@ -169,6 +169,7 @@
     "./goals/get-goal-generation-id": "./src/goals/get-goal-generation-id.ts",
     "./goals/goal-audience-build": "./src/goals/goal-audience-build.ts",
     "./goals/goal-audience-judgment": "./src/goals/goal-audience-judgment.ts",
+    "./goals/goal-clarifications": "./src/goals/goal-clarifications.ts",
     "./goals/goal-contract": "./src/goals/goal-contract.ts",
     "./goals/goal-input-limits": "./src/goals/goal-input-limits.ts",
     "./goals/goal-opening": "./src/goals/goal-opening.ts",

@@ -30,13 +30,19 @@ import { toExamText } from "./words/learner-exam";
 const DETAILS = {
   examName: "OAB 1ª fase",
   examTarget: "pass",
-  followUps: [{ answer: "No escritório do meu tio, em Pelotas", question: "Onde você trabalha?" }],
   level: "basic",
   reason: "Quero sair do emprego na loja da Maria",
   role: "Estagiária",
 };
 
 const GOAL = {
+  clarifications: [
+    {
+      answer: "No escritório do meu tio, em Pelotas",
+      choices: [],
+      question: "Onde você trabalha?",
+    },
+  ],
   contentCountry: null,
   details: DETAILS,
   kind: "exam" as const,
@@ -62,7 +68,10 @@ describe(toResearchPlanInput, () => {
       details: { ...DETAILS, materialIntent: "exam" },
     });
 
-    expect(uploaded.goal).toBe(`Passar na OAB\n${GOAL.prompt}`);
+    expect(uploaded.goal).toBe(
+      `Passar na OAB\n${GOAL.prompt}\n\nOnde você trabalha?\nNo escritório do meu tio, em Pelotas`,
+    );
+
     expect(uploaded.details).toContain("Estagiária");
     expect(classTest.goal).toContain("Sofia");
     expect([uploaded.personal, classTest.personal]).toStrictEqual([true, true]);

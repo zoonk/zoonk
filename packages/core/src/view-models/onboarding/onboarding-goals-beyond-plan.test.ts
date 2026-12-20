@@ -48,8 +48,6 @@ async function readCard(userId: string, others: CardGoal[] = [STATISTICS]) {
   await goalUnderstandingFixture({
     goal: words,
     result: {
-      dailyMinutes: 30,
-      followUps: [],
       goals: [
         {
           countryDependent: false,

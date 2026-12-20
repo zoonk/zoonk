@@ -1,27 +1,7 @@
 import { type ResearchTopic } from "@zoonk/ai/tasks/research/research-plan";
-import { type ReferenceSyllabusNeed } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
-import { sleep } from "workflow";
-import { ANSWERS_POLL, MAX_ANSWERS_POLLS } from "../_shared/answers-wait";
-import { repeatUntil } from "../_shared/repeat-until";
 import { detectChangingFactsStep } from "./steps/detect-changing-facts-step";
-import { loadResearchGoalStep } from "./steps/load-research-goal-step";
 import { markProductCheckedStep } from "./steps/product-steps";
-
-async function waitForPurpose(goal: ResearchGoal): Promise<ReferenceSyllabusNeed> {
-  if (goal.referenceSyllabi !== "awaitingPurpose") {
-    return goal.referenceSyllabi;
-  }
-
-  const latest = await repeatUntil({
-    done: (loaded) => loaded?.referenceSyllabi !== "awaitingPurpose",
-    run: () => loadResearchGoalStep(goal.id),
-    times: MAX_ANSWERS_POLLS,
-    wait: () => sleep(ANSWERS_POLL),
-  });
-
-  return latest?.referenceSyllabi ?? "notNeeded";
-}
 
 export async function detectResearchTopic(goal: ResearchGoal): Promise<ResearchTopic | "none"> {
   const topic = await detectChangingFactsStep({ goal });
@@ -35,7 +15,5 @@ export async function detectResearchTopic(goal: ResearchGoal): Promise<ResearchT
     return topic;
   }
 
-  const need = await waitForPurpose(goal);
-
-  return need === "needed" ? "syllabus" : "none";
+  return goal.referenceSyllabi === "needed" ? "syllabus" : "none";
 }
