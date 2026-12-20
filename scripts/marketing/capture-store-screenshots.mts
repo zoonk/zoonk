@@ -85,13 +85,10 @@ function cropFor({ device, id, plate }: { device: Device; id: Frame["id"]; plate
   const wide = device.id === "tablet-10";
   const tall = device.id === "iphone" || device.id === "tablet-7";
 
-  const libraryHeader =
-    device.id === "ipad" ? "[data-slot=mind-maps-tabs]" : "[data-slot=detail-hero]";
-
   const end = {
     exams: "[data-slot=step-card]",
     lesson: "[data-slot=lesson-stage]",
-    map: wide || tall ? "[data-slot=detail-layout]" : libraryHeader,
+    map: wide || tall ? "[data-slot=detail-layout]" : "[data-slot=detail-hero]",
     mistakes: tall ? "[data-slot=mistake-entry]:nth-child(2)" : "[data-slot=mistake-entry]",
     notes: "[data-slot=onboarding-column] ul",
     plan: tall ? "[data-slot=today-set]" : "[data-slot=stop-row]:nth-child(4)",
@@ -154,10 +151,6 @@ function fitProduct({ end, height, id, limit, max, pinned }: ReturnType<typeof c
     const cut = Math.ceil(bottom - top + barHeight + size * inset);
 
     if (cut <= limit && root.scrollWidth <= innerWidth && line.getClientRects().length <= 1) {
-      last
-        .querySelector("[data-slot=mind-maps-tabs] [aria-current=page]")
-        ?.scrollIntoView({ behavior: "instant", block: "nearest", inline: "center" });
-
       const row = last.matches("[data-slot=stop-row], [data-slot=mistake-entry]");
       const edge = row ? Math.floor(bottom - top) - 1 : cut;
       return { height: pinned ? height : edge, y: Math.round(top) };
@@ -199,6 +192,10 @@ async function productPicture({ browser, device, frame, locale, plate }: Product
 
   if (frame.id === "tutor") {
     await page.locator("[data-slot=learner-bubble]").nth(1).waitFor();
+  }
+
+  if (frame.id === "map") {
+    await page.addStyleTag({ content: "[data-slot=mind-maps-tabs] { display: none }" });
   }
 
   const crop = await page.evaluate(fitProduct, bounds);
