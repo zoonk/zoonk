@@ -20,6 +20,8 @@ private struct ShortWritingCanvas: View {
   let fields: ShortWritingFields
   @State private var focused: String?
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.scrollIntoView) private var scrollIntoView
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private var pairs: [String: String] { context.answer?.pairs ?? [:] }
 
@@ -64,7 +66,16 @@ private struct ShortWritingCanvas: View {
         }
       }
     }.typeStyle(.body)
+      // The field in use, not the canvas's end, shows over the keyboard, the bar and its note.
+      .onReceive(Self.keyboardShown) { _ in
+        if let focused { scrollIntoView(Self.fieldId(focused), reduceMotion: reduceMotion) }
+      }
   }
+
+  private static let keyboardShown = NotificationCenter.default.publisher(
+    for: UIResponder.keyboardDidShowNotification)
+
+  private static func fieldId(_ part: String) -> String { "writing-\(part)" }
 
   private func editor(_ part: ShortWritingFields.Part) -> some View {
     let text = Binding<String>(
@@ -83,7 +94,9 @@ private struct ShortWritingCanvas: View {
         })
     )
     .padding(.horizontal, 12).padding(.vertical, 8).fieldBorder(
-      isFocused: focused == part.id, minHeight: 48)
+      isFocused: focused == part.id, minHeight: 48
+    )
+    .id(Self.fieldId(part.id))
   }
 
   private var comparison: some View {
