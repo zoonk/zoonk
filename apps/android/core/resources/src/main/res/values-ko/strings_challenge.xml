@@ -32,7 +32,7 @@
     <string name="challenge_writing">챌린지를 만들고 있어요</string>
     <string name="challenge_writing_questions">공부한 내용으로 문제를 만들고 있어요</string>
     <string name="challenge_writing_title">챌린지를 준비하고 있어요</string>
-    <!-- Title of a Trickster duel's intro. -->
+    <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">트릭스터 이기기</string>
     <string name="challenge_weekly_detail">학습한 내용에 관한 문제.</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->

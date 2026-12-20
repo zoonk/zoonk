@@ -93,6 +93,7 @@
     <string name="missions_finish_chapter_named">Completa “%1$s”</string>
     <string name="missions_finish_chapter">Completa el capítulo</string>
     <string name="missions_rematch">Vuelve a enfrentarte al Tramposo</string>
+    <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Vence al Tramposo</string>
     <string name="missions_mock">Haz el simulacro</string>
     <string name="missions_essay">Practica la redacción</string>

@@ -2065,7 +2065,7 @@ msgstr "Plan nauki <em>angielskiego</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.swb9Yl"
 msgid "Learn <em>by doing</em>"
-msgstr "Ucz się <em>w praktyce</em>"
+msgstr "Ucz się <em>w praktyce</em>"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
@@ -2077,7 +2077,7 @@ msgstr "Próbny egzamin <em>na czas</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.vEq60u"
 msgid "Move it. <em>See what changes.</em>"
-msgstr "Przesuń i zobacz, <em>co się zmieni</em>"
+msgstr "Przesuń i zobacz, <em>co się zmieni</em>"
 
 #. [headline] Store picture. Two short lines. Highlight the second with em.
 #: src/app/[lang]/demo/store/page.tsx
@@ -5935,6 +5935,7 @@ msgctxt "marketing.gnN-Jo"
 msgid "Questions on what you just learned"
 msgstr "Pytania o to, czego właśnie się nauczyłeś"
 
+#. [label] Duel title shown beside the challenge preview.
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing._N9GlC"
 msgid "Beat the Trickster"

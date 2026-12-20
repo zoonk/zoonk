@@ -46,7 +46,14 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
           notes={[
             { at: rival / height, side: "left", text: t("You and your rival") },
             { at: 0.4, side: "left", text: t("Questions on what you just learned") },
-            { at: 0.5, side: "right", text: t("Beat the Trickster") },
+            {
+              at: 0.5,
+              side: "right",
+              text: t({
+                description: "[label] Duel title shown beside the challenge preview.",
+                message: "Beat the Trickster",
+              }),
+            },
             { at: 0.82, side: "right", text: t("Brain Power for the win") },
           ]}
         >

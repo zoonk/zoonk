@@ -2692,6 +2692,8 @@ msgctxt "mBcCTM"
 msgid "You beat the Trickster!"
 msgstr "You beat the Trickster!"
 
+#. [label] Title of a Trickster duel.
+#. [label] Collection button that opens the weekly Trickster duel.
 #: src/challenge/duel-intro.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
@@ -7562,6 +7564,7 @@ msgctxt "missions.XyU_yC"
 msgid "Rematch the Trickster"
 msgstr "Rematch the Trickster"
 
+#. [label] Name of the mission to beat the Trickster.
 #: src/missions/mission-copy.tsx
 msgctxt "missions._N9GlC"
 msgid "Beat the Trickster"

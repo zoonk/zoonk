@@ -64,6 +64,7 @@
     <string name="collection_pair_count">%1$s/%2$s</string>
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">チャレンジを始める</string>
+    <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">トリックスターに勝つ</string>
     <string name="collection_do_cat_eye">今日のミッションに取り組む</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->

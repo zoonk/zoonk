@@ -32,7 +32,7 @@
     <string name="challenge_writing">Przygotowujemy twoje wyzwanie</string>
     <string name="challenge_writing_questions">Przygotowujemy pytania z przerobionego materiału</string>
     <string name="challenge_writing_title">Przygotowujemy twoje wyzwanie</string>
-    <!-- Title of a Trickster duel's intro. -->
+    <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">Pokonaj Spryciarza</string>
     <string name="challenge_weekly_detail">Pytania dotyczące tego, czego się uczyłeś.</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->

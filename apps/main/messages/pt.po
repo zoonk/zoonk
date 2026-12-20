@@ -5935,6 +5935,7 @@ msgctxt "marketing.gnN-Jo"
 msgid "Questions on what you just learned"
 msgstr "Perguntas sobre o que você acabou de aprender"
 
+#. [label] Duel title shown beside the challenge preview.
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing._N9GlC"
 msgid "Beat the Trickster"

@@ -20,7 +20,12 @@ export function useMissionName(buddy: Pick<LearnBuddy, "kind" | "name"> | null) 
       : t("Finish the chapter");
 
   const challenge = (detail: MissionDetail) =>
-    detail?.rematch ? t("Rematch the Trickster") : t("Beat the Trickster");
+    detail?.rematch
+      ? t("Rematch the Trickster")
+      : t({
+          description: "[label] Name of the mission to beat the Trickster.",
+          message: "Beat the Trickster",
+        });
 
   const area = (detail: MissionDetail) =>
     detail?.areaTitle
@@ -48,7 +53,10 @@ export function useMissionName(buddy: Pick<LearnBuddy, "kind" | "name"> | null) 
       case "challenge":
         return challenge(detail);
       case "weeklyChallenge":
-        return t("Beat the Trickster");
+        return t({
+          description: "[label] Name of the mission to beat the Trickster.",
+          message: "Beat the Trickster",
+        });
       case "mock":
         return t("Take the mock exam");
       case "essay":

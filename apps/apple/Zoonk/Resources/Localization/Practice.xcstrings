@@ -4151,6 +4151,7 @@
       }
     },
     "Beat the Trickster" : {
+      "comment" : "[label] Title of a Trickster duel.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

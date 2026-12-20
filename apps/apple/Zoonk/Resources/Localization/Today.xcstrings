@@ -1377,7 +1377,7 @@
       }
     },
     "Beat the Trickster" : {
-      "comment" : "Mission: a phase challenge",
+      "comment" : "[label] Name of the mission to beat the Trickster.",
       "localizations" : {
         "de" : {
           "stringUnit" : {
