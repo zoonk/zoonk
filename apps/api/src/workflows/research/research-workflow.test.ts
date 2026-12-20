@@ -2171,7 +2171,7 @@ describe("research for goals that aren't exams", () => {
   });
 
   it("searches nothing for a subject no university course teaches", async () => {
-    const goal = await learnGoal({ purpose: "careerChange" });
+    const goal = await learnGoal({ purpose: "deep" });
     vi.mocked(detectChangingFacts).mockResolvedValue("none");
 
     vi.mocked(generateSourceResearchPlan).mockResolvedValue({

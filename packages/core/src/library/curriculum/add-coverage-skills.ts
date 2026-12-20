@@ -75,6 +75,22 @@ function findEarlierSubjectEnd({
   return ends.findLast((index) => index >= 0) ?? -1;
 }
 
+/**
+ * A reference's topic that names nothing it builds on fills a gap the graph's own course left, so
+ * it comes after that course's skills and before the outcome work that closes the path: at the
+ * start, an academic syllabus's topic would open a path ahead of what the learner came for.
+ */
+function findCourseEnd({
+  course,
+  graph,
+}: {
+  course: string | undefined;
+  graph: PlannedSkillGraph;
+}): number {
+  const taught = graph.skills.findLastIndex((skill) => skill.course === course && !skill.outcome);
+  return taught === -1 ? graph.skills.findLastIndex((skill) => !skill.outcome) : taught;
+}
+
 function findAfter({
   graph,
   missing,
@@ -90,6 +106,10 @@ function findAfter({
 
   if (last) {
     return graph.skills.indexOf(last);
+  }
+
+  if (!outline) {
+    return findCourseEnd({ course: missing.course, graph });
   }
 
   const order = getTopicOrder({ outline, skill: missing });

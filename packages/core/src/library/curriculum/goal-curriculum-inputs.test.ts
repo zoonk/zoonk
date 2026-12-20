@@ -611,11 +611,11 @@ function bounded(details: Record<string, unknown>) {
 }
 
 describe(getReferenceSyllabusNeed, () => {
-  it("checks a learn goal against reference syllabi when the learner goes deep or changes careers", () => {
+  it("checks a learn goal against reference syllabi only when the learner goes deep", () => {
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "deep" } })).toBe("needed");
 
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "careerChange" } })).toBe(
-      "needed",
+      "notNeeded",
     );
 
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "overview" } })).toBe(
@@ -625,10 +625,9 @@ describe(getReferenceSyllabusNeed, () => {
     expect(getReferenceSyllabusNeed({ ...learn, details: { purpose: "work" } })).toBe("notNeeded");
   });
 
-  it("never checks a bounded goal against a field's syllabus, unless it turns out a career change", () => {
+  it("never checks a bounded goal against a field's syllabus", () => {
     expect(bounded({ purpose: "deep" })).toBe("notNeeded");
     expect(bounded({ answered: ["purpose"], onboardingId: crypto.randomUUID() })).toBe("notNeeded");
-    expect(bounded({ purpose: "careerChange" })).toBe("needed");
     expect(bounded({ onboardingId: crypto.randomUUID() })).toBe("awaitingPurpose");
   });
 
