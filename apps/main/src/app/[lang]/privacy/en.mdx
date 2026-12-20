@@ -126,7 +126,7 @@ We share data only as needed to run Zoonk. Most of these providers are based in 
   - Other providers, such as Microsoft, may step in as backups through the Vercel AI Gateway.
   - Web searches for exam information and for your buddy go to Parallel, United States. They hold only search words Zoonk writes, never your account data.
 - **Analytics and errors:** PostHog, Vercel Web Analytics, and Sentry, United States.
-- **Notifications:** Google (Firebase Cloud Messaging) for our Android app and Apple for our iOS app, United States, to deliver the reminders you turn on. They get the reminder’s text and your phone’s code.
+- **Notifications:** Google (Firebase Cloud Messaging) for our Android app and Apple for our iOS app, United States, to deliver the reminders you turn on. They get the reminder’s text, your phone’s code, and the ID of the goal it opens.
 - **Email:** ZeptoMail (Zoho), United States, for sign-in codes and other account emails, and Google Workspace, United States, for the messages you send us.
 - **Sign-in and app checks:** Google and Apple, United States, when you sign in with them; Google also checks our Android app.
 - **Payments:** Stripe on our website, and Apple or Google in the App Store or Google Play, United States.
@@ -154,7 +154,7 @@ We share data only as needed to run Zoonk. Most of these providers are based in 
 - **Requests to AI providers:** some providers keep them for a limited time, as their terms allow, to detect abuse, then delete them.
 - **Sign-in codes:** they expire after 5 minutes and are deleted within 2 days.
 - **Sessions:** the IP address and device of each session, until you sign out, the session expires after 30 days without use, or you delete your account. Expired sessions are deleted every day.
-- **Reminders on your phone:** the phone’s code and name, until you move your reminders to another phone, remove the app from that phone, or delete your account.
+- **Reminders on your phone:** the phone’s code and name, until you move your reminders to another phone or delete your account.
 - **Sign-in records:** the account ID, IP address, and time of each sign-in, including guest sessions, for 6 calendar months, also after you delete your account, as Brazilian law requires (Marco Civil da Internet, art. 15). They’re then deleted in our daily cleanup.
 - **Error reports:** deleted automatically by Sentry within 90 days.
 - **Analytics and session replays:** until we remove them after you delete your account (section 13), or until PostHog’s retention period ends, whichever is sooner.

@@ -126,7 +126,7 @@ Condividiamo i dati solo quando serve per far funzionare Zoonk. La maggior parte
   - Altri fornitori, come Microsoft, possono subentrare come riserva tramite l’AI Gateway di Vercel.
   - Le ricerche sul web sugli esami e per il tuo socio vengono inviate a Parallel, Stati Uniti. Contengono solo parole di ricerca scritte da Zoonk, mai i dati del tuo account.
 - **Analisi ed errori:** PostHog, Vercel Web Analytics e Sentry, Stati Uniti.
-- **Notifiche:** Google (Firebase Cloud Messaging) per la nostra app Android e Apple per la nostra app iOS, Stati Uniti, per recapitare i promemoria che attivi. Ricevono il testo del promemoria e il codice del tuo telefono.
+- **Notifiche:** Google (Firebase Cloud Messaging) per la nostra app Android e Apple per la nostra app iOS, Stati Uniti, per recapitare i promemoria che attivi. Ricevono il testo del promemoria, il codice del tuo telefono e l’ID dell’obiettivo che apre.
 - **Email:** ZeptoMail (Zoho), Stati Uniti, per i codici di accesso e le altre email dell’account, e Google Workspace, Stati Uniti, per i messaggi che ci invii.
 - **Accesso e verifica dell’app:** Google e Apple, Stati Uniti, quando accedi con loro; Google verifica anche la nostra app Android.
 - **Pagamenti:** Stripe sul nostro sito, e Apple o Google nell’App Store o su Google Play, Stati Uniti.
@@ -154,7 +154,7 @@ Condividiamo i dati solo quando serve per far funzionare Zoonk. La maggior parte
 - **Richieste ai fornitori di IA:** alcuni fornitori le conservano per un periodo limitato, come consentono i loro termini, per individuare abusi, e poi le eliminano.
 - **Codici di accesso:** scadono dopo 5 minuti e vengono eliminati entro 2 giorni.
 - **Sessioni:** l’indirizzo IP e il dispositivo di ogni sessione, finché non esci, la sessione scade dopo 30 giorni senza utilizzo o elimini il tuo account. Le sessioni scadute vengono eliminate ogni giorno.
-- **Promemoria sul tuo telefono:** il codice e il nome del telefono, finché non sposti i promemoria su un altro telefono, rimuovi l’app da quel telefono o elimini il tuo account.
+- **Promemoria sul tuo telefono:** il codice e il nome del telefono, finché non sposti i promemoria su un altro telefono o elimini il tuo account.
 - **Registri degli accessi:** l’ID dell’account, l’indirizzo IP e l’ora di ogni accesso, comprese le sessioni da ospite, per 6 mesi di calendario, anche dopo l’eliminazione del tuo account, come richiede la legge brasiliana (Marco Civil da Internet, art. 15). Poi vengono eliminati con la nostra pulizia giornaliera.
 - **Segnalazioni di errori:** eliminate automaticamente da Sentry entro 90 giorni.
 - **Dati di analisi e registrazioni delle sessioni:** finché non li rimuoviamo dopo l’eliminazione del tuo account (sezione 13), o fino alla fine del periodo di conservazione di PostHog, se precedente.

@@ -126,7 +126,7 @@ Verileri yalnızca Zoonk’u çalıştırmak için gerektiği ölçüde paylaş�
   - Microsoft gibi başka sağlayıcılar, Vercel AI Gateway üzerinden yedek olarak devreye girebilir.
   - Sınav bilgileri ve ders arkadaşın için yapılan web aramaları Parallel’e (ABD) gider. Bu aramalar yalnızca Zoonk’un yazdığı arama sözcüklerini içerir, hesap verilerini asla içermez.
 - **Analiz ve hatalar:** PostHog, Vercel Web Analytics ve Sentry, ABD.
-- **Bildirimler:** Android uygulamamız için Google (Firebase Cloud Messaging), iOS uygulamamız için Apple, ABD; açtığın hatırlatmaları iletmek için. Hatırlatmanın metnini ve telefonunun kodunu alırlar.
+- **Bildirimler:** Android uygulamamız için Google (Firebase Cloud Messaging), iOS uygulamamız için Apple, ABD; açtığın hatırlatmaları iletmek için. Hatırlatmanın metnini, telefonunun kodunu ve hatırlatmanın açtığı hedefin kimliğini alırlar.
 - **E-posta:** Giriş kodları ve diğer hesap e-postaları için ZeptoMail (Zoho), ABD; bize gönderdiğin mesajlar için Google Workspace, ABD.
 - **Giriş ve uygulama doğrulaması:** Google ve Apple, ABD; onlarla giriş yaptığında. Google ayrıca Android uygulamamızı doğrular.
 - **Ödemeler:** Web sitemizde Stripe; App Store veya Google Play’de Apple veya Google, ABD.
@@ -154,7 +154,7 @@ Verileri yalnızca Zoonk’u çalıştırmak için gerektiği ölçüde paylaş�
 - **Yapay zekâ sağlayıcılarına yapılan istekler:** bazı sağlayıcılar, kötüye kullanımı tespit etmek için bunları koşullarının izin verdiği sınırlı bir süre saklar, sonra siler.
 - **Giriş kodları:** 5 dakika sonra geçerliliğini yitirir ve 2 gün içinde silinir.
 - **Oturumlar:** her oturumun IP adresi ve cihazı; çıkış yapana, oturum 30 gün kullanılmadığı için sona erene veya hesabını silene kadar. Süresi dolan oturumlar her gün silinir.
-- **Telefonundaki hatırlatmalar:** telefonun kodu ve adı; hatırlatmalarını başka bir telefona taşıyana, uygulamayı o telefondan kaldırana veya hesabını silene kadar.
+- **Telefonundaki hatırlatmalar:** telefonun kodu ve adı; hatırlatmalarını başka bir telefona taşıyana veya hesabını silene kadar.
 - **Giriş kayıtları:** misafir oturumları dâhil her girişin hesap kimliği, IP adresi ve zamanı; Brezilya kanununun gerektirdiği şekilde (Marco Civil da Internet, md. 15), hesabını sildikten sonra da 6 takvim ayı boyunca. Ardından günlük temizliğimizde silinir.
 - **Hata raporları:** Sentry tarafından 90 gün içinde otomatik olarak silinir.
 - **Kullanım analizi ve oturum kayıtları:** hesabını sildikten sonra biz kaldırana (bölüm 13) veya PostHog’un saklama süresi dolana kadar; hangisi önce gelirse.

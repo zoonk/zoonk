@@ -126,7 +126,7 @@ Compartilhamos dados só quando é preciso para o Zoonk funcionar. A maioria des
   - Outros provedores, como a Microsoft, podem servir de reserva pelo AI Gateway da Vercel.
   - Buscas na web sobre provas e para o seu colega vão para a Parallel, Estados Unidos. Elas levam só palavras de busca que o Zoonk escreve, nunca os dados da sua conta.
 - **Análise e erros:** PostHog, Vercel Web Analytics e Sentry, Estados Unidos.
-- **Notificações:** Google (Firebase Cloud Messaging) para nosso app para Android e Apple para nosso app para iOS, Estados Unidos, para entregar os lembretes que você ativa. Eles recebem o texto do lembrete e o código do seu celular.
+- **Notificações:** Google (Firebase Cloud Messaging) para nosso app para Android e Apple para nosso app para iOS, Estados Unidos, para entregar os lembretes que você ativa. Eles recebem o texto do lembrete, o código do seu celular e o ID do objetivo que ele abre.
 - **E-mail:** ZeptoMail (Zoho), Estados Unidos, para códigos de acesso e outros e-mails da conta, e Google Workspace, Estados Unidos, para as mensagens que você nos envia.
 - **Login e verificação do app:** Google e Apple, Estados Unidos, quando você entra com eles; o Google também verifica nosso app para Android.
 - **Pagamentos:** Stripe no nosso site, e Apple ou Google na App Store ou no Google Play, Estados Unidos.
@@ -154,7 +154,7 @@ Compartilhamos dados só quando é preciso para o Zoonk funcionar. A maioria des
 - **Pedidos aos provedores de IA:** alguns provedores os guardam por um tempo limitado, como seus termos permitem, para detectar abusos, e depois os excluem.
 - **Códigos de acesso:** expiram depois de 5 minutos e são excluídos em até 2 dias.
 - **Sessões:** o endereço IP e o dispositivo de cada sessão, até você sair, a sessão expirar depois de 30 dias sem uso ou você excluir sua conta. Sessões expiradas são excluídas todos os dias.
-- **Lembretes no celular:** o código e o nome do celular, até você passar seus lembretes para outro celular, remover o app desse celular ou excluir sua conta.
+- **Lembretes no celular:** o código e o nome do celular, até você passar seus lembretes para outro celular ou excluir sua conta.
 - **Registros de acesso:** o ID da conta, o endereço IP e o horário de cada login, incluindo sessões de visitante, por 6 meses-calendário, também depois que você excluir sua conta, como exige a lei brasileira (Marco Civil da Internet, art. 15). Depois disso, eles são excluídos na nossa limpeza diária.
 - **Relatórios de erro:** excluídos automaticamente pelo Sentry em até 90 dias.
 - **Análise de uso e gravações de sessão:** até as removermos depois que você excluir sua conta (seção 13), ou até o fim do prazo de guarda do PostHog, o que vier primeiro.

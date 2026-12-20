@@ -126,7 +126,7 @@ Compartimos datos solo cuando es necesario para que Zoonk funcione. La mayoría 
   - Otros proveedores, como Microsoft, pueden servir de respaldo a través del AI Gateway de Vercel.
   - Las búsquedas web sobre exámenes y para tu compa van a Parallel, Estados Unidos. Solo contienen palabras de búsqueda que escribe Zoonk, nunca los datos de tu cuenta.
 - **Analítica y errores:** PostHog, Vercel Web Analytics y Sentry, Estados Unidos.
-- **Notificaciones:** Google (Firebase Cloud Messaging) para nuestra app de Android y Apple para nuestra app de iOS, Estados Unidos, para entregar los recordatorios que activas. Reciben el texto del recordatorio y el código de tu teléfono.
+- **Notificaciones:** Google (Firebase Cloud Messaging) para nuestra app de Android y Apple para nuestra app de iOS, Estados Unidos, para entregar los recordatorios que activas. Reciben el texto del recordatorio, el código de tu teléfono y el ID del objetivo que abre.
 - **Correo:** ZeptoMail (Zoho), Estados Unidos, para códigos de inicio de sesión y otros correos de la cuenta, y Google Workspace, Estados Unidos, para los mensajes que nos envías.
 - **Inicio de sesión y verificación de la app:** Google y Apple, Estados Unidos, cuando inicias sesión con ellos; Google también verifica nuestra app de Android.
 - **Pagos:** Stripe en nuestro sitio web, y Apple o Google en el App Store o en Google Play, Estados Unidos.
@@ -154,7 +154,7 @@ Compartimos datos solo cuando es necesario para que Zoonk funcione. La mayoría 
 - **Solicitudes a proveedores de IA:** algunos proveedores las guardan por un tiempo limitado, según lo permiten sus términos, para detectar abusos, y luego las eliminan.
 - **Códigos de inicio de sesión:** expiran después de 5 minutos y se eliminan en un plazo de 2 días.
 - **Sesiones:** la dirección IP y el dispositivo de cada sesión, hasta que cierras sesión, la sesión expira después de 30 días sin uso o eliminas tu cuenta. Las sesiones expiradas se eliminan todos los días.
-- **Recordatorios en tu teléfono:** el código y el nombre del teléfono, hasta que pasas tus recordatorios a otro teléfono, quitas la app de ese teléfono o eliminas tu cuenta.
+- **Recordatorios en tu teléfono:** el código y el nombre del teléfono, hasta que pasas tus recordatorios a otro teléfono o eliminas tu cuenta.
 - **Registros de inicio de sesión:** el ID de la cuenta, la dirección IP y la hora de cada inicio de sesión, incluidas las sesiones de visitante, durante 6 meses calendario, también después de que eliminas tu cuenta, como lo exige la ley brasileña (Marco Civil da Internet, art. 15). Después se eliminan en nuestra limpieza diaria.
 - **Reportes de errores:** Sentry los elimina automáticamente en un plazo de 90 días.
 - **Analítica y grabaciones de sesión:** hasta que las eliminamos después de que eliminas tu cuenta (sección 13), o hasta que termina el periodo de conservación de PostHog, lo que ocurra primero.
