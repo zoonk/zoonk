@@ -135,20 +135,22 @@ function MoleculeQuestion({ answer, content, labelId, onAnswerChange, phase }: M
       </div>
 
       <div className="flex flex-col gap-3">
-        <ActivityCanvasLabel className="min-h-5 text-sm tabular-nums">
-          {build.atoms.length > 0 &&
-            t("Built: {formula}", { formula: formulaText(builtCounts(build), order) })}
-        </ActivityCanvasLabel>
-
         <MoleculeStatus build={build} />
 
-        <MoleculeTools
-          canUndo={builder.canUndo}
-          isLocked={isChecked}
-          onRemove={builder.remove}
-          onUndo={builder.undo}
-          selectedName={selected ? nameOf(selected) : null}
-        />
+        <div className="flex items-center gap-3">
+          <ActivityCanvasLabel className="min-w-0 flex-1 text-sm tabular-nums">
+            {build.atoms.length > 0 &&
+              t("Built: {formula}", { formula: formulaText(builtCounts(build), order) })}
+          </ActivityCanvasLabel>
+
+          <MoleculeTools
+            canUndo={builder.canUndo}
+            isLocked={isChecked}
+            onRemove={builder.remove}
+            onUndo={builder.undo}
+            selectedName={selected ? nameOf(selected) : null}
+          />
+        </div>
       </div>
 
       <MoleculeElements

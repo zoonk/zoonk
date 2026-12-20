@@ -57,7 +57,7 @@ export function MoleculeElements({
   return (
     <div
       className={cn(
-        "grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2",
+        "flex flex-wrap gap-2",
         isLocked && LOCKED_CLASS,
       )}
       inert={isLocked}
@@ -110,31 +110,33 @@ export function MoleculeTools({
   return (
     <div className={cn("flex shrink-0 gap-2", isLocked && LOCKED_CLASS)} inert={isLocked}>
       <Button
+        aria-label={t("Undo")}
         disabled={!canUndo}
-        icon={<Undo2 aria-hidden="true" />}
         onClick={onUndo}
-        size="lg"
+        size="icon-lg"
         variant="outline"
       >
-        {t("Undo")}
+        <Undo2 aria-hidden="true" />
       </Button>
 
-      {selectedName && (
-        <Button
-          aria-label={t("Remove {atom}", { atom: selectedName })}
-          icon={<Trash aria-hidden="true" />}
-          onClick={onRemove}
-          size="lg"
-          variant="outline"
-        >
-          {t({
-            description:
-              "[activity-remove] Button that removes the atom the learner selected from the molecule.",
-            id: "removeSelectedAtom",
-            message: "Remove",
-          })}
-        </Button>
-      )}
+      <Button
+        aria-label={
+          selectedName
+            ? t("Remove {atom}", { atom: selectedName })
+            : t({
+                description:
+                  "[activity-remove] Button that removes the atom the learner selected from the molecule.",
+                id: "removeSelectedAtom",
+                message: "Remove",
+              })
+        }
+        disabled={!selectedName}
+        onClick={onRemove}
+        size="icon-lg"
+        variant="outline"
+      >
+        <Trash aria-hidden="true" />
+      </Button>
     </div>
   );
 }
