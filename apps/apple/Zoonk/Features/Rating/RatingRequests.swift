@@ -29,15 +29,17 @@ final class RatingRequests {
     write(ask)
   }
 
-  func claim() -> Bool {
-    guard isDue else { return false }
+  fileprivate func ask(using requestReview: RequestReviewAction) {
+    guard isDue else { return }
     isDue = false
 
     var ask = read()
-    guard ask.askedVersion != Self.version else { return false }
+    guard ask.askedVersion != Self.version else { return }
+
+    requestReview()
+
     ask.asked(at: now(), version: Self.version)
     write(ask)
-    return true
   }
 
   private static var version: String {
@@ -77,9 +79,9 @@ private struct RatingAsker: ViewModifier {
 
       // The task's cover finishes closing and the page settles before the system's sheet.
       try? await Task.sleep(for: .seconds(1))
-      guard !Task.isCancelled, isSettled, router.ratings.claim() else { return }
+      guard !Task.isCancelled, isSettled else { return }
 
-      requestReview()
+      router.ratings.ask(using: requestReview)
     }
   }
 }
