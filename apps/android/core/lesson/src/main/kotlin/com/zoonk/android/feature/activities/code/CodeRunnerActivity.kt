@@ -134,7 +134,7 @@ private val SourceSaver = jsonSaver(sandboxJson, RunSource.serializer())
 /**
  * Main's `CodeRunnerActivity`. A finished run on the activity's own input that prints the expected output is the answer, and
  * it checks itself at once, so the screen has no Check: the bar waits as Continue. Any other run is only seen. Stuck, the
- * learner asks for a hint in the run row's seat, then for the Solution, a neutral reveal of the working code.
+ * learner asks for a hint under the output, then for the Solution, a neutral reveal of the working code.
  */
 @Composable
 private fun CodeRunnerActivity(props: ActivityProps) {
@@ -409,18 +409,6 @@ private fun CodeRunnerActivity(props: ActivityProps) {
                             else -> null
                         },
                     primary = !isExploring,
-                    hint =
-                        hints?.let { model ->
-                            {
-                                HintButton(
-                                    model,
-                                    isChecked = props.isChecked,
-                                    isRunning = isRunning,
-                                    onHint = { model.ask(work()) },
-                                    onSolution = { onComplete(revealedAnswer()) },
-                                )
-                            }
-                        },
                     // A refusal that offers a way on takes Run's place, and stays once checked.
                     notice = limit?.takeIf { it.hasWayOn }?.let { shown -> { notice(shown) } },
                     solution = SolutionSwap(available = props.isChecked && !matches, showsSolution) { toggled = !toggled },
@@ -444,7 +432,15 @@ private fun CodeRunnerActivity(props: ActivityProps) {
             status = status,
             problem = problem,
         )
-        HintNote(hints, note, props.isChecked, props.navigator)
+        SandboxHints(
+            hints,
+            note,
+            props.isChecked,
+            props.navigator,
+            isRunning,
+            work = ::work,
+            onSolution = { onComplete(revealedAnswer()) },
+        )
     }
 }
 

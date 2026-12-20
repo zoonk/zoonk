@@ -174,8 +174,6 @@ private struct SQLPlaygroundCanvas: View {
 
       if opensToAnswer || !query.isEmpty || revealed { editor }
 
-      if !context.isPractice { CodeHintNote(checked: isChecked) }
-
       if showsSolution {
         if let result {
           ExpectedSQLResult(expected: fields.expected, result: revealed ? nil : result)
@@ -194,6 +192,9 @@ private struct SQLPlaygroundCanvas: View {
         if let result {
           resultView(result)
         }
+      }
+      SandboxHints(context: context, running: activeRun != nil) {
+        CodeHintRequest.sql(query: query, run: isStale ? nil : queryRun)
       }
     }
     .announcesStatus(errorLine.map { String($0.characters) })
@@ -269,9 +270,7 @@ private struct SQLPlaygroundCanvas: View {
       run: runQuery, retry: { runtimeAttempt += 1 }, canRetry: !isChecked,
       reset: startOver, checked: isChecked,
       showsWorkingCode: hints != nil || revealed ? toggle : nil,
-      offersWorkingCode: offersSolution,
-      work: { CodeHintRequest.sql(query: query, run: isStale ? nil : queryRun) },
-      complete: context.complete)
+      offersWorkingCode: offersSolution)
   }
 
   private static let runtimeName = "SQLite"

@@ -15,6 +15,7 @@ final class CodeHints {
   let lessonID: String
   let template: String
   private let onShown: () -> Void
+  let lastAuthored: String?
   private let work: ActivityWork?
   var isPractice: Bool { work != nil }
 
@@ -45,12 +46,15 @@ final class CodeHints {
         solution: progress.solution, written: progress.written), for: "ladder")
   }
 
-  init(lessonID: String, template: String, work: ActivityWork? = nil, onShown: @escaping () -> Void)
-  {
+  init(
+    lessonID: String, template: String, work: ActivityWork? = nil, lastAuthored: String? = nil,
+    onShown: @escaping () -> Void
+  ) {
     self.onShown = onShown
     self.lessonID = lessonID
     self.template = template
     self.work = work
+    self.lastAuthored = lastAuthored
     if let ladder: Ladder = work?.value("ladder") {
       progress = CodeHintProgress(
         written: ladder.written, solution: ladder.solution, failed: ladder.failed,
@@ -139,7 +143,8 @@ struct LessonCodeHints: ViewModifier {
       _hints = State(
         initialValue: CodeHints(
           lessonID: state.lessonId, template: activity.template,
-          work: step.practice == nil ? nil : work, onShown: onShown))
+          work: step.practice == nil ? nil : work, lastAuthored: step.practice?.hints.last?.text,
+          onShown: onShown))
     }
   }
 
@@ -160,10 +165,35 @@ struct LessonCodeHints: ViewModifier {
   }
 }
 
-struct CodeHintButton: View {
+struct SandboxHints: View {
+  @Environment(CodeHints.self) private var hints: CodeHints?
+  let context: ActivityCanvasContext
+  let running: Bool
+  var authored: String?
+  let work: () -> JSONValue
+
+  var body: some View {
+    if context.phase != .explore, !context.preview,
+      hints != nil || (!context.isPractice && authored != nil)
+    {
+      let checked = context.phase != .answering
+      VStack(alignment: .leading, spacing: 4) {
+        CodeHintNote(checked: checked, authored: hints?.lastAuthored ?? authored)
+        if let hints {
+          CodeHintButton(
+            hints: hints, running: running || checked, work: work, complete: context.complete)
+        }
+      }
+      .opacity(checked ? 0 : 1)
+      .disabled(checked)
+      .accessibilityHidden(checked)
+    }
+  }
+}
+
+private struct CodeHintButton: View {
   @Environment(\.scenePhase) private var scenePhase
   let hints: CodeHints
-  let checked: Bool
   let running: Bool
   let work: () -> JSONValue
   let complete: (ActivityAnswer) -> Void
@@ -171,9 +201,9 @@ struct CodeHintButton: View {
   var body: some View {
     let progress = hints.progress
     let waiting =
-      !hints.isPractice && !checked && !running && !progress.asked && !progress.offered
+      !hints.isPractice && !running && !progress.asked && !progress.offered
       && scenePhase == .active
-    BusyButton(isBusy: progress.pending && !checked, icon: progress.solution ? .code : .explain) {
+    BusyButton(isBusy: progress.pending, icon: progress.solution ? .code : .explain) {
       hints.ask(work: work, complete: complete)
     } label: {
       ZStack {
@@ -191,10 +221,11 @@ struct CodeHintButton: View {
         .opacity(progress.solution ? 1 : 0).accessibilityHidden(!progress.solution)
       }
     }
-    .buttonStyle(.outline)
-    .disabled(checked || running)
+    .buttonStyle(.ghost)
+    .controlSize(.small)
+    .disabled(running)
     .overlay(alignment: .topTrailing) {
-      if progress.offered && !progress.asked && !checked {
+      if progress.offered && !progress.asked {
         Circle().fill(Color(.foreground)).frame(width: 8, height: 8).padding(4)
           .allowsHitTesting(false).accessibilityHidden(true)
       }
@@ -225,22 +256,10 @@ struct ActivityHintRow<Content: View>: View {
   }
 }
 
-struct HintNoteShown: PreferenceKey, Equatable {
-  let text: String
-
-  static var defaultValue: Self? { nil }
-  static func reduce(value: inout Self?, nextValue: () -> Self?) {
-    value = nextValue() ?? value
-  }
-}
-
 struct CodeHintNote: View {
   @Environment(CodeHints.self) private var hints: CodeHints?
-  let checked: Bool
+  var checked = false
   var authored: String?
-  var inBar = false
-  @State private var noteHeight: CGFloat = 40
-  static let id = "code-hint"
 
   private static let failed = LocalizedStringResource(
     "We couldn’t get a hint. Try again in a moment.", table: "ActivitiesCode",
@@ -249,8 +268,7 @@ struct CodeHintNote: View {
   var body: some View {
     let text = hints?.progress.visible ?? authored
     let problem = hints?.problem
-    let empty = text == nil && problem == nil
-    if !empty || hints?.progress.pending == true || hints?.progress.asked == true {
+    if text != nil || problem != nil {
       Group {
         switch problem {
         case .limit(let limit):
@@ -262,17 +280,6 @@ struct CodeHintNote: View {
           ActivityHintRow {
             if let text { LessonRichText(text) }
           }
-        }
-      }
-      .frame(minHeight: empty ? noteHeight : 40, alignment: .topLeading)
-      .onGeometryChange(for: CGFloat.self, of: \.size.height) { noteHeight = $0 }
-      .opacity(checked || empty ? 0 : 1)
-      .disabled(checked || empty)
-      .accessibilityHidden(checked || empty)
-      .id(Self.id)
-      .background {
-        if !inBar, !checked, let message = problem == nil ? text : "problem" {
-          Color.clear.preference(key: HintNoteShown.self, value: HintNoteShown(text: message))
         }
       }
       .announcesStatus(checked ? nil : announcement(problem, text))

@@ -1,16 +1,6 @@
 import SwiftUI
 
 extension LessonPlayerState {
-  @MainActor var practiceNote: BarNote? {
-    guard practiceView == .exercise, let step = currentStep, let hints = step.practice?.hints,
-      let shown = revealed[step.id], hints.indices.contains(shown - 1)
-    else { return nil }
-    let text = hints[shown - 1].text
-    return BarNote {
-      CodeHintNote(checked: false, authored: text, inBar: true)
-    }
-  }
-
   var personalHints: Bool {
     guard !practicingAgain, let step = currentStep, case .activity(let content) = step.content,
       content.renderer?.personalHints == true
@@ -19,7 +9,7 @@ extension LessonPlayerState {
   }
 }
 
-struct PracticeHintAction: View {
+struct PracticeHints: View {
   let state: LessonPlayerState
   var personal = false
   var visible = true
@@ -39,46 +29,55 @@ struct PracticeHintAction: View {
       let count = state.revealed[step.id] ?? 0
       let solution = count >= practice.hints.count
       let active = scene == .active && visible && state.phase == .playing
-      if !solution || !content.check.isExplore {
-        Button {
-          if solution { reveal() } else { next() }
-        } label: {
-          if solution {
-            Text(
-              "Show solution", tableName: "Player",
-              comment: "Finish a practice without a score and show how it works")
-          } else {
-            Text("Hint", tableName: "ActivitiesCode", comment: "Ask for a hint on this task")
-          }
+      VStack(alignment: .leading, spacing: 4) {
+        if practice.hints.indices.contains(count - 1) {
+          CodeHintNote(authored: practice.hints[count - 1].text)
         }
-        .buttonStyle(.outline.tight)
-        .controlSize(.large)
-        .buttonSizing(.flexible)
-        .disabled(!active)
-        .task(
-          id: Wait(active: active && count == 0, failed: work.failed, distance: distance(content))
-        ) {
-          guard active, count == 0 else {
-            if let deadline { remaining = ContinuousClock.now.duration(to: deadline) }
-            deadline = nil
-            return
+        if !solution || !content.check.isExplore {
+          Button {
+            if solution { reveal() } else { next() }
+          } label: {
+            Label {
+              if solution {
+                Text(
+                  "Show solution", tableName: "Player",
+                  comment: "Finish a practice without a score and show how it works")
+              } else {
+                Text("Hint", tableName: "ActivitiesCode", comment: "Ask for a hint on this task")
+              }
+            } icon: {
+              Image(systemName: solution ? "eye" : "lightbulb")
+            }
           }
-          if work.failed {
-            next()
-            return
+          .buttonStyle(.ghost)
+          .controlSize(.small)
+          .disabled(!active)
+          .task(
+            id: Wait(active: active && count == 0, failed: work.failed, distance: distance(content))
+          ) {
+            guard active, count == 0 else {
+              if let deadline { remaining = ContinuousClock.now.duration(to: deadline) }
+              deadline = nil
+              return
+            }
+            if work.failed {
+              next()
+              return
+            }
+            let current = distance(content)
+            best = min(best, content.distance(nil))
+            if current < best {
+              best = current
+              deadline = .now.advanced(by: .seconds(CodeHintProgress.seconds))
+            }
+            let end = deadline ?? .now.advanced(by: remaining)
+            deadline = end
+            try? await Task.sleep(until: end, clock: .continuous)
+            if !Task.isCancelled { next() }
           }
-          let current = distance(content)
-          best = min(best, content.distance(nil))
-          if current < best {
-            best = current
-            deadline = .now.advanced(by: .seconds(CodeHintProgress.seconds))
-          }
-          let end = deadline ?? .now.advanced(by: remaining)
-          deadline = end
-          try? await Task.sleep(until: end, clock: .continuous)
-          if !Task.isCancelled { next() }
         }
       }
+      .frame(minHeight: 88, alignment: .topLeading)
     }
   }
 
