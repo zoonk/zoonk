@@ -53,6 +53,12 @@ export function hasOpening({
   return !rebuild && inputs.goal.kind !== "exam" && !inputs.startedCourse;
 }
 
+/** A language whose band the Library hasn't written yet opens like a learn goal, on one written now. */
+const WRITES_OPENING: ReadonlySet<GoalCurriculumInputs["goal"]["kind"]> = new Set([
+  "language",
+  "learn",
+]);
+
 async function pickOpeningStart({
   context,
   inputs,
@@ -64,7 +70,7 @@ async function pickOpeningStart({
 }): Promise<OpeningStart | null> {
   const named = scope.ownerId ? null : await findGoalOpeningStep(inputs.goal.id);
 
-  if (named || inputs.goal.kind !== "learn") {
+  if (named || !WRITES_OPENING.has(inputs.goal.kind)) {
     return named;
   }
 

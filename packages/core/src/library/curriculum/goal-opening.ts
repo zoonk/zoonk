@@ -3,6 +3,8 @@ import { chooseServiceTier } from "@zoonk/ai/provider-options";
 import { buildsBoundedPath } from "@zoonk/ai/tasks/curriculum/_utils/bounded-path";
 import { generateGoalOpening } from "@zoonk/ai/tasks/curriculum/goal-opening";
 import { prisma } from "@zoonk/db";
+import { isJsonObject } from "@zoonk/utils/json";
+import { readGoalStartBand } from "../../goals/find-opening";
 import { findBandStart, withLibraryBand } from "../../goals/goal-opening";
 import { findCourseByTitle } from "../identity/kinds/course-identity";
 import {
@@ -15,10 +17,14 @@ import { type GoalCurriculumInputs } from "./goal-curriculum-inputs";
 import { type GoalOpeningSkill, goalOpeningSkillSchema } from "./opening-graph";
 import { toScopedGraphPrompt } from "./shared-graph-prompt";
 
-/** A bounded ask, a product or the learner's own material opens on its own first step, not the subject's. */
+/**
+ * A bounded ask, a product or the learner's own material opens on its own first step, not the
+ * subject's. A language always opens where its band does.
+ */
 function startsSubject(prompt: ReturnType<typeof toScopedGraphPrompt>): boolean {
   return (
-    !prompt.hasMaterial && !prompt.product && !buildsBoundedPath({ ...prompt, goalKind: "learn" })
+    prompt.goalKind === "language" ||
+    (!prompt.hasMaterial && !prompt.product && !buildsBoundedPath({ ...prompt, goalKind: "learn" }))
   );
 }
 
@@ -77,7 +83,10 @@ export async function findReusableGoalOpening({
   });
 }
 
-/** Internal workflow bridge: a fresh opening starts in the band a reused one would. */
+/**
+ * Internal workflow bridge: a fresh opening starts in the band a reused one would. A language's
+ * was written for the band the learner starts in.
+ */
 export function withGoalOpeningBand({
   inputs,
   opening,
@@ -87,8 +96,28 @@ export function withGoalOpeningBand({
   opening: GoalOpeningSkill;
   scope: CurriculumScope;
 }): Promise<GoalOpeningSkill> {
-  const { courseLevel } = toScopedGraphPrompt({ inputs, scope });
+  const courseLevel =
+    inputs.goal.kind === "language"
+      ? opening.skill.level
+      : toScopedGraphPrompt({ inputs, scope }).courseLevel;
+
   return withLibraryBand({ courseLevel, opening });
+}
+
+async function readLanguageOpening(goalId: string) {
+  const goal = await prisma.goal.findUniqueOrThrow({
+    select: { details: true, kind: true, targetLanguage: true, userId: true },
+    where: { id: goalId },
+  });
+
+  if (!goal.targetLanguage) {
+    throw new Error("A language goal's opening needs the language it teaches.");
+  }
+
+  const details = isJsonObject(goal.details) ? goal.details : {};
+  const courseLevel = await readGoalStartBand({ details, goal });
+
+  return { courseLevel, goalKind: "language", targetLanguage: goal.targetLanguage } as const;
 }
 
 /**
@@ -107,8 +136,14 @@ export async function writeGoalOpening({
 }) {
   const prompt = toScopedGraphPrompt({ inputs, scope });
 
+  const kind =
+    inputs.goal.kind === "language"
+      ? await readLanguageOpening(inputs.goal.id)
+      : ({ goalKind: "learn" } as const);
+
   const { data, provenance } = await generateGoalOpening({
     ...prompt,
+    ...kind,
     analytics,
     libraryInput: !scope.ownerId,
     model: getScopeModel(scope),

@@ -1,6 +1,7 @@
 import "server-only";
 import {
   type Course,
+  type CourseLevel,
   type Goal,
   type TransactionClient,
   getPublishedCourseWhere,
@@ -128,6 +129,24 @@ async function findOpeningCourse(
     : findSubjectCourse(goal, details, client);
 }
 
+/** The band the learner starts in: a language's level, once placed, outranks the one they gave. */
+export async function readGoalStartBand({
+  client = prisma,
+  details,
+  goal,
+}: {
+  client?: TransactionClient;
+  details: JsonObject;
+  goal: Pick<Goal, "details" | "kind" | "targetLanguage" | "userId">;
+}): Promise<CourseLevel> {
+  const currentLevel = await loadCurrentLanguageLevel(goal, { db: client });
+
+  return getGoalStartLevel({
+    details: { ...details, ...(currentLevel && { level: currentLevel }) },
+    kind: goal.kind,
+  });
+}
+
 async function findCourseStart({
   course,
   details,
@@ -150,12 +169,7 @@ async function findCourseStart({
     });
   }
 
-  const currentLevel = await loadCurrentLanguageLevel(goal, { db: client });
-
-  const level = getGoalStartLevel({
-    details: { ...details, ...(currentLevel && { level: currentLevel }) },
-    kind: goal.kind,
-  });
+  const level = await readGoalStartBand({ client, details, goal });
 
   // A course started whole opens on its own first chapter, whatever band that is.
   if (started && goal.kind === "learn" && level === "beginner") {
