@@ -160,7 +160,11 @@ struct ActivityStepView: View {
         renderer.canvas(canvasContext)
       }
     }
-    .disabled(context.waitsForPicture || (content.practice != nil && context.isLocked))
+    // A practice's result is read, not used: it takes no touches, and each renderer draws its
+    // values instead of its controls once checked.
+    .disabled(
+      context.waitsForPicture || (content.practice != nil && context.isLocked && context.result == nil))
+    .allowsHitTesting(!(content.practice != nil && context.isLocked))
     .environment(answer?.kind == "revealed" && content.practice != nil ? ActivityWork() : work)
   }
 
