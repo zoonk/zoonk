@@ -75,6 +75,22 @@ final class ChartsCanvasModelTests: XCTestCase {
     XCTAssertTrue(mirrored.hasPrefix(ActivityNumberFormat.format(unmirrored, unit: "m")))
   }
 
+  func testAWhatIfsBeforeLineIsWrittenAsTheReadingIs() throws {
+    let fields: FormulaModelFields = try decode(
+      """
+      {"events":[{"label":"Add a cell","name":"cell"}],
+       "outputs":[{"formula":"(6 + 3 * cell) / R","id":"current","label":"Current","unit":"A"}],
+       "variables":[{"initial":30,"label":"Total resistance","max":30,"min":6,"name":"R","step":2,"unit":"Ω"}]}
+      """)
+    let view = FormulaModelView(
+      fields: fields, axis: fields.variables[0], charted: fields.outputs[0], sliders: ["R": 18],
+      events: ["cell": 1])
+    let readout = try XCTUnwrap(view.readouts(places: 1).first)
+
+    XCTAssertEqual(readout.value, "0.5 A")
+    XCTAssertEqual(readout.note, "0.3 A before")
+  }
+
   func testPatternTableEndingsAndGrading() throws {
     let fields: PatternTableFields = try decode(
       """

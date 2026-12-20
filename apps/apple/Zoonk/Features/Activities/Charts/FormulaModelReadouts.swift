@@ -10,32 +10,24 @@ extension FormulaModelView {
 
     return fields.outputs.map { output in
       let digits = output.id == charted.id ? places : nil
-      // Compared as shown, so 0,24 A to 0,26 A at one decimal is no change.
-      let shown = { (value: Double) in
-        digits.map { places in
-          let scale = pow(10, Double(places))
-          return (value * scale).rounded(.toNearestOrAwayFromZero) / scale
-        } ?? value
+      let format = { (value: Double) in
+        ActivityNumberFormat.format(
+          value, unit: output.unit, digits: digits, rounding: .toNearestOrAwayFromZero)
       }
       let value = outputAt(output, now)
-      let before = whatIf.flatMap { outputAt(output, $0.values) }
+      let reading = value.map(format)
+      let before = whatIf.flatMap { outputAt(output, $0.values) }.map(format)
+      // Compared as shown, so 0,24 A to 0,26 A at one decimal is no change.
       var note: String?
 
-      if output.states == nil, let before,
-        shownChange(output, value.map(shown), shown(before)) != nil
-      {
-        note = String(
-          localized: "\(ActivityNumberFormat.format(before, unit: output.unit)) before",
-          table: "ActivitiesCharts")
+      if output.states == nil, let reading, let before, before != reading {
+        note = String(localized: "\(before) before", table: "ActivitiesCharts")
       }
 
       return Readout(
         id: output.id, label: output.label,
-        value: output.states?.first(where: { $0.value == value })?.label
-          ?? value.map {
-            ActivityNumberFormat.format(
-              $0, unit: output.unit, digits: digits, rounding: .toNearestOrAwayFromZero)
-          } ?? "", note: note,
+        value: output.states?.first(where: { $0.value == value })?.label ?? reading ?? "",
+        note: note,
         isPrimary: output.id == charted.id)
     }
   }
