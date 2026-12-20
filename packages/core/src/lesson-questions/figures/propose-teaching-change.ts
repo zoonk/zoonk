@@ -1,17 +1,20 @@
 import "server-only";
 import { type ProposeTeachingChange } from "@zoonk/ai/tasks/tutor/goal-tutor-cards";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getLearningProfileCacheTag } from "../../cache/tags";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { getSession } from "../../users/get-session";
 import { findAnsweringQuestion } from "../_utils/answering-question";
 import { findQuotedSentence } from "../_utils/quoted-sentence";
 import { type TeachingChangeAnswerView } from "../teaching-change-contract";
+import { applyTeachingChange } from "./apply-teaching-change";
 import { claimFigures } from "./claim-figures";
 import { toTeachingChangeView, toTutorFigureView } from "./teaching-change-view";
 
 type Proposal =
-  | { status: "proposed"; card: TeachingChangeAnswerView }
-  | { status: "notPossible" | "notQuoted" };
+  | { status: "applied" | "proposed"; card: TeachingChangeAnswerView }
+  | { status: "notPossible" | "notQuoted" | "full" | "limit" };
 
 export async function proposeTeachingChange({
   questionId,
@@ -44,7 +47,7 @@ export async function proposeTeachingChange({
 
   const { form } = teaching;
 
-  return writeLearnerChange<Proposal>({ userId }, async (tx) => {
+  const result = await writeLearnerChange<Proposal>({ userId }, async (tx) => {
     const current = await tx.lessonQuestion.findFirst({
       select: { teachingChange: { include: { figure: true } } },
       where: {
@@ -66,29 +69,58 @@ export async function proposeTeachingChange({
     }
 
     const existing = current.teachingChange;
-    const preview = step.kind === "explanation";
 
-    if (!existing && preview) {
-      await claimFigures({ batches: [{ stepIds: [stepId] }], form, tx, userId });
+    if (existing) {
+      if (existing.status === "undone") {
+        return unchanged({ status: "notPossible" as const });
+      }
+
+      const figure = toTutorFigureView(existing.figure);
+
+      return unchanged({
+        card: { change: toTeachingChangeView({ change: existing, figure }), figure },
+        status: existing.status,
+      });
     }
 
-    const saved =
-      existing ??
-      (await tx.teachingChange.create({
-        data: {
-          ...(preview && { figure: { connect: { stepId_form: { form, stepId } } } }),
-          form,
-          goal: { connect: { id: goalId } },
-          question: { connect: { id: questionId } },
-          text,
-          user: { connect: { id: userId } },
-        },
-        include: { figure: true },
-      }));
+    const previewStepId = step.kind === "explanation" ? stepId : undefined;
 
-    const figure = toTutorFigureView(saved.figure);
-    const card = { change: toTeachingChangeView({ change: saved, figure }), figure };
-    const result = { card, status: "proposed" as const };
-    return existing ? unchanged(result) : result;
+    const change = await tx.teachingChange.create({
+      data: { form, goalId, questionId, text, userId },
+    });
+
+    if (teaching.scope === "standing") {
+      const status = await applyTeachingChange({ change, previewStepId, stepId, tx });
+
+      if (status !== "applied") {
+        return unchanged({ status });
+      }
+    } else if (previewStepId) {
+      await claimFigures({ batches: [{ stepIds: [previewStepId] }], form, tx, userId });
+    }
+
+    const saved = previewStepId
+      ? await tx.teachingChange.update({
+          data: { figure: { connect: { stepId_form: { form, stepId: previewStepId } } } },
+          include: { figure: true },
+          where: { id: change.id },
+        })
+      : null;
+
+    const status = teaching.scope === "standing" ? "applied" : "proposed";
+    const figure = toTutorFigureView(saved?.figure ?? null);
+
+    const card = {
+      change: toTeachingChangeView({ change: { ...change, status }, figure }),
+      figure,
+    };
+
+    return { card, status };
   });
+
+  if (result.status === "applied") {
+    revalidateCacheTags([getLearningProfileCacheTag(userId)]);
+  }
+
+  return result;
 }

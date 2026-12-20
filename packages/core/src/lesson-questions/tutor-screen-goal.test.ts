@@ -22,6 +22,7 @@ import { updateMemoryFromActivity } from "../memory/update-memory-from-activity"
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
 import { editSaying, removeSaying } from "../profile/sayings/change-saying";
+import { MAX_SAYINGS } from "../profile/sayings/saying-contract";
 import { buddyTarget } from "./_test-utils/buddy-target";
 import { planRequest } from "./_test-utils/plan-request";
 import {
@@ -153,7 +154,7 @@ async function requestTable() {
     const proposal = await proposeTeachingChange({
       questionId,
       revision: claim.revision,
-      teaching: { form: "table", sentence: "Show a table" },
+      teaching: { form: "table", scope: "once", sentence: "Show a table" },
     });
 
     assert(proposal.status === "proposed");
@@ -403,6 +404,108 @@ describe("the buddy on a screen inside a goal", () => {
     await expect(read()).resolves.not.toHaveProperty("lesson.appliedFigures");
   });
 
+  it("applies a standing request once while drawing, even on replay after Undo", async () => {
+    const { lesson, steps, user } = await setupPlayableLesson({
+      steps: ["explanation", "check", "explanation"],
+    });
+
+    const goal = await goalWithEmptyPlan(user.id);
+    await startLibraryLesson({ input: { goalId: goal.id }, lessonId: lesson.id });
+    const step = stepOfKind(steps, "explanation");
+    const question = "Use tables in my lessons";
+
+    const { claim, questionId } = await askAndClaim({
+      context: { kind: "step", stepId: step.id, stepNumber: step.position + 1 },
+      question,
+      target: { kind: "lesson", lessonId: lesson.id },
+    });
+
+    const ask = () =>
+      proposeTeachingChange({
+        questionId,
+        revision: claim.revision,
+        teaching: { form: "table", scope: "standing", sentence: question },
+      });
+
+    const [first, replay] = await Promise.all([ask(), ask()]);
+    assert(first.status === "applied");
+
+    expect(first.card.figure?.status).toBe("drawing");
+    expect(replay).toStrictEqual(first);
+
+    const sayings = () =>
+      prisma.learnerSaying.findMany({ where: { removedAt: null, userId: user.id } });
+
+    await expect(sayings()).resolves.toMatchObject([{ text: question }]);
+
+    await expect(
+      prisma.tutorFigure.count({ where: { step: { lessonId: lesson.id } } }),
+    ).resolves.toBe(2);
+
+    await expect(
+      prisma.followUp.count({ where: { kind: "drawTutorFigure", userId: user.id } }),
+    ).resolves.toBe(2);
+
+    await decideTeachingChange({ changeId: first.card.change.id, decision: { status: "undone" } });
+    await ask();
+
+    await expect(sayings()).resolves.toStrictEqual([]);
+  });
+
+  it.each(["full", "limit"] as const)(
+    "rolls back a refused standing request (%s)",
+    async (reason) => {
+      const { lesson, steps, user } = await setupPlayableLesson({
+        steps: ["explanation", "explanation"],
+      });
+
+      const goal = await goalWithEmptyPlan(user.id);
+      const step = stepOfKind(steps, "explanation");
+      const question = "Use charts whenever possible";
+
+      const { claim, questionId } = await askAndClaim({
+        context: { kind: "step", stepId: step.id, stepNumber: 2 },
+        question,
+        target: { kind: "lesson", lessonId: lesson.id },
+      });
+
+      if (reason === "full") {
+        await prisma.learnerSaying.createMany({
+          data: Array.from({ length: MAX_SAYINGS }, (_, index) => ({
+            goalId: goal.id,
+            source: "buddy" as const,
+            text: `Preference ${index}`,
+            userId: user.id,
+          })),
+        });
+      } else {
+        await prisma.user.update({ data: { isAnonymous: true }, where: { id: user.id } });
+        await usageRecordsFixture({ count: 1, createdAt: NOW, generated: true, userId: user.id });
+        mockGuestSession(user.id);
+        await startLibraryLesson({ input: { goalId: goal.id }, lessonId: lesson.id });
+      }
+
+      await expect(
+        proposeTeachingChange({
+          questionId,
+          revision: claim.revision,
+          teaching: { form: "chart", scope: "standing", sentence: question },
+        }),
+      ).resolves.toStrictEqual({ status: reason });
+
+      await expect(
+        prisma.learnerSaying.count({ where: { text: question, userId: user.id } }),
+      ).resolves.toBe(0);
+
+      await expect(prisma.teachingChange.count({ where: { questionId } })).resolves.toBe(0);
+      await expect(prisma.tutorFigure.count({ where: { stepId: step.id } })).resolves.toBe(0);
+
+      await expect(
+        prisma.followUp.count({ where: { kind: "drawTutorFigure", userId: user.id } }),
+      ).resolves.toBe(0);
+    },
+  );
+
   it("saves the form from a check without drawing the check", async () => {
     const { lesson, steps, user } = await setupPlayableLesson();
     const goal = await goalWithEmptyPlan(user.id);
@@ -419,10 +522,10 @@ describe("the buddy on a screen inside a goal", () => {
     const result = await proposeTeachingChange({
       questionId,
       revision: claim.revision,
-      teaching: { form: "diagram", sentence: question },
+      teaching: { form: "diagram", scope: "standing", sentence: question },
     });
 
-    assert(result.status === "proposed");
+    assert(result.status === "applied");
 
     expect(result.card.figure).toBeNull();
     expect(result.card.change.form).toBe("diagram");
@@ -431,12 +534,6 @@ describe("the buddy on a screen inside a goal", () => {
     await rememberLessonQuestionAnswer({ questionId });
 
     expect(updateMemoryFromActivity).not.toHaveBeenCalled();
-
-    const changeId = result.card.change.id;
-
-    await expect(
-      decideTeachingChange({ changeId, decision: { status: "applied" } }),
-    ).resolves.toMatchObject({ figure: null, status: "updated" });
 
     await expect(
       prisma.tutorFigure.findMany({ where: { step: { lessonId: lesson.id } } }),
