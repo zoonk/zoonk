@@ -130,9 +130,8 @@ export async function keepOwnersPages({
   tie: Tie;
   urls: (string | null)[];
 }): Promise<(string | null)[]> {
-  // A page whose judgment keeps failing is left out; it never costs the learner their product.
-  // oxlint-disable-next-line zoonk/no-silent-catch -- An unjudged docs or releases page is only left unread.
-  const kept = await Promise.allSettled(
+  // A page whose check keeps failing fails the run, as storing it would: it's never stored unjudged.
+  const kept = await Promise.all(
     urls.map((url) =>
       url
         ? isOwnersPageStep({
@@ -146,8 +145,5 @@ export async function keepOwnersPages({
     ),
   );
 
-  return urls.map((url, index) => {
-    const result = kept[index];
-    return result?.status === "fulfilled" && result.value ? url : null;
-  });
+  return urls.map((url, index) => (kept[index] ? url : null));
 }

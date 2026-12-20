@@ -1036,7 +1036,7 @@ describe("product research", () => {
     expect(product.docsSourceId).toBeNull();
   });
 
-  it("links the product when judging one of its pages keeps failing", async () => {
+  it("saves nothing while judging one of its pages keeps failing, so a later learner researches it again", async () => {
     const site = newSite();
     const goal = await productGoal();
     planProduct({ site });
@@ -1052,13 +1052,8 @@ describe("product research", () => {
       return "makesThisProduct";
     });
 
-    await researchWorkflow({ goalId: goal.id });
-
-    const product = await prisma.product.findFirstOrThrow({
-      where: { organization: { domain: site.brand } },
-    });
-
-    expect(product.docsSourceId).toBeNull();
+    await expect(researchWorkflow({ goalId: goal.id })).rejects.toThrow("provider is down");
+    await expect(prisma.organization.count({ where: { domain: site.brand } })).resolves.toBe(0);
   });
 
   it("saves nothing when the brand's site doesn't link back to the product's", async () => {

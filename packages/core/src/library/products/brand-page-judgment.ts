@@ -5,7 +5,6 @@ import {
   type JudgedPage,
   judgeBrandPage,
 } from "@zoonk/ai/tasks/research/brand-page-kind";
-import { safeAsync } from "@zoonk/utils/error";
 import { type ResearchAnalytics } from "../sources/research-analytics";
 import { readJudgedPage } from "./inspected-page";
 import { type ProductSites } from "./product-proofs";
@@ -44,13 +43,9 @@ export async function isBrandsOwnPage({
     return true;
   }
 
-  const { data: page, error } = await safeAsync(() => readJudgedPage(url));
-
-  // A page that doesn't answer now is left to storing, which meets the same failure and fails the
-  // run, so a product is never saved looking fresh without its releases page.
-  if (error) {
-    return true;
-  }
+  // A page that doesn't answer now throws, so the step retries and the run fails as storing it would:
+  // a page is never stored unjudged, nor a product saved looking fresh without its releases page.
+  const page = await readJudgedPage(url);
 
   if (!page) {
     return false;
