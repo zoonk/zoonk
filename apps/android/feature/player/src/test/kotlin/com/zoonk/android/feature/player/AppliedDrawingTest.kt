@@ -39,7 +39,13 @@ class AppliedDrawingTest {
             val key = TutorThreadKey.Step(LESSON_ID, step.toString())
             val content = Json.parseToJsonElement("""{"template":"workedSteps","fields":{"steps":["Multiply by 3","Add 1"]}}""")
             val figure = TutorFigure(content, TutorFigure.Form.WORKED_STEPS, UUID.randomUUID(), TutorFigure.Status.READY)
-            val request = TeachingChange(true, UUID.randomUUID(), TeachingChange.Status.PROPOSED, "Give me the steps.")
+            val request =
+                TeachingChange(
+                    canApply = true,
+                    form = TeachingChange.Form.WORKED_STEPS,
+                    id = UUID.randomUUID(),
+                    status = TeachingChange.Status.PROPOSED,
+                )
             val card = turn("one", TutorTurn.Status.Completed, "Here.").copy(figure = figure, teachingChange = request)
             store.threads[key].replace(TutorThread.Empty.copy(turns = listOf(card)))
 

@@ -111,7 +111,13 @@ class LessonDrawingScreenshots {
             decision: TeachingChange.Status = TeachingChange.Status.PROPOSED,
         ) {
             val figure = TutorFigure(content, form, UUID.randomUUID(), status)
-            val change = TeachingChange(content != null, UUID.randomUUID(), decision, request)
+            val change =
+                TeachingChange(
+                    canApply = content != null,
+                    form = TeachingChange.Form.valueOf(form.name),
+                    id = UUID.randomUUID(),
+                    status = decision,
+                )
             val question = turn(UUID.randomUUID().toString(), TutorTurn.Status.Completed, "Here you go.", request, TutorTurn.About.Step)
             val answer = question.copy(figure = figure, teachingChange = change)
             screens.add(name to answer)

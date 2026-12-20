@@ -129,7 +129,7 @@ class TutorApiTest {
     @Test
     fun streamsTheAnswerThenItsSavedWordsItsOfferAndWhatItRemembered() =
         runTest {
-            val change = """{"canApply":true,"id":"$FACT","status":"proposed","text":"Tables"}"""
+            val change = """{"canApply":true,"id":"$FACT","status":"proposed","form":"table"}"""
             val table = """{"template":"table","fields":{"headings":["Planet","Moons"],"rows":[["Earth","1"]]}}"""
             server.enqueue(
                 events(
@@ -163,7 +163,7 @@ class TutorApiTest {
                 events.take(3),
             )
             assertTrue(events[3] is TutorAnswerEvent.Offered)
-            assertEquals("Tables", (events[4] as TutorAnswerEvent.Teaching).change.text)
+            assertEquals("table", (events[4] as TutorAnswerEvent.Teaching).change.form.value)
             val content = requireNotNull((events[5] as TutorAnswerEvent.Drawing).figure.content)
             assertEquals(listOf("Earth", "1"), (lessonDrawing(content) as LessonDrawing.Table).fields.rows.single())
             assertEquals(TutorAnswerEvent.Finish, events[6])

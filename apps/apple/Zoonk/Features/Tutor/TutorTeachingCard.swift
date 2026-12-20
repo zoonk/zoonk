@@ -15,18 +15,12 @@ struct TutorTeachingCard: View {
   var body: some View {
     GroupBox {
       VStack(alignment: .leading, spacing: 16) {
-        Group {
-          if let title = figure?.form.title {
-            Text(title)
-          } else {
-            Text(verbatim: change.text)
-          }
+        if let title = change.form.title {
+          Text(title)
+            .typeStyle(.note.weight(.semibold))
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused($isResultFocused)
         }
-        .typeStyle(.note.weight(.semibold))
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityFocused($isResultFocused)
-
-        if figure != nil { Text(verbatim: change.text).typeStyle(.note) }
 
         if change.status == .applied {
           BusyButton(isBusy: request?.isRunning == true, icon: .undo) {
@@ -115,7 +109,7 @@ struct TutorTeachingCard: View {
   }
 }
 
-extension Components.Schemas.TutorFigure.FormPayload {
+extension Components.Schemas.TeachingChange.FormPayload {
   fileprivate var title: LocalizedStringResource? {
     switch self {
     case .diagram, .explorable:

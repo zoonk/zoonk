@@ -58,7 +58,6 @@ export function PendingTeachingCard({
   return (
     <div className={CARD_CLASS}>
       <Skeleton className="h-lh w-1/3 text-sm leading-snug" />
-      <p className="text-sm">{change.text}</p>
       {change.status === "applied" ? (
         <ButtonSkeleton className="w-20 self-start" size="sm" variant="outline" />
       ) : (

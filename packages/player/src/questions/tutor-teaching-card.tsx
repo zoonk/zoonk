@@ -85,10 +85,8 @@ export function TutorTeachingCard({
       tabIndex={-1}
     >
       <h3 className="text-sm leading-snug font-semibold" id={titleId}>
-        {figure ? formName(figure.form) : change.text}
+        {formName(change.form)}
       </h3>
-
-      {figure && <p className="text-sm">{change.text}</p>}
 
       <TeachingDecision
         applyLabel={applyLabel}
