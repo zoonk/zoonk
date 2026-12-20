@@ -72,6 +72,8 @@ class TodaySetScreenshots {
             "first-block" to State("first-day"),
             "mid-block" to State("mid-block"),
             "review-next" to State("mid-block", next = "review-next"),
+            "mistakes-next" to State("mid-block", next = "mistakes-next"),
+            "mistakes-under-way" to State("mid-block", next = "mistakes-under-way"),
             "under-way" to State("mid-block", next = "lesson-under-way"),
             "lesson-held" to State("mid-block", next = "lesson-held"),
             "being-written" to State("mid-block", next = "lesson-being-written"),
@@ -87,6 +89,7 @@ class TodaySetScreenshots {
             "exam-over" to State("mock-next", next = "first-block", examOver = true),
             "preparing" to State("preparing", missions = true),
             "preparing-writing" to State("preparing", next = "preparing-writing", missions = true),
+            "mistakes-preparing" to State("preparing", next = "preparing", missions = true, mistakes = true),
             "finished-level" to State("finished", next = "finished-level"),
             "finished-aim" to State("finished", next = "finished-aim"),
             "finished-related" to State("finished", next = "finished-related"),
@@ -102,11 +105,16 @@ class TodaySetScreenshots {
         val rebuild: String? = null,
         /** Core's scenario has none; the day's missions stay on Today while lessons are prepared. */
         val missions: Boolean = false,
+        /** The stage's mistakes over the wait for its lessons, which no scenario of core's holds. */
+        val mistakes: Boolean = false,
     ) {
         fun read(): TodayRead.Day {
             val overrides =
                 listOfNotNull(
-                    next?.let { name -> "next" to goalNextJson(name).let { if (exam) withExam(it) else it } },
+                    next?.let { name ->
+                        "next" to
+                            goalNextJson(name).let { if (exam) withExam(it) else it }.let { if (mistakes) withMistakes(it) else it }
+                    },
                     ("missions" to todayJson("mid-block").getValue("missions")).takeIf { missions },
                     ("exam" to fixture("exam-moment", "stage" to "dayBefore", "examName" to "CGU")).takeIf { eve },
                     ("notice" to "exam").takeIf { eve },
@@ -117,6 +125,8 @@ class TodaySetScreenshots {
         }
 
         private fun withExam(next: JsonObject) = JsonObject(next + ("exam" to goalNextJson("mock-next").getValue("exam")))
+
+        private fun withMistakes(next: JsonObject) = JsonObject(next + ("mistakes" to goalNextJson("mistakes-next").getValue("mistakes")))
     }
 
     @Test
