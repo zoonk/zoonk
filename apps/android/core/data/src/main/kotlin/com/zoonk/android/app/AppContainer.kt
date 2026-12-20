@@ -33,7 +33,7 @@ import com.zoonk.android.data.WritingWaits
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.clearCredentialState
 import com.zoonk.android.data.imageLoader
-import com.zoonk.android.data.isTestLabDevice
+import com.zoonk.android.data.isAutomatedTestDevice
 import com.zoonk.android.data.networkAvailable
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.shownLanguage
@@ -207,7 +207,7 @@ class AppContainer private constructor(
     val api =
         ApiClients(
             "$apiBaseUrl/v1/".toHttpUrl(),
-            apiHttpClient(testLab = context.isTestLabDevice()) { buildTypeSetup() },
+            apiHttpClient(automatedTest = context.isAutomatedTestDevice()) { buildTypeSetup() },
         )
     val images = PrivateImages(api.baseUrl, imageLoader(context, api.http))
     val drafts = DraftStore(File(context.filesDir, "drafts"), scope)
