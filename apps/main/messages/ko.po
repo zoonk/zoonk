@@ -4882,17 +4882,17 @@ msgctxt "marketing.dqypJA"
 msgid "The change: from where the town started to where it is now."
 msgstr "변화량이에요. 마을이 시작한 지점부터 현재까지를 나타내요."
 
-#. An example question a learner asks the study buddy on a public page: to be taught with drawings from now on.
+#. An example question a learner asks the study buddy on a public page: to see this example as a drawing.
 #: src/components/demo/demo-tutor-way.ts
-msgctxt "marketing.VGPz7N"
-msgid "Can you draw it? I learn better with pictures."
-msgstr "그림으로 그려 줄 수 있어요? 그림으로 배우면 더 잘 이해돼요."
+msgctxt "marketing.4Vb3wH"
+msgid "Can you draw this?"
+msgstr "이걸 그림으로 보여 줄 수 있어?"
 
 #. An example answer from the study buddy on a public page, above its drawing of a town's people before and now as two bars, with an arrow for the change. Markdown is allowed.
 #: src/components/demo/demo-tutor-way.ts
-msgctxt "marketing.yXrraE"
-msgid "Here’s the town as two bars. The arrow is the change."
-msgstr "마을을 두 막대로 나타냈어요. 화살표는 변화량이에요."
+msgctxt "marketing.CGsP0l"
+msgid "The arrow shows how much the town grew."
+msgstr "화살표는 마을 인구가 얼마나 늘었는지 보여 줘요."
 
 #. A criterion an example essay is graded on, on a public page.
 #: src/components/demo/demo-writing-story.ts

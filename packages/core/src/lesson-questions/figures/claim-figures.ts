@@ -61,12 +61,11 @@ export async function claimFigures({
     await tx.tutorFigure.deleteMany({ where: { id: { in: refused } } });
   }
 
-  if (followUps.length === 0) {
-    return false;
+  if (followUps.length > 0) {
+    await oweFollowUps({ db: tx, followUps, userId });
   }
 
-  await oweFollowUps({ db: tx, followUps, userId });
-  return true;
+  return { recorded: followUps.length > 0, refused: refused.length > 0 };
 }
 
 type Goal = { goalId: string; tx: TransactionClient; userId: string };
@@ -78,7 +77,13 @@ export async function oweLessonFigures({
   userId,
   viewer,
   publishedLessonId,
-}: Goal & { lessonId?: string; viewer?: EntitlementViewer; publishedLessonId?: string }) {
+  previewStepId,
+}: Goal & {
+  previewStepId?: string;
+  lessonId?: string;
+  viewer?: EntitlementViewer;
+  publishedLessonId?: string;
+}) {
   const change = await preferredForm(tx, goalId, userId);
 
   if (!change) {
@@ -132,7 +137,7 @@ export async function oweLessonFigures({
   const owner = viewer ?? (await getEntitlementViewerFor(userId, tx));
 
   if (!owner) {
-    return false;
+    return { recorded: false, refused: true };
   }
 
   if (!viewer) {
@@ -140,10 +145,15 @@ export async function oweLessonFigures({
   }
 
   return claimFigures({
-    batches: lessonIds.map((id) => ({
-      start: { lessonId: id, preparing: id !== lessonId, viewer: owner },
-      stepIds: steps.filter((step) => step.lessonId === id).map((step) => step.id),
-    })),
+    batches: [
+      ...(previewStepId ? [{ stepIds: [previewStepId] }] : []),
+      ...lessonIds.map((id) => ({
+        start: { lessonId: id, preparing: id !== lessonId, viewer: owner },
+        stepIds: steps
+          .filter((step) => step.lessonId === id && step.id !== previewStepId)
+          .map((step) => step.id),
+      })),
+    ],
     form: change.form,
     tx,
     userId,

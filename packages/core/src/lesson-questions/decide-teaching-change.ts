@@ -3,11 +3,9 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
-import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
-import { changeSaying, hasSayingRoom, writeSaying } from "../profile/sayings/_utils/saying-writes";
+import { changeSaying } from "../profile/sayings/_utils/saying-writes";
 import { getSession } from "../users/get-session";
-import { oweLessonFigures } from "./figures/claim-figures";
+import { applyTeachingChange } from "./figures/apply-teaching-change";
 import { toTeachingChangeView, toTutorFigureView } from "./figures/teaching-change-view";
 import {
   type TeachingChangeAnswerView,
@@ -55,7 +53,7 @@ export async function decideTeachingChange({
       return unchanged({ change, figure, status: "updated" as const });
     }
 
-    const { goalId, sayingId, text, questionId } = found;
+    const { sayingId } = found;
 
     if (decision.status === "applied") {
       if (figure?.status === "drawing") {
@@ -68,56 +66,11 @@ export async function decideTeachingChange({
         return unchanged({ status: "conflict" as const });
       }
 
-      const step = await tx.step.findFirst({
-        select: { lessonId: true },
-        where: {
-          ...CURRENT_STEPS,
-          id: stepId,
-          lesson: { ...libraryRowsVisibleTo(userId), contentStatus: "completed" },
-        },
-      });
+      const status = await applyTeachingChange({ change: found, stepId, tx });
 
-      if (!step) {
+      if (status !== "applied") {
         return unchanged({ status: "conflict" as const });
       }
-
-      const existing = await tx.learnerSaying.findFirst({
-        select: { id: true },
-        where: {
-          OR: [{ text }, ...(sayingId ? [{ id: sayingId }] : [])],
-          goalId,
-          removedAt: null,
-          source: "buddy",
-          teachingChanges: { some: { status: "applied" } },
-          userId,
-        },
-      });
-
-      if (!existing && !(await hasSayingRoom(tx, userId))) {
-        return unchanged({ status: "conflict" as const });
-      }
-
-      const saying =
-        existing ??
-        (sayingId
-          ? await tx.learnerSaying.update({
-              data: { removedAt: null },
-              where: { id: sayingId, userId },
-            })
-          : await writeSaying(tx, {
-              goalId,
-              source: "buddy",
-              sourceRef: questionId,
-              text,
-              userId,
-            }));
-
-      await tx.teachingChange.update({
-        data: { decidedAt: new Date(), sayingId: saying.id, status: "applied" },
-        where: { id: changeId },
-      });
-
-      await oweLessonFigures({ goalId, lessonId: step.lessonId, tx, userId });
     } else {
       if (change.status !== "applied" || !sayingId) {
         return unchanged({ status: "conflict" as const });

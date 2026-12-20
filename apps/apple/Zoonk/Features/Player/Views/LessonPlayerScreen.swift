@@ -43,6 +43,7 @@ final class LessonPlayerDependencies {
     for resource in lessons.values {
       guard case .ready(let lesson) = resource.value, lesson.id == lessonId else { continue }
       resource.update { $0.applying(answer, to: stepId) }
+      if answer.change.status == .undone { resource.invalidate() }
     }
   }
 
