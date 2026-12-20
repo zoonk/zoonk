@@ -181,6 +181,42 @@ internal fun UpNextScreen(
         val ready = lesson == StopLesson.Ready && !waiting && !failed && refusal == null && limit == null
         val waitKind = wait?.kind?.takeIf { stopRun != null } ?: GenerationKind.Lesson
         val lessonRun by viewModel.run.collectAsStateWithLifecycle()
+        // The run the wait follows: the stop's own, or the lesson's, whose readiness alone says whether it stopped.
+        val writingRun =
+            when {
+                failed || wait == StopWait.Mock -> {
+                    null
+                }
+
+                stopRun != null -> {
+                    stopRun
+                }
+
+                !pending && waiting -> {
+                    lessonRun.awaited
+                }
+
+                else -> {
+                    null
+                }
+            }
+        val writingShare =
+            writingRun?.takeUnless { it.status == GenerationRun.Status.Failed }?.let {
+                rememberGenerationProgress(
+                    waitKind,
+                    it,
+                )
+            }
+        // A practice and a test wait for questions as a fight does, each under its own name.
+        val writingLabel =
+            stringResource(
+                when {
+                    waitKind != GenerationKind.ChallengeQuestions -> waitKind.label
+                    stop.kind == StopKind.Practice -> R.string.challenge_writing_practice
+                    stop.kind == StopKind.Test -> R.string.challenge_writing_test
+                    else -> waitKind.label
+                },
+            )
         val busy = viewModel.starting != null || viewModel.moving || skips.busy
         val lessons = lessonsFor(goalId.toString(), stop.lessonId?.toString())?.takeIf { waiting && !failed }
         if (waiting) {
@@ -326,16 +362,17 @@ internal fun UpNextScreen(
                             waiting -> NextStopState.Waiting
                             else -> NextStopState.Ready
                         }
-                    UpNextStop(shown.next, state, stop)
+                    UpNextStop(shown.next, state, stop, writing = writingShare?.let { StopWriting(writingLabel, it) })
                     if (wait == StopWait.Mock && waiting) {
                         val paper = stopRun ?: GenerationRun()
                         if (paper.status == GenerationRun.Status.Failed) {
-                            StopWriting(
+                            StopWritingLine(
                                 GenerationKind.MockPaper,
                                 paper,
-                                viewModel::reconnectStop,
-                                alternative != null,
-                                Modifier.padding(top = 24.dp),
+                                writing = null,
+                                onReconnect = viewModel::reconnectStop,
+                                barHasMainAction = alternative != null,
+                                modifier = Modifier.padding(top = 24.dp),
                             )
                         } else {
                             Column(Modifier.padding(top = 12.dp)) {
@@ -397,15 +434,12 @@ internal fun UpNextScreen(
                             )
                         }
 
-                        stopRun != null && wait != StopWait.Mock -> {
-                            StopWriting(waitKind, stopRun, viewModel::reconnectStop, alternative != null, Modifier.padding(top = 24.dp))
-                        }
-
-                        wait != StopWait.Mock && !pending && waiting -> {
-                            StopWriting(
+                        writingRun != null -> {
+                            StopWritingLine(
                                 waitKind,
-                                lessonRun.awaited,
-                                onReconnect = null,
+                                writingRun,
+                                writing = writingShare?.let { StopWriting(writingLabel, it) },
+                                onReconnect = if (stopRun != null) viewModel::reconnectStop else null,
                                 barHasMainAction = alternative != null,
                                 modifier = Modifier.padding(top = 24.dp),
                             )
@@ -423,14 +457,15 @@ internal fun UpNextScreen(
 
 /** Main's `Waiting`: its writing steps, or its lost updates with Reconnect; a run that stopped is the failed stop's. */
 @Composable
-private fun StopWriting(
+private fun StopWritingLine(
     kind: GenerationKind,
     run: GenerationRun,
+    writing: StopWriting?,
     onReconnect: (() -> Unit)?,
     barHasMainAction: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    if (run.status == GenerationRun.Status.Failed) {
+    if (writing == null || run.status == GenerationRun.Status.Failed) {
         GenerationFailureNotice(
             run.failure ?: GenerationFailure.Generation,
             onRetry = onReconnect.takeIf { run.failure == GenerationFailure.Connection },
@@ -438,7 +473,7 @@ private fun StopWriting(
             barHasMainAction = barHasMainAction,
         )
     } else {
-        WritingSteps(kind, run, modifier)
+        WritingSteps(kind, run, writing.share, writing.label, modifier)
     }
 }
 

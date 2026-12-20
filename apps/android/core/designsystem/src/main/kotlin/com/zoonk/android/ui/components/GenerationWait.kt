@@ -2,7 +2,6 @@ package com.zoonk.android.ui.components
 
 import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,10 +9,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -29,8 +26,6 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
@@ -114,72 +110,78 @@ fun GenerationWait(
                         it.phase.label,
                     )
                 }
-            val remaining = weights.sum() * (1 - shown)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    (activity ?: name).takeUnless { header != null && it == name }.orEmpty(),
-                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (remaining >= TIME_STEP) {
-                    val seconds = (remaining / TIME_STEP).roundToLong() * TIME_STEP
-                    Text(
-                        stringResource(R.string.mock_writing_time_left, formatDuration(seconds, currentLocale())),
-                        style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            WaitLine(
+                step = (activity ?: name).takeUnless { header != null && it == name },
+                remainingSeconds = weights.sum() * (1 - shown),
+                working = shown < 1f,
+            )
         }
     }
 }
 
 /**
- * Main's `WritingSteps`: the next stop being written, as one line under its title: a dot for each of the run's real
- * steps and the name of the one it's on.
+ * Main's `WaitLine`: the step a run is on, shimmering while the run works on it, over about how long
+ * is left from the phases' usual durations ([remainingSeconds]), once that's worth saying.
+ */
+@Composable
+fun WaitLine(
+    step: String?,
+    remainingSeconds: Float,
+    working: Boolean,
+    modifier: Modifier = Modifier,
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    textAlign: TextAlign = TextAlign.Start,
+) {
+    val style = MaterialTheme.typography.bodyMedium
+    Column(
+        modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalAlignment = horizontalAlignment,
+    ) {
+        if (step != null) {
+            ShimmerText(
+                step,
+                color = MaterialTheme.colorScheme.onSurface,
+                style = style.copy(textAlign = textAlign),
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                active = working,
+            )
+        }
+        if (working && remainingSeconds >= TIME_STEP) {
+            val seconds = (remainingSeconds / TIME_STEP).roundToLong() * TIME_STEP
+            Text(
+                stringResource(R.string.mock_writing_time_left, formatDuration(seconds, currentLocale())),
+                style = style.withTabularFigures(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = textAlign,
+            )
+        }
+    }
+}
+
+/**
+ * Main's `WritingSteps`: the next stop being written, under its title: the step it's on over about
+ * how long is left. Its mark's ring ([share], from [rememberGenerationProgress]) shows how far it got.
  */
 @Composable
 fun WritingSteps(
     kind: GenerationKind,
     run: GenerationRun,
+    share: Float,
+    name: String,
     modifier: Modifier = Modifier,
 ) {
     val progress = kind.progress(run)
-    val name = stringResource(kind.label)
     val active = progress.phases.firstOrNull { it.status == PhaseStatus.Active }?.let { stringResource(it.phase.label) }
-    Row(
-        modifier.heightIn(min = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier.padding(horizontal = 2.dp).semantics { contentDescription = name },
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            progress.phases.forEach { StepDot(it.status) }
-        }
-        Text(
-            active ?: name,
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun StepDot(status: PhaseStatus) {
-    val color =
-        when (status) {
-            PhaseStatus.Active, PhaseStatus.Completed -> MaterialTheme.colorScheme.tertiary
-            PhaseStatus.Failed -> MaterialTheme.zoonk.warning
-            PhaseStatus.Pending -> MaterialTheme.colorScheme.surfaceContainerHighest
-        }
-    // The running step's ring sits 2 dp off the dot and takes no room, as main's ring does.
-    val ring = Modifier.drawBehind { drawCircle(color, radius = 7.dp.toPx(), style = Stroke(2.dp.toPx())) }
-    Box(Modifier.size(8.dp).then(if (status == PhaseStatus.Active) ring else Modifier).background(color, CircleShape))
+    val done = progress.share >= 1f
+    WaitLine(
+        step = if (done) stringResource(R.string.mock_writing_done) else active ?: name,
+        remainingSeconds = progress.phases.sumOf { it.phase.seconds } * (1 - share),
+        working = !done,
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /**

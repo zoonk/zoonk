@@ -4531,7 +4531,6 @@ msgid "not started yet"
 msgstr "jeszcze nie rozpoczęto"
 
 #: src/generation/generation-wait.tsx
-#: src/mock/mock-preparing.tsx
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "89t5lc"
 msgid "About {time} left"

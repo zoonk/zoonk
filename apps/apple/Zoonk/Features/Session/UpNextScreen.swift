@@ -175,7 +175,9 @@ struct UpNextScreen: View {
         UpNextWords(
           stop: stop, title: shownTitle(stop),
           line: readiness == .failed ? failedLine(stop) : nil,
-          isReady: readiness == .ready, failed: readiness == .failed
+          isReady: readiness == .ready, failed: readiness == .failed,
+          writing: readiness == .writing && stop.kind != .mock && lost != stop.key
+            ? (steps(stop), writingTitle(stop)) : nil
         )
         .stageStartRoom()
 
@@ -197,7 +199,7 @@ struct UpNextScreen: View {
           }
           .listRowSeparator(.hidden, edges: .top)
         } else if readiness == .writing {
-          WritingSteps(wait: steps(stop), name: writingName(stop))
+          WritingSteps(wait: steps(stop), name: writingTitle(stop))
             .listRowSeparator(.hidden, edges: .top)
         }
 
@@ -295,9 +297,11 @@ struct UpNextScreen: View {
     }
   }
 
-  /// A practice and a test wait for questions as a fight does, each under its own name.
-  private func writingName(_ stop: GoalStop) -> LocalizedStringResource? {
-    writingKind(stop) == .challengeQuestions ? stop.kind.writingName : nil
+  /// What's being written: a practice and a test wait for questions as a fight does, each under its
+  /// own name.
+  private func writingTitle(_ stop: GoalStop) -> LocalizedStringResource {
+    let kind = writingKind(stop)
+    return kind == .challengeQuestions ? stop.kind.writingName : kind.name
   }
 
   /// A run that takes over from one that stopped starts the steps over.

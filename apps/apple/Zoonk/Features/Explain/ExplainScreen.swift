@@ -265,6 +265,7 @@ private struct ExplainEnding: View {
               comment: "In place of a lesson's end title until the lesson is saved"
             )
             .foregroundStyle(.mutedForeground)
+            .shimmering()
           } else if let summary = completion.summary {
             LessonReadouts(correct: correct, answered: answered, brainPower: summary.brainPower)
               .celebratesOnce(id: summary)

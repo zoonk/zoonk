@@ -24,12 +24,16 @@
   "challenge_win_line_recordings": "97373b1331ce12315193ceea704270bb67dd8c709b9e3d90cf4f9800465bfeec",
   "challenge_win_line_right": "f8bcc45521386c26e1d054558e1b15bbf4e6a492c2107eac7502c8434fdc2602",
   "challenge_writing": "8fdd9c2f8d24a32033323abd62800091e79c6fa3de9fe80080bc283b5d21d997",
+  "challenge_writing_practice": "4dfa2566d178228c23fa8ce97c22e3295c7b0c6f63a7d93d85c2ca6f80ea56f9",
   "challenge_writing_questions": "ffc156d100acde83edab17910b4a667ebed5bc79a0942d9ab8c1d6fd9eb4ae2a",
+  "challenge_writing_test": "564318b273a653f16a1c38e29d733ec8f0127d74d60d94d86faacd9c74c470f3",
   "challenge_writing_title": "9ea91efe4abfd2efd4e806f930b1e771716048e09d974e9c777cdfc820756541"
 }
 -->
 <resources>
     <string name="challenge_writing">챌린지를 만들고 있어요</string>
+    <string name="challenge_writing_practice">연습 문제를 만들고 있어요</string>
+    <string name="challenge_writing_test">테스트를 만들고 있어요</string>
     <string name="challenge_writing_questions">공부한 내용으로 문제를 만들고 있어요</string>
     <string name="challenge_writing_title">챌린지를 준비하고 있어요</string>
     <!-- Title of a Trickster duel's intro. -->
