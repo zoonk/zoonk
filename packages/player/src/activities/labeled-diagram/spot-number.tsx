@@ -20,7 +20,7 @@ export function SpotNumber({
         state === "filled" && "bg-foreground text-background",
         state === "active" && "bg-viz-accent text-background ring-viz-accent/30 scale-110 ring-4",
         state === "correct" && "bg-success-text text-background",
-        state === "incorrect" && "bg-destructive-text text-white",
+        state === "incorrect" && "bg-destructive-text text-background",
         className,
       )}
     >

@@ -486,7 +486,7 @@ private fun SpotNumber(
             SpotState.Empty -> colors.surface to colors.onSurface
             SpotState.Filled -> colors.onSurface to colors.surface
             SpotState.Active -> accent to colors.surface
-            SpotState.Right -> colors.tertiary to colors.onTertiary
+            SpotState.Right -> colors.onTertiaryContainer to colors.onTertiary
             SpotState.Wrong -> colors.error to colors.onError
         }
     Box(
