@@ -101,6 +101,7 @@ import com.zoonk.android.ui.components.VerdictSave
 import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.android.ui.components.focusReadingAction
+import com.zoonk.android.ui.components.taskOption
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.MistakePracticeProgress.Verdict
 
@@ -296,7 +297,9 @@ internal fun MistakeLessonQuestion(
                 }
                 TaskActions(ask = ask) { width ->
                     if (checked && task.step.practice != null && state.lessonGrade?.answerId != null) {
-                        OutlinedButton(onClick = viewModel::repeatPractice) { Text(stringResource(R.string.player_action_try_again)) }
+                        OutlinedButton(onClick = viewModel::repeatPractice, modifier = Modifier.taskOption()) {
+                            Text(stringResource(R.string.player_action_try_again))
+                        }
                     } else if (!checked && offer != null && task.step.practice == null) {
                         NotSureButton(
                             onClick = { viewModel.checkLesson(dontKnow = true) },

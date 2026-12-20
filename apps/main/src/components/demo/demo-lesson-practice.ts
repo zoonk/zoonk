@@ -26,7 +26,6 @@ export async function getDiscountLesson(): Promise<DemoLessonStory> {
             question: prompt,
             tolerance: { kind: "absolute", value: 0.01 },
           },
-          data: { isExample: true },
           fields: {
             outputs: [
               {

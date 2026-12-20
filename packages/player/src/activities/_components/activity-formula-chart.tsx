@@ -34,6 +34,13 @@ const MIN_DELTA_PIXELS = 12;
 type Mark = PlotPoint & { label: string };
 type Curve = { points: readonly PlotPoint[]; y: number | null };
 
+const POINT_TONE = {
+  right: { dot: "fill-success-text", guide: "stroke-success-text/40" },
+  wrong: { dot: "fill-destructive-text", guide: "stroke-destructive-text/40" },
+} as const;
+
+type Tone = keyof typeof POINT_TONE;
+
 function changeMark({
   before,
   label,
@@ -182,6 +189,17 @@ function MarkLabel({ box, color, label }: { box: LabelBox; color: string; label:
   );
 }
 
+function LearnerPoint({ tone, x, y }: { tone?: Tone | null; x: number; y: number }) {
+  const colors = tone ? POINT_TONE[tone] : null;
+
+  return (
+    <>
+      <ActivityPlotGuide className={colors?.guide} x={x} y={y} />
+      <ActivityPlotDot className={colors?.dot} x={x} y={y} />
+    </>
+  );
+}
+
 export function ActivityFormulaChart({
   baseline,
   compact = false,
@@ -191,6 +209,7 @@ export function ActivityFormulaChart({
   expected,
   axisLabels,
   formatX,
+  tone,
   x,
   xDomain,
   xLabel,
@@ -205,6 +224,7 @@ export function ActivityFormulaChart({
   expected: Mark | null;
   axisLabels: { format: (value: number) => string; ticks: number[]; left: number; right: number };
   formatX: (value: number) => string;
+  tone?: Tone | null;
   x: number;
   xDomain: NumericDomain;
   xLabel?: string;
@@ -263,12 +283,7 @@ export function ActivityFormulaChart({
         />
       )}
 
-      {current.y !== null && (
-        <>
-          <ActivityPlotGuide x={x} y={current.y} />
-          <ActivityPlotDot x={x} y={current.y} />
-        </>
-      )}
+      {current.y !== null && <LearnerPoint tone={tone} x={x} y={current.y} />}
 
       {expected && (
         <ActivityPlotDot

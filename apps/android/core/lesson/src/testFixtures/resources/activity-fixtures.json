@@ -134,7 +134,6 @@
         "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "$"
       },
-      "data": { "isExample": true },
       "fields": {
         "compareAt": 5,
         "outputs": [
@@ -163,7 +162,6 @@
     "expected": { "kind": "numeric", "value": 3869.68 },
     "explore": {
       "content": {
-        "data": { "isExample": true },
         "fields": {
           "compareAt": 5,
           "outputs": [
@@ -2383,7 +2381,6 @@
         "question": "How many months does it take with $200 extra a month?",
         "tolerance": { "kind": "absolute", "value": 0.01 }
       },
-      "data": { "isExample": true },
       "fields": {
         "outputs": [
           {
@@ -2410,7 +2407,6 @@
     "expected": { "kind": "numeric", "value": 251.54 },
     "explore": {
       "content": {
-        "data": { "isExample": true },
         "fields": {
           "outputs": [
             {
@@ -2461,7 +2457,6 @@
         "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "$"
       },
-      "data": { "isExample": true },
       "fields": {
         "events": [{ "label": "Rent goes up $500", "name": "rentUp" }],
         "outputs": [
@@ -2491,7 +2486,6 @@
     "expected": { "kind": "numeric", "value": 1000 },
     "explore": {
       "content": {
-        "data": { "isExample": true },
         "fields": {
           "events": [{ "label": "Rent goes up $500", "name": "rentUp" }],
           "outputs": [
@@ -2542,7 +2536,6 @@
         "tolerance": { "kind": "absolute", "value": 0.01 },
         "unit": "m"
       },
-      "data": { "isExample": true },
       "fields": {
         "outputs": [
           {
@@ -2587,7 +2580,6 @@
     "expected": { "kind": "numeric", "value": 40.77 },
     "explore": {
       "content": {
-        "data": { "isExample": true },
         "fields": {
           "outputs": [
             {

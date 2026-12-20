@@ -11,7 +11,6 @@
   "activities_sorting_checked_group": "0743cfb269920b1371c83a39a608626f2bc0bb6d7d721b645b48000d128de85a",
   "activities_sorting_drag_steps": "57cc9cd5c79ef7c46605994c2e497a2d445d2207acbaa199e11f9b1301f3fc03",
   "activities_sorting_events_placed": "b05cbfe03c0778920623f71ec869553c98552882adcd2b146df081510e28b04f",
-  "activities_sorting_every_spot_named": "eace5c54086f4916273ea2105191a5837946f35bd8cc7abd2c542f85d581e965",
   "activities_sorting_gap_between": "e9e9c913bf08d8d30e31645ebfc7e08786ce53f3b951e078c2dd7026a672746f",
   "activities_sorting_how_they_connect": "a8e2fb5facc4d92d0e9637910deb86fcb4325cb437c6d28d4c5fbe43281fb0be",
   "activities_sorting_is_in": "b1bccd0edb8c511e7cc9186957f7c166038636ec5d0d77b218bf14fa88a0831b",
@@ -25,7 +24,6 @@
   "activities_sorting_name_on_spot": "b841090480557230ff9224af4518aceb3242d5da2dcc47d206b8b2e58e5303bd",
   "activities_sorting_name_taken_off": "aaaa8c001f6966772c53a81e2b8f0e8d922d49c631f2ff59915536afc26cfe29",
   "activities_sorting_names": "e661e9c5548f70cfcdc91d1beba1211234550bce2a1e1eb2cbd9ff834fcc800a",
-  "activities_sorting_names_dont_belong": "4473efb02d0ed0d9e76afbd78d8c00775a1377151e1ad4bb046c20affd393f36",
   "activities_sorting_names_left_over": "7b2f921d871a8712b703e43437c7afbdb8bde87f55683aee8cd7f6edb960984c",
   "activities_sorting_no_cards": "850f2dbe23077f1dbf99399c615282c8b4882142bef3e86e6a66284ebfb5252e",
   "activities_sorting_not_a_link": "1238e6f57536386d73b3dc28cb63f86744413a82c402c75e53719af4a858e89b",
@@ -48,7 +46,6 @@
   "activities_sorting_step_where_you_had_it": "fe973b9d2c3772f0f569e064ae9e4636025ed55c2cd218e614cc7a6f12074c2d",
   "activities_sorting_step_you_had_it_at": "4082b527f8577dc46d86e6ddb3fa12c72037a7e7f5f383ed45f2a08757e794d8",
   "activities_sorting_steps_in_your_order": "4ac9c382ccc3147b8329f91ad399675e8378600d7ba8ae58c911e349728b53d7",
-  "activities_sorting_tap_a_name": "dea53b66627fb954f58e5d062dc1f047ba44ad467903821c552d9e80d3a00760",
   "activities_sorting_time_between": "5f8f45f987b03d5677842c2c7d471588cb02460e5e4680afcb67c514cea68509",
   "activities_sorting_timeline_from": "507274eb3d7ed293ecb091a0bb5047c9c733bddf8f25b2687d30e955b2c9ae9c",
   "activities_sorting_took_back": "9f50239a2fc8a1ba5d1df7b434980fbbef2c7bf20d38a0cba3848d3f2186d434",
@@ -165,17 +162,8 @@
     <string name="activities_sorting_timeline_from">Una linea del tempo dal %1$s al %2$s.</string>
     <string name="activities_sorting_name_on_spot">%1$s sul punto %2$s.</string>
     <string name="activities_sorting_name_taken_off">Hai rimosso %1$s.</string>
-    <!-- Above the names while a spot waits for one, like "Pick a name for spot 2, or hold and drag it onto any spot." -->
-    <string name="activities_sorting_tap_a_name">Scegli un nome per la posizione %1$d, oppure tienilo premuto e trascinalo su una posizione qualsiasi.</string>
-    <string name="activities_sorting_every_spot_named">Ogni punto ha un nome. Scegli un punto per cambiarne il nome.</string>
     <string name="activities_sorting_names">Nomi</string>
     <string name="activities_sorting_names_left_over">Nomi rimasti</string>
-    <!-- After the line above the names, so the learner knows some are left over, like "2 names don't belong on the diagram." -->
-    <plurals name="activities_sorting_names_dont_belong">
-        <item quantity="one">%1$d nome non va inserito nel diagramma.</item>
-        <item quantity="many">%1$d nomi non vanno inseriti nel diagramma.</item>
-        <item quantity="other">%1$d nomi non vanno inseriti nel diagramma.</item>
-    </plurals>
     <string name="activities_sorting_put_on_spot">Metti %1$s sul punto %2$d</string>
     <string name="activities_sorting_spots_to_label">Punti da etichettare</string>
     <string name="activities_sorting_what_each_number_shows">Cosa indica ogni numero</string>

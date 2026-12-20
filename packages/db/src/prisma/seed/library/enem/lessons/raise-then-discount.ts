@@ -147,7 +147,6 @@ export const raiseThenDiscountLesson: SeedLesson = {
           tolerance: { kind: "absolute", value: 0.01 },
           unit: "R$",
         },
-        data: { isExample: true },
         fields: {
           compareAt: 10,
           outputs: [

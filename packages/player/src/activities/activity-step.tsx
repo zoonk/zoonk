@@ -23,9 +23,9 @@ import { LessonQuestion } from "../lesson/_components/lesson-step-text";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { PlayerInteractionContext, usePlayerInteractionState } from "../player-context";
 import { ActivityBadge } from "./_components/activity-badge";
+import { ActivityBoard } from "./_components/activity-board";
 import { ActivityCheckQuestion } from "./_components/activity-check-question";
 import { ActivityChoiceCheck } from "./_components/activity-choice-check";
-import { CanvasKeysContext, CanvasQuestionContext } from "./_utils/canvas-question";
 import { answerOnCanvas } from "./_utils/practice-controls";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
@@ -113,38 +113,6 @@ function QuestionKeys({ children, paused }: { children: React.ReactNode; paused:
     <PlayerInteractionContext value={paused ? "paused" : interactionState}>
       <div className={cn("contents", paused && "**:data-[slot=kbd]:invisible")}>{children}</div>
     </PlayerInteractionContext>
-  );
-}
-
-function ActivityBoard({
-  arrives,
-  children,
-  isLocked,
-  setCanvasAsks,
-  setCanvasHasKeys,
-}: {
-  arrives: boolean;
-  children: React.ReactNode;
-  isLocked: boolean;
-  setCanvasAsks: (asking: boolean) => void;
-  setCanvasHasKeys: (hasKeys: boolean) => void;
-}) {
-  const interactionState = usePlayerInteractionState();
-
-  return (
-    <fieldset
-      className="flex min-w-0 flex-col gap-2"
-      data-arrives={arrives ? "" : undefined}
-      disabled={isLocked}
-      inert={isLocked}
-    >
-      {/* `inert` stops clicks but not the window-level keys a canvas listens to. */}
-      <PlayerInteractionContext value={isLocked ? "paused" : interactionState}>
-        <CanvasQuestionContext value={setCanvasAsks}>
-          <CanvasKeysContext value={setCanvasHasKeys}>{children}</CanvasKeysContext>
-        </CanvasQuestionContext>
-      </PlayerInteractionContext>
-    </fieldset>
   );
 }
 
@@ -308,6 +276,7 @@ export function ActivityStep({
             showsDebrief={showsDebrief}
             content={content}
             expected={expected}
+            isCorrect={isCorrect}
             labelId={labelId}
             onAnswerChange={changeCanvasAnswer}
             phase={phase}

@@ -161,7 +161,7 @@ struct ActivityStepView: View {
           context.complete(.activity(value))
         }
       }, data: content.data, baseMap: content.baseMap, roundedAnswer: content.roundedAnswer,
-      codeLanguage: content.codeLanguage)
+      minTolerance: content.minTolerance, codeLanguage: content.codeLanguage)
 
     // As on main, nothing on the canvas answers (taps, menus, number keys) until a required
     // picture is drawn.

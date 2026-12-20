@@ -43,7 +43,6 @@
   "activities_math_formula_before_curve": "7ac3627b307a865553170d3f6968ae471c5aa3a5d65826cc3867098e2939fb4e",
   "activities_math_formula_comparison": "49ab49b82ec63bf2a9f142ccbfbbb1b62bddc6c70c73f755517c915d13c015f5",
   "activities_math_formula_description": "2f72a5befc7298fd46f28680d7788167592807a8edd4ecf244fffa140c14e45e",
-  "activities_math_formula_from_start": "5e1de989d0d0604e10b8b684fa12fc4be9f076b9407c42474bc6b0e63adb24b2",
   "activities_math_formula_no_what_ifs": "3c355f83cd32e8526ad4d912607fdf391fdb358944bd0fc66afc4c53c69a0bea",
   "activities_math_formula_now": "f2aa19495acf8c4dd7cb7c679c86c2067c55e738d864b7605e6db5de2d6b0f12",
   "activities_math_formula_readout": "5c1b245a594ec6096032e1988641a104e0fe15484546bc588b2ea4f0e5dc2da5",
@@ -89,7 +88,6 @@
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s : %3$s</string>
     <string name="activities_math_formula_before">%1$s avant</string>
-    <string name="activities_math_formula_from_start">%1$s depuis le départ</string>
     <string name="activities_math_formula_description">Des curseurs et un graphique montrant %1$s en fonction de %2$s.</string>
     <string name="activities_math_formula_no_what_ifs">Aucun scénario activé.</string>
     <string name="activities_math_formula_what_ifs_on">Scénarios activés : %1$s.</string>

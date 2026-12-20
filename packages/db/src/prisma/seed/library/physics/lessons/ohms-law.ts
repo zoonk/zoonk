@@ -36,7 +36,6 @@ export const ohmsLaw: SeedLesson = {
           tolerance: { kind: "absolute", value: 0 },
           unit: "A",
         },
-        data: { isExample: true },
         fields: {
           outputs: [
             { formula: "6 / R", id: "current", label: t("Current", "Corrente"), unit: "A" },

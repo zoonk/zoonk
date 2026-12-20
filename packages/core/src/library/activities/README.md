@@ -30,6 +30,8 @@ Formulas use the safe expression language in `expression/`: numbers, variables, 
 
 ## Validation
 
+`data` is owed only where a tool shows figures a learner could take home as facts about the world (a chart, a map, a table, a distribution, market lines). A template's `needsData` decides it, and its content schema drops `data` where it's `false`, so every read of stored content and every write gets the same content and every client draws its note from `data` alone. A formula's model never carries it: its numbers follow from the formula the lesson teaches, so "not real data" would be untrue.
+
 `validateActivity(content)` runs before publishing and returns `{ ok: true, content }` or `{ ok: false, issues }`. Issue codes: `invalidSchema`, `unknownTemplate`, `missingCheck`, `checkNotAllowed`, `missingInteraction` (nothing to move, order or find), `formulaFails`, `answerMismatch`, `missingDataSource`, `inconsistentFields` and `unknownAsset` (a base map that isn't in core's checked library, `base-maps.ts`). Messages say what to fix, for the writer's repair step.
 
 ## Code activities

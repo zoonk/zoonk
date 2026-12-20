@@ -133,7 +133,6 @@ export const percentDiscountLesson: SeedLesson = {
           tolerance: { kind: "absolute", value: 0.01 },
           unit: "R$",
         },
-        data: { isExample: true },
         fields: {
           compareAt: 25,
           outputs: [

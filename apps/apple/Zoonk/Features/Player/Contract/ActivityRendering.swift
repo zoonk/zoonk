@@ -21,6 +21,8 @@ struct ActivityCanvasContext {
   var baseMap: ActivityBaseMap?
   /// A numeric check's answer as the verdict writes it.
   var roundedAnswer: ActivityRoundedAnswer? = nil
+  /// The template's tolerance floor, which a numeric check also accepts.
+  var minTolerance: ActivityCheck.Tolerance? = nil
   var codeLanguage: CodeLanguageDescriptor? = nil
 
   func fields<Fields: Decodable>(as type: Fields.Type = Fields.self) throws -> Fields {
@@ -51,8 +53,7 @@ struct ActivityRenderer: Sendable {
   let continuesAfterCheck: Bool
   let checksEachPair: Bool
   let showsSortedBoard: Bool
-  let firstTry: Bool
-  let count: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)?
+  let firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)?
   let mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer) -> String?)?
   let misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)?
   let numeric: @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer
@@ -90,8 +91,7 @@ struct ActivityRenderer: Sendable {
     continuesAfterCheck: Bool = false,
     checksEachPair: Bool = false,
     showsSortedBoard: Bool = false,
-    firstTry: Bool = false,
-    count: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)? = nil,
+    firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)? = nil,
     mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer) -> String?)? = nil,
     misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)? = nil,
     numeric: @escaping @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer = { value, _ in
@@ -113,8 +113,7 @@ struct ActivityRenderer: Sendable {
     self.continuesAfterCheck = continuesAfterCheck
     self.checksEachPair = checksEachPair
     self.showsSortedBoard = showsSortedBoard
-    self.firstTry = firstTry
-    self.count = count
+    self.firstTryCount = firstTryCount
     self.mistakeReason = mistakeReason
     self.misses = misses
     self.numeric = numeric

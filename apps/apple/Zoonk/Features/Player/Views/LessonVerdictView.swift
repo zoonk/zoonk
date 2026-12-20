@@ -141,13 +141,13 @@ extension ShownVerdict {
       "First try", table: "Player",
       comment: "Label beside the fraction of pairs or steps correct before any corrections.")
     guard case .activity(let content) = step.content else { return nil }
-    return content.renderer?.firstTry == true ? label : nil
+    return content.renderer?.firstTryCount != nil ? label : nil
   }
 
   var count: VerdictCount? {
     guard !fixing, let result, result.checked, !result.isCorrect else { return nil }
     if case .activity(let content) = step.content, case .activity(let answer) = answer {
-      if let count = content.renderer?.count { return count(content, answer) }
+      if let count = content.renderer?.firstTryCount { return count(content, answer) }
     }
     guard let points = result.keyPoints else { return nil }
     let right = points.filter(\.met).count

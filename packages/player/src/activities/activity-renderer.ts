@@ -15,6 +15,7 @@ type ActivityRendererSharedProps = {
   readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   expected: ActivityExpected | null;
+  isCorrect?: boolean | null;
   labelId: string;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: ActivityPhase;

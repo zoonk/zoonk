@@ -239,7 +239,7 @@ internal fun ActivityView(
     val canvasOnScreen = practice == null && part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
     val canvas: @Composable () -> Unit = {
         renderer?.let {
-            ActivityPanelNote(frame, it.showsData(content.content)) {
+            ActivityPanelNote(frame) {
                 key(preview, solution) {
                     val work =
                         if (practice == null || preview || solution || result != null) {
@@ -449,7 +449,7 @@ internal fun ExploredActivityCanvas(
 ) {
     val renderer = explore.frame.renderer ?: return
 
-    ActivityPanelNote(explore.frame, renderer.showsData(explore.content)) {
+    ActivityPanelNote(explore.frame) {
         renderer.canvas(
             ActivityProps(
                 explore.content,
@@ -472,10 +472,9 @@ internal fun ExploredActivityCanvas(
 @Composable
 private fun ActivityPanelNote(
     frame: ActivityFrame,
-    showsData: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val note: @Composable () -> Unit = { if (showsData) ActivityDataNote(frame) }
+    val note: @Composable () -> Unit = { ActivityDataNote(frame) }
     ScreenCanvas { CompositionLocalProvider(LocalActivityNote provides note, content = content) }
 }
 

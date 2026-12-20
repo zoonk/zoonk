@@ -8,7 +8,6 @@ import {
   exploresSolved,
   getActivityTemplate,
   isExploreTemplate,
-  showsActivityData,
 } from "./activity-templates";
 import { type ActivityIssue } from "./define-activity-template";
 import { exploreActivitySchema } from "./explore-activity-schema";
@@ -135,11 +134,7 @@ export function validateActivity(
     return { issues, ok: false };
   }
 
-  const content = showsActivityData(parsed.data)
-    ? parsed.data
-    : { ...parsed.data, data: undefined };
-
-  return { content, ok: true };
+  return { content: parsed.data, ok: true };
 }
 
 type ExploreValidationResult =
@@ -190,9 +185,5 @@ export function validateExploreActivity(input: unknown): ExploreValidationResult
     return { issues, ok: false };
   }
 
-  const content = showsActivityData(parsed.data)
-    ? parsed.data
-    : { ...parsed.data, data: undefined };
-
-  return { content, ok: true };
+  return { content: parsed.data, ok: true };
 }

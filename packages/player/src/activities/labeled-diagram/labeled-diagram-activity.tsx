@@ -105,7 +105,6 @@ function DiagramBoard({
       >
         <NameBank
           activeNumber={activeSlot?.number ?? null}
-          extraNames={fields.distractors.length}
           isLocked={isChecked}
           names={unplacedNames(names, placements)}
           onPlace={(name) => {
