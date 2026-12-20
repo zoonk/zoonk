@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "e6daebc4d4fbd31e1857abb4efd4cc3dd296e5a50308387cb8c8439344c5b4e8",
   "activities_reasoning_claim": "679a8b3a3b640f8488ecb2f091253c207284916ab024bc62be8e704b131c1ab3",
   "activities_reasoning_evidence": "aef268b786502506af0e034f275352e1a50120acd60525bda7cbcdc6c2acd810",
   "activities_reasoning_evidence_chosen": "c11d1e45806aac253c10c43f8015a3e18bd7c460266f7823132e770b7aca31b5",
   "activities_reasoning_evidence_hint": "7e6ad02952a766abd25052945d3080b3960c08d5e82b7b26e71b92ab94aaae96",
-  "activities_reasoning_grid_all_filled": "272403e0efaffd3382550a9eb69e14ceba094d89a4b57f9e01e9bc3b96a10dd0",
   "activities_reasoning_grid_counted": "05fa0c117ce50f3a2d175eacfa82268bef4e9c9a2dc88409d7c07883a1522bac",
   "activities_reasoning_grid_filled": "fecf590aba0cb05b406f6238789609ca8bda7c45825d4085ca5ebd33cec73b9f",
   "activities_reasoning_grid_products": "a992ca319602638bf8d9e7337e2fd5b0a170be43641d0c09844f8bea6ca94a0c",
@@ -108,7 +106,6 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d de %5$d · %3$s: %4$d de %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Todos os quadrados estão preenchidos. Escolha um para alterar.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">Qual genótipo vai no quadrado %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -214,7 +211,6 @@
     <string name="activities_reasoning_use_as_evidence">Usar como evidência</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">Usar como raciocínio</string>
-    <string name="activities_reasoning_argument_ready">Seu argumento está pronto. Confira ou retire uma parte para mudar.</string>
     <string name="activities_reasoning_strong">Forte</string>
     <string name="activities_reasoning_weak">Fraca</string>
     <string name="activities_reasoning_stronger_evidence">Evidência mais forte</string>

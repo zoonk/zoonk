@@ -42,8 +42,6 @@
   "activities_geometry_line_axis_up": "c8371b73aa2d32fcf8f1a2b6306992e47b6033fe7bd5272b73ad0724310e0f73",
   "activities_geometry_line_before": "6481b8eb9c3ecb624309d3d66de976d1bd8f5ee8acb36ff32f5503a80f221690",
   "activities_geometry_line_description": "ddbe9a72e2e6a38debe6388fb1f17a24a3bcbe305be8a04dcafeed5d7785980d",
-  "activities_geometry_line_hint_sideways": "a646f839ee03927ee1ebed066034e97a7f2acaa4dfe792abf85278ccec5c63c6",
-  "activities_geometry_line_hint_up_down": "96a78c7015f70279d83f44d7bbfa4d7bb8b97295796080620037db766cebe54a",
   "activities_geometry_line_move": "92286275bd3c7036d328ad99d5e823c9c89ffc7392f2ba8d3daf5951866017b7",
   "activities_geometry_line_moved_down": "a713e3337fb443232255ef9b8c544cba2eabaad76a106379c77c3908ddbf9194",
   "activities_geometry_line_moved_left": "ace384a62e9973fed02f32c39cd097b882ae7bf0827f7882db413e976ba2d21e",
@@ -80,7 +78,6 @@
   "activities_geometry_molecule_selected": "4bb8e2a51fb1f12a9e7872d45a7b7d6018d98a7b78942bd073b6f51b7349a196",
   "activities_geometry_molecule_selected_hint": "584232731a4d9f42666f548c49f126107ca6dbcc86acec9bba0d535866f8f37a",
   "activities_geometry_molecule_single_bond": "c344a38dfce8bfd8db953e353b7744869ae9f32cc22c2a000f5ba4d75e92bb96",
-  "activities_geometry_molecule_start": "cc1511ab448731224de659a3b006049a80ac53feb0075d34a6c53f4cb474caae",
   "activities_geometry_molecule_target": "5a0dddcc4f3f8edb5d79a274882fda4c80daed0cb73714351fa8a13e99d8afbe",
   "activities_geometry_molecule_triple_bond": "c1c417ce095fcc73b8186976e0c18709d5b5a57301eae69d25d14381e5602618",
   "activities_geometry_molecule_undo": "988456be582ebb81f873016c695599985880335d1188467d8e4e5a0ceb2f7381",
@@ -166,7 +163,6 @@
     <string name="activities_geometry_molecule_undo">元に戻す</string>
     <string name="activities_geometry_molecule_remove">%1$sを取り除く</string>
     <string name="activities_geometry_molecule_remove_selected">選択中の原子を取り除く</string>
-    <string name="activities_geometry_molecule_start">分子を作り始めるには、元素を選んでください。</string>
     <string name="activities_geometry_molecule_over">%1$sの結合の数が上限を超えています。</string>
     <plurals name="activities_geometry_molecule_open">
         <item quantity="other">%1$d個の原子に、点で示された未結合の箇所があります。</item>
@@ -205,8 +201,6 @@
     <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
     <string name="activities_geometry_line_axis_down">%1$s：下がる</string>
     <string name="activities_geometry_line_axis_same">%1$s：変化なし</string>
-    <string name="activities_geometry_line_hint_sideways">つまみをドラッグして、線を左右に動かしてください。</string>
-    <string name="activities_geometry_line_hint_up_down">つまみをドラッグして、線を上下に動かしてください。</string>
     <string name="activities_geometry_line_before">変更前</string>
     <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">実際の動き</string>

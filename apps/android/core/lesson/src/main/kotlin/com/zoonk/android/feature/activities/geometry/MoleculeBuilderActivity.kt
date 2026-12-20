@@ -503,7 +503,7 @@ private fun MoleculeStatus(
     val (status, color, statusStyle) =
         when {
             build.atoms.isEmpty() -> {
-                Triple(stringResource(R.string.activities_geometry_molecule_start), muted, style)
+                Triple(null, muted, style)
             }
 
             over != null -> {
@@ -531,14 +531,15 @@ private fun MoleculeStatus(
         }
 
     // TalkBack hears what each tap did first, as main's live announcement says it.
+    val spoken = listOfNotNull(announcement.ifEmpty { null }, status, hint.takeUnless { isChecked }).joinSentences()
     Column(
         modifier.semantics(mergeDescendants = true) {
             liveRegion = LiveRegionMode.Polite
-            contentDescription = listOfNotNull(announcement.ifEmpty { null }, status, hint.takeUnless { isChecked }).joinSentences()
+            if (spoken.isNotEmpty()) contentDescription = spoken
         },
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text(status, color = color, style = statusStyle)
+        Text(status.orEmpty(), color = color, style = statusStyle)
         hint?.let {
             Text(
                 it,

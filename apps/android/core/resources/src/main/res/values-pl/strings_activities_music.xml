@@ -47,7 +47,6 @@
   "activities_music_piano_pressed": "260cb2568847a30bf0cf00f7b61b70db1e73f18ac815925c9b3ff538f450f217",
   "activities_music_play_melody": "97c508a865d3a6f364a071d83ba6fb72dbc434fe4772866e7fb93a4529b3fa76",
   "activities_music_play_sound": "0d1c2e8c09f3a2d7b3d627edce826e35e54607ed2361d5fc18dba1214755be53",
-  "activities_music_play_then_pick": "2a5f14a35b3423568002d19f2dc0b06f11a58d2dcc0f7b1e04a54bd929417c47",
   "activities_music_rhythm_description": "49871d844b14c183916254dc75d265bf2f1e355bb8496b22781ce06fbe89b654",
   "activities_music_rhythm_hits": "048a9df6e28785a419ac20462bec510c0f318f9740689da4511b535ab5aa2de7",
   "activities_music_rhythm_round": "acb9e7c9d2ba50d801850c5acd51419a355ada237c27f5aa7b3e2679c396122d",
@@ -107,7 +106,6 @@
     <string name="activities_music_no_notes">Nie wybrano jeszcze dźwięków</string>
     <string name="activities_music_on_the_keys">Na klawiszach: %1$s</string>
     <string name="activities_music_play_sound">Odtwórz dźwięk</string>
-    <string name="activities_music_play_then_pick">Odtwórz dźwięk, a potem wybierz.</string>
     <string name="activities_music_legend_open">Zagraj bez dociskania struny do progu</string>
     <string name="activities_music_legend_muted">Nie graj na tej strunie</string>
     <string name="activities_music_your_notes">Twoje nuty</string>

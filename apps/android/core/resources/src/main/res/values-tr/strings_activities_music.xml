@@ -47,7 +47,6 @@
   "activities_music_piano_pressed": "f72f206daadf91d807be2a3535a8a33569694efd1c5d2162dfe8577d0985e93b",
   "activities_music_play_melody": "5bdc6bb05541b74592c8760ef124d47684d594a9afc702fde539946a33667041",
   "activities_music_play_sound": "67931efc4d240896fad28038f31ccf99cd32dff01bc38d266b1537cd2bc11a37",
-  "activities_music_play_then_pick": "16aaa9fbdddf53187a10f8ae82539ba95c59d28acd1edaf4592c3f891c85b939",
   "activities_music_rhythm_description": "09f4076fdc5d5c50976c7d8a9d9f8a1bb1d6172c6ffa9bf9280789c4dbbb0959",
   "activities_music_rhythm_hits": "5952aed8c33fac8c668785a105d088552eacd430c3b8105fb98d9708675f626a",
   "activities_music_rhythm_round": "2119a7c2e45041aa3fa9883a80e316056538e10e06b23c609b9d342834063101",
@@ -105,7 +104,6 @@
     <string name="activities_music_no_notes">Henüz nota yok</string>
     <string name="activities_music_on_the_keys">Tuşlardaki notalar: %1$s</string>
     <string name="activities_music_play_sound">Sesi çal</string>
-    <string name="activities_music_play_then_pick">Sesi çal, sonra seç.</string>
     <string name="activities_music_legend_open">Perdeye basmadan çal</string>
     <string name="activities_music_legend_muted">Bu teli çalma</string>
     <string name="activities_music_your_notes">Notaların</string>

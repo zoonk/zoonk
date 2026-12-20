@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.music
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -87,7 +88,6 @@ private class Board(
     val isInteraction = (props.content as KeyboardFretboardContent).value.check is InteractionCheckValue
     private val isChoice = (props.content as KeyboardFretboardContent).value.check is ChoiceCheck
 
-    /** A sound asked by ear brings its play button and its help, which stay, held, through the check. */
     val asksByEar = byEar && props.phase != ActivityPhase.Explore
 
     /** A sound named by ear is heard, not played: its keys wait for the explore. */
@@ -220,11 +220,10 @@ private fun PianoBoard(
         enabled = !props.isLocked,
     )
 
-    ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.SoundAsText)
+    SoundAsText(board, props, audio.isUnavailable, labels)
     if (board.showsGuitar) {
         GuitarMirror(if (board.isMelody) shown.takeLast(1) else shown, board.spell, isChecked = board.showsAnswer, labels = labels)
     }
-    ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.Instruction)
 }
 
 @Composable
@@ -364,9 +363,8 @@ private fun GuitarOnlyBoard(
         enabled = !props.isLocked && !props.isChecked,
     )
 
-    ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.SoundAsText)
+    SoundAsText(board, props, audio.isUnavailable, labels)
     FretWindow(firstFret, enabled = !props.isLocked && !props.isChecked) { firstFret = it }
-    ByEarHelp(board, props, audio.isUnavailable, labels, HelpLine.Instruction)
 }
 
 /** Main's `KeyboardFretboardExplain`: a hand shape that plays the answer, for a neck that keeps the learner's own notes on it. */
@@ -413,6 +411,7 @@ private fun FretWindow(
 }
 
 /** Found by ear, the target isn't named until it's answered. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun KeyboardFretboardHeader(
     board: Board,
@@ -456,7 +455,7 @@ private fun KeyboardFretboardHeader(
                 OutlinedIconButton(
                     onClick = onUndo,
                     enabled = played.isNotEmpty() && !board.isLocked,
-                    modifier = if (checked) Modifier.reservesRoom() else Modifier,
+                    modifier = Modifier.fillMaxRowHeight().then(if (checked) Modifier.reservesRoom() else Modifier),
                 ) {
                     Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.activities_sorting_undo))
                 }
@@ -511,52 +510,26 @@ private fun NoteReadout(
     }
 }
 
-private enum class HelpLine { SoundAsText, Instruction }
-
-/**
- * What helps a learner answer by ear: the sound's notes as text for one who can't listen (at once when the sound can't play),
- * or how to answer. It leaves at the check and keeps its room, so nothing under it moves.
- */
 @Composable
-private fun ByEarHelp(
+private fun SoundAsText(
     board: Board,
     props: ActivityProps,
     isSoundUnavailable: Boolean,
     labels: MusicLabels,
-    part: HelpLine,
-    modifier: Modifier = Modifier,
 ) {
-    if (!board.asksByEar) return
-    val readsSound = props.cantListen || isSoundUnavailable
-    val held = modifier.then(if (props.isChecked) Modifier.reservesRoom() else Modifier)
-
-    when {
-        part == HelpLine.SoundAsText && readsSound -> {
-            val spoken = stringResource(R.string.activities_music_sound_notes, labels.spokenList(board.target.spelling))
-            Text(
-                stringResource(R.string.activities_music_sound_notes, labels.displayList(board.target.spelling)),
-                held.semantics {
-                    contentDescription = spoken
-                    liveRegion = LiveRegionMode.Polite
-                },
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-
-        part == HelpLine.Instruction && !readsSound -> {
-            Text(
-                stringResource(R.string.activities_music_play_then_pick),
-                held,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-
-        else -> {}
-    }
+    if (!board.asksByEar || !(props.cantListen || isSoundUnavailable)) return
+    val spoken = stringResource(R.string.activities_music_sound_notes, labels.spokenList(board.target.spelling))
+    val modifier = if (props.isChecked) Modifier.reservesRoom() else Modifier
+    Text(
+        stringResource(R.string.activities_music_sound_notes, labels.displayList(board.target.spelling)),
+        modifier.semantics {
+            contentDescription = spoken
+            liveRegion = LiveRegionMode.Polite
+        },
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
-/** Main's `KeyboardSoundName`: a sound named by ear gets its name at the check, in the room its help had. */
 @Composable
 private fun SoundName(
     board: Board,
@@ -570,8 +543,7 @@ private fun SoundName(
             is NoteTarget.Notes -> pluralStringResource(R.plurals.activities_music_note_count, target.notes.size, target.notes.size)
         }
     Box(contentAlignment = Alignment.CenterStart) {
-        ByEarHelp(board, props, isSoundUnavailable, labels, HelpLine.SoundAsText)
-        ByEarHelp(board, props, isSoundUnavailable, labels, HelpLine.Instruction)
+        SoundAsText(board, props, isSoundUnavailable, labels)
         Text(
             name,
             if (props.isChecked) Modifier else Modifier.reservesRoom(),

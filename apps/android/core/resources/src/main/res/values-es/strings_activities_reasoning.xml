@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "faab57eb1901f85b81e43712b6f9a78461f67dd4b8f333ceb3dd2b35368a5af2",
   "activities_reasoning_claim": "392d6c9212b31a20112e243332490e1eec0fe95828f14a14c4ac3c708c00f0c4",
   "activities_reasoning_evidence": "c2ccd2822d1960931aa99ded4d9b76435e695c6064d12091873203fbce7ab410",
   "activities_reasoning_evidence_chosen": "4f49cd67140b1295a994dd4fa3b44ddb3afa0c75cbb5f9759097d71502853c20",
   "activities_reasoning_evidence_hint": "c696f7caf92b38c71caf42dadf8c02ecc31c37fccef2de408af0a319c0cf58ca",
-  "activities_reasoning_grid_all_filled": "2e873068771bbebb4a20970f9272d2444430a7985baedfcc258e0b18cc5fb089",
   "activities_reasoning_grid_counted": "22d4b6f24024d9ea2e0d5d7f522433d00c10e5a50e4cb9b6acfc0c33c79acb6d",
   "activities_reasoning_grid_filled": "93d9a0a75616cb151a30952249e450d1ead3a03426673c64a1eea1600e1fabc6",
   "activities_reasoning_grid_products": "c3811b104240465ce8de452eecc2a6e2718812dae29157f90653aa0d281e1af2",
@@ -108,7 +106,6 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s: %2$d de %5$d · %3$s: %4$d de %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Todos los cuadros están llenos. Elige uno para cambiarlo.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">¿Qué genotipo va en la casilla %1$d?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -214,7 +211,6 @@
     <string name="activities_reasoning_use_as_evidence">Usar como evidencia</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">Usar como razonamiento</string>
-    <string name="activities_reasoning_argument_ready">Tu argumento está listo. Compruébalo o quita una parte para cambiarlo.</string>
     <string name="activities_reasoning_strong">Convincente</string>
     <string name="activities_reasoning_weak">Débil</string>
     <string name="activities_reasoning_stronger_evidence">Evidencia más sólida</string>

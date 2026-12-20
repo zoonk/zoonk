@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- eloqnt-fingerprints-v1
 {
-  "activities_reasoning_argument_ready": "792ba0ee2ea1fdb1bbadfbdc8c26ee5591c0a69b04ebaeb73746fef29e43a051",
   "activities_reasoning_claim": "34d5127f8c9c0c16887ce20296f7531579a18eedec90cc545c5f6cd74b57f4a3",
   "activities_reasoning_evidence": "d75866c34f201cf39ed09cc5cdcc87362b5e19cab7628bc8868f998140543bd9",
   "activities_reasoning_evidence_chosen": "7e36992aeaa3514f410a9a3a01c96e671add92beab2fc0441a4ae04b14b014ab",
   "activities_reasoning_evidence_hint": "9d6a5ac3e8604b60f9bb4eb1e86e59988be8cd129cba5a6ad01c94baab6d4487",
-  "activities_reasoning_grid_all_filled": "1d3d3ef34dab7629d3cd880ffb3a6ce03b857c8c0a3b6fd47aeea6741b8cbb3e",
   "activities_reasoning_grid_counted": "9e00571a32c9ad5a76c4f0047015d38a30f96f6b19d963da5d3e47b984c850b3",
   "activities_reasoning_grid_filled": "0dd90b63d54d6fb1f01610e09d9d45cd127e88bd865e0b67f55c398ac69bbbba",
   "activities_reasoning_grid_products": "a187f2180f5a800e46b62c4e5ac7b18dc198d9d08ec3c941c9f4f70ef7afffa5",
@@ -108,7 +106,6 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s : %2$d sur %5$d · %3$s : %4$d sur %5$d</string>
-    <string name="activities_reasoning_grid_all_filled">Toutes les cases sont remplies. Choisis-en une pour la modifier.</string>
     <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
     <string name="activities_reasoning_grid_which_genotype">Quel génotype va dans la case %1$d ?</string>
     <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
@@ -214,7 +211,6 @@
     <string name="activities_reasoning_use_as_evidence">Utiliser comme preuve</string>
     <!-- What tapping a line of reasoning does, read by TalkBack as "Double-tap to use as reasoning". -->
     <string name="activities_reasoning_use_as_reasoning">Utiliser comme raisonnement</string>
-    <string name="activities_reasoning_argument_ready">Ton argument est prêt. Vérifie-le ou retire une partie pour le modifier.</string>
     <string name="activities_reasoning_strong">Solide</string>
     <string name="activities_reasoning_weak">Faible</string>
     <string name="activities_reasoning_stronger_evidence">Preuve plus solide</string>
