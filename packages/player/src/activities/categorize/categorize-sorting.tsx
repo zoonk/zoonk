@@ -28,6 +28,17 @@ function groupPreview({
   return { latest: latest?.text ?? null, others: Math.max(sortedHere.length - 1, 0) };
 }
 
+export function useSortedLabel() {
+  const t = useExtracted();
+
+  return ({ sorted, total }: { sorted: number; total: number }) =>
+    t({
+      description: "Progress while sorting: how many of the cards already have a group.",
+      message: "{sorted} of {total} sorted",
+      values: { sorted: String(sorted), total: String(total) },
+    });
+}
+
 export function CategorizeSorting({
   card,
   groups,
@@ -50,13 +61,9 @@ export function CategorizeSorting({
   const t = useExtracted();
   const askId = useId();
 
+  const sortedLabel = useSortedLabel();
   const sorted = items.length - unplacedItems(items, state.placements).length;
-
-  const label = t({
-    description: "Progress while sorting: how many of the cards already have a group.",
-    message: "{sorted} of {total} sorted",
-    values: { sorted: String(sorted), total: String(items.length) },
-  });
+  const label = sortedLabel({ sorted, total: items.length });
 
   return (
     <>
