@@ -1234,6 +1234,12 @@ msgctxt "R7SakI"
 msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 msgstr "Carrés sur les deux côtés les plus courts : {parts}. Carré sur le côté le plus long : {total}."
 
+#: src/activities/keyboard-fretboard/by-ear-choice.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "Jouer le son"
+
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
 msgid "Same chord on guitar"
@@ -1319,11 +1325,6 @@ msgstr "Pas encore de notes"
 msgctxt "9aypXL"
 msgid "On the keys: {notes}"
 msgstr "Sur les touches : {notes}"
-
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "Jouer le son"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "X9t3Pl"
@@ -1690,6 +1691,11 @@ msgid "Two columns of cards. Pick a card on the left and one on the right to mat
 msgstr "Deux colonnes de cartes. Choisis une carte à gauche et une à droite pour les associer. {matched, plural, one {# paire associée sur {total}.} other {# paires associées sur {total}.}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom} est sélectionné. Choisis un autre atome pour les lier, ou un élément pour ajouter un atome lié au premier."
+
+#: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
 msgstr "{atom} ajouté, lié à {other}."
@@ -1713,11 +1719,6 @@ msgstr "{atom} retiré."
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "Action annulée."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom} est sélectionné. Choisis un autre atome pour les lier, ou un élément pour ajouter un atome lié au premier."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"

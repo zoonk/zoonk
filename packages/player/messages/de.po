@@ -1234,6 +1234,12 @@ msgctxt "R7SakI"
 msgid "Squares on the two shorter sides: {parts}. Square on the longest side: {total}."
 msgstr "Quadrate über den beiden kürzeren Seiten: {parts}. Quadrat über der längsten Seite: {total}."
 
+#: src/activities/keyboard-fretboard/by-ear-choice.tsx
+#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
+msgctxt "qJkgjx"
+msgid "Play the sound"
+msgstr "Ton abspielen"
+
 #: src/activities/keyboard-fretboard/guitar-mirror.tsx
 msgctxt "UeQ1ja"
 msgid "Same chord on guitar"
@@ -1319,11 +1325,6 @@ msgstr "Noch keine Töne"
 msgctxt "9aypXL"
 msgid "On the keys: {notes}"
 msgstr "Auf den Tasten: {notes}"
-
-#: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
-msgctxt "qJkgjx"
-msgid "Play the sound"
-msgstr "Ton abspielen"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 msgctxt "X9t3Pl"
@@ -1690,6 +1691,11 @@ msgid "Two columns of cards. Pick a card on the left and one on the right to mat
 msgstr "Zwei Spalten mit Karten. Wähl eine Karte links und eine rechts aus, um ein Paar zu bilden. {matched, plural, one {# Paar von {total} gefunden.} other {# Paare von {total} gefunden.}}"
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
+msgctxt "TFHgRi"
+msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
+msgstr "{atom} ist ausgewählt. Wähl ein anderes Atom, um beide zu verbinden, oder ein Element, um ein neues Atom hinzuzufügen und mit dem ausgewählten zu verbinden."
+
+#: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "G7a_3q"
 msgid "Added {atom}, bonded to {other}."
 msgstr "{atom} hinzugefügt und mit {other} verbunden."
@@ -1713,11 +1719,6 @@ msgstr "{atom} entfernt."
 msgctxt "W-k6u9"
 msgid "Undone."
 msgstr "Rückgängig gemacht."
-
-#: src/activities/molecule-builder/molecule-builder-activity.tsx
-msgctxt "TFHgRi"
-msgid "{atom} is selected. Pick another atom to bond them, or an element to add one bonded to it."
-msgstr "{atom} ist ausgewählt. Wähl ein anderes Atom, um beide zu verbinden, oder ein Element, um ein neues Atom hinzuzufügen und mit dem ausgewählten zu verbinden."
 
 #: src/activities/molecule-builder/molecule-builder-activity.tsx
 msgctxt "phXGea"
