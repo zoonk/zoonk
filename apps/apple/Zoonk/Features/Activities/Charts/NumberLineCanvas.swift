@@ -163,15 +163,11 @@ struct NumberLineCanvas: View {
             .chartsAdjustable(
               label: Text(
                 "Your answer on the number line", tableName: "ActivitiesCharts"),
-              value: ActivityNumberFormat.format(position, unit: fields.unit), isEnabled: !isChecked
+              value: ActivityNumberFormat.format(position, unit: fields.unit),
+              isEnabled: !isChecked, drag: { place(proxy.value(atX: $0.x - plot.minX)) }
             ) { steps in
               place(position + Double(steps) * fields.step)
             }
-            .simultaneousGesture(
-              DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-                .onChanged { drag in place(proxy.value(atX: drag.location.x - plot.minX)) },
-              isEnabled: !isChecked
-            )
             .position(x: x(position), y: baseline)
 
           if isChecked {

@@ -121,7 +121,8 @@ struct AreaModelCanvas: View {
 
       ChartsSum(
         parts: pieces.map { ChartsSum.Part(text: ActivityNumberFormat.format($0)) },
-        total: ActivityNumberFormat.format(total, unit: unit), hidesTotal: hidesTotal
+        total: ActivityNumberFormat.format(total, unit: unit), hidesTotal: hidesTotal,
+        type: .stepHeading.weight(.regular).monospacedDigit()
       )
       .accessibilityHidden(true)
     }
@@ -364,10 +365,6 @@ private struct SplitHandle: View {
       .opacity(isEnabled ? 1 : 0)
       .frame(width: 44, height: 44)
       .contentShape(.rect)
-      .chartsAdjustable(label: label, value: value, isEnabled: isEnabled, move: move)
-      .simultaneousGesture(
-        DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-          .onChanged { drag($0.location) },
-        isEnabled: isEnabled)
+      .chartsAdjustable(label: label, value: value, isEnabled: isEnabled, drag: drag, move: move)
   }
 }

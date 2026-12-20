@@ -210,15 +210,11 @@ struct UnitCircleCanvas: View {
           .chartsAdjustable(
             label: Text(
               "Point on the circle", tableName: "ActivitiesCharts"),
-            value: "\(angleText(degrees)). \(valueList)", isEnabled: !isChecked
+            value: "\(angleText(degrees)). \(valueList)", isEnabled: !isChecked,
+            drag: { turn(to: angle(of: $0, center: center)) }
           ) { steps in
             turn(to: degrees + Double(steps) * (abs(steps) > 1 ? 45 / 10 : step))
           }
-          .gesture(
-            DragGesture(minimumDistance: 0, coordinateSpace: .named(ChartsPlot.space))
-              .onChanged { turn(to: angle(of: $0.location, center: center)) },
-            isEnabled: !isChecked
-          )
           .position(point)
       }
       .coordinateSpace(.named(ChartsPlot.space))
