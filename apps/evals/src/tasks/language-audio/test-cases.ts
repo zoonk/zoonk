@@ -122,6 +122,8 @@ export const TEST_CASES: TestCase<never, LanguageAudioInput>[] = [
   audioCase("es-lookalike-pie", "es", "pie", { english: "paɪ", native: "pje" }),
   audioCase("fr-lookalike-pain", "fr", "pain", { english: "peɪn", native: "pɛ̃" }),
   audioCase("it-lookalike-pane", "it", "pane", { english: "peɪn", native: "ˈpaːne" }),
+  audioCase("it-lookalike-solo", "it", "solo", { english: "ˈsoʊloʊ", native: "ˈsoːlo" }),
+  audioCase("es-lookalike-taco", "es", "taco", { english: "ˈtɑːkoʊ", native: "ˈtako" }),
   audioCase("it-open-vivo-in", "it", "vivo in"),
   audioCase("it-open-abito-a", "it", "abito a"),
   audioCase("it-open-lavoro-a", "it", "lavoro a"),
