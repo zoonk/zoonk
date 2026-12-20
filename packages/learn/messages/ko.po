@@ -3292,11 +3292,6 @@ msgid "Open"
 msgstr "열기"
 
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "pfrUQg"
-msgid "{count, plural, one {# mistake to fix, with practice that brings it back.} other {# mistakes to fix, with practice that brings each one back.}}"
-msgstr "{count, plural, other {고칠 문제가 #개 있어요. 하나씩 다시 연습할 수 있어요.}}"
-
-#: src/conversation/tutor-feature-offers.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/mistakes/mistakes-row.tsx
 msgctxt "g3GlDw"

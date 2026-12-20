@@ -92454,18 +92454,11 @@
               "mistakes"
             ],
             "description": "The goal's mistakes notebook"
-          },
-          "open": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "Mistakes waiting to be fixed"
           }
         },
         "required": [
           "goalId",
-          "kind",
-          "open"
+          "kind"
         ]
       },
       "TutorToolOfferPronunciation": {

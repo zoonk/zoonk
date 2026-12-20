@@ -124,15 +124,12 @@ export function EssayOffer({ href, offer }: { href: string; offer: Offer<"essay"
   );
 }
 
-export function MistakesOffer({ href, offer }: { href: string; offer: Offer<"mistakes"> }) {
+export function MistakesOffer({ href }: { href: string }) {
   const t = useExtracted();
 
   return (
     <OfferCard
-      description={t(
-        "{count, plural, one {# mistake to fix, with practice that brings it back.} other {# mistakes to fix, with practice that brings each one back.}}",
-        { count: offer.open },
-      )}
+      description={null}
       tile={
         <OfferTile>
           <KindDot kind="mistakes" />

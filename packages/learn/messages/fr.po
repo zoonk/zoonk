@@ -3292,11 +3292,6 @@ msgid "Open"
 msgstr "Ouvrir"
 
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "pfrUQg"
-msgid "{count, plural, one {# mistake to fix, with practice that brings it back.} other {# mistakes to fix, with practice that brings each one back.}}"
-msgstr "{count, plural, one {# erreur à corriger, avec des exercices pour la retravailler.} other {# erreurs à corriger, avec des exercices pour les retravailler.}}"
-
-#: src/conversation/tutor-feature-offers.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/mistakes/mistakes-row.tsx
 msgctxt "g3GlDw"

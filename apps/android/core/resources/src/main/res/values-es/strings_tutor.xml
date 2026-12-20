@@ -94,7 +94,6 @@
   "tutor_offer_memory": "1059e71cf298488d13b0fe3ae59979d981fe88cb4950543b3927fa23d162b6f9",
   "tutor_offer_memory_description": "da80f06d06b7a1ba07f343b610ef05da39d66a404e724bff8287b0e0cfd8bb77",
   "tutor_offer_mistakes": "6bca06ff4dbdfef321d48af2557e85744ab866c50cc566572e0db4f764df1cf3",
-  "tutor_offer_mistakes_open": "dc8fe8dcd2a52d94866af88d2cd8c5a02bddd8d7fac4ef8f9a9c4318cd57e78a",
   "tutor_offer_mock": "f5fe6c41e972e71af3f26c6820ad8089e6e6f5244ee65bd457c9e85a30e66959",
   "tutor_offer_mock_by_subject": "135d1ca9ce35e72ac35acadbda578f5529ee8dcc3776f63fdaef6d9bc566f2a8",
   "tutor_offer_mock_description": "e22373c7d180185f52865d26f41b916524c6d7464c03d3135758d785d75039a1",
@@ -286,11 +285,6 @@
     <!-- Describes when essay practice comes in the learner's plan. -->
     <string name="tutor_offer_essay_final_weeks">Práctica en las últimas semanas antes del examen, con una calificación por borrador.</string>
     <string name="tutor_offer_mistakes">Cuaderno de errores</string>
-    <plurals name="tutor_offer_mistakes_open">
-        <item quantity="one">%d error por corregir, con ejercicios para repasarlo.</item>
-        <item quantity="many">%d errores por corregir, con ejercicios para repasar cada uno.</item>
-        <item quantity="other">%d errores por corregir, con ejercicios para repasar cada uno.</item>
-    </plurals>
     <plurals name="tutor_offer_pronunciation">
         <item quantity="one">Volver a decir %d palabra</item>
         <item quantity="many">Volver a decir %d palabras</item>

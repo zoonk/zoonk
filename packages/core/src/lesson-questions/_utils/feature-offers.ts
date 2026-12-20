@@ -108,10 +108,10 @@ export async function offerEssay(goal: Goal): Promise<TutorToolResult> {
 export async function offerMistakes(goal: Goal): Promise<TutorToolResult> {
   const skillIds = await loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });
 
-  const { length: open } = await loadPracticeMistakes({ skillIds, userId: goal.userId });
+  const mistakes = await loadPracticeMistakes({ skillIds, userId: goal.userId });
 
-  return open > 0
-    ? { offer: { goalId: goal.id, kind: "mistakes", open }, status: "offered" }
+  return mistakes.length > 0
+    ? { offer: { goalId: goal.id, kind: "mistakes" }, status: "offered" }
     : { reason: "noMistakes", status: "unavailable" };
 }
 

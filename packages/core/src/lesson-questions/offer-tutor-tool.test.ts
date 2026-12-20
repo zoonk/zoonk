@@ -620,7 +620,7 @@ describe("every feature the buddy can suggest", () => {
     const again = await askBuddy(goal.id, "Can I review my mistakes?");
 
     await expect(offerTutorTool({ ...again, tool: "mistakes" })).resolves.toStrictEqual({
-      offer: { goalId: goal.id, kind: "mistakes", open: 2 },
+      offer: { goalId: goal.id, kind: "mistakes" },
       status: "offered",
     });
   });
