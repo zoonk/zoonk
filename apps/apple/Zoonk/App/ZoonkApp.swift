@@ -91,6 +91,7 @@ private struct AppWindow: View {
       .focusedSceneValue(router)
       .environment(shortcuts)
       .focusedSceneValue(shortcuts)
+      .takesStudyArrowsFirst(shortcuts, router: router)
       .environment(\.lessonPlayerRoutes, .routed(by: router))
       .environment(\.practiceHooks, .routed(by: router, voice: voice))
       .environment(\.tutorPlaces, .routed(by: router, onboarding: onboarding))

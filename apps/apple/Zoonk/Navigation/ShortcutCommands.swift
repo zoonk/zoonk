@@ -35,6 +35,7 @@ struct ShortcutCommands: Commands {
       answer?.perform()
     }
     .keyboardShortcut(shortcut.key)
-    .disabled(answer?.isEnabled != true)
+    // As on main, a sheet's keys are its own: the screen under it answers none.
+    .disabled(answer?.isEnabled != true || router?.hasSheet != false)
   }
 }
