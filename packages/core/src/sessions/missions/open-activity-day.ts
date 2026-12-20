@@ -74,16 +74,16 @@ export async function openActivityDay({
 }): Promise<void> {
   const current = await findSourceGoal({ source, userId });
   const goal = current && (await studyGoalAt({ goal: current, now, timeZone }));
-  const next = goal && (await loadGoalNext({ goal, now }));
 
-  if (!goal || !next) {
+  if (!goal) {
     return;
   }
 
   const day = { goalId: goal.id, localDate: getActivityDay({ finishedAt: now, goal }), userId };
   const saved = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+  const next = saved ? null : await loadGoalNext({ goal, now });
 
-  if (saved) {
+  if (!next) {
     return;
   }
 
