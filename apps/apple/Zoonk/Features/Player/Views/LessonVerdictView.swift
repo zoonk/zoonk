@@ -59,6 +59,54 @@ extension RichInline {
   fileprivate var line: (text: AttributedString, spoken: String) { (text, said) }
 }
 
+extension ActivityStepContent {
+  fileprivate func countParts(_ answer: ActivityAnswer) -> VerdictCount? {
+    switch template {
+    case ActivityRenderer.matchPairs.template:
+      return MatchPairs.firstTryCount(self, answer: answer)
+    case ActivityRenderer.timeline.template:
+      guard answer.kind == "timeline" || answer.kind == "order",
+        let fields = try? fields(as: TimelineFields.self)
+      else { return nil }
+      let events = fields.trackEvents(placements: [], answer: answer, isChecked: true)
+      return (events.count { $0.isRight == true }, events.count)
+    case ActivityRenderer.causeEffectChain.template:
+      guard let links = answer.links,
+        let expected = try? fields(as: CauseEffectFields.self).expected
+      else { return nil }
+      let made = Set(links)
+      return (expected.count { made.contains($0) }, expected.count)
+    case ActivityRenderer.processOrder.template:
+      guard let ids = answer.ids, let steps = try? fields(as: ProcessOrderFields.self).steps
+      else { return nil }
+      return (zip(ids, steps).count { $0 == $1.id }, steps.count)
+    default:
+      guard let pairs = answer.pairs, let expected = expectedPairs else { return nil }
+      return (expected.count { pairs[$0.key] == $0.value }, expected.count)
+    }
+  }
+
+  private var expectedPairs: [String: String]? {
+    let expected: ActivityExpectedAnswer?
+    switch template {
+    case ActivityRenderer.stepSolver.template:
+      expected = try? fields(as: StepSolverFields.self).expected
+    case ActivityRenderer.categorize.template:
+      expected = try? fields(as: CategorizeFields.self).expected
+    case ActivityRenderer.labeledDiagram.template:
+      expected = try? fields(as: LabeledDiagramFields.self).expected
+    case ActivityRenderer.codeTracer.template:
+      return try? fields(as: CodeTracerFields.self).expectedPairs
+    case "patternTable":
+      return try? fields(as: PatternTableFields.self).expected
+    default:
+      return nil
+    }
+    guard case .assignment(let pairs) = expected else { return nil }
+    return pairs
+  }
+}
+
 extension ShownVerdict {
   static let answerLength = 120
 
@@ -144,30 +192,17 @@ extension ShownVerdict {
 
   var count: VerdictCount? {
     guard !fixing, let result, result.checked, !result.isCorrect else { return nil }
-    if case .activity(let content) = step.content, case .activity(let answer) = answer {
-      if content.template == ActivityRenderer.matchPairs.template {
-        return MatchPairs.firstTryCount(content, answer: answer)
-      }
-      if content.template == ActivityRenderer.stepSolver.template,
-        let fields = try? content.fields(as: StepSolverFields.self),
-        let picks = answer.pairs, fields.steps.allSatisfy({ picks[$0.id] != nil })
-      {
-        let right = fields.steps.count { picks[$0.id] == $0.correct?.id }
-        let total = fields.steps.count
-        return total > 1 && right < total ? (right, total) : nil
-      }
-    }
-    if case .activity(let content) = step.content,
-      content.template == ActivityRenderer.timeline.template,
-      case .activity(let answer) = answer, answer.kind == "timeline" || answer.kind == "order",
-      let fields = try? content.fields(as: TimelineFields.self)
+    let count: VerdictCount
+    if let points = result.keyPoints {
+      count = (points.count(where: \.met), points.count)
+    } else if case .activity(let content) = step.content, case .interaction = content.check,
+      case .activity(let answer) = answer, let parts = content.countParts(answer)
     {
-      let events = fields.trackEvents(placements: [], answer: answer, isChecked: true)
-      return (events.filter { $0.isRight == true }.count, events.count)
+      count = parts
+    } else {
+      return nil
     }
-    guard let points = result.keyPoints else { return nil }
-    let right = points.filter(\.met).count
-    return points.count > 1 && right < points.count ? (right, points.count) : nil
+    return count.total > 1 && count.right < count.total ? count : nil
   }
 
   var pickedText: String? {
