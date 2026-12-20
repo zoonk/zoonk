@@ -1,4 +1,5 @@
 import { type StepKind } from "@zoonk/db";
+import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { labeledPictureRequest } from "../../activities/templates/labeled-diagram";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 
@@ -83,6 +84,71 @@ export function getStepImageRequest({
     prompt: image.prompt,
     screenText: getScreenText(parsed.data),
   };
+}
+
+/** A labeled diagram's content with `value` as the picture its fields ask for; null for any other screen. */
+function withDiagramPicture({
+  content,
+  kind,
+  value,
+}: {
+  content: JsonObject;
+  kind: StepKind;
+  value: JsonObject | null;
+}): JsonObject | null {
+  if (
+    kind === "activity" &&
+    content.template === "labeledDiagram" &&
+    isJsonObject(content.fields)
+  ) {
+    return { ...content, fields: { ...content.fields, picture: value } };
+  }
+
+  const { explore } = content;
+
+  if (
+    kind === "explanation" &&
+    isJsonObject(explore) &&
+    explore.template === "labeledDiagram" &&
+    isJsonObject(explore.fields)
+  ) {
+    return { ...content, explore: { ...explore, fields: { ...explore.fields, picture: value } } };
+  }
+
+  return null;
+}
+
+/**
+ * A screen's content asking for `picture`. A labeled diagram numbers its own parts on the picture
+ * its fields ask for, so the request goes there; any other screen asks in its `image`.
+ */
+export function withPictureRequest({
+  content,
+  kind,
+  picture,
+}: {
+  content: JsonObject;
+  kind: StepKind;
+  picture: { alt: string; prompt: string; parts?: string[] };
+}): { content: JsonObject; diagram: boolean } {
+  const { parts: _parts, ...request } = picture;
+  const diagram = withDiagramPicture({ content, kind, value: request });
+
+  return diagram
+    ? { content: diagram, diagram: true }
+    : { content: { ...content, image: picture }, diagram: false };
+}
+
+/** A screen's content without the picture it asks for, to compare the rest of it. */
+export function withoutPictureRequest({
+  content,
+  kind,
+}: {
+  content: JsonObject;
+  kind: StepKind;
+}): JsonObject {
+  const { image: _image, ...rest } = content;
+  return withDiagramPicture({ content: rest, kind, value: null }) ?? rest;
 }
 
 function labeledDiagramFields({ content, kind }: { content: unknown; kind: StepKind }) {
