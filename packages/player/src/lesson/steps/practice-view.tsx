@@ -86,14 +86,7 @@ export function PracticeView(props: Props) {
   ) : (
     !checked &&
     !renderer.sandbox && (
-      <HintNote
-        practice
-        action={hints.button}
-        checked={false}
-        held={false}
-        hint={hints.hint}
-        problem={null}
-      />
+      <HintNote practice action={hints.button} checked={false} hint={hints.hint} problem={null} />
     )
   );
 

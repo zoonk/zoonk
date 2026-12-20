@@ -15,8 +15,8 @@ export const PRACTICE = "[data-slot=activity-step] > *";
 const PAIR = 368;
 /** An idea's scene: five columns (486px). */
 const SCENE = 470;
-/** Every plate on a phone (350px). */
-const PHONE = 334;
+/** Every plate on a 393px phone (353px). */
+export const PHONE = 337;
 /** A plate on a tablet: the whole 640px column. */
 const TABLET = 624;
 /**
@@ -24,6 +24,12 @@ const TABLET = 624;
  * is the card's width with the screen's margin, never the column's, and leaves no band beside it.
  */
 const TUTOR_CARD = 552;
+
+/**
+ * The language certificate's whole page, with what the learner can do: the Solutions page shows
+ * the same screen's drawing alone at these sizes.
+ */
+const PAGE = "page";
 
 /** A row's height on a laptop, so the two pieces of a pair and the cells of a row match (408px). */
 const ROW = 392;
@@ -80,7 +86,11 @@ export const FEATURE_PLATES = {
   callPlan: plate("plan-call", SCENE),
   callSpeakingTask: plate("call-speaking-task", SCENE, { end: CRITERIA_CUT }),
   certificateCourse: plate("certificate-course", PAIR, { part: CERTIFICATE }),
-  certificateLanguage: plate("certificate-language", SCENE),
+  certificateLanguage: {
+    ...plate("certificate-language", SCENE),
+    phone: { as: PAGE, width: PHONE },
+    tablet: { as: PAGE, width: TABLET },
+  },
   challengesPlan: plate("plan-trickster", SCENE),
   duelHeroQuestion: rowPlate("duel", { through: CHALLENGE_QUESTION }),
   duelHeroWon: rowPlate("duel-won", { part: RESULT }),

@@ -271,9 +271,8 @@ function Exercise(props: SqlPlaygroundProps) {
           />
 
           <SandboxRunBar
-            hint={hints.button}
             solution={
-              hints.button || revealed
+              hints.available || revealed
                 ? {
                     available: Boolean(canCompare),
                     onToggle: () => setToggled(!toggled),
@@ -303,7 +302,6 @@ function Exercise(props: SqlPlaygroundProps) {
         </div>
       )}
 
-      {hints.note}
       <QueryOutput
         showsSolution={showsSolution}
         expected={expected}
@@ -313,6 +311,7 @@ function Exercise(props: SqlPlaygroundProps) {
         runtime={runtime}
         state={state}
       />
+      {hints.note}
       <ActivityTextAlternative>
         {t("Tables to query: {tables}. Write a SQL query, run it, and read the result.", {
           tables: fields.tables

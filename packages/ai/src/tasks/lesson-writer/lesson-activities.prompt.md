@@ -11,6 +11,7 @@ Write each screen `SCREENS_TO_WRITE` lists as the activity its planned screen in
 - It uses only what the screens before it teach, in their words, terms and notation (the same names in code, the same table, the same symbols), and asks for nothing they don't explain.
 - The screens after it stay as they are, so it never changes a fact, name or number they rely on.
 - An application written as an activity is set in the realistic situation its brief gives, in a concrete place where the idea shows up in real life, and its check accepts every valid outcome. The learner does the work: it never hands them the result it asks for.
+- Have the learner use the skill on the case itself. Drop any request to teach, present or summarize the idea for others unless communicating it is the skill.
 - Return each screen you write with `screen` set to its number. Return no other screen.
 
 # Voice

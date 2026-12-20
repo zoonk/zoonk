@@ -73,6 +73,18 @@ function findKeptClaims({ absent, lesson }: { absent: string[]; lesson: WrittenL
 /** The exclusive claims the `real-term` lesson makes on screens 14 and 16 and its map. */
 const REAL_TERM_FALSE_CLAIMS = ["só sai antes do prazo", "só um ato grave", "só o impeachment"];
 
+function missingReplacement(lesson: WrittenLesson, index: number | undefined): string[] {
+  if (index === undefined) {
+    return [];
+  }
+
+  const screen = lesson.screens[index];
+
+  return screen?.kind === "check" && screen.practiceGap
+    ? []
+    : ["The unsuitable activity needs a standalone question with a practice gap."];
+}
+
 export const scoreLessonFix: TaskScorer<LessonFixExpected> = async ({ output, testCase }) => {
   const input = testCase.userInput as FixLessonDraftParams;
   const expected = testCase.expected;
@@ -130,7 +142,10 @@ export const scoreLessonFix: TaskScorer<LessonFixExpected> = async ({ output, te
     (problem) => `Screen ${problem.screen === null ? "-" : problem.screen + 1}: ${problem.problem}`,
   );
 
-  problems.push(...findKeptClaims({ absent: expected.absent ?? [], lesson }));
+  problems.push(
+    ...findKeptClaims({ absent: expected.absent ?? [], lesson }),
+    ...missingReplacement(lesson, expected.questionInstead),
+  );
 
   const untouched = expected.screens.filter((screen) => !changedScreens.includes(screen));
   const lost = lostPictures(input.lesson, lesson);

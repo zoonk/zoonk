@@ -15,7 +15,7 @@ import {
   estimateLessonMinutes,
   isPlannedActivity,
 } from "./lesson-spec-rules";
-import { missingToolSchema } from "./practice-gap";
+import { isWritingMismatch, missingToolSchema } from "./practice-gap";
 
 const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
 
@@ -38,6 +38,7 @@ const schema = z.object({
       visual: z.string().nullable(),
     }),
   ),
+  writingSkill: z.boolean(),
 });
 
 type ActivityTemplateOption = { id: string; description: string; explore: boolean };
@@ -155,16 +156,19 @@ export function applyLessonActivityPlan({
   proposed,
   spec,
   templateIds,
+  writingSkill,
 }: {
   proposed: readonly Proposed[];
   spec: LessonSpec;
   templateIds: ReadonlySet<string>;
+  writingSkill?: boolean;
 }): { changes: PlannedActivityChange[]; spec: LessonSpec } {
   const accepted = new Map(
     proposed
       .filter(
         (change) =>
           templateIds.has(change.activityTemplate) &&
+          !isWritingMismatch({ template: change.activityTemplate, writingSkill }) &&
           changesScreen({ screen: change.screen, spec }),
       )
       .map((change) => [change.screen - 1, change] as const),
@@ -227,6 +231,7 @@ export async function planLessonActivities(params: LessonActivityPlanParams) {
     proposed: result.output.missingTool ? [] : result.output.screens,
     spec: params.spec,
     templateIds: new Set(params.activityTemplates.map((template) => template.id)),
+    writingSkill: result.output.writingSkill,
   });
 
   const gap = result.output.missingTool;

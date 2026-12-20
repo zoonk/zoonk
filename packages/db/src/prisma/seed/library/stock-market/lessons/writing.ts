@@ -113,7 +113,10 @@ export const clearEmail: SeedLesson = {
 };
 
 export const teamNotice: SeedLesson = {
-  description: t("Give a group one clear next step.", "Deixe um próximo passo claro para o grupo."),
+  description: t(
+    "Write a notice with one clear next step.",
+    "Escreva um aviso com uma orientação clara.",
+  ),
   key: "team-notice",
   minutes: 2,
   skills: ["write-notice"],
@@ -156,18 +159,13 @@ export const teamNotice: SeedLesson = {
         practice: {
           bridge: {
             text: t(
-              "You’ll speak to people in the lobby. Write a line they can follow after hearing it once. Different wordings can work.",
-              "Você vai falar com quem está no saguão. Escreva um recado fácil de seguir ao ouvir uma vez. Há várias maneiras de avisar.",
+              "Write a sign for the lobby so everyone can find the new room. Several wordings can work.",
+              "Escreva um aviso para o saguão para que todos encontrem a nova sala. Há várias maneiras de avisar.",
             ),
             title: t("Let’s prepare a short notice.", "Vamos preparar um aviso curto."),
           },
           hints: [
-            {
-              text: t(
-                "Type what you’d say to the group.",
-                "Escreva no campo o que você diria ao grupo.",
-              ),
-            },
+            { text: t("Type the text for the sign.", "Digite o texto do aviso.") },
             {
               text: t(
                 "Which detail helps someone heading for the old room?",
@@ -189,10 +187,7 @@ export const teamNotice: SeedLesson = {
           option(
             "a",
             t("The cause of the delay", "A causa do atraso"),
-            t(
-              "The reason doesn’t tell listeners when to return.",
-              "O motivo não diz quando voltar.",
-            ),
+            t("The reason doesn’t tell readers when to return.", "O motivo não diz quando voltar."),
           ),
           option(
             "b",

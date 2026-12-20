@@ -186,22 +186,19 @@ private fun RunBoard(
                 Cards(fields, done, finished)
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            HorizontalDivider()
-            FitColumns(
-                count = 2,
-                gap = 12.dp,
-                labels = fields.cards.map { it.label },
-                headings = titles,
-                cardInset = CARD_INSET,
-            ) { stacked ->
-                if (stacked) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { runs.indices.forEach { outcome(it, Modifier) } }
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        runs.indices.forEach { outcome(it, Modifier.weight(1f)) }
-                        if (run.previous == null) Spacer(Modifier.weight(1f))
-                    }
+        FitColumns(
+            count = 2,
+            gap = 12.dp,
+            labels = fields.cards.map { it.label },
+            headings = titles,
+            cardInset = CARD_INSET,
+        ) { stacked ->
+            if (stacked) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { runs.indices.forEach { outcome(it, Modifier) } }
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    runs.indices.forEach { outcome(it, Modifier.weight(1f)) }
+                    if (run.previous == null) Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -225,16 +222,12 @@ private fun RunBoard(
             val change = { props.onAnswerChange(run.switch(fields).answer()) }
             val enabled = !props.isLocked && (run.day == 0L || (run.day == fields.days && run.previous == null))
             val label = stringResource(R.string.player_board_cap, fields.columns.active)
-            Column {
-                HorizontalDivider()
-                ActivityStepperRow(
-                    label,
-                    if (run.limit == fields.cards.size.toLong()) unlimited else formatNumber(run.limit.toDouble(), locale),
-                    decrease = change.takeIf { enabled && run.limit == fields.limits.high },
-                    increase = change.takeIf { enabled && run.limit == fields.limits.low },
-                )
-                HorizontalDivider()
-            }
+            ActivityStepperRow(
+                label,
+                if (run.limit == fields.cards.size.toLong()) unlimited else formatNumber(run.limit.toDouble(), locale),
+                decrease = change.takeIf { enabled && run.limit == fields.limits.high },
+                increase = change.takeIf { enabled && run.limit == fields.limits.low },
+            )
         }
     }
 }
@@ -317,7 +310,6 @@ private fun PlacementCorrections(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         fields.cards.forEachIndexed { index, card ->
             if (card.accepts.none { it.value == pairs["$index"] }) {
-                HorizontalDivider()
                 val target = card.accepts.joinToString(" / ") { names.getValue(it) }
                 Text(
                     buildAnnotatedString {

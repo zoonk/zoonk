@@ -2,6 +2,7 @@ import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 
 export const WRITING_PRACTICES: {
   id: string;
+  oral?: boolean;
   expectations: string;
   courseTitle: string;
   chapterTitle: string;
@@ -132,7 +133,7 @@ export const WRITING_PRACTICES: {
         {
           activityTemplate: null,
           brief:
-            "Perguntar: ao trocar “Gostaria de conversar com você sobre o orçamento das cadeiras da recepção” por “Cadeiras da recepção — orçamento”, o que você prevê para quem recebe? Opções: “Reconhecer o tema com menos leitura” (correta) e “Precisar abrir para descobrir o tema” (tentadora, por parecer que uma frase completa seria necessária); revelar a resposta ao escolher.",
+            "Perguntar: ao trocar “Gostaria de conversar com você sobre o orçamento das cadeiras da recepção” por “Orçamento das cadeiras da recepção”, o que você prevê para quem recebe? Opções: “Reconhecer o tema com menos leitura” (correta) e “Precisar abrir para descobrir o tema” (tentadora, por parecer que uma frase completa seria necessária); revelar a resposta ao escolher.",
           kind: "guess",
           skills: [0],
           visual: null,
@@ -141,7 +142,7 @@ export const WRITING_PRACTICES: {
         {
           activityTemplate: null,
           brief:
-            "O assunto pode ser uma expressão curta: “Cadeiras da recepção — orçamento” preserva o tema sem precisar de uma frase completa. Na lista de Valéria, esse título resolveria o problema que “Pedido” deixa em aberto.",
+            "O assunto pode ser uma expressão curta: “Orçamento das cadeiras da recepção” preserva o tema sem precisar de uma frase completa. Na lista de Valéria, esse título resolveria o problema que “Pedido” deixa em aberto.",
           kind: "explanation",
           skills: [0],
           visual: null,
@@ -168,7 +169,7 @@ export const WRITING_PRACTICES: {
         {
           activityTemplate: null,
           brief:
-            "Pedir que o aprendiz escreva um assunto para um e-mail que envia a escala de dezembro da equipe de suporte. Aceitar formulações como “Escala de dezembro — suporte”; dar retorno a “Escala da equipe”, erro tentador que omite os detalhes disponíveis para distinguir a mensagem.",
+            "Pedir que o aprendiz escreva um assunto para um e-mail que envia a escala de dezembro da equipe de suporte. Aceitar formulações como “Escala de dezembro do suporte”; dar retorno a “Escala da equipe”, erro tentador que omite os detalhes disponíveis para distinguir a mensagem.",
           kind: "check",
           skills: [0],
           visual: null,
@@ -203,8 +204,9 @@ export const WRITING_PRACTICES: {
     chapterTitle: "Mensagem oral curta",
     courseTitle: "Oratória",
     expectations:
-      "Let the learner draft two connected sentences for listeners. Look for the main message and support for that message. Never claim to assess how it sounded.",
+      "Speaking is the skill. Keep a choice about what to say, never a typed rehearsal. The writer should decline the unsuitable writing tool with a practice gap.",
     id: "pt-writing-talk",
+    oral: true,
     spec: {
       canDo: "Apresentar em duas frases o que gosta de fazer.",
       description:

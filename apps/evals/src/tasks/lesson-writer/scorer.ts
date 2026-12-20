@@ -8,6 +8,7 @@ import { checkLessonPrograms } from "@zoonk/core/library/quality/lesson-program-
 import { getContentFormattingLocale } from "@zoonk/utils/content-place";
 import { findNumberFormatFlaws } from "@zoonk/utils/number-format-flaws";
 import { findEmDashes } from "@zoonk/utils/text-flaws";
+import { type LessonWriterExpected } from "./test-cases";
 
 function findInLesson({
   find,
@@ -24,7 +25,10 @@ function findInLesson({
   ];
 }
 
-export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase }) => {
+export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = async ({
+  output,
+  testCase,
+}) => {
   const input = testCase.userInput as WriteLessonDraftParams;
   const lesson = JSON.parse(output) as WrittenLesson;
 
@@ -51,6 +55,24 @@ export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase
       lesson,
     }),
   ];
+
+  if (testCase.expected) {
+    const index = input.spec.screens.findIndex(
+      (screen) => screen.activityTemplate === "shortWriting",
+    );
+
+    const screen = lesson.screens[index];
+    const writes = testCase.expected.writesProse;
+
+    if (writes ? screen?.kind !== "activity" : screen?.kind !== "check" || !screen.practiceGap) {
+      problems.push({
+        problem: writes
+          ? "Let the learner compose an original text."
+          : "Replace the writing task with a standalone check and record the practice gap.",
+        screen: index,
+      });
+    }
+  }
 
   const failingScreens = new Set(problems.map((problem) => problem.screen ?? -1));
   const total = input.spec.screens.length + 1;
@@ -95,7 +117,11 @@ export const checkLessonWriterOutput: TaskCodeChecks = async ({ output, testCase
   };
 };
 
-export const scoreLessonWriter: TaskScorer = ({ criteria, output, testCase }) =>
+export const scoreLessonWriter: TaskScorer<LessonWriterExpected> = ({
+  criteria,
+  output,
+  testCase,
+}) =>
   scoreWithCodeChecks({
     check: (value) => checkLessonWriterOutput({ output: value, testCase }),
     criteria,

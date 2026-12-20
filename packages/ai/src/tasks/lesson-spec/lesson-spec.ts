@@ -92,6 +92,7 @@ const lessonSchema = z.object({
   screens: z.array(screenSchema),
   skills: z.array(skillSchema),
   title: z.string(),
+  writingSkill: z.boolean(),
 });
 
 const schema = z.object({ lessons: z.array(lessonSchema) });

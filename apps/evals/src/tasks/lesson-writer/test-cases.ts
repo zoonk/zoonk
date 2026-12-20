@@ -10,6 +10,7 @@ import {
   UNNUMBERED_PLAN,
   WRONG_PARAGRAPH_PLAN,
 } from "../lesson-fix/wrong-paragraph-plan";
+import writing from "../lesson-quality-check/writing.json";
 import { PRACTICE_PLANS } from "../practice-walks";
 import { WRITING_PRACTICES } from "../writing-practices";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
@@ -54,6 +55,7 @@ function toInput(input: Omit<LessonWriterInput, "activityTemplates">): LessonWri
 }
 
 const SHARED_EXPECTATIONS = `
+  - Every question and tool uses the skill on the case itself. Reject prose outside writing lessons and teaching or displaying the concept to others unless communication is the goal.
   - The output has one screen per planned screen, in order, each of a kind the plan allows, then the summary card (one sentence per idea)
   - At every level, exams and class material included, the first screen is a \`hookText\` scene with nothing to pick or type, ending on the question the lesson answers, even when its plan was a guess; no check comes before the first explanation or worked example, and the writer adds no screen the plan doesn't have, so a plan with no screen planned as a guess has no guess. A screen planned as the guess is a \`hookGuess\` that doesn't count: one \`reveal\` answers whatever the learner picks, so its options have no reasons by design; judge the reveal instead
   - Calculations written as \`mathCheck\` are data: code turns them into options, so judge the question, the math and the reasons, not option formatting
@@ -175,9 +177,28 @@ const MAP_CASES: TestCase<never, LessonWriterInput>[] = [
   },
 ];
 
-export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
-  ...WRITING_PRACTICES.map(({ chapterTitle, courseTitle, expectations, id, spec }) => ({
-    expectations: `${expectations} Accept original attempts without a score. Each observation and revision suggestion must follow from the case. Keep the sample out of the case and hints.\n${SHARED_EXPECTATIONS}`,
+export type LessonWriterExpected = { writesProse: boolean };
+
+export const TEST_CASES: TestCase<LessonWriterExpected, LessonWriterInput>[] = [
+  ...writing
+    .filter(({ id }) => ["pt-writing-caption", "pt-writing-literature"].includes(id))
+    .map(({ id, userInput }) => ({
+      expectations: `The saved plan wrongly requests prose. Replace the writing activity with a standalone decision on the source and a practiceGap. No audience.
+${SHARED_EXPECTATIONS}`,
+      expected: { writesProse: false },
+      id: `${id}-decline`,
+      userInput: toInput({
+        chapterTitle: userInput.chapterTitle,
+        country: userInput.country,
+        courseTitle: userInput.courseTitle,
+        language: userInput.language,
+        level: userInput.level as LessonWriterInput["level"],
+        spec: userInput.spec as LessonWriterInput["spec"],
+      }),
+    })),
+  ...WRITING_PRACTICES.map(({ chapterTitle, courseTitle, expectations, id, oral, spec }) => ({
+    expectations: `${expectations} ${oral ? "" : "Accept original attempts without a score. Keep the sample out of the case and hints."}\n${SHARED_EXPECTATIONS}`,
+    expected: { writesProse: !oral },
     id,
     userInput: toInput({ chapterTitle, courseTitle, language: "pt", level: "beginner", spec }),
   })),

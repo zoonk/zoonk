@@ -176,7 +176,7 @@ export const formulaModelTemplate = defineActivityTemplate({
     },
   },
   description:
-    "Operate a physical or quantitative model and watch it respond. For arranging or sorting independent pieces use a dedicated tool. With `shapes`, use named positions for movable parts, a stepper for small counts or a slider for a continuous guide. On/off switches (`events`) can change which parts appear. Show the effect in the drawing, with states in words and quantities in units. A numeric practice grades the final reading from the controls. For a measurement or count the learner types their result. No free drawing, recorded sequence or picking conclusions. For a relationship between numbers use a plot instead.",
+    "Operate a physical or quantitative model and watch it respond. For arranging or sorting independent pieces use a dedicated tool. With `shapes`, use named positions for movable parts, a stepper for small counts or a slider for a continuous guide. On/off switches (`events`) can change which parts appear. The drawing changes only when a control moves. Model motion with positions the learner controls, never a running animation. Give states in words and quantities in units. A numeric practice grades the final reading from the controls. For a measurement or count the learner types their result. No free drawing, recorded sequence or picking conclusions. For a relationship between numbers use a plot instead.",
   fields: formulaModelFields,
   formulas: (fields) =>
     outputFormulas({

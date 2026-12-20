@@ -36,7 +36,7 @@ Everything else is neutral: titles, body and labels, panels and rows, tabs, navi
 - **The main action is the strongest thing on a screen**: inverted, one per area. Secondary actions are outline, tertiary ghost; a link inside a sentence stands out by its weight, in the text color.
 - **Three text steps**: `foreground` for titles and body, `muted-foreground` for supporting lines, meta, trailing numbers and a readout's unit, `faint` for eyebrows, list numbers and axis labels. All three are AA on every surface they sit on, in every mode. With more contrast asked for, the quiet two stay grays a step from `foreground`, so a field's example never looks typed.
 - **Weight and size before color**: titles, not labels (`PageSectionTitle`, `text-section`), a readout's big number, then the quiet steps. Three levels of type in a block at most.
-- **Group with spacing and hairlines** before adding a container; a panel holds one self-contained thing. In light the page and panels are both white and a panel reads by its hairline; in dark a panel is a step lighter than the page.
+- **A panel's surface.** In light the page and panels are both white and a panel reads by its hairline; in dark a panel is a step lighter than the page. When a line or a panel belongs at all: [space separates](../SKILL.md#zoonks-visual-language).
 
 ## Contrast
 

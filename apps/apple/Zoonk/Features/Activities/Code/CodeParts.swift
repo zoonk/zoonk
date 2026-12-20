@@ -94,7 +94,6 @@ extension CodeRunPhase {
 }
 
 struct CodeRunBar: View {
-  @Environment(CodeHints.self) private var hints: CodeHints?
   let status: CodeRuntimeStatus
   let hasRun: Bool
   let isExploring: Bool
@@ -107,8 +106,6 @@ struct CodeRunBar: View {
   let checked: Bool
   let showsWorkingCode: Binding<Bool>?
   let offersWorkingCode: Bool
-  let work: () -> JSONValue
-  let complete: (ActivityAnswer) -> Void
   var primary = false
   var limit: HelpLimit?
   var shortcut: KeyboardShortcut? = .init(.return, modifiers: .command)
@@ -116,16 +113,10 @@ struct CodeRunBar: View {
   var body: some View {
     ZStack {
       HStack(alignment: .top, spacing: 8) {
-        EqualButtonRow {
-          if let limit, limit.hasWayOn {
-            LimitNotice(limit: limit, kind: .runs, actionSize: .large)
-          } else {
-            runButton
-          }
-          if let hints, !isExploring {
-            CodeHintButton(
-              hints: hints, checked: checked, running: isRunning, work: work, complete: complete)
-          }
+        if let limit, limit.hasWayOn {
+          LimitNotice(limit: limit, kind: .runs, actionSize: .large)
+        } else {
+          runButton.buttonSizing(.flexible)
         }
         if showsWorkingCode != nil && limit?.hasWayOn != true {
           Button {

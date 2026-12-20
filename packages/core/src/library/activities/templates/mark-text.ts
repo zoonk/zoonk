@@ -62,7 +62,7 @@ export const markTextTemplate = defineActivityTemplate({
     return null;
   },
   description:
-    "Mark the exact words or short passages in one text that create an effect, change a claim or decide a case. Use when locating the evidence is the skill and one set is defensible. For open interpretations use shortWriting to explain the evidence. Cannot compare two sources or audit a process. Include plausible non-targets. Each target explains why its words matter. Group related targets by named side when useful.",
+    "Mark the exact words or short passages in one text that create an effect, change a claim or decide a case. Use when locating the evidence is the skill and one set is defensible. For open interpretations keep a question with a defensible answer. Cannot compare two sources or audit a process. Include plausible non-targets. Each target explains why its words matter. Group related targets by named side when useful.",
   expected: ({ passages }) => ({
     ids: passages.filter((item) => item.target).map((item) => item.id),
     kind: "selection",

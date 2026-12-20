@@ -6,7 +6,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { LESSON_WRITER_CRITERIA } from "./criteria";
 import { checkLessonWriterOutput, scoreLessonWriter } from "./scorer";
-import { TEST_CASES } from "./test-cases";
+import { type LessonWriterExpected, TEST_CASES } from "./test-cases";
 
 type LessonWriterOutput = Awaited<ReturnType<typeof writeLessonDraft>>["data"];
 
@@ -14,7 +14,8 @@ export const lessonWriterTask: Task<
   OptionalCountry<
     Omit<WriteLessonDraftParams, "analytics" | "model" | "reasoning" | "useFallback">
   >,
-  LessonWriterOutput
+  LessonWriterOutput,
+  LessonWriterExpected
 > = {
   codeChecks: checkLessonWriterOutput,
   criteria: LESSON_WRITER_CRITERIA,

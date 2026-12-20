@@ -277,18 +277,6 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                     onRun = ::runQuery,
                     onReset = if (query.text.isNotEmpty() || run != null) ::reset else null,
                     onRetry = if (runtime.status == SandboxRuntimeStatus.Failed) runtime::retry else null,
-                    hint =
-                        hints?.let { model ->
-                            {
-                                HintButton(
-                                    model,
-                                    isChecked = props.isChecked,
-                                    isRunning = editorRun.isRunning,
-                                    onHint = { model.ask(work()) },
-                                    onSolution = { onComplete(revealedAnswer()) },
-                                )
-                            }
-                        },
                     solution =
                         if (hints != null || revealed) {
                             SolutionSwap(available = props.isChecked && props.isCorrect == false, showsSolution) { toggled = !toggled }
@@ -298,8 +286,6 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                 )
             }
         }
-
-        HintNote(hints, runHint = null, isChecked = props.isChecked, navigator = props.navigator)
 
         if (showsSolution) {
             if (result != null && expected != null) ExpectedSqlResult(expected)
@@ -331,6 +317,15 @@ private fun SqlPlaygroundActivity(props: ActivityProps) {
                 )
             }
         }
+        SandboxHints(
+            hints,
+            null,
+            props.isChecked,
+            props.navigator,
+            editorRun.isRunning,
+            work = ::work,
+            onSolution = { onComplete(revealedAnswer()) },
+        )
     }
 }
 

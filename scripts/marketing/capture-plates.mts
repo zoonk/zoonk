@@ -3,7 +3,11 @@
  * plate shows.
  */
 import { type Browser, type Page } from "@playwright/test";
-import { PLATES, getPlateCrop } from "../../apps/main/src/lib/public/plate-stills.ts";
+import {
+  PLATES,
+  getPlateCrop,
+  getPlateSizes,
+} from "../../apps/main/src/lib/public/plate-stills.ts";
 import {
   MAX_HEIGHT,
   type Size,
@@ -148,22 +152,36 @@ export async function capturePlate({
   return { height: file.height, planRows, src: file.src, width: file.width };
 }
 
-/** Every size each screen's plates take, once per screen and size. */
+/**
+ * Every size each screen's plates take, once per screen and size. Two plates that share a capture
+ * show the same part of the screen, or the later one would replace the other's picture.
+ */
 export function plateJobs(screens: ReadonlySet<string> | null) {
   const jobs = new Map<string, { part?: string; screen: string; size: Size; through?: string }>();
 
   for (const plate of Object.values(PLATES)) {
     if (!screens || screens.has(plate.screen)) {
-      for (const size of [plate.laptop, plate.tablet, plate.phone]) {
+      for (const size of Object.values(getPlateSizes(plate))) {
         const part = "part" in plate ? plate.part : undefined;
         const through = "through" in plate ? plate.through : undefined;
 
-        jobs.set(`${plate.screen} ${getPlateCrop(size)}`, {
+        const job = {
           part,
           screen: plate.screen,
           size,
           through: "through" in size ? size.through : through,
-        });
+        };
+
+        const name = `${plate.screen} ${getPlateCrop(size)}`;
+        const shared = jobs.get(name);
+
+        if (shared && (shared.part !== job.part || shared.through !== job.through)) {
+          throw new Error(
+            `Two plates take ${name} and show different parts of the screen. Name one apart with its size's \`as\`.`,
+          );
+        }
+
+        jobs.set(name, job);
       }
     }
   }

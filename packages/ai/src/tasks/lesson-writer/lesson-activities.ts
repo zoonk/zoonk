@@ -9,6 +9,7 @@ import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { getScreenCharacterTarget } from "../_utils/screen-length";
 import { type PublishedLessonScreen } from "../lesson-spec/lesson-activity-plan";
+import { SHORT_WRITING_TEMPLATE } from "../lesson-spec/practice-gap";
 import activityRules from "./activity.prompt.md";
 import {
   type LessonProblem,
@@ -18,12 +19,7 @@ import {
 } from "./format-lesson-plan";
 import formattingRules from "./formatting.prompt.md";
 import promptTemplate from "./lesson-activities.prompt.md";
-import {
-  FIND_ERROR_TEMPLATE,
-  SHORT_WRITING_TEMPLATE,
-  WRITER_MODELS,
-  getLessonWriterModel,
-} from "./lesson-writer";
+import { FIND_ERROR_TEMPLATE, WRITER_MODELS, getLessonWriterModel } from "./lesson-writer";
 import voiceRules from "./voice.prompt.md";
 import { WRITTEN_SCREEN_SCHEMAS } from "./written-lesson-schema";
 
