@@ -29,7 +29,7 @@ extension ChartsAxis {
         let text = label(tick)
 
         bottomLabel(value: tick, spacing: labelSpacing) {
-          Text(verbatim: text).typeStyle(.meta.monospacedDigit())
+          Text(verbatim: text).typeStyle(.meta.monospacedDigit()).foregroundStyle(.mutedForeground)
         }
       }
     }
@@ -70,8 +70,10 @@ extension ChartsAxis {
 
       if let tick {
         AxisValueLabel(anchor: .trailing, horizontalSpacing: labelGap) {
-          Text(verbatim: label(tick)).typeStyle(.meta.monospacedDigit())
-            .frame(minWidth: labelRoom - labelGap, alignment: .trailing)
+          Text(verbatim: label(tick)).typeStyle(.meta.monospacedDigit()).foregroundStyle(
+            .mutedForeground
+          )
+          .frame(minWidth: labelRoom - labelGap, alignment: .trailing)
         }
       }
     }

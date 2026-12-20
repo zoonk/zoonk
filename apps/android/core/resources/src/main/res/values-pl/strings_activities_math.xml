@@ -41,7 +41,6 @@
   "activities_math_formula_at_start": "afe5356e7d2be8a6bdcaf47209aada2f4a9cd176dba0777e7a9c00975cea6183",
   "activities_math_formula_before": "4c4293886deaa22ada70968995893356ab91b490f72c6aec892b2f9e65cb5690",
   "activities_math_formula_before_curve": "b8b898230bd5293f5e23b39bdf56beb13b3fdb747800221e389872650ad6bfaf",
-  "activities_math_formula_compared": "2d488474273e72ee70c45ba40d82e9d7e1b933f6b0df0383f9433ada2468537c",
   "activities_math_formula_comparison": "497e9fbfa9ab0e10149b46c78cd841f27f55635e73e08ef37bb3e622d18379ca",
   "activities_math_formula_description": "a4254371708af0422afa2843a4ef24df6c58daf5c88130a3839578a3a1cfe736",
   "activities_math_formula_from_start": "42fa96fd08c1941cbd538a9b33571691981c60b9e0e4fb32b12290ac12ebadfc",
@@ -87,7 +86,6 @@
     <string name="activities_math_number_line_description">Oś liczbowa: %1$s, od %2$s do %3$s. Wartość początkowa: %4$s, twój punkt jest przy %5$s.</string>
     <string name="activities_math_number_line_explore_description">Oś liczbowa: %1$s, od %2$s do %3$s. Wartość początkowa: %4$s.</string>
     <string name="activities_math_number_line_jumps">Skoki: %1$s. Punkt końcowy: %2$s.</string>
-    <string name="activities_math_formula_compared">%1$s przy wartości %2$s: %3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">%1$s przed zmianą</string>

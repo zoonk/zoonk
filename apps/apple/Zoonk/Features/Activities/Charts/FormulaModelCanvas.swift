@@ -107,20 +107,7 @@ struct FormulaModelCanvas: View {
           .accessibilityHidden(true)
           .announcesStatus(changing.isEmpty ? nil : changing)
       } else {
-        VStack(alignment: .leading, spacing: 4) {
-          chart(view)
-          if let compared = view.compared {
-            Text(
-              "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
-              tableName: "ActivitiesCharts"
-            )
-            .typeStyle(.meta.monospacedDigit())
-            .foregroundStyle(.mutedForeground)
-            // At the compared input it would repeat the readout, so it keeps its room and says nothing.
-            .opacity(compared.x == view.x ? 0 : 1)
-            .accessibilityHidden(true)
-          }
-        }
+        chart(view)
       }
 
       ForEach(fields.variables.filter { $0.control != .answer }, id: \.name) { variable in
@@ -190,31 +177,33 @@ struct FormulaModelCanvas: View {
 
   private func chart(_ view: FormulaModelView) -> some View {
     let current = view.curve(view.now)
+    let baseline = view.baseline.map { view.curve($0.values) } ?? []
     let expected = context.isPractice ? nil : expectedPoint(view)
     let domain = view.yDomain
     let change = view.change(in: domain, showsAnswer: expected != nil)
     let now = view.chartedNow
 
     return Chart {
-      if let baseline = view.baseline {
-        ForEach(view.curve(baseline.values), id: \.x) { point in
-          LineMark(
-            x: .value(verbatim: "x", point.x), y: .value(verbatim: "y", point.y),
-            series: .value(verbatim: "curve", "before")
-          )
-          .foregroundStyle(.mutedForeground)
-          .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 5]))
-        }
-      }
-
-      ForEach(current, id: \.x) { point in
-        if domain.lowerBound >= 0 {
+      if domain.lowerBound >= 0 {
+        ForEach(current, id: \.x) { point in
           AreaMark(
             x: .value(verbatim: "x", point.x), yStart: .value(verbatim: "y", domain.lowerBound),
             yEnd: .value(verbatim: "y", point.y)
           )
           .foregroundStyle(.vizAccentSoft)
         }
+      }
+
+      ForEach(baseline, id: \.x) { point in
+        LineMark(
+          x: .value(verbatim: "x", point.x), y: .value(verbatim: "y", point.y),
+          series: .value(verbatim: "curve", "before")
+        )
+        .foregroundStyle(.mutedForeground)
+        .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 5]))
+      }
+
+      ForEach(current, id: \.x) { point in
         LineMark(
           x: .value(verbatim: "x", point.x), y: .value(verbatim: "y", point.y),
           series: .value(verbatim: "curve", "now")
@@ -252,16 +241,6 @@ struct FormulaModelCanvas: View {
         )
         .foregroundStyle(.vizHighlight)
         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
-        .annotation(
-          position: view.x >= (view.axis.min + view.axis.max) / 2 ? .leading : .trailing,
-          spacing: 8
-        ) {
-          if let label = change.label {
-            Text(verbatim: label)
-              .typeStyle(.meta.weight(.semibold).monospacedDigit())
-              .foregroundStyle(.vizHighlight)
-          }
-        }
       }
 
       if let before = view.chartedBefore {
@@ -277,12 +256,39 @@ struct FormulaModelCanvas: View {
       if let expected {
         PointMark(x: .value(verbatim: "x", expected.x), y: .value(verbatim: "y", expected.y))
           .symbol { ChartsDot(fill: .successText, radius: 7) }
-          .annotation(position: .top, spacing: 4) {
-            Text(verbatim: expected.label)
-              .typeStyle(.meta.weight(.semibold).monospacedDigit())
-              .foregroundStyle(.successText)
-              .chartsLabelHalo()
+      }
+    }
+    .chartOverlay { proxy in
+      GeometryReader { geometry in
+        if let frame = proxy.plotFrame,
+          expected != nil || change?.label != nil || view.compared != nil
+        {
+          let plot = geometry[frame].offsetBy(dx: 0, dy: ChartsPlot.topRoom)
+          Canvas { canvas, _ in
+            func point(_ x: Double, _ y: Double) -> CGPoint {
+              CGPoint(
+                x: plot.minX + (proxy.position(forX: x) ?? 0),
+                y: plot.minY + (proxy.position(forY: y) ?? 0))
+            }
+            let curves = [current, baseline].map { $0.map { point($0.x, $0.y) } }
+            var labels = FormulaLabels(plot: plot, curves: curves)
+            if let expected {
+              labels.draw(
+                expected.label, at: point(expected.x, expected.y), color: .successText, in: canvas)
+            } else if let change, let label = change.label {
+              labels.draw(
+                label, at: point(view.x, max(change.before, change.now)), color: .vizHighlightText,
+                in: canvas)
+            }
+            if let compared = view.compared, compared.x != view.x, compared.x != expected?.x {
+              labels.draw(
+                formattedOutput(compared.y, view: view), at: point(compared.x, compared.y),
+                color: .vizAccentText, in: canvas)
+            }
           }
+          .padding(.top, -ChartsPlot.topRoom)
+          .allowsHitTesting(false)
+        }
       }
     }
     .chartXScale(domain: view.axis.min...view.axis.max)
@@ -410,6 +416,13 @@ struct FormulaModelCanvas: View {
     update(sliders.merging([variable.name: value]) { $1 }, events)
   }
 
+  private func formattedOutput(_ value: Double, view: FormulaModelView) -> String {
+    view.charted.states?.first { $0.value == value }?.label
+      ?? ActivityNumberFormat.format(
+        value, unit: view.charted.unit, digits: context.roundedAnswer?.places,
+        rounding: .toNearestOrAwayFromZero)
+  }
+
   private func slider(_ variable: FormulaModelFields.Variable, view: FormulaModelView) -> some View
   {
     let value = sliders[variable.name] ?? variable.initial
@@ -417,13 +430,7 @@ struct FormulaModelCanvas: View {
     let start = ActivityNumberFormat.format(baseline, unit: variable.unit)
     let current = ActivityNumberFormat.format(value, unit: variable.unit)
     let reading = start == current ? current : "\(start) → \(current)"
-    let output =
-      view.charted.states?.first { $0.value == view.chartedNow }?.label ?? view.chartedNow.map {
-        ActivityNumberFormat.format(
-          $0, unit: view.charted.unit,
-          digits: context.roundedAnswer?.places,
-          rounding: .toNearestOrAwayFromZero)
-      } ?? ""
+    let output = view.chartedNow.map { formattedOutput($0, view: view) } ?? ""
     let isPlotted = fields.shapes == nil && variable.name == view.axis.name
 
     return ChartsSlider(
@@ -499,10 +506,44 @@ struct FormulaModelCanvas: View {
       parts.append(
         String(
           localized:
-            "For comparison, at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)) it’s \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit)).",
+            "For comparison, at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)) it’s \(formattedOutput(compared.y, view: view)).",
           table: "ActivitiesCharts"))
     }
 
     return parts.joinedSentences()
+  }
+}
+
+private struct FormulaLabels {
+  let plot: CGRect
+  let curves: [[CGPoint]]
+  var placed: CGRect?
+
+  mutating func draw(_ value: String, at point: CGPoint, color: Color, in canvas: GraphicsContext) {
+    let text = Text(verbatim: value)
+      .font(TypeStyle.meta.weight(.semibold).monospacedDigit().font(in: canvas.environment))
+      .foregroundStyle(color)
+    let size = canvas.resolve(text).measure(in: .init(width: plot.width, height: .infinity))
+    let gap: CGFloat = 11
+    let left = max(plot.minX, min(point.x - size.width / 2, plot.maxX - size.width))
+    var box = CGRect(
+      x: left, y: point.y - gap - size.height, width: size.width, height: size.height)
+    let top = plot.minY - ChartsPlot.topRoom
+    while box.minY > top && size.height > 0 {
+      let padded = box.insetBy(dx: -gap, dy: -gap)
+      let touches = curves.contains { points in
+        zip(points, points.dropFirst()).contains { from, to in
+          LineCrossingLabelLayout.touches(padded, .init(from: from, to: to))
+        }
+      }
+      if !touches && placed?.intersects(box.insetBy(dx: -4, dy: -4)) != true { break }
+      box.origin.y -= size.height / 2
+    }
+    box.origin.y = max(top, box.minY)
+    if let placed, placed.intersects(box.insetBy(dx: -4, dy: -4)) {
+      box.origin.x = placed.midX < plot.midX ? placed.maxX + 4 : placed.minX - box.width - 4
+    }
+    canvas.drawChartsLabel(text, at: CGPoint(x: box.midX, y: box.midY))
+    placed = box
   }
 }

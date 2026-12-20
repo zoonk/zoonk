@@ -41,7 +41,6 @@
   "activities_math_formula_at_start": "8395936a42bcd74fa454fc100129fb511ed330ac0ed4badf126bdfa593984b17",
   "activities_math_formula_before": "7ed769c90672bceb163c3de4ac957b730ef64ce2a53fc3236b38be83c5557a47",
   "activities_math_formula_before_curve": "cddb9006cf944da09f8539ba80c320d8a0beb64f781e6b863d36d795658bb583",
-  "activities_math_formula_compared": "a58aff92c440590187e6bc78f98d38ba7a49d9dd208a1f5c559e556cc965548d",
   "activities_math_formula_comparison": "dbabe6f0171b83682cf11163069f42df5ebf873c756eca1c609a2528a6e60d38",
   "activities_math_formula_description": "a1a25719352d09edb50b3f1f74401dd6389f4af24055f609e3adcdc45ea9707e",
   "activities_math_formula_from_start": "7b117857a08d209804b90f55868886745a2511e68137cb8964ad4cc68e593878",
@@ -87,7 +86,6 @@
     <string name="activities_math_number_line_description">Eine Zahlengerade für %1$s von %2$s bis %3$s. Sie beginnt bei %4$s und dein Punkt liegt bei %5$s.</string>
     <string name="activities_math_number_line_explore_description">Eine Zahlengerade für %1$s von %2$s bis %3$s. Sie beginnt bei %4$s.</string>
     <string name="activities_math_number_line_jumps">Die Sprünge betragen %1$s und enden bei %2$s.</string>
-    <string name="activities_math_formula_compared">%1$s bei %2$s: %3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">%1$s vorher</string>

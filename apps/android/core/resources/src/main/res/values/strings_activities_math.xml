@@ -15,7 +15,6 @@
     <string name="activities_math_number_line_explore_description">A number line for %1$s from %2$s to %3$s. It starts at %4$s.</string>
     <string name="activities_math_number_line_jumps">The jumps go %1$s and land at %2$s.</string>
 
-    <string name="activities_math_formula_compared">%1$s at %2$s: %3$s</string>
     <!-- What a model's slider says to TalkBack: its value, then the result it drives, like "7%. Value after 20 years: $3,870". -->
     <string name="activities_math_formula_slider_value">%1$s. %2$s: %3$s</string>
     <string name="activities_math_formula_before">%1$s before</string>
