@@ -99,10 +99,6 @@ private struct CodeTracerCanvas: View {
 
       if let upcoming {
         prediction(index: upcoming)
-      } else if let hint {
-        ActivityCaption(hint)
-          .opacity(isChecked ? 0 : 1)
-          .accessibilityHidden(isChecked)
       }
 
       predictionLog
@@ -201,22 +197,6 @@ private struct CodeTracerCanvas: View {
     .buttonStyle(.outline)
   }
 
-  /// Main's `RunHint`: before the end, only a reminder that predictions are still ahead.
-  private var hint: Text? {
-    if step < lastStep {
-      asksNothing || fields.pauses.indices.allSatisfy({ predictions[String($0)] != nil })
-        ? nil
-        : Text("We’ll stop for you to predict a value.", tableName: "ActivitiesCode")
-    } else if context.phase == .explore {
-      Text(
-        "That’s the whole run.", tableName: "ActivitiesCode")
-    } else {
-      Text(
-        "That’s the whole run. Check your predictions when you’re ready.",
-        tableName: "ActivitiesCode")
-    }
-  }
-
   private func prediction(index: Int) -> some View {
     let pause = fields.pauses[index]
     let key = String(index)
@@ -256,16 +236,6 @@ private struct CodeTracerCanvas: View {
           .accessibilityValue(mark.verdict ?? Text(verbatim: ""))
         }
       }
-
-      ActivityCaption(
-        predictions[key] == nil
-          ? Text(
-            "Predict first. Then step forward to see what happens.", tableName: "ActivitiesCode")
-          : Text(
-            "Step forward to see if you’re right.", tableName: "ActivitiesCode")
-      )
-      .opacity(isChecked ? 0 : 1)
-      .accessibilityHidden(isChecked)
     }
   }
 
