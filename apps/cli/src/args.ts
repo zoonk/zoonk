@@ -70,6 +70,18 @@ const COMMANDS = new Map<string, CommandSpec>([
     },
   ],
   [
+    "staff repair-career-plans",
+    {
+      arguments: 0,
+      build: (_args, { apply }) => ({
+        apply: apply === true,
+        name: "repair",
+        path: "/staff/career-plans-repair",
+      }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff repair-language-plan-bands",
     {
       arguments: "any",
