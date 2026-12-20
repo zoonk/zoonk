@@ -5,7 +5,7 @@ import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
 import { type FigureContent } from "../teaching-change-contract";
-import { describeFigureAtStart } from "./figure-at-start";
+import { chartMismatch, describeFigureForCheck } from "./figure-at-start";
 import { describeFigureTemplate, isDrawnForm, validateFigure } from "./figure-template";
 
 const MAX_PROBLEMS = 12;
@@ -171,16 +171,19 @@ export async function checkTutorFigure({
 
   const { data } = await checkScreenFigure({
     analytics,
-    figureAtStart: describeFigureAtStart(drawn.content, language),
+    ...describeFigureForCheck(drawn.content, language),
     form: figure.form,
     language,
     screen: [screen.title, screen.text].filter(Boolean).join("\n\n"),
   });
 
-  return data.contradiction
+  const problem =
+    data.contradiction || chartMismatch({ content: drawn.content, pairs: data.pairs ?? [] });
+
+  return problem
     ? {
         fields: drawn.content.fields,
-        problems: [{ code: "answerMismatch", message: data.contradiction, path: "fields" }],
+        problems: [{ code: "answerMismatch", message: problem, path: "fields" }],
         status: "invalid",
       }
     : drawn;

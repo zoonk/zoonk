@@ -4882,17 +4882,17 @@ msgctxt "marketing.dqypJA"
 msgid "The change: from where the town started to where it is now."
 msgstr "Il cambiamento: dal punto di partenza del paese a com’è oggi."
 
-#. An example question a learner asks the study buddy on a public page: to be taught with drawings from now on.
+#. An example question a learner asks the study buddy on a public page: to see this example as a drawing.
 #: src/components/demo/demo-tutor-way.ts
-msgctxt "marketing.VGPz7N"
-msgid "Can you draw it? I learn better with pictures."
-msgstr "Puoi disegnarlo? Imparo meglio con le immagini."
+msgctxt "marketing.4Vb3wH"
+msgid "Can you draw this?"
+msgstr "Puoi disegnarlo?"
 
 #. An example answer from the study buddy on a public page, above its drawing of a town's people before and now as two bars, with an arrow for the change. Markdown is allowed.
 #: src/components/demo/demo-tutor-way.ts
-msgctxt "marketing.yXrraE"
-msgid "Here’s the town as two bars. The arrow is the change."
-msgstr "Ecco il paese rappresentato con due barre. La freccia mostra il cambiamento."
+msgctxt "marketing.CGsP0l"
+msgid "The arrow shows how much the town grew."
+msgstr "La freccia mostra quanto è cresciuta la città."
 
 #. A criterion an example essay is graded on, on a public page.
 #: src/components/demo/demo-writing-story.ts

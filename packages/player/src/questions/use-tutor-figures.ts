@@ -2,7 +2,7 @@
 
 import { type TeachingChangeView } from "@zoonk/core/lesson-questions/teaching-change-contract";
 import { use, useCallback, useEffect } from "react";
-import { UpdateFigure } from "../lesson/steps/applied-figures";
+import { UpdateFigure } from "../lesson/steps/applied-figures-context";
 import {
   type LessonQuestionConnection,
   decideTeachingChangeRequest,
@@ -49,7 +49,15 @@ export function useRefreshTutorFigures({
 
           if (result.status === "success" && !aborted.signal.aborted) {
             const { figure, teachingChange } = result.data;
-            dispatch({ card: { figure, teachingChange }, questionId, type: "cardChanged" });
+
+            if (figure && teachingChange) {
+              dispatch({
+                canApply: teachingChange.canApply,
+                figure,
+                questionId,
+                type: "figureRefreshed",
+              });
+            }
           }
         }),
       );

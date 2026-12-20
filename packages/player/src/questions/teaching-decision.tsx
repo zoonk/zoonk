@@ -62,7 +62,9 @@ export function TeachingDecision({
 
   return (
     <>
-      {question.figure?.status === "drawing" && <ButtonSkeleton className="w-full" />}
+      {change.status !== "applied" && question.figure?.status === "drawing" && (
+        <ButtonSkeleton className="w-full" />
+      )}
       {change.status !== "applied" && change.canApply && (
         <Button
           className="w-full"

@@ -4,15 +4,11 @@ import {
   type AppliedFigure,
   type TeachingChangeAnswerView,
 } from "@zoonk/core/lesson-questions/teaching-change-contract";
-import { type ReactNode, createContext, useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { type LessonPlayerAdapters } from "../lesson-player-types";
+import { AppliedFigures, UpdateFigure } from "./applied-figures-context";
 
 const DRAWING_INTERVAL = 4000;
-
-export const AppliedFigures = createContext<AppliedFigure[]>([]);
-export const UpdateFigure = createContext<
-  ((stepId: string, decision: TeachingChangeAnswerView) => void) | null
->(null);
 
 export function AppliedFiguresProvider({
   children,
@@ -29,6 +25,7 @@ export function AppliedFiguresProvider({
 }) {
   const [figures, setFigures] = useState(initial ?? []);
   const [pending, setPending] = useState(pendingChangeId);
+  const [revision, setRevision] = useState(0);
 
   const [opened, setOpened] = useState({
     pending,
@@ -41,7 +38,7 @@ export function AppliedFiguresProvider({
   }
 
   useEffect(() => {
-    if (!pending || !read) {
+    if ((!pending && !revision) || !read) {
       return;
     }
 
@@ -56,6 +53,7 @@ export function AppliedFiguresProvider({
         return;
       }
 
+      setRevision(0);
       setFigures(fresh.appliedFigures ?? []);
       setPending(fresh.pendingChangeId);
       remaining -= 1;
@@ -65,18 +63,19 @@ export function AppliedFiguresProvider({
       }
     }
 
-    timer = setTimeout(refresh, DRAWING_INTERVAL);
+    timer = setTimeout(refresh, revision ? 0 : DRAWING_INTERVAL);
 
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- Renew the polling window after a long pause on any screen.
-  }, [pending, read, stepId]);
+  }, [pending, read, revision, stepId]);
 
   const update = useCallback(
     (idOfRequest: string, { change, figure }: TeachingChangeAnswerView) => {
       const changeId = change.id;
+      setRevision((value) => value + 1);
 
       if (change.status === "undone") {
         setPending((id) => (id === changeId ? undefined : id));

@@ -329,7 +329,10 @@ class LessonPlayerStore(
                         },
                 )
             }
-        return resource.replacing(current.copy(lesson = updated))
+        return Replacement(resource) {
+            resource.replace(current.copy(lesson = updated))
+            if (change.status == TeachingChange.Status.UNDONE) resource.invalidate()
+        }
     }
 
     /** The learner's own example on an explanation screen; empty when none fits or none is written yet. */

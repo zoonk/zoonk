@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.player.model.LessonDrawing
@@ -27,7 +27,6 @@ import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.Skeleton
 import com.zoonk.api.models.TeachingChange
 import com.zoonk.api.models.TutorFigure
@@ -56,15 +55,24 @@ internal fun FigureFrame(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Skeleton(Modifier.fillMaxWidth(0.33f).height(16.dp))
-            Skeleton(Modifier.fillMaxWidth(0.5f).height(72.dp))
-            Skeleton(Modifier.fillMaxWidth().aspectRatio(1.6f))
-            Skeleton(Modifier.fillMaxWidth().height(160.dp))
+            if (figure.form == TutorFigure.Form.TABLE || figure.form == TutorFigure.Form.WORKED_STEPS) {
+                if (figure.form == TutorFigure.Form.TABLE) {
+                    Skeleton(Modifier.fillMaxWidth().height(24.dp))
+                    Skeleton(Modifier.fillMaxWidth(0.67f).height(24.dp))
+                }
+                Skeleton(Modifier.fillMaxWidth().height(20.dp))
+                Skeleton(Modifier.fillMaxWidth(0.67f).height(20.dp))
+            } else {
+                Skeleton(Modifier.fillMaxWidth(0.5f).height(72.dp))
+                Skeleton(Modifier.fillMaxWidth().aspectRatio(1.6f))
+                Skeleton(Modifier.fillMaxWidth().height(160.dp))
+            }
         }
     } else if (drawing != null) {
         key(figure.id) { LocalTutorDrawing.current(drawing, figure.id.toString()) }
     } else {
         Text(
-            stringResource(R.string.tutor_error_failed),
+            stringResource(R.string.tutor_drawing_failed),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -90,47 +98,55 @@ internal fun TeachingCard(
             TeachingChange.Form.CODE -> R.string.richtext_code
             else -> null
         }
-    OutlinedCard(Modifier.widthIn(max = TUTOR_CARD_MAX_WIDTH).fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (title != null) {
-                Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+    val label = title?.let { stringResource(it) }
+    val failure = if (figure?.status == TutorFigure.Status.FAILED) stringResource(R.string.tutor_drawing_failed) else null
+    Column(
+        Modifier
+            .widthIn(max = TUTOR_CARD_MAX_WIDTH)
+            .fillMaxWidth()
+            .semantics {
+                if (label != null) contentDescription = label
+                if (failure != null) stateDescription = failure
+            },
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        if (figure != null && figure.status != TutorFigure.Status.FAILED) FigureFrame(figure, drawing)
+        if (change.status == TeachingChange.Status.APPLIED) {
+            OutlinedButton(
+                onClick = onDecide,
+                busy = busy,
+                enabled = !busy,
+                leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
+                size = ButtonSize.Small,
+            ) {
+                Text(stringResource(R.string.tutor_plan_change_undo))
             }
-            if (change.status == TeachingChange.Status.APPLIED) {
-                OutlinedButton(
-                    onClick = onDecide,
-                    busy = busy,
-                    enabled = !busy,
-                    leadingIcon = { ButtonIcon(R.drawable.ic_undo) },
-                    size = ButtonSize.Small,
-                ) {
-                    Text(stringResource(R.string.tutor_plan_change_undo))
-                }
-            } else if (change.canApply && (figure == null || figure.status == TutorFigure.Status.FAILED || drawing != null)) {
-                OfferButton(
-                    label = stringResource(R.string.tutor_apply_here_lessons),
-                    modifier = Modifier.fillMaxWidth(),
-                    busy = busy,
-                    enabled = !busy,
-                    filled = true,
-                    onClick = onDecide,
-                )
-            }
-            if (change.status == TeachingChange.Status.UNDONE) {
-                Text(
-                    stringResource(R.string.tutor_teaching_undone),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            if (change.id in state.failedDecisions) {
-                Text(
-                    stringResource(R.string.tutor_plan_change_failed),
-                    Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-            if (figure != null && figure.status != TutorFigure.Status.FAILED) FigureFrame(figure, drawing)
+        } else if (figure?.status == TutorFigure.Status.DRAWING) {
+            Skeleton(Modifier.fillMaxWidth().height(48.dp))
+        } else if (change.canApply && (figure == null || figure.status == TutorFigure.Status.FAILED || drawing != null)) {
+            OfferButton(
+                label = stringResource(R.string.tutor_apply_here_lessons),
+                modifier = Modifier.fillMaxWidth(),
+                busy = busy,
+                enabled = !busy,
+                filled = true,
+                onClick = onDecide,
+            )
+        }
+        if (change.status == TeachingChange.Status.UNDONE) {
+            Text(
+                stringResource(R.string.tutor_teaching_undone),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        if (change.id in state.failedDecisions) {
+            Text(
+                stringResource(R.string.tutor_plan_change_failed),
+                Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
     }
 }

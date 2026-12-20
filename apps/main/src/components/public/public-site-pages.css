@@ -236,6 +236,8 @@
   @media (width < 64rem) {
     display: flex;
     flex-direction: column;
+    width: fit-content;
+    max-width: 100%;
 
     &::before {
       display: none;
@@ -244,7 +246,6 @@
     & > i {
       width: 1px;
       height: 32px;
-      margin-left: calc(50% - 0.5px);
     }
   }
 }

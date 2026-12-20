@@ -1,8 +1,8 @@
 "use client";
 
+import { type PlotPoint } from "@zoonk/core/library/activities/expression/sample-formula";
 import { type NumericDomain } from "@zoonk/utils/plot-scale";
 import { estimatedLabelWidth, touchesSegment } from "../_utils/drawing-label";
-import { type PlotPoint } from "../_utils/sample-formula";
 import {
   ActivityPlot,
   ActivityPlotArea,

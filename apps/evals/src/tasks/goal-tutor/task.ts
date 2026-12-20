@@ -173,13 +173,16 @@ async function generate({
     },
     proposeTeachingChange:
       screen && "step" in screen && screen.step
-        ? ({ form, sentence }) => {
-            const answer = {
-              status: "proposed" as const,
-              upcomingOnly: screen.step?.kind !== "explanation",
-            };
+        ? ({ form, scope, sentence }) => {
+            const answer =
+              scope === "standing"
+                ? { status: "applied" as const }
+                : {
+                    status: "proposed" as const,
+                    upcomingOnly: screen.step?.kind !== "explanation",
+                  };
 
-            results.push({ form, sentence, ...answer });
+            results.push({ form, scope, sentence, ...answer });
             return Promise.resolve(answer);
           }
         : undefined,

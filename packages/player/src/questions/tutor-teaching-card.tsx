@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { Suspense, useId, useRef } from "react";
 import { FigureBody } from "../lesson/steps/figure-body";
 import { TeachingDecision } from "./teaching-decision";
-import { CARD_CLASS, DOCKED_BLEED_CLASS, TeachingDrawing } from "./teaching-drawing";
+import { CARD_CLASS, TeachingDrawing } from "./teaching-drawing";
 
 type Form = TutorFigureView["form"];
 
@@ -48,7 +48,9 @@ function FigureFrame({ figure, labelId }: { figure: TutorFigureView; labelId: st
 
   return (
     <Suspense fallback={drawing}>
-      <FigureBody fallback={drawing} content={figure.content} labelId={labelId} />
+      <div className={figure.form === "table" ? "min-h-46" : undefined}>
+        <FigureBody fallback={drawing} content={figure.content} labelId={labelId} />
+      </div>
     </Suspense>
   );
 }
@@ -66,7 +68,7 @@ export function TutorTeachingCard({
 
   question: LessonQuestionResource;
 }) {
-  const titleId = useId();
+  const cardId = useId();
   const cardRef = useRef<HTMLElement>(null);
   const t = useExtracted();
   const formName = useFormName();
@@ -78,15 +80,19 @@ export function TutorTeachingCard({
 
   return (
     <section
-      aria-labelledby={titleId}
+      aria-label={formName(change.form)}
       className={CARD_CLASS}
       data-status={change.status}
+      id={cardId}
       ref={cardRef}
       tabIndex={-1}
     >
-      <h3 className="text-sm leading-snug font-semibold" id={titleId}>
-        {formName(change.form)}
-      </h3>
+      {figure &&
+        (figure.status === "failed" ? (
+          <StatusRegion className="sr-only">{t("I couldn’t draw this example.")}</StatusRegion>
+        ) : (
+          <FigureFrame figure={figure} labelId={cardId} />
+        ))}
 
       <TeachingDecision
         applyLabel={applyLabel}
@@ -97,12 +103,6 @@ export function TutorTeachingCard({
       />
 
       <StatusRegion className="text-muted-foreground text-sm">{statusLine}</StatusRegion>
-
-      {figure && figure.status !== "failed" && (
-        <div className={DOCKED_BLEED_CLASS}>
-          <FigureFrame figure={figure} labelId={titleId} />
-        </div>
-      )}
     </section>
   );
 }

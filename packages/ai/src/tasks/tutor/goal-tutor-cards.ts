@@ -14,9 +14,11 @@ import {
 
 export type ProposeTeachingChange = (input: {
   form: DrawnForm;
+  scope: "standing" | "once";
   sentence: string;
 }) => Promise<
-  { status: "proposed"; upcomingOnly: boolean } | { status: "notPossible" | "notQuoted" }
+  | { status: "proposed"; upcomingOnly: boolean }
+  | { status: "applied" | "full" | "limit" | "notPossible" | "notQuoted" }
 >;
 
 const MAX_CHANGES = 10;
@@ -200,10 +202,15 @@ export function createCardTools({
     ...(proposeTeachingChange && {
       proposeTeachingChange: tool({
         description:
-          "Offer the requested form for upcoming explanations in this goal. The learner decides whether to use it. The current screen stays unchanged for upcomingOnly.",
+          "Draw a requested view of a lesson. Save a standing preference immediately. Never save a one-off request unless the learner later chooses to keep it.",
         execute: (input) => inTurn(() => proposeTeachingChange(input)),
         inputSchema: z.object({
           form: z.enum(DRAWN_FORMS),
+          scope: z
+            .enum(["standing", "once"])
+            .describe(
+              "standing only for an ongoing preference stated in this message. once for this example, a bare request or uncertain scope.",
+            ),
           sentence: z
             .string()
             .describe(

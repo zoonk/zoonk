@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { describeFigureAtStart } from "./figure-at-start";
+import { chartMismatch, describeFigureForCheck } from "./figure-at-start";
 
-describe(describeFigureAtStart, () => {
+describe(describeFigureForCheck, () => {
   it("checks the names a learner sees for a selected position and its result", () => {
-    const drawing = describeFigureAtStart(
+    const { figureAtStart } = describeFigureForCheck(
       {
         fields: {
           outputs: [
@@ -41,7 +41,31 @@ describe(describeFigureAtStart, () => {
       "en",
     );
 
-    expect(drawing).toContain("Rooms: starts at Two bedrooms");
-    expect(drawing).toContain("Phrase: There are");
+    expect(figureAtStart).toContain("Rooms: starts at Two bedrooms");
+    expect(figureAtStart).toContain("Phrase: There are");
+  });
+});
+
+describe(chartMismatch, () => {
+  it("checks the named reading on reachable steps, even for values smaller than a billionth", () => {
+    const content = {
+      fields: {
+        outputs: [
+          { formula: "n", id: "count", label: "Count" },
+          { formula: "n/10000000000", id: "length", label: "Length" },
+        ],
+        variables: [{ initial: 1, label: "Atoms", max: 5, min: 1, name: "n", step: 2 }],
+      },
+      template: "formulaModel" as const,
+    };
+
+    const pair = { expected: 3e-10, input: 3, reading: "Length" };
+
+    expect(chartMismatch({ content, pairs: [pair] })).toBeNull();
+    expect(chartMismatch({ content, pairs: [{ ...pair, expected: 0 }] })).not.toBeNull();
+
+    expect(
+      chartMismatch({ content, pairs: [{ ...pair, expected: 2e-10, input: 2 }] }),
+    ).not.toBeNull();
   });
 });

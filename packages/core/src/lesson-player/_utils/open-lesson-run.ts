@@ -159,7 +159,7 @@ async function claimStart({
   const drawings =
     goalId && (await oweLessonFigures({ ...claim, goalId, tx, userId: claim.viewer.userId }));
 
-  return { recorded: recorded || Boolean(drawings) };
+  return { recorded: recorded || Boolean(drawings && drawings.recorded) };
 }
 
 export async function reopenRunClock({

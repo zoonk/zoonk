@@ -126,15 +126,15 @@ export async function getWayTurn() {
 
   const question = t({
     description:
-      "An example question a learner asks the study buddy on a public page: to be taught with drawings from now on.",
-    message: "Can you draw it? I learn better with pictures.",
+      "An example question a learner asks the study buddy on a public page: to see this example as a drawing.",
+    message: "Can you draw this?",
   });
 
   return {
     answer: t({
       description:
         "An example answer from the study buddy on a public page, above its drawing of a town's people before and now as two bars, with an arrow for the change. Markdown is allowed.",
-      message: "Here’s the town as two bars. The arrow is the change.",
+      message: "The arrow shows how much the town grew.",
     }),
     figure: await getTownDrawing(),
     question,

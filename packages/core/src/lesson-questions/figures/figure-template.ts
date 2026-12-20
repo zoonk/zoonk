@@ -1,6 +1,7 @@
 import { type DrawFigureTemplate } from "@zoonk/ai/tasks/tutor/draw-figure";
 import { DRAWN_FORMS, type DrawnForm } from "@zoonk/ai/tasks/tutor/figure-forms";
 import { isJsonObject } from "@zoonk/utils/json";
+import { type NumericDomain, niceDomain } from "@zoonk/utils/plot-scale";
 import { z } from "zod";
 import { outputSchema, variableSchema } from "../../library/activities/activity-schemas";
 import {
@@ -8,6 +9,13 @@ import {
   getActivityTemplate,
 } from "../../library/activities/activity-templates";
 import { type ActivityIssue } from "../../library/activities/define-activity-template";
+import { sampleFormula } from "../../library/activities/expression/sample-formula";
+import {
+  duplicateIssues,
+  evaluateOrNull,
+  issue,
+  onGrid,
+} from "../../library/activities/templates/_utils/template-helpers";
 import { formulaModelTemplate } from "../../library/activities/templates/formula-model";
 import { validateExploreActivity } from "../../library/activities/validate-activity";
 import {
@@ -35,9 +43,82 @@ export function isDrawnForm(form: string): form is DrawnForm {
 const chartFields = formulaModelTemplate.fields
   .pick({ title: true })
   .extend({
-    outputs: z.array(outputSchema).length(1),
+    outputs: z.array(outputSchema).min(1).max(2),
     variables: z.array(variableSchema).length(1),
   });
+
+const MIN_AXIS_GAP = 0.05;
+const ENDPOINT_PRECISION = 1e-11;
+
+function nearEnd({ value, domain: [min, max] }: { value: number; domain: NumericDomain }) {
+  return [min, max].some((end) => {
+    const distance = Math.abs(value - end);
+    return distance > Math.abs(end) * ENDPOINT_PRECISION && distance < (max - min) * MIN_AXIS_GAP;
+  });
+}
+
+function chartIssues(fields: unknown): ActivityIssue[] {
+  const parsed = chartFields.safeParse(fields);
+
+  if (!parsed.success) {
+    return parsed.error.issues.map((error) =>
+      issue("invalidSchema", ["fields", ...error.path].join("."), error.message),
+    );
+  }
+
+  const { outputs, title, variables } = parsed.data;
+  const [axis] = variables;
+  const [output] = outputs;
+
+  if (!axis || !output) {
+    return [];
+  }
+
+  const labels = [title, ...[axis, ...outputs].flatMap((item) => [item.label, item.unit])];
+  const markup = labels.find((label) => label && /[\\^_]/u.test(label));
+  const { initial, max, min, name } = axis;
+
+  const fixed = outputs.find(({ formula }) => {
+    const steps = sampleFormula({
+      domain: [min, max],
+      formula,
+      samples: (max - min) / axis.step,
+      variable: name,
+    });
+
+    return steps.every(({ y }) => y === steps[0]?.y);
+  });
+
+  const start = evaluateOrNull(output.formula, { [name]: initial });
+  const points = sampleFormula({ domain: [min, max], formula: output.formula, variable: name });
+  const domain = niceDomain(points.map((point) => point.y));
+
+  return [
+    ...duplicateIssues(
+      outputs.map(({ label }) => label),
+      "fields.outputs",
+      "Reading",
+    ),
+    fixed !== undefined &&
+      issue(
+        "missingInteraction",
+        "fields.outputs",
+        `The reading "${fixed.label}" must change with the slider. Show the changing result at each step, not a fixed factor`,
+      ),
+    markup !== undefined &&
+      issue("inconsistentFields", "fields", `Replace markup in "${markup}" with plain words`),
+    !onGrid(axis, max) &&
+      issue("inconsistentFields", "fields.variables", "The last value must land on a slider step"),
+    (start === null ||
+      nearEnd({ domain: [min, max], value: initial }) ||
+      nearEnd({ domain, value: start })) &&
+      issue(
+        "inconsistentFields",
+        "fields",
+        "The starting dot blends into an axis end. Start at the worked example, never an invented midpoint. Keep the full example on a readable linear scale.",
+      ),
+  ].filter((problem) => problem !== false);
+}
 
 const drawingFields = formulaModelTemplate.fields
   .omit({ compareAt: true, plot: true })
@@ -64,7 +145,7 @@ export function describeFigureTemplate(form: DrawnForm): DrawFigureTemplate {
 
     return {
       description: chart
-        ? "The app plots the only output against the only slider. Supply just variables, outputs and an optional title. The app draws the axes and the curve."
+        ? "The app plots the first output against one slider. Use one output unless a second numeric readout is needed to show the example. The app draws the axes and curve."
         : "Draw the relationship with shapes that change when the learner moves a control.",
       id,
       schema: JSON.stringify(z.toJSONSchema(chart ? chartFields : drawingFields, { io: "input" })),
@@ -99,11 +180,9 @@ export function validateFigure({
     return parsed.success
       ? { content: parsed.data, ok: true }
       : {
-          issues: parsed.error.issues.map((issue) => ({
-            code: "invalidSchema",
-            message: issue.message,
-            path: issue.path.join("."),
-          })),
+          issues: parsed.error.issues.map((error) =>
+            issue("invalidSchema", error.path.join("."), error.message),
+          ),
           ok: false,
         };
   }
@@ -125,11 +204,19 @@ export function validateFigure({
       };
     }
 
-    return validateExploreActivity({
+    const checked = validateExploreActivity({
       data: { isExample: true },
       fields: repairFigureMoney(fields, language),
       template,
     });
+
+    if (!checked.ok) {
+      return checked;
+    }
+
+    const issues = form === "chart" ? chartIssues(checked.content.fields) : [];
+    const { data: _data, ...content } = checked.content;
+    return issues.length > 0 ? { issues, ok: false } : { content, ok: true };
   }
 
   return validateExploreActivity({ fields, template });

@@ -339,7 +339,7 @@ final class TutorConversation {
       else { return }
       update(id) {
         $0.figure = figure
-        $0.teachingChange = read.teachingChange
+        if let change = read.teachingChange { $0.teachingChange?.canApply = change.canApply }
       }
     } catch APIError.unauthorized {
       await cache.session.expire(session)
@@ -544,6 +544,7 @@ final class TutorConversation {
           markReplaced(ids)
         case .teachingChange(let change):
           update(id) { $0.teachingChange = change }
+          if change.status == .applied { cache.invalidate([.learningProfile]) }
         case .figure(let figure):
           update(id) { $0.figure = figure }
         case .toolOffer(let offer):

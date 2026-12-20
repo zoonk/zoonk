@@ -42,7 +42,7 @@ export async function claimFigures({
 
   const byStep = new Map(claimed.map(({ id, stepId }) => [stepId, id]));
   const followUps: FollowUp[] = [];
-  const refused: string[] = [];
+  const refused: { figureIds: string[]; preparing: boolean }[] = [];
 
   for (const batch of batches) {
     const [first, ...rest] = batch.stepIds.flatMap((stepId) => byStep.get(stepId) ?? []);
@@ -52,21 +52,25 @@ export async function claimFigures({
       if (!batch.start || (await reserveLessonDrawings({ ...batch.start, targetId: first, tx }))) {
         followUps.push({ input: { figureIds: [first, ...rest] }, kind: "drawTutorFigure" });
       } else {
-        refused.push(first, ...rest);
+        refused.push({ figureIds: [first, ...rest], preparing: batch.start.preparing });
       }
     }
   }
 
   if (refused.length > 0) {
-    await tx.tutorFigure.deleteMany({ where: { id: { in: refused } } });
+    await tx.tutorFigure.deleteMany({
+      where: { id: { in: refused.flatMap((batch) => batch.figureIds) } },
+    });
   }
 
-  if (followUps.length === 0) {
-    return false;
+  if (followUps.length > 0) {
+    await oweFollowUps({ db: tx, followUps, userId });
   }
 
-  await oweFollowUps({ db: tx, followUps, userId });
-  return true;
+  return {
+    openLessonRefused: refused.some((batch) => !batch.preparing),
+    recorded: followUps.length > 0,
+  };
 }
 
 type Goal = { goalId: string; tx: TransactionClient; userId: string };
@@ -78,7 +82,13 @@ export async function oweLessonFigures({
   userId,
   viewer,
   publishedLessonId,
-}: Goal & { lessonId?: string; viewer?: EntitlementViewer; publishedLessonId?: string }) {
+  previewStepId,
+}: Goal & {
+  previewStepId?: string;
+  lessonId?: string;
+  viewer?: EntitlementViewer;
+  publishedLessonId?: string;
+}) {
   const change = await preferredForm(tx, goalId, userId);
 
   if (!change) {
@@ -132,7 +142,7 @@ export async function oweLessonFigures({
   const owner = viewer ?? (await getEntitlementViewerFor(userId, tx));
 
   if (!owner) {
-    return false;
+    return { openLessonRefused: true, recorded: false };
   }
 
   if (!viewer) {
@@ -140,10 +150,15 @@ export async function oweLessonFigures({
   }
 
   return claimFigures({
-    batches: lessonIds.map((id) => ({
-      start: { lessonId: id, preparing: id !== lessonId, viewer: owner },
-      stepIds: steps.filter((step) => step.lessonId === id).map((step) => step.id),
-    })),
+    batches: [
+      ...(previewStepId ? [{ stepIds: [previewStepId] }] : []),
+      ...lessonIds.map((id) => ({
+        start: { lessonId: id, preparing: id !== lessonId, viewer: owner },
+        stepIds: steps
+          .filter((step) => step.lessonId === id && step.id !== previewStepId)
+          .map((step) => step.id),
+      })),
+    ],
     form: change.form,
     tx,
     userId,
