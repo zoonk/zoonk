@@ -15,11 +15,6 @@ struct FormulaModelCanvas: View {
     fields.entry
   }
 
-  private var enhanced: Bool {
-    fields.variables.contains { $0.control != nil || $0.choices != nil }
-      || fields.outputs.contains { $0.states != nil }
-  }
-
   private var solution: (sliders: [String: Double], events: [String: Double])? {
     guard context.answer?.kind == "revealed",
       case .numeric(_, _, _, _, _, let inputs, _) = context.check
@@ -105,17 +100,17 @@ struct FormulaModelCanvas: View {
       }
 
       if let modelEvents = fields.events, !modelEvents.isEmpty {
-        FlowLayout {
+        FlowLayout(spacing: 24, rowSpacing: 8) {
           ForEach(modelEvents, id: \.name) { event in
             Toggle(
               isOn: Binding(
                 get: { events[event.name] == 1 },
                 set: { update(sliders, events.merging([event.name: $0 ? 1 : 0]) { $1 }) })
             ) {
-              Label(event.label, systemImage: events[event.name] == 1 ? "checkmark" : "plus")
+              Text(verbatim: event.label).typeStyle(.body.weight(.medium))
             }
-            .toggleStyle(.button)
-            .buttonStyle(.outline)
+            .toggleStyle(.switch)
+            .frame(minHeight: 44)
             .disabled(isChecked || context.preview)
           }
         }
@@ -167,7 +162,7 @@ struct FormulaModelCanvas: View {
         }
       }
 
-      if !enhanced, let baseline = view.baseline {
+      if fields.shapes == nil, let baseline = view.baseline {
         legend(baseline.kind, activeLabels: view.activeLabels)
       }
     }

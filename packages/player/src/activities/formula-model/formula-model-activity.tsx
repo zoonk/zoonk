@@ -177,7 +177,7 @@ function FormulaModelBoard({
   const format = useFormatNumber();
   const { fields } = content;
 
-  const { controls, enhanced, entry, events, sliders, typed, update } = useModelControls({
+  const { controls, entry, events, sliders, typed, update } = useModelControls({
     answer,
     content,
     onAnswerChange,
@@ -289,7 +289,7 @@ function FormulaModelBoard({
         />
       )}
 
-      {!enhanced && view.baseline && (
+      {!fields.shapes && view.baseline && (
         <FormulaModelLegend activeLabels={activeLabels} kind={view.baseline.kind} />
       )}
 

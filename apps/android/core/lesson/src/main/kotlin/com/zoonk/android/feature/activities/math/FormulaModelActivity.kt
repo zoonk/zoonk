@@ -9,10 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -60,13 +58,13 @@ import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.NumericAnswerField
 import com.zoonk.android.feature.questions.NumericUnit
+import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.niceTicks
 import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.joinSentences
-import com.zoonk.android.ui.theme.TOGGLE_SHAPE
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
@@ -259,7 +257,6 @@ private fun FormulaModelBoard(
                         },
                     formatX = formatX,
                 )
-                view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
                 inset
             }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -388,6 +385,9 @@ private fun FormulaModelBoard(
                 }
             }
         }
+        if (shapes == null) {
+            view.baseline?.let { ModelLegend(it.kind, view.activeLabels) }
+        }
     }
 }
 
@@ -445,37 +445,24 @@ private fun ModelEvents(
     onToggle: (String) -> Unit,
 ) {
     val label = stringResource(R.string.activities_math_formula_what_if_events)
-    val scheme = MaterialTheme.colorScheme
-    val colors =
-        FilterChipDefaults.filterChipColors(
-            containerColor = scheme.surface,
-            labelColor = scheme.onSurface,
-            iconColor = scheme.onSurface,
-            selectedContainerColor = scheme.primary,
-            selectedLabelColor = scheme.onPrimary,
-            selectedLeadingIconColor = scheme.onPrimary,
-        )
     FlowRow(
         Modifier.semantics { contentDescription = label },
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         fields.events.orEmpty().forEach { event ->
             val on = events[event.name] == 1.0
-            FilterChip(
-                shape = TOGGLE_SHAPE,
-                selected = on,
-                onClick = { onToggle(event.name) },
-                label = { Text(event.label) },
-                enabled = !disabled,
-                colors = colors,
-                leadingIcon = {
-                    Icon(
-                        painterResource(if (on) R.drawable.ic_check else R.drawable.ic_add),
-                        contentDescription = null,
-                        modifier = Modifier.size(FilterChipDefaults.IconSize),
-                    )
-                },
-            )
+            Row(
+                modifier =
+                    Modifier
+                        .toggleable(value = on, enabled = !disabled, role = Role.Switch, onValueChange = { onToggle(event.name) })
+                        .heightIn(min = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(event.label, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall)
+                Switch(checked = on, onCheckedChange = null, enabled = !disabled)
+            }
         }
     }
 }
