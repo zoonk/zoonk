@@ -117,8 +117,11 @@ export function useWorkflowRun({
   }, [state.reconnectIn]);
 
   function applyLookup(id: string, lookup: RunLookup | null) {
+    // A host that asks after an interruption decides when the wait ends, so its stream never gives up.
     dispatch(
-      lookup ? { runId: id, status: lookup, type: "runStatus" } : { type: "connectionLost" },
+      lookup
+        ? { runId: id, status: lookup, type: "runStatus" }
+        : { giveUp: !onInterrupted, type: "connectionLost" },
     );
 
     if (lookup !== "completed") {

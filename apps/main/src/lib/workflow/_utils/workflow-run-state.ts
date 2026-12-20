@@ -51,7 +51,7 @@ export type WorkflowRunAction =
   | { offsetMs: number; type: "serverClock" }
   | { namespace?: string; runId: string | null; type: "polled" }
   | { runId: string; status: RunLookup; type: "runStatus" }
-  | { type: "connectionLost" }
+  | { giveUp: boolean; type: "connectionLost" }
   | { type: "notStarted" }
   | { type: "reconnect" }
   | { type: "resume" }
@@ -212,14 +212,14 @@ function applyRunStatus(state: WorkflowRunState, status: RunLookup): WorkflowRun
   return { ...state, lostConnections: 0, reconnectIn: REOPEN_DELAY_MS };
 }
 
-function applyConnectionLost(state: WorkflowRunState): WorkflowRunState {
+function applyConnectionLost(state: WorkflowRunState, giveUp: boolean): WorkflowRunState {
   if (isSettled(state)) {
     return state;
   }
 
   const lostConnections = state.lostConnections + 1;
 
-  if (lostConnections > MAX_LOST_CONNECTIONS) {
+  if (giveUp && lostConnections > MAX_LOST_CONNECTIONS) {
     return { ...state, failure: "connection", lostConnections, reconnectIn: null };
   }
 
@@ -244,7 +244,7 @@ export function workflowRunReducer(
     case "runStatus":
       return isFollowed(state, action.runId) ? applyRunStatus(state, action.status) : state;
     case "connectionLost":
-      return applyConnectionLost(state);
+      return applyConnectionLost(state, action.giveUp);
     case "notStarted":
       return isSettled(state) ? state : { ...state, failure: "notStarted" };
     case "reconnect":
