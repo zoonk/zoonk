@@ -11,6 +11,7 @@ export type CheckedGraphSkill = {
   level?: CourseLevel;
   libraryId?: string;
   name: string;
+  outcome?: boolean;
   phase: number;
   prerequisites: readonly string[];
   subject?: string | null;
@@ -34,7 +35,11 @@ type SkillGraphProblemCode =
 
 export type SkillGraphProblem = { code: SkillGraphProblemCode; keys: string[]; problem: string };
 
-/** A physics path from zero builds about ten deep; deeper means invented dependencies. */
+/**
+ * A physics path from zero builds about ten deep; deeper means invented dependencies. An outcome
+ * skill building on another (a career's case study, then its portfolio, résumé and applications)
+ * isn't counted: a plan keeps outcome skills whole, so that link never costs a topic.
+ */
 const MAX_CHAIN = 12;
 
 /**
@@ -45,6 +50,8 @@ const MAX_CHAINED_SHARE = 0.75;
 const MIN_CHAINED_SUBJECT = 6;
 
 type Graph = ReadonlyMap<string, CheckedGraphSkill>;
+
+type Follows = (skill: CheckedGraphSkill, prerequisite: CheckedGraphSkill) => boolean;
 
 function findCycles(graph: Graph): SkillGraphProblem[] {
   const state = new Map<string, "visiting" | "done">();
@@ -83,7 +90,7 @@ function measureChains({
   follows,
   graph,
 }: {
-  follows: (skill: CheckedGraphSkill, prerequisite: CheckedGraphSkill) => boolean;
+  follows: Follows;
   graph: Graph;
 }): Map<string, number> {
   const depths = new Map<string, number>();
@@ -117,31 +124,39 @@ function measureChains({
 
 function traceChain({
   depths,
+  follows,
   graph,
   key,
 }: {
   depths: ReadonlyMap<string, number>;
+  follows: Follows;
   graph: Graph;
   key: string;
 }): string[] {
   const depth = depths.get(key) ?? 1;
+  const skill = graph.get(key);
 
-  const deeper = (graph.get(key)?.prerequisites ?? []).find(
-    (prerequisite) => depths.get(prerequisite) === depth - 1,
-  );
+  const deeper = skill?.prerequisites.find((prerequisite) => {
+    const required = graph.get(prerequisite);
+    return required && follows(skill, required) && depths.get(prerequisite) === depth - 1;
+  });
 
-  return deeper && depth > 1 ? [key, ...traceChain({ depths, graph, key: deeper })] : [key];
+  return deeper && depth > 1
+    ? [key, ...traceChain({ depths, follows, graph, key: deeper })]
+    : [key];
 }
 
+const buildsOn: Follows = (skill, prerequisite) => !(skill.outcome && prerequisite.outcome);
+
 function findDeepChains(graph: Graph): SkillGraphProblem[] {
-  const depths = measureChains({ follows: () => true, graph });
+  const depths = measureChains({ follows: buildsOn, graph });
   const [deepest] = [...depths.entries()].toSorted((first, second) => second[1] - first[1]);
 
   return deepest && deepest[1] > MAX_CHAIN
     ? [
         {
           code: "deepChain",
-          keys: traceChain({ depths, graph, key: deepest[0] }),
+          keys: traceChain({ depths, follows: buildsOn, graph, key: deepest[0] }),
           problem: `"${graph.get(deepest[0])?.name}" sits at the end of a chain of ${deepest[1]} prerequisites; list only what a skill can't be learned without (at most ${MAX_CHAIN} deep).`,
         },
       ]
