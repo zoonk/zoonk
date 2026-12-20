@@ -5956,65 +5956,6 @@
         }
       }
     },
-    "Now pick what %@ led to." : {
-      "comment" : "A cause is picked; the learner picks its effect next",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähl jetzt die Folge von „%@“ aus."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora elige el efecto de %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis maintenant la conséquence de « %@ »."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora scegli l’effetto di %@."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次に、%@の結果として起きたことを選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이제 %@의 결과를 고르세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teraz wybierz skutek. Przyczyna: %@."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agora escolha a consequência de %@."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Şimdi %@ sonucunda ne olduğunu seç."
-          }
-        }
-      }
-    },
     "Oceania" : {
       "comment" : "A place labeled on a map: use its usual name in your language.",
       "localizations" : {
@@ -6188,64 +6129,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Part İmparatorluğu"
-          }
-        }
-      }
-    },
-    "Pick a cause, then pick what it led to." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähl eine Ursache und dann, wozu sie geführt hat."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elige una causa y luego su consecuencia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisis une cause, puis sa conséquence."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli una causa, poi scegli il suo effetto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "原因を選び、次にその結果を選んでください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "원인을 고른 다음 그 결과를 고르세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz przyczynę, a potem jej skutek."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolha uma causa e depois escolha a consequência dela."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir neden seç, ardından yol açtığı sonucu seç."
           }
         }
       }

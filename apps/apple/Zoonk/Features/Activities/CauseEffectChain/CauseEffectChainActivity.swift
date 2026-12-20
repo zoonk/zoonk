@@ -96,7 +96,7 @@ private struct CauseEffectCanvas: View {
 
   @ActivityState private var learnerLinks: [Link]?
   @ActivityState("causeId") private var causeId: String? = nil
-  @ActivityState("notice") private var notice: String? = nil
+  @ActivityState("refusal") private var refusal: String? = nil
   @State private var targetedId: String?
 
   init(fields: CauseEffectFields, context: ActivityCanvasContext) {
@@ -123,34 +123,13 @@ private struct CauseEffectCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
-      // Checked, the hint keeps its room and the count stays, so the chain under it stays where it
-      // was.
-      if !isExploring {
-        HStack(alignment: .firstTextBaseline) {
-          Group {
-            if let causeId {
-              LessonRichText(
-                String(
-                  localized: "Now pick what \(fields.label(causeId)) led to.", table: "Activities",
-                  comment: "A cause is picked; the learner picks its effect next"))
-            } else {
-              Text(
-                "Pick a cause, then pick what it led to.", tableName: "Activities")
-            }
-          }
-          .typeStyle(.body.weight(.medium))
-          .opacity(isChecked ? 0 : 1)
-          .accessibilityHidden(isChecked)
-
-          Spacer(minLength: 8)
-
-          if case .interaction = context.check {
-            ActivityCaption(
-              Text(
-                "\(links.count) of \(fields.links.count) links", tableName: "Activities",
-                comment: "How many cause-effect links the learner made, of how many there are"))
-          }
-        }
+      if !isExploring, case .interaction = context.check {
+        ActivityCaption(
+          Text(
+            "\(links.count) of \(fields.links.count) links", tableName: "Activities",
+            comment: "How many cause-effect links the learner made, of how many there are")
+        )
+        .frame(maxWidth: .infinity, alignment: .trailing)
       }
 
       VStack(spacing: 8) {
@@ -159,15 +138,14 @@ private struct CauseEffectCanvas: View {
         }
       }
 
-      if !isExploring, let notice {
-        LessonRichText(notice)
+      linkList
+
+      if let refusal {
+        LessonRichText(refusal)
           .typeStyle(.note)
           .foregroundStyle(.mutedForeground)
-          .opacity(isChecked ? 0 : 1)
-          .accessibilityHidden(isChecked)
+          .accessibilityHidden(true)
       }
-
-      linkList
     }
   }
 
@@ -235,6 +213,8 @@ private struct CauseEffectCanvas: View {
   }
 
   private func press(_ id: String) {
+    refusal = nil
+
     guard let cause = causeId else {
       causeId = id
       say(
@@ -245,9 +225,7 @@ private struct CauseEffectCanvas: View {
 
     causeId = nil
 
-    if cause == id {
-      notice = nil
-    } else {
+    if cause != id {
       link(from: cause, to: id)
     }
   }
@@ -258,11 +236,11 @@ private struct CauseEffectCanvas: View {
     let effect = fields.label(to)
 
     if isGuided, !fields.expected.contains(link) {
-      say(
-        String(
-          localized: "\(cause) didn’t lead straight to \(effect) here. Try another link.",
-          table: "Activities"
-        ))
+      let line = String(
+        localized: "\(cause) didn’t lead straight to \(effect) here. Try another link.",
+        table: "Activities")
+      refusal = line
+      say(line)
       return
     }
 
@@ -289,9 +267,7 @@ private struct CauseEffectCanvas: View {
           localized: "Linked: \(cause) led to \(effect).", table: "Activities"))
   }
 
-  /// The notice quotes the events' labels as written, so it draws their math and says it in words.
   private func say(_ line: String) {
-    notice = line
     announcePolitely(LessonRichText.spoken(line))
   }
 
