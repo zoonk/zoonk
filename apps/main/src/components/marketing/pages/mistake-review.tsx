@@ -65,11 +65,13 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
           message: "Later",
         }),
         lead: t(
-          "A question you miss returns in your review on a later day, so you know the fix stuck.",
+          "A question you miss comes back as you start the next part of your plan, so you know the fix stuck.",
         ),
         scene: (
           <IdeaPlate
-            alt={t("Today’s lessons in a study plan, with a review among them.")}
+            alt={t(
+              "Today in a study plan, with mistakes from earlier days before the next lessons.",
+            )}
             name="mistakePlan"
           />
         ),

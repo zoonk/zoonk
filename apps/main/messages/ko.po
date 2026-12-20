@@ -6204,14 +6204,14 @@ msgid "Later"
 msgstr "나중에"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing._dbuBn"
-msgid "A question you miss returns in your review on a later day, so you know the fix stuck."
-msgstr "틀린 문제는 나중에 복습에 다시 나와요. 제대로 익혔는지 확인할 수 있어요."
+msgctxt "marketing.FDuhme"
+msgid "A question you miss comes back as you start the next part of your plan, so you know the fix stuck."
+msgstr "틀린 문제는 계획의 다음 단계가 시작될 때 다시 나와서, 고친 내용이 확실히 자리 잡았는지 알 수 있어요."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.5tziKL"
-msgid "Today’s lessons in a study plan, with a review among them."
-msgstr "복습이 포함된 학습 계획의 오늘 레슨."
+msgctxt "marketing.lUo-TK"
+msgid "Today in a study plan, with mistakes from earlier days before the next lessons."
+msgstr "오늘의 학습 계획에서 다음 레슨 전에 지난날의 실수를 보여 주는 장면"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.xadx1w"
