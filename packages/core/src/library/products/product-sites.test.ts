@@ -529,6 +529,18 @@ describe(readJudgedPage, () => {
       url: "https://files.lumen.example/whats-new/Orbit%20Notes%205.pdf",
     });
   });
+
+  it("reads a PDF whose address has a malformed escape", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new PageResponse("%PDF-1.7", { headers: { "content-type": "application/pdf" } }),
+    );
+
+    await expect(
+      readJudgedPage(
+        "https://files.lumen.example/%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB%E0%A4.pdf",
+      ),
+    ).resolves.toMatchObject({ title: "マニュアル\uFFFD.pdf" });
+  });
 });
 
 describe(needsOwnerJudgment, () => {

@@ -88,10 +88,21 @@ export function toJudgedPage(page: InspectedPage): JudgedPage {
   return { description, title, topHeading, url: page.url };
 }
 
+const ESCAPES = /(?:%[\dA-F]{2})+/giu;
+
+/** Decodes an address's escapes as UTF-8, so a malformed one becomes a mark instead of an error. */
+function decodeName(name: string): string {
+  return name.replaceAll(ESCAPES, (run) =>
+    new TextDecoder().decode(
+      Uint8Array.from(run.split("%").slice(1), (hex) => Number.parseInt(hex, 16)),
+    ),
+  );
+}
+
 /** A document that isn't a page, such as a PDF manual, says what it is by its address alone. */
 function toJudgedDocument(url: string): JudgedPage {
   const name = new URL(url).pathname.split("/").findLast(Boolean) ?? "";
-  return { description: "", title: decodeURIComponent(name), topHeading: "", url };
+  return { description: "", title: decodeName(name), topHeading: "", url };
 }
 
 /**
