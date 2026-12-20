@@ -374,13 +374,13 @@ final class OnboardingStoreTests: XCTestCase {
   /// server reads the goal again with the answer, its words and material taken from the draft,
   /// instead of reading the words as a new goal that asks the same question again.
   func testAnAnswerNamesTheDraftAndTheQuestionItChanges() async throws {
-    let server = DraftServer(Self.draft(prompt: "support engineering at RevenueCat", goalsLeft: 2))
+    let server = DraftServer(Self.draft(prompt: "a support engineer role at Lumora", goalsLeft: 2))
     let store = makeStore(transport: server)
     let answer = Components.Schemas.GoalClarificationAnswer(
       answer: "A job interview", draftId: Self.draftID, turn: 0)
 
     _ = try await store.understand(
-      goal: "support engineering at RevenueCat", material: SentMaterial(), answering: answer)
+      goal: "a support engineer role at Lumora", material: SentMaterial(), answering: answer)
     let starts = await server.starts
     let start = try XCTUnwrap(starts.first)
 

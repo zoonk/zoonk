@@ -317,8 +317,8 @@ class GuidedOnboardingScreenshots {
         const val WRITING = """{$LESSON_ONE,"status":"writing"}"""
         const val READY = """{$LESSON_ONE,"status":"ready"}"""
         const val DONE = """{$LESSON_ONE,"status":"done"}"""
-        const val PROMPT = "study for developer support engineering at revenuecat"
-        const val FIRST_QUESTION = "What are you preparing for at RevenueCat?"
+        const val PROMPT = "help me get ready for a support engineer role at lumora"
+        const val FIRST_QUESTION = "What are you preparing for at Lumora?"
         const val WORK_QUESTION = "What kind of work do you do?"
         val FIRST_CHOICES = listOf("A job interview", "Starting a job there", "Studying to become a developer support engineer")
 
@@ -344,8 +344,8 @@ class GuidedOnboardingScreenshots {
                     goalsUnderstanding(
                         title = "Developer support interview",
                         details =
-                            """{"onboardingId":"$DRAFT_ID","purpose":"interview","institution":"RevenueCat",""" +
-                                """"targetPosition":"Developer support engineer","reason":"Job interview"}""",
+                            """{"onboardingId":"$DRAFT_ID","purpose":"interview","institution":"Lumora",""" +
+                                """"targetPosition":"Developer support engineer"}""",
                     ).replace("\"kind\":\"exam\"", "\"kind\":\"learn\"")
                         .replace("\"subjectIsDiscipline\":false,", "\"subjectIsDiscipline\":false,\"breadth\":\"bounded\","),
                 guide = draftGuide(preparationMinutes = 2),

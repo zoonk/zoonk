@@ -56,7 +56,7 @@ final class GoalClarificationShots: XCTestCase {
     type("Joining their support team next month", in: window)
     try await shot("something-else")
 
-    try await activate(where: { $0.hasPrefix("A job interview at RevenueCat") }, in: window)
+    try await activate(where: { $0.hasPrefix("A job interview at Lumora") }, in: window)
     try await activate("Continue", in: window)
     try await waitForTestCondition("The next question never showed") {
       self.spoken(in: window).contains(ClarificationServer.secondQuestion)
@@ -248,9 +248,9 @@ private struct ClarificationServer: ClientTransport {
 
   static let firstQuestion = "What are you getting ready for?"
   static let secondQuestion = "Which part of the interview do you want to practice most?"
-  private static let prompt = "study for developer support engineering at revenuecat"
+  private static let prompt = "help me get ready for a support engineer role at lumora"
   private static let firstChoices = [
-    "A job interview at RevenueCat", "Starting the job there", "Learning the profession",
+    "A job interview at Lumora", "Starting the job there", "Learning the profession",
   ]
   private static let secondChoices = [
     "Debugging a customer’s app", "Talking with upset customers", "Writing clear answers",
@@ -322,7 +322,7 @@ private struct ClarificationServer: ClientTransport {
         "subjectIsDiscipline":false,"suggested":[],"draft":{"kind":"learn","language":"en",\
         "prompt":"\(prompt)","title":"Developer support interview",\
         "displayName":"Developer support interview","details":{"purpose":"interview",\
-        "institution":"RevenueCat","targetPosition":"Developer support engineer"}}}]}
+        "institution":"Lumora","targetPosition":"Developer support engineer"}}}]}
         """
     default:
       turns = []
