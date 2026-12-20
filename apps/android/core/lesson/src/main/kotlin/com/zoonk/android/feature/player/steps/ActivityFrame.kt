@@ -438,7 +438,7 @@ private fun NumericCheckField(
                 onSubmit()
             },
             initialValue = value,
-            initialDigits = check.answerDigits(value, places),
+            initialDigits = maxOf(places ?: 0, exactFractionDigitsFor(check.answer, check.allowed, value ?: check.answer)),
             checkedText =
                 isCorrect?.let { right ->
                     value?.let { formatNumber(it, locale, check.checkedAnswerDigits(it, right, rounded, minTolerance)) }
@@ -454,16 +454,6 @@ internal val NumericCheck.allowed: Double
             ActivityExpectedFormulaTolerance.Kind.ABSOLUTE -> tolerance.`value`
             ActivityExpectedFormulaTolerance.Kind.RELATIVE -> tolerance.`value` * abs(answer)
         }
-
-internal fun NumericCheck.answerDigits(
-    value: Double?,
-    places: Int? = null,
-): Int =
-    maxOf(
-        places ?: 0,
-        exactFractionDigitsFor(answer, allowed, value ?: answer),
-        value?.toBigDecimal()?.stripTrailingZeros()?.scale() ?: 0,
-    )
 
 @Composable
 internal fun ExploredActivityCanvas(

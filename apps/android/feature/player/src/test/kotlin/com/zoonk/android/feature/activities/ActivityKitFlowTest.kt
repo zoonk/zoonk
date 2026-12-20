@@ -156,22 +156,34 @@ class ActivityKitFlowTest {
     }
 
     @Test
-    fun movingTheLineAfterTypingShowsTheNumberSentForGrading() {
-        harness.play(listOf(ActivityFixtures.step("lineCrossing.breakEven")))
-        val cost = rule.onNodeWithContentDescription(appString(R.string.activities_geometry_line_move, "Cost"))
+    fun movingTheLineAfterTypingRoundsOnlyTheDisplayedCrossing() {
+        val check =
+            buildJsonObject {
+                put("kind", "numeric")
+                put("question", "How many eggs are sold at the new crossing?")
+                put("output", "x")
+                put("answer", 5.33)
+                put("explanation", "Supply moves left.")
+                putJsonObject("tolerance") {
+                    put("kind", "absolute")
+                    put("value", 0.01)
+                }
+            }
+        harness.play(listOf(ActivityFixtures.step("lineCrossing", check = check)))
+        val supply = rule.onNodeWithContentDescription(appString(R.string.activities_geometry_line_move, "Supply"))
         val field = rule.onNode(hasSetTextAction())
-        field.performTextReplacement("250")
-        cost.performSemanticsAction(SemanticsActions.SetProgress) { check(it(875f)) }
+        field.performTextReplacement("6")
+        supply.performSemanticsAction(SemanticsActions.SetProgress) { check(it(-2f)) }
 
         val decimal = DecimalFormatSymbols.getInstance(appLocale()).decimalSeparator
-        rule.onNode(hasSetTextAction() and hasText("287${decimal}5")).assertExists()
-        harness.tap(appString(R.string.player_action_check))
+        rule.onNode(hasSetTextAction() and hasText("5${decimal}33")).assertExists()
+        field.performImeAction()
         rule.waitUntil { harness.api.checks.isNotEmpty() }
         val submitted =
             harness.api.checks
                 .single()
                 .second.answer as LessonStepAnswer.LessonStepAnswerActivityValue
-        assertEquals(numericAnswer(287.5), submitted.value.answer)
+        assertEquals(numericAnswer(16.0 / 3), submitted.value.answer)
     }
 
     private companion object {
