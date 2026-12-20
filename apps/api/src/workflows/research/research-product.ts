@@ -6,8 +6,9 @@ import {
 import { type GoalProductLink } from "@zoonk/core/library/products/link-goal-product";
 import { toNameKey } from "@zoonk/core/library/products/product-keys";
 import { claimRunToken, waitForRunToken } from "../_shared/run-token";
-import { reportFromWorkflow, settle } from "../_shared/workflow-report";
+import { settle } from "../_shared/workflow-report";
 import { readProductReleases, readUnreadReleasesPage } from "../products/product-releases";
+import { findTiedPages, keepOwnersPages } from "./product-tie";
 import { readReleasePage } from "./release-page";
 import { type ResearchResult } from "./research-result";
 import { type ResearchContext } from "./research-sources";
@@ -19,9 +20,7 @@ import {
   copyProductImageStep,
   findCourseProductStep,
   findProductByIdStep,
-  findProductPagesStep,
   findProductStep,
-  inspectProductSitesStep,
   linkGoalProductStep,
   markProductCheckedStep,
   readProductPagesStep,
@@ -108,37 +107,29 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
     topic: "product",
   });
 
-  // The release is the learner's free text, so it never helps choose the product's official sites.
-  const pages = await findProductPagesStep({
+  const found = await findTiedPages({ analytics, hints, officialDomains });
+
+  if (!found) {
+    return null;
+  }
+
+  const { pages, tie } = found;
+  const { sites } = tie;
+
+  const [docsUrl = null, releasesUrl = null] = await keepOwnersPages({
     analytics,
-    hints: { ...hints, release: null },
-    officialDomains,
+    hints,
+    tie,
+    urls: [pages.docsUrl, pages.releasesUrl],
   });
-
-  if (!pages.productUrl) {
-    return null;
-  }
-
-  const sites = await inspectProductSitesStep({
-    brandUrl: pages.brandUrl,
-    productName: hints.name,
-    productUrl: pages.productUrl,
-  }).catch(async (error: unknown) => {
-    await reportFromWorkflow("Inspecting a product's sites failed", { error });
-    return null;
-  });
-
-  if (!sites) {
-    return null;
-  }
 
   const [brandPage, productPage, docs, releases] = await storePages({
     language: plan.language,
     sites,
-    urls: [sites.brand.url, sites.product.url, pages.docsUrl, pages.releasesUrl],
+    urls: [sites.brand.evidence ?? tie.brandHome, sites.product.url, docsUrl, releasesUrl],
   });
 
-  if (!brandPage || !productPage) {
+  if (!productPage) {
     return null;
   }
 
@@ -147,6 +138,8 @@ async function researchNewProduct(research: Research): Promise<GoalProductLink |
   const reading = await readProductPagesStep({
     analytics,
     brandDomain: sites.brand.domain,
+    brandPageIds:
+      brandPage && sites.brand.domain !== sites.product.domain ? [brandPage.sourceId] : [],
     hints,
     language: plan.language,
     releasesPageIds: releases ? [releases.sourceId] : [],

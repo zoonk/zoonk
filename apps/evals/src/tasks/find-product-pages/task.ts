@@ -7,8 +7,13 @@ import {
 } from "@zoonk/ai/tasks/research/find-product-pages";
 import { TEST_CASES } from "./test-cases";
 
-/** Each address must start with one of these (a host, a path or a query); null expects none. */
-export type FindProductPagesExpected = Partial<Record<keyof ProductPages, string[] | null>>;
+type PageField = Exclude<keyof ProductPages, "makerUrls">;
+
+/**
+ * Each address must start with one of these (a host, a path or a query); null expects none.
+ * `tried` passes when the product page or any maker page does: research tries them in that order.
+ */
+export type FindProductPagesExpected = Partial<Record<PageField | "tried", string[] | null>>;
 
 const MIN_SCORE = 6;
 const SCORE_RANGE = 4;
@@ -40,11 +45,17 @@ const scorePages: TaskScorer<FindProductPagesExpected> = ({ output, testCase }) 
   const found = pages;
 
   const checks = Object.entries(testCase.expected).map(([field, sites]) => {
-    const url = found[field as keyof ProductPages];
+    const urls =
+      field === "tried"
+        ? [found.productUrl, ...(found.makerUrls ?? [])]
+        : [found[field as PageField]];
+
+    const present = urls.filter((url): url is string => url !== null);
 
     return {
       field,
-      passed: sites === null ? url === null : url !== null && isOnSite({ sites, url }),
+      passed:
+        sites === null ? present.length === 0 : present.some((url) => isOnSite({ sites, url })),
     };
   });
 

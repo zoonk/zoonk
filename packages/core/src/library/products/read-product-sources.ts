@@ -20,6 +20,8 @@ async function listProductKeys(where: ProductWhereInput): Promise<string[]> {
 type ReadSource = {
   contentHash: string;
   id: string;
+  /** The brand's own page when the product's site is on another domain (`ReadProductPage`). */
+  isBrandPage?: boolean;
   /** Research chose and verified it as the product's releases page, or its named release's page. */
   isReleasesPage: boolean;
   text: string;
@@ -28,9 +30,11 @@ type ReadSource = {
 };
 
 async function loadReadSources({
+  brandPageIds,
   releasesPageIds,
   sourceIds,
 }: {
+  brandPageIds: readonly string[];
   releasesPageIds: readonly string[];
   sourceIds: readonly string[];
 }): Promise<ReadSource[]> {
@@ -47,6 +51,7 @@ async function loadReadSources({
           {
             contentHash: row.contentHash,
             id,
+            isBrandPage: brandPageIds.includes(id),
             isReleasesPage: releasesPageIds.includes(id),
             text: row.extractedText,
             title: row.title,
@@ -81,16 +86,19 @@ type ReadInput = {
  */
 export async function readProductSources({
   brandDomain,
+  brandPageIds = [],
   releasesPageIds,
   sourceIds,
   ...input
 }: ReadInput & {
   /** The brand's domain, whose saved products tell this product's names from its siblings'. */
   brandDomain: string;
+  /** The brand's own pages, when the product's site is on another domain. */
+  brandPageIds?: readonly string[];
   releasesPageIds: readonly string[];
   sourceIds: readonly string[];
 }): Promise<ProductSourcesReading> {
-  const sources = await loadReadSources({ releasesPageIds, sourceIds });
+  const sources = await loadReadSources({ brandPageIds, releasesPageIds, sourceIds });
 
   const named = whereProductNamed(toNameKey(input.hints.name));
   const organization = { domain: brandDomain };
@@ -129,7 +137,12 @@ export async function readSourceVersions({
   ]);
 
   const checked = checkProductReading({
-    pages: sources.map(({ isReleasesPage, text }) => ({ isReleasesPage, language, text })),
+    pages: sources.map(({ isBrandPage, isReleasesPage, text }) => ({
+      isBrandPage,
+      isReleasesPage,
+      language,
+      text,
+    })),
     productKeys,
     productName: hints.name,
     reading: data,

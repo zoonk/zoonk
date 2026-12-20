@@ -1,6 +1,8 @@
+import { type BrandPageKind } from "@zoonk/ai/tasks/research/brand-page-kind";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { type ProductSites, inspectProductSites, isOfficialPage } from "./product-sites";
+import { type ProductSites, chooseProductSites, toPageKindKey } from "./product-proofs";
+import { inspectProductSites, isOfficialPage, needsOwnerJudgment } from "./product-sites";
 
 function requestedUrl(input: Parameters<typeof fetch>[0]): string {
   if (typeof input === "string") {
@@ -10,32 +12,87 @@ function requestedUrl(input: Parameters<typeof fetch>[0]): string {
   return "href" in input ? input.href : input.url;
 }
 
-/**
- * Serves each address's page, linking to the addresses given, or a redirect to `{ redirect }`;
- * anything else is a 404.
- */
-function serve(pages: Record<string, string[] | { redirect: string }>) {
-  vi.mocked(fetch).mockImplementation(async (input) => {
-    const links = pages[requestedUrl(input)];
+type Page = { links?: { name?: string; url: string }[]; shell?: boolean; title?: string };
+type Served = Page | string[] | { redirect: string } | "refused";
 
-    if (!links) {
+/** Enough body text for a product page to count as one research can read. */
+const TEXT = "<p>Orbit Notes keeps your notes in sync. </p>".repeat(20);
+
+function toPage(served: Page | string[]): Page {
+  return Array.isArray(served) ? { links: served.map((url) => ({ url })) } : served;
+}
+
+/** Serves each address's page or a redirect; "refused" is a bot block, anything else a 404. */
+function serve(pages: Record<string, Served>) {
+  vi.mocked(fetch).mockImplementation(async (input) => {
+    const served = pages[requestedUrl(input)];
+
+    if (!served) {
       return new PageResponse("", { status: 404 });
     }
 
-    if (!Array.isArray(links)) {
-      return new PageResponse(null, { headers: { location: links.redirect }, status: 302 });
+    if (served === "refused") {
+      return new PageResponse("Access Denied", { status: 403 });
     }
 
-    const anchors = links.map((link) => `<a href="${link}">link</a>`).join("");
+    if ("redirect" in served) {
+      return new PageResponse(null, { headers: { location: served.redirect }, status: 302 });
+    }
 
-    return new PageResponse(`<html><body>${anchors}</body></html>`, {
-      headers: { "content-type": "text/html" },
-    });
+    const { links = [], shell = false, title = "" } = toPage(served);
+
+    const anchors = links
+      .map((link) => `<a href="${link.url}">${link.name ?? "link"}</a>`)
+      .join("");
+
+    const body = shell ? "<p>Help</p>" : TEXT;
+
+    return new PageResponse(
+      `<html><head><title>${title}</title></head><body>${body}${anchors}</body></html>`,
+      { headers: { "content-type": "text/html" } },
+    );
   });
 }
 
-function inspect(brandUrl: string | null, productUrl = "https://orbit.example/") {
-  return inspectProductSites({ brandUrl, productName: "Orbit Notes", productUrl });
+/** The brand-page judgment as a function of the page's address. */
+type Judge = (url: string) => BrandPageKind;
+
+const judgeNothing: Judge = () => "other";
+
+async function tie({
+  brandUrl,
+  judge = judgeNothing,
+  makerUrls = [],
+  officialDomains = [],
+  productUrls = ["https://orbit.example/"],
+}: {
+  brandUrl: string | null;
+  judge?: Judge;
+  makerUrls?: string[];
+  officialDomains?: string[];
+  productUrls?: string[];
+}) {
+  const inspection = await inspectProductSites({
+    brandName: "Lumen",
+    brandUrl,
+    makerUrls,
+    officialDomains,
+    productName: "Orbit Notes",
+    productUrls,
+  });
+
+  const kinds = Object.fromEntries(
+    inspection.pages.map(({ brand, page }) => [
+      toPageKindKey({ brand, url: page.url }),
+      judge(page.url),
+    ]),
+  );
+
+  return { inspection, sites: chooseProductSites({ inspection, kinds })?.sites ?? null };
+}
+
+function judgeAs(kinds: Record<string, BrandPageKind>): Judge {
+  return (url) => kinds[url] ?? "other";
 }
 
 describe(inspectProductSites, () => {
@@ -43,103 +100,79 @@ describe(inspectProductSites, () => {
     vi.mocked(fetch).mockReset();
   });
 
-  it("ties a product on the brand's own domain", async () => {
-    serve({ "https://lumen.example/": [], "https://lumen.example/orbit": [] });
+  it("ties a single-product maker whose homepage is the product", async () => {
+    serve({ "https://orbit.example/": [] });
 
-    await expect(
-      inspect("https://lumen.example/", "https://lumen.example/orbit"),
-    ).resolves.toMatchObject({
+    const { inspection, sites } = await tie({ brandUrl: "https://orbit.example/" });
+
+    expect(sites).toMatchObject({ brand: { domain: "orbit.example" } });
+    expect(inspection.pages).toStrictEqual([]);
+  });
+
+  it("ties a product page on the brand's domain only when it is the brand's own page about it", async () => {
+    serve({ "https://lumen.example/": [], "https://lumen.example/orbit": [] });
+    const productUrls = ["https://lumen.example/orbit"];
+
+    await expect(tie({ brandUrl: "https://lumen.example/", productUrls })).resolves.toMatchObject({
+      sites: null,
+    });
+
+    const judged = await tie({
+      brandUrl: "https://lumen.example/",
+      judge: judgeAs({ "https://lumen.example/orbit": "makesThisProduct" }),
+      productUrls,
+    });
+
+    expect(judged.sites).toMatchObject({
       brand: { domain: "lumen.example" },
-      product: { domain: "lumen.example" },
+      product: { url: "https://lumen.example/orbit" },
     });
   });
 
-  it("ties a product site and a brand site that link to each other", async () => {
+  it("never ties a code host's repository, marketplace listing or forum post to the host", async () => {
+    serve({
+      "https://code.example/": ["/marketplace", "/someone/orbit"],
+      "https://code.example/marketplace/apps/orbit": [],
+      "https://code.example/someone/orbit": [],
+      "https://code.example/someone/orbit/issues/1": [],
+    });
+
+    for (const url of [
+      "https://code.example/someone/orbit",
+      "https://code.example/someone/orbit/issues/1",
+      "https://code.example/marketplace/apps/orbit",
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- One served site, read one page at a time.
+      const { inspection, sites } = await tie({
+        brandUrl: "https://code.example/",
+        productUrls: [url],
+      });
+
+      expect(sites).toBeNull();
+      expect(inspection.pages.map(({ page }) => page.url)).toStrictEqual([url]);
+    }
+  });
+
+  it("ties a product site and a brand homepage that link to each other", async () => {
     serve({
       "https://lumen.example/": ["https://docs.orbit.example/x"],
       "https://orbit.example/": ["https://www.lumen.example/about"],
     });
 
-    await expect(inspect("https://lumen.example/")).resolves.not.toBeNull();
+    await expect(tie({ brandUrl: "https://lumen.example/" })).resolves.toMatchObject({
+      sites: { brand: { domain: "lumen.example" }, product: { domain: "orbit.example" } },
+    });
   });
 
-  it("ties when the brand's own page about the product, one hop away, links to its site", async () => {
+  it("refuses a third party whose homepage links a real product that never links back", async () => {
     serve({
-      "https://lumen.example/": ["/careers", "/products/orbit-notes"],
-      "https://lumen.example/products/orbit-notes": ["https://orbit.example/"],
+      "https://copycat.example/": ["https://orbit.example/"],
       "https://orbit.example/": ["https://lumen.example/"],
     });
 
-    await expect(inspect("https://lumen.example/")).resolves.toMatchObject({
-      brand: { domain: "lumen.example" },
-      product: { domain: "orbit.example" },
+    await expect(tie({ brandUrl: "https://copycat.example/" })).resolves.toMatchObject({
+      sites: null,
     });
-  });
-
-  it("takes a homepage at a path when the brand's root redirects to it", async () => {
-    serve({
-      "https://lumen.example/": { redirect: "https://lumen.example/en-us/home" },
-      "https://lumen.example/en-us/home": [],
-      "https://lumen.example/en-us/orbit": [],
-    });
-
-    await expect(
-      inspect("https://lumen.example/en-us/home", "https://lumen.example/en-us/orbit"),
-    ).resolves.toMatchObject({ brand: { url: "https://lumen.example/en-us/home" } });
-  });
-
-  it("ties a repository on a code host that the brand links to", async () => {
-    serve({
-      "https://code.example/lumen/orbit": ["https://lumen.example/"],
-      "https://lumen.example/": ["https://code.example/lumen/orbit/releases"],
-    });
-
-    await expect(
-      inspect("https://lumen.example/", "https://code.example/lumen/orbit"),
-    ).resolves.toMatchObject({ product: { domain: "code.example" } });
-  });
-
-  it("refuses a repository on a code host when the brand links only another one there", async () => {
-    serve({
-      "https://code.example/copycat/orbit": ["https://lumen.example/"],
-      "https://lumen.example/": ["https://code.example/lumen/website", "/products/orbit-notes"],
-      "https://lumen.example/products/orbit-notes": ["https://code.example/lumen/orbit"],
-    });
-
-    await expect(
-      inspect("https://lumen.example/", "https://code.example/copycat/orbit"),
-    ).resolves.toBeNull();
-  });
-
-  it("refuses a brand page with a path, such as an organization's page on a code host", async () => {
-    serve({
-      "https://code.example/": { redirect: "https://code.example/product" },
-      "https://code.example/lumen": [],
-      "https://code.example/lumen/orbit": [],
-      "https://code.example/product": [],
-    });
-
-    await expect(
-      inspect("https://code.example/lumen", "https://code.example/lumen/orbit"),
-    ).resolves.toBeNull();
-  });
-
-  it("refuses a brand homepage that redirects to another site", async () => {
-    serve({
-      "https://code.example/lumen": ["https://code.example/lumen/orbit"],
-      "https://code.example/lumen/orbit": ["https://lumen.example/"],
-      "https://lumen.example/": { redirect: "https://code.example/lumen" },
-    });
-
-    await expect(
-      inspect("https://lumen.example/", "https://code.example/lumen/orbit"),
-    ).resolves.toBeNull();
-  });
-
-  it("gives a project on a code host with no brand page no brand", async () => {
-    serve({ "https://code.example/": [], "https://code.example/someone/orbit": [] });
-
-    await expect(inspect(null, "https://code.example/someone/orbit")).resolves.toBeNull();
   });
 
   it("refuses a third-party site that links to a brand that never links back", async () => {
@@ -149,42 +182,298 @@ describe(inspectProductSites, () => {
       "https://lumen.example/products/orbit-notes": ["https://orbit.example/"],
     });
 
-    await expect(inspect("https://lumen.example/", "https://copycat.example/")).resolves.toBeNull();
-  });
-
-  it("refuses a vouching page the brand's homepage doesn't link to", async () => {
-    serve({
-      "https://lumen.example/": ["/careers"],
-      "https://lumen.example/products/orbit-notes": ["https://orbit.example/"],
-      "https://orbit.example/": ["https://lumen.example/"],
+    const { sites } = await tie({
+      brandUrl: "https://lumen.example/",
+      judge: () => "makesThisProduct",
+      productUrls: ["https://copycat.example/"],
     });
 
-    await expect(inspect("https://lumen.example/")).resolves.toBeNull();
+    expect(sites).toBeNull();
   });
 
-  it("refuses a partner the brand's partner directory lists", async () => {
+  it("prefers the brand's own named domain over another of its sites search found", async () => {
+    serve({
+      "https://about.lumen/": ["https://orbit.example/"],
+      "https://lumen.example/": ["https://orbit.example/"],
+      "https://orbit.example/": ["https://about.lumen/", "https://policies.lumen.example/privacy"],
+    });
+
+    await expect(tie({ brandUrl: "https://about.lumen/" })).resolves.toMatchObject({
+      sites: { brand: { domain: "lumen.example" } },
+    });
+  });
+
+  it("ties a product the brand's own product list links under its name", async () => {
+    serve({
+      "https://lumen.example/": ["/products"],
+      "https://lumen.example/products": {
+        links: [{ name: "Orbit Notes", url: "https://orbit.example/?ref=products" }],
+      },
+      "https://orbit.example/": ["https://lumen.example/privacy"],
+    });
+
+    const tied = await tie({
+      brandUrl: "https://lumen.example/",
+      judge: judgeAs({ "https://lumen.example/products": "ownProducts" }),
+      makerUrls: ["https://lumen.example/products"],
+    });
+
+    expect(tied.sites).toMatchObject({ brand: { domain: "lumen.example" } });
+  });
+
+  it("refuses a partner directory, a mixed catalog or another company's catalog", async () => {
     serve({
       "https://lumen.example/": ["/partners"],
-      "https://lumen.example/partners": ["https://orbit.example/"],
+      "https://lumen.example/partners": {
+        links: [{ name: "Orbit Notes", url: "https://orbit.example/" }],
+      },
       "https://orbit.example/": ["https://lumen.example/partners"],
     });
 
-    await expect(inspect("https://lumen.example/")).resolves.toBeNull();
+    await expect(
+      tie({ brandUrl: "https://lumen.example/", makerUrls: ["https://lumen.example/partners"] }),
+    ).resolves.toMatchObject({ sites: null });
   });
 
-  it("takes the product site's registrable domain as the brand when no brand page was found", async () => {
-    serve({ "https://developer.lumen.example/orbit": [], "https://lumen.example/": [] });
-
-    await expect(inspect(null, "https://developer.lumen.example/orbit")).resolves.toMatchObject({
-      brand: { domain: "lumen.example", url: "https://lumen.example/" },
-      product: { domain: "lumen.example" },
+  it("ties a product through the brand's page about it and a list that names it", async () => {
+    serve({
+      "https://lumen.example/": ["/frameworks/orbit-notes", "/oss"],
+      "https://lumen.example/frameworks/orbit-notes": { title: "Orbit Notes on Lumen" },
+      "https://lumen.example/oss": {
+        links: [{ name: "Orbit Notes website", url: "https://orbit.example/" }],
+      },
+      "https://orbit.example/": ["https://lumen.example/oss"],
     });
+
+    const judged = judgeAs({ "https://lumen.example/frameworks/orbit-notes": "makesThisProduct" });
+    const tied = await tie({ brandUrl: "https://lumen.example/", judge: judged });
+
+    expect(tied.sites).toMatchObject({
+      brand: { domain: "lumen.example", evidence: "https://lumen.example/frameworks/orbit-notes" },
+    });
+
+    expect(
+      isOfficialPage({ sites: tied.sites!, url: "https://lumen.example/frameworks/orbit-notes" }),
+    ).toBe(true);
+
+    await expect(tie({ brandUrl: "https://lumen.example/" })).resolves.toMatchObject({
+      sites: null,
+    });
+  });
+
+  it("ties through a homepage link that lands on the brand's catalog on another of its domains", async () => {
+    serve({
+      "https://about.lumen/intl/products": {
+        links: [{ name: "Orbit Notes", url: "https://orbit.example/" }],
+      },
+      "https://lumen.example/": ["https://www.lumen.example.br/intl/about/products"],
+      "https://orbit.example/": ["https://policies.lumen.example/privacy"],
+      "https://www.lumen.example.br/intl/about/products": {
+        redirect: "https://about.lumen/intl/products",
+      },
+    });
+
+    const tied = await tie({
+      brandUrl: "https://about.lumen/",
+      judge: judgeAs({ "https://about.lumen/intl/products": "ownProducts" }),
+      makerUrls: ["https://about.lumen/products/"],
+      officialDomains: ["lumen.example"],
+    });
+
+    expect(tied.sites).toMatchObject({ brand: { domain: "lumen.example" } });
+  });
+
+  it("asks the judgment about the brand a catalog was reached from, so a partner's catalog isn't the brand's", async () => {
+    serve({
+      "https://lumen.example/": ["/products/partner"],
+      "https://lumen.example/products/partner": { redirect: "https://partner.example/products" },
+      "https://orbit.example/": ["https://lumen.example/"],
+      "https://partner.example/products": {
+        links: [{ name: "Orbit Notes", url: "https://orbit.example/" }],
+      },
+    });
+
+    const { inspection } = await tie({
+      brandUrl: "https://lumen.example/",
+      makerUrls: ["https://lumen.example/products"],
+    });
+
+    expect(inspection.pages).toStrictEqual([
+      expect.objectContaining({
+        brand: expect.objectContaining({ domain: "lumen.example" }),
+        page: expect.objectContaining({ url: "https://partner.example/products" }),
+      }),
+    ]);
+  });
+
+  it("ties a product whose brand moved to another domain, judged on the domain it moved to", async () => {
+    serve({
+      "https://notes.example/": { redirect: "https://www.orbit.example/" },
+      "https://orbit.example/": { redirect: "https://www.orbit.example/" },
+      "https://orbit.example/product": [],
+      "https://www.orbit.example/": [],
+    });
+
+    const tied = await tie({
+      brandUrl: "https://notes.example/",
+      judge: judgeAs({ "https://orbit.example/product": "makesThisProduct" }),
+      productUrls: ["https://orbit.example/product"],
+    });
+
+    expect(tied.sites).toMatchObject({ brand: { domain: "orbit.example" } });
+  });
+
+  it("never makes a code host a brand through a parked domain that redirects to it", async () => {
+    serve({
+      "https://code.example/": [],
+      "https://code.example/someone/orbit": [],
+      "https://parked.example/": { redirect: "https://code.example/" },
+    });
+
+    const { sites } = await tie({
+      brandUrl: "https://parked.example/",
+      productUrls: ["https://code.example/someone/orbit"],
+    });
+
+    expect(sites).toBeNull();
+  });
+
+  it("ties a maker's answering page when its homepage and product page refuse us", async () => {
+    serve({
+      "https://developer.lumen.example/orbit-api": [],
+      "https://help.lumen.example/orbit": { shell: true },
+      "https://lumen.example/": "refused",
+      "https://www.lumen.example/products/orbit": "refused",
+    });
+
+    const tied = await tie({
+      brandUrl: "https://lumen.example/",
+      judge: judgeAs({ "https://developer.lumen.example/orbit-api": "makesThisProduct" }),
+      makerUrls: ["https://help.lumen.example/orbit", "https://developer.lumen.example/orbit-api"],
+      productUrls: ["https://www.lumen.example/products/orbit"],
+    });
+
+    expect(tied.sites).toMatchObject({
+      brand: {
+        domain: "lumen.example",
+        evidence: null,
+        iconUrl: null,
+        url: "https://lumen.example/",
+      },
+      product: { url: "https://developer.lumen.example/orbit-api" },
+    });
+
+    expect(tied.inspection.unreachable).toStrictEqual(
+      expect.arrayContaining(["lumen.example", "https://help.lumen.example/orbit"]),
+    );
+  });
+
+  it("never takes a maker page as the product's page when the product's own page answers", async () => {
+    serve({
+      "https://lumen.example/": [],
+      "https://lumen.example/open-source/orbit": [],
+      "https://orbit.example/": [],
+    });
+
+    const { sites } = await tie({
+      brandUrl: "https://lumen.example/",
+      judge: () => "makesThisProduct",
+      makerUrls: ["https://lumen.example/open-source/orbit"],
+    });
+
+    expect(sites).toBeNull();
+  });
+
+  it("ties a maker's page on another of its own domains when its main site refuses us", async () => {
+    serve({
+      "https://lumen-example.jp/": [],
+      "https://lumen-example.jp/products/orbit": [],
+      "https://lumen.example/": "refused",
+      "https://www.lumen.example/orbit": "refused",
+    });
+
+    const tied = await tie({
+      brandUrl: "https://lumen.example/",
+      judge: judgeAs({ "https://lumen-example.jp/products/orbit": "makesThisProduct" }),
+      productUrls: ["https://www.lumen.example/orbit", "https://lumen-example.jp/products/orbit"],
+    });
+
+    expect(tied.sites).toMatchObject({ brand: { domain: "lumen-example.jp" } });
+  });
+
+  it("never ties a page served over plain HTTP", async () => {
+    vi.mocked(fetch).mockImplementation(async (input) =>
+      requestedUrl(input).startsWith("https:")
+        ? Promise.reject(new TypeError("fetch failed"))
+        : new PageResponse(`<html><body>${TEXT}</body></html>`, {
+            headers: { "content-type": "text/html" },
+          }),
+    );
+
+    await expect(
+      tie({ brandUrl: "http://orbit.example/", productUrls: ["http://orbit.example/"] }),
+    ).resolves.toMatchObject({ sites: null });
+  });
+
+  it("ties a repository on a code host that the brand links to", async () => {
+    serve({
+      "https://code.example/lumen/orbit": ["https://lumen.example/"],
+      "https://lumen.example/": ["https://code.example/lumen/orbit"],
+    });
+
+    await expect(
+      tie({
+        brandUrl: "https://lumen.example/",
+        productUrls: ["https://code.example/lumen/orbit"],
+      }),
+    ).resolves.toMatchObject({ sites: { product: { url: "https://code.example/lumen/orbit" } } });
+  });
+
+  it("refuses a repository on a code host when the brand links only another one there", async () => {
+    serve({
+      "https://code.example/lumen/orbit": ["https://lumen.example/"],
+      "https://lumen.example/": ["https://code.example/lumen/beam"],
+    });
+
+    await expect(
+      tie({
+        brandUrl: "https://lumen.example/",
+        productUrls: ["https://code.example/lumen/orbit"],
+      }),
+    ).resolves.toMatchObject({ sites: null });
+  });
+});
+
+describe(needsOwnerJudgment, () => {
+  const sites: ProductSites = {
+    brand: {
+      domain: "lumen.example",
+      evidence: null,
+      iconUrl: null,
+      url: "https://lumen.example/",
+    },
+    product: { domain: "orbit.example", imageUrl: null, links: [], url: "https://orbit.example/" },
+  };
+
+  it("judges a page on the brand's domain, where a forum post can sit, and nothing else", () => {
+    expect(needsOwnerJudgment({ sites, url: "https://forums.lumen.example/t/orbit-5" })).toBe(true);
+    expect(needsOwnerJudgment({ sites, url: "https://lumen.example/orbit/releases" })).toBe(true);
+    expect(needsOwnerJudgment({ sites, url: "https://orbit.example/docs" })).toBe(false);
+
+    expect(needsOwnerJudgment({ sites, url: "https://code.example/lumen/orbit/releases" })).toBe(
+      false,
+    );
   });
 });
 
 describe(isOfficialPage, () => {
   const sites: ProductSites = {
-    brand: { domain: "lumen.example", iconUrl: null, url: "https://lumen.example/" },
+    brand: {
+      domain: "lumen.example",
+      evidence: null,
+      iconUrl: null,
+      url: "https://lumen.example/",
+    },
     product: {
       domain: "orbit.example",
       imageUrl: null,

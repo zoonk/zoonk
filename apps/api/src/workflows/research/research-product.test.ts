@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { judgeBrandPage } from "@zoonk/ai/tasks/research/brand-page-kind";
 import { detectChangingFacts } from "@zoonk/ai/tasks/research/changing-facts";
 import { findProductPages } from "@zoonk/ai/tasks/research/find-product-pages";
 import { type ProductReading, readProductPages } from "@zoonk/ai/tasks/research/read-product-pages";
@@ -65,8 +66,11 @@ function newSite(): Site {
   };
 }
 
+/** Enough body text for research to count a page as one it can read. */
+const FILLER = "<p>Plan your week and share notes with your team. </p>".repeat(15);
+
 function html(body: string): PageResponse {
-  return new PageResponse(`<html><head></head><body>${body}</body></html>`, {
+  return new PageResponse(`<html><head></head><body>${body}${FILLER}</body></html>`, {
     headers: { "content-type": "text/html" },
   });
 }
@@ -139,6 +143,7 @@ function findPages(site: Site) {
     data: {
       brandUrl: `https://${site.brand}/`,
       docsUrl: `https://${site.product}/docs`,
+      makerUrls: [],
       productUrl: `https://${site.product}/`,
       releaseUrl: null,
       releasesUrl: `https://${site.product}/releases`,
@@ -221,6 +226,7 @@ function findReleasePage({
       data: {
         brandUrl: `https://${site.brand}/`,
         docsUrl: `https://${site.product}/docs`,
+        makerUrls: [],
         productUrl: `https://${site.product}/`,
         releaseUrl: null,
         releasesUrl: `https://${site.product}/releases`,
@@ -237,6 +243,7 @@ function findReleasePage({
     data: {
       brandUrl: null,
       docsUrl: null,
+      makerUrls: [],
       productUrl: null,
       releaseUrl: releasePage,
       releasesUrl: null,
@@ -551,6 +558,7 @@ describe("product research", () => {
         data: {
           brandUrl: `https://${site.brand}/`,
           docsUrl: `https://${site.product}/docs`,
+          makerUrls: [],
           productUrl: `https://${site.product}/`,
           releaseUrl: null,
           releasesUrl: null,
@@ -732,6 +740,7 @@ describe("product research", () => {
       data: {
         brandUrl: null,
         docsUrl: null,
+        makerUrls: [],
         productUrl: null,
         releaseUrl,
         releasesUrl: null,
@@ -902,18 +911,20 @@ describe("product research", () => {
     });
   });
 
-  it("takes the brand from the product site's domain when the search finds no brand page", async () => {
+  it("ties a page on the brand's domain the brand-page judgment finds is the brand's own", async () => {
     const site = newSite();
     const goal = await productGoal();
     planProduct({ site });
     servePages({ site });
     readPages({ ...READING, releases: [] });
+    vi.mocked(judgeBrandPage).mockResolvedValue("makesThisProduct");
 
     vi.mocked(findProductPages).mockResolvedValue({
       ...TASK_RESULT,
       data: {
         brandUrl: null,
         docsUrl: null,
+        makerUrls: [],
         productUrl: `https://developer.${site.brand}/orbit`,
         releaseUrl: null,
         releasesUrl: null,
@@ -933,6 +944,94 @@ describe("product research", () => {
     expect(brand.products.map((product) => product.website)).toStrictEqual([
       `https://developer.${site.brand}/orbit`,
     ]);
+  });
+
+  it("searches the maker's other sites when the ones search found refuse us", async () => {
+    const site = newSite();
+    const goal = await productGoal();
+    planProduct({ site });
+
+    // The brand's homepage refused us too, so the product's page is the only one read.
+    readPages({
+      brand: READING.brand && { ...READING.brand, document: 1 },
+      learnerRelease: null,
+      product: READING.product && { ...READING.product, document: 1 },
+      releases: [],
+    });
+
+    vi.mocked(judgeBrandPage).mockResolvedValue("makesThisProduct");
+    servePages({ site });
+    const refusing = vi.mocked(fetch).getMockImplementation();
+
+    vi.mocked(fetch).mockImplementation(async (input, init) =>
+      new URL(requestedUrl(input)).hostname === `www.${site.brand}`
+        ? new PageResponse("Access Denied", { status: 403 })
+        : refusing!(input, init),
+    );
+
+    const pages = {
+      brandUrl: `https://www.${site.brand}/`,
+      docsUrl: null,
+      makerUrls: [],
+      releaseUrl: null,
+      releasesUrl: null,
+      searchCalls: 1,
+    };
+
+    vi.mocked(findProductPages)
+      .mockResolvedValueOnce({
+        ...TASK_RESULT,
+        data: { ...pages, productUrl: `https://www.${site.brand}/orbit` },
+      })
+      .mockResolvedValueOnce({
+        ...TASK_RESULT,
+        data: { ...pages, productUrl: `https://developer.${site.brand}/orbit` },
+      });
+
+    await researchWorkflow({ goalId: goal.id });
+
+    expect(findProductPages).toHaveBeenLastCalledWith(
+      expect.objectContaining({ unreachable: [site.brand] }),
+    );
+
+    const product = await prisma.product.findFirstOrThrow({
+      where: { organization: { domain: site.brand } },
+    });
+
+    expect(product.website).toBe(`https://developer.${site.brand}/orbit`);
+  });
+
+  it("keeps a forum post on the brand's domain out of the product's docs", async () => {
+    const site = newSite();
+    const goal = await productGoal();
+    planProduct({ site });
+    servePages({ site });
+    readPages({ ...READING, releases: [] });
+
+    vi.mocked(judgeBrandPage).mockImplementation(async ({ page }) =>
+      page.url.includes("forums.") ? "other" : "makesThisProduct",
+    );
+
+    vi.mocked(findProductPages).mockResolvedValue({
+      ...TASK_RESULT,
+      data: {
+        brandUrl: `https://${site.brand}/`,
+        docsUrl: `https://forums.${site.brand}/t/orbit-notes-guide`,
+        makerUrls: [],
+        productUrl: `https://${site.product}/`,
+        releaseUrl: null,
+        releasesUrl: null,
+        searchCalls: 1,
+      },
+    });
+
+    await researchWorkflow({ goalId: goal.id });
+
+    const product = await prisma.product.findFirstOrThrow({
+      where: { organization: { domain: site.brand } },
+    });
+
+    expect(product.docsSourceId).toBeNull();
   });
 
   it("saves nothing when the brand's site doesn't link back to the product's", async () => {
