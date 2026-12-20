@@ -786,6 +786,27 @@ describe("every feature the buddy can suggest", () => {
     ]);
   });
 
+  it("keeps a notebook card saved when it still counted the open mistakes", async () => {
+    const { goal } = await learnSetup();
+    const asked = await askBuddy(goal.id, "Can I go over my mistakes?");
+
+    await prisma.lessonQuestion.update({
+      data: { toolOffer: { goalId: goal.id, kind: "mistakes", open: 2 } },
+      where: { id: asked.questionId },
+    });
+
+    await completeLessonQuestionAnswer({ ...ANSWER_RUN, ...asked });
+
+    const thread = await getLessonQuestionThread({
+      contextKind: "plan",
+      target: buddyTarget(goal.id),
+    });
+
+    expect(thread.status === "ready" ? thread.thread?.questions : null).toMatchObject([
+      { toolOffer: { goalId: goal.id, kind: "mistakes" } },
+    ]);
+  });
+
   it("keeps an essay card saved with its old lock and says how many lessons apart it comes", async () => {
     const { goal } = await learnSetup();
     const asked = await askBuddy(goal.id, "Can I practice the essay?");
