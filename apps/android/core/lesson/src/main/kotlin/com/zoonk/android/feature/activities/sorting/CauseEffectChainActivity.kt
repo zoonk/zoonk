@@ -480,7 +480,7 @@ private data class ArcColors(
 @Composable
 private fun arcColors() =
     ArcColors(
-        made = MaterialTheme.colorScheme.tertiary,
+        made = MaterialTheme.colorScheme.onSurface,
         correct = MaterialTheme.colorScheme.tertiary,
         incorrect = MaterialTheme.colorScheme.error,
         missed = MaterialTheme.colorScheme.tertiary.copy(alpha = MISSED_ALPHA),
