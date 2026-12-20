@@ -16,5 +16,6 @@ export const POST = withApiErrorBoundary("/staff/career-plans-repair", async (re
   }
 
   const { status: _status, ...body } = result;
-  return NextResponse.json(body);
+  // One page: the CLI reads `next` to know there are no more.
+  return NextResponse.json({ ...body, next: null });
 });

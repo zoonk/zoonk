@@ -71,6 +71,7 @@ export async function readGoalRebuildRequest({
     audience: getAudienceRebuildTarget(owed.input),
     failed: owed.failedAt !== null,
     otherChanges: includesOtherChanges(owed.input),
+    repair: isRepairRebuild(owed.input),
   };
 }
 
@@ -113,7 +114,14 @@ export async function oweGoalCurriculumRebuild({
   repair?: boolean;
 }): Promise<void> {
   const pending = await readGoalRebuildRequest({ db, goal });
-  await oweRebuild({ audience: pending?.audience, db, goal, otherChanges: true, repair });
+
+  await oweRebuild({
+    audience: pending?.audience,
+    db,
+    goal,
+    otherChanges: true,
+    repair: repair || pending?.repair,
+  });
 }
 
 /** Runs under the learner lock. Clearing the audience keeps rebuilds owed for other changes. */
@@ -133,7 +141,13 @@ export async function setGoalRebuildAudience({
   }
 
   if (audience || pending?.otherChanges) {
-    await oweRebuild({ audience, db, goal, otherChanges: pending?.otherChanges ?? false });
+    await oweRebuild({
+      audience,
+      db,
+      goal,
+      otherChanges: pending?.otherChanges ?? false,
+      repair: pending?.repair,
+    });
   } else {
     await db.followUp.delete({ where: goalRebuildKey(goal) });
   }
@@ -162,6 +176,7 @@ export async function requestGoalRebuild(goal: Goal): Promise<GoalRebuildFollowU
         db: tx,
         goal,
         otherChanges: includesOtherChanges(owed.input),
+        repair: isRepairRebuild(owed.input),
       });
 
       const retried = await tx.followUp.findUniqueOrThrow({ where });

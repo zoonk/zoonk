@@ -44,7 +44,6 @@ type GraphPrompt = Omit<SkillGraphParams, "analytics" | "model" | "reasoning" | 
 
 type Details = Record<string, unknown>;
 
-
 const OMITTED_CONTEXT_FIELDS = new Set([
   "answered",
   "breadth",

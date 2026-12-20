@@ -3,12 +3,15 @@ import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { oweGoalCurriculumRebuild } from "../goals/goal-rebuild-follow-up";
-import { writeLearnerChange } from "../learner/_utils/write-learner-change";
+import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { getRepairActor } from "./_utils/repair-actor";
 
 const MAX_GOALS = 100;
 
-const RESEARCHED = { origin: "research" as const };
+const RESEARCHED_SYLLABI = {
+  origin: "research" as const,
+  source: { structure: { equals: "syllabus", path: ["topic"] } },
+};
 
 export type CareerPlansRepair =
   | { status: "forbidden" | "missingScope" | "unauthorized" }
@@ -40,7 +43,7 @@ export async function repairCareerPlans({ apply }: { apply: boolean }): Promise<
   const found = await prisma.goal.findMany({
     orderBy: { createdAt: "asc" },
     select: {
-      _count: { select: { goalSources: { where: RESEARCHED } } },
+      _count: { select: { goalSources: { where: RESEARCHED_SYLLABI } } },
       id: true,
       planRevealedAt: true,
       userId: true,
@@ -48,7 +51,7 @@ export async function repairCareerPlans({ apply }: { apply: boolean }): Promise<
     take: MAX_GOALS,
     where: {
       details: { equals: "careerChange", path: ["purpose"] },
-      goalSources: { some: RESEARCHED },
+      goalSources: { some: RESEARCHED_SYLLABI },
       kind: "learn",
     },
   });
@@ -64,11 +67,20 @@ export async function repairCareerPlans({ apply }: { apply: boolean }): Promise<
     return { goals, rebuilt: 0, status: "ready" };
   }
 
-  await Promise.all(
+  // A repair that ran at the same time already dropped the goal's syllabi and owed its rebuild.
+  const rebuilt = await Promise.all(
     found.map((goal) =>
-      writeLearnerChange({ userId: goal.userId }, async (tx) => {
-        await tx.goalSource.deleteMany({ where: { goalId: goal.id, ...RESEARCHED } });
+      writeLearnerChange<boolean>({ userId: goal.userId }, async (tx) => {
+        const { count } = await tx.goalSource.deleteMany({
+          where: { goalId: goal.id, ...RESEARCHED_SYLLABI },
+        });
+
+        if (count === 0) {
+          return unchanged(false);
+        }
+
         await oweGoalCurriculumRebuild({ db: tx, goal, repair: true });
+        return true;
       }),
     ),
   );
@@ -77,6 +89,7 @@ export async function repairCareerPlans({ apply }: { apply: boolean }): Promise<
     found.flatMap((goal) => [getGoalsCacheTag(goal.userId), getLearnerModelCacheTag(goal.userId)]),
   );
 
-  audit({ apply, goals: goals.length, status: "ready" });
-  return { goals, rebuilt: found.length, status: "ready" };
+  const count = rebuilt.filter(Boolean).length;
+  audit({ apply, goals: goals.length, rebuilt: count, status: "ready" });
+  return { goals, rebuilt: count, status: "ready" };
 }

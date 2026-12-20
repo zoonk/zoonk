@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { cliTokenFixture } from "../../../auth/src/_test-utils/cli-tokens";
 import { listOwed } from "../_test-utils/follow-ups";
 import { admitGoalRebuild } from "../goals/admit-goal-rebuild";
+import { requestGoalRebuild } from "../goals/goal-rebuild-follow-up";
 import { repairCareerPlans } from "./repair-career-plans";
 
 async function signInStaff(scopes: string[]) {
@@ -21,19 +22,29 @@ async function signInStaff(scopes: string[]) {
   vi.mocked(headers).mockResolvedValue(new Headers({ authorization: `Bearer ${accessToken}` }));
 }
 
+function structure(topic: string) {
+  return { images: 0, pages: null, topic };
+}
+
 async function researchedGoal(purpose: string) {
   const user = await userFixture();
   const goal = await goalFixture({ details: { purpose }, userId: user.id });
-  const [syllabus, upload] = await Promise.all([sourceFixture(), sourceFixture()]);
+
+  const [syllabus, regulation, upload] = await Promise.all([
+    sourceFixture({ structure: structure("syllabus") }),
+    sourceFixture({ structure: structure("regulation") }),
+    sourceFixture(),
+  ]);
 
   await prisma.goalSource.createMany({
     data: [
       { goalId: goal.id, origin: "research", sourceId: syllabus.id },
+      { goalId: goal.id, origin: "research", sourceId: regulation.id },
       { goalId: goal.id, origin: "upload", sourceId: upload.id },
     ],
   });
 
-  return { goal, upload, user };
+  return { goal, kept: [regulation.id, upload.id].toSorted(), user };
 }
 
 async function listedGoals() {
@@ -47,7 +58,7 @@ async function listedGoals() {
 }
 
 describe(repairCareerPlans, () => {
-  it("drops a career change's researched syllabi and writes its plan again for free", async () => {
+  it("drops a career change's researched syllabi and writes its plan again for free, retries included", async () => {
     const [career, deep] = await Promise.all([
       researchedGoal("careerChange"),
       researchedGoal("deep"),
@@ -72,13 +83,23 @@ describe(repairCareerPlans, () => {
     });
 
     await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
-    await repairCareerPlans({ apply: true });
 
-    await expect(
-      prisma.goalSource.findMany({ select: { sourceId: true }, where: { goalId: career.goal.id } }),
-    ).resolves.toStrictEqual([{ sourceId: career.upload.id }]);
+    const [applied, again] = await Promise.all([
+      repairCareerPlans({ apply: true }),
+      repairCareerPlans({ apply: true }),
+    ]);
 
-    await expect(prisma.goalSource.count({ where: { goalId: deep.goal.id } })).resolves.toBe(2);
+    const rebuilt = [applied, again].map((result) => result.status === "ready" && result.rebuilt);
+
+    expect(rebuilt.filter((count) => count !== false && count > 0)).toHaveLength(1);
+
+    const links = await prisma.goalSource.findMany({
+      select: { sourceId: true },
+      where: { goalId: career.goal.id },
+    });
+
+    expect(links.map((link) => link.sourceId).toSorted()).toStrictEqual(career.kept);
+    await expect(prisma.goalSource.count({ where: { goalId: deep.goal.id } })).resolves.toBe(3);
     await expect(listedGoals()).resolves.not.toContain(career.goal.id);
 
     const [owed] = await listOwed(career.user.id);
@@ -98,5 +119,12 @@ describe(repairCareerPlans, () => {
     });
 
     await expect(prisma.usageRecord.count({ where: { userId: career.user.id } })).resolves.toBe(0);
+
+    await prisma.followUp.update({ data: { failedAt: new Date() }, where: { id: followUp.id } });
+    await requestGoalRebuild(career.goal);
+
+    await expect(listOwed(career.user.id)).resolves.toMatchObject([
+      { input: { goalId: career.goal.id, repair: true } },
+    ]);
   });
 });
