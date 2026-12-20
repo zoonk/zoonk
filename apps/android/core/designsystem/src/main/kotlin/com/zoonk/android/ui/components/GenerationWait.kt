@@ -323,7 +323,7 @@ fun GenerationFailureNotice(
                 val reconnect = failure == GenerationFailure.Connection
                 val label = stringResource(if (reconnect) R.string.generation_reconnect else R.string.generation_try_again)
                 val action = Modifier.padding(top = 8.dp).fillMaxWidth()
-                if (standalone && !barHasMainAction) {
+                if (!barHasMainAction) {
                     Button(onClick = onRetry, modifier = action) { Text(label) }
                 } else {
                     OutlinedButton(onClick = onRetry, modifier = action) { Text(label) }

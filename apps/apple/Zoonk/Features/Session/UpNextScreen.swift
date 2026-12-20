@@ -683,7 +683,8 @@ private struct NextStopWait<SoFar: View, UpNext: View, Actions: View>: View {
   }
 
   private var offersLessons: Bool {
-    firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
+    guard let lessonID else { return false }
+    return firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
   }
 
   @ViewBuilder private var bar: some View {

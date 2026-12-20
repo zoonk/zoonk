@@ -329,7 +329,13 @@ internal fun UpNextScreen(
                     if (wait == StopWait.Mock && waiting) {
                         val paper = stopRun ?: GenerationRun()
                         if (paper.status == GenerationRun.Status.Failed) {
-                            StopWriting(GenerationKind.MockPaper, paper, viewModel::reconnectStop, Modifier.padding(top = 24.dp))
+                            StopWriting(
+                                GenerationKind.MockPaper,
+                                paper,
+                                viewModel::reconnectStop,
+                                alternative != null,
+                                Modifier.padding(top = 24.dp),
+                            )
                         } else {
                             Column(Modifier.padding(top = 12.dp)) {
                                 MockWritingProgress(stringResource(R.string.mock_preparing_title), paper)
@@ -391,7 +397,7 @@ internal fun UpNextScreen(
                         }
 
                         stopRun != null && wait != StopWait.Mock -> {
-                            StopWriting(waitKind, stopRun, viewModel::reconnectStop, Modifier.padding(top = 24.dp))
+                            StopWriting(waitKind, stopRun, viewModel::reconnectStop, alternative != null, Modifier.padding(top = 24.dp))
                         }
 
                         wait != StopWait.Mock && !pending && waiting -> {
@@ -402,7 +408,13 @@ internal fun UpNextScreen(
                                 } else {
                                     lessonRun
                                 }
-                            StopWriting(waitKind, run, onReconnect = null, modifier = Modifier.padding(top = 24.dp))
+                            StopWriting(
+                                waitKind,
+                                run,
+                                onReconnect = null,
+                                barHasMainAction = alternative != null,
+                                modifier = Modifier.padding(top = 24.dp),
+                            )
                         }
                     }
                     lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
@@ -421,6 +433,7 @@ private fun StopWriting(
     kind: GenerationKind,
     run: GenerationRun,
     onReconnect: (() -> Unit)?,
+    barHasMainAction: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (run.status == GenerationRun.Status.Failed) {
@@ -428,6 +441,7 @@ private fun StopWriting(
             run.failure ?: GenerationFailure.Generation,
             onRetry = onReconnect.takeIf { run.failure == GenerationFailure.Connection },
             modifier = modifier,
+            barHasMainAction = barHasMainAction,
         )
     } else {
         WritingSteps(kind, run, modifier)
