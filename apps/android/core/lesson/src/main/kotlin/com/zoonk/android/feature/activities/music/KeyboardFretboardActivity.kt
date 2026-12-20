@@ -238,6 +238,14 @@ private fun PianoBoard(
             labels = labels,
         )
     }
+
+    if (!board.byEar && KeyboardFretboard.changesOneHalfStep(board.start?.pitches.orEmpty(), board.target.pitches)) {
+        Text(
+            stringResource(R.string.activities_music_half_step),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
 }
 
 @Composable
