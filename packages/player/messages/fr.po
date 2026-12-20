@@ -639,11 +639,6 @@ msgid "Pick a cause, then pick what it led to."
 msgstr "Choisis une cause, puis sa conséquence."
 
 #: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
-msgctxt "m4T6j3"
-msgid "{count} of {total, plural, one {# link} other {# links}}"
-msgstr ""
-
-#: src/activities/cause-effect-chain/cause-effect-chain-activity.tsx
 msgctxt "qbRyCu"
 msgid "Causes and effects"
 msgstr "Causes et effets"

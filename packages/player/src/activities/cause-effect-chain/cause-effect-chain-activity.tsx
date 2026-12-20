@@ -8,7 +8,6 @@ import {
   ACTIVITY_CARD_CLASS,
   ACTIVITY_PRESS_CLASS,
   ActivityCanvas,
-  ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { type ActivityRendererProps } from "../activity-renderer";
@@ -196,15 +195,6 @@ export function CauseEffectChainActivity({
           {notice || t("Pick a cause, then pick what it led to.")}
         </p>
       )}
-      {!isLessonChain && check.kind === "interaction" && (
-        <ActivityCanvasLabel className="self-end tabular-nums">
-          {t("{count} of {total, plural, one {# link} other {# links}}", {
-            count: format(links.length),
-            total: fields.links.length,
-          })}
-        </ActivityCanvasLabel>
-      )}
-
       <div className="relative" style={{ paddingInlineStart: ARC_GUTTER }}>
         <CauseEffectArcs
           centers={centers}
