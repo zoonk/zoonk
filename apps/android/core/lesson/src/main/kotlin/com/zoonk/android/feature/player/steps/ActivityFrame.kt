@@ -23,7 +23,7 @@ import com.zoonk.android.feature.activities.ActivityRenderer
 import com.zoonk.android.feature.activities.LocalActivityNote
 import com.zoonk.android.feature.activities.LocalPracticeHelp
 import com.zoonk.android.feature.activities.LocalPracticeWork
-import com.zoonk.android.feature.activities.PracticeButton
+import com.zoonk.android.feature.activities.PracticeHints
 import com.zoonk.android.feature.activities.PracticeWork
 import com.zoonk.android.feature.activities.beforeAfterRenderer
 import com.zoonk.android.feature.activities.boardRenderer
@@ -54,7 +54,6 @@ import com.zoonk.android.feature.activities.numericAnswer
 import com.zoonk.android.feature.activities.numericValue
 import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
-import com.zoonk.android.feature.activities.practiceNote
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
@@ -293,7 +292,7 @@ internal fun ActivityView(
             if (!preview) check()
             if (!preview && practice != null) {
                 if (result == null) {
-                    if (state.practiceNote(actions) == null) PracticeButton(state, actions)
+                    if (help != null && !help.personal) PracticeHints(state, actions, help.hint)
                 } else if (showsDebrief) {
                     val why =
                         when (val test = frame.check) {

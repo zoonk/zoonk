@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,13 +45,15 @@ import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.richtext.RichText
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.nanoseconds
 
 internal class PracticeHelp(
     val personal: Boolean,
+    val hint: String?,
     val progress: (Int, Boolean) -> Unit,
 )
 
@@ -97,9 +97,14 @@ internal fun rememberPracticeHelp(
             }
         }
     }
-    val personal = state.original == null && shown >= practice.hints.size
-    return remember(step.id, state.round(step.id), personal) {
-        PracticeHelp(personal) { count, failed ->
+    val personal =
+        state.original == null && shown >= practice.hints.size &&
+            task.frame.renderer
+                ?.practice
+                ?.sandbox == true && LocalExerciseHelp.current?.hints != null
+    val hint = practice.hints.getOrNull(shown - 1)?.text
+    return remember(step.id, state.round(step.id), personal, hint) {
+        PracticeHelp(personal, hint) { count, failed ->
             if (active && count > 0 && -count.toDouble() < best) best = -count.toDouble()
             if (active && failed) currentActions.hint(step.id)
         }
@@ -107,48 +112,43 @@ internal fun rememberPracticeHelp(
 }
 
 @Composable
-internal fun PracticeButton(
+internal fun PracticeHints(
     state: LessonPlayerState,
     actions: StepActions,
+    hint: String?,
 ) {
     val step = state.currentStep ?: return
-    val task = step.content as? StepContent.Activity ?: return
     val practice = step.practice ?: return
     val solution = (state.revealed[step.id] ?: 0) >= practice.hints.size
-    val sandbox =
-        task.frame.renderer
-            ?.practice
-            ?.sandbox == true
-    if (solution && (step.exploration || (sandbox && state.original == null && LocalExerciseHelp.current?.hints != null))) return
-    OutlinedButton(onClick = {
-        if (solution) {
-            actions.select(LessonAnswer.Activity(revealedAnswer()))
-            actions.runPrimary()
-        } else {
-            actions.hint(step.id)
+    Column(Modifier.heightIn(min = 92.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (hint != null) PracticeHintRow(hint)
+        if (!solution || !step.exploration) {
+            TextButton(
+                onClick = {
+                    if (solution) {
+                        actions.select(LessonAnswer.Activity(revealedAnswer()))
+                        actions.runPrimary()
+                    } else {
+                        actions.hint(step.id)
+                    }
+                },
+                enabled = state.phase == LessonPhase.Playing,
+                leadingIcon = { ButtonIcon(if (solution) R.drawable.ic_visibility else R.drawable.ic_lightbulb) },
+                size = ButtonSize.Small,
+            ) {
+                Text(stringResource(if (solution) R.string.player_show_solution else R.string.activities_code_hint))
+            }
         }
-    }, enabled = state.phase == LessonPhase.Playing, leadingIcon = { ButtonIcon(R.drawable.ic_lightbulb) }) {
-        Text(stringResource(if (solution) R.string.player_show_solution else R.string.activities_code_hint))
     }
 }
 
-internal fun LessonPlayerState.practiceNote(actions: StepActions): (@Composable () -> Unit)? {
-    val step = currentStep ?: return null
-    val hint = step.practice?.hints?.getOrNull((revealed[step.id] ?: 0) - 1) ?: return null
-    if (phase != LessonPhase.Playing || checkFailed || bridge) return null
-    return {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(
-                Modifier.heightIn(max = 180.dp).verticalScroll(rememberScrollState()).semantics(mergeDescendants = true) {
-                    liveRegion =
-                        LiveRegionMode.Polite
-                },
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Buddy(LocalAskSimpler.current?.look ?: BuddyLook(), Modifier.size(22.dp), crop = BuddyCrop.Face)
-                RichText(hint.text, style = MaterialTheme.typography.bodyMedium)
-            }
-            PracticeButton(this@practiceNote, actions)
-        }
+@Composable
+internal fun PracticeHintRow(hint: String) {
+    Row(
+        Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Buddy(LocalAskSimpler.current?.look ?: BuddyLook(), Modifier.size(22.dp), crop = BuddyCrop.Face)
+        RichText(hint, style = MaterialTheme.typography.bodyMedium)
     }
 }

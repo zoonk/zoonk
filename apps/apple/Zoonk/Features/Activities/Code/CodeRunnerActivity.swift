@@ -387,7 +387,9 @@ private struct CodeRunnerCanvas: View {
         revealed: revealed, showsSolution: showsWorkingCode,
         status: phaseLine, problem: problem)
 
-      if !context.isPractice { CodeHintNote(checked: isChecked, authored: runHint?.text) }
+      SandboxHints(context: context, running: activeRun != nil, authored: runHint?.text) {
+        CodeHintRequest.code(edits: edits, input: input, run: isStale ? nil : run)
+      }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(
@@ -472,8 +474,7 @@ private struct CodeRunnerCanvas: View {
       showsWorkingCode: isExploring
         ? nil : Binding(get: { showsWorkingCode }, set: { showsWorkingCode = $0 }),
       offersWorkingCode: canRevealSolution,
-      work: { CodeHintRequest.code(edits: edits, input: input, run: isStale ? nil : run) },
-      complete: context.complete, primary: !isExploring, limit: limit,
+      primary: !isExploring, limit: limit,
       shortcut: nil)
   }
 

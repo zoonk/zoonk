@@ -129,7 +129,6 @@ function ProgramAlternative({
 
 function ProgramControls({
   codeRun,
-  hint,
   isChecked,
   isExploring,
   onRun,
@@ -137,7 +136,7 @@ function ProgramControls({
   solution,
 }: Pick<
   React.ComponentProps<typeof SandboxRunBar>,
-  "hint" | "isExploring" | "onRun" | "onReset" | "solution"
+  "isExploring" | "onRun" | "onReset" | "solution"
 > & { codeRun: ReturnType<typeof useCodeRun>; isChecked: boolean }) {
   const { limit, run, isRunning } = codeRun;
 
@@ -145,7 +144,6 @@ function ProgramControls({
     <>
       <SandboxRunBar
         primary={!isExploring}
-        hint={hint}
         notice={
           limit && hasWayOn(limit) ? (
             <RunLimit limit={limit} shortBreak={codeRun.shortBreak} />
@@ -288,7 +286,6 @@ function Exercise({ answer, content, labelId, onAnswerChange, phase }: CodeRunne
 
       <ProgramControls
         codeRun={codeRun}
-        hint={hints.button}
         isChecked={isChecked}
         isExploring={isExploring}
         onRun={handleRun}

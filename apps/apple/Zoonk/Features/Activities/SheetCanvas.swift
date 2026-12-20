@@ -56,8 +56,7 @@ private struct SheetCanvas: View {
     let left = fields.remainder(values) ?? 0
     VStack(alignment: .leading, spacing: 20) {
       if checked { allocation(values, left: left) }
-      VStack(spacing: 0) {
-        Divider()
+      DividedRows {
         if context.preview {
           line(Text("Total", tableName: "Activities", comment: "Amount available in a plan")) {
             Text(verbatim: format(fields.total))
@@ -106,8 +105,7 @@ private struct SheetCanvas: View {
     AccessibilityStack(alignment: .center, spacing: 12, stackedSpacing: 4) {
       label.frame(maxWidth: .infinity, alignment: .leading)
       amount()
-    }.padding(.vertical, 6).frame(minHeight: 56)
-    Divider()
+    }.padding(.vertical, 6).frame(minHeight: 56).padsItselfAsDividedRow()
   }
 
   private func change(_ row: SheetFields.Row, value: Double, delta: Double) {

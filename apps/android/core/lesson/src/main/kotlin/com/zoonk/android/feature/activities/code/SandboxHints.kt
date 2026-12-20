@@ -1,9 +1,9 @@
 package com.zoonk.android.feature.activities.code
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +36,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.activities.ActivityHintRow
 import com.zoonk.android.feature.activities.LocalPracticeHelp
+import com.zoonk.android.feature.activities.PracticeHintRow
 import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.navigation.AppNavigator
@@ -47,10 +48,9 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.LocalClock
-import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.liveLimit
 import com.zoonk.android.ui.components.reservesRoom
-import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.api.models.ActivityHint
 import com.zoonk.api.models.ActivityHintFocus
 import com.zoonk.api.models.ActivityHintRequest
@@ -352,17 +352,36 @@ internal fun rememberSandboxHints(
     return model
 }
 
-/** Main's `HintButton`: Hint, or Solution once hints are used up or can't come, in one seat holding both labels' room. */
 @Composable
-internal fun HintButton(
-    model: HintsModel,
+internal fun SandboxHints(
+    model: HintsModel?,
+    runHint: String?,
     isChecked: Boolean,
+    navigator: AppNavigator?,
+    isRunning: Boolean,
+    work: () -> ActivityHintRequestWork,
+    onSolution: () -> Unit,
+) {
+    val practice = LocalPracticeHelp.current
+    if ((practice != null && !practice.personal) || (model == null && runHint == null)) return
+    Column(
+        modifier = if (isChecked) Modifier.holdsRoomOnly() else Modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        HintNote(model, practice?.hint ?: runHint, navigator)
+        if (model != null) HintButton(model, isRunning || isChecked, { model.ask(work()) }, onSolution)
+    }
+}
+
+@Composable
+private fun HintButton(
+    model: HintsModel,
     isRunning: Boolean,
     onHint: () -> Unit,
     onSolution: () -> Unit,
 ) {
     Box {
-        OutlinedButton(
+        TextButton(
             onClick = {
                 if (model.solution) {
                     model.showSolution()
@@ -371,55 +390,36 @@ internal fun HintButton(
                     onHint()
                 }
             },
-            modifier = Modifier.fillMaxSize(),
-            enabled = !isChecked && !isRunning && !model.loading,
+            enabled = !isRunning && !model.loading,
             busy = model.loading,
             leadingIcon = { ButtonIcon(if (model.solution) R.drawable.ic_code else R.drawable.ic_lightbulb) },
-            size = ButtonSize.Large,
+            size = ButtonSize.Small,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.activities_code_hint), if (model.solution) Modifier.reservesRoom() else Modifier)
-                Text(stringResource(R.string.activities_code_solution), if (model.solution) Modifier else Modifier.reservesRoom())
+                val solution = if (LocalPracticeHelp.current != null) R.string.player_show_solution else R.string.activities_code_solution
+                Text(stringResource(solution), if (model.solution) Modifier else Modifier.reservesRoom())
             }
         }
-        if (model.offered && !model.asked && !isChecked) {
+        if (model.offered && !model.asked) {
             Badge(Modifier.align(Alignment.TopEnd).padding(4.dp), containerColor = MaterialTheme.colorScheme.primary)
         }
     }
 }
 
-/**
- * Main's `HintNote`: the hint's one row, under the comparison for code and under Run for a query: the screen's own note for
- * the output a run printed ([runHint]), which a written hint replaces, or why no hint came. It holds its room once one was
- * asked for, and once checked it keeps its room unseen, so nothing below it moves.
- */
 @Composable
-internal fun HintNote(
+private fun HintNote(
     model: HintsModel?,
     runHint: String?,
-    isChecked: Boolean,
     navigator: AppNavigator?,
 ) {
     val problem = model?.problem
     val hint = model?.previous?.takeIf { model.showsPrevious } ?: runHint
-    // A hint the work outgrew leaves, its room kept, so nothing below it moves.
-    val outgrown = model?.previous.takeIf { hint == null }
-    val held = model?.asked == true || model?.loading == true
-    val loading = model?.loading == true
     val limit = liveLimit((problem as? HintProblem.Refused)?.limit)
     val failed = problem == HintProblem.Failed
-    if (hint == null && outgrown == null && !held && !failed && limit == null) return
-    val shown = !isChecked && (hint != null || problem != null)
-    // The whole hint comes into sight, even when the exercise's top scrolls away for it.
-    val reveal = if (shown) Modifier.revealWhenShown(key = hint to problem) else Modifier
+    if (hint == null && !failed && limit == null) return
 
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 40.dp)
-            .then(reveal)
-            .then(if (isChecked) Modifier.reservesRoom() else Modifier.semantics { liveRegion = LiveRegionMode.Polite }),
-    ) {
+    Box(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
         when {
             limit != null -> {
                 LimitNotice(
@@ -439,11 +439,7 @@ internal fun HintNote(
             }
 
             hint != null -> {
-                ActivityHintRow(hint)
-            }
-
-            outgrown != null && !loading -> {
-                ActivityHintRow(outgrown, Modifier.holdsRoomOnly())
+                if (LocalPracticeHelp.current == null) ActivityHintRow(hint) else PracticeHintRow(hint)
             }
         }
     }

@@ -181,7 +181,7 @@ struct MistakeLessonQuestionView: View {
 
     PracticeTaskLayout(
       hasPassage: replay.step.hasPassage, segments: segments, index: index,
-      note: recordInBar.note ?? state.practiceNote ?? dispute?.barNote,
+      note: recordInBar.note ?? dispute?.barNote,
       band: band,
       fillsHeight: replay.step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)
     ) {
@@ -191,6 +191,13 @@ struct MistakeLessonQuestionView: View {
       content(.screen)
     } response: {
       content(.turn)
+      if grade == nil {
+        PracticeHints(state: state, next: { state.nextHint() }) {
+          state.usedHint(on: replay.step.id)
+          state.select(.activity(.solution), for: replay.step.id)
+          check()
+        }
+      }
 
       if case .spokenAnswer(let content, _) = replay.step.content,
         let heard = state.currentResult?.heard, dispute?.isDisputed != true
@@ -271,13 +278,7 @@ struct MistakeLessonQuestionView: View {
           sentDuration = nil
           failures = 0
         }
-      } else if grade == nil, replay.step.practice != nil {
-        PracticeHintAction(state: state, next: { state.nextHint() }) {
-          state.usedHint(on: replay.step.id)
-          state.select(.activity(.solution), for: replay.step.id)
-          check()
-        }
-      } else if grade == nil {
+      } else if grade == nil, replay.step.practice == nil {
         PracticeNotSureButton(
           drill: entry.drill,
           freeResponse: [.typedAnswer, .spokenAnswer, .fillBlank].contains(replay.step.kind)
