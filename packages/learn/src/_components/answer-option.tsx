@@ -76,9 +76,15 @@ export function AnswerOptionGroup({
     }
 
     event.preventDefault();
+
+    // A held arrow picks once, so it moves once: focus never leaves the pick behind.
+    if (arrows === "pick" && event.repeat) {
+      return;
+    }
+
     next.focus();
 
-    if (arrows === "pick" && !event.repeat) {
+    if (arrows === "pick") {
       next.click();
     }
   };
