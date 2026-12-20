@@ -32,7 +32,7 @@ export function DemoHost({
   title?: string;
 }) {
   return (
-    <DemoLearnProvider>
+    <DemoLearnProvider back={back}>
       <div className="bg-background flex min-h-dvh flex-col" data-slot="demo">
         {heading && <h1 className="sr-only">{heading}</h1>}
         {/* The task header's own ✕, so it sits where a lesson's or a call's does. */}

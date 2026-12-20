@@ -1658,6 +1658,17 @@
       margin-left: calc(50% - 0.5px);
     }
   }
+
+  /*
+   * A map has no edge, and each language's drawing starts somewhere else on its page, so a stem
+   * from the column's start would end in the air over it. Only the laptop's centered stem reaches
+   * the map, at the title every map opens with; one column keeps the stem's room and draws none.
+   */
+  @media (width < 64rem) {
+    &:has(+ .st-map) {
+      visibility: hidden;
+    }
+  }
 }
 
 .st-said {

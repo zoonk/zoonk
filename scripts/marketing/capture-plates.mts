@@ -18,7 +18,10 @@ import {
 } from "./still-capture.mts";
 import { clearBelow, clearMarks, measureLines, measureMarks } from "./still-crops.mts";
 
-/** Room kept around a plate's part and under its `through` element, the screen's own margin. */
+/**
+ * Room kept around a plate's part and under the last thing its `through` element draws, the
+ * screen's own margin.
+ */
 const PART_MARGIN = 16;
 
 const PLAN_PLATES = [PLATES.planExam, PLATES.planLanguage, PLATES.planCareer];
@@ -66,6 +69,23 @@ async function unionBox(page: Page, selector: string) {
 }
 
 /**
+ * A screen that pins a piece to its foot, such as a lesson's word bank, leaves a band above the
+ * piece on a tall screen. The capture's screen gets only as tall as brings the piece up under what
+ * comes before it.
+ */
+async function raisePinned(page: Page, pinned: string) {
+  const band = await page
+    .locator(pinned)
+    .evaluate((piece) => Number(getComputedStyle(piece).marginTop.replace("px", "")));
+
+  const screen = page.viewportSize();
+
+  if (screen && band > 0) {
+    await page.setViewportSize({ height: screen.height - Math.floor(band), width: screen.width });
+  }
+}
+
+/**
  * A plate's capture at its width: the screen's own content, cut clear of its text, or only the
  * part the plate shows.
  */
@@ -74,6 +94,7 @@ export async function capturePlate({
   browser,
   locale,
   part,
+  pinned,
   screen,
   size,
   theme,
@@ -83,12 +104,17 @@ export async function capturePlate({
   browser: Browser;
   locale: string;
   part?: string;
+  pinned?: string;
   screen: string;
   size: Size;
   theme: Theme;
   through?: string;
 }) {
   const { context, page } = await openScreen({ base, browser, locale, screen, size, theme });
+
+  if (pinned) {
+    await raisePinned(page, pinned);
+  }
 
   const box = await page.locator("[data-slot=demo-content]").boundingBox();
 
@@ -97,10 +123,9 @@ export async function capturePlate({
   }
 
   const partBox = part ? await unionBox(page, part) : null;
-  const throughBox = through ? await page.locator(through).first().boundingBox() : null;
   const contentHeight = await measureContentHeight(page);
   const lines = await measureLines(page);
-  const marks = await measureMarks(page);
+  const { drawnEnd, marks } = await measureMarks(page, through);
 
   const natural = Math.min(
     contentHeight ?? box.height,
@@ -116,7 +141,7 @@ export async function capturePlate({
   const lastLine = lastLineBefore(natural);
   const edge = Number.isFinite(lastLine) ? Math.min(natural, lastLine + PART_MARGIN) : natural;
 
-  const throughEnd = throughBox && throughBox.y + throughBox.height + PART_MARGIN - box.y;
+  const throughEnd = drawnEnd && drawnEnd + PART_MARGIN;
 
   const cutAt = throughEnd
     ? clearBelow({ edge: Math.min(throughEnd, size.cut ?? throughEnd), lines })
@@ -157,7 +182,10 @@ export async function capturePlate({
  * show the same part of the screen, or the later one would replace the other's picture.
  */
 export function plateJobs(screens: ReadonlySet<string> | null) {
-  const jobs = new Map<string, { part?: string; screen: string; size: Size; through?: string }>();
+  const jobs = new Map<
+    string,
+    { part?: string; pinned?: string; screen: string; size: Size; through?: string }
+  >();
 
   for (const plate of Object.values(PLATES)) {
     if (!screens || screens.has(plate.screen)) {
@@ -167,6 +195,7 @@ export function plateJobs(screens: ReadonlySet<string> | null) {
 
         const job = {
           part,
+          pinned: "pinned" in plate ? plate.pinned : undefined,
           screen: plate.screen,
           size,
           through: "through" in size ? size.through : through,
@@ -175,7 +204,12 @@ export function plateJobs(screens: ReadonlySet<string> | null) {
         const name = `${plate.screen} ${getPlateCrop(size)}`;
         const shared = jobs.get(name);
 
-        if (shared && (shared.part !== job.part || shared.through !== job.through)) {
+        if (
+          shared &&
+          (shared.part !== job.part ||
+            shared.pinned !== job.pinned ||
+            shared.through !== job.through)
+        ) {
           throw new Error(
             `Two plates take ${name} and show different parts of the screen. Name one apart with its size's \`as\`.`,
           );
