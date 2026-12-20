@@ -177,6 +177,22 @@ describe("a learn goal's opening", () => {
   let graph: SkillGraph;
   let opening: Opening;
 
+  /** A language's graph has situations in every band. */
+  function mockLanguageGraph() {
+    const bands = ["beginner", "intermediate", "advanced"] as const;
+
+    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
+      ...taskResult({
+        ...graph,
+        skills: graph.skills.map((skill, index) => ({
+          ...skill,
+          level: bands[index % 3] ?? skill.level,
+        })),
+      }),
+      repaired: [],
+    });
+  }
+
   beforeEach(() => {
     ({ graph, opening } = isolated());
 
@@ -1175,18 +1191,7 @@ describe("a learn goal's opening", () => {
   });
 
   it("starts a language on the pair's first lesson, in this learner's plan and not in the graph others share", async () => {
-    const bands = ["beginner", "intermediate", "advanced"] as const;
-
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
-      ...taskResult({
-        ...graph,
-        skills: graph.skills.map((skill, index) => ({
-          ...skill,
-          level: bands[index % 3] ?? skill.level,
-        })),
-      }),
-      repaired: [],
-    });
+    mockLanguageGraph();
 
     const { chapters, course } = await openingCourseFixture({
       format: "language",
@@ -1252,18 +1257,7 @@ describe("a learn goal's opening", () => {
       targetLanguage: "sw",
     });
 
-    const bands = ["beginner", "intermediate", "advanced"] as const;
-
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
-      ...taskResult({
-        ...graph,
-        skills: graph.skills.map((skill, index) => ({
-          ...skill,
-          level: bands[index % 3] ?? skill.level,
-        })),
-      }),
-      repaired: [],
-    });
+    mockLanguageGraph();
 
     const [first] = opening.graph.skills;
 
@@ -1317,18 +1311,7 @@ describe("a learn goal's opening", () => {
       targetLanguage: "ga",
     });
 
-    const bands = ["beginner", "intermediate", "advanced"] as const;
-
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
-      ...taskResult({
-        ...graph,
-        skills: graph.skills.map((skill, index) => ({
-          ...skill,
-          level: bands[index % 3] ?? skill.level,
-        })),
-      }),
-      repaired: [],
-    });
+    mockLanguageGraph();
 
     const { chapters } = await openingCourseFixture({
       format: "language",
@@ -1358,18 +1341,7 @@ describe("a learn goal's opening", () => {
       targetLanguage: "is",
     });
 
-    const bands = ["beginner", "intermediate", "advanced"] as const;
-
-    vi.mocked(generateWholeSkillGraph).mockResolvedValue({
-      ...taskResult({
-        ...graph,
-        skills: graph.skills.map((skill, index) => ({
-          ...skill,
-          level: bands[index % 3] ?? skill.level,
-        })),
-      }),
-      repaired: [],
-    });
+    mockLanguageGraph();
 
     vi.mocked(sleep).mockImplementationOnce(async () => {
       await prisma.goal.update({
@@ -1385,6 +1357,22 @@ describe("a learn goal's opening", () => {
     expect(generateGoalOpening).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ courseLevel: "advanced", goalKind: "language" }),
     );
+  });
+
+  it("leaves a language to its plan when the learner hasn't answered their level by the end of the wait", async () => {
+    const { goal } = await newGoal({
+      details: { answered: [], onboardingId: crypto.randomUUID() },
+      kind: "language",
+      language: "pt",
+      planRevealedAt: null,
+      prompt: `Quero aprender islandês ${crypto.randomUUID().slice(0, 8)}`,
+      targetLanguage: "is",
+    });
+
+    mockLanguageGraph();
+    await goalContentWorkflow({ goalId: goal.id });
+
+    expect(generateGoalOpening).not.toHaveBeenCalled();
   });
 
   it("reports readiness without waiting for other learners' replans", async () => {

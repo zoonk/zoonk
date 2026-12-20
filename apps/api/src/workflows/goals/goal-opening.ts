@@ -60,19 +60,23 @@ export function hasOpening({
 
 /**
  * A language's opening sits in the band its level answer names, and onboarding asks the level
- * first, so the opening waits for it while the graph, which every level shares, is written.
+ * first, so the opening waits for it while the graph, which every level shares, is written. False
+ * when the learner hasn't answered by the end of the wait: an opening written then could land in
+ * a band they answer while it's written, so their plan starts them instead.
  */
-async function waitForLanguageLevel(inputs: GoalCurriculumInputs): Promise<void> {
+async function waitForLanguageLevel(inputs: GoalCurriculumInputs): Promise<boolean> {
   if (inputs.goal.kind !== "language" || !inputs.unansweredQuestions.includes("level")) {
-    return;
+    return true;
   }
 
-  await repeatUntil({
-    done: (loaded) => !loaded?.unansweredQuestions.includes("level"),
+  const loaded = await repeatUntil({
+    done: (latest) => !latest?.unansweredQuestions.includes("level"),
     run: () => loadGoalCurriculumStep(inputs.goal.id),
     times: MAX_ANSWERS_POLLS,
     wait: () => sleep(ANSWERS_POLL),
   });
+
+  return Boolean(loaded && !loaded.unansweredQuestions.includes("level"));
 }
 
 /** A language whose band the Library hasn't written yet opens like a learn goal, on one written now. */
@@ -226,7 +230,10 @@ export function openGoal({
         return found;
       }
 
-      await waitForLanguageLevel(inputs);
+      if (!(await waitForLanguageLevel(inputs))) {
+        return null;
+      }
+
       return saveOpeningLesson({ context, inputs, scope });
     })
     .catch((error: unknown) => reportOpeningFailure(error));
