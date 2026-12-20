@@ -93,6 +93,20 @@ describe(applyLessonActivityPlan, () => {
     expect(revised.estimatedMinutes).toBeGreaterThanOrEqual(spec().estimatedMinutes);
   });
 
+  it("keeps the published question when a coding lesson is offered a writing task", () => {
+    const original = spec();
+
+    const revised = applyLessonActivityPlan({
+      proposed: [change(7, "shortWriting")],
+      spec: original,
+      templateIds: new Set(["shortWriting"]),
+      writingSkill: false,
+    });
+
+    expect(revised.changes).toStrictEqual([]);
+    expect(revised.spec.screens).toStrictEqual(original.screens);
+  });
+
   it("changes nothing the rules don't let change", () => {
     const { changes, spec: revised } = applyLessonActivityPlan({
       proposed: [change(2), change(5), change(4, "madeUp"), change(9)],

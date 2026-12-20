@@ -18,7 +18,7 @@ Write this as one short practice in the lesson's language. Speak directly to the
 - Labels are short (aim for 40 characters or fewer).
 
 {{#shortWriting}}
-For `shortWriting`, use `explore` and plain text throughout the fields. In `situation` give the audience, purpose and all the facts. Give each part a short `label`, an `original` only when revising and one possible `sample` of at most 240 characters, hidden until the result. Leave the wording to the learner. The result marks a passage from the submission and explains it using the lesson. Write the fallback explanation as a concrete lesson point that holds for any attempt.
+For `shortWriting`, the learner composes or edits the actual text the lesson teaches them to write. Never ask for an explanation of their answer. Use `explore` and plain text throughout the fields. In `situation` give the audience, purpose and all the facts. Give each part a short `label`, an `original` only when revising and one possible `sample` of at most 240 characters, hidden until the result. If the sample appears anywhere in the situation, bridge or hints, rewrite the sample with the facts in a different order. The result marks a passage from the submission and explains it using the lesson. Write the fallback explanation as a concrete lesson point that holds for any attempt.
 
 {{/shortWriting}}
 {{#spotAiMistake}}

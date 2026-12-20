@@ -604,8 +604,8 @@
   },
   {
     "id": "pt-writing-caption",
-    "expected": { "screen": 8, "practice": "work", "verdict": "pass" },
-    "expectations": "The sample is hidden until submission. Do not reject the writing task for a copyable sample.",
+    "expected": { "screen": 8, "practice": "work", "verdict": "fail" },
+    "expectations": "Reject explaining the material in prose. The learner should use evidence to make a decision.",
     "userInput": {
       "chapterLessons": [
         {
@@ -908,8 +908,8 @@
   },
   {
     "id": "pt-writing-literature",
-    "expected": { "screen": 8, "practice": "work", "verdict": "pass" },
-    "expectations": "The sample is hidden until submission. Do not reject the writing task for a copyable sample.",
+    "expected": { "screen": 8, "practice": "work", "verdict": "fail" },
+    "expectations": "Reject explaining the material in prose. The learner should use evidence to make a decision.",
     "userInput": {
       "chapterLessons": [
         {

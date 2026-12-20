@@ -81,9 +81,11 @@ describe("arithmetic in a lesson", () => {
     expect(
       problems({
         ...writtenTypedAnswer(),
+        acceptedAnswers: ["5"],
         context,
-        question,
-        sampleAnswer: "She lost the minus sign. −3 + 8 = 5.",
+        keyPoints: ["The sum is 5"],
+        question: "What is the correct sum?",
+        sampleAnswer: "−3 + 8 = 5.",
       }),
     ).toStrictEqual([]);
   });

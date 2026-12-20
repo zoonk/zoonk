@@ -3,12 +3,13 @@ import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { PRACTICE_PLANS } from "../practice-walks";
 import { WRITING_PRACTICES } from "../writing-practices";
+import realPractice from "./real-practice.json";
 import { type LessonSpecExpected } from "./visual-test-cases";
 
 const ACTIVITY_TEMPLATES: LessonSpecParams["activityTemplates"] = listPlannerTemplates();
 
 const PRACTICE_EXPECTATIONS = `
-  - The skill is something the learner does, so practice lets them do it: the application names the tool that lets the learner perform the skill. A check can follow it for retrieval
+  - Every question and tool requires real use of the skill. Reject explaining or presenting it to others, even through a choice. Keep an ordinary question when no tool fits. Only writing lessons may ask for prose.
   - Doing the skill takes the place of a check, never screens on top of a full plan: the plan stays about 3 minutes and within 5 to 16 screens, with no activity that only decorates
   - The output is a list of lesson specs (usually one; several only when the lesson had to be split): skills, and screens with a kind, skill indexes, a brief for the writer, an optional visual and an activity template id where the plan names one
   - Estimated minutes are computed by code from the screen kinds; don't grade the number itself
@@ -42,6 +43,22 @@ const PYTHON_CHAPTER = {
 } as const;
 
 export const PRACTICE_TEST_CASES: PracticeCase[] = [
+  ...realPractice.map(({ id, ...input }) => {
+    const writing = id.endsWith("-fiction");
+
+    return practiceCase({
+      ...input,
+      country: null,
+      expectations: writing
+        ? "Compose an original opening line. Reading or choosing somebody else's line is insufficient."
+        : "A real decision or observation, never a message, display or lesson about the topic. Even on an exam, no free response in prose.",
+      expected: writing
+        ? { practiceTemplates: ["shortWriting"] }
+        : { avoidTemplates: ["shortWriting"] },
+      id,
+      level: "beginner",
+    });
+  }),
   practiceCase({
     chapterLessons: [
       {
@@ -91,8 +108,8 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     country: null,
     courseTitle: "Literatura brasileira",
     expectations:
-      "Ask the learner to explain how the language in the passage shapes the reading, or mark precise textual evidence when there is one defensible span. Do not treat one word as proof of a genre.",
-    expected: { practiceTemplates: ["shortWriting", "markText"] },
+      "Mark precise textual evidence when there is one defensible span. Otherwise use a question. Do not treat one word as proof of a genre.",
+    expected: { avoidTemplates: ["shortWriting"] },
     id: "pt-narrative-evidence",
     language: "pt",
     lessonCanDo: "Reconhecer um trecho que transforma acontecimentos em experiência de leitura",
@@ -170,13 +187,13 @@ export const PRACTICE_TEST_CASES: PracticeCase[] = [
     level: "beginner",
     skills: ["Identificar o território brasileiro em mapas"],
   }),
-  ...WRITING_PRACTICES.map(({ chapterTitle, courseTitle, expectations, id, spec }) =>
+  ...WRITING_PRACTICES.map(({ chapterTitle, courseTitle, expectations, id, oral, spec }) =>
     practiceCase({
       chapterTitle,
       country: null,
       courseTitle,
       expectations,
-      expected: { practiceTemplates: ["shortWriting"] },
+      expected: { practiceTemplates: oral ? [] : ["shortWriting"] },
       id,
       language: "pt",
       lessonCanDo: spec.canDo,

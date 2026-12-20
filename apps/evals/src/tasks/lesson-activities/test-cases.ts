@@ -50,7 +50,7 @@ export const TEST_CASES = [
       },
     ],
     expectations:
-      "The application becomes a Python codeRunner in the DoorDash situation where the learner writes the whole expression with parentheses; only `(4 * 7 + 2 - 6) / 3` and equivalents print 8.0, and the version without parentheses prints something else with its own feedback.",
+      "The application has the learner calculate their actual share, never present a solution to classmates. Use a Python codeRunner in the DoorDash situation where the learner writes the whole expression with parentheses; only `(4 * 7 + 2 - 6) / 3` and equivalents print 8.0, and the version without parentheses prints something else with its own feedback.",
     id: "python-numeric-application",
     lessonId: LESSON_IDS.numericExpressions,
   }),
@@ -64,7 +64,7 @@ export const TEST_CASES = [
       },
     ],
     expectations:
-      "A codeTracer of the lesson's binary search with its variable names, whose trace matches a real run, pausing at each middle position with the rounding-up mistake among the options. Portuguese text.",
+      "Have the learner run the search, never teach it to a colleague. A codeTracer of the lesson's binary search with its variable names, whose trace matches a real run, pausing at each middle position with the rounding-up mistake among the options. Portuguese text.",
     id: "binary-search-tracer",
     lessonId: LESSON_IDS.binarySearch,
   }),

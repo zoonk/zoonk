@@ -112,7 +112,7 @@ function writingIssues({ fields, practice, prompt }: CheckContent<Fields>) {
 export const shortWritingTemplate = defineActivityTemplate({
   checks: ["explore"],
   description:
-    "Write or revise a short text in your own words. Compose a message for a reader or explain how specific evidence supports an interpretation in one or two sentences. One or two labeled parts, up to 240 characters each. Explore accepts original attempts and explains a passage from the response using what the lesson taught. Use for wording or supported explanations, not oral delivery, extended essays, translations or questions with a single right answer.",
+    "Only when the skill is composing or revising prose. Write a text for its intended reader. One or two labeled parts, up to 240 characters each. Explore accepts original attempts and explains a passage from the response using what the lesson taught. Never use for oral delivery, translations, extended essays or explaining an answer.",
   fields: fieldsSchema,
   id: "shortWriting",
   needsData: false,

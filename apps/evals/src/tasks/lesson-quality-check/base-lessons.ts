@@ -263,21 +263,27 @@ const RECORDED = {
           visual: null,
         },
         {
-          acceptedAnswers: [],
           basis: null,
           context:
-            "Um celular é feito de átomos que não desabam sobre seus núcleos. Uma pessoa imagina os elétrons como bolinhas prestes a cair.",
-          keyPoints: [
-            "O núcleo atrai o elétron.",
-            "O elétron ocupa uma nuvem, não uma órbita de bolinha.",
-            "Concentrar o elétron num espaço minúsculo exige energia.",
-            "No arranjo mais estável, a nuvem ocupa uma região ao redor do núcleo.",
+            "Uma simulação comprime a nuvem de um elétron numa região cada vez menor ao redor do núcleo.",
+          image: null,
+          kind: "check",
+          options: [
+            {
+              isCorrect: true,
+              picture: null,
+              reason: "Concentrar o elétron exige energia.",
+              text: "Aumenta",
+            },
+            {
+              isCorrect: false,
+              picture: null,
+              reason: "A atração pelo núcleo não elimina o custo de confinar o elétron.",
+              text: "Diminui",
+            },
           ],
-          kind: "typedAnswer",
-          question:
-            "Como você explicaria a essa pessoa por que os elétrons não ficam espremidos nos núcleos?",
-          sampleAnswer:
-            "O núcleo atrai o elétron, mas ele não é uma bolinha em órbita: ocupa uma nuvem. Espremer essa nuvem no núcleo exige energia. Por isso, no arranjo mais estável, ela ocupa uma região ao redor dele.",
+          question: "O que acontece com a energia necessária para esse confinamento?",
+          standsAlone: true,
           visual: null,
         },
       ],
@@ -708,13 +714,13 @@ const RECORDED = {
           template: "numberLine",
         },
         {
-          acceptedAnswers: [],
+          acceptedAnswers: ["2", "2 °C"],
           basis: { quote: "From −3 °C, going up 3 degrees takes you to zero.", screen: 2 },
           context: null,
-          keyPoints: ["Going up 3 degrees reaches zero", "The last 2 degrees go above zero"],
+          keyPoints: ["The final temperature is 2 °C"],
           kind: "typedAnswer",
-          question: "Explain in your own words why −3 °C plus 5 degrees is 2 °C.",
-          sampleAnswer: "Three degrees get you to zero, and the other two take you to 2 °C.",
+          question: "It warms up 5 degrees from −3 °C. What is the final temperature in °C?",
+          sampleAnswer: "2 °C",
           visual: null,
         },
         {
@@ -814,7 +820,7 @@ const RECORDED = {
         },
         {
           activityTemplate: null,
-          brief: "Explain in your own words why −3 + 5 is 2.",
+          brief: "Find the final temperature after a 5 degree rise from −3 °C.",
           kind: "check",
           skills: [0],
           visual: null,

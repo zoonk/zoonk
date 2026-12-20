@@ -9,6 +9,7 @@ import {
   isPlannedActivity,
 } from "./lesson-spec-rules";
 import { type LessonVisualKind } from "./lesson-visuals";
+import { isWritingMismatch } from "./practice-gap";
 
 /** Skills are numbered from 1 in the order the lesson lists them. */
 type RawLessonScreen = {
@@ -23,6 +24,7 @@ type RawLessonScreen = {
 export type RawLessonSpec = {
   canDo: string;
   description: string;
+  writingSkill?: boolean;
   practiceFit?: { action: string; limitation: string | null; template: string };
   screens: RawLessonScreen[];
   skills: LessonSpecSkill[];
@@ -154,6 +156,45 @@ function normalizeScreen({
   };
 }
 
+function practiceGap(raw: RawLessonSpec, screen: RawLessonScreen) {
+  if (screen.kind !== "application") {
+    return null;
+  }
+
+  if (raw.practiceFit?.limitation) {
+    const { action, limitation, template } = raw.practiceFit;
+    return { action, limitation, template };
+  }
+
+  if (isWritingMismatch({ template: screen.activityTemplate, writingSkill: raw.writingSkill })) {
+    return {
+      action: raw.practiceFit?.action ?? raw.canDo,
+      limitation: "Writing an answer cannot replace doing the skill.",
+      template: screen.activityTemplate?.trim() ?? "",
+    };
+  }
+
+  return null;
+}
+
+function plannedScreen(raw: RawLessonSpec, screen: RawLessonScreen): RawLessonScreen {
+  if (screen.kind !== "application") {
+    return screen;
+  }
+
+  if (isWritingMismatch({ template: screen.activityTemplate, writingSkill: raw.writingSkill })) {
+    return {
+      ...screen,
+      activityTemplate: null,
+      brief: raw.canDo,
+      visual: null,
+      visualKind: "none",
+    };
+  }
+
+  return raw.practiceFit?.limitation ? { ...screen, activityTemplate: null } : screen;
+}
+
 export function normalizeLessonSpec({
   exploreIds,
   raw,
@@ -164,10 +205,7 @@ export function normalizeLessonSpec({
   const normalized = raw.screens.map((screen) =>
     normalizeScreen({
       exploreIds,
-      screen:
-        screen.kind === "application" && raw.practiceFit?.limitation
-          ? { ...screen, activityTemplate: null }
-          : screen,
+      screen: plannedScreen(raw, screen),
       skillCount: skills.length,
       templateIds,
     }),
@@ -185,18 +223,17 @@ export function normalizeLessonSpec({
 
   const practiceLosses = raw.screens.flatMap<NonNullable<LessonSpec["practiceLosses"]>[number]>(
     (screen, index) => {
-      const fit = raw.practiceFit;
+      const fit = practiceGap(raw, screen);
 
-      if (screen.kind === "application" && fit?.limitation) {
+      if (fit) {
         return [
           {
-            action: fit.action,
-            limitation: fit.limitation,
+            ...fit,
             reason: "missingTool",
             screen: index,
             skill:
               screens[index]?.skills.flatMap((i) => skills[i]?.name ?? []).join(", ") || raw.canDo,
-            template: fit.template,
+            template: fit?.limitation ? fit.template : (screen.activityTemplate?.trim() ?? ""),
           },
         ];
       }

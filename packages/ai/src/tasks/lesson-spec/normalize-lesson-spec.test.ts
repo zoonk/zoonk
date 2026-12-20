@@ -38,6 +38,40 @@ const templateIds = new Set(["slider-graph", "number-line", "find-error"]);
 const exploreIds = new Set(["slider-graph", "number-line"]);
 
 describe(normalizeLessonSpec, () => {
+  it("keeps the application but discards a writing assignment unless the skill is writing", () => {
+    const raw = rawSpec([
+      rawScreen({
+        activityTemplate: "shortWriting",
+        brief: "Explain the change to a class.",
+        kind: "application",
+        visual: "Slides",
+        visualKind: "template",
+      }),
+    ]);
+
+    const catalog = { exploreIds, templateIds: new Set(["shortWriting"]) };
+    const spec = normalizeLessonSpec({ ...catalog, raw: { ...raw, writingSkill: false } });
+
+    expect(spec.screens[0]).toMatchObject({
+      activityTemplate: null,
+      brief: spec.canDo,
+      kind: "application",
+      visual: null,
+      visualKind: "none",
+    });
+
+    expect(spec.practiceLosses).toMatchObject([
+      { reason: "missingTool", screen: 0, template: "shortWriting" },
+    ]);
+
+    const writing = normalizeLessonSpec({
+      ...catalog,
+      raw: { ...raw, canDo: "Write a letter", writingSkill: true },
+    });
+
+    expect(writing.screens[0]?.activityTemplate).toBe("shortWriting");
+  });
+
   it("keeps a check and its missing tool even if the planner also named that tool on the screen", () => {
     const practiceFit = {
       action: "Enter the percentage",
