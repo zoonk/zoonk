@@ -61,18 +61,13 @@ struct LineCrossingCanvas: View {
 
       chart(after: after, changes: changeText(yChange: yChange, xChange: xChange))
 
-      if isMoved {
-        VStack(alignment: .leading, spacing: 4) {
-          changeRow(fields.yLabel, change: yChange)
-          changeRow(fields.xLabel, change: xChange)
-        }
-        .typeStyle(.body.weight(.medium))
-        .accessibilityHidden(true)
-      } else {
-        dragHint
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
+      VStack(alignment: .leading, spacing: 4) {
+        changeRow(fields.yLabel, change: yChange)
+        changeRow(fields.xLabel, change: xChange)
       }
+      .typeStyle(.body.weight(.medium))
+      .opacity(isMoved ? 1 : 0)
+      .accessibilityHidden(true)
     }
   }
 
@@ -326,12 +321,6 @@ struct LineCrossingCanvas: View {
     }
   }
 
-  private var dragHint: Text {
-    axis == .horizontal
-      ? Text("Drag a line left or right by its handle.", tableName: "ActivitiesCharts")
-      : Text("Drag a line up or down by its handle.", tableName: "ActivitiesCharts")
-  }
-
   /// Main's `toSentence`: VoiceOver reads each change as its own sentence, ended with the app
   /// language's full stop.
   private func sentence(_ text: String) -> String {
@@ -358,7 +347,17 @@ struct LineCrossingCanvas: View {
       case .down: "arrow.down"
       }
 
-    return Label(changeWords(label, change), systemImage: symbol)
+    // Each reading holds the room of the longest, so a drag never rewraps what's under it.
+    return Label {
+      ZStack(alignment: .leading) {
+        ForEach([LineCrossingModel.Change.up, .down, .same], id: \.self) { each in
+          Text(verbatim: changeWords(label, each))
+            .opacity(each == change ? 1 : 0)
+        }
+      }
+    } icon: {
+      Image(systemName: symbol)
+    }
   }
 
   private func summary(changes: String) -> String {
