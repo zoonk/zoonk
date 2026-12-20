@@ -130,7 +130,3 @@ const templatesById: ReadonlyMap<string, ActivityTemplate> = new Map(
 export function getActivityTemplate(id: string): ActivityTemplate | null {
   return templatesById.get(id) ?? null;
 }
-
-export function showsActivityData(content: { fields: unknown; template: string }): boolean {
-  return getActivityTemplate(content.template)?.showsData(content.fields) ?? false;
-}

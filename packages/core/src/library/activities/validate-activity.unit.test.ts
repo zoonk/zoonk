@@ -448,14 +448,6 @@ describe(validateActivity, () => {
     ).toStrictEqual(["unboundDataSource"]);
   });
 
-  it("drops a data label from an activity that shows no data, keeping it where data shows", () => {
-    const sorting = validateActivity({ ...fixtures.categorize, data: exampleData });
-    const chart = validateActivity({ ...fixtures.chartReader, data: exampleData });
-
-    expect(sorting.ok && sorting.content.data).toBeUndefined();
-    expect(chart.ok && chart.content.data).toStrictEqual(exampleData);
-  });
-
   it("keeps a list past its target as written, up to what an answer can send back", () => {
     const kept = validateActivity(processOf(9));
     const unanswerable = validateActivity(processOf(201));

@@ -136,6 +136,15 @@ function applyRule<TFields>(rule: FieldsRule<TFields>, fields: TFields | null): 
   return fields !== null && rule(fields);
 }
 
+function withoutUnowedData<TContent extends { data?: unknown; fields?: unknown }>(
+  content: TContent,
+  showsData: (fields: unknown) => boolean,
+): TContent {
+  return content.data === undefined || showsData(content.fields)
+    ? content
+    : { ...content, data: undefined };
+}
+
 const exampleDataSchema = z.object({ isExample: z.literal(true) }).strict();
 
 function buildContentSchema<TId extends string, TFields extends z.ZodType>(
@@ -192,6 +201,8 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     return parsed.success ? parsed.data : null;
   }
 
+  const showsData = (input: unknown): boolean => applyRule(needsData, parseFields(input));
+
   return {
     ...meta,
     acceptsCategories: drawsData?.acceptsCategories,
@@ -212,7 +223,9 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       const parsed = parseFields(input);
       return parsed === null || !value ? null : value(parsed, target);
     },
-    content: buildContentSchema(definition.id, fields),
+    content: buildContentSchema(definition.id, fields).overwrite((content) =>
+      withoutUnowedData(content, showsData),
+    ),
     controls: controls && {
       formatReading: (input: unknown, reading: NumericReading) => {
         const parsed = controls.formatReading && parseFields(input);
@@ -253,7 +266,9 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return { fields: problems.length > 0 ? input : drawsData.fill(parsed, drawn), problems };
     },
     drawsData: Boolean(drawsData),
-    explore: buildExploreSchema(definition.id, fields),
+    explore: buildExploreSchema(definition.id, fields).overwrite((content) =>
+      withoutUnowedData(content, showsData),
+    ),
     fields,
     listFormulas: (input: unknown): ActivityFormula[] => {
       const parsed = parseFields(input);
@@ -292,7 +307,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       const parsed = retry && parseFields(input);
       return parsed && retry ? retry(parsed, answer) : null;
     },
-    showsData: (input: unknown): boolean => applyRule(needsData, parseFields(input)),
+    showsData,
     verifyCheck: (content: CheckContent<unknown>) => {
       const parsed = verifyCheck && parseFields(content.fields);
       return parsed && verifyCheck ? verifyCheck({ ...content, fields: parsed }) : [];
