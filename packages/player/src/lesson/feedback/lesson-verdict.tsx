@@ -17,7 +17,6 @@ import {
 import { VerdictBarEnd } from "@zoonk/learn/_components/verdict-bar-end";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
 import { useCountOf } from "@zoonk/learn/_utils/count-of";
-import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import {
   SpokenDisputeAction,
@@ -39,7 +38,7 @@ import { usePresentedStep } from "../lesson-prompt";
 import {
   BarAnswerText,
   getBarAnswer,
-  getBarFeedback,
+  getBarReason,
   revealsGuess,
   useVisibleCorrection,
 } from "./lesson-correction";
@@ -244,10 +243,7 @@ export function LessonVerdict({
   const answer = getBarAnswer(shown);
   const unchecked = useUncheckedReason(shown);
 
-  const { reason } = getVerdictReason({
-    feedback: getBarFeedback(shown),
-    language: lesson.language,
-  });
+  const { reason } = getBarReason(shown, lesson.language);
 
   const visible = useVisibleCorrection(shown);
   const revealed = revealsGuess(shown, answer, reason);

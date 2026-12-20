@@ -71,7 +71,8 @@ export const labeledDiagramTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise: "Numbered picture and unplaced label choices including distractors.",
-    result: "Correct mapping and mix-up feedback.",
+    result:
+      "The verdict shows the feedback for the pair actually confused, or the check explanation if no pair matches. Keep that explanation short and cover the clue for each part.",
   },
   verify: (fields) => labeledDiagramIssues(fields),
 });

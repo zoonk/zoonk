@@ -232,6 +232,7 @@ extension ShownVerdict {
       case .activity(let answer) = answer,
       let reason = content.renderer?.mistakeReason?(content, answer)
     {
+      if content.template == "labeledDiagram" { return (reason, false) }
       return VerdictReason.of(reason, language: language)
     }
     return VerdictReason.of(rightReason ?? result.feedback, language: language)

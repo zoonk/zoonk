@@ -3,8 +3,10 @@
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { fillBlankSentence } from "@zoonk/core/player/contracts/check-answer";
 import { type AnswerDiffPart, AnswerDiffParts } from "@zoonk/learn/_components/answer-diff-parts";
+import { getVerdictReason } from "@zoonk/learn/_utils/verdict-reason";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useEffect, useState } from "react";
+import { diagramMixUps } from "../../activities/labeled-diagram/labeled-diagram-model";
 import { diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
@@ -44,7 +46,26 @@ export function getRightReason({ answer, result, step }: ShownVerdict): string |
     : null;
 }
 
-export function getBarFeedback(shown: ShownVerdict) {
+export function getBarReason(shown: ShownVerdict, language: string) {
+  const { answer, result, step } = shown;
+
+  if (
+    !shown.fixing &&
+    result.checked &&
+    !result.isCorrect &&
+    step.kind === "activity" &&
+    step.content.template === "labeledDiagram" &&
+    answer?.kind === "activity"
+  ) {
+    const [miss] = diagramMixUps({ answer: answer.answer, fields: step.content.fields });
+    // With no note for this pair, the first sentence may explain a different spot.
+    return { more: false, reason: miss?.feedback ?? result.feedback };
+  }
+
+  return getVerdictReason({ feedback: getBarFeedback(shown), language });
+}
+
+function getBarFeedback(shown: ShownVerdict) {
   const { answer, result, step } = shown;
 
   if (shown.fixing) {
