@@ -16,6 +16,8 @@ import { isDomainHome, isSamePage } from "./site-addresses";
 /** Brand pages one link from its homepage read for the product: a catalog, its page about it. */
 const MAX_REACHED_PAGES = 6;
 const PATH_WORD = /[\p{L}\p{N}]{3,}/gu;
+/** A homepage linking no more pages than this has all of them read. */
+const MAX_SMALL_HOME_LINKS = 15;
 /** Brands tried for one product page; each costs a homepage and the pages it reaches. */
 const MAX_BRAND_DOMAINS = 4;
 
@@ -107,7 +109,13 @@ export function pickReachablePages({
     ...links.filter((link) => toPathWords(link).some((word) => makerWords.has(word))),
   ];
 
-  return [...new Set(ranked)].slice(0, MAX_REACHED_PAGES);
+  // A homepage with only a handful of links (a search engine's) is read whole: guessing which one
+  // leads to the brand's product list costs more misses than fetching them.
+  const unique = [...new Set(links)];
+
+  return unique.length <= MAX_SMALL_HOME_LINKS
+    ? [...new Set([...ranked, ...unique])]
+    : [...new Set(ranked)].slice(0, MAX_REACHED_PAGES);
 }
 
 /**

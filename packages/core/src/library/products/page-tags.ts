@@ -9,7 +9,7 @@ const SCALABLE = 10_000;
 type Element = DefaultTreeAdapterMap["element"];
 
 /** What the site's owner writes to say what a page is, never an entry or a comment on it. */
-export type PageHeading = { description: string; title: string; topHeading: string };
+type PageHeading = { description: string; title: string; topHeading: string };
 
 export type PageTags = {
   heading: PageHeading;

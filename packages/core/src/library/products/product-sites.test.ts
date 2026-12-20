@@ -311,6 +311,26 @@ describe(inspectProductSites, () => {
     expect(tied.sites).toMatchObject({ brand: { domain: "lumen.example" } });
   });
 
+  it("reads every link of a homepage with only a few, to find the brand's product list", async () => {
+    serve({
+      "https://about.lumen/intl/everything": {
+        links: [{ name: "Orbit Notes", url: "https://orbit.example/" }],
+      },
+      "https://lumen.example.br/intl/everything": {
+        redirect: "https://about.lumen/intl/everything",
+      },
+      "https://lumen.example/": ["/search", "https://lumen.example.br/intl/everything"],
+      "https://orbit.example/": ["https://policies.lumen.example/privacy"],
+    });
+
+    const tied = await tie({
+      brandUrl: "https://lumen.example/",
+      judge: judgeAs({ "https://about.lumen/intl/everything": "ownProducts" }),
+    });
+
+    expect(tied.sites).toMatchObject({ brand: { domain: "lumen.example" } });
+  });
+
   it("asks the judgment about the brand a catalog was reached from, so a partner's catalog isn't the brand's", async () => {
     serve({
       "https://lumen.example/": ["/products/partner"],
