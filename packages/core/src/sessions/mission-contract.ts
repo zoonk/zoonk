@@ -14,6 +14,7 @@ const missionOpensSchema = z
     z.object({ kind: z.literal("buddy") }),
     z.object({ areaId: areaIdSchema, kind: z.literal("areaPractice") }),
     z.object({ kind: z.literal("mockChooser") }),
+    z.object({ kind: z.literal("mistakePractice") }),
   ])
   .meta({
     description:

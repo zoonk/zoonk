@@ -7617,6 +7617,12 @@ msgctxt "missions.3x5cH9"
 msgid "Ask {buddy} something"
 msgstr "{buddy}に質問する"
 
+#. A mission to practice a round of mistakes from the mistakes notebook, saying how many, such as “Practice 10 mistakes”.
+#: src/missions/mission-copy.tsx
+msgctxt "missions.iM0Anq"
+msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
+msgstr "間違いを{count, plural, other {#件}}練習する"
+
 #: src/missions/mission-copy.tsx
 msgctxt "GQWmIw"
 msgid ", choose a mock exam"
@@ -7666,6 +7672,11 @@ msgstr "、今日の小論文に進む"
 msgctxt "B7vepU"
 msgid ", go to today’s practice"
 msgstr "、今日の練習に進む"
+
+#: src/missions/mission-copy.tsx
+msgctxt "jVEq_8"
+msgid ", go to mistake practice"
+msgstr "、ミスの練習に進む"
 
 #: src/missions/mission-copy.tsx
 msgctxt "MuPgWl"

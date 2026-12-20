@@ -7617,6 +7617,12 @@ msgctxt "missions.3x5cH9"
 msgid "Ask {buddy} something"
 msgstr "Chiedi qualcosa a {buddy}"
 
+#. A mission to practice a round of mistakes from the mistakes notebook, saying how many, such as “Practice 10 mistakes”.
+#: src/missions/mission-copy.tsx
+msgctxt "missions.iM0Anq"
+msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
+msgstr "Esercitati su {count, plural, one {# errore} other {# errori}}"
+
 #: src/missions/mission-copy.tsx
 msgctxt "GQWmIw"
 msgid ", choose a mock exam"
@@ -7666,6 +7672,11 @@ msgstr ", vai al tema di oggi"
 msgctxt "B7vepU"
 msgid ", go to today’s practice"
 msgstr ", vai agli esercizi di oggi"
+
+#: src/missions/mission-copy.tsx
+msgctxt "jVEq_8"
+msgid ", go to mistake practice"
+msgstr ", vai agli esercizi sugli errori"
 
 #: src/missions/mission-copy.tsx
 msgctxt "MuPgWl"

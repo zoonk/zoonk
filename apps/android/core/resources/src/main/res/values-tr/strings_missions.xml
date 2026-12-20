@@ -33,6 +33,7 @@
   "missions_open_challenge": "d0f0a691ea756390e09065c71a18c5a5869f9dde755e58d4a0ecc1c85420050c",
   "missions_open_chapter": "84ca2b12d3626a585e51e5d70cf5bb9144ffe2f0b933b8a73c272d9c8b9a7b9a",
   "missions_open_essay": "fdc36096a5ccafc661bf05f3ba1ff6dba8ccf1a77532cbf61426cde2f6c7948d",
+  "missions_open_mistake_practice": "4d949f200e479e408d643d815b43b88678ef2dcc9e1e1f33ed19f6db36e6d2bf",
   "missions_open_mock": "73473c890e35d76560ac0df22d7440cb25e947250cfc16e83f81b118e40ec6d5",
   "missions_open_mock_chooser": "d4584f5762d19aa9a2e2c140e6cc63de507956054835b6dd8cf1acbe991ede33",
   "missions_open_new_lesson": "dcf2244c96266a515527b6405201374b5517f8d4d1c2edd6b13d515c761fa5f3",
@@ -114,6 +115,7 @@
     <string name="missions_open_essay">Bugünkü kompozisyona git</string>
     <string name="missions_open_practice">Bugünkü pratiğe git</string>
     <string name="missions_open_pronunciation">Telaffuz pratiğine git</string>
+    <string name="missions_open_mistake_practice">Yanlış alıştırmasına git</string>
     <string name="missions_open_call">Sohbet seç</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">%1$s sayfasına git</string>
