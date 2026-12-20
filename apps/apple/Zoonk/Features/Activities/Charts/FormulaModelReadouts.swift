@@ -5,15 +5,12 @@ extension FormulaModelView {
     change(in: domain, showsAnswer: showsAnswer, locale: .appLanguage)
   }
 
-  /// Under a reading only "{value} before", once a what-if is on: the slider's own label and the
-  /// point on the curve already show what moving a control changed.
   func readouts(places: Int? = nil) -> [Readout] {
     let whatIf = readoutBaseline.flatMap { $0.kind == .whatIf ? $0 : nil }
 
     return fields.outputs.map { output in
       let digits = output.id == charted.id ? places : nil
-      // The reading changed only if it shows another number, so 0,24 A to 0,26 A says nothing at
-      // one decimal.
+      // Compared as shown, so 0,24 A to 0,26 A at one decimal is no change.
       let shown = { (value: Double) in
         digits.map { places in
           let scale = pow(10, Double(places))

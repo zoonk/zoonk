@@ -93,7 +93,6 @@ class ActivityExplain(
 class ActivityRenderer(
     val badge: (ActivityStepContent) -> ActivityBadge?,
     val canvas: @Composable (ActivityProps) -> Unit,
-    /** Picking the current answer again with a number key clears it. */
     val keyPick: ((ActivityStepContent, Int) -> ActivityAnswer?)? = null,
     val explain: ActivityExplain? = null,
     val practice: PracticeTool = PracticeTool(),

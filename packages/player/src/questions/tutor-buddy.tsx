@@ -74,7 +74,6 @@ export function TutorBuddyProvider({
   const askAbout = controller.ask;
   const limited = useQuestionLimit(state) !== null;
   const hasConversation = state.questions.length > 0 || state.creating !== null || state.hasMore;
-  // Where it shows follows the aside as it is now, so widening the window moves an open sheet into the aside.
   // A question the limit refuses saves nothing, so the aside keeps its empty state rather than a conversation to go back from.
   const docked = state.isOpen && shown.opened && asideShown && hasConversation;
   const drawerOpen = state.isOpen && shown.opened && !asideShown;

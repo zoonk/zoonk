@@ -525,13 +525,13 @@ private struct LessonPlayerContent: View {
     }
   }
 
-  /// Ask's sheet, while the lesson is one column; spread, Ask is a pane beside it instead, since
-  /// SwiftUI's inspector presented while iPhone Duo is folded leaves the lesson running under it.
+  /// Spread, Ask is a pane rather than an inspector: one presented while iPhone Duo is folded
+  /// leaves the lesson running under it.
   private var isShowingAskSheet: Binding<Bool> {
     Binding {
       store.isAsking && !store.isSpread
     } set: { isShown in
-      // The sheet also goes when the lesson spreads, and Ask stays open beside it.
+      // SwiftUI also dismisses the sheet when the lesson spreads; Ask stays open beside it.
       if !isShown, !store.isSpread {
         store.isAsking = false
       }

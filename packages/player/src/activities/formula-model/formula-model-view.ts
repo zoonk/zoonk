@@ -256,7 +256,6 @@ export function useModelReadouts({
 }) {
   const t = useExtracted();
 
-  /** Only a what-if switch earns a note: it compares with the switch off. A slider's own label and the curve already show a move. */
   function changeNote({ before, change, output }: Readout) {
     if (!change || output.states) {
       return null;

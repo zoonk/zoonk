@@ -11,7 +11,6 @@ type Readout = {
   isPrimary: boolean;
   label: string;
   note: string | null;
-  /** A graded reading once checked takes the verdict's color. */
   tone?: "right" | "wrong" | null;
   value: string;
 };

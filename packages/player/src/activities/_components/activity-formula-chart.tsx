@@ -28,7 +28,6 @@ const MIN_DELTA_PIXELS = 12;
 
 type Curve = { points: readonly PlotPoint[]; y: number | null };
 
-/** The learner's own point once a practice check grades it, in the verdict's color. */
 const POINT_TONE = {
   right: { dot: "fill-success-text", guide: "stroke-success-text/40" },
   wrong: { dot: "fill-destructive-text", guide: "stroke-destructive-text/40" },
