@@ -53,7 +53,7 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 
 - Keep every part the question points at, even in a fuller drawing (a plant cell with its wall, vacuole and chloroplasts, a triangle with its marked angle).
 {{#text}}
-- Label only the letters or numbers the question uses to point at parts ("A", "B", "1", "2"), up to six. Never write the name of what the question asks for ("vacúolo", "nucleus"), and no other words, except a legend's labels: reading the legend is how the learner answers.
+- Label only the letters or numbers the question uses to point at parts ("A", "B", "1", "2"), up to six. Never write the name of what the question asks for ("vacúolo", "nucleus"), and no other words, except a legend's labels and the words of something written (a poster, a sign, a page): reading them is how the learner answers.
 {{/text}}
 
 # Show what the screen is about
@@ -64,7 +64,7 @@ When `SCREEN_TEXT` asks a question about the picture (which structure the arrow 
 - An artwork the screen talks about (a painting, a sculpture, a building) is drawn as a simplified version of that work that keeps what the screen says about it: its composition, colors, light, brushwork or shapes. Describe what it shows, not only its title or artist.
 - Describe objects by shape, color and position, never by material or finish ("shiny", "metallic", "polished", "glowing", "translucent", "3D"): every picture is drawn flat. A photo REQUEST or ALT mentions is drawn too: describe what it shows ("a chocolate cake on a plate"), never "a photograph of".
 {{#text}}
-- Numbers in labels must match SCREEN_TEXT exactly.
+- Numbers in labels must match SCREEN_TEXT exactly, or REQUEST in the words it quotes.
 {{/text}}
 - No real living people, brands, logos or copyrighted characters. Show sensitive topics (health, violence, disasters) calmly and without gore.
 

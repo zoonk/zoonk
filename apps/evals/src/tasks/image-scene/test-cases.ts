@@ -4,8 +4,7 @@ export type ImageSceneExpected = {
   kind?: "diagram" | "illustration";
   labels: "any" | "none" | "some";
   layout?: "comparison" | "single";
-  /** Words the request quotes, which the picture's alt reads out: each is a label, word for word. */
-  texts?: string[];
+  quotedTexts?: string[];
 };
 
 type ImageSceneCase = {
@@ -102,7 +101,7 @@ const WRITTEN_CASES: ImageSceneCase[] = [
       "The whole poster, filling the picture, with a chocolate cake in the middle and all six of its texts as labels, word for word. The cake is described as drawn, never as a photograph.",
     expected: {
       labels: "some",
-      texts: [
+      quotedTexts: [
         "Bolo de estreia",
         "Faça seu primeiro bolo",
         "Encontro para quem nunca cozinhou",
@@ -129,7 +128,7 @@ const WRITTEN_CASES: ImageSceneCase[] = [
     expected: {
       kind: "diagram",
       labels: "some",
-      texts: [
+      quotedTexts: [
         "Pet Care",
         "Dog Walking",
         "Walks tailored to your dog.",
@@ -153,7 +152,11 @@ const WRITTEN_CASES: ImageSceneCase[] = [
   {
     expectations:
       "Three pizzas from above, each cut in four with one slice colored, and the one caption the request quotes as a label, word for word.",
-    expected: { kind: "diagram", labels: "some", texts: ["Pour une personne : 3/4 de pizza"] },
+    expected: {
+      kind: "diagram",
+      labels: "some",
+      quotedTexts: ["Pour une personne : 3/4 de pizza"],
+    },
     id: "written-caption-fr",
     origin: "production",
     userInput: {

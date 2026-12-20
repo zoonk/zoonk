@@ -20,6 +20,8 @@ function label(text: string, overrides?: Partial<Labels[number]>): Labels[number
   };
 }
 
+const LONG_LINE = "We will take your dog on a walk whenever you are away from home.";
+
 function render({ asked, labels, shapes }: { asked: string[]; labels: Labels; shapes?: string }) {
   return renderDiagram({
     canvas: "landscape",
@@ -91,6 +93,11 @@ describe(renderDiagram, () => {
       asked: ["Start", "Finish"],
       flaw: "cover each other",
       labels: [label("Start"), label("Finish")],
+    },
+    {
+      asked: [LONG_LINE],
+      flaw: "doesn't fit across the picture",
+      labels: [label(LONG_LINE, { align: "left", x: 200 })],
     },
   ])("refuses labels that $flaw", async ({ asked, flaw, labels }) => {
     await expect(render({ asked, labels })).rejects.toThrow(flaw);

@@ -133,11 +133,26 @@ async function placeLabel({
   );
 
   const width = Math.max(textWidth + padding.x * 2, label.style === "pill" ? height : 0);
-  const center = label.align === "left" ? label.x + width / 2 : label.x;
-  const x = clamp(center, width / 2 + EDGE, canvas.width - width / 2 - EDGE);
-  const y = clamp(label.y, height / 2 + EDGE, canvas.height - height / 2 - EDGE);
+  const asked = label.align === "left" ? label.x - padding.x : label.x - width / 2;
+  const room = canvas.width - EDGE - width;
 
-  return { ...label, box: { height, width, x: x - width / 2, y: y - height / 2 }, size, x, y };
+  // A centered label may slide back inside; a left-aligned one would leave its margin.
+  if (room < EDGE || (label.align === "left" && asked > room)) {
+    throw new DiagramFlawError(
+      `"${lines.join(" ")}" doesn't fit across the picture: break it onto more lines`,
+    );
+  }
+
+  const left = clamp(asked, EDGE, room);
+  const top = clamp(label.y - height / 2, EDGE, canvas.height - height - EDGE);
+
+  return {
+    ...label,
+    box: { height, width, x: left, y: top },
+    size,
+    x: left + width / 2,
+    y: top + height / 2,
+  };
 }
 
 function overlaps(first: Box, second: Box): boolean {

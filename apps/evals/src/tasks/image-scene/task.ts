@@ -69,13 +69,13 @@ function checkLabelNumbers({ given, scene }: { given: readonly string[]; scene: 
   return unknown.length > 0 ? `Label numbers not on the screen: ${unknown.join(", ")}.` : null;
 }
 
-function checkTexts({ scene, texts }: { scene: ImageScene; texts: readonly string[] }) {
-  const labels = new Set(scene.labels.map((label) => label.text));
-  const missing = texts.filter((text) => !labels.has(text));
+function checkQuotedTexts({ quoted, scene }: { quoted: readonly string[]; scene: ImageScene }) {
+  const labels = scene.labels.map((label) => label.text);
+  const same = labels.length === quoted.length && labels.every((text, at) => text === quoted[at]);
 
-  return missing.length > 0
-    ? `Texts the request quotes aren't labels word for word: ${missing.join("; ")}.`
-    : null;
+  return same
+    ? null
+    : `The labels should be the request's texts, word for word and in order (${quoted.join("; ")}), but they are: ${labels.join("; ")}.`;
 }
 
 const checkScene: TaskCodeChecks<ImageSceneExpected> = ({ output, testCase }) => {
@@ -89,13 +89,14 @@ const checkScene: TaskCodeChecks<ImageSceneExpected> = ({ output, testCase }) =>
   const labelProblems = [
     checkLabelCount({ expected, scene }),
     checkLabelNumbers({ given, scene }),
-    expected.texts ? checkTexts({ scene, texts: expected.texts }) : null,
+    expected.quotedTexts ? checkQuotedTexts({ quoted: expected.quotedTexts, scene }) : null,
   ].filter((problem) => problem !== null);
 
   const layoutProblem = expected.layout ? checkLayout({ layout: expected.layout, scene }) : null;
   const kindProblem = expected.kind ? checkKind({ kind: expected.kind, scene }) : null;
 
-  const total = 2 + (expected.texts ? 1 : 0) + (expected.layout ? 1 : 0) + (expected.kind ? 1 : 0);
+  const total =
+    2 + (expected.quotedTexts ? 1 : 0) + (expected.layout ? 1 : 0) + (expected.kind ? 1 : 0);
 
   const teachingProblems = [layoutProblem, kindProblem].filter((problem) => problem !== null);
   const problems = [...labelProblems, ...teachingProblems];
