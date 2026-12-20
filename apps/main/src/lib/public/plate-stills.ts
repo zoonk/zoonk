@@ -1,4 +1,10 @@
-import { FEATURE_PLATES, PHONE, PRACTICE, WORD_BANK } from "./plate-stills-features.ts";
+import {
+  FEATURE_PLATES,
+  PHONE,
+  PRACTICE,
+  TEST_RESULT,
+  WORD_BANK,
+} from "./plate-stills-features.ts";
 
 /**
  * The plates the public site draws: each is a real product screen captured at the width its plate
@@ -141,6 +147,7 @@ export const PLATES = {
     phone: { width: PHONE },
     screen: "level-result",
     tablet: { width: TABLET },
+    through: TEST_RESULT,
   },
   featuresMock: {
     laptop: { width: CELL },
@@ -223,7 +230,7 @@ export const PLATES = {
     { cut: 360, width: SCENE },
     { phone: { cut: 360, width: PHONE }, tablet: { cut: 360, width: TABLET } },
   ),
-  languageLevel: plate("level-result", { width: SCENE }),
+  languageLevel: plate("level-result", { width: SCENE }, { through: TEST_RESULT }),
   languageWriting: plate("writing-target", { width: SCENE }),
   mistakeWide: plate("mistake", { width: WIDE }, { through: LESSON_STAGE }),
   remindersWide: plate("reminders", { width: WIDE }),

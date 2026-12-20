@@ -16,13 +16,7 @@ import {
   openScreen,
   save,
 } from "./still-capture.mts";
-import {
-  clearBelow,
-  clearMarks,
-  measureDrawnEnd,
-  measureLines,
-  measureMarks,
-} from "./still-crops.mts";
+import { clearBelow, clearMarks, measureLines, measureMarks } from "./still-crops.mts";
 
 /**
  * Room kept around a plate's part and under the last thing its `through` element draws, the
@@ -129,10 +123,9 @@ export async function capturePlate({
   }
 
   const partBox = part ? await unionBox(page, part) : null;
-  const throughDrawn = through ? await measureDrawnEnd(page, through) : null;
   const contentHeight = await measureContentHeight(page);
   const lines = await measureLines(page);
-  const marks = await measureMarks(page);
+  const { drawnEnd, marks } = await measureMarks(page, through);
 
   const natural = Math.min(
     contentHeight ?? box.height,
@@ -148,7 +141,7 @@ export async function capturePlate({
   const lastLine = lastLineBefore(natural);
   const edge = Number.isFinite(lastLine) ? Math.min(natural, lastLine + PART_MARGIN) : natural;
 
-  const throughEnd = throughDrawn && throughDrawn + PART_MARGIN;
+  const throughEnd = drawnEnd && drawnEnd + PART_MARGIN;
 
   const cutAt = throughEnd
     ? clearBelow({ edge: Math.min(throughEnd, size.cut ?? throughEnd), lines })

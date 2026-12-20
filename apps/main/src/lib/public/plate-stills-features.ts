@@ -11,6 +11,8 @@ const CERTIFICATE = "[data-slot=certificate-drawing]";
 const CONVERSATION_HEIGHT = 1280;
 export const PRACTICE = "[data-slot=activity-step] > *";
 export const WORD_BANK = "[data-slot=word-bank]";
+/** A test's result: its title, what it found and the next lesson, without the button at the screen's foot. */
+export const TEST_RESULT = "[data-slot=onboarding-column]";
 
 /** Each half of a hero pair (384px), a hero's lone piece and a See also cell: four columns. */
 const PAIR = 368;
@@ -97,7 +99,7 @@ export const FEATURE_PLATES = {
     tablet: { as: PAGE, width: TABLET },
   },
   challengesPlan: plate("plan-trickster", SCENE),
-  duelHeroQuestion: rowPlate("duel", { through: CHALLENGE_QUESTION }),
+  duelHeroQuestion: plate("duel", PAIR, { through: CHALLENGE_QUESTION }),
   duelHeroWon: rowPlate("duel-won", { part: RESULT }),
   mapsAlsoChart: plate("lesson-chart", PAIR, { through: LESSON_STAGE }),
   mapsAlsoPlan: rowPlate("plan-material"),
@@ -126,7 +128,7 @@ export const FEATURE_PLATES = {
   reviewHeroPlan: rowPlate("plan-exam-0"),
   reviewHeroQuestion: rowPlate("review-question", { through: LESSON_STAGE }),
   reviewPlan: plate("plan-school-and-college-2", SCENE),
-  skipLevel: plate("level-result", PAIR),
+  skipLevel: plate("level-result", PAIR, { through: TEST_RESULT }),
   skipPlan: plate("plan-language-learning-1", SCENE),
   skipTestOut: plate("test-out", SCENE, { end: RESULT_CUT }),
   tutorAnother: plate("tutor-another", SCENE),
