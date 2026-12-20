@@ -2035,7 +2035,7 @@ msgstr "Zurück zu {page}"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.rJZS4Y"
 msgid "Mock exams, <em>timed like the real one</em>"
-msgstr "Probeprüfungen mit Zeitvorgaben <em>wie in der echten Prüfung</em>"
+msgstr "Probeprüfung mit <em>echtem Zeitlimit</em>"
 
 #. Store screenshot headline. Two short lines, ending with the highlighted phrase.
 #: src/app/[lang]/demo/store/page.tsx
@@ -2053,7 +2053,7 @@ msgstr "Eine Mindmap zu <em>jedem Thema</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.2gRoAk"
 msgid "Your mistakes <em>come back</em>"
-msgstr "Deine Fehler <em>kommen wieder.</em>"
+msgstr "Deine Fehler <em>kommen wieder</em>"
 
 #. Store screenshot headline about using your class notes to study. Two short lines, ending with the highlighted phrase.
 #: src/app/[lang]/demo/store/page.tsx
@@ -2077,7 +2077,7 @@ msgstr "Trainier das <em>laute Sprechen</em>"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.HEawCY"
 msgid "Ask your tutor <em>anything</em>"
-msgstr "Frag deinen Tutor <em>alles Mögliche.</em>"
+msgstr "Frag deinen Tutor <em>alles Mögliche</em>"
 
 #. Google Play feature graphic. One short line ending with the highlighted phrase.
 #: src/app/[lang]/demo/store/page.tsx

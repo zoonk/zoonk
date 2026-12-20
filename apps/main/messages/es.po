@@ -2035,7 +2035,7 @@ msgstr "Volver a {page}"
 #: src/app/[lang]/demo/store/page.tsx
 msgctxt "marketing.rJZS4Y"
 msgid "Mock exams, <em>timed like the real one</em>"
-msgstr "Simulacros, con el mismo límite <em>de tiempo que el examen real</em>"
+msgstr "Simulacros con el <em>tiempo del examen</em>"
 
 #. Store screenshot headline. Two short lines, ending with the highlighted phrase.
 #: src/app/[lang]/demo/store/page.tsx
