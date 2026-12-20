@@ -78,7 +78,7 @@ export function CauseEffectLinkList({
             })
           : t("Your links")
       }
-      className="grid auto-rows-fr gap-2"
+      className="grid gap-2"
       data-slot="cause-effect-links"
     >
       {links.map((link) => {
@@ -102,7 +102,7 @@ export function CauseEffectLinkList({
                 <span className="flex min-w-0 items-center gap-x-1.5">
                   <ArrowRight
                     aria-label={t("led to")}
-                    className="text-muted-foreground size-3.5 shrink-0"
+                    className="text-muted-foreground size-3.5 shrink-0 rtl:-scale-x-100"
                     role="img"
                   />
                   <span>{labelOf(link.to)}</span>

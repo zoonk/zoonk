@@ -205,8 +205,14 @@ export function CauseEffectChainActivity({
         </ActivityCanvasLabel>
       )}
 
-      <div className="relative" style={{ paddingLeft: ARC_GUTTER }}>
-        <CauseEffectArcs centers={centers} links={arcs} order={order} />
+      <div className="relative" style={{ paddingInlineStart: ARC_GUTTER }}>
+        <CauseEffectArcs
+          centers={centers}
+          links={arcs.flatMap(({ state, ...link }) =>
+            state === "incorrect" ? [] : [{ ...link, state }],
+          )}
+          order={order}
+        />
 
         <ol
           aria-label={t("Causes and effects")}
@@ -236,7 +242,7 @@ export function CauseEffectChainActivity({
       </div>
 
       {/* The chain's rows share the cards' edge; the arrows keep the room before it. */}
-      <div className="flex flex-col gap-3 empty:hidden" style={{ paddingLeft: ARC_GUTTER }}>
+      <div className="flex flex-col gap-3 empty:hidden" style={{ paddingInlineStart: ARC_GUTTER }}>
         <CauseEffectLinkList
           explanations={fields.links}
           isLessonChain={isLessonChain}
