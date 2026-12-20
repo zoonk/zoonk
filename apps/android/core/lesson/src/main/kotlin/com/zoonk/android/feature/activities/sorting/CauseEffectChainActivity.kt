@@ -340,7 +340,8 @@ private fun LinkList(
                             tone != null -> Modifier.background(tone.container).border(tone.border, shape)
                             else -> Modifier.border(1.dp, colors.outlineVariant, shape)
                         },
-                    ).padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = if (remove == RemoveRoom.None) 12.dp else 0.dp),
+                    ).padding(start = 12.dp, end = if (remove == RemoveRoom.None) 12.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val note =
@@ -350,7 +351,7 @@ private fun LinkList(
                         else -> null
                     }?.let { stringResource(it) }
                 Column(
-                    Modifier.weight(1f).semantics(mergeDescendants = true) {
+                    Modifier.weight(1f).padding(vertical = 8.dp).semantics(mergeDescendants = true) {
                         // Once checked, the mark says it; a reader still hears it.
                         if (remove == RemoveRoom.Held && note != null) stateDescription = note
                     },
@@ -473,7 +474,6 @@ private fun StateIcon(state: LinkState) {
 private data class ArcColors(
     val made: Color,
     val correct: Color,
-    val incorrect: Color,
     val missed: Color,
 )
 
@@ -482,7 +482,6 @@ private fun arcColors() =
     ArcColors(
         made = MaterialTheme.colorScheme.onSurface,
         correct = MaterialTheme.colorScheme.tertiary,
-        incorrect = MaterialTheme.colorScheme.error,
         missed = MaterialTheme.colorScheme.tertiary.copy(alpha = MISSED_ALPHA),
     )
 
@@ -507,10 +506,10 @@ private fun DrawScope.drawArcs(
             when (state) {
                 LinkState.Made -> colors.made
                 LinkState.Correct -> colors.correct
-                LinkState.Incorrect -> colors.incorrect
+                LinkState.Incorrect -> return@forEach
                 LinkState.Missed -> colors.missed
             }
-        val dashed = state == LinkState.Incorrect || state == LinkState.Missed
+        val dashed = state == LinkState.Missed
         val stroke =
             Stroke(
                 width = ARC_WIDTH.dp.toPx(),

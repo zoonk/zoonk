@@ -55,7 +55,7 @@
   "activities_math_number_line_description": "8df206b72ea82123a4e410899b9c3213a2c23caa214dea22eb87a05fb30a72f9",
   "activities_math_number_line_explore_description": "75b3f68617caa08d1067405dec87a937773e814ed0b6a7a65af24908372087d4",
   "activities_math_number_line_jumps": "565f59bc9088986766d90a7c45344a6731ccfc9ca68ddad4f39f7d5f02a800e1",
-  "activities_math_number_line_label": "2fa85dcac6d079da843d7847614e24b0219d45017fdb891df869512f685ea639",
+  "activities_math_number_line_label": "9fbccb78beab66e085e51dba430b90a0417ff3605575fabb7d76281e4f70f158",
   "activities_math_run_again": "85dc30666f06440d6be0740748cbb69a7de719d85dbfc635c65d021c91c06b2f",
   "activities_math_sampling_done": "14eafb7d3e8e85681c1a52108737bf6baecf4de994b856fd7d1f5b754629da16",
   "activities_math_sampling_margin": "f6c54eb526b4ff108f103acb5b37636f7a90527a5c2494fe257a2b2fc995b87a",
@@ -80,7 +80,7 @@
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
     <string name="activities_math_badge_predict_first">먼저 예상하기</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
+    <!-- A number line's name, then the unit its values are measured in, like "Temperature (°C)" or "Distance (km)". -->
     <string name="activities_math_number_line_label">%1$s (%2$s)</string>
     <string name="activities_math_number_line_answer">수직선 위의 내 답</string>
     <string name="activities_math_number_line_description">%1$s 수직선으로, 범위는 %2$s부터 %3$s까지예요. 시작점은 %4$s이고, 답을 나타내는 점은 %5$s에 있어요.</string>

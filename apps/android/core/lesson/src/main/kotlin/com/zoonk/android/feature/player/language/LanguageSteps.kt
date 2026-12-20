@@ -309,7 +309,7 @@ private fun CantListenWayOut(
     StepWayOut(
         if (cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
         stringResource(if (cantListen) R.string.player_can_listen_now else R.string.player_cant_listen_now),
-        hidden = locked,
+        enabled = !locked,
     ) { actions.setCantListen(!cantListen) }
 }
 

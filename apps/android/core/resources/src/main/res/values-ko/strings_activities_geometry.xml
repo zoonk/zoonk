@@ -76,7 +76,6 @@
   "activities_geometry_molecule_removed": "c61d39b01bd40fbaf3ce4746f9c1f0b902502b1afa96f108d973e5ebed8f14bd",
   "activities_geometry_molecule_selected": "263c5b697b7ba496714fb8df5e4630ab72925ee7729755dcdf989b26917b71d2",
   "activities_geometry_molecule_single_bond": "8efab867e4cc296066e6ce963de2077e6e65d7b4608798b797719ad816810246",
-  "activities_geometry_molecule_target": "b659252cc92abe08c227498fe4c140c29bb4d2b299e4fb3bcdb2783d7ec08ccd",
   "activities_geometry_molecule_triple_bond": "a6f8222e036454831f379967f2550aefec01adf9c0f4f180dffa88bfa05a8798",
   "activities_geometry_molecule_undo": "c1c81a45b96fb000fa850b46a2a340c2a7fdee66708b6049a2f5caee02a2e5e5",
   "activities_geometry_molecule_undone": "9b6a4f63269fde403d7955a5141d1babc23f55f5afc9f5154bc8c3ff095802b9",
@@ -131,8 +130,6 @@
     <string name="activities_geometry_board_straight_line">일직선</string>
     <string name="activities_geometry_board_full_turn">한 바퀴</string>
     <string name="activities_geometry_board_area">넓이</string>
-    <!-- The molecule to build, like "Target: CO₂". -->
-    <string name="activities_geometry_molecule_target">목표: %1$s</string>
     <string name="activities_geometry_molecule_built">만든 분자: %1$s</string>
     <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>

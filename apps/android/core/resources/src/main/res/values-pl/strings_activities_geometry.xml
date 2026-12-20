@@ -76,7 +76,6 @@
   "activities_geometry_molecule_removed": "d19880ec01edb0add67602d5bf8ae4f4ee58130610912451542a0de247188403",
   "activities_geometry_molecule_selected": "f4c06b35ab652cfeb2a4b258809120382b6616011682ce7b1436d5a6943b58c0",
   "activities_geometry_molecule_single_bond": "3e2733793809314240f65a78bf90bdeefa261aa7ea80d72e00955c58ae965d20",
-  "activities_geometry_molecule_target": "d78a667b68f8a49655fea93c11d3e201ba6d66d7b97fe816c4f4205e04772ac8",
   "activities_geometry_molecule_triple_bond": "e9cc98b360c1f499481463048ab56c42e5a15a847df5339752c07a1d678d2579",
   "activities_geometry_molecule_undo": "8a08e36a75a50754622c73a746ab77b91923a3f0274a4e0baa945bc0a72d3c95",
   "activities_geometry_molecule_undone": "eda8ef5e2c20ef54096ccc2bd6d79c7aa6b2490f7a0d057b775c9a2175e8b65b",
@@ -137,8 +136,6 @@
     <string name="activities_geometry_board_straight_line">linia prosta</string>
     <string name="activities_geometry_board_full_turn">pełny obrót</string>
     <string name="activities_geometry_board_area">Pole</string>
-    <!-- The molecule to build, like "Target: CO₂". -->
-    <string name="activities_geometry_molecule_target">Cel: %1$s</string>
     <string name="activities_geometry_molecule_built">Zbudowano: %1$s</string>
     <!-- [joined-parts] An atom: its element and its number, like "Oxygen 2". -->
     <string name="activities_geometry_molecule_atom">%1$s %2$s</string>

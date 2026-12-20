@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,7 @@ import com.zoonk.android.feature.activities.opensTitle
 import com.zoonk.android.feature.activities.patternTableRenderer
 import com.zoonk.android.feature.activities.reasoning.argumentBuilderRenderer
 import com.zoonk.android.feature.activities.reasoning.combinationGridRenderer
+import com.zoonk.android.feature.activities.reasoning.fillsGridFirst
 import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
@@ -176,6 +178,7 @@ internal fun ActivityView(
             )
         }
     }
+    val fillsFirst = renderer == combinationGridRenderer && remember(content.content) { fillsGridFirst(content.content) }
     val props =
         ActivityProps(
             content.content,
@@ -197,11 +200,12 @@ internal fun ActivityView(
             stepId = step.id,
             navigator = navigator,
             codeLanguage = content.codeLanguage,
+            questionAfterFill = check.takeIf { fillsFirst },
         )
 
     // On a spread, a canvas the question asks about sits under its prompt; an interaction's canvas is the answer, so it stays
     // with the learner's turn.
-    val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer
+    val canvasOnScreen = part != StepPart.Whole && frame.check !is InteractionCheckValue && !ownsAnswer && !fillsFirst
     val canvas: @Composable () -> Unit = {
         renderer?.let {
             ActivityPanelNote(frame, it.showsData(content.content)) { it.canvas(props) }
@@ -225,7 +229,7 @@ internal fun ActivityView(
         if (part.showsTurn) {
             // The question keeps one place as the book folds, so a number half typed stays as typed.
             if (!canvasOnScreen) canvas()
-            check()
+            if (!fillsFirst) check()
         }
     }
 }

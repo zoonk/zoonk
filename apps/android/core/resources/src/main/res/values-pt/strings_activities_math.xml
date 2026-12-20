@@ -55,7 +55,7 @@
   "activities_math_number_line_description": "8356afd9528bc635e13345165e3a53617dcd883bd4b3702a82812985110f8f58",
   "activities_math_number_line_explore_description": "5bdf3adea4115a57cceb195dd252961f7578ec4c224e302314de9087c5ec1b58",
   "activities_math_number_line_jumps": "7957f5de89ec0103f60b313d1333b07d8e96ea815f25a2068d5eaa168d194ed7",
-  "activities_math_number_line_label": "0bdcf31abe1fabfda37d8f1ec04ba1630c813571c07ffa6badaa6755f6fe6e41",
+  "activities_math_number_line_label": "16919c75a6fd6b1c12d016630cee7a486b9e316c2a8a8da2697c6c6f2927637d",
   "activities_math_run_again": "18d660af4a859c3181f68cde1ac3b5c879535676bd62b69cfe58000690c127e6",
   "activities_math_sampling_done": "c3d218265e5b680bd1a5e770ae5c4565a3b8f8e139fb8125543d59dbf7097502",
   "activities_math_sampling_margin": "5f5011f3e4933ae5c3f8ca9e197e859b02b5d1c8cd6469e6b32d47355e6b8030",
@@ -80,8 +80,8 @@
     <!-- A badge on an activity where the learner splits a rectangle or a bar into easy parts. -->
     <string name="activities_math_badge_predict_first">Dê seu palpite primeiro</string>
     <!-- A short badge on an activity that runs many random polls or samples; a verb, one word where the language allows. -->
-    <!-- A number line's name, then the unit its values are measured in, like "Temperature in °C" or "Distance in km". -->
-    <string name="activities_math_number_line_label">%1$s em %2$s</string>
+    <!-- A number line's name, then the unit its values are measured in, like "Temperature (°C)" or "Distance (km)". -->
+    <string name="activities_math_number_line_label">%1$s (%2$s)</string>
     <string name="activities_math_number_line_answer">Sua resposta na reta numérica</string>
     <string name="activities_math_number_line_description">Uma reta numérica para %1$s, de %2$s a %3$s. Ela começa em %4$s, e seu ponto está em %5$s.</string>
     <string name="activities_math_number_line_explore_description">Uma reta numérica para %1$s, de %2$s a %3$s. Ela começa em %4$s.</string>
