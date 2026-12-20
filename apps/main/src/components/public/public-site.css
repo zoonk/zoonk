@@ -1691,6 +1691,11 @@
     width: 100%;
     height: auto;
   }
+
+  /* A screen narrower than the column, such as the buddy's card, keeps its own width. */
+  @media (36rem <= width < 64rem) {
+    max-width: var(--st-plate-tablet, none);
+  }
 }
 
 /* ================= cells: the index's features ================= */

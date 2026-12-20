@@ -7,6 +7,7 @@ import {
 import { type StillFile, getStill } from "@/lib/public/examples/stills";
 import { type FeatureSlug, getFeatureHref } from "@/lib/public/marketing-pages";
 import { PLATES, type PlateName, getPlateCrop } from "@/lib/public/plate-stills";
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import Image, { getImageProps } from "next/image";
 import { type ReactNode } from "react";
@@ -73,6 +74,9 @@ async function StillPicture({ alt, name }: { alt: string; name: PlateName }) {
   );
 }
 
+/** The room a plate adds on each side of its capture. */
+const PLATE_RING = 8;
+
 /** A real screen in the plate's ring and shadow; `center` holds a card-like screen in a taller row's middle. */
 export function Plate({
   alt,
@@ -85,8 +89,12 @@ export function Plate({
   className?: string;
   name: PlateName;
 }) {
+  const style: CSSPropertiesWithVariables = {
+    "--st-plate-tablet": `${PLATES[name].tablet.width + 2 * PLATE_RING}px`,
+  };
+
   return (
-    <div className={cn("st-plate", className)} data-center={center || undefined}>
+    <div className={cn("st-plate", className)} data-center={center || undefined} style={style}>
       <StillPicture alt={alt} name={name} />
     </div>
   );
