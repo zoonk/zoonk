@@ -68,7 +68,6 @@ import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.DateLeafSize
 import com.zoonk.android.ui.components.DatePickerDialog
 import com.zoonk.android.ui.components.GenerationFailureNotice
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.SectionHeader
@@ -165,20 +164,14 @@ private fun StepActions(
         if (onSkip != null) {
             val skip = { send(StepSender.Skip, onSkip) }
             val busy = pending && sender == StepSender.Skip
-            if (skipLabel == null) {
-                QuietAction(onClick = skip, busy = busy, enabled = !pending, focusableWhenDisabled = pending) {
-                    Text(stringResource(R.string.onboarding_skip))
-                }
-            } else {
-                OutlinedButton(
-                    busy = busy,
-                    onClick = skip,
-                    enabled = !pending,
-                    focusableWhenDisabled = pending,
-                    leadingIcon = { ButtonIcon(skipIcon) },
-                ) {
-                    Text(skipLabel)
-                }
+            QuietAction(
+                onClick = skip,
+                busy = busy,
+                enabled = !pending,
+                focusableWhenDisabled = pending,
+                leadingIcon = skipLabel?.let { { ButtonIcon(skipIcon) } },
+            ) {
+                Text(skipLabel ?: stringResource(R.string.onboarding_skip))
             }
         }
         Button(

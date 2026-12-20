@@ -43,7 +43,6 @@ import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.start.CreateAccountButton
-import com.zoonk.android.feature.onboarding.start.GoalLimitButtons
 import com.zoonk.android.feature.plan.SharedPlanPath
 import com.zoonk.android.feature.plan.SharedPlanReadout
 import com.zoonk.android.navigation.AppNavigator
@@ -149,7 +148,7 @@ internal fun PlanLinkScreen(
                     } else if (limit?.needsAccount == true) {
                         CreateAccountButton { navigator.open(AppRoute.Login) }
                     } else if (limit?.isPlusLimit == true) {
-                        GoalLimitButtons(
+                        LimitBar(
                             limit,
                             onSubscribe = { navigator.open(AppRoute.Subscription) },
                             onOpenPlan = { navigator.showRoot(AppTab.Plan) },

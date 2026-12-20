@@ -48,6 +48,8 @@ struct OnboardingPaneColumn<Pane: View, Content: View>: View {
   @ViewBuilder let content: (_ isBeside: Bool) -> Content
 
   @Environment(\.windowWidth) private var windowWidth
+  /// Read outside the pane, which narrows the bar: a wide window keeps the actions on one line.
+  @Environment(\.isWideBar) private var isWideBar
 
   var body: some View {
     PaneBeside(
@@ -56,5 +58,6 @@ struct OnboardingPaneColumn<Pane: View, Content: View>: View {
     ) { isBeside in
       content(isBeside).readableColumn(640).lonePage()
     }
+    .environment(\.barStacksSecondary, !isWideBar)
   }
 }

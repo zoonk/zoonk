@@ -40,8 +40,9 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.LinkButton
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
+import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.StackedTaskActions
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -86,13 +87,15 @@ internal fun OutcomeIcon(
     Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** Main's `OnboardingActions`: a screen's actions in the page's bottom bar, with [note] over it. */
+/** Main's `OnboardingActions`: a screen's actions in the page's bottom bar, stacked on a phone ([StackedTaskActions]), with [note] over it. */
 @Composable
 internal fun OnboardingActions(
     note: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    PageActions(note = note) { Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
+    PageActions(note = note) {
+        StackedTaskActions { Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
+    }
 }
 
 /** A goal that needs an account offers only that. */
@@ -130,26 +133,14 @@ internal fun ColumnScope.GoalLimitWall(
     ) { GoalLimitButtons(reason, onSubscribe, onOpenPlan) }
 }
 
-/** Main's `GoalLimitScreen`: at the goals-at-once limit, starting a goal is only the gate, its words as the heading and [GoalLimitBar] pinned under it. */
+/** Main's `GoalLimitScreen`: at the goals-at-once limit, starting a goal is only the gate, its words as the heading and [GoalLimitButtons] pinned under it. */
 @Composable
 internal fun GoalLimitScreen(
     onSubscribe: () -> Unit,
     onOpenPlan: () -> Unit,
 ) {
     OnboardingHeading(stringResource(R.string.onboarding_goals_at_once_title), stringResource(R.string.onboarding_goals_at_once_line))
-    OnboardingActions { GoalLimitBar(onSubscribe, onOpenPlan) }
-}
-
-/** Main's `GoalLimitBar`: the Plan, where a goal can be paused, before Subscribe, the main action. */
-@Composable
-private fun GoalLimitBar(
-    onSubscribe: () -> Unit,
-    onOpenPlan: () -> Unit,
-) {
-    TaskActions { main ->
-        OutlinedButton(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
-        Button(onClick = onSubscribe, modifier = main) { Text(stringResource(R.string.subscription_subscribe)) }
-    }
+    OnboardingActions { GoalLimitButtons(GoalLimitReason.ActiveGoals, onSubscribe, onOpenPlan) }
 }
 
 /** Main's `GoalLimitBar`: the Plan, where a goal can be paused, before Subscribe, the main action. */
@@ -161,7 +152,7 @@ internal fun GoalLimitButtons(
 ) {
     TaskActions { main ->
         if (reason == GoalLimitReason.ActiveGoals) {
-            OutlinedButton(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
+            QuietAction(onClick = onOpenPlan) { Text(stringResource(R.string.onboarding_go_to_plan)) }
         }
         Button(onClick = onSubscribe, modifier = main) { Text(stringResource(R.string.subscription_subscribe)) }
     }
@@ -315,7 +306,7 @@ internal fun ColumnScope.InstrumentGoal(
 
     GoalFooter(error, onCreateAccount, onOpenPlan, onSubscribe) {
         TaskActions { main ->
-            OutlinedButton(
+            QuietAction(
                 busy = isJoining,
                 onClick = onJoinWaitlist,
                 enabled = waitlist != WaitlistOutcome.Joined,
@@ -345,7 +336,7 @@ private fun GuestGoalBar(
     onBackToToday: () -> Unit,
 ) {
     TaskActions { main ->
-        OutlinedButton(onClick = onBackToToday) { Text(stringResource(R.string.onboarding_back_to_today)) }
+        QuietAction(onClick = onBackToToday) { Text(stringResource(R.string.onboarding_back_to_today)) }
         Button(onClick = onCreateAccount, modifier = main) { Text(stringResource(R.string.onboarding_create_account)) }
     }
 }

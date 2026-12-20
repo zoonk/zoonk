@@ -366,17 +366,11 @@ private struct UnderstoodCard: View {
         }
       }
 
-      if startable.isEmpty, !isGuest {
-        GoalLimitNoticeSection(reason: .activeGoals)
-      } else if let limit = shownError?.limit, limit.isPlusLimit {
-        GoalLimitNoticeSection(reason: limit, replacesStart: true)
-      } else {
-        if let shownError {
-          GoalErrorSection(error: shownError)
-        }
+      if plusLimit == nil, let shownError {
+        GoalErrorSection(error: shownError)
       }
     }
-    .bottomBar {
+    .bottomBar(note: plusLimit.map(limitWords)) {
       OpeningClock(availableAt: shownError?.limit?.availableAt) { now in
         stepButtons(now)
       }
@@ -453,6 +447,8 @@ private struct UnderstoodCard: View {
           comment: "Opens the typed words to change and read again"),
         onContinue: onDone,
         onSkip: rewriting ? nil : { rewriting = true })
+    } else if let plusLimit, GoalLimitGate(plusLimit, at: now) != nil {
+      GoalLimitActions(limit: plusLimit)
     } else if !(startable.isEmpty && !isGuest), shownError?.limit?.holdsStart(at: now) != true,
       shownError?.needsAccount != true
     {
@@ -530,6 +526,27 @@ private struct UnderstoodCard: View {
     }
 
     return GoalError(message: GoalLimitReason.guest.message, needsAccount: true, limit: .guest)
+  }
+
+  /// Main's `GoalLimitBar`: a limit only subscribing lifts takes the start's place in the bar, its
+  /// words over it, while it holds.
+  private var plusLimit: GoalLimitReason? {
+    if startable.isEmpty, !isGuest {
+      return .activeGoals
+    }
+
+    return shownError?.limit.flatMap { $0.isPlusLimit ? $0 : nil }
+  }
+
+  private func limitWords(_ limit: GoalLimitReason) -> BarNote {
+    BarNote {
+      OpeningClock(availableAt: limit.availableAt) { now in
+        if let gate = GoalLimitGate(limit, at: now) {
+          GateWords(title: gate.title, line: gate.line)
+            .announcesAlert(gate.said)
+        }
+      }
+    }
   }
 
   private var startable: Range<Int> {
@@ -1043,7 +1060,7 @@ private struct RowEditor: View {
   }
 }
 
-private struct OutcomeHeader: View {
+struct OutcomeHeader: View {
   @ScaledMetric(relativeTo: .title2) private var handInset = 4.0
 
   let systemImage: String

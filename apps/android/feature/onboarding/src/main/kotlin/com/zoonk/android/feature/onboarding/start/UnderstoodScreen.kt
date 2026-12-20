@@ -70,6 +70,7 @@ import com.zoonk.android.ui.components.IconNote
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
+import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.iconButtonEdge
@@ -222,7 +223,7 @@ internal fun ColumnScope.UnderstoodScreen(
     } else if (submitEdit != null) {
         OnboardingActions {
             TaskActions { main ->
-                OutlinedButton(onClick = { edits.onEdit(null) }, enabled = edits.saving == null) {
+                QuietAction(onClick = { edits.onEdit(null) }, enabled = edits.saving == null) {
                     Text(stringResource(R.string.onboarding_cancel))
                 }
                 Button(busy = edits.saving != null, onClick = submitEdit, modifier = main) {
@@ -234,7 +235,7 @@ internal fun ColumnScope.UnderstoodScreen(
         GoalFooter(shownError, onCreateAccount, onOpenPlan, onSubscribe) {
             TaskActions { main ->
                 if (!(onDone != null && rewriting)) {
-                    OutlinedButton(onClick = { rewriting = true }, enabled = !isCreating && !rewriting) {
+                    QuietAction(onClick = { rewriting = true }, enabled = !isCreating && !rewriting) {
                         Text(stringResource(R.string.onboarding_fix_something))
                     }
                 }

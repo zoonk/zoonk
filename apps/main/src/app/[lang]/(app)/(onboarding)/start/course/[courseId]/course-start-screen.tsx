@@ -11,12 +11,11 @@ import { type CourseStartFailure, useCourseStart } from "@/components/public/use
 import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { CHAPTER_PARAM, LOCALE_FIELD } from "@/lib/public/public-hrefs";
 import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
-import { TaskActions } from "@zoonk/learn/_components/task-layout";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useGoalLimitGateWords } from "@zoonk/learn/onboarding/goal-errors";
 import {
   ONBOARDING_ACTION_LINK_CLASS,
-  OnboardingBottomBar,
+  OnboardingActions,
   OnboardingColumn,
   OnboardingDescription,
   OnboardingFrame,
@@ -191,26 +190,24 @@ function CourseStartForm({
   return (
     <OnboardingColumn
       bar={
-        <OnboardingBottomBar note={failure ? barNote : accountNote}>
+        <OnboardingActions note={failure ? barNote : accountNote}>
           {blocked && failure ? (
             <CourseStartBlockedAction failure={failure} />
           ) : (
-            <TaskActions>
-              <OnboardingPrimaryButton
-                busy={pending}
-                disabled={isMounted && level === null}
-                form={formId}
-                onClick={(event) => {
-                  event.preventDefault();
-                  startHere();
-                }}
-                type="submit"
-              >
-                {t("Continue")}
-              </OnboardingPrimaryButton>
-            </TaskActions>
+            <OnboardingPrimaryButton
+              busy={pending}
+              disabled={isMounted && level === null}
+              form={formId}
+              onClick={(event) => {
+                event.preventDefault();
+                startHere();
+              }}
+              type="submit"
+            >
+              {t("Continue")}
+            </OnboardingPrimaryButton>
           )}
-        </OnboardingBottomBar>
+        </OnboardingActions>
       }
     >
       <StartHeading
