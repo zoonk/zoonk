@@ -192,7 +192,7 @@ extension AppSheet {
     switch self {
     case .account: .settings
     case .examDateNote: .exam
-    case .feedback: .support
+    case .feedback, .keyboardShortcuts: .support
     case .chooseFocus, .makeRoom, .makeRoomForPlan: .plan
     case .mindMapMaker: .mindMaps
     case .signIn, .signInAfterLesson: .login

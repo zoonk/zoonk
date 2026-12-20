@@ -334,6 +334,8 @@ struct AppSheetView: View {
             .foregroundStyle(.mutedForeground)
         }
         .closesOnNavigation()
+      case .keyboardShortcuts:
+        KeyboardShortcutsSheet()
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
       case .makeRoomForPlan(let name):

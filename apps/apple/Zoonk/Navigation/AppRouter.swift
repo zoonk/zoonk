@@ -6,6 +6,8 @@ enum AppSheet: Hashable, Identifiable {
   case chooseFocus(goalId: String?)
   case feedback(screen: String)
   case examDateNote(label: String, text: String)
+  /// The list `?` opens: main's keyboard shortcuts.
+  case keyboardShortcuts
   case makeRoom(LearnerWaitingGoal)
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
