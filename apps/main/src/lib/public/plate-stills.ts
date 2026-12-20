@@ -18,6 +18,7 @@ type PlateSize = { cut?: number; height?: number; through?: string; width: numbe
 export type PlateSpec = {
   laptop: PlateSize;
   part?: string;
+  /** On a 393px phone. A larger phone gets the same plate wider (`getPlateSizes`). */
   phone: PlateSize;
   screen: string;
   /**
@@ -42,8 +43,10 @@ const NARROW = 266;
 const CELL = 368;
 /** A six-column cell (588px). */
 const WIDE = 572;
-/** Every plate on a phone (350px). */
-const PHONE = 334;
+/** Every plate on a 393px phone (353px). */
+const PHONE = 337;
+/** A plate on the Solutions rail on a phone, which indents its rows by 28px. */
+const PHONE_RAIL = 309;
 /** A plate on a tablet: the whole 640px column. */
 const TABLET = 624;
 /** A plate on the Solutions rail on a tablet, which indents its rows by 28px. */
@@ -225,13 +228,13 @@ export const PLATES = {
   schoolWriting: plate("writing-structure", { width: SCENE }),
   solutionsCall: {
     laptop: { cut: 520, width: SCENE },
-    phone: { cut: 600, width: PHONE },
+    phone: { cut: 600, width: PHONE_RAIL },
     screen: "call",
     tablet: { cut: 600, width: TABLET_RAIL },
   },
   solutionsCustomers: {
     laptop: { width: SCENE },
-    phone: { width: PHONE },
+    phone: { width: PHONE_RAIL },
     screen: "lesson-customers",
     tablet: { width: TABLET_RAIL },
     through: LESSON_STAGE,
@@ -239,32 +242,46 @@ export const PLATES = {
   solutionsDone: {
     laptop: { width: SCENE },
     part: RESULT,
-    phone: { width: PHONE },
+    phone: { width: PHONE_RAIL },
     screen: "lesson-done",
     tablet: { width: TABLET_RAIL },
   },
   solutionsMockReview: {
     laptop: { width: SCENE },
-    phone: { width: PHONE },
+    phone: { width: PHONE_RAIL },
     screen: "mock-review",
     tablet: { width: TABLET_RAIL },
   },
   solutionsSql: {
     laptop: { width: SCENE },
-    phone: { width: PHONE },
+    phone: { width: PHONE_RAIL },
     screen: "lesson-sql",
     tablet: { width: TABLET_RAIL },
     through: LESSON_STAGE,
   },
   solutionsUnderstood: {
     laptop: { width: SCENE },
-    phone: { width: PHONE },
+    phone: { width: PHONE_RAIL },
     screen: "understood-school",
     tablet: { width: TABLET_RAIL },
   },
 } as const satisfies Record<string, PlateSpec>;
 
 export type PlateName = keyof typeof PLATES;
+
+/** The widest phone a plate's `phone` capture fills, and the widest its larger one does. */
+export const PHONE_WIDTH = 393;
+const LARGE_PHONE_WIDTH = 440;
+
+/**
+ * Every size a plate is captured at. A phone has two: its plate is the phone's width less the
+ * page's margins, so `phone` fills a 393px phone and `largePhone` a 440px one. A phone between
+ * them draws the larger capture a little smaller, never a smaller one stretched.
+ */
+export function getPlateSizes({ laptop, phone, tablet }: PlateSpec) {
+  const largePhone = { ...phone, width: phone.width + LARGE_PHONE_WIDTH - PHONE_WIDTH };
+  return { laptop, largePhone, phone, tablet };
+}
 
 /** A capture's name in the stills manifest, from its size: `w470`, or `w470x400` when it's cut. */
 export function getPlateCrop({ cut, width }: PlateSize): `w${number}` | `w${number}x${number}` {
