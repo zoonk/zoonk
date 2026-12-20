@@ -43,15 +43,15 @@ describe("a learner's sayings", () => {
   it("keeps the words as written", async () => {
     await learner();
 
-    const added = await addSaying({ text: "  For visuals, do mathematical visuals " });
+    const added = await addSaying({ text: "  Show me graphs when you can " });
 
     expect(added).toMatchObject({
-      saying: { goalId: null, source: "settings", text: "For visuals, do mathematical visuals" },
+      saying: { goalId: null, source: "settings", text: "Show me graphs when you can" },
       status: "saved",
     });
 
     await expect(getHowYouLearn()).resolves.toMatchObject({
-      sayings: [{ text: "For visuals, do mathematical visuals" }],
+      sayings: [{ text: "Show me graphs when you can" }],
     });
   });
 
