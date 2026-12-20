@@ -7248,11 +7248,6 @@ msgid "Know what to fix <em>next.</em>"
 msgstr "<em>Sırada</em> neyi düzelteceğini bil."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.r-rtp1"
-msgid "What you fixed since last time"
-msgstr "Geçen seferden beri düzelttiklerin"
-
-#: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fy_2Zu"
 msgid "The one thing to do next"
 msgstr "Sıradaki tek adım"
@@ -7261,6 +7256,11 @@ msgstr "Sıradaki tek adım"
 msgctxt "marketing.SsVp9s"
 msgid "Your own sentence, quoted"
 msgstr "Alıntılanan kendi cümlen"
+
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.r-rtp1"
+msgid "What you fixed since last time"
+msgstr "Geçen seferden beri düzelttiklerin"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing._bsteC"

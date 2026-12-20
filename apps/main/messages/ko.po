@@ -7248,11 +7248,6 @@ msgid "Know what to fix <em>next.</em>"
 msgstr "<em>다음에</em> 고칠 점을 알아보세요."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.r-rtp1"
-msgid "What you fixed since last time"
-msgstr "지난번 이후 고친 점"
-
-#: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.fy_2Zu"
 msgid "The one thing to do next"
 msgstr "다음에 할 한 가지"
@@ -7261,6 +7256,11 @@ msgstr "다음에 할 한 가지"
 msgctxt "marketing.SsVp9s"
 msgid "Your own sentence, quoted"
 msgstr "인용한 내 문장"
+
+#: src/components/marketing/pages/writing-feedback.tsx
+msgctxt "marketing.r-rtp1"
+msgid "What you fixed since last time"
+msgstr "지난번 이후 고친 점"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing._bsteC"
