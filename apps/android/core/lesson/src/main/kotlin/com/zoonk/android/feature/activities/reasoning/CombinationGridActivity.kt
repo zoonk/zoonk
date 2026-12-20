@@ -675,11 +675,7 @@ private fun GridPalette(
     isChecked: Boolean,
     onPick: (String) -> Unit,
 ) {
-    val question =
-        stringResource(
-            if (grid.isAllele) R.string.activities_reasoning_grid_which_genotype else R.string.activities_reasoning_grid_what_goes,
-            activeCell + 1,
-        )
+    val question = stringResource(R.string.activities_reasoning_grid_highlighted)
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(

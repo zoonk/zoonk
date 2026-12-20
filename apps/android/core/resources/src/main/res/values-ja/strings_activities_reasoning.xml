@@ -7,6 +7,7 @@
   "activities_reasoning_evidence_hint": "7ffa0517a3382647fb7cfb0bf7a2e75c60bd31246bd665e3ef7c11f127597fb4",
   "activities_reasoning_grid_counted": "396cd8d32ff24a8824dbf4e3ec172168c28ce7d76d99bca731f00a861b83446e",
   "activities_reasoning_grid_filled": "e7fd4319fa9fcd6f97fb1b4457c9d84b2281f77cd36c34014a3d488a95b78ec7",
+  "activities_reasoning_grid_highlighted": "6fb974b8d6a10fa01ecf027746107b19651246aa986dc2abba8c9f04d0dedd76",
   "activities_reasoning_grid_products": "c139d3fb695664ee78b641287415a9ad554211e00123b303db3ba10b06ecf352",
   "activities_reasoning_grid_punnett": "d1b8f2d5a3237591d99277fe73392c552cfc53f7f3bf9d8c68e1f6c289e73553",
   "activities_reasoning_grid_right": "c99c4a3820eb1ecc31b34151c41b0a9b9b2e4543b6009461d63e735020fc3093",
@@ -15,8 +16,6 @@
   "activities_reasoning_grid_sums": "69cbc59a7fd88fbfa031540b56490ec18a82fe77f97adb527ee5884dab96f603",
   "activities_reasoning_grid_traits": "13fcfb86c69f44ec4456bd41bc8f084373067ad5648055f2df7fc7e58105df76",
   "activities_reasoning_grid_value_trait": "296b9c4fc3f5db5ec069c6af7c6aab1f4f60f2be13771803892587cb69bd79c5",
-  "activities_reasoning_grid_what_goes": "9558a0fe3e272187e904443c8cbb114c2ae5ca84b7a844093ad16641cdb20047",
-  "activities_reasoning_grid_which_genotype": "8d5f4cf7513c7486b65d5bd8a3161501283e03d9099c31df1c8ce57e933507df",
   "activities_reasoning_map_africa": "70cc02aed6e793ac2f506a3dfcff98dba69b2f65a012877c7fe019ccfc61815c",
   "activities_reasoning_map_americas": "156f38b213356da4b4f2686b04148d81af971c4839e262de8176b9bfe0d39f06",
   "activities_reasoning_map_asia": "257aa43c45136475a02a137c48e34c7c87e514b533c6ef2bbeb8d61356c22bcf",
@@ -102,10 +101,7 @@
     </plurals>
     <!-- How many filled squares show each trait so far, out of all the squares, like "Purple: 2 of 4 · White: 1 of 4". -->
     <string name="activities_reasoning_grid_traits">%1$s：%2$dマス（全%5$dマス） · %3$s：%4$dマス（全%5$dマス）</string>
-    <!-- Asks for the genotype of a square of a Punnett square, like "Which genotype goes in square 2?" -->
-    <string name="activities_reasoning_grid_which_genotype">%1$d番のマスに入る遺伝子型はどれですか？</string>
-    <!-- Asks for the value of a square of a grid of numbers, like "What goes in square 2?" -->
-    <string name="activities_reasoning_grid_what_goes">%1$d番のマスに入る数は何ですか？</string>
+    <string name="activities_reasoning_grid_highlighted">強調表示されたマスには何が入りますか？</string>
     <!-- Two sources the learner reads side by side to mark passages in each. -->
     <!-- A TalkBack action on a source's text that marks one of its passages, like "Mark: The regulars fired on us". -->
     <string name="activities_reasoning_source_mark">印を付ける：%1$s</string>

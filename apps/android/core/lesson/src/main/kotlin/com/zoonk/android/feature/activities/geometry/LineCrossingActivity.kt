@@ -199,8 +199,8 @@ private fun LineCrossingActivity(props: ActivityProps) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            ChangeRow(fields.yLabel, yChange)
-            ChangeRow(fields.xLabel, xChange)
+            ChangeRow(fields.yLabel, if (moved) yChange else Change.Up)
+            ChangeRow(fields.xLabel, if (moved) xChange else Change.Up)
         }
     }
 }
@@ -489,6 +489,7 @@ private fun ChangeRow(
         LineMarker(style) { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp)) }
         Box {
             Change.entries.forEach { reading ->
+                if (reading == Change.Same && change != Change.Same) return@forEach
                 Text(
                     changeText(axisLabel, reading),
                     if (reading == change) Modifier else Modifier.reservesRoom(),
