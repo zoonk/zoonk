@@ -67,6 +67,7 @@ describe(keepShownStops, () => {
 
     const preparing = {
       datedMock: null,
+      mistakes: null,
       stage: null,
       status: "preparing" as const,
       writing: false,

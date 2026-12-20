@@ -44,9 +44,11 @@ type GrowingRows = { rows: string; wrong: string };
 
 /**
  * The places where a check moves text on purpose. Everything else on the screen holds still. With
- * `grows`, only the wrong rows that wrap change, as `GrowingRows` says.
+ * `grows`, only the wrong rows that wrap change, as `GrowingRows` says. With `appends`, a part the
+ * check adds at the board's end, and nothing else, moves the board's bottom.
  */
 const MOVES_ON_PURPOSE: readonly {
+  appends?: string;
   entries: RegExp;
   grows?: GrowingRows;
   reason: string;
@@ -83,6 +85,14 @@ const MOVES_ON_PURPOSE: readonly {
     reason: "the events land on their real dates on the line, which keeps its size",
     sizes: PHONES,
     within: "[data-slot=timeline-track]",
+  },
+  {
+    appends: '[aria-label="Your predictions"]',
+    entries: /^activity-codeTracer/u,
+    reason:
+      "predictions the learner made but never stepped past are listed under the code, so the check shows what they said",
+    sizes: PHONES,
+    within: '[aria-label="Your predictions"]',
   },
   {
     entries: /^activity-labeledDiagram$/u,
@@ -392,15 +402,32 @@ function adaptersFor(lesson: PlayableLibraryLesson, missed: boolean): LessonPlay
   };
 }
 
+/** A part the check added at the board's end grows it by its height and the gap above it. */
+function appendedGrowth(appends: string): RowGrowth | null {
+  const added = document.querySelector(appends);
+  const above = added?.previousElementSibling;
+
+  if (!added || !above) {
+    return null;
+  }
+
+  const { bottom } = added.getBoundingClientRect();
+  return { grown: [bottom - above.getBoundingClientRect().bottom], rows: [added], wraps: [true] };
+}
+
 /** The text that moved when the answer on the screen was checked. */
 async function checkOnce({ entry, size }: { entry: PreviewEntry; size: Size }) {
-  const grows = rulesFor(entry, size).find((rule) => rule.grows)?.grows;
+  const rules = rulesFor(entry, size);
+  const grows = rules.find((rule) => rule.grows)?.grows;
+  const appends = rules.find((rule) => rule.appends)?.appends;
   const before = await settledPlaces();
   const heights = grows ? rowHeights(grows) : [];
+  const isAppended = appends !== undefined && document.querySelector(appends) === null;
   const after = await check();
   const growth = grows ? rowGrowth(grows, heights) : null;
+  const appended = isAppended ? appendedGrowth(appends) : null;
 
-  return movedText({ after, before, entry, growth, size });
+  return movedText({ after, before, entry, growth: growth ?? appended, size });
 }
 
 async function checkHeldAnswer({

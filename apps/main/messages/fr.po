@@ -2396,7 +2396,6 @@ msgstr "Ce plan"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
-#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "S’abonner"
@@ -6204,14 +6203,14 @@ msgid "Later"
 msgstr "Plus tard"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing._dbuBn"
-msgid "A question you miss returns in your review on a later day, so you know the fix stuck."
-msgstr "Une question à laquelle tu réponds mal revient dans tes révisions un autre jour, pour vérifier que tu as bien retenu la bonne réponse."
+msgctxt "marketing.JA7LWc"
+msgid "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
+msgstr "Si tu te trompes à une question, elle revient quand tu commences la partie suivante de ton plan, pour vérifier que tu as retenu la correction."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.5tziKL"
-msgid "Today’s lessons in a study plan, with a review among them."
-msgstr "Les leçons du jour dans un plan d’étude, avec une séance de révision parmi elles."
+msgctxt "marketing.lUo-TK"
+msgid "Today in a study plan, with mistakes from earlier days before the next lessons."
+msgstr "Aujourd’hui dans un plan d’étude : les erreurs des jours précédents avant les prochaines leçons."
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.xadx1w"
@@ -8382,15 +8381,22 @@ msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "Solutions"
 
+#. Under 'News and offers' in the site's footer: what Zoonk's newsletter sends.
 #: src/components/public/public-footer.tsx
-msgctxt "cowXuh"
-msgid "Thanks for subscribing."
-msgstr "Merci pour ton inscription."
+msgctxt "dDaVgG"
+msgid "Emails about new features, product updates and offers."
+msgstr "Des e-mails sur les nouveautés, les mises à jour du produit et les offres."
+
+#. Replaces the newsletter's email field once the address is saved.
+#: src/components/public/public-footer.tsx
+msgctxt "JPUvm_"
+msgid "Thanks! Your email is in."
+msgstr "Merci ! Ton adresse e-mail est bien enregistrée."
 
 #: src/components/public/public-footer.tsx
-msgctxt "gbmq_x"
-msgid "Couldn’t subscribe. Try again."
-msgstr "Impossible de t’abonner. Réessaie."
+msgctxt "MAzFon"
+msgid "Couldn’t add your email. Try again."
+msgstr "Impossible d’ajouter ton adresse e-mail. Réessaie."
 
 #. Above the email field in the site's footer: signing up for Zoonk's newsletter.
 #: src/components/public/public-footer.tsx
@@ -8402,6 +8408,12 @@ msgstr "Actualités et offres"
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "Adresse e-mail"
+
+#. The button that adds an email to Zoonk's free newsletter.
+#: src/components/public/public-footer.tsx
+msgctxt "uPb_gh"
+msgid "Get updates"
+msgstr "Recevoir les actualités"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"

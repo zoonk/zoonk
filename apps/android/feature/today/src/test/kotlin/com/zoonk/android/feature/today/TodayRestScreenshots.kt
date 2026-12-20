@@ -80,7 +80,7 @@ class TodayRestScreenshots {
                 buddy = BuddyLook(),
                 failure = stringResource(R.string.plan_goal_limit_reached),
                 other = { OutlinedButton(onClick = {}) { Text(stringResource(R.string.gate_start_goal)) } },
-                practice = { TodayPracticeRows(0, null, false, lessons = true, navigate = {}) },
+                practice = { TodayPracticeRows(true, null, false, lessons = true, navigate = {}) },
             ) { main -> Button(onClick = {}, modifier = main) { Text(stringResource(R.string.today_resume)) } }
         }
 
@@ -151,7 +151,7 @@ class TodayRestScreenshots {
     fun practiceAnytime() =
         render("today-practice-anytime-phone") {
             Box(Modifier.padding(16.dp)) {
-                TodayPracticeRows(0, null, false, lessons = true, navigate = {})
+                TodayPracticeRows(true, null, false, lessons = true, navigate = {})
             }
         }
 

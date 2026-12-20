@@ -252,7 +252,7 @@ private struct PausedGoalSummary: LearnerSummaryAPIClient {
       level: nil, nextChangeAt: .distantFuture,
       places: LearnerPlaces(
         certificates: false, exam: true, lessons: false, mindMaps: false,
-        readyMistakes: 0, speaking: false),
+        mistakes: false, speaking: false),
       readAt: .now, tier: .plus, timeZone: "America/Sao_Paulo")
   }
 

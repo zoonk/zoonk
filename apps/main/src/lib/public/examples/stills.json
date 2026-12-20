@@ -14299,368 +14299,6 @@
       }
     }
   },
-  "plan-grow-your-business-2": {
-    "de": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/de-dark-w470-cb6c9077.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/de-dark-w624-22918b1c.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/de-dark-w334-1c2a7b4b.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/de-light-w470-05b4fd3b.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/de-light-w624-88916188.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/de-light-w334-7a4a4ab9.webp",
-          "width": 668
-        }
-      }
-    },
-    "en": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/en-dark-w470-eeee7364.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/en-dark-w624-9b892e8c.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/en-dark-w334-8cb2eb06.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/en-light-w470-5aef0f18.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/en-light-w624-70708db7.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/en-light-w334-414cc64c.webp",
-          "width": 668
-        }
-      }
-    },
-    "es": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/es-dark-w470-a12d9e69.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/es-dark-w624-6405bb66.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/es-dark-w334-27c557af.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/es-light-w470-a54793c6.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/es-light-w624-3d6e2a9a.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/es-light-w334-b6645831.webp",
-          "width": 668
-        }
-      }
-    },
-    "fr": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/fr-dark-w470-42b48627.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/fr-dark-w624-5738ed83.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/fr-dark-w334-aabbcdef.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/fr-light-w470-9e51ee8a.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/fr-light-w624-5a2ba4e5.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/fr-light-w334-fa26070d.webp",
-          "width": 668
-        }
-      }
-    },
-    "it": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/it-dark-w470-903c5062.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/it-dark-w624-2e11f981.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/it-dark-w334-3814f279.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/it-light-w470-fe1474b2.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/it-light-w624-5b10311b.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/it-light-w334-52652066.webp",
-          "width": 668
-        }
-      }
-    },
-    "ja": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ja-dark-w470-820dd784.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ja-dark-w624-2ac4635c.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ja-dark-w334-815f0cba.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ja-light-w470-06e9cab5.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ja-light-w624-7b0611c4.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ja-light-w334-bceccb6b.webp",
-          "width": 668
-        }
-      }
-    },
-    "ko": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ko-dark-w470-859ffebd.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ko-dark-w624-35876abb.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ko-dark-w334-21e54140.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ko-light-w470-f0a4c38e.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ko-light-w624-90652fc0.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/ko-light-w334-d30aa0b5.webp",
-          "width": 668
-        }
-      }
-    },
-    "pl": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pl-dark-w470-4c2c8db6.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pl-dark-w624-4444eeea.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pl-dark-w334-f2169002.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pl-light-w470-f4b4caa8.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pl-light-w624-102cea89.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pl-light-w334-4ad3ccfc.webp",
-          "width": 668
-        }
-      }
-    },
-    "pt": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pt-dark-w470-b85f798a.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pt-dark-w624-5ad09f92.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pt-dark-w334-b5c8b7a8.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pt-light-w470-3153b8a4.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pt-light-w624-dfea50b3.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/pt-light-w334-ac917624.webp",
-          "width": 668
-        }
-      }
-    },
-    "tr": {
-      "dark": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/tr-dark-w470-3961a48d.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/tr-dark-w624-c6e9ea7f.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/tr-dark-w334-df791883.webp",
-          "width": 668
-        }
-      },
-      "light": {
-        "w470": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/tr-light-w470-69a525cb.webp",
-          "width": 940
-        },
-        "w624": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/tr-light-w624-cd51e64d.webp",
-          "width": 1248
-        },
-        "w334": {
-          "height": 924,
-          "src": "/marketing/stills/plan-grow-your-business-2/tr-light-w334-74bc3783.webp",
-          "width": 668
-        }
-      }
-    }
-  },
   "plan-language-learning": {
     "de": {
       "dark": {
@@ -16848,6 +16486,368 @@
         "w334": {
           "height": 924,
           "src": "/marketing/stills/plan-material/tr-light-w334-97d4ce7e.webp",
+          "width": 668
+        }
+      }
+    }
+  },
+  "plan-mistakes": {
+    "de": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/de-dark-w470-bbbab678.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/de-dark-w624-4a97e9d4.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/de-dark-w334-17694fef.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/de-light-w470-6c64c946.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/de-light-w624-071ff93a.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/de-light-w334-7d7a5664.webp",
+          "width": 668
+        }
+      }
+    },
+    "en": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/en-dark-w470-025953c4.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/en-dark-w624-95679cc3.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/en-dark-w334-cb542e5f.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/en-light-w470-95ba4f0f.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/en-light-w624-b949e356.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/en-light-w334-04c608d9.webp",
+          "width": 668
+        }
+      }
+    },
+    "es": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/es-dark-w470-14f2dc6c.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/es-dark-w624-df94c829.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/es-dark-w334-05f42f8f.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/es-light-w470-487609ee.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/es-light-w624-f65b8dae.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/es-light-w334-f7613de3.webp",
+          "width": 668
+        }
+      }
+    },
+    "fr": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/fr-dark-w470-ffbdbb5b.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/fr-dark-w624-bbd384c1.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/fr-dark-w334-3cc1c31d.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/fr-light-w470-ff7d0cb5.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/fr-light-w624-496f6f7e.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/fr-light-w334-3890c84b.webp",
+          "width": 668
+        }
+      }
+    },
+    "it": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/it-dark-w470-45c0c910.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/it-dark-w624-e5c4967c.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/it-dark-w334-7497f78c.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/it-light-w470-0d6628be.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/it-light-w624-26bf44f1.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/it-light-w334-26c89692.webp",
+          "width": 668
+        }
+      }
+    },
+    "ja": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ja-dark-w470-c32363ff.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ja-dark-w624-e4a0c3fd.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ja-dark-w334-de99d715.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ja-light-w470-6ba581b5.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ja-light-w624-3c5f5467.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ja-light-w334-0a7cf233.webp",
+          "width": 668
+        }
+      }
+    },
+    "ko": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ko-dark-w470-f51dfc23.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ko-dark-w624-80886298.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ko-dark-w334-06360418.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ko-light-w470-c23462fc.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ko-light-w624-6c2cb4c9.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/ko-light-w334-7d48e297.webp",
+          "width": 668
+        }
+      }
+    },
+    "pl": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pl-dark-w470-cc80321c.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pl-dark-w624-36ad83b6.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pl-dark-w334-c2f7a1f2.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pl-light-w470-ddfac101.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pl-light-w624-27a3ddba.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pl-light-w334-c40b2528.webp",
+          "width": 668
+        }
+      }
+    },
+    "pt": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pt-dark-w470-852c45a3.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pt-dark-w624-89df75e3.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pt-dark-w334-a7cd3e80.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pt-light-w470-3986acac.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pt-light-w624-928fd878.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/pt-light-w334-fe856c94.webp",
+          "width": 668
+        }
+      }
+    },
+    "tr": {
+      "dark": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/tr-dark-w470-8c1a71de.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/tr-dark-w624-335fec7d.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/tr-dark-w334-74e93e7c.webp",
+          "width": 668
+        }
+      },
+      "light": {
+        "w470": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/tr-light-w470-54472e03.webp",
+          "width": 940
+        },
+        "w624": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/tr-light-w624-348d11b3.webp",
+          "width": 1248
+        },
+        "w334": {
+          "height": 954,
+          "src": "/marketing/stills/plan-mistakes/tr-light-w334-51b2d1b1.webp",
           "width": 668
         }
       }

@@ -63,6 +63,11 @@ export async function startPracticeRound({
       where: { endedAt: null, scope, userId },
     });
 
+    // A block's run is one run on any day; a notebook run is the day's.
+    const sameRun = Boolean(
+      current && (run.blockId || current.localDate.getTime() === localDate.getTime()),
+    );
+
     if (current?.id === id) {
       if (!lessonId || current.seenLessonIds.includes(lessonId)) {
         return unchanged(true);
@@ -76,18 +81,13 @@ export async function startPracticeRound({
       return true;
     }
 
-    if (
-      existing ||
-      (current &&
-        current.localDate.getTime() === localDate.getTime() &&
-        roundSteps(current).length > 0)
-    ) {
+    if (existing || (current && sameRun && roundSteps(current).length > 0)) {
       return unchanged(false);
     }
 
     if (current) {
       if (
-        current.localDate.getTime() === localDate.getTime() &&
+        sameRun &&
         current.mistakeIds.some((member) =>
           batch.practice.some((candidate) => candidate.mistakeId === member),
         )

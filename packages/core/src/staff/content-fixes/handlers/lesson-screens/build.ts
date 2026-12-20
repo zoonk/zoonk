@@ -31,6 +31,7 @@ function blankScreen({ entry, lesson }: { entry: AddedEntry; lesson: ScreenLesso
     mediaAssetId: null,
     optionPictures: [],
     pictureAvailableAt: null,
+    pictureRedraws: 0,
     pictureRemovedAt: null,
     position: 0,
     provenance: null,
@@ -70,6 +71,7 @@ function draftScreen({
       entry.mediaAssetId !== base.mediaAssetId && {
         mediaAssetId: entry.mediaAssetId,
         pictureAvailableAt: null,
+        pictureRedraws: 0,
         pictureRemovedAt: null,
       }),
   };

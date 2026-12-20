@@ -159,16 +159,16 @@ struct TodayGoalView: View {
   @ViewBuilder
   private var next: some View {
     if let mock = view.next.datedMock {
-      TodayDatedMockSection(
-        stop: mock, isNext: view.next.upNext?.key == mock.key, goalID: view.goal.id,
-        missions: view.missions, busy: busy, failed: failed
-      ) { stop in
-        start(stop, as: .stop(stop.key))
-      }
+      ownStop(mock)
     }
 
     if let stage = view.next.stage, stage.lessonsTotal > 0 {
       TodayPathStageSection(stage: stage, share: lessonShare)
+    }
+
+    // The stage's mistakes come before its block, or before the wait for its lessons.
+    if let mistakes = view.next.mistakes {
+      ownStop(mistakes)
     }
 
     // A dated mock takes the place of the wait for lessons and of the finished plan.
@@ -179,7 +179,7 @@ struct TodayGoalView: View {
       ) { stop in
         start(stop, as: .stop(stop.key))
       }
-    case .preparing(_, _, _, nil):
+    case .preparing(_, _, _, nil, _):
       TodayNextWait(isWriting: view.next.isWriting)
     case .finished(let next, _) where next.datedMock == nil:
       TodayFinished(next: next, busy: busy, failed: failed) { stop in
@@ -187,6 +187,15 @@ struct TodayGoalView: View {
       }
     case .finished, .preparing:
       EmptyView()
+    }
+  }
+
+  private func ownStop(_ stop: GoalStop) -> some View {
+    TodayOwnStopSection(
+      stop: stop, isNext: view.next.upNext?.key == stop.key, goalID: view.goal.id,
+      missions: view.missions, busy: busy, failed: failed
+    ) { stop in
+      start(stop, as: .stop(stop.key))
     }
   }
 

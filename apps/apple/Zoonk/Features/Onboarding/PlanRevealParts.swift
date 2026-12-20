@@ -57,7 +57,8 @@ extension GoalNext {
 
     return .study(
       StudyNext(
-        block: block, datedMock: was.datedMock, exam: was.exam, following: was.following,
+        block: block, datedMock: was.datedMock, mistakes: was.mistakes, exam: was.exam,
+        following: was.following,
         nextKey: now.nextKey, returning: was.returning, review: was.review, stage: was.stage))
   }
 }

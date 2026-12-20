@@ -61,18 +61,13 @@ struct LineCrossingCanvas: View {
 
       chart(after: after, changes: changeText(yChange: yChange, xChange: xChange))
 
-      if isMoved {
-        VStack(alignment: .leading, spacing: 4) {
-          changeRow(fields.yLabel, change: yChange)
-          changeRow(fields.xLabel, change: xChange)
-        }
-        .typeStyle(.body.weight(.medium))
-        .accessibilityHidden(true)
-      } else {
-        dragHint
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
+      FlowLayout(spacing: 16, alignment: .firstTextBaseline, rowSpacing: 4) {
+        changeRow(fields.yLabel, change: isMoved ? yChange : .up)
+        changeRow(fields.xLabel, change: isMoved ? xChange : .up)
       }
+      .typeStyle(.body.weight(.medium))
+      .opacity(isMoved ? 1 : 0)
+      .accessibilityHidden(true)
     }
   }
 
@@ -326,12 +321,6 @@ struct LineCrossingCanvas: View {
     }
   }
 
-  private var dragHint: Text {
-    axis == .horizontal
-      ? Text("Drag a line left or right by its handle.", tableName: "ActivitiesCharts")
-      : Text("Drag a line up or down by its handle.", tableName: "ActivitiesCharts")
-  }
-
   /// Main's `toSentence`: VoiceOver reads each change as its own sentence, ended with the app
   /// language's full stop.
   private func sentence(_ text: String) -> String {
@@ -358,7 +347,19 @@ struct LineCrossingCanvas: View {
       case .down: "arrow.down"
       }
 
-    return Label(changeWords(label, change), systemImage: symbol)
+    // Each reading holds the room of its longer move, so a drag never rewraps what's under it.
+    return HStack(alignment: .firstTextBaseline, spacing: 6) {
+      Image(systemName: symbol)
+        .imageScale(.small)
+
+      ZStack(alignment: .leading) {
+        ForEach([LineCrossingModel.Change.up, .down], id: \.self) { each in
+          Text(verbatim: changeWords(label, each)).hidden()
+        }
+
+        Text(verbatim: changeWords(label, change))
+      }
+    }
   }
 
   private func summary(changes: String) -> String {

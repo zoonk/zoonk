@@ -42,14 +42,17 @@ private struct QuestionOptions<More: View>: ViewModifier {
 
   /// What the open form reports, kept while it's open, so the next question doesn't change it.
   @State private var reporting: FeedbackContext?
+  @State private var answerOption: LessonAnswerOption?
 
   func body(content: Content) -> some View {
     content
+      .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
       .studySkipOptions(
-        skip, beforeSkip: beforeSkip, showsOptions: target != nil,
+        skip, beforeSkip: beforeSkip, showsOptions: target != nil || answerOption != nil,
         label: Text("Question options", tableName: "Practice")
       ) {
         more
+        answerOption?.button
 
         if let target {
           ReportProblemItem { reporting = target }

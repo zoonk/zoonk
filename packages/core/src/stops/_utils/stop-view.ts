@@ -180,8 +180,7 @@ export function toReviewFields({
 }: {
   block: Pick<StopBlock, "id" | "sessionId"> | null;
   key: string;
-  /** Null for a Review whose questions aren't chosen yet. */
-  questions: number | null;
+  questions: number;
   status: GoalStop["status"];
 }): GoalStop {
   return {
@@ -194,5 +193,31 @@ export function toReviewFields({
     questions,
     sessionId: block?.sessionId ?? null,
     status,
+  };
+}
+
+/** A stage's mistakes: a size only once started, since its mistakes are chosen then. */
+export function toMistakesStop({
+  answered,
+  block,
+  key,
+}: {
+  answered: number;
+  block: Pick<StopBlock, "id" | "payload" | "sessionId"> | null;
+  key: string;
+}): GoalStop {
+  const questions = block?.payload.mistakeIds.length || null;
+
+  return {
+    ...PLAIN,
+    ...(block && {
+      answeredShare: getShare({ answered, total: questions }),
+      blockId: block.id,
+      sessionId: block.sessionId,
+      status: "active" as const,
+    }),
+    key,
+    kind: "mistakes",
+    questions,
   };
 }

@@ -51,7 +51,8 @@ import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * What the page is about: the block to study, the wait for the next one, or the way on from a finished goal. A mock the
- * learner dated sits over all of them, and stands in for the wait and the finished goal until it's taken or skipped.
+ * learner dated sits over all of them, and stands in for the wait and the finished goal until it's taken or skipped. The
+ * stage's mistakes sit over its block or the wait for its lessons.
  */
 internal fun LazyListScope.todayNext(
     model: TodayModel,
@@ -86,16 +87,29 @@ internal fun LazyListScope.todayNext(
         }
     }
 
+    next.mistakes?.let { mistakes ->
+        item(key = "mistakes", contentType = "stops") {
+            TodayStops(model, listOf(mistakes), viewModel, actions, Modifier.pageRow().padding(top = 28.dp))
+        }
+    }
+
     when (next) {
         is GoalNextView.Study -> {
             next.returning?.let { stop ->
                 item(key = "returning", contentType = "returning") {
-                    ReturningRow(model, stop, viewModel, actions, Modifier.pageRow().padding(top = 28.dp))
+                    ReturningRow(
+                        model,
+                        stop,
+                        viewModel,
+                        actions,
+                        Modifier.pageRow().padding(top = if (next.mistakes == null) 28.dp else 16.dp),
+                    )
                 }
             }
             next.block.title?.let { title ->
+                val first = next.returning == null && next.mistakes == null
                 item(key = "set", contentType = "set") {
-                    SetTitle(title, next.block.subject, Modifier.pageItem().padding(top = if (next.returning == null) 28.dp else 16.dp))
+                    SetTitle(title, next.block.subject, Modifier.pageItem().padding(top = if (first) 28.dp else 16.dp))
                 }
             }
             item(key = "stops", contentType = "stops") { TodayStops(model, next, viewModel, actions) }

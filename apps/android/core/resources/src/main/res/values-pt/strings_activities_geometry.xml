@@ -42,8 +42,6 @@
   "activities_geometry_line_axis_up": "a6480a290d2aee4a4c90cf0904c3294dd916055b050dfa935f398adfccccff73",
   "activities_geometry_line_before": "3294448a51c2c74f72e933b0468f8c42f90443dc78ca19a553a2c3623f0c0569",
   "activities_geometry_line_description": "768c8203f33224e18d1b5875bbb0e41b4010bb7efa7e4ccc45d0374a2396a2b0",
-  "activities_geometry_line_hint_sideways": "6cae21427a827c40b055f7d418f6704a223b1e6022725ddd7fc037a1ac7227b9",
-  "activities_geometry_line_hint_up_down": "5184476d9bbafc843cc40bf7cd96730235d5b51bd67aa5d868b80daa5cbee6a1",
   "activities_geometry_line_move": "6684a0a6e6c5911bcc822aa6fe1bf321643e4e7279ba0a6e3589fc1d2f061382",
   "activities_geometry_line_moved_down": "3d1bda33140a00d4a0167914903d4eb853f6b4131096aa0d72ebde209a659606",
   "activities_geometry_line_moved_left": "542a941754ccc232e9d9154628e1d79fe2355ed8706ceee27154add50a8b3fa7",
@@ -76,11 +74,8 @@
   "activities_geometry_molecule_remove": "28a870fa3d03d4740dee833c76ae87f378f21e58e86fb73b220b4489623c34f1",
   "activities_geometry_molecule_remove_selected": "0dd9b0ec015a3b40590d346841b8fbdeeba577e92c92158055e241d721d8f8dc",
   "activities_geometry_molecule_removed": "bc3de74b938a90bda0b37a59560a9d1178fdd81c0c4bbcf729bf557cfeef9de5",
-  "activities_geometry_molecule_select_hint": "47f10e7d7310c152ac8621601549d0ea10c630a069ccb28742359f2e9781110a",
   "activities_geometry_molecule_selected": "bc0fef1359f8d9bb21db0c31fc4fa8a40e4e5d5c2a6df6b5591197b37721fa15",
-  "activities_geometry_molecule_selected_hint": "bcb344fce168d5b554d1c99dfcd7fb591751f2f098f7f9e9ff16b166ef588803",
   "activities_geometry_molecule_single_bond": "b69b76a23a14e508d0afc7354760ae599e42037bdfddece5253e4da51d70a8af",
-  "activities_geometry_molecule_start": "81749903384fd207f0ee605673fd397bec70e2a512fc338e333a5e388b62cc45",
   "activities_geometry_molecule_target": "2d614ce00348425e7fe76279128ae67a0ca7ecc4880291ab50eeb663766d93a9",
   "activities_geometry_molecule_triple_bond": "b329de7239b06840b970748cff682b23a93e01191dd3a55050495a98b0398de9",
   "activities_geometry_molecule_undo": "624187b2cdfd45e00fe2ac7c804cee02e37492390b363a6be1c2bdfe32ad13b8",
@@ -174,7 +169,6 @@
     <string name="activities_geometry_molecule_undo">Desfazer</string>
     <string name="activities_geometry_molecule_remove">Remover %1$s</string>
     <string name="activities_geometry_molecule_remove_selected">Remover o átomo selecionado</string>
-    <string name="activities_geometry_molecule_start">Escolha um elemento para começar sua molécula.</string>
     <string name="activities_geometry_molecule_over">%1$s tem mais ligações do que pode formar.</string>
     <plurals name="activities_geometry_molecule_open">
         <item quantity="one">%1$d átomo tem ligações disponíveis, mostradas como pontos.</item>
@@ -182,8 +176,6 @@
         <item quantity="other">%1$d átomos têm ligações disponíveis, mostradas como pontos.</item>
     </plurals>
     <string name="activities_geometry_molecule_full">Todos os átomos têm todas as suas ligações.</string>
-    <string name="activities_geometry_molecule_selected_hint">Você selecionou %1$s. Escolha outro átomo para ligar os dois ou um elemento para adicionar um átomo ligado ao que você selecionou.</string>
-    <string name="activities_geometry_molecule_select_hint">Selecione um átomo.</string>
     <string name="activities_geometry_molecule_added">%1$s adicionado.</string>
     <string name="activities_geometry_molecule_added_bonded">%1$s adicionado, ligado a %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
@@ -217,8 +209,6 @@
     <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
     <string name="activities_geometry_line_axis_down">%1$s: diminuiu</string>
     <string name="activities_geometry_line_axis_same">%1$s: sem mudança</string>
-    <string name="activities_geometry_line_hint_sideways">Arraste uma linha pela alça para a esquerda ou para a direita.</string>
-    <string name="activities_geometry_line_hint_up_down">Arraste uma linha pela alça para cima ou para baixo.</string>
     <string name="activities_geometry_line_before">Antes</string>
     <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">O que aconteceu</string>

@@ -6,6 +6,7 @@ import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { chooseScreenOption, openScreenOptions } from "../_test-utils/screen-options";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { CANT_LISTEN_TODAY, setChosenToday } from "../lesson/use-today-choice";
 import { buildLesson } from "../preview/preview-lesson";
@@ -76,7 +77,7 @@ describe("a learner who can't listen now", () => {
       },
     });
 
-    await page.getByRole("button", { name: "I can’t listen now" }).click();
+    await chooseScreenOption("I can’t listen now");
 
     await expect.element(page.getByText("What do you hear?")).not.toBeInTheDocument();
     await expect.element(page.getByText("How much is the rent?")).not.toBeInTheDocument();
@@ -89,7 +90,7 @@ describe("a learner who can't listen now", () => {
     await expect.element(page.getByText("What do you hear?")).toBeVisible();
     await expect.poll(() => plays.mock.calls.length).toBeGreaterThan(0);
 
-    await page.getByRole("button", { name: "I can’t listen now" }).click();
+    await chooseScreenOption("I can’t listen now");
 
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
     await expect.element(page.getByText("What do you hear?")).not.toBeInTheDocument();
@@ -102,7 +103,7 @@ describe("a learner who can't listen now", () => {
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
     expect(plays).toHaveBeenCalledTimes(playedBefore);
 
-    await page.getByRole("button", { name: "I can listen now" }).click();
+    await chooseScreenOption("I can listen now");
 
     await expect.element(page.getByText("What do you hear?")).toBeVisible();
     await expect.poll(() => plays.mock.calls.length).toBeGreaterThan(playedBefore);
@@ -123,11 +124,11 @@ describe("a learner who can't listen now", () => {
       },
     });
 
-    await page.getByRole("button", { name: "I can’t talk now" }).click();
+    await chooseScreenOption("I can’t talk now");
     const bank = page.getByRole("group", { name: "Word bank" });
     await bank.getByRole("button", { name: /^quanto$/iu }).click();
 
-    await page.getByRole("button", { name: "I can’t listen now" }).click();
+    await chooseScreenOption("I can’t listen now");
 
     await expect.element(page.getByText("How much is the rent?")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /Position 1: quanto/iu })).toBeVisible();
@@ -137,12 +138,14 @@ describe("a learner who can't listen now", () => {
 
     expect(plays).not.toHaveBeenCalled();
 
-    await page.getByRole("button", { name: "I can listen now" }).click();
+    await chooseScreenOption("I can listen now");
 
     await expect.element(page.getByText("What do you hear?")).toBeVisible();
 
+    await openScreenOptions();
+
     await expect
-      .element(page.getByRole("button", { name: "I can talk now" }))
+      .element(page.getByRole("menuitem", { name: "I can talk now" }))
       .not.toBeInTheDocument();
   });
 
@@ -150,7 +153,7 @@ describe("a learner who can't listen now", () => {
     const plays = countPlays();
     openLesson(spokenStepWithListening());
 
-    await page.getByRole("button", { name: "I can’t talk now" }).click();
+    await chooseScreenOption("I can’t talk now");
     const bank = page.getByRole("group", { name: "Word bank" });
 
     for (const word of [/^quanto$/iu, /^é$/iu, /^o$/iu, /^aluguel$/iu]) {

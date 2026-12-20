@@ -32,6 +32,7 @@ import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.data.awaited
 import com.zoonk.android.feature.mock.MockWritingProgress
 import com.zoonk.android.feature.player.LessonNotWrittenNotice
 import com.zoonk.android.feature.player.LessonWriting
@@ -401,16 +402,9 @@ internal fun UpNextScreen(
                         }
 
                         wait != StopWait.Mock && !pending && waiting -> {
-                            // Only the lesson's readiness says whether its writing stopped.
-                            val run =
-                                if (lessonRun.status == GenerationRun.Status.Failed) {
-                                    lessonRun.copy(status = GenerationRun.Status.Following, failure = null)
-                                } else {
-                                    lessonRun
-                                }
                             StopWriting(
                                 waitKind,
-                                run,
+                                lessonRun.awaited,
                                 onReconnect = null,
                                 barHasMainAction = alternative != null,
                                 modifier = Modifier.padding(top = 24.dp),

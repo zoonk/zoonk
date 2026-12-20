@@ -25,7 +25,7 @@ private struct StudySkipButton: View {
       Text("Skip this lesson", tableName: "Today")
     case .mock:
       Text("Skip this mock exam", tableName: "Today")
-    case .practice:
+    case .practice, .mistakes:
       Text(
         "Skip this practice", tableName: "Today",
         comment: "A menu item that skips a set of practice questions.")
@@ -188,7 +188,7 @@ extension GoalStop.Kind {
     case .call, .mock, .trickster: .checkpoint
     case .essay: .produce
     case .lesson: .learn
-    case .practice, .test: .practice
+    case .mistakes, .practice, .test: .practice
     case .review: .review
     }
   }

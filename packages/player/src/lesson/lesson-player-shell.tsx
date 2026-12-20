@@ -1,6 +1,7 @@
 "use client";
 
 import { MainActionSlotProvider } from "@zoonk/learn/_components/main-action-slot";
+import { QuestionOptionProvider } from "@zoonk/learn/_components/question-option";
 import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
 import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
 import { PendingMoment } from "@zoonk/learn/session/pending-moment";
@@ -162,7 +163,11 @@ function LessonScreen({
 }
 
 export function LessonPlayerShell() {
-  return <LessonPlayerFrame />;
+  return (
+    <QuestionOptionProvider>
+      <LessonPlayerFrame />
+    </QuestionOptionProvider>
+  );
 }
 
 /**

@@ -169,14 +169,7 @@ export function LineCrossingActivity({
         units={check.kind === "numeric" ? { [readsX ? "x" : "y"]: check.unit } : {}}
       />
 
-      <LineCrossingChanges
-        axis={axis}
-        fields={fields}
-        isChecked={isChecked}
-        moved={moved}
-        xChange={xChange}
-        yChange={yChange}
-      />
+      <LineCrossingChanges fields={fields} moved={moved} xChange={xChange} yChange={yChange} />
 
       <LineCrossingDescription
         computed={

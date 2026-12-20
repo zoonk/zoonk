@@ -25,7 +25,6 @@
   "today_lesson_skipped": "013437b2099a7980c17381308af2351bf48a0393f17bc1ecf63fa36c976819a0",
   "today_missions_row": "87fec954bb635f56a9cc601d35666a0a6e1a64885ae7c854565c7302f7a45e85",
   "today_mistakes_notebook": "d2c376cb8a5be242d3840ee75baac9e14695fef1b298e0ba88dad28f8c6d849d",
-  "today_mistakes_ready": "3e61d8036af566a7ca0089175004f046799b239f72cf4927ac9ce8dcd5a97577",
   "today_next_lessons": "75774bf7025aed8fcfaaa9c2e42459baae0c5a092630581b17bf53d11aaf008a",
   "today_next_preparing": "d356d71116e25c8341d23c08729cb02bb21d65fb643444743acaf0007363737d",
   "today_noted": "9f49c729c008e3487a100054c65a6d1275aa40421b31b33a233e8e8924106c1e",
@@ -116,9 +115,6 @@
     <string name="today_week_today">오늘</string>
     <string name="today_practice_anytime">언제든 연습하기</string>
     <string name="today_mistakes_notebook">오답 노트</string>
-    <plurals name="today_mistakes_ready">
-        <item quantity="other">연습할 문제 %d개</item>
-    </plurals>
     <string name="today_take_mock">모의고사 보기</string>
     <string name="today_continue_mock">모의고사 이어서 하기</string>
     <string name="today_notice_exam">내 시험</string>

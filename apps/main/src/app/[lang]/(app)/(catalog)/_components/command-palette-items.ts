@@ -24,7 +24,6 @@ type PaletteRow = {
   /** Drawn as the buddy's face, as its tab is, in the icon's place. */
   buddy?: LearnBuddy;
   chip?: string;
-  count?: number;
   icon: LucideIcon;
   id: string;
   label: string;
@@ -86,7 +85,7 @@ export function createNavigationPaletteItem({
   label,
   menu,
   ...extras
-}: Pick<PaletteRow, "buddy" | "chip" | "count" | "meta"> & {
+}: Pick<PaletteRow, "buddy" | "chip" | "meta"> & {
   id: string;
   keywords?: string;
   label: string;

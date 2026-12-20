@@ -28,7 +28,8 @@ const schema = z.object({
       text: z.string(),
       x: z.number(),
       y: z.number(),
-      size: z.number(),
+      size: z.enum(["small", "medium", "large"]),
+      weight: z.enum(["bold", "regular"]),
       style: z.enum(["pill", "plain"]),
       align: z.enum(["center", "left"]),
       color: z.enum(["dark", "white"]),
@@ -58,6 +59,20 @@ export function getCanvasSize(canvas: ImageCanvas): { height: number; width: num
   return { height, width };
 }
 
+/** A palette lists its main color, that color's pale tint and a third, mostly dark, one. */
+function describePalette({ accent, colors, lines }: ImagePalette): string {
+  const [parts, surface, third] = colors;
+
+  return [
+    `surface: ${String(surface)}`,
+    `parts: ${String(parts)}`,
+    `lines: ${String(lines ?? third)}`,
+    `accent: ${accent}`,
+  ]
+    .map((role) => `- ${role}`)
+    .join("\n");
+}
+
 function buildUserPrompt({
   alt,
   corrections = [],
@@ -70,7 +85,7 @@ function buildUserPrompt({
     `SCENE: ${describeImageScene({ ...scene, labels: [] }).replace(/ No text\.$/u, "")}`,
     `ALT: ${alt || "none"}`,
     text ? `TEXT:\n${text}` : "TEXT: none",
-    `PALETTE: ${palette.colors.join(", ")}; accent ${palette.accent}`,
+    `PALETTE:\n${describePalette(palette)}`,
     corrections.length > 0 &&
       `The last drawing was rejected for:\n${corrections.map((problem) => `- ${problem}`).join("\n")}`,
   ]

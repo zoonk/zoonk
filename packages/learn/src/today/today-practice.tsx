@@ -1,6 +1,5 @@
 "use client";
 
-import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ListGroup } from "../_components/list-group";
@@ -26,8 +25,8 @@ export function TodayPractice({
   className?: string;
   lessons: boolean;
   lessonsHref: string;
-  /** Null leaves the notebook out: without a goal it has nothing to show until a mistake is in it. */
-  mistakes: Pick<MistakeAvailability, "ready"> | null;
+  /** False leaves the notebook out: without a goal it has nothing to show until a mistake is in it. */
+  mistakes: boolean;
   mistakesHref: string;
   mockEntry?: React.ReactNode;
   speakingEntry?: React.ReactNode;
@@ -47,7 +46,7 @@ export function TodayPractice({
       <ListGroup>
         {mockEntry}
         {speakingEntry}
-        {mistakes && <MistakesRow availability={mistakes} href={mistakesHref} />}
+        {mistakes && <MistakesRow href={mistakesHref} />}
         {lessons && <LessonsRow href={lessonsHref} />}
       </ListGroup>
     </PageSection>

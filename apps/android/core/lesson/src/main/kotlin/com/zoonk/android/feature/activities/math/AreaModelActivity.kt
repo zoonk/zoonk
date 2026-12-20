@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
-import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityPlaceHandle
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
@@ -50,7 +49,6 @@ import com.zoonk.android.feature.activities.PlaceOrientation
 import com.zoonk.android.feature.activities.activityReadoutStyle
 import com.zoonk.android.feature.activities.hidesAskedTotal
 import com.zoonk.android.ui.components.LinearScale
-import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.joinSentences
@@ -94,10 +92,6 @@ private fun AreaModelActivity(props: ActivityProps) {
     val onCut = { index: Int, next: List<Double> -> cuts = cuts.toMutableList().also { it[index] = next } }
 
     ActivityCanvas(description = description) {
-        ActivityCanvasLabel(
-            stringResource(R.string.activities_math_area_drag_to_split),
-            if (props.isChecked) Modifier.reservesRoom() else Modifier,
-        )
         if (isArea) {
             AreaGrid(sides[0], sides[1], disabled = props.isLocked, format = format, onCut = onCut)
         } else {

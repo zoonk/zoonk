@@ -36,6 +36,7 @@ export function setPictureRequest({
   screen.content = { ...screen.content, image: entry.picture };
   screen.mediaAssetId = null;
   screen.pictureAvailableAt = null;
+  screen.pictureRedraws = 0;
   screen.pictureRemovedAt = null;
 }
 

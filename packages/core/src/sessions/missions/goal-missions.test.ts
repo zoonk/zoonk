@@ -1,5 +1,4 @@
 import { type Goal, prisma } from "@zoonk/db";
-import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import {
   studySessionBlockFixture,
@@ -12,6 +11,7 @@ import { getActivityDay } from "../../learner/_utils/activity-day";
 import { createLessonQuestion } from "../../lesson-questions/create-lesson-question";
 import { pathGoalFixture, pick } from "../../stops/_test-utils/path-goal";
 import { loadGoalNext } from "../../stops/_utils/goal-agenda";
+import { dueSkillFixture } from "../_test-utils/session-goal";
 import { type MissionKind } from "./catalog";
 import { loadGoalMissions, loadMissionDocument } from "./goal-missions";
 import { settleMissions } from "./settle-missions";
@@ -37,8 +37,6 @@ async function learner() {
 
   const { skills, user } = fixture;
   const skill = pick(skills, 1);
-  const item = await prisma.item.findFirstOrThrow({ where: { skillId: skill.id } });
-  const yesterday = new Date(Date.now() - 86_400_000);
 
   // The goal's Review comes only once one of its lessons is finished.
   const lastWeek = new Date(new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10));
@@ -59,13 +57,7 @@ async function learner() {
     status: "completed",
   });
 
-  await mistakeFixture({
-    createdAt: yesterday,
-    itemId: item.id,
-    missedAt: yesterday,
-    skillId: skill.id,
-    userId: user.id,
-  });
+  await dueSkillFixture({ skillId: skill.id, userId: user.id });
 
   return { ...fixture, earlier };
 }

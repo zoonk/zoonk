@@ -7,6 +7,7 @@ function readNextKeys(next: GoalNext) {
     ? {
         keys: [
           ...(next.datedMock ? [next.datedMock] : []),
+          ...(next.mistakes ? [next.mistakes] : []),
           ...next.block.stops,
           ...(next.review ? [next.review] : []),
         ].map((stop) => stop.key),

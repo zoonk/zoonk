@@ -164,6 +164,7 @@
     @State private var result: LessonStepResult?
     @State private var run = 0
     @State private var work = ActivityWork()
+    @State private var answerOption: LessonAnswerOption?
 
     var body: some View {
       // The player's spread on wide screens, so a canvas shows on the page and at the width the
@@ -203,6 +204,11 @@
       .scrollDismissesKeyboard(.interactively)
       .pageColumn()
       .environment(work)
+      .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
+      .taskOptions(isShown: answerOption != nil, label: Text("Screen options", tableName: "Player"))
+      {
+        answerOption?.button
+      }
       // The page's own title, on the column's edge as every page's is, not the bar's large title.
       .navigationBarTitleDisplayMode(.inline)
       .onAppear {

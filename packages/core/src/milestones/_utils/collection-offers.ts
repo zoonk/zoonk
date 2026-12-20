@@ -159,7 +159,7 @@ async function loadStopOffers(scope: GoalScope): Promise<Offers> {
   const left = listStopsLeft(next);
   const offer = (stop: GoalStop | undefined) => stopOffer({ goalId: goal.id, stop });
   const writing = left.find((stop) => stop.kind === "essay");
-  const upNext = left.find((stop) => stop.key === next.nextKey);
+  const upNext = [next.mistakes, ...left].find((stop) => stop?.key === next.nextKey);
 
   const today: Offer = upNext ? { actionable: upNext.hold === null, opens: { kind: "today" } } : {};
 

@@ -731,10 +731,11 @@ struct ArrangeWordsView: View {
             LessonQuestionText(text: sentence.sentence)
           }
         }
-        if exercise.promptAudio != nil {
-          CantListenButton(cantListen: cantListen) { cantListen.toggle() }
-            .modifier(LessonWayOut(isLocked: context.isLocked))
-        }
+      }
+      .lessonAnswerOption(
+        exercise.promptAudio == nil ? nil : (cantListen ? .listen : .stopListening)
+      ) {
+        cantListen.toggle()
       }
     } else {
       Chip(
