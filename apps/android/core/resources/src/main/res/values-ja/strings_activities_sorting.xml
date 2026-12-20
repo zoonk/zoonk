@@ -18,7 +18,6 @@
   "activities_sorting_is_in_next": "a6d646b3e6285078904ba27dc013602a5c21f7b6de402f5b23e295aa8d6c32df",
   "activities_sorting_led_to": "9c2397942de6b4dd2e7b63988a5f9c32db89b9691fbecb4d1d9754443eb3a2ca",
   "activities_sorting_linked": "a668cce67cd9e0deded821d8848b5e53ce7d1156b627b9758706d22ea3bfb371",
-  "activities_sorting_links_count": "1bcc545cb0e1037d0d3fe8e90cad52b0403343f2885ce6467a66a9401011936a",
   "activities_sorting_missed_link": "131b41ff7df4e636f35b87cbb21006bbd699258a1975a1d87228c97ee1ab989b",
   "activities_sorting_more_count": "378161f736208a989d0308d9ffa43903e1d419c6538757bd0d6e683c0b340fa9",
   "activities_sorting_move_to": "075fa6194374f16b6c323472124f88e32b5f5b879163e9c12e0f878f9b9d2dd9",
@@ -106,10 +105,6 @@
     <string name="activities_sorting_step_you_had_it_at">ステップ%1$d：位置%2$dに置いていました：</string>
     <string name="activities_sorting_cards_to_match">ペアにするカード</string>
     <string name="activities_sorting_pick_cause">原因を選び、次にその結果を選んでください。</string>
-    <!-- Links made so far out of all, like "1 of 2 links". -->
-    <plurals name="activities_sorting_links_count">
-        <item quantity="other">つながりを%1$d個作りました（全%2$d個）</item>
-    </plurals>
     <string name="activities_sorting_cause">原因</string>
     <string name="activities_sorting_not_straight">ここでは、「%1$s」は「%2$s」に直接つながりません。別のつながりを試してください。</string>
     <string name="activities_sorting_removed">「%1$s」から「%2$s」へのつながりを削除しました。</string>
