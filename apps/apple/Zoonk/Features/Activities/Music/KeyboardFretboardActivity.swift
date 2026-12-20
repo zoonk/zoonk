@@ -578,7 +578,7 @@ private struct KeyboardFretboardHeader: View {
   private func readout(_ readout: NoteReadout) -> some View {
     VStack(alignment: .leading, spacing: 2) {
       title(readout.heading)
-        .typeStyle(.body.weight(.semibold))
+        .typeStyle(.stepHeading)
 
       Text(noteLine(readout.notes))
         .typeStyle(.note)

@@ -150,13 +150,16 @@ struct PianoKeyboard: View {
 
   var body: some View {
     let keyboardHeight = min(height, 220)
-    let narrowestWhiteKey = max(Self.minimumTarget, narrowestKey)
+    let count = CGFloat(whiteKeys.count)
 
-    // As on main, a checked keyboard keeps its keys' width and scroll, so checking moves no key.
-    HorizontalScroll {
-      keys(
-        width: max(width, CGFloat(whiteKeys.count) * narrowestWhiteKey),
-        height: keyboardHeight)
+    Group {
+      if count * Self.minimumTarget <= width {
+        keys(width: width, height: keyboardHeight)
+      } else {
+        HorizontalScroll {
+          keys(width: count * max(Self.minimumTarget, narrowestKey), height: keyboardHeight)
+        }
+      }
     }
     .focusable(onPress != nil)
     .focused($isFocused)
