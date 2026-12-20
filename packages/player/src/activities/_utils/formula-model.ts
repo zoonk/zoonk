@@ -40,6 +40,38 @@ export function outputCurve({
   });
 }
 
+/**
+ * Where a drawn curve reaches `y`, on its straight segments, so the point sits on the line as drawn.
+ * When it reaches `y` more than once, the place nearest `near` wins; null when it never does.
+ */
+export function curvePointAt({
+  near,
+  points,
+  y,
+}: {
+  near: number;
+  points: readonly PlotPoint[];
+  y: number;
+}): PlotPoint | null {
+  const xs = points.slice(1).flatMap((to, index) => {
+    const from = points[index];
+
+    if (!from || (from.y - y) * (to.y - y) > 0) {
+      return [];
+    }
+
+    return [from.y === to.y ? from.x : from.x + ((y - from.y) * (to.x - from.x)) / (to.y - from.y)];
+  });
+
+  const x = xs.reduce<number | null>(
+    (best, candidate) =>
+      best === null || Math.abs(candidate - near) < Math.abs(best - near) ? candidate : best,
+    null,
+  );
+
+  return x === null ? null : { x, y };
+}
+
 export function eventCombinations(names: readonly string[]): Record<string, number>[] {
   return names.reduce<Record<string, number>[]>(
     (combinations, name) =>

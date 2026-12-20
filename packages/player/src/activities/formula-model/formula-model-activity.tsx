@@ -7,7 +7,7 @@ import { ActivityCanvas, ActivityCanvasLabel } from "../_components/activity-can
 import { ActivityFormulaChart } from "../_components/activity-formula-chart";
 import { ActivityOutputReadouts } from "../_components/activity-output-readouts";
 import { computeActivityValue } from "../_utils/compute-activity-value";
-import { type ModelValues } from "../_utils/formula-model";
+import { type ModelValues, curvePointAt } from "../_utils/formula-model";
 import { tickLabels } from "../_utils/plot-ticks";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { ActivityModelSliders } from "./activity-model-sliders";
@@ -40,6 +40,53 @@ function chartAxis(fields: Fields) {
   return (
     fields.variables.find((variable) => variable.name === fields.plot?.x) ?? fields.variables[0]
   );
+}
+
+type Tone = "right" | "wrong";
+
+/** A practice graded on the model's reading shows its verdict there; a typed answer has its own field. */
+function gradedTone({
+  content,
+  isChecked,
+  isCorrect,
+  typesAnswer,
+}: {
+  content: Content;
+  isChecked: boolean;
+  isCorrect: FormulaModelProps["isCorrect"];
+  typesAnswer: boolean;
+}): Tone | null {
+  if (!isChecked || !content.practice || content.check.kind !== "numeric" || typesAnswer) {
+    return null;
+  }
+
+  if (isCorrect === null || isCorrect === undefined) {
+    return null;
+  }
+
+  return isCorrect ? "right" : "wrong";
+}
+
+/** On a practice miss, the target sits where the curve the learner left reaches the graded value. */
+function practiceTarget({
+  content,
+  formatOutput,
+  tone,
+  view,
+}: {
+  content: Content;
+  formatOutput: (value: number) => string;
+  tone: Tone | null;
+  view: ReturnType<typeof modelView>;
+}) {
+  const { check } = content;
+
+  if (tone !== "wrong" || check.kind !== "numeric") {
+    return null;
+  }
+
+  const target = curvePointAt({ near: view.x, points: view.current, y: check.answer });
+  return target && { ...target, label: formatOutput(check.answer) };
 }
 
 function expectedPoint({
@@ -80,6 +127,7 @@ function FormulaModelChart({
   formatOutput,
   formatX,
   isChecked,
+  tone,
   view,
 }: {
   axis: Fields["variables"][number];
@@ -90,8 +138,21 @@ function FormulaModelChart({
   formatOutput: (output: Output, value: number | null) => string;
   formatX: (value: number) => string;
   isChecked: boolean;
+  tone: Tone | null;
   view: ReturnType<typeof modelView>;
 }) {
+  const formatCharted = (value: number) => formatOutput(charted, value);
+
+  function answerMark() {
+    if (!isChecked) {
+      return null;
+    }
+
+    return content.practice
+      ? practiceTarget({ content, formatOutput: formatCharted, tone, view })
+      : expectedPoint({ axis, content, expected, formatOutput: formatCharted });
+  }
+
   const t = useExtracted();
   const format = useFormatNumber();
 
@@ -103,18 +164,10 @@ function FormulaModelChart({
         compare={view.compared}
         current={{ points: view.current, y: view.chartedNow }}
         deltaLabel={view.delta && format(view.delta.amount, changeFormat(view.delta, charted.unit))}
-        expected={
-          isChecked && !content.practice
-            ? expectedPoint({
-                axis,
-                content,
-                expected,
-                formatOutput: (value) => formatOutput(charted, value),
-              })
-            : null
-        }
+        expected={answerMark()}
         axisLabels={axisLabels}
         formatX={formatX}
+        tone={tone}
         x={view.x}
         xDomain={[axis.min, axis.max]}
         yDomain={view.yDomain}
@@ -144,6 +197,7 @@ function FormulaModelBoard({
   charted,
   content,
   expected,
+  isCorrect,
   labelId,
   onAnswerChange,
   phase,
@@ -162,6 +216,8 @@ function FormulaModelBoard({
   const isChecked = phase === "checked";
   const disabled = isChecked || preview;
   const hasEvents = Boolean(fields.events?.length);
+
+  const tone = gradedTone({ content, isChecked, isCorrect, typesAnswer: Boolean(entry) });
 
   const outputAt = (output: Output, at: ModelValues) =>
     computeActivityValue(content, { inputs: at, output: output.id });
@@ -188,9 +244,9 @@ function FormulaModelBoard({
 
   const axisLabels = { format: labels.format, left: labels.room, right: THUMB_RADIUS, ticks };
 
-  const readouts = useModelReadouts({ charted, formatOutput, view }).filter(
-    (item) => !entry || !item.isPrimary,
-  );
+  const readouts = useModelReadouts({ charted, formatOutput, view })
+    .filter((item) => !entry || !item.isPrimary)
+    .map((item) => ({ ...item, tone: item.isPrimary ? tone : null }));
 
   return (
     <ActivityCanvas labelId={labelId}>
@@ -208,7 +264,9 @@ function FormulaModelBoard({
       {readouts.length > 0 && (
         <ActivityOutputReadouts
           items={
-            enhanced ? readouts : readouts.map((item) => ({ ...item, note: item.note ?? "\u00A0" }))
+            hasEvents
+              ? readouts.map((item) => ({ ...item, note: item.note ?? "\u00A0" }))
+              : readouts
           }
         />
       )}
@@ -225,6 +283,7 @@ function FormulaModelBoard({
           formatOutput={formatOutput}
           formatX={formatX}
           isChecked={isChecked}
+          tone={tone}
           view={view}
         />
       )}
