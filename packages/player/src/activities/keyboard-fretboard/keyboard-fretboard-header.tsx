@@ -16,7 +16,7 @@ import {
 
 type ByEar = { onPlay: (() => void) | null };
 
-function useTargetName() {
+export function useTargetName() {
   const t = useExtracted();
   const chordName = useChordName();
 
@@ -24,58 +24,6 @@ function useTargetName() {
     shown.kind === "chord"
       ? chordName(shown.root, shown.quality)
       : t("{count, plural, one {# note} other {# notes}}", { count: shown.notes.length });
-}
-
-/** A sound picked by ear gets its name at the check, in room held for it from the start. */
-function KeyboardSoundName({ isChecked, target }: { isChecked: boolean; target: NoteTarget }) {
-  const nameOf = useTargetName();
-
-  return (
-    <p
-      className={cn(
-        "min-w-32 flex-1 basis-0 text-lg leading-tight font-semibold",
-        !isChecked && "invisible",
-      )}
-    >
-      {nameOf(target)}
-    </p>
-  );
-}
-
-/**
- * Where a by-ear choice puts the sound's name: beside the play button, or over the notes
- * shown as text where they stand in for the sound.
- */
-export function keyboardSoundName({
-  isChecked,
-  isShown,
-  soundAsText,
-  target,
-}: {
-  isChecked: boolean;
-  isShown: boolean;
-  soundAsText: React.ReactNode;
-  target: NoteTarget;
-}) {
-  if (!isShown) {
-    return { below: null, beside: null };
-  }
-
-  const name = <KeyboardSoundName isChecked={isChecked} target={target} />;
-
-  if (!soundAsText) {
-    return { below: null, beside: name };
-  }
-
-  return {
-    below: (
-      <div className="grid items-center *:col-start-1 *:row-start-1">
-        {soundAsText}
-        {name}
-      </div>
-    ),
-    beside: null,
-  };
 }
 
 export function KeyboardHalfStepHint({
@@ -103,7 +51,6 @@ export function KeyboardFretboardHeader({
   notes,
   onHear,
   onUndo,
-  soundName,
   start,
   target,
 }: {
@@ -113,9 +60,8 @@ export function KeyboardFretboardHeader({
   interaction: boolean;
   isMelody: boolean;
   notes: readonly string[];
-  onHear?: () => void;
+  onHear: () => void;
   onUndo: () => void;
-  soundName?: React.ReactNode;
   start?: NoteTarget;
   target: NoteTarget;
 }) {
@@ -153,24 +99,22 @@ export function KeyboardFretboardHeader({
 
   return (
     <div className="flex flex-col gap-3">
-      {onHear && (
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-lg leading-tight font-semibold">{title()}</p>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="text-lg leading-tight font-semibold">{title()}</p>
 
-          <p aria-live="polite" className="text-muted-foreground text-sm">
-            <span aria-hidden="true">
-              {notes.length > 0
-                ? notes.map((note, index) => playedNote(note, index))
-                : t("No notes yet")}
-            </span>
-            <span className="sr-only">
-              {notes.length > 0
-                ? t("On the keys: {notes}", { notes: notes.map((note) => spoken(note)).join(", ") })
-                : t("No notes yet")}
-            </span>
-          </p>
-        </div>
-      )}
+        <p aria-live="polite" className="text-muted-foreground text-sm">
+          <span aria-hidden="true">
+            {notes.length > 0
+              ? notes.map((note, index) => playedNote(note, index))
+              : t("No notes yet")}
+          </span>
+          <span className="sr-only">
+            {notes.length > 0
+              ? t("On the keys: {notes}", { notes: notes.map((note) => spoken(note)).join(", ") })
+              : t("No notes yet")}
+          </span>
+        </p>
+      </div>
 
       <div className="flex flex-wrap items-center gap-2">
         {byEar?.onPlay && (
@@ -179,19 +123,15 @@ export function KeyboardFretboardHeader({
           </ActivitySoundButton>
         )}
 
-        {soundName}
+        <ActivitySoundButton
+          className="justify-start"
+          disabled={notes.length === 0 || (byEar !== null && checked && !isMelody)}
+          onPlay={onHear}
+        >
+          {byEar ? t("Hear your notes") : t("Play the sound")}
+        </ActivitySoundButton>
 
-        {onHear && (
-          <ActivitySoundButton
-            className="justify-start"
-            disabled={notes.length === 0 || (byEar !== null && checked && !isMelody)}
-            onPlay={onHear}
-          >
-            {byEar ? t("Hear your notes") : t("Play the sound")}
-          </ActivitySoundButton>
-        )}
-
-        {onHear && isMelody && (
+        {isMelody && (
           <Button
             aria-label={t("Undo")}
             className={cn(checked && "invisible")}
