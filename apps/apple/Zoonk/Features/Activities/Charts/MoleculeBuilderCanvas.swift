@@ -81,14 +81,16 @@ struct MoleculeBuilderCanvas: View {
       MoleculeModel.bondsUsed(build, $0.id) < MoleculeModel.valence(of: $0.element)
     }.count
 
-    return ZStack(alignment: .leading) {
+    func openBonds(_ count: Int) -> Text {
       Text(
-        "\(max(1, open)) atoms have open bonds, shown as dots.", tableName: "ActivitiesCharts",
+        "\(count) atoms have open bonds, shown as dots.", tableName: "ActivitiesCharts",
         comment: "Atoms that still need bonds"
       )
-      .foregroundStyle(.mutedForeground)
-      .opacity(open > 0 && over == nil ? 1 : 0)
-      .accessibilityHidden(open == 0 || over != nil)
+    }
+
+    return ZStack(alignment: .leading) {
+      openBonds(1).hidden()
+      openBonds(2).hidden()
 
       if let over {
         Text(
@@ -97,7 +99,9 @@ struct MoleculeBuilderCanvas: View {
         )
         .foregroundStyle(.destructiveText)
         .typeWeight(.medium)
-      } else if !build.atoms.isEmpty && open == 0 {
+      } else if open > 0 {
+        openBonds(open).foregroundStyle(.mutedForeground)
+      } else if !build.atoms.isEmpty {
         Text(
           "Every atom has all its bonds.", tableName: "ActivitiesCharts"
         )
