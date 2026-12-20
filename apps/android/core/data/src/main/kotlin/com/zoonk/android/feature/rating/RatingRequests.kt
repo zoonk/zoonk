@@ -1,16 +1,12 @@
 package com.zoonk.android.feature.rating
 
-import android.app.Activity
 import android.content.SharedPreferences
 import androidx.core.content.edit
-import com.google.android.play.core.review.ReviewManagerFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * When the app asks the store for a rating, as this device remembers it: after a lesson finished on a second day of
@@ -66,18 +62,14 @@ class RatingRequests(
         if (isDue) due.value = true
     }
 
-    /** Play shows its card over [activity], or nothing when it decides not to. */
-    suspend fun ask(activity: Activity) {
+    fun claim(): Boolean {
+        if (!due.compareAndSet(true, false)) return false
         write(read().asked(now(), version))
+        return true
+    }
+
+    fun skip() {
         due.value = false
-        val manager = ReviewManagerFactory.create(activity)
-        try {
-            manager.launchReviewFlow(activity, manager.requestReviewFlow().await()).await()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            // Play couldn't ask, such as on a device without the Play Store: the learner sees nothing either way.
-        }
     }
 
     private fun read() =

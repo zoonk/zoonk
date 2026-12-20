@@ -1,8 +1,7 @@
 import StoreKit
 import SwiftUI
 
-/// Whether a lesson finished since the app opened makes it time to ask for an App Store rating
-/// (`RatingAsk`), kept on this device. The window asks once that lesson's task has closed.
+/// Each window keeps its own pending request. The device shares the history across windows.
 @MainActor
 @Observable
 final class RatingRequests {
@@ -30,11 +29,15 @@ final class RatingRequests {
     write(ask)
   }
 
-  fileprivate func asking() {
+  func claim() -> Bool {
+    guard isDue else { return false }
+    isDue = false
+
     var ask = read()
+    guard ask.askedVersion != Self.version else { return false }
     ask.asked(at: now(), version: Self.version)
     write(ask)
-    isDue = false
+    return true
   }
 
   private static var version: String {
@@ -61,12 +64,11 @@ extension View {
 
 private struct RatingAsker: ViewModifier {
   @Environment(AppRouter.self) private var router
-  @Environment(RatingRequests.self) private var ratings
   @Environment(\.requestReview) private var requestReview
   @Environment(\.scenePhase) private var scenePhase
 
   private var isSettled: Bool {
-    ratings.isDue && router.tasks.isEmpty && !router.hasSheet && scenePhase == .active
+    router.ratings.isDue && router.tasks.isEmpty && !router.hasSheet && scenePhase == .active
   }
 
   func body(content: Content) -> some View {
@@ -75,9 +77,8 @@ private struct RatingAsker: ViewModifier {
 
       // The task's cover finishes closing and the page settles before the system's sheet.
       try? await Task.sleep(for: .seconds(1))
-      guard !Task.isCancelled, isSettled else { return }
+      guard !Task.isCancelled, isSettled, router.ratings.claim() else { return }
 
-      ratings.asking()
       requestReview()
     }
   }

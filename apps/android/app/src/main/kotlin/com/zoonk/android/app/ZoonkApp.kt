@@ -193,8 +193,6 @@ fun ZoonkApp(
 
     LaunchedEffect(navigator) { for (missions in app.missionMoments.finished) navigator.celebrate(missions) }
 
-    AsksForRating(app.ratings, navigator)
-
     LaunchedEffect(link) {
         if (link != null) {
             navigator.openLink(link)
@@ -231,6 +229,8 @@ fun ZoonkApp(
         LocalCodeLanguages provides app.codeLanguages,
         LocalStoryHost provides rememberStoryHost(app, navigator),
     ) {
+        AsksForRating(app.ratings, navigator)
+
         val sendFeedback = rememberSendFeedback(app, "sidebar")
 
         SearchHost(app, navigator) {

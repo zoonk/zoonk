@@ -67,7 +67,6 @@ dependencies {
     // Account and Plus.
     implementation(libs.billing.ktx)
     implementation(libs.play.integrity)
-    implementation(libs.play.review)
 
     // Speech clips and recorded answers.
     implementation(libs.androidx.media3.exoplayer)

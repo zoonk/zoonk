@@ -9,7 +9,6 @@ final class LessonPlayerDependencies {
   /// False when it didn't save.
   let saveReadingScript: @MainActor (ReadingScript, _ language: String) async -> Bool
   let blockFinished: @MainActor (_ sessionID: String, BlockMoment) -> Void
-  let lessonFinished: @MainActor () -> Void
   let runStarting: @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void
   /// Starts a set's stop, as Today's tap does, and says what opens it.
   let startStop: @MainActor (StopPlace) async -> MutationResult<StudyDestination>
@@ -21,7 +20,6 @@ final class LessonPlayerDependencies {
     saveReadingScript: @escaping @MainActor (ReadingScript, String) async -> Bool = { _, _ in false
     },
     blockFinished: @escaping @MainActor (_ sessionID: String, BlockMoment) -> Void,
-    lessonFinished: @escaping @MainActor () -> Void = {},
     runStarting: @escaping @MainActor (_ lessonID: String) -> @MainActor (_ saved: Bool) -> Void = {
       _ in { _ in }
     },
@@ -35,7 +33,6 @@ final class LessonPlayerDependencies {
     self.saveSounds = saveSounds
     self.saveReadingScript = saveReadingScript
     self.blockFinished = blockFinished
-    self.lessonFinished = lessonFinished
     self.runStarting = runStarting
     self.startStop = startStop
   }
@@ -115,8 +112,8 @@ struct LessonPlayerScreen: View {
       saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
       lessonResource: player.lesson(id: lessonId, hostedAs: host),
       canRecord: recording.input != nil, blockFinished: player.blockFinished,
-      lessonFinished: player.lessonFinished, runStarting: player.runStarting, blockId: blockId,
-      opensStop: opensStop,
+      lessonFinished: router.ratings.lessonFinished, runStarting: player.runStarting,
+      blockId: blockId, opensStop: opensStop,
       opensElsewhere: { destination in
         // What the stop opens instead starts from Today, as the tap would have opened it.
         router.showRoot(of: .today)

@@ -34,7 +34,6 @@ struct AppDependencies {
   let readyLessonsStore: ReadyLessonsStore
   let onboardingMissionsStore: OnboardingMissionsStore
   let missionMoments: MissionMomentInbox
-  let ratingRequests: RatingRequests
 
   static func live(configuration: AppConfiguration = .current) -> AppDependencies {
     let clients = APIClientFactory.live(baseURL: configuration.apiBaseURL)
@@ -68,8 +67,6 @@ struct AppDependencies {
     self.cache = cache
     let moments = MissionMomentInbox()
     missionMoments = moments
-    let ratingRequests = RatingRequests()
-    self.ratingRequests = ratingRequests
     let baseMapStore = BaseMapStore(cache: cache, api: BaseMapAPI(clients: clients))
     self.baseMapStore = baseMapStore
     clients.baseMaps.connect { await baseMapStore.load($0) }
@@ -111,7 +108,6 @@ struct AppDependencies {
       saveSounds: { await settingsStore.updatePreferences(.soundsEnabled($0)) },
       saveReadingScript: { await learnerSummaryStore.setReadingScript($0, language: $1) },
       blockFinished: { studySessionStore.finished($1) },
-      lessonFinished: { ratingRequests.lessonFinished() },
       runStarting: { savedLessonsStore.runStarting(lessonId: $0) },
       startStop: { await todayStore.start($0) })
     goalContentStore = GoalContentStore(api: GoalContentAPI(clients: clients), cache: cache)
@@ -175,7 +171,6 @@ extension View {
       .environment(dependencies.readyLessonsStore)
       .environment(dependencies.onboardingMissionsStore)
       .environment(dependencies.missionMoments)
-      .environment(dependencies.ratingRequests)
       .environment(\.imageLoader, dependencies.imageLoader)
       .environment(\.lessonTutor, .buddy)
       .environment(

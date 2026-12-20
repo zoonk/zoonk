@@ -8,9 +8,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
+import com.google.android.play.core.review.ReviewManagerFactory
 import com.zoonk.android.feature.rating.RatingRequests
 import com.zoonk.android.navigation.AppNavigator
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.tasks.await
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -25,12 +28,22 @@ internal fun AsksForRating(
     val activity = LocalActivity.current ?: return
     val due by ratings.isDue.collectAsStateWithLifecycle()
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val settled = due && !navigator.isTaskOpen && lifecycle.isAtLeast(Lifecycle.State.RESUMED)
+    val layer = LocalSnackbarLayer.current
 
-    LaunchedEffect(settled) {
-        if (!settled) return@LaunchedEffect
-        // The task finishes closing and the page settles before Play's card.
+    fun settled() = due && !navigator.isTaskOpen && !layer.isCovered && lifecycle.isAtLeast(Lifecycle.State.RESUMED)
+
+    if (!settled()) return
+
+    LaunchedEffect(activity, ratings) {
         delay(1.seconds)
-        ratings.ask(activity)
+        try {
+            val manager = ReviewManagerFactory.create(activity)
+            val info = manager.requestReviewFlow().await()
+            if (settled() && ratings.claim()) manager.launchReviewFlow(activity, info)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            ratings.skip()
+        }
     }
 }
