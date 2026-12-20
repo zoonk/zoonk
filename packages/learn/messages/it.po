@@ -1494,7 +1494,7 @@ msgstr "Corretto"
 
 #. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-step.tsx
+#: src/mistakes/practice-notes.tsx
 msgctxt "rOJjcd"
 msgid "This question comes back another day to make sure."
 msgstr "Questa domanda tornerà un altro giorno per verificare che tu l’abbia imparata."
@@ -8120,12 +8120,6 @@ msgstr "Niente da ripassare"
 msgctxt "UCNJdd"
 msgid "Practice again"
 msgstr "Riprova"
-
-#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
-#: src/mistakes/practice-notes.tsx
-msgctxt "rOJjcd"
-msgid "This question comes back another day to make sure."
-msgstr "Questa domanda tornerà un altro giorno per verificare che tu l’abbia imparata."
 
 #: src/mistakes/practice-step.tsx
 #: src/session/question-block/block-question.tsx

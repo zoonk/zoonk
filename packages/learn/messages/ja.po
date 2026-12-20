@@ -1494,7 +1494,7 @@ msgstr "克服済み"
 
 #. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
 #: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-step.tsx
+#: src/mistakes/practice-notes.tsx
 msgctxt "rOJjcd"
 msgid "This question comes back another day to make sure."
 msgstr "定着を確認するため、この問題は別の日にもう一度出てきます。"
@@ -8120,12 +8120,6 @@ msgstr "練習する問題はありません"
 msgctxt "UCNJdd"
 msgid "Practice again"
 msgstr "もう一度練習する"
-
-#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
-#: src/mistakes/practice-notes.tsx
-msgctxt "rOJjcd"
-msgid "This question comes back another day to make sure."
-msgstr "定着を確認するため、この問題は別の日にもう一度出てきます。"
 
 #: src/mistakes/practice-step.tsx
 #: src/session/question-block/block-question.tsx
