@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { AUTOMATED_TEST_HEADER, AUTOMATED_TEST_HEADER_VALUE } from "@zoonk/utils/automated-test";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as createGuest } from "./route";
@@ -93,9 +92,9 @@ describe("guests through the API", () => {
   });
 
   it("keeps a Firebase Test Lab robot's guest out of stats, and a phone's guest a learner", async () => {
-    await expect(
-      guestOf({ [AUTOMATED_TEST_HEADER]: AUTOMATED_TEST_HEADER_VALUE }),
-    ).resolves.toStrictEqual({ analyticsDisabled: true });
+    await expect(guestOf({ "zoonk-automated-test": "firebase-test-lab" })).resolves.toStrictEqual({
+      analyticsDisabled: true,
+    });
 
     await expect(guestOf({})).resolves.toStrictEqual({ analyticsDisabled: false });
   });

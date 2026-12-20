@@ -1,6 +1,5 @@
 import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { AUTOMATED_TEST_HEADER, AUTOMATED_TEST_HEADER_VALUE } from "@zoonk/utils/automated-test";
 import { headers } from "next/headers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession } from "../_test-utils/mock-session";
@@ -44,7 +43,7 @@ async function guestCreatesExample({
   mockGuestSession(guest.id);
 
   vi.mocked(headers).mockResolvedValue(
-    new Headers(fromTestLab ? { [AUTOMATED_TEST_HEADER]: AUTOMATED_TEST_HEADER_VALUE } : {}),
+    new Headers(fromTestLab ? { "zoonk-automated-test": "firebase-test-lab" } : {}),
   );
 
   const created = await createPathGoals({
