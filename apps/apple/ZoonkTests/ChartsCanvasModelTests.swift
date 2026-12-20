@@ -37,6 +37,14 @@ final class ChartsCanvasModelTests: XCTestCase {
     XCTAssertEqual(DistributionModel.snapped(domain, step: step), 45...155)
   }
 
+  func testDistributionShareWithAWholeNumberAnswer() {
+    let check = ActivityCheck.numeric(
+      question: "What percent?", answer: 50, tolerance: .init(kind: .absolute, value: 0.01),
+      unit: "%", explanation: "", inputs: nil, output: nil)
+    let share = DistributionModel.percent(.uniform(min: 0, max: 370), .init(from: 93, to: 277))
+    XCTAssertEqual(DistributionModel.percentText(share, check: check, places: nil), "49.73%")
+  }
+
   func testNumberLineStopsAndTicks() throws {
     let fields: NumberLineFields = try decode(
       """

@@ -63,6 +63,19 @@ enum DistributionModel {
     (cumulative(distribution, range.to) - cumulative(distribution, range.from)) * 100
   }
 
+  static func percentText(_ value: Double, check: ActivityCheck?, places: Int?) -> String {
+    let digits: Int
+    if let places {
+      digits = places
+    } else if case .numeric(_, let answer, let tolerance, _, _, _, _) = check {
+      digits = exactFractionDigitsFor(expected: answer, tolerance: tolerance)
+    } else {
+      digits = 1
+    }
+    return ActivityNumberFormat.format(
+      value, unit: "%", digits: digits, rounding: .toNearestOrAwayFromZero)
+  }
+
   static func farEnds(_ distribution: DistributionExplorerFields.Distribution)
     -> DistributionExplorerFields.Interval
   {
@@ -179,9 +192,8 @@ struct DistributionExplorerCanvas: View {
   }
 
   private func percentText(_ value: Double, isTail: Bool = false) -> String {
-    ActivityNumberFormat.format(
-      value, unit: "%", digits: isTail ? 2 : context.roundedAnswer?.places ?? 1,
-      rounding: .toNearestOrAwayFromZero)
+    DistributionModel.percentText(
+      value, check: context.check, places: isTail ? 2 : context.roundedAnswer?.places)
   }
 
   var body: some View {

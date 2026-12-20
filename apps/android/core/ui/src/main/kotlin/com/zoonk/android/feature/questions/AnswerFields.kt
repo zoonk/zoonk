@@ -84,8 +84,11 @@ fun NumericAnswerField(
     val locale = entry.numberLocale(currentLocale())
     val number = initialValue?.let { formatNumber(it, locale, initialDigits, grouping = false) }
     val field = rememberTextFieldState(number.orEmpty())
+
+    fun answerValue(text: String): Double? = if (text == number) initialValue else parseEntryAnswer(entry, text, locale)
+
     LaunchedEffect(initialValue) {
-        if (number != null && parseEntryAnswer(entry, field.text.toString(), locale) != initialValue) {
+        if (number != null && answerValue(field.text.toString()) != initialValue) {
             field.setTextAndPlaceCursorAtEnd(number)
         }
     }
@@ -95,13 +98,13 @@ fun NumericAnswerField(
 
     fun submit() {
         if (locked) return
-        val value = parseEntryAnswer(entry, field.text.toString(), locale)
+        val value = answerValue(field.text.toString())
         if (value == null) invalid = true else onSubmit(Answer.Numeric(value))
     }
 
     field.ObserveEdits {
         invalid = false
-        onAnswer(parseEntryAnswer(entry, it, locale)?.let(Answer::Numeric))
+        onAnswer(answerValue(it)?.let(Answer::Numeric))
     }
     val rule = entry?.takeIf { it.kind != NumericEntry.Kind.Number }?.let { entryRule(it) }
     val hint = invalidHint(entry, locale)
