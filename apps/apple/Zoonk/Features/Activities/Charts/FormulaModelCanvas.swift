@@ -7,7 +7,7 @@ struct FormulaModelCanvas: View {
   let fields: FormulaModelFields
 
   @State private var axisStart: CGFloat = 0
-  private let thumbRadius: CGFloat = 14
+  @State private var chartWidth: CGFloat = 0
   @ActivityState private var localSliders: [String: Double]
   @ActivityState private var localEvents: [String: Double]
 
@@ -68,7 +68,7 @@ struct FormulaModelCanvas: View {
   }
 
   private func board(_ view: FormulaModelView) -> some View {
-    let readouts = view.readouts(places: context.isPractice ? context.roundedAnswer?.places : nil)
+    let readouts = view.readouts(places: context.roundedAnswer?.places)
       .filter { entry == nil || !$0.isPrimary }
 
     return ChartsCanvas {
@@ -107,23 +107,20 @@ struct FormulaModelCanvas: View {
           .accessibilityHidden(true)
           .announcesStatus(changing.isEmpty ? nil : changing)
       } else {
-        if let compared = view.compared {
-          Text(
-            "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
-            tableName: "ActivitiesCharts"
-          )
-          .typeStyle(.meta.monospacedDigit())
-          .foregroundStyle(.vizHighlight)
-          // At the compared input it would repeat the readout, so it keeps its room and says nothing.
-          .opacity(compared.x == view.x ? 0 : 1)
-          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 4) {
+          chart(view)
+          if let compared = view.compared {
+            Text(
+              "\(view.charted.label) at \(ActivityNumberFormat.format(compared.x, unit: view.axis.unit)): \(ActivityNumberFormat.format(compared.y, unit: view.charted.unit))",
+              tableName: "ActivitiesCharts"
+            )
+            .typeStyle(.meta.monospacedDigit())
+            .foregroundStyle(.mutedForeground)
+            // At the compared input it would repeat the readout, so it keeps its room and says nothing.
+            .opacity(compared.x == view.x ? 0 : 1)
+            .accessibilityHidden(true)
+          }
         }
-
-        chart(view)
-      }
-
-      if !enhanced, let baseline = view.baseline {
-        legend(baseline.kind, activeLabels: view.activeLabels)
       }
 
       ForEach(fields.variables.filter { $0.control != .answer }, id: \.name) { variable in
@@ -154,6 +151,10 @@ struct FormulaModelCanvas: View {
           }
         }
       }
+
+      if !enhanced, let baseline = view.baseline {
+        legend(baseline.kind, activeLabels: view.activeLabels)
+      }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(verbatim: description(view, readouts: readouts)))
@@ -173,8 +174,10 @@ struct FormulaModelCanvas: View {
             Text(verbatim: item.label).typeStyle(.note).foregroundStyle(.mutedForeground)
           }
           ChartsReadout(text: item.value, style: item.isPrimary ? .vizAccent : .primary)
-          if let note = item.note {
-            Text(verbatim: note).typeStyle(.meta.monospacedDigit()).foregroundStyle(
+          // Main keeps a plain model's note line from the start, so the chart doesn't move when the
+          // first change writes it.
+          if item.note != nil || !enhanced {
+            Text(verbatim: item.note ?? " ").typeStyle(.meta.monospacedDigit()).foregroundStyle(
               .mutedForeground)
           }
         }
@@ -198,35 +201,46 @@ struct FormulaModelCanvas: View {
             series: .value(verbatim: "curve", "before")
           )
           .foregroundStyle(.mutedForeground)
-          .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+          .lineStyle(StrokeStyle(lineWidth: 2, dash: [5, 5]))
         }
       }
 
       ForEach(current, id: \.x) { point in
-        if context.isPractice {
+        if domain.lowerBound >= 0 {
           AreaMark(
             x: .value(verbatim: "x", point.x), yStart: .value(verbatim: "y", domain.lowerBound),
             yEnd: .value(verbatim: "y", point.y)
           )
-          .foregroundStyle(.vizAccent.opacity(0.15))
+          .foregroundStyle(.vizAccentSoft)
         }
         LineMark(
           x: .value(verbatim: "x", point.x), y: .value(verbatim: "y", point.y),
           series: .value(verbatim: "curve", "now")
         )
         .foregroundStyle(.vizAccent)
-        .lineStyle(StrokeStyle(lineWidth: 2.5))
+        .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
       }
 
       if let compared = view.compared {
         PointMark(x: .value(verbatim: "x", compared.x), y: .value(verbatim: "y", compared.y))
-          .foregroundStyle(.vizHighlight)
-          .symbolSize(60)
+          .symbol { ChartsDot(fill: .vizAccentSoft, ring: .vizAccent, radius: 4.5) }
       }
 
-      if now != nil {
-        RuleMark(x: .value(verbatim: "x", view.x))
-          .foregroundStyle(.mutedForeground.opacity(0.5))
+      if let now {
+        // Main's guides: from the learner's point down to the x axis and across to the y axis.
+        let guide = StrokeStyle(lineWidth: 1.5, dash: [3, 3])
+        RuleMark(
+          x: .value(verbatim: "x", view.x), yStart: .value(verbatim: "y", domain.lowerBound),
+          yEnd: .value(verbatim: "y", now)
+        )
+        .foregroundStyle(.vizAccent.opacity(0.4))
+        .lineStyle(guide)
+        RuleMark(
+          xStart: .value(verbatim: "x", view.axis.min), xEnd: .value(verbatim: "x", view.x),
+          y: .value(verbatim: "y", now)
+        )
+        .foregroundStyle(.vizAccent.opacity(0.4))
+        .lineStyle(guide)
       }
 
       if let change {
@@ -250,25 +264,17 @@ struct FormulaModelCanvas: View {
 
       if let before = view.chartedBefore {
         PointMark(x: .value(verbatim: "x", view.x), y: .value(verbatim: "y", before))
-          .symbol {
-            Circle()
-              .strokeBorder(.mutedForeground, lineWidth: 2)
-              .background(.background, in: .circle)
-              .frame(width: 9, height: 9)
-          }
+          .symbol { ChartsDot(fill: Color(.background), ring: .mutedForeground, radius: 4.5) }
       }
 
       if let now {
         PointMark(x: .value(verbatim: "x", view.x), y: .value(verbatim: "y", now))
-          .foregroundStyle(.vizAccent)
-          .symbolSize(90)
+          .symbol { ChartsDot(fill: .vizAccent) }
       }
 
       if let expected {
         PointMark(x: .value(verbatim: "x", expected.x), y: .value(verbatim: "y", expected.y))
-          .symbol(Circle().strokeBorder(lineWidth: 2.5))
-          .symbolSize(260)
-          .foregroundStyle(.success)
+          .symbol { ChartsDot(fill: .successText, radius: 7) }
           .annotation(position: .top, spacing: 4) {
             Text(verbatim: expected.label)
               .typeStyle(.meta.weight(.semibold).monospacedDigit())
@@ -277,10 +283,7 @@ struct FormulaModelCanvas: View {
           }
       }
     }
-    .chartXScale(
-      domain: view.axis.min...view.axis.max,
-      range: .plotDimension(startPadding: 0, endPadding: thumbRadius)
-    )
+    .chartXScale(domain: view.axis.min...view.axis.max)
     .chartBackground { proxy in
       let frame = proxy.plotFrame
       Color.clear.onGeometryChange(for: CGFloat.self) { geometry in
@@ -288,6 +291,9 @@ struct FormulaModelCanvas: View {
       } action: {
         axisStart = $0
       }
+    }
+    .chartPlotStyle { plot in
+      plot.frame(height: ChartsPlot.height(width: chartWidth, compact: context.isPractice))
     }
     .chartYScale(domain: domain)
     .chartsXAxis {
@@ -304,9 +310,10 @@ struct FormulaModelCanvas: View {
 
       ChartsAxis.values(ticks: ticks) { format($0, isShort) }
     }
-    // Main's plot: its least height in a practice, where the task's controls and verdict share the
-    // screen with it.
-    .frame(minHeight: context.isPractice ? 120 : 200)
+    // The slider's thumb reaches past the plot's end, as main keeps room for it.
+    .padding(.trailing, ChartsPlot.thumbOverhang)
+    .padding(.top, ChartsPlot.topRoom)
+    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chartWidth = $0 }
     .chartsMarksHidden()
     .chartsPlotText()
   }
@@ -408,44 +415,25 @@ struct FormulaModelCanvas: View {
       view.charted.states?.first { $0.value == view.chartedNow }?.label ?? view.chartedNow.map {
         ActivityNumberFormat.format(
           $0, unit: view.charted.unit,
-          digits: context.isPractice ? context.roundedAnswer?.places : nil,
+          digits: context.roundedAnswer?.places,
           rounding: .toNearestOrAwayFromZero)
       } ?? ""
+    let isPlotted = fields.shapes == nil && variable.name == view.axis.name
 
-    return VStack(alignment: .leading, spacing: 4) {
-      AccessibilityStack(alignment: .firstTextBaseline, spacing: 8, stackedSpacing: 2) {
-        Text(verbatim: variable.label).typeStyle(.body)
-          .frame(maxWidth: .infinity, alignment: .leading)
-        Text(verbatim: reading)
-          .typeStyle(.body.weight(.semibold).monospacedDigit())
-      }
-      .accessibilityHidden(true)
-
-      Slider(
-        value: Binding(
-          get: { value },
-          set: { next in
-            let snapped = ChartsMath.snap(
-              next, min: variable.min, max: variable.max, step: variable.step)
-            if snapped != value {
-              update(sliders.merging([variable.name: snapped]) { $1 }, events)
-            }
-          }),
-        in: variable.min...variable.max, step: variable.step
-      ) {
-        Text(verbatim: variable.label)
-      }
-      .padding(.leading, variable.name == view.axis.name ? max(axisStart - thumbRadius, 0) : 0)
-      .disabled(isChecked || context.preview)
-      .accessibilityValue(
-        entry != nil
-          ? Text(verbatim: reading)
-          : Text(
-            "\(reading). \(view.charted.label): \(output)",
-            tableName: "ActivitiesCharts",
-            comment: "A model slider's spoken value with the output it drives"))
-
-      if fields.shapes != nil || variable.name != view.axis.name {
+    return ChartsSlider(
+      label: variable.label, reading: reading, value: value, range: variable.min...variable.max,
+      step: variable.step,
+      spokenValue: entry != nil
+        ? Text(verbatim: reading)
+        : Text(
+          "\(reading). \(view.charted.label): \(output)",
+          tableName: "ActivitiesCharts",
+          comment: "A model slider's spoken value with the output it drives"),
+      isLocked: isChecked || context.preview, plotStart: isPlotted ? axisStart : nil
+    ) { next in
+      update(sliders.merging([variable.name: next]) { $1 }, events)
+    } scale: {
+      if !isPlotted {
         ChartsSliderScale(
           min: ActivityNumberFormat.format(variable.min, unit: variable.unit),
           max: ActivityNumberFormat.format(variable.max, unit: variable.unit))
