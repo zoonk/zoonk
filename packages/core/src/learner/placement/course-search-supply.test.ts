@@ -130,6 +130,29 @@ describe("preparing course placement", () => {
     });
   });
 
+  it("ends a test opened before its plan when the plan is too short for one", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const goal = await goalFixture({
+      details: { answered: ["level"], level: "basic" },
+      kind: "learn",
+      userId: user.id,
+    });
+
+    await startPlacementSitting({ goalId: goal.id, input: {} });
+
+    const skill = await skillFixture();
+    const plan = await planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
+
+    await lowGuessTapItems(skill.id);
+    await recordPlacementPrepared({ goalId: goal.id, planRunId: plan.runId });
+
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: { status: "unavailable" },
+    });
+  });
+
   it("retries an incomplete writer from the same explicit sitting", async () => {
     const user = await userFixture();
 
