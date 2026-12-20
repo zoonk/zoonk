@@ -281,20 +281,25 @@ struct LevelTestFlow: View {
       leading: { EmptyView() }
     )
     .bottomBar(
-      note: PlacementWaitScreen.skipNote(
-        isOnboarding ? PlacementWaitScreen.laterNote : nil, failed: failed && pressed == nil)
+      note: PlacementWaitScreen.skipNote(failed: failed && pressed == nil)
     ) {
-      BusyButton(isBusy: pressed == .other, icon: isOnboarding ? .skip : nil) {
-        save(.other) { try await leave() }
-      } label: {
+      VStack(spacing: 12) {
         if isOnboarding {
-          Text("Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question")
-        } else {
-          Text(PlacementTestCopy.notNow)
+          PlayLessonNowButton(goalID: goalID)
         }
+
+        BusyButton(isBusy: pressed == .other, icon: isOnboarding ? .skip : nil) {
+          save(.other) { try await leave() }
+        } label: {
+          if isOnboarding {
+            Text("Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question")
+          } else {
+            Text(PlacementTestCopy.notNow)
+          }
+        }
+        .quietAction()
+        .buttonSizing(.flexible)
       }
-      .quietAction()
-      .buttonSizing(.flexible)
     }
     .onboardingColumn()
     .testTop(.open)

@@ -6,7 +6,6 @@
     <string name="focustest_offer_sentence">A test shows what you already know, so more of your time goes to what you need most.</string>
     <string name="focustest_offer_line">This test shows what you already know, so your plan can skip it.</string>
     <string name="focustest_start">Start the test</string>
-    <string name="focustest_skip_note">You can take the test later, from your plan.</string>
     <string name="focustest_not_now">Not now</string>
     <string name="focustest_continue">Continue</string>
     <!-- Button that ends the Focus test with the answers given so far and shows its result. -->

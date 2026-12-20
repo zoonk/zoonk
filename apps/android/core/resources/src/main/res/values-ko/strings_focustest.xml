@@ -36,7 +36,6 @@
   "focustest_right_of": "f8f8ddcacea2703592164153e24ffeef5a1d2065624657abec454f382295bdba",
   "focustest_see_my_result": "250c9531634f14d4891d0fa7496ee60ef068dc54d00b3d24d38279882fb037e1",
   "focustest_see_your_result": "5dfb1926eea291f109f29d125d1f0ade32521c3ae3c74b6332e4f9a99119c71b",
-  "focustest_skip_note": "78a74cbb501335879145dde71c4ef8106a97e0f9d68a5154e20d8e67c564e0d9",
   "focustest_speaking_not_checked": "fef00e3e9c47ecc8c8f82aa9bfb6b8d266d389e6f34b6934b67b679dccc84bdd",
   "focustest_start": "0308074ec88cd75391ee099fe3ebffb26aab0a219c9e6aeaef32d6b8e439dc7e",
   "focustest_subject_right": "7a1264d64719ad530a74f4998cb3475e9a98c93f4d474b020a503f1a2935585e",
@@ -60,7 +59,6 @@
     <string name="focustest_offer_sentence">테스트를 보면 이미 아는 내용을 확인할 수 있어, 꼭 필요한 내용에 더 많은 시간을 쓸 수 있어요.</string>
     <string name="focustest_offer_line">이 진단으로 이미 아는 내용을 확인해서 계획에서 건너뛸 수 있어요.</string>
     <string name="focustest_start">테스트 시작하기</string>
-    <string name="focustest_skip_note">나중에 계획에서 테스트를 볼 수 있어요.</string>
     <string name="focustest_not_now">나중에</string>
     <string name="focustest_continue">계속하기</string>
     <!-- Button that ends the Focus test with the answers given so far and shows its result. -->
