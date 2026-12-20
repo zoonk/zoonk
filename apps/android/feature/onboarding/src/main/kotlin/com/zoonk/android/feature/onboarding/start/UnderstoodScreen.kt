@@ -251,8 +251,8 @@ internal fun ColumnScope.UnderstoodScreen(
 }
 
 /**
- * A goal the card can't start yet shows only its name, with what unlocks it right under it: its details are asked when
- * it starts from the goal switcher, so none of them is offered for a change here. They wait in the learner's goals
+ * A goal the card can't start yet shows only its name, with what unlocks it right under it: the card can't change its
+ * details, which its own setup and Plan show once it starts from the goal switcher. They wait in the learner's goals
  * only when a goal on the card starts ([waiting]); otherwise the plan's limit below explains them. A guest's next step
  * is a free account, which follows more goals at once; an account's is Plus.
  */

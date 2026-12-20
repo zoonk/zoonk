@@ -338,7 +338,7 @@ private struct UnderstoodCard: View {
       }
 
       // A goal the card can't start yet shows only its name, with what unlocks it right under it:
-      // its details are asked when it starts, so none of them is offered for a change here.
+      // the card can't change its details, which its own setup and Plan show once it starts.
       if !locked.isEmpty {
         // Only goals started from this card make the rest wait in the learner's goals.
         let waits = !startable.isEmpty

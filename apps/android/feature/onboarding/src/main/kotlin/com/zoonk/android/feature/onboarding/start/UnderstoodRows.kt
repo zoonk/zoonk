@@ -120,7 +120,6 @@ class UnderstoodRows(
         vararg args: Any,
     ) = resources.getString(id, *args)
 
-    /** A goal the card can't start yet: only its name, which nothing on the card changes. */
     fun nameRow(goal: PathUnderstoodGoal) =
         UnderstoodRow("displayName", text(R.string.onboarding_row_goal), goal.draft.displayName.orEmpty())
 

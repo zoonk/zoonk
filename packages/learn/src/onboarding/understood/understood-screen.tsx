@@ -97,8 +97,8 @@ function GoalCard({
 }
 
 /**
- * A goal the card can't start yet shows only its name, with what unlocks it right under it: its
- * details are asked when it starts, so none of them is offered for a change here.
+ * A goal the card can't start yet shows only its name, with what unlocks it right under it: the
+ * card can't change its details, which its own setup and Plan show once it starts.
  */
 function LockedGoals({
   children,
