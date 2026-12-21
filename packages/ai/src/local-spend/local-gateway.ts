@@ -68,7 +68,7 @@ function localSpendTag(): string {
 
 /**
  * Every gateway call from a contributor's machine passes here. It goes out only with the
- * development key, whose budget AI Gateway enforces across machines (a Vercel login's spend has
+ * local AI key, whose budget AI Gateway enforces across machines (a Vercel login's spend has
  * none), and carries its branch as a reporting tag. A stop is a non-retryable error, since the
  * Gateway SDK retries unknown fetch failures.
  */

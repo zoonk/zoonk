@@ -10,7 +10,7 @@ describe("local AI spend", () => {
     vi.unstubAllGlobals();
   });
 
-  it("a call from a contributor's machine goes out only with the development key, tagged with its branch", async () => {
+  it("a call from a contributor's machine goes out only with the local AI key, tagged with its branch", async () => {
     const sent: Headers[] = [];
 
     const send = withLocalGateway(async (_input, init) => {

@@ -13,7 +13,7 @@ import { withLocalGateway } from "../../../../packages/ai/src/local-spend/local-
  * @public `vitest.reread.config.mts` swaps this file in for the gateway's test fetch.
  *
  * A test process gives the gateway a disabled key and this fetch's place, so a re-read sends each
- * call with the development key instead, which the local budget covers.
+ * call with the local AI key instead, which the local budget covers.
  */
 export const blockTestGatewayFetch: typeof fetch = withLocalGateway(async (input, init) => {
   if (isAiSpendDisabled()) {

@@ -2,14 +2,14 @@
 
 /**
  * What every contributor's machine and cloud agent may spend on models together. AI Gateway
- * enforces the monthly amount as the development key's budget, our own provider keys included,
+ * enforces the monthly amount as the local AI key's budget, our own provider keys included,
  * and only the owner changes that in Vercel; commands read these numbers to stop a run that
  * wouldn't fit and to say what's left. The daily amount paces a month only in those checks.
  */
 export const LOCAL_AI_BUDGET = { dailyUsd: 10, monthlyUsd: 100 } as const;
 
 export const MISSING_LOCAL_KEY =
-  "A model call from a contributor's machine uses the development AI Gateway key, whose budget covers every machine: set AI_GATEWAY_API_KEY in this app's .env (.agents/guides/local-app.md). The Vercel login isn't used for AI here, since its spend has no budget.";
+  "A model call from a contributor's machine uses the team's local AI Gateway key, whose budget covers every machine: set AI_GATEWAY_API_KEY in this app's .env (.agents/guides/local-app.md). The Vercel login isn't used for AI here, since its spend has no budget.";
 
 const REPORT_URL = "https://ai-gateway.vercel.sh/v1/report";
 
@@ -54,7 +54,7 @@ function readRow(row: unknown, group: ReportGroup): SpendRow {
 }
 
 /**
- * The development key's own spend at list price (`market_cost`), calls our provider keys paid for
+ * The local AI key's own spend at list price (`market_cost`), calls our provider keys paid for
  * included, from every machine that uses it. Each query costs a fraction of a cent, so commands
  * read it once before they spend, never on every call.
  */

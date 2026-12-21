@@ -35,7 +35,7 @@ export async function createLiveCallSession({
   turns: readonly LiveCallTurn[];
   voice: string;
 }): Promise<LiveCallSession> {
-  // GPT-Live answers from OpenAI directly, outside the development key's budget, so a call from a
+  // GPT-Live answers from OpenAI directly, outside the local AI key's budget, so a call from a
   // contributor's machine starts only while that budget has something left.
   if (isLocalRun() && !isTestEnvironment()) {
     const overBudget = await checkLocalBudget({ needUsd: 0, unknown: true });

@@ -18,7 +18,7 @@ const RECENT_DAYS = 7;
 const USD_WIDTH = 9;
 const CALLS_WIDTH = 7;
 
-/** Every app's `.env` holds the same development key, so the first that has it will do. */
+/** Every app's `.env` holds the same local AI key, so the first that has it will do. */
 function loadKey(): string | undefined {
   for (const file of ENV_FILES.map((name) => join(ROOT, name))) {
     if (localGatewayKey()) {
@@ -72,7 +72,7 @@ async function main(): Promise<void> {
   process.stdout.write(
     `${[
       describeLocalSpend(sumDays(days)),
-      `Every machine and cloud agent that uses the development key, at list price. The budget (${formatUsd(LOCAL_AI_BUDGET.monthlyUsd)} a month, ${formatUsd(LOCAL_AI_BUDGET.dailyUsd)} a day) is the key's budget in Vercel and LOCAL_AI_BUDGET in packages/ai/src/local-spend/local-budget.ts; only the owner changes them.`,
+      `Every machine and cloud agent that uses the local AI key, at list price. The budget (${formatUsd(LOCAL_AI_BUDGET.monthlyUsd)} a month, ${formatUsd(LOCAL_AI_BUDGET.dailyUsd)} a day) is the key's budget in Vercel and LOCAL_AI_BUDGET in packages/ai/src/local-spend/local-budget.ts; only the owner changes them.`,
       ...table("Recent days (UTC)", recent),
       ...table("This month by branch", branches),
       ...table("This month by model", models),
