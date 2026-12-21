@@ -87,7 +87,10 @@ interface StepActions {
 
     fun replay() = Unit
 
-    suspend fun uploadSketch(file: com.zoonk.android.feature.onboarding.PickedFile): String? = null
+    suspend fun uploadSketch(
+        file: com.zoonk.android.feature.onboarding.PickedFile,
+        stepId: String,
+    ): String? = null
 
     fun deferPractice(stepId: String) = Unit
 

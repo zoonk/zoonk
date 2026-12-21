@@ -1,5 +1,6 @@
 import { postToApp } from "@/lib/http/post-to-app";
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
+import { sketchPhotoAttempt } from "@zoonk/core/library/activities/sketch-contract";
 import { type LessonCheckOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
@@ -15,8 +16,13 @@ export async function checkLessonStep({
   stepId: string;
   usedHelp: boolean;
 }): Promise<LessonCheckOutcome> {
+  const photoId =
+    input.answer.kind === "activity" && input.answer.answer.kind === "sketchPhoto"
+      ? sketchPhotoAttempt(input.answer.answer.pathname)
+      : undefined;
+
   const outcome = await postToApp<LessonCheckOutcome>({
-    body: { ...input, timeZone: getLocalTimeZone() },
+    body: { ...input, attemptId: photoId ?? input.attemptId, timeZone: getLocalTimeZone() },
     path: `/api/steps/${encodeURIComponent(stepId)}/checks`,
   });
 

@@ -974,18 +974,30 @@ final class LessonPlayerStore {
 
   var practiceTakes: [String: VoiceRecording] = [:]
 
-  func uploadSketch(_ image: UIImage) async -> ActivityAnswer? {
+  private func photoAttempt(_ answer: LessonAnswer) -> String? {
+    guard case .activity(let photo) = answer, case .string(let path) = photo.value["pathname"]
+    else { return nil }
+    return path.components(separatedBy: "/sketch-").last?.components(separatedBy: ".").first
+  }
+
+  func uploadSketch(_ image: UIImage, stepId: String, reopened: String?) async -> ActivityAnswer? {
     guard let identity, let userID = session.account?.user.id else { return nil }
+    if reopened == nil {
+      guard await ensureRunForAnswer(), state?.currentStep?.id == stepId else { return nil }
+    }
+    guard let runId = reopened ?? state?.runId else { return nil }
+    let sketch = Components.Schemas.SketchUpload(runId: runId, stepId: stepId)
     let pathname = "sources/\(userID)/sketch-\(UUID().uuidString.lowercased()).jpg"
     do {
       let prepared = try await Task.detached {
-        try MaterialPhoto.prepare(image, named: "sketch.jpg")
+        try MaterialPhoto.prepare(image, named: "sketch.jpg", longSide: 1024)
       }.value
       defer { try? FileManager.default.removeItem(at: prepared.file.deletingLastPathComponent()) }
       let api = api
       guard isCurrent(identity) else { return nil }
       let uploaded = await write(invalidating: []) { token in
-        try await api.uploadSketch(file: prepared.file, pathname: pathname, token: token)
+        try await api.uploadSketch(
+          file: prepared.file, pathname: pathname, token: token, sketch: sketch)
       }
       guard case .done = uploaded, isCurrent(identity) else { return nil }
       return ActivityAnswer(
@@ -1003,12 +1015,13 @@ final class LessonPlayerStore {
     }
     guard let runId = reopened ?? state?.runId else { return nil }
     let api = api
+    let photoId = sketch.flatMap { photoAttempt(.activity($0)) }
     let retry = retrySketch || (state?.practicingAgain == true && reopened == nil)
     let output = await write(invalidating: action == .prepare ? [] : [.lessonProgress(lessonId)]) {
       token in
       try await api.checkStep(
         stepId: stepId, answer: .activity(sketch ?? .assignment([:])),
-        attemptId: attemptId ?? clip?.attemptId ?? UUID().uuidString,
+        attemptId: photoId ?? attemptId ?? clip?.attemptId ?? UUID().uuidString,
         durationMs: clip?.durationMs ?? 0,
         runId: runId, usedHelp: usedHelp, retryRound: retry ? 0 : nil, practiceAction: action,
         recording: clip?.audio, token: token)
@@ -1347,7 +1360,10 @@ final class LessonPlayerStore {
       return
     }
 
-    guard let attemptId = self.state?.startChecking() else {
+    guard
+      let attemptId = self.state?.startChecking(
+        newAttemptId: photoAttempt(answer) ?? UUID().uuidString.lowercased())
+    else {
       return
     }
 

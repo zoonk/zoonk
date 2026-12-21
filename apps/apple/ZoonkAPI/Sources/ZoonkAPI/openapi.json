@@ -25889,7 +25889,7 @@
     },
     "/uploads/tokens": {
       "post": {
-        "description": "Sketch answers at `sources/{userId}/sketch-{uuid}.jpg` accept only JPEG, expire after one day and use no material allowance. A material file reserves one upload until the token expires or POST /uploads registers the file. Signing the same path again during the reservation uses the same slot and expiry. An unused reservation expires automatically. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. A guest's file may be at most 5 MiB; an account's 20 MiB. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
+        "description": "Sketch photos require payload.sketch and a new `sources/{userId}/sketch-{attemptId}.jpg` per take. Only JPEG up to 2 MiB is accepted. One token per ungraded attempt is valid for 15 minutes, with at most 30 photos per rolling day. Photos expire after one day and use no material allowance. A material file reserves one upload until the token expires or POST /uploads registers the file. Signing the same path again during the reservation uses the same slot and expiry. An unused reservation expires automatically. The file is stored at exactly that path and never replaces a stored file, so each file needs a new path. A guest's material file may be at most 5 MiB; an account's 20 MiB. Refused with `USAGE_LIMIT_REACHED` once the plan's uploads are used up, with `details.limit` saying which cap (403 for a guest, 402 for a free learner, 429 for Plus), or `SLOW_DOWN` (429) under fair use.",
         "operationId": "createUploadToken",
         "security": [
           {
@@ -31708,6 +31708,13 @@
                 "type": "string",
                 "minLength": 1,
                 "description": "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file. Printable ASCII only: Zoonk's apps name the file with a random UUID and its extension, and send its original name as `fileName` to `POST /v1/uploads`. The name can't contain `/`, `\\`, `%`, `?` or `#`, or end with a space."
+              },
+              "sketch": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SketchUpload"
+                  }
+                ]
               }
             },
             "required": [
@@ -31728,6 +31735,27 @@
           "type"
         ],
         "description": "The body Vercel Blob's client `uploadPresigned()` sends to its `handleUploadUrl`"
+      },
+      "SketchUpload": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "stepId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "runId",
+          "stepId"
+        ],
+        "additionalProperties": false,
+        "description": "The sketch step and lesson run this photo answers. The UUID in the filename is the answer attemptId."
       },
       "NewsletterUpdate": {
         "type": "object",

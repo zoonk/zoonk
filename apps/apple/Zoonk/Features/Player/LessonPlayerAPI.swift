@@ -142,8 +142,11 @@ struct LessonPlayerAPI: Sendable {
     self.clients = clients
   }
 
-  func uploadSketch(file: URL, pathname: String, token: String) async throws {
-    try await OnboardingAPI(clients: clients).upload(file: file, pathname: pathname, token: token)
+  func uploadSketch(
+    file: URL, pathname: String, token: String, sketch: Components.Schemas.SketchUpload
+  ) async throws {
+    try await OnboardingAPI(clients: clients).upload(
+      file: file, pathname: pathname, token: token, sketch: sketch)
   }
 
   func getLesson(id: String, token: String?) async throws -> LessonLoad {

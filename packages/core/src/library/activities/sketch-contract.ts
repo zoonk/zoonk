@@ -1,3 +1,4 @@
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 export const MAX_STROKES = 64;
@@ -25,6 +26,20 @@ export const sketchAnswerSchema = z
       ),
   })
   .meta({ id: "SketchAnswer" });
+
+export const sketchUploadSchema = z
+  .strictObject({ runId: uuidSchema(), stepId: uuidSchema() })
+  .meta({
+    description:
+      "The sketch step and lesson run this photo answers. The UUID in the filename is the answer attemptId.",
+    id: "SketchUpload",
+  });
+
+export type SketchUpload = z.infer<typeof sketchUploadSchema>;
+
+export function sketchPhotoAttempt(pathname: string) {
+  return uuidSchema().safeParse(pathname.split("/sketch-")[1]?.split(".")[0]).data;
+}
 
 export const sketchPhotoSchema = z
   .strictObject({

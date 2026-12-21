@@ -1,4 +1,5 @@
 import { researchResultSchema } from "@/workflows/research/research-result";
+import { sketchUploadSchema } from "@zoonk/core/library/activities/sketch-contract";
 import {
   reusePolicySchema,
   sourceReadStatusSchema,
@@ -73,6 +74,7 @@ export const uploadTokenRequestSchema = z
           description:
             "Must be directly inside `sources/{userId}/`, the learner's own folder, and new for each file. Printable ASCII only: Zoonk's apps name the file with a random UUID and its extension, and send its original name as `fileName` to `POST /v1/uploads`. The name can't contain `/`, `\\`, `%`, `?` or `#`, or end with a space.",
         }),
+      sketch: sketchUploadSchema.optional(),
     }),
     type: z.literal("blob.generate-presigned-url"),
   })

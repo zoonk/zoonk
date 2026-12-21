@@ -181,6 +181,7 @@ function DeferSketch({ stepId }: { stepId: string }) {
   return (
     <>
       <SketchPhotoAction
+        stepId={stepId}
         key={stepId}
         disabled={state.phase !== "playing"}
         remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}

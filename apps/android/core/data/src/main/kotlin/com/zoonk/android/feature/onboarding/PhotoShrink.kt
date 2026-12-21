@@ -27,7 +27,8 @@ val PickedFile.isPhoto: Boolean
  * 12-megapixel shot is never refused for its size. A file that isn't a photo, or one already small, is sent as it is;
  * one the device can't decode goes as picked, for the server to say what it makes of it.
  */
-fun PickedFile.shrunkPhoto(stripMetadata: Boolean = false): PickedFile {
+fun PickedFile.shrunkPhoto(sketch: Boolean = false): PickedFile {
+    val edge = if (sketch) 1024 else PHOTO_LONG_SIDE
     if (!isPhoto) return this
     val bytes = open().use { it.readBytes() }
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -36,13 +37,13 @@ fun PickedFile.shrunkPhoto(stripMetadata: Boolean = false): PickedFile {
     val turn = bytes.rotation()
     val kept = PickedFile(name, mimeType, bytes.size.toLong()) { ByteArrayInputStream(bytes) }
     if (longSide <= 0) return kept
-    if (!stripMetadata && longSide <= PHOTO_LONG_SIDE && bytes.size <= PHOTO_KEPT_BYTES && turn == 0) return kept
+    if (!sketch && longSide <= edge && bytes.size <= PHOTO_KEPT_BYTES && turn == 0) return kept
 
     var sample = 1
-    while (longSide / (sample * 2) >= PHOTO_LONG_SIDE) sample *= 2
+    while (longSide / (sample * 2) >= edge) sample *= 2
     val decoded =
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return kept
-    val scale = minOf(1f, PHOTO_LONG_SIDE.toFloat() / max(decoded.width, decoded.height))
+    val scale = minOf(1f, edge.toFloat() / max(decoded.width, decoded.height))
     val matrix =
         Matrix().apply {
             postScale(scale, scale)

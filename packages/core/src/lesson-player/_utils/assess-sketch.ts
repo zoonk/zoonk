@@ -8,10 +8,12 @@ import { type ActivityContentFor } from "../../library/activities/activity-templ
 import {
   type SketchPoint,
   inkRemaining,
+  sketchPhotoAttempt,
   sketchSubmissionSchema,
 } from "../../library/activities/sketch-contract";
 import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
 import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
+import { MAX_SKETCH_PHOTO_BYTES } from "../../library/sources/source-limits";
 import { readUploadedBlob } from "../../library/sources/upload-blob";
 import { type LessonStepCheckInput } from "../contract";
 import { NOT_CHECKED } from "./check-results";
@@ -47,7 +49,11 @@ async function readPhoto(pathname: string, userId: string) {
   const { data, error } = await safeAsync(async () => {
     const blob = await readUploadedBlob(pathname);
 
-    if (blob?.contentType !== "image/jpeg" || !matchesSourceImageSignature(blob)) {
+    if (
+      blob?.contentType !== "image/jpeg" ||
+      blob.bytes.length > MAX_SKETCH_PHOTO_BYTES ||
+      !matchesSourceImageSignature(blob)
+    ) {
       return null;
     }
 
@@ -118,7 +124,11 @@ async function grade(submission: Submission) {
 
   const drawing = sketchSubmissionSchema.safeParse(answer.answer).data;
 
-  if (!drawing) {
+  if (
+    !drawing ||
+    (drawing.kind === "sketchPhoto" &&
+      sketchPhotoAttempt(drawing.pathname) !== submission.input.attemptId)
+  ) {
     return null;
   }
 

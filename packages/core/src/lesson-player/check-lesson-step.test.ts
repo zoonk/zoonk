@@ -1884,6 +1884,13 @@ describe("a sketch practice", () => {
         .jpeg()
         .toBuffer();
 
+      const oversized = new Uint8Array(2 * 1024 * 1024 + 1);
+      oversized.set(bytes);
+      vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes: oversized });
+
+      await expect(send(user.id)).resolves.toMatchObject({ status: "invalid" });
+      expect(inspectSketch).not.toHaveBeenCalled();
+
       vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes });
 
       vi.mocked(inspectSketch).mockResolvedValueOnce({
@@ -1916,7 +1923,7 @@ describe("a sketch practice", () => {
       ).resolves.toMatchObject({ run: { answers: [{ result }] } });
 
       expect(inspectSketch).toHaveBeenCalledOnce();
-      expect(readUploadedBlob).toHaveBeenCalledTimes(2);
+      expect(readUploadedBlob).toHaveBeenCalledTimes(3);
 
       await expect(
         prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: user.id } }),
