@@ -353,6 +353,26 @@ describe("publishing one reviewed lesson screen version", () => {
     expect(next[1]?.content).toMatchObject({ basis: question.basis });
   });
 
+  it("refuses a replaced screen that holds the question's quote only inside another sentence", async () => {
+    const { lesson, check } = await publishedLesson();
+    await signInProposer();
+
+    const result = await proposeContentFix({
+      changes: [
+        change(lesson.id, [
+          { content: { ...intro, text: "Forty-Two and two make four." }, kind: "explanation" },
+          { id: check.id },
+        ]),
+      ],
+      reason,
+    });
+
+    expect(result).toMatchObject({
+      message: expect.stringContaining("screens[1].content.basis.position"),
+      status: "invalid",
+    });
+  });
+
   it("refuses both a lost quote and an unknown skill and rejects overlapping batch writes", async () => {
     const { lesson, check, reading } = await publishedLesson();
     await signInProposer();
