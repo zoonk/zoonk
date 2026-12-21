@@ -4,9 +4,10 @@ import { getActivityBaseMap } from "@zoonk/core/library/activities/base-maps";
 import { type BaseMapDrawing } from "@zoonk/core/library/activities/base-maps/base-map-drawing";
 import { projectPlace } from "@zoonk/core/library/activities/base-maps/base-map-projection";
 import { useFormatNumber } from "@zoonk/learn/_utils/use-format-number";
-import { useBaseMap } from "@zoonk/learn/maps/base-map-store";
+import { usePracticeMap } from "@zoonk/learn/maps/base-map-store";
 import { MAP_MAX_ASPECT, fitViewport } from "@zoonk/learn/maps/map-viewport";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { Button } from "@zoonk/ui/components/button";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -248,9 +249,26 @@ function MapUnavailable({ labelId }: { labelId: string }) {
 
 export function MapExplorerActivity(props: MapExplorerProps) {
   const { content, labelId } = props;
-  const drawing = useBaseMap(content.fields.baseMapId);
+  const { drawing, retry } = usePracticeMap(content.fields.baseMapId);
+  const t = useExtracted();
 
   if (content.fields.target) {
+    if (!drawing) {
+      return (
+        <ActivityCanvas labelId={labelId}>
+          <div role="alert" className="flex flex-col items-start gap-2">
+            <p className="text-section">{t("This page didn’t load")}</p>
+            <p className="text-muted-foreground text-sm">
+              {t("Check your connection and try again.")}
+            </p>
+            <Button variant="outline" onClick={retry}>
+              {t("Try again")}
+            </Button>
+          </div>
+        </ActivityCanvas>
+      );
+    }
+
     return <RegionPractice {...props} drawing={drawing} target={content.fields.target} />;
   }
 

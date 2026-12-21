@@ -30,10 +30,6 @@ struct PracticeHints: View {
       let solution = count >= practice.hints.count
       let active = scene == .active && visible && state.phase == .playing
       VStack(alignment: .leading, spacing: 4) {
-        if practice.hints.indices.contains(count - 1) {
-          let hint = practice.hints[count - 1].text
-          CodeHintNote(authored: count == 1 ? work.runHint ?? hint : hint)
-        }
         if !solution || !content.check.isExplore {
           Button {
             if solution { reveal() } else { next() }
@@ -76,6 +72,10 @@ struct PracticeHints: View {
             try? await Task.sleep(until: end, clock: .continuous)
             if !Task.isCancelled { next() }
           }
+        }
+        if practice.hints.indices.contains(count - 1) {
+          let hint = practice.hints[count - 1].text
+          CodeHintNote(authored: count == 1 ? work.runHint ?? hint : hint)
         }
       }
     }

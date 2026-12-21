@@ -63,6 +63,8 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.RichTextLine
+import com.zoonk.android.ui.richtext.SpokenText
 import com.zoonk.android.ui.richtext.drawWordBox
 import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.richtext.withWordBoxRoom
@@ -495,13 +497,25 @@ fun VerdictReason(
     text: String,
     modifier: Modifier = Modifier,
     inExplain: Boolean = false,
+    quote: String? = null,
 ) {
     if (inExplain && isShortForText()) return
-    RichInlineText(
-        text = text,
-        modifier = modifier.padding(top = 8.dp),
-        style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
-    )
+    val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
+    val padding = modifier.padding(top = 8.dp)
+    if (quote == null) {
+        RichInlineText(text, padding, style = style)
+    } else {
+        val reason = richLine(text)
+        RichTextLine(
+            text =
+                SpokenText(
+                    text = AnnotatedString("$quote ") + reason.text,
+                    spoken = reason.spoken?.let { "$quote $it" },
+                ),
+            modifier = padding,
+            style = style,
+        )
+    }
 }
 
 @Composable

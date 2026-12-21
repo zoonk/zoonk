@@ -36,10 +36,11 @@ export function modelProof({ fields, check, practice: bridge }: CheckContent<Fie
   const target =
     check?.kind === "choice" || check?.kind === "numeric" ? checkTarget(check) : undefined;
 
-  const variables = fields.variables.map((variable) => ({
-    ...variable,
-    values: positions(variable),
-  }));
+  const entry = fields.variables.find(({ control }) => control === "answer");
+
+  const variables = fields.variables
+    .filter((variable) => variable !== entry)
+    .map((variable) => ({ ...variable, values: positions(variable) }));
 
   const events = (fields.events ?? []).map(({ name }) => ({ initial: 0, name, values: [0, 1] }));
   const controls = [...variables, ...events];
@@ -49,7 +50,9 @@ export function modelProof({ fields, check, practice: bridge }: CheckContent<Fie
 
   if (
     !controls.every((control) => reachable(control)) ||
-    Object.keys(target?.inputs ?? {}).some((name) => !controls.some((item) => item.name === name))
+    Object.keys(target?.inputs ?? {}).some(
+      (name) => name !== entry?.name && !controls.some((item) => item.name === name),
+    )
   ) {
     return [
       issue(
@@ -86,7 +89,7 @@ export function modelProof({ fields, check, practice: bridge }: CheckContent<Fie
       issue(
         "inconsistentFields",
         "fields.variables",
-        `${counts.join(" × ")} = ${total} combinations including typed answers and switches. Use at most ${MAX_COMBINATIONS}. Narrow ranges or increase steps, keeping the solution reachable.`,
+        `${counts.join(" × ")} = ${total} drawing combinations including switches. Use at most ${MAX_COMBINATIONS}. Narrow ranges or increase steps, keeping the solution reachable.`,
       ),
     ];
   }
@@ -206,11 +209,8 @@ function compareResults({
   );
 
   for (const row of rows) {
-    const values = Object.fromEntries(row);
-
-    const drawingValues = entry
-      ? Object.fromEntries(row.filter(([name]) => name !== entry.name))
-      : values;
+    const drawingValues = Object.fromEntries(row);
+    const values = entry ? { ...drawingValues, [entry.name]: entry.initial } : drawingValues;
 
     const drawing = fields.shapes ? drawShapes(fields.shapes, drawingValues) : [];
 
@@ -269,7 +269,8 @@ function compareResults({
     fields.shapes !== undefined &&
       drawings.size < 2 &&
       issue("missingInteraction", "fields", "The controls must change the result and any drawing"),
-    target !== undefined &&
+    !entry &&
+      target !== undefined &&
       Object.keys(target.inputs).length > 0 &&
       predictions.size < 2 &&
       issue(

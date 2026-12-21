@@ -107,7 +107,7 @@ function RegionPicker({
 }: {
   disabled: boolean;
   picked: string[];
-  regions: (Region & { option: string })[];
+  regions: (Region & { option: string; accessibleName: string })[];
   count: number;
   change: (ids: string[]) => void;
 }) {
@@ -142,6 +142,7 @@ function RegionPicker({
               <NativeSelectOption
                 key={region.id}
                 value={region.id}
+                aria-label={region.accessibleName}
                 disabled={region.id !== id && picked.includes(region.id)}
               >
                 {region.option}
@@ -193,7 +194,7 @@ export function RegionPractice({
   preview,
   showsDebrief,
   target,
-}: Props & { drawing: BaseMapDrawing | null; target: Target }) {
+}: Props & { drawing: BaseMapDrawing; target: Target }) {
   const { names, regions } = useRegions(content.fields);
   const { baseMapId } = content.fields;
   const checked = phase === "checked";
@@ -213,10 +214,6 @@ export function RegionPractice({
   }
 
   function tap(svg: SVGSVGElement, point: MapPoint) {
-    if (!drawing) {
-      return;
-    }
-
     const id = regionAtTap({ drawing, entries: names, point, svg });
 
     if (!id) {
@@ -258,51 +255,56 @@ export function RegionPractice({
       data-bar-anchor={showsDebrief ? "" : undefined}
       className="@container gap-4 bg-transparent p-0"
     >
-      {drawing && (
-        <MapSurface
-          className={cn(
-            "w-full",
-            !preview && (showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72"),
-          )}
-          crop={{ height: drawing.height, width: drawing.width, x: 0, y: 0 }}
-          tap={editable ? tap : undefined}
+      <MapSurface
+        className={cn(
+          "w-full",
+          !preview && (showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72"),
+        )}
+        crop={{ height: drawing.height, width: drawing.width, x: 0, y: 0 }}
+        tap={editable ? tap : undefined}
+      >
+        <MapShapes
+          drawing={drawing}
+          fill={fill}
+          className="stroke-background contrast-more:stroke-foreground"
+          insetClassName="stroke-border"
         >
-          <MapShapes
-            drawing={drawing}
-            fill={fill}
-            className="stroke-background contrast-more:stroke-foreground"
-            insetClassName="stroke-border"
-          >
-            {drawing.regions
-              .filter((region) => marked.has(region.id))
-              .map(({ id, path }) => (
-                <path
-                  key={id}
-                  d={path}
-                  className={cn(
-                    "pointer-events-none fill-none",
-                    !checked && "stroke-viz-accent",
-                    checked &&
-                      (correct.includes(id) ? "stroke-success-text" : "stroke-destructive-text"),
-                  )}
-                  strokeDasharray={picked.includes(id) ? undefined : "4 2"}
-                  strokeWidth={2}
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-              ))}
-          </MapShapes>
-        </MapSurface>
-      )}
+          {drawing.regions
+            .filter((region) => marked.has(region.id))
+            .map(({ id, path }) => (
+              <path
+                key={id}
+                d={path}
+                className={cn(
+                  "pointer-events-none fill-none",
+                  !checked && "stroke-viz-accent",
+                  checked &&
+                    (correct.includes(id) ? "stroke-success-text" : "stroke-destructive-text"),
+                )}
+                strokeDasharray={picked.includes(id) ? undefined : "4 2"}
+                strokeWidth={2}
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+        </MapShapes>
+      </MapSurface>
       {!preview && !showsDebrief && (
         <RegionPicker
           disabled={!editable}
           count={target.count}
           picked={picked}
           regions={regions.map(({ id, name, position, ordinal }) => {
-            const label = checked ? (names.get(id) ?? name) : positions(position);
+            const region = names.get(id) ?? name;
+            const label = checked ? region : positions(position);
             const option = checked || ordinal === null ? label : `${label} (${format(ordinal)})`;
-            return { id, name: drawing && target.count === 1 ? label : option, option };
+
+            return {
+              accessibleName: checked ? region : `${option}, ${region}`,
+              id,
+              name: target.count === 1 ? label : option,
+              option,
+            };
           })}
           change={change}
         />

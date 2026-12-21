@@ -126,7 +126,6 @@ internal fun PracticeHints(
     val hint = if (shown == 1) help.runHint ?: help.hint else help.hint
     val solution = shown >= practice.hints.size
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (hint != null) PracticeHintRow(hint)
         if (!solution || !step.exploration) {
             TextButton(
                 onClick = {
@@ -145,6 +144,7 @@ internal fun PracticeHints(
                 Text(stringResource(if (solution) R.string.player_show_solution else R.string.activities_code_hint))
             }
         }
+        if (hint != null) PracticeHintRow(hint)
     }
 }
 

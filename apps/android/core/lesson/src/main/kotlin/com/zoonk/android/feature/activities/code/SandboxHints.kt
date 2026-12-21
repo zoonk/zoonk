@@ -370,8 +370,8 @@ internal fun SandboxHints(
         modifier = if (isChecked) Modifier.holdsRoomOnly() else Modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        HintNote(model, practice?.hint ?: runHint, navigator)
         if (model != null) HintButton(model, isRunning || isChecked, { model.ask(work()) }, onSolution)
+        HintNote(model, practice?.hint ?: runHint, navigator)
     }
 }
 

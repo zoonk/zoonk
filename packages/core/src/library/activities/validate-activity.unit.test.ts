@@ -146,6 +146,30 @@ describe(validateActivity, () => {
 
     expect(issueCodes(typed)).toStrictEqual([]);
 
+    const wide = {
+      ...typed,
+      fields: {
+        ...typed.fields,
+        shapes: {
+          ...typed.fields.shapes,
+          items: [{ kind: "line", x: "10", x2: "20+guide*20", y: "position", y2: "position" }],
+        },
+        variables: [
+          { ...typed.fields.variables[0], max: 10_000 },
+          { initial: 1, label: "Position", max: 10, min: 1, name: "position", step: 1 },
+        ],
+      },
+    };
+
+    expect(issueCodes(wide)).toStrictEqual([]);
+
+    expect(
+      issueCodes({
+        ...wide,
+        check: { ...check, answer: 1, inputs: [{ name: "length", value: 1 }] },
+      }),
+    ).toContain("answerMismatch");
+
     const gated = {
       ...typed,
       fields: {

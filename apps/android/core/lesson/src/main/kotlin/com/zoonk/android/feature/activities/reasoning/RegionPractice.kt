@@ -206,7 +206,7 @@ internal fun RegionPractice(
     props: ActivityProps,
     id: String,
     target: Target,
-    map: BaseMap?,
+    map: BaseMap,
 ) {
     val locale = currentLocale()
     val names = regionNames(id)
@@ -217,11 +217,9 @@ internal fun RegionPractice(
 
     fun change(ids: List<String>) = props.onAnswerChange(ids.takeIf { it.isNotEmpty() }?.let(::selectionAnswer))
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (map != null) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                RegionMap(map, names.keys, picked, correct, props, colors) { tapped ->
-                    change(if (tapped in picked) picked - tapped else picked.take(count - 1) + tapped)
-                }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            RegionMap(map, names.keys, picked, correct, props, colors) { tapped ->
+                change(if (tapped in picked) picked - tapped else picked.take(count - 1) + tapped)
             }
         }
         if (!props.preview && !props.showsDebrief) {
@@ -244,7 +242,11 @@ internal fun RegionPractice(
                         options = listOf("") + choices.keys.filter { it == current || it !in picked },
                         value = current.orEmpty(),
                         optionLabel = { choices[it] ?: label },
-                        valueLabel = if (map != null && count == 1) labels[current] else null,
+                        optionDescription = { key ->
+                            choices[key]?.let { if (props.isChecked) it else "$it, ${names.getValue(key)}" }
+                                ?: label
+                        },
+                        valueLabel = if (count == 1) labels[current] else null,
                         enabled = !props.isChecked && !props.isLocked && index <= picked.size,
                         onPick = { next ->
                             val ids = picked.toMutableList()

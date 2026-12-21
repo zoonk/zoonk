@@ -35,7 +35,7 @@ function aliasesFor(id: string): string[] {
 }
 
 for (const map of activityBaseMaps) {
-  const drawing = renderMap(MAP_SOURCES[map.id]());
+  const { centers, drawing } = renderMap(MAP_SOURCES[map.id]());
 
   const regions = drawing.regions.map(({ id, name, tone, box }) => ({
     aliases: aliasesFor(id),
@@ -55,13 +55,15 @@ for (const map of activityBaseMaps) {
   if (practiceMaps.has(map.id)) {
     const choices = regions
       .filter((region) => region.assignable || map.id === "world-continents")
-      .map(({ aliases, box, id, name }) => ({
-        aliases,
-        id,
-        name,
-        x: (box.x + box.width / 2) / drawing.width,
-        y: (box.y + box.height / 2) / drawing.height,
-      }))
+      .map(({ aliases, id, name }) => {
+        const center = centers.get(id);
+
+        if (!center || !center.every((value) => Number.isFinite(value))) {
+          throw new Error(`Missing center for ${map.id}/${id}`);
+        }
+
+        return { aliases, id, name, x: center[0] / drawing.width, y: center[1] / drawing.height };
+      })
       .toSorted((a, b) => a.y - b.y || a.x - b.x);
 
     const groups = Map.groupBy(choices, ({ x, y }) => positions[third(y)][third(x)]);
