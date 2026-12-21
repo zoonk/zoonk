@@ -3,9 +3,6 @@ package com.zoonk.android.feature.player.language
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,8 +45,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.boundsInParent
@@ -58,7 +53,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -80,6 +74,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.window.PopupPositionProvider
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.LIFTED_ELEVATION
+import com.zoonk.android.feature.activities.detectLift
 import com.zoonk.android.feature.activities.slideToPlace
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenText
@@ -253,32 +249,35 @@ private fun AnswerArea(
     val incorrect = stringResource(R.string.player_language_incorrect)
     val ids = placed.mapIndexed { index, word -> word.bankIndex ?: (-1 - index) }
 
-    fun lift(index: Int) {
+    // A finger is read on the word under it, which moves as the others make room, so it's taken to the row's place first.
+    fun lift(
+        index: Int,
+        finger: Offset,
+    ) {
         val held = placed.indices.mapNotNull { position -> places[ids[position]]?.let { position to it } }.toMap()
-        if (index !in held) return
-        drag = WordDrag(from = index, to = index, offset = Offset.Zero, places = held)
+        val start = held[index] ?: return
+        val atFinger = start.topLeft + finger
+        drag = WordDrag(from = index, to = index, finger = atFinger, grab = start.center - atFinger, places = held)
         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
     fun follow(
-        amount: Offset,
-        rtl: Boolean,
+        index: Int,
+        finger: Offset,
     ) {
         val held = drag ?: return
-        val offset = held.offset + amount
-        val to = dropIndex(held.center(offset), held.places, rtl) ?: held.to
-        drag = held.copy(offset = offset, to = to)
+        val atFinger = (places[ids[index]] ?: return).topLeft + finger
+        drag = held.copy(finger = atFinger, to = dropIndex(atFinger + held.grab, held.places) ?: held.to)
     }
 
-    fun drop() {
+    fun drop(drops: Boolean) {
         val held = drag ?: return
         drag = null
-        if (held.to != held.from) onMove(held.from, held.to)
+        if (drops && held.to != held.from && held.from in placed.indices && held.to in placed.indices) onMove(held.from, held.to)
     }
 
     Column(Modifier.revealAnswer(marks != null)) {
         TargetDirection(language) {
-            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             val order = placed.indices.toMutableList()
             drag?.takeIf { it.from in order.indices && it.to in order.indices }?.let { order.add(it.to, order.removeAt(it.from)) }
             LookaheadScope {
@@ -327,7 +326,7 @@ private fun AnswerArea(
                                     result = result,
                                     enabled = editable,
                                     clickLabel = remove,
-                                    onClick = { onRemove(index) },
+                                    onClick = { if (drag == null) onRemove(index) },
                                     modifier =
                                         with(focus) { Modifier.word(index) }
                                             .slideToPlace(this@LookaheadScope, slide = drag != null)
@@ -338,20 +337,13 @@ private fun AnswerArea(
                                                 if (editable) customActions = moves
                                             }.then(
                                                 if (editable) {
-                                                    Modifier
-                                                        .longPressIsNotATap()
-                                                        .pointerInput(index, placed) {
-                                                            detectDragGesturesAfterLongPress(
-                                                                onDragStart = { lift(index) },
-                                                                onDrag = { change, amount ->
-                                                                    change.consume()
-                                                                    follow(amount, rtl)
-                                                                },
-                                                                onDragEnd = { drop() },
-                                                                // The release that ends a drag is consumed, so a drag ends as a cancel.
-                                                                onDragCancel = { drop() },
-                                                            )
-                                                        }
+                                                    Modifier.pointerInput(index, placed) {
+                                                        detectLift(
+                                                            onLift = { lift(index, it) },
+                                                            onMove = { follow(index, it) },
+                                                            onEnd = { drops -> drop(drops) },
+                                                        )
+                                                    }
                                                 } else {
                                                     Modifier
                                                 },
@@ -360,8 +352,9 @@ private fun AnswerArea(
                             }
                         }
                     }
-                    drag?.let { held ->
+                    drag?.takeIf { it.from in placed.indices }?.let { held ->
                         val word = placed[held.from]
+                        val size = held.places.getValue(held.from).size
                         val option = word.option(bank)
                         val shape = RoundedCornerShape(ZoonkRadius.md)
                         WordChip(
@@ -372,8 +365,8 @@ private fun AnswerArea(
                             onClick = {},
                             modifier =
                                 Modifier
-                                    .absoluteOffset { (held.places.getValue(held.from).topLeft + held.offset).round() }
-                                    .shadow(8.dp, shape)
+                                    .absoluteOffset { (held.finger + held.grab - Offset(size.width / 2, size.height / 2)).round() }
+                                    .shadow(LIFTED_ELEVATION, shape)
                                     .background(MaterialTheme.colorScheme.surface, shape)
                                     .clearAndSetSemantics {},
                         )
@@ -386,49 +379,23 @@ private fun AnswerArea(
 }
 
 /**
- * A placed word held after a long press: where it was, the place it would take, how far the finger moved it, and where the words
- * were when it lifted. It aims at those places, as main's drag does, so the words making room never move the target from under it.
+ * A placed word held after a long press: where it was, the place it would take, the finger in the row, from the finger to the word's
+ * middle, and where the words were when it lifted. It aims at those places, as main's drag does, so the words making room never move
+ * the target from under it.
  */
 private data class WordDrag(
     val from: Int,
     val to: Int,
-    val offset: Offset,
+    val finger: Offset,
+    val grab: Offset,
     val places: Map<Int, Rect>,
-) {
-    fun center(offset: Offset): Offset = places.getValue(from).center + offset
-}
+)
 
-/** The word nearest the drop; past the last word on its line, the last place. */
-internal fun dropIndex(
+/** The word whose place is nearest the held word's middle, as main's drag picks it. */
+private fun dropIndex(
     point: Offset,
-    bounds: Map<Int, Rect>,
-    rtl: Boolean,
-): Int? {
-    if (bounds.isEmpty()) return null
-    val last = bounds.maxBy { it.key }
-    val pastLast = if (rtl) point.x < last.value.left else point.x > last.value.right
-    if (point.y >= last.value.top && pastLast) return last.key
-    return bounds.minBy { (it.value.center - point).getDistanceSquared() }.key
-}
-
-/**
- * A press held long enough to start a drag doesn't also count as a tap when it lifts, so a long press
- * that never moves leaves the word where it is.
- */
-private fun Modifier.longPressIsNotATap() =
-    pointerInput(Unit) {
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            val longPressAt = down.uptimeMillis + viewConfiguration.longPressTimeoutMillis
-            while (true) {
-                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
-                if (change.changedToUp()) {
-                    if (change.uptimeMillis >= longPressAt) change.consume()
-                    break
-                }
-            }
-        }
-    }
+    places: Map<Int, Rect>,
+): Int? = places.minByOrNull { (it.value.center - point).getDistanceSquared() }?.key
 
 /**
  * Reading's prompt: the sentence in the learner's language, each word or phrase that stands for
