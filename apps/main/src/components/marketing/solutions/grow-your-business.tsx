@@ -228,7 +228,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         {t.rich({
           description:
             "The Grow your business page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.",
-          message: "<back>Customers, prices, the numbers.</back> Take them one step at a time.",
+          message: "<back>Customers, prices, the numbers.</back> Learn each one when you need it.",
           values: { back },
         })}
       </Say>

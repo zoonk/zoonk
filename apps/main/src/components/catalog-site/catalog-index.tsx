@@ -56,6 +56,7 @@ async function ExploreHero({ example }: { example: string }) {
           <Prop eager at={[1180, 620, 170, 8]} name="metallurgy" phone={null} />
         </Scene>
       }
+      foot={300}
       height={860}
       title={t.rich({
         description:

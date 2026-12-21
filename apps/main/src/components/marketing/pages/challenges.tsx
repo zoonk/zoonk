@@ -48,7 +48,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
     ),
     hero: (
       <SplitHero
-        lead={t("It waits at the end of each stage and asks about what you just learned.")}
+        lead={t("After a few lessons it turns up and asks about what you just learned.")}
         scene={
           <Scene height={960} phone={440}>
             <Cast eager at={[-30, 130, 740, 3]} name="trickster-smug" phone={[5, 10, 380, 3]} />
@@ -119,7 +119,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
               name="duelWon"
               phone={[30, 30, 330, 2]}
             />
-            <Cast at={[380, 490, 270, 8]} layer={4} name="zu-cheer" phone={[225, 330, 160, 8]} />
+            <Cast at={[380, 490, 270, 8]} layer={4} name="zu-cheer" phone={[252, 425, 128, 8]} />
           </Scene>
         ),
         tone: "peach",

@@ -109,7 +109,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
   ]);
 
   return {
-    also: ["study-plan", "study-reminders", "certificates", "spaced-review"],
+    also: ["mistake-review", "study-reminders", "certificates", "spaced-review"],
     closing: t.rich({
       description:
         "The Language learning page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.",

@@ -26,10 +26,10 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
           <Scene height={860} phone={690}>
             <Cast
               eager
-              at={[390, -10, 200, 9]}
+              at={[390, -46, 200, 9]}
               layer={1}
               name="zu-think"
-              phone={[220, 0, 140, 8]}
+              phone={[220, -16, 140, 8]}
             />
             <Piece
               eager

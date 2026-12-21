@@ -14,6 +14,11 @@
   display: flow-root;
 }
 
+/* The empty room lies under the plans, so their buttons take the press. */
+.st-pricing .st-center-hero {
+  z-index: auto;
+}
+
 .st-plans-room {
   height: calc(var(--st-hang) + var(--st-shoulder) + 20 * var(--u));
 

@@ -26,7 +26,7 @@ export async function PlaySection() {
             description:
               "The home page, over a piano, a triangle and a curve that respond to the visitor. “Go on” invites them to try.",
             message:
-              "Play a chord. Drag a corner. Every lesson gives you something to move, and so does this page. Go on.",
+              "Play a chord. Drag a corner. Lessons give you things to move, and so does this page. Go on.",
           })}
         </p>
       </div>

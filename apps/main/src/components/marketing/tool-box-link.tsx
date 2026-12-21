@@ -1,7 +1,8 @@
 import { Link } from "@/i18n/navigation";
 import { type getFeatureHref } from "@/lib/public/marketing-pages";
+import { TOOL_WORDS_PARAM } from "@/lib/public/public-hrefs";
 
-/** A tool's box as the door to it: the whole box opens the tool's page, whose real box takes words. */
+/** A tool's box as the door to it: the whole box opens the tool's page with its words already in the real box. */
 export function ToolBoxLink({
   action,
   href,
@@ -14,7 +15,10 @@ export function ToolBoxLink({
   words: string;
 }) {
   return (
-    <Link className="st-box-link st-card" href={href}>
+    <Link
+      className="st-box-link st-card"
+      href={`${href}?${TOOL_WORDS_PARAM}=${encodeURIComponent(words)}`}
+    >
       <span className="st-box-link-words">
         <b>{lead}</b> {words}
       </span>

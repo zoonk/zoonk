@@ -436,6 +436,28 @@
 
 .st-lessons-more {
   padding-bottom: calc(48 * var(--u));
+
+  .st-words > & {
+    padding: calc(28 * var(--u)) 0 0;
+  }
+}
+
+.st-lessons-one {
+  padding-block: calc(72 * var(--u)) calc(120 * var(--u));
+
+  & > .st-words {
+    padding-block: 0;
+  }
+
+  & .st-poster {
+    margin-inline: auto;
+  }
+
+  @media (width < 64rem) {
+    & > .st-lessons {
+      margin-top: 28px;
+    }
+  }
 }
 
 /* Behind its card, a lesson's number. */

@@ -79,8 +79,8 @@ export async function GoalsSection() {
           title={<GoalWords goal={goals["exam-prep"]} />}
           tone="blue"
         >
-          <Piece at={[30, 225, 290]} name="lessonTry" phone={[30, 205, 290]} />
-          <Cast at={[190, 440, 170, 6]} layer={4} name="zu-think" phone={[190, 390, 160, 6]} />
+          <Piece at={[30, 225, 290]} name="lessonChart" phone={[30, 205, 290]} />
+          <Cast at={[215, 470, 145, 6]} layer={4} name="zu-think" phone={[212, 425, 140, 6]} />
         </Poster>
         <Poster
           href={getSolutionHref("language-learning")}
@@ -192,18 +192,12 @@ export async function PracticeSection() {
           >
             <Cast at={[10, 280, 180, -8]} name="zu-think" phone={null} />
             <Piece at={[160, 250, 370]} name="mock" phone={[30, 200, 290]} />
-            <Piece
-              at={[20, 520, 250, -7]}
-              cut={200}
-              layer={3}
-              name="mockResult"
-              phone={[8, 370, 170, -6]}
-            />
+            <Piece at={[20, 520, 250, -7]} cut={200} layer={3} name="mockResult" phone={null} />
           </Poster>
           <Poster
             height={860}
             href={getFeatureHref("challenges")}
-            note={t("A rival waits at the end of each stage.")}
+            note={t("A rival to beat every few lessons")}
             size="section"
             span={6}
             title={t.rich({
@@ -220,7 +214,7 @@ export async function PracticeSection() {
               at={[210, 390, 380, 4]}
               layer={4}
               name="trickster-smug"
-              phone={[110, 260, 240, 4]}
+              phone={[150, 290, 205, 4]}
             />
           </Poster>
         </PosterWall>

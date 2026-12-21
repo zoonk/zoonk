@@ -1,10 +1,8 @@
 import { Poster } from "@/components/marketing/poster";
 import { Field, Headline } from "@/components/marketing/poster-field";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
-import { type Subject } from "@zoonk/learn/_components/subject-label";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
-import { type ComponentProps, type ReactNode } from "react";
-import { CourseArtPiece } from "./course-art-piece";
+import { type ReactNode } from "react";
 import { type CourseTone } from "./course-tone";
 import { LessonCard } from "./lesson-card";
 import { type ShownLesson } from "./library-lessons";
@@ -16,16 +14,10 @@ const RAIL_TONES: readonly CourseTone[] = ["sky", "peach", "mint", "blue", "viol
 /** A longer name is set a size smaller, so its card still shows under it. */
 const LONG_NAME = 26;
 
-type RailArt = { course: ComponentProps<typeof CourseArtPiece>["course"]; subject: Subject };
-
-/** What lies on a lesson's poster: how it opens over its number, else the course's art or the number alone. */
-function LessonScene({ art, lesson }: { art?: RailArt; lesson: ShownLesson }) {
+/** What lies on a lesson's poster: how it opens over its number, or the number alone. */
+function LessonScene({ lesson }: { lesson: ShownLesson }) {
   const tilt = lesson.number % 2 === 0 ? 3 : -2;
   const hasPicture = Boolean(lesson.picture.screen ?? lesson.picture.description);
-
-  if (!hasPicture && art) {
-    return <CourseArtPiece at={[45, 40, 260, 0]} phone={[45, 40, 220, 0]} {...art} />;
-  }
 
   return (
     <>
@@ -39,15 +31,7 @@ function LessonScene({ art, lesson }: { art?: RailArt; lesson: ShownLesson }) {
   );
 }
 
-async function LessonPoster({
-  art,
-  lesson,
-  tone,
-}: {
-  art?: RailArt;
-  lesson: ShownLesson;
-  tone: CourseTone;
-}) {
+async function LessonPoster({ lesson, tone }: { lesson: ShownLesson; tone: CourseTone }) {
   return (
     <Poster
       height={500}
@@ -57,21 +41,21 @@ async function LessonPoster({
       title={<TwoToneName name={lesson.title} />}
       tone={tone}
     >
-      <LessonScene art={art} lesson={lesson} />
+      <LessonScene lesson={lesson} />
     </Poster>
   );
 }
 
-/** Lessons as posters side by side, each with its number and how it opens. */
+/**
+ * Lessons as posters side by side, each with its number and how it opens. One alone stands beside
+ * the heading, so a laptop's row isn't left empty.
+ */
 export function LessonRail({
-  art,
   children,
   label,
   lessons,
   title,
 }: {
-  /** The course's own picture, on the first poster when the page's first screen drew that lesson. */
-  art?: RailArt;
   /** Under the rail, such as the way to the whole course. */
   children?: ReactNode;
   label: string;
@@ -80,6 +64,24 @@ export function LessonRail({
 }) {
   if (lessons.length === 0) {
     return null;
+  }
+
+  const [only] = lessons;
+
+  if (lessons.length === 1 && only) {
+    return (
+      <Field aria-labelledby="lessons-title" tone="paper">
+        <div className="st-wrap st-beside st-lessons-one">
+          <div className="st-words">
+            <Headline id="lessons-title">{title}</Headline>
+            {children && <div className="st-lessons-more">{children}</div>}
+          </div>
+          <div className="st-lessons">
+            <LessonPoster lesson={only} tone="sky" />
+          </div>
+        </div>
+      </Field>
+    );
   }
 
   return (
@@ -91,7 +93,6 @@ export function LessonRail({
         <PosterRail label={label}>
           {lessons.map((lesson, index) => (
             <LessonPoster
-              art={index === 0 ? art : undefined}
               key={lesson.id}
               lesson={lesson}
               tone={RAIL_TONES[index % RAIL_TONES.length] ?? "sky"}

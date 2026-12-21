@@ -1,5 +1,5 @@
 import "server-only";
-import { getCourseTone } from "@/components/catalog-site/course-tone";
+import { getSubjectTone } from "@/components/catalog-site/course-tone";
 import { getMarketingHeroes } from "@/components/marketing/marketing-heroes";
 import { getFeatureNames, getSolutionNames } from "@/components/marketing/marketing-names";
 import { getPlanSummaries } from "@/components/pricing/pricing-words";
@@ -217,7 +217,7 @@ async function createCategoryCard({
     art: <CoverTile src={SUBJECT_IMAGES.get(category) ?? ""} />,
     language: locale,
     title: { lead: titles[category] ?? "" },
-    tone: getCourseTone(category),
+    tone: getSubjectTone(category),
   });
 }
 

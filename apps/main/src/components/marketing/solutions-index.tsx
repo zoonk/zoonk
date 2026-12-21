@@ -59,12 +59,7 @@ async function getSolutionPosters(): Promise<Record<SolutionSlug, SolutionPoster
             name="lessonSql"
             phone={[45, 20, 310, 2]}
           />
-          <Prop
-            at={[-70, 350, 285, -8]}
-            layer={4}
-            name="data-science"
-            phone={[-10, 310, 150, -8]}
-          />
+          <Prop at={[-70, 350, 285, -8]} layer={4} name="data-science" phone={[250, 330, 135, 8]} />
         </Scene>
       ),
     },
@@ -78,7 +73,7 @@ async function getSolutionPosters(): Promise<Record<SolutionSlug, SolutionPoster
             name="lessonChart"
             phone={[45, 20, 310, 2]}
           />
-          <Cast at={[-25, 420, 250, -6]} layer={4} name="zu-think" phone={[-14, 330, 150, -6]} />
+          <Cast at={[-25, 420, 250, -6]} layer={4} name="zu-think" phone={[-20, 350, 128, -6]} />
         </Scene>
       ),
     },

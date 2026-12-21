@@ -150,7 +150,7 @@ export async function LibraryLessonPage({
             message: "Keep going with <em>{course}</em>",
             values: { course: course.title, em },
           })}
-          tone={getCourseTone(subject)}
+          tone={getCourseTone({ subject, title: course.title })}
         />
       }
       ownStart

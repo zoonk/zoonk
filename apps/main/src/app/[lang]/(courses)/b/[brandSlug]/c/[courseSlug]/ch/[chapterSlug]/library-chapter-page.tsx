@@ -70,7 +70,7 @@ export async function LibraryChapterPage({
   const { chapter, course, number } = route;
   const hasLesson = chapter.lessons.length > 0;
   const subject = getSubject(course.categories);
-  const tone = getCourseTone(subject);
+  const tone = getCourseTone({ subject, title: course.title });
   const startChapterId = hasLesson && number > 1 ? chapter.id : null;
 
   const [t, tMarketing, urls, lessons] = await Promise.all([
@@ -151,7 +151,6 @@ export async function LibraryChapterPage({
       </CatalogHero>
 
       <LessonRail
-        art={{ course, subject }}
         label={t("Lessons")}
         lessons={rail}
         title={tMarketing.rich({

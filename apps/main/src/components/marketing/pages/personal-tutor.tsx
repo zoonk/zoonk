@@ -61,14 +61,14 @@ async function AnotherWaySection() {
       lead={t("Ask for another example, a simpler explanation or the next step.")}
       tone="sky"
     >
-      <Scene height={640} phone={620} width={1440}>
+      <Scene height={640} phone={350} width={1440}>
         <Piece
           alt={t(
             "A learner asks for another example, and the tutor gives one with a class of students.",
           )}
           at={[40, 130, 430, -8]}
           name="tutorAnother"
-          phone={null}
+          phone={[25, 30, 340, -2]}
         />
         <Piece
           alt={t(
@@ -77,7 +77,7 @@ async function AnotherWaySection() {
           at={[495, 50, 450, 0]}
           layer={4}
           name="tutorCustomers"
-          phone={[20, 30, 320, -3]}
+          phone={null}
         />
         <Piece
           alt={t(
@@ -85,7 +85,7 @@ async function AnotherWaySection() {
           )}
           at={[970, 130, 430, 8]}
           name="tutorLight"
-          phone={[45, 320, 325, 3]}
+          phone={null}
         />
       </Scene>
     </CenterIdea>

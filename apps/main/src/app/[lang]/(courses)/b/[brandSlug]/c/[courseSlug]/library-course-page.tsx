@@ -57,7 +57,7 @@ export async function LibraryCoursePage({
   const isOtherLanguage = getContentLocale(course.language) !== locale;
   const kind = getCourseKind({ format: course.format, outline });
   const subject = getSubject(course.categories);
-  const tone = getCourseTone(subject);
+  const tone = getCourseTone({ subject, title: course.title });
   const landingPage = parseCourseLandingPageContent(course.landingPage);
 
   const [t, tMarketing, levelLabels, subjectNames, areas, firstLessons] = await Promise.all([
@@ -154,7 +154,6 @@ export async function LibraryCoursePage({
         </CatalogHero>
 
         <LessonRail
-          art={{ course, subject }}
           label={t("Lessons")}
           lessons={rail}
           title={tMarketing.rich({

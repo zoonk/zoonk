@@ -55,11 +55,7 @@ function CoursePoster({
 }) {
   return (
     <li data-hidden={hidden ?? undefined}>
-      <Link
-        className="st-poster st-cposter"
-        data-tone={getCourseTone(course.subject)}
-        href={course.href}
-      >
+      <Link className="st-poster st-cposter" data-tone={getCourseTone(course)} href={course.href}>
         <div className="st-poster-words">
           <Headline as="p" data-long={course.title.length > LONG_NAME || undefined} size="goal">
             {course.title}

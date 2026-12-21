@@ -49,14 +49,14 @@ async function CareerHero() {
             at={[-25, 400, 250, -8]}
             layer={4}
             name="data-science"
-            phone={[-14, 390, 150, -8]}
+            phone={[-18, 432, 126, -8]}
           />
-          <Prop
+          <Cast
             eager
-            at={[340, 540, 310, 8]}
+            at={[400, 560, 230, 8]}
             layer={4}
-            name="laptop-chart"
-            phone={[215, 420, 170, 8]}
+            name="zu-happy"
+            phone={[235, 440, 140, 8]}
           />
         </Scene>
       }
@@ -195,7 +195,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
   ]);
 
   return {
-    also: ["study-plan", "mistake-review", "personal-tutor", "spaced-review"],
+    also: ["mistake-review", "personal-tutor", "spaced-review", "challenges"],
     closing: t.rich({
       description:
         "The Career change page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.",

@@ -713,15 +713,27 @@
   min-height: calc(var(--hero-h, 0) * var(--u) - var(--st-header));
   padding-top: calc(64 * var(--u));
 
+  @media (width >= 64rem) {
+    padding-bottom: calc(var(--hero-foot, 0) * var(--u));
+  }
+
   @media (width < 64rem) {
     min-height: 0;
     padding-top: calc(28 * var(--u));
   }
 }
 
+/* With no scene under them, the words keep clear of the next field's shoulders. */
+.st-center-hero:last-child {
+  @media (width < 64rem) {
+    padding-bottom: calc(var(--st-shoulder) + 24px);
+  }
+}
+
 /* What lies around a first screen's words, behind them. */
 .st-behind {
   position: absolute;
+  z-index: 0;
   inset: 0;
   overflow: hidden;
   border-radius: inherit;

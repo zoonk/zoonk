@@ -58,7 +58,7 @@ async function getCourseCard(route: CourseRoute) {
     language: course.language,
     subject: await getSubjectName({ course, locale }),
     title: course.title,
-    tone: getCourseTone(getSubject(course.categories)),
+    tone: getCourseTone({ subject: getSubject(course.categories), title: course.title }),
   });
 
   return readShareCard(image);

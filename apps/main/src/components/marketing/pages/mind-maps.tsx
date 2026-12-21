@@ -45,14 +45,14 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
               at={[110, 160, 290, -14]}
               layer={4}
               name="drawing"
-              phone={[-16, 330, 120, -14]}
+              phone={[-18, 366, 96, -14]}
             />
             <Cast
               eager
               at={[1050, 250, 330, 9]}
               layer={4}
               name="zu-wow"
-              phone={[248, 300, 150, 8]}
+              phone={[266, 350, 124, 8]}
             />
           </Scene>
         }
@@ -100,7 +100,7 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
           values: { em },
         }),
         id: "plan",
-        lead: t("Start a study plan and every lesson and chapter comes with its own map."),
+        lead: t("Start a study plan and every lesson comes with its own map."),
         link: { name: names["study-plan"].name, slug: "study-plan" },
         scene: (
           <Scene height={760} phone={500}>

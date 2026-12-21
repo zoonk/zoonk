@@ -93,6 +93,7 @@ export default async function HomePage() {
       <main aria-labelledby={TITLE_ID} className="flex-1 [&:lang(ja)]:[word-break:auto-phrase]">
         <CenterHero
           behind={<HomeHeroPieces />}
+          foot={375}
           height={940}
           id={TITLE_ID}
           title={t.rich({

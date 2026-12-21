@@ -3527,9 +3527,9 @@ msgstr "직접 <em>해 보며 배워요.</em>"
 
 #. The home page, over a piano, a triangle and a curve that respond to the visitor. “Go on” invites them to try.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.a25JpG"
-msgid "Play a chord. Drag a corner. Every lesson gives you something to move, and so does this page. Go on."
-msgstr "화음을 연주해 보세요. 꼭짓점을 끌어 보세요. 레슨마다 직접 움직여 볼 수 있는 것이 있고, 이 페이지에도 있어요. 한번 해 보세요."
+msgctxt "marketing.L8w3JR"
+msgid "Play a chord. Drag a corner. Lessons give you things to move, and so does this page. Go on."
+msgstr "화음을 연주해 보세요. 모서리를 끌어 보세요. 레슨에는 움직여 볼 요소가 있고, 이 페이지에도 있어요. 자, 해 보세요."
 
 #. Over piano keys the visitor can press on the home page.
 #: src/components/marketing/home-play.tsx
@@ -3594,9 +3594,9 @@ msgid "Try a timed <em>mock exam</em>"
 msgstr "시간을 재며 <em>모의고사 풀기</em>"
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.ByKYm4"
-msgid "A rival waits at the end of each stage."
-msgstr "각 단계 끝에서 경쟁자가 기다려요."
+msgctxt "marketing.XE5Dxa"
+msgid "A rival to beat every few lessons"
+msgstr "몇 레슨마다 나타나는 도전 상대"
 
 #. A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -4165,9 +4165,9 @@ msgid "Every Zoonk plan has challenges along the way: questions against the Tric
 msgstr "모든 Zoonk 계획에는 중간중간 도전이 있어요. 방금 끝낸 레슨에 대해 트릭스터와 문제를 풀어 보세요. 무료로 시작해 보세요."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.P53CLt"
-msgid "It waits at the end of each stage and asks about what you just learned."
-msgstr "각 단계 끝에서 기다리다가 방금 배운 내용을 물어봐요."
+msgctxt "marketing.C6tEQJ"
+msgid "After a few lessons it turns up and asks about what you just learned."
+msgstr "몇 레슨이 지나면 나타나 방금 배운 내용을 물어봐요."
 
 #. The Challenges page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/pages/challenges.tsx
@@ -4380,9 +4380,9 @@ msgid "Every lesson <em>has one.</em>"
 msgstr "레슨마다 <em>마인드맵이 있어요.</em>"
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.5TV-KN"
-msgid "Start a study plan and every lesson and chapter comes with its own map."
-msgstr "학습 계획을 시작하면 모든 레슨과 챕터에 각각 마인드맵이 생겨요."
+msgctxt "marketing.EEhvUM"
+msgid "Start a study plan and every lesson comes with its own map."
+msgstr "학습 계획을 시작하면 레슨마다 마인드맵이 함께 제공돼요."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.1WlN8x"
@@ -4944,22 +4944,6 @@ msgctxt "marketing.8V8vGH"
 msgid "A test passed, and the lessons it lets the plan skip."
 msgstr "테스트 통과 후 계획에서 건너뛸 수 있는 레슨"
 
-#. On the Skip what you know page: the plan starts with what the learner doesn't know yet. <em> marks the part on its own line.
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.vDuQp8"
-msgid "Start on <em>what’s new to you.</em>"
-msgstr "<em>새로운 내용부터</em> 시작하세요."
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.xAgUBs"
-msgid "Your first lessons are the ones you don’t know yet, and the next ones follow."
-msgstr "처음에는 아직 모르는 내용부터 배우고, 다음 내용으로 이어져요."
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.EtsRTv"
-msgid "Today’s lessons in a language plan that starts at the learner’s level."
-msgstr "학습자의 수준에 맞춰 시작하는 언어 계획의 오늘 레슨"
-
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.WA_pPn"
 msgid "Yes. A short test finds your level, and your plan starts there."
@@ -5062,9 +5046,9 @@ msgstr "제가 복습 계획도 세워야 하나요?"
 
 #. The Spaced review page's problem, then what we do. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.nOUE5K"
-msgid "<back>Most of what you learn this week is gone by next month.</back> We bring it back."
-msgstr "<back>이번 주에 배운 내용 대부분은 다음 달이면 잊혀요.</back> 다시 떠올리게 도와드려요."
+msgctxt "marketing.YDx1FV"
+msgid "<back>Learn it once and it fades.</back> We bring it back."
+msgstr "<back>한 번 배우면 잊혀 가요.</back> 다시 떠올릴 수 있게 해 드려요."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.j0vKdM"
@@ -5973,9 +5957,9 @@ msgstr "마케팅 코스의 강의 계획서에서 파악한 내용."
 
 #. The Grow your business page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.a13_Gp"
-msgid "<back>Customers, prices, the numbers.</back> Take them one step at a time."
-msgstr "<back>고객, 가격, 숫자.</back> 하나씩 차근차근 살펴보세요."
+msgctxt "marketing.Wj5T4o"
+msgid "<back>Customers, prices, the numbers.</back> Learn each one when you need it."
+msgstr "<back>고객, 가격, 숫자.</back> 필요할 때마다 하나씩 배워 보세요."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.-hU_Y4"

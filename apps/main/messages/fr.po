@@ -3527,9 +3527,9 @@ msgstr "Apprends <em>en pratiquant.</em>"
 
 #. The home page, over a piano, a triangle and a curve that respond to the visitor. “Go on” invites them to try.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.a25JpG"
-msgid "Play a chord. Drag a corner. Every lesson gives you something to move, and so does this page. Go on."
-msgstr "Joue un accord. Fais glisser un coin. Chaque leçon te propose quelque chose à manipuler, et cette page aussi. À toi."
+msgctxt "marketing.L8w3JR"
+msgid "Play a chord. Drag a corner. Lessons give you things to move, and so does this page. Go on."
+msgstr "Joue un accord. Fais glisser un coin. Les leçons te donnent des choses à déplacer, et cette page aussi. Vas-y."
 
 #. Over piano keys the visitor can press on the home page.
 #: src/components/marketing/home-play.tsx
@@ -3594,9 +3594,9 @@ msgid "Try a timed <em>mock exam</em>"
 msgstr "Essaie un <em>examen blanc chronométré</em>"
 
 #: src/components/marketing/home-posters.tsx
-msgctxt "marketing.ByKYm4"
-msgid "A rival waits at the end of each stage."
-msgstr "Un adversaire t’attend à la fin de chaque phase."
+msgctxt "marketing.XE5Dxa"
+msgid "A rival to beat every few lessons"
+msgstr "Un rival à battre toutes les quelques leçons"
 
 #. A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -4165,9 +4165,9 @@ msgid "Every Zoonk plan has challenges along the way: questions against the Tric
 msgstr "Dans chaque plan Zoonk, des défis t’attendent en chemin : des questions posées par le Farceur sur les leçons que tu viens de terminer. Commence gratuitement."
 
 #: src/components/marketing/pages/challenges.tsx
-msgctxt "marketing.P53CLt"
-msgid "It waits at the end of each stage and asks about what you just learned."
-msgstr "Il t’attend à la fin de chaque phase et te pose des questions sur ce que tu viens d’apprendre."
+msgctxt "marketing.C6tEQJ"
+msgid "After a few lessons it turns up and asks about what you just learned."
+msgstr "Après quelques leçons, un défi apparaît et te pose des questions sur ce que tu viens d’apprendre."
 
 #. The Challenges page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/pages/challenges.tsx
@@ -4380,9 +4380,9 @@ msgid "Every lesson <em>has one.</em>"
 msgstr "Chaque leçon <em>a sa carte mentale.</em>"
 
 #: src/components/marketing/pages/mind-maps.tsx
-msgctxt "marketing.5TV-KN"
-msgid "Start a study plan and every lesson and chapter comes with its own map."
-msgstr "Commence un plan d’étude et chaque leçon et chaque chapitre aura sa propre carte."
+msgctxt "marketing.EEhvUM"
+msgid "Start a study plan and every lesson comes with its own map."
+msgstr "Commence un plan d’étude et chaque leçon a sa propre carte mentale."
 
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.1WlN8x"
@@ -4944,22 +4944,6 @@ msgctxt "marketing.8V8vGH"
 msgid "A test passed, and the lessons it lets the plan skip."
 msgstr "Un test réussi et les leçons qu’il permet de sauter dans le plan."
 
-#. On the Skip what you know page: the plan starts with what the learner doesn't know yet. <em> marks the part on its own line.
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.vDuQp8"
-msgid "Start on <em>what’s new to you.</em>"
-msgstr "Commence par <em>ce que tu ne connais pas encore.</em>"
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.xAgUBs"
-msgid "Your first lessons are the ones you don’t know yet, and the next ones follow."
-msgstr "Tu commences par les premières leçons que tu ne connais pas encore, puis tu continues."
-
-#: src/components/marketing/pages/skip-what-you-know.tsx
-msgctxt "marketing.EtsRTv"
-msgid "Today’s lessons in a language plan that starts at the learner’s level."
-msgstr "Les leçons du jour dans un plan de langue adapté au niveau de la personne qui apprend."
-
 #: src/components/marketing/pages/skip-what-you-know.tsx
 msgctxt "marketing.WA_pPn"
 msgid "Yes. A short test finds your level, and your plan starts there."
@@ -5062,9 +5046,9 @@ msgstr "Est-ce que je dois planifier mes révisions ?"
 
 #. The Spaced review page's problem, then what we do. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/spaced-review.tsx
-msgctxt "marketing.nOUE5K"
-msgid "<back>Most of what you learn this week is gone by next month.</back> We bring it back."
-msgstr "<back>La plupart de ce que tu apprends cette semaine est oublié le mois suivant.</back> On te le fait revoir."
+msgctxt "marketing.YDx1FV"
+msgid "<back>Learn it once and it fades.</back> We bring it back."
+msgstr "<back>Tu l’apprends une fois, puis ça s’estompe.</back> On te le fait revoir."
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.j0vKdM"
@@ -5973,9 +5957,9 @@ msgstr "Ce que nous avons compris du programme d’un cours de marketing."
 
 #. The Grow your business page's problem, then what Zoonk does about it. <back> marks the first part, drawn lighter.
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.a13_Gp"
-msgid "<back>Customers, prices, the numbers.</back> Take them one step at a time."
-msgstr "<back>Clients, prix, chiffres.</back> Prends-les un par un."
+msgctxt "marketing.Wj5T4o"
+msgid "<back>Customers, prices, the numbers.</back> Learn each one when you need it."
+msgstr "<back>Les clients, les prix, les chiffres.</back> Apprends-les au moment où tu en as besoin."
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.-hU_Y4"

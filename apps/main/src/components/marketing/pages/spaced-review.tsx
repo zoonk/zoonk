@@ -120,8 +120,7 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
     statement: t.rich({
       description:
         "The Spaced review page's problem, then what we do. <back> marks the first sentence, drawn lighter.",
-      message:
-        "<back>Most of what you learn this week is gone by next month.</back> We bring it back.",
+      message: "<back>Learn it once and it fades.</back> We bring it back.",
       values: { back },
     }),
     title: t("Spaced review: remember what you learn | Zoonk"),

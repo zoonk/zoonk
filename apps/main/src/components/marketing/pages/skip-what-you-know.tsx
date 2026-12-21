@@ -87,28 +87,6 @@ export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
         ),
         tone: "violet",
       },
-      {
-        headline: t.rich({
-          description:
-            "On the Skip what you know page: the plan starts with what the learner doesn't know yet. <em> marks the part on its own line.",
-          message: "Start on <em>what’s new to you.</em>",
-          values: { em },
-        }),
-        id: "plan",
-        lead: t("Your first lessons are the ones you don’t know yet, and the next ones follow."),
-        scene: (
-          <Scene height={820} phone={540}>
-            <Piece
-              alt={t("Today’s lessons in a language plan that starts at the learner’s level.")}
-              at={[10, 110, 440, 3]}
-              name="planLanguage"
-              phone={[14, 30, 312, 2]}
-            />
-            <Cast at={[440, 430, 260, 7]} layer={4} name="zu-happy" phone={[246, 410, 140, 7]} />
-          </Scene>
-        ),
-        tone: "peach",
-      },
     ],
     mood: "proud",
     questions: [

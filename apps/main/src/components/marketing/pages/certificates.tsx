@@ -22,8 +22,8 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
       <CenterHero
         lead={t("A certificate with your name, to share with a link or add to LinkedIn.")}
         scene={
-          <Scene height={600} phone={400} width={1440}>
-            <Cast eager at={[80, 190, 330, -6]} name="noodle-cheer" phone={[0, 210, 150, -6]} />
+          <Scene height={600} phone={430} width={1440}>
+            <Cast eager at={[80, 190, 330, -6]} name="noodle-cheer" phone={[0, 268, 136, -6]} />
             <Piece
               eager
               alt={t("A beginner SQL certificate with the learner’s name and completion date.")}

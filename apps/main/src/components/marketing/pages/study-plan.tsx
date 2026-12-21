@@ -22,15 +22,15 @@ async function describePlan(goal: string) {
 
 async function TodayScene({ goal }: { goal: string }) {
   return (
-    <Scene height={900} phone={620}>
-      <Cast at={[-30, 40, 270, -9]} layer={1} name="zu-happy" phone={[0, 0, 150, -8]} />
+    <Scene height={900} phone={646}>
+      <Cast at={[-30, 40, 270, -9]} layer={1} name="zu-happy" phone={[4, 0, 150, -8]} />
       <Piece
         alt={await describePlan(goal)}
         at={[60, 190, 540, 3]}
         eager
         layer={3}
         name="planExam"
-        phone={[24, 96, 342, 2]}
+        phone={[24, 122, 342, 2]}
       />
     </Scene>
   );

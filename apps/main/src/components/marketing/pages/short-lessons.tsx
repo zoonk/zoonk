@@ -166,7 +166,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
             <Piece
               alt={t("Today’s lessons in a study plan, the next one ready to open.")}
               at={[20, 110, 440, -3]}
-              name="planPhysics"
+              name="planCareer"
               phone={[14, 30, 312, -2]}
             />
             <Cast at={[420, 540, 220, 7]} layer={4} name="zu-happy" phone={[246, 410, 140, 7]} />

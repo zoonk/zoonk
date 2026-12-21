@@ -101,6 +101,7 @@ export function CenterHero({
   behind,
   children,
   clip,
+  foot,
   height,
   id,
   lead,
@@ -114,6 +115,8 @@ export function CenterHero({
   children: ReactNode;
   /** What lies in the scene ends at the field's foot. */
   clip?: boolean;
+  /** The room a laptop keeps under the words for what hangs over the first screen's foot. */
+  foot?: number;
   /** The first screen's height in the design, where what lies `behind` needs the room. */
   height?: number;
   id?: string;
@@ -126,6 +129,7 @@ export function CenterHero({
   tone: Tone;
 }) {
   const style: CSSPropertiesWithVariables = {
+    "--hero-foot": String(foot ?? 0),
     "--hero-h": String(height ?? 0),
     "--hero-phone": String(phone ?? 0),
   };

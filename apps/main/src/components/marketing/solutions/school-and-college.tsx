@@ -183,7 +183,7 @@ export async function getSchoolAndCollegeSolution(): Promise<SolutionContent> {
               name="writingStructure"
               phone={[30, 30, 320, -2]}
             />
-            <Prop at={[405, 450, 230, 8]} layer={4} name="drawing" phone={[245, 350, 140, 8]} />
+            <Prop at={[405, 450, 230, 8]} layer={4} name="drawing" phone={[285, 460, 105, 8]} />
           </Scene>
         ),
         tone: "mint",

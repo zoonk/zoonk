@@ -201,8 +201,9 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 0;
+  column-gap: 12px;
   font-size: 24px;
   line-height: 32px;
   letter-spacing: -0.03em;
@@ -221,10 +222,9 @@
 /* What the visitor types, over the example; the caret is cobalt, drawn while the box waits. */
 .st-bar-words {
   position: relative;
-  flex: 1;
+  flex: 1 1 14rem;
   min-width: 0;
   display: grid;
-  margin-left: 12px;
 
   & [data-slot="goal-example"],
   & textarea {
@@ -235,7 +235,7 @@
   }
 
   & [data-slot="goal-example"] {
-    color: var(--st-faint);
+    color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
     font-weight: 400;
     text-wrap: balance;
   }
@@ -390,7 +390,8 @@
   }
 
   .st-bar-say {
-    flex-direction: column;
+    flex-flow: column nowrap;
+    align-items: stretch;
     padding: 0 8px 12px;
     font-size: 20px;
     line-height: 28px;
@@ -401,7 +402,7 @@
     column-gap: 6px;
 
     & .st-bar-words {
-      flex-basis: min(7rem, 100%);
+      flex: 1 1 min(7rem, 100%);
     }
   }
 
@@ -411,7 +412,7 @@
   }
 
   .st-bar-words {
-    margin-left: 0;
+    flex: none;
     padding-left: 5px;
 
     &::before {

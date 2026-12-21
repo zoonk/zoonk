@@ -24,6 +24,25 @@ const SUBJECT_TONES: Readonly<Record<Subject, CourseTone>> = {
   tech: "mint",
 };
 
-export function getCourseTone(subject: Subject): CourseTone {
+/** A language's courses share one flag, so their colors take turns to tell them apart in the grid. */
+const LANGUAGE_TONES: readonly CourseTone[] = ["mint", "sky", "peach"];
+
+/** Primes that spread names alike in letters and length over the three colors. */
+const SPREAD = 131;
+const MOST_TURNS = 100_003;
+
+export function getSubjectTone(subject: Subject): CourseTone {
   return SUBJECT_TONES[subject];
+}
+
+export function getCourseTone({ subject, title }: { subject: Subject; title: string }): CourseTone {
+  const turn = [...title].reduce(
+    (hash, letter) => (hash * SPREAD + (letter.codePointAt(0) ?? 0)) % MOST_TURNS,
+    0,
+  );
+
+  return (
+    (subject === "languages" && LANGUAGE_TONES[turn % LANGUAGE_TONES.length]) ||
+    getSubjectTone(subject)
+  );
 }
