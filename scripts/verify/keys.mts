@@ -242,8 +242,8 @@ async function pressGroups(page: Page) {
 export async function pressKeys(page: Page, url: string, shortcuts: Shortcuts): Promise<Finding[]> {
   const network = watchNetwork(page);
 
-  async function back() {
-    if (page.url() !== url) {
+  async function back(changed = false) {
+    if (changed || page.url() !== url) {
       await page.goto(url);
       await waitForNetworkIdle(page, network);
       await page.evaluate(readHooks);
@@ -254,18 +254,12 @@ export async function pressKeys(page: Page, url: string, shortcuts: Shortcuts): 
   const [side] = hooks.toggles;
   const sidebar = side ? [await pressSidebar(page, keyOf(shortcuts, "sidebar"), side)] : [];
   const enter = await press(page, keyOf(shortcuts, "main"));
-  await back();
+  // A host can advance the lesson without a click to swallow or a URL change.
+  await back(hooks.host && !enter);
   const escape = await press(page, keyOf(shortcuts, "leave"));
   await back();
   const groups = await pressGroups(page);
-
-  if (groups.length > 0) {
-    await page.goto(url);
-    await waitForNetworkIdle(page, network);
-    await page.evaluate(readHooks);
-  } else {
-    await back();
-  }
+  await back(groups.length > 0);
 
   async function pressHint(keycap: (typeof hooks.keycaps)[number]) {
     if (!keycap.canPress) {

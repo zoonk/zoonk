@@ -128,6 +128,7 @@ function fixture(html: string) {
     },
     url: () => state.url,
     waitForLoadState: () => Promise.resolve(),
+    waitForTimeout: () => Promise.resolve(),
   };
 
   const boundary: unknown = {
@@ -431,4 +432,20 @@ test("a press catches a moving hairline but ignores a fully clipped announcement
     compareLayout("key").moved.map(({ label }) => label),
     ["hr"],
   );
+});
+
+test("the press walk reaches the demo's controls past its introduction", async () => {
+  const { page, state, target } = fixture('<div data-still-enter="1"></div>');
+
+  page.keyboard.press = async () => {
+    document.body.innerHTML = '<button id="note" aria-label="C" aria-pressed="false"></button>';
+  };
+
+  await walkStates(target, {
+    path: "/demo/lesson-piano",
+    pressIn: target.browser,
+    viewport: "phone",
+  });
+
+  assert.ok(state.clicks.includes("note"));
 });
