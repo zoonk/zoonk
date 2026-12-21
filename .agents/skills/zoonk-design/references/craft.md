@@ -87,7 +87,7 @@ A column is start-aligned. Centering is for a screen built that way (login, a st
 In one column, a sentence that wraps starts on the edge: centered lines are ragged on both sides, so the eye hunts for each line's start. Only a laptop's hero and a public page's headline center; a single line, a button's label, a dialog's text, a narrow form, a tile beside another and a title in the app may.
 
 - **Check.** In a start-aligned column, a block narrower than the column with equal space on both sides is a finding. `centered-lines` fails the rest under 1024px.
-- **Usual break.** A quiet action centered under left-aligned answer options. A phone's hero centered because the laptop's is.
+- **Usual break.** A quiet action centered under left-aligned answer options.
 
 ## Spacing and rhythm
 
