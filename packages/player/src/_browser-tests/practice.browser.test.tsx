@@ -195,7 +195,7 @@ describe("Hands-on practice", () => {
     await expect.element(page.getByText("Two and a half guide lengths.")).toBeVisible();
   });
 
-  it("allows a tiny district by name, keeps a partial map ungraded and shows both picks on a miss", async () => {
+  it("offers a tiny district by position only before checking, keeps a partial map ungraded and shows both picks on a miss", async () => {
     const content = {
       ...regionPractice,
       fields: {
@@ -210,6 +210,10 @@ describe("Hands-on practice", () => {
     await button(/^Start/u).click();
     const first = page.getByRole("combobox", { name: "Your answer 1/2" });
     const second = page.getByRole("combobox", { name: "Your answer 2/2" });
+
+    await expect.element(first).not.toHaveTextContent("São Paulo");
+    await expect.element(first).not.toHaveTextContent("Minas Gerais");
+
     await first.selectOptions("BR-DF");
 
     await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");

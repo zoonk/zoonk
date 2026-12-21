@@ -12,6 +12,14 @@ const index: Record<string, unknown> = {};
 const selectable: Record<string, unknown> = {};
 const practiceMaps: ReadonlySet<string> = new Set([...THEMATIC_BASE_MAP_IDS, "world-continents"]);
 
+const PERCENT = 100;
+
+function span(start: number, length: number, total: number) {
+  const low = Math.round((PERCENT * start) / total);
+  const high = Math.round((PERCENT * (start + length)) / total);
+  return low === high ? `${low}%` : `${low}–${high}%`;
+}
+
 function aliasesFor(id: string): string[] {
   if (id.startsWith("BR-") || id.startsWith("US-")) {
     return [id.slice(3)];
@@ -41,7 +49,13 @@ for (const map of activityBaseMaps) {
   if (practiceMaps.has(map.id)) {
     selectable[map.id] = regions
       .filter((region) => region.assignable || map.id === "world-continents")
-      .map(({ aliases, id, name }) => ({ aliases, id, name }));
+      .toSorted((a, b) => a.box.y - b.box.y || a.box.x - b.box.x)
+      .map(({ aliases, box, id, name }, order) => ({
+        aliases,
+        id,
+        name,
+        position: `${order + 1} · X ${span(box.x, box.width, drawing.width)} · Y ${span(box.y, box.height, drawing.height)}`,
+      }));
   }
 
   const json = JSON.stringify(drawing);
@@ -53,4 +67,13 @@ for (const map of activityBaseMaps) {
 }
 
 writeFileSync(join(OUTPUT, "index.json"), `${JSON.stringify(index)}\n`);
-writeFileSync(join(OUTPUT, "selectable.json"), `${JSON.stringify(selectable)}\n`);
+const choices = `${JSON.stringify(selectable)}\n`;
+writeFileSync(join(OUTPUT, "selectable.json"), choices);
+
+writeFileSync(
+  join(
+    import.meta.dirname,
+    "../../../../apps/apple/ZoonkCore/Sources/ZoonkCore/Activities/map-regions.json",
+  ),
+  choices,
+);

@@ -23,21 +23,29 @@ public struct RegionFields: PracticeTool {
   public let baseMapId: String
   public let target: Target
 
-  private static let maps: [String: [String: String]] = {
+  public struct Region: Decodable, Sendable {
+    public let id, name, position: String
+  }
+
+  private static let maps: [String: [Region]] = {
     guard let url = Bundle.module.url(forResource: "map-regions", withExtension: "json"),
       let data = try? Data(contentsOf: url),
-      let maps = try? JSONDecoder().decode([String: [String: String]].self, from: data)
+      let maps = try? JSONDecoder().decode([String: [Region]].self, from: data)
     else { return [:] }
     return maps
   }()
 
-  public static func names(_ map: String) -> [String: String] { maps[map] ?? [:] }
+  public static func regions(_ map: String) -> [Region] { maps[map] ?? [] }
+
+  public static func names(_ map: String) -> [String: String] {
+    Dictionary(uniqueKeysWithValues: regions(map).map { ($0.id, $0.name) })
+  }
 
   public func complete(_ answer: ActivityAnswer) -> Bool {
     guard answer.kind == "selection", let ids = answer.ids, ids.count == target.count,
       Set(ids).count == ids.count
     else { return false }
-    return ids.allSatisfy { Self.maps[baseMapId]?[$0] != nil }
+    return Set(ids).isSubset(of: Self.regions(baseMapId).map(\.id))
   }
 
   public func matches(_ answer: ActivityAnswer) -> Bool {

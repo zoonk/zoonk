@@ -72,9 +72,9 @@ struct RegionPractice: View {
   }
 
   private func pickers(_ names: [String: String]) -> some View {
-    let ids = names.keys.sorted {
-      (names[$0] ?? "").compare(names[$1] ?? "", locale: locale) == .orderedAscending
-    }
+    let regions = RegionFields.regions(baseMapId)
+    let choices =
+      checked ? names : Dictionary(uniqueKeysWithValues: regions.map { ($0.id, $0.position) })
     let answer = String(localized: "Your answer", table: "Player")
     return VStack(spacing: 8) {
       ForEach(0..<target.count, id: \.self) { index in
@@ -93,21 +93,23 @@ struct RegionPractice: View {
               })
           ) {
             Text(verbatim: label).tag("")
-            ForEach(ids, id: \.self) { id in
-              Text(verbatim: names[id] ?? id).tag(id).disabled(id != current && picked.contains(id))
+            ForEach(regions, id: \.id) { region in
+              let id = region.id
+              Text(verbatim: choices[id] ?? region.position).tag(id).disabled(
+                id != current && picked.contains(id))
             }
           } label: {
             Text(verbatim: label)
           }
         } label: {
           HStack {
-            Text(verbatim: names[current] ?? label)
+            Text(verbatim: choices[current] ?? label)
             Spacer()
             Image(systemName: "chevron.down").foregroundStyle(.mutedForeground)
           }.padding(.horizontal, 12).fieldBorder()
         }.buttonStyle(.plain).disabled(index > picked.count)
           .accessibilityLabel(Text(verbatim: label)).accessibilityValue(
-            Text(verbatim: names[current] ?? ""))
+            Text(verbatim: choices[current] ?? ""))
       }
     }.typeStyle(.body)
   }

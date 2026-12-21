@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,7 +49,6 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonk
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.text.Collator
 import java.util.Locale
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMapExplorerValue as MapContent
 import com.zoonk.api.models.TutorActivityMapExplorerFieldsTarget as Target
@@ -59,19 +57,14 @@ import com.zoonk.api.models.TutorActivityMapExplorerFieldsTarget as Target
 private data class Region(
     val id: String,
     val name: String,
-    val assignable: Boolean,
-)
-
-@Serializable
-private data class Index(
-    val regions: List<Region>,
+    val position: String,
 )
 
 private val regions by lazy {
-    val stream = checkNotNull(Index::class.java.getResourceAsStream("/com/zoonk/api/map-regions.json"))
+    val stream = checkNotNull(Region::class.java.getResourceAsStream("/com/zoonk/api/map-regions.json"))
     val json = Json { ignoreUnknownKeys = true }
-    val maps = json.decodeFromString<Map<String, Index>>(stream.bufferedReader().use { it.readText() })
-    maps.mapValues { (id, index) -> index.regions.filter { it.assignable || id == "world-continents" }.associateBy { it.id } }
+    val maps = json.decodeFromString<Map<String, List<Region>>>(stream.bufferedReader().use { it.readText() })
+    maps.mapValues { (_, entries) -> entries.associateBy { it.id } }
 }
 
 internal val regionPractice =
@@ -198,11 +191,7 @@ internal fun RegionPractice(
             }
         }
         if (!props.preview && !props.showsDebrief) {
-            val options =
-                remember(names, locale) {
-                    val order = Collator.getInstance(locale)
-                    names.keys.sortedWith { a, b -> order.compare(names[a], names[b]) }
-                }
+            val choices = if (props.isChecked) names else regions[id].orEmpty().mapValues { it.value.position }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(count) { index ->
                     val current = picked.getOrNull(index)
@@ -212,9 +201,9 @@ internal fun RegionPractice(
                     MenuSelect(
                         label = label,
                         showLabel = false,
-                        options = listOf("") + options.filter { it == current || it !in picked },
+                        options = listOf("") + choices.keys.filter { it == current || it !in picked },
                         value = current.orEmpty(),
-                        optionLabel = { names[it] ?: label },
+                        optionLabel = { choices[it] ?: label },
                         enabled = !props.isChecked && !props.isLocked && index <= picked.size,
                         onPick = { next ->
                             val ids = picked.toMutableList()
