@@ -3,7 +3,6 @@
 {
   "catalog_all": "df89c2338c37525ca361de9af2c695e3c0a2f28c83660ec93216e9ab9653d613",
   "catalog_answer_starts_lesson": "596b0f31869255834088be8b3529199bc29a4cc15482e69eb5fb9f397432395f",
-  "catalog_at_level": "5b98fad06d4fd505058bb4a447ce080318e8d55b7c3301a9170362168cd48e81",
   "catalog_audience": "33107d5b2dd13629b497f21317424b2ff330797b1e960bce34e2b4c16fac8eae",
   "catalog_categories": "9841f18e1d7d701819ca76c62a4674c67ec6262a0467a55c631c6412a1dbc18f",
   "catalog_category_title": "b49c5178646549551801f25f6f1c11e2d40e55b6b7c6736774baae143ecc9c81",
@@ -160,11 +159,6 @@
     <string name="catalog_load_more_failed">Algo deu errado. Tente de novo.</string>
     <string name="catalog_edition_notice">Este curso também está disponível em %1$s.</string>
     <string name="catalog_plan_line">Um plano com aulas curtas, começando no seu nível</string>
-    <plurals name="catalog_at_level">
-        <item quantity="one">%1$d aula, começando no seu nível</item>
-        <item quantity="many">%1$d aulas, começando no seu nível</item>
-        <item quantity="other">%1$d aulas, começando no seu nível</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">A gente cria um plano de estudos que começa neste capítulo, com algumas aulas por vez.</string>
     <string name="catalog_start_course">Começar curso</string>
     <string name="catalog_continue_plan">Continuar seu plano</string>

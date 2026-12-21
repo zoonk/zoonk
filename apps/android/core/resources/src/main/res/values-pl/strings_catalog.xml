@@ -3,7 +3,6 @@
 {
   "catalog_all": "54a7ccc41b9a2c70bff5de7c5afae09b77f78d913e6ae793266b1841e2e8647a",
   "catalog_answer_starts_lesson": "b31eb7e433501221d061326b26a7fd99cec020e3fb1aaf311b2247087c67f0ff",
-  "catalog_at_level": "002cbbf1ddc31a07b7ac41cc9f311398bccc370269bae9d398d34cce19142bc7",
   "catalog_audience": "66448402ba857fbcbc4c8fa5429abfa55c62a6dc00be5876de07e91205d33f7e",
   "catalog_categories": "a2946196767ce3e30e5fa772f0faa8945d09e83106cbabad9e83a4bf7d352d2e",
   "catalog_category_title": "2a138640fdd7b05caef470166d4a336d2e749fc686bfe41acea60aa06961c20a",
@@ -160,12 +159,6 @@
     <string name="catalog_load_more_failed">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="catalog_edition_notice">Ten kurs ma też inną wersję językową: %1$s.</string>
     <string name="catalog_plan_line">Plan z krótkimi lekcjami, zaczynający się na twoim poziomie</string>
-    <plurals name="catalog_at_level">
-        <item quantity="one">%1$d lekcja, zaczynając od twojego poziomu</item>
-        <item quantity="few">%1$d lekcje, zaczynając od twojego poziomu</item>
-        <item quantity="many">%1$d lekcji, zaczynając od twojego poziomu</item>
-        <item quantity="other">%1$d lekcji, od twojego poziomu</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">Ułożymy dla ciebie plan nauki, który zaczyna się od tego rozdziału, i podamy ci po kilka lekcji naraz.</string>
     <string name="catalog_start_course">Rozpocznij kurs</string>
     <string name="catalog_continue_plan">Kontynuuj swój plan</string>

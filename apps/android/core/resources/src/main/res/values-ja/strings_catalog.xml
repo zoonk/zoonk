@@ -3,7 +3,6 @@
 {
   "catalog_all": "12900628da83e32f3cb48ca2097ef7954fabf598544f1d279bfd84a2cc0495f5",
   "catalog_answer_starts_lesson": "5a63b417b005a7b72910b65e1146e870716cfc53d0dd4f6c59691bf0121995b5",
-  "catalog_at_level": "5d1b7675f8646c4afe7f6758ad6bda7041fc9d2c773dfce891d2f907a6977646",
   "catalog_audience": "2a4e71e6ba49f0f0d7d9be2bf288b77b269e70323497bd1f7738ec5e0076dc48",
   "catalog_categories": "c96f0ed9c1281a58be55d001925468d5e2102ffcfe91a05e9bc6c09e76bc8d57",
   "catalog_category_title": "4a03d7067812b7b9eec0cd5ed211a4613e5cd4f580f059317280df05fac0152b",
@@ -160,9 +159,6 @@
     <string name="catalog_load_more_failed">うまくいきませんでした。もう一度お試しください。</string>
     <string name="catalog_edition_notice">このコースは%1$sでも学べます。</string>
     <string name="catalog_plan_line">自分に合ったレベルから始められる、短いレッスンの学習計画</string>
-    <plurals name="catalog_at_level">
-        <item quantity="other">%1$dレッスン、自分に合ったレベルからスタート</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">この章から始まる学習計画を作り、レッスンをいくつかずつ進めます。</string>
     <string name="catalog_start_course">コースを始める</string>
     <string name="catalog_continue_plan">学習計画を続ける</string>

@@ -3,7 +3,6 @@
 {
   "catalog_all": "43b58d2471eeb171aa90d107377c4ca9a5566dd69b083124a42d9667008ba450",
   "catalog_answer_starts_lesson": "c134ef123e1914ebd73794d132b27e9cbd32507212c6395a6f6f5a9e4394b354",
-  "catalog_at_level": "9cf09afc061444f468bfbbb415bcd50de7acd3ed50b65b90b6c0bf4569f4b5d8",
   "catalog_audience": "b6630ef778a0a0d82400d8ca5ba088b4a251aa0988f15c6f9beeb91151166b42",
   "catalog_categories": "50b823803c7dd65f73a8141c3c2603f55ca7eb904cff1690c3806d30c94f8556",
   "catalog_category_title": "e67f0bfd152d77576c0632e2685500648de5e2d78dde44aa72521d5677a90cb3",
@@ -160,10 +159,6 @@
     <string name="catalog_load_more_failed">Bir sorun oluştu. Lütfen tekrar dene.</string>
     <string name="catalog_edition_notice">Bu kursun %1$s sürümü de var.</string>
     <string name="catalog_plan_line">Seviyene uygun, kısa derslerden oluşan bir plan</string>
-    <plurals name="catalog_at_level">
-        <item quantity="one">%1$d ders, seviyene uygun</item>
-        <item quantity="other">%1$d ders, seviyene uygun</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">Bu üniteden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
     <string name="catalog_start_course">Kursa başla</string>
     <string name="catalog_continue_plan">Planına devam et</string>

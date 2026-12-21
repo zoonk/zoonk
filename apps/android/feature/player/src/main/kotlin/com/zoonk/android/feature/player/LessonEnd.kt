@@ -432,4 +432,3 @@ internal fun WhereItFits(fit: LessonFit) {
         }
     }
 }
-

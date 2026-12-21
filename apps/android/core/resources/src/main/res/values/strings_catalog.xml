@@ -63,10 +63,6 @@
 
     <string name="catalog_edition_notice">This course is also in %1$s.</string>
     <string name="catalog_plan_line">A plan of short lessons, starting at your level</string>
-    <plurals name="catalog_at_level">
-        <item quantity="one">%1$d lesson, starting at your level</item>
-        <item quantity="other">%1$d lessons, starting at your level</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">We build you a study plan that starts at this chapter, a few lessons at a time.</string>
     <string name="catalog_start_course">Start course</string>
     <string name="catalog_continue_plan">Continue your plan</string>
