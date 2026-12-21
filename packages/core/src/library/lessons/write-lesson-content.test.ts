@@ -17,6 +17,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { writeLessonContent } from "../../_test-utils/write-lesson-content";
 import { claimLibraryGeneration } from "../claims/generation-claim";
+import { numberLineActivity } from "../quality/_test-utils/number-line-activity";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
 import { PAGE_BREAK } from "../sources/source-contract";
 import { PPTX_CONTENT_TYPE } from "../sources/source-limits";
@@ -247,7 +248,7 @@ describe(writeLessonContent, () => {
     ]);
   });
 
-  it("fixes what the code checks found, then records the fix's run on the screens it changed", async () => {
+  it("repairs code and practice findings together and credits both changed screens", async () => {
     const { lesson, workflowRunId } = await createClaimedLesson();
     const written = writtenTemperatureLesson();
 
@@ -256,22 +257,35 @@ describe(writeLessonContent, () => {
       text: "In this lesson, see why. A rise always moves **up** the thermometer.",
     } as WrittenScreen;
 
-    const draft = mockDraft(withScreen(written, 1, framed));
-    const fix = mockFix({ changedScreens: [1], lesson: written });
+    const draft = mockDraft(
+      withScreen(withScreen(written, 1, framed), 5, {
+        content: JSON.stringify({ ...numberLineActivity, prompt: "Move the dot to 5." }),
+        kind: "activity",
+        template: "numberLine",
+      }),
+    );
+
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(
+      review([{ fix: "Ask for the rise", problem: "The prompt gives the answer", screen: 5 }]),
+    );
+
+    const fix = mockFix({ changedScreens: [1, 5], lesson: written });
 
     const result = await writeLessonContent({ lessonId: lesson.id, workflowRunId });
 
     expect(result).toMatchObject({ check: { lesson: written }, fixed: true, status: "published" });
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
+    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
+    expect(fixLessonDraft).toHaveBeenCalledOnce();
 
     expect(vi.mocked(fixLessonDraft).mock.calls[0]?.[0].problems).toStrictEqual([
       expect.objectContaining({ screen: 1, source: "check" }),
+      expect.objectContaining({ screen: 5, source: "review" }),
     ]);
 
     const steps = await listSteps(lesson.id);
 
     expect(steps.map((step) => step.runId)).toStrictEqual(
-      steps.map((step) => (step.position === 1 ? fix.runId : draft.runId)),
+      steps.map((step) => ([1, 5].includes(step.position) ? fix.runId : draft.runId)),
     );
   });
 
@@ -294,7 +308,7 @@ describe(writeLessonContent, () => {
     );
 
     expect(fixLessonDraft).toHaveBeenCalledOnce();
-    expect(checkLessonQuality).toHaveBeenCalledOnce();
+    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
 
     const steps = await listSteps(lesson.id);
 
@@ -367,6 +381,7 @@ describe(writeLessonContent, () => {
         outcome: "needsFix",
         phase: "codeCheck",
       },
+      { outcome: "passed", phase: "firstReview" },
     ]);
   });
 
@@ -639,9 +654,11 @@ describe(writeLessonContent, () => {
     mockDraft(broken);
     mockFix({ changedScreens: [], lesson: broken });
 
-    vi.mocked(checkLessonQuality).mockResolvedValueOnce(
-      review([{ fix: "Explain without the dot", problem: "No dot to move", screen: 4 }]),
-    );
+    vi.mocked(checkLessonQuality)
+      .mockResolvedValueOnce(review())
+      .mockResolvedValueOnce(
+        review([{ fix: "Explain without the dot", problem: "No dot to move", screen: 4 }]),
+      );
 
     await expect(writeLessonContent({ lessonId: lesson.id, workflowRunId })).resolves.toMatchObject(
       { status: "heldBack" },

@@ -188,6 +188,53 @@ describe("what a screen's words point at", () => {
     ).toStrictEqual([expect.stringContaining("both a picture and a chart, map or timeline")]);
   });
 
+  it.each([
+    "Assim o quadro mostra a revisão em um lugar só, o de tarefa acabada.",
+    "As duas imagens da Jussara podem ser pinturas.",
+    "As estrelas são o que a imagem mostra, feitas de tinta.",
+    "Iara deixa o pente ao lado da tirinha, sem tocar.",
+    "A régua não encostou na tirinha.",
+    "Mesmo muito brilhante na foto, ela não fabrica nenhuma luz.",
+    "Só então ela aperta o botão. O que aparece na foto?",
+    "Na foto aparece a caneca sobre a mesa.",
+    "Aparece uma imagem pequena da foto perto do botão.",
+    "O chão estava só na imagem ao vivo, que muda quando o celular se mexe.",
+    "O site procura essa quantidade na tabela e mostra R$ 44,00.",
+    "Onde esse novo pedido vai entrar na tabela?",
+  ])("allows an object in the story without requiring a visual (%s)", (text) => {
+    expect(pointedAt("pt", text)).toStrictEqual([]);
+  });
+
+  it.each([
+    ["Observe a tirinha e escolha a fala.", "image"],
+    ["No desenho, qual seta aponta para o fundo?", "image"],
+    ["Qual é o maior valor na tabela?", "table"],
+    ["Qual cor você vê na foto?", "image"],
+    ["O que aparece na foto?", "image"],
+    ["Veja as duas imagens da Jussara.", "panels"],
+    ["No quadro abaixo, encontre a revisão.", "table"],
+    ["Quanto custa o pedido na tabela abaixo?", "table"],
+    ["Consulte a tabela para achar o preço.", "table"],
+  ])("still requires what the learner is asked to inspect (%s)", (text, kind) => {
+    expect(pointedAt("pt", text)).toContain(kind);
+  });
+
+  it("does not join a title to a different sentence to invent a reference", () => {
+    expect(
+      getVisualProblems({
+        language: "pt",
+        shown: {
+          hasImage: false,
+          texts: [
+            "O atalho para ver a foto",
+            "Ao lado do botão de captura aparece uma imagem pequena.",
+          ],
+          visual: null,
+        },
+      }),
+    ).toStrictEqual([]);
+  });
+
   it("ignores pictures that are part of a story, figures of speech and the periodic table", () => {
     expect(
       pointedAt(
