@@ -18,20 +18,42 @@ export type CatalogTreeNode = {
   words: string;
 };
 
-function NodeWords({ node }: { node: CatalogTreeNode }) {
+/**
+ * A node with no small line, in a tree whose other nodes have one, keeps that line's room, so its
+ * words sit level with theirs and the rail on its side still reaches it.
+ */
+function NodeWords({ keepsKind, node }: { keepsKind: boolean; node: CatalogTreeNode }) {
   return (
     <>
-      {node.kind && <span className="st-tree-kind st-trim">{node.kind}</span>}
+      {node.kind ? (
+        <span className="st-tree-kind st-trim">{node.kind}</span>
+      ) : (
+        keepsKind && (
+          <span aria-hidden="true" className="st-tree-kind st-trim">
+            {"\u00A0"}
+          </span>
+        )
+      )}
       <span className="st-tree-words st-trim">{node.words}</span>
     </>
   );
 }
 
-function TreeNode({ node, on }: { node: CatalogTreeNode; on: boolean }) {
+function TreeNode({
+  keepsKind,
+  node,
+  on,
+}: {
+  keepsKind: boolean;
+  node: CatalogTreeNode;
+  on: boolean;
+}) {
+  const words = <NodeWords keepsKind={keepsKind} node={node} />;
+
   if (node.href) {
     return (
       <Link className="st-tree-t" data-on={on || undefined} href={node.href}>
-        <NodeWords node={node} />
+        {words}
       </Link>
     );
   }
@@ -39,14 +61,14 @@ function TreeNode({ node, on }: { node: CatalogTreeNode; on: boolean }) {
   if (node.anchor) {
     return (
       <a className="st-tree-t" data-on={on || undefined} href={`#${node.anchor}`}>
-        <NodeWords node={node} />
+        {words}
       </a>
     );
   }
 
   return (
     <span className="st-tree-t" data-on={on || undefined}>
-      <NodeWords node={node} />
+      {words}
     </span>
   );
 }
@@ -70,6 +92,8 @@ export function CatalogTree({
   note?: ReactNode;
   noteId?: string;
 }) {
+  const keepsKind = nodes.some((node) => node.kind);
+
   const style: CSSPropertiesWithVariables = {
     "--tree-n": String(nodes.length),
     "--tree-on": String(active ?? 0),
@@ -91,7 +115,7 @@ export function CatalogTree({
 
       <div aria-label={label} className="st-tree-row" role="group">
         {nodes.map((node, index) => (
-          <TreeNode key={node.id} node={node} on={index === active} />
+          <TreeNode keepsKind={keepsKind} key={node.id} node={node} on={index === active} />
         ))}
       </div>
     </div>
