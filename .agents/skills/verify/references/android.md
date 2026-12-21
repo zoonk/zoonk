@@ -32,7 +32,7 @@ Repeat the same navigation loop ten times and compare `TOTAL PSS` and the Java h
 LeakCanary runs in debug builds and reports a retained object after the screen holding it closes:
 
 ```sh
-adb logcat -d | grep -E 'LeakCanary.*(objects retained|LEAKS)'
+adb logcat -d | grep -E 'LeakCanary.*(objects? retained|LEAKS)'
 ```
 
 Each reported leak has a trace in the LeakCanary app on the device. For a heap to read on your computer: `adb shell am dumpheap com.zoonk.debug /data/local/tmp/zoonk.hprof && adb pull /data/local/tmp/zoonk.hprof`, then open it in Android Studio's profiler.
