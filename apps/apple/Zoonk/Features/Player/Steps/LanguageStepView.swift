@@ -697,7 +697,8 @@ struct ArrangeWordsView: View {
   let part: LessonStepPart
   @Binding var cantListen: Bool
 
-  @Environment(\.replyLine) private var replyLine
+  @Environment(\.lessonLanguage) private var lessonLanguage
+  @Environment(\.layoutDirection) private var layoutDirection
   private var isListening: Bool { exercise.kind == .listening }
   private var isReply: Bool { exercise.kind == .reply }
 
@@ -706,6 +707,12 @@ struct ArrangeWordsView: View {
     case .reading(let words), .reply(let words), .listening(let words): words
     default: []
     }
+  }
+
+  private var wordsDirection: LayoutDirection {
+    guard let lessonLanguage else { return layoutDirection }
+    return Locale.Language(identifier: lessonLanguage).characterDirection == .rightToLeft
+      ? .rightToLeft : .leftToRight
   }
 
   private var slots: [Int?] {
@@ -856,6 +863,8 @@ struct ArrangeWordsView: View {
           .background(.boxBackground, in: .rect(cornerRadius: Radius.lg))
           .shadow(color: .black.opacity(0.1), radius: 8, y: 6)
           .position(drag.center)
+          // The finger and the places are measured from the left in either direction.
+          .environment(\.layoutDirection, .leftToRight)
           .allowsHitTesting(false)
           .accessibilityHidden(true)
       }
@@ -868,6 +877,8 @@ struct ArrangeWordsView: View {
         dropped = false
       }
     }
+    // The hint is the interface's, so only placed words flow the way the lesson's language reads.
+    .environment(\.layoutDirection, arranged.isEmpty ? layoutDirection : wordsDirection)
     .padding(.bottom, 12)
     .overlay(alignment: .bottom) { RowDivider() }
     .revealsAnswer(context)
@@ -877,7 +888,6 @@ struct ArrangeWordsView: View {
         Text(exercise.content.cue ?? "")
           .typeStyle(.body.weight(.medium))
         row
-          .environment(\.layoutDirection, replyLine?.direction ?? .leftToRight)
       }
     } else {
       row
@@ -955,7 +965,7 @@ struct ArrangeWordsView: View {
   /// Main's drag: a long press lifts a placed word, the others make room as it moves, and letting
   /// go puts it there.
   private func reorder(_ position: Int) -> some Gesture {
-    LongPressGesture(minimumDuration: 0.25)
+    LongPressGesture(minimumDuration: 0.2)
       .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.row)))
       .updating($isHolding) { value, isHolding, _ in
         if case .second(true, _) = value { isHolding = true }
@@ -973,7 +983,7 @@ struct ArrangeWordsView: View {
   }
 
   private func tap(_ position: Int) {
-    if !dropped { remove(at: position) }
+    if !dropped && drag == nil { remove(at: position) }
   }
 
   private func hold(_ position: Int, at moved: DragGesture.Value?) {
@@ -1001,6 +1011,7 @@ struct ArrangeWordsView: View {
   }
 
   private func move(from: Int, to: Int) {
+    guard arranged.indices.contains(from), arranged.indices.contains(to) else { return }
     var words = arranged
     words.insert(words.remove(at: from), at: to)
     var slots = self.slots

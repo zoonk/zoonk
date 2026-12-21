@@ -311,7 +311,7 @@ struct MistakeLessonQuestionView: View {
         if busy { checking() } else if grade == nil { failed() }
       }
     )
-    .environment(\.isLanguageLesson, replay.targetLanguage != nil)
+    .environment(\.lessonLanguage, replay.targetLanguage)
   }
 
   private func show(_ feedback: MistakePracticeGrade) {

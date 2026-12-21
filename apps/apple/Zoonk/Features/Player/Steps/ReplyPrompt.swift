@@ -15,11 +15,6 @@ struct ReplyLine: Equatable, Sendable {
     self.text = line.text
     self.language = language
   }
-
-  var direction: LayoutDirection {
-    Locale.Language(identifier: language).characterDirection == .rightToLeft
-      ? .rightToLeft : .leftToRight
-  }
 }
 
 extension EnvironmentValues {
