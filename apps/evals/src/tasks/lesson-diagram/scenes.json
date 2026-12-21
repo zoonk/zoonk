@@ -26,12 +26,12 @@
       "focalObject": "a front-facing guitar neck shown upright with six clearly separated vertical strings getting visibly thinner from left to right, the thickest string on the left and the thinnest string on the right",
       "kind": "diagram",
       "labels": [
-        { "target": "next to the thickest string on the left", "text": "1" },
-        { "target": "next to the second thickest string from the left", "text": "2" },
-        { "target": "next to the third string from the left", "text": "3" },
-        { "target": "next to the fourth string from the left", "text": "4" },
-        { "target": "next to the second-thinnest string", "text": "5" },
-        { "target": "next to the thinnest string on the right", "text": "6" }
+        { "target": "next to the thinnest string on the right", "text": "1" },
+        { "target": "next to the second-thinnest string", "text": "2" },
+        { "target": "next to the third string from the right", "text": "3" },
+        { "target": "next to the fourth string from the right", "text": "4" },
+        { "target": "next to the second thickest string from the left", "text": "5" },
+        { "target": "next to the thickest string on the left", "text": "6" }
       ],
       "layout": "single",
       "motion": null,
