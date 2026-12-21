@@ -58,9 +58,9 @@ final class SpeechPlayer {
     self.files = files
   }
 
-  /// A recording that won't play is read aloud instead when `fallback` text is given. An autoplayed
-  /// sound, which the learner didn't ask for, is muted by Silent mode and plays over their music; a
-  /// sound they asked for plays through Silent mode and pauses their music. Returns the clip's
+  /// A recording that won't play is read aloud instead when `fallback` text is given. Every sound
+  /// plays through Silent mode, as the lesson's effects do; an autoplayed one, which the learner
+  /// didn't ask for, plays over their music, and one they asked for pauses it. Returns the clip's
   /// length once it played to its end; nil when it stopped or failed first.
   @discardableResult
   func play(
@@ -247,7 +247,8 @@ final class SpeechPlayer {
     -> TimeInterval
   {
     if autoplay {
-      try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default)
+      try AVAudioSession.sharedInstance().setCategory(
+        .playback, mode: .spokenAudio, options: .mixWithOthers)
     } else {
       try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
     }
