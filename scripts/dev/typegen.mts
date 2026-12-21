@@ -1,8 +1,15 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  globSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 const OUTPUTS = [".next/types/routes.d.ts", "next-env.d.ts"];
 const STAMP = ".next/types/.inputs";
@@ -51,15 +58,15 @@ function typegen(directory: string): Promise<boolean> {
 
 /** Lint and the type check read each Next.js app's generated route types, which a new worktree lacks. */
 async function generateRouteTypes(root: string, only: string[]): Promise<string[]> {
-  const apps = readdirSync(join(root, "apps")).filter(
-    (app) =>
-      existsSync(join(root, "apps", app, "next.config.ts")) &&
-      (only.length === 0 || only.includes(app)),
-  );
+  const apps = globSync(["apps/*/next.config.ts", "scripts/marketing/*/next.config.ts"], {
+    cwd: root,
+  })
+    .map((config) => dirname(config))
+    .filter((app) => only.length === 0 || only.includes(basename(app)));
 
   const results = await Promise.all(
     apps.map(async (app) => {
-      const directory = join(root, "apps", app);
+      const directory = join(root, app);
 
       if (isCurrent(directory, routeTypeInputs(directory))) {
         return true;
