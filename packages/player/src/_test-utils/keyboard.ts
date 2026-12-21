@@ -24,11 +24,7 @@ function showsFocus(element: Element | null) {
   const style = getComputedStyle(element);
   const outline = style.outlineStyle !== "none" && style.outlineWidth !== "0px";
 
-  return (
-    outline ||
-    style.boxShadow !== "none" ||
-    getComputedStyle(element, "::before").boxShadow !== "none"
-  );
+  return outline || style.boxShadow !== "none";
 }
 
 /** A scroller that fades its edges draws its ring on its parent, which the fade's mask doesn't clip. */
