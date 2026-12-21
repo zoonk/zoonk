@@ -3,6 +3,7 @@
 apps/evals/eval-results/
 apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json
 apps/android/api/openapi.json
+apps/android/app/src/release/generated/baselineProfiles/
 pnpm-lock.yaml
 apps/*/messages/*.po
 packages/*/messages/*.po

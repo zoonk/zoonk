@@ -27,15 +27,10 @@ internal fun Project.configureAndroid(android: CommonExtension) {
             )
         }
 
-    android.apply {
-        compileSdk { version = release(COMPILE_SDK) { minorApiLevel = COMPILE_SDK_MINOR } }
-        buildToolsVersion = "37.0.0"
-        defaultConfig.minSdk = MIN_SDK
-        defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildFeatures.compose = true
+    configureSdks(android)
 
-        compileOptions.sourceCompatibility = JavaVersion.VERSION_17
-        compileOptions.targetCompatibility = JavaVersion.VERSION_17
+    android.apply {
+        buildFeatures.compose = true
 
         lint.apply {
             abortOnError = true
@@ -101,13 +96,24 @@ internal fun Project.configureAndroid(android: CommonExtension) {
         }
     }
 
-    extensions.configure<KotlinAndroidProjectExtension> { configureKotlin(this, compilerOptions) }
-
     extensions.configure<ComposeCompilerGradlePluginExtension> {
         stabilityConfigurationFiles.add(isolated.rootProject.projectDirectory.file("compose-stability.conf"))
     }
 
     dependencies { "lintChecks"(project(":lint-checks")) }
+}
+
+/** The SDKs, Java and Kotlin of every Android module, the device-side test modules included. */
+internal fun Project.configureSdks(android: CommonExtension) {
+    android.apply {
+        compileSdk { version = release(COMPILE_SDK) { minorApiLevel = COMPILE_SDK_MINOR } }
+        buildToolsVersion = "37.0.0"
+        defaultConfig.minSdk = MIN_SDK
+        defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+        compileOptions.targetCompatibility = JavaVersion.VERSION_17
+    }
+    extensions.configure<KotlinAndroidProjectExtension> { configureKotlin(this, compilerOptions) }
 }
 
 private const val COMPILE_SDK = 37
