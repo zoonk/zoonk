@@ -9,6 +9,7 @@ Tell one story across subjects. Start with an algebra goal becoming a plan, a ch
 Fill the frame with an action and response, such as a pressed key and the changed chord. Use bold brand backgrounds and Zu reacting. Write two short sentence-case lines. Put the second line and its punctuation in `<em>…</em>` for the accent color. Shorten translations before shrinking type.
 
 - Use sample data and the shipping controls without OS chrome. Check each pictured interaction in both release builds. A Plus feature carries the localized “Requires Zoonk Plus” even where other captions are omitted.
+- Inspect each device first. Capture its own layout. Keep the full iPad working width and the 7-inch tablet’s wider column. Show Duo’s stacked cover and open task split across the hinge in one set. Show the 10-inch tablet and Chromebook in landscape and all three foldable shapes. Never enlarge a phone capture.
 - Keep the Play phone caption within the top fifth. On Play tablets and Chromebook omit promotional text. On wide screens pair two related moments large enough to read, such as a query and its result. Keep one caption scale per foldable aspect.
 - Compose the Apple header from real tools around Zu, without a headline. Keep the subject clear of Apple's controls and icon. The search crop needs a short promise, the typed goal and the actual interactive step. Keep the Play feature graphic’s center clear for its play button.
 
@@ -16,7 +17,7 @@ Fill the frame with an action and response, such as a pressed key and the change
 
 [Frames](../../../../scripts/marketing/store/frames.mts) set the order. The [studio](../../../../scripts/marketing/studio/src/app/[lang]/demo/store/) renders real controls with [market examples](../../../../scripts/marketing/studio/src/store/). [Translate](../../../guides/translations.md) captions in the [studio catalogs](../../../../scripts/marketing/studio/messages/).
 
-The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) operates the studio’s scenes and writes opaque PNGs. In [store](../../../../scripts/marketing/store/), edit pieces in `composition.mts`, phones in `portrait.mts`, landscape in `landscape.mts` and sizes in `galleries.mts`.
+The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) operates the studio’s scenes and writes opaque PNGs. In [store](../../../../scripts/marketing/store/), edit pieces in `composition.mts`, phones in `portrait.mts`, wide captures in `capture-layouts.mts`, their framing in `device-layout.mts` and sizes in `galleries.mts`.
 
 Start the local-only [capture studio](../../../../scripts/marketing/studio/) with `pnpm --filter studio studio`. In another terminal use its URL and an absolute folder outside the repository.
 
@@ -28,7 +29,7 @@ Find pictures in `<folder>/<apple|play>/<store locale>/<listing>/<device>/`. Nar
 
 ## Record and compose previews
 
-Use [app footage](https://developer.apple.com/app-store/app-previews/) with the stills’ captions and background. No device frames. Record portrait at standard text size on simulators (`iphone` 1320 × 2868, `ipad` 13-inch 2064 × 2752) and an Android emulator (`phone` 1080 × 2400).
+Make two previews each for iPhone and iPad. Leave Duo previews empty. Use [app footage](https://developer.apple.com/app-store/app-previews/) with the stills’ captions and background. No device frames. Record portrait at standard text size on simulators (`iphone` 1320 × 2868, `ipad` 13-inch 2064 × 2752) and an Android emulator (`phone` 1080 × 2400).
 
 Run `pnpm --filter studio store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Open the prewritten tutor answer without sending prompts. Restore settings and stop the server afterward.
 

@@ -52,7 +52,7 @@ export async function captureArt({
     await page.close();
   }
 }
-async function dragVertex(page: Page, url: string, out: string) {
+async function dragVertex(page: Page, url: string, out: string, wide: boolean) {
   const triangle = await loadCapture(page, `${url}board#move.geometryBoard`);
   const point = page.getByRole("slider").last();
   await point.waitFor();
@@ -70,13 +70,16 @@ async function dragVertex(page: Page, url: string, out: string) {
   await page.mouse.move(x + 84, y + 24, { steps: 15 });
 
   await triangle({
-    clip: { height: 276, width: 322, x: 34, y: 144 },
-    path: join(out, "triangle.png"),
+    clip: wide
+      ? { height: 340, width: 576, x: 72, y: 144 }
+      : { height: 276, width: 322, x: 34, y: 144 },
+    path: join(out, wide ? "wideTriangle.png" : "triangle.png"),
   });
 
   await page.mouse.up();
 }
 export async function captureMotion({
+  wide = false,
   base,
   browser,
   out,
@@ -84,6 +87,7 @@ export async function captureMotion({
   base: string;
   browser: Browser;
   out: string;
+  wide?: boolean;
 }) {
   const page = await browser.newPage({
     colorScheme: "light",
@@ -91,13 +95,13 @@ export async function captureMotion({
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",
-    viewport: { height: 844, width: 390 },
+    viewport: { height: 844, width: wide ? 720 : 390 },
   });
 
   const url = `${base}/en/demo/store?drag=`;
 
   try {
-    await dragVertex(page, url, out);
+    await dragVertex(page, url, out, wide);
     const curve = await loadCapture(page, `${url}plot#move.formulaModel-simulation`);
     const angle = page.getByRole("slider").first();
     await angle.waitFor();
@@ -126,7 +130,7 @@ export async function captureMotion({
       .extend({ background: "#f8f8f8", bottom: 220 })
       .composite([{ gravity: "south", input: control }])
       .png()
-      .toFile(join(out, "curve.png"));
+      .toFile(join(out, wide ? "wideCurve.png" : "curve.png"));
   } finally {
     await page.close();
   }

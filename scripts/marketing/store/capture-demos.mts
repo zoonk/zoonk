@@ -4,6 +4,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import { openScreen } from "../still-capture.mts";
+import { captureLayouts } from "./capture-layouts.mts";
 
 const examples = {
   duel: "duel",
@@ -24,11 +25,13 @@ export async function captureDemos({
   browser,
   locale,
   out,
+  layouts,
 }: {
   base: string;
   browser: Browser;
   locale: string;
   out: string;
+  layouts: boolean;
 }) {
   await mkdir(out, { recursive: true });
 
@@ -62,7 +65,13 @@ export async function captureDemos({
       await page.evaluate(() => document.fonts.ready);
       await screenshot({ path: join(out, `${name}.png`) });
 
+      if (layouts) {
+        await captureLayouts(page, out, name);
+      }
+
       if (name === "review") {
+        await page.setViewportSize({ height: 844, width: 360 });
+
         await page
           .locator("[data-slot=mock-review-entry] [data-slot=collapsible-trigger]:visible")
           .first()
@@ -71,6 +80,10 @@ export async function captureDemos({
         await page.mouse.move(0, 0);
         await page.waitForTimeout(250);
         await screenshot({ path: join(out, "solution.png") });
+
+        if (layouts) {
+          await captureLayouts(page, out, "solution");
+        }
       }
     } finally {
       await context.close();

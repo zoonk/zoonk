@@ -55,9 +55,18 @@ try {
   await captureArt(shared);
   await captureMotion(shared);
 
+  if (jobs.some(({ canvas, scene }) => scene === "motion" && canvas.id !== "iphone")) {
+    await captureMotion({ ...shared, wide: true });
+  }
+
   for (const [locale, entries] of groups) {
     const markets = [...new Set(entries.map((job) => job.market))];
-    const options = { base: url, browser, locale, out: join(source, locale) };
+
+    const layouts = entries.some(({ canvas }) =>
+      ["duo", "ipad", "tablet-7", "tablet-10", "desktop", "foldable"].includes(canvas.id),
+    );
+
+    const options = { base: url, browser, layouts, locale, out: join(source, locale) };
     await captureDemos(options);
     await captureScenes({ ...options, markets });
   }

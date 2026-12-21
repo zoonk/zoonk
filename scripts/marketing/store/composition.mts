@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { type Page } from "@playwright/test";
 import { type StoreFrame, type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
-import { wide } from "./landscape.mts";
-import { medium, portrait } from "./portrait.mts";
+import { deviceLayout } from "./device-layout.mts";
+import { portrait } from "./portrait.mts";
 import { readCaptions } from "./words.mts";
 
 const base = join(import.meta.dirname, "../../../packages/player/src/_test-utils/fonts");
@@ -73,6 +73,8 @@ const tools = new Set([
   "keys",
   "triangle",
   "curve",
+  "wideCurve",
+  "wideTriangle",
 ]);
 
 type Artwork = Scene | "balance" | "check" | "chem";
@@ -158,7 +160,19 @@ function elements({ market, scene, source, featureTitle }: Request) {
     }"><img style="top:${offset}px" src="${data(file)}"></div>`;
   }
 
-  return { bg, buddy, caption, locale, piece, plus, under: dark ? grid : "" };
+  function screen(variant: string, name: string, cut?: readonly [number, number]) {
+    const target = market === "en-US" && ["intro", "call"].includes(name) ? `${name}.en-US` : name;
+    const file = `${variant}.${target}`;
+    const png = readFileSync(join(src, `${file}.png`));
+    const ratio = cut ? cut[1] / 360 : png.readUInt32BE(20) / png.readUInt32BE(16);
+
+    return {
+      draw: (x: number, y: number, span: number) => piece(file, x, y, span, 0, 18, cut),
+      ratio,
+    };
+  }
+
+  return { bg, buddy, caption, locale, piece, plus, screen, under: dark ? grid : "" };
 }
 
 export type Parts = ReturnType<typeof elements>;
@@ -206,22 +220,20 @@ function banner({ scene }: Request, { piece, buddy, caption, under }: Parts) {
   );
 }
 
-function layout(scene: Scene, ratio: number) {
+function layout(scene: Scene, canvas: Canvas) {
   if (["feature", "search", "header"].includes(scene)) {
     return { compose: banner, width: scene === "feature" ? 1024 : 1280 };
   }
 
-  if (ratio >= 1) {
-    return { compose: wide, width: 700 };
-  }
-
-  return ratio > 0.64 ? { compose: medium, width: 540 } : { compose: portrait, width: 402 };
+  return ["phone", "iphone"].includes(canvas.id)
+    ? { compose: portrait, width: 402 }
+    : { compose: deviceLayout, width: 720 };
 }
 export async function render(page: Page, req: Request) {
   const { canvas, scene } = req;
   const { width, height } = canvas;
   const parts = elements(req);
-  const { width: designWidth, compose } = layout(scene, width / height);
+  const { width: designWidth, compose } = layout(scene, canvas);
   const scale = width / designWidth;
   const designHeight = height / scale;
   const content = compose(req, parts, designHeight);

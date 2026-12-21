@@ -33,21 +33,13 @@ function canvas(id: string, scene: Request["scene"]): Canvas {
     ? [1920, 1920]
     : [2048, 1536];
 
-  const fold = [
-    "plan",
-    "languagePlan",
-    "examPlan",
-    "reply",
-    "intro",
-    "exam",
-    "work",
-    "mock",
-    "retry",
-  ].includes(scene)
-    ? [1440, 2304]
-    : square;
-
+  const cover = ["intro", "speaking", "reply"].includes(scene);
+  const fold = cover || scene === "review" ? [1440, 2304] : square;
   const size = id === "foldable" ? fold : dimensions[id];
+
+  if (id === "duo" && cover) {
+    return { height: 2034, id, width: 1398 };
+  }
 
   if (!size?.[0] || !size[1]) {
     throw new Error(`Unknown gallery ${id}`);

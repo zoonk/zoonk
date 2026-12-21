@@ -9,6 +9,7 @@ import { loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { pick } from "./capture-demos.mts";
+import { captureLayouts } from "./capture-layouts.mts";
 
 const SCALE = 4;
 
@@ -157,6 +158,7 @@ export async function captureScenes({
   out,
   markets,
   only,
+  layouts = false,
 }: {
   base: string;
   browser: Browser;
@@ -164,6 +166,7 @@ export async function captureScenes({
   out: string;
   markets: StoreMarket[];
   only?: string[];
+  layouts?: boolean;
 }) {
   await mkdir(out, { recursive: true });
 
@@ -221,6 +224,10 @@ export async function captureScenes({
         await sharp(image)
           .extract({ height: 144 * SCALE, left: 32 * SCALE, top: 284 * SCALE, width: 296 * SCALE })
           .toFile(join(out, "..", "art", "keys.png"));
+      }
+
+      if (layouts && name !== "goal.earth") {
+        await captureLayouts(page, out, name);
       }
     }
   } finally {
