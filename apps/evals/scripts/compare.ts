@@ -46,7 +46,6 @@ import { routeEvalCalls } from "@/lib/eval-tier";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { meterModelCalls } from "@/lib/spend-meter";
 import { getTaskById } from "@/tasks";
-import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
 import { isProcessRunning } from "@zoonk/utils/process";
 import z from "zod";
 
@@ -452,22 +451,10 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     (reader) => !reader.reserve || options.reserve !== "none",
   );
 
-  if (
-    !comparison ||
-    (!options["limit-usd"] &&
-      comparison.attempts.some((record) => record.reader.channel !== "owner"))
-  ) {
-    const cap = activeReserveCap(manifest);
-
+  if (!comparison) {
     process.stdout.write(
-      `${JSON.stringify({ forecast: { readers: selected, reserveCap: cap } })}\n`,
+      `${JSON.stringify({ forecast: { readers: selected, reserveCap: activeReserveCap(manifest) } })}\n`,
     );
-
-    const overBudget = comparison && (await checkLocalBudget({ needUsd: 0, unknown: true }));
-
-    if (overBudget) {
-      throw new Error(overBudget);
-    }
 
     return;
   }
@@ -491,10 +478,16 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     }),
   ]);
 
+  // Reads already started skip the command's own limit unless one is given; the shared budget
+  // still weighs what's left to read.
+  const started =
+    !options["limit-usd"] &&
+    comparison.attempts.some((record) => record.reader.channel !== "owner");
+
   await confirmForecast({
     answerKeys,
     byReader,
-    confirm: Boolean(options.confirm),
+    confirm: Boolean(options.confirm) || started,
     generation: 0,
     limit,
   });
