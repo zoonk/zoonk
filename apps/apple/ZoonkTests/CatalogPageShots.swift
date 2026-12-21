@@ -149,8 +149,6 @@ final class CatalogPageShots: XCTestCase {
 
     return Course(
       categories: fixture.categories, description: fixture.description, editions: [],
-      estimatedMinutes: ShotsCatalog.lessons.reduce(0) { $0 + $1.estimatedMinutes },
-      lessonCount: ShotsCatalog.lessons.count,
       examplePlan: CoursePlanExample(chapterAreas: nil),
       generationStatus: .completed, id: fixture.id, imageURL: nil,
       landingPage: fixture.landingPage, language: "en", languageFlag: nil,
@@ -176,8 +174,6 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
   func getCourse(id: String) async throws -> Course {
     var result = course
     if chapters.count == 1 { result.tryLesson = try await preview() }
-    result.lessonCount = chapters.flatMap(\.lessons).count
-    result.estimatedMinutes += (result.lessonCount - course.lessonCount) * 4
     return result
   }
 
@@ -222,16 +218,16 @@ private struct ShotsCatalog: CourseCatalogAPIClient {
     }
 
   static let healthCourses = [
-    ("First Aid", "Know what to do in the first minutes of an emergency.", 18, 95),
-    ("Nutrition", "Read a food label and plan meals that keep you full.", 24, 130),
-    ("Sleep", "Understand why you wake up tired and what helps.", 12, 60),
-    ("Human Anatomy", "Name the body's systems and how they work together.", 40, 220),
-    ("Mental Health", "Notice stress early and build habits that steady you.", 20, 110),
+    ("First Aid", "Know what to do in the first minutes of an emergency."),
+    ("Nutrition", "Read a food label and plan meals that keep you full."),
+    ("Sleep", "Understand why you wake up tired and what helps."),
+    ("Human Anatomy", "Name the body's systems and how they work together."),
+    ("Mental Health", "Notice stress early and build habits that steady you."),
   ].enumerated().map { index, item in
     CourseSummary(
-      description: item.1, estimatedMinutes: item.3,
+      description: item.1,
       id: "00000000-0000-7000-8000-00000000030\(index)", imageURL: nil, language: "en",
-      languageFlag: nil, lessonCount: item.2, organization: .testFixture, promise: item.1,
+      languageFlag: nil, organization: .testFixture, promise: item.1,
       slug: item.0.lowercased(), subject: .health, targetLanguage: nil, title: item.0)
   }
 

@@ -19,7 +19,6 @@
   "catalog_collapse": "aa2093f9e1acb7ca7e24bd0635b8652a60a150bc27c2544bd12e3c23c41f2126",
   "catalog_continue_lesson": "e77ff73a82008e154aca833e23fd3dfa87bd0dac51c31e7b8eb94e3a6e971d2c",
   "catalog_continue_plan": "b7ed0c88255c0251d86f8b4a3c1e55c7c0445e0ef31b96a80b5145aaf25c5629",
-  "catalog_course_meta": "4815bb2991be92248edc9d028a46da79872fa8327b52a85ff27a901819d9da3b",
   "catalog_edition_notice": "e63ac49b264bd32de756b9b29185b55df21b6f3ff178df550a4aab7a41286f92",
   "catalog_empty_description": "74d1942cd4e5c3f1e91aa3b330339c08ed78f07e98355e7cf999bcf06ece008f",
   "catalog_empty_title": "7e3d29a1dfd0f5945584e06e80d35b5ef6402f38cad94c7450dfea9c897d13f6",
@@ -154,9 +153,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">すべて</string>
     <string name="catalog_categories">コースのカテゴリ</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="other">%1$dレッスン・%2$s</item>
-    </plurals>
     <string name="catalog_empty_title">まだコースがありません</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">学びたいことを上のボックスに入力すると、それに合わせた学習計画を作成します。</string>

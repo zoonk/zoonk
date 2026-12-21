@@ -9614,11 +9614,6 @@ msgid "This is part of"
 msgstr "This is part of"
 
 #: src/onboarding/guest-lesson-ending.tsx
-msgctxt "W5Ff78"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · about {time}"
-msgstr "{chapters, plural, one {# chapter} other {# chapters}} · about {time}"
-
-#: src/onboarding/guest-lesson-ending.tsx
 msgctxt "ik72yw"
 msgid "{number, number} of {total, plural, one {# lesson} other {# lessons}}"
 msgstr "{number, number} of {total, plural, one {# lesson} other {# lessons}}"

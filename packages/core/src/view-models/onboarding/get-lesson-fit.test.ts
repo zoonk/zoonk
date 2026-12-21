@@ -40,10 +40,10 @@ describe(getLessonFit, () => {
     const { course, firstLesson } = await createTwoChapterCourse();
 
     await expect(getLessonFit({ lessonId: firstLesson.id })).resolves.toMatchObject({
-      course: { chapterCount: 2, id: course.id, minutes: 9, startChapterId: null },
+      course: { id: course.id, startChapterId: null },
     });
 
-    // A lesson split expires the course's curriculum, so its minutes expire with it.
+    // A new first chapter moves where the course starts, so the curriculum expires the fit.
     expect(vi.mocked(cacheTag).mock.calls.flat()).toContain(getCourseCurriculumCacheTag(course.id));
   });
 
@@ -52,7 +52,7 @@ describe(getLessonFit, () => {
 
     await expect(getLessonFit({ lessonId: laterLesson.id })).resolves.toMatchObject({
       chapter: { id: later.id, lessonCount: 1, lessonNumber: 1 },
-      course: { chapterCount: 2, id: course.id, startChapterId: later.id },
+      course: { id: course.id, startChapterId: later.id },
     });
   });
 });

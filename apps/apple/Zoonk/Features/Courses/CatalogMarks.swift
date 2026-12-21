@@ -168,18 +168,6 @@ func catalogDurationText(minutes: Int) -> String {
     : "~\(studyDuration(minutes: Int((Double(minutes) / 60).rounded()) * 60))"
 }
 
-/// Nil while its lessons aren't written.
-func courseLengthText(lessonCount: Int, minutes: Int) -> String? {
-  guard lessonCount > 0 else {
-    return nil
-  }
-
-  let lessons = String(
-    localized: "\(lessonCount) lessons", table: "Courses",
-    locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
-  return "\(lessons)\u{00A0}· \(catalogDurationText(minutes: minutes))"
-}
-
 func firstSentence(_ text: String?) -> String? {
   guard let text = catalogText(text) else {
     return nil
@@ -200,13 +188,7 @@ func courseCardFacts(_ course: CourseSummary) -> [FactSegments.Fact] {
   let audience: GoalAudience.Audience? =
     course.audience == "practitioner" ? .practitioner : course.audienceTwin ? .general : nil
 
-  let professionals = audience.map { [audienceFact($0)] } ?? []
-
-  let length =
-    courseLengthText(lessonCount: course.lessonCount, minutes: course.estimatedMinutes)
-    .map { [FactSegments.Fact(text: $0)] } ?? []
-
-  return professionals + length
+  return audience.map { [audienceFact($0)] } ?? []
 }
 
 /// Two public courses can share a title: this tells whom each is written for, in the catalog and on

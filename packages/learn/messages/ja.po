@@ -9614,11 +9614,6 @@ msgid "This is part of"
 msgstr "このレッスンを含むコース"
 
 #: src/onboarding/guest-lesson-ending.tsx
-msgctxt "W5Ff78"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · about {time}"
-msgstr "{chapters, plural, other {#章}}・約{time}"
-
-#: src/onboarding/guest-lesson-ending.tsx
 msgctxt "ik72yw"
 msgid "{number, number} of {total, plural, one {# lesson} other {# lessons}}"
 msgstr "{total, plural, other {{number, number} / #レッスン}}"

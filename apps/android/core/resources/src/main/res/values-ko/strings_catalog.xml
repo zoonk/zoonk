@@ -19,7 +19,6 @@
   "catalog_collapse": "bcb88e68716a620c592e9e3353c6d3f958bc9961fefba16113f5f36c2cedf731",
   "catalog_continue_lesson": "2c7adfa14185541c9d778b4a16b73874691c82473d1862721c3b444a8d463322",
   "catalog_continue_plan": "6497c4e3274d8900a1f41f743d2cb6bd0389ed67823657320b8c8bfc235efc28",
-  "catalog_course_meta": "b32d8725d4f222f46808f3e45d62ab4016f94e350e0d7cbee30d0191154f84d8",
   "catalog_edition_notice": "4e3863a8ef1b4909fa890561bd175d0b3233edffc6752254d92a4ca0ee7dd9b1",
   "catalog_empty_description": "a8efa6da725357863edb651439e88739993393633aea2346992bbca4151c1191",
   "catalog_empty_title": "c81755b587b28b868800e1e71d337a852eb4f052c48b7d7c33ed1e85a49bafd1",
@@ -154,9 +153,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">전체</string>
     <string name="catalog_categories">코스 카테고리</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="other">레슨 %1$d개 · %2$s</item>
-    </plurals>
     <string name="catalog_empty_title">아직 코스가 없어요</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">위 상자에 배우고 싶은 내용을 적으면 그에 맞는 계획을 만들어 드려요.</string>

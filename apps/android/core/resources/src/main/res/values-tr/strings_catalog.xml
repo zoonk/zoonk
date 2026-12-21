@@ -19,7 +19,6 @@
   "catalog_collapse": "c3c8144cc584fb220953048e27e86ccd1c525715a57be80571e5030153c39661",
   "catalog_continue_lesson": "cb296af89374ec228d13de555282d4cedf0c17579c323ed6e105d2c1d4464c27",
   "catalog_continue_plan": "c509d065a2f94f3cea37c78b4fbf35d4d4f4a5ad0fe46d463ad36fd82ce8e24f",
-  "catalog_course_meta": "d35095ea5c0b7ec072225b7c81e7ab5e5fd83f11996346ad6aeae3ee0de468ad",
   "catalog_edition_notice": "9cbf883c9c8b47de06b16f4964169ed1f8180deda9b0890c23c5053e9c537b17",
   "catalog_empty_description": "dda79b413935c2cc6ea282fce36559a45b074eb4f58f3672f1093329b2c822b1",
   "catalog_empty_title": "eeb2fa93245747d791d4829ac6ce9f2813a8c157fa15dfbc760d71047b3d9d40",
@@ -154,10 +153,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tümü</string>
     <string name="catalog_categories">Kurs kategorileri</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="one">%1$d ders · %2$s</item>
-        <item quantity="other">%1$d ders · %2$s</item>
-    </plurals>
     <string name="catalog_empty_title">Burada henüz kurs yok</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">Öğrenmek istediklerini yukarıdaki kutuya yaz, bunun için bir plan oluşturalım.</string>

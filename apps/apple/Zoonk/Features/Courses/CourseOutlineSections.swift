@@ -119,11 +119,7 @@ struct CourseOutlineSections: View {
       SectionTitle(
         Text("Course outline", tableName: "Courses", comment: "Header of a course's outline"),
         role: .section
-      ) {
-        if let size = sizeFacts(chapters) {
-          FactSegments(size)
-        }
-      }
+      )
       .padding(.top, headsOutline ? listSectionGap : 0)
     }
     .sectionSpacing(headsOutline ? 0 : listSectionGap)
@@ -155,26 +151,6 @@ struct CourseOutlineSections: View {
         }
       }
     }
-  }
-
-  private func sizeFacts(_ chapters: [CourseChapter]) -> [String]? {
-    guard !chapters.isEmpty else {
-      return nil
-    }
-
-    let lessonCount = detail.course.lessonCount
-    let chapterText = String(
-      localized: "\(chapters.count) chapters", table: "Courses",
-      locale: .appLanguage, comment: "How many chapters a course or an exam area has")
-
-    guard lessonCount > 0 else {
-      return [chapterText]
-    }
-
-    let lessonText = String(
-      localized: "\(lessonCount) lessons", table: "Courses",
-      locale: .appLanguage, comment: "How many lessons a course has, before how long it takes")
-    return [chapterText, lessonText, catalogDurationText(minutes: detail.course.estimatedMinutes)]
   }
 }
 

@@ -19,7 +19,6 @@
   "catalog_collapse": "a88ab7a3fca69c4939e2f176c679589725d950616afea260786944cc40e5070c",
   "catalog_continue_lesson": "4f1a62102d49f5c87b70d0d67a2f8cff0781584bba5e7e60e1eac609d1ee280d",
   "catalog_continue_plan": "6aadd6054d304aeb6b43ce97d49500e1c88d8af98bbdc73c0a1ad981c893c21f",
-  "catalog_course_meta": "50bbdfc2a104ea184d4498e7a742b8f36149c97120694f5c3267e04480e78b86",
   "catalog_edition_notice": "df8e50cd242fec1bf119cc4a3408a5c004ed0d04c60af1d258511258c273b006",
   "catalog_empty_description": "36b5b67417436c144d466858dcb60fee2023db031ecb3dbc4d202a02d553a4f7",
   "catalog_empty_title": "92fcc79aca5d1bae3609fe77030dec80daa0b6241f0f348632beb10d4b31b337",
@@ -154,12 +153,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Wszystkie</string>
     <string name="catalog_categories">Kategorie kursów</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="one">%1$d lekcja · %2$s</item>
-        <item quantity="few">%1$d lekcje · %2$s</item>
-        <item quantity="many">%1$d lekcji · %2$s</item>
-        <item quantity="other">%1$d lekcji · %2$s</item>
-    </plurals>
     <string name="catalog_empty_title">Nie ma tu jeszcze kursów</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">Napisz w polu powyżej, czego chcesz się nauczyć, a przygotujemy dla ciebie plan.</string>

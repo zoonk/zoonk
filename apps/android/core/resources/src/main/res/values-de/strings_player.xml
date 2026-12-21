@@ -27,7 +27,6 @@
   "player_comes_back_at_end": "31e82a9d706a3dfaefb2f399973e582504ce2c18c953562b171ecffd84a5328f",
   "player_correction_right": "397ebd420a388073477539ce23d1e1111946ded31860344f0b4daccba03a876b",
   "player_correction_yours": "d365a532f5084e79d6de3fac1cbe41b21ca9b3c8dc2086aeea724db64fe8e5c2",
-  "player_course_size": "6d348bd086e4196e14290f295e7c8a0de41f14996990d50041612061c7b9138c",
   "player_create_account_to_save": "0469eea215c2754b65dcd9d15edb5e6747b74b9be60bbc3a58e8719ea3f51a2f",
   "player_didnt_get_it": "f92e2cdd43ea0b04de3931d2c5c95bf6c4bd2a806c3323c1a40ad1ba9de8a12d",
   "player_done": "cb7f69657399660da0c86aba0cc00f3949e2c7869b0cb25c7a59769611f297af",
@@ -303,10 +302,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_chapter">Zurück zum Kapitel</string>
     <string name="player_back_to_unit">Zurück zur Einheit</string>
     <string name="player_part_of">Teil von</string>
-    <plurals name="player_course_size">
-        <item quantity="one">%1$s Kapitel · etwa %2$s</item>
-        <item quantity="other">%1$s Kapitel · etwa %2$s</item>
-    </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">
         <item quantity="one">%1$s von %2$s Lektion</item>
