@@ -11,6 +11,8 @@ struct LessonEndSlot {
 
 struct LessonCompletionView: View {
   @Environment(AppRouter.self) private var router
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(TodayStore.self) private var today
   @Environment(\.lessonPlayerRoutes) private var routes
   @State private var showsSaveReport = false
   let completion: LessonPlayerState.Completion
@@ -34,6 +36,8 @@ struct LessonCompletionView: View {
   /// Held above the split, which a resize draws again: true once "Not now" saved, false when it
   /// failed.
   @State private var offerDismissal = VisitRequest<Bool>()
+  /// "See plan" counting the plan seen: false when it didn't save.
+  @State private var seeing = VisitRequest<Bool>()
 
   var body: some View {
     end
@@ -43,6 +47,7 @@ struct LessonCompletionView: View {
       )
       .onDisappear {
         offerDismissal.leave()
+        seeing.leave()
       }
   }
 
@@ -129,7 +134,8 @@ struct LessonCompletionView: View {
             AnyView(
               LessonOneEnd(
                 lead: planReveal, lessonTitle: lesson?.title, end: end,
-                seePlan: { seePlan(planReveal, revealed: $0) },
+                isSeeing: seeing.isRunning, seeFailed: seeing.outcome == false,
+                seePlan: { see(planReveal) },
                 personalize: {
                   router.dismissTask()
                   router.open(.goalSetup(goalId: planReveal.goalID, tailor: true))
@@ -171,7 +177,7 @@ struct LessonCompletionView: View {
       triedWaitView
     }
     .taskProgressBar(end.dots)
-    .bottomBar {
+    .bottomBar(note: seeing.outcome == false ? BarNote(SetupNote.notSaved) : nil) {
       // As on main, "See plan" is the bar's one action.
       if planReveal == nil, let back = end.back {
         StepBackButton(
@@ -347,10 +353,39 @@ struct LessonCompletionView: View {
     completion.status == .saved ? completion.summary?.planReveal : nil
   }
 
+  /// "See plan": with the plan ready it counts "See your plan" done, so a mission it finished plays
+  /// its moment over the plan; while the plan is built it leads to its wait, whose own "See plan"
+  /// counts it.
+  private func see(_ lead: PlanRevealLead) {
+    guard lead.planReady else {
+      seePlan(lead)
+      return
+    }
+
+    seeing.run {
+      do {
+        let missions = try await onboarding.markPlanRevealed(goalID: lead.goalID)
+        today.show(missions)
+        seePlan(lead, revealed: true)
+        router.celebrate(missions)
+        return nil
+      } catch {
+        return false
+      }
+    }
+  }
+
   /// The plan's setup takes it from here: its wait while the plan is built, daily time when it's
-  /// unanswered, then the reveal. A setup already under the lesson is gone back to. `revealed`: the
-  /// press counted the plan seen, so the setup shows the plan, not its wait.
+  /// unanswered, then the reveal. The setup the lesson was opened from is gone back to. `revealed`:
+  /// the press counted the plan seen, so the setup shows the plan, not its wait.
   private func seePlan(_ lead: PlanRevealLead, revealed: Bool = false) {
+    let fromSetup =
+      if case .lesson(_, _, _, _, _, _, _, _, let goalID)? = router.tasks.last {
+        goalID == lead.goalID
+      } else {
+        false
+      }
+
     if revealed {
       router.planReveal = lead.goalID
     }
@@ -360,7 +395,7 @@ struct LessonCompletionView: View {
     switch router.tasks.last {
     case .goalSetup(let goalID, _)? where goalID == lead.goalID:
       break
-    case .startGoal?:
+    case .startGoal? where fromSetup:
       break
     default:
       router.open(.goalSetup(goalId: lead.goalID))
@@ -406,9 +441,9 @@ struct LessonCompletionView: View {
           }
           .practiceMainAction()
         case .saved where planReveal != nil:
-          Button {
+          BusyButton(isBusy: seeing.isRunning) {
             if let planReveal {
-              seePlan(planReveal)
+              see(planReveal)
             }
           } label: {
             Text(

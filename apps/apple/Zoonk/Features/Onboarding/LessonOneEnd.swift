@@ -1,22 +1,18 @@
 import SwiftUI
 
 /// Main's `LessonOneEnd`: lesson 1's story ends top-aligned, "Lesson 1 done" and the buddy's line
-/// over the way to the plan. With the plan ready, "See plan" counts "See your plan" done, so a
-/// first mission finished by it plays its moment before the plan. With the questions put off,
-/// Personalize is offered once, with "See plan" above it.
+/// over the way to the plan. With the questions put off, Personalize is offered once, with "See
+/// plan" above it.
 struct LessonOneEnd: View {
   let lead: PlanRevealLead
   /// Nil while the lesson's content isn't at hand.
   let lessonTitle: String?
   let end: StoryEnd
-  /// Leaves the lesson for the plan's wait, or, once it counted the plan seen, for the plan.
-  let seePlan: (_ revealed: Bool) -> Void
+  /// "See plan" is counting the plan seen, or failed to.
+  let isSeeing: Bool
+  let seeFailed: Bool
+  let seePlan: () -> Void
   let personalize: () -> Void
-
-  @Environment(AppRouter.self) private var router
-  @Environment(OnboardingStore.self) private var onboarding
-  @Environment(TodayStore.self) private var today
-  @State private var seeing = VisitRequest<Bool>()
 
   var body: some View {
     ZoonkList {
@@ -38,11 +34,9 @@ struct LessonOneEnd: View {
       .listRowSeparator(.hidden)
     }
     .taskProgressBar(end.dots)
-    .bottomBar(note: seeing.outcome == false ? BarNote(SetupNote.notSaved) : nil) {
+    .bottomBar(note: seeFailed ? BarNote(SetupNote.notSaved) : nil) {
       if lead.questionsLater {
-        BusyButton(isBusy: seeing.isRunning) {
-          see()
-        } label: {
+        BusyButton(isBusy: isSeeing, action: seePlan) {
           Text(Self.seePlan)
         }
         .quietAction()
@@ -52,18 +46,15 @@ struct LessonOneEnd: View {
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
-        .disabled(seeing.isRunning)
+        .disabled(isSeeing)
       } else {
-        BusyButton(isBusy: seeing.isRunning) {
-          see()
-        } label: {
+        BusyButton(isBusy: isSeeing, action: seePlan) {
           Text(Self.seePlan)
         }
         .buttonStyle(.mainAction)
         .keyboardShortcut(.defaultAction)
       }
     }
-    .onDisappear { seeing.leave() }
   }
 
   /// Main's `useLessonOneSteps`: the plan next, or Personalize while its questions wait.
@@ -78,27 +69,6 @@ struct LessonOneEnd: View {
         title: Text(verbatim: lessonTitle ?? String(localized: OnboardingCopy.lessonOne))),
       .plan(state: lead.questionsLater ? .todo : .current),
     ]
-  }
-
-  /// "See your plan" is done on this press; the moment of a mission it finished plays over the
-  /// plan it opens. A plan still being built opens on its wait, whose own "See plan" counts it.
-  private func see() {
-    guard lead.planReady else {
-      seePlan(false)
-      return
-    }
-
-    seeing.run {
-      do {
-        let missions = try await onboarding.markPlanRevealed(goalID: lead.goalID)
-        today.show(missions)
-        seePlan(true)
-        router.celebrate(missions)
-        return nil
-      } catch {
-        return false
-      }
-    }
   }
 
   static var seePlan: LocalizedStringResource {
