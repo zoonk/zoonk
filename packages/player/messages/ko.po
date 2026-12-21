@@ -172,7 +172,6 @@ msgstr "힌트를 가져오지 못했어요. 잠시 후 다시 시도해 보세�
 
 #: src/activities/_sandbox/hint-surface.tsx
 #: src/activities/sketch/reopen-sketch.tsx
-#: src/activities/speak/speak-activity.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "힌트"

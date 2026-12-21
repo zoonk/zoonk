@@ -110,8 +110,20 @@ export const activityContentSchema = z.discriminatedUnion(
 );
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;
 
-export function privateActivity(template: ActivityTemplateId) {
-  return template === "scene" || template === "fillTable" || template === "categorize";
+export function privateActivity(content: ActivityStepContent) {
+  return (
+    content.template === "scene" ||
+    content.template === "fillTable" ||
+    content.template === "categorize" ||
+    (content.template === "formulaModel" && Boolean(content.fields.setup))
+  );
+}
+
+export function offersSolution(content: ActivityStepContent) {
+  return (
+    content.check.kind !== "explore" &&
+    (content.template === "formulaModel" || !privateActivity(content))
+  );
 }
 
 export type ActivityContentFor<TId extends ActivityTemplateId> = Extract<

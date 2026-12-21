@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
+import { letters, readPictureChoices } from "@zoonk/ai/tasks/images/image-choice";
 import { generateImageScene } from "@zoonk/ai/tasks/images/image-scene";
 import { describeImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
@@ -10,12 +11,18 @@ import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { pictureCheckContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { buildImageReuseKey } from "@zoonk/utils/identity-key";
+import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sleep } from "workflow";
 import { getRun } from "workflow/api";
 import { mockHookConflict } from "../../../mocks/workflow";
 import { TEST_IMAGE, imageProvenance, passedCheck, sceneFor } from "./_test-utils/image-results";
 import { lessonImagesWorkflow } from "./lesson-images-workflow";
+
+vi.mock(import("@zoonk/ai/tasks/images/image-choice"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  readPictureChoices: vi.fn(),
+}));
 
 function serveStoredPictures() {
   vi.stubGlobal(
@@ -389,6 +396,60 @@ describe(lessonImagesWorkflow, () => {
     });
   });
 
+  it("withholds every choice after an unclear read until the daily redraw", async () => {
+    const lesson = await libraryLessonFixture();
+
+    const step = await libraryStepFixture({
+      content: pictureCheckContent,
+      kind: "check",
+      lessonId: lesson.id,
+    });
+
+    vi.mocked(readPictureChoices).mockResolvedValueOnce({
+      data: { feature: "Two pointed arches", pick: "unclear" },
+    } as never);
+
+    await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toMatchObject({
+      failed: 3,
+    });
+
+    await expect(prisma.stepOptionPicture.count({ where: { stepId: step.id } })).resolves.toBe(0);
+
+    await expect(prisma.step.findUniqueOrThrow({ where: { id: step.id } })).resolves.toMatchObject({
+      pictureRemovedAt: expect.any(Date),
+    });
+
+    await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
+      failed: 0,
+      generated: 0,
+      reused: 0,
+    });
+
+    await prisma.step.update({
+      data: { pictureRedraws: 1, pictureRemovedAt: null },
+      where: { id: step.id },
+    });
+
+    vi.mocked(readPictureChoices).mockResolvedValueOnce({
+      data: {
+        feature: "One pointed arch",
+        pick: letters[
+          seededShuffle(pictureCheckContent.options, step.id).findIndex(
+            (option) => option.isCorrect,
+          )
+        ],
+      },
+    } as never);
+
+    await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
+      failed: 0,
+      generated: 3,
+      reused: 0,
+    });
+
+    await expect(prisma.stepOptionPicture.count({ where: { stepId: step.id } })).resolves.toBe(3);
+  });
+
   it("draws a picture for each option of a question whose options are pictures, and checks each", async () => {
     const lesson = await libraryLessonFixture();
     const drawing = randomUUID();
@@ -402,6 +463,22 @@ describe(lessonImagesWorkflow, () => {
     };
 
     const step = await libraryStepFixture({ content, kind: "check", lessonId: lesson.id });
+
+    vi.mocked(readPictureChoices).mockImplementationOnce(async (input) => {
+      expect(Object.keys(input).toSorted()).toStrictEqual(["analytics", "images", "question"]);
+      expect(input.question).toBe(content.question);
+      expect(input.images).toHaveLength(3);
+      await expect(prisma.stepOptionPicture.count({ where: { stepId: step.id } })).resolves.toBe(0);
+
+      return {
+        data: {
+          feature: "Pointed arch",
+          pick: letters[
+            seededShuffle(content.options, step.id).findIndex((item) => item.isCorrect)
+          ],
+        },
+      } as never;
+    });
 
     await expect(lessonImagesWorkflow({ lessonId: lesson.id })).resolves.toStrictEqual({
       failed: 0,

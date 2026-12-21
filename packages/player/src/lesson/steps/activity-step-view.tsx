@@ -1,6 +1,7 @@
 "use client";
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { parseRichBlocks } from "@zoonk/learn/rich-text/rich-text-parser";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
 import { Suspense, useId, useLayoutEffect } from "react";
@@ -112,7 +113,14 @@ export function ActivityStepView({
           <>
             <LessonStepPicture asks step={step} />
             {excerpt && (
-              <blockquote className="border-viz-accent border-s-3 ps-3" dir="auto">
+              <blockquote
+                className={
+                  parseRichBlocks(excerpt).some((block) => block.kind === "table")
+                    ? undefined
+                    : "border-viz-accent border-s-3 ps-3"
+                }
+                dir="auto"
+              >
                 <LessonContext>{excerpt}</LessonContext>
               </blockquote>
             )}

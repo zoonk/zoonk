@@ -3,6 +3,7 @@ import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
 import { PRACTICE_PLANS } from "../practice-walks";
 import { WRITING_PRACTICES } from "../writing-practices";
+import hands from "./hands.json";
 import boundaries from "./practice-boundaries.json";
 import realPractice from "./real-practice.json";
 import { type LessonSpecExpected } from "./visual-test-cases";
@@ -44,6 +45,7 @@ const PYTHON_CHAPTER = {
 } as const;
 
 export const PRACTICE_TEST_CASES: PracticeCase[] = [
+  ...hands.map((input) => practiceCase({ ...input, country: null, level: "beginner" })),
   ...boundaries.map(({ templates, level, ...input }) =>
     practiceCase({
       ...input,

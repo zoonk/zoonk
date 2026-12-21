@@ -171,6 +171,8 @@ class BoardCheckKeepsPlaceTest(
 
     private val template = fixture.substringBefore('.')
 
+    private val readings = ActivityFixtures.missedReadings(fixture)
+
     private val missed: ActivityAnswer =
         moreMisses[case]?.let { ApiJson.decodeFromString(ActivityAnswer.serializer(), it.second) }
             ?: checkNotNull(ActivityFixtures.missed(fixture))
@@ -191,7 +193,7 @@ class BoardCheckKeepsPlaceTest(
 
     private val harness = LessonPlayerHarness(rule) { folder.newFolder() }
 
-    private val hasHint get() = template == "scene" || template == "fillTable"
+    private val hasHint get() = readings != null || template == "fillTable"
 
     private val size get() = sizes.first { it.name == sizeName }
 
@@ -220,8 +222,8 @@ class BoardCheckKeepsPlaceTest(
                 checkResult(
                     false,
                     expected = ActivityFixtures.expected(fixture),
-                    feedback = ActivityFixtures.missedCheck(fixture)?.second.takeIf { template == "scene" },
-                ).copy(readings = ActivityFixtures.readings(fixture))
+                    feedback = ActivityFixtures.missedCheck(fixture)?.second.takeIf { readings != null },
+                ).copy(readings = readings)
             }
         }
         val before = settledPages()

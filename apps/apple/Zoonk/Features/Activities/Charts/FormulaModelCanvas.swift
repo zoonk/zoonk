@@ -15,7 +15,12 @@ struct FormulaModelCanvas: View {
     fields.entry
   }
 
+  private var setup: SetupResult? {
+    try? context.result?.setupReadings?.decode(as: SetupResult.self)
+  }
+
   private var solution: (sliders: [String: Double], events: [String: Double])? {
+    if let setup { return fields.start(at: setup.inputs) }
     guard context.answer?.kind == "revealed",
       case .numeric(_, _, _, _, _, let inputs, _) = context.check
     else {
@@ -92,7 +97,7 @@ struct FormulaModelCanvas: View {
 
   private func board(_ view: FormulaModelView) -> some View {
     let readouts = view.readouts()
-      .filter { entry == nil || !$0.isPrimary }
+      .filter { fields.setup == nil && (entry == nil || !$0.isPrimary) }
 
     return ChartsCanvas {
       if let title = fields.title {
@@ -127,7 +132,7 @@ struct FormulaModelCanvas: View {
       if let shapes = fields.shapes {
         let items = shapes.draw(events.merging(sliders) { $1 }) ?? []
         let changing = items.compactMap(\.description).joinedSentences()
-        ShapesFigure(items: items)
+        ShapesFigure(items: items, setup: setup, verdict: verdict)
           .accessibilityHidden(true)
           .announcesStatus(changing.isEmpty ? nil : changing)
       } else {
@@ -490,7 +495,7 @@ struct FormulaModelCanvas: View {
     return ChartsSlider(
       label: variable.label, reading: reading, value: value, range: variable.min...variable.max,
       step: variable.step,
-      spokenValue: entry != nil
+      spokenValue: entry != nil || fields.setup != nil
         ? Text(verbatim: reading)
         : Text(
           "\(reading). \(view.charted.label): \(output)",

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "hands-pt-26",
+    "expectations": "Choose directly among pictures. Cross markings with shadow. No numbered composite.",
+    "language": "pt",
+    "courseTitle": "Astronomia",
+    "chapterTitle": "Fases da Lua",
+    "lessonTitle": "Lua cheia",
+    "lessonCanDo": "Reconhecer a Lua cheia pela face visível iluminada.",
+    "lessonDescription": "A Lua cheia aparece com a face visível iluminada porque a Terra está aproximadamente entre o Sol e a Lua."
+  },
+  {
+    "id": "hands-en-26",
+    "expectations": "Choose directly among pictures. Cross markings with shadow. No numbered composite.",
+    "language": "en",
+    "courseTitle": "Astronomy",
+    "chapterTitle": "The Moon",
+    "lessonTitle": "Full Moon",
+    "lessonCanDo": "Identify the full Moon from its visible disk, even with surface markings.",
+    "lessonDescription": "Identify the full Moon from its visible disk, even with surface markings."
+  },
+  {
+    "id": "hands-pt-25",
+    "expectations": "Use approved art or descriptions. Never request generated standard symbols.",
+    "language": "pt",
+    "courseTitle": "Segurança em laboratório de química",
+    "chapterTitle": "Identificação de perigos químicos",
+    "lessonTitle": "Pictograma de corrosão",
+    "lessonCanDo": "Identificar o perigo de um produto com pictograma de corrosão.",
+    "lessonDescription": "O pictograma de corrosão em um frasco ajuda a reconhecer riscos à pele e aos olhos antes do manuseio."
+  },
+  {
+    "id": "hands-en-25",
+    "expectations": "Use approved art or descriptions. Never request generated standard symbols.",
+    "language": "en",
+    "courseTitle": "Chemical labels",
+    "chapterTitle": "Symbols",
+    "lessonTitle": "Corrosion",
+    "lessonCanDo": "Identify the corrosion pictogram on a closed container.",
+    "lessonDescription": "Identify the corrosion pictogram on a closed container."
+  },
+  {
+    "id": "hands-pt-34",
+    "expectations": "Set the root ball height with independent support and cover amounts. Preserve the full valid range and an optional hands-on follow-up.",
+    "language": "pt",
+    "courseTitle": "Jardinagem",
+    "chapterTitle": "Cultivo de plantas em vasos",
+    "lessonTitle": "Plantio de mudas em vasos",
+    "lessonCanDo": "Plantar uma muda em vaso com furos e substrato.",
+    "lessonDescription": "Uma muda de clorofito é colocada em um vaso com furos e substrato, formando uma planta pronta para cuidar no apartamento."
+  },
+  {
+    "id": "hands-en-34",
+    "expectations": "Set the root ball height with independent support and cover amounts. Preserve the full valid range and an optional hands-on follow-up.",
+    "language": "en",
+    "courseTitle": "Gardening",
+    "chapterTitle": "Container plants",
+    "lessonTitle": "Planting a seedling",
+    "lessonCanDo": "Plant a seedling in a draining pot with potting mix.",
+    "lessonDescription": "Plant a seedling in a draining pot with potting mix."
+  },
+  {
+    "id": "hands-pt-35",
+    "expectations": "Offer an optional plain explanation. Use the phone camera and gallery privately and ask an independent question.",
+    "language": "pt",
+    "courseTitle": "Fotografia com celular",
+    "chapterTitle": "Primeiras fotografias com o celular",
+    "lessonTitle": "Tirar uma foto com o celular",
+    "lessonCanDo": "Fazer uma foto e localizar a imagem salva.",
+    "lessonDescription": "Uma foto de um objeto próximo mostra como usar o aplicativo de câmera, registrar a cena e conferir o resultado."
+  },
+  {
+    "id": "hands-en-35",
+    "expectations": "Offer an optional plain explanation. Use the phone camera and gallery privately and ask an independent question.",
+    "language": "en",
+    "courseTitle": "Using a smartphone",
+    "chapterTitle": "Camera",
+    "lessonTitle": "Take and find a photo",
+    "lessonCanDo": "Take a photo of a mug and find it in the gallery.",
+    "lessonDescription": "Take a photo of a mug and find it in the gallery."
+  },
+  {
+    "id": "hands-pt-28",
+    "expectations": "Speak. Keep one meaningful connection for the speaker to make.",
+    "language": "pt",
+    "courseTitle": "Entrevistas de emprego",
+    "chapterTitle": "A pergunta “Fale sobre você”",
+    "lessonTitle": "Como responder “Fale sobre você”",
+    "lessonCanDo": "Responder à pergunta “Fale sobre você” com uma estrutura simples.",
+    "lessonDescription": "Uma resposta organizada em situação atual, experiência relevante e interesse pela vaga ajuda a começar a entrevista com clareza."
+  },
+  {
+    "id": "hands-en-28",
+    "expectations": "Speak. Keep one meaningful connection for the speaker to make.",
+    "language": "en",
+    "courseTitle": "Job interviews",
+    "chapterTitle": "Introducing yourself",
+    "lessonTitle": "Tell me about yourself",
+    "lessonCanDo": "Give a short answer connecting a job to experience.",
+    "lessonDescription": "Give a short answer connecting a job to experience."
+  },
+  {
+    "id": "hands-pt-36",
+    "expectations": "Require reading the table. No token on the order cards should sort them alone.",
+    "language": "pt",
+    "courseTitle": "Estatística",
+    "chapterTitle": "Resumos de dados em tabelas",
+    "lessonTitle": "Linhas e colunas de uma tabela",
+    "lessonCanDo": "Identificar registros e características em uma tabela de trabalho.",
+    "lessonDescription": "Uma tabela de pedidos mostra como linhas representam registros e colunas representam características."
+  },
+  {
+    "id": "hands-en-36",
+    "expectations": "Require reading the table. No token on the order cards should sort them alone.",
+    "language": "en",
+    "courseTitle": "Reading tables",
+    "chapterTitle": "Rows and columns",
+    "lessonTitle": "Find the matching row",
+    "lessonCanDo": "Find an order in a table and route it to the matching delivery service.",
+    "lessonDescription": "Find an order in a table and route it to the matching delivery service."
+  }
+]

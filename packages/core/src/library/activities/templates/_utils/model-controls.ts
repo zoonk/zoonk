@@ -96,6 +96,31 @@ function readingIssues(
   return [];
 }
 
+function setupIssues({ fields, check, practice }: CheckContent<Fields>) {
+  if (
+    fields.setup &&
+    (!fields.shapes ||
+      !practice ||
+      check?.kind !== "numeric" ||
+      check.inputs?.length !== 2 ||
+      fields.variables.length !== 2 ||
+      fields.variables.some((variable) => variable.control !== "stepper") ||
+      fields.events?.length ||
+      fields.outputs.length !== 1 ||
+      fields.outputs[0]?.states)
+  ) {
+    return [
+      issue(
+        "inconsistentFields",
+        "fields.setup",
+        "A height setup needs two steppers, one private output and a complete numeric solution.",
+      ),
+    ];
+  }
+
+  return [];
+}
+
 export function controlIssues({ fields, check, practice }: CheckContent<Fields>) {
   const answers = fields.variables.filter(({ control }) => control === "answer");
   const [entry] = answers;
@@ -104,6 +129,12 @@ export function controlIssues({ fields, check, practice }: CheckContent<Fields>)
   const enhanced =
     fields.variables.some(({ control, choices }) => control || choices) ||
     fields.outputs.some(({ states }) => states);
+
+  const setup = setupIssues({ check, fields, practice });
+
+  if (setup.length > 0) {
+    return setup;
+  }
 
   if (!enhanced) {
     return [];

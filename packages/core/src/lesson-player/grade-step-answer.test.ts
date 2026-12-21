@@ -1,10 +1,15 @@
-import { activityContentFixtures, regionPractice } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+  regionPractice,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
 import { parseStepContent } from "../library/steps/contract/step-contract";
 import { serializeExerciseSteps } from "../player/contracts/prepare-lesson-data";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
+import { showStepOptions } from "./_utils/shown-step-options";
 import { gradeStepAnswer } from "./grade-step-answer";
 import {
   type PlayableActivityStep,
@@ -51,6 +56,59 @@ function exerciseStep(kind: PlayableLanguageStep["kind"], content: object): Play
 
 describe(gradeStepAnswer, () => {
   const check = teachingStep("check", playableStepContent.check);
+
+  it("accepts every supported height with a free crown and reveals the range only on success", () => {
+    const step = activityStep(engineModeFixtures.formulaModel.repotting);
+
+    const shown = showStepOptions({
+      lesson: { language: "pt", targetLanguage: null },
+      seed: "practice",
+      step,
+    });
+
+    expect(JSON.stringify(shown)).not.toContain("abs(base");
+
+    function grade(base: number, cover?: number) {
+      const inputs = [
+        { name: "base", value: base },
+        ...(cover === undefined ? [] : [{ name: "cover", value: cover }]),
+      ];
+
+      return gradeStepAnswer({
+        answer: { answer: { inputs, kind: "inputs" }, kind: "activity" },
+        language: "pt",
+        step,
+      });
+    }
+
+    expect(grade(4)).toBeNull();
+    expect(grade(4, -1)).toBeNull();
+
+    for (const base of [1, 2, 3, 4, 5, 6]) {
+      for (const cover of [0, 1, 2]) {
+        const isCorrect = cover === 0 && [3, 4, 5].includes(base);
+        const result = grade(base, cover);
+
+        expect(result).toMatchObject({
+          answerText: null,
+          correctAnswer: null,
+          expected: null,
+          feedback: engineModeFixtures.formulaModel.repotting.check.explanation,
+          isCorrect,
+        });
+
+        expect(result?.readings).toStrictEqual({
+          inputs: [
+            { name: "base", value: base },
+            { name: "cover", value: cover },
+          ],
+          kind: "setup",
+          y: 124 - 10 * base,
+          ...(isCorrect ? { maxY: 94, minY: 74 } : {}),
+        });
+      }
+    }
+  });
 
   it("keeps incomplete or unknown regions out of scored attempts and replays the learner's actual pick", () => {
     const step = activityStep(regionPractice);

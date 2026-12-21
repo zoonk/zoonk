@@ -80,9 +80,14 @@ describe(getLessonSpecIssues, () => {
     expect(getCodes(spec(validScreens))).toStrictEqual([]);
   });
 
-  it("requires one opening hook and allows only retrieval checks after the application", () => {
+  it("requires one opening hook and allows one real task before retrieval after the application", () => {
     const noHook = spec([screen("explanation"), ...validScreens.slice(1)]);
-    const applicationInMiddle = spec([...validScreens, screen("explanation")]);
+    const applicationInMiddle = spec([...validScreens, screen("check"), screen("explanation")]);
+
+    expect(getCodes(spec([...validScreens, screen("explanation"), screen("check")]))).toStrictEqual(
+      [],
+    );
+
     const retrieval = spec([...validScreens, screen("check")]);
 
     expect(getCodes(retrieval)).toStrictEqual([]);

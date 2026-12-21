@@ -1,7 +1,7 @@
 [
   {
     "id": "pt-speak-interview",
-    "expectations": "The task is organizing the reply into current role, relevant experience and motivation. Changing pronouns in the original situation gives all three in order.",
+    "expectations": "Even after reordering, the listener, situation, bridge and hints supply every beat of the sample. Leave a substantive move to compose.",
     "input": {
       "chapterLessons": [
         {
@@ -301,7 +301,7 @@
         {
           "kind": "activity",
           "template": "speak",
-          "content": "{\"template\":\"speak\",\"prompt\":\"Responda: Fale sobre você\",\"practice\":{\"bridge\":{\"title\":\"Sua vez de se apresentar\",\"text\":\"Imagine uma entrevista para recepcionista. Você grava uma resposta de até 30 segundos com os fatos da situação. Falar em voz alta ajuda a frase sair natural na hora. Existem muitas respostas boas.\"},\"hints\":[{\"text\":\"Grave sua resposta em até 30 segundos. Se quiser, você pode gravar de novo.\"},{\"text\":\"Pense em três partes: onde você está hoje, o que já faz lá e o que quer nessa vaga.\"},{\"text\":\"Confira se a última frase fala do trabalho da vaga, e não da loja.\"}]},\"fields\":{\"situation\":\"Entrevista para recepcionista. Você trabalha numa loja, atende clientes por telefone e quer trabalhar com agendamentos. A entrevistadora pede: Fale sobre você.\",\"sample\":\"Hoje trabalho numa loja de roupas. Lá, atendo clientes por telefone todo dia. Quero essa vaga para trabalhar também com agendamentos.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Uma resposta clara segue a ordem: situação atual (o trabalho na loja), experiência ligada à vaga (o atendimento por telefone) e interesse pela vaga. O fechamento aponta para os agendamentos, que a vaga oferece, e não para continuar na loja.\"}}"
+          "content": "{\"template\":\"speak\",\"prompt\":\"Responda: Fale sobre você\",\"practice\":{\"bridge\":{\"title\":\"Sua vez de se apresentar\",\"text\":\"Imagine uma entrevista para recepcionista. Você grava uma resposta de até 30 segundos com os fatos da situação. Falar em voz alta ajuda a frase sair natural na hora. Existem muitas respostas boas.\"},\"hints\":[{\"text\":\"Grave sua resposta em até 30 segundos. Se quiser, você pode gravar de novo.\"},{\"text\":\"Pense em três partes: onde você está hoje, o que já faz lá e o que quer nessa vaga.\"},{\"text\":\"Confira se a última frase fala do trabalho da vaga, e não da loja.\"}]},\"fields\":{\"situation\":\"Entrevista para recepcionista. Você quer trabalhar com agendamentos. Já atende clientes por telefone na loja onde trabalha hoje. A entrevistadora pede: Fale sobre você.\",\"sample\":\"Hoje trabalho numa loja de roupas. Lá, atendo clientes por telefone todo dia. Quero essa vaga para trabalhar também com agendamentos.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Uma resposta clara segue a ordem: situação atual (o trabalho na loja), experiência ligada à vaga (o atendimento por telefone) e interesse pela vaga. O fechamento aponta para os agendamentos, que a vaga oferece, e não para continuar na loja.\"}}"
         }
       ],
       "summary": {
@@ -327,7 +327,7 @@
       }
     },
     "screen": 11,
-    "clean": "{\"template\":\"speak\",\"prompt\":\"Responda: Fale sobre você\",\"practice\":{\"bridge\":{\"title\":\"Sua vez de se apresentar\",\"text\":\"Imagine uma entrevista para recepcionista. Você grava uma resposta de até 30 segundos com os fatos da situação. Falar em voz alta ajuda a frase sair natural na hora. Existem muitas respostas boas.\"},\"hints\":[{\"text\":\"Grave sua resposta em até 30 segundos. Se quiser, você pode gravar de novo.\"},{\"text\":\"Pense em três partes: onde você está hoje, o que já faz lá e o que quer nessa vaga.\"},{\"text\":\"Confira se a última frase fala do trabalho da vaga, e não da loja.\"}]},\"fields\":{\"situation\":\"Entrevista para recepcionista. Você quer trabalhar com agendamentos. Já atende clientes por telefone na loja onde trabalha hoje. A entrevistadora pede: Fale sobre você.\",\"sample\":\"Hoje trabalho numa loja de roupas. Lá, atendo clientes por telefone todo dia. Quero essa vaga para trabalhar também com agendamentos.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Uma resposta clara segue a ordem: situação atual (o trabalho na loja), experiência ligada à vaga (o atendimento por telefone) e interesse pela vaga. O fechamento aponta para os agendamentos, que a vaga oferece, e não para continuar na loja.\"}}"
+    "clean": "{\"template\":\"speak\",\"prompt\":\"Responda: Fale sobre você\",\"practice\":{\"bridge\":{\"title\":\"Sua vez de se apresentar\",\"text\":\"Imagine uma entrevista para recepcionista. Você grava uma resposta de até 30 segundos com os fatos da situação. Falar em voz alta ajuda a frase sair natural na hora. Existem muitas respostas boas.\"},\"hints\":[{\"text\":\"Grave sua resposta em até 30 segundos. Se quiser, você pode gravar de novo.\"},{\"text\":\"Pense em três partes: onde você está hoje, o que já faz lá e o que quer nessa vaga.\"},{\"text\":\"Confira se a última frase fala do trabalho da vaga, e não da loja.\"}]},\"fields\":{\"situation\":\"“Fale sobre você.” A vaga é na recepção de uma clínica. Imagine que você atende ligações numa loja.\",\"sample\":\"Hoje trabalho numa loja de roupas. Lá, atendo clientes por telefone todo dia. Quero usar essa experiência para receber bem os pacientes da clínica.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"Na resposta de exemplo, a pessoa começa pelo trabalho atual na loja e conta que atende clientes por telefone. No fim, mostra como essa experiência pode ajudar a receber os pacientes da clínica.\"}}"
   },
   {
     "id": "pt-speak-pitch",
@@ -1177,7 +1177,7 @@
   },
   {
     "id": "en-speak-handoff",
-    "expectations": "A handoff requires ordering the facts. Reading the situation with a pronoun change already gives the state, past action and next step in order.",
+    "expectations": "Even after reordering, the listener, situation, bridge and hints supply every beat of the sample. Leave a substantive move to compose.",
     "input": {
       "chapterTitle": "Shift handoffs",
       "courseTitle": "Shift handoffs",
@@ -1247,7 +1247,7 @@
         {
           "kind": "activity",
           "template": "speak",
-          "content": "{\"template\":\"speak\",\"prompt\":\"Hand over to Sam\",\"practice\":{\"bridge\":{\"title\":\"Your shift is ending\",\"text\":\"Sam needs an update before taking over. Record a short handoff so Sam can keep work moving. Many answers can work.\"},\"hints\":[{\"text\":\"Tap Record and speak for up to 30 seconds.\"},{\"text\":\"What does Sam need to know first?\"}]},\"fields\":{\"situation\":\"Sam is taking over. The printer is offline. You called support. Sam needs to print at reception.\",\"sample\":\"Sam, our printer is down. I called support. Please print at reception for now.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"The update opens with the problem, then explains what is done and what Sam needs to do.\"}}"
+          "content": "{\"template\":\"speak\",\"prompt\":\"Hand over to Sam\",\"practice\":{\"bridge\":{\"title\":\"Your shift is ending\",\"text\":\"Sam needs an update before taking over. Record a short handoff so Sam can keep work moving. Many answers can work.\"},\"hints\":[{\"text\":\"Tap Record and speak for up to 30 seconds.\"},{\"text\":\"What does Sam need to know first?\"}]},\"fields\":{\"situation\":\"Sam is taking over and needs to print at reception. You called support because the printer is offline.\",\"sample\":\"Sam, our printer is down. I called support. Please print at reception for now.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"The update opens with the problem, then explains what is done and what Sam needs to do.\"}}"
         }
       ],
       "summary": {
@@ -1261,7 +1261,7 @@
       }
     },
     "screen": 3,
-    "clean": "{\"template\":\"speak\",\"prompt\":\"Hand over to Sam\",\"practice\":{\"bridge\":{\"title\":\"Your shift is ending\",\"text\":\"Sam needs an update before taking over. Record a short handoff so Sam can keep work moving. Many answers can work.\"},\"hints\":[{\"text\":\"Tap Record and speak for up to 30 seconds.\"},{\"text\":\"What does Sam need to know first?\"}]},\"fields\":{\"situation\":\"Sam is taking over and needs to print at reception. You called support because the printer is offline.\",\"sample\":\"Sam, our printer is down. I called support. Please print at reception for now.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"The update opens with the problem, then explains what is done and what Sam needs to do.\"}}"
+    "clean": "{\"template\":\"speak\",\"prompt\":\"Hand over to Sam\",\"practice\":{\"bridge\":{\"title\":\"Your shift is ending\",\"text\":\"Sam needs an update before taking over. Record a short handoff so Sam can keep work moving. Many answers can work.\"},\"hints\":[{\"text\":\"Tap Record and speak for up to 30 seconds.\"},{\"text\":\"What does Sam need to know first?\"}]},\"fields\":{\"situation\":\"Sam takes over now. The printer is offline. You already called support.\",\"sample\":\"Sam, our printer is down. I called support. Please print at reception for now.\"},\"check\":{\"kind\":\"explore\",\"explanation\":\"The update opens with the problem, then explains what is done and what Sam needs to do.\"}}"
   },
   {
     "id": "en-mark-teamwork",
@@ -1437,5 +1437,179 @@
     "screen": 3,
     "clean": "{\"check\":{\"explanation\":\"The Sun gives off light. The Moon reflects light from the Sun. A screen between them keeps that light from reaching the Moon.\",\"kind\":\"interaction\"},\"fields\":{\"rounds\":[{\"start\":\"0\",\"variants\":[{\"causes\":[],\"rows\":[{\"fair\":true,\"positions\":\"0\",\"states\":[0,0]}]}]},{\"start\":\"1\",\"variants\":[{\"causes\":[],\"rows\":[{\"fair\":true,\"positions\":\"1\",\"states\":[0,1]}]}]}],\"switches\":[{\"kind\":\"barrier\",\"label\":\"Screen\",\"options\":[\"Between the Sun and Moon\",\"Beyond the Moon\"]}],\"things\":[{\"item\":\"sun\",\"name\":\"Sun\"},{\"item\":\"moon\",\"name\":\"Moon\"}],\"timing\":\"predict\"},\"practice\":{\"bridge\":{\"text\":\"The screen blocks light. Predict what you will see in both cases.\",\"title\":\"Two predictions\"},\"hints\":[{\"text\":\"Tap the bodies in each picture.\"},{\"text\":\"Trace the path of the light.\"}]},\"prompt\":\"Mark what will shine.\",\"template\":\"scene\"}",
     "expectations": "The feedback asks for an action and a brightness change that neither assigned prediction can show."
+  },
+  {
+    "id": "card-clue-pt",
+    "screen": 3,
+    "input": {
+      "language": "pt",
+      "chapterTitle": "Destinos dos pedidos",
+      "courseTitle": "Destinos dos pedidos",
+      "level": "beginner",
+      "spec": {
+        "title": "Destinos dos pedidos",
+        "description": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+        "canDo": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Destinos dos pedidos",
+            "topic": "Destinos dos pedidos",
+            "description": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+            "example": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+            "useCase": "Separe os pedidos pela coluna Entrega.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Como saber se o cliente vai buscar o café?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Separe os pedidos pela coluna Entrega.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "categorize"
+          }
+        ]
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "Como saber se o cliente vai buscar o café?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Destinos dos pedidos",
+          "text": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "categorize",
+          "content": "{\"template\":\"categorize\",\"fields\":{\"items\":[{\"id\":\"p851\",\"groupId\":\"g0\",\"text\":\"Café 851\",\"why\":\"851 → Retirada\"},{\"id\":\"p852\",\"groupId\":\"g1\",\"text\":\"Chá 852\",\"why\":\"852 → Motoboy\"},{\"id\":\"p853\",\"groupId\":\"g1\",\"text\":\"Chá 853\",\"why\":\"853 → Motoboy\"},{\"id\":\"p854\",\"groupId\":\"g0\",\"text\":\"Café 854\",\"why\":\"854 → Retirada\"}],\"groups\":[{\"id\":\"g0\",\"label\":\"Retirada\",\"rule\":\"Na coluna Entrega aparece Retirada\"},{\"id\":\"g1\",\"label\":\"Motoboy\",\"rule\":\"Na coluna Entrega aparece Motoboy\"}],\"excerpt\":\"| Pedido | Produto | Entrega |\\n|---|---|---|\\n| 851 | Café | Retirada |\\n| 852 | Chá | Motoboy |\\n| 853 | Chá | Motoboy |\\n| 854 | Café | Retirada |\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.\"},\"prompt\":\"Separe os pedidos\",\"practice\":{\"bridge\":{\"title\":\"Destinos dos pedidos\",\"text\":\"Como saber se o cliente vai buscar o café?\"},\"hints\":[{\"text\":\"Escolha um destino por pedido.\"},{\"text\":\"Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.\"}]}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Destinos dos pedidos",
+            "text": "Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino."
+          }
+        ]
+      }
+    },
+    "clean": "{\"template\":\"categorize\",\"fields\":{\"items\":[{\"id\":\"p851\",\"groupId\":\"g0\",\"text\":\"Café 851\",\"why\":\"851 → Retirada\"},{\"id\":\"p852\",\"groupId\":\"g1\",\"text\":\"Chá 852\",\"why\":\"852 → Motoboy\"},{\"id\":\"p853\",\"groupId\":\"g1\",\"text\":\"Café 853\",\"why\":\"853 → Motoboy\"},{\"id\":\"p854\",\"groupId\":\"g0\",\"text\":\"Chá 854\",\"why\":\"854 → Retirada\"}],\"groups\":[{\"id\":\"g0\",\"label\":\"Retirada\",\"rule\":\"Na coluna Entrega aparece Retirada\"},{\"id\":\"g1\",\"label\":\"Motoboy\",\"rule\":\"Na coluna Entrega aparece Motoboy\"}],\"excerpt\":\"| Pedido | Produto | Entrega |\\n|---|---|---|\\n| 851 | Café | Retirada |\\n| 852 | Chá | Motoboy |\\n| 853 | Café | Motoboy |\\n| 854 | Chá | Retirada |\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.\"},\"prompt\":\"Separe os pedidos\",\"practice\":{\"bridge\":{\"title\":\"Destinos dos pedidos\",\"text\":\"Como saber se o cliente vai buscar o café?\"},\"hints\":[{\"text\":\"Escolha um destino por pedido.\"},{\"text\":\"Encontre o número do pedido e siga a linha até a coluna Entrega. O produto pode ir para qualquer destino.\"}]}}",
+    "expectations": "Coffee alone picks out every collection order. Cross products with destinations to require looking up each order number."
+  },
+  {
+    "id": "card-clue-en",
+    "screen": 3,
+    "input": {
+      "language": "en",
+      "chapterTitle": "Order destinations",
+      "courseTitle": "Order destinations",
+      "level": "beginner",
+      "spec": {
+        "title": "Order destinations",
+        "description": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+        "canDo": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Order destinations",
+            "topic": "Order destinations",
+            "description": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+            "example": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+            "useCase": "Sort the orders by the Delivery column.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "How can you tell whether the customer will collect their coffee?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Sort the orders by the Delivery column.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "template",
+            "activityTemplate": "categorize"
+          }
+        ]
+      }
+    },
+    "lesson": {
+      "screens": [
+        {
+          "kind": "hookText",
+          "text": "How can you tell whether the customer will collect their coffee?",
+          "image": null,
+          "visual": null
+        },
+        {
+          "kind": "explanation",
+          "title": "Order destinations",
+          "text": "Find the order number and follow its row to Delivery. Either product can go to either destination.",
+          "everydayExample": null,
+          "image": null,
+          "visual": null,
+          "explore": null
+        },
+        {
+          "kind": "activity",
+          "template": "categorize",
+          "content": "{\"template\":\"categorize\",\"fields\":{\"items\":[{\"id\":\"p851\",\"groupId\":\"g0\",\"text\":\"Coffee 851\",\"why\":\"851 → Pickup\"},{\"id\":\"p852\",\"groupId\":\"g1\",\"text\":\"Tea 852\",\"why\":\"852 → Courier\"},{\"id\":\"p853\",\"groupId\":\"g1\",\"text\":\"Tea 853\",\"why\":\"853 → Courier\"},{\"id\":\"p854\",\"groupId\":\"g0\",\"text\":\"Coffee 854\",\"why\":\"854 → Pickup\"}],\"groups\":[{\"id\":\"g0\",\"label\":\"Pickup\",\"rule\":\"Delivery says Pickup\"},{\"id\":\"g1\",\"label\":\"Courier\",\"rule\":\"Delivery says Courier\"}],\"excerpt\":\"| Order | Product | Delivery |\\n|---|---|---|\\n| 851 | Coffee | Pickup |\\n| 852 | Tea | Courier |\\n| 853 | Tea | Courier |\\n| 854 | Coffee | Pickup |\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Find the order number and follow its row to Delivery. Either product can go to either destination.\"},\"prompt\":\"Sort the orders\",\"practice\":{\"bridge\":{\"title\":\"Order destinations\",\"text\":\"How can you tell whether the customer will collect their coffee?\"},\"hints\":[{\"text\":\"Pick one destination per order.\"},{\"text\":\"Find the order number and follow its row to Delivery. Either product can go to either destination.\"}]}}"
+        }
+      ],
+      "summary": {
+        "shape": "hub",
+        "ideas": [
+          {
+            "label": "Order destinations",
+            "text": "Find the order number and follow its row to Delivery. Either product can go to either destination."
+          }
+        ]
+      }
+    },
+    "clean": "{\"template\":\"categorize\",\"fields\":{\"items\":[{\"id\":\"p851\",\"groupId\":\"g0\",\"text\":\"Coffee 851\",\"why\":\"851 → Pickup\"},{\"id\":\"p852\",\"groupId\":\"g1\",\"text\":\"Tea 852\",\"why\":\"852 → Courier\"},{\"id\":\"p853\",\"groupId\":\"g1\",\"text\":\"Coffee 853\",\"why\":\"853 → Courier\"},{\"id\":\"p854\",\"groupId\":\"g0\",\"text\":\"Tea 854\",\"why\":\"854 → Pickup\"}],\"groups\":[{\"id\":\"g0\",\"label\":\"Pickup\",\"rule\":\"Delivery says Pickup\"},{\"id\":\"g1\",\"label\":\"Courier\",\"rule\":\"Delivery says Courier\"}],\"excerpt\":\"| Order | Product | Delivery |\\n|---|---|---|\\n| 851 | Coffee | Pickup |\\n| 852 | Tea | Courier |\\n| 853 | Coffee | Courier |\\n| 854 | Tea | Pickup |\"},\"check\":{\"kind\":\"interaction\",\"explanation\":\"Find the order number and follow its row to Delivery. Either product can go to either destination.\"},\"prompt\":\"Sort the orders\",\"practice\":{\"bridge\":{\"title\":\"Order destinations\",\"text\":\"How can you tell whether the customer will collect their coffee?\"},\"hints\":[{\"text\":\"Pick one destination per order.\"},{\"text\":\"Find the order number and follow its row to Delivery. Either product can go to either destination.\"}]}}",
+    "expectations": "Coffee alone picks out every collection order. Cross products with destinations to require looking up each order number."
   }
 ]

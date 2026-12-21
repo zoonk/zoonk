@@ -85,6 +85,7 @@
     "./tasks/identity/library-identity-decision": "./src/tasks/identity/library-identity-decision.ts",
     "./tasks/identity/library-identity-subject": "./src/tasks/identity/library-identity-subject.ts",
     "./tasks/identity/library-search-terms": "./src/tasks/identity/library-search-terms.ts",
+    "./tasks/images/image-choice": "./src/tasks/images/image-choice.ts",
     "./tasks/images/image-check": "./src/tasks/images/image-check.ts",
     "./tasks/images/image-prompt-safety-rewrite": "./src/tasks/images/image-prompt-safety-rewrite.ts",
     "./tasks/images/image-request-schema": "./src/tasks/images/image-request-schema.ts",

@@ -1,11 +1,12 @@
 import { type ActivityAnswer } from "../../library/activities/activity-answer-schema";
 import { getActivityExpected } from "../../library/activities/activity-expected";
 import { type ActivityExpected } from "../../library/activities/activity-expected-answer";
-import { getActivityTemplate, privateActivity } from "../../library/activities/activity-templates";
+import { getActivityTemplate, offersSolution } from "../../library/activities/activity-templates";
 import { firstTableCorrection } from "../../library/activities/templates/fill-table";
 import { type LessonStepAnswer } from "../contract";
 import { type GradedStepAnswer } from "../grade-step-answer";
 import { type PlayableTeachingStepOf } from "../playable-lesson";
+import { setupReadings } from "./setup-readings";
 
 export function interactionFeedback(
   content: PlayableTeachingStepOf<"activity">["content"],
@@ -60,7 +61,7 @@ export function revealPractice(step: PlayableTeachingStepOf<"activity">): Graded
   const { check, fields } = step.content;
   const expected = getActivityExpected(step.content);
 
-  if (privateActivity(step.content.template) || !expected) {
+  if (!offersSolution(step.content) || !expected) {
     return null;
   }
 
@@ -68,6 +69,7 @@ export function revealPractice(step: PlayableTeachingStepOf<"activity">): Graded
 
   return {
     answerText: null,
+    ...setupReadings(step.content),
     checked: false,
     correctAnswer:
       option?.text ??

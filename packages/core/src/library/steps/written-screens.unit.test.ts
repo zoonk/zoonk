@@ -21,6 +21,30 @@ function screenAt(index: number) {
   return screen;
 }
 
+function convertSort(labels: string[], language: string) {
+  const fields = {
+    ...fixtures.categorize.fields,
+    items: labels.map((text, index) => ({
+      groupId: fixtures.categorize.fields.groups[index % 2]?.id,
+      id: `card${index}`,
+      text,
+      why: "Follow the table.",
+    })),
+  };
+
+  const content = JSON.stringify({
+    ...fixtures.categorize,
+    fields,
+    practice: numberLineActivity.practice,
+    prompt: "Sort the cards.",
+  });
+
+  return toStepContent(drawnScreen({ content, kind: "activity", template: "categorize" }), {
+    allowImage: false,
+    language,
+  });
+}
+
 function convertPracticePrompt(prompt: string) {
   const content = JSON.stringify({ ...numberLineActivity, prompt });
   const screen = drawnScreen({ content, kind: "activity", template: "numberLine" });
@@ -125,6 +149,12 @@ describe(toStepContent, () => {
 
     expect(convert("Each division is 2 cm.").ok).toBe(true);
     expect(convert("Set the length to 6 cm.").ok).toBe(false);
+  });
+
+  it("sends a two-way sort back for repair when a single card token sorts it", () => {
+    expect(convertSort(["5,1 g A", "5,2 g B", "5,3 g C", "5,4 g D"], "pt").ok).toBe(true);
+    expect(convertSort(["5,1 g A", "5,2 g B", "5,1 g C", "5,4 g D"], "pt").ok).toBe(false);
+    expect(convertSort(["Store A", "Moved B", "Stores C", "Sold D"], "en").ok).toBe(false);
   });
 
   it("rejects practice cues and choices that give away the target", () => {

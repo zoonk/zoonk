@@ -172,7 +172,6 @@ msgstr "İpucu alamadık. Birazdan tekrar dene."
 
 #: src/activities/_sandbox/hint-surface.tsx
 #: src/activities/sketch/reopen-sketch.tsx
-#: src/activities/speak/speak-activity.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "İpucu"

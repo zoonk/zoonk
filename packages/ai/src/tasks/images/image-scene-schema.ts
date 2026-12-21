@@ -4,7 +4,7 @@ const IMAGE_SCENE_LIMITS = { maxLabels: 12, maxSupportingObjects: 2 } as const;
 
 const IMAGE_SCENE_LAYOUTS = ["single", "comparison", "sequence"] as const;
 
-const imageKindSchema = z.enum(["diagram", "illustration"]);
+const imageKindSchema = z.enum(["diagram", "illustration", "standardSymbol"]);
 
 const imageLabelSchema = z.object({
   /** In English; "on the old price tag" for an object's own text. */

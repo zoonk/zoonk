@@ -8,7 +8,7 @@ import { drawShapes, findLabelClash } from "../shapes";
 import { MAX_COMBINATIONS, combinations, inactiveControls } from "./combinations";
 import { controlIssues, positions } from "./model-controls";
 import { withinTolerance } from "./pattern-checks";
-import { issue } from "./template-helpers";
+import { evaluateOrNull, issue } from "./template-helpers";
 
 type NumericCheck = Extract<CheckContent<Fields>["check"], { kind: "numeric" }>;
 
@@ -175,6 +175,48 @@ function drawingIssues(
   return [];
 }
 
+const DRAWING_HEIGHT = 200;
+
+function currentDrawing(fields: Fields, values: Record<string, number>) {
+  if (!validPosition(fields, values)) {
+    return null;
+  }
+
+  return fields.shapes ? drawShapes(fields.shapes, values) : [];
+}
+
+function validPosition(fields: Fields, values: Record<string, number>) {
+  if (!fields.setup) {
+    return true;
+  }
+
+  const y = evaluateOrNull(fields.setup.y, values);
+  return y !== null && y >= 0 && y <= DRAWING_HEIGHT;
+}
+
+function relevantResult({
+  fields,
+  practice,
+  answer,
+  image,
+  outputs,
+}: {
+  fields: Fields;
+  practice: NumericCheck | undefined;
+  answer: number | undefined;
+  image: string;
+  outputs: (ReturnType<typeof evaluateExpression> | null)[];
+}) {
+  if (fields.setup && answer !== undefined) {
+    return String(meetsTarget(fields, practice, answer));
+  }
+
+  return JSON.stringify([
+    image,
+    outputs.map((out) => (out?.ok ? out.value.toPrecision(DISPLAY_PRECISION) : null)),
+  ]);
+}
+
 function compareResults({
   fields,
   practice,
@@ -212,7 +254,7 @@ function compareResults({
     const drawingValues = Object.fromEntries(row);
     const values = entry ? { ...drawingValues, [entry.name]: entry.initial } : drawingValues;
 
-    const drawing = fields.shapes ? drawShapes(fields.shapes, drawingValues) : [];
+    const drawing = currentDrawing(fields, drawingValues);
 
     const outputs = formulas.map((formula) =>
       formula.ok ? evaluateExpression(formula.expression, values) : null,
@@ -240,16 +282,19 @@ function compareResults({
 
     const image = JSON.stringify(drawing, visibleProperty);
     drawings.add(image);
+    const answer = outputs[index];
 
-    const result = JSON.stringify([
-      image,
-      outputs.map((out) => (out?.ok ? out.value.toPrecision(DISPLAY_PRECISION) : null)),
-    ]);
-
-    results.push(result);
+    results.push(
+      relevantResult({
+        answer: answer?.ok ? answer.value : undefined,
+        fields,
+        image,
+        outputs,
+        practice,
+      }),
+    );
 
     const start = row.every(([name, value]) => comparison[name] === value);
-    const answer = outputs[index];
 
     if (answer?.ok) {
       if (start && meetsTarget(fields, practice, answer.value)) {
@@ -266,6 +311,7 @@ function compareResults({
 
   return [
     ...inactiveControls(controls, results),
+
     fields.shapes !== undefined &&
       drawings.size < 2 &&
       issue("missingInteraction", "fields", "The controls must change the result and any drawing"),

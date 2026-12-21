@@ -41942,6 +41942,9 @@
             "$ref": "#/components/schemas/ActivityReadingsBoard"
           },
           {
+            "$ref": "#/components/schemas/SetupReadings"
+          },
+          {
             "$ref": "#/components/schemas/MapRegionReadings"
           },
           {
@@ -42121,6 +42124,39 @@
           "color",
           "path",
           "stroke"
+        ],
+        "additionalProperties": false
+      },
+      "SetupReadings": {
+        "type": "object",
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityNamedValue"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "setup"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "maxY": {
+            "type": "number"
+          },
+          "minY": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "inputs",
+          "kind",
+          "y"
         ],
         "additionalProperties": false
       },
@@ -75772,6 +75808,7 @@
               "sketch",
               "scene",
               "board",
+              "setup",
               "mapExplorer",
               "markText",
               "sheet",
@@ -77317,6 +77354,20 @@
                 ],
                 "additionalProperties": false
               },
+              "setup": {
+                "type": "object",
+                "properties": {
+                  "y": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 300 characters or fewer."
+                  }
+                },
+                "required": [
+                  "y"
+                ],
+                "additionalProperties": false
+              },
               "shapes": {
                 "type": "object",
                 "properties": {
@@ -77476,6 +77527,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -77565,6 +77617,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -77650,6 +77703,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -77735,6 +77789,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -81777,6 +81832,20 @@
                 ],
                 "additionalProperties": false
               },
+              "setup": {
+                "type": "object",
+                "properties": {
+                  "y": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 300 characters or fewer."
+                  }
+                },
+                "required": [
+                  "y"
+                ],
+                "additionalProperties": false
+              },
               "shapes": {
                 "type": "object",
                 "properties": {
@@ -81979,6 +82048,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -82068,6 +82138,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -82153,6 +82224,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -82238,6 +82310,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -90382,6 +90455,20 @@
                 ],
                 "additionalProperties": false
               },
+              "setup": {
+                "type": "object",
+                "properties": {
+                  "y": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 300 characters or fewer."
+                  }
+                },
+                "required": [
+                  "y"
+                ],
+                "additionalProperties": false
+              },
               "shapes": {
                 "type": "object",
                 "properties": {
@@ -90541,6 +90628,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -90630,6 +90718,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -90715,6 +90804,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]
@@ -90800,6 +90890,7 @@
             "enum": [
               "accent",
               "background",
+              "highlight",
               "ink",
               "secondary"
             ]

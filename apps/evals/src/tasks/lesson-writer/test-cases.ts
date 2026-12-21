@@ -10,6 +10,7 @@ import {
   UNNUMBERED_PLAN,
   WRONG_PARAGRAPH_PLAN,
 } from "../lesson-fix/wrong-paragraph-plan";
+import choosing from "../lesson-quality-check/choosing.json";
 import writing from "../lesson-quality-check/writing.json";
 import practiceReview from "../practice-review.json";
 import { PRACTICE_PLANS } from "../practice-walks";
@@ -200,10 +201,26 @@ ${SHARED_EXPECTATIONS}`,
         spec: userInput.spec as LessonWriterInput["spec"],
       }),
     })),
+  ...choosing
+    .filter((item) => item.expected.verdict === "pass")
+    .map(({ id, userInput: { lesson: _lesson, ...input } }) => ({
+      expectations:
+        "Write separate picture options discriminable by their descriptions. If planned, invite a private real-world task on a plain explanation with no submission.",
+      id,
+      userInput: toInput(input as Omit<LessonWriterInput, "activityTemplates">),
+    })),
+  ...practiceReview
+    .filter((item) => item.id.startsWith("card-clue-"))
+    .map(({ id, input }) => ({
+      expectations:
+        "Require reading the table. No product name or other word on the cards should give away a group.",
+      id,
+      userInput: toInput(input as Omit<LessonWriterInput, "activityTemplates">),
+    })),
   ...practiceReview
     .filter(({ input }) => input.spec.screens.some((screen) => screen.activityTemplate === "speak"))
     .map(({ id, input }) => ({
-      expectations: `Keep the spoken task. Give the facts out of order or leave a meaningful part to compose. Reading the situation with pronouns changed must not perform the requested structure, even if the brief supplies it in order. Keep the sample hidden until feedback.
+      expectations: `Keep the spoken task. Leave the taught move for the speaker to compose even when the facts are shuffled. Reading the situation with pronouns changed must not perform the requested structure, even if the brief supplies it in order. Keep the sample hidden until feedback.
 ${SHARED_EXPECTATIONS}`,
       id,
       userInput: toInput(input as Omit<LessonWriterInput, "activityTemplates">),

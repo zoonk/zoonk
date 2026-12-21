@@ -46,6 +46,10 @@ public struct FormulaModelFields: Decodable, Hashable, Sendable {
   public let plot: Plot?
   public let compareAt: Double?
   public let title: String?
+  public struct Setup: Decodable, Hashable, Sendable {
+    public let y: String
+  }
+  public let setup: Setup?
   public let shapes: ModelShapes?
 
   public var startingValues: [String: Double] {

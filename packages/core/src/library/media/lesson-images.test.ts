@@ -131,7 +131,11 @@ describe(listLessonImageSteps, () => {
     ]);
 
     await expect(listLessonOptionPictures({ lessonId: lesson.id })).resolves.toStrictEqual(
-      ["gothic", "romanesque", "baroque"].map((optionId) => ({ optionId, stepId: stagedCheck.id })),
+      ["gothic", "romanesque", "baroque"].map((optionId) => ({
+        choice: true,
+        optionId,
+        stepId: stagedCheck.id,
+      })),
     );
   });
 
@@ -556,15 +560,15 @@ describe("pictures questions are asked about", () => {
     });
 
     await expect(listLessonOptionPictures({ lessonId: lesson.id })).resolves.toStrictEqual([
-      { optionId: "romanesque", stepId: first.id },
-      { optionId: "baroque", stepId: first.id },
-      { optionId: "gothic", stepId: second.id },
-      { optionId: "romanesque", stepId: second.id },
-      { optionId: "baroque", stepId: second.id },
+      { choice: true, optionId: "romanesque", stepId: first.id },
+      { choice: true, optionId: "baroque", stepId: first.id },
+      { choice: true, optionId: "gothic", stepId: second.id },
+      { choice: true, optionId: "romanesque", stepId: second.id },
+      { choice: true, optionId: "baroque", stepId: second.id },
     ]);
   });
 
-  it("draws a picture option alone and square, without text or its name, and links it to its option", async () => {
+  it("draws a picture option alone and square, without text or its name, and keeps it private until the whole set passes", async () => {
     const lesson = await libraryLessonFixture();
 
     const step = await libraryStepFixture({
@@ -587,19 +591,7 @@ describe("pictures questions are asked about", () => {
 
     expect(JSON.stringify(sceneSpy.mock.calls)).not.toContain('"Gothic"');
 
-    await expect(
-      prisma.stepOptionPicture.findUniqueOrThrow({
-        where: { stepId_optionId: { optionId: "gothic", stepId: step.id } },
-      }),
-    ).resolves.toMatchObject({
-      mediaAssetId: outcome.status === "generated" && outcome.mediaAssetId,
-    });
-
-    expect(revalidateTag).toHaveBeenCalledWith(getLibraryLessonCacheTag(lesson.id), { expire: 0 });
-
-    await expect(
-      createStepOptionPicture({ optionId: "gothic", stepId: step.id }),
-    ).resolves.toStrictEqual({ status: "none" });
+    await expect(prisma.stepOptionPicture.count({ where: { stepId: step.id } })).resolves.toBe(0);
   });
 
   it("numbers a question's picture from its parts, in order, and draws no words", async () => {
