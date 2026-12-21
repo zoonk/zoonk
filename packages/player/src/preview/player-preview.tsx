@@ -64,6 +64,21 @@ function previewAdapters({
     checkStep: (input) => {
       const step = lesson.steps.find((item) => item.id === input.stepId);
 
+      if (step?.kind === "activity" && step.content.template === "speak") {
+        const practiceStatus = input.practiceAction === "defer" ? "deferred" : "ready";
+
+        const result: LessonStepCheckResult = {
+          ...WRITTEN_RIGHT,
+          checked: false,
+          score: null,
+          ...(input.practiceAction === "record"
+            ? { readings: { kind: "speak", transcript: step.content.fields.sample } }
+            : { practiceStatus }),
+        };
+
+        return Promise.resolve({ result, status: "checked" });
+      }
+
       if (step?.kind !== "typedAnswer") {
         return local.checkStep(input);
       }

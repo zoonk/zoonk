@@ -9,7 +9,7 @@ import {
   isPlannedActivity,
 } from "./lesson-spec-rules";
 import { type LessonVisualKind } from "./lesson-visuals";
-import { isWritingMismatch } from "./practice-gap";
+import { isSkillMismatch } from "./practice-gap";
 
 /** Skills are numbered from 1 in the order the lesson lists them. */
 type RawLessonScreen = {
@@ -24,6 +24,7 @@ type RawLessonScreen = {
 export type RawLessonSpec = {
   canDo: string;
   description: string;
+  speakingSkill?: boolean;
   writingSkill?: boolean;
   practiceFit?: { action: string; limitation: string | null; template: string };
   screens: RawLessonScreen[];
@@ -166,10 +167,19 @@ function practiceGap(raw: RawLessonSpec, screen: RawLessonScreen) {
     return { action, limitation, template };
   }
 
-  if (isWritingMismatch({ template: screen.activityTemplate, writingSkill: raw.writingSkill })) {
+  if (
+    isSkillMismatch({
+      speakingSkill: raw.speakingSkill,
+      template: screen.activityTemplate,
+      writingSkill: raw.writingSkill,
+    })
+  ) {
     return {
       action: raw.practiceFit?.action ?? raw.canDo,
-      limitation: "Writing an answer cannot replace doing the skill.",
+      limitation:
+        screen.activityTemplate?.trim() === "speak"
+          ? "Speaking about the skill cannot replace doing it."
+          : "Writing an answer cannot replace doing the skill.",
       template: screen.activityTemplate?.trim() ?? "",
     };
   }
@@ -182,7 +192,13 @@ function plannedScreen(raw: RawLessonSpec, screen: RawLessonScreen): RawLessonSc
     return screen;
   }
 
-  if (isWritingMismatch({ template: screen.activityTemplate, writingSkill: raw.writingSkill })) {
+  if (
+    isSkillMismatch({
+      speakingSkill: raw.speakingSkill,
+      template: screen.activityTemplate,
+      writingSkill: raw.writingSkill,
+    })
+  ) {
     return {
       ...screen,
       activityTemplate: null,

@@ -31,6 +31,7 @@
   "player_challenge_complete": "a17fbc37f28562ae296cbee08b2343521672f866fecce349bbcd7275d7209ad5",
   "player_citation_from_material": "dd93d4005a210ecacfd2fb52329f2d6b7d85861a2a3789121ac7d4f9593ac5ad",
   "player_citation_not_in_material": "3ef4823a70593e25697dfdb659d00943545f1afba87958ed0eacdc10b05780b9",
+  "player_close_return": "aa52db474be2384c311f27335d7b49f1858e3e3c5719cedb06e89986c299a98a",
   "player_comes_back_at_end": "59182d83cdb24541f7e2e2d89e7209f08db57192b43ecfc688bfad122a3f87a6",
   "player_correction_right": "20d320aa8c0e741872123e8fe8a873777296554b16167a02910536d4816ee126",
   "player_correction_yours": "bde590d8176b81a15e76d7eb54cf1a0422512af677e4aff7181138a9d12e5844",
@@ -47,6 +48,7 @@
   "player_explain_answer_failed": "b84205fd5fce71e28c3f7e9b791d019912a9a440d5b51b12509f67747cfe5fc0",
   "player_explain_answer_title": "c0c056726e7e2609e6a2d0a4c5232de7f56719a610bfcc720a962d95685be87c",
   "player_explain_first": "5ed4dd8dbed4bc5ff4e2f87f4e0462a5ea18da7ca921bf91a6543becbec20d48",
+  "player_feedback_unavailable": "2e823881fb56c2778b52876e5e18adaf08be0083e565ee7134dee5341966bb26",
   "player_finish": "2dcd842590fba095a2a6d99452f5ea9f53de796a5cc9a31318998a078c7d4af7",
   "player_first_try": "48e0eb9cb4e3bcbdc92cf643b307e9a1c3593041139789d6de90114253c7c49c",
   "player_from_the_lesson": "3a565fff4028299241ec98cd4cc8f88e8adc36240969dd8144f2646531fd8198",
@@ -80,7 +82,9 @@
   "player_next_lesson": "8e219129fcc6c3abcaf36cc94eab9f574ec949d29ce3912ccd22c1da52b8f07a",
   "player_not_found_description": "f34568552d68bf59dc1a5cc7a82629907bb6a4bf49bbcaf3ad8b47837fe4138f",
   "player_not_found_title": "f7900f3697bc11dba1082fbd8cc61822e2d28df94bc6986a6377bc50337b82fc",
+  "player_not_now_action": "1b3a675e4ce9202115f043eafb75362cb0e9a6ead989be3ecfd7c2add49eff62",
   "player_not_written_title": "0a8df0ae08c0abe509c44b0405f914210e63a22697f2b6ae6a1362accfa68e51",
+  "player_nothing_heard": "0536e3706ce14b2bf94ccad9f9ada32be8068a36fc7d3ed2c1a87011f54369db",
   "player_nothing_left_description": "0649459528f81de8216dffa1cf5213cc8b918b583b160a97ee4b55a333cbb58d",
   "player_nothing_left_title": "fd32ce4ef8e238ef043c566e6459d9d581ae99da3d0563771bba77d14da3793a",
   "player_notice_answer_not_saved": "194d60c1386672b119eab3f13d9dcfaed81e48837093cc5c026959dd8df6dcc9",
@@ -90,6 +94,7 @@
   "player_offer_no_thanks": "4917f1672f6604205393940353213a46195a4b00a25485ca60945d9b6961a6f0",
   "player_offer_taking_time": "39470a6077b3cf4b7dcaba3cef24e553e672b783a093f88c7bd40eefdf857978",
   "player_open_failed": "89728a65e76c7797417c6592a235091e8ded9500014f573ea6bf9829eb92fe4b",
+  "player_open_practice": "8ac936d3174891cf69cd07413a0af3b9dd54348dd297a5f57c5c8de9760fc723",
   "player_opening_lesson": "b02985bdf5b120bc5495c7f9f2d8a545150cb7a1225087b0b2a8204cac14be50",
   "player_opening_map_title": "3c7407b816bffc24ec204e3043251290cdcb6862793c697fea102e3af249541d",
   "player_over": "cd3eeb8333a9f0f5ec43e1b37066239577549ea4bdcb03b9d33d65b60d62ca3d",
@@ -98,12 +103,18 @@
   "player_phase_mark": "ba46504198c9ce9fb67d0a7a3865d76ae1e2dd5e20d86508a7ca58559f041e10",
   "player_phase_plan": "f643779423c63056a1861b726d0ada432cf01c169f21c066ba07cd3e125e1ed0",
   "player_phase_write": "1c7dd54d6f94fe0d78dff037cc856e644bbbb8cb9147fd7ad39a9f72185175f5",
+  "player_practice_error": "dbc60ed85627a2c7d5fc8b852d21205e706df4d1a12f26660c94a4f9fc3f191f",
+  "player_practice_hint": "8a94bf7072862d8bb5b026c7e85c9e30f0015c06010fb00394c13bbb084296f8",
   "player_previous_screen": "2de96b5a37084b2146b15a284956534e2bd0383a5dd47e28cc4da6f0cb02b63d",
   "player_progress": "c7c701cb0fc1246ce5fa71ac0e004d893d5320b7ee720e617760cabfe38cfc7b",
   "player_quick_check": "725c6b6637efa6458230fa95a7fd79726cbc47e19a0174c791a9f4db68c6e243",
   "player_ready_now": "5b1ab32cfdbfb9fa56fff78274e6d69e6e22beb42545303e224b8a648b363a45",
+  "player_record_again_action": "979822fe1876860b407a7c67acab384d1fb0c099b49f97dcf99a54622123d60a",
+  "player_recording_unavailable": "a666be5bdea0caf339532cb594217872af4d1e0d0591aa70f406b94ec9fddd7c",
   "player_remaining": "b33aae2536753cf812cb9434d02f46d93a4ebaa330d067992fc066dd5b30ece5",
   "player_review_ideas": "95f51093d563556ad1127b3b16cda75c03a044d09de036aad3468b2f63ff444f",
+  "player_review_lesson_action": "6df4564c59a2d75fe70de3f68df828adb3c4a4e1a5eff4d446774d384bef449c",
+  "player_sample_recording": "14ca30fcfe80cf08d57789ae2f22bc75cef0d4165b2a41919e739b9e3ca57603",
   "player_saving_progress": "dccc838f81370befa1da6bc7c2e4ac0a9af990bdfb01c3a7566bebdc0913df18",
   "player_screen_options": "e48d8267d45e80aea7d46a217467585e919b1a203208627e7d6ecad445d030fc",
   "player_see_result": "2ca210f4bc870632495104300a3de6d19cecc0f6259e3bcb0f2043bc90f6d571",
@@ -124,6 +135,7 @@
   "player_summary": "c19889e42e7b2bb93a74ebd4138a7b21f36e5e7e698bd55beb6a807c2a294c6d",
   "player_summary_ideas": "5c954731b1a7d4d8f964c312e71f99eecb0d20fd636b67ec66c3352500a14d25",
   "player_total": "5a7a155aa9c83443e85b58a38458875fc7e022941fcd54b8d090b6fb90d3322d",
+  "player_transcribing": "69c1a87849e10190ee9ef74731790a58cbddd2f5432631ff64f7c861cc427022",
   "player_try_again": "fecaf6b86d0dac15f2c6ea0881dd5ba94753fd631c8242571e1f8beff3d701a7",
   "player_turn_back_on": "3bb30a17412e0890710d91b5eb415eb367cdda8db17e375b3fbf86edf0484c70",
   "player_unchecked_already_checked": "e34ee7a985c167ded68edaeee49abf3dd89700b31d20dc96efd9e804fb0893ee",
@@ -150,7 +162,8 @@
   "player_writing_lesson": "0ad253d27c7eef2ba98d0a61196a3c6dc39cee4d2987a3ce384f560fbbc12fec",
   "player_writing_note": "0eea77550abb686ed850612c0c7907c920d0733b2b7f7a45cf62900088c7edb3",
   "player_your_answer": "60152d094f6a12267c08383c768572d96cfe00da95b42b0179657c85daa7565c",
-  "player_your_example": "07218821bdab393aa57c131208c026d5ff18a30efa710ce20901e6233613b728"
+  "player_your_example": "07218821bdab393aa57c131208c026d5ff18a30efa710ce20901e6233613b728",
+  "player_your_recording": "e1d19b08e88746cdcb4035ed91708b30e28a2c3b8b850002ea24a28add472f9c"
 }
 -->
 <resources>
@@ -369,4 +382,17 @@ Marks the learner's answer as wrong. -->
         <item quantity="many">Completado en %1$d días</item>
         <item quantity="other">Completado en %1$d días</item>
     </plurals>
+    <string name="player_open_practice">Abrir práctica</string>
+    <string name="player_review_lesson_action">Revisar lección</string>
+    <string name="player_not_now_action">Ahora no</string>
+    <string name="player_record_again_action">Grabar de nuevo</string>
+    <string name="player_recording_unavailable">La grabación no está disponible en este momento.</string>
+    <string name="player_close_return">Cerrar</string>
+    <string name="player_feedback_unavailable">Los comentarios no están disponibles en este momento.</string>
+    <string name="player_transcribing">Transcribiendo…</string>
+    <string name="player_nothing_heard">No escuché nada</string>
+    <string name="player_your_recording">Tu grabación</string>
+    <string name="player_sample_recording">Ejemplo de la lección</string>
+    <string name="player_practice_hint">Pista</string>
+    <string name="player_practice_error">Algo salió mal. Inténtalo de nuevo.</string>
 </resources>

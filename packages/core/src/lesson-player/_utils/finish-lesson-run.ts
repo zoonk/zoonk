@@ -138,6 +138,7 @@ type FinishLessonRunInput = {
   lessonId: string;
   planSkillIds: readonly string[];
   run: LearningEvent;
+  deferredStepIds: string[];
   skippedWritingStepIds: string[];
   tally: LessonRunTally;
   teachingSkillIds: readonly string[];
@@ -153,6 +154,7 @@ export async function finishLessonRun({
   lessonId,
   planSkillIds,
   run,
+  deferredStepIds,
   skippedWritingStepIds,
   tally,
   teachingSkillIds,
@@ -214,7 +216,12 @@ export async function finishLessonRun({
       userId,
     });
 
-    await recordSkippedWritingSteps({ run: currentRun, skippedWritingStepIds, tx });
+    await recordSkippedWritingSteps({
+      deferredStepIds,
+      run: currentRun,
+      skippedWritingStepIds,
+      tx,
+    });
 
     const changed = await reviewLessonPlanSkills({
       answers,

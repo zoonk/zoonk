@@ -8,6 +8,7 @@ import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Activity, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { isReadStep } from "./_utils/lesson-steps";
@@ -93,6 +94,12 @@ function LessonContent() {
     );
   }
 
+  if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
+    return (
+      <SpeakScreen key={screen.step.id} stepId={screen.step.id} content={screen.step.content} />
+    );
+  }
+
   const screens = [...(shown ? [shown] : []), ...kept].map(({ key, stepId }) => {
     const step = state.steps[stepId];
     const isShown = key === shown?.key;
@@ -163,6 +170,30 @@ function LessonScreen({
 }
 
 export function LessonPlayerShell() {
+  const { lesson } = useLessonPlayerConfig();
+  const { state } = useLessonPlayer();
+  const deferred = lesson.deferredPractice;
+  const step = deferred && state.steps[deferred.stepId];
+  const [dismissed, setDismissed] = useState(false);
+
+  if (deferred && !dismissed && step?.kind === "activity" && step.content.template === "speak") {
+    return (
+      <QuestionOptionProvider>
+        <div className="bg-background flex h-dvh flex-col">
+          <LessonPlayerHeader saves={null} />
+          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <SpeakScreen
+              content={step.content}
+              stepId={step.id}
+              reopened={deferred.runId}
+              dismiss={() => setDismissed(true)}
+            />
+          </main>
+        </div>
+      </QuestionOptionProvider>
+    );
+  }
+
   return (
     <QuestionOptionProvider>
       <LessonPlayerFrame />

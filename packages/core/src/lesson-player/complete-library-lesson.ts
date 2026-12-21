@@ -24,6 +24,7 @@ import { loadPlayedLesson } from "./_utils/load-played-lesson";
 import { findOwedPlanReveal } from "./_utils/owed-plan-reveal";
 import { fallbackSkillIds, loadLessonAttempts } from "./_utils/plan-skill-review";
 import { practiceAnswers } from "./_utils/practice-answers";
+import { readDeferredStepIds } from "./_utils/unchecked-answers";
 import { type LibraryLessonCompletionInput } from "./completion-input-contract";
 import { type LibraryLessonCompletion } from "./contract";
 import { tallyLessonRun } from "./lesson-run";
@@ -272,6 +273,7 @@ export async function completeLibraryLesson({
   const finished = await finishLessonRun({
     answerPoints,
     answers: attempts,
+    deferredStepIds: readDeferredStepIds(sittings).filter((id) => !completedStepIds.has(id)),
     identityKey: ready.lesson.identityKey,
     lessonId,
     planSkillIds: fallbackSkillIds({

@@ -53,13 +53,14 @@ import com.zoonk.android.data.TrackVisibleWait
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.recode
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.audio.RecordingPlayer
 import com.zoonk.android.feature.audio.SpeechFailedNote
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpeechState
-import com.zoonk.android.feature.audio.SpeechStatusIcon
 import com.zoonk.android.feature.audio.SpokenAudio
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.buttonIconSize
+import com.zoonk.android.feature.audio.rememberPlaybackTime
 import com.zoonk.android.feature.audio.rememberSpokenAudio
 import com.zoonk.android.feature.audio.speechActionLabel
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -348,19 +349,9 @@ private fun ListeningMessage(
     val pending = recording == null && question.audioPending && !poll.stopped
     val retryRead = recording == null && !pending
     val state = if (retryRead) SpeechState.Failed(null) else audio?.state ?: SpeechState.Idle
-    val playing = state == SpeechState.Playing
     var heardMs by rememberSaveable { mutableStateOf<Long?>(null) }
     val lengthMs = question.audio?.durationMs?.let(::heardLengthMs) ?: heardMs
-    var elapsedMs by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(playing) {
-        elapsedMs = 0L
-        if (!playing) return@LaunchedEffect
-        val start = withFrameMillis { it }
-        while (true) {
-            delay(TICK_MS)
-            withFrameMillis { elapsedMs = it - start }
-        }
-    }
+    val elapsedMs by rememberPlaybackTime(state)
     val label =
         speechActionLabel(
             state,
@@ -381,57 +372,22 @@ private fun ListeningMessage(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilledIconButton(
-                onClick = {
-                    when {
-                        retryRead -> poll.restart()
-                        audio?.isBusy == true -> audio.cancel()
-                        else -> play()
-                    }
-                },
-                enabled = !pending && audio != null,
-                modifier = Modifier.size(48.dp).semantics { contentDescription = label },
-            ) {
-                if (pending) {
-                    CircularProgressIndicator(Modifier.size(buttonIconSize()), strokeWidth = 2.dp)
-                } else {
-                    SpeechStatusIcon(state) {
-                        Icon(
-                            painterResource(R.drawable.ic_play_arrow),
-                            contentDescription = null,
-                            modifier = Modifier.size(buttonIconSize()),
-                        )
-                    }
-                }
-            }
-            if (pending) {
-                Text(
-                    stringResource(R.string.onboarding_language_test_audio_on_its_way),
-                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            } else {
-                Meter(
-                    share = if (playing && lengthMs != null && lengthMs > 0) elapsedMs.toFloat() / lengthMs else 0f,
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    height = 4.dp,
-                )
-                // The length's room is kept while it isn't known, so the line never jumps.
-                Text(
-                    lengthMs?.let(::formatClock).orEmpty(),
-                    modifier = Modifier.widthIn(min = 36.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.zoonkType.data.withTabularFigures(),
-                    textAlign = layoutEnd(),
-                )
+        RecordingPlayer(
+            state = state,
+            lengthMs = lengthMs,
+            label = label,
+            enabled = audio != null,
+            waiting = if (pending) stringResource(R.string.onboarding_language_test_audio_on_its_way) else null,
+            elapsedMs = elapsedMs,
+        ) {
+            when {
+                retryRead -> poll.restart()
+                audio?.isBusy == true -> audio.cancel()
+                else -> play()
             }
         }
         (state as? SpeechState.Failed)?.let { SpeechFailedNote(language, it.limit, onRetry = null, navigator = navigator) }
     }
 }
 
-private const val TICK_MS = 250L
 private const val HALF_SECOND_MS = 500L

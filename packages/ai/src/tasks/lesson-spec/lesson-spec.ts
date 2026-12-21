@@ -86,6 +86,7 @@ const screenSchema = z.object({
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: whether the skill is writing is settled from the goal before a case or a tool is chosen. */
 const lessonSchema = z.object({
   canDo: z.string(),
+  speakingSkill: z.boolean(),
   writingSkill: z.boolean(),
   description: z.string(),
   practiceFit: practiceFitSchema,

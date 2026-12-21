@@ -2,14 +2,19 @@ import { z } from "zod";
 
 export const SHORT_WRITING_TEMPLATE = "shortWriting";
 
-export function isWritingMismatch({
+export function isSkillMismatch({
   template,
+  speakingSkill,
   writingSkill,
 }: {
   template: string | null;
+  speakingSkill?: boolean;
   writingSkill?: boolean;
 }) {
-  return template?.trim() === SHORT_WRITING_TEMPLATE && !writingSkill;
+  return (
+    (template?.trim() === SHORT_WRITING_TEMPLATE && !writingSkill) ||
+    (template?.trim() === "speak" && !speakingSkill)
+  );
 }
 
 export const practiceGapSchema = z.object({

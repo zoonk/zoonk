@@ -4,6 +4,7 @@ import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type ReaderScriptView } from "@zoonk/core/language/reading-script/reading-script-contract";
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
+import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
 import { type ReactNode, createContext, use } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { type LessonScreen } from "./lesson-player-screen";
@@ -13,11 +14,13 @@ import {
   type LessonPlayerAnswer,
   type LessonPlayerCompletionState,
   type LessonPlayerRoutes,
+  type LessonStepResult,
   type PlayableLibraryLesson,
 } from "./lesson-player-types";
 import { type ExampleLines } from "./use-example-lines";
 
 export type LessonPlayerActions = {
+  acceptRecording?: (stepId: string, result: LessonStepResult, retry: boolean) => void;
   check: () => void;
   continue: () => void;
   /** "I said it right" on the wrong spoken take the screen shows. */
@@ -87,12 +90,16 @@ export type LessonPlayerSlots = {
 };
 
 type LessonPlayerConfig = {
+  practiceTakes?: Map<string, Recording & { id: string }>;
   showWritingAlternatives?: boolean;
   canRecordSpokenAnswer?: boolean;
   adapters: LessonPlayerAdapters;
   buddy?: LearnBuddy | null;
   exampleLines: ExampleLines;
-  lesson: Pick<PlayableLibraryLesson, "id" | "language" | "summary" | "targetLanguage" | "title"> &
+  lesson: Pick<
+    PlayableLibraryLesson,
+    "deferredPractice" | "id" | "language" | "summary" | "targetLanguage" | "title"
+  > &
     ReaderScriptView;
   linkComponent: PlayerLinkComponent;
   outline: boolean;

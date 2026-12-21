@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { giveWritingFeedback } from "@zoonk/ai/tasks/grading/writing-feedback";
+import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { prisma } from "@zoonk/db";
 import {
   activityContentFixtures,
@@ -8,6 +9,7 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
+import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import {
   studySessionBlockFixture,
@@ -33,6 +35,7 @@ import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-s
 import { typedGrade } from "./_test-utils/typed-grade";
 import { savePracticeAnswer } from "./_utils/answer-recording";
 import { checkLessonStep } from "./check-lesson-step";
+import { completeLibraryLesson } from "./complete-library-lesson";
 import { type LessonStepAnswer } from "./contract";
 import { getLessonVisit } from "./get-lesson-progress";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
@@ -1726,3 +1729,141 @@ describe("short writing feedback", () => {
 function writtenMessage(message: string): LessonStepAnswer {
   return { answer: { kind: "assignment", pairs: { message } }, kind: "activity" };
 }
+
+async function setupSpeech(guest = false) {
+  const setup = await setupRun({
+    guest,
+    steps: [{ content: activityContentFixtures.speak, kind: "activity" }],
+  });
+
+  const stepId = stepOfKind(setup.steps, "activity").id;
+  const runId = setup.run.id;
+
+  const send = (practiceAction: "record" | "defer" | "prepare", attemptId = randomUUID()) =>
+    checkLessonStep({
+      input: {
+        answer: { answer: { kind: "assignment", pairs: {} }, kind: "activity" },
+        attemptId,
+        durationMs: 1000,
+        practiceAction,
+        runId,
+        timeZone: "UTC",
+        ...(practiceAction === "record" && {
+          recording: Buffer.from(ONE_SECOND_RECORDING).toString("base64"),
+        }),
+      },
+      stepId,
+    });
+
+  return { lessonId: setup.lesson.id, runId, send, stepId, userId: setup.user.id };
+}
+
+describe("a spoken practice", () => {
+  it.each(["prepare", "record"] as const)(
+    "defers before any model call if no assist remains at %s",
+    async (action) => {
+      const { send, userId, lessonId, runId, stepId } = await setupSpeech(true);
+
+      await expect(send("prepare")).resolves.toMatchObject({ result: { practiceStatus: "ready" } });
+
+      const count = getUsageRule({ kind: "assist", tier: "guest" }).day ?? 0;
+      await usageRecordsFixture({ count, createdAt: new Date(), kind: "assist", userId });
+
+      await expect(send(action)).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
+      expect(transcribeSpeech).not.toHaveBeenCalled();
+
+      await expect(
+        completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
+      ).resolves.toMatchObject({ status: "completed" });
+
+      await expect(getPlayableLibraryLesson({ lessonId })).resolves.toMatchObject({
+        lesson: { deferredPractice: { runId, stepId } },
+      });
+    },
+  );
+
+  it("leaves the practice open without an attempt, and accepts only its recording after the lesson ends", async () => {
+    const { send, stepId, runId, lessonId } = await setupSpeech();
+
+    await expect(send("defer")).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
+
+    await expect(
+      completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
+    ).resolves.toMatchObject({ status: "completed" });
+
+    await expect(getPlayableLibraryLesson({ lessonId })).resolves.toMatchObject({
+      lesson: { deferredPractice: { runId, stepId } },
+    });
+
+    vi.mocked(transcribeSpeech).mockResolvedValueOnce({
+      data: { text: "Vamos testar hoje?" },
+      provenance: writingNote(null).provenance,
+    });
+
+    vi.mocked(giveWritingFeedback).mockRejectedValueOnce(new Error("unavailable"));
+
+    await expect(send("record")).resolves.toMatchObject({
+      result: { checked: false, readings: { kind: "speak", transcript: "Vamos testar hoje?" } },
+    });
+
+    const read = await getPlayableLibraryLesson({ lessonId });
+
+    expect(read?.status === "ready" && read.lesson.deferredPractice).toBeUndefined();
+    await expect(prisma.attempt.count({ where: { stepId } })).resolves.toBe(0);
+  });
+
+  it("refuses typed transcripts, keeps silence open and restores a take without uploading twice", async () => {
+    const { send, stepId, runId, lessonId } = await setupSpeech();
+
+    await expect(
+      check({
+        answer: {
+          answer: { kind: "assignment", pairs: { transcript: "Hi there" } },
+          kind: "activity",
+        },
+        runId,
+        stepId,
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    await expect(send("prepare")).resolves.toMatchObject({ result: { practiceStatus: "ready" } });
+
+    vi.mocked(transcribeSpeech)
+      .mockResolvedValueOnce({ data: { text: "" }, provenance: writingNote(null).provenance })
+      .mockResolvedValueOnce({
+        data: { text: "Vamos testar hoje?" },
+        provenance: writingNote(null).provenance,
+      });
+
+    await expect(send("record")).resolves.toMatchObject({ result: { practiceStatus: "noSpeech" } });
+
+    const feedback = {
+      explanation: "Define quando começar.",
+      kind: "strength" as const,
+      quote: "hoje",
+    };
+
+    vi.mocked(giveWritingFeedback).mockResolvedValueOnce(writingNote(feedback));
+    const id = randomUUID();
+
+    const result = {
+      checked: false,
+      readings: { feedback, kind: "speak", transcript: "Vamos testar hoje?" },
+    };
+
+    await expect(send("record", id)).resolves.toMatchObject({ result });
+    await expect(send("record", id)).resolves.toMatchObject({ result });
+
+    await expect(
+      startLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
+    ).resolves.toMatchObject({ run: { answers: [{ result }] } });
+
+    expect(transcribeSpeech).toHaveBeenCalledTimes(2);
+
+    const run = await prisma.learningEvent.findUniqueOrThrow({ where: { id: runId } });
+
+    expect(JSON.stringify(run.contentIds)).not.toContain(
+      Buffer.from(ONE_SECOND_RECORDING).toString("base64"),
+    );
+  });
+});

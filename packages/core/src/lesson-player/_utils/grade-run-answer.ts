@@ -7,7 +7,7 @@ import { type findPlayableStepRow } from "./lesson-rows";
 import { type PracticeAnswer } from "./practice-answers";
 import { loadSentReplies } from "./sent-replies";
 import { excuseUncheckedAnswer } from "./unchecked-answers";
-import { writingGrade } from "./writing-feedback";
+import { withWritingFeedback, writingGrade } from "./writing-feedback";
 
 /**
  * A written answer or a reply no listed answer matches is graded once per attempt, claiming one of
@@ -46,6 +46,17 @@ export async function gradeRunAnswer({
       useModel: false,
       userId,
     });
+
+    if (completed && verdict?.readings?.kind === "speak") {
+      return {
+        grade: {
+          answer,
+          durationMs,
+          verdict: withWritingFeedback(verdict, completed.writingFeedback),
+        },
+        status: "ready",
+      };
+    }
 
     const withFeedback = writingGrade({
       attemptId,

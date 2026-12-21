@@ -98,6 +98,7 @@ data class PlayableLesson(
     val pendingChangeId: UUID? = null,
     val goalConnection: String? = null,
     val place: LessonPlace? = null,
+    val deferredPractice: com.zoonk.api.models.ExplanationLessonDeferredPractice? = null,
 )
 
 fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
@@ -123,6 +124,7 @@ fun PlayableLibraryLessonResponse.toLessonLoad(): LessonLoad =
                     tutorSuggestions = value.tutorSuggestions,
                     resume = value.resume.orEmpty(),
                     place = value.place,
+                    deferredPractice = lesson.deferredPractice,
                     saved = value.saved,
                     guestRuns = value.guestRuns.orEmpty().associate { it.runId.toString() to it.guestId.toString() },
                     readingScript = lesson.readingScript,

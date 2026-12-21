@@ -38,6 +38,21 @@ const templateIds = new Set(["slider-graph", "number-line", "find-error"]);
 const exploreIds = new Set(["slider-graph", "number-line"]);
 
 describe(normalizeLessonSpec, () => {
+  it("allows a recording only for a speaking skill", () => {
+    const raw = rawSpec([rawScreen({ activityTemplate: "speak", kind: "application" })]);
+    const catalog = { exploreIds, templateIds: new Set(["speak"]) };
+
+    expect(
+      normalizeLessonSpec({ ...catalog, raw: { ...raw, writingSkill: true } }).screens[0]
+        ?.activityTemplate,
+    ).toBeNull();
+
+    expect(
+      normalizeLessonSpec({ ...catalog, raw: { ...raw, speakingSkill: true } }).screens[0]
+        ?.activityTemplate,
+    ).toBe("speak");
+  });
+
   it("keeps the application but discards a writing assignment unless the skill is writing", () => {
     const raw = rawSpec([
       rawScreen({

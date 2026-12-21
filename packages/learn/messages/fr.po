@@ -6965,6 +6965,7 @@ msgid "Play it again"
 msgstr "Réécouter"
 
 #: src/listening/listening-player.tsx
+#: src/speech/recording-player.tsx
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "Écouter l’enregistrement"

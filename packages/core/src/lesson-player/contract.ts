@@ -13,6 +13,7 @@ import { progressCelebrationShape } from "../sessions/progress-celebration";
 import { disputedAnswerSchema } from "../spoken-takes/spoken-grade-contract";
 import { onboardingGuideSchema } from "../view-models/onboarding/onboarding-guide-contract";
 import { lessonRunIdSchema } from "./_utils/lesson-run-id";
+import { recordingSchema } from "./_utils/performance-contract";
 import { lessonPlaceSchema } from "./lesson-place-contract";
 import { lessonPlacementOfferSchema } from "./placement-offer-contract";
 
@@ -40,6 +41,13 @@ export const lessonStepCheckInputSchema = z
       .optional()
       .describe("Your id for this answer: sent again with it (a retry), it's recorded once"),
     durationMs: answerDurationSchema,
+    practiceAction: z
+      .enum(["prepare", "defer", "record"])
+      .optional()
+      .describe(
+        "For deferrable practice, prepare checks admission, defer leaves the practice open and record submits speech. Use an empty activity assignment. Only the server transcript becomes an answer.",
+      ),
+    recording: recordingSchema,
     retryRound: z
       .int()
       .min(0)
@@ -131,6 +139,10 @@ export const lessonStepCheckResultSchema = z
         description:
           "Each key point of a typed answer and whether the answer stated it, judged by meaning",
       }),
+    practiceStatus: z
+      .enum(["ready", "deferred", "noSpeech"])
+      .optional()
+      .describe("Admission, deferral or an inaudible take. None is a completed attempt."),
     readings: activityReadingsSchema.optional(),
     savedMistake: z.boolean().meta({ description: "A wrong answer went to the mistakes notebook" }),
     score: z

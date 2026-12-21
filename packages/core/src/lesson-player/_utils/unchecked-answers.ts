@@ -2,6 +2,10 @@ import "server-only";
 import { type LearningEvent, prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { isJsonObject, readStringArray } from "@zoonk/utils/json";
+import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
+import { getUserProgressCacheTag } from "../../cache/tags";
+import { getActivityTemplate } from "../../library/activities/activity-templates";
+import { type PlayableLibraryStep } from "../playable-lesson";
 import { lockOpenRun } from "./lesson-runs";
 
 /**
@@ -10,10 +14,12 @@ import { lockOpenRun } from "./lesson-runs";
  * with a sample answer shown, and completion doesn't ask for that screen again.
  */
 export async function excuseUncheckedAnswer({
+  deferred = false,
   runId,
   stepId,
   userId,
 }: {
+  deferred?: boolean;
   runId: string;
   stepId: string;
   userId: string;
@@ -33,21 +39,37 @@ export async function excuseUncheckedAnswer({
     });
 
     const content = isJsonObject(contentIds) ? contentIds : {};
-    const excused = readStringArray(content.uncheckedStepIds);
+    const key = deferred ? "deferredStepIds" : "uncheckedStepIds";
+    const excused = readStringArray(content[key]);
 
     if (excused.includes(stepId)) {
       return;
     }
 
     await tx.learningEvent.update({
-      data: { contentIds: { ...content, uncheckedStepIds: [...excused, stepId] } },
+      data: { contentIds: { ...content, [key]: [...excused, stepId] } },
       where: { id: runId },
     });
   });
+
+  if (deferred) {
+    revalidateCacheTags([getUserProgressCacheTag(userId)]);
+  }
+}
+
+export function readDeferredStepIds(sittings: readonly Pick<LearningEvent, "contentIds">[]) {
+  return [
+    ...new Set(
+      sittings.flatMap(({ contentIds }) =>
+        isJsonObject(contentIds) ? readStringArray(contentIds.deferredStepIds) : [],
+      ),
+    ),
+  ];
 }
 
 export function readUncheckedStepIds(sittings: readonly Pick<LearningEvent, "contentIds">[]) {
   return [
+    ...readDeferredStepIds(sittings),
     ...new Set(
       sittings.flatMap(({ contentIds }) =>
         isJsonObject(contentIds) ? readStringArray(contentIds.uncheckedStepIds) : [],
@@ -73,4 +95,13 @@ export function readExcusedStepIds({
   );
 
   return uncheckedStepIds.filter((stepId) => !right.has(stepId));
+}
+
+export function isDeferrablePractice(step: PlayableLibraryStep) {
+  return (
+    step.kind === "activity" &&
+    Boolean(step.content.practice) &&
+    step.content.check.kind === "explore" &&
+    getActivityTemplate(step.content.template)?.deferrable
+  );
 }

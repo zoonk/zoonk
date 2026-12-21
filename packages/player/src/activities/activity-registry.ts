@@ -218,6 +218,11 @@ export const activityRenderers: {
     practice: () => import("./short-writing/writing-result").then((module) => module.practice),
     template: "shortWriting",
   }),
+  speak: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () => import("./speak/speak-panes").then((module) => module.SpeakPreview),
+    template: "speak",
+  }),
   sqlPlayground: defineActivityRenderer({
     explain: {
       load: () =>

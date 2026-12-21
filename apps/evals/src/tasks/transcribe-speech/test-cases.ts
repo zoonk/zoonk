@@ -1,6 +1,11 @@
 import { type TestCase } from "@/lib/types";
 
-export type SpeechClipInput = { language: string; spokenText: string; targetText: string };
+export type SpeechClipInput = {
+  practice?: boolean;
+  language: string;
+  spokenText: string;
+  targetText: string;
+};
 
 export type SpeechClipExpected = {
   flaggedWords: string[];
@@ -8,7 +13,7 @@ export type SpeechClipExpected = {
   pronunciationFlags?: string[];
 };
 
-export const TEST_CASES: TestCase<SpeechClipExpected, SpeechClipInput>[] = [
+const CLIPS: TestCase<SpeechClipExpected, SpeechClipInput>[] = [
   {
     expected: { flaggedWords: ["Sim."] },
     id: "pt-cem-sim",
@@ -202,4 +207,21 @@ export const TEST_CASES: TestCase<SpeechClipExpected, SpeechClipInput>[] = [
       targetText: "Aiza ny gara, azafady?",
     },
   },
+];
+
+export const TEST_CASES = [
+  ...CLIPS,
+  ...CLIPS.filter(({ id }) =>
+    [
+      "pt-disponivel-correct",
+      "en-rent-correct",
+      "pt-estar",
+      "pt-no-speech",
+      "en-missing-the",
+    ].includes(id),
+  ).map((item) => ({
+    ...item,
+    id: `practice-${item.id}`,
+    userInput: { ...item.userInput, practice: true },
+  })),
 ];

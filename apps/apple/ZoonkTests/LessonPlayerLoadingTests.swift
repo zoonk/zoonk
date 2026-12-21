@@ -649,6 +649,62 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(checks, ["one in run"])
   }
 
+  func testSpeakingDefersBeforeRecordingAndReopensWithoutStartingAnotherRun() async throws {
+    let data = Data(
+      #"""
+      {
+        "id": "practice",
+        "kind": "activity",
+        "position": 0,
+        "content": {
+          "check": {
+            "explanation": "A pergunta final convida o grupo a decidir quando testar a ideia.",
+            "kind": "explore"
+          },
+          "fields": {
+            "sample": "Sugiro uma caixa com etiqueta, para achar tudo. Testamos hoje?",
+            "situation": "As canetas e fichas da biblioteca vivem sumindo."
+          },
+          "practice": {
+            "bridge": {
+              "text": "Os materiais da biblioteca somem. Grave uma sugestão para os voluntários e ouça como ficou.",
+              "title": "Uma sugestão para o grupo"
+            },
+            "hints": [
+              {
+                "text": "Toque em Gravar e fale com os voluntários."
+              },
+              {
+                "text": "O que o grupo pode fazer no próximo encontro?"
+              }
+            ]
+          },
+          "prompt": "Faça uma sugestão ao grupo.",
+          "template": "speak"
+        }
+      }
+      """#.utf8)
+    let step = try JSONDecoder().decode(LessonStep.self, from: data)
+    let lesson = PlayableLesson(
+      id: "lesson", title: "Uma sugestão para o grupo", language: "pt", targetLanguage: nil,
+      chapterTitle: nil, steps: [step], summary: nil, tutorSuggestions: [])
+    let transport = OpeningStartTransport(holds: false)
+    let store = openingPlayer(lesson, transport: transport)
+    await store.load()
+    let ready = await store.spokenPractice(.prepare, stepId: step.id, reopened: nil)
+    XCTAssertEqual(ready?.practiceStatus, "ready")
+    store.continueLesson()
+    let deferred = await store.spokenPractice(._defer, stepId: step.id, reopened: nil)
+    XCTAssertEqual(deferred?.practiceStatus, "deferred")
+    let clip = VoiceRecording(audio: Data([1, 2, 3]), durationMs: 1500)
+    let result = await store.spokenPractice(
+      .record, stepId: step.id, reopened: "previous", clip: clip)
+    XCTAssertEqual(result?.answerText, "Testamos hoje?")
+    XCTAssertEqual(result?.practiceFeedback?.quote, "hoje")
+    let requests = await transport.checks
+    XCTAssertEqual(requests, ["practice in run", "practice in run", "practice in previous"])
+  }
+
   func testWritingGetsOneNotePerSubmissionAndRetainsTheWordsForRevision() async throws {
     let data = Data(
       #"""
@@ -2387,6 +2443,23 @@ private actor OpeningStartTransport: ClientTransport {
     checks.append("\(stepId) in \(input.runId)")
     var headers = HTTPFields()
     headers[.contentType] = "application/json"
+    if stepId == "practice" {
+      let detail: String
+      switch input.practiceAction {
+      case .prepare: detail = #""practiceStatus":"ready""#
+      case ._defer: detail = #""practiceStatus":"deferred""#
+      case .record:
+        XCTAssertEqual(input.recording, "AQID")
+        detail =
+          #""readings":{"kind":"speak","transcript":"Testamos hoje?","feedback":{"kind":"strength","quote":"hoje","explanation":"Define quando começar."}}"#
+      default: throw APIError.network
+      }
+      return (
+        HTTPResponse(status: .ok, headerFields: headers),
+        HTTPBody(
+          #"{"checked":false,"isCorrect":false,"savedMistake":false,"corrections":[],\#(detail)}"#)
+      )
+    }
     if stepId == "message" {
       let note =
         input.retryRound == nil

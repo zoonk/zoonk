@@ -6965,6 +6965,7 @@ msgid "Play it again"
 msgstr "다시 재생하기"
 
 #: src/listening/listening-player.tsx
+#: src/speech/recording-player.tsx
 msgctxt "6s7dhh"
 msgid "Play the recording"
 msgstr "녹음 재생하기"
