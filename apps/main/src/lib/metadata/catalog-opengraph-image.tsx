@@ -40,7 +40,7 @@ export const NARROW_EM = 0.51;
 const WORD_SPACE_EM = 0.25;
 
 /** Geist's letters by kind at the title's weight: one average is short for a word such as "mesmo". */
-const LETTER_EM = { capital: 0.66, slim: 0.3, usual: 0.55, wide: 0.85 };
+const LETTER_EM = { capital: 0.66, slim: 0.35, usual: 0.55, wide: 0.85 };
 
 /** What a card says on its left: an optional line above the title, and the title. */
 type ShareCardText = {
@@ -128,7 +128,7 @@ function getLetterEm(letter: string): number {
     return LETTER_EM.wide;
   }
 
-  if (/[fijlrt\p{P}]/u.test(letter)) {
+  if (/[fijlrt.,:;!'’|]/u.test(letter)) {
     return LETTER_EM.slim;
   }
 
