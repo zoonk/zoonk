@@ -232,8 +232,15 @@ extension ShownVerdict {
       case .activity(let answer) = answer,
       let reason = content.renderer?.mistakeReason?(content, answer)
     {
-      if content.template == "labeledDiagram" { return (reason, false) }
+      if content.template == "labeledDiagram" || content.template == "categorize" {
+        return (reason, false)
+      }
       return VerdictReason.of(reason, language: language)
+    }
+    if result.checked, case .activity(let content) = step.content,
+      content.template == "formulaModel", content.practice != nil
+    {
+      return (result.feedback, false)
     }
     return VerdictReason.of(rightReason ?? result.feedback, language: language)
   }

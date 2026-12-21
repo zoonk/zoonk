@@ -7,7 +7,9 @@ extension ActivityRenderer {
       guard let fields = try? content.fields(as: CategorizeFields.self),
         case .assignment(let expected) = fields.expected, let pairs = answer.pairs
       else { return nil }
-      return fields.items.first(where: { pairs[$0.id] != expected[$0.id] })?.why
+      return fields.items.first(where: { pairs[$0.id] != expected[$0.id] }).map {
+        "“\($0.text)” \($0.why)"
+      }
     },
     expected: { $0.expected },
     explain: { (checked: ActivityChecked, fields: CategorizeFields) in

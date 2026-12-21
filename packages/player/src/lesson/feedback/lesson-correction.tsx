@@ -46,27 +46,58 @@ export function getRightReason({ answer, result, step }: ShownVerdict): string |
     : null;
 }
 
-export function getBarReason(shown: ShownVerdict, language: string) {
+function getActivityReason(shown: ShownVerdict) {
   const { answer, result, step } = shown;
 
-  if (
-    !shown.fixing &&
-    result.checked &&
-    !result.isCorrect &&
-    step.kind === "activity" &&
-    step.content.template === "labeledDiagram" &&
-    answer?.kind === "activity"
-  ) {
+  if (shown.fixing || !result.checked || step.kind !== "activity") {
+    return null;
+  }
+
+  if (step.content.template === "formulaModel" && step.content.practice) {
+    return { more: false, reason: result.feedback };
+  }
+
+  if (result.isCorrect || answer?.kind !== "activity") {
+    return null;
+  }
+
+  if (step.content.template === "labeledDiagram") {
     const [miss] = diagramMixUps({ answer: answer.answer, fields: step.content.fields });
     // With no note for this pair, the first sentence may explain a different spot.
     return { more: false, reason: miss?.feedback ?? result.feedback };
+  }
+
+  if (
+    step.content.template === "categorize" &&
+    answer.answer.kind === "assignment" &&
+    result.expected?.kind === "interaction" &&
+    result.expected.answer.kind === "assignment"
+  ) {
+    const actual = answer.answer.pairs;
+    const expected = result.expected.answer.pairs;
+
+    const miss = step.content.fields.items.find((item) => actual[item.id] !== expected[item.id]);
+
+    if (miss) {
+      return { more: false, reason: `“${miss.text}” ${miss.why}` };
+    }
+  }
+
+  return null;
+}
+
+export function getBarReason(shown: ShownVerdict, language: string) {
+  const reason = getActivityReason(shown);
+
+  if (reason) {
+    return reason;
   }
 
   return getVerdictReason({ feedback: getBarFeedback(shown), language });
 }
 
 function getBarFeedback(shown: ShownVerdict) {
-  const { answer, result, step } = shown;
+  const { result, step } = shown;
 
   if (shown.fixing) {
     return null;
@@ -79,24 +110,6 @@ function getBarFeedback(shown: ShownVerdict) {
   // The lesson's reason explains its own reply; beside another right one it reads in Explain.
   if (step.kind === "reply" && result.isCorrect && result.correctAnswer) {
     return null;
-  }
-
-  if (
-    !result.isCorrect &&
-    step.kind === "activity" &&
-    step.content.template === "categorize" &&
-    answer?.kind === "activity" &&
-    answer.answer.kind === "assignment" &&
-    result.expected?.kind === "interaction" &&
-    result.expected.answer.kind === "assignment"
-  ) {
-    const actual = answer.answer.pairs;
-    const expected = result.expected.answer.pairs;
-
-    return (
-      step.content.fields.items.find((item) => actual[item.id] !== expected[item.id])?.why ??
-      result.feedback
-    );
   }
 
   return getRightReason(shown) ?? result.feedback;
