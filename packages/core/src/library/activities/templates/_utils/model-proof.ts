@@ -5,7 +5,7 @@ import { parseExpression } from "../../expression/parse-expression";
 import { checkTarget } from "../../validate-check";
 import { type FormulaModelFields as Fields } from "../formula-model";
 import { drawShapes, findLabelClash } from "../shapes";
-import { combinations, inactiveControls } from "./combinations";
+import { MAX_COMBINATIONS, combinations, inactiveControls } from "./combinations";
 import { controlIssues, positions } from "./model-controls";
 import { withinTolerance } from "./pattern-checks";
 import { issue } from "./template-helpers";
@@ -79,8 +79,15 @@ export function modelProof({ fields, check, practice: bridge }: CheckContent<Fie
   );
 
   if (!rows) {
+    const counts = controls.map(({ values }) => values.length);
+    const total = counts.reduce((product, count) => product * count, 1);
+
     return [
-      issue("inconsistentFields", "fields.variables", "Use at most 4096 stepped combinations"),
+      issue(
+        "inconsistentFields",
+        "fields.variables",
+        `${counts.join(" × ")} = ${total} combinations including typed answers and switches. Use at most ${MAX_COMBINATIONS}. Narrow ranges or increase steps, keeping the solution reachable.`,
+      ),
     ];
   }
 
