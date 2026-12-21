@@ -1,8 +1,8 @@
 /* oxlint-disable no-await-in-loop -- Each worker makes one clip at a time. */
 /**
- * Makes the clips `sound.py` mixes: music, voices and effects, from `sound-sources.json`.
+ * Makes the clips `sound.py` mixes: music, voices and effects, from the film's `sound-sources.json`.
  *
- *   node film/make-sound.mts <audio folder> [clip,clip]
+ *   node film/make-sound.mts <film> <audio folder> [clip,clip]
  *
  * Skips a clip that's already there unless it's named.
  */
@@ -28,15 +28,15 @@ const sources = z.object({
   vo: z.array(clip),
 });
 
-const [folder, names] = process.argv.slice(2);
+const [film, folder, names] = process.argv.slice(2);
 
-if (!folder || folder.startsWith("-")) {
-  throw new Error("Usage: node film/make-sound.mts <audio folder> [clip,clip]");
+if (!film || !folder) {
+  throw new Error("Usage: node film/make-sound.mts <film> <audio folder> [clip,clip]");
 }
 
 const out = resolve(folder);
 const only = names?.split(",");
-const file = join(import.meta.dirname, "sound-sources.json");
+const file = join(import.meta.dirname, "films", film, "sound-sources.json");
 const { models, ...kinds } = sources.parse(JSON.parse(await readFile(file, "utf8")));
 const known = new Set([...kinds.music, ...kinds.vo, ...kinds.fx].map(({ id }) => id));
 const unknown = only?.filter((id) => !known.has(id)) ?? [];
@@ -60,7 +60,7 @@ function elevenlabs(kind: Kind, seconds = 1): Record<string, Record<string, bool
 }
 
 async function make(kind: Kind, { id, seconds, ...said }: z.infer<typeof clip>) {
-  // A creature's reaction is an effect. Only words need a voice.
+  // A gasp or a laugh is an effect. Only words need a voice.
   const speaks = Boolean(said.voice);
 
   const { audio } = await generateSpeech({

@@ -1,9 +1,9 @@
-"""Cuts the score to the film's bars and mixes it with the cast, the foley and the app's own sounds.
+"""Cuts a film's score to its bars and mixes it with the voices, the effects and the app's own sounds.
 
-python sound.py <en|pt> <audio folder> <out.wav>
+python sound.py <film> <en|pt> <audio folder> <out.wav>
 
-The audio folder holds `music/`, `vo/` and `fx/`, made from `sound.json` by `make-sound.mts`. Every cue is
-(shot, beat in the shot, clip, dB[, pitch in semitones[, "end" or "phone"]]), so a cue moves with its shot.
+The audio folder holds `music/`, `vo/` and `fx/`, made by `make-sound.mts`. Every cue in the film's `sound.json`
+is (shot, beat in the shot, clip, dB[, pitch in semitones[, "end" or "phone"]]), so a cue moves with its shot.
 """
 
 import json
@@ -18,9 +18,12 @@ from scipy.signal import istft, stft
 HERE = Path(__file__).resolve().parent
 APP = HERE.parents[2] / "apps/main/public/sounds"
 RATE = 48000
-SHOTS = json.loads((HERE / "cut.json").read_text())
-SPEC = json.loads((HERE / "sound.json").read_text())
-BEAT = 60 / SPEC["bpm"]
+FILM = HERE / "films" / sys.argv[1]
+SPEC = json.loads((FILM / "sound.json").read_text())
+# The film decides its shots, so they are read from it instead of being written down twice.
+READ = "const { film } = await import(process.argv[1]); console.log(JSON.stringify([film.bpm, film.shots.map((s) => [s.name, s.beats])]))"
+BPM, SHOTS = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", READ, (FILM / "film.mts").as_uri()]))
+BEAT = 60 / BPM
 BAR = 4 * BEAT
 
 
@@ -60,15 +63,8 @@ def tight(clip):
     return clip
 
 
-def soften(clip):
-    """Takes the edge off squeaky voices, which pile up between 2.5 and 7 kHz."""
-    spectrum, pitches = np.fft.rfft(clip, axis=0), np.fft.rfftfreq(len(clip), 1 / RATE)
-    dip = 1 - 0.55 * np.exp(-((np.log2(np.maximum(pitches, 1) / 4200)) ** 2) / 0.6)
-    return np.fft.irfft(spectrum * dip[:, None], len(clip), axis=0)
-
-
 def room(dry):
-    """A short, bright room, so every voice sounds like it stands on the same set."""
+    """A short, bright room, so every voice sounds like it stands in the same place."""
     size = int(0.32 * RATE)
     noise = np.random.default_rng(7).normal(size=(size, 2)) * np.exp(-np.arange(size) / (0.07 * RATE))[:, None]
     noise /= np.sqrt((noise**2).sum(0))
@@ -77,12 +73,16 @@ def room(dry):
     return wet[: len(dry)]
 
 
+STEPS = {"C": 0, "C#": 1, "D": 2, "D#": 3, "E": 4, "F": 5, "F#": 6, "G": 7, "G#": 8, "A": 9, "A#": 10, "B": 11}
+
+
 def note(name):
-    """A bright toy piano note."""
-    step = {"C": 0, "D#": 3, "E": 4, "G": 7}[name[:-1]] + 12 * (int(name[-1]) - 4)
-    pitch, t = 261.63 * 2 ** (step / 12), np.arange(int(1.1 * RATE)) / RATE
-    wave = sum(np.sin(2 * np.pi * pitch * k * t) * np.exp(-t * (3.2 + 2.2 * k)) / k**1.3 for k in range(1, 9))
-    wave *= np.minimum(1, t / 0.002)
+    """An electric piano note, such as `D#4`."""
+    pitch = 261.63 * 2 ** ((STEPS[name[:-1]] + 12 * (int(name[-1]) - 4)) / 12)
+    t = np.arange(int(2.2 * RATE)) / RATE
+    bell = np.sin(2 * np.pi * pitch * 14 * t) * np.exp(-t * 26) * 0.35
+    body = np.sin(2 * np.pi * pitch * t + bell + 0.9 * np.exp(-t * 3) * np.sin(2 * np.pi * pitch * t))
+    wave = (body + 0.3 * np.sin(2 * np.pi * pitch / 2 * t)) * np.exp(-t * 1.9) * np.minimum(1, t / 0.003)
     return np.stack([wave, wave], 1)
 
 
@@ -167,8 +167,6 @@ def main(lang, folder, out):
             clip = tight(load(source, more[0] if more else 0.0))
         if "phone" in more:
             clip = phone(clip)
-        elif kind == "vo":
-            clip = soften(clip)
         clip *= gain(level) / loudness(clip)
         time = (begins[shot] + beat) * BEAT
         # "end" cues finish on their beat, such as a riser into a drop.
@@ -205,4 +203,4 @@ def main(lang, folder, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[2:5])

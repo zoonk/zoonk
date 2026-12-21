@@ -8,7 +8,6 @@
     "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
     "film:render": "node ../film/render.mts",
-    "film:screens": "node ../film/screens.mts",
     "film:sound": "node ../film/make-sound.mts",
     "film:watch": "node ../film/watch.mts",
     "social:posts": "node ../capture-social-posts.mts",

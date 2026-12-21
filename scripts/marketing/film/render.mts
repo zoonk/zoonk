@@ -1,35 +1,32 @@
-/* oxlint-disable no-await-in-loop -- Each worker renders one shot at a time. */
+/* oxlint-disable no-await-in-loop -- Each worker draws one frame at a time on its own page. */
 /**
- * Renders a cut of the film: every shot in its own Blender, a few at once, then one video.
+ * Renders a cut of a film: every frame drawn in a browser, several pages at once, then one video.
  *
- *   node film/render.mts --lang en --cut wide --assets <folder> --out <file.mp4> [--audio <mix.wav>]
- *     [--draft] [--shots knock,play] [--workers 3] [--fresh]
+ *   node film/render.mts --film zoonk-2 --lang en --cut wide --assets <folder> --out <file.mp4>
+ *     [--audio <mix.wav>] [--draft] [--from ada] [--to exam]
  *
- * Frames stay in `<file>.frames`, so a stopped render continues. `--shots` renders those shots again
- * and keeps the rest. After a change to `cut.json`, start over with `--fresh`.
+ * With `--still` it saves pictures instead, one per beat listed, named by shot or by a still's name:
+ *
+ *   node film/render.mts … --out <folder> --still socrates:0,2.5 --still cover:0 [--scale 1]
  */
 import { spawn } from "node:child_process";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
+import { chromium } from "@playwright/test";
 import { z } from "zod";
+import { drawFrame, openStage } from "./page.mts";
+import { type Film, type Lang, type Moment, SIZES, type Shot } from "./stage.mts";
 
-const BLENDER =
-  process.env.BLENDER ??
-  (process.platform === "darwin" ? "/Applications/Blender.app/Contents/MacOS/Blender" : "blender");
-
-const FPS = 60;
-/** How much of a failed command's output its error shows. */
-const ERROR_TAIL = 3000;
-const FILM = join(import.meta.dirname, "film.py");
-
-/** A long shot is split, so no worker is left rendering alone at the end. */
-const FRAMES_PER_JOB = 120;
-
-/** What each cut is delivered at. Both render from a 4K scene. */
-const SIZES = { tall: { scale: "50" }, wide: { scale: "100" } } as const;
-const DRAFT = { samples: "8", scale: "25" };
-const FINAL_SAMPLES = "24";
+const FRAME_DIGITS = 5;
+const SECONDS_PER_MINUTE = 60;
+const JPEG_QUALITY = 97;
+/** Device pixels for each of the stage's own: 4K wide, 1080 × 1920 tall. */
+const SCALES = { tall: 1, wide: 2 } as const;
+const DRAFT_SCALE = 0.5;
+/** FFmpeg's own encoder pushes hard drum hits 3 dB over the mix, into clipping. Apple's doesn't. */
+const AAC = process.platform === "darwin" ? "aac_at" : "aac";
 
 const { values } = parseArgs({
   options: {
@@ -37,150 +34,172 @@ const { values } = parseArgs({
     audio: { type: "string" },
     cut: { default: "wide", type: "string" },
     draft: { default: false, type: "boolean" },
-    fresh: { default: false, type: "boolean" },
+    film: { type: "string" },
+    from: { type: "string" },
     lang: { default: "en", type: "string" },
     out: { type: "string" },
-    shots: { type: "string" },
-    workers: { default: "3", type: "string" },
+    scale: { type: "string" },
+    still: { multiple: true, type: "string" },
+    to: { type: "string" },
+    workers: { default: "6", type: "string" },
   },
 });
 
-if (!values.assets || !values.out || (values.cut !== "wide" && values.cut !== "tall")) {
-  throw new Error("Usage: node film/render.mts --assets <folder> --out <file.mp4> --cut wide|tall");
-}
-
-const { cut } = values;
-const assets = resolve(values.assets);
-const out = resolve(values.out);
-const frames = `${out}.frames`;
-
-function run(command: string, args: string[]) {
-  return new Promise<string>((done, fail) => {
-    const child = spawn(command, args);
-    let text = "";
-    child.stdout.on("data", (chunk) => (text += chunk));
-    child.stderr.on("data", (chunk) => (text += chunk));
-
-    child.on("close", (code) =>
-      code === 0 ? done(text) : fail(new Error(`${command} failed\n${text.slice(-ERROR_TAIL)}`)),
-    );
-  });
-}
-
-const blender = (args: string[]) =>
-  run(BLENDER, ["-b", "-noaudio", "--python-exit-code", "1", "-P", FILM, "--", ...args]);
-
-type Shot = { count: number; first: number; name: string };
-
-/** The tempo in `kit/stage.py`. A cut rounds to the frame nearest its beat. */
-const BPM = 128;
-const FRAMES_PER_BEAT = (FPS * 60) / BPM;
-
-const cuts = z
-  .array(z.tuple([z.string(), z.number()]))
-  .parse(JSON.parse(await readFile(join(import.meta.dirname, "cut.json"), "utf8")));
-
-const timeline = cuts.map(([name, beats], index): Shot => {
-  const start = cuts.slice(0, index).reduce((sum, [, before]) => sum + before, 0);
-  const first = Math.round(start * FRAMES_PER_BEAT);
-  return { count: Math.round((start + beats) * FRAMES_PER_BEAT) - first, first, name };
-});
-
-const total = timeline.reduce((sum, shot) => sum + shot.count, 0);
-const FRAME_DIGITS = 5;
-const only = values.shots?.split(",");
-const unknown = only?.filter((name) => !timeline.some((shot) => shot.name === name)) ?? [];
-
-if (unknown.length > 0) {
-  throw new Error(
-    `No shot named ${unknown.join(", ")}. Shots: ${cuts.map(([name]) => name).join(", ")}`,
+if (!values.film || !values.assets || !values.out) {
+  throw new TypeError(
+    "Usage: node film/render.mts --film <name> --assets <folder> --out <file.mp4>",
   );
 }
 
-if (only && values.fresh) {
-  throw new Error("--fresh drops every frame and --shots keeps the rest: use one of them.");
+const cut = z.enum(["wide", "tall"]).parse(values.cut);
+const lang = z.enum(["en", "pt"]).parse(values.lang) satisfies Lang;
+const assets = resolve(values.assets);
+const out = resolve(values.out);
+const file = join(import.meta.dirname, "films", values.film, "film.mts");
+
+const { film } = z
+  .object({ film: z.custom<Film>((value) => value instanceof Object) })
+  .parse(await import(pathToFileURL(file).href));
+
+const perBeat = (film.fps * SECONDS_PER_MINUTE) / film.bpm;
+const size = SIZES[cut];
+
+if (!Number.isInteger(perBeat)) {
+  throw new TypeError(`${film.fps} fps doesn't fit ${film.bpm} BPM evenly, so cuts would drift.`);
 }
 
-const file = (frame: number) => `${String(frame).padStart(FRAME_DIGITS, "0")}.png`;
+const moment = (beat: number): Moment => ({
+  asset: (name) => pathToFileURL(join(assets, lang, `${name}.png`)).href,
+  beat,
+  lang,
+  pick: (wide, tall) => (cut === "wide" ? wide : tall),
+  ...size,
+});
 
-if (values.fresh) {
-  await rm(frames, { force: true, recursive: true });
+function run(command: string, args: string[]) {
+  return new Promise<void>((done, fail) => {
+    const child = spawn(command, args, { stdio: ["ignore", "ignore", "inherit"] });
+    child.on("error", fail);
+    child.on("close", (code) => (code === 0 ? done() : fail(new Error(`${command} failed`))));
+  });
 }
 
-const { samples, scale } = values.draft
-  ? DRAFT
-  : { samples: FINAL_SAMPLES, scale: SIZES[cut].scale };
+function named(shots: Shot[], name: string) {
+  const index = shots.findIndex((shot) => shot.name === name);
 
-/** What the kept frames are of. Frames of another cut, language or size would end up in this one. */
-const identity = JSON.stringify({ cut, cuts, lang: values.lang, samples, scale });
-const label = join(frames, "frames.json");
-const kept = await readFile(label, "utf8").catch(() => null);
+  if (index === -1) {
+    throw new Error(`No shot named ${name}. Shots: ${shots.map((shot) => shot.name).join(", ")}`);
+  }
 
-if (kept !== null && kept !== identity) {
-  throw new Error(`${frames} holds another render. Pass --fresh to replace it, or another --out.`);
+  return index;
 }
 
-await mkdir(frames, { recursive: true });
-await writeFile(label, identity);
+const browser = await chromium.launch({
+  args: ["--allow-file-access-from-files", "--force-color-profile=srgb"],
+});
 
-if (only) {
-  const stale = timeline
-    .filter((shot) => only.includes(shot.name))
-    .flatMap((shot) => Array.from({ length: shot.count }, (_, index) => file(shot.first + index)));
+async function saveStills(wanted: string[]) {
+  const shots = [...film.shots, ...(film.stills ?? [])];
 
-  await Promise.all(stale.map((name) => rm(join(frames, name), { force: true })));
+  const jobs = wanted.flatMap((entry) => {
+    const [name = "", beats = "0"] = entry.split(":");
+    const shot = shots[named(shots, name)];
+    return beats.split(",").map((beat) => ({ beat: Number(beat), shot }));
+  });
+
+  await mkdir(out, { recursive: true });
+
+  await Promise.all(
+    Array.from({ length: Math.min(jobs.length, Number(values.workers)) }, async () => {
+      const page = await openStage(browser, cut, Number(values.scale ?? 1));
+
+      for (let job = jobs.shift(); job?.shot; job = jobs.shift()) {
+        await drawFrame(page, job.shot.draw(moment(job.beat)));
+        await page.screenshot({ path: join(out, `${job.shot.name}-${job.beat}.png`) });
+      }
+    }),
+  );
 }
 
-const jobs = timeline
-  .filter((shot) => !only || only.includes(shot.name))
-  .flatMap((shot) => {
-    const parts = Math.ceil(shot.count / FRAMES_PER_JOB);
-    return Array.from({ length: parts }, (_, part) => ({ part: `${part}/${parts}`, shot }));
-  })
-  .toSorted((a, b) => b.shot.count - a.shot.count);
+/** Every frame of the chosen shots, as the shot it belongs to and the beat it falls on. */
+function timeline() {
+  const first = values.from ? named(film.shots, values.from) : 0;
+  const last = values.to ? named(film.shots, values.to) : film.shots.length - 1;
 
-const started = Date.now();
-let finished = 0;
+  return film.shots
+    .slice(first, last + 1)
+    .flatMap((shot) =>
+      Array.from({ length: shot.beats * perBeat }, (_, index) => ({ beat: index / perBeat, shot })),
+    );
+}
 
-await Promise.all(
-  Array.from({ length: Number(values.workers) }, async () => {
-    for (let job = jobs.shift(); job; job = jobs.shift()) {
-      const where = ["--lang", values.lang, "--cut", cut, "--assets", assets, "--out", frames];
-      const what = ["--shot", job.shot.name, "--part", job.part];
-      await blender([...where, ...what, "--samples", samples, "--scale", scale]);
-      finished += 1;
+async function drawFrames(folder: string) {
+  const frames = timeline();
+  const workers = Number(values.workers);
+  const share = Math.ceil(frames.length / workers);
 
-      process.stdout.write(
-        `${job.shot.name} ${job.part} · ${finished} jobs · ${Math.round((Date.now() - started) / 1000)} s\n`,
-      );
-    }
-  }),
-);
+  await Promise.all(
+    Array.from({ length: workers }, async (_, worker) => {
+      const page = await openStage(browser, cut, values.draft ? DRAFT_SCALE : SCALES[cut]);
 
-const files = await readdir(frames);
-const made = files.filter((name) => name.endsWith(".png")).length;
+      // Neighbors go to one page, so it only moves what the last frame already drew.
+      for (const [offset, { beat, shot }] of frames
+        .slice(worker * share, (worker + 1) * share)
+        .entries()) {
+        const name = String(worker * share + offset).padStart(FRAME_DIGITS, "0");
+        await drawFrame(page, shot.draw(moment(beat)));
 
-if (made !== total) {
-  throw new Error(`${made} of ${total} frames in ${frames}. Render the missing shots.`);
+        await page.screenshot({
+          path: join(folder, `${name}.jpg`),
+          quality: JPEG_QUALITY,
+          type: "jpeg",
+        });
+      }
+    }),
+  );
 }
 
 const words = (text: string) => text.split(" ");
 
-const sound = values.audio
-  ? ["-i", resolve(values.audio), ...words("-map 0:v -map 1:a -c:a aac -b:a 320k -ar 48000")]
-  : [];
+async function encode(folder: string) {
+  const sound = values.audio
+    ? ["-i", resolve(values.audio), ...words(`-map 0:v -map 1:a -c:a ${AAC} -b:a 320k -ar 48000`)]
+    : [];
 
-await run("ffmpeg", [
-  ...words(`-y -v error -framerate ${FPS} -i`),
-  join(frames, "%05d.png"),
-  ...sound,
-  ...words("-vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"),
-  ...words(
-    `-c:v libx264 -profile:v high ${values.draft ? "-preset veryfast -crf 22" : "-preset slow -crf 15"}`,
-  ),
-  ...words(`-g ${FPS / 2} -bf 2 -flags +cgop`),
-  ...words("-color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart"),
-  out,
-]);
+  await run("ffmpeg", [
+    ...words(`-y -v error -framerate ${film.fps} -i`),
+    join(folder, "%05d.jpg"),
+    ...sound,
+    ...words("-vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"),
+    ...words(
+      `-c:v libx264 -profile:v high ${values.draft ? "-preset veryfast -crf 22" : "-preset slow -crf 15"}`,
+    ),
+    ...words(`-g ${film.fps / 2} -bf 2 -flags +cgop`),
+    ...words("-color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart"),
+    out,
+  ]);
+}
+
+const started = Date.now();
+
+try {
+  if (values.still) {
+    await saveStills(values.still);
+  } else {
+    // The frames sit beside the film, where there's room for a 4K cut, and go once it's encoded.
+    const folder = await mkdtemp(`${out}.frames-`);
+
+    try {
+      await drawFrames(folder);
+      await encode(folder);
+    } finally {
+      await rm(folder, { force: true, recursive: true });
+    }
+
+    await stat(out);
+  }
+} finally {
+  await browser.close();
+}
 
 process.stdout.write(`${out} · ${Math.round((Date.now() - started) / 1000)} s\n`);

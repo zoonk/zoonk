@@ -1,32 +1,33 @@
 # Story
 
-## The arc
+## The shape
 
-The launch film is 104 beats at 128 BPM, 49 seconds, in both shapes:
+The launch film is 92 beats at 120 BPM, 46 seconds, in both shapes:
 
-1. **Knock.** Zu knocks on the screen from inside and asks what you want to learn. A face and movement on the first frame.
-2. **Goals.** Four goals flip past on the real goal box, each in its own world.
-3. **Stomp.** Zu lands on "Build my plan" and the name bursts out, on the music's drop.
-4. **Plan.** The plan is a path, hopped one stop per beat, with the Trickster waiting at its end.
-5. **Learn by doing.** Six verbs, one bar each: a toy you'd want to touch, beside the real lesson.
-6. **Stuck? Just ask.** The music drops to finger snaps and the tutor answers in the real chat.
-7. **The boss.** The Trickster lands, laughs, asks a real question and loses his crown to Zu.
-8. **Belts, then everyone, then the question again** with the address and "Start free".
+1. **A joke with a face,** on the first frame. Socrates talks: "Socrates had questions. So do you."
+2. **What do you want to learn?** Four very different goals in the real goal box, a second each.
+3. **Build my plan.** A beat of silence, the press, the music's drop, and the plan.
+4. **Four things you'd really do,** four to six seconds each: call a landlord in Spanish, ask what light is, turn a chord sad, write code.
+5. **The exam,** with the lights going down for the answer.
+6. **Anything.** Eight subjects in two seconds, then all of them in a pile.
+7. **Go on.** The button, the address, and one last gag while they hold.
 
-A shorter film keeps the knock, one goal, the stomp, two or three verbs, the boss and the close.
+A shorter film keeps the opening, one goal, the press, two of the four and the close.
 
 ## Write it
 
-- **Show it, then name it in one to four words.** The picture carries the idea, and the words are the caption someone reads with the sound off. If a shot needs a sentence, it needs a better toy.
-- **For someone who has never opened Zoonk.** Name what they get, in words they already use. Leave out names from inside the app such as Energy or Brain Power. A character's name appears only when that character does.
-- **Every shot has a small surprise:** a globe that opens like a door, a landing that sends the weights flying, a crown that lands on the winner. A shot with only a move in it gets cut.
-- **Contrast makes speed.** Hold a quiet, funny pause before the loudest part. A film at one level feels slow however fast it cuts.
-- **Claims that last.** A film stays up for years: no prices, counts, platforms or anything about to change.
-- **Portuguese is written, not translated.** A verb that lands in English may need another in Portuguese ("Say it." is "Fale."), and the goals, exam and conversation are Brazil's own.
+- **Setup, then turn.** Two short lines per scene, and the second one changes the first: "Call the landlord. Before you call the landlord." "Ada wrote code in 1843. You have Wi-Fi."
+- **The app is the punchline or the proof,** never an interruption. "Is light a wave or a particle? Yes." lands because the real question on screen agrees.
+- **Pick subjects adults brag about:** rent in another language, SQL, black holes. Fractions and labeled diagrams make the same film look like school.
+- **For someone who has never opened Zoonk.** Name what they get, in words they already use. Leave out names from inside the app such as Energy or Brain Power.
+- **Every shot has a small surprise.** A shot with only a move in it gets cut.
+- **Claims that last.** A film stays up for years: no prices, counts, platforms or anything about to change. A historical line is checked like any other claim.
+- **Portuguese is written, not translated.** Another joke often works better: the opening quotes "Só sei que nada sei" and answers "Ótimo começo", and the exam borrows a quiz show Brazil knows by heart.
 
 ## Time
 
-- A headline of up to four words holds at least three beats. A question the viewer should read holds four before anything covers it.
-- A character bit runs one or two bars. The boss fight dragged at four bars and works at three.
-- Cut on an impact. Between worlds, whip the camera out of one and into the next (`come`, `leave`).
-- The close holds the address for at least five seconds, and something in it keeps changing.
+- A line of up to four words holds at least three beats after its last word lands.
+- A chat holds until its last bubble has been read. Show two bubbles well rather than four too fast.
+- What a voice says and what its bubble shows match word for word.
+- Hold the plan long enough to read a few lessons: it's what people get.
+- The close holds the address for at least five seconds, and something in it keeps moving.

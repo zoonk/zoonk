@@ -1,0 +1,142 @@
+{
+  "models": {
+    "music": "elevenlabs/music-v2.5",
+    "vo": "google/gemini-3.8-flash-tts",
+    "fx": "elevenlabs/sound-effects-v2"
+  },
+  "music": [
+    {
+      "id": "break",
+      "seconds": 46,
+      "text": "Instrumental, exactly 120 BPM, 4/4, E minor. Fast, minimal and cool: crunchy 70s drum break, distorted bass guitar hook, chopped soul horn stabs, vinyl scratches, stop-time gaps, tambourine. Sounds like a sharp title sequence cut out of magazines. Full energy from the first beat to the last. No vocals, no fade."
+    }
+  ],
+  "vo": [
+    {
+      "id": "mumble",
+      "seconds": 2.2,
+      "text": "Grumpy old philosopher muttering short curious questions in gibberish, 'hm? hmm? eh? mm?', dry close microphone, comic, no real words"
+    },
+    {
+      "id": "huh",
+      "seconds": 0.9,
+      "text": "Grumpy old philosopher asking one single curious 'hmmm?', rising at the end, dry close microphone, comic, no words"
+    },
+    {
+      "id": "laugh",
+      "seconds": 1.4,
+      "text": "One theatrical grown man's hearty laugh, 'ha ha ha', stage actor, dry, short"
+    },
+    {
+      "id": "sigh",
+      "seconds": 1.4,
+      "text": "Theatrical grown man's sad descending sigh, 'ohhh', stage actor, dry, short, comic"
+    },
+    {
+      "id": "hola",
+      "voice": "Kore",
+      "text": "¡Hola! Soy Lucía. ¿Llamas por el departamento?",
+      "instructions": "A landlady from Mexico City answering the phone, warm but in a hurry. Speaks fast, with no pauses between sentences. Native Mexican Spanish."
+    },
+    {
+      "id": "renta",
+      "voice": "Puck",
+      "text": "Sí. ¿Cuánto renta?",
+      "instructions": "An adult learner on a call, a little too confident, clear and quick. Spanish with a light American accent."
+    },
+    {
+      "id": "hello",
+      "voice": "Kore",
+      "text": "Hi, it’s Emma. Are you calling about the flat?",
+      "instructions": "A landlady from London answering the phone, warm but in a hurry. Speaks fast, with no pauses between sentences. British English."
+    },
+    {
+      "id": "rent",
+      "voice": "Puck",
+      "text": "Yes. How much is rent?",
+      "instructions": "An adult learner on a call, a little too confident, clear and quick. English with a light Brazilian accent."
+    }
+  ],
+  "fx": [
+    {
+      "id": "slap",
+      "seconds": 0.5,
+      "text": "Heavy sheet of card slapped down flat on a wooden table, dry, close, punchy"
+    },
+    {
+      "id": "slap2",
+      "seconds": 0.5,
+      "text": "Thick paper cutout smacked onto a table with an open hand, crisp, dry, short"
+    },
+    {
+      "id": "slide",
+      "seconds": 0.5,
+      "text": "Sheet of thick paper sliding fast across a table, close, dry, short"
+    },
+    {
+      "id": "tear",
+      "seconds": 0.7,
+      "text": "Thick paper ripped in one fast confident tear, close, crisp"
+    },
+    {
+      "id": "turn",
+      "seconds": 0.6,
+      "text": "Huge sheet of poster paper whipped over quickly, airy flap and snap"
+    },
+    {
+      "id": "stamp",
+      "seconds": 0.5,
+      "text": "Rubber stamp thumped on paper on a desk, tight and dry"
+    },
+    {
+      "id": "press",
+      "seconds": 1.6,
+      "text": "Enormous arcade button slammed down, deep satisfying mechanical clunk with a sub bass boom"
+    },
+    {
+      "id": "ring",
+      "seconds": 1.2,
+      "text": "Old 1940s bakelite telephone ringing once, mechanical double bell, loud, close"
+    },
+    {
+      "id": "pickup",
+      "seconds": 0.6,
+      "text": "Old bakelite telephone handset lifted off its cradle, click"
+    },
+    {
+      "id": "gauntlet",
+      "seconds": 1.4,
+      "text": "Medieval steel gauntlet fist slammed onto a wooden table, heavy metal clank and thud"
+    },
+    {
+      "id": "lights",
+      "seconds": 1.0,
+      "text": "Big theatre spotlight switched on, heavy electrical clunk with a low hum"
+    },
+    {
+      "id": "tick",
+      "seconds": 2.0,
+      "text": "Tense quiz show clock ticking, four even loud ticks at 120 beats per minute, dry"
+    },
+    {
+      "id": "tap",
+      "seconds": 0.5,
+      "text": "One impatient fingertip tap on a hollow wooden table, close, dry"
+    },
+    {
+      "id": "shutter",
+      "seconds": 0.5,
+      "text": "One old slide projector changing slide, sharp mechanical clack"
+    },
+    {
+      "id": "pile",
+      "seconds": 1.2,
+      "text": "Stack of cardboard cutouts dumped on a table all at once, clattering, papery"
+    },
+    {
+      "id": "riser",
+      "seconds": 1.2,
+      "text": "Short rising snare drum roll that stops dead, dry, no cymbal"
+    }
+  ]
+}
