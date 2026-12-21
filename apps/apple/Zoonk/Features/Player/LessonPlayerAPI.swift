@@ -22,6 +22,8 @@ struct PlayableLesson: Hashable, Sendable {
   var tutorAsksWhy = false
   var appliedFigures: [Components.Schemas.AppliedFigure] = []
   var pendingChangeId: String? = nil
+  var deferredPractice:
+    Components.Schemas.PlayableLibraryLessonResponseReady.LessonPayload.DeferredPracticePayload?
 }
 
 private func lessonRunAnswer(_ answer: Components.Schemas.LibraryLessonRunAnswer) -> LessonRunAnswer
@@ -169,7 +171,7 @@ struct LessonPlayerAPI: Sendable {
               language: lesson.targetLanguage, current: lesson.readingScript?.value1,
               choices: lesson.scriptChoices),
             tutorAsksWhy: ready.goalConnection != nil, appliedFigures: lesson.appliedFigures ?? [],
-            pendingChangeId: lesson.pendingChangeId))
+            pendingChangeId: lesson.pendingChangeId, deferredPractice: lesson.deferredPractice))
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(
@@ -272,10 +274,13 @@ struct LessonPlayerAPI: Sendable {
     runId: String,
     usedHelp: Bool,
     retryRound: Int? = nil,
+    practiceAction: Components.Schemas.LessonStepCheckInput.PracticeActionPayload? = nil,
+    recording: Data? = nil,
     token: String
   ) async throws -> LessonCheckOutcome {
     let body = Components.Schemas.LessonStepCheckInput(
       answer: answer, attemptId: attemptId, durationMs: min(durationMs, 3_600_000),
+      practiceAction: practiceAction, recording: recording?.base64EncodedString(),
       retryRound: retryRound, runId: runId,
       timeZone: TimeZone.current.identifier, usedHelp: usedHelp)
 
@@ -292,7 +297,9 @@ struct LessonPlayerAPI: Sendable {
         return .failed
       }
 
-      return .checked(LessonStepResult(result))
+      var checked = LessonStepResult(result)
+      checked.practiceStatus = result.practiceStatus?.rawValue
+      return .checked(checked)
     case .conflict, .unprocessableContent, .badRequest, .notFound:
       return .refused
     case .unauthorized:
@@ -669,6 +676,13 @@ extension LessonStepResult {
     self.init(
       isCorrect: payload.isCorrect, answerText: answerText, correctAnswer: payload.correctAnswer,
       feedback: payload.feedback)
+    if case .ActivityReadingsSpeak(let result) = payload.activityReadings {
+      self.answerText = result.transcript
+      if let note = result.feedback, let kind = PracticeFeedback.Kind(rawValue: note.kind.rawValue)
+      {
+        practiceFeedback = .init(kind: kind, quote: note.quote, explanation: note.explanation)
+      }
+    }
     if case .ActivityReadingsShortWriting(let result) = payload.activityReadings,
       let note = result.feedback, let kind = PracticeFeedback.Kind(rawValue: note.kind.rawValue)
     {

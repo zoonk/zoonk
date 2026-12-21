@@ -161,6 +161,28 @@ export const computingLanguagesActivities = {
     prompt: "Rewrite the request.",
     template: "shortWriting",
   },
+  speak: {
+    check: {
+      explanation: "A pergunta final convida o grupo a decidir quando testar a ideia.",
+      kind: "explore",
+    },
+    fields: {
+      sample: "Sugiro uma caixa com etiqueta, para achar tudo. Testamos hoje?",
+      situation: "As canetas e fichas da biblioteca vivem sumindo.",
+    },
+    practice: {
+      bridge: {
+        text: "Os materiais da biblioteca somem. Grave uma sugestão para os voluntários e ouça como ficou.",
+        title: "Uma sugestão para o grupo",
+      },
+      hints: [
+        { text: "Toque em Gravar e fale com os voluntários." },
+        { text: "O que o grupo pode fazer no próximo encontro?" },
+      ],
+    },
+    prompt: "Faça uma sugestão ao grupo.",
+    template: "speak",
+  },
   sqlPlayground: {
     check: explained(
       "WHERE keeps the rows that pass both tests, in Asia and over 200 million: India, China and Indonesia.",

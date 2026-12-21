@@ -172,6 +172,7 @@ export async function recordCompletion({
   Pick<LessonStepCheckInput, "answer" | "retryRound">): Promise<LessonStepCheckOutcome> {
   const status = await savePracticeAnswer({
     lessonId: row.lessonId,
+    reopened: Boolean(run.endedAt),
     retryRound,
     run,
     submission: {

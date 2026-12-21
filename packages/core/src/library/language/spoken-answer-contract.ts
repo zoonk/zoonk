@@ -13,7 +13,7 @@ const SPOKEN_AUDIO_MEDIA_TYPES = ["audio/webm", "audio/mp4", "audio/m4a", "audio
 const MAX_NOTEBOOK_ANSWER_IDS_LENGTH = 4096;
 const MAX_MIC_STARTUP_MS = 60_000;
 
-export const MAX_SPOKEN_AUDIO_BYTES = 2_000_000;
+export { MAX_SPOKEN_AUDIO_BYTES } from "./take-size";
 
 export const MAX_SPOKEN_ANSWER_DURATION_MS = 60_000;
 

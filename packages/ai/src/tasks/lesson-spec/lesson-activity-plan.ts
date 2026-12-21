@@ -15,7 +15,7 @@ import {
   estimateLessonMinutes,
   isPlannedActivity,
 } from "./lesson-spec-rules";
-import { isWritingMismatch, missingToolSchema } from "./practice-gap";
+import { isSkillMismatch, missingToolSchema } from "./practice-gap";
 
 const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
 
@@ -30,6 +30,7 @@ const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as 
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: whether the skill is writing is settled from the goal before a tool is chosen. */
 const schema = z.object({
+  speakingSkill: z.boolean(),
   writingSkill: z.boolean(),
   missingTool: missingToolSchema.nullable(),
   screens: z.array(
@@ -158,11 +159,13 @@ export function applyLessonActivityPlan({
   proposed,
   spec,
   templateIds,
+  speakingSkill,
   writingSkill,
 }: {
   proposed: readonly Proposed[];
   spec: LessonSpec;
   templateIds: ReadonlySet<string>;
+  speakingSkill?: boolean;
   writingSkill?: boolean;
 }): { changes: PlannedActivityChange[]; spec: LessonSpec } {
   const accepted = new Map(
@@ -170,7 +173,7 @@ export function applyLessonActivityPlan({
       .filter(
         (change) =>
           templateIds.has(change.activityTemplate) &&
-          !isWritingMismatch({ template: change.activityTemplate, writingSkill }) &&
+          !isSkillMismatch({ speakingSkill, template: change.activityTemplate, writingSkill }) &&
           changesScreen({ screen: change.screen, spec }),
       )
       .map((change) => [change.screen - 1, change] as const),
@@ -231,6 +234,7 @@ export async function planLessonActivities(params: LessonActivityPlanParams) {
 
   const data = applyLessonActivityPlan({
     proposed: result.output.missingTool ? [] : result.output.screens,
+    speakingSkill: result.output.speakingSkill,
     spec: params.spec,
     templateIds: new Set(params.activityTemplates.map((template) => template.id)),
     writingSkill: result.output.writingSkill,

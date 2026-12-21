@@ -58,7 +58,9 @@ final class LessonPlayerDependencies {
     let api = api
     // A lesson follows the learner's goals and active goal: a language plan's skipped activities, and
     // the active goal's versions for a lesson in no plan.
-    let lesson = cache.resource(audience: .viewer, domains: [.goals, .learningProfile]) { session in
+    let lesson = cache.resource(
+      audience: .viewer, domains: [.goals, .learningProfile, .lessonProgress(id)]
+    ) { session in
       let load = try await api.getLesson(id: id, token: session?.bearerToken)
       guard let host, case .ready(let lesson) = load else { return load }
       return .ready(
@@ -151,6 +153,7 @@ private struct LessonPlayerContent: View {
   let isHosted: Bool
   @State private var answerOption: LessonAnswerOption?
   @State private var isLeaving = false
+  @State private var reviewed = false
   @State private var isShowingMap = false
   /// The screen the open form reports, kept while it's open, so the next screen doesn't change it.
   @State private var reportedStep: FeedbackContext?
@@ -454,8 +457,22 @@ private struct LessonPlayerContent: View {
         } else if state.phase == .map, let lesson = store.lesson, let summary = lesson.summary {
           LessonMapStage(store: store, state: state, title: lesson.title, summary: summary)
         } else {
-          LessonStageView(store: store, state: state)
-            .onDisappear { sounds.stop() }
+          if !reviewed, let open = store.lesson?.deferredPractice,
+            let step = state.steps[open.stepId], case .activity(let content) = step.content,
+            let fields = content.tool as? SpeakFields
+          {
+            SpeakPractice(
+              store: store, state: state, step: step, content: content, fields: fields,
+              reopened: open.runId, review: { reviewed = true })
+          } else if let step = state.currentStep, case .activity(let content) = step.content,
+            let fields = content.tool as? SpeakFields
+          {
+            SpeakPractice(store: store, state: state, step: step, content: content, fields: fields)
+              .id(step.id)
+          } else {
+            LessonStageView(store: store, state: state)
+              .onDisappear { sounds.stop() }
+          }
         }
       }
     }

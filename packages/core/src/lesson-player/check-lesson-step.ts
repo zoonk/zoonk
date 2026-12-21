@@ -5,6 +5,7 @@ import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
+import { checkPerformance } from "./_utils/check-performance";
 import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
 import { gradeRunAnswer } from "./_utils/grade-run-answer";
@@ -15,7 +16,9 @@ import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
 import { getStepQuestion } from "./_utils/step-question";
 import { toStoredAnswer } from "./_utils/stored-answer";
+import { isDeferrablePractice, readDeferredStepIds } from "./_utils/unchecked-answers";
 import { type LessonStepCheckInput, type LessonStepCheckResult } from "./contract";
+import { type PlayableLibraryStep } from "./playable-lesson";
 
 export type LessonStepCheckOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
@@ -75,6 +78,36 @@ type Submission = {
   userId: string;
 };
 
+function needsPerformanceCheck(
+  input: LessonStepCheckInput,
+  { completed, step }: { completed: unknown; step: PlayableLibraryStep },
+) {
+  return (
+    !completed &&
+    Boolean(
+      input.practiceAction ||
+      input.recording ||
+      (step.kind === "activity" && step.content.template === "speak"),
+    )
+  );
+}
+
+function canReopen({ run, input, row }: Submission) {
+  return Boolean(
+    run.endedAt &&
+    input.retryRound === undefined &&
+    readDeferredStepIds([run]).includes(row.id) &&
+    !practiceAnswers([run]).some((item) => item.stepId === row.id),
+  );
+}
+
+function isInvalidRetry(input: LessonStepCheckInput, step: PlayableLibraryStep, saved: unknown) {
+  return (
+    input.retryRound !== undefined &&
+    (step.kind !== "activity" || !step.content.practice || Boolean(saved))
+  );
+}
+
 async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutcome> {
   const { input, receivedAt, row, run, userId } = submission;
   const loaded = await loadSubmission(submission);
@@ -84,6 +117,10 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
   }
 
   const { answer, step, attemptId, isRecorded, saved } = loaded;
+
+  if (needsPerformanceCheck(input, loaded)) {
+    return checkPerformance({ ...submission, attemptId, isRecorded, step });
+  }
 
   const { retryRound } = input;
   const retry = retryRound !== undefined;
@@ -166,7 +203,8 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
   });
 }
 
-async function loadSubmission({ input, receivedAt, row, run, userId }: Submission) {
+async function loadSubmission(submission: Submission) {
+  const { input, receivedAt, row, run, userId } = submission;
   const stepId = row.id;
   const { attemptId, saved } = await findRunAttempt({ key: input.attemptId, run, stepId, userId });
 
@@ -181,11 +219,13 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
     return { status: "invalid" as const };
   }
 
-  if (run.endedAt && !saved && !completed) {
+  const reopened = canReopen(submission);
+
+  if (run.endedAt && !saved && !completed && !reopened) {
     return { status: "runEnded" as const };
   }
 
-  if (input.retryRound === undefined) {
+  if (!reopened && !input.practiceAction && input.retryRound === undefined) {
     await countLessonTakesMovedPast({
       lessonId: row.lessonId,
       receivedAt,
@@ -202,10 +242,11 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
 
   const { step } = loaded;
 
-  if (
-    input.retryRound !== undefined &&
-    (step.kind !== "activity" || !step.content.practice || saved)
-  ) {
+  if (reopened && !isDeferrablePractice(step)) {
+    return { status: "runEnded" as const };
+  }
+
+  if (isInvalidRetry(input, step, saved)) {
     return { status: "invalid" as const };
   }
 
@@ -222,7 +263,26 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
     return { status: "invalid" as const };
   }
 
-  const isRecorded =
+  const isRecorded = await shouldRecord(submission, attemptId, saved, reopened);
+
+  return { answer, attemptId, completed, isRecorded, saved, step };
+}
+
+async function shouldRecord(
+  { input, row, run, userId }: Submission,
+  attemptId: string,
+  saved: unknown,
+  reopened: boolean,
+) {
+  if (reopened) {
+    return true;
+  }
+
+  if (input.practiceAction === "prepare" || input.practiceAction === "defer") {
+    return false;
+  }
+
+  return (
     input.retryRound === undefined &&
     !saved &&
     (await findClosingAnswer({
@@ -231,7 +291,6 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
       stepId: row.id,
       until: run.startedAt,
       userId,
-    })) === null;
-
-  return { answer, attemptId, completed, isRecorded, saved, step };
+    })) === null
+  );
 }

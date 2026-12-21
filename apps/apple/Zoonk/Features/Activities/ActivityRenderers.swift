@@ -22,7 +22,7 @@ extension ActivityRendererRegistry {
       .processOrder,
       .rhythmTapper,
       .sheet,
-      .shortWriting,
+      .shortWriting, .speak,
       .sourceComparison,
       .sqlPlayground,
       .stepSolver,

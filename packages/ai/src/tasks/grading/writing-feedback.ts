@@ -7,6 +7,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import spokenTemplate from "./spoken-feedback.prompt.md";
 import template from "./writing-feedback.prompt.md";
 
 const schema = z.object({
@@ -16,6 +17,7 @@ const schema = z.object({
 });
 
 export type WritingFeedbackInput = {
+  spoken?: boolean;
   language: string;
   lesson: string[];
   situation: string;
@@ -55,7 +57,10 @@ export async function giveWritingFeedback({
   reasoning?: Reasoning;
   useFallback?: boolean;
 }) {
-  const systemPrompt = fillPromptLanguages({ learnerLanguage: input.language, template });
+  const systemPrompt = fillPromptLanguages({
+    learnerLanguage: input.language,
+    template: input.spoken ? spokenTemplate : template,
+  });
 
   const userPrompt = [
     ...input.lesson,

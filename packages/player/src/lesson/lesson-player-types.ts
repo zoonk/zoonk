@@ -169,6 +169,8 @@ export type ExampleLine = { line: string | null };
 export type LessonPlayerAdapters = {
   /** Retries must reuse the answer's `attemptId` so the server records it only once. */
   checkStep: (input: {
+    practiceAction?: "prepare" | "defer" | "record";
+    recording?: string;
     answer: LessonStepAnswer;
     attemptId: string;
     durationMs: number;

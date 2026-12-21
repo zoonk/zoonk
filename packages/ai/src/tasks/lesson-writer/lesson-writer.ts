@@ -112,6 +112,7 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
         (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,
       ),
       sources: Boolean(params.sources),
+      speak: params.spec.screens.some((screen) => screen.activityTemplate === "speak"),
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,
       ),

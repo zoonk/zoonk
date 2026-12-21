@@ -103,7 +103,8 @@ export function withWritingFeedback(
   verdict: LessonAnswerVerdict,
   feedback: Writing["feedback"] | null,
 ) {
-  return feedback && verdict.readings?.kind === "shortWriting"
+  return feedback &&
+    (verdict.readings?.kind === "shortWriting" || verdict.readings?.kind === "speak")
     ? { ...verdict, readings: { ...verdict.readings, feedback } }
     : verdict;
 }

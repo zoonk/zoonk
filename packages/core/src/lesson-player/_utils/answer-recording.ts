@@ -8,6 +8,7 @@ import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learne
 import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
+import { readDeferredStepIds } from "./unchecked-answers";
 
 /** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
 const MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW = 3;
@@ -149,12 +150,14 @@ async function retryTarget(
 }
 
 export async function savePracticeAnswer({
+  reopened = false,
   lessonId,
   run,
   submission,
   retryRound,
   userId,
 }: {
+  reopened?: boolean;
   retryRound?: number;
   lessonId: string;
   run: Pick<LearningEvent, "id" | "startedAt">;
@@ -162,14 +165,26 @@ export async function savePracticeAnswer({
   userId: string;
 }) {
   const status = await writeLearnerChange({ userId }, async (tx) => {
-    if (!(await lockOpenRun(tx, run.id))) {
+    if (!reopened && !(await lockOpenRun(tx, run.id))) {
       return unchanged("runEnded");
     }
 
     const scope = { lessonId, stepId: submission.stepId, userId };
     let retryOf: string | undefined;
 
-    if (retryRound === undefined) {
+    if (reopened) {
+      const saved = await tx.learningEvent.findUniqueOrThrow({
+        select: { contentIds: true },
+        where: { id: run.id },
+      });
+
+      if (
+        !readDeferredStepIds([saved]).includes(scope.stepId) ||
+        practiceAnswers([saved]).some((item) => item.stepId === scope.stepId)
+      ) {
+        return unchanged("invalid");
+      }
+    } else if (retryRound === undefined) {
       const closing = await findClosingAnswer({ ...scope, client: tx, until: run.startedAt });
 
       if (closing) {

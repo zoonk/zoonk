@@ -58,6 +58,9 @@ function buildSystemPrompt(params: WriteLessonActivitiesParams): string {
       shortWriting: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === SHORT_WRITING_TEMPLATE,
       ),
+      speak: params.indexes.some(
+        (index) => params.spec.screens[index]?.activityTemplate === "speak",
+      ),
       spotAiMistake: params.indexes.some(
         (index) => params.spec.screens[index]?.activityTemplate === FIND_ERROR_TEMPLATE,
       ),

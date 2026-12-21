@@ -168,7 +168,7 @@ private data class HeldDeviceVerdict(
     fun inRun(runId: UUID) =
         PendingCheck(
             stepId,
-            LessonStepCheckInput(answer, durationMs, runId, attemptId, timeZone = timeZone, usedHelp = usedHelp),
+            LessonStepCheckInput(answer, durationMs, runId, attemptId = attemptId, timeZone = timeZone, usedHelp = usedHelp),
             isCorrect,
             answeredAt,
         )
@@ -385,6 +385,7 @@ class LessonPlayerViewModel(
             forgetScreenWork()
         }
         owner = session
+        practiceTakes.clear()
         admittedRunId = null
         clock = null
         acted = false
@@ -836,6 +837,55 @@ class LessonPlayerViewModel(
                 GradeOutcome.Obsolete
             }
         }
+    }
+
+    val practiceTakes = mutableMapOf<String, VoiceRecording>()
+
+    suspend fun speak(
+        stepId: String,
+        action: LessonStepCheckInput.PracticeAction,
+        reopened: String?,
+        clip: VoiceRecording?,
+        helped: Boolean,
+    ): LessonStepCheckResult? {
+        val visitWork = work
+        if (reopened == null) {
+            activate()
+            if (!awaitRun() || mutableState.value?.currentStep?.id != stepId) return null
+        }
+        val run = reopened?.let(UUID::fromString) ?: admittedRunId ?: return null
+        val answer =
+            LessonAnswer.Activity(
+                com.zoonk.android.feature.activities
+                    .assignmentAnswer(emptyMap()),
+            )
+        val input =
+            LessonStepCheckInput(
+                answer = answer.toApi() ?: return null,
+                durationMs = clip?.durationMs ?: 0L,
+                attemptId = clip?.attemptId ?: UUID.randomUUID(),
+                practiceAction = action,
+                recording = clip?.let { android.util.Base64.encodeToString(it.audio, android.util.Base64.NO_WRAP) },
+                runId = run,
+                retryRound = if (reopened == null && mutableState.value?.original != null) 0L else null,
+                timeZone = timeZone(),
+                usedHelp = helped,
+            )
+        val response =
+            (send(PendingCheck(stepId, input, answeredAt = Instant.fromEpochMilliseconds(now()))) as? CheckOutcome.Checked)?.result
+                ?: return null
+        if (visitWork !== work || sessions.current != owner) return null
+        if (reopened == null && mutableState.value?.currentStep?.id == stepId) {
+            if (response.practiceStatus == LessonStepCheckResult.PracticeStatus.DEFERRED && clip == null) {
+                dispatch(if (mutableState.value?.original != null) LessonAction.GoBack else LessonAction.SkipSteps(listOf(stepId)))
+            } else if (response.readings is com.zoonk.api.models.ActivityReadings.ActivityReadingsSpeakValue) {
+                if (clip != null) practiceTakes[stepId] = clip
+                select(answer)
+                dispatch(LessonAction.CheckResolved(stepId, response.toStepResult(null), counts = false))
+            }
+        }
+        if (reopened != null && response.readings != null) store.lesson(lessonId).invalidate()
+        return response
     }
 
     /**

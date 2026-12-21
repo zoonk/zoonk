@@ -32,6 +32,7 @@ public struct LessonStepResult: Hashable, Sendable {
       self.explanation = explanation
     }
   }
+  public var practiceStatus: String?
   public var practiceFeedback: PracticeFeedback?
   public var isCorrect: Bool
   public var answerText: String?

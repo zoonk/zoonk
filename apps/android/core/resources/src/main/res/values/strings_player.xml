@@ -215,4 +215,15 @@ Marks the learner's answer as wrong. -->
         <item quantity="one">Finished in %1$d day</item>
         <item quantity="other">Finished in %1$d days</item>
     </plurals>
+    <string name="player_open_practice">Open practice</string>
+    <string name="player_review_lesson_action">Review lesson</string>
+    <string name="player_not_now_action">Not now</string>
+    <string name="player_record_again_action">Record again</string>
+    <string name="player_recording_unavailable">Recording is unavailable right now.</string>
+    <string name="player_transcribing">Transcribing…</string>
+    <string name="player_nothing_heard">I didn’t hear anything</string>
+    <string name="player_your_recording">Your recording</string>
+    <string name="player_sample_recording">Example from the lesson</string>
+    <string name="player_practice_hint">Hint</string>
+    <string name="player_practice_error">Something went wrong. Try again.</string>
 </resources>

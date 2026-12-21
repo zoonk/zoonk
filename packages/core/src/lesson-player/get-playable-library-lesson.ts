@@ -18,6 +18,7 @@ import { getReaderScriptView } from "../language/reading-script/_utils/reader-sc
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
 import { readActiveGoal } from "../learner/facts/learning-profile";
 import {
+  readDeferredPractice,
   readLastLessonFinish,
   readOpenedLessonVersion,
 } from "../learner/facts/lesson-progress-runs";
@@ -30,6 +31,7 @@ import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
 import { showLessonSteps } from "./_utils/shown-step-options";
+import { isDeferrablePractice } from "./_utils/unchecked-answers";
 import { type PlayableLibraryLesson } from "./playable-lesson";
 
 type LessonOutline = Pick<PlayableLibraryLesson, "description" | "id" | "language" | "title">;
@@ -300,7 +302,14 @@ export async function getPlayableLibraryLesson({
     userLanguage: lesson.language,
   });
 
+  const deferredPractice =
+    finishedAt && steps.some((step) => isDeferrablePractice(step))
+      ? await readDeferredPractice(userId, lesson.id)
+      : undefined;
+
   const shown = {
+    ...(deferredPractice &&
+      steps.some((step) => step.id === deferredPractice.stepId) && { deferredPractice }),
     ...lesson,
     steps: showLessonSteps({
       finishedAt,

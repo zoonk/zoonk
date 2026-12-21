@@ -14298,7 +14298,21 @@
           }
         }
       }
-    }
+    },
+    "Example from the lesson" : {},
+    "Hint" : {},
+    "I didn’t hear anything" : {},
+    "Microphone unavailable" : {},
+    "Not now" : {},
+    "Open practice" : {},
+    "Record" : {},
+    "Record again" : {},
+    "Recording is unavailable right now." : {},
+    "Review lesson" : {},
+    "Something went wrong. Try again." : {},
+    "Stop" : {},
+    "Transcribing…" : {},
+    "Your recording" : {}
   },
   "version" : "1.0"
 }

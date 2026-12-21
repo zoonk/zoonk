@@ -219,6 +219,10 @@ export const playableLessonSchema = z.object({
   appliedFigures: z.array(appliedFigureSchema).optional(),
   canDo: z.string().nullable().meta({ description: "What the learner will be able to do" }),
   chapter: lessonChapterSchema,
+  deferredPractice: z
+    .object({ runId: z.string(), stepId: z.string() })
+    .optional()
+    .describe("A practice left open on a completed lesson. Its run accepts only that practice."),
   level: z.enum(CourseLevel),
   pendingChangeId: uuidSchema().optional(),
   skills: z.array(lessonSkillSchema),

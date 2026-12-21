@@ -156,6 +156,15 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "stepSolver" to stepSolverRenderer,
         "sheet" to sheetRenderer,
         "shortWriting" to shortWritingRenderer,
+        "speak" to
+            ActivityRenderer(badge = {
+                null
+            }, canvas = {
+                androidx.compose.material3.Text(
+                    (it.content as com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue)
+                        .value.fields.situation,
+                )
+            }),
         "timeline" to timelineRenderer,
         "unitCircle" to unitCircleRenderer,
     )

@@ -3,6 +3,7 @@ import { type TrackEvent } from "@zoonk/core/analytics/events";
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
 import { usePreloadBaseMaps } from "@zoonk/learn/maps/base-map-store";
 import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
+import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
@@ -264,22 +265,17 @@ export function LessonPlayerProvider({
     soundsEnabled,
   });
 
+  const practiceTakes = useMemo(() => new Map<string, Recording & { id: string }>(), []);
+
   const config = useMemo(
     () => ({
       adapters,
       buddy: tutor?.buddy,
       exampleLines: exampleLines.lines,
-      lesson: {
-        id: lesson.id,
-        language: lesson.language,
-        readingScript,
-        scriptChoices: lesson.scriptChoices ?? NO_SCRIPT_CHOICES,
-        summary: lesson.summary,
-        targetLanguage: lesson.targetLanguage,
-        title: lesson.title,
-      },
+      lesson: lessonDetails(lesson),
       linkComponent,
       outline,
+      practiceTakes,
       routes,
       saved,
       savingSounds,
@@ -295,7 +291,7 @@ export function LessonPlayerProvider({
       lesson,
       linkComponent,
       outline,
-      readingScript,
+      practiceTakes,
       saved,
       routes,
       savingSounds,
@@ -329,4 +325,17 @@ export function LessonPlayerProvider({
       </LessonPlayerRuntimeContext>
     </LessonPlayerConfigContext>
   );
+}
+
+function lessonDetails(lesson: LessonPlayerProviderProps["lesson"]) {
+  return {
+    deferredPractice: lesson.deferredPractice,
+    id: lesson.id,
+    language: lesson.language,
+    readingScript: lesson.readingScript ?? null,
+    scriptChoices: lesson.scriptChoices ?? NO_SCRIPT_CHOICES,
+    summary: lesson.summary,
+    targetLanguage: lesson.targetLanguage,
+    title: lesson.title,
+  };
 }

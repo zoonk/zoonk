@@ -72,7 +72,7 @@ function useLevelBars({
   return ref;
 }
 
-function LevelTrack({ live, readLevel }: { live: boolean; readLevel: () => number }) {
+export function LevelTrack({ live, readLevel }: { live: boolean; readLevel: () => number }) {
   const { ref: frame, width } = useMeasuredWidth<HTMLDivElement>(0);
   const count = Math.max(0, Math.floor((width + BAR_GAP) / (BAR_WIDTH + BAR_GAP)));
   const bars = useLevelBars({ count, live, readLevel });

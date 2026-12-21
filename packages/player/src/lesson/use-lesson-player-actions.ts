@@ -232,6 +232,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
 
   const actions = useMemo(
     (): LessonPlayerActions => ({
+      acceptRecording: recordingHandler(state, dispatch),
       check,
       continue: () => {
         void ensureRun();
@@ -312,15 +313,34 @@ export function useLessonPlayerActions(options: ActionsInput) {
       ensureRun,
       keepDispute,
       resendUnsaved,
-      state.results,
-      state.run.status,
-
-      state.notice,
-      state.steps,
+      state,
       submitSpokenAnswer,
       writeExampleLines,
     ],
   );
 
   return { actions, reopen: lessonRun.reopen, replayPlaces: lessonRun.replayPlaces, submitRetry };
+}
+
+function recordingHandler(
+  state: LessonPlayerState,
+  dispatch: Dispatch<LessonPlayerAction>,
+): NonNullable<LessonPlayerActions["acceptRecording"]> {
+  return (stepId, result, retry) => {
+    if (result.readings?.kind !== "speak" || getCurrentStep(state)?.id !== stepId) {
+      return;
+    }
+
+    const answer = {
+      answer: { kind: "assignment" as const, pairs: { transcript: result.readings.transcript } },
+      kind: "activity" as const,
+    };
+
+    if (retry) {
+      dispatch({ answer, position: state.position, result, stepId, type: "practiceRetried" });
+    } else {
+      dispatch({ answer, stepId, type: "selectAnswer" });
+      dispatch({ counts: false, result, stepId, type: "checkResolved" });
+    }
+  };
 }

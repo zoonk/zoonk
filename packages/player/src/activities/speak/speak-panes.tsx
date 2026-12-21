@@ -1,0 +1,210 @@
+"use client";
+import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
+import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
+import { LevelTrack } from "@zoonk/learn/speech/record-cue";
+import { type Recording, type useVoiceRecorder } from "@zoonk/learn/speech/use-voice-recorder";
+import { useExtracted } from "next-intl";
+import { useId } from "react";
+import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
+import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
+import { ActivityCanvas } from "../_components/activity-canvas";
+
+const LIMIT = 30;
+const SECOND = 1000;
+export type Take = Recording & { id: string };
+export type Status = "preparing" | "ready" | "sending" | "deferred" | "noSpeech" | "failed";
+export type Speak = ActivityContentFor<"speak">;
+
+export function SpeakPreview({
+  labelId,
+  recorder,
+}: {
+  labelId: string;
+  recorder?: ReturnType<typeof useVoiceRecorder>;
+}) {
+  const live = recorder?.status === "recording";
+  const remaining = live ? Math.max(0, LIMIT - recorder.elapsedMs / SECOND) : LIMIT;
+
+  return (
+    <ActivityCanvas labelId={labelId}>
+      <div className="grid min-h-60 place-items-center">
+        <div className="relative grid size-44 place-items-center">
+          <svg
+            className="absolute inset-0 size-full -rotate-90"
+            aria-hidden="true"
+            viewBox="0 0 100 100"
+            fill="none"
+          >
+            <circle cx="50" cy="50" r="46" className="stroke-foreground/10" strokeWidth="3" />
+            <circle
+              cx="50"
+              cy="50"
+              r="46"
+              className={live ? "stroke-viz-accent" : "stroke-foreground/30"}
+              strokeWidth={live ? "4" : "2"}
+              strokeLinecap="round"
+              pathLength="1"
+              strokeDasharray={`${String(remaining / LIMIT)} 1`}
+            />
+          </svg>
+          <div className="flex w-24 flex-col items-center gap-2">
+            {live && <LevelTrack live readLevel={recorder.readLevel} />}
+            <span role="timer" className="text-3xl font-semibold tabular-nums">
+              {`0:${String(Math.ceil(remaining)).padStart(2, "0")}`}
+            </span>
+          </div>
+        </div>
+      </div>
+    </ActivityCanvas>
+  );
+}
+
+function TakePlayer({ take }: { take: Take }) {
+  const t = useExtracted();
+
+  return (
+    // oxlint-disable-next-line jsx-a11y/media-has-caption -- The learner's temporary take has its transcript directly below when available.
+    <audio
+      aria-label={t("Your recording")}
+      className="w-full"
+      controls
+      ref={(element) => {
+        if (!element) {
+          return;
+        }
+
+        const src = URL.createObjectURL(take.audio);
+        element.src = src;
+
+        return () => {
+          element.pause();
+          URL.revokeObjectURL(src);
+        };
+      }}
+    />
+  );
+}
+
+export function SpeechResult({
+  content,
+  result,
+  take,
+}: {
+  content: Speak;
+  result: LessonStepCheckResult;
+  take?: Take;
+}) {
+  const t = useExtracted();
+  const labelId = useId();
+  const heard = result.readings;
+
+  if (heard?.kind !== "speak") {
+    return null;
+  }
+
+  const { transcript, feedback } = heard;
+  const start = feedback ? transcript.indexOf(feedback.quote) : -1;
+
+  return (
+    <>
+      <LessonQuestion id={labelId}>{t("Your recording")}</LessonQuestion>
+      <ActivityCanvas labelId={labelId}>
+        <div className="flex flex-col gap-4">
+          {take && <TakePlayer take={take} />}
+          <p className="text-lead font-medium wrap-anywhere">
+            {feedback && start >= 0 ? (
+              <>
+                {transcript.slice(0, start)}
+                <mark className="bg-success/15 text-foreground underline underline-offset-2">
+                  {feedback.quote}
+                </mark>
+                {transcript.slice(start + feedback.quote.length)}
+              </>
+            ) : (
+              transcript
+            )}
+          </p>
+        </div>
+      </ActivityCanvas>
+      {feedback ? (
+        <LessonBody>{feedback.explanation}</LessonBody>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <span className="text-muted-foreground text-sm">{t("Example from the lesson")}</span>
+          <LessonBody>{content.fields.sample}</LessonBody>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function OpenPractice({ content, unavailable }: { content: Speak; unavailable: boolean }) {
+  const t = useExtracted();
+  const labelId = useId();
+  const { lesson } = useLessonPlayerConfig();
+
+  return (
+    <>
+      {" "}
+      <LessonQuestion id={labelId}>{t("Lesson complete")}</LessonQuestion>
+      <ActivityCanvas labelId={labelId}>
+        <div>
+          <span className="text-muted-foreground text-sm">{t("Open practice")}</span>
+          <LessonBody>{content.practice?.bridge.title ?? content.prompt}</LessonBody>
+          {unavailable && <p>{t("Recording is unavailable right now.")}</p>}
+        </div>
+      </ActivityCanvas>
+      {lesson.summary && (
+        <ol className="flex list-decimal flex-col gap-3 ps-5">
+          {lesson.summary.ideas.map((idea) => (
+            <li key={idea.text}>
+              <LessonBody>{idea.text}</LessonBody>
+            </li>
+          ))}
+        </ol>
+      )}
+    </>
+  );
+}
+
+export function RecordingPane({
+  status,
+  recorder,
+  take,
+  labelId,
+}: {
+  status: Status;
+  recorder: ReturnType<typeof useVoiceRecorder>;
+  take?: Take;
+  labelId: string;
+}) {
+  const t = useExtracted();
+
+  if (status !== "noSpeech" && status !== "sending" && status !== "deferred") {
+    return <SpeakPreview labelId={labelId} recorder={recorder} />;
+  }
+
+  return (
+    <ActivityCanvas labelId={labelId}>
+      <div role="status" className="flex min-h-60 flex-col items-center justify-center gap-4">
+        {status === "deferred" && take && <TakePlayer take={take} />}
+        {status === "noSpeech" && (
+          <>
+            <div className="w-40 border-t-2 border-dotted" />
+            {t("I didn’t hear anything")}
+          </>
+        )}
+        {status === "deferred" && t("Recording is unavailable right now.")}
+        {status === "sending" && (
+          <>
+            <span
+              className="border-muted-foreground size-6 rounded-full border-2 border-r-transparent motion-safe:animate-spin"
+              aria-hidden="true"
+            />
+            {t("Transcribing…")}
+          </>
+        )}
+      </div>
+    </ActivityCanvas>
+  );
+}

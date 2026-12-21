@@ -101,6 +101,7 @@ export function isDictation(step: PlayableLibraryStep): boolean {
 }
 
 export type PlayableLibraryLesson = {
+  deferredPractice?: { runId: string; stepId: string };
   appliedFigures?: AppliedFigure[];
   pendingChangeId?: string;
   canDo: string | null;

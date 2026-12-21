@@ -52,6 +52,11 @@ export const activityReadingsSchema = z
       kind: z.literal("shortWriting"),
       parts: z.array(z.strictObject({ id: z.string(), text: z.string() })),
     }),
+    z.strictObject({
+      feedback: writingFeedbackSchema.optional(),
+      kind: z.literal("speak"),
+      transcript: z.string(),
+    }),
   ])
   .meta({ id: "ActivityReadings" });
 

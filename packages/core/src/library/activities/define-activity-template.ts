@@ -114,6 +114,7 @@ type ActivityTemplateDefinition<
   TFields extends z.ZodType,
 > = ActivityTemplateHooks<z.output<TFields>, ReadingsFor<TId>> & {
   presentation: { exercise: string; result: string };
+  deferrable?: boolean;
   requiresPractice?: boolean;
   checks: readonly ActivityCheckKind[];
   checksFor?: (fields: z.output<TFields>) => readonly ActivityCheckKind[];
@@ -245,6 +246,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
       return parsed && cueProblem ? cueProblem({ ...cues, fields: parsed }) : null;
     },
     dataInstructions: drawsData?.instructions,
+    deferrable: definition.deferrable ?? false,
     drawData: (input: unknown, drawn: DrawnCells): DrawnFields | null => {
       const parsed = parseFields(input);
 
