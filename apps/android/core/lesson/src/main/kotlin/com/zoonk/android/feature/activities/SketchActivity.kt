@@ -46,7 +46,6 @@ import com.zoonk.api.models.ActivityReadings.SketchReadingsValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue
 import com.zoonk.api.models.SketchAnswer
-import com.zoonk.api.models.SketchAssessment
 import com.zoonk.api.models.SketchPoint
 import kotlin.math.hypot
 import kotlin.math.round
@@ -96,7 +95,7 @@ val sketchRenderer =
                 reading?.strokes ?: (props.answer as? SketchAnswerValue)?.value?.strokes.orEmpty(),
                 props.isLocked,
                 (props.answer as? SketchPhotoAnswerValue)?.value?.pathname,
-                reading?.assessment,
+                reading?.thumbnail,
             ) { strokes ->
                 props.onAnswerChange(if (strokes.isEmpty()) null else sketchAnswer(strokes))
             }
@@ -113,7 +112,7 @@ fun SketchCanvas(
     strokes: Strokes,
     locked: Boolean,
     photo: String?,
-    note: SketchAssessment?,
+    thumbnail: String?,
     edit: (Strokes) -> Unit,
 ) {
     ActivityCanvas {
@@ -121,9 +120,8 @@ fun SketchCanvas(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     val image =
-                        remember(note?.thumbnail) {
-                            note
-                                ?.thumbnail
+                        remember(thumbnail) {
+                            thumbnail
                                 ?.let {
                                     android.util.Base64.decode(it, 0)
                                 }?.let {

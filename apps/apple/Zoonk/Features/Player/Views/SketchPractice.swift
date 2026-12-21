@@ -26,13 +26,12 @@ struct SketchCanvas: View {
 
   var body: some View {
     let strokes = SketchFields.strokes(answer)
-    let note = try? answer?.value["assessment"]?.decode(
-      as: Components.Schemas.SketchAssessment.self)
     if result {
       HStack(alignment: .top, spacing: 16) {
         VStack {
           Group {
-            if let encoded = note?.thumbnail, let data = Data(base64Encoded: encoded),
+            if case .string(let encoded) = answer?.value["thumbnail"],
+              let data = Data(base64Encoded: encoded),
               let image = UIImage(data: data)
             {
               Image(uiImage: image).resizable().scaledToFit()
@@ -160,6 +159,7 @@ struct ReopenSketch: View {
   @State private var hint = 0
   @State private var retry = false
   @State private var opened = false
+  @State private var slow = false
   @State private var busy = false
   @State private var result = false
   @State private var failed = false
@@ -186,7 +186,7 @@ struct ReopenSketch: View {
           LessonQuestionText(text: result ? fields.comparison : content.prompt)
           SketchCanvas(
             fields: fields, pictures: step.optionPictures, pending: step.imagePending,
-            result: result, answer: answer, edit: { answer = $0 }
+            result: result, answer: answer, edit: edit
           )
           .disabled(busy).allowsHitTesting(!busy).padding().background(
             .muted, in: .rect(cornerRadius: Radius.lg))
@@ -202,29 +202,27 @@ struct ReopenSketch: View {
               }
             }
           }
-          if failed { Text("Something went wrong. Try again.", tableName: "Player") }
         }
       }
-    }.bottomBar(
+    }.slowCheck(busy, isSlow: $slow).bottomBar(
+      note: BarNote.lessonCheck(failed: failed, slow: busy && slow),
       band: result ? PracticeAssessment(sketch: answer)?.band(content: content, next: review) : nil
     ) {
       StepBackButton(label: Text("Previous screen", tableName: "Player"), action: review).disabled(
         busy)
       if result {
         Button {
-          answer = nil
+          edit(nil)
           retry = true
           result = false
-          attemptId = UUID().uuidString
         } label: {
           Text("Try again", tableName: "Player")
         }.buttonStyle(.outline)
       } else {
         if opened {
           SketchPhotoButton(
-            store: store, stepId: step.id, remove: answer?.value["pathname"] != nil,
-            reopened: runId, retry: retry, leave: review
-          ) { answer = $0 }.disabled(busy)
+            store: store, remove: answer?.value["pathname"] != nil, change: edit
+          ).disabled(busy)
         }
         Button(action: review) {
           if opened {
@@ -247,6 +245,12 @@ struct ReopenSketch: View {
       LessonAskButton(store: store, canOffer: false)
     }.lonePage().onAppear { store.isSpread = false }
   }
+  private func edit(_ next: ActivityAnswer?) {
+    guard !busy, !result || next == nil else { return }
+    answer = next
+    attemptId = UUID().uuidString
+    failed = false
+  }
   private func press() {
     if !opened {
       opened = true
@@ -257,15 +261,12 @@ struct ReopenSketch: View {
       return
     }
     guard let answer, !busy else { return }
+    failed = false
     busy = true
     Task {
       let response = await store.submitPractice(
         nil, stepId: step.id, reopened: runId, usedHelp: hint > 0, sketch: answer,
         attemptId: attemptId, retrySketch: retry)
-      if response?.practiceStatus == "deferred" {
-        review()
-        return
-      }
       if let drawing = response?.sketch {
         self.answer = drawing
         result = true
@@ -299,11 +300,7 @@ private struct SketchPhotoPreview: View {
 
 struct SketchPhotoButton: View {
   let store: LessonPlayerStore
-  let stepId: String
   let remove: Bool
-  var reopened: String?
-  var retry = false
-  var leave: (() -> Void)?
   let change: (ActivityAnswer?) -> Void
   @State private var selected: PhotosPickerItem?
   @State private var choosing = false
@@ -347,11 +344,6 @@ struct SketchPhotoButton: View {
         }.disabled(busy)
       }
     }.buttonStyle(.outline)
-      .task(id: stepId) {
-        let response = await store.submitPractice(
-          .prepare, stepId: stepId, reopened: reopened, retrySketch: retry)
-        if response?.practiceStatus == "deferred" { leave?() }
-      }
       .photosPicker(isPresented: $choosing, selection: $selected, matching: .images)
       .onChange(of: selected) { _, item in
         guard let item else { return }

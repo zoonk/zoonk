@@ -9,8 +9,12 @@ import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
+import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.feature.player.shownVerdict
+import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.LessonPlace
+import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.SketchPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -45,6 +49,19 @@ class PracticeTest {
             step.practiceReady(LessonAnswer.Activity(sketchAnswer(lines + listOf(listOf(SketchPoint(0.0, 0.0), SketchPoint(1.0, 1.0)))))),
         )
         assertEquals(answer, initial.resume(emptyList(), 1, edit.localPlace).answers[id])
+    }
+
+    @Test
+    fun sketchPhotoSurvivesWithoutAnAssessment() {
+        val result =
+            ApiJson.decodeFromString<LessonStepCheckResult>(
+                """{"checked":false,"isCorrect":false,"savedMistake":false,"corrections":[],
+                  "correctAnswer":null,"expected":null,"feedback":null,"keyPoints":null,"score":null,"spelling":null,
+                  "readings":{"kind":"sketch","strokes":[],"thumbnail":"YWJj"}}""",
+            )
+        val drawing = (result.toStepResult(null).readings as ActivityReadings.SketchReadingsValue).value
+        assertEquals("YWJj", drawing.thumbnail)
+        assertNull(drawing.assessment)
     }
 
     @Test

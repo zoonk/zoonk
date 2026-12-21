@@ -27,6 +27,7 @@ import com.zoonk.android.feature.activities.SketchCanvas
 import com.zoonk.android.feature.activities.Strokes
 import com.zoonk.android.feature.activities.inkRemaining
 import com.zoonk.android.feature.activities.sketchAnswer
+import com.zoonk.android.feature.audio.checkNote
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.ui.components.Button
@@ -48,7 +49,6 @@ internal fun ReopenSketch(
     step: LessonStep,
     content: PlayableLibraryStepActivityContentSketch,
     submit: suspend (LessonStepAnswerActivityAnswer, UUID, Boolean, Boolean) -> LessonStepCheckResult?,
-    prepare: suspend (Boolean) -> Boolean,
     upload: suspend (com.zoonk.android.feature.onboarding.PickedFile) -> String?,
     close: () -> Unit,
     ask: @Composable () -> Unit,
@@ -57,14 +57,14 @@ internal fun ReopenSketch(
     val scope = rememberCoroutineScope()
     var opened by remember { mutableStateOf(false) }
     var drawing by remember { mutableStateOf<Strokes>(emptyList()) }
-    var result by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var hint by remember { mutableIntStateOf(0) }
     var photo by remember { mutableStateOf<LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue?>(null) }
-    var assessment by remember { mutableStateOf<com.zoonk.api.models.SketchAssessment?>(null) }
+    var reading by remember { mutableStateOf<com.zoonk.api.models.SketchReadings?>(null) }
     var retry by remember { mutableStateOf(false) }
-    var attempt by remember { mutableStateOf(UUID.randomUUID()) }
+    val result = reading != null
+    val attempt = remember(drawing, photo) { UUID.randomUUID() }
 
     val label =
         when {
@@ -84,60 +84,63 @@ internal fun ReopenSketch(
             }
 
             !busy -> {
+                failed = false
                 busy = true
                 scope.launch {
                     val response = submit(photo ?: sketchAnswer(drawing), attempt, hint > 0, retry)
-                    if (response?.practiceStatus == LessonStepCheckResult.PracticeStatus.DEFERRED) {
-                        review()
-                        return@launch
-                    }
-                    val stored = (response?.readings as? ActivityReadings.SketchReadingsValue)?.value
-                    if (stored != null) {
-                        assessment = stored.assessment
-                        drawing = stored.strokes
-                        result = true
-                    }
-                    failed = stored == null
+                    reading = (response?.readings as? ActivityReadings.SketchReadingsValue)?.value
+                    failed = reading == null
                     busy = false
                 }
             }
         }
     }
-    val feedback = sketchFeedback(content, assessment)
-    TaskScaffold(barBand = feedback?.band(ask, review), barTone = feedback?.verdict?.tone, barArrives = true, onClose = close, title = {
-        Text(lesson.title)
-    }, bottomBar = {
-        TaskActionBar {
-            LessonStepActions(review, !busy, ask) { main ->
-                if (result) {
-                    OutlinedButton(onClick = {
-                        retry = true
-                        result = false
-                        drawing = emptyList()
-                        photo = null
-                        assessment = null
-                        attempt = UUID.randomUUID()
-                    }) { Text(stringResource(R.string.player_action_try_again)) }
-                } else {
-                    if (opened) {
-                        SketchPhotoButton(step.id, photo, !busy, { if (prepare(retry)) review() }, upload) {
-                            photo = it
+    val feedback = sketchFeedback(content, reading?.assessment)
+    TaskScaffold(
+        note =
+            checkNote(
+                checking = busy,
+                failed = failed,
+            ),
+        barBand = feedback?.band(ask, review),
+        barTone = feedback?.verdict?.tone,
+        barArrives = true,
+        onClose = close,
+        title = {
+            Text(lesson.title)
+        },
+        bottomBar = {
+            TaskActionBar {
+                LessonStepActions(review, !busy, ask) { main ->
+                    if (result) {
+                        OutlinedButton(onClick = {
+                            retry = true
                             drawing = emptyList()
+                            photo = null
+                            reading = null
+                        }) { Text(stringResource(R.string.player_action_try_again)) }
+                    } else {
+                        if (opened) {
+                            SketchPhotoButton(photo, !busy, upload) {
+                                failed = false
+                                photo = it
+                                drawing = emptyList()
+                            }
+                        }
+                        OutlinedButton(enabled = !busy, onClick = review) {
+                            Text(stringResource(if (opened) R.string.player_not_now_action else R.string.player_review_lesson_action))
                         }
                     }
-                    OutlinedButton(enabled = !busy, onClick = review) {
-                        Text(stringResource(if (opened) R.string.player_not_now_action else R.string.player_review_lesson_action))
-                    }
+                    Button(
+                        modifier = main,
+                        onClick = { press() },
+                        busy = busy,
+                        enabled = !opened || result || photo != null || inkRemaining(drawing) == 0.0,
+                    ) { Text(stringResource(label)) }
                 }
-                Button(
-                    modifier = main,
-                    onClick = { press() },
-                    busy = busy,
-                    enabled = !opened || result || photo != null || inkRemaining(drawing) == 0.0,
-                ) { Text(stringResource(label)) }
             }
-        }
-    }) { padding ->
+        },
+    ) { padding ->
         Column(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -162,18 +165,20 @@ internal fun ReopenSketch(
                     content.fields.construction.alt,
                     false,
                     result,
-                    drawing,
+                    reading?.strokes ?: drawing,
                     busy,
                     photo?.value?.pathname,
-                    assessment,
-                ) { drawing = it }
+                    reading?.thumbnail,
+                ) {
+                    failed = false
+                    drawing = it
+                }
                 if (result) {
                     Text((content.check as ActivityCheck.ActivityCheckExploreValue).value.explanation)
                 } else {
                     val hints = content.practice?.hints.orEmpty()
                     if (hint > 0) Text(hints[hint - 1].text)
                     if (hint < hints.size) TextButton(onClick = { hint++ }) { Text(stringResource(R.string.player_practice_hint)) }
-                    if (failed) Text(stringResource(R.string.player_practice_error))
                 }
             }
         }

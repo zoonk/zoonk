@@ -7,6 +7,7 @@ import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { releaseUpload, reserveUpload } from "../../entitlements/upload-usage";
 import { getSession } from "../../users/get-session";
+import { sketchPhotoSchema } from "../activities/sketch-contract";
 import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
 import { MAX_SOURCE_UPLOAD_BYTES, SOURCE_UPLOAD_CONTENT_TYPES } from "./source-limits";
 
@@ -49,8 +50,8 @@ export function getUploadClaimId(key: string): string {
 }
 
 /**
- * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing holds an
- * upload until the token expires or registration takes it. A guest's token takes a smaller file, which Blob enforces.
+ * Direct-to-Blob uploads avoid the platform's 4.5 MB function-request limit; signing holds a
+ * material slot until registration or token expiry. Sketch photos expire without registration.
  */
 export async function createSourceUploadToken({
   pathname,
@@ -67,30 +68,35 @@ export async function createSourceUploadToken({
     return { status: "invalidPathname" };
   }
 
-  const decision = await reserveUpload({
-    expiresAt: new Date(Date.now() + TOKEN_LIFETIME_MS),
-    targetId: getUploadClaimId(pathname),
-  });
+  const sketch = sketchPhotoSchema.shape.pathname.safeParse(pathname).success;
+  const expiresAt = new Date(Date.now() + TOKEN_LIFETIME_MS);
 
-  if (decision.status !== "allowed") {
-    return decision;
+  const reservation = sketch
+    ? null
+    : await reserveUpload({ expiresAt, targetId: getUploadClaimId(pathname) });
+
+  if (reservation && reservation.status !== "allowed") {
+    return reservation;
   }
 
   const { data: token, error } = await safeAsync(() =>
     issueSignedToken({
-      allowedContentTypes: [...SOURCE_UPLOAD_CONTENT_TYPES],
+      allowedContentTypes: sketch ? ["image/jpeg"] : [...SOURCE_UPLOAD_CONTENT_TYPES],
       maximumSizeInBytes: session.user.isAnonymous
         ? GUEST_MAX_UPLOAD_BYTES
         : MAX_SOURCE_UPLOAD_BYTES,
       operations: ["put"],
       pathname,
-      validUntil: decision.expiresAt.getTime(),
+      validUntil: (reservation?.expiresAt ?? expiresAt).getTime(),
       ...getPrivateBlobStore(),
     }),
   );
 
   if (error) {
-    await releaseUpload(decision.recordId, { signing: true });
+    if (reservation) {
+      await releaseUpload(reservation.recordId, { signing: true });
+    }
+
     throw error;
   }
 

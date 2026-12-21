@@ -8,6 +8,7 @@ import {
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import {
+  dragOnto,
   expectVerdict,
   openExplain,
   pressOnSlider,
@@ -137,6 +138,52 @@ describe("Hands-on practice", () => {
     await button("Undo").click();
 
     await expect.element(button("Undo")).toBeDisabled();
+  });
+
+  it("reuses a lost sketch submission only until the reopened drawing changes", async () => {
+    const step = activityStep({ content: activityContentFixtures.sketch });
+
+    const lesson = {
+      ...buildLesson([step]),
+      deferredPractice: { runId: crypto.randomUUID(), stepId: step.id },
+    };
+
+    const adapters = buildAdapters(lesson);
+    const checkStep = vi.mocked(adapters.checkStep);
+
+    checkStep
+      .mockRejectedValueOnce(new Error("response lost"))
+      .mockRejectedValueOnce(new Error("offline"));
+
+    renderLessonPlayer({ adapters, lesson });
+    await button(/^Open practice/u).click();
+    const pad = page.getByRole("img", { name: "Drawing pad" });
+    await dragOnto(pad, pad, { targetPosition: { x: 8, y: 8 } });
+    const submit = button(/^See result/u);
+    await submit.click();
+
+    await expect.element(page.getByText(/couldn’t check your answer/u)).toBeVisible();
+
+    await submit.click();
+
+    await expect.element(page.getByText(/couldn’t check your answer/u)).toBeVisible();
+
+    await dragOnto(pad, pad, { targetPosition: { x: 16, y: 80 } });
+    await submit.click();
+
+    await expect
+      .element(page.getByText(activityContentFixtures.sketch.check.explanation))
+      .toBeVisible();
+
+    await expect
+      .element(page.getByRole("region", { name: "Answer feedback" }))
+      .not.toBeInTheDocument();
+
+    const attempts = checkStep.mock.calls.map(([input]) => input.attemptId);
+
+    expect(attempts).toHaveLength(3);
+    expect(attempts[1]).toBe(attempts[0]);
+    expect(attempts[2]).not.toBe(attempts[0]);
   });
 
   it("restores both sketch points in the feedback band even though a drawing has no score", async () => {

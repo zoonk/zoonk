@@ -14,6 +14,7 @@ const schema = z.object({
 export type SketchEvidence = z.infer<typeof schema>;
 
 export async function inspectSketch({
+  abortSignal,
   analytics,
   image,
   prompt,
@@ -22,6 +23,7 @@ export async function inspectSketch({
   reasoning,
   useFallback = false,
 }: {
+  abortSignal?: AbortSignal;
   analytics?: AiGenerationContext;
   image: Uint8Array;
   prompt: string;
@@ -45,6 +47,7 @@ export async function inspectSketch({
     analytics,
     generate: () =>
       generateText({
+        abortSignal,
         instructions: template,
         messages: [
           {

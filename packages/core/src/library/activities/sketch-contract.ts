@@ -41,20 +41,24 @@ export const sketchSubmissionSchema = z.discriminatedUnion("kind", [
   sketchPhotoSchema,
 ]);
 
-export const sketchAssessmentSchema = z
+const sketchAssessmentSchema = z
   .strictObject({
     points: z.array(z.string()).max(2),
     right: z.boolean(),
     subject: z.enum(["drawing", "blank", "unrelated", "unreadable"]),
-    thumbnail: z
-      .string()
-      .optional()
-      .describe("A private, metadata-free JPEG at label size, encoded in base64."),
   })
   .meta({ id: "SketchAssessment" });
 
+export const sketchDetailsSchema = z.strictObject({
+  assessment: sketchAssessmentSchema.optional(),
+  thumbnail: z
+    .string()
+    .optional()
+    .describe("A private, metadata-free JPEG at label size, encoded in base64."),
+});
+
 export const sketchReadingsSchema = sketchAnswerSchema
-  .extend({ assessment: sketchAssessmentSchema.optional() })
+  .extend(sketchDetailsSchema.shape)
   .meta({ id: "SketchReadings" });
 
 export function inkRemaining(strokes: SketchPoint[][]) {

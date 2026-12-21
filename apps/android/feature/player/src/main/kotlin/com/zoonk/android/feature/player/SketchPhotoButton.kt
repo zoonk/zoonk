@@ -31,10 +31,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun SketchPhotoButton(
-    stepId: String,
     answer: LessonStepAnswerActivityAnswer?,
     enabled: Boolean,
-    prepare: suspend () -> Unit,
     upload: suspend (PickedFile) -> String?,
     choose: (LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue?) -> Unit,
 ) {
@@ -45,7 +43,6 @@ internal fun SketchPhotoButton(
     var busy by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    LaunchedEffect(stepId) { prepare() }
 
     fun send(
         uri: Uri,

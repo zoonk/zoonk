@@ -188,10 +188,13 @@ export async function savePracticeAnswer({
       return unchanged("invalid");
     }
 
-    if (retryRound !== undefined) {
+    // An edit after a lost response can arrive before the learner knows the original was saved.
+    const round = reopened && submission.sketchDetails && previous.length > 0 ? 0 : retryRound;
+
+    if (round !== undefined) {
       const target = reopened
-        ? findOriginal(previous, [], retryRound)
-        : await retryTarget(tx, { ...scope, round: retryRound, run });
+        ? findOriginal(previous, [], round)
+        : await retryTarget(tx, { ...scope, round, run });
 
       if (!target || target.id === submission.id) {
         return unchanged("invalid");

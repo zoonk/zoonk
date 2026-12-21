@@ -45,7 +45,7 @@ export const lessonStepCheckInputSchema = z
       .enum(["prepare", "defer", "record"])
       .optional()
       .describe(
-        "For deferrable practice, prepare checks admission, defer leaves the practice open and record submits speech. Use an empty activity assignment. Only the server transcript becomes an answer.",
+        "For deferrable practice, prepare checks speech admission and always returns ready for a sketch. Defer leaves the practice open and record submits speech. These actions take an empty activity assignment. A drawing is submitted directly as an activity answer.",
       ),
     recording: recordingSchema,
     retryRound: z

@@ -61,6 +61,30 @@ describe(createSourceUploadToken, () => {
     expect(vi.mocked(issueSignedToken).mock.calls[0]?.[0].validUntil).toBeGreaterThan(Date.now());
   });
 
+  it("signs a private expiring sketch photo independently of a guest's material limit", async () => {
+    const guest = await userFixture();
+    mockGuestSession(guest.id);
+    await usageRecordsFixture({ count: 2, kind: "upload", userId: guest.id });
+    const pathname = `sources/${guest.id}/sketch-${randomUUID()}.jpg`;
+
+    await expect(createSourceUploadToken({ pathname })).resolves.toMatchObject({
+      status: "ready",
+      urlOptions: { allowOverwrite: false, ttlDays: 1 },
+    });
+
+    expect(issueSignedToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        allowedContentTypes: ["image/jpeg"],
+        maximumSizeInBytes: GUEST_MAX_UPLOAD_BYTES,
+        pathname,
+      }),
+    );
+
+    await expect(
+      createSourceUploadToken({ pathname: uploadPathname(guest.id) }),
+    ).resolves.toMatchObject({ status: "limitReached" });
+  });
+
   it("holds each signed file against the cap without showing it as a completed upload", async () => {
     const user = await userFixture();
     mockSession(user.id);

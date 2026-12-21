@@ -2,15 +2,15 @@ import "server-only";
 import { Buffer } from "node:buffer";
 import { type SketchEvidence } from "@zoonk/ai/tasks/grading/sketch-feedback";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import sharp from "sharp";
-import { claimUploadRead, releaseUpload } from "../../entitlements/upload-usage";
 import { type ActivityContentFor } from "../../library/activities/activity-templates";
 import {
   type SketchPoint,
   inkRemaining,
   sketchSubmissionSchema,
 } from "../../library/activities/sketch-contract";
-import { getUploadClaimId, isOwnUploadPathname } from "../../library/sources/create-upload-token";
+import { isOwnUploadPathname } from "../../library/sources/create-upload-token";
 import { matchesSourceImageSignature } from "../../library/sources/source-image-signature";
 import { readUploadedBlob } from "../../library/sources/upload-blob";
 import { type LessonStepCheckInput } from "../contract";
@@ -44,16 +44,10 @@ async function readPhoto(pathname: string, userId: string) {
     return null;
   }
 
-  const claim = await claimUploadRead({ targetId: getUploadClaimId(pathname) });
-
-  if (claim.status !== "allowed") {
-    return null;
-  }
-
   const { data, error } = await safeAsync(async () => {
     const blob = await readUploadedBlob(pathname);
 
-    if (!blob || !matchesSourceImageSignature(blob)) {
+    if (blob?.contentType !== "image/jpeg" || !matchesSourceImageSignature(blob)) {
       return null;
     }
 
@@ -65,8 +59,8 @@ async function readPhoto(pathname: string, userId: string) {
       .toBuffer();
   });
 
-  if (error || !data) {
-    await releaseUpload(claim.recordId);
+  if (error) {
+    logWarning("Could not read the sketch photo for comparison.", error);
   }
 
   return data;
@@ -95,10 +89,11 @@ async function inspect({ attemptId, userId, content }: Submission, image: Uint8A
   return practiceFeedback({
     attemptId,
     kind: "sketch",
-    request: async () => {
+    request: async (abortSignal) => {
       const { inspectSketch } = await import("@zoonk/ai/tasks/grading/sketch-feedback");
 
       const response = await inspectSketch({
+        abortSignal,
         analytics: { contentScope: "personal", distinctId: userId },
         image,
         prompt: content.prompt,
@@ -142,9 +137,6 @@ async function grade(submission: Submission) {
 
   const result = await inspect(submission, image);
 
-  if (!result) {
-    return NOT_CHECKED;
-  }
   // The temporary private upload expires on its own. Only this small JPEG lives with the answer.
   const reduced =
     drawing.kind === "sketchPhoto"
@@ -157,7 +149,8 @@ async function grade(submission: Submission) {
     ...NOT_CHECKED,
     feedback: content.check.kind === "explore" ? content.check.explanation : null,
     readings: {
-      assessment: { ...result, ...(thumbnail && { thumbnail }) },
+      ...(result && { assessment: result }),
+      ...(thumbnail && { thumbnail }),
       kind: "sketch" as const,
       strokes,
     },
@@ -167,7 +160,7 @@ async function grade(submission: Submission) {
 export async function assessSketch(submission: Submission) {
   const { attemptId, input, step, userId } = submission;
 
-  const result = await gradeAnswerOnce({
+  return gradeAnswerOnce({
     admission: "assist",
     answer: input.answer,
     attemptId,
@@ -176,8 +169,4 @@ export async function assessSketch(submission: Submission) {
     stepId: step.id,
     userId,
   });
-
-  return result.status === "ready" && !result.grade.verdict.readings
-    ? { status: "deferred" as const }
-    : result;
 }

@@ -156,14 +156,14 @@ function practiceResult(
   verdict: LessonAnswerVerdict,
   {
     writingFeedback: feedback,
-    sketchAssessment,
-  }: Pick<PracticeAnswer, "writingFeedback" | "sketchAssessment">,
+    sketchDetails,
+  }: Pick<PracticeAnswer, "writingFeedback" | "sketchDetails">,
 ) {
-  if (verdict.readings?.kind === "sketch" && sketchAssessment) {
+  if (verdict.readings?.kind === "sketch" && sketchDetails) {
     return {
       ...toCheckResult({
         savedMistake: false,
-        verdict: { ...verdict, readings: { ...verdict.readings, assessment: sketchAssessment } },
+        verdict: { ...verdict, readings: { ...verdict.readings, ...sketchDetails } },
       }),
       answerText: null,
     };
@@ -287,7 +287,7 @@ export async function restoreRunAnswers({
     Promise.all(
       completions
         .filter((item) => !item.retryOf)
-        .map(async ({ answer, answeredAt, id, stepId, writingFeedback, sketchAssessment }) => {
+        .map(async ({ answer, answeredAt, id, stepId, writingFeedback, sketchDetails }) => {
           const latest = await retried(id, { answeredAt, isCorrect: false, stepId }, false);
 
           if (latest) {
@@ -316,7 +316,7 @@ export async function restoreRunAnswers({
             answer,
             answeredAt,
             isCorrect: false,
-            result: practiceResult(verdict, { sketchAssessment, writingFeedback }),
+            result: practiceResult(verdict, { sketchDetails, writingFeedback }),
             stepId,
           };
         }),

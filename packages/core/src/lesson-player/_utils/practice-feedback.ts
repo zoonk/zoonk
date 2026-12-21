@@ -14,15 +14,28 @@ export async function practiceFeedback<T>({
 }: {
   kind: "short-writing" | "sketch";
   attemptId: string;
-  request: () => Promise<T | null>;
+  request: (signal: AbortSignal) => Promise<T | null>;
 }) {
   const { data, error } = await safeAsync(() =>
     runMetered({
-      // A call still running past the wait keeps its claim: only a confirmed empty answer returns it.
-      hasResult: (outcome) => outcome.status === "timedOut" || outcome.value !== null,
+      hasResult: (outcome) =>
+        outcome.status === "timedOut" ? kind === "short-writing" : outcome.value !== null,
       kind: "assist",
       requestId: getHashedUuid(`${kind}:${attemptId}`),
-      run: () => settleWithin({ ms: FEEDBACK_TIMEOUT_MS, request }),
+      run: async () => {
+        const controller = new AbortController();
+
+        const outcome = await settleWithin({
+          ms: FEEDBACK_TIMEOUT_MS,
+          request: () => request(controller.signal),
+        });
+
+        if (outcome.status === "timedOut") {
+          controller.abort();
+        }
+
+        return outcome;
+      },
     }),
   );
 
