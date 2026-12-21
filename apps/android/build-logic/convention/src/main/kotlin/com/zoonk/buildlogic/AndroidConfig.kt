@@ -103,7 +103,6 @@ internal fun Project.configureAndroid(android: CommonExtension) {
     dependencies { "lintChecks"(project(":lint-checks")) }
 }
 
-/** The SDKs, Java and Kotlin of every Android module, the device-side test modules included. */
 internal fun Project.configureSdks(android: CommonExtension) {
     android.apply {
         compileSdk { version = release(COMPILE_SDK) { minorApiLevel = COMPILE_SDK_MINOR } }
