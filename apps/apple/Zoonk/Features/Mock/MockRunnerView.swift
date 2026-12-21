@@ -3,13 +3,10 @@ import SwiftUI
 /// Like the exam room: one question at a time with no feedback.
 struct MockRunnerView: View {
   @Environment(\.stacksContent) private var isStacked
-  @Environment(\.windowWidth) private var windowWidth
-  @Environment(\.windowHeight) private var windowHeight
-  /// Kept through folding and unfolding iPhone Duo, and never turned into a sheet over the question
-  /// when the screen narrows.
+  /// Only where the answer sheet isn't beside the question, so closing iPhone Duo never covers the
+  /// question with it.
   @State private var showsAnswerSheet = false
-  @State private var answerSheetInSheet = false
-  @State private var fitsTwoPages = false
+  @State private var sheetBeside = false
   @State private var confirmsHandIn = false
   @State private var pace: MockPaceReading?
   @Bindable var run: MockRun
@@ -27,34 +24,27 @@ struct MockRunnerView: View {
           .itemClock(run: run, question: question)
       }
     }
-    .onGeometryChange(for: Bool.self) {
-      [isStacked, windowWidth, windowHeight] proxy in
-      PaneSpace(proxy).panes(
-        primaryShare: 0.5, stacked: isStacked,
-        window: CGSize(width: windowWidth, height: windowHeight)) != nil
+    .onGeometryChange(for: Bool.self) { [isStacked] proxy in
+      PaneSpace(proxy).pages(primaryShare: 0.55, stacked: isStacked) != nil
     } action: {
-      fitsTwoPages = $0
+      sheetBeside = $0
     }
     .navigationTitle(MockLabels.title(number: view.number))
     .toolbar {
       ToolbarItem(placement: .principal) { MockClock(deadline: current.deadline, pace: pace) }
-      ToolbarItem(placement: .primaryAction) {
-        Button {
-          // One left open beside the question before iPhone Duo closed is hidden, so this opens it.
-          if showsAnswerSheet, fitsTwoPages {
-            showsAnswerSheet = false
-          } else {
+      if !sheetBeside {
+        ToolbarItem(placement: .primaryAction) {
+          Button {
             showsAnswerSheet = true
-            answerSheetInSheet = !fitsTwoPages
+          } label: {
+            Text(
+              "Sheet", tableName: "Mock",
+              comment:
+                "Short label of a small button that opens the mock exam's answer sheet. Screen readers and voice control call the button \"Answer sheet\", so the label must be a word copied letter for letter from your translation of \"Answer sheet\", such as its first word."
+            )
           }
-        } label: {
-          Text(
-            "Sheet", tableName: "Mock",
-            comment:
-              "Short label of a small button that opens the mock exam's answer sheet. Screen readers and voice control call the button \"Answer sheet\", so the label must be a word copied letter for letter from your translation of \"Answer sheet\", such as its first word."
-          )
+          .accessibilityLabel(Text("Answer sheet", tableName: "Mock"))
         }
-        .accessibilityLabel(Text("Answer sheet", tableName: "Mock"))
       }
     }
     .questionOptions(
@@ -69,19 +59,12 @@ struct MockRunnerView: View {
         try? await Task.sleep(for: .seconds(1))
       }
     }
-    .sheet(
-      isPresented: Binding(
-        get: { showsAnswerSheet && answerSheetInSheet },
-        set: { isShown in
-          // SwiftUI also calls this when the sheet leaves for the pane, which keeps it open.
-          if !isShown, answerSheetInSheet { showsAnswerSheet = false }
-        })
-    ) {
+    .sheet(isPresented: $showsAnswerSheet) {
       answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
     }
-    .onChange(of: fitsTwoPages) { _, fits in
-      if fits { answerSheetInSheet = false }
+    .onChange(of: sheetBeside) { _, beside in
+      if beside { showsAnswerSheet = false }
     }
     .alert(handInTitle, isPresented: $confirmsHandIn) {
       Button(role: .cancel) {
@@ -105,34 +88,33 @@ struct MockRunnerView: View {
     }
   }
 
-  /// Side panels are panes, never inspectors: one presented while iPhone Duo is folded misplaces
-  /// the screen beside it.
-  @ViewBuilder
+  /// The question as on the phone, its answer sheet beside it where there's room for a page each,
+  /// as main's aside and Android's. A pane, never an inspector: one presented while iPhone Duo is
+  /// folded misplaces the screen beside it.
   private func pages(_ question: MockQuestion) -> some View {
-    if showsAnswerSheet, fitsTwoPages {
-      PaneSplit(primaryShare: 0.5, isSpread: true) {
-        QuestionColumn(readableWidth: 720, spacing: 16, note: run.barNote) {
-          progress
-        } content: {
-          questionParts(question)
-        } actions: {
-          actionBar
-        }
-        .environment(\.isPaneSplit, false)
-      } secondary: {
-        answerSheet(isBeside: true)
-      } single: {
-        spread(question)
+    PaneSplit(primaryShare: 0.55) {
+      QuestionColumn(readableWidth: 720, spacing: 16, note: run.barNote) {
+        progress
+      } content: {
+        questionParts(question)
+      } actions: {
+        actionBar
       }
-    } else {
-      spread(question)
+      .environment(\.isPaneSplit, false)
+    } secondary: {
+      answerSheet(isBeside: true)
+    } single: {
+      column(question)
     }
   }
 
-  private func spread(_ question: MockQuestion) -> some View {
-    QuestionSpread(
-      readableWidth: 720, spacing: 16, hasPassage: question.practice?.hasPassage == true,
-      note: run.barNote
+  /// One column, except a passage beside its question on a landscape phone.
+  private func column(_ question: MockQuestion) -> some View {
+    let hasPassage = question.practice?.hasPassage == true
+
+    return QuestionSpread(
+      readableWidth: 720, spacing: 16, isSpread: hasPassage, atHingeOnly: !hasPassage,
+      hasPassage: hasPassage, note: run.barNote
     ) {
       progress
     } stimulus: {
