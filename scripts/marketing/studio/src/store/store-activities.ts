@@ -1,5 +1,6 @@
 import { activityStep } from "@zoonk/player/preview/preview-steps";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import samples from "../../../store/preview/samples.json" with { type: "json" };
 import { type StoreExamples } from "./store-examples";
 
 export function earthStep({ earth: sample }: StoreExamples) {
@@ -31,4 +32,24 @@ export function musicStep({ music }: StoreExamples) {
   content.fields.instruments = ["piano"];
 
   return activityStep({ content, id: "music" });
+}
+
+export function balanceStep(locale: keyof typeof samples) {
+  const t = samples[locale];
+  const balance = structuredClone(activityContentFixtures.balance);
+  balance.prompt = t.remove;
+  Object.assign(balance.check, { explanation: t.explain, question: t.weight });
+  balance.fields.hints = [{ hint: t.remove, move: "−x" }];
+
+  for (const object of balance.fields.objects) {
+    if (object.symbol === "x") {
+      object.label = "x";
+    }
+  }
+
+  for (const [i, step] of balance.fields.steps.entries()) {
+    step.move = ["−2x", "−1 kg", "÷2"][i] ?? step.move;
+  }
+
+  return activityStep({ content: balance });
 }

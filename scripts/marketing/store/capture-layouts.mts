@@ -3,40 +3,34 @@
 import { join } from "node:path";
 import { type Page } from "@playwright/test";
 
-const spreads = new Set(["earth", "lesson", "exam", "retry", "work", "mock", "duel"]);
-const covers = new Set(["intro", "call", "reply", "solution"]);
+const spreads = new Set(["earth", "balance", "exam", "retry", "work"]);
 
-// The open Duo keeps the task on one side of the hinge and the controls on the other.
-// The tablet mock already has its own answer sheet at desktop width.
-const facing = `
-[data-slot=lesson-screen] > :is([data-slot=activity-step],[data-slot=player-choice-scene]),
-[data-slot=checkpoint-question] {
-  max-width: none;
-  display:grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  column-gap: 64px;
-  align-content:start;
-  align-items:start;
-}
-.question-pages {display:contents}
-.question-reading, .question-turn {display:flex; flex-direction:column; min-width:0}
-[data-slot=activity-step] > :has([data-slot=lesson-picture]),
-[data-slot=activity-step] > [data-slot=lesson-picture] {grid-column:1}
-[data-slot=activity-step] > :is([data-slot=activity-canvas],:has([data-slot=activity-canvas])) {grid-column:2;grid-row:1 / span 2}
-[data-slot=task-body]:has([data-slot=checkpoint-question]) {max-width:none}
-[data-slot=bottom-bar] {width:48%;margin-left:auto;left:auto;right:0}
-`;
+const covers = new Set([
+  "intro",
+  "call",
+  "reply",
+  "solution",
+  "exam",
+  "retry",
+  "work",
+  "mock",
+  "duel",
+]);
 
 function frame(name: string, spread: boolean) {
-  const width = spread ? 960 : 720;
+  if (spread) {
+    return { height: 680, width: 1000 };
+  }
+
+  const width = 720;
 
   switch (name) {
     case "duel":
-      return { height: 480, width };
+      return { height: 524, width: 500 };
     case "win":
       return { height: 610, width };
     case "mock":
-      return spread ? { height: 565, width: 1120 } : { height: 600, width };
+      return { height: 756, width };
     case "result":
       return { height: 124, width: 640 };
     case "review":
@@ -58,7 +52,7 @@ function frame(name: string, spread: boolean) {
   }
 }
 
-async function fit(page: Page, name: string, width: number) {
+async function fit(page: Page, name: string, width: number, spread: boolean) {
   const crop = await page.evaluate((scene) => {
     const root = document.body;
 
@@ -100,7 +94,9 @@ async function fit(page: Page, name: string, width: number) {
   }, name);
 
   if (crop?.resize) {
-    await page.setViewportSize({ height: crop.height, width });
+    const height = spread ? crop.height : Math.max(crop.height, width + 1);
+    await page.setViewportSize({ height, width });
+    crop.height = height;
     await page.waitForTimeout(200);
   }
 
@@ -125,12 +121,20 @@ export async function captureLayouts(page: Page, out: string, key: string) {
     const width = variant === "cover" ? 466 : size.width;
     await page.setViewportSize({ ...size, width });
 
-    if (spread && name !== "mock") {
-      await page.addStyleTag({ content: facing });
+    await page.waitForTimeout(320);
+    const clip = await fit(page, name, width, spread);
+
+    if (spread) {
+      const [reading, turn] = await Promise.all([
+        page.locator(".question-reading").first().boundingBox(),
+        page.locator(".question-turn").first().boundingBox(),
+      ]);
+
+      if (!reading || !turn || reading.x + reading.width > turn.x) {
+        throw new Error(`Expected two visible pages for ${key}`);
+      }
     }
 
-    await page.waitForTimeout(320);
-    const clip = await fit(page, name, width);
     await page.screenshot({ clip, path: join(out, `${variant}.${key}.png`) });
   }
 }

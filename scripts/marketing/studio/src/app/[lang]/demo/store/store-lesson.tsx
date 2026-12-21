@@ -11,7 +11,7 @@ import { buildLesson } from "@zoonk/player/preview/preview-lesson";
 import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { useMemo } from "react";
-import { earthStep, musicStep } from "../../../../store/store-activities";
+import { balanceStep, earthStep, musicStep } from "../../../../store/store-activities";
 import { type StoreExamples } from "../../../../store/store-examples";
 
 type Scene = { examples: StoreExamples; locale: SupportedLocale; scene: string; id: string };
@@ -140,6 +140,17 @@ function story(props: Scene) {
     }
 
     return { lesson: previewLesson(entry, state), state };
+  }
+
+  if (scene === "balance") {
+    return {
+      lesson: buildLesson([balanceStep(locale)], {
+        id: "balance",
+        language: locale,
+        title: examples.algebra.title,
+      }),
+      state: "answering" as const,
+    };
   }
 
   if (scene === "earth") {

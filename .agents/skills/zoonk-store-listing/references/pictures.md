@@ -19,10 +19,12 @@ Fill the frame with an action and response, such as a pressed key and the change
 
 The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) operates the studio’s scenes and writes opaque PNGs. In [store](../../../../scripts/marketing/store/), edit pieces in `composition.mts`, phones in `portrait.mts`, wide captures in `capture-layouts.mts`, their framing in `device-layout.mts` and sizes in `galleries.mts`.
 
+Open the [debug apps](#record-and-compose-previews) flat in each language (Duo landscape, Pixel 10 Pro Fold portrait). Save full `balance` and `earth` screens as `<native>/<language>/{duo,foldable}.{lesson,earth}.png`. `native.mts` checks size and crops the system bars and Duo rail. Use the live web player in landscape for Chromebook and 10-inch tablet. Compare against the Android tablet. Keep short prompts on the cover or in portrait. Never inject layout CSS.
+
 Start the local-only [capture studio](../../../../scripts/marketing/studio/) with `pnpm --filter studio studio`. In another terminal use its URL and an absolute folder outside the repository.
 
 ```sh
-pnpm --filter studio store:screenshots --base http://127.0.0.1:5199 --out <folder>
+pnpm --filter studio store:screenshots --base http://127.0.0.1:5199 --out <folder> --native <native>
 ```
 
 Find pictures in `<folder>/<apple|play>/<store locale>/<listing>/<device>/`. Narrow a retake with `--store play --locale fr-CA --listing default --device tablet-10 --frame lesson`. A language such as `pt` selects all matching markets. A full run also writes the shared Apple subscription images.

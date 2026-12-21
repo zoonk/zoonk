@@ -186,7 +186,8 @@ export async function captureScenes({
         ]
       : [];
 
-    const targets = [...samples, ...markets.flatMap((id) => marketScenes(id)), ...us];
+    const wide: [string, number][] = layouts ? [["balance", 900]] : [];
+    const targets = [...samples, ...wide, ...markets.flatMap((id) => marketScenes(id)), ...us];
 
     for (const [name, height] of targets.filter(([key]) => !only || only.includes(key))) {
       await page.setViewportSize({ height, width: PAGE_WIDTH });

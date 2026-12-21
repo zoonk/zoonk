@@ -9,6 +9,7 @@ import { captureArt, captureMotion } from "./store/capture-art.mts";
 import { captureDemos } from "./store/capture-demos.mts";
 import { captureScenes } from "./store/capture-scenes.mts";
 import { galleries, saveGalleries } from "./store/galleries.mts";
+import { prepareNative } from "./store/native.mts";
 import { savePlus } from "./store/plus.mts";
 
 const { values } = parseArgs({
@@ -18,6 +19,7 @@ const { values } = parseArgs({
     frame: { multiple: true, type: "string" },
     listing: { multiple: true, type: "string" },
     locale: { multiple: true, type: "string" },
+    native: { type: "string" },
     out: { type: "string" },
     store: { multiple: true, type: "string" },
   },
@@ -67,6 +69,7 @@ try {
     );
 
     const options = { base: url, browser, layouts, locale, out: join(source, locale) };
+    await prepareNative(entries, values.native, locale, options.out);
     await captureDemos(options);
     await captureScenes({ ...options, markets });
   }

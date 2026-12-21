@@ -5,7 +5,7 @@ import {
   contentStep,
 } from "../../../../packages/player/src/preview/preview-steps.ts";
 import { activityContentFixtures } from "../../../../packages/testing/src/fixtures/activity-contents.ts";
-import { earthStep, musicStep } from "../../studio/src/store/store-activities.ts";
+import { balanceStep, earthStep, musicStep } from "../../studio/src/store/store-activities.ts";
 import { getStoreExamples } from "../../studio/src/store/store-examples.ts";
 import { type Market, question } from "./layout.mts";
 import samples from "./samples.json" with { type: "json" };
@@ -75,21 +75,6 @@ export function sample(market: Market) {
 
   const t = samples[lang];
   const examples = getStoreExamples(lang);
-  const balance = structuredClone(activityContentFixtures.balance);
-  balance.prompt = t.remove;
-  Object.assign(balance.check, { explanation: t.explain, question: t.weight });
-  balance.fields.hints = [{ hint: t.remove, move: "−x" }];
-
-  for (const object of balance.fields.objects) {
-    if (object.symbol === "x") {
-      object.label = "x";
-    }
-  }
-
-  for (const [i, step] of balance.fields.steps.entries()) {
-    step.move = ["−2x", "−1 kg", "÷2"][i] ?? step.move;
-  }
-
   const chem = structuredClone(activityContentFixtures.moleculeBuilder);
   chem.prompt = t.build;
   chem.check.explanation = t.bonds;
@@ -103,7 +88,7 @@ export function sample(market: Market) {
   const exam = examStep(market);
 
   const scenes = [
-    ["balance", t.scale, activityStep({ content: balance })],
+    ["balance", t.scale, balanceStep(lang)],
     ["lesson", examples.music.title, musicStep(examples)],
     ["earth", examples.earth.title, diagram],
     ["chem", t.chem, activityStep({ content: chem })],

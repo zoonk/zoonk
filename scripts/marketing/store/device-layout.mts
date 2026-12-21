@@ -11,13 +11,17 @@ function fit(screen: Screen, center: number, top: number, width: number, height:
 
 function workingArea({ canvas, scene, market }: Request, { screen }: Parts) {
   const cover = canvas.width === 1398 || (canvas.width === 1440 && canvas.id === "foldable");
-  const open = ["desktop", "tablet-10", "duo", "foldable"].includes(canvas.id) && !cover;
-
-  const split =
-    open && ["duel", "mock", "lesson", "earth", "exam", "retry", "work"].includes(scene);
-
   const variant = cover ? "cover" : "tablet";
-  const source = split ? "spread" : variant;
+
+  if (scene === "lesson" || scene === "earth") {
+    if (canvas.id === "duo" || canvas.id === "foldable") {
+      return screen(canvas.id, scene);
+    }
+
+    if (canvas.id === "desktop" || canvas.id === "tablet-10") {
+      return screen("spread", scene === "lesson" ? "balance" : scene);
+    }
+  }
 
   if (scene === "speaking") {
     return screen(variant, "call");
@@ -28,10 +32,12 @@ function workingArea({ canvas, scene, market }: Request, { screen }: Parts) {
   }
 
   if (["exam", "retry", "work"].includes(scene)) {
-    return screen(source, `${scene}.${market}`);
+    const wide = canvas.id === "desktop" || canvas.id === "tablet-10";
+    const spread = wide && (scene !== "work" || MARKET_SAMPLES[market].practice);
+    return screen(spread ? "spread" : variant, `${scene}.${market}`);
   }
 
-  return screen(source, scene);
+  return screen(variant, scene);
 }
 
 type Area = { height: number; short: boolean; top: number; space: number };
@@ -136,7 +142,7 @@ function pair(
 }
 
 function single(
-  scene: Request["scene"],
+  { canvas, scene }: Request,
   main: Screen,
   { buddy, piece }: Parts,
   { short, top, space }: Area,
@@ -157,7 +163,7 @@ function single(
 
   const accents: Record<string, string> = {
     earth: "unitCircle",
-    lesson: "notationPlayer",
+    lesson: canvas.id === "duo" ? "balance" : "notationPlayer",
     work: "numberLine",
   };
 
@@ -197,7 +203,7 @@ function content(req: Request, parts: Parts, area: Area) {
 
   return ["result", "duel", "feedback"].includes(scene)
     ? pair(scene, main, parts, area)
-    : single(scene, main, parts, area);
+    : single(req, main, parts, area);
 }
 
 export function deviceLayout(req: Request, parts: Parts, height: number) {
