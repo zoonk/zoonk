@@ -6,10 +6,11 @@ import { MISSING_LOCAL_KEY } from "./local-budget";
 
 /**
  * Production and preview deployments run on Vercel. Everything else (an eval, a re-read, a dev
- * server, a script, a cloud agent) runs on a contributor's machine and spends the local budget.
+ * server, a script, a cloud agent) runs on a contributor's machine and spends the local budget;
+ * `vercel dev` sets `VERCEL` too, with `VERCEL_ENV=development`.
  */
 export function isLocalRun(): boolean {
-  return !process.env.VERCEL;
+  return !process.env.VERCEL || process.env.VERCEL_ENV === "development";
 }
 
 /** AI Gateway takes tags of 1 to 64 characters. */

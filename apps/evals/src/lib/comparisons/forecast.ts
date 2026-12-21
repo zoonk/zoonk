@@ -12,10 +12,6 @@ import { directory, readOptional } from "./storage";
 
 export const DEFAULT_RESERVE_READ_CAP = 2;
 
-export function forecastReader(reader: Reader) {
-  return reader.channel === "seat" ? { ...reader, fallbackChannel: "gateway" as const } : reader;
-}
-
 const outputTokensByModel: Record<string, number> = {
   "anthropic/claude-haiku-5.5": 10_000,
   "google/gemini-4-neon": 18_000,
@@ -44,6 +40,9 @@ export async function forecastReads(
         !slot.incumbent ||
         slot.challenger.userPromptHash === slot.incumbent.userPromptHash),
   );
+
+  // A seat reads only text, so an image packet goes through the gateway and is priced there.
+  const readsImages = [...blobs.values()].some((blob) => typeof blob !== "string");
 
   const inputTokens = matched.map((slot) => {
     const testCase = selection.cases.find((item) => item.id === slot.caseId);
@@ -96,7 +95,7 @@ export async function forecastReads(
     const mean = inputTokens.reduce((a, b) => a + b, 0) / Math.max(inputTokens.length, 1);
 
     const gatewayUsd =
-      reader.channel === "owner" || packets === 0
+      reader.channel === "owner" || packets === 0 || (reader.channel === "seat" && !readsImages)
         ? 0
         : packets *
           getCallCost({
@@ -108,12 +107,7 @@ export async function forecastReads(
             },
           });
 
-    return {
-      estimatedUsd: gatewayUsd,
-      packets,
-      reader: forecastReader(reader),
-      ...(reader.reserve && { reserveCap }),
-    };
+    return { estimatedUsd: gatewayUsd, packets, reader, ...(reader.reserve && { reserveCap }) };
   };
 
   return selection.readers.map(estimate);
@@ -219,7 +213,7 @@ export async function confirmForecast({
         answerKeys,
         byReader,
         conditional:
-          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0 on the gateway when they succeed. The estimate includes gateway fallback for every seat read. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. Verification is additional.",
+          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0; a failed one stops the run instead of falling back to the gateway. Image packets go through the gateway. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. Verification is additional.",
         generation,
         initialGatewayUsd: usd,
       },
@@ -246,16 +240,16 @@ export async function assertWithinForecast({
   unknown: boolean;
   usd: number;
 }): Promise<void> {
+  // The month's total prints before any approval is asked for, and `--confirm` never passes it.
+  const overBudget = await checkLocalBudget({ needUsd: usd, unknown });
+
+  if (overBudget) {
+    throw new Error(overBudget);
+  }
+
   if ((unknown || usd > limit) && !confirm) {
     throw new Error(
       "Forecast exceeds --limit-usd or has no measured cost to go on. Confirm with --confirm.",
     );
-  }
-
-  // `--confirm` passes a command's own limit, never the budget every machine shares.
-  const overBudget = await checkLocalBudget(usd);
-
-  if (overBudget) {
-    throw new Error(overBudget);
   }
 }

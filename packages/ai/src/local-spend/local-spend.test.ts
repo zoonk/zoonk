@@ -32,10 +32,15 @@ describe("local AI spend", () => {
     expect(sent[0]?.get("ai-reporting-tags")).toMatch(/^.{1,64}$/u);
   });
 
-  it("a deployment is never a local run", () => {
+  it("a deployment is never a local run, but `vercel dev` on a machine is", () => {
     vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
 
     expect(isLocalRun()).toBe(false);
+
+    vi.stubEnv("VERCEL_ENV", "development");
+
+    expect(isLocalRun()).toBe(true);
   });
 
   const transform = localTierMiddleware.transformParams;
@@ -63,24 +68,44 @@ describe("local AI spend", () => {
     vi.stubEnv("AI_GATEWAY_API_KEY", "dev-key");
     const today = new Date().toISOString().slice(0, 10);
     const requests: string[] = [];
-    let days = [{ day: today, market_cost: 9.5, request_count: 2 }];
+    let body: unknown = { results: [{ day: today, market_cost: 9.5, request_count: 2 }] };
 
     vi.stubGlobal("fetch", async (input: string | URL, init?: RequestInit) => {
       requests.push(`${String(input)} ${new Headers(init?.headers).get("authorization")}`);
-      return Response.json({ results: days });
+      return Response.json(body);
     });
 
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
 
-    await expect(checkLocalBudget(0.4)).resolves.toBeNull();
-    await expect(checkLocalBudget(1)).resolves.toMatch(/Stopped before spending.*pnpm ai:spend/u);
+    await expect(checkLocalBudget({ needUsd: 0.4 })).resolves.toBeNull();
 
-    days = [
-      { day: "2000-01-01", market_cost: 99.5, request_count: 3 },
-      { day: today, market_cost: 0, request_count: 0 },
-    ];
+    await expect(checkLocalBudget({ needUsd: 1 })).resolves.toMatch(
+      /Stopped before spending.*pnpm ai:spend/u,
+    );
 
-    await expect(checkLocalBudget(1)).resolves.toMatch(/\$1\.00/u);
+    body = {
+      results: [
+        { day: "2000-01-01", market_cost: 100, request_count: 3 },
+        { day: today, market_cost: 0, request_count: 0 },
+      ],
+    };
+
+    await expect(checkLocalBudget({ needUsd: 0, unknown: true })).resolves.toMatch(/Stopped/u);
     expect(requests[0]).toMatch(/api_key_id=self.*Bearer dev-key$/u);
+  });
+
+  it("never reads a report that changed shape as nothing spent", async () => {
+    vi.stubEnv("AI_GATEWAY_API_KEY", "dev-key");
+    vi.stubGlobal("fetch", async () => Response.json({}));
+
+    await expect(checkLocalBudget({ needUsd: 1 })).rejects.toThrow(/changed shape/u);
+  });
+
+  it("work known to cost nothing doesn't pay for a report", async () => {
+    const report = vi.fn<typeof fetch>();
+    vi.stubGlobal("fetch", report);
+
+    await expect(checkLocalBudget({ needUsd: 0 })).resolves.toBeNull();
+    expect(report).not.toHaveBeenCalled();
   });
 });

@@ -30,16 +30,26 @@ function utcMonthStart(now: Date): string {
   return utcDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
 }
 
+/** A report that changed shape stops the run: reading it as $0 would let anything through. */
+function reportChanged(detail: string): Error {
+  return new Error(`AI Gateway's spend report changed shape (${detail}), so nothing was spent.`);
+}
+
 function readRow(row: unknown, group: ReportGroup): SpendRow {
   const record = typeof row === "object" && row !== null ? row : {};
   const read = (key: string): unknown => Reflect.get(record, key);
+  const usd = read("market_cost");
+
+  if (typeof usd !== "number" || !Number.isFinite(usd) || usd < 0) {
+    throw reportChanged("a row without market_cost");
+  }
 
   const label = read(group);
 
   return {
     label: typeof label === "string" ? label : "",
     requests: Number(read("request_count") ?? 0),
-    usd: Number(read("market_cost") ?? 0),
+    usd,
   };
 }
 
@@ -76,13 +86,18 @@ export async function readSpendReport({
 
   const body: unknown = await response.json();
   const results: unknown = typeof body === "object" && body ? Reflect.get(body, "results") : null;
-  return Array.isArray(results) ? results.map((row) => readRow(row, group)) : [];
+
+  if (!Array.isArray(results)) {
+    throw reportChanged("no results list");
+  }
+
+  return results.map((row) => readRow(row, group));
 }
 
 export type LocalSpend = { monthUsd: number; todayUsd: number };
 
-export async function readLocalSpend(key: string, now = new Date()): Promise<LocalSpend> {
-  const days = await readSpendReport({ group: "day", key, now });
+/** A month's total and today's, from the report's rows by day. */
+export function sumDays(days: SpendRow[], now = new Date()): LocalSpend {
   const today = utcDay(now);
 
   return {
@@ -109,24 +124,42 @@ export function describeLocalSpend(spend: LocalSpend): string {
   return `Local AI (every machine): ${formatUsd(spend.monthUsd)} of ${formatUsd(monthlyUsd)} this month, ${formatUsd(spend.todayUsd)} of ${formatUsd(dailyUsd)} today (UTC), ${formatUsd(leftNow(spend))} left to spend now.`;
 }
 
-/** Why `needUsd` more doesn't fit, or `null` when it does. */
+/**
+ * Why `needUsd` more doesn't fit, or `null` when it does. With nothing left, even a run whose cost
+ * is unknown or rounds to zero stops.
+ */
 function localBudgetMessage(spend: LocalSpend, needUsd: number): string | null {
-  if (needUsd <= leftNow(spend)) {
+  const left = leftNow(spend);
+
+  if (left > 0 && needUsd <= left) {
     return null;
   }
 
   return `Stopped before spending: this needs about ${formatUsd(needUsd)}. ${describeLocalSpend(spend)} Show the owner \`pnpm ai:spend\` with what you want to run and this forecast, and ask; \`--confirm\` passes a command's own limit, never this budget.`;
 }
 
-/** Reads what every machine spent and says whether `needUsd` more fits; prints the line either way. */
-export async function checkLocalBudget(needUsd: number): Promise<string | null> {
+/**
+ * Reads what every machine spent and says whether `needUsd` more fits, printing the line either
+ * way. Work known to cost nothing skips the paid report.
+ */
+export async function checkLocalBudget({
+  needUsd,
+  unknown = false,
+}: {
+  needUsd: number;
+  unknown?: boolean;
+}): Promise<string | null> {
+  if (needUsd === 0 && !unknown) {
+    return null;
+  }
+
   const key = localGatewayKey();
 
   if (!key) {
     return MISSING_LOCAL_KEY;
   }
 
-  const spend = await readLocalSpend(key);
+  const spend = sumDays(await readSpendReport({ group: "day", key }));
   process.stdout.write(`${describeLocalSpend(spend)}\n`);
   return localBudgetMessage(spend, needUsd);
 }

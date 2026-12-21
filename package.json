@@ -4,7 +4,6 @@
   "scripts": {
     "agent-rules:check": "node scripts/agent-rules.mts --check",
     "agent-rules:sync": "node scripts/agent-rules.mts",
-    "ai:budget": "node scripts/ai/budget.mts",
     "ai:spend": "node scripts/ai/spend-report.mts",
     "android:build": "make -C apps/android build",
     "android:check": "pnpm --filter android i18n:lint && pnpm --filter android test && make -C apps/android check",

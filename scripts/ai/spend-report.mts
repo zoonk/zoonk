@@ -7,8 +7,8 @@ import {
   describeLocalSpend,
   formatUsd,
   localGatewayKey,
-  readLocalSpend,
   readSpendReport,
+  sumDays,
 } from "../../packages/ai/src/local-spend/local-budget.ts";
 
 const ROOT = join(import.meta.dirname, "../..");
@@ -61,8 +61,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const [spend, days, branches, models] = await Promise.all([
-    readLocalSpend(key),
+  const [days, branches, models] = await Promise.all([
     readSpendReport({ group: "day", key }),
     readSpendReport({ group: "tag", key }),
     readSpendReport({ group: "model", key }),
@@ -72,7 +71,7 @@ async function main(): Promise<void> {
 
   process.stdout.write(
     `${[
-      describeLocalSpend(spend),
+      describeLocalSpend(sumDays(days)),
       `Every machine and cloud agent that uses the development key, at list price. The budget (${formatUsd(LOCAL_AI_BUDGET.monthlyUsd)} a month, ${formatUsd(LOCAL_AI_BUDGET.dailyUsd)} a day) is the key's budget in Vercel and LOCAL_AI_BUDGET in packages/ai/src/local-spend/local-budget.ts; only the owner changes them.`,
       ...table("Recent days (UTC)", recent),
       ...table("This month by branch", branches),

@@ -19,8 +19,8 @@ scanned PDFs.
 
 const MAX_RUNS = 5;
 
-/** The usage's "around $1 to $2" a re-read, so a forecast stays at or above what one pays. */
-const RUN_FORECAST_USD = 2;
+/** A re-read with long scanned PDFs, the usage's costliest, since the launcher can't tell which. */
+const RUN_FORECAST_USD = 7;
 const USAGE_ERROR = 2;
 const API_FOLDER = resolve(import.meta.dirname, "../..");
 
@@ -58,10 +58,10 @@ async function readAgain({
   const forecast = RUN_FORECAST_USD * runs;
 
   process.stdout.write(
-    `Forecast: about ${formatUsd(forecast)} (a re-read with long scanned PDFs costs about $7).\n`,
+    `Forecast: up to ${formatUsd(forecast)} (most re-reads cost $1 to $2; long scanned PDFs about $7).\n`,
   );
 
-  const overBudget = await checkLocalBudget(forecast);
+  const overBudget = await checkLocalBudget({ needUsd: forecast });
 
   if (overBudget) {
     process.stderr.write(`${overBudget}\n`);

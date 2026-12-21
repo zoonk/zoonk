@@ -13,7 +13,6 @@ import {
   DEFAULT_RESERVE_READ_CAP,
   confirmForecast,
   forecastKeySolves,
-  forecastReader,
   forecastReads,
 } from "@/lib/comparisons/forecast";
 import { importVerdicts, ownerPackets, saveResponse } from "@/lib/comparisons/packets";
@@ -47,6 +46,7 @@ import { routeEvalCalls } from "@/lib/eval-tier";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { meterModelCalls } from "@/lib/spend-meter";
 import { getTaskById } from "@/tasks";
+import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
 import { isProcessRunning } from "@zoonk/utils/process";
 import z from "zod";
 
@@ -446,7 +446,7 @@ async function getManifest() {
 }
 
 async function forecastResume(manifest: Manifest, needsForecast: boolean) {
-  const comparison = needsForecast && !options.confirm ? await current() : null;
+  const comparison = needsForecast ? await current() : null;
 
   const selected = manifest.readers.filter(
     (reader) => !reader.reserve || options.reserve !== "none",
@@ -460,8 +460,14 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     const cap = activeReserveCap(manifest);
 
     process.stdout.write(
-      `${JSON.stringify({ forecast: { readers: selected.map((reader) => forecastReader(reader)), reserveCap: cap } })}\n`,
+      `${JSON.stringify({ forecast: { readers: selected, reserveCap: cap } })}\n`,
     );
+
+    const overBudget = comparison && (await checkLocalBudget({ needUsd: 0, unknown: true }));
+
+    if (overBudget) {
+      throw new Error(overBudget);
+    }
 
     return;
   }
@@ -485,7 +491,13 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     }),
   ]);
 
-  await confirmForecast({ answerKeys, byReader, confirm: false, generation: 0, limit });
+  await confirmForecast({
+    answerKeys,
+    byReader,
+    confirm: Boolean(options.confirm),
+    generation: 0,
+    limit,
+  });
 }
 
 function checkReaderConfiguration(manifest: Manifest) {

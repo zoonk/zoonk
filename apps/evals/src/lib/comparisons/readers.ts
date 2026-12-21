@@ -384,12 +384,9 @@ export async function readPacket<T>({
     assertTakesNewRuns(model);
   }
 
-  // A seat read is free; paying the gateway's price for it instead is the owner's call, not a retry.
-  if (reader.channel === "seat") {
-    if (reader.family !== "anthropic" || content) {
-      throw new Error("The subscription client is qualified for Claude text packets only.");
-    }
-
+  // A seat read is free, and a failed one isn't paid for again on the gateway: the run stops. Only an
+  // image packet, which the subscription client can't read, goes through the gateway as forecast.
+  if (reader.channel === "seat" && !content) {
     return readSeatWithReset({ model: reader.model, packet, protocol, schema }).catch(
       (error: unknown) => {
         const reason = error instanceof Error ? error.message : "Unknown seat failure.";
