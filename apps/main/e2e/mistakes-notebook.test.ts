@@ -84,8 +84,10 @@ test.describe("Mistakes notebook", () => {
       .poll(() => prisma.mistake.findUnique({ select: { status: true }, where: { id: other.id } }))
       .toStrictEqual({ status: "open" });
 
-    const leave = page.getByRole("link", { name: "Leave", exact: true });
+    const leave = page.getByRole("link", { exact: true, name: "Leave" });
+
     await expect(leave).toHaveAccessibleDescription("What you answered counts.");
+
     await leave.click();
     await page.getByRole("link", { name: "Continue practice" }).click();
 
