@@ -193,8 +193,8 @@ function arrange<Item extends ChapterLesson>({
 
 /**
  * The goal's lesson 1 opens the kept stage that holds it: its block moves to the front, lesson 1
- * first, and the untouched blocks the stage saved ahead of it go back to their place in the order.
- * It stays put once its block's practice began.
+ * first, and the untouched blocks the stage saved ahead of it go back to their place in the order,
+ * never ahead of that stage. It stays put once its block's practice began.
  */
 function leadStage({ opening, places }: { opening: string | null; places: Map<string, Place> }) {
   const place = opening === null ? undefined : places.get(opening);
@@ -217,7 +217,7 @@ function leadStage({ opening, places }: { opening: string | null; places: Map<st
 
   for (const [key, other] of own) {
     if (other.block && untouched.has(other.block)) {
-      places.delete(key);
+      places.set(key, { position: 0, section: place.section + 1, stage: null });
     }
   }
 

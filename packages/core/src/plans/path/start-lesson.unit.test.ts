@@ -75,6 +75,12 @@ function findNextLesson(input: BuildPathInput): string | null | undefined {
     ?.lessonId;
 }
 
+function listToDo(input: BuildPathInput): string[] {
+  return buildPath(input).items.flatMap((item) =>
+    item.kind === "lesson" && item.status === "todo" && item.lessonId ? [item.lessonId] : [],
+  );
+}
+
 /** Keeps only the first lessons of S0, so its stages end before S1's. */
 function isShortS0(lessonId: string): boolean {
   return !lessonId.startsWith("S0") || Number(lessonId.slice(3)) < 12;
@@ -230,6 +236,27 @@ describe("the first lesson a goal opens on", () => {
     expect(findNextLesson({ ...input, items: finished, startedItemIds: new Set([next]) })).toBe(
       "S2-1",
     );
+  });
+
+  it("opens its stage once named, after the learner took lessons from the front of the plan that buried it", () => {
+    const input = shortExam({});
+    const saved = saveItems(input);
+    const front = new Set(saved.filter((item) => item.kind === "lesson").slice(0, 11));
+
+    const items = saved.map((item) =>
+      front.has(item) ? { ...item, status: "done" as const } : item,
+    );
+
+    const started = items.find((item) => item.lessonId === "S0-19")?.id ?? "";
+    const taking = { ...input, items, startedItemIds: new Set([started]) };
+
+    expect(listToDo(taking).slice(0, 3)).toStrictEqual(["S0-11", "S0-12", "S0-13"]);
+
+    expect(listToDo({ ...taking, startLessonId: "S0-19" }).slice(0, 3)).toStrictEqual([
+      "S0-11",
+      "S0-19",
+      "S0-20",
+    ]);
   });
 
   describe("against the rest of the plan", () => {
