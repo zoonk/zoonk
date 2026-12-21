@@ -650,17 +650,17 @@ struct ArrangeWordsView: View {
   }
 
   /// A placed word held after a long press, in the row's space: the word, the place it would take,
-  /// and the finger. It aims at the places the words had when it lifted, as main's drag does, so
-  /// the words making room never move the target from under the finger.
+  /// its middle when it lifted and how far the finger has moved it since. It aims at the places the
+  /// words had when it lifted, as main's drag does, so the words making room never move the target
+  /// from under the finger.
   private struct WordDrag {
     let from: Int
     var to: Int
-    var location: CGPoint
-    /// From the finger to the word's middle, so the word stays where it was picked up.
-    let grab: CGSize
+    let middle: CGPoint
+    var moved = CGSize.zero
     let places: [Int: CGRect]
 
-    var center: CGPoint { CGPoint(x: location.x + grab.width, y: location.y + grab.height) }
+    var center: CGPoint { CGPoint(x: middle.x + moved.width, y: middle.y + moved.height) }
 
     var nearest: Int {
       places.min { distance($0.value) < distance($1.value) }?.key ?? to
@@ -993,16 +993,13 @@ struct ArrangeWordsView: View {
           places[tile.id].map { (tile.position, $0) }
         })
       guard let place = held[position] else { return }
-      let middle = CGPoint(x: place.midX, y: place.midY)
-      let finger = moved?.startLocation ?? middle
       drag = WordDrag(
-        from: position, to: position, location: moved?.location ?? finger,
-        grab: CGSize(width: middle.x - finger.x, height: middle.y - finger.y),
-        places: held)
+        from: position, to: position, middle: CGPoint(x: place.midX, y: place.midY),
+        moved: moved?.translation ?? .zero, places: held)
       return
     }
     guard let moved else { return }
-    held.location = moved.location
+    held.moved = moved.translation
     let to = held.nearest
     drag = held
     if to != held.to {
