@@ -94,11 +94,6 @@ export function meterModelCalls(): void {
   });
 }
 
-/** Where the calls made from now on start, for `getMeteredCalls`. */
-export function meteredCallCount(): number {
-  return calls.length;
-}
-
 export function getMeteredCalls(start = 0): ModelCall[] {
   return calls
     .slice(start)

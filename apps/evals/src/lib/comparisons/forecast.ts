@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
 import { getCallCost } from "../cost";
 import { keySolveFile } from "../key-check";
 import { type RegisteredTask } from "../types";
@@ -10,10 +11,6 @@ import { type Manifest, type Reader, checkSchema } from "./schemas";
 import { directory, readOptional } from "./storage";
 
 export const DEFAULT_RESERVE_READ_CAP = 2;
-
-export function forecastReader(reader: Reader) {
-  return reader.channel === "seat" ? { ...reader, fallbackChannel: "gateway" as const } : reader;
-}
 
 const outputTokensByModel: Record<string, number> = {
   "anthropic/claude-haiku-5.5": 10_000,
@@ -43,6 +40,9 @@ export async function forecastReads(
         !slot.incumbent ||
         slot.challenger.userPromptHash === slot.incumbent.userPromptHash),
   );
+
+  // A seat reads only text, so an image packet goes through the gateway and is priced there.
+  const readsImages = [...blobs.values()].some((blob) => typeof blob !== "string");
 
   const inputTokens = matched.map((slot) => {
     const testCase = selection.cases.find((item) => item.id === slot.caseId);
@@ -95,7 +95,7 @@ export async function forecastReads(
     const mean = inputTokens.reduce((a, b) => a + b, 0) / Math.max(inputTokens.length, 1);
 
     const gatewayUsd =
-      reader.channel === "owner" || packets === 0
+      reader.channel === "owner" || packets === 0 || (reader.channel === "seat" && !readsImages)
         ? 0
         : packets *
           getCallCost({
@@ -107,12 +107,7 @@ export async function forecastReads(
             },
           });
 
-    return {
-      estimatedUsd: gatewayUsd,
-      packets,
-      reader: forecastReader(reader),
-      ...(reader.reserve && { reserveCap }),
-    };
+    return { estimatedUsd: gatewayUsd, packets, reader, ...(reader.reserve && { reserveCap }) };
   };
 
   return selection.readers.map(estimate);
@@ -194,7 +189,7 @@ export async function forecastKeySolves({
     : (pending * history.reduce((sum, cost) => sum + cost, 0)) / history.length;
 }
 
-export function confirmForecast({
+export async function confirmForecast({
   answerKeys,
   byReader,
   confirm,
@@ -218,14 +213,14 @@ export function confirmForecast({
         answerKeys,
         byReader,
         conditional:
-          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0 on the gateway when they succeed. The estimate includes gateway fallback for every seat read. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. Verification is additional.",
+          "Includes a read from every required family on every matched pair. Estimates reverse reads on half of matched pairs and optional reads on a third, up to the cap. Seat reads cost $0; a failed one stops the run instead of falling back to the gateway. Image packets go through the gateway. Answer keys are priced at the task's measured cost per solve, and a saved solve of the same output and case is counted as free. Verification is additional.",
         generation,
         initialGatewayUsd: usd,
       },
     })}\n`,
   );
 
-  assertWithinForecast({
+  await assertWithinForecast({
     confirm,
     limit,
     unknown: generation === null || answerKeys === null,
@@ -233,8 +228,8 @@ export function confirmForecast({
   });
 }
 
-/** Shared by `eval:compare` and `eval:run`, so both stop before spending past the same limit. */
-export function assertWithinForecast({
+/** Shared by `eval:compare` and `eval:run`, so both stop before spending past the same limits. */
+export async function assertWithinForecast({
   confirm,
   limit,
   unknown,
@@ -244,7 +239,14 @@ export function assertWithinForecast({
   limit: number;
   unknown: boolean;
   usd: number;
-}): void {
+}): Promise<void> {
+  // The month's total prints before any approval is asked for, and `--confirm` never passes it.
+  const overBudget = await checkLocalBudget({ needUsd: usd, unknown });
+
+  if (overBudget) {
+    throw new Error(overBudget);
+  }
+
   if ((unknown || usd > limit) && !confirm) {
     throw new Error(
       "Forecast exceeds --limit-usd or has no measured cost to go on. Confirm with --confirm.",
