@@ -1,7 +1,12 @@
 /* oxlint-disable no-await-in-loop -- Reflow one live interaction at each width. */
 /* oxlint-disable no-magic-numbers -- Working areas in points, before the store artwork scales them. */
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Page } from "@playwright/test";
+import sharp from "sharp";
+
+/** Device pixels for each CSS pixel of a store capture. */
+export const SCALE = 4;
 
 const spreads = new Set(["earth", "balance", "exam", "retry"]);
 
@@ -81,7 +86,12 @@ async function fit(page: Page, name: string, width: number, spread: boolean) {
     }
 
     if (stage && action && scene !== "reply") {
-      return { height: Math.ceil(stage.bottom + action.height) + 10, resize: true, y: 0 };
+      return {
+        foot: Math.ceil(action.height),
+        height: Math.ceil(stage.bottom + action.height) + 10,
+        resize: true,
+        y: 0,
+      };
     }
 
     return null;
@@ -90,11 +100,43 @@ async function fit(page: Page, name: string, width: number, spread: boolean) {
   if (crop?.resize) {
     const height = spread ? crop.height : Math.max(crop.height, width + 1);
     await page.setViewportSize({ height, width });
-    crop.height = height;
     await page.waitForTimeout(200);
+
+    return {
+      blank: { height: height - crop.height, y: crop.height - crop.foot },
+      clip: { height, width, x: 0, y: 0 },
+    };
   }
 
-  return crop ? { height: crop.height, width, x: 0, y: crop.y } : undefined;
+  return { blank: null, clip: crop ? { height: crop.height, width, x: 0, y: crop.y } : undefined };
+}
+
+/** Takes out the empty rows above the action bar, which the page needs to stay portrait and single column. */
+async function closeGap(image: Buffer, blank: { height: number; y: number } | null) {
+  if (!blank || blank.height === 0) {
+    return image;
+  }
+
+  const { height, width } = await sharp(image).metadata();
+  const top = blank.y * SCALE;
+  const below = top + blank.height * SCALE;
+
+  const [body, bar] = await Promise.all([
+    sharp(image).extract({ height: top, left: 0, top: 0, width }).toBuffer(),
+    sharp(image)
+      .extract({ height: height - below, left: 0, top: below, width })
+      .toBuffer(),
+  ]);
+
+  return sharp({
+    create: { background: "white", channels: 3, height: height - below + top, width },
+  })
+    .composite([
+      { input: body, left: 0, top: 0 },
+      { input: bar, left: 0, top },
+    ])
+    .png()
+    .toBuffer();
 }
 
 export async function captureLayouts(page: Page, out: string, key: string) {
@@ -116,7 +158,7 @@ export async function captureLayouts(page: Page, out: string, key: string) {
     await page.setViewportSize({ ...size, width });
 
     await page.waitForTimeout(320);
-    const clip = await fit(page, name, width, spread);
+    const { blank, clip } = await fit(page, name, width, spread);
 
     if (spread) {
       const [reading, turn] = await Promise.all([
@@ -130,6 +172,7 @@ export async function captureLayouts(page: Page, out: string, key: string) {
     }
 
     const file = key.replace(/^timed$/u, "mock").replace(/^duelWide$/u, "duel");
-    await page.screenshot({ clip, path: join(out, `${variant}.${file}.png`) });
+    const image = await closeGap(await page.screenshot({ clip }), blank);
+    await writeFile(join(out, `${variant}.${file}.png`), image);
   }
 }
