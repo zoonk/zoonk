@@ -31,7 +31,8 @@ struct PracticeHints: View {
       let active = scene == .active && visible && state.phase == .playing
       VStack(alignment: .leading, spacing: 4) {
         if practice.hints.indices.contains(count - 1) {
-          CodeHintNote(authored: practice.hints[count - 1].text)
+          let hint = practice.hints[count - 1].text
+          CodeHintNote(authored: count == 1 ? work.runHint ?? hint : hint)
         }
         if !solution || !content.check.isExplore {
           Button {
@@ -77,7 +78,6 @@ struct PracticeHints: View {
           }
         }
       }
-      .frame(minHeight: 88, alignment: .topLeading)
     }
   }
 

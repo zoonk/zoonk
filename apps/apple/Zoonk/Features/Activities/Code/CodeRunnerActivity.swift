@@ -390,6 +390,7 @@ private struct CodeRunnerCanvas: View {
       SandboxHints(context: context, running: activeRun != nil, authored: runHint?.text) {
         CodeHintRequest.code(edits: edits, input: input, run: isStale ? nil : run)
       }
+      .onChange(of: runHint?.text, initial: true) { _, hint in work?.runHint = hint }
     }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(

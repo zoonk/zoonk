@@ -1,4 +1,5 @@
 import { type WriteLessonDraftParams } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
+import shortcuts from "../practice-shortcuts.json";
 import drawnModels from "./drawn-models.json";
 
 type PracticeLesson = {
@@ -11,6 +12,7 @@ type PracticeLesson = {
 };
 
 export const PRACTICE_LESSONS: PracticeLesson[] = [
+  ...(shortcuts as PracticeLesson[]),
   ...(drawnModels as PracticeLesson[]),
   {
     expectations:

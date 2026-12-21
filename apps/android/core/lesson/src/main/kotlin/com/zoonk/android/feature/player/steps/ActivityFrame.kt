@@ -263,7 +263,7 @@ internal fun ActivityView(
         }
     }
 
-    QuestionScene {
+    QuestionScene(spacing = if (practice != null && !preview) 6.dp else QUESTION_SPACING) {
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val title =
@@ -302,7 +302,7 @@ internal fun ActivityView(
             }
             if (!preview && practice != null) {
                 if (result == null) {
-                    if (help != null && !help.personal) PracticeHints(state, actions, help.hint)
+                    if (help != null && !help.personal) PracticeHints(state, actions, help)
                 } else if (showsDebrief) {
                     val why =
                         when (val test = frame.check) {

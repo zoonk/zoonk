@@ -8,7 +8,6 @@ import { preloadMapVisual } from "./preload-map-visual";
 type Loaded = BaseMapDrawing | null;
 
 const loads = new Map<string, Promise<Loaded>>();
-const settled = new Map<string, Loaded>();
 const failed = new Set<string>();
 
 function readBaseMap(id: string): Promise<Loaded> {
@@ -18,22 +17,16 @@ function readBaseMap(id: string): Promise<Loaded> {
     return current;
   }
 
-  const load = loadBaseMap(id)
-    .catch(() => {
-      failed.add(id);
-      return null;
-    })
-    .then((drawing) => {
-      settled.set(id, drawing);
-      return drawing;
-    });
+  const load = loadBaseMap(id).catch(() => {
+    failed.add(id);
+    return null;
+  });
 
   loads.set(id, load);
   return load;
 }
 
-/** @internal Browser tests load drawings before a lesson renders. */
-export function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
+function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
   const maps = [...ids];
 
   if (maps.length > 0) {
@@ -45,7 +38,6 @@ export function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
       if (failed.has(id)) {
         failed.delete(id);
         loads.delete(id);
-        settled.delete(id);
       }
 
       return readBaseMap(id);
@@ -79,5 +71,5 @@ export function usePreloadBaseMaps(data: unknown) {
 }
 
 export function useBaseMap(id: string): Loaded {
-  return settled.has(id) ? (settled.get(id) ?? null) : use(readBaseMap(id));
+  return use(readBaseMap(id));
 }

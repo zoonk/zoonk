@@ -158,13 +158,12 @@ function useRegions({ baseMapId }: Props["content"]["fields"]) {
   const locale = useAppLocale();
   const label = useBaseMapLabels();
   const display = new Intl.DisplayNames([locale], { type: "region" });
-  const collator = new Intl.Collator(locale);
+  const regions = mapRegions(baseMapId);
 
-  const regions = mapRegions(baseMapId)
-    .map((region) => ({ id: region.id, name: label(region.id, regionName(region, display)) }))
-    .toSorted((a, b) => collator.compare(a.name, b.name));
+  const names = new Map(
+    regions.map((region) => [region.id, label(region.id, regionName(region, display))]),
+  );
 
-  const names = new Map(regions.map((region) => [region.id, region.name]));
   return { names, regions };
 }
 
@@ -298,7 +297,10 @@ export function RegionPractice({
           disabled={!editable}
           count={target.count}
           picked={picked}
-          regions={regions}
+          regions={regions.map(({ id, position }) => ({
+            id,
+            name: checked ? (names.get(id) ?? position) : position,
+          }))}
           change={change}
         />
       )}

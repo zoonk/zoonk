@@ -1,5 +1,15 @@
 import { MS_PER_MINUTE } from "@zoonk/utils/date";
 
+const SOLFEGE: Partial<Record<string, string[]>> = {
+  es: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
+  fr: ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"],
+  it: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
+  ja: ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"],
+  ko: ["도", "레", "미", "파", "솔", "라", "시"],
+  pt: ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"],
+  tr: ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
+};
+
 const PITCH_CLASSES = 12;
 
 /** Allow audio-device latency without excusing performances shifted onto the wrong beats. */
@@ -83,12 +93,16 @@ function germanNoteName(name: string): string {
 
 export function displayNoteName(note: string, locale: string): string {
   const name = note.replace(/\d$/u, "");
-  const localName = locale.startsWith("de") ? germanNoteName(name) : name;
+
+  const localName =
+    locale.startsWith("de") || locale.startsWith("pl") ? germanNoteName(name) : name;
 
   const accidental = /^(?:#{1,2}|b{1,2})/u.exec(localName.slice(1))?.[0] ?? "";
   const signs = accidental.replaceAll("#", "♯").replaceAll("b", "♭");
 
-  return `${localName.charAt(0)}${signs}${localName.slice(1 + accidental.length)}`;
+  const letter = localName.charAt(0);
+  const syllable = SOLFEGE[locale.slice(0, 2)]?.["CDEFGAB".indexOf(letter)];
+  return `${syllable ?? letter}${signs}${localName.slice(1 + accidental.length)}`;
 }
 
 export function sortedUnique(values: readonly number[]): number[] {

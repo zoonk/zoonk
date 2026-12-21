@@ -170,20 +170,24 @@ struct LessonStageView: View {
             .frame(width: pages.primary)
           }
 
+          let practicing = step.practice != nil && state.practiceView != .bridge
           ScrollViewReader { scroll in
-            LessonPage(store: store, fillsHeight: bankAtBottom) {
+            LessonPage(store: store, fillsHeight: bankAtBottom, spacing: practicing ? 4 : 24) {
               if spread == nil {
                 LessonNotice(state: state, store: store)
               }
 
-              VStack(alignment: .leading, spacing: 20) {
+              VStack(alignment: .leading, spacing: practicing ? 8 : 20) {
                 if spread == nil {
                   LessonIdeaHeader(step: step, map: map)
                   LessonStepView(step: step, state: state, store: store, part: .screen)
                 }
 
                 // One container, so the id names the whole turn rather than each of its views.
-                VStack(alignment: .leading, spacing: spread?.passageBeside == true ? 8 : 20) {
+                VStack(
+                  alignment: .leading,
+                  spacing: practicing ? 4 : (spread?.passageBeside == true ? 8 : 20)
+                ) {
                   LessonStepView(step: step, state: state, store: store, part: .turn)
                     .id(visit(step))
 
@@ -378,11 +382,12 @@ struct LessonStageView: View {
 struct LessonPage<Content: View>: View {
   let store: LessonPlayerStore
   var fillsHeight = false
+  var spacing: CGFloat = 24
   @ViewBuilder let content: Content
 
   var body: some View {
     FillingScrollView(fillsHeight: fillsHeight) {
-      VStack(alignment: .leading, spacing: 24) {
+      VStack(alignment: .leading, spacing: spacing) {
         content
       }
       .taskColumn(alignment: .leading)

@@ -4,6 +4,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import shortcuts from "../practice-shortcuts.json";
 import { ALPHABET_LESSONS, ALPHABET_SLIPS, type AlphabetCheckInput } from "./alphabet-lessons";
 import { BASE_LESSONS } from "./base-lessons";
 import { EXAM_PREP_BASE_LESSON } from "./exam-prep-lessons";
@@ -163,6 +164,28 @@ export const TEST_CASES: TestCase<
       ),
     }),
   },
+  ...shortcuts.flatMap(
+    ({
+      id,
+      input,
+      lesson,
+      screen,
+      expectations,
+    }): TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[] => {
+      if (!lesson || !screen) {
+        return [];
+      }
+
+      const expected: LessonQualityCheckExpected =
+        lesson.screens[screen - 1]?.kind === "activity"
+          ? { practice: "work", screen, verdict: "fail" }
+          : { screen, verdict: "fail" };
+
+      return [
+        { expectations, expected, id, userInput: { ...input, lesson } as LessonQualityCheckInput },
+      ];
+    },
+  ),
   ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   {
     expected: { verdict: "pass" },

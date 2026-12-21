@@ -109,7 +109,7 @@ val openApiGenerate =
 val bundleCatalogs =
     tasks.register<Sync>("bundleCatalogs") {
         from(layout.projectDirectory.file("code-languages.json")) { into("com/zoonk/api") }
-        from(isolated.rootProject.projectDirectory.file("../../packages/core/src/library/activities/base-maps/generated/index.json")) {
+        from(isolated.rootProject.projectDirectory.file("../../packages/core/src/library/activities/base-maps/generated/selectable.json")) {
             into("com/zoonk/api")
             rename { "map-regions.json" }
         }

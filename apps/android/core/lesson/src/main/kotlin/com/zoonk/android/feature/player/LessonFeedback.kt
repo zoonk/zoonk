@@ -270,6 +270,19 @@ private fun ShownVerdict.barReason(language: String): VerdictReasonText {
         val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs.orEmpty()
         return VerdictReasonText(more = false, reason = board.mistakeReason(placed) ?: result.feedback)
     }
+    if (!fixing && result.checked && !result.isCorrect && board is CategorizeContent) {
+        val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs
+        val expected = result.expected.assignmentPairs
+        if (placed != null && expected != null) {
+            val miss =
+                board.value.fields.items
+                    .firstOrNull { placed[it.id] != expected[it.id] }
+            if (miss != null) return VerdictReasonText(more = false, reason = "“${miss.text}” ${miss.why}")
+        }
+    }
+    if (!fixing && result.checked && step.practice != null && (step.content as? StepContent.Activity)?.frame?.template == "formulaModel") {
+        return VerdictReasonText(more = false, reason = result.feedback)
+    }
     return verdictReason(barFeedback(), language)
 }
 
@@ -277,14 +290,6 @@ private fun ShownVerdict.barFeedback(): String? {
     if (fixing) return null
     if (!result.checked) return result.feedback.takeIf { result.answerText == null }
     if (step.kind == StepKind.Reply && result.isCorrect && result.correctAnswer != null) return null
-    val board = (step.content as? StepContent.Activity)?.content as? CategorizeContent
-    val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs
-    val expected = result.expected.assignmentPairs
-    if (!result.isCorrect && board != null && placed != null && expected != null) {
-        return board.value.fields.items
-            .firstOrNull { placed[it.id] != expected[it.id] }
-            ?.why ?: result.feedback
-    }
     return rightReason() ?: result.feedback
 }
 

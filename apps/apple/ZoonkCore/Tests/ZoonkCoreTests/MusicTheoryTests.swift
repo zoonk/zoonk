@@ -41,7 +41,7 @@ final class MusicTheoryTests: XCTestCase {
 
   func testShowsNotesWithRealAccidentalsAndGermanBAndH() {
     XCTAssertEqual(MusicNotes.displayName("Eb", languageCode: "en"), "E♭")
-    XCTAssertEqual(MusicNotes.displayName("F#4", languageCode: "pt"), "F♯4")
+    XCTAssertEqual(MusicNotes.displayName("F#4", languageCode: "pt"), "Fá♯4")
     XCTAssertEqual(MusicNotes.displayName("B", languageCode: "de"), "H")
     XCTAssertEqual(MusicNotes.displayName("Bb", languageCode: "de"), "B")
     XCTAssertEqual(MusicNotes.displayName("Bb", languageCode: "en"), "B♭")

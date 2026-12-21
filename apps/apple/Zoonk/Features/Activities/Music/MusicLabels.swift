@@ -13,7 +13,7 @@ enum MusicLabels {
 
   static func spoken(_ name: String) -> String {
     let shown = display(name)
-    let letter = String(shown.prefix(1))
+    let letter = String(shown.prefix { $0 != "♯" && $0 != "♭" })
 
     if shown.contains("♯") {
       return String(

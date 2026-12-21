@@ -188,7 +188,7 @@ export function useSandboxHints({
         action={action}
         practice={Boolean(practice)}
         checked={checked}
-        hint={hint?.text ?? practice?.hint ?? authored}
+        hint={hint?.text ?? practice?.chooseHint(authored) ?? authored}
         problem={problem}
       />
     ),

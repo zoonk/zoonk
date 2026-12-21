@@ -1,6 +1,6 @@
 import { issue } from "./template-helpers";
 
-const MAX_COMBINATIONS = 4096;
+export const MAX_COMBINATIONS = 4096;
 
 export function combinations<T>(sets: readonly (readonly T[])[]): T[][] | null {
   if (sets.some((set) => set.length === 0)) {
