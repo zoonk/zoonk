@@ -180,79 +180,81 @@ fun OutlinedTextField(
             else -> colors.unfocusedTrailingIconColor
         }
     CompositionLocalProvider(LocalTextSelectionColors provides colors.textSelectionColors) {
-        BasicTextField(
-            state = state,
-            modifier =
-                modifier
-                    .fieldSemantics(label, isError)
-                    .charactersLeftSemantics(left)
-                    .ringInView()
-                    .then(if (lineLimits == TextFieldLineLimits.SingleLine) Modifier else Modifier.editorScrollSign(scroll)),
-            scrollState = scroll,
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle.copy(color = textColor).forEditing(),
-            cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
-            interactionSource = interaction,
-            lineLimits = lineLimits,
-            inputTransformation = fitted,
-            outputTransformation = outputTransformation,
-            keyboardOptions = keyboardOptions,
-            onKeyboardAction = onKeyboardAction,
-            decorator = { inner ->
-                val supporting =
-                    supportingText?.let { text ->
-                        @Composable {
-                            val color =
-                                when {
-                                    !enabled -> colors.disabledSupportingTextColor
-                                    isError -> colors.errorSupportingTextColor
-                                    focused -> colors.focusedSupportingTextColor
-                                    else -> colors.unfocusedSupportingTextColor
+        KeepTypedWords(keyboardOptions) {
+            BasicTextField(
+                state = state,
+                modifier =
+                    modifier
+                        .fieldSemantics(label, isError)
+                        .charactersLeftSemantics(left)
+                        .ringInView()
+                        .then(if (lineLimits == TextFieldLineLimits.SingleLine) Modifier else Modifier.editorScrollSign(scroll)),
+                scrollState = scroll,
+                enabled = enabled,
+                readOnly = readOnly,
+                textStyle = textStyle.copy(color = textColor).forEditing(),
+                cursorBrush = SolidColor(if (isError) colors.errorCursorColor else colors.cursorColor),
+                interactionSource = interaction,
+                lineLimits = lineLimits,
+                inputTransformation = fitted,
+                outputTransformation = outputTransformation,
+                keyboardOptions = keyboardOptions,
+                onKeyboardAction = onKeyboardAction,
+                decorator = { inner ->
+                    val supporting =
+                        supportingText?.let { text ->
+                            @Composable {
+                                val color =
+                                    when {
+                                        !enabled -> colors.disabledSupportingTextColor
+                                        isError -> colors.errorSupportingTextColor
+                                        focused -> colors.focusedSupportingTextColor
+                                        else -> colors.unfocusedSupportingTextColor
+                                    }
+                                CompositionLocalProvider(LocalContentColor provides color) {
+                                    ProvideTextStyle(MaterialTheme.typography.bodySmall, text)
                                 }
-                            CompositionLocalProvider(LocalContentColor provides color) {
-                                ProvideTextStyle(MaterialTheme.typography.bodySmall, text)
                             }
                         }
-                    }
-                LabeledField(label, enabled, supporting) {
-                    FieldBox(
-                        minHeight = minHeight,
-                        container = {
-                            FieldContainer(
-                                enabled,
-                                isError,
-                                focused && focusRing,
-                                interaction,
-                                colors,
-                                focusedBorderThickness,
-                                shape,
-                            )
-                        },
-                        leading = leadingIcon?.let { { CompositionLocalProvider(LocalContentColor provides iconColor, it) } },
-                        trailing = trailingIcon?.let { { CompositionLocalProvider(LocalContentColor provides trailingIconColor, it) } },
-                        endAction = endAction,
-                    ) {
-                        val words: @Composable () -> Unit = {
-                            if (lineLimits ==
-                                TextFieldLineLimits.SingleLine
-                            ) {
-                                inner()
-                            } else {
-                                EditorViewport(scroll, textStyle.lineHeight, inner)
+                    LabeledField(label, enabled, supporting) {
+                        FieldBox(
+                            minHeight = minHeight,
+                            container = {
+                                FieldContainer(
+                                    enabled,
+                                    isError,
+                                    focused && focusRing,
+                                    interaction,
+                                    colors,
+                                    focusedBorderThickness,
+                                    shape,
+                                )
+                            },
+                            leading = leadingIcon?.let { { CompositionLocalProvider(LocalContentColor provides iconColor, it) } },
+                            trailing = trailingIcon?.let { { CompositionLocalProvider(LocalContentColor provides trailingIconColor, it) } },
+                            endAction = endAction,
+                        ) {
+                            val words: @Composable () -> Unit = {
+                                if (lineLimits ==
+                                    TextFieldLineLimits.SingleLine
+                                ) {
+                                    inner()
+                                } else {
+                                    EditorViewport(scroll, textStyle.lineHeight, inner)
+                                }
                             }
-                        }
-                        if (maxLength == null) {
-                            with(materialDecorator) { Decoration(words) }
-                        } else {
-                            CharactersLeftBeside(left, lineLimits == TextFieldLineLimits.SingleLine, textStyle, padding) {
+                            if (maxLength == null) {
                                 with(materialDecorator) { Decoration(words) }
+                            } else {
+                                CharactersLeftBeside(left, lineLimits == TextFieldLineLimits.SingleLine, textStyle, padding) {
+                                    with(materialDecorator) { Decoration(words) }
+                                }
                             }
                         }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
     }
 }
 

@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.player.steps
 
 import android.content.res.Configuration
-import android.text.InputType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,12 +53,8 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.PlatformTextInputInterceptor
-import androidx.compose.ui.platform.PlatformTextInputMethodRequest
-import androidx.compose.ui.platform.PlatformTextInputSession
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -915,41 +910,39 @@ private fun AnswerField(
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        InterceptPlatformTextInput(if (writingLanguage != null) WithoutAutoCorrect else PassThrough) {
-            OutlinedTextField(
-                state = field,
-                maxLength = MAX_TYPED_ANSWER_LENGTH,
-                modifier =
-                    (
-                        if (isNumber) {
-                            Modifier.widthIn(
-                                min = 192.dp,
-                            )
-                        } else {
-                            Modifier.fillMaxWidth().then(typedEnter.keys).submitOnEnter(field, submit)
-                        }
-                    ).semantics { contentDescription = question.ifBlank { placeholder } },
-                inputTransformation = if (isNumber) null else typedEnter.transformation,
-                readOnly = readOnly,
-                placeholder = { Text(placeholder) },
-                lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
-                keyboardOptions =
-                    KeyboardOptions(
-                        capitalization = if (isNumber) KeyboardCapitalization.Unspecified else KeyboardCapitalization.Sentences,
-                        keyboardType = if (isNumber) KeyboardType.DecimalSigned else KeyboardType.Unspecified,
-                        imeAction = ImeAction.Done,
-                        autoCorrectEnabled = if (writingLanguage != null) false else null,
-                        // A keyboard the learner has in this language opens in it.
-                        hintLocales = writingLanguage?.let(::LocaleList),
-                    ),
-                onKeyboardAction = { performDefault ->
-                    submit()
-                    performDefault()
-                },
-                textStyle = answerStyle.let { if (isNumber) it.withTabularFigures() else it },
-                minHeight = NUMBER_ANSWER_HEIGHT,
-            )
-        }
+        OutlinedTextField(
+            state = field,
+            maxLength = MAX_TYPED_ANSWER_LENGTH,
+            modifier =
+                (
+                    if (isNumber) {
+                        Modifier.widthIn(
+                            min = 192.dp,
+                        )
+                    } else {
+                        Modifier.fillMaxWidth().then(typedEnter.keys).submitOnEnter(field, submit)
+                    }
+                ).semantics { contentDescription = question.ifBlank { placeholder } },
+            inputTransformation = if (isNumber) null else typedEnter.transformation,
+            readOnly = readOnly,
+            placeholder = { Text(placeholder) },
+            lineLimits = if (isNumber) TextFieldLineLimits.SingleLine else TextFieldLineLimits.MultiLine(minHeightInLines = 3),
+            keyboardOptions =
+                KeyboardOptions(
+                    capitalization = if (isNumber) KeyboardCapitalization.Unspecified else KeyboardCapitalization.Sentences,
+                    keyboardType = if (isNumber) KeyboardType.DecimalSigned else KeyboardType.Unspecified,
+                    imeAction = ImeAction.Done,
+                    autoCorrectEnabled = if (writingLanguage != null) false else null,
+                    // A keyboard the learner has in this language opens in it.
+                    hintLocales = writingLanguage?.let(::LocaleList),
+                ),
+            onKeyboardAction = { performDefault ->
+                submit()
+                performDefault()
+            },
+            textStyle = answerStyle.let { if (isNumber) it.withTabularFigures() else it },
+            minHeight = NUMBER_ANSWER_HEIGHT,
+        )
         if (!readOnly) AnswerHint(state, isNumber)
     }
 }
@@ -980,32 +973,6 @@ private class TypedEnter {
             }
         }
 }
-
-private val PassThrough =
-    object : PlatformTextInputInterceptor {
-        override suspend fun interceptStartInputMethod(
-            request: PlatformTextInputMethodRequest,
-            nextHandler: PlatformTextInputSession,
-        ): Nothing = nextHandler.startInputMethod(request)
-    }
-
-/**
- * A keyboard in another language than the answer's rewrites right words. Gboard corrects a multi-line field even
- * without `TYPE_TEXT_FLAG_AUTO_CORRECT`, but not a browser's field without it, where it still suggests words.
- */
-private val WithoutAutoCorrect =
-    object : PlatformTextInputInterceptor {
-        override suspend fun interceptStartInputMethod(
-            request: PlatformTextInputMethodRequest,
-            nextHandler: PlatformTextInputSession,
-        ): Nothing =
-            nextHandler.startInputMethod { attributes ->
-                request.createInputConnection(attributes).also {
-                    attributes.inputType =
-                        (attributes.inputType and InputType.TYPE_MASK_VARIATION.inv()) or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
-                }
-            }
-    }
 
 @Composable
 private fun AnswerHint(

@@ -96,6 +96,7 @@ import com.zoonk.android.ui.code.wrapMarks
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.KeepTypedWords
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.SecondaryButton
@@ -198,33 +199,35 @@ internal fun CodeLineField(
     val arrow = painterResource(R.drawable.ic_corner_down_right)
     val ink = MaterialTheme.colorScheme.onSurfaceVariant
 
-    BasicTextField(
-        state = state,
-        modifier =
-            modifier
-                .then(hang.measure)
-                .heightIn(min = CODE_FIELD_TOUCH_HEIGHT)
-                .semantics { contentDescription = label }
-                .onPreviewKeyEvent { event ->
-                    if (!event.isEnter()) return@onPreviewKeyEvent false
-                    if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) onSubmit()
-                    true
-                },
-        readOnly = readOnly,
-        inputTransformation = OneLine,
-        textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface).hanging(drawn),
-        keyboardOptions = codeKeyboard.copy(imeAction = ImeAction.Done),
-        lineLimits = if (wraps) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
-        onKeyboardAction = { onSubmit() },
-        onTextLayout = { result -> rows = result },
-        outputTransformation = LineHighlighting(tokens, codeColors(), drawn),
-        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-        decorator = { field ->
-            Box(contentAlignment = Alignment.CenterStart) {
-                Box(if (wraps) Modifier.wrapMarks(arrow, ink, { rows?.invoke() }) else Modifier) { field() }
-            }
-        },
-    )
+    KeepTypedWords(codeKeyboard.copy(imeAction = ImeAction.Done)) {
+        BasicTextField(
+            state = state,
+            modifier =
+                modifier
+                    .then(hang.measure)
+                    .heightIn(min = CODE_FIELD_TOUCH_HEIGHT)
+                    .semantics { contentDescription = label }
+                    .onPreviewKeyEvent { event ->
+                        if (!event.isEnter()) return@onPreviewKeyEvent false
+                        if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) onSubmit()
+                        true
+                    },
+            readOnly = readOnly,
+            inputTransformation = OneLine,
+            textStyle = style.copy(color = MaterialTheme.colorScheme.onSurface).hanging(drawn),
+            keyboardOptions = codeKeyboard.copy(imeAction = ImeAction.Done),
+            lineLimits = if (wraps) TextFieldLineLimits.MultiLine() else TextFieldLineLimits.SingleLine,
+            onKeyboardAction = { onSubmit() },
+            onTextLayout = { result -> rows = result },
+            outputTransformation = LineHighlighting(tokens, codeColors(), drawn),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            decorator = { field ->
+                Box(contentAlignment = Alignment.CenterStart) {
+                    Box(if (wraps) Modifier.wrapMarks(arrow, ink, { rows?.invoke() }) else Modifier) { field() }
+                }
+            },
+        )
+    }
 }
 
 /**
@@ -258,58 +261,60 @@ internal fun CodeEditor(
         }
     var layout by remember { mutableStateOf<(() -> TextLayoutResult?)?>(null) }
     Box(modifier.fillMaxWidth().codeField(colors, focused)) {
-        BasicTextField(
-            state = state,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = EDITOR_PADDING, vertical = 12.dp)
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { focused = it.isFocused }
-                    .semantics { contentDescription = label }
-                    .onPreviewKeyEvent { event ->
-                        val submit = event.isEnter() && (event.isCtrlPressed || event.isMetaPressed)
-                        if (submit && event.type == KeyEventType.KeyDown) onSubmit()
-                        submit
-                    },
-            readOnly = readOnly,
-            textStyle = style,
-            keyboardOptions = codeKeyboard,
-            onTextLayout = { layout = it },
-            outputTransformation = Highlighting(scanner, codeColors()),
-            cursorBrush = SolidColor(colors.primary),
-            decorator = { field ->
-                Box(
+        KeepTypedWords(codeKeyboard) {
+            BasicTextField(
+                state = state,
+                modifier =
                     Modifier
-                        .padding(
-                            start = gutter,
-                        ).wrapMarks(arrow, colors.onSurfaceVariant, { layout?.invoke() }, gap = 6.dp)
-                        .drawBehind {
-                            val lines = layout?.invoke() ?: return@drawBehind
-                            val text = lines.layoutInput.text
-                            var number = 0
-                            for (line in 0 until lines.lineCount) {
-                                val start = lines.getLineStart(line)
-                                val first = start == 0 || text[start - 1] == '\n'
-                                if (!first) continue
-                                number++
-                                val label = measurer.measure(number.toString(), numberStyle)
-                                drawText(
-                                    label,
-                                    topLeft =
-                                        Offset(
-                                            -6.dp.toPx() - label.size.width,
-                                            lines.getLineBaseline(line) - label.firstBaseline,
-                                        ),
-                                )
-                            }
+                        .fillMaxWidth()
+                        .padding(horizontal = EDITOR_PADDING, vertical = 12.dp)
+                        .focusRequester(focusRequester)
+                        .onFocusChanged { focused = it.isFocused }
+                        .semantics { contentDescription = label }
+                        .onPreviewKeyEvent { event ->
+                            val submit = event.isEnter() && (event.isCtrlPressed || event.isMetaPressed)
+                            if (submit && event.type == KeyEventType.KeyDown) onSubmit()
+                            submit
                         },
-                ) {
-                    if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = style)
-                    field()
-                }
-            },
-        )
+                readOnly = readOnly,
+                textStyle = style,
+                keyboardOptions = codeKeyboard,
+                onTextLayout = { layout = it },
+                outputTransformation = Highlighting(scanner, codeColors()),
+                cursorBrush = SolidColor(colors.primary),
+                decorator = { field ->
+                    Box(
+                        Modifier
+                            .padding(
+                                start = gutter,
+                            ).wrapMarks(arrow, colors.onSurfaceVariant, { layout?.invoke() }, gap = 6.dp)
+                            .drawBehind {
+                                val lines = layout?.invoke() ?: return@drawBehind
+                                val text = lines.layoutInput.text
+                                var number = 0
+                                for (line in 0 until lines.lineCount) {
+                                    val start = lines.getLineStart(line)
+                                    val first = start == 0 || text[start - 1] == '\n'
+                                    if (!first) continue
+                                    number++
+                                    val label = measurer.measure(number.toString(), numberStyle)
+                                    drawText(
+                                        label,
+                                        topLeft =
+                                            Offset(
+                                                -6.dp.toPx() - label.size.width,
+                                                lines.getLineBaseline(line) - label.firstBaseline,
+                                            ),
+                                    )
+                                }
+                            },
+                    ) {
+                        if (state.text.isEmpty()) Text(placeholder, color = colors.onSurfaceVariant, style = style)
+                        field()
+                    }
+                },
+            )
+        }
     }
 }
 
