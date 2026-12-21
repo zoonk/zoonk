@@ -1,6 +1,6 @@
 import { StudyBlockSkipContext } from "@zoonk/learn/session/study-block-skip-menu";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";
 import {
@@ -15,6 +15,7 @@ import {
   closeScreenOptions,
   openScreenOptions,
 } from "../_test-utils/screen-options";
+import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { CANT_WRITE_TODAY, isChosenToday, setChosenToday } from "../lesson/use-today-choice";
 import { buildLesson, localAdapters } from "../preview/preview-lesson";
 import { contentStep, teachingStep } from "../preview/preview-steps";
@@ -44,6 +45,8 @@ function writingSkippedNotice() {
 const SKIP_WRITING = "Skip writing questions today";
 
 describe("open answer skip", () => {
+  beforeEach(startTodayAtNoon);
+
   it("keeps the activity skip separate from skipping writing questions", async () => {
     const lesson = buildLesson([explanationStep()]);
     const adapters = buildAdapters(lesson);
