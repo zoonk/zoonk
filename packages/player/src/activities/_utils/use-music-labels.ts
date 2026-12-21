@@ -17,7 +17,7 @@ export function useNoteNames() {
 
   function spoken(name: string): string {
     const shown = display(name);
-    const letter = shown.charAt(0);
+    const letter = shown.replace(/[♯♭].*$/u, "");
 
     if (shown.includes("♯")) {
       return t("{note} sharp", { note: letter });

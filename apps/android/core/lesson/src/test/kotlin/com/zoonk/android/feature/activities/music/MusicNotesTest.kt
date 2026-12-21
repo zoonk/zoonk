@@ -115,7 +115,7 @@ class MusicNotesTest {
                 Triple("B", "de", "H"),
                 Triple("B", "en", "B"),
                 Triple("F##", "en", "F♯♯"),
-                Triple("Ebb", "pt", "E♭♭"),
+                Triple("Ebb", "pt", "Mi♭♭"),
                 Triple("Bb", "de-AT", "B"),
                 Triple("C#4", "en", "C♯4"),
             )

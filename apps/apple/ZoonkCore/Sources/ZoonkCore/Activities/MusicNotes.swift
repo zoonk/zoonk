@@ -162,10 +162,20 @@ public enum MusicNotes {
 
   /// A note name for display, with real sharp and flat signs, in the learner's convention:
   /// German readers see B natural as "H" and B flat as "B".
+  private static let solfege = [
+    "pt": ["Dó", "Ré", "Mi", "Fá", "Sol", "Lá", "Si"],
+    "fr": ["Do", "Ré", "Mi", "Fa", "Sol", "La", "Si"],
+    "es": ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
+    "it": ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
+    "tr": ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"],
+    "ja": ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ"],
+    "ko": ["도", "레", "미", "파", "솔", "라", "시"],
+  ]
+
   public static func displayName(_ name: String, languageCode: String) -> String {
     var local = name
 
-    if languageCode.hasPrefix("de"), name.hasPrefix("B") {
+    if languageCode.hasPrefix("de") || languageCode.hasPrefix("pl"), name.hasPrefix("B") {
       local = name.hasPrefix("Bb") ? "B" + name.dropFirst(2) : "H" + name.dropFirst()
     }
 
@@ -173,7 +183,11 @@ public enum MusicNotes {
     let accidental = rest.prefix { $0 == "#" || $0 == "b" }.prefix(maxAccidental)
     let signs = accidental.map { $0 == "#" ? "♯" : "♭" }.joined()
 
-    return "\(local.prefix(1))\(signs)\(rest.dropFirst(accidental.count))"
+    let letter = String(local.prefix(1))
+    let syllable = solfege[String(languageCode.prefix(2))].flatMap { names in
+      Array("CDEFGAB").firstIndex { String($0) == letter }.map { names[$0] }
+    }
+    return "\(syllable ?? letter)\(signs)\(rest.dropFirst(accidental.count))"
   }
 }
 
