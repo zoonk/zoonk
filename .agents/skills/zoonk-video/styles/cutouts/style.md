@@ -29,7 +29,7 @@ A course (light, a chord, SQL), an exam (the gauntlet and "Final answer."), a la
 ## Watch out
 
 - The jokes carry it, so a weak line sinks its scene. Write five for every one you keep, and write them again in Portuguese.
-- Only public-domain and CC0 photos, listed in `photos.json`. Museum open-access collections (Cleveland, Getty) and NASA have the best ones. Never a living person's face, and no private person's belongings with a story behind them.
+- Only public-domain, CC0 and NASA photos, listed in `photos.json` with their credit. Museum open-access collections (Cleveland, Getty) have the best ones. NASA's need a credit wherever the film is posted, and never its logo or an astronaut. Never a living person's face, and no private person's belongings with a story behind them.
 - A dead historical figure appears as an artwork showed them, never doing something they wouldn't have.
 
 ## Making one

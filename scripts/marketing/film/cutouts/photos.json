@@ -6,8 +6,8 @@
     "title": "Ada Lovelace Chalon portrait"
   },
   "blackhole": {
-    "license": "Public domain",
-    "owner": "NASA",
+    "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
+    "owner": "NASA, ESA, and D. Coe, J. Anderson, and R. van der Marel (STScI)",
     "source": "https://images.nasa.gov/details/behemoth-black-hole-found-in-an-unlikely-place_26209716511_o",
     "title": "Behemoth Black Hole Found in an Unlikely Place"
   },
@@ -54,7 +54,7 @@
     "title": "Comic Mask"
   },
   "moon": {
-    "license": "Public domain",
+    "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
     "owner": "NASA",
     "source": "https://images.nasa.gov/details/KSC-20170809-PH_KLS02_0009",
     "title": "Full Moon at Kennedy Space Center"
@@ -84,7 +84,7 @@
     "title": "Pizza Margherita - San Francisco, CA"
   },
   "rocket": {
-    "license": "Public domain",
+    "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
     "owner": "NASA",
     "source": "https://images.nasa.gov/details/6901000",
     "title": "Saturn Apollo Program"
@@ -108,8 +108,8 @@
     "title": "The Sphinx"
   },
   "sun": {
-    "license": "Public domain",
-    "owner": "NASA",
+    "license": "NASA media: no copyright, credit NASA, never suggest it endorses us",
+    "owner": "NASA/SDO",
     "source": "https://images.nasa.gov/details/GSFC_20171208_Archive_e000759",
     "title": "Two Coronal Holes on the Sun Viewed by SDO"
   },

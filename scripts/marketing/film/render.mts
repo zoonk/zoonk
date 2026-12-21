@@ -121,17 +121,27 @@ async function saveStills(wanted: string[]) {
   );
 }
 
-/** Every frame of the chosen shots, as the shot it belongs to and the beat it falls on. */
-function timeline() {
+const beatsOf = (shots: Shot[]) => shots.reduce((sum, { beats }) => sum + beats, 0);
+
+/** The chosen shots, and where they start and how long they last, in seconds. */
+function chosen() {
   const first = values.from ? named(film.shots, values.from) : 0;
   const last = values.to ? named(film.shots, values.to) : film.shots.length - 1;
+  const shots = film.shots.slice(first, last + 1);
+  const seconds = (beats: number) => (beats * SECONDS_PER_MINUTE) / film.bpm;
 
-  return film.shots
-    .slice(first, last + 1)
-    .flatMap((shot) =>
-      Array.from({ length: shot.beats * perBeat }, (_, index) => ({ beat: index / perBeat, shot })),
-    );
+  return {
+    length: seconds(beatsOf(shots)),
+    shots,
+    start: seconds(beatsOf(film.shots.slice(0, first))),
+  };
 }
+
+/** Every frame of the chosen shots, as the shot it belongs to and the beat it falls on. */
+const timeline = () =>
+  chosen().shots.flatMap((shot) =>
+    Array.from({ length: shot.beats * perBeat }, (_, index) => ({ beat: index / perBeat, shot })),
+  );
 
 async function drawFrames(folder: string) {
   const frames = timeline();
@@ -162,8 +172,14 @@ async function drawFrames(folder: string) {
 const words = (text: string) => text.split(" ");
 
 async function encode(folder: string) {
+  const { length, start } = chosen();
+
   const sound = values.audio
-    ? ["-i", resolve(values.audio), ...words(`-map 0:v -map 1:a -c:a ${AAC} -b:a 320k -ar 48000`)]
+    ? [
+        ...words(`-ss ${start} -t ${length} -i`),
+        resolve(values.audio),
+        ...words(`-map 0:v -map 1:a -c:a ${AAC} -b:a 320k -ar 48000`),
+      ]
     : [];
 
   await run("ffmpeg", [

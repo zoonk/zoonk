@@ -75,21 +75,21 @@ export const opening = shot("socrates", 8, (now) => {
       ...questions.slice(3),
       ...print(now, t.socrates, {
         color: "white",
-        fit: pick(1010, 930),
+        fit: pick(1010, 840),
         id: "line",
         on: [0.5, 1, 1.5, 1.75],
         out: { at: 4, to: [0, 0] },
         size: pick(178, 158),
-        x: pick(96, 80),
+        x: pick(96, 120),
         y: pick(130, 290),
       }),
       ...print(now, pick(split(t.socratesToo), t.socratesToo), {
         color: "white",
-        fit: pick(760, 930),
+        fit: pick(760, 840),
         id: "too",
         on: [4, 4.5, 5],
         size: pick(230, 230),
-        x: pick(84, 72),
+        x: pick(84, 120),
         y: pick(300, 300),
       }),
     ],
@@ -110,7 +110,7 @@ const GOALS: Record<string, Goal> = {
     color: "yellow",
     ink: "black",
     photo: "briefcase",
-    tall: [90, 640, 900],
+    tall: [90, 880, 900],
     turn: -5,
     wide: [960, 60, 880],
   },
@@ -118,7 +118,7 @@ const GOALS: Record<string, Goal> = {
     color: "black",
     ink: "white",
     photo: "blackhole",
-    tall: [80, 560, 920],
+    tall: [80, 850, 920],
     turn: 0,
     wide: [960, -60, 940],
   },
@@ -126,7 +126,7 @@ const GOALS: Record<string, Goal> = {
     color: "orange",
     ink: "white",
     photo: "mouth",
-    tall: [90, 700, 900],
+    tall: [90, 930, 900],
     turn: -4,
     wide: [930, 120, 940],
   },
@@ -134,7 +134,7 @@ const GOALS: Record<string, Goal> = {
     color: "paper",
     ink: "black",
     photo: "owl",
-    tall: [120, 580, 840],
+    tall: [120, 860, 840],
     turn: 6,
     wide: [1030, 10, 820],
   },
@@ -163,7 +163,7 @@ const goal = (index: number) =>
         ? mouth(now, { rotate: wish.turn, width, x, y }, talk(beat, [0.5, 0.9, 1.3, 1.6]), slap)
         : photo(now, wish.photo, { rotate: wish.turn + spin, width, x, y }, slap);
 
-    const card = pick({ width: 1330, x: 84, y: 740 }, { width: 1000, x: 40, y: 1360 });
+    const card = pick({ width: 1330, x: 84, y: 740 }, { width: 860, x: 110, y: 590 });
 
     return {
       camera: knock(beat, [[0.08, 0.7]], index % 2 ? -2.2 : 2.2),
@@ -172,11 +172,11 @@ const goal = (index: number) =>
         ...thing,
         ...print(now, pick(say(now).askWide, say(now).ask), {
           color: wish.ink,
-          fit: pick(800, 930),
+          fit: pick(800, 840),
           id: "ask",
           on: index === 0 ? 0 : [-1],
           size: pick(168, 142),
-          x: pick(88, 76),
+          x: pick(88, 120),
           y: pick(110, 280),
         }),
         ...screen(

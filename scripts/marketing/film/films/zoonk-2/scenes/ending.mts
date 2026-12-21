@@ -15,7 +15,7 @@ import {
 import { button, hand, question, socrates, talk } from "../../../cutouts/puppets.mts";
 import { print } from "../../../cutouts/words.mts";
 import { type Cut } from "../../../stage.mts";
-import { after, say, shot } from "./scene.mts";
+import { after, buttonSize, say, shot } from "./scene.mts";
 
 type Piled = {
   color: Color;
@@ -77,11 +77,11 @@ export const any = shot("any", 8, (now) => {
         ...photo(now, one.name, { rotate: one.turn, width, x, y }, { at: at / 2, loose: 1.5 }),
         ...print(now, t.any, {
           color: ink,
-          fit: pick(850, 930),
+          fit: pick(850, 840),
           id: "line",
           on: [0, 0.5, 1],
           size: pick(210, 220),
-          x: pick(80, 66),
+          x: pick(80, 120),
           y: pick(610, 260),
         }),
       ],
@@ -124,11 +124,11 @@ export const any = shot("any", 8, (now) => {
         );
       }),
       ...print(now, pick(t.anyTooWide, t.anyToo), {
-        fit: pick(740, 930),
+        fit: pick(740, 840),
         id: "too",
         on: [4, 4.25, 4.5, 5],
         size: pick(220, 220),
-        x: pick(88, 72),
+        x: pick(88, 120),
         y: pick(270, 260),
       }),
     ],
@@ -151,16 +151,16 @@ export const go = shot("go", 8, (now) => {
   const { beat, pick } = now;
 
   const at = pick(
-    { size: 146, width: 1340, x: 100, y: 540 },
-    { size: 104, width: 960, x: 60, y: 1010 },
+    { size: buttonSize(now), width: 1340, x: 100, y: 540 },
+    { size: buttonSize(now), width: 840, x: 120, y: 640 },
   );
 
-  const tip = pick({ x: 1250, y: 610 }, { x: 850, y: 1060 });
+  const tip = pick({ x: 1250, y: 610 }, { x: 900, y: 690 });
   // The finger drums on the button while it waits for you.
   const drumming = beat >= 2 && beat < 4;
   const tap = drumming ? pose(beat % 1, 0, [0, 0.6, 1, 0.7, 0, 0, 0, 0.5, 0.9, 0.3, 0]) : 0;
   const size = pick(92, 100);
-  const spot = pick({ width: 210, x: 1060, y: 250 }, { width: 210, x: 130, y: 1560 });
+  const spot = pick({ width: 210, x: 1060, y: 250 }, { width: 240, x: 70, y: 1150 });
 
   const ask = question(
     now,
@@ -181,12 +181,12 @@ export const go = shot("go", 8, (now) => {
     layers: [
       ...turn(now, "yellow", after(any), "bottom"),
       ...print(now, say(now).go, {
-        fit: 920,
+        fit: pick(920, 650),
         id: "line",
         on: [0.5, 1],
-        size: pick(330, 330),
-        x: pick(84, 66),
-        y: pick(100, 380),
+        size: pick(330, 260),
+        x: pick(84, 120),
+        y: pick(100, 270),
       }),
       ...button(now, say(now).build, at, drumming && tap < 0.2 ? 0.35 : 0, {
         at: 0.3,
@@ -198,19 +198,19 @@ export const go = shot("go", 8, (now) => {
           html: `<div style="display:flex;gap:${size * 0.24}px;align-items:center;font-size:${size}px;font-weight:760;letter-spacing:-.05em;color:${COLORS.black}">${mark(size * 1.2)}zoonk.com</div>`,
           id: "address",
           width: 900,
-          x: pick(110, 76),
-          y: pick(860, 1290),
+          x: pick(110, 120),
+          y: pick(860, 910),
         },
         { at: 0.75, loose: 0.3 },
       ).map((layer) => ({ ...layer, shadow: 0 })),
-      ...hand(now, { x: tip.x, y: tip.y - tap * 60 }, pick(1240, 1150), -24 + tap * 7, {
+      ...hand(now, { x: tip.x, y: tip.y - tap * 60 }, pick(1240, 1150), pick(-24, -70) + tap * 7, {
         at: 1.25,
-        from: [1100, -500],
-        out: { at: 4, to: [1300, -700] },
+        from: pick([1100, -500], [500, -1300]),
+        out: { at: 4, to: pick([1300, -700], [600, -1500]) },
       }),
       ...socrates(
         now,
-        pick({ width: 640, x: 1262, y: 290 }, { width: 700, x: 370, y: 1440 }),
+        pick({ width: 640, x: 1262, y: 290 }, { width: 900, x: 170, y: 1090 }),
         talk(beat, [5, 6.5]),
         { at: 4.25, from: [0, 1000] },
       ),

@@ -10,7 +10,7 @@ export const call = shot("call", 12, (now) => {
   const t = say(now);
   const answered = beat >= 2;
   const lift = answered ? pose(beat, 2, [0.5, 1.15, 0.95, 1]) : 0;
-  const sheet = pick({ width: 860, x: 1000, y: 80 }, { width: 860, x: 150, y: 790 });
+  const sheet = pick({ width: 860, x: 1000, y: 80 }, { width: 850, x: 115, y: 770 });
   const speaking = beat >= 7.5;
 
   return {
@@ -88,21 +88,21 @@ export const call = shot("call", 12, (now) => {
           )
         : []),
       ...print(now, split(t.call), {
-        fit: pick(820, 900),
+        fit: pick(820, 840),
         id: "line",
         on: [0.5, 1, 1.5],
         out: { at: 8.5, to: [0, 0] },
         size: pick(166, 176),
-        x: pick(92, 76),
+        x: pick(92, 120),
         y: pick(90, 280),
       }),
       ...print(now, t.callToo, {
         color: "orange",
-        fit: pick(800, 930),
+        fit: pick(800, 840),
         id: "too",
         on: [8.5, 8.75, 9, 9.5, 9.75],
         size: pick(150, 160),
-        x: pick(92, 76),
+        x: pick(92, 120),
         y: pick(90, 290),
       }),
     ],

@@ -7,7 +7,7 @@ import { after, say, shot, split } from "./scene.mts";
 export const light = shot("light", 8, (now) => {
   const { beat, pick } = now;
   const t = say(now);
-  const sun = pick({ size: 760, x: 1150, y: 40 }, { size: 820, x: 130, y: 560 });
+  const sun = pick({ size: 760, x: 1150, y: 40 }, { size: 900, x: 90, y: 1060 });
   const middle = { x: sun.x + sun.size / 2, y: sun.y + sun.size / 2 };
   const yes = beat >= 4;
   const step = Math.floor(beat * 6);
@@ -68,29 +68,29 @@ export const light = shot("light", 8, (now) => {
         {
           id: "card",
           rotate: pick(-2, 2),
-          width: pick(800, 820),
-          x: pick(92, 130),
-          y: pick(480, 1080),
+          width: pick(800, 840),
+          x: pick(92, 120),
+          y: pick(480, 590),
         },
-        { at: 1.75, from: pick([-900, 300], [0, 900]), out: undefined },
+        { at: 1.75, from: pick([-900, 300], [0, 900]) },
       ),
       ...print(now, t.light, {
         color: "white",
-        fit: pick(960, 930),
+        fit: pick(960, 840),
         id: "line",
         on: [0.5, 0.75, 1, 1.25, 1.5, 1.6, 1.75],
         out: { at: 4, to: [0, 0] },
         size: pick(152, 150),
-        x: pick(92, 76),
+        x: pick(92, 120),
         y: pick(110, 270),
       }),
       ...print(now, t.lightToo, {
         color: "yellow",
-        fit: 900,
+        fit: pick(900, 840),
         id: "yes",
         on: [4],
         size: pick(420, 380),
-        x: pick(70, 60),
+        x: pick(70, 120),
         y: pick(50, 200),
       }),
     ],
@@ -102,8 +102,8 @@ export const note = shot("note", 8, (now) => {
   const t = say(now);
   const sad = beat >= 4;
   const flip = pose(beat, 3.75, [1, 0.7, 0.25, 0.2, 0.65, 1]);
-  const face = pick({ width: 640, x: 1180, y: 60 }, { width: 720, x: 180, y: 540 });
-  const keys = pick({ width: 1200, x: 90, y: 440 }, { width: 1000, x: 40, y: 1310 });
+  const face = pick({ width: 640, x: 1180, y: 60 }, { width: 760, x: 160, y: 1030 });
+  const keys = pick({ width: 1200, x: 90, y: 440 }, { width: 900, x: 90, y: 620 });
   const played = [0.5, 1, 1.5, 2, 4, 5, 5.5, 6];
 
   const tap = Math.max(
@@ -141,21 +141,21 @@ export const note = shot("note", 8, (now) => {
         { at: 0.4, from: [0, 900], loose: 0.5 },
       ),
       ...print(now, t.happy, {
-        fit: pick(1000, 930),
+        fit: pick(1000, 840),
         id: "line",
         on: [1],
         out: { at: 4, to: [0, 0] },
         size: pick(290, 290),
-        x: pick(80, 66),
+        x: pick(80, 120),
         y: pick(90, 250),
       }),
       ...print(now, t.sad, {
         color: "white",
-        fit: pick(1000, 930),
+        fit: pick(1000, 840),
         id: "too",
         on: [4, 4.5, 5],
         size: pick(172, 176),
-        x: pick(88, 72),
+        x: pick(88, 120),
         y: pick(70, 230),
       }),
     ],
@@ -189,7 +189,7 @@ export const ada = shot("ada", 8, (now) => {
           rotate: pick(-3, 3),
           width: pick(1000, 1400),
           x: pick(-160, -160),
-          y: pick(-110, 790),
+          y: pick(-110, 880),
         },
         { at: 0.2, from: pick([-1100, 0], [0, 1200]) },
       ),
@@ -201,7 +201,7 @@ export const ada = shot("ada", 8, (now) => {
           rotate: (second ? 4 : -2) + nod,
           width: pick(840, 980),
           x: pick(10, 60),
-          y: pick(200, 640),
+          y: pick(200, 940),
         },
         { at: 0.3 },
       ),
@@ -211,29 +211,29 @@ export const ada = shot("ada", 8, (now) => {
         {
           crop: 0.43,
           rotate: pick(3, -4),
-          width: pick(960, 960),
-          x: pick(900, 50),
-          y: pick(500, 1330),
+          width: pick(960, 860),
+          x: pick(900, 105),
+          y: pick(500, 610),
         },
         { at: 2.5, from: pick([1000, 200], [-900, 200]) },
       ),
       ...print(now, t.ada, {
         color: "white",
-        fit: pick(950, 930),
+        fit: pick(950, 840),
         id: "line",
         on: [0.5, 0.75, 1, 1.5, 2],
         out: { at: 4, to: [0, 0] },
         size: pick(144, 146),
-        x: pick(890, 76),
+        x: pick(890, 120),
         y: pick(110, 290),
       }),
       ...print(now, split(t.adaToo), {
         color: "black",
-        fit: pick(950, 930),
+        fit: pick(950, 840),
         id: "too",
         on: [4, 4.5, 5],
-        size: pick(166, 196),
-        x: pick(890, 76),
+        size: pick(166, 168),
+        x: pick(890, 120),
         y: pick(80, 260),
       }),
     ],

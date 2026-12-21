@@ -4,6 +4,7 @@ There is no narrator. The music sets the grid, a few voices belong to people on 
 
 - **Make the clips:** `pnpm --filter studio film:sound <film> <work>/audio` generates what the film's `sound-sources.json` describes through AI Gateway, signed in with the Vercel login. It costs cents. Never send learner data. Check the [current catalog](https://ai-gateway.vercel.sh/v1/models) before changing a model.
 - **Mix:** `python scripts/marketing/film/sound.py <film> <en|pt> <work>/audio <out.wav>`.
+- **Keep the clips.** The same prompt never makes the same recording twice, and `score` and the voices' timing fit the ones that were chosen. Deliver `<work>/audio` with the film as `sound/`. For a new cut or language, start from that folder and ask the user for it when it's missing: `film:sound` only makes what isn't there.
 
 ## Music
 

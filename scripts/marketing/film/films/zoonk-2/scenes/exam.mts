@@ -23,7 +23,7 @@ export const exam = shot("exam", 12, (now) => {
 
   const card = pick(
     { width: 960, x: 480 + aside * 390, y: 100 },
-    { width: 960, x: 60, y: 560 + aside * 200 },
+    { width: 860, x: 110, y: 500 + aside * 200 },
   );
 
   const row = now.lang === "en" ? 0.375 : 0.45;
@@ -68,21 +68,21 @@ export const exam = shot("exam", 12, (now) => {
         : []),
       ...print(now, t.exam, {
         color: right ? "black" : "white",
-        fit: pick(740, 900),
+        fit: pick(740, 840),
         id: "line",
         on: [4],
         size: pick(340, 330),
-        x: pick(74, 60),
+        x: pick(74, 120),
         y: pick(120, 215),
       }),
       ...print(now, pick(split(t.examToo), t.examToo), {
         color: right ? "black" : "yellow",
-        fit: pick(740, 920),
+        fit: pick(740, 840),
         id: "too",
         on: [6, 6.5, 7],
         size: pick(180, 146),
-        x: pick(88, 72),
-        y: pick(480, 540),
+        x: pick(88, 120),
+        y: pick(480, 530),
       }),
     ],
   };

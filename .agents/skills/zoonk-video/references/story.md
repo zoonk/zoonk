@@ -22,6 +22,7 @@ A shorter film keeps the opening, one goal, the press, two of the four and the c
 - **For someone who has never opened Zoonk.** Name what they get, in words they already use. Leave out names from inside the app such as Energy or Brain Power.
 - **Every shot has a small surprise.** A shot with only a move in it gets cut.
 - **Claims that last.** A film stays up for years: no prices, counts, platforms or anything about to change. A historical line is checked like any other claim.
+- **Buttons keep the app's own words** in each language, from its catalogs.
 - **Portuguese is written, not translated.** Another joke often works better: the opening quotes "Só sei que nada sei" and answers "Ótimo começo", and the exam borrows a quiz show Brazil knows by heart.
 
 ## Time

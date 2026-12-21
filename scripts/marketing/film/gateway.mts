@@ -7,7 +7,9 @@ import { join } from "node:path";
 
 const API = join(import.meta.dirname, "../../../apps/api");
 
-type Part = { text: string; type: "text" } | { data: Uint8Array; mediaType: string; type: "file" };
+type Part =
+  | { text: string; type: "text" }
+  | { data: URL | Uint8Array; mediaType: string; type: "file" };
 
 type Sdk = {
   generateSpeech: (options: {

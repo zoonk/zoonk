@@ -219,12 +219,12 @@ export function torn(
 export function ground({ height, width }: Moment, color: Color, id = "ground"): Layer[] {
   return [
     {
-      height: height * 1.4,
+      height: height * 2,
       html: `<div style="height:100%;background:${COLORS[color]}"></div>`,
       id,
-      width: width * 1.4,
-      x: -width * 0.2,
-      y: -height * 0.2,
+      width: width * 2,
+      x: -width * 0.5,
+      y: -height * 0.5,
     },
   ];
 }

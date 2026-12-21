@@ -2,7 +2,7 @@
 
 A style is an art direction any film can use: an idea, a look and a way of moving. It is not one film's script.
 
-1. **Study films people love,** not only ones about learning. `film:watch` breaks down a public YouTube film from its link: ask how often it cuts, when the product first shows, the colors, what the words say and what the sound does.
+1. **Study films people love,** not only ones about learning. `film:watch` breaks down a public YouTube film from its `https://www.youtube.com/watch?v=…` link: ask how often it cuts, when the product first shows, the colors, what the words say and what the sound does.
 2. **Draw six to eight frames** at 1920×1080 as a board, showing a course, an exam and a language. A style that only works for one of them makes Zoonk look like that one thing.
 3. **Test it blind.** Show the board to two models with no context and ask what age it's for, how childish it looks from 0 to 10, how much they'd want to try the product and what the product is. Include an existing style's board for scale. Above 3 for childish, or a product nobody can name, means it isn't ready.
 4. **Get the user's yes** on the board before building a film with it.

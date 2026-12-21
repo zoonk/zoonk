@@ -4,14 +4,14 @@ import { button, hand } from "../../../cutouts/puppets.mts";
 import { print } from "../../../cutouts/words.mts";
 import { type Camera, type Moment } from "../../../stage.mts";
 import { lastGoal } from "./opening.mts";
-import { after, say, shot, split } from "./scene.mts";
+import { after, buttonSize, say, shot, split } from "./scene.mts";
 
 export const press = shot("press", 4, (now) => {
   const { beat, pick } = now;
 
   const at = pick(
-    { size: 146, width: 1340, x: 120, y: 460 },
-    { size: 104, width: 960, x: 60, y: 1010 },
+    { size: buttonSize(now), width: 1340, x: 120, y: 460 },
+    { size: buttonSize(now), width: 840, x: 120, y: 1010 },
   );
 
   const hover = pose(
@@ -23,16 +23,19 @@ export const press = shot("press", 4, (now) => {
     ],
   );
 
-  const tip = pick({ x: 1260, y: 530 }, { x: 850, y: 1060 });
+  const tip = pick({ x: 1260, y: 530 }, { x: 900, y: 1060 });
 
   return {
     layers: [
       ...turn(now, "yellow", after(lastGoal), "bottom"),
       ...button(now, say(now).build, at, 0, { at: 0.15, from: [0, 700] }),
-      ...hand(now, { x: tip.x, y: tip.y - 40 - hover * 90 }, pick(1240, 1150), -24 + hover * 9, {
-        at: 1,
-        from: [1100, -500],
-      }),
+      ...hand(
+        now,
+        { x: tip.x, y: tip.y - 40 - hover * 90 },
+        pick(1240, 1150),
+        pick(-24, -70) + hover * 9,
+        { at: 1, from: pick([1100, -500], [500, -1300]) },
+      ),
     ],
   };
 });
@@ -60,11 +63,11 @@ export const plan = shot("plan", 8, (now) => {
   const { beat, pick } = now;
 
   const at = pick(
-    { size: 146, width: 1340, x: 120, y: 460 },
-    { size: 104, width: 960, x: 60, y: 1010 },
+    { size: buttonSize(now), width: 1340, x: 120, y: 460 },
+    { size: buttonSize(now), width: 840, x: 120, y: 1010 },
   );
 
-  const tip = pick({ x: 1260, y: 530 }, { x: 850, y: 1060 });
+  const tip = pick({ x: 1260, y: 530 }, { x: 900, y: 1060 });
   const down = pose(beat, 0, [1, 1, 1, 0.7, 0.2, 0]);
   const flung: Move = { out: { at: 0.75, to: [pick(1500, 1300), pick(-300, -700)] } };
   const t = say(now);
@@ -81,7 +84,7 @@ export const plan = shot("plan", 8, (now) => {
         ],
         0.6,
       ),
-      pick([1440, 610], [540, 1330]),
+      pick([1440, 610], [540, 1500]),
       pick(0.42, 0.17),
     ),
     layers: [
@@ -91,7 +94,7 @@ export const plan = shot("plan", 8, (now) => {
         now,
         {
           color: "blue",
-          height: pick(1300, 1500),
+          height: pick(1300, 2100),
           id: "burst",
           rotate: pick(-4, 3),
           width: pick(1050, 1300),
@@ -106,14 +109,20 @@ export const plan = shot("plan", 8, (now) => {
         { rotate: pick(3, -2), width: pick(780, 850), x: pick(1050, 115), y: pick(70, 760) },
         { at: 0.9, from: pick([200, 1300], [100, 1500]) },
       ),
-      ...hand(now, { x: tip.x, y: tip.y + down * 22 }, pick(1240, 1150), -24 - down * 3, flung),
+      ...hand(
+        now,
+        { x: tip.x, y: tip.y + down * 22 },
+        pick(1240, 1150),
+        pick(-24, -70) - down * 3,
+        flung,
+      ),
       ...print(now, split(t.plan), {
-        fit: pick(860, 920),
+        fit: pick(860, 840),
         id: "line",
         on: [1, 1.5, 2, 2.25],
         out: { at: 4, to: [0, 0] },
         size: pick(190, 180),
-        x: pick(92, 76),
+        x: pick(92, 120),
         y: pick(340, 280),
       }),
     ],

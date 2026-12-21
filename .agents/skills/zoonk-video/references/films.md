@@ -38,6 +38,7 @@ Run the `pnpm --filter studio` commands with absolute paths: they run from the s
 - Words take a `fit` width and shrink to it, so Portuguese fits where English did.
 - Pick a frame rate that divides the beat evenly. The renderer refuses one that doesn't.
 - Something moves in every second: a slow push, a small twitch, a part that talks.
+- On the vertical cut, words and cards go in the [safe box](formats.md#vertical-for-reels-tiktok-and-shorts) and the picture fills the space below it. The address is the first thing a caption would hide.
 - Words never sit on a photo's detail, and a card is large enough to read on a phone. Show half a screen large rather than all of it small.
 
 For a style that isn't drawn in a browser, render its frames with its own tool and encode them with the same settings.

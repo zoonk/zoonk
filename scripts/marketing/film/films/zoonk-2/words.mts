@@ -32,7 +32,7 @@ export const WORDS = {
     anyTooWide: "De tudo\nmesmo.",
     ask: "O que você quer\naprender?",
     askWide: "O que\nvocê quer\naprender?",
-    build: "Criar meu plano",
+    build: "Montar meu plano",
     call: "Treine a ligação.",
     callToo: "Depois ligue\nde verdade.",
     exam: "25%.",
