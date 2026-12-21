@@ -1,6 +1,7 @@
 "use client";
 
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../player-audio-context";
 import { PlayerReadScene, PlayerReadSceneBody, PlayerReadSceneStack } from "./player-read-scene";
@@ -22,32 +23,34 @@ export function VocabularyStep({
     return null;
   }
 
+  const pronunciation = (
+    <PlayerReadSceneStack className="gap-2">
+      <p className="text-title lg:text-[2.5rem] lg:leading-11">
+        {word.word}
+        {audio && (
+          <span className="ms-2 inline-flex h-lh items-center align-top">
+            <PromptAudioInline audio={audio} />
+          </span>
+        )}
+      </p>
+
+      <RomanizationText>{word.romanization}</RomanizationText>
+
+      {word.pronunciation && <p className="text-muted-foreground text-sm">{word.pronunciation}</p>}
+    </PlayerReadSceneStack>
+  );
+
   return (
     <PlayerReadScene>
       <div
         aria-label={`${t("Vocabulary")}: ${word.word}`}
         role="region"
-        className="flex flex-col gap-6"
+        className="question-spread:w-full flex flex-col gap-6"
       >
-        <PlayerReadSceneStack className="gap-2">
-          <p className="text-title lg:text-[2.5rem] lg:leading-11">
-            {word.word}
-            {audio && (
-              <span className="ms-2 inline-flex h-lh items-center align-top">
-                <PromptAudioInline audio={audio} />
-              </span>
-            )}
-          </p>
-
-          <RomanizationText>{word.romanization}</RomanizationText>
-
-          {word.pronunciation && (
-            <p className="text-muted-foreground text-sm">{word.pronunciation}</p>
-          )}
-        </PlayerReadSceneStack>
-
-        <PlayerReadSceneBody>{word.translation}</PlayerReadSceneBody>
-        {children}
+        <QuestionPages support={pronunciation}>
+          <PlayerReadSceneBody>{word.translation}</PlayerReadSceneBody>
+          {children}
+        </QuestionPages>
       </div>
     </PlayerReadScene>
   );

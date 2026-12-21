@@ -8,6 +8,7 @@ import { MAX_FRACTION_DIGITS } from "@zoonk/utils/localized-number";
 import { countWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
+import { QuestionPages } from "../_components/question-pages";
 import { QuestionLead, QuestionTitle } from "../_components/question-title";
 import { ESSAY_FIELD_CLASS } from "../essay/essay-labels";
 import { EssayWordCount } from "../essay/essay-word-count";
@@ -173,20 +174,24 @@ export function MockQuestionCard({ question }: { question: MockQuestion }) {
   return (
     <div className="flex flex-col gap-4" data-slot="mock-question">
       {question.writing ? (
-        // A written question reads as on its practice screen, so its field stays in reach.
-        <>
-          {media}
-          <QuestionTitle>{question.writing.title}</QuestionTitle>
-          <WritingQuestionBody
-            className="pb-4"
-            question={{
-              context: question.context,
-              question: question.question,
-              writing: question.writing,
-            }}
-          />
+        <QuestionPages
+          support={
+            <>
+              {media}
+              <QuestionTitle>{question.writing.title}</QuestionTitle>
+              <WritingQuestionBody
+                className="pb-4"
+                question={{
+                  context: question.context,
+                  question: question.question,
+                  writing: question.writing,
+                }}
+              />
+            </>
+          }
+        >
           <MockAnswerInput question={question} />
-        </>
+        </QuestionPages>
       ) : (
         <QuestionLead question={question} withTitle={question.format !== "trueFalse"} media={media}>
           <MockAnswerInput question={question} />

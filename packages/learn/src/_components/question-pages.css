@@ -19,15 +19,24 @@
     max-width: none;
   }
 
-  :is(main, [data-slot="session-frame"], [data-slot="task-frame"], [data-slot="lesson-player"]):has(
+  [data-slot="lesson-player"],
+  [data-slot="mistake-practice"],
+  :is(main, [data-slot="session-frame"], [data-slot="task-frame"]):has(
     .question-pages:not([hidden] *, [data-screen-hidden] *)
   ) {
-    :is([data-slot="task-header-progress"], [data-slot="task-header-segments"]) {
+    :is(
+      [data-slot="task-header-progress"],
+      [data-slot="task-header-segments"],
+      [data-slot="player-read-scene"]:not(:has(.question-pages)),
+      [data-slot="lesson-stage"]
+        > [data-slot="player-content-frame"]:not(:has([data-slot="lesson-spoken-words"]))
+    ) {
       max-width: 40rem;
       width: 50%;
       margin-inline-end: 50%;
     }
 
+    [data-slot="player-content-frame"]:has([data-slot="lesson-spoken-words"]),
     [data-slot="bottom-bar"] {
       width: min(50%, 40rem);
       margin-inline: 50% 0;
@@ -40,22 +49,22 @@
     }
   }
 
-  .question-pages {
+  .question-pages:not(.question-turn *) {
     display: flex;
     container: question / inline-size;
     flex-wrap: wrap;
     width: 100%;
     justify-content: center;
     column-gap: 32px;
-  }
 
-  .question-reading,
-  .question-turn {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 min(100%, 15rem);
-    min-width: 0;
-    max-width: 38rem;
+    & > .question-reading,
+    & > .question-turn {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 min(100%, 15rem);
+      min-width: 0;
+      max-width: 38rem;
+    }
   }
 
   @container question (width >= 32rem) {
@@ -63,7 +72,7 @@
       scroll-margin-top: 4.5rem;
     }
 
-    .question-reading {
+    .question-reading:not(.question-turn *) {
       position: sticky;
       top: 4.5rem;
       align-self: flex-start;

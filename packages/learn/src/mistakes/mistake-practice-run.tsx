@@ -287,6 +287,7 @@ export function MistakePracticeRun({
       <div
         className={cn("flex flex-1 flex-col", asideRoot?.className)}
         data-aside={asideRoot?.["data-aside"]}
+        data-slot="mistake-practice"
       >
         <QuestionBlockHeader
           close={<PracticeClose backHref={backHref} run={run} />}

@@ -5,6 +5,7 @@ import {
   type TranslationOption,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useExtracted } from "next-intl";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { useOptionAudio } from "../use-word-audio";
@@ -67,23 +68,27 @@ export function TranslationStep({
 
   return (
     <PlayerChoiceScene>
-      <PlayerChoiceScenePrompt>
-        <Eyebrow>{definesWords ? t("Which one means this?") : t("Translate")}</Eyebrow>
-        <PlayerChoiceSceneQuestion>{correctWord.translation}</PlayerChoiceSceneQuestion>
-      </PlayerChoiceScenePrompt>
-
-      <PlayerChoiceSceneOptions
-        isChecked={isChecked}
-        isLocked={result !== undefined}
-        pickedCorrect={result?.result.isCorrect}
-        onSelect={handleSelect}
-        options={options.map((word) => ({
-          content: <TranslationOptionContent word={word} />,
-          isCorrect: word.id === correctWord.id,
-          key: word.id,
-        }))}
-        selectedKey={selectedOptionId}
-      />
+      <QuestionPages
+        support={
+          <PlayerChoiceScenePrompt>
+            <Eyebrow>{definesWords ? t("Which one means this?") : t("Translate")}</Eyebrow>
+            <PlayerChoiceSceneQuestion>{correctWord.translation}</PlayerChoiceSceneQuestion>
+          </PlayerChoiceScenePrompt>
+        }
+      >
+        <PlayerChoiceSceneOptions
+          isChecked={isChecked}
+          isLocked={result !== undefined}
+          pickedCorrect={result?.result.isCorrect}
+          onSelect={handleSelect}
+          options={options.map((word) => ({
+            content: <TranslationOptionContent word={word} />,
+            isCorrect: word.id === correctWord.id,
+            key: word.id,
+          }))}
+          selectedKey={selectedOptionId}
+        />
+      </QuestionPages>
     </PlayerChoiceScene>
   );
 }
