@@ -40,6 +40,9 @@ function canAsk(content: ActivityStepContent, repeating?: boolean) {
   return !repeating && activityRenderers[content.template].sandbox;
 }
 
+function offersSolution(content: ActivityStepContent) {
+  return content.check.kind !== "explore" && content.template !== "scene";
+}
 export function usePracticeHints({
   answer,
   content,
@@ -112,7 +115,7 @@ export function usePracticeHints({
 
   return {
     button:
-      !personal && (shown < count || content.check.kind !== "explore") ? (
+      !personal && (shown < count || offersSolution(content)) ? (
         <HintButton
           practice
           disabled={!enabled}

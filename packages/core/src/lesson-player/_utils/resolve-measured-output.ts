@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { sameInput } from "../../library/activities/programs/program-input";
@@ -33,8 +34,17 @@ export async function resolveMeasuredOutput({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<LessonStepAnswer | null> {
-  if (step.kind === "activity" && step.content.template === "timeline" && savedAnswer) {
+  if (
+    step.kind === "activity" &&
+    ["timeline", "scene"].includes(step.content.template) &&
+    savedAnswer
+  ) {
     const saved = lessonStepAnswerSchema.safeParse(savedAnswer);
+
+    if (step.content.template === "scene" && !isDeepStrictEqual(saved.data, answer)) {
+      return null;
+    }
+
     return saved.success ? saved.data : null;
   }
 

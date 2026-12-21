@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { giveWritingFeedback } from "@zoonk/ai/tasks/grading/writing-feedback";
 import { prisma } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -32,6 +35,7 @@ import { savePracticeAnswer } from "./_utils/answer-recording";
 import { checkLessonStep } from "./check-lesson-step";
 import { type LessonStepAnswer } from "./contract";
 import { getLessonVisit } from "./get-lesson-progress";
+import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 import { startLibraryLesson } from "./start-library-lesson";
 import type * as SkillLevelRules from "../language/levels/skill-level-rules";
 import type * as Timeout from "@zoonk/utils/timeout";
@@ -526,6 +530,113 @@ describe(checkLessonStep, () => {
     expect(visit.guestRuns).toStrictEqual([{ guestId: user.id, runId: run.id }]);
     expect(visit.resume).toStrictEqual([]);
     expect(visit).not.toHaveProperty("place");
+  });
+
+  it("grades the rod that moved in this sitting and restores it without exposing the key", async () => {
+    const { lesson, run, steps } = await setupRun({
+      steps: [{ content: engineModeFixtures.scene.rods, kind: "activity" }],
+    });
+
+    const stepId = stepOfKind(steps, "activity").id;
+    const loaded = await getPlayableLibraryLesson({ lessonId: lesson.id });
+
+    const shown =
+      loaded?.status === "ready" && loaded.lesson.steps.find((step) => step.id === stepId);
+
+    if (!shown || shown.kind !== "activity" || shown.content.template !== "scene") {
+      throw new Error("Expected assigned scene");
+    }
+
+    expect(JSON.stringify(shown.content)).not.toMatch(
+      /causes|fair|states|O vento também move o papel/u,
+    );
+
+    const near = shown.content.fields.rounds[0]?.views?.find((view) => view.positions === "01");
+
+    const moved = near?.drawings.findIndex(
+      (drawing, index) => drawing.alt !== near.references[index]?.alt,
+    );
+
+    if (moved === undefined || moved < 0) {
+      throw new Error("Expected a changed angle");
+    }
+
+    const answer: LessonStepAnswer = {
+      answer: {
+        frames: [{ marked: [moved], none: false, positions: "01", rejected: [], round: 0 }],
+        kind: "scene",
+      },
+      kind: "activity",
+    };
+
+    const expected = {
+      isCorrect: true,
+      readings: { kind: "scene", outcomes: [{ correct: [moved], fair: true }] },
+    };
+
+    await expect(check({ answer, runId: run.id, stepId })).resolves.toMatchObject({
+      result: expected,
+      status: "checked",
+    });
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      resume: [{ answer, result: expected }],
+    });
+  });
+
+  it("seals both predictions before revealing light and restores that submission on resume", async () => {
+    const { lesson, run, steps } = await setupRun({
+      steps: [{ content: activityContentFixtures.scene, kind: "activity" }],
+    });
+
+    const send = {
+      attemptId: randomUUID(),
+      runId: run.id,
+      stepId: stepOfKind(steps, "activity").id,
+    };
+
+    const frames = ["0", "1"].map((positions, round) => ({
+      marked: round ? [0, 1] : [0],
+      none: false,
+      positions,
+      rejected: [],
+      round,
+    }));
+
+    const answer = { answer: { frames, kind: "scene" }, kind: "activity" } as const;
+
+    await expect(
+      check({
+        ...send,
+        answer: { answer: { frames: frames.slice(1), kind: "scene" }, kind: "activity" },
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    const result = await check({ ...send, answer });
+
+    expect(result).toMatchObject({
+      result: {
+        isCorrect: true,
+        readings: { kind: "scene", outcomes: [{ correct: [0] }, { correct: [0, 1] }] },
+      },
+      status: "checked",
+    });
+
+    await expect(check({ ...send, answer })).resolves.toStrictEqual(result);
+
+    await expect(
+      check({
+        ...send,
+        answer: {
+          answer: { frames: frames.map((frame) => ({ ...frame, marked: [1] })), kind: "scene" },
+          kind: "activity",
+        },
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      resume: [{ answer, result: { isCorrect: true, readings: { kind: "scene" } } }],
+    });
   });
 
   it("records an answer sent again with its id once, and gives the same result", async () => {

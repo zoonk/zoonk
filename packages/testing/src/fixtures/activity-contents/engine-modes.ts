@@ -3,6 +3,7 @@ import { exampleData, explained, numericCheck, reasonedChoice } from "./activity
 import { boardModes } from "./board-modes";
 import { combinationGridModes } from "./combination-grid-modes";
 import { patternTesterModes } from "./pattern-tester-modes";
+import { indicators, response, rods } from "./scene";
 
 function moneyGuess(actual: number, max: number) {
   return {
@@ -266,6 +267,21 @@ export const engineModeFixtures = {
       },
       prompt: "Poll the town 200 times with each sample size and see how far the results spread.",
       template: "randomSimulation",
+    },
+  },
+  scene: {
+    indicators,
+    response,
+    rods,
+    rodsB: {
+      ...rods,
+      fields: {
+        ...rods.fields,
+        rounds: rods.fields.rounds.map((round) => ({
+          ...round,
+          variants: round.variants.toReversed(),
+        })),
+      },
     },
   },
 };

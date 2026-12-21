@@ -188,10 +188,12 @@ export function lessonRunsWhere({ lessonId, userId }: { lessonId: string; userId
 
 /** When the learner last finished the lesson, or null if they never have. */
 export async function findLastLessonFinish({
+  before,
   client = prisma,
   lessonId,
   userId,
 }: {
+  before?: Date;
   client?: TransactionClient;
   lessonId: string;
   userId: string;
@@ -199,7 +201,11 @@ export async function findLastLessonFinish({
   const finished = await client.learningEvent.findFirst({
     orderBy: { endedAt: "desc" },
     select: { endedAt: true },
-    where: { ...lessonRunsWhere({ lessonId, userId }), ...NOT_A_CAPSULE, endedAt: { not: null } },
+    where: {
+      ...lessonRunsWhere({ lessonId, userId }),
+      ...NOT_A_CAPSULE,
+      endedAt: { not: null, ...(before && { lte: before }) },
+    },
   });
 
   return finished?.endedAt ?? null;

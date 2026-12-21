@@ -227,7 +227,7 @@ class ActivityScreenshots {
                         feedback = shot.graded?.second,
                         expected = ActivityFixtures.expected(shot.fixture),
                         correctAnswer = shot.graded?.first,
-                    ).toStepResult(null),
+                    ).copy(readings = ActivityFixtures.readings(shot.fixture)).toStepResult(null),
                     counts = true,
                 ),
             ).fold(answered) { state, action -> reduce(state, action, 0) }

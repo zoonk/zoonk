@@ -33,6 +33,7 @@ public struct LessonStepResult: Hashable, Sendable {
     }
   }
   public var practiceFeedback: PracticeFeedback?
+  public var sceneOutcomes: JSONValue?
   public var isCorrect: Bool
   public var answerText: String?
   public var correctAnswer: String?

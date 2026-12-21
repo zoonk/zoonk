@@ -188,13 +188,14 @@ export function useLessonPlayerActions(options: ActionsInput) {
       return;
     }
 
-    const graded = gradeStepAnswer({ answer, language: lesson.language, step });
+    const scene = step.kind === "activity" && step.content.template === "scene";
+    const graded = scene ? null : gradeStepAnswer({ answer, language: lesson.language, step });
 
-    if (step.kind === "activity" && step.content.practice && !graded) {
+    if (step.kind === "activity" && step.content.practice && !graded && !scene) {
       return;
     }
 
-    if (isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step })) {
+    if (scene || isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step })) {
       void gradeOnServer({ answer, answerText: graded?.answerText, step });
       return;
     }

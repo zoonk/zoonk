@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import "server-only";
 import { type StepKind, type TransactionClient } from "@zoonk/db";
 import {
@@ -133,6 +134,18 @@ export async function recordCheck({
     },
   });
 
+  if (
+    step.kind === "activity" &&
+    step.content.template === "scene" &&
+    (outcome.status === "refused" ||
+      (outcome.status === "saved" && !isDeepStrictEqual(outcome.saved.answer, input.answer)))
+  ) {
+    return {
+      status:
+        outcome.status === "refused" && outcome.refusal === "runEnded" ? "runEnded" : "invalid",
+    };
+  }
+
   if (outcome.status === "refused") {
     return outcome.refusal === "runEnded"
       ? { status: "runEnded" }
@@ -185,6 +198,10 @@ export async function recordCompletion({
     },
     userId,
   });
+
+  if (status === "closed" && answer.kind === "activity" && answer.answer.kind === "scene") {
+    return { status: "invalid" };
+  }
 
   return status === "runEnded" || status === "invalid"
     ? { status }

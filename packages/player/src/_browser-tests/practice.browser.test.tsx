@@ -24,6 +24,64 @@ function button(name: string | RegExp) {
 }
 
 describe("Hands-on practice", () => {
+  it("keeps predictions private until every case has a decision", async () => {
+    renderLessonPlayer({
+      lesson: buildLesson([activityStep({ content: activityContentFixtures.scene })]),
+    });
+
+    await button(/^Start/u).click();
+    await button("Sol").first().click();
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await button("Sol").last().click();
+    await button("Lua").last().click();
+    await button(/^Check/u).click();
+    await expectVerdict("Correct!");
+  });
+
+  it("keeps the first person's mark when the second person is checked", async () => {
+    renderLessonPlayer({
+      lesson: buildLesson([activityStep({ content: engineModeFixtures.scene.response })]),
+    });
+
+    await button(/^Start/u).click();
+
+    await button(/Chamar/u)
+      .first()
+      .click();
+
+    await button("Respondeu").click();
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await button(/Chamar/u).click();
+    await button("Sem resposta").last().click();
+    await button(/^Check/u).click();
+    await expectVerdict("Correct!");
+  });
+
+  it("clears the rod or explicit none on evidence changes and grades the second variant", async () => {
+    renderLessonPlayer({
+      lesson: buildLesson([activityStep({ content: engineModeFixtures.scene.rodsB })]),
+    });
+
+    await button(/^Start/u).click();
+    await button("Bastão A").click();
+    await button("Desligado").click();
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await button("Nenhum").click();
+    await button(/Perto/u).click();
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await button("Bastão B").click();
+    await button(/^Check/u).click();
+    await expectVerdict("Correct!");
+  });
+
   it("accepts the current shown at 13 ohms even though the exact target is at 12", async () => {
     const content = activityContentSchema.parse({
       ...activityContentFixtures.formulaModel,

@@ -214,7 +214,9 @@ class BoardCheckKeepsPlaceTest(
     fun aMissedCheckKeepsWhatWasOnTheScreenInPlace() {
         assumeTrue("$fixture has no board", template in activityRenderers)
         harness.play(listOf(ActivityFixtures.step(fixture, id = fixture)), heldAnswer = LessonAnswer.Activity(missed)) {
-            grade = { _, _ -> checkResult(false, expected = ActivityFixtures.expected(fixture)) }
+            grade = { _, _ ->
+                checkResult(false, expected = ActivityFixtures.expected(fixture)).copy(readings = ActivityFixtures.readings(fixture))
+            }
         }
         val before = settledPages()
 

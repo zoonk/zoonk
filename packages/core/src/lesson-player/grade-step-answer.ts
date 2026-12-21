@@ -141,6 +141,10 @@ function gradeActivity({
 }): GradedStepAnswer | null {
   const { check } = step.content;
 
+  if (step.content.template === "scene" && answer.answer.kind !== "scene") {
+    return null;
+  }
+
   if (check.kind === "explore") {
     return gradeExploration({ answer, step });
   }
