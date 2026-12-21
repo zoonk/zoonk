@@ -54,8 +54,10 @@ struct LessonCompletionView: View {
         isPresented: $showsSaveReport,
         context: FeedbackContext(screen: "lesson-end", reportType: .saveFailure), isReport: true
       )
-      .onVisitEnd {
+      .onDisappear {
         offerDismissal.leave()
+      }
+      .onVisitEnd {
         seeing.leave()
       }
   }
@@ -403,15 +405,15 @@ struct LessonCompletionView: View {
 
     router.dismissTask()
 
-    switch router.tasks.last {
-    case .goalSetup(let goalID, _)? where goalID == lead.goalID:
-      break
-    case .startGoal?, .courseStart?:
-      // A start flow hosts the setup the lesson was opened from; any other lesson opens its own.
-      if !fromSetup {
-        router.open(.goalSetup(goalId: lead.goalID))
+    // A setup can host another goal than its route names, as a language goal turned exam does.
+    let hostsSetup =
+      switch router.tasks.last {
+      case .goalSetup(let goalID, _)?: goalID == lead.goalID || fromSetup
+      case .startGoal?, .courseStart?: fromSetup
+      default: false
       }
-    default:
+
+    if !hostsSetup {
       router.open(.goalSetup(goalId: lead.goalID))
     }
   }

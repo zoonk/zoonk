@@ -98,8 +98,10 @@ const OWNERS: Record<string, string> = {
   "Features/Plan/PlanScreen.swift: addBack.request, alphabetSkip, decisions, rebuildRetry, slotAnswer?.editor, slotChecks, testedOutUndo":
     "The Plan, which holds its PaneSplit.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
-  "Features/Player/Views/LessonEndViews.swift: offerDismissal, seeing":
-    "The lesson's end, which holds its PaneSplit.",
+  "Features/Player/Views/LessonEndViews.swift: offerDismissal":
+    "The lesson's end, which holds its PaneSplit; a task over it keeps the offer's answer.",
+  "Features/Player/Views/LessonEndViews.swift: seeing":
+    "The lesson's end: a task opened over it ends See plan, so its answer opens nothing over that task.",
   "Features/Player/Views/LessonEndViews.swift: starting":
     "The guest gate, shown in the lesson's place, not in a split.",
   "Features/Player/Views/LessonPlayerScreen.swift: soundSave, store":
