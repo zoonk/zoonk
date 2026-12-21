@@ -59,6 +59,7 @@ function mockDraft({ heldBack, model }: { heldBack: boolean; model: string }) {
   vi.mocked(writeLessonDraft).mockResolvedValueOnce(taskResult(lesson, model));
 
   if (heldBack) {
+    vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues: [] }, OPUS));
     vi.mocked(fixLessonDraft).mockResolvedValueOnce(
       taskResult({ changedScreens: [], lesson }, SOL),
     );
@@ -176,7 +177,7 @@ describe("held-back lessons", () => {
     expect(lastDraft?.model).toBe(OPUS);
     expect(lastDraft?.heldBackProblems).toHaveLength(2);
 
-    expect(checkLessonQuality).not.toHaveBeenCalled();
+    expect(checkLessonQuality).toHaveBeenCalledTimes(3);
 
     const setAside = await readLesson(lesson.id);
 
