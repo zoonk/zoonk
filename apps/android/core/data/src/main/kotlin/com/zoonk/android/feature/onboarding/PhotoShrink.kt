@@ -27,7 +27,7 @@ val PickedFile.isPhoto: Boolean
  * 12-megapixel shot is never refused for its size. A file that isn't a photo, or one already small, is sent as it is;
  * one the device can't decode goes as picked, for the server to say what it makes of it.
  */
-fun PickedFile.shrunkPhoto(): PickedFile {
+fun PickedFile.shrunkPhoto(stripMetadata: Boolean = false): PickedFile {
     if (!isPhoto) return this
     val bytes = open().use { it.readBytes() }
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -36,7 +36,7 @@ fun PickedFile.shrunkPhoto(): PickedFile {
     val turn = bytes.rotation()
     val kept = PickedFile(name, mimeType, bytes.size.toLong()) { ByteArrayInputStream(bytes) }
     if (longSide <= 0) return kept
-    if (longSide <= PHOTO_LONG_SIDE && bytes.size <= PHOTO_KEPT_BYTES && turn == 0) return kept
+    if (!stripMetadata && longSide <= PHOTO_LONG_SIDE && bytes.size <= PHOTO_KEPT_BYTES && turn == 0) return kept
 
     var sample = 1
     while (longSide / (sample * 2) >= PHOTO_LONG_SIDE) sample *= 2

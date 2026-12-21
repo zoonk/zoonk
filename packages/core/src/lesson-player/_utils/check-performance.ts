@@ -18,14 +18,15 @@ import { MAX_SPOKEN_AUDIO_BYTES } from "../../library/language/spoken-answer-con
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { type LessonStepCheckInput, type LessonStepCheckResult } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
+import { assessSketch } from "./assess-sketch";
 import { NOT_CHECKED, toCheckResult } from "./check-results";
 import { loadProgressRuns } from "./lesson-runs";
 import { practiceAnswers } from "./practice-answers";
+import { FEEDBACK_TIMEOUT_MS } from "./practice-feedback";
 import { recordCompletion } from "./record-lesson-check";
 import { excuseUncheckedAnswer, isDeferrablePractice } from "./unchecked-answers";
 
 const MAX_TAKE_MS = 31_000;
-const FEEDBACK_MS = 12_000;
 const heard = z.object({ feedback: writingFeedbackSchema.nullable(), transcript: z.string() });
 
 type Submission = Pick<
@@ -67,7 +68,7 @@ async function transcribe(
 
   const { data: result, error } = await safeAsync(() =>
     settleWithin({
-      ms: FEEDBACK_MS,
+      ms: FEEDBACK_TIMEOUT_MS,
       request: async () => {
         const [{ giveWritingFeedback }, taught] = await Promise.all([
           import("@zoonk/ai/tasks/grading/writing-feedback"),
@@ -129,9 +130,42 @@ async function validAttempt({ input, step, run, isRecorded, row, userId }: Submi
   return practiceAnswers(runs).some((item) => item.stepId === step.id && !item.retryOf);
 }
 
+async function checkSketch(
+  submission: Submission,
+  content: ActivityContentFor<"sketch">,
+): Promise<LessonStepCheckOutcome> {
+  const { input } = submission;
+  const { retryRound } = input;
+
+  if (input.recording || !input.attemptId || !(await validAttempt(submission))) {
+    return { status: "invalid" };
+  }
+
+  const grade = await assessSketch({ ...submission, content });
+
+  if (grade.status === "deferred") {
+    return defer(submission);
+  }
+
+  if (grade.status !== "ready") {
+    return grade;
+  }
+
+  return recordCompletion({
+    ...submission,
+    answer: grade.grade.answer,
+    retryRound,
+    verdict: grade.grade.verdict,
+  });
+}
+
 export async function checkPerformance(submission: Submission): Promise<LessonStepCheckOutcome> {
   const { input, step, run } = submission;
   const { practiceAction, recording, retryRound } = input;
+
+  if (step.kind === "activity" && step.content.template === "sketch" && !practiceAction) {
+    return checkSketch(submission, step.content);
+  }
 
   if (step.kind !== "activity" || invalidAction(submission)) {
     return { status: "invalid" };
@@ -139,6 +173,7 @@ export async function checkPerformance(submission: Submission): Promise<LessonSt
 
   if (
     run.endedAt &&
+    step.content.template !== "sketch" &&
     (retryRound !== undefined || practiceAnswers([run]).some((item) => item.stepId === step.id))
   ) {
     return { status: "runEnded" };
@@ -150,19 +185,16 @@ export async function checkPerformance(submission: Submission): Promise<LessonSt
 
   const { content } = step;
 
-  if (content.template !== "speak") {
-    return practiceAction === "prepare" ? pending("ready") : { status: "invalid" };
-  }
-
   if (practiceAction === "prepare") {
-    const viewer = await getEntitlementViewer();
-
-    return viewer && (await canStartUsage({ kind: "assist", now: new Date(), viewer }))
-      ? pending("ready")
-      : defer(submission);
+    return prepare(submission);
   }
 
-  if (!recording || !input.attemptId || !(await validAttempt(submission))) {
+  if (
+    content.template !== "speak" ||
+    !recording ||
+    !input.attemptId ||
+    !(await validAttempt(submission))
+  ) {
     return { status: "invalid" };
   }
 
@@ -179,6 +211,14 @@ export async function checkPerformance(submission: Submission): Promise<LessonSt
   }
 
   return gradeRecording(submission, audio, content);
+}
+
+async function prepare(submission: Submission) {
+  const viewer = await getEntitlementViewer();
+
+  return viewer && (await canStartUsage({ kind: "assist", now: new Date(), viewer }))
+    ? pending("ready")
+    : defer(submission);
 }
 
 async function gradeRecording(

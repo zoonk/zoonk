@@ -203,6 +203,28 @@ async function putFile({
   return blob.pathname === pathname;
 }
 
+function signUpload(pathname: string) {
+  return postFromBrowser({
+    body: {
+      payload: { clientPayload: null, multipart: false, pathname },
+      type: "blob.generate-presigned-url",
+    },
+    path: UPLOAD_TOKENS_PATH,
+  });
+}
+
+export async function uploadSketch(file: File) {
+  const { data: session } = await readBrowserSession();
+
+  if (!session || file.type !== "image/jpeg" || file.size > GUEST_MAX_UPLOAD_BYTES) {
+    return null;
+  }
+
+  const pathname = `sources/${session.user.id}/sketch-${crypto.randomUUID()}.jpg`;
+  const response = await signUpload(pathname);
+  return response?.ok && (await putFile({ file, pathname, response })) ? pathname : null;
+}
+
 export async function attachGoalFile({
   file,
   goalId,
@@ -232,13 +254,7 @@ export async function attachGoalFile({
 
   const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
 
-  const response = await postFromBrowser({
-    body: {
-      payload: { clientPayload: null, multipart: false, pathname },
-      type: "blob.generate-presigned-url",
-    },
-    path: UPLOAD_TOKENS_PATH,
-  });
+  const response = await signUpload(pathname);
 
   if (!response?.ok) {
     return response ? toOutcome({ response, title: file.name }) : { status: "failed" };

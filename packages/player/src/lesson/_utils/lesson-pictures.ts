@@ -14,6 +14,10 @@ export function pictureKey(stepId: string, optionId?: string): string {
 }
 
 function pictureOptionIds(step: PlayableLibraryStep): string[] {
+  if (step.kind === "activity" && step.content.template === "sketch") {
+    return ["reference", "construction"];
+  }
+
   if (step.kind !== "check") {
     return [];
   }

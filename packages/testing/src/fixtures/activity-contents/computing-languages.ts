@@ -161,6 +161,49 @@ export const computingLanguagesActivities = {
     prompt: "Rewrite the request.",
     template: "shortWriting",
   },
+  sketch: {
+    check: {
+      explanation:
+        "No exemplo, um retângulo forma o corpo da caneca, um oval mostra a abertura e uma curva ligada ao corpo faz a alça.",
+      kind: "explore",
+    },
+    fields: {
+      comparison: "Compare as etiquetas.",
+      construction: {
+        alt: "Retângulo com um oval no alto e uma curva na lateral direita.",
+        prompt:
+          "A simple line drawing of a tall mug on white, seen slightly from above. An upright rectangle with a horizontal oval replacing its top edge and a C-shaped curve attached to the right side. No decoration.",
+      },
+      criteria: [
+        { revision: "Use um retângulo para o corpo.", strength: "O corpo lembra um retângulo." },
+        {
+          revision: "Desenhe um oval no alto para mostrar a abertura.",
+          strength: "Um oval mostra a abertura no alto.",
+        },
+        {
+          revision: "Ligue as duas pontas da curva da alça ao corpo.",
+          strength: "A curva da alça toca o corpo nas duas pontas.",
+        },
+      ],
+      reference: {
+        alt: "Caneca branca com flores e alça à direita, vista um pouco de cima.",
+        prompt:
+          "A single tall straight-sided white mug seen slightly from above, with small flowers, an oval opening and a curved handle on the right.",
+      },
+    },
+    practice: {
+      bridge: {
+        text: "Na etiqueta da mudança, as flores de Nayara viraram um borrão. Vamos desenhar a caneca com poucas linhas.",
+        title: "Uma caneca na etiqueta",
+      },
+      hints: [
+        { text: "Comece pela maior forma da caneca." },
+        { text: "Onde as pontas da alça encostam?" },
+      ],
+    },
+    prompt: "Desenhe a caneca com poucas linhas.",
+    template: "sketch",
+  },
   speak: {
     check: {
       explanation: "A pergunta final convida o grupo a decidir quando testar a ideia.",

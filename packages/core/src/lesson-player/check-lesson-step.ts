@@ -92,18 +92,22 @@ function needsPerformanceCheck(
     Boolean(
       input.practiceAction ||
       input.recording ||
-      (step.kind === "activity" && step.content.template === "speak"),
+      (step.kind === "activity" &&
+        (step.content.template === "speak" || step.content.template === "sketch")),
     )
   );
 }
 
 function canReopen({ run, input, row }: Submission) {
-  return Boolean(
-    run.endedAt &&
-    input.retryRound === undefined &&
-    readDeferredStepIds([run]).includes(row.id) &&
-    !practiceAnswers([run]).some((item) => item.stepId === row.id),
-  );
+  if (!run.endedAt || !readDeferredStepIds([run]).includes(row.id)) {
+    return false;
+  }
+
+  const prior = practiceAnswers([run]).find((item) => item.stepId === row.id && !item.retryOf);
+
+  return prior
+    ? input.retryRound === 0 && Boolean(prior.sketchAssessment)
+    : input.retryRound === undefined;
 }
 
 function isInvalidRetry(input: LessonStepCheckInput, step: PlayableLibraryStep, saved: unknown) {
@@ -111,6 +115,10 @@ function isInvalidRetry(input: LessonStepCheckInput, step: PlayableLibraryStep, 
     input.retryRound !== undefined &&
     (step.kind !== "activity" || !step.content.practice || Boolean(saved))
   );
+}
+
+function isUnscoredActivity(step: PlayableLibraryStep, isRecorded: boolean, checked: boolean) {
+  return isRecorded && !checked && step.kind === "activity";
 }
 
 async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutcome> {
@@ -174,7 +182,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     };
   }
 
-  if (retry || (isRecorded && !verdict.checked && step.kind === "activity")) {
+  if (!loaded.completed && (retry || isUnscoredActivity(step, isRecorded, verdict.checked))) {
     return recordCompletion({
       answer: ready.answer,
       attemptId,

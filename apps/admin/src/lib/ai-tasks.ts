@@ -101,6 +101,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "quick-explanation": "Answers a question in a few short screens",
   "read-product-pages": "Reads a product's pages into its facts",
   "research-plan": "Names the exam and where its notice is published",
+  "sketch-feedback": "Checks the taught shapes in a drawing",
   "skill-graph": "Turns a goal into its skills and their order",
   "skill-levels": "Places a language skill within its level",
   "solve-items": "Solves questions without their keys to catch wrong ones",

@@ -121,6 +121,15 @@
   "player_set_aside_description": "7eced5b009d76063395232120ecb8eac59fb7d68857fd592195e4c543a6677b7",
   "player_set_aside_title": "7bd4b9a430f987b715e129f770e282a4832d2531e97d61991e48bbb3d26dca1a",
   "player_show_solution": "07e88168a6d52cbb594f3ccd32a7b1d19e0ba0d27020a6dac33dab6a4d95bbaf",
+  "player_sketch_add": "2d8d29d060b0b87f3ca2f19b08d733d71b745ec8cf619719485cda4f5f8755b5",
+  "player_sketch_blank": "9c8db2fef3303ac0faf63d05e28b44794e45266a9bee7dd5dc9bb75f7b18b3a8",
+  "player_sketch_failed": "84ee56c4201e7110274277e1254a5ab128aff92b2f61d25252a499b13e9a52db",
+  "player_sketch_full": "c93b72c61d6377620b6d67986b6e097e08d7a75d69d35ab1bcc45911e97674ab",
+  "player_sketch_pad": "7e7ad6a01b047e0c0025f39fdbf75f66336bd53d18e1c30e1f0c8a0621d9caa2",
+  "player_sketch_remove": "251d7ef3c0f80c2959d6e096f7d35abe6bf2e5d7bac91440742000d62358a49a",
+  "player_sketch_unreadable": "dfb75f9ca2799f49dfc993171db042f58fa34ef08113a6c6a69a51c952e9bd15",
+  "player_sketch_unrelated": "19adcbd1bd513f910e6b393e0cd6e20134e07119cd1d71bd5730304353f911f5",
+  "player_sketch_yours": "eca1414f08ed624ce328795b9716c3cd814fa6f06ff1372868f24e8139493de4",
   "player_slow_down_description": "3e1e233802ff4e5d327ca06826f77ab1d6932b5bdb42a4b559b53a62002568eb",
   "player_slow_down_title": "7d719bf43eeb3a9622e10fce8b0c86978c424ce9d23a55878817202518785c46",
   "player_slowly": "8af0be02aeaaecb7cd7930912cf2536b73219c75a08af7b28a96a89c48fe2552",
@@ -388,4 +397,13 @@ Marks the learner's answer as wrong. -->
     <string name="player_sample_recording">Dersten örnek</string>
     <string name="player_practice_hint">İpucu</string>
     <string name="player_practice_error">Bir sorun oluştu. Tekrar dene.</string>
+    <string name="player_sketch_pad">Çizim alanı</string>
+    <string name="player_sketch_full">Çizim alanı doldu. Çizmeye devam etmek için bir çizgiyi geri al.</string>
+    <string name="player_sketch_blank">Sayfa boş görünüyor.</string>
+    <string name="player_sketch_unrelated">Bu, görevdeki çizime benzemiyor.</string>
+    <string name="player_sketch_unreadable">Çizim zor görünüyor. Daha net bir fotoğraf dene.</string>
+    <string name="player_sketch_failed">Fotoğraf eklenemedi. Tekrar dene ya da çizim alanında çiz.</string>
+    <string name="player_sketch_add">Fotoğraf ekle</string>
+    <string name="player_sketch_remove">Fotoğrafı kaldır</string>
+    <string name="player_sketch_yours">Çizimin</string>
 </resources>

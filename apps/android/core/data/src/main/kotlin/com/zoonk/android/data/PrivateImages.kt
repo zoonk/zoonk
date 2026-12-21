@@ -27,6 +27,13 @@ class PrivateImages(
             .addPathSegment("")
             .build()
 
+    fun fileUrl(path: String) =
+        files
+            .newBuilder()
+            .addPathSegments(path)
+            .build()
+            .toString()
+
     fun isPrivate(url: HttpUrl): Boolean =
         url.scheme == files.scheme && url.host == files.host && url.port == files.port && url.encodedPath.startsWith(files.encodedPath)
 

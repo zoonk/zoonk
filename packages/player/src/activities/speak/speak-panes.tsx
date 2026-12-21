@@ -5,7 +5,7 @@ import { LessonSummaryIdeas } from "@zoonk/learn/_components/lesson-summary-idea
 import { LevelTrack } from "@zoonk/learn/speech/record-cue";
 import { TakePlayer } from "@zoonk/learn/speech/recording-player";
 import { type Recording, type useVoiceRecorder } from "@zoonk/learn/speech/use-voice-recorder";
-import { CheckIcon, MicIcon, MicOffIcon } from "lucide-react";
+import { CheckIcon, MicIcon, MicOffIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
@@ -115,10 +115,18 @@ export function SpeechResult({
   );
 }
 
-export function OpenPractice({ content, unavailable }: { content: Speak; unavailable: boolean }) {
+export function OpenPractice({
+  content,
+  unavailable,
+}: {
+  content: Speak | ActivityContentFor<"sketch">;
+  unavailable: boolean;
+}) {
   const t = useExtracted();
   const labelId = useId();
   const { lesson } = useLessonPlayerConfig();
+  const microphone = unavailable ? MicOffIcon : MicIcon;
+  const Icon = content.template === "sketch" ? PencilIcon : microphone;
 
   return (
     <>
@@ -128,11 +136,7 @@ export function OpenPractice({ content, unavailable }: { content: Speak; unavail
       </div>
       <ActivityCanvas labelId={labelId}>
         <div className="flex items-center gap-3">
-          {unavailable ? (
-            <MicOffIcon aria-hidden="true" className="shrink-0" />
-          ) : (
-            <MicIcon aria-hidden="true" className="shrink-0" />
-          )}
+          <Icon aria-hidden="true" className="shrink-0" />
           <div>
             <LessonBody>{content.practice?.bridge.title ?? content.prompt}</LessonBody>
             {unavailable && <p>{t("Recording is unavailable right now.")}</p>}

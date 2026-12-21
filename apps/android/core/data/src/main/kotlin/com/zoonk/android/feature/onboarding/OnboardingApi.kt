@@ -407,20 +407,7 @@ class LiveOnboardingApi(
         session: AuthenticatedSession,
         pathname: String,
         file: PickedFile,
-    ) {
-        val signed = perform { uploadToken(session, pathname) }.presignedUrlPayload
-        putBlob(pathname, file, signed.delegationToken, signed.signature, signed.params)
-    }
-
-    private suspend fun uploadToken(
-        session: AuthenticatedSession,
-        pathname: String,
-    ) = api.clients(session).sources.createUploadToken(
-        UploadTokenRequest(
-            payload = UploadTokenRequestPayload(clientPayload = null, multipart = false, pathname = pathname),
-            type = UploadTokenRequest.Type.BLOB_PERIOD_GENERATE_PRESIGNED_URL,
-        ),
-    )
+    ) = api.uploadPrivateFile(session, pathname, file)
 
     override suspend fun attach(
         session: AuthenticatedSession,
@@ -453,65 +440,6 @@ class LiveOnboardingApi(
     }
 
     override fun generations(session: AuthenticatedSession?) = LiveGenerationSource(api, session)
-
-    /**
-     * The request `@vercel/blob`'s `uploadPresigned()` makes from a browser (API version 12), as
-     * Apple's `BlobUpload` sends it, so the app holds no store credentials.
-     */
-    private suspend fun putBlob(
-        pathname: String,
-        file: PickedFile,
-        delegationToken: String,
-        signature: String,
-        params: Map<String, String>,
-    ) {
-        val storeId = blobStoreId(delegationToken) ?: throw ApiException(ApiError.Unavailable)
-        val url =
-            BLOB_API
-                .toHttpUrl()
-                .newBuilder()
-                .addQueryParameter("pathname", pathname)
-                .apply { params.toSortedMap().forEach { (key, value) -> addQueryParameter(key, value) } }
-                .addQueryParameter("vercel-blob-delegation", delegationToken)
-                .addQueryParameter("vercel-blob-signature", signature)
-                .build()
-        val body =
-            object : RequestBody() {
-                override fun contentType() = file.mimeType?.toMediaTypeOrNull()
-
-                override fun contentLength() = file.size ?: -1
-
-                override fun writeTo(sink: BufferedSink) {
-                    file.open().source().use(sink::writeAll)
-                }
-            }
-        val request =
-            Request
-                .Builder()
-                .url(url)
-                .put(body)
-                .header("x-api-version", BLOB_API_VERSION)
-                .header("x-vercel-blob-store-id", storeId)
-                .header("x-api-blob-request-id", "$storeId:${System.currentTimeMillis()}:${UUID.randomUUID()}")
-                .header("x-api-blob-request-attempt", "0")
-                .header("x-vercel-blob-access", "private")
-                .apply { file.mimeType?.let { header("x-content-type", it) } }
-                .build()
-        withContext(Dispatchers.IO) {
-            try {
-                api.streamingHttp.newCall(request).execute().use { response ->
-                    if (!response.isSuccessful) throw ApiException(ApiError.Unavailable)
-                }
-            } catch (e: IOException) {
-                throw ApiException(ApiError.Network)
-            }
-        }
-    }
-
-    private companion object {
-        const val BLOB_API = "https://vercel.com/api/blob/"
-        const val BLOB_API_VERSION = "12"
-    }
 
     override suspend fun placement(
         session: AuthenticatedSession,
@@ -597,3 +525,79 @@ internal fun blobStoreId(delegationToken: String): String? =
     } catch (e: IllegalArgumentException) {
         null
     }
+
+internal suspend fun ApiClients.uploadPrivateFile(
+    session: AuthenticatedSession,
+    pathname: String,
+    file: PickedFile,
+) {
+    val signed = perform { uploadToken(session, pathname) }.presignedUrlPayload
+    putBlob(pathname, file, signed.delegationToken, signed.signature, signed.params)
+}
+
+private suspend fun ApiClients.uploadToken(
+    session: AuthenticatedSession,
+    pathname: String,
+) = clients(session).sources.createUploadToken(
+    UploadTokenRequest(
+        payload = UploadTokenRequestPayload(clientPayload = null, multipart = false, pathname = pathname),
+        type = UploadTokenRequest.Type.BLOB_PERIOD_GENERATE_PRESIGNED_URL,
+    ),
+)
+
+/**
+ * The request `@vercel/blob`'s `uploadPresigned()` makes from a browser (API version 12), as
+ * Apple's `BlobUpload` sends it, so the app holds no store credentials.
+ */
+private suspend fun ApiClients.putBlob(
+    pathname: String,
+    file: PickedFile,
+    delegationToken: String,
+    signature: String,
+    params: Map<String, String>,
+) {
+    val storeId = blobStoreId(delegationToken) ?: throw ApiException(ApiError.Unavailable)
+    val url =
+        BLOB_API
+            .toHttpUrl()
+            .newBuilder()
+            .addQueryParameter("pathname", pathname)
+            .apply { params.toSortedMap().forEach { (key, value) -> addQueryParameter(key, value) } }
+            .addQueryParameter("vercel-blob-delegation", delegationToken)
+            .addQueryParameter("vercel-blob-signature", signature)
+            .build()
+    val body =
+        object : RequestBody() {
+            override fun contentType() = file.mimeType?.toMediaTypeOrNull()
+
+            override fun contentLength() = file.size ?: -1
+
+            override fun writeTo(sink: BufferedSink) {
+                file.open().source().use(sink::writeAll)
+            }
+        }
+    val request =
+        Request
+            .Builder()
+            .url(url)
+            .put(body)
+            .header("x-api-version", BLOB_API_VERSION)
+            .header("x-vercel-blob-store-id", storeId)
+            .header("x-api-blob-request-id", "$storeId:${System.currentTimeMillis()}:${UUID.randomUUID()}")
+            .header("x-api-blob-request-attempt", "0")
+            .header("x-vercel-blob-access", "private")
+            .apply { file.mimeType?.let { header("x-content-type", it) } }
+            .build()
+    withContext(Dispatchers.IO) {
+        try {
+            streamingHttp.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw ApiException(ApiError.Unavailable)
+            }
+        } catch (e: IOException) {
+            throw ApiException(ApiError.Network)
+        }
+    }
+}
+
+private const val BLOB_API = "https://vercel.com/api/blob/"
+private const val BLOB_API_VERSION = "12"

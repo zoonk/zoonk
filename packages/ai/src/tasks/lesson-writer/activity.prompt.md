@@ -17,6 +17,10 @@ Write this as one short practice in the lesson's language. Speak directly to the
 - When the template shows data, set `data` as its template's rules say: for real figures, the `DATA` table and one of its cells per value the fields show, in order, picked by row and column, never by a remembered value (the app copies each cell's published value and names the table as the source); otherwise `{ "isExample": true }` for made-up numbers in a clearly invented case, which name no source anywhere. Never present made-up numbers as facts, and never put them on real places. A template that shows no data (sorting, matching, ordering) has no `data`.
 - Labels are short (aim for 40 characters or fewer).
 
+{{#sketch}}
+For `sketch`, ask for a quick freehand drawing and use explore. Supply two independent square picture requests, each with its own prompt in English and alt in the lesson language. In `fields.reference`, show one whole subject with its distinguishing features. In `fields.construction`, draw that same subject from the same angle and side in only the simple shapes taught, clear even at label size. No words or extra image. Put a short invitation to compare the drawings in `fields.comparison`. In check.explanation describe only how the example is built. In fields.criteria, give one to four independently visible relations taught here, in the learner’s language. For each, supply a short strength sentence stating what is visible when present and a short revision sentence giving one concrete action when missing. No compound requirements, aesthetic judgments, or criteria about the paper, background, orientation or line quality.
+{{/sketch}}
+
 {{#speak}}
 For `speak`, give the audience a specific reason to listen. In one line of `situation` supply the facts needed to speak for up to 30 seconds. Ask for the speech itself in the prompt. Keep the example `sample` hidden until the result. Use explore. Explain a feature of that example that the lesson taught. Never judge delivery or assume what the learner said.
 {{/speak}}

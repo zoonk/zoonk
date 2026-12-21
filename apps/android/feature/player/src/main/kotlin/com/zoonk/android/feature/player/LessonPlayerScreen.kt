@@ -208,6 +208,7 @@ import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSketchValue as SketchContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue as SpeakContent
 
 /** Where the player leads: other features' routes, over the lesson or in its place. */
@@ -287,6 +288,7 @@ fun LessonPlayer(
     var reviewed by remember(lesson.id) { mutableStateOf(false) }
     val deferred = remember(lesson.id) { lesson.deferredPractice }?.takeUnless { reviewed }
     val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
+    val sketch = (exercise?.content as? StepContent.Activity)?.content as? SketchContent
     val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
     val stepKeys = remember(viewModel) { StepKeys() }
     val actions =
@@ -301,6 +303,14 @@ fun LessonPlayer(
                     key: String,
                     value: String,
                 ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, key, value))
+
+                override suspend fun prepareSketch(stepId: String) {
+                    viewModel.submitPractice(stepId, com.zoonk.api.models.LessonStepCheckInput.PracticeAction.PREPARE, null, null, false)
+                }
+
+                override suspend fun uploadSketch(file: com.zoonk.android.feature.onboarding.PickedFile) = viewModel.uploadSketch(file)
+
+                override fun deferPractice(stepId: String) = viewModel.deferPractice(stepId)
 
                 override fun replay() = viewModel.dispatch(LessonAction.TryAgain)
 
@@ -363,7 +373,7 @@ fun LessonPlayer(
     val context =
         remember(state, screen, deferred) {
             when {
-                deferred != null && spoken != null -> {
+                deferred != null && exercise != null -> {
                     val number = lesson.steps.indexOfFirst { it.id == exercise.id } + 1
                     exercise.practiceTutorContext(lesson.id, number)
                 }
@@ -473,6 +483,39 @@ fun LessonPlayer(
         if (asking && !docked && context != null) {
             tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
         }
+        if (state != null && state.run !is LessonRun.Refused && deferred != null && sketch != null) {
+            key(exercise.id, deferred.runId) {
+                ReopenSketch(
+                    lesson,
+                    state.steps[exercise.id] ?: exercise,
+                    sketch.value,
+                    {
+                        answer,
+                        attempt,
+                        helped,
+                        retry,
+                        ->
+                        viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt, retry)
+                    },
+                    { retry ->
+                        viewModel
+                            .submitPractice(
+                                exercise.id,
+                                com.zoonk.api.models.LessonStepCheckInput.PracticeAction.PREPARE,
+                                deferred.runId,
+                                null,
+                                false,
+                                retrySketch = retry,
+                            )?.practiceStatus ==
+                            com.zoonk.api.models.LessonStepCheckResult.PracticeStatus.DEFERRED
+                    },
+                    viewModel::uploadSketch,
+                    exits::close,
+                    askButton,
+                ) { reviewed = true }
+            }
+            return@SpreadScreen
+        }
         if (state != null && state.run !is LessonRun.Refused && spoken != null) {
             key(exercise.id, deferred?.runId, state.original != null) {
                 SpeakPractice(
@@ -482,7 +525,7 @@ fun LessonPlayer(
                     spoken.value,
                     viewModel.practiceTakes[exercise.id],
                     viewModel::dispatch,
-                    { action, take, helped -> viewModel.speak(exercise.id, action, deferred?.runId, take, helped) },
+                    { action, take, helped -> viewModel.submitPractice(exercise.id, action, deferred?.runId, take, helped) },
                     exits::close,
                     deferred?.runId,
                     backEnabled = screen?.canGoBack == true,
@@ -1154,6 +1197,21 @@ private fun ActionBar(
         LessonStepActions(onBack, backEnabled, ask) { width ->
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
+            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
+                val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
+                SketchPhotoButton(step.id, chosen, state.phase == LessonPhase.Playing, {
+                    actions.prepareSketch(step.id)
+                }, actions::uploadSketch) { answer ->
+                    actions.select(
+                        answer?.let {
+                            com.zoonk.android.feature.player.model.LessonAnswer
+                                .Activity(it)
+                        },
+                    )
+                }
+                OutlinedButton(enabled = state.phase == LessonPhase.Playing, onClick = {
+                    actions.deferPractice(step.id)
+                }) { Text(stringResource(R.string.player_not_now_action)) }
             } else if (dontKnow) {
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
             } else if (step?.isUnsupported == true) {

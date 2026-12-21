@@ -59,6 +59,10 @@ sealed interface LessonAction {
 
     data object KnowThis : LessonAction
 
+    data class PracticeDeferred(
+        val stepId: String,
+    ) : LessonAction
+
     data class CheckStarted(
         val stepId: String,
     ) : LessonAction
@@ -169,6 +173,14 @@ fun reduce(
 
         is LessonAction.SkipSteps -> {
             state.skipSteps(action.stepIds, now)
+        }
+
+        is LessonAction.PracticeDeferred -> {
+            if (state.currentStep?.id != action.stepId) {
+                state
+            } else {
+                state.copy(phase = LessonPhase.Playing).skipSteps(listOf(action.stepId), now)
+            }
         }
 
         LessonAction.ExplainFirst -> {

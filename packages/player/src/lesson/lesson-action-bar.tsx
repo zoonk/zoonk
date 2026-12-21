@@ -21,6 +21,7 @@ import {
 } from "@zoonk/learn/_components/verdict-explain";
 import { useSpokenDisputeNote } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
+import { SketchPhotoAction } from "../activities/sketch/sketch-photo-action";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
 import { TutorAskButton } from "../questions/tutor-dock";
@@ -95,6 +96,17 @@ function PromptAudio() {
   return <PromptAudioButton audio={audio} variant="icon" />;
 }
 
+function sketchExercise(screen: ReturnType<typeof useLessonPlayer>["screen"]) {
+  const { step } = screen;
+
+  return step?.kind === "activity" &&
+    step.content.template === "sketch" &&
+    screen.practice?.view === "exercise" &&
+    !screen.notebook
+    ? step.id
+    : null;
+}
+
 function LessonSecondAction({ sheet }: { sheet: boolean }) {
   const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
@@ -118,6 +130,12 @@ function LessonSecondAction({ sheet }: { sheet: boolean }) {
         {t("Try again")}
       </QuestionSecondAction>
     );
+  }
+
+  const sketch = sketchExercise(screen);
+
+  if (sketch) {
+    return <DeferSketch stepId={sketch} />;
   }
 
   const offered =
@@ -189,6 +207,37 @@ export function LessonStepActions({
  * The bar's row, which is also the foot of Explain's sheet on a phone (`sheet`): there the way back
  * closes Explain, and every control keeps its place.
  */
+function DeferSketch({ stepId }: { stepId: string }) {
+  const { actions, state, screen } = useLessonPlayer();
+  const t = useExtracted();
+
+  const answer = state.answers[stepId];
+
+  return (
+    <>
+      <SketchPhotoAction
+        key={stepId}
+        stepId={stepId}
+        retry={screen.practicingAgain}
+        disabled={state.phase !== "playing"}
+        remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}
+        choose={(photo) =>
+          actions.selectAnswer(stepId, photo ? { answer: photo, kind: "activity" } : null)
+        }
+        leave={() => (screen.practicingAgain ? actions.goBack() : actions.skipSteps([stepId]))}
+      />
+      <QuestionSecondAction
+        disabled={state.phase !== "playing"}
+        onClick={() =>
+          screen.practicingAgain ? actions.goBack() : actions.deferPractice?.(stepId)
+        }
+      >
+        {t("Not now")}
+      </QuestionSecondAction>
+    </>
+  );
+}
+
 function LessonActions({ sheet = false }: { sheet?: boolean }) {
   const { actions, screen } = useLessonPlayer();
   const explain = useVerdictExplain();

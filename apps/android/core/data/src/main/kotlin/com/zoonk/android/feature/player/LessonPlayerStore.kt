@@ -13,6 +13,9 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
+import com.zoonk.android.feature.onboarding.PickedFile
+import com.zoonk.android.feature.onboarding.shrunkPhoto
+import com.zoonk.android.feature.onboarding.uploadPrivateFile
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toLessonLoad
@@ -34,6 +37,8 @@ import com.zoonk.api.models.LibraryLessonStartInput
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.TeachingChange
 import com.zoonk.api.models.TeachingChangeDecision
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.decodeFromJsonElement
 import java.time.ZoneId
 import java.util.UUID
@@ -46,6 +51,11 @@ sealed interface LessonStart {
 
 /** The public API's lesson operations, as the player calls them. */
 interface LessonPlayerApi {
+    suspend fun uploadSketch(
+        session: AuthenticatedSession,
+        file: PickedFile,
+    ): String? = null
+
     suspend fun lesson(
         session: AuthenticatedSession?,
         lessonId: String,
@@ -143,6 +153,17 @@ class LiveLessonPlayerApi(
     private val api: ApiClients,
     private val maps: BaseMaps,
 ) : LessonPlayerApi {
+    override suspend fun uploadSketch(
+        session: AuthenticatedSession,
+        file: PickedFile,
+    ): String {
+        val path = "sources/${session.accountId}/sketch-${UUID.randomUUID()}.jpg"
+        val jpeg = withContext(Dispatchers.IO) { file.shrunkPhoto(stripMetadata = true) }
+        require(jpeg.mimeType == "image/jpeg")
+        api.uploadPrivateFile(session, path, jpeg)
+        return path
+    }
+
     override suspend fun lesson(
         session: AuthenticatedSession?,
         lessonId: String,

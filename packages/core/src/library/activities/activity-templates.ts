@@ -45,6 +45,7 @@ import { sceneTemplate } from "./templates/scene";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
 import { sheetTemplate } from "./templates/sheet";
 import { shortWritingTemplate } from "./templates/short-writing";
+import { sketchTemplate } from "./templates/sketch";
 import { speakTemplate } from "./templates/speak";
 
 export const activityTemplates = [
@@ -85,6 +86,7 @@ export const activityTemplates = [
   beforeAfterTemplate,
   sheetTemplate,
   shortWritingTemplate,
+  sketchTemplate,
   speakTemplate,
   boardTemplate,
 ] as const;

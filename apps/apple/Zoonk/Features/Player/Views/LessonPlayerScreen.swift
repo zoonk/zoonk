@@ -464,6 +464,13 @@ private struct LessonPlayerContent: View {
         } else {
           if let step = deferredStep, let open = store.lesson?.deferredPractice,
             case .activity(let content) = step.content,
+            let fields = content.tool as? SketchFields
+          {
+            ReopenSketch(
+              store: store, step: step, content: content, fields: fields, runId: open.runId,
+              review: { reviewed = true })
+          } else if let step = deferredStep, let open = store.lesson?.deferredPractice,
+            case .activity(let content) = step.content,
             let fields = content.tool as? SpeakFields
           {
             SpeakPractice(

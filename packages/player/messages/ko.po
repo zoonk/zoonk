@@ -171,6 +171,7 @@ msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "힌트를 가져오지 못했어요. 잠시 후 다시 시도해 보세요."
 
 #: src/activities/_sandbox/hint-surface.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
@@ -239,6 +240,7 @@ msgstr "작동하는 코드 보기"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
@@ -495,6 +497,7 @@ msgstr "양쪽을 각각 {count}묶음으로 똑같이 나누기"
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/activities/sketch/sketch-activity.tsx
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
@@ -2531,6 +2534,7 @@ msgid "Start the beat"
 msgstr "박자 재생하기"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/lesson-player-shell.tsx
@@ -2664,6 +2668,110 @@ msgctxt "xrCRnH"
 msgid "Example"
 msgstr "예시"
 
+#: src/activities/sketch/reopen-sketch.tsx
+msgctxt "4tdaRm"
+msgid "See result"
+msgstr "결과 보기"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "문제가 생겼어요. 다시 시도해 보세요."
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+msgctxt "h6ernD"
+msgid "Review lesson"
+msgstr "레슨 복습"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/lesson-action-bar.tsx
+msgctxt "dUCA4K"
+msgid "Not now"
+msgstr "나중에"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/lesson-player-shell.tsx
+msgctxt "rhO6-u"
+msgid "Open practice"
+msgstr "연습 열기"
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "rC5pIk"
+msgid "Drawing pad"
+msgstr "그림판"
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "zj4fww"
+msgid "Drawing pad full. Undo a stroke to keep drawing."
+msgstr "그림판이 꽉 찼어요. 계속 그리려면 획 하나를 되돌려 보세요."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "HcADVa"
+msgid "The page looks blank."
+msgstr "페이지가 비어 있는 것 같아요."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "ZD5AlJ"
+msgid "The drawing is hard to see. Try a clearer photo."
+msgstr "그림이 잘 안 보여요. 더 선명한 사진을 사용해 보세요."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "이 그림은 과제에 나온 그림과 달라 보여요."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "yk-xpK"
+msgid "Your drawing"
+msgstr "내 그림"
+
+#: src/activities/sketch/sketch-activity.tsx
+#: src/activities/speak/speak-panes.tsx
+msgctxt "35lc6U"
+msgid "Example from the lesson"
+msgstr "레슨 예시"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "qXIV9W"
+msgid "Remove photo"
+msgstr "사진 삭제"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "Dh4rZI"
+msgid "Couldn’t add the photo. Try again or draw on the pad."
+msgstr "사진을 추가하지 못했어요. 다시 시도하거나 패드에 그려 보세요."
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "leu3Fa"
+msgid "Take photo"
+msgstr "사진 찍기"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "OVU--Q"
+msgid "Photo library"
+msgstr "사진 보관함"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+#: src/questions/tutor-markdown.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "취소"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "ctmWxW"
+msgid "Adding photo…"
+msgstr "사진을 추가하고 있어요…"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "GIFFBZ"
+msgid "Add photo"
+msgstr "사진 추가"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -2711,11 +2819,6 @@ msgctxt "rbrahO"
 msgid "Close"
 msgstr "닫기"
 
-#: src/activities/speak/speak-activity.tsx
-msgctxt "rhO6-u"
-msgid "Open practice"
-msgstr "연습 열기"
-
 #. [start-button] Button that starts a learning activity.
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #: src/activities/speak/speak-activity.tsx
@@ -2734,31 +2837,10 @@ msgctxt "7Y6Yvq"
 msgid "Record"
 msgstr "녹음"
 
-#: src/activities/speak/speak-activity.tsx
-msgctxt "h6ernD"
-msgid "Review lesson"
-msgstr "레슨 복습"
-
-#: src/activities/speak/speak-activity.tsx
-msgctxt "dUCA4K"
-msgid "Not now"
-msgstr "나중에"
-
-#: src/activities/speak/speak-activity.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "문제가 생겼어요. 다시 시도해 보세요."
-
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"
 msgid "Your recording"
 msgstr "내 녹음"
-
-#: src/activities/speak/speak-panes.tsx
-msgctxt "35lc6U"
-msgid "Example from the lesson"
-msgstr "레슨 예시"
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "_DUim9"
@@ -4280,11 +4362,6 @@ msgstr "이 링크를 열까요?"
 msgctxt "YGP6Yl"
 msgid "This link opens a website outside Zoonk."
 msgstr "이 링크는 Zoonk 외부 웹사이트로 연결돼요."
-
-#: src/questions/tutor-markdown.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "취소"
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "YtFTtA"

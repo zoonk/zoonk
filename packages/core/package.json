@@ -318,6 +318,7 @@
     "./lesson-questions/tutor-app-links": "./src/lesson-questions/tutor-app-links.ts",
     "./lesson-questions/tutor-tool-offer-contract": "./src/lesson-questions/tutor-tool-offer-contract.ts",
     "./library/activities/activity-answer-schema": "./src/library/activities/activity-answer-schema.ts",
+    "./library/activities/sketch-contract": "./src/library/activities/sketch-contract.ts",
     "./library/activities/templates/scene": "./src/library/activities/templates/scene.ts",
     "./library/activities/activity-answers": "./src/library/activities/activity-answers.ts",
     "./library/activities/activity-expected": "./src/library/activities/activity-expected.ts",

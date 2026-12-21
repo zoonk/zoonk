@@ -12,6 +12,127 @@ type PracticeLesson = {
 };
 
 export const PRACTICE_LESSONS: PracticeLesson[] = [
+  {
+    expectations:
+      "Two distinct square picture requests show the flowered mug and its simple construction in the same orientation. The explanation applies only to the example. No assessment of the learner’s work.",
+    id: "pt-practice-sketch",
+    input: {
+      chapterTitle: "Formas simples no desenho",
+      courseTitle: "Formas simples no desenho",
+      exams: [],
+      language: "pt",
+      level: "overview",
+      spec: {
+        canDo: "Desenhar uma caneca usando poucas formas simples.",
+        description:
+          "Uma caneca mostra como combinar formas simples para desenhar um objeto reconhecível sem copiar todos os detalhes.",
+        estimatedMinutes: 3,
+        screens: [
+          {
+            activityTemplate: null,
+            brief:
+              "Na etiqueta da caneca de Nayara, o desenho ficou tão pequeno que as flores viraram um borrão. Como mostrar que é uma caneca usando poucas linhas?",
+            kind: "hook",
+            skills: [],
+            visual:
+              "Uma caneca branca vista um pouco de cima, com corpo alto de lados retos, boca oval, alça à direita e pequenas flores pintadas no corpo.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Mesmo numa caneca florida, dá para enxergar um retângulo em pé ocupando quase todo o corpo. Essa forma simples pode ser o começo do desenho.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Uma caneca branca vista um pouco de cima, com pequenas flores no corpo e alça à direita; um retângulo de linha destacada acompanha a largura e a altura do corpo, com o rótulo “corpo”.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Qual rascunho vai funcionar melhor numa etiqueta bem pequena: 1 ou 2? Resposta: 1; a opção tentadora é 2, por copiar mais detalhes da estampa.",
+            kind: "guess",
+            skills: [0],
+            visual:
+              "Dois rascunhos pretos de mesmo tamanho, identificados como 1 e 2: o 1 mostra uma caneca sem estampa, com corpo retangular, boca oval e alça ligada à direita; o 2 mostra um retângulo cheio de pequenas flores detalhadas, sem boca nem alça.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "O rascunho 1 preserva as partes que fazem reconhecer a caneca, mesmo sem flores. Copiar a estampa não compensa deixar de fora a forma do objeto.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Dois rascunhos pretos de mesmo tamanho, identificados como 1 e 2: o 1 mostra uma caneca sem estampa, com corpo retangular, boca oval e alça ligada à direita; o 2 mostra um retângulo cheio de pequenas flores detalhadas, sem boca nem alça.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Vista um pouco de cima, a boca parece um círculo achatado: uma forma oval. No desenho, ela fica deitada no alto do corpo.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Uma única caneca desenhada com corpo retangular, boca oval deitada no alto e alça em curva à direita; as partes têm os rótulos “corpo”, “boca” e “alça”, com a boca destacada.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Uma curva parecida com a letra C pode representar a alça. As duas pontas precisam encostar na lateral para ela parecer presa à caneca.",
+            kind: "explanation",
+            skills: [0],
+            visual:
+              "Uma única caneca desenhada com corpo retangular, boca oval deitada no alto e alça em curva à direita; as partes têm os rótulos “corpo”, “boca” e “alça”, com a alça e seus dois pontos de contato destacados.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "Mostrar, um passo por vez, como desenhar a caneca sem estampa: fazer um retângulo em pé; colocar um oval deitado no alto; apagar a linha reta que atravessa a boca; ligar uma curva em C à lateral. Cada etapa acrescenta ou retira apenas esse traço.",
+            kind: "workedExample",
+            skills: [0],
+            visual:
+              "Um único desenho de caneca em construção, atualizado a cada etapa: retângulo em pé; oval deitado sobre a borda superior; retirada da borda reta dentro do oval; curva em C à direita com as duas pontas tocando o corpo.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: null,
+            brief:
+              "O corpo e a boca de outra caneca já estão desenhados: como acrescentar a alça, com um C encostado na lateral ou separado dela? Resposta: encostado; incluir o C separado como erro tentador de quem olha apenas para a forma da peça.",
+            kind: "check",
+            skills: [0],
+            visual:
+              "Um desenho sem estampa de uma caneca mais baixa e larga que a do exemplo, com corpo de lados retos e boca oval deitada, ainda sem alça e com espaço livre à direita.",
+            visualKind: "picture",
+          },
+          {
+            activityTemplate: "sketch",
+            brief:
+              "Desenhe a caneca de Nayara para uma etiqueta bem pequena. Compare com o exemplo construído com formas simples.",
+            kind: "application",
+            skills: [0],
+            visual: null,
+            visualKind: "template",
+          },
+        ],
+        skills: [
+          {
+            description:
+              "Combinar formas simples nas posições certas para representar um objeto sem copiar todos os detalhes.",
+            example: "Desenhar uma caneca com corpo retangular, boca oval e alça em curva.",
+            hard: true,
+            name: "Desenhar objetos com formas simples",
+            topic: "Formas simples no desenho",
+            useCase: "Fazer um desenho reconhecível de um objeto em uma etiqueta ou num rascunho.",
+          },
+        ],
+        title: "Formas simples no desenho",
+      },
+    },
+  },
   ...(shortcuts as PracticeLesson[]),
   ...(drawnModels as PracticeLesson[]),
   {

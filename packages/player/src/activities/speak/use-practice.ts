@@ -22,7 +22,10 @@ export function useDeferredPractice(lesson: PlayableLibraryLesson) {
     const stepIndex = lesson.steps.findIndex((item) => item.id === open.stepId);
     const step = lesson.steps[stepIndex];
 
-    if (step?.kind === "activity" && step.content.template === "speak") {
+    if (
+      step?.kind === "activity" &&
+      (step.content.template === "speak" || step.content.template === "sketch")
+    ) {
       return { dismiss: () => setReviewed(true), runId: open.runId, step, stepIndex };
     }
   }, [lesson, reviewed]);

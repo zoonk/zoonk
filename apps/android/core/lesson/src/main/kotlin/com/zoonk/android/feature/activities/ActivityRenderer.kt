@@ -53,6 +53,7 @@ data class ActivityProps(
     val takeNumberKeys: (((Int) -> Boolean)?) -> Unit = {},
     val roundedAnswer: ActivityRoundedAnswer? = null,
     val onComplete: (ActivityAnswer) -> Unit = onAnswerChange,
+    val step: com.zoonk.android.feature.player.model.LessonStep? = null,
     val preview: Boolean = false,
     val showsDebrief: Boolean = false,
     val stepId: String = "",

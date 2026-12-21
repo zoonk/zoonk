@@ -974,26 +974,47 @@ final class LessonPlayerStore {
 
   var practiceTakes: [String: VoiceRecording] = [:]
 
-  func spokenPractice(
-    _ action: Components.Schemas.LessonStepCheckInput.PracticeActionPayload, stepId: String,
-    reopened: String?, clip: VoiceRecording? = nil, usedHelp: Bool = false
+  func uploadSketch(_ image: UIImage) async -> ActivityAnswer? {
+    guard let identity, let userID = session.account?.user.id else { return nil }
+    let pathname = "sources/\(userID)/sketch-\(UUID().uuidString.lowercased()).jpg"
+    do {
+      let prepared = try await Task.detached {
+        try MaterialPhoto.prepare(image, named: "sketch.jpg")
+      }.value
+      defer { try? FileManager.default.removeItem(at: prepared.file.deletingLastPathComponent()) }
+      let api = api
+      guard isCurrent(identity) else { return nil }
+      let uploaded = await write(invalidating: []) { token in
+        try await api.uploadSketch(file: prepared.file, pathname: pathname, token: token)
+      }
+      guard case .done = uploaded, isCurrent(identity) else { return nil }
+      return ActivityAnswer(
+        value: .object(["kind": .string("sketchPhoto"), "pathname": .string(pathname)]))
+    } catch { return nil }
+  }
+
+  func submitPractice(
+    _ action: Components.Schemas.LessonStepCheckInput.PracticeActionPayload?, stepId: String,
+    reopened: String?, clip: VoiceRecording? = nil, usedHelp: Bool = false,
+    sketch: ActivityAnswer? = nil, attemptId: String? = nil, retrySketch: Bool = false
   ) async -> LessonStepResult? {
     if reopened == nil {
       guard await ensureRunForAnswer(), state?.currentStep?.id == stepId else { return nil }
     }
     guard let runId = reopened ?? state?.runId else { return nil }
     let api = api
-    let retry = state?.practicingAgain == true && reopened == nil
+    let retry = retrySketch || (state?.practicingAgain == true && reopened == nil)
     let output = await write(invalidating: action == .prepare ? [] : [.lessonProgress(lessonId)]) {
       token in
       try await api.checkStep(
-        stepId: stepId, answer: .activity(.assignment([:])),
-        attemptId: clip?.attemptId ?? UUID().uuidString, durationMs: clip?.durationMs ?? 0,
+        stepId: stepId, answer: .activity(sketch ?? .assignment([:])),
+        attemptId: attemptId ?? clip?.attemptId ?? UUID().uuidString,
+        durationMs: clip?.durationMs ?? 0,
         runId: runId, usedHelp: usedHelp, retryRound: retry ? 0 : nil, practiceAction: action,
         recording: clip?.audio, token: token)
     }
     guard case .done(.checked(let result)) = output else { return nil }
-    if result.practiceStatus == "deferred" || result.answerText != nil {
+    if sketch != nil || result.practiceStatus == "deferred" || result.answerText != nil {
       lessonResource.invalidate()
     }
     guard reopened == nil, state?.currentStep?.id == stepId else { return result }
@@ -1360,6 +1381,11 @@ final class LessonPlayerStore {
     else { return }
     switch checked {
     case .done(.checked(var result)):
+      if result.practiceStatus == "deferred" {
+        self.state?.failChecking()
+        leavePractice(step.id)
+        return
+      }
       result.answerText = answer.text
       if state.practicingAgain {
         originalPractice?.replacePracticeResult(answer, result: result, round: replayRound)
