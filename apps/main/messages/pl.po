@@ -2890,7 +2890,7 @@ msgstr "Pomiń to, co już znasz."
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.jEtZME"
 msgid "Your plan starts at your level and shows the next few lessons, never the whole course at once."
-msgstr "Twój plan zaczyna się na twoim poziomie i pokazuje kilka kolejnych lekcji, nigdy cały kurs naraz."
+msgstr "Twój plan zaczyna się na twoim poziomie i pokazuje kilka kolejnych lekcji, nigdy cały kurs naraz."
 
 #. The word beside an idea's number: practice calls placed in the study plan.
 #. The word beside an idea's number: mock exams placed in the study plan.
