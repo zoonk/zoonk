@@ -20,6 +20,7 @@ public struct ActivityStepContent: Codable, Hashable, Sendable {
   public let data: ActivityData?
   public let payload: JSONValue
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
+  public internal(set) var offersSolution = false
   public internal(set) var minTolerance: ActivityCheck.Tolerance?
   /// Sent on the step beside `content`, so `LessonStep` fills it in.
   public internal(set) var roundedAnswer: ActivityRoundedAnswer?

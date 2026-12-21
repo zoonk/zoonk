@@ -99,6 +99,7 @@ sealed interface StepContent {
         val content: ActivityStepContent,
         val frame: ActivityFrame,
         val baseMap: ActivityBaseMap? = null,
+        val offersSolution: Boolean = false,
         val roundedAnswer: ActivityRoundedAnswer? = null,
         val minTolerance: ActivityTolerance? = null,
         val codeLanguage: CodeLanguageDescriptor? = null,

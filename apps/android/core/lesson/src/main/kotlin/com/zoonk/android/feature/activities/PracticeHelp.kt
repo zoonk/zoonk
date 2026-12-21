@@ -33,7 +33,6 @@ import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.distance
-import com.zoonk.android.feature.player.engine.exploration
 import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -126,9 +125,7 @@ internal fun PracticeHints(
     val hint = if (shown == 1) help.runHint ?: help.hint else help.hint
     val solution = shown >= practice.hints.size
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (!solution ||
-            (!step.exploration && (step.content as? StepContent.Activity)?.frame?.template !in setOf("scene", "fillTable", "categorize"))
-        ) {
+        if (!solution || (step.content as? StepContent.Activity)?.offersSolution == true) {
             TextButton(
                 onClick = {
                     if (solution) {

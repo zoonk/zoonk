@@ -2,7 +2,11 @@ import { exactFractionDigitsFor, fractionDigitsFor } from "@zoonk/utils/localize
 import { countDecimalPlaces, isRoundedAnswer } from "@zoonk/utils/rounded-answer";
 import { type ActivityAnswer, submittedControls } from "./activity-answer-schema";
 import { type ActivityTolerance } from "./activity-schemas";
-import { type ActivityStepContent, getActivityTemplate } from "./activity-templates";
+import {
+  type ActivityStepContent,
+  getActivityTemplate,
+  offersSolution,
+} from "./activity-templates";
 import { controlPlaces, controlReading, roundToPlaces } from "./control-reading";
 import { matchActivityCredit } from "./match-attempts";
 import { matchesExpectedAnswer } from "./templates/_utils/grade-interaction";
@@ -139,10 +143,12 @@ export function getActivityRoundedAnswer(
 /** What an app needs to grade and write a numeric answer as core does. */
 export function getActivityAnswerRules(content: ActivityStepContent): {
   minTolerance: ActivityTolerance | null;
+  offersSolution: boolean;
   roundedAnswer: ActivityRoundedAnswer | null;
 } {
   return {
     minTolerance: getActivityTemplate(content.template)?.minTolerance ?? null,
+    offersSolution: offersSolution(content),
     roundedAnswer: getActivityRoundedAnswer(content),
   };
 }

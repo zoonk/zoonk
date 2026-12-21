@@ -71,7 +71,7 @@ class MistakeLessonMatchTest {
         return ApiJson.parseToJsonElement(
             """
             {"id":"4b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","kind":"activity","position":2,"skillId":"5b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b",
-             "citation":null,"image":null,"imagePending":false,"picture":null,"baseMap":null,"minTolerance":null,"roundedAnswer":null,
+             "citation":null,"image":null,"imagePending":false,"picture":null,"baseMap":null,"minTolerance":null,"roundedAnswer":null,"offersSolution":true,
              "content":$content}
             """.trimIndent(),
         )

@@ -49,6 +49,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -91,6 +92,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": null, "value": 3 }
     }
   },
@@ -142,6 +144,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": 0, "value": 3870 }
     }
   },
@@ -185,6 +188,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": { "kind": "relative", "value": 0.1 },
+      "offersSolution": true,
       "roundedAnswer": { "places": 1, "value": 11.6 }
     }
   },
@@ -222,6 +226,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": null, "value": 5 }
     }
   },
@@ -298,6 +303,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -364,6 +370,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -400,6 +407,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": 0, "value": 95 }
     }
   },
@@ -437,6 +445,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": null, "value": 180 }
     }
   },
@@ -503,6 +512,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -538,6 +548,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": 1, "value": 0.5 }
     }
   },
@@ -592,6 +603,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -649,6 +661,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -711,6 +724,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -755,6 +769,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -794,6 +809,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -850,6 +866,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -912,6 +929,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -983,6 +1001,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -1015,6 +1034,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1086,6 +1106,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1164,6 +1185,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1196,6 +1218,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1271,6 +1294,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1328,6 +1352,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1367,6 +1392,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -1405,6 +1431,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1450,6 +1477,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1515,6 +1543,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1566,6 +1595,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1601,6 +1631,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1652,6 +1683,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1703,6 +1735,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1745,6 +1778,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1787,6 +1821,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": 2, "value": 0.12 }
     }
   },
@@ -1816,6 +1851,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1859,6 +1895,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1899,6 +1936,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1960,6 +1998,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -1994,6 +2033,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": 2, "value": 0.17 }
     }
   },
@@ -2028,6 +2068,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -2061,6 +2102,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -2122,6 +2164,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -2180,6 +2223,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -2228,7 +2272,1423 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": 0, "value": 252 }
+    }
+  },
+  {
+    "id": "activity-formulaModel-repotting",
+    "missed": {
+      "answer": {
+        "inputs": [
+          { "name": "base", "value": 2 },
+          { "name": "cover", "value": 0 }
+        ],
+        "kind": "inputs"
+      },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "inputs": [
+            { "name": "base", "value": 4 },
+            { "name": "cover", "value": 0 }
+          ],
+          "output": "placement",
+          "answer": 0,
+          "explanation": "O topo do torrão deve ficar um pouco abaixo da borda, com a base das folhas livre.",
+          "kind": "numeric",
+          "question": "Ajuste a altura da muda no vaso.",
+          "tolerance": { "kind": "absolute", "value": 0 }
+        },
+        "fields": {
+          "outputs": [
+            { "formula": "max(0,abs(base-4)-1)+cover", "id": "placement", "label": "Posição" }
+          ],
+          "setup": { "y": "124-10*base" },
+          "shapes": {
+            "alt": "Vaso em corte. No início, o torrão está fundo e a base das folhas está livre.",
+            "items": [
+              {
+                "tone": "ink",
+                "x": "72",
+                "y": "64",
+                "height": "125",
+                "kind": "rectangle",
+                "width": "8"
+              },
+              {
+                "tone": "ink",
+                "x": "240",
+                "y": "64",
+                "height": "125",
+                "kind": "rectangle",
+                "width": "8"
+              },
+              {
+                "tone": "ink",
+                "x": "66",
+                "y": "64",
+                "height": "8",
+                "kind": "rectangle",
+                "width": "14"
+              },
+              {
+                "tone": "ink",
+                "x": "240",
+                "y": "64",
+                "height": "8",
+                "kind": "rectangle",
+                "width": "14"
+              },
+              {
+                "tone": "ink",
+                "x": "80",
+                "y": "184",
+                "height": "6",
+                "kind": "rectangle",
+                "width": "25"
+              },
+              {
+                "tone": "ink",
+                "x": "111",
+                "y": "184",
+                "height": "6",
+                "kind": "rectangle",
+                "width": "46"
+              },
+              {
+                "tone": "ink",
+                "x": "163",
+                "y": "184",
+                "height": "6",
+                "kind": "rectangle",
+                "width": "46"
+              },
+              {
+                "tone": "ink",
+                "x": "215",
+                "y": "184",
+                "height": "6",
+                "kind": "rectangle",
+                "width": "25"
+              },
+              {
+                "tone": "highlight",
+                "x": "80",
+                "y": "184-10*base",
+                "height": "10*base",
+                "kind": "rectangle",
+                "width": "160"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "84",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "95",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "106",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "117",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "128",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "139",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "150",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "161",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "172",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "183",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "194",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "205",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "216",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
+                "x": "227",
+                "y": "179",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "88",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "99",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "110",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "121",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "132",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "143",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "154",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "165",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "176",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "187",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "198",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "209",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "220",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
+                "x": "231",
+                "y": "169",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "84",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "95",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "106",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "117",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "128",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "139",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "150",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "161",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "172",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "183",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "194",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "205",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "216",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [3, 4, 5, 6] },
+                "x": "227",
+                "y": "159",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "88",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "99",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "110",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "121",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "132",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "143",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "154",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "165",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "176",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "187",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "198",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "209",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "220",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [4, 5, 6] },
+                "x": "231",
+                "y": "149",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "84",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "95",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "106",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "117",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "128",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "139",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "150",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "161",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "172",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "183",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "194",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "205",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "216",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [5, 6] },
+                "x": "227",
+                "y": "139",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "88",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "99",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "110",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "121",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "132",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "143",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "154",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "165",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "176",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "187",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "198",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "209",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "220",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "tone": "highlight",
+                "when": { "name": "base", "values": [6] },
+                "x": "231",
+                "y": "129",
+                "kind": "ellipse",
+                "rx": "0.7",
+                "ry": "0.7"
+              },
+              {
+                "description": "O torrão está fundo.",
+                "tone": "ink",
+                "when": { "name": "base", "values": [1] },
+                "x": "115",
+                "y": "124-10*base",
+                "height": "60",
+                "kind": "rectangle",
+                "width": "90"
+              },
+              {
+                "description": "O topo está bem abaixo da borda.",
+                "tone": "ink",
+                "when": { "name": "base", "values": [2] },
+                "x": "115",
+                "y": "124-10*base",
+                "height": "60",
+                "kind": "rectangle",
+                "width": "90"
+              },
+              {
+                "description": "O topo está três centímetros abaixo da borda.",
+                "tone": "ink",
+                "when": { "name": "base", "values": [3] },
+                "x": "115",
+                "y": "124-10*base",
+                "height": "60",
+                "kind": "rectangle",
+                "width": "90"
+              },
+              {
+                "description": "O topo está dois centímetros abaixo da borda.",
+                "tone": "ink",
+                "when": { "name": "base", "values": [4] },
+                "x": "115",
+                "y": "124-10*base",
+                "height": "60",
+                "kind": "rectangle",
+                "width": "90"
+              },
+              {
+                "description": "O topo está um centímetro abaixo da borda.",
+                "tone": "ink",
+                "when": { "name": "base", "values": [5] },
+                "x": "115",
+                "y": "124-10*base",
+                "height": "60",
+                "kind": "rectangle",
+                "width": "90"
+              },
+              {
+                "description": "O topo chega à borda.",
+                "tone": "ink",
+                "when": { "name": "base", "values": [6] },
+                "x": "115",
+                "y": "124-10*base",
+                "height": "60",
+                "kind": "rectangle",
+                "width": "90"
+              },
+              {
+                "tone": "background",
+                "x": "160",
+                "y": "124-10*base",
+                "kind": "line",
+                "x2": "150",
+                "y2": "124-10*base+23"
+              },
+              {
+                "tone": "background",
+                "x": "150",
+                "y": "124-10*base+23",
+                "kind": "line",
+                "x2": "154",
+                "y2": "124-10*base+48"
+              },
+              {
+                "tone": "background",
+                "x": "160",
+                "y": "124-10*base",
+                "kind": "line",
+                "x2": "140",
+                "y2": "124-10*base+23"
+              },
+              {
+                "tone": "background",
+                "x": "140",
+                "y": "124-10*base+23",
+                "kind": "line",
+                "x2": "144",
+                "y2": "124-10*base+48"
+              },
+              {
+                "tone": "background",
+                "x": "160",
+                "y": "124-10*base",
+                "kind": "line",
+                "x2": "130",
+                "y2": "124-10*base+23"
+              },
+              {
+                "tone": "background",
+                "x": "130",
+                "y": "124-10*base+23",
+                "kind": "line",
+                "x2": "134",
+                "y2": "124-10*base+48"
+              },
+              {
+                "tone": "background",
+                "x": "160",
+                "y": "124-10*base",
+                "kind": "line",
+                "x2": "170",
+                "y2": "124-10*base+23"
+              },
+              {
+                "tone": "background",
+                "x": "170",
+                "y": "124-10*base+23",
+                "kind": "line",
+                "x2": "166",
+                "y2": "124-10*base+48"
+              },
+              {
+                "tone": "background",
+                "x": "160",
+                "y": "124-10*base",
+                "kind": "line",
+                "x2": "180",
+                "y2": "124-10*base+23"
+              },
+              {
+                "tone": "background",
+                "x": "180",
+                "y": "124-10*base+23",
+                "kind": "line",
+                "x2": "176",
+                "y2": "124-10*base+48"
+              },
+              {
+                "tone": "background",
+                "x": "160",
+                "y": "124-10*base",
+                "kind": "line",
+                "x2": "190",
+                "y2": "124-10*base+23"
+              },
+              {
+                "tone": "background",
+                "x": "190",
+                "y": "124-10*base+23",
+                "kind": "line",
+                "x2": "186",
+                "y2": "124-10*base+48"
+              },
+              {
+                "tone": "accent",
+                "x": "160",
+                "y": "124-10*base-0",
+                "kind": "line",
+                "x2": "158",
+                "y2": "124-10*base-13"
+              },
+              {
+                "tone": "accent",
+                "x": "158",
+                "y": "124-10*base-13",
+                "kind": "line",
+                "x2": "156",
+                "y2": "124-10*base-24"
+              },
+              {
+                "tone": "accent",
+                "x": "156",
+                "y": "124-10*base-24",
+                "kind": "line",
+                "x2": "154",
+                "y2": "124-10*base-32"
+              },
+              {
+                "tone": "accent",
+                "x": "154",
+                "y": "124-10*base-32",
+                "kind": "line",
+                "x2": "151",
+                "y2": "124-10*base-39"
+              },
+              {
+                "tone": "accent",
+                "x": "151",
+                "y": "124-10*base-39",
+                "kind": "line",
+                "x2": "149",
+                "y2": "124-10*base-44"
+              },
+              {
+                "tone": "accent",
+                "x": "149",
+                "y": "124-10*base-44",
+                "kind": "line",
+                "x2": "147",
+                "y2": "124-10*base-47"
+              },
+              {
+                "tone": "accent",
+                "x": "147",
+                "y": "124-10*base-47",
+                "kind": "line",
+                "x2": "145",
+                "y2": "124-10*base-48"
+              },
+              {
+                "tone": "accent",
+                "x": "160",
+                "y": "124-10*base-0",
+                "kind": "line",
+                "x2": "156",
+                "y2": "124-10*base-11"
+              },
+              {
+                "tone": "accent",
+                "x": "156",
+                "y": "124-10*base-11",
+                "kind": "line",
+                "x2": "151",
+                "y2": "124-10*base-19"
+              },
+              {
+                "tone": "accent",
+                "x": "151",
+                "y": "124-10*base-19",
+                "kind": "line",
+                "x2": "147",
+                "y2": "124-10*base-26"
+              },
+              {
+                "tone": "accent",
+                "x": "147",
+                "y": "124-10*base-26",
+                "kind": "line",
+                "x2": "142",
+                "y2": "124-10*base-31"
+              },
+              {
+                "tone": "accent",
+                "x": "142",
+                "y": "124-10*base-31",
+                "kind": "line",
+                "x2": "138",
+                "y2": "124-10*base-33"
+              },
+              {
+                "tone": "accent",
+                "x": "138",
+                "y": "124-10*base-33",
+                "kind": "line",
+                "x2": "133",
+                "y2": "124-10*base-34"
+              },
+              {
+                "tone": "accent",
+                "x": "133",
+                "y": "124-10*base-34",
+                "kind": "line",
+                "x2": "129",
+                "y2": "124-10*base-32"
+              },
+              {
+                "tone": "accent",
+                "x": "160",
+                "y": "124-10*base-0",
+                "kind": "line",
+                "x2": "153",
+                "y2": "124-10*base-9"
+              },
+              {
+                "tone": "accent",
+                "x": "153",
+                "y": "124-10*base-9",
+                "kind": "line",
+                "x2": "147",
+                "y2": "124-10*base-15"
+              },
+              {
+                "tone": "accent",
+                "x": "147",
+                "y": "124-10*base-15",
+                "kind": "line",
+                "x2": "140",
+                "y2": "124-10*base-20"
+              },
+              {
+                "tone": "accent",
+                "x": "140",
+                "y": "124-10*base-20",
+                "kind": "line",
+                "x2": "133",
+                "y2": "124-10*base-22"
+              },
+              {
+                "tone": "accent",
+                "x": "133",
+                "y": "124-10*base-22",
+                "kind": "line",
+                "x2": "126",
+                "y2": "124-10*base-22"
+              },
+              {
+                "tone": "accent",
+                "x": "126",
+                "y": "124-10*base-22",
+                "kind": "line",
+                "x2": "120",
+                "y2": "124-10*base-20"
+              },
+              {
+                "tone": "accent",
+                "x": "120",
+                "y": "124-10*base-20",
+                "kind": "line",
+                "x2": "113",
+                "y2": "124-10*base-16"
+              },
+              {
+                "tone": "accent",
+                "x": "160",
+                "y": "124-10*base-0",
+                "kind": "line",
+                "x2": "162",
+                "y2": "124-10*base-13"
+              },
+              {
+                "tone": "accent",
+                "x": "162",
+                "y": "124-10*base-13",
+                "kind": "line",
+                "x2": "164",
+                "y2": "124-10*base-24"
+              },
+              {
+                "tone": "accent",
+                "x": "164",
+                "y": "124-10*base-24",
+                "kind": "line",
+                "x2": "166",
+                "y2": "124-10*base-32"
+              },
+              {
+                "tone": "accent",
+                "x": "166",
+                "y": "124-10*base-32",
+                "kind": "line",
+                "x2": "169",
+                "y2": "124-10*base-39"
+              },
+              {
+                "tone": "accent",
+                "x": "169",
+                "y": "124-10*base-39",
+                "kind": "line",
+                "x2": "171",
+                "y2": "124-10*base-44"
+              },
+              {
+                "tone": "accent",
+                "x": "171",
+                "y": "124-10*base-44",
+                "kind": "line",
+                "x2": "173",
+                "y2": "124-10*base-47"
+              },
+              {
+                "tone": "accent",
+                "x": "173",
+                "y": "124-10*base-47",
+                "kind": "line",
+                "x2": "175",
+                "y2": "124-10*base-48"
+              },
+              {
+                "tone": "accent",
+                "x": "160",
+                "y": "124-10*base-0",
+                "kind": "line",
+                "x2": "164",
+                "y2": "124-10*base-11"
+              },
+              {
+                "tone": "accent",
+                "x": "164",
+                "y": "124-10*base-11",
+                "kind": "line",
+                "x2": "169",
+                "y2": "124-10*base-19"
+              },
+              {
+                "tone": "accent",
+                "x": "169",
+                "y": "124-10*base-19",
+                "kind": "line",
+                "x2": "173",
+                "y2": "124-10*base-26"
+              },
+              {
+                "tone": "accent",
+                "x": "173",
+                "y": "124-10*base-26",
+                "kind": "line",
+                "x2": "178",
+                "y2": "124-10*base-31"
+              },
+              {
+                "tone": "accent",
+                "x": "178",
+                "y": "124-10*base-31",
+                "kind": "line",
+                "x2": "182",
+                "y2": "124-10*base-33"
+              },
+              {
+                "tone": "accent",
+                "x": "182",
+                "y": "124-10*base-33",
+                "kind": "line",
+                "x2": "187",
+                "y2": "124-10*base-34"
+              },
+              {
+                "tone": "accent",
+                "x": "187",
+                "y": "124-10*base-34",
+                "kind": "line",
+                "x2": "191",
+                "y2": "124-10*base-32"
+              },
+              {
+                "tone": "accent",
+                "x": "160",
+                "y": "124-10*base-0",
+                "kind": "line",
+                "x2": "167",
+                "y2": "124-10*base-9"
+              },
+              {
+                "tone": "accent",
+                "x": "167",
+                "y": "124-10*base-9",
+                "kind": "line",
+                "x2": "173",
+                "y2": "124-10*base-15"
+              },
+              {
+                "tone": "accent",
+                "x": "173",
+                "y": "124-10*base-15",
+                "kind": "line",
+                "x2": "180",
+                "y2": "124-10*base-20"
+              },
+              {
+                "tone": "accent",
+                "x": "180",
+                "y": "124-10*base-20",
+                "kind": "line",
+                "x2": "187",
+                "y2": "124-10*base-22"
+              },
+              {
+                "tone": "accent",
+                "x": "187",
+                "y": "124-10*base-22",
+                "kind": "line",
+                "x2": "194",
+                "y2": "124-10*base-22"
+              },
+              {
+                "tone": "accent",
+                "x": "194",
+                "y": "124-10*base-22",
+                "kind": "line",
+                "x2": "200",
+                "y2": "124-10*base-20"
+              },
+              {
+                "tone": "accent",
+                "x": "200",
+                "y": "124-10*base-20",
+                "kind": "line",
+                "x2": "207",
+                "y2": "124-10*base-16"
+              },
+              {
+                "description": "Há substrato cobrindo a base das folhas.",
+                "tone": "highlight",
+                "when": { "name": "cover", "values": [1, 2] },
+                "x": "115",
+                "y": "124-10*base-10*cover",
+                "height": "10*cover",
+                "kind": "rectangle",
+                "width": "90"
+              }
+            ]
+          },
+          "variables": [
+            {
+              "initial": 2,
+              "label": "Por baixo do torrão",
+              "max": 6,
+              "min": 1,
+              "name": "base",
+              "step": 1,
+              "unit": "cm",
+              "control": "stepper"
+            },
+            {
+              "initial": 0,
+              "label": "Por cima do torrão",
+              "max": 2,
+              "min": 0,
+              "name": "cover",
+              "step": 1,
+              "unit": "cm",
+              "control": "stepper"
+            }
+          ]
+        },
+        "practice": {
+          "bridge": {
+            "text": "A muda já está no vaso. Você pode colocar substrato por baixo ou por cima do torrão. Veja o que acontece com a base das folhas.",
+            "title": "Antes de preencher as laterais"
+          },
+          "hints": [
+            { "text": "Use os botões para mudar cada camada." },
+            { "text": "Compare a base das folhas com a borda do vaso." }
+          ]
+        },
+        "prompt": "Ajuste a altura da muda no vaso.",
+        "template": "formulaModel"
+      },
+      "id": "preview-activity-formulaModel-repotting",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "offersSolution": true,
+      "roundedAnswer": { "places": null, "value": 0 }
     }
   },
   {
@@ -2283,6 +3743,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": null, "value": 1000 }
     }
   },
@@ -2350,6 +3811,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": 0, "value": 41 }
     }
   },
@@ -2386,6 +3848,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": { "kind": "relative", "value": 0.1 },
+      "offersSolution": true,
       "roundedAnswer": { "places": null, "value": 14 }
     }
   },
@@ -2426,6 +3889,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": { "kind": "relative", "value": 0.1 },
+      "offersSolution": true,
       "roundedAnswer": { "places": null, "value": 1200 }
     }
   },
@@ -2466,6 +3930,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": { "kind": "relative", "value": 0.1 },
+      "offersSolution": true,
       "roundedAnswer": { "places": null, "value": 1200000 }
     }
   },
@@ -2492,6 +3957,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -2535,6 +4001,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -2560,6 +4027,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -2603,6 +4071,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": { "places": null, "value": 250 }
     }
   },
@@ -2641,6 +4110,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -2688,6 +4158,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -2744,6 +4215,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -2809,6 +4281,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -2886,6 +4359,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -2962,6 +4436,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -3040,6 +4515,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": false,
       "roundedAnswer": null
     }
   },
@@ -3078,6 +4554,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },
@@ -3124,6 +4601,7 @@
       "position": 0,
       "skillId": null,
       "minTolerance": null,
+      "offersSolution": true,
       "roundedAnswer": null
     }
   },

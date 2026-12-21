@@ -81692,6 +81692,10 @@
             ],
             "additionalProperties": false
           },
+          "offersSolution": {
+            "type": "boolean",
+            "description": "Whether the learner can reveal a worked solution after the last hint"
+          },
           "roundedAnswer": {
             "$ref": "#/components/schemas/ActivityRoundedAnswer"
           }
@@ -81709,6 +81713,7 @@
           "picture",
           "baseMap",
           "minTolerance",
+          "offersSolution",
           "roundedAnswer"
         ],
         "additionalProperties": false

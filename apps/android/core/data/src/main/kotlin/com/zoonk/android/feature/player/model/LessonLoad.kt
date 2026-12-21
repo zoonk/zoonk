@@ -223,6 +223,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                             content,
                             activityFrame(content) ?: return@with null,
                             baseMap,
+                            offersSolution,
                             roundedAnswer,
                             minTolerance,
                             codeLanguage,

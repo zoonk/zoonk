@@ -1,10 +1,8 @@
 "use client";
 
+import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
-import {
-  type ActivityStepContent,
-  offersSolution,
-} from "@zoonk/core/library/activities/activity-templates";
+import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
@@ -37,6 +35,10 @@ export function usePracticeProgress(count: number, failed: boolean) {
   useEffect(() => {
     record(count, failed);
   }, [count, failed]);
+}
+
+function offersSolution(step: PlayableLibraryStep | null) {
+  return step?.kind === "activity" && step.offersSolution;
 }
 
 function canAsk(content: ActivityStepContent, repeating?: boolean) {
@@ -115,7 +117,7 @@ export function usePracticeHints({
 
   return {
     button:
-      !personal && (shown < count || offersSolution(content)) ? (
+      !personal && (shown < count || offersSolution(screen.step)) ? (
         <HintButton
           practice
           disabled={!enabled}
