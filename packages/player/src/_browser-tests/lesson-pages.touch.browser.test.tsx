@@ -15,7 +15,8 @@ describe("lesson pages on a touch screen", () => {
 
       await expect.element(option).toBeVisible();
 
-      const middle = page.getByRole("main").element().getBoundingClientRect().width / 2;
+      const main = page.getByRole("main").element();
+      const middle = main.getBoundingClientRect().left + main.clientWidth / 2;
 
       expect(question.element().getBoundingClientRect().right).toBeLessThanOrEqual(middle);
       expect(option.element().getBoundingClientRect().left).toBeGreaterThanOrEqual(middle);
