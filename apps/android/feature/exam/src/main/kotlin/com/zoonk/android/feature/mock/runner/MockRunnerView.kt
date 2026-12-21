@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,6 +61,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -99,12 +101,15 @@ import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.scaffold.BarNoteInPage
 import com.zoonk.android.ui.scaffold.LocalBarNoteRoom
+import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.TaskAside
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.passageBeside
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
+import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
@@ -145,90 +150,121 @@ internal fun MockRunnerView(
 
     LaunchedEffect(question.itemId) { tip.dismiss() }
 
-    TaskScaffold(
-        onClose = onClose,
-        modifier =
-            Modifier
-                .semantics { paneTitle = title }
-                .screenKeys { runnerKey(it, viewModel, run, picks, toggleUnsure) },
-        // In the bar at every width, so the clock stays in sight however far the question or the sheet scrolls.
-        title = { SectionClock(current.deadline, pace) },
-        actions = {
-            if (!taskAsideBeside()) {
-                val label = stringResource(R.string.mock_answer_sheet)
-                TextButton(
-                    onClick = { sheetOpen = true },
-                    modifier = Modifier.semantics { contentDescription = label },
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                ) {
-                    Text(stringResource(R.string.mock_sheet))
-                }
-            }
-            if (question.essay) {
-                ReportProblemMenu(writingReport(app, "mock-question", UUID.fromString(question.itemId)))
-            }
-        },
-        bottomBar = { RunnerActions(viewModel, run, tip, onUnsure = toggleUnsure, onHandIn = handIn) },
-        note = mockStepNote(viewModel, run),
-        aside =
-            TaskAside(
-                title = stringResource(R.string.mock_answer_sheet),
-                footer =
-                    if (run.position < run.questions.lastIndex) {
-                        { SheetHandIn(run, onClick = handIn) }
-                    } else {
-                        null
-                    },
-            ) {
-                SheetCounts(run)
-                AnswerSheet(run, onPick = viewModel::go)
-            },
-    ) { padding ->
-        val beside = taskAsideBeside()
-        LaunchedEffect(beside) { if (beside) sheetOpen = false }
-
-        // The whole pane scrolls, margins included, with the question held to a readable column.
-        val noteRoom = LocalBarNoteRoom.current
-        val split = passageBeside()
-        val answerScroll = key(question.itemId.takeIf { split }) { rememberScrollState() }
-        TrackBarEdge(answerScroll)
-        Row(Modifier.padding(padding).fillMaxSize()) {
-            if (split) {
-                key(question.itemId) {
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .verticalScroll(rememberBarScrollState())
-                            .taskColumn()
-                            .padding(vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+    var span by remember { mutableStateOf<PageSpan?>(null) }
+    BoxWithConstraints(Modifier.onPageSpan { span = it }) {
+        // At a fold the question spreads as a practice question does, so its material and its options face each other;
+        // the answer sheet faces the question only on a wide window, as main's aside.
+        val fold = spreadFold(maxWidth, span)
+        TaskScaffold(
+            onClose = onClose,
+            modifier =
+                Modifier
+                    .semantics { paneTitle = title }
+                    .screenKeys { runnerKey(it, viewModel, run, picks, toggleUnsure) },
+            // In the bar at every width, so the clock stays in sight however far the question or the sheet scrolls.
+            title = { SectionClock(current.deadline, pace) },
+            actions = {
+                if (!taskAsideBeside()) {
+                    val label = stringResource(R.string.mock_answer_sheet)
+                    TextButton(
+                        onClick = { sheetOpen = true },
+                        modifier = Modifier.semantics { contentDescription = label },
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     ) {
-                        MockSupport(run, question)
+                        Text(stringResource(R.string.mock_sheet))
                     }
                 }
-            }
-            // The progress stays under the bar while the answer scrolls, as a written answer's count does.
-            Column(Modifier.weight(1f).fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-                RunnerProgress(run, pace, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxSize()
-                        .barNoteViewport(noteRoom)
-                        .verticalScroll(answerScroll),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
-                    Column(
-                        Modifier.taskColumn().padding(vertical = if (split) 8.dp else 24.dp),
-                        verticalArrangement = Arrangement.spacedBy(24.dp),
+                if (question.essay) {
+                    ReportProblemMenu(writingReport(app, "mock-question", UUID.fromString(question.itemId)))
+                }
+            },
+            bottomBar = { RunnerActions(viewModel, run, tip, onUnsure = toggleUnsure, onHandIn = handIn) },
+            note = mockStepNote(viewModel, run),
+            aside =
+                if (fold != null) {
+                    null
+                } else {
+                    TaskAside(
+                        title = stringResource(R.string.mock_answer_sheet),
+                        footer =
+                            if (run.position < run.questions.lastIndex) {
+                                { SheetHandIn(run, onClick = handIn) }
+                            } else {
+                                null
+                            },
                     ) {
-                        key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
+                        SheetCounts(run)
+                        AnswerSheet(run, onPick = viewModel::go)
+                    }
+                },
+        ) { padding ->
+            val beside = taskAsideBeside()
+            LaunchedEffect(beside) { if (beside) sheetOpen = false }
+
+            // The whole pane scrolls, margins included, with the question held to a readable column.
+            val noteRoom = LocalBarNoteRoom.current
+            val passage = passageBeside()
+            val split = passage || fold != null
+            val answerScroll = key(question.itemId.takeIf { split }) { rememberScrollState() }
+            TrackBarEdge(answerScroll)
+            Row(Modifier.padding(padding).fillMaxSize()) {
+                if (split) {
+                    val page = if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f)
+                    Column(page.fillMaxHeight().semantics { isTraversalGroup = true }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (fold != null) RunnerProgress(run, pace, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
                         key(question.itemId) {
-                            CompositionLocalProvider(LocalPickKeys provides picks) { MockQuestionCard(viewModel, run, question, split) }
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberBarScrollState())
+                                    .taskColumn()
+                                    .padding(vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                if (fold != null) {
+                                    key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
+                                    MockQuestionCard(viewModel, run, question, MockPart.Screen)
+                                } else {
+                                    MockSupport(run, question)
+                                }
+                            }
                         }
-                        if (!beside) MovesNote(run.moves)
-                        BarNoteInPage(noteRoom)
+                    }
+                    if (fold != null) Spacer(Modifier.width(fold.end - fold.start))
+                }
+                // The learner's turn keeps its place with or without a fold, so what they typed stays as the book opens or closes.
+                // The progress stays under the bar while the answer scrolls, as a written answer's count does.
+                Column(
+                    Modifier.weight(1f).fillMaxSize().semantics { isTraversalGroup = true },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (fold == null) RunnerProgress(run, pace, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                            .barNoteViewport(noteRoom)
+                            .verticalScroll(answerScroll),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        Column(
+                            Modifier.taskColumn().padding(vertical = if (split) 8.dp else 24.dp),
+                            verticalArrangement = Arrangement.spacedBy(24.dp),
+                        ) {
+                            if (fold == null) key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
+                            val part =
+                                when {
+                                    fold != null -> MockPart.Turn
+                                    passage -> MockPart.BesidePassage
+                                    else -> MockPart.Whole
+                                }
+                            key(question.itemId) {
+                                CompositionLocalProvider(LocalPickKeys provides picks) { MockQuestionCard(viewModel, run, question, part) }
+                            }
+                            MovesNote(run.moves)
+                            BarNoteInPage(noteRoom)
+                        }
                     }
                 }
             }

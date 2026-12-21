@@ -153,6 +153,9 @@ struct PaneSpace: Equatable {
   /// one centered column with the phone's structure, as main's tablet portrait.
   static let minimumPagesWidth: CGFloat = 1040
 
+  /// A window shorter than this, such as a phone in landscape, puts a passage beside its question.
+  static let shortWindowHeight: CGFloat = 480
+
   struct Panes: Equatable {
     var primary: CGFloat
     var gap: CGFloat
@@ -199,7 +202,9 @@ struct PaneSpace: Equatable {
   {
     guard !stacked else { return nil }
     guard hinge != nil || window.width > window.height else { return nil }
-    if hasPassage, window.height > 0, window.height < 480, width >= 560, hinge == nil {
+    if hasPassage, window.height > 0, window.height < Self.shortWindowHeight, width >= 560,
+      hinge == nil
+    {
       return Panes(primary: width / 2, gap: 0, passageBeside: true)
     }
     return panes(primaryShare: primaryShare)

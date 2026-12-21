@@ -107,24 +107,33 @@ internal fun MockSupport(
     if (!question.essay) ItemSupport(question.question)
 }
 
+/**
+ * The parts of a question a page draws: all of it; beside its passage, the question and the answer;
+ * on a spread's first page its material and the question, and on the second what the learner answers with.
+ */
+internal enum class MockPart { Whole, BesidePassage, Screen, Turn }
+
 @Composable
 internal fun MockQuestionCard(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     question: MockQuestion,
-    passageBeside: Boolean,
+    part: MockPart,
 ) {
     val writing = question.writing.takeIf { question.essay }
-    Column(Modifier.focusOnShow(question.itemId), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (!passageBeside) MockSupport(run, question)
-        if (writing != null) {
-            // A written test's question reads as a practice question does: its topic, then the support text and what to write.
-            StepTitle(writing.title)
-            WritingQuestionBody(question.question.context, question.question.question)
-        } else {
-            if (question.question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question.question)
+    val focus = if (part == MockPart.Turn) Modifier else Modifier.focusOnShow(question.itemId)
+    Column(focus, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (part == MockPart.Whole || part == MockPart.Screen) MockSupport(run, question)
+        if (part != MockPart.Turn) {
+            if (writing != null) {
+                // A written test's question reads as a practice question does: its topic, then the support text and what to write.
+                StepTitle(writing.title)
+                WritingQuestionBody(question.question.context, question.question.question)
+            } else {
+                if (question.question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question.question)
+            }
         }
-        AnswerInput(viewModel, run, question)
+        if (part != MockPart.Screen) AnswerInput(viewModel, run, question)
     }
 }
 

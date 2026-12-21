@@ -3,10 +3,10 @@ import SwiftUI
 /// Like the exam room: one question at a time with no feedback.
 struct MockRunnerView: View {
   @Environment(\.stacksContent) private var isStacked
+  @Environment(\.windowHeight) private var windowHeight
   /// Only where the answer sheet isn't beside the question, so closing iPhone Duo never covers the
   /// question with it.
   @State private var showsAnswerSheet = false
-  @State private var sheetBeside = false
   @State private var confirmsHandIn = false
   @State private var pace: MockPaceReading?
   @Bindable var run: MockRun
@@ -24,28 +24,9 @@ struct MockRunnerView: View {
           .itemClock(run: run, question: question)
       }
     }
-    .onGeometryChange(for: Bool.self) { [isStacked] proxy in
-      PaneSpace(proxy).pages(primaryShare: 0.55, stacked: isStacked) != nil
-    } action: {
-      sheetBeside = $0
-    }
     .navigationTitle(MockLabels.title(number: view.number))
     .toolbar {
       ToolbarItem(placement: .principal) { MockClock(deadline: current.deadline, pace: pace) }
-      if !sheetBeside {
-        ToolbarItem(placement: .primaryAction) {
-          Button {
-            showsAnswerSheet = true
-          } label: {
-            Text(
-              "Sheet", tableName: "Mock",
-              comment:
-                "Short label of a small button that opens the mock exam's answer sheet. Screen readers and voice control call the button \"Answer sheet\", so the label must be a word copied letter for letter from your translation of \"Answer sheet\", such as its first word."
-            )
-          }
-          .accessibilityLabel(Text("Answer sheet", tableName: "Mock"))
-        }
-      }
     }
     .questionOptions(
       run.question.flatMap {
@@ -62,9 +43,6 @@ struct MockRunnerView: View {
     .sheet(isPresented: $showsAnswerSheet) {
       answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
-    }
-    .onChange(of: sheetBeside) { _, beside in
-      if beside { showsAnswerSheet = false }
     }
     .alert(handInTitle, isPresented: $confirmsHandIn) {
       Button(role: .cancel) {
@@ -88,35 +66,55 @@ struct MockRunnerView: View {
     }
   }
 
-  /// The question as on the phone, its answer sheet beside it where there's room for a page each,
-  /// as main's aside and Android's. A pane, never an inspector: one presented while iPhone Duo is
-  /// folded misplaces the screen beside it.
+  /// At a hinge the question spreads, as a practice question does, so its material faces its
+  /// options on pages a phone wide. On a wide window its answer sheet faces it, as main's aside and
+  /// Android's. The question keeps its views as the sheet comes and goes, so a resize keeps the
+  /// reading place, an open passage and a text selection. A pane, never an inspector: one presented
+  /// while iPhone Duo is folded misplaces the screen beside it.
   private func pages(_ question: MockQuestion) -> some View {
-    PaneSplit(primaryShare: 0.55) {
-      QuestionColumn(
-        readableWidth: 720, spacing: 16, note: run.barNote, usesPracticeBar: true
-      ) {
-        progress
-      } content: {
-        questionParts(question)
-      } actions: {
-        actionBar(showsMap: false)
+    // A reader, so the hinge is known in the same layout pass and no frame shows the other layout.
+    GeometryReader { proxy in
+      // Text too large to spread keeps a page each, the answer sheet on the page after the hinge.
+      let spreads = PaneSpace(proxy).hinge != nil && !isStacked
+
+      PaneBeside(isAvailable: !spreads, paneEdge: .trailing, primaryShare: 0.55) {
+        answerSheet(isBeside: true)
+      } content: { isBeside in
+        column(question, atHinge: spreads, isBeside: isBeside)
+          .toolbar {
+            if !isBeside {
+              ToolbarItem(placement: .primaryAction) {
+                Button {
+                  showsAnswerSheet = true
+                } label: {
+                  Text(
+                    "Sheet", tableName: "Mock",
+                    comment:
+                      "Short label of a small button that opens the mock exam's answer sheet. Screen readers and voice control call the button \"Answer sheet\", so the label must be a word copied letter for letter from your translation of \"Answer sheet\", such as its first word."
+                  )
+                }
+                .accessibilityLabel(Text("Answer sheet", tableName: "Mock"))
+              }
+            }
+          }
+          .onChange(of: isBeside) { _, beside in
+            if beside { showsAnswerSheet = false }
+          }
       }
-      .environment(\.isPaneSplit, false)
-    } secondary: {
-      answerSheet(isBeside: true)
-    } single: {
-      column(question)
     }
   }
 
-  /// One column, except a passage beside its question on a landscape phone.
-  private func column(_ question: MockQuestion) -> some View {
-    let hasPassage = question.practice?.hasPassage == true
+  /// A spread at a hinge; elsewhere one column, except a passage beside its question on a
+  /// landscape phone.
+  private func column(_ question: MockQuestion, atHinge: Bool, isBeside: Bool) -> some View {
+    let splitsPassage =
+      !isBeside && question.practice?.hasPassage == true
+      && (1..<PaneSpace.shortWindowHeight).contains(windowHeight)
+    let spreads = !isBeside && (atHinge || splitsPassage)
 
     return QuestionSpread(
-      readableWidth: 720, spacing: 16, isSpread: hasPassage, atHingeOnly: !hasPassage,
-      hasPassage: hasPassage, note: run.barNote, usesPracticeBar: true
+      readableWidth: 720, spacing: 16, isSpread: spreads, atHingeOnly: !spreads,
+      hasPassage: splitsPassage, note: run.barNote, usesPracticeBar: true
     ) {
       progress
     } stimulus: {
@@ -126,16 +124,8 @@ struct MockRunnerView: View {
       MockQuestionCard(run: run, view: view, question: question, part: .response)
       MovesNote(moves: run.moves)
     } actions: {
-      actionBar(showsMap: true)
+      actionBar(showsMap: !isBeside)
     }
-  }
-
-  @ViewBuilder
-  private func questionParts(_ question: MockQuestion) -> some View {
-    MockQuestionMeta(run: run, question: question)
-    MockQuestionCard(run: run, view: view, question: question, part: .stimulus)
-    MockQuestionCard(run: run, view: view, question: question, part: .response)
-    MovesNote(moves: run.moves)
   }
 
   /// Main's `TaskHeaderProgress` under the bar: the share of this section answered, and a written

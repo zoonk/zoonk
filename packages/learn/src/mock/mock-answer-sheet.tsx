@@ -17,7 +17,7 @@ import { PencilRulerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { SheetHeader } from "../_components/sheet-header";
-import { TaskHeaderAction } from "../_components/task-header";
+import { TaskHeaderAction, useTaskAsideShown } from "../_components/task-header";
 import { FactSegments } from "../_components/task-meta";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { countsTowardMockProgress } from "./mock-answer-progress";
@@ -281,6 +281,12 @@ export function MockAnswerSheet({ onHandIn }: { onHandIn: () => void }) {
   const t = useExtracted();
   const { runner } = useMockScreen();
   const [open, setOpen] = useState(false);
+  const asideShown = useTaskAsideShown();
+
+  // Once the sheet shows beside the question, the drawer over it closes, as on Apple and Android.
+  if (asideShown && open) {
+    setOpen(false);
+  }
 
   return (
     <Drawer onOpenChange={setOpen} open={open}>
