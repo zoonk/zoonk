@@ -58,14 +58,13 @@ export async function gradeRunAnswer({
     });
 
     if (withFeedback) {
-      if (isRecorded) {
+      if (!completed) {
         return gradeAnswerOnce({
+          admission: "assist",
           answer,
           attemptId,
           durationMs,
           grade: withFeedback,
-          // Claim the attempt, not a typed grade. Feedback spends one assist through runMetered.
-          mayUseModel: false,
           stepId: step.id,
           userId,
         });

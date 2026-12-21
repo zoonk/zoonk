@@ -200,11 +200,13 @@ async function answerStoredLessonMistake({
     return { status: "invalidItem" };
   }
 
+  const savedIsCorrect = saved?.isCorrect;
   const unknown = "dontKnow" in answer;
 
   const graded =
     !unknown && asksModel({ answer, lesson, step: lesson.step })
       ? await gradeAnswerOnce({
+          admission: saved ? "none" : "modelGrade",
           answer,
           attemptId,
           durationMs: input.durationMs,
@@ -212,12 +214,11 @@ async function answerStoredLessonMistake({
             gradeLessonAnswer({
               answer,
               lesson,
-              savedIsCorrect: saved?.isCorrect,
+              savedIsCorrect,
               step: lesson.step,
               useModel,
               userId,
             }),
-          mayUseModel: !saved,
           stepId: lesson.step.id,
           userId,
         })
@@ -230,7 +231,7 @@ async function answerStoredLessonMistake({
               : await gradeLessonAnswer({
                   answer,
                   lesson,
-                  savedIsCorrect: saved?.isCorrect,
+                  savedIsCorrect,
                   step: lesson.step,
                   useModel: false,
                   userId,
@@ -258,11 +259,11 @@ async function answerStoredLessonMistake({
   const drilled = applyDrillRules({
     dontKnow: unknown,
     drill: { kind },
-    isCorrect: saved?.isCorrect ?? verdict.isCorrect,
+    isCorrect: savedIsCorrect ?? verdict.isCorrect,
     misconception: null,
   });
 
-  const isCorrect = saved?.isCorrect ?? drilled.isCorrect;
+  const isCorrect = savedIsCorrect ?? drilled.isCorrect;
 
   const lessonResult = toCheckResult({
     savedMistake: !unknown && !isCorrect,

@@ -28,12 +28,16 @@ import { lessonPlace } from "./_test-utils/lesson-place";
 import { lessonRunFixture } from "./_test-utils/lesson-run-fixture";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { typedGrade } from "./_test-utils/typed-grade";
+import { savePracticeAnswer } from "./_utils/answer-recording";
 import { checkLessonStep } from "./check-lesson-step";
 import { type LessonStepAnswer } from "./contract";
 import { getLessonVisit } from "./get-lesson-progress";
 import { startLibraryLesson } from "./start-library-lesson";
 import type * as SkillLevelRules from "../language/levels/skill-level-rules";
 import type * as Timeout from "@zoonk/utils/timeout";
+
+// Fail just the write after the assist has succeeded, keeping the real claim and replay.
+vi.mock("./_utils/answer-recording", { spy: true });
 
 vi.mock("@zoonk/utils/timeout", async (importOriginal) => {
   const actual = await importOriginal<typeof Timeout>();
@@ -1410,7 +1414,7 @@ describe("short writing feedback", () => {
   const content = activityContentFixtures.shortWriting;
   const steps = [{ content, kind: "activity" as const }];
 
-  it("admits original work once and reopens the same unscored result", async () => {
+  it("keeps one assist and its feedback through a failed save, retry and reopen", async () => {
     const taught = "A request should name the file.";
 
     const setup = await setupRun({
@@ -1463,12 +1467,13 @@ describe("short writing feedback", () => {
       score: null,
     };
 
+    vi.mocked(savePracticeAnswer).mockRejectedValueOnce(new Error("The save failed"));
     const first = send();
     await entered.promise;
     const duplicate = await send();
     release.resolve(null);
 
-    await expect(first).resolves.toMatchObject({ result, status: "checked" });
+    await expect(first).rejects.toThrow("The save failed");
     expect(duplicate).toStrictEqual({ status: "retryable" });
 
     await expect(send()).resolves.toMatchObject({ result, status: "checked" });
@@ -1520,6 +1525,10 @@ describe("short writing feedback", () => {
       },
     };
 
+    vi.mocked(savePracticeAnswer).mockRejectedValueOnce(new Error("The revision failed"));
+
+    await expect(checkLessonStep({ input: retry, stepId })).rejects.toThrow("The revision failed");
+
     await expect(checkLessonStep({ input: retry, stepId })).resolves.toMatchObject({
       result: revisedResult,
       status: "checked",
@@ -1530,6 +1539,10 @@ describe("short writing feedback", () => {
     ).resolves.toMatchObject({ run: { answers: [{ result: revisedResult }] } });
 
     expect(giveWritingFeedback).toHaveBeenCalledTimes(2);
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+    ).resolves.toBe(2);
   });
 
   it.each(["limit", "failure", "unverified quote"])(
