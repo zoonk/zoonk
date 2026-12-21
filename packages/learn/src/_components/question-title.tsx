@@ -77,9 +77,6 @@ export function QuestionLead({
 }) {
   const locale = question.entry?.locale;
 
-  const passage =
-    question.context?.trim() || (!question.set?.listening && question.set?.text?.trim());
-
   const support = (
     <>
       {media}
@@ -89,12 +86,6 @@ export function QuestionLead({
         locale={locale}
         visual={question.visual}
       />
-    </>
-  );
-
-  return (
-    <QuestionPages support={passage && support} readingKey={question.itemId}>
-      {!passage && support}
       {withTitle && (
         <QuestionTitle
           locale={locale}
@@ -103,6 +94,20 @@ export function QuestionLead({
           text={question.question}
         />
       )}
+    </>
+  );
+
+  const hasReading = [
+    withTitle,
+    question.context,
+    question.image,
+    question.visual,
+    question.set?.text,
+  ].some(Boolean);
+
+  return (
+    <QuestionPages support={hasReading && support} readingKey={question.itemId}>
+      {!hasReading && support}
       {children}
     </QuestionPages>
   );

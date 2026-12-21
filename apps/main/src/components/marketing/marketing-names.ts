@@ -2,10 +2,8 @@ import { getAppLocale } from "@/i18n/locale";
 import {
   type FeatureGroupId,
   type FeatureSlug,
-  type MarketingSlug,
   type SolutionSlug,
   type ToolSlug,
-  isSolutionSlug,
 } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 
@@ -228,14 +226,4 @@ export async function getToolGroupName(): Promise<string> {
       "A group in the Features menu and the footer: tools a visitor can use right away, without an account.",
     message: "Tools",
   });
-}
-
-export async function getMarketingName(slug: MarketingSlug): Promise<PageName> {
-  if (isSolutionSlug(slug)) {
-    const names = await getSolutionNames();
-    return names[slug];
-  }
-
-  const names = await getFeatureNames();
-  return names[slug];
 }

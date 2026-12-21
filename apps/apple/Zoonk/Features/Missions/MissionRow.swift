@@ -75,7 +75,8 @@ extension StudyMission {
         ? String(
           localized: "Rematch the Trickster", table: "Today", comment: "Mission: a rematch")
         : String(
-          localized: "Beat the Trickster", table: "Today", comment: "Mission: a phase challenge")
+          localized: "Beat the Trickster", table: "Today",
+          comment: "[label] Name of the mission to beat the Trickster.")
     case .mock:
       String(localized: "Take the mock exam", table: "Today", comment: "Mission: a mock exam")
     case .essay:

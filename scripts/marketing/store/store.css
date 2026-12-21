@@ -1,0 +1,71 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Geist, "Hiragino Sans", "Apple SD Gothic Neo", sans-serif;
+  overflow: hidden;
+  color: #10121e;
+}
+main {
+  position: relative;
+  overflow: hidden;
+  transform-origin: top left;
+  isolation: isolate;
+}
+h1,
+div,
+img,
+p {
+  position: absolute;
+  margin: 0;
+}
+img {
+  display: block;
+}
+h1 {
+  font-weight: 730;
+  letter-spacing: -0.058em;
+  line-height: 1.015;
+  white-space: nowrap;
+  z-index: 5;
+}
+h1:is(:lang(ja), :lang(ko)) {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin-top: -0.09em;
+}
+span {
+  display: block;
+}
+p {
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.018em;
+  line-height: 1.1;
+  white-space: nowrap;
+  z-index: 5;
+}
+.tile {
+  box-shadow:
+    0 16px 44px #00155526,
+    0 2px 5px #0c1c5712;
+  background: white;
+  overflow: hidden;
+  border-radius: 23px;
+}
+.art {
+  filter: drop-shadow(0 10px 10px #09173816);
+}
+.tile img {
+  position: relative;
+  width: 100%;
+}
+.grid {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, #ffffff44 1.05px, transparent 1.2px) center/16px
+    16px;
+  mask-image: linear-gradient(transparent 8%, #0009 42%, transparent);
+}

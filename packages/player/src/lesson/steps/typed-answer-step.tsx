@@ -21,6 +21,7 @@ export function TypedAnswerStepView({
   isLocked,
   onAnswer,
   result,
+  recap,
   step,
 }: LessonStepViewProps<StepOf<"typedAnswer">>) {
   const t = useExtracted();
@@ -47,16 +48,19 @@ export function TypedAnswerStepView({
     </>
   );
 
-  const beside = Boolean(step.content.context?.trim());
-
   return (
     <InteractiveStepLayout>
-      <QuestionPages support={beside && support}>
-        <div className="flex flex-col gap-3">
-          {!beside && support}
-          <LessonQuestion>{question}</LessonQuestion>
-        </div>
-
+      <QuestionPages
+        support={
+          <>
+            <div className="flex flex-col gap-3">
+              {support}
+              <LessonQuestion>{question}</LessonQuestion>
+            </div>
+            {recap}
+          </>
+        }
+      >
         {sample && sample.length > ANSWER_LENGTH && <LessonRichText text={sample} />}
         {!sample && (
           <LessonAnswerField

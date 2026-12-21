@@ -147,7 +147,11 @@ export function DuelIntro({ soundsEnabled }: { soundsEnabled: boolean }) {
         <StageKicker className="justify-center">{t("Rematch")}</StageKicker>
       )}
 
-      <StageTitle>{won ? t("You beat the Trickster!") : t("Beat the Trickster")}</StageTitle>
+      <StageTitle>
+        {won
+          ? t("You beat the Trickster!")
+          : t({ description: "[label] Title of a Trickster duel.", message: "Beat the Trickster" })}
+      </StageTitle>
 
       <div
         className="row-start-5 mt-8 flex w-full flex-col items-center gap-6 self-start [@media(height<36em)]:mt-4 [@media(height<36em)]:gap-3"

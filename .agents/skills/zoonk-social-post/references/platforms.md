@@ -30,7 +30,7 @@ What each platform needs, with where each claim comes from and when it was check
 - **The caption's first line is the whole idea**, since the feed shows little more.
 - **Hashtags:** posts with hashtags had about a third fewer views and interactions than average ([Metricool, 16 June 2026](https://metricool.com/press-release-instagram-study-2026/)), and Instagram reportedly limited posts to five ([Cinco Días, 19 December 2025](https://cincodias.elpais.com/smartlife/lifestyle/2025-12-19/instagram-va-a-limitar-el-uso-de-hashtags-para-evitar-el-spam-en-las-publicaciones.html)). Three specific ones at most, or none.
 - **Links don't click in captions:** write "zoonk.com (link in bio)" and keep the bio link current.
-- **Original images only:** accounts posting mostly reposted photos or carousels stop being recommended to non-followers ([Digital Camera World, 1 May 2026](https://www.digitalcameraworld.com/tech/social-media/two-years-later-instagram-is-finally-giving-photographers-the-same-protection-as-videographers-with-this-key-change)). The studio's stills are original by construction.
+- **Original images only:** accounts posting mostly reposted photos or carousels stop being recommended to non-followers ([Digital Camera World, 1 May 2026](https://www.digitalcameraworld.com/tech/social-media/two-years-later-instagram-is-finally-giving-photographers-the-same-protection-as-videographers-with-this-key-change)). The studio's pictures are original by construction.
 - **Reels:** 1080×1920, brand and promise in the first seconds, text inside the safe box ([zoonk-video's formats](../../zoonk-video/references/formats.md)).
 
 ## Not established

@@ -97,6 +97,7 @@ import com.zoonk.android.ui.code.rememberSpokenCode
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.KeepTypedWords
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitNotice
 import com.zoonk.android.ui.components.LimitSubject
@@ -505,32 +506,34 @@ private fun CodeRunnerInput(
                 }
             }
         }
-        BasicTextField(
-            state = state,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .then(if (isLocked) Modifier else Modifier.editableCode(focused))
-                    .drawBehind {
-                        val rows = layout?.invoke() ?: return@drawBehind
-                        val span = lineSpan(text, focusedLine ?: return@drawBehind, rows) ?: return@drawBehind
-                        val inset = 1.dp.toPx()
-                        val pad = INPUT_FIELD_PADDING.toPx()
-                        val top = if (span.first == 0) inset else pad + rows.getLineTop(span.first)
-                        val bottom = if (span.last == rows.lineCount - 1) size.height - inset else pad + rows.getLineBottom(span.last)
-                        val corner = CornerRadius(ZoonkRadius.md.toPx() - inset)
-                        drawRoundRect(soft, Offset(inset, top), Size(size.width - inset * 2, bottom - top), corner)
-                        drawRect(highlight, Offset(inset, top), Size(FOCUS_BAR.toPx(), bottom - top))
-                    }.padding(horizontal = INPUT_FIELD_INSET, vertical = INPUT_FIELD_PADDING)
-                    .focusRequester(focus)
-                    .onFocusChanged { focused = it.isFocused }
-                    .semantics { contentDescription = label },
-            readOnly = isLocked,
-            textStyle = MaterialTheme.zoonkType.code.copy(color = colors.onSurface),
-            keyboardOptions = codeKeyboard,
-            onTextLayout = { result -> layout = result },
-            cursorBrush = SolidColor(colors.primary),
-        )
+        KeepTypedWords(codeKeyboard) {
+            BasicTextField(
+                state = state,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .then(if (isLocked) Modifier else Modifier.editableCode(focused))
+                        .drawBehind {
+                            val rows = layout?.invoke() ?: return@drawBehind
+                            val span = lineSpan(text, focusedLine ?: return@drawBehind, rows) ?: return@drawBehind
+                            val inset = 1.dp.toPx()
+                            val pad = INPUT_FIELD_PADDING.toPx()
+                            val top = if (span.first == 0) inset else pad + rows.getLineTop(span.first)
+                            val bottom = if (span.last == rows.lineCount - 1) size.height - inset else pad + rows.getLineBottom(span.last)
+                            val corner = CornerRadius(ZoonkRadius.md.toPx() - inset)
+                            drawRoundRect(soft, Offset(inset, top), Size(size.width - inset * 2, bottom - top), corner)
+                            drawRect(highlight, Offset(inset, top), Size(FOCUS_BAR.toPx(), bottom - top))
+                        }.padding(horizontal = INPUT_FIELD_INSET, vertical = INPUT_FIELD_PADDING)
+                        .focusRequester(focus)
+                        .onFocusChanged { focused = it.isFocused }
+                        .semantics { contentDescription = label },
+                readOnly = isLocked,
+                textStyle = MaterialTheme.zoonkType.code.copy(color = colors.onSurface),
+                keyboardOptions = codeKeyboard,
+                onTextLayout = { result -> layout = result },
+                cursorBrush = SolidColor(colors.primary),
+            )
+        }
     }
 }
 

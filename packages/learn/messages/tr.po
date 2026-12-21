@@ -2712,6 +2712,8 @@ msgctxt "mBcCTM"
 msgid "You beat the Trickster!"
 msgstr "Hilebaz’ı yendin!"
 
+#. [label] Title of a Trickster duel.
+#. [label] Collection button that opens the weekly Trickster duel.
 #: src/challenge/duel-intro.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
@@ -7593,6 +7595,7 @@ msgctxt "missions.XyU_yC"
 msgid "Rematch the Trickster"
 msgstr "Hilebaz’la rövanşa çık"
 
+#. [label] Name of the mission to beat the Trickster.
 #: src/missions/mission-copy.tsx
 msgctxt "missions._N9GlC"
 msgid "Beat the Trickster"
@@ -8011,9 +8014,9 @@ msgid "Practice this topic"
 msgstr "Bu konuda alıştırma yap"
 
 #: src/mistakes/mistake-practice-run.tsx
-msgctxt "z2HeMD"
-msgid "Leave. What you answered counts."
-msgstr "Çık. Verdiğin cevaplar hesaba katılır."
+msgctxt "JkBmw6"
+msgid "What you answered counts."
+msgstr "Verdiğin cevaplar hesaba katılır."
 
 #. Under "Already fixed" when marking the day's practice done didn't reach the server.
 #: src/mistakes/mistake-practice-run.tsx
@@ -9014,6 +9017,7 @@ msgid "Mock exam handed in"
 msgstr "Deneme sınavı teslim edildi"
 
 #: src/mock/mock-screen.tsx
+#: src/session/question-block/question-block-header.tsx
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "Cevapların kaydedildi."
@@ -12318,11 +12322,6 @@ msgstr "Boş bırak"
 msgctxt "jI4Ikl"
 msgid "Keep this order"
 msgstr "Bu sırayı koru"
-
-#: src/session/question-block/question-block-header.tsx
-msgctxt "2vhowQ"
-msgid "Leave. Your answers are saved."
-msgstr "Çık. Cevapların kaydedildi."
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"

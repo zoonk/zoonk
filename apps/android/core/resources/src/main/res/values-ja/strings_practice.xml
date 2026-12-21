@@ -9,7 +9,7 @@
   "practice_finish": "57467ee4da8df62561de47c3fcbf2d12bd02dd81971d07b6b14fca1f3ef7548c",
   "practice_finish_ready_detail": "1c6eeb11bafacf1afe0c78690a3aac09ae3816a64717215103b5cc8e39860d8f",
   "practice_finish_ready_title": "9e18e1d6d893fc6cbd410a8d43c28d702c4b9bd038bdbcc57f13e14b4204e5ef",
-  "practice_leave_saved": "e75562223f62d6655fc6aa616f68ccef2115198075a1079d7606977173c5450f",
+  "practice_leave_saved": "7cdcf60b21a5144d5f8c1f9814214d156e1d18879352bf1a6c3bde9b7cd9bbcd",
   "practice_net": "13e215abb6523cbb117f38e91dca4f45f4c5141e9322b499a8cbd2f3b29be16a",
   "practice_net_right": "af2e88cb1c7177abe26366da1855594fb31e06640248f2c72b70aa206612aa3d",
   "practice_net_tally": "7879052c345e0028e0a07da60d585674d24c3d24e79d283a3254f46426c63894",
@@ -28,7 +28,7 @@
     <string name="practice_continue">続ける</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">終了</string>
-    <string name="practice_leave_saved">中断する。回答は保存されています。</string>
+    <string name="practice_leave_saved">回答は保存されています。</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">次へ</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->

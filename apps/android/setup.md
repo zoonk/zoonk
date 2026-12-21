@@ -113,6 +113,18 @@ Root `pnpm i18n` includes Android. For targeted retranslation, add `--id navigat
 
 The bundle carries the native libraries' debug symbols for Play's crash and ANR reports, which AGP extracts with the NDK. Before your first release, install the NDK version AGP expects (the build's `--info` log names it as `android.ndkVersion`), for example `sdkmanager --install "ndk;28.2.13676358"` for AGP 9.5; without it the bundle builds without symbols and Play warns about it.
 
+## Startup profiles
+
+Release builds ship a baseline profile and a startup profile, recorded from a launch to a visitor's Today by [`StartupProfileGenerator`](baselineprofile/src/main/kotlin/com/zoonk/android/baselineprofile/StartupProfileGenerator.kt) and committed under `app/src/release/generated/baselineProfiles/`. Play compiles the profile's code ahead of time at install, and R8 puts the classes a launch loads in the first dex, so a low-end phone doesn't draw its first screens in the interpreter. Code the profile doesn't name runs in the interpreter until Android compiles it in the background.
+
+Regenerate them after a change to what a launch runs (the application, the container, the shell or Today) and with each Compose or AGP update. Boot one emulator or connect one phone (API 33+, or rooted), then run this from `apps/android`, with the serial so Gradle installs nowhere else:
+
+```sh
+ANDROID_SERIAL=<serial> ./gradlew :app:generateBaselineProfile
+```
+
+It builds `nonMinifiedRelease`, a debug-signed copy of the release build that calls `https://api.zoonk.com` as a visitor, and reads nothing a learner wrote. An emulator counts as Play's test robots, so the run sends nothing to Sentry or PostHog.
+
 ## Crash reports
 
 Release builds send crashes, hangs and errors to the `zoonk-android` project in Sentry. A hang is the main thread stuck for 750 ms or more, the same bar as iOS; Sentry reports one the app recovers from only on Android 11 and later, and below that only a full ANR. Debug builds and tests don't report.

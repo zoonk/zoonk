@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.aboutlibraries.android) apply false
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.android.test) apply false
+    alias(libs.plugins.androidx.baselineprofile) apply false
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.kotlin.jvm) apply false
@@ -13,7 +15,7 @@ plugins {
 
 // Globs rooted at each module, never `**/`: a `**` glob walks every build folder, and reading one while a
 // compile task writes class files into it fails the check.
-val modules = listOf("app", "api", "lint-checks", "core/*", "feature/*", "build-logic/*")
+val modules = listOf("app", "api", "baselineprofile", "lint-checks", "core/*", "feature/*", "build-logic/*")
 
 spotless {
     kotlin {

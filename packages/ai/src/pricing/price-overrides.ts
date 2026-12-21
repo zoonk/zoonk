@@ -67,6 +67,12 @@ export const PRICE_OVERRIDES: Readonly<Record<string, ModelPricing>> = {
   },
 };
 
+/** The day a model the gateway doesn't list came out, so the evals can tell it's the newer one. */
+export const RELEASE_OVERRIDES: Readonly<Record<string, string>> = {
+  "google/gemini-4-live": "2026-12-02",
+  "openai/gpt-live-1.2": "2026-12-18",
+};
+
 /** From `from` (UTC), it replaces the current price. */
 type PriceChange = { from: string; model: string; pricing: ModelPricing };
 

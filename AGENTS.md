@@ -14,6 +14,7 @@ This file holds the owner's principles, the rules every task needs and [where to
 - **One piece per job:** before building a piece, [find the one that exists](.agents/skills/zoonk-design/SKILL.md#find-the-piece-before-you-build-one) by the words it shows. Extracting a shared piece moves every copy onto it in the same change.
 - **Comments:** the default is none ([comments](.agents/guides/comments.md)).
 - **Decide from what you measured, not from what you expect:** a change you propose, choose, build or ask about rests on a check you ran, such as the bug reproduced or both sides timed the same way. Until then, what the code suggests is a hypothesis, and nobody can decide from one ([evidence before a decision](.agents/guides/evidence.md)).
+- **Take the newer way when it's about as good:** when a model, library, framework, platform or tool we already use has a newer version, or a newer way to do a job, that does it as well as what we run, or slightly worse, move to it, because the new one gets the fixes, the speed and the features from here on. It needs no gain: "it's the same", "nothing forces it", the size of the move and an "experimental", "beta" or "preview" label are never reasons to stay. Check that it is about as good, then move. Only a measured loss that's [more than slight](.agents/guides/evidence.md#what-settles-what), or a rule on safety, learner data or spend, keeps the old one. A product we don't use yet, even from a maker we know, has to be better to come in: a tie would only add a tool. Prompts and briefs you write set this same bar, never "adopt it only if it's better" or "once it's stable".
 - **Check what exists today:** before adding infrastructure or rebuilding what a dependency might own, check installed versions and current docs ([capability research](.agents/skills/zoonk-capability-research/SKILL.md)). Before choosing a model, dependency, API or version, check the provider's current catalog and its shutdown dates on every route we call; training data and a deprecation notice's suggested replacement may be outdated.
 - **US English for engineering work.** Other languages only where the content is about that language or its learners (translation catalogs, language guides, fixtures, eval cases, prompt variants). `oxfmt` owns formatting; don't hard-wrap Markdown prose.
 
@@ -76,7 +77,9 @@ When you're:
 - **Building or changing React or Next.js UI:** [Web UI](.agents/guides/web.md), which routes to rendering, links, the frame, actions and localization
 - **Deciding or judging how a screen looks, reads or moves:** [zoonk-design](.agents/skills/zoonk-design/SKILL.md), [zoonk-motion](.agents/skills/zoonk-motion/SKILL.md)
 - **Changing copy a person reads, or translating it:** [Translations](.agents/guides/translations.md); a new language: [adding a language](.agents/guides/adding-a-language.md)
-- **Writing a social post, or making its images or demo clip:** [zoonk-social-post](.agents/skills/zoonk-social-post/SKILL.md), [zoonk-video](.agents/skills/zoonk-video/SKILL.md)
+- **Writing a social post, or making its images or demo clip:** [zoonk-social-post](.agents/skills/zoonk-social-post/SKILL.md)
+- **Making a launch film, a promo video or a numbers card:** [zoonk-video](.agents/skills/zoonk-video/SKILL.md)
+- **Changing the App Store or Google Play listing:** [zoonk-store-listing](.agents/skills/zoonk-store-listing/SKILL.md)
 - **Querying with Prisma:** [Prisma queries](.agents/guides/prisma.md)
 - **Changing the schema or a migration:** [Database package](packages/db/AGENTS.md)
 - **Changing a core capability, a read, caching, admission or follow-ups:** [Core package](packages/core/AGENTS.md), [stored content](.agents/guides/stored-content.md)

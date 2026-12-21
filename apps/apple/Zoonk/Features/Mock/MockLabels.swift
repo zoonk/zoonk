@@ -27,6 +27,24 @@ enum MockLabels {
     )
   }
 
+  /// The section's questions, on the question map and the answer sheet.
+  static var questions: Text {
+    Text(
+      "Questions", tableName: "Mock", comment: "[question-label] The answer sheet's questions")
+  }
+
+  /// A question cell the learner marked "Not sure", by its name.
+  static func unsureCell(_ name: String) -> Text {
+    Text(
+      "\(name), not sure", tableName: "Mock",
+      comment:
+        "A cell of the mock exam's answer sheet the learner marked with the \"Not sure\" button. %@ is \"Question 12\" or \"Written part\", so use a form that agrees with both."
+    )
+  }
+
+  static var answeredMark: Text { Text("Answered", tableName: "Mock") }
+  static var blankMark: Text { Text("Unanswered", tableName: "Mock") }
+
   static func title(number: Int) -> String {
     String(
       localized: "Mock exam \(number)", table: "Mock", locale: .appLanguage,

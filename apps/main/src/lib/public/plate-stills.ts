@@ -46,7 +46,7 @@ const LESSON_STAGE = "[data-slot=lesson-stage]";
 /** A result (a lesson finished, a challenge won): its picture, title and numbers, without the bar. */
 const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
 
-const PRACTICE_RESULT = {
+const SKETCH_RESULT = {
   part: `${PRACTICE}, [data-slot=interactive-step-layout] > *, [data-slot=verdict-bar]`,
   pinned: "[data-slot=verdict-reason]",
 };
@@ -239,8 +239,12 @@ export const PLATES = {
   practiceMap: plate("lesson-map", { width: CELL }, { part: PRACTICE }),
   practicePiano: plate("lesson-piano", { width: SCENE }, { part: PRACTICE }),
   practiceRods: plate("lesson-rods", { width: SCENE }, { part: PRACTICE }),
-  practiceSketch: plate("lesson-sketch", { width: SCENE }, PRACTICE_RESULT),
-  practiceSpeech: plate("lesson-speech", { width: SCENE }, PRACTICE_RESULT),
+  practiceSketch: plate("lesson-sketch", { width: SCENE }, SKETCH_RESULT),
+  practiceSpeech: plate(
+    "lesson-speech",
+    { width: SCENE },
+    { part: "[data-slot=interactive-step-layout] > *" },
+  ),
   reviewWide: plate("review-question", { width: WIDE }, { through: LESSON_STAGE }),
   schoolMaterial: plate("understood-school", { width: SCENE }),
   schoolMock: plate("mock-review-school", { width: SCENE }),

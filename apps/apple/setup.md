@@ -49,8 +49,10 @@ See the [simulator guidance](AGENTS.md#simulators) for walks, lease timeouts and
 Run one test or test class by passing an Xcode test identifier:
 
 ```sh
-make ui-test ONLY_TESTING=ZoonkUITests/ZoonkUITests/<test name>
+make ui-test ONLY_TESTING='ZoonkUITests/ZoonkUITests/<test name>()'
 ```
+
+A Swift Testing test's identifier ends in `()`. Without it, no test runs and the command still passes; an XCTest name works either way.
 
 ## CI build reuse
 

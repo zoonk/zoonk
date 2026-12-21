@@ -659,13 +659,12 @@ extension SaveFailureNotice where Line == FailureLine {
 }
 
 struct PracticeCloseButton: View {
-  var label: LocalizedStringResource = LocalizedStringResource("Leave", table: "Practice")
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
       Label {
-        Text(label)
+        Text("Leave", tableName: "Practice")
       } icon: {
         Image(systemName: "xmark")
       }

@@ -21,9 +21,16 @@ import {
 import type * as ActivityAudio from "../activities/_utils/activity-audio";
 
 const piano = vi.hoisted(() => {
-  const silenced = vi.fn();
-  const start = vi.fn(() => silenced);
-  return { silenced, start, voice: () => ({ ready: Promise.resolve(), start, stop: vi.fn() }) };
+  const silenced = vi.fn((_note: { stopId: string }) => null);
+  const start = vi.fn((_note: { stopId: string }) => null);
+
+  const stop = ({ stopId }: { stopId: string }) =>
+    start.mock.calls
+      .flat()
+      .filter((note) => note.stopId === stopId)
+      .map((note) => silenced(note));
+
+  return { silenced, start, voice: () => ({ ready: Promise.resolve(), start, stop }) };
 });
 
 vi.mock("smplr", () => ({ Soundfont: piano.voice, SplendidGrandPiano: piano.voice }));

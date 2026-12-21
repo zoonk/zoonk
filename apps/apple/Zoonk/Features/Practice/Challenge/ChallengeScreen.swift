@@ -301,7 +301,7 @@ struct ChallengeScreen: View {
         ? LocalizedStringResource(
           "You beat the Trickster!", table: "Practice", comment: "A won phase challenge.")
         : LocalizedStringResource(
-          "Beat the Trickster", table: "Practice")
+          "Beat the Trickster", table: "Practice", comment: "[label] Title of a Trickster duel.")
     }
 
     // Only an older plan's weekly quiz is neither a call nor a duel.

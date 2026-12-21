@@ -73,6 +73,32 @@ function isPlainClick(event: React.MouseEvent): boolean {
 /** A bar's bare glyph is 20px (craft I2). */
 const CLOSE_CLASS = "shrink-0";
 
+type TaskCloseProps = {
+  /** The task's own ways out, which the ✕ and Esc open in place of leaving; it reads `useTaskExitAsk`. */
+  ask?: React.ReactNode;
+  /** A promise for work still being saved, which leaving waits for; null when nothing is in flight. */
+  beforeExit?: () => Promise<unknown> | null;
+  busy?: boolean;
+  className?: string;
+  /** Asked first, by the ✕ and by Esc, while leaving would lose something. */
+  confirm?: TaskExitConfirmation | null;
+  /** A dialog the task loads with its screen so it can ask while offline. */
+  confirmationDialog?: typeof TaskExitDialog;
+  disabled?: boolean;
+  /** True while Esc belongs to something the screen itself opened, such as a docked panel. */
+  escHeld?: boolean;
+  hint?: string;
+  /** Null while leaving would lose work that is being saved; the ✕ keeps its room. */
+  href?: string | null;
+  label?: string;
+  /** The host's link, where the task runs outside the app's frame. */
+  link?: React.ComponentType<CloseLinkProps> | ((props: CloseLinkProps) => React.ReactNode);
+  /** Ends the task itself instead of going to a page. */
+  onPress?: () => void;
+  /** Goes back to the app page the learner came from, wherever that was. */
+  toApp?: boolean;
+};
+
 /**
  * A full-screen task's ✕, and Esc with it: the key presses the ✕, so both ask the same question
  * first (`confirm`), wait for the same saves (`beforeExit`) and land on the same page. It goes back
@@ -89,36 +115,13 @@ export function TaskClose({
   confirmationDialog: ConfirmationDialog,
   disabled = false,
   escHeld = false,
+  hint,
   href,
   label,
   link: Link = LearnLink,
   onPress,
   toApp = false,
-}: {
-  /** The task's own ways out, which the ✕ and Esc open in place of leaving; it reads `useTaskExitAsk`. */
-  ask?: React.ReactNode;
-  /** A promise for work still being saved, which leaving waits for; null when nothing is in flight. */
-  beforeExit?: () => Promise<unknown> | null;
-  busy?: boolean;
-  className?: string;
-  /** Asked first, by the ✕ and by Esc, while leaving would lose something. */
-  confirm?: TaskExitConfirmation | null;
-  /** A dialog the task loads with its screen so it can ask while offline. */
-  confirmationDialog?: typeof TaskExitDialog;
-  disabled?: boolean;
-  /** True while Esc belongs to something the screen itself opened, such as a docked panel. */
-  escHeld?: boolean;
-  /** Null while leaving would lose work that is being saved; the ✕ keeps its room. */
-  href?: string | null;
-  /** Only when leaving promises something: "Leave. Your answers are saved." */
-  label?: string;
-  /** The host's link, where the task runs outside the app's frame. */
-  link?: React.ComponentType<CloseLinkProps> | ((props: CloseLinkProps) => React.ReactNode);
-  /** Ends the task itself instead of going to a page. */
-  onPress?: () => void;
-  /** Goes back to the app page the learner came from, wherever that was. */
-  toApp?: boolean;
-}) {
+}: TaskCloseProps) {
   const t = useExtracted();
   const linkRef = useEscapeClick<HTMLAnchorElement>({ enabled: !escHeld });
   const buttonRef = useEscapeClick<HTMLButtonElement>({ enabled: !escHeld });
@@ -182,6 +185,7 @@ export function TaskClose({
   };
 
   const shared = {
+    "aria-description": hint,
     "aria-haspopup": confirm || ask ? "dialog" : undefined,
     "aria-keyshortcuts": shortcutKeys("leave"),
     "data-slot": "task-close",

@@ -193,7 +193,8 @@ struct LessonQuestionText: View {
 
 extension EnvironmentValues {
   @Entry var highlightsLessonTerms = false
-  @Entry var isLanguageLesson = false
+  /// The language a language lesson teaches; nil in any other lesson.
+  @Entry var lessonLanguage: String?
   @Entry var lessonScreenHeight: CGFloat = .infinity
   /// Between the lesson's bars: what a screen and its action bar share.
   @Entry var lessonPageHeight: CGFloat = .infinity

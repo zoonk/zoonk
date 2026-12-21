@@ -60,7 +60,9 @@ extension GlassesPair {
     case .star:
       Text("Start the challenge", tableName: "Buddy", comment: "Opens the plan's next challenge")
     case .aviator:
-      Text("Beat the Trickster", tableName: "Buddy", comment: "Opens the week's Trickster fight")
+      Text(
+        "Beat the Trickster", tableName: "Buddy",
+        comment: "[label] Collection button that opens the weekly Trickster duel.")
     case .catEye:
       Text("Do today’s missions", tableName: "Buddy", comment: "Opens Today, with its missions")
     case .retro:

@@ -13,7 +13,6 @@ import {
   DEFAULT_RESERVE_READ_CAP,
   confirmForecast,
   forecastKeySolves,
-  forecastReader,
   forecastReads,
 } from "@/lib/comparisons/forecast";
 import { importVerdicts, ownerPackets, saveResponse } from "@/lib/comparisons/packets";
@@ -26,6 +25,7 @@ import {
 import { imageContent, readPacket } from "@/lib/comparisons/readers";
 import { formatDecision } from "@/lib/comparisons/report";
 import {
+  type Attempt,
   type Comparison,
   type Manifest,
   type SealedPacket,
@@ -43,13 +43,10 @@ import {
 } from "@/lib/comparisons/storage";
 import { verifyClaims } from "@/lib/comparisons/verify";
 import { runInOrder } from "@/lib/concurrency";
-import { getCallsCost } from "@/lib/cost";
 import { routeEvalCalls } from "@/lib/eval-tier";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
-import { describeBranchSpend, recordSpend } from "@/lib/spend-ledger";
-import { getMeteredCalls, meterModelCalls } from "@/lib/spend-meter";
+import { meterModelCalls } from "@/lib/spend-meter";
 import { getTaskById } from "@/tasks";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { isProcessRunning } from "@zoonk/utils/process";
 import z from "zod";
 
@@ -128,6 +125,12 @@ const id = identifier.parse(options.id);
 const dir = directory(taskId, id);
 await pullSavedResults(taskResults(taskId));
 const attempt = identifier.parse(options.attempt ?? "first");
+
+/** A saved read that passed, or one from this attempt, isn't read or paid for again. */
+function isSkipped(stored: Pick<Attempt, "attempt" | "passed">): boolean {
+  return stored.passed || stored.attempt === attempt;
+}
+
 routeEvalCalls();
 
 const limit = z.coerce
@@ -342,7 +345,7 @@ async function readOrder(
     }
 
     return !comparison.attempts.some(
-      (stored) => stored.packetId === packet.id && (stored.passed || stored.attempt === attempt),
+      (stored) => stored.packetId === packet.id && isSkipped(stored),
     );
   });
 
@@ -449,27 +452,21 @@ async function getManifest() {
 }
 
 async function forecastResume(manifest: Manifest, needsForecast: boolean) {
-  const comparison = needsForecast && !options.confirm ? await current() : null;
+  const comparison = needsForecast ? await current() : null;
 
   const selected = manifest.readers.filter(
     (reader) => !reader.reserve || options.reserve !== "none",
   );
 
-  if (
-    !comparison ||
-    (!options["limit-usd"] &&
-      comparison.attempts.some((record) => record.reader.channel !== "owner"))
-  ) {
-    const cap = activeReserveCap(manifest);
-
+  if (!comparison) {
     process.stdout.write(
-      `${JSON.stringify({ forecast: { readers: selected.map((reader) => forecastReader(reader)), reserveCap: cap } })}\n`,
+      `${JSON.stringify({ forecast: { readers: selected, reserveCap: activeReserveCap(manifest) } })}\n`,
     );
 
     return;
   }
 
-  const [byReader, answerKeys] = await Promise.all([
+  const [planned, answerKeys] = await Promise.all([
     stopAfter === "checks"
       ? []
       : forecastReads(
@@ -488,7 +485,47 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     }),
   ]);
 
-  confirmForecast({ answerKeys, byReader, confirm: false, generation: 0, limit });
+  // A resume pays for each reader's sealed packets it will still read, at the forecast's price per
+  // packet: as the read order does, reverse and reserve reads only for unresolved cases, and reserve
+  // reads up to the cap.
+  const unresolved = new Set(
+    decide(comparison)
+      .cases.filter((entry) => entry.result === "unresolved")
+      .map((entry) => entry.caseId),
+  );
+
+  const reserveStarted = await reserveStarts(comparison);
+  const reserveLeft = Math.max(0, activeReserveCap(manifest) - reserveStarted.size);
+
+  const byReader = planned.map((item) => {
+    const pending = manifest.packets.filter(
+      (packet) =>
+        packet.reader.model === item.reader.model &&
+        packet.reader.channel !== "owner" &&
+        (!(packet.reverse || packet.reader.reserve) ||
+          unresolved.has(packet.mapping[0]?.caseId ?? "")) &&
+        !comparison.attempts.some((stored) => stored.packetId === packet.id && isSkipped(stored)),
+    ).length;
+
+    const left = item.reader.reserve ? Math.min(pending, reserveLeft) : pending;
+    const perPacket = item.packets === 0 ? 0 : item.estimatedUsd / item.packets;
+
+    return { ...item, estimatedUsd: perPacket * left, packets: left };
+  });
+
+  // Reads already started skip the command's own limit unless one is given; the shared budget
+  // still weighs what's left to read.
+  const started =
+    !options["limit-usd"] &&
+    comparison.attempts.some((record) => record.reader.channel !== "owner");
+
+  await confirmForecast({
+    answerKeys,
+    byReader,
+    confirm: Boolean(options.confirm) || started,
+    generation: 0,
+    limit,
+  });
 }
 
 function checkReaderConfiguration(manifest: Manifest) {
@@ -577,7 +614,6 @@ const marker = path.join(dir, `running-${process.pid}`);
 await fs.writeFile(marker, "");
 
 meterModelCalls();
-process.stdout.write(`${await describeBranchSpend(taskId)}\n`);
 
 try {
   const files = await fs.readdir(dir);
@@ -599,14 +635,4 @@ try {
   await run();
 } finally {
   await fs.unlink(marker);
-  await recordSpend({ command: "eval:compare", taskId, usd: meteredSpend() });
-}
-
-/** What this command's gateway calls cost; seat reads are free. */
-function meteredSpend(): number {
-  try {
-    return getCallsCost({ calls: getMeteredCalls(), prices: GATEWAY_PRICES });
-  } catch {
-    return 0;
-  }
 }

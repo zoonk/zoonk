@@ -356,7 +356,7 @@ struct MistakeLessonQuestionView: View {
       }
     )
     .id(state.rounds[replay.step.id])
-    .environment(\.isLanguageLesson, replay.targetLanguage != nil)
+    .environment(\.lessonLanguage, replay.targetLanguage)
   }
 
   private func show(_ feedback: MistakePracticeGrade) {

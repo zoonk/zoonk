@@ -1,5 +1,6 @@
 "use client";
 
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { GrammarTipSteps } from "@zoonk/learn/language/grammar-tip/grammar-tip-steps";
 import { LESSON_BODY_CLASS } from "@zoonk/learn/rich-text/rich-text-blocks";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
@@ -33,57 +34,61 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
 
   return (
     <PlayerReadScene className="gap-5 sm:gap-6">
-      <div className="flow-root w-full" data-slot="lesson-text">
-        {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
-        {badge && (
-          <div className="mb-3 empty:hidden">
-            <ActivityBadge kind={badge} over={[content.title ?? "", content.text]} />
+      <QuestionPages
+        support={
+          <div className="flow-root w-full" data-slot="lesson-text">
+            {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
+            {badge && (
+              <div className="mb-3 empty:hidden">
+                <ActivityBadge kind={badge} over={[content.title ?? "", content.text]} />
+              </div>
+            )}
+            {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
+            {content.tip ? (
+              <GrammarTipSteps tip={content.tip} />
+            ) : (
+              <MarkedText
+                className={cn(LESSON_BODY_CLASS, highlighter)}
+                marks={marks}
+                text={content.text}
+              />
+            )}
           </div>
-        )}
-        {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
-        {content.tip ? (
-          <GrammarTipSteps tip={content.tip} />
+        }
+      >
+        {applied ? (
+          <div className="order-first">
+            <span hidden id={ideaId}>
+              {spoken.blocks(idea)}
+            </span>
+            <Suspense fallback={<ActivityCanvasSkeleton />}>
+              <FigureBody key={applied.changeId} content={applied.content} labelId={ideaId} />
+            </Suspense>
+          </div>
         ) : (
-          <MarkedText
-            className={cn(LESSON_BODY_CLASS, highlighter)}
-            marks={marks}
-            text={content.text}
-          />
+          <>
+            <LessonStepPicture
+              className={explored ? undefined : "order-first"}
+              hero
+              priority
+              step={step}
+            />
+            <LessonVisual visual={content.visual} />
+          </>
         )}
-      </div>
-
-      {applied ? (
-        <div className="order-first">
-          <span hidden id={ideaId}>
-            {spoken.blocks(idea)}
-          </span>
-          <Suspense fallback={<ActivityCanvasSkeleton />}>
-            <FigureBody key={applied.changeId} content={applied.content} labelId={ideaId} />
-          </Suspense>
-        </div>
-      ) : (
-        <>
-          <LessonStepPicture
-            className={explored ? undefined : "order-first"}
-            hero
-            priority
-            step={step}
-          />
-          <LessonVisual visual={content.visual} />
-        </>
-      )}
-      {explored && (
-        <>
-          <span hidden id={ideaId}>
-            {spoken.blocks(idea)}
-          </span>
-          <ActivityExplore content={explored} labelId={ideaId} />
-        </>
-      )}
-      {content.exampleLineSlot && (
-        <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
-      )}
-      <ExplainingScreenHelp step={step} />
+        {explored && (
+          <>
+            <span hidden id={ideaId}>
+              {spoken.blocks(idea)}
+            </span>
+            <ActivityExplore content={explored} labelId={ideaId} />
+          </>
+        )}
+        {content.exampleLineSlot && (
+          <ExampleLine key={step.id} everyday={content.exampleLineSlot.line} stepId={step.id} />
+        )}
+        <ExplainingScreenHelp step={step} />
+      </QuestionPages>
     </PlayerReadScene>
   );
 }

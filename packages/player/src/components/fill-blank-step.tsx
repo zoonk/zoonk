@@ -3,6 +3,7 @@
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
@@ -236,27 +237,33 @@ export function FillBlankStep({
 
   return (
     <InteractiveStepLayout className={FILL_FOR_WORD_BANK_CLASS}>
-      {content.question && <QuestionText>{content.question}</QuestionText>}
+      <QuestionPages
+        support={
+          <>
+            {content.question && <QuestionText>{content.question}</QuestionText>}
 
-      <TemplateText
-        answers={content.answers}
-        blanks={blanks.map((tile) => tile?.word ?? null)}
-        hasResult={hasResult}
-        isLocked={isLocked}
-        titled={Boolean(content.question)}
-        onRemoveWord={handleRemoveWord}
-        template={content.template}
-      />
+            <TemplateText
+              answers={content.answers}
+              blanks={blanks.map((tile) => tile?.word ?? null)}
+              hasResult={hasResult}
+              isLocked={isLocked}
+              titled={Boolean(content.question)}
+              onRemoveWord={handleRemoveWord}
+              template={content.template}
+            />
 
-      <RomanizationText>{templateRomanization}</RomanizationText>
-
-      <WordBank
-        fillsAnswer={blanks.filter((tile) => tile === null).length <= 1}
-        placed={blanks}
-        disabled={isLocked}
-        onPlace={handlePlaceWord}
-        options={step.fillBlankOptions}
-      />
+            <RomanizationText>{templateRomanization}</RomanizationText>
+          </>
+        }
+      >
+        <WordBank
+          fillsAnswer={blanks.filter((tile) => tile === null).length <= 1}
+          placed={blanks}
+          disabled={isLocked}
+          onPlace={handlePlaceWord}
+          options={step.fillBlankOptions}
+        />
+      </QuestionPages>
     </InteractiveStepLayout>
   );
 }

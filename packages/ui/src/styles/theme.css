@@ -86,6 +86,8 @@
 /* `SidebarStateScript` marks `<html>` before the first paint. */
 @custom-variant sidebar-collapsed (&:where([data-sidebar-collapsed] [data-slot=sidebar], [data-sidebar-collapsed] [data-slot=sidebar] *));
 
+@custom-variant question-spread (@media (width >= 35rem) and (orientation: landscape) and (pointer: coarse));
+
 /* Where a task's aside (`TaskAside` in `@zoonk/learn`) shows: from `lg`, unless the person collapsed it. `SidebarStateScript` marks `<html>` before the first paint. */
 @custom-variant with-aside {
   @media (width >= 64rem) {

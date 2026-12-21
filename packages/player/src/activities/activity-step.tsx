@@ -1,11 +1,11 @@
 "use client";
-
 import {
   getActivityRoundedAnswer,
   getCheckedAnswerDigits,
 } from "@zoonk/core/library/activities/activity-answers";
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type PressGuard, usePressGuard } from "@zoonk/learn/_utils/use-press-guard";
@@ -25,9 +25,10 @@ import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { PlayerInteractionContext, usePlayerInteractionState } from "../player-context";
 import { ActivityBadge } from "./_components/activity-badge";
 import { ActivityBoard } from "./_components/activity-board";
+import { ActivityCanvasSkeleton } from "./_components/activity-canvas";
 import { ActivityCheckQuestion } from "./_components/activity-check-question";
 import { ActivityChoiceCheck } from "./_components/activity-choice-check";
-import { answerOnCanvas } from "./_utils/practice-controls";
+import { answerOnCanvas, canvasKey, expectedInputs } from "./_utils/practice-controls";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
 import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
@@ -169,23 +170,6 @@ function chartArrives(content: ActivityStepProps["content"]) {
   );
 }
 
-function expectedInputs(content: ActivityStepProps["content"]) {
-  if (!content.practice || content.check.kind !== "numeric") {
-    return false;
-  }
-
-  const expected = getActivityExpected(content);
-  return expected?.kind === "numeric" && expected.inputs !== undefined;
-}
-
-function canvasKey(content: ActivityStepProps["content"], answer: ActivityStepProps["answer"]) {
-  return answer?.kind === "revealed" &&
-    content.practice &&
-    !activityRenderers[content.template].sandbox
-    ? "solution"
-    : "task";
-}
-
 function ActivityTitle({
   title,
   id,
@@ -215,6 +199,7 @@ export function ActivityStep({
   phase,
   picture,
   readings,
+  recap,
   restored,
   expected: checkedExpected,
   showsDebrief,
@@ -275,59 +260,80 @@ export function ActivityStep({
     onAnswerChange(next);
   }
 
+  const reveal = arrives && phase === "checked";
+
+  const board = (
+    <ActivityBoard
+      arrives={reveal}
+      isLocked={Boolean(isLocked)}
+      setCanvasAsks={setCanvasAsks}
+      setCanvasHasKeys={setCanvasHasKeys}
+    >
+      <BrowserCanvas
+        key={canvasKey(content, answer)}
+        readings={readings}
+        showsDebrief={showsDebrief}
+        isCorrect={isCorrect}
+        answer={canvasAnswer}
+        content={content}
+        expected={expected}
+        labelId={labelId}
+        onAnswerChange={changeCanvasAnswer}
+        phase={phase}
+      />
+    </ActivityBoard>
+  );
+
+  const separateCheck = check.kind !== "interaction" && !onCanvas;
+
+  function pages(canvas: React.ReactNode, turn?: React.ReactNode) {
+    return (
+      <QuestionPages
+        support={
+          <>
+            <div
+              className="flex flex-col gap-3"
+              data-bar-anchor={answer?.kind === "revealed" ? "" : undefined}
+            >
+              {badgeKind && <ActivityBadge kind={badgeKind} over={[content.prompt]} />}
+              <ActivityTitle title={title} id={labelId} />
+              {before}
+            </div>
+
+            {picture}
+
+            {separateCheck && canvas}
+            {recap}
+          </>
+        }
+      >
+        {separateCheck ? turn : canvas}
+        {after}
+      </QuestionPages>
+    );
+  }
+
+  const turn = separateCheck && !canvasAsks && (
+    <QuestionKeys guard={questionGuard} paused={canvasHasKeys}>
+      <ActivityCheckArea
+        isCorrect={isCorrect}
+        answer={answer}
+        className="pt-2"
+        content={content}
+        maximumFractionDigits={maximumFractionDigits}
+        onAnswerChange={changeFieldAnswer}
+        phase={phase}
+        places={places}
+      />
+    </QuestionKeys>
+  );
+
   return (
     <InteractiveStepLayout data-slot="activity-step">
-      <div
-        className="flex flex-col gap-3"
-        data-bar-anchor={answer?.kind === "revealed" ? "" : undefined}
-      >
-        {badgeKind && <ActivityBadge kind={badgeKind} over={[content.prompt]} />}
-        <ActivityTitle title={title} id={labelId} />
-        {before}
-      </div>
-
-      {picture}
-
-      <CanvasBoundary restored={restored}>
-        <ActivityBoard
-          arrives={arrives && phase === "checked"}
-          isLocked={Boolean(isLocked)}
-          setCanvasAsks={setCanvasAsks}
-          setCanvasHasKeys={setCanvasHasKeys}
-        >
-          <BrowserCanvas
-            key={canvasKey(content, answer)}
-            answer={canvasAnswer}
-            readings={readings}
-            showsDebrief={showsDebrief}
-            content={content}
-            expected={expected}
-            isCorrect={isCorrect}
-            labelId={labelId}
-            onAnswerChange={changeCanvasAnswer}
-            phase={phase}
-          />
-        </ActivityBoard>
-
-        {!canvasAsks && !onCanvas && (
-          <QuestionKeys guard={questionGuard} paused={canvasHasKeys}>
-            <ActivityCheckArea
-              isCorrect={isCorrect}
-              answer={answer}
-              className="pt-2"
-              content={content}
-              maximumFractionDigits={maximumFractionDigits}
-              onAnswerChange={changeFieldAnswer}
-              phase={phase}
-              places={places}
-            />
-          </QuestionKeys>
-        )}
-        {after}
+      <CanvasBoundary restored={restored} fallback={pages(<ActivityCanvasSkeleton />)}>
+        {pages(board, turn)}
       </CanvasBoundary>
-      {arrives && phase === "checked" && chartArrives(content) && (
-        <RevealWhenShown keepWhole={CHART_PARTS} />
-      )}
+      {reveal && chartArrives(content) && <RevealWhenShown keepWhole={CHART_PARTS} />}
     </InteractiveStepLayout>
   );
 }

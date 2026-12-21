@@ -15,8 +15,8 @@ type CatalogRule = Rule & {
   text: RegExp;
 };
 
-const COMPARES_PLANS =
-  /(?:^|\/)(?:pricing|subscription|subscribe)[^/]*(?:\/|$)|Subscriptions\.xcstrings$|strings_subscription\.xml$/u;
+const NAMES_PLANS =
+  /(?:^|\/)(?:pricing|subscription|subscribe)[^/]*(?:\/|$)|Subscriptions\.xcstrings$|strings_subscription\.xml$|^scripts\/marketing\/studio\/src\/app\/\[lang\]\/demo\/store\/page\.tsx$/u;
 
 export const CATALOG_RULES = [
   {
@@ -28,12 +28,12 @@ export const CATALOG_RULES = [
     text: /\b(?:see plus|see plans|get plus|try plus|go plus|view plans|upgrade)\b/iu,
   },
   {
-    allowed: COMPARES_PLANS,
+    allowed: NAMES_PLANS,
     allowedNote: /\bsubscribers\b/iu,
     id: "planName",
     name: "Plan's name outside pricing",
     question:
-      "Learners don't know what Plus is. A paid feature looks like any other (no badge, no card announcing it) and its gate says \"Subscribe\"; the plan's name appears only where plans are compared (pricing, the subscription page), or in a string whose translator note says only subscribers see it.",
+      "Learners don't know what Plus is. A paid feature looks like any other (no badge, no card announcing it) and its gate says \"Subscribe\"; the plan's name appears only where plans are compared, in store screenshots of paid features, or in a string whose translator note says only subscribers see it.",
     role: "design",
     text: /\bPlus\b(?! sign)/u,
   },

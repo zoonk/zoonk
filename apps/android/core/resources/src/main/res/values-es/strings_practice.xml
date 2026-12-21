@@ -9,7 +9,7 @@
   "practice_finish": "0358c780ea26852a101b0253773b60c0bb16436743295c40672d28a50ae524c3",
   "practice_finish_ready_detail": "f466d2d3c854ed8f7b53a37282587d5d8ebcc2bc85fe4cf5edbae7d9e53e2334",
   "practice_finish_ready_title": "6715d1c47d0f264944292968382b98d939371fa52d60ed22286a12694688179a",
-  "practice_leave_saved": "b1448a2c4504d695407c610d51dc62c9308f59d354597bb4ae0699c1bde5b4f5",
+  "practice_leave_saved": "e61b37c926251a7dd2d7d28e590ad8bc0d321f5855e91a13977c70d5045adb4c",
   "practice_net": "3a87d7e35a6f1aaa7edbd53292191c9f101e3af51d68cc3f9835d0b3a7be1b1c",
   "practice_net_right": "50126986393a5f47fe691d0b6a74dbb509029b89be4d049bf905a560f18c3fa4",
   "practice_net_tally": "83a84442839a6dcefa4751ff04e2ba6d04b85e3e8563e8e3d18ea380be626f17",
@@ -28,7 +28,7 @@
     <string name="practice_continue">Continuar</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Finalizar</string>
-    <string name="practice_leave_saved">Salir. Tus respuestas están guardadas.</string>
+    <string name="practice_leave_saved">Tus respuestas están guardadas.</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Siguiente</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->

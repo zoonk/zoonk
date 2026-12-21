@@ -2712,6 +2712,8 @@ msgctxt "mBcCTM"
 msgid "You beat the Trickster!"
 msgstr "트릭스터를 이겼어요!"
 
+#. [label] Title of a Trickster duel.
+#. [label] Collection button that opens the weekly Trickster duel.
 #: src/challenge/duel-intro.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
@@ -7593,6 +7595,7 @@ msgctxt "missions.XyU_yC"
 msgid "Rematch the Trickster"
 msgstr "트릭스터와 재대결하기"
 
+#. [label] Name of the mission to beat the Trickster.
 #: src/missions/mission-copy.tsx
 msgctxt "missions._N9GlC"
 msgid "Beat the Trickster"
@@ -8011,9 +8014,9 @@ msgid "Practice this topic"
 msgstr "이 주제 연습하기"
 
 #: src/mistakes/mistake-practice-run.tsx
-msgctxt "z2HeMD"
-msgid "Leave. What you answered counts."
-msgstr "나가기. 지금까지 답한 내용은 반영돼요."
+msgctxt "JkBmw6"
+msgid "What you answered counts."
+msgstr "지금까지 답한 내용은 반영돼요."
 
 #. Under "Already fixed" when marking the day's practice done didn't reach the server.
 #: src/mistakes/mistake-practice-run.tsx
@@ -9014,6 +9017,7 @@ msgid "Mock exam handed in"
 msgstr "모의고사 제출 완료"
 
 #: src/mock/mock-screen.tsx
+#: src/session/question-block/question-block-header.tsx
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "답변은 저장되어 있어요."
@@ -12318,11 +12322,6 @@ msgstr "답하지 않기"
 msgctxt "jI4Ikl"
 msgid "Keep this order"
 msgstr "이 순서 유지"
-
-#: src/session/question-block/question-block-header.tsx
-msgctxt "2vhowQ"
-msgid "Leave. Your answers are saved."
-msgstr "나가기. 답한 내용은 저장되어 있어요."
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"

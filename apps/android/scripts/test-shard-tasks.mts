@@ -5,8 +5,8 @@ import { parseShardSpec, partitionWeightedItems } from "../../../scripts/e2e/sha
 
 const DEFAULT_MODULE_WEIGHT = 25;
 
-/** Modules whose tests run in `style` or that contain no unit tests. */
-const EXCLUDED_MODULES = new Set([":lint-checks", ":core:resources"]);
+/** Modules whose tests run in `style`, that contain no unit tests, or that only run on a device. */
+const EXCLUDED_MODULES = new Set([":baselineprofile", ":lint-checks", ":core:resources"]);
 
 /** Each module's test task in seconds on a CI runner; new modules fall back to `DEFAULT_MODULE_WEIGHT`. */
 const MODULE_WEIGHTS: Readonly<Record<string, number>> = {

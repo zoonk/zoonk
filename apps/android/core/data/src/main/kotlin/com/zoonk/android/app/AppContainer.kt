@@ -141,6 +141,7 @@ import com.zoonk.android.feature.profile.SayingsStore
 import com.zoonk.android.feature.pronunciation.LivePronunciationApi
 import com.zoonk.android.feature.pronunciation.PronunciationStore
 import com.zoonk.android.feature.questions.ListeningPlays
+import com.zoonk.android.feature.rating.RatingRequests
 import com.zoonk.android.feature.recap.RecapStore
 import com.zoonk.android.feature.reminders.FirebasePush
 import com.zoonk.android.feature.reminders.LiveStudyReminderApi
@@ -287,6 +288,7 @@ class AppContainer private constructor(
         )
 
     val missionMoments = MissionMoments()
+    val ratings = RatingRequests(context.getSharedPreferences(RatingRequests.FILE, Context.MODE_PRIVATE), BuildConfig.VERSION_NAME)
     val plans = PlanStore(LivePlanApi(api, missionMoments), cache, learnerSummary.summary)
     val goalContent = GoalContentStore(LiveGoalContentApi(api), cache)
     val mindMaps = MindMapStore(LiveMindMapApi(api, images), cache)

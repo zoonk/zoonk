@@ -8,6 +8,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { useAnswerFeel } from "../../_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "../../_components/answer-option";
+import { QuestionPages } from "../../_components/question-pages";
 import { QuestionTitle, type QuestionTitleProps } from "../../_components/question-title";
 import { STATEMENT_SIDES } from "../../questions/_utils/statement-answer";
 import { useTrueFalseLabels } from "../../questions/use-true-false-labels";
@@ -156,43 +157,47 @@ export function TrueFalseQuestion({
 
   return (
     <div className="flex flex-col gap-4">
-      <div
-        className={cn(
-          "bg-card ring-border flex w-full items-start rounded-xl p-5 text-left ring-1 select-none ring-inset",
-          "motion-safe:transition-transform",
-          scrollsSideways ? "touch-auto" : "touch-pan-y",
-          canSwipe && "cursor-grab active:cursor-grabbing",
-        )}
-        style={{
-          transform: swipe.offset
-            ? `translateX(${swipe.offset}px) rotate(${swipe.offset * TILT_DEGREES_PER_PX}deg)`
-            : undefined,
-        }}
-        {...swipe.handlers}
-      >
-        <QuestionTitle
-          {...title}
-          className="min-w-0 flex-1"
-          muted={result !== null}
-          text={statement}
-        />
-      </div>
-
-      <AnswerOptionGroup aria-label={spoken.blocks(statement)}>
-        {options.map((option, index) => (
-          <AnswerOption
-            aria-keyshortcuts={shortcutKeys("pick", index)}
-            disabled={locked}
-            key={option.key}
-            marker={index + 1}
-            onClick={() => pick(option.answer)}
-            picked={isSameAnswer(shownPick, option.answer)}
-            result={getOptionResult({ option, result })}
+      <QuestionPages
+        support={
+          <div
+            className={cn(
+              "bg-card ring-border flex w-full items-start rounded-xl p-5 text-left ring-1 select-none ring-inset",
+              "motion-safe:transition-transform",
+              scrollsSideways ? "touch-auto" : "touch-pan-y",
+              canSwipe && "cursor-grab active:cursor-grabbing",
+            )}
+            style={{
+              transform: swipe.offset
+                ? `translateX(${swipe.offset}px) rotate(${swipe.offset * TILT_DEGREES_PER_PX}deg)`
+                : undefined,
+            }}
+            {...swipe.handlers}
           >
-            {"isTrue" in option.answer ? answerLabel(option.answer.isTrue) : t("Leave blank")}
-          </AnswerOption>
-        ))}
-      </AnswerOptionGroup>
+            <QuestionTitle
+              {...title}
+              className="min-w-0 flex-1"
+              muted={result !== null}
+              text={statement}
+            />
+          </div>
+        }
+      >
+        <AnswerOptionGroup aria-label={spoken.blocks(statement)}>
+          {options.map((option, index) => (
+            <AnswerOption
+              aria-keyshortcuts={shortcutKeys("pick", index)}
+              disabled={locked}
+              key={option.key}
+              marker={index + 1}
+              onClick={() => pick(option.answer)}
+              picked={isSameAnswer(shownPick, option.answer)}
+              result={getOptionResult({ option, result })}
+            >
+              {"isTrue" in option.answer ? answerLabel(option.answer.isTrue) : t("Leave blank")}
+            </AnswerOption>
+          ))}
+        </AnswerOptionGroup>
+      </QuestionPages>
     </div>
   );
 }

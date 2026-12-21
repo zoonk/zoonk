@@ -13,7 +13,6 @@ export function prepareStudio(work, port) {
     ["scripts", "scripts"],
     ["realui", "realui"],
     ["example/zoonk-2", "films/zoonk-2"],
-    ["example/launch", "films/launch"],
     ["example/next-16-5", "films/next-16-5"],
   ]) {
     cpSync(path.join(skill, from), path.join(work, to), { recursive: true, force: false });
@@ -75,7 +74,7 @@ export function prepareStudio(work, port) {
           path.join(repo, "apps/main/src/i18n/po.d.ts"),
           path.join(modules, "vite/client.d.ts"),
         ],
-        include: ["**/*.ts", "**/*.tsx", "../films/*/scenes.ts"],
+        include: ["**/*.ts", "**/*.tsx"],
       },
       null,
       2,

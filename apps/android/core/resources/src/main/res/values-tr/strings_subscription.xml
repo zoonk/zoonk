@@ -137,6 +137,7 @@
     <string name="subscription_already_plus_website">Zoonk web sitesi üzerinden zaten Plus aboneliğin var.</string>
     <string name="subscription_benefits_summary">Her hedef · her ders</string>
     <string name="subscription_benefit_plan">Aylık ders sınırı olmadan çalışma planının tamamı</string>
+    <!-- [benefit] A benefit of Plus. -->
     <string name="subscription_benefit_mocks">Gerçek sınavla aynı süre sınırına sahip deneme sınavları</string>
     <string name="subscription_benefit_buddy">Takıldığın her an yanında olan yapay zekâ destekli bir ders arkadaşı</string>
     <string name="subscription_benefit_calls">Konuşma pratiği için daha fazla sohbet</string>

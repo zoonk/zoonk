@@ -1,6 +1,7 @@
 "use client";
 
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { parseRichBlocks } from "@zoonk/learn/rich-text/rich-text-parser";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useExtracted } from "next-intl";
@@ -21,7 +22,7 @@ export const practiceView = createOnDemand(() => import("./practice-view"));
 
 type Props = React.ComponentProps<typeof PracticeView>;
 
-function PracticeBridge({ content, picture }: Pick<Props, "content" | "picture">) {
+function PracticeBridge({ content, picture, recap }: Pick<Props, "content" | "picture" | "recap">) {
   const t = useExtracted();
   const labelId = useId();
   const bridge = content.practice?.bridge;
@@ -32,29 +33,37 @@ function PracticeBridge({ content, picture }: Pick<Props, "content" | "picture">
 
   return (
     <InteractiveStepLayout>
-      <div className="flex flex-col gap-2">
-        <Eyebrow>{t("In practice")}</Eyebrow>
-        <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
-      </div>
-      <LessonBody>{bridge.text}</LessonBody>
-      {picture}
-      {content.template !== "labeledDiagram" && (
-        <PlayerInteractionContext value="paused">
-          <div inert>
-            <CanvasBoundary>
-              <BrowserCanvas
-                preview
-                labelId={labelId}
-                answer={null}
-                expected={null}
-                content={content}
-                phase="answering"
-                onAnswerChange={() => null}
-              />
-            </CanvasBoundary>
-          </div>
-        </PlayerInteractionContext>
-      )}
+      <QuestionPages
+        support={
+          <>
+            <div className="flex flex-col gap-2">
+              <Eyebrow>{t("In practice")}</Eyebrow>
+              <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
+            </div>
+            <LessonBody>{bridge.text}</LessonBody>
+            {recap}
+          </>
+        }
+      >
+        {picture}
+        {content.template !== "labeledDiagram" && (
+          <PlayerInteractionContext value="paused">
+            <div inert>
+              <CanvasBoundary>
+                <BrowserCanvas
+                  preview
+                  labelId={labelId}
+                  answer={null}
+                  expected={null}
+                  content={content}
+                  phase="answering"
+                  onAnswerChange={() => null}
+                />
+              </CanvasBoundary>
+            </div>
+          </PlayerInteractionContext>
+        )}
+      </QuestionPages>
     </InteractiveStepLayout>
   );
 }
@@ -70,7 +79,7 @@ function Practice(props: Props) {
   }, [view]);
 
   if (view === "bridge") {
-    return <PracticeBridge content={props.content} picture={props.picture} />;
+    return <PracticeBridge content={props.content} picture={props.picture} recap={props.recap} />;
   }
 
   return <PracticeBody {...props} key={screen.practicingAgain ? props.phase : "original"} />;
@@ -85,6 +94,7 @@ export function ActivityStepView({
   answer,
   isLocked,
   onAnswer,
+  recap,
   result,
   step,
 }: LessonStepViewProps<StepOf<"activity">>) {
@@ -96,6 +106,7 @@ export function ActivityStepView({
   return (
     <Suspense fallback={<ActivityCanvasSkeleton />}>
       <View
+        recap={recap}
         key={step.content.template}
         stepId={step.id}
         answer={answer?.kind === "activity" ? answer.answer : null}

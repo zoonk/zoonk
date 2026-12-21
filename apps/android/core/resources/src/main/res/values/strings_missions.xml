@@ -15,6 +15,7 @@
     <string name="missions_finish_chapter_named">Finish “%1$s”</string>
     <string name="missions_finish_chapter">Finish the chapter</string>
     <string name="missions_rematch">Rematch the Trickster</string>
+    <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Beat the Trickster</string>
     <string name="missions_mock">Take the mock exam</string>
     <string name="missions_essay">Practice writing</string>

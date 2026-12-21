@@ -36,7 +36,7 @@
     <string name="challenge_writing_test">Criando seu teste</string>
     <string name="challenge_writing_questions">Criando perguntas sobre o que você estudou</string>
     <string name="challenge_writing_title">Preparando seu desafio</string>
-    <!-- Title of a Trickster duel's intro. -->
+    <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">Vencer o Pegadinha</string>
     <string name="challenge_weekly_detail">Perguntas sobre o que você estudou.</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->

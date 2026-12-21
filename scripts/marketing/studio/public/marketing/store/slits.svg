@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="510" viewBox="0 0 960 510">
+  <defs>
+    <pattern id="incident" width="42" height="510" patternUnits="userSpaceOnUse"><path d="M16 0V510" stroke="#6183ff" stroke-width="9"/></pattern>
+    <g id="front" stroke-width="7" fill="none">
+      <path d="M0 -42a42 42 0 0 1 0 84 M0 -84a84 84 0 0 1 0 168 M0 -126a126 126 0 0 1 0 252 M0 -168a168 168 0 0 1 0 336 M0 -210a210 210 0 0 1 0 420 M0 -252a252 252 0 0 1 0 504 M0 -294a294 294 0 0 1 0 588 M0 -336a336 336 0 0 1 0 672 M0 -378a378 378 0 0 1 0 756 M0 -420a420 420 0 0 1 0 840 M0 -462a462 462 0 0 1 0 924 M0 -504a504 504 0 0 1 0 1008 M0 -546a546 546 0 0 1 0 1092 M0 -588a588 588 0 0 1 0 1176 M0 -630a630 630 0 0 1 0 1260"/>
+    </g>
+  </defs>
+  <rect width="960" height="510" fill="#eef4ff"/>
+  <rect width="301" height="510" fill="url(#incident)"/>
+  <use href="#front" x="301" y="154" stroke="#3560fc"/>
+  <use href="#front" x="301" y="356" stroke="#009c90" opacity=".8"/>
+  <path d="M301 0V126 M301 182V328 M301 384V510" stroke="#19284b" stroke-width="24" stroke-linecap="round"/>
+</svg>

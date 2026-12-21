@@ -60,6 +60,7 @@ export type ActivityStepProps = {
   before?: React.ReactNode;
   after?: React.ReactNode;
   title?: string | ((id: string) => React.ReactNode);
+  recap?: React.ReactNode;
   isCorrect: boolean | null;
   isLocked?: boolean;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
