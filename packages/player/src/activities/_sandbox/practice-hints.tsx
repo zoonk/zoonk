@@ -3,7 +3,7 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import {
   type ActivityStepContent,
-  privateActivity,
+  offersSolution,
 } from "@zoonk/core/library/activities/activity-templates";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
@@ -43,9 +43,6 @@ function canAsk(content: ActivityStepContent, repeating?: boolean) {
   return !repeating && activityRenderers[content.template].sandbox;
 }
 
-function offersSolution(content: ActivityStepContent) {
-  return content.check.kind !== "explore" && !privateActivity(content.template);
-}
 export function usePracticeHints({
   answer,
   content,

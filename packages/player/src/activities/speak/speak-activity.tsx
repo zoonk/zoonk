@@ -3,13 +3,13 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { TaskActionBar, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
-import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
 import { LESSON_PRIMARY_ID, pressKeepingFocus } from "../../lesson/_utils/lesson-focus";
 import { LessonStepActions } from "../../lesson/lesson-step-actions";
+import { HintButton } from "../_sandbox/hint-surface";
 import { OpenPractice, RecordingPane, type Speak, SpeakPreview, SpeechResult } from "./speak-panes";
 import { type Props, usePractice } from "./use-practice";
 
@@ -62,9 +62,14 @@ function PracticeContent({ session, content }: { session: Session; content: Spea
       {canDefer && practice && (
         <>
           {hint < practice.hints.length && (
-            <Button variant="ghost" onClick={() => setHint(hint + 1)}>
-              {t("Hint")}
-            </Button>
+            <HintButton
+              disabled={false}
+              loading={false}
+              offer={false}
+              onClick={() => setHint(hint + 1)}
+              practice
+              solution={false}
+            />
           )}
           {hint > 0 && <LessonBody>{practice.hints[hint - 1]?.text ?? ""}</LessonBody>}
         </>

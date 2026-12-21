@@ -12,7 +12,7 @@ const VISIBLE_NM = { max: 780, min: 380 } as const;
 const common = {
   description: explanationSchema.optional(),
   opacity: coordinate.optional(),
-  tone: z.enum(["accent", "background", "ink", "secondary"]).optional(),
+  tone: z.enum(["accent", "background", "highlight", "ink", "secondary"]).optional(),
   wavelength: z.number().min(VISIBLE_NM.min).max(VISIBLE_NM.max).optional(),
   when: z.strictObject({ name: identifierSchema, values: z.array(z.number()).min(1) }).optional(),
   x: coordinate,

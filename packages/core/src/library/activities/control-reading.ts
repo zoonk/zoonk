@@ -18,6 +18,7 @@ export function modelHasReading(fields: FormulaModelFields, output?: string) {
   const id = output ?? fields.plot?.y ?? fields.outputs[0]?.id;
 
   return (
+    !fields.setup &&
     !fields.outputs.find((item) => item.id === id)?.states &&
     !fields.variables.some((item) => item.control === "answer")
   );

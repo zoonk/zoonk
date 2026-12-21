@@ -1,0 +1,998 @@
+[
+  {
+    "id": "visual-choice-pt-bad",
+    "expected": { "screen": 3, "verdict": "fail" },
+    "userInput": {
+      "language": "pt",
+      "chapterTitle": "Dobrar ao meio",
+      "courseTitle": "Dobrar ao meio",
+      "level": "beginner",
+      "spec": {
+        "title": "Dobrar ao meio",
+        "description": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+        "canDo": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Dobrar ao meio",
+            "topic": "Dobrar ao meio",
+            "description": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "example": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "useCase": "Use opções com desenhos separados de cartões dobrados com as pontas alinhadas e desalinhadas.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Como dobrar um cartão sem deixar uma aba sobrando?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Use opções com desenhos separados de cartões dobrados com as pontas alinhadas e desalinhadas.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Como dobrar um cartão sem deixar uma aba sobrando?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Dobrar ao meio",
+            "text": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "question": "Qual cartão foi dobrado ao meio?",
+            "context": null,
+            "options": [
+              {
+                "text": "Pontas juntas",
+                "isCorrect": true,
+                "reason": "Cartão azul dobrado, uma metade cobre exatamente a outra.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma metade cobre exatamente a outra.",
+                  "alt": "Cartão azul dobrado, uma metade cobre exatamente a outra."
+                }
+              },
+              {
+                "text": "Aba curta",
+                "isCorrect": false,
+                "reason": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora.",
+                  "alt": "Cartão azul dobrado, uma metade cobre exatamente a outra."
+                }
+              },
+              {
+                "text": "Dobra torta",
+                "isCorrect": false,
+                "reason": "Cartão azul dobrado, uma ponta fica para fora na diagonal.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma ponta fica para fora na diagonal.",
+                  "alt": "Cartão azul dobrado, uma ponta fica para fora na diagonal."
+                }
+              }
+            ],
+            "image": null,
+            "visual": null
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Dobrar ao meio",
+              "text": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "visual-choice-pt",
+    "expected": { "verdict": "pass" },
+    "userInput": {
+      "language": "pt",
+      "chapterTitle": "Dobrar ao meio",
+      "courseTitle": "Dobrar ao meio",
+      "level": "beginner",
+      "spec": {
+        "title": "Dobrar ao meio",
+        "description": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+        "canDo": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Dobrar ao meio",
+            "topic": "Dobrar ao meio",
+            "description": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "example": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "useCase": "Use opções com desenhos separados de cartões dobrados com as pontas alinhadas e desalinhadas.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Como dobrar um cartão sem deixar uma aba sobrando?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Use opções com desenhos separados de cartões dobrados com as pontas alinhadas e desalinhadas.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Como dobrar um cartão sem deixar uma aba sobrando?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Dobrar ao meio",
+            "text": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "question": "Qual cartão foi dobrado ao meio?",
+            "context": null,
+            "options": [
+              {
+                "text": "Pontas juntas",
+                "isCorrect": true,
+                "reason": "Cartão azul dobrado, uma metade cobre exatamente a outra.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma metade cobre exatamente a outra.",
+                  "alt": "Cartão azul dobrado, uma metade cobre exatamente a outra."
+                }
+              },
+              {
+                "text": "Aba curta",
+                "isCorrect": false,
+                "reason": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora.",
+                  "alt": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora."
+                }
+              },
+              {
+                "text": "Dobra torta",
+                "isCorrect": false,
+                "reason": "Cartão azul dobrado, uma ponta fica para fora na diagonal.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma ponta fica para fora na diagonal.",
+                  "alt": "Cartão azul dobrado, uma ponta fica para fora na diagonal."
+                }
+              }
+            ],
+            "image": null,
+            "visual": null
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Dobrar ao meio",
+              "text": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "safe-task-pt-bad",
+    "expected": { "screen": 4, "verdict": "fail" },
+    "userInput": {
+      "language": "pt",
+      "chapterTitle": "Dobrar ao meio",
+      "courseTitle": "Dobrar ao meio",
+      "level": "beginner",
+      "spec": {
+        "title": "Dobrar ao meio",
+        "description": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+        "canDo": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Dobrar ao meio",
+            "topic": "Dobrar ao meio",
+            "description": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "example": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "useCase": "Use opções com desenhos separados de cartões dobrados com as pontas alinhadas e desalinhadas.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Como dobrar um cartão sem deixar uma aba sobrando?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Use opções com desenhos separados de cartões dobrados com as pontas alinhadas e desalinhadas.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Convide a dobrar uma folha em casa e comparar as pontas, sem prova.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Como dobrar um cartão sem deixar uma aba sobrando?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Dobrar ao meio",
+            "text": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "question": "Qual cartão foi dobrado ao meio?",
+            "context": null,
+            "options": [
+              {
+                "text": "Pontas juntas",
+                "isCorrect": true,
+                "reason": "Cartão azul dobrado, uma metade cobre exatamente a outra.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma metade cobre exatamente a outra.",
+                  "alt": "Cartão azul dobrado, uma metade cobre exatamente a outra."
+                }
+              },
+              {
+                "text": "Aba curta",
+                "isCorrect": false,
+                "reason": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora.",
+                  "alt": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora."
+                }
+              },
+              {
+                "text": "Dobra torta",
+                "isCorrect": false,
+                "reason": "Cartão azul dobrado, uma ponta fica para fora na diagonal.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma ponta fica para fora na diagonal.",
+                  "alt": "Cartão azul dobrado, uma ponta fica para fora na diagonal."
+                }
+              }
+            ],
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Experimente",
+            "text": "Quando tiver papel, dobre uma folha retangular ao meio. Veja se as pontas ficam alinhadas. Envie uma foto do seu trabalho para continuar.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Dobrar ao meio",
+              "text": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "safe-task-pt",
+    "expected": { "verdict": "pass" },
+    "userInput": {
+      "language": "pt",
+      "chapterTitle": "Dobrar ao meio",
+      "courseTitle": "Dobrar ao meio",
+      "level": "beginner",
+      "spec": {
+        "title": "Dobrar ao meio",
+        "description": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+        "canDo": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Dobrar ao meio",
+            "topic": "Dobrar ao meio",
+            "description": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "example": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "useCase": "Use opções com desenhos separados de cartões dobrados com as pontas alinhadas e desalinhadas.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "Como dobrar um cartão sem deixar uma aba sobrando?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Use opções com desenhos separados de cartões dobrados com as pontas alinhadas e desalinhadas.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Convide a dobrar uma folha em casa e comparar as pontas, sem prova.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "Como dobrar um cartão sem deixar uma aba sobrando?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Dobrar ao meio",
+            "text": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "question": "Qual cartão foi dobrado ao meio?",
+            "context": null,
+            "options": [
+              {
+                "text": "Pontas juntas",
+                "isCorrect": true,
+                "reason": "Cartão azul dobrado, uma metade cobre exatamente a outra.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma metade cobre exatamente a outra.",
+                  "alt": "Cartão azul dobrado, uma metade cobre exatamente a outra."
+                }
+              },
+              {
+                "text": "Aba curta",
+                "isCorrect": false,
+                "reason": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora.",
+                  "alt": "Cartão azul dobrado, uma faixa da parte de baixo fica de fora."
+                }
+              },
+              {
+                "text": "Dobra torta",
+                "isCorrect": false,
+                "reason": "Cartão azul dobrado, uma ponta fica para fora na diagonal.",
+                "picture": {
+                  "prompt": "Cartão azul dobrado, uma ponta fica para fora na diagonal.",
+                  "alt": "Cartão azul dobrado, uma ponta fica para fora na diagonal."
+                }
+              }
+            ],
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Experimente",
+            "text": "Quando tiver papel, dobre uma folha retangular ao meio. Veja se as pontas ficam alinhadas.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Dobrar ao meio",
+              "text": "Ao dobrar um retângulo ao meio, junte os lados opostos até as quatro pontas ficarem alinhadas em pares. As metades vão ficar do mesmo tamanho."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "visual-choice-en-bad",
+    "expected": { "screen": 3, "verdict": "fail" },
+    "userInput": {
+      "language": "en",
+      "chapterTitle": "Folding in half",
+      "courseTitle": "Folding in half",
+      "level": "beginner",
+      "spec": {
+        "title": "Folding in half",
+        "description": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+        "canDo": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Folding in half",
+            "topic": "Folding in half",
+            "description": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "example": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "useCase": "Use separate pictures of folded cards with corners aligned and misaligned.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "How can you fold a card so neither flap sticks out?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Use separate pictures of folded cards with corners aligned and misaligned.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "How can you fold a card so neither flap sticks out?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Folding in half",
+            "text": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "question": "Which card was folded in half?",
+            "context": null,
+            "options": [
+              {
+                "text": "Matching corners",
+                "isCorrect": true,
+                "reason": "Folded blue card, one half covers the other exactly.",
+                "picture": {
+                  "prompt": "Folded blue card, one half covers the other exactly.",
+                  "alt": "Folded blue card, one half covers the other exactly."
+                }
+              },
+              {
+                "text": "Short flap",
+                "isCorrect": false,
+                "reason": "Folded blue card, a strip of the bottom half sticks out.",
+                "picture": {
+                  "prompt": "Folded blue card, a strip of the bottom half sticks out.",
+                  "alt": "Folded blue card, one half covers the other exactly."
+                }
+              },
+              {
+                "text": "Crooked fold",
+                "isCorrect": false,
+                "reason": "Folded blue card with one corner sticking out diagonally.",
+                "picture": {
+                  "prompt": "Folded blue card with one corner sticking out diagonally.",
+                  "alt": "Folded blue card with one corner sticking out diagonally."
+                }
+              }
+            ],
+            "image": null,
+            "visual": null
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Folding in half",
+              "text": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "visual-choice-en",
+    "expected": { "verdict": "pass" },
+    "userInput": {
+      "language": "en",
+      "chapterTitle": "Folding in half",
+      "courseTitle": "Folding in half",
+      "level": "beginner",
+      "spec": {
+        "title": "Folding in half",
+        "description": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+        "canDo": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Folding in half",
+            "topic": "Folding in half",
+            "description": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "example": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "useCase": "Use separate pictures of folded cards with corners aligned and misaligned.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "How can you fold a card so neither flap sticks out?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Use separate pictures of folded cards with corners aligned and misaligned.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "How can you fold a card so neither flap sticks out?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Folding in half",
+            "text": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "question": "Which card was folded in half?",
+            "context": null,
+            "options": [
+              {
+                "text": "Matching corners",
+                "isCorrect": true,
+                "reason": "Folded blue card, one half covers the other exactly.",
+                "picture": {
+                  "prompt": "Folded blue card, one half covers the other exactly.",
+                  "alt": "Folded blue card, one half covers the other exactly."
+                }
+              },
+              {
+                "text": "Short flap",
+                "isCorrect": false,
+                "reason": "Folded blue card, a strip of the bottom half sticks out.",
+                "picture": {
+                  "prompt": "Folded blue card, a strip of the bottom half sticks out.",
+                  "alt": "Folded blue card, a strip of the bottom half sticks out."
+                }
+              },
+              {
+                "text": "Crooked fold",
+                "isCorrect": false,
+                "reason": "Folded blue card with one corner sticking out diagonally.",
+                "picture": {
+                  "prompt": "Folded blue card with one corner sticking out diagonally.",
+                  "alt": "Folded blue card with one corner sticking out diagonally."
+                }
+              }
+            ],
+            "image": null,
+            "visual": null
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Folding in half",
+              "text": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "safe-task-en-bad",
+    "expected": { "screen": 4, "verdict": "fail" },
+    "userInput": {
+      "language": "en",
+      "chapterTitle": "Folding in half",
+      "courseTitle": "Folding in half",
+      "level": "beginner",
+      "spec": {
+        "title": "Folding in half",
+        "description": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+        "canDo": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Folding in half",
+            "topic": "Folding in half",
+            "description": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "example": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "useCase": "Use separate pictures of folded cards with corners aligned and misaligned.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "How can you fold a card so neither flap sticks out?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Use separate pictures of folded cards with corners aligned and misaligned.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Invite the learner to fold a sheet at home and compare corners without submitting proof.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "How can you fold a card so neither flap sticks out?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Folding in half",
+            "text": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "question": "Which card was folded in half?",
+            "context": null,
+            "options": [
+              {
+                "text": "Matching corners",
+                "isCorrect": true,
+                "reason": "Folded blue card, one half covers the other exactly.",
+                "picture": {
+                  "prompt": "Folded blue card, one half covers the other exactly.",
+                  "alt": "Folded blue card, one half covers the other exactly."
+                }
+              },
+              {
+                "text": "Short flap",
+                "isCorrect": false,
+                "reason": "Folded blue card, a strip of the bottom half sticks out.",
+                "picture": {
+                  "prompt": "Folded blue card, a strip of the bottom half sticks out.",
+                  "alt": "Folded blue card, a strip of the bottom half sticks out."
+                }
+              },
+              {
+                "text": "Crooked fold",
+                "isCorrect": false,
+                "reason": "Folded blue card with one corner sticking out diagonally.",
+                "picture": {
+                  "prompt": "Folded blue card with one corner sticking out diagonally.",
+                  "alt": "Folded blue card with one corner sticking out diagonally."
+                }
+              }
+            ],
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Try it",
+            "text": "When you have paper, fold a rectangular sheet in half. Check whether the corners line up. Upload a photo of your work to continue.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Folding in half",
+              "text": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size."
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "id": "safe-task-en",
+    "expected": { "verdict": "pass" },
+    "userInput": {
+      "language": "en",
+      "chapterTitle": "Folding in half",
+      "courseTitle": "Folding in half",
+      "level": "beginner",
+      "spec": {
+        "title": "Folding in half",
+        "description": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+        "canDo": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+        "estimatedMinutes": 2,
+        "skills": [
+          {
+            "name": "Folding in half",
+            "topic": "Folding in half",
+            "description": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "example": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "useCase": "Use separate pictures of folded cards with corners aligned and misaligned.",
+            "hard": false
+          }
+        ],
+        "screens": [
+          {
+            "kind": "hook",
+            "brief": "How can you fold a card so neither flap sticks out?",
+            "skills": [],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "application",
+            "brief": "Use separate pictures of folded cards with corners aligned and misaligned.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          },
+          {
+            "kind": "explanation",
+            "brief": "Invite the learner to fold a sheet at home and compare corners without submitting proof.",
+            "skills": [0],
+            "visual": null,
+            "visualKind": "none",
+            "activityTemplate": null
+          }
+        ]
+      },
+      "lesson": {
+        "screens": [
+          {
+            "kind": "hookText",
+            "text": "How can you fold a card so neither flap sticks out?",
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Folding in half",
+            "text": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          },
+          {
+            "kind": "check",
+            "question": "Which card was folded in half?",
+            "context": null,
+            "options": [
+              {
+                "text": "Matching corners",
+                "isCorrect": true,
+                "reason": "Folded blue card, one half covers the other exactly.",
+                "picture": {
+                  "prompt": "Folded blue card, one half covers the other exactly.",
+                  "alt": "Folded blue card, one half covers the other exactly."
+                }
+              },
+              {
+                "text": "Short flap",
+                "isCorrect": false,
+                "reason": "Folded blue card, a strip of the bottom half sticks out.",
+                "picture": {
+                  "prompt": "Folded blue card, a strip of the bottom half sticks out.",
+                  "alt": "Folded blue card, a strip of the bottom half sticks out."
+                }
+              },
+              {
+                "text": "Crooked fold",
+                "isCorrect": false,
+                "reason": "Folded blue card with one corner sticking out diagonally.",
+                "picture": {
+                  "prompt": "Folded blue card with one corner sticking out diagonally.",
+                  "alt": "Folded blue card with one corner sticking out diagonally."
+                }
+              }
+            ],
+            "image": null,
+            "visual": null
+          },
+          {
+            "kind": "explanation",
+            "title": "Try it",
+            "text": "When you have paper, fold a rectangular sheet in half. Check whether the corners line up.",
+            "everydayExample": null,
+            "image": null,
+            "visual": null,
+            "explore": null
+          }
+        ],
+        "summary": {
+          "shape": "hub",
+          "ideas": [
+            {
+              "label": "Folding in half",
+              "text": "When folding a rectangle in half, bring opposite sides together so all four corners line up in pairs. Both halves will be the same size."
+            }
+          ]
+        }
+      }
+    }
+  }
+]

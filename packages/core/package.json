@@ -578,6 +578,7 @@
     "./library/media/check-image-asset": "./src/library/media/check-image-asset.ts",
     "./library/media/lesson-images": "./src/library/media/lesson-images.ts",
     "./library/media/media-checks": "./src/library/media/media-checks.ts",
+    "./library/media/picture-choices": "./src/library/media/picture-choices.ts",
     "./library/media/removed-pictures": "./src/library/media/removed-pictures.ts",
     "./library/media/resolve-picture": "./src/library/media/resolve-picture.ts",
     "./library/products/brand-page-judgment": "./src/library/products/brand-page-judgment.ts",

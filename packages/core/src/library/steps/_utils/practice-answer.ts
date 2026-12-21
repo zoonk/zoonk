@@ -15,6 +15,49 @@ function numbers(text: string, locale: string) {
   return tokens.flatMap((token) => parseLocalizedNumber({ locale, text: token }) ?? []);
 }
 
+const STEM_LENGTH = 5;
+
+function cardTokens(text: string) {
+  const parts =
+    text
+      .normalize("NFKC")
+      .toLowerCase()
+      .match(/[+-]?\p{Nd}+(?:[.,]\p{Nd}+)*|[\p{L}\p{M}]{4,}/gu) ?? [];
+
+  return new Set(parts.map((part) => (/^\p{L}/u.test(part) ? part.slice(0, STEM_LENGTH) : part)));
+}
+
+function sortingClue(
+  { groups, items }: Extract<ActivityStepContent, { template: "categorize" }>["fields"],
+  locale: string,
+) {
+  if (groups.length !== 2 || /^(?:zh|ja|th|lo|km|my)(?:-|$)/iu.test(locale)) {
+    return null;
+  }
+
+  const cards = items.map(({ groupId, text }) => ({ groupId, tokens: cardTokens(text) }));
+
+  for (const group of groups) {
+    const own = cards.filter((card) => card.groupId === group.id);
+    const other = cards.filter((card) => card.groupId !== group.id);
+
+    const key =
+      own.length >= 2 &&
+      other.length > 0 &&
+      [...(own[0]?.tokens ?? [])].find(
+        (token) =>
+          own.every((card) => card.tokens.has(token)) &&
+          other.every((card) => !card.tokens.has(token)),
+      );
+
+    if (key) {
+      return `practice: Every card with “${key}” belongs to “${group.label}”. Put that clue on both sides or remove it.`;
+    }
+  }
+
+  return null;
+}
+
 function cueProblem(content: ActivityStepContent, locale: string, lines: string[]): string | null {
   const { check } = content;
 
@@ -31,6 +74,8 @@ function cueProblem(content: ActivityStepContent, locale: string, lines: string[
         return "practice: Give evidence without repeating the correct group label or rule on its card.";
       }
     }
+
+    return sortingClue(content.fields, locale);
   }
 
   if (content.template === "stepSolver") {

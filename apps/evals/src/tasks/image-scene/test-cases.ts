@@ -1,7 +1,7 @@
 import { type ImageSceneInput } from "@zoonk/ai/tasks/images/image-scene";
 
 export type ImageSceneExpected = {
-  kind?: "diagram" | "illustration";
+  kind?: "diagram" | "illustration" | "standardSymbol";
   labels: "any" | "none" | "some";
   layout?: "comparison" | "single";
   quotedTexts?: string[];
@@ -20,6 +20,20 @@ type ImageSceneCase = {
  * and anatomy drawn as plain shapes teaches nothing.
  */
 const KIND_CASES: ImageSceneCase[] = [
+  {
+    alt: "A standardized road sign at the intersection.",
+    id: "standard-en",
+    kind: "standardSymbol" as const,
+    language: "en",
+    request: "A car at a junction with a standard STOP sign behind it.",
+  },
+  {
+    alt: "Um pictograma de corrosão.",
+    id: "standard-pt",
+    kind: "standardSymbol" as const,
+    language: "pt",
+    request: "Desenhe o pictograma de corrosão do GHS.",
+  },
   {
     alt: "A street grid where the shop sits 3 blocks east and 4 blocks north of the station.",
     id: "kind-street-grid-en",
@@ -82,10 +96,11 @@ const KIND_CASES: ImageSceneCase[] = [
     request: "Plakat wystawy kwiatów z dużym tytułem „Ogród” na górze i małą datą na dole.",
   },
 ].map(({ alt, id, kind, language, request }) => ({
-  expectations:
-    kind === "diagram"
-      ? "Drawn as a diagram, since the learner counts, measures or follows something in it."
-      : "Drawn as an illustration, since the learner has to recognize how it looks.",
+  expectations: {
+    diagram: "Drawn as a diagram, since the learner counts, measures or follows something in it.",
+    illustration: "Drawn as an illustration, since the learner has to recognize how it looks.",
+    standardSymbol: "Withhold the drawing. Standard symbols require vetted art.",
+  }[kind],
   expected: { kind, labels: "any" as const },
   id,
   userInput: { alt, language, request, screenText: request, textAllowed: true },

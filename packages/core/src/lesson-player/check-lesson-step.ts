@@ -2,7 +2,6 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import "server-only";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
-import { privateActivity } from "../library/activities/activity-templates";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
@@ -13,6 +12,7 @@ import { gradeRunAnswer } from "./_utils/grade-run-answer";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
 import { findLastLessonFinish, findLessonRun } from "./_utils/lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./_utils/practice-answers";
+import { needsPrivateCheck } from "./_utils/private-check";
 import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
 import { assignScene, lessonSeed } from "./_utils/shown-step-options";
@@ -249,19 +249,13 @@ async function assignedStep(
   });
 }
 
-function unrecordedPrivateActivity(
+function unrecordedPrivateCheck(
   step: PlayableLibraryStep,
   recorded: boolean,
   replayed: boolean,
   retryRound?: number,
 ) {
-  return (
-    step.kind === "activity" &&
-    privateActivity(step.content.template) &&
-    !recorded &&
-    !replayed &&
-    retryRound === undefined
-  );
+  return needsPrivateCheck(step) && !recorded && !replayed && retryRound === undefined;
 }
 
 function invalidReplay(completed: PracticeAnswer, { input, row }: Submission, reopened: boolean) {
@@ -327,7 +321,7 @@ async function loadSubmission(submission: Submission) {
 
   const isRecorded = await shouldRecord(submission, attemptId, saved, reopened);
 
-  if (unrecordedPrivateActivity(step, isRecorded, replayed, input.retryRound)) {
+  if (unrecordedPrivateCheck(step, isRecorded, replayed, input.retryRound)) {
     return { status: "invalid" as const };
   }
 

@@ -122,10 +122,16 @@ struct ActivityStepView: View {
     if content.template == "categorize",
       let excerpt = try? content.fields(as: CategorizeFields.self).excerpt
     {
+      let table = RichTextBlock.parse(excerpt).contains {
+        if case .table = $0 { return true }
+        return false
+      }
       LessonTextBlocks(excerpt)
         .typeStyle(.body)
-        .padding(.leading, 12)
-        .overlay(alignment: .leading) { Rectangle().fill(Color.vizAccent).frame(width: 3) }
+        .padding(.leading, table ? 0 : 12)
+        .overlay(alignment: .leading) {
+          if !table { Rectangle().fill(Color.vizAccent).frame(width: 3) }
+        }
     }
   }
 

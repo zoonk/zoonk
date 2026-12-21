@@ -100,8 +100,14 @@ struct SpeakPractice: View {
               Button {
                 hint += 1
               } label: {
-                Text("Hint", tableName: "Player")
+                Label {
+                  Text("Hint", tableName: "Player")
+                } icon: {
+                  Image(systemName: "lightbulb")
+                }
               }
+              .buttonStyle(.ghost.onEdge(.leading))
+              .controlSize(.small)
             }
           }
         }

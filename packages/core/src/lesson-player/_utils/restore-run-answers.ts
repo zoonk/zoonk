@@ -3,7 +3,6 @@ import "server-only";
 import { z } from "zod";
 import { inReaderScript } from "../../language/reading-script/_utils/in-reader-script";
 import { firstAssignments } from "../../library/activities/activity-answer-schema";
-import { privateActivity } from "../../library/activities/activity-templates";
 import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
@@ -13,6 +12,7 @@ import { type ProgressAttempt, findLastLessonFinish } from "./lesson-runs";
 import { type LessonTake } from "./lesson-takes";
 import { loadPlayableSteps } from "./load-playable-steps";
 import { type PracticeAnswer, type practiceAnswers } from "./practice-answers";
+import { needsPrivateCheck } from "./private-check";
 import { assignScene, lessonSeed } from "./shown-step-options";
 import { withWritingFeedback } from "./writing-feedback";
 
@@ -186,9 +186,7 @@ async function restorePrivateActivities(
   }
 
   const stepIds = lesson.steps.flatMap((step) =>
-    step.kind === "activity" && privateActivity(step.content.template) && answered.has(step.id)
-      ? [step.id]
-      : [],
+    needsPrivateCheck(step) && answered.has(step.id) ? [step.id] : [],
   );
 
   if (stepIds.length === 0) {

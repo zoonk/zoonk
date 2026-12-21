@@ -5,7 +5,7 @@ public struct ModelShapes: Decodable, Hashable, Sendable {
   public static let height = 200.0
 
   public enum Tone: String, Decodable, Hashable, Sendable {
-    case accent, background, ink, secondary
+    case accent, background, highlight, ink, secondary
   }
 
   public struct When: Decodable, Hashable, Sendable {

@@ -161,9 +161,18 @@ function FormulaModelChart({
   );
 }
 
+function setupTarget(readings: FormulaModelProps["readings"], tone: Tone | null) {
+  return tone && readings?.kind === "setup" ? { ...readings, tone } : undefined;
+}
+
+function submittedAnswer({ readings, answer }: Pick<FormulaModelProps, "readings" | "answer">) {
+  return readings?.kind === "setup" ? { inputs: readings.inputs, kind: "inputs" as const } : answer;
+}
+
 function FormulaModelBoard({
   answer,
   preview = false,
+  readings,
   axis,
   charted,
   content,
@@ -178,7 +187,7 @@ function FormulaModelBoard({
   const { fields } = content;
 
   const { controls, entry, events, sliders, typed, update } = useModelControls({
-    answer,
+    answer: submittedAnswer({ answer, readings }),
     content,
     onAnswerChange,
     phase,
@@ -216,7 +225,7 @@ function FormulaModelBoard({
   const axisLabels = { format: labels.format, left: labels.room, right: THUMB_RADIUS, ticks };
 
   const readouts = useModelReadouts({ charted, formatOutput, view })
-    .filter((item) => !entry || !item.isPrimary)
+    .filter((item) => !fields.setup && (!entry || !item.isPrimary))
     .map((item) => ({ ...item, tone: item.isPrimary ? tone : null }));
 
   return (
@@ -244,7 +253,11 @@ function FormulaModelBoard({
       )}
 
       {fields.shapes ? (
-        <ModelShapes shapes={fields.shapes} values={{ ...events, ...sliders }} />
+        <ModelShapes
+          target={setupTarget(readings, tone)}
+          shapes={fields.shapes}
+          values={{ ...events, ...sliders }}
+        />
       ) : (
         <FormulaModelChart
           axis={axis}
@@ -271,11 +284,7 @@ function FormulaModelBoard({
           }
           disabled={disabled}
           onChange={(name, value) => update({ ...sliders, [name]: value }, events)}
-          output={
-            entry
-              ? undefined
-              : { label: charted.label, value: formatOutput(charted, view.chartedNow) }
-          }
+          output={readouts.find((item) => item.isPrimary)}
           values={sliders}
           variables={controls}
         />

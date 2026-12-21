@@ -1,4 +1,7 @@
-import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
+import {
+  type GradedStepAnswer,
+  gradeStepAnswer,
+} from "@zoonk/core/lesson-player/grade-step-answer";
 import { getScreenPicture } from "@zoonk/core/lesson-player/picture-policy";
 import { getActivityAnswerRules } from "@zoonk/core/library/activities/activity-answers";
 import {
@@ -30,6 +33,10 @@ export const ACTIVITY_FIXTURES_FILE = new URL(
   "../../core/lesson/src/testFixtures/resources/activity-fixtures.json",
   import.meta.url,
 );
+
+function missedResult({ correctAnswer, feedback, readings }: GradedStepAnswer) {
+  return { correctAnswer, feedback, ...(readings?.kind === "setup" && { readings }) };
+}
 
 /** Main's activity fixtures, as the API sends them: with core's expected end state, answer rules (rounding and minimum tolerance), value and screen picture, the miss main's board sweep checks and core's grade of it, a map activity's base map, and, for a template an explanation can explore, its explore's end state and picture. */
 export async function activityFixtures() {
@@ -117,10 +124,7 @@ export async function activityFixtures() {
             picture: getScreenPicture({ content, kind: "activity" }),
             ...rules,
             missed,
-            missedCheck: missedCheck && {
-              correctAnswer: missedCheck.correctAnswer,
-              feedback: missedCheck.feedback,
-            },
+            missedCheck: missedCheck && missedResult(missedCheck),
             value,
           },
         ] as const;

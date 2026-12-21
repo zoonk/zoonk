@@ -6,7 +6,6 @@ import {
   writeLanguageStepEvidence,
 } from "../../language/levels/record-language-evidence";
 import { recordAnswerOnce } from "../../learner/_utils/answer-once";
-import { privateActivity } from "../../library/activities/activity-templates";
 import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-window";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { type LessonStepCheckInput } from "../contract";
@@ -22,6 +21,7 @@ import {
   hasAnswerSince,
   lockOpenRun,
 } from "./lesson-runs";
+import { needsPrivateCheck } from "./private-check";
 
 const EXPECTED_ANSWER_MS: Partial<Record<StepKind, number>> = {
   activity: 45_000,
@@ -136,8 +136,7 @@ export async function recordCheck({
   });
 
   if (
-    step.kind === "activity" &&
-    privateActivity(step.content.template) &&
+    needsPrivateCheck(step) &&
     (outcome.status === "refused" ||
       (outcome.status === "saved" && !isDeepStrictEqual(outcome.saved.answer, input.answer)))
   ) {
@@ -208,7 +207,7 @@ export async function recordCompletion({
     userId,
   });
 
-  if (status === "closed" && step.kind === "activity" && privateActivity(step.content.template)) {
+  if (status === "closed" && needsPrivateCheck(step)) {
     return { status: "invalid" };
   }
 

@@ -95,6 +95,11 @@ public enum LessonGrading {
     readingText: (answer: String?, correct: String?)?,
     gradeInteraction: ((ActivityStepContent, ActivityAnswer) -> Bool)?
   ) -> LocalGrade? {
+    if content.template == "formulaModel",
+      (try? content.fields(as: FormulaModelFields.self))?.setup != nil
+    {
+      return nil
+    }
     if content.practice != nil && (answer.kind == "revealed" || content.check.isExplore) {
       if content.check.isExplore {
         guard let tool = content.tool, tool.explores, tool.complete(answer)

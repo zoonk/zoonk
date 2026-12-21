@@ -690,6 +690,9 @@ extension LessonStepResult {
       expectedPairs = assignment.pairs.additionalProperties
       reasons = result.reasons?.additionalProperties
     }
+    if case .SetupReadings(let result) = payload.activityReadings {
+      setupReadings = try? JSONValue(encoding: result)
+    }
     if case .SceneReadings(let result) = payload.activityReadings {
       sceneOutcomes = try? JSONValue(encoding: result.outcomes)
     }

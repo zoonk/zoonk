@@ -109,6 +109,11 @@ object ActivityFixtures {
         entry(name)["missed"]?.takeUnless { it is JsonNull }?.let { ApiJson.decodeFromJsonElement(ActivityAnswer.serializer(), it) }
 
     /** Core's grade of [missed], as the API answers its check: the right answer the bar writes, if any, and the reason it gives. */
+    fun missedReadings(name: String): ActivityReadings? =
+        entry(name)["missedCheck"]?.takeUnless { it is JsonNull }?.jsonObject?.get("readings")?.let {
+            ApiJson.decodeFromJsonElement(ActivityReadings.serializer(), it)
+        } ?: readings(name)
+
     fun missedCheck(name: String): Pair<String?, String?>? =
         entry(name)["missedCheck"]?.takeUnless { it is JsonNull }?.jsonObject?.let {
             it["correctAnswer"]?.jsonPrimitive?.contentOrNull to it["feedback"]?.jsonPrimitive?.contentOrNull
