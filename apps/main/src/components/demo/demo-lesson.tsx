@@ -167,8 +167,10 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
     [language, lesson],
   );
 
+  const resume = useMemo(() => savedPractice(lesson.steps[0]), [lesson.steps]);
+
   const adapters = useMemo(() => {
-    const local = localAdapters(playable);
+    const local = localAdapters(playable, resume);
 
     if (!finished) {
       return local;
@@ -184,7 +186,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
           : outcome;
       },
     };
-  }, [finished, playable]);
+  }, [finished, playable, resume]);
 
   const [first] = playable.steps;
   const firstAnswer = answered && first ? rightAnswer(first) : null;
@@ -195,7 +197,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
         adapters={adapters}
         firstAnswer={firstAnswer}
         lesson={playable}
-        resume={savedPractice(lesson.steps[0])}
+        resume={resume}
         linkComponent={Link}
         routes={{
           exit: back,
