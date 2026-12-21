@@ -80,7 +80,10 @@ export const call = shot("call", 12, (now) => {
               { rotate: -6, width: 700, x: 1060, y: 590 },
               { rotate: -6, width: 470, x: 560, y: 1430 },
             ),
-            talk(beat, [7.7, 8.7, 9.05, 9.45, 9.8]),
+            talk(
+              beat,
+              now.lang === "en" ? [7.6, 9.1, 9.45, 9.8, 10.15] : [7.6, 9.1, 9.55, 10, 10.45],
+            ),
             { at: 7.5 },
           )
         : []),

@@ -23,16 +23,6 @@
       "text": "Grumpy old philosopher asking one single curious 'hmmm?', rising at the end, dry close microphone, comic, no words"
     },
     {
-      "id": "laugh",
-      "seconds": 1.4,
-      "text": "One theatrical grown man's hearty laugh, 'ha ha ha', stage actor, dry, short"
-    },
-    {
-      "id": "sigh",
-      "seconds": 1.4,
-      "text": "Theatrical grown man's sad descending sigh, 'ohhh', stage actor, dry, short, comic"
-    },
-    {
       "id": "hola",
       "voice": "Kore",
       "text": "¡Hola! Soy Lucía. ¿Llamas por el departamento?",
@@ -84,11 +74,6 @@
       "text": "Huge sheet of poster paper whipped over quickly, airy flap and snap"
     },
     {
-      "id": "stamp",
-      "seconds": 0.5,
-      "text": "Rubber stamp thumped on paper on a desk, tight and dry"
-    },
-    {
       "id": "press",
       "seconds": 1.6,
       "text": "Enormous arcade button slammed down, deep satisfying mechanical clunk with a sub bass boom"
@@ -132,11 +117,6 @@
       "id": "pile",
       "seconds": 1.2,
       "text": "Stack of cardboard cutouts dumped on a table all at once, clattering, papery"
-    },
-    {
-      "id": "riser",
-      "seconds": 1.2,
-      "text": "Short rising snare drum roll that stops dead, dry, no cymbal"
     }
   ]
 }

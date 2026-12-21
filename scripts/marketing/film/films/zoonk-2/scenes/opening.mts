@@ -146,7 +146,7 @@ const ORDER = {
 } as const;
 
 const goal = (index: number) =>
-  shot(`goal${index}`, 2, (now) => {
+  shot(`goal${index}`, 3, (now) => {
     const { beat, pick } = now;
     const wish = GOALS[ORDER[now.lang][index] ?? "owl"];
 

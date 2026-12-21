@@ -2,10 +2,10 @@
 
 ## The shape
 
-The launch film is 92 beats at 120 BPM, 46 seconds, in both shapes:
+The launch film is 96 beats at 120 BPM, 48 seconds, in both shapes:
 
 1. **A joke with a face,** on the first frame. Socrates talks: "Socrates had questions. So do you."
-2. **What do you want to learn?** Four very different goals in the real goal box, a second each.
+2. **What do you want to learn?** Four very different goals in the real goal box, a second and a half each.
 3. **Build my plan.** A beat of silence, the press, the music's drop, and the plan.
 4. **Four things you'd really do,** four to six seconds each: call a landlord in Spanish, ask what light is, turn a chord sad, write code.
 5. **The exam,** with the lights going down for the answer.
@@ -30,4 +30,5 @@ A shorter film keeps the opening, one goal, the press, two of the four and the c
 - A chat holds until its last bubble has been read. Show two bubbles well rather than four too fast.
 - What a voice says and what its bubble shows match word for word.
 - Hold the plan long enough to read a few lessons: it's what people get.
-- The close holds the address for at least five seconds, and something in it keeps moving.
+- A question the viewer should answer stays uncovered for two seconds before anything lands on it.
+- The close holds the address for three to four seconds, with something moving. Longer, and it's the part viewers say drags.

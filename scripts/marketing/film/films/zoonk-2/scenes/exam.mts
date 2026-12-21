@@ -7,19 +7,19 @@ import { after, say, shot, split } from "./scene.mts";
 
 /** The lights go down for the answer, and up again when it's right. */
 function room(now: Moment) {
-  if (now.beat >= 6) {
+  if (now.beat >= 8.5) {
     return ground(now, "yellow");
   }
 
-  return now.beat >= 3.5 ? ground(now, "black") : turn(now, "blue", after(ada), "bottom");
+  return now.beat >= 5.5 ? ground(now, "black") : turn(now, "blue", after(ada), "bottom");
 }
 
-export const exam = shot("exam", 8, (now) => {
+export const exam = shot("exam", 12, (now) => {
   const { beat, pick } = now;
   const t = say(now);
-  const right = beat >= 6;
-  const struck = beat >= 2;
-  const aside = beat < 2 ? 0 : pose(beat, 2, [0.1, 0.6, 1.08, 1]);
+  const right = beat >= 8.5;
+  const struck = beat >= 4;
+  const aside = beat < 4 ? 0 : pose(beat, 4, [0.1, 0.6, 1.08, 1]);
 
   const card = pick(
     { width: 960, x: 480 + aside * 390, y: 100 },
@@ -29,8 +29,8 @@ export const exam = shot("exam", 8, (now) => {
   const row = now.lang === "en" ? 0.375 : 0.45;
   const target = { x: card.x + card.width * 0.72, y: card.y + card.width * row };
   const width = pick(620, 640);
-  const slam = pose(beat, 1.6, [1, 0.9, 1.05, 1.1, 0.5, 0, 0.05, 0]);
-  const back = beat >= 3 ? pose(beat, 3, [0, 0.3, 0.8, 1.5, 2.4]) : 0;
+  const slam = pose(beat, 3.6, [1, 0.9, 1.05, 1.1, 0.5, 0, 0.05, 0]);
+  const back = beat >= 5 ? pose(beat, 5, [0, 0.3, 0.8, 1.5, 2.4]) : 0;
   const picked = struck ? "exam-1" : "exam-0";
   const state = right ? "exam-2" : picked;
 
@@ -39,8 +39,8 @@ export const exam = shot("exam", 8, (now) => {
       beat,
       [
         [0.2, 0.8],
-        [2, 2.6],
-        [6, 1.6],
+        [4, 2.6],
+        [8.5, 1.6],
       ],
       -0.7,
     ),
@@ -52,7 +52,7 @@ export const exam = shot("exam", 8, (now) => {
         { ...card, id: "card", rotate: 2 },
         { at: 0.2, from: pick([1100, 0], [0, 1300]), loose: 0.6 },
       ),
-      ...(beat >= 1.4 && back < 2.4
+      ...(beat >= 3.4 && back < 2.4
         ? photo(
             now,
             "gauntlet",
@@ -70,7 +70,7 @@ export const exam = shot("exam", 8, (now) => {
         color: right ? "black" : "white",
         fit: pick(740, 900),
         id: "line",
-        on: [2],
+        on: [4],
         size: pick(340, 330),
         x: pick(74, 60),
         y: pick(120, 215),
@@ -79,7 +79,7 @@ export const exam = shot("exam", 8, (now) => {
         color: right ? "black" : "yellow",
         fit: pick(740, 920),
         id: "too",
-        on: [4, 4.5, 5],
+        on: [6, 6.5, 7],
         size: pick(180, 146),
         x: pick(88, 72),
         y: pick(480, 540),

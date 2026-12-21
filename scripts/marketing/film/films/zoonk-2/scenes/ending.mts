@@ -147,7 +147,7 @@ const [brain = "", bolt = ""] = [
 const mark = (size: number) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 1024 1024"><path d="${brain}" fill="${COLORS.black}"/><path d="${bolt}" fill="${COLORS.yellow}"/></svg>`;
 
-export const go = shot("go", 12, (now) => {
+export const go = shot("go", 8, (now) => {
   const { beat, pick } = now;
 
   const at = pick(
@@ -157,7 +157,7 @@ export const go = shot("go", 12, (now) => {
 
   const tip = pick({ x: 1250, y: 610 }, { x: 850, y: 1060 });
   // The finger drums on the button while it waits for you.
-  const drumming = beat >= 3 && beat < 7;
+  const drumming = beat >= 2 && beat < 4;
   const tap = drumming ? pose(beat % 1, 0, [0, 0.6, 1, 0.7, 0, 0, 0, 0.5, 0.9, 0.3, 0]) : 0;
   const size = pick(92, 100);
   const spot = pick({ width: 210, x: 1060, y: 250 }, { width: 210, x: 130, y: 1560 });
@@ -165,7 +165,7 @@ export const go = shot("go", 12, (now) => {
   const ask = question(
     now,
     { ...spot, color: "blue", id: "ask", rotate: -10 },
-    { at: 8.5, from: pick([300, 200], [350, 100]), loose: 2 },
+    { at: 5, from: pick([300, 200], [350, 100]), loose: 2 },
   );
 
   return {
@@ -173,8 +173,8 @@ export const go = shot("go", 12, (now) => {
       beat,
       [
         [0.3, 1],
-        [2, 0.8],
-        [7.5, 0.7],
+        [0.75, 0.8],
+        [4.25, 0.7],
       ],
       0.5,
     ),
@@ -201,18 +201,18 @@ export const go = shot("go", 12, (now) => {
           x: pick(110, 76),
           y: pick(860, 1290),
         },
-        { at: 2, loose: 0.3 },
+        { at: 0.75, loose: 0.3 },
       ).map((layer) => ({ ...layer, shadow: 0 })),
       ...hand(now, { x: tip.x, y: tip.y - tap * 60 }, pick(1240, 1150), -24 + tap * 7, {
-        at: 1.5,
+        at: 1.25,
         from: [1100, -500],
-        out: { at: 7, to: [1300, -700] },
+        out: { at: 4, to: [1300, -700] },
       }),
       ...socrates(
         now,
         pick({ width: 640, x: 1262, y: 290 }, { width: 700, x: 370, y: 1440 }),
-        talk(beat, [8.5, 9.5]),
-        { at: 7.5, from: [0, 1000] },
+        talk(beat, [5, 6.5]),
+        { at: 4.25, from: [0, 1000] },
       ),
       ...ask,
     ],
