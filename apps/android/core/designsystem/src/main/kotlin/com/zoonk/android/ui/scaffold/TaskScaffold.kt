@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.app.LocalSnackbarHostState
@@ -90,7 +91,7 @@ private fun TaskTopBar(
     title: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
     onClose: (() -> Unit)?,
-    closeLabel: String?,
+    closeHint: String?,
     focus: TitleTarget,
     reserveActions: Boolean,
 ) {
@@ -104,12 +105,10 @@ private fun TaskTopBar(
                 onClose?.let {
                     CloseButton(
                         onClick = it,
-                        label = closeLabel,
                         modifier =
-                            Modifier.offset(
-                                x =
-                                    pageMargin() - ICON_BUTTON_BLANK - 5.dp,
-                            ),
+                            Modifier
+                                .offset(x = pageMargin() - ICON_BUTTON_BLANK - 5.dp)
+                                .semantics { closeHint?.let { stateDescription = it } },
                     )
                 }
             },
@@ -189,7 +188,7 @@ private val LocalTaskAsideBeside = compositionLocalOf { false }
  * A task's frame (main's `TaskFrame`): the whole window, leave at the top start, its title centered
  * with any actions at the end, one column, and its actions pinned to the bottom (a hairline over them only while the page goes on under them).
  * An [aside] shows beside the frame where there's room, the frame and its bars keeping to the rest.
- * With an [exitConfirmation], leaving (the close action or back) asks first. [closeLabel] says what
+ * With an [exitConfirmation], leaving (the close action or back) asks first. [closeHint] says what
  * closing does when it's more than leaving, as ending a practice that keeps its answers. A [lonePage]
  * task is one decision, such as a status or a gate: across an unfolded book's fold it keeps to the
  * page before it, its bars with it, and the page after it stays blank.
@@ -202,7 +201,7 @@ fun TaskScaffold(
     title: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
     exitConfirmation: TaskExitConfirmation? = null,
-    closeLabel: String? = null,
+    closeHint: String? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     /**
      * A status over [bottomBar] (what's saving, what didn't go through), shown just above it so the bar never moves. Content that
@@ -232,7 +231,7 @@ fun TaskScaffold(
                 topBar = {
                     Box(
                         Modifier.pageBar(focus),
-                    ) { TaskTopBar(title, actions, onClose = leave.takeIf { showCloseButton }, closeLabel, focus.bar, reserveActions) }
+                    ) { TaskTopBar(title, actions, onClose = leave.takeIf { showCloseButton }, closeHint, focus.bar, reserveActions) }
                 },
                 bottomBar = {
                     // A verdict drawn in the page ([BottomBarBand]) still gets a bar when the task has no buttons left.

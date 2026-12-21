@@ -180,7 +180,7 @@ internal fun RunFrame(
     report: FeedbackTarget?,
     progress: @Composable (asideShown: Boolean) -> Unit,
     actions: (@Composable () -> Unit)?,
-    closeLabel: String? = null,
+    closeHint: String? = null,
     aside: (@Composable ColumnScope.() -> Unit)? = null,
     asideTitle: String? = null,
     asideMenuItem: (@Composable (close: () -> Unit) -> Unit)? = null,
@@ -252,7 +252,7 @@ internal fun RunFrame(
                             },
                     )
                 },
-                closeLabel = closeLabel,
+                closeHint = closeHint,
                 bottomBar =
                     actions?.let {
                         {

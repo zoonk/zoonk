@@ -58,8 +58,8 @@ function isOver(kind: Run["state"]["phase"]["kind"]): boolean {
 
 function PracticeClose({ backHref, run }: { backHref: string; run: Run }) {
   const t = useExtracted();
-  const label = run.state.verdicts.length > 0 ? t("Leave. What you answered counts.") : undefined;
-  return <TaskClose href={backHref} label={label} />;
+  const hint = run.state.verdicts.length > 0 ? t("What you answered counts.") : undefined;
+  return <TaskClose hint={hint} href={backHref} />;
 }
 
 function QuestionMenu({ run }: { run: Run }) {

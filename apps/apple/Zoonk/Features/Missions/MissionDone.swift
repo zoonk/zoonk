@@ -143,6 +143,7 @@ private struct NextMissionRow: View {
   let steps: Int
 
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(\.stacksContent) private var isStacked
   @ScaledMetric(relativeTo: .body) private var face = 32.0
 
   var body: some View {
@@ -154,23 +155,25 @@ private struct NextMissionRow: View {
       .frame(width: face, height: face)
       .accessibilityHidden(true)
 
-      Text(
-        "Next: \(String(localized: mission.name))", tableName: "Session",
-        comment: "The mission after the one just finished, such as Next: Study tools"
-      )
-      .typeStyle(.rowTitle)
-      .foregroundStyle(Color(.foreground))
-      .frame(maxWidth: .infinity, alignment: .leading)
+      AccessibilityStack(spacing: 12, stackedSpacing: 4) {
+        Text(
+          "Next: \(String(localized: mission.name))", tableName: "Session",
+          comment: "The mission after the one just finished, such as Next: Study tools"
+        )
+        .typeStyle(.rowTitle)
+        .foregroundStyle(Color(.foreground))
+        .frame(maxWidth: .infinity, alignment: .leading)
 
-      Text(
-        "\(steps) steps", tableName: "Session",
-        comment: "How many steps the next mission has"
-      )
-      .typeStyle(.data)
-      .foregroundStyle(.mutedForeground)
+        Text(
+          "\(steps) steps", tableName: "Session",
+          comment: "How many steps the next mission has"
+        )
+        .typeStyle(.data)
+        .foregroundStyle(.mutedForeground)
+      }
     }
     .padding(16)
-    .frame(maxWidth: 360)
+    .frame(maxWidth: isStacked ? .infinity : 360)
     .panel()
     .accessibilityElement(children: .combine)
   }

@@ -21,7 +21,7 @@
   "mistakes_practice_already_fixed": "b33f8e73a5454ff4e0612725464c340ca03eff3c4d47ee0fc0a731dadfbc1813",
   "mistakes_practice_count": "b37bc4d040f39720127e6eb4c22546ada2f08609d7e421e4829fe1b5036996fd",
   "mistakes_practice_done": "28341feee49e17ad702032059dc9e46f3f51f592d3850f7d521260041f948c2e",
-  "mistakes_practice_end": "bf3473cbd4235a4bdf241a9e9f169d88414d1398d95bd654746a910d4a889b56",
+  "mistakes_practice_end": "3057150b1c16c42254f26704998e22fb18c37d5fed2d638754ffb7adce937119",
   "mistakes_practice_later_day": "61b71ce219f328ece6dc59e38e8eaecf831b2fceaf580b841ea9ce9250e8e67e",
   "mistakes_practice_not_marked": "49a72a39fdc937b39ea0c777a1f4c04611d0d884805c8795224e1b03dbb1cedb",
   "mistakes_practice_not_saved": "f1417a6c58030896ac76c84b26d8282845de6d32adf036171a8c9eda30521942",
@@ -41,7 +41,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Corrigir erros</string>
-    <string name="mistakes_practice_end">Sair. Suas respostas continuam valendo.</string>
+    <string name="mistakes_practice_end">Suas respostas continuam valendo.</string>
     <string name="mistakes_nothing_title">Nada para praticar</string>
     <string name="mistakes_notebook_title">Caderno de erros</string>
     <string name="mistakes_practice">Corrigir erros</string>

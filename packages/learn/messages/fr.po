@@ -7972,9 +7972,9 @@ msgid "Practice this topic"
 msgstr "S’entraîner sur ce sujet"
 
 #: src/mistakes/mistake-practice-run.tsx
-msgctxt "z2HeMD"
-msgid "Leave. What you answered counts."
-msgstr "Quitter. Tes réponses comptent."
+msgctxt "JkBmw6"
+msgid "What you answered counts."
+msgstr "Tes réponses comptent."
 
 #. Under "Already fixed" when marking the day's practice done didn't reach the server.
 #: src/mistakes/mistake-practice-run.tsx
@@ -8980,6 +8980,7 @@ msgid "Mock exam handed in"
 msgstr "Examen blanc rendu"
 
 #: src/mock/mock-screen.tsx
+#: src/session/question-block/question-block-header.tsx
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "Tes réponses sont enregistrées."
@@ -12327,11 +12328,6 @@ msgstr "Ne pas répondre"
 msgctxt "jI4Ikl"
 msgid "Keep this order"
 msgstr "Garder cet ordre"
-
-#: src/session/question-block/question-block-header.tsx
-msgctxt "2vhowQ"
-msgid "Leave. Your answers are saved."
-msgstr "Quitter. Tes réponses sont enregistrées."
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"

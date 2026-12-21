@@ -9,7 +9,7 @@
   "practice_finish": "3e5d2d9c289d5a73ac8846877a269aa3b67a258063a4b200373f6458851b571a",
   "practice_finish_ready_detail": "900c215aa708683f31130f75e7ba9bdfd40eea633615564b45093723e682f420",
   "practice_finish_ready_title": "b0141f7af2598cb3ca93780450a0fc11b9e7a6f2c4bdaf6359e5e3cb47b28d75",
-  "practice_leave_saved": "39b33865d627d595a952bcbacea5bdc7d2cc5b5de2a1fbc542062e1b08564799",
+  "practice_leave_saved": "5847c10b5e461e8ed023a5192a1fcbb7293f15abdc727a2370f5e394b7dfbc47",
   "practice_net": "be520ef82794e2582e3d5d6594a60b7430e6b275886e89eaae5c980dfe89cd6d",
   "practice_net_right": "ca98b419d088d7b6e272ef8a5bb0b39fe48fe5a7f63781bb316cf99ed41a5127",
   "practice_net_tally": "ecdf5a073ca775ceea7705b1ebc710b1f25c6787344add34e5c5c368eca785f6",
@@ -28,7 +28,7 @@
     <string name="practice_continue">Continua</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Concludi</string>
-    <string name="practice_leave_saved">Esci. Le tue risposte restano salvate.</string>
+    <string name="practice_leave_saved">Le tue risposte sono state salvate.</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Avanti</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->

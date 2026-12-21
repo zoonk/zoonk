@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="mistakes_practice_title">Practice mistakes</string>
-    <string name="mistakes_practice_end">Leave. What you answered counts.</string>
+    <string name="mistakes_practice_end">What you answered counts.</string>
     <string name="mistakes_nothing_title">Nothing to practice</string>
     <string name="mistakes_notebook_title">Mistakes notebook</string>
     <string name="mistakes_practice">Practice mistakes</string>

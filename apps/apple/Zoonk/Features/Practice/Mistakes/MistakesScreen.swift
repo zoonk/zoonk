@@ -596,11 +596,7 @@ struct MistakeAnswerRow: View {
       text: answer,
       action: nil
     )
-    .accessibilityValue(
-      isRight
-        ? Text(verbatim: "")
-        : Text(
-          "Your answer", tableName: "Practice"))
+    .accessibilityValue(Text("Your answer", tableName: "Practice"), isEnabled: !isRight)
   }
 }
 
