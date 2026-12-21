@@ -18,7 +18,7 @@ import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
-import { gradeExploration, revealPractice } from "./_utils/grade-practice";
+import { gradeExploration, interactionFeedback, revealPractice } from "./_utils/grade-practice";
 import { type LessonStepAnswer } from "./contract";
 import {
   type PlayableLanguageStep,
@@ -115,6 +115,8 @@ function gradeInteraction({
 
   const credit = matchActivityCredit(content, answer.answer);
   const isCorrect = credit !== null || checkActivityAnswer(content, answer.answer);
+  const expected = getActivityExpected(content, answer.answer);
+
   const target = content.template === "keyboardFretboard" ? content.fields.target : null;
 
   return {
@@ -123,8 +125,8 @@ function gradeInteraction({
       !isCorrect && target?.kind === "notes"
         ? target.notes.map((note) => displayNoteName(note, language)).join(", ")
         : null,
-    expected: getActivityExpected(content, answer.answer),
-    feedback: content.check.explanation,
+    expected,
+    feedback: interactionFeedback(content, answer.answer, expected, language),
     isCorrect,
     ...(state && { readings: state.readings }),
     ...(credit && { score: credit.score }),
@@ -140,10 +142,6 @@ function gradeActivity({
   step: PlayableTeachingStepOf<"activity">;
 }): GradedStepAnswer | null {
   const { check } = step.content;
-
-  if (step.content.template === "scene" && answer.answer.kind !== "scene") {
-    return null;
-  }
 
   if (check.kind === "explore") {
     return gradeExploration({ answer, step });

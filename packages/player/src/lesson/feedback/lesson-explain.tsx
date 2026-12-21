@@ -54,6 +54,7 @@ function checkedBoard({ answer, result, step }: ShownVerdict) {
   return {
     answer: answer?.kind === "activity" ? answer.answer : null,
     content: step.content,
+    expected: result.expected,
     isCorrect: result.isCorrect,
   };
 }

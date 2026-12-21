@@ -49,6 +49,17 @@ export const categorizeTemplate = defineActivityTemplate({
       "Shared picture or excerpt above one card at a time. The bridge previews a card. During sorting only destination labels and prior placements appear, never rules. Submit a group for every card.",
     result: "Placements, corrections and reasons. Rules are for review only.",
   },
+  readAnswer: (fields, answer) => {
+    if (
+      answer.kind !== "assignment" ||
+      Object.keys(answer.pairs).length !== fields.items.length ||
+      !fields.items.every((item) =>
+        fields.groups.some((group) => group.id === answer.pairs[item.id]),
+      )
+    ) {
+      return null;
+    }
+  },
   verify: (fields) => {
     const groupIds = new Set(fields.groups.map((group) => group.id));
     const used = new Set(fields.items.map((item) => item.groupId));

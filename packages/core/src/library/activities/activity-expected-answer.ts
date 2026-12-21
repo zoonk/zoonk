@@ -149,7 +149,11 @@ export const activityExpectedSchema = z
       .object({ kind: z.literal("choice"), optionId: z.string() })
       .meta({ id: "ActivityExpectedChoice" }),
     z
-      .object({ answer: activityExpectedAnswerSchema, kind: z.literal("interaction") })
+      .object({
+        answer: activityExpectedAnswerSchema,
+        kind: z.literal("interaction"),
+        reasons: z.record(z.string(), z.string()).optional(),
+      })
       .meta({ id: "ActivityExpectedInteraction" }),
     z
       .object({

@@ -2,6 +2,7 @@
 import { exampleData, explained, numericCheck, reasonedChoice } from "./activity-checks";
 import { boardModes } from "./board-modes";
 import { combinationGridModes } from "./combination-grid-modes";
+import { budget, receipt } from "./fill-table";
 import { patternTesterModes } from "./pattern-tester-modes";
 import { indicators, response, rods } from "./scene";
 
@@ -28,6 +29,7 @@ function moneyGuess(actual: number, max: number) {
 export const engineModeFixtures = {
   board: boardModes,
   combinationGrid: combinationGridModes,
+  fillTable: { budget, receipt },
   formulaModel: {
     calculator: {
       check: numericCheck(251.54, {

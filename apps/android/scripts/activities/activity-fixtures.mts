@@ -9,6 +9,7 @@ import {
   activityContentSchema,
   getActivityTemplate,
   isExploreTemplate,
+  showAssignment,
 } from "@zoonk/core/library/activities/activity-templates";
 import { getBaseMapView } from "@zoonk/core/library/activities/base-maps/base-map-view";
 import { exploreActivitySchema } from "@zoonk/core/library/activities/explore-activity-schema";
@@ -72,7 +73,7 @@ export async function activityFixtures() {
           missed &&
           gradeStepAnswer({
             answer: { answer: missed, kind: "activity" },
-            language: "en",
+            language: content.template === "fillTable" ? "pt" : "en",
             step: {
               citation: null,
               content,
@@ -106,7 +107,7 @@ export async function activityFixtures() {
                   check: { explanation: " ", kind: "interaction" },
                   fields: sceneView(scene),
                 }
-              : content,
+              : showAssignment(content, "pt"),
             expected: getActivityExpected(content),
             explore: explore && {
               content: explore,

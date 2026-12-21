@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.activities.assignmentAnswer
+import com.zoonk.android.feature.activities.assignmentPairs
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.controls
 import com.zoonk.android.feature.activities.numericValue
@@ -11,6 +13,7 @@ import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.steps.renderer
 import com.zoonk.api.ApiRequestJson
 import com.zoonk.api.models.ActivityCheck
+import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.PracticeDraft
 import kotlin.math.abs
@@ -37,9 +40,16 @@ fun StepContent.Activity.practiceValue(answer: ActivityAnswer?): Double? {
         ?.invoke(content, inputs, numeric.output)
 }
 
-fun LessonStep.retryAnswer(answer: LessonAnswer?): LessonAnswer? {
+fun LessonStep.retryAnswer(
+    answer: LessonAnswer?,
+    expected: ActivityExpected?,
+): LessonAnswer? {
     val task = content as? StepContent.Activity ?: return null
     val given = (answer as? LessonAnswer.Activity)?.answer ?: return null
+    if (task.frame.template == "fillTable") {
+        val correct = expected.assignmentPairs ?: return null
+        return LessonAnswer.Activity(assignmentAnswer(given.assignmentPairs.orEmpty().filter { (id, value) -> correct[id] == value }))
+    }
     return task.frame.renderer
         ?.practice
         ?.retry

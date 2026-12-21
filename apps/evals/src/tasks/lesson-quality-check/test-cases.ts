@@ -7,6 +7,7 @@ import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-qu
 import practiceReview from "../practice-review.json";
 import shortcuts from "../practice-shortcuts.json";
 import { sceneReviews } from "../scene-practice";
+import { tableReviews } from "../table-practice";
 import { ALPHABET_LESSONS, ALPHABET_SLIPS, type AlphabetCheckInput } from "./alphabet-lessons";
 import { BASE_LESSONS } from "./base-lessons";
 import { EXAM_PREP_BASE_LESSON } from "./exam-prep-lessons";
@@ -219,6 +220,7 @@ export const TEST_CASES: TestCase<
       ];
     },
   ),
+  ...tableReviews,
   ...sceneReviews,
   ...(handsOn as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),

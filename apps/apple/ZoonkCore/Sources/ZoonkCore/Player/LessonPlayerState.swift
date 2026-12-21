@@ -189,7 +189,14 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     if case .activity(let content) = currentStep?.content,
       case .activity(let previous) = showingAttemptInView().currentAnswer
     {
-      initial = content.tool?.retry(previous)
+      if content.template == "fillTable",
+        let expected = showingAttemptInView().currentResult?.expectedPairs,
+        let pairs = previous.pairs
+      {
+        initial = .assignment(pairs.filter { expected[$0.key] == $0.value })
+      } else {
+        initial = content.tool?.retry(previous)
+      }
     }
     practicingAgain = true
     rounds[id] = round

@@ -250,13 +250,14 @@ final class ActivityRenderersTests: XCTestCase {
                         {"groupId":"chemical","id":"i3","text":"Rusting iron","why":"Iron oxide forms."}]}}
     """#
 
-  func testCategorizeEveryItemInItsGroupIsRight() throws {
+  func testCategorizeLeavesTheKeyOnTheServer() throws {
     let content = try content(categorizeJSON)
     let fields = try content.fields(as: CategorizeFields.self)
     let placements = ["i1": "chemical", "i2": "physical", "i3": "chemical"]
 
     let answer = try XCTUnwrap(CategorizePlacements.answer(fields.shuffledItems, placements))
-    XCTAssertTrue(grade(.categorize, content, answer))
+    XCTAssertNil(ActivityRenderer.categorize.grade)
+    XCTAssertEqual(answer.pairs, placements)
     XCTAssertEqual(
       fields.shuffledItems.map(\.id), ["i2", "i3", "i1"], "items show in main's order")
   }
@@ -267,15 +268,15 @@ final class ActivityRenderersTests: XCTestCase {
     let items = fields.items
     let placements = ["i1": "physical", "i2": "physical", "i3": "chemical"]
 
-    XCTAssertFalse(
-      grade(.categorize, content, try XCTUnwrap(CategorizePlacements.answer(items, placements))))
+    let expected = ["i1": "chemical", "i2": "physical", "i3": "chemical"]
     XCTAssertEqual(
       CategorizePlacements.misplaced(
         items, expected: ["i1": "chemical", "i2": "physical", "i3": "chemical"],
         placements: placements
       ).map(\.id), ["i1"])
-    XCTAssertEqual(fields.correction(for: items[0], placedIn: "physical"), "New substance")
-    XCTAssertNil(fields.correction(for: items[1], placedIn: "physical"))
+    XCTAssertEqual(
+      fields.correction(for: items[0], placedIn: "physical", expected: expected), "New substance")
+    XCTAssertNil(fields.correction(for: items[1], placedIn: "physical", expected: expected))
   }
 
   func testCategorizeHasNoAnswerUntilEveryItemIsSorted() throws {

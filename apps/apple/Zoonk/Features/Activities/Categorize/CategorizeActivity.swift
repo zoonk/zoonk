@@ -3,26 +3,26 @@ import SwiftUI
 extension ActivityRenderer {
   static let categorize = ActivityRenderer(
     template: "categorize", showsSortedBoard: true,
-    mistakeReason: { content, answer in
+    mistakeReason: { content, answer, result in
       guard let fields = try? content.fields(as: CategorizeFields.self),
-        case .assignment(let expected) = fields.expected, let pairs = answer.pairs
+        let expected = result.expectedPairs, let pairs = answer.pairs
       else { return nil }
       return fields.items.first(where: { pairs[$0.id] != expected[$0.id] }).map {
         let card = String(
           localized: "“\($0.text)”", table: "Activities",
           comment: "A quoted card in the explanation of a missed placement")
-        return "\(card) \($0.why)"
+        return "\(card) \(result.reasons?[$0.id] ?? $0.why)"
       }
     },
-    expected: { $0.expected },
     explain: { (checked: ActivityChecked, fields: CategorizeFields) in
-      guard !checked.isCorrect, case .assignment(let expected) = fields.expected else {
+      guard !checked.isCorrect, let expected = checked.result?.expectedPairs else {
         return nil
       }
 
       return AnyView(
         CategorizeExplain(
-          fields: fields, expected: expected, placements: checked.answer?.pairs ?? [:]))
+          fields: fields, expected: expected, reasons: checked.result?.reasons ?? [:],
+          placements: checked.answer?.pairs ?? [:]))
     },
     canvas: { context, fields in
       CategorizeCanvas(fields: fields, context: context)
@@ -58,7 +58,7 @@ private struct CategorizeCanvas: View {
   }
 
   private var expectedPairs: [String: String]? {
-    guard case .checked = context.phase, case .assignment(let pairs) = fields.expected else {
+    guard case .checked = context.phase, let pairs = context.result?.expectedPairs else {
       return nil
     }
 
@@ -77,7 +77,8 @@ private struct CategorizeCanvas: View {
             if let expectedPairs {
               checkedRow(
                 item, isRight: expectedPairs[item.id] == group.id,
-                correction: fields.correction(for: item, placedIn: group.id))
+                correction: fields.correction(
+                  for: item, placedIn: group.id, expected: expectedPairs))
             } else {
               movableRow(item, from: group)
             }
@@ -521,6 +522,7 @@ extension View {
 private struct CategorizeExplain: View {
   let fields: CategorizeFields
   let expected: [String: String]
+  let reasons: [String: String]
   let placements: [String: String]
 
   var body: some View {
@@ -536,7 +538,7 @@ private struct CategorizeExplain: View {
             "\(LessonRichText.spoken(item.text)) belongs in \(LessonRichText.spoken(group)).",
             tableName: "Activities", comment: "After the check: where a misplaced item goes")
         } note: {
-          LessonRichText(item.why)
+          LessonRichText(reasons[item.id] ?? item.why)
         }
       }
     }

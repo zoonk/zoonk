@@ -3,7 +3,7 @@ import SwiftUI
 extension ActivityRenderer {
   static let labeledDiagram = ActivityRenderer(
     template: "labeledDiagram",
-    mistakeReason: { content, answer in
+    mistakeReason: { content, answer, _ in
       guard let fields = try? content.fields(as: LabeledDiagramFields.self) else { return nil }
       return fields.mixUps(answer.pairs ?? [:]).first?.feedback ?? content.check.explanation
     },

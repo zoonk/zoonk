@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.assignmentReasons
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.links
 import com.zoonk.android.feature.activities.sorting.mistakeReason
@@ -277,7 +278,13 @@ private fun ShownVerdict.barReason(language: String): VerdictReasonText {
             val miss =
                 board.value.fields.items
                     .firstOrNull { placed[it.id] != expected[it.id] }
-            if (miss != null) return VerdictReasonText(more = false, reason = miss.why, quote = miss.text)
+            if (miss != null) {
+                return VerdictReasonText(
+                    more = false,
+                    reason = result.expected.assignmentReasons?.get(miss.id) ?: miss.why,
+                    quote = miss.text,
+                )
+            }
         }
     }
     if (!fixing && result.checked && step.practice != null && (step.content as? StepContent.Activity)?.frame?.template == "formulaModel") {

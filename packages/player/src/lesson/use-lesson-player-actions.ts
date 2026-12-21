@@ -1,6 +1,7 @@
 "use client";
 import { type AnalyticsEvent } from "@zoonk/core/analytics/events";
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
+import { privateActivity } from "@zoonk/core/library/activities/activity-templates";
 import { disputeSpokenTake } from "@zoonk/learn/speech/spoken-dispute";
 import { type Dispatch, useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import { fromLocalGrade, revealGuess } from "./_utils/lesson-results";
@@ -170,14 +171,14 @@ export function useLessonPlayerActions(options: ActionsInput) {
       return;
     }
 
-    const scene = step.kind === "activity" && step.content.template === "scene";
-    const graded = scene ? null : gradeStepAnswer({ answer, language: lesson.language, step });
+    const server = step.kind === "activity" && privateActivity(step.content.template);
+    const graded = server ? null : gradeStepAnswer({ answer, language: lesson.language, step });
 
-    if (step.kind === "activity" && step.content.practice && !graded && !scene) {
+    if (step.kind === "activity" && step.content.practice && !graded && !server) {
       return;
     }
 
-    if (scene || isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step })) {
+    if (server || isServerGradedAnswer({ answer, isCorrect: graded?.isCorrect, step })) {
       void gradeOnServer({ answer, answerText: graded?.answerText, step });
       return;
     }

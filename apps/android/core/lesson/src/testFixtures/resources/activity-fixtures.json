@@ -1043,6 +1043,69 @@
     },
     "value": null
   },
+  "fillTable": {
+    "baseMap": null,
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "arrangement": "pairs",
+        "extras": [],
+        "facts": [
+          { "id": "p0", "label": "Hoje", "text": "R$ 47" },
+          { "id": "p1", "label": "", "text": "Mercado" },
+          { "id": "p2", "label": "Ontem", "text": "R$ 11" },
+          { "id": "p3", "label": "", "text": "Ônibus" },
+          { "id": "p4", "label": "Hoje", "text": "R$ 23" },
+          { "id": "p5", "label": "", "text": "Farmácia" }
+        ],
+        "grid": [
+          [{ "text": "Item" }, { "text": "Valor (R$)" }],
+          [
+            { "id": "r1c0", "text": "" },
+            { "id": "r1c1", "text": "" }
+          ],
+          [
+            { "id": "r2c0", "text": "" },
+            { "id": "r2c1", "text": "" }
+          ]
+        ],
+        "spreadsheet": true,
+        "title": ""
+      },
+      "practice": {
+        "bridge": {
+          "text": "Você guardou três notas. Vamos organizar as compras de hoje.",
+          "title": "Tabelas no Excel"
+        },
+        "hints": [
+          { "text": "Escolha uma célula e depois um valor." },
+          { "text": "Confira o dia de cada compra." }
+        ]
+      },
+      "prompt": "Anote os gastos de hoje na planilha.",
+      "template": "fillTable"
+    },
+    "expected": {
+      "answer": {
+        "kind": "assignment",
+        "pairs": { "r1c0": "p1", "r1c1": "p0", "r2c0": "p5", "r2c1": "p4" }
+      },
+      "kind": "interaction"
+    },
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "roundedAnswer": null,
+    "missed": {
+      "kind": "assignment",
+      "pairs": { "r1c0": "p1", "r1c1": "p2", "r2c0": "p5", "r2c1": "p4" }
+    },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "R$ 11 → R$ 47. Cada linha reúne um gasto de hoje e seu valor."
+    },
+    "value": null
+  },
   "scene": {
     "baseMap": null,
     "readings": {
@@ -1819,20 +1882,17 @@
   "categorize": {
     "baseMap": null,
     "content": {
-      "check": {
-        "explanation": "Burning and rusting make something new: ash and gas, iron oxide. Melted ice is still water.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": " ", "kind": "interaction" },
       "fields": {
         "excerpt": "Look at what remains after each change.",
         "groups": [
-          { "id": "chemical", "label": "New substance", "rule": "Something new forms." },
-          { "id": "physical", "label": "Same substance", "rule": "Only the form changes." }
+          { "id": "chemical", "label": "New substance", "rule": " " },
+          { "id": "physical", "label": "Same substance", "rule": " " }
         ],
         "items": [
-          { "groupId": "chemical", "id": "i1", "text": "Burning wood", "why": "Ash and gas form." },
-          { "groupId": "physical", "id": "i2", "text": "Melting ice", "why": "It is still water." },
-          { "groupId": "chemical", "id": "i3", "text": "Rusting iron", "why": "Iron oxide forms." }
+          { "groupId": " ", "id": "i1", "text": "Burning wood", "why": " " },
+          { "groupId": " ", "id": "i2", "text": "Melting ice", "why": " " },
+          { "groupId": " ", "id": "i3", "text": "Rusting iron", "why": " " }
         ]
       },
       "prompt": "Sort each change.",
@@ -1843,7 +1903,12 @@
         "kind": "assignment",
         "pairs": { "i1": "chemical", "i2": "physical", "i3": "chemical" }
       },
-      "kind": "interaction"
+      "kind": "interaction",
+      "reasons": {
+        "i1": "Ash and gas form.",
+        "i2": "It is still water.",
+        "i3": "Iron oxide forms."
+      }
     },
     "explore": null,
     "picture": null,
@@ -2639,6 +2704,121 @@
     "missedCheck": {
       "correctAnswer": null,
       "feedback": "Each square is its row's number times its column's."
+    },
+    "value": null
+  },
+  "fillTable.budget": {
+    "baseMap": null,
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "arrangement": "bills",
+        "extras": [],
+        "facts": [
+          { "label": "Salário deste mês", "text": "R$ 3.000" },
+          { "id": "p0", "label": "Comida", "text": "R$ 650" },
+          { "id": "p1", "label": "Ônibus", "text": "R$ 250" },
+          { "id": "p2", "label": "Aluguel", "text": "R$ 1.200" }
+        ],
+        "grid": [
+          [{ "text": "Moradia" }, { "text": "Transporte" }],
+          [
+            { "id": "r1c0", "text": "" },
+            { "id": "r1c1", "text": "" }
+          ],
+          [{ "text": "Alimentação" }, { "text": "Sobra" }],
+          [
+            { "id": "r3c0", "text": "" },
+            { "id": "r3c1", "text": "", "unit": "R$" }
+          ]
+        ],
+        "spreadsheet": false,
+        "title": ""
+      },
+      "practice": {
+        "bridge": {
+          "text": "Você recebeu o salário e já pagou as três contas do mês.",
+          "title": "Orçamento mensal simples"
+        },
+        "hints": [
+          { "text": "Escolha uma célula e depois um valor." },
+          { "text": "Some as contas antes de descontá-las do salário." }
+        ]
+      },
+      "prompt": "Calcule a sobra do salário.",
+      "template": "fillTable"
+    },
+    "expected": {
+      "answer": {
+        "kind": "assignment",
+        "pairs": { "r1c0": "p2", "r1c1": "p1", "r3c0": "p0", "r3c1": "90000" }
+      },
+      "kind": "interaction"
+    },
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "roundedAnswer": null,
+    "missed": {
+      "kind": "assignment",
+      "pairs": { "r1c0": "p2", "r1c1": "p1", "r3c0": "p0", "r3c1": "95000" }
+    },
+    "missedCheck": { "correctAnswer": null, "feedback": "As contas somam R$ 2.100." },
+    "value": null
+  },
+  "fillTable.receipt": {
+    "baseMap": null,
+    "content": {
+      "check": { "explanation": " ", "kind": "interaction" },
+      "fields": {
+        "arrangement": "receipt",
+        "extras": [
+          { "id": "p5", "label": "", "text": "Farmácia" },
+          { "id": "p6", "label": "", "text": "Mercado" }
+        ],
+        "facts": [
+          { "id": "p0", "label": "Hoje", "text": "23/09/26" },
+          { "id": "p1", "label": "", "text": "22/09/26" },
+          { "id": "p2", "label": "Total", "text": "124,70" },
+          { "id": "p3", "label": "Dinheiro", "text": "150,00" },
+          { "id": "p4", "label": "Troco", "text": "25,30" }
+        ],
+        "grid": [
+          [{ "text": "Data" }, { "text": "Descrição" }, { "text": "Valor (R$)" }],
+          [
+            { "id": "r1c0", "text": "" },
+            { "id": "r1c1", "text": "" },
+            { "id": "r1c2", "text": "" }
+          ]
+        ],
+        "spreadsheet": false,
+        "title": "Supermercado"
+      },
+      "practice": {
+        "bridge": {
+          "text": "Você encontrou uma nota de supermercado. Vamos registrar o gasto.",
+          "title": "Registro de gastos"
+        },
+        "hints": [
+          { "text": "Escolha uma célula e depois um valor." },
+          { "text": "Confira a data da nota e o troco." }
+        ]
+      },
+      "prompt": "Registre a compra no caderno.",
+      "template": "fillTable"
+    },
+    "expected": {
+      "answer": { "kind": "assignment", "pairs": { "r1c0": "p1", "r1c1": "p6", "r1c2": "p2" } },
+      "kind": "interaction"
+    },
+    "explore": null,
+    "picture": null,
+    "minTolerance": null,
+    "roundedAnswer": null,
+    "missed": { "kind": "assignment", "pairs": { "r1c0": "p1", "r1c1": "p6", "r1c2": "p3" } },
+    "missedCheck": {
+      "correctAnswer": null,
+      "feedback": "150,00 → 124,70. Parte do dinheiro voltou como troco. Registre só o que gastou."
     },
     "value": null
   },

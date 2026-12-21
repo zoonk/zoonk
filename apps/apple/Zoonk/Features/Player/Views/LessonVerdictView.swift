@@ -230,7 +230,7 @@ extension ShownVerdict {
     if step.kind == .reply, result.isCorrect, result.correctAnswer != nil { return (nil, false) }
     if result.checked, !result.isCorrect, case .activity(let content) = step.content,
       case .activity(let answer) = answer,
-      let reason = content.renderer?.mistakeReason?(content, answer)
+      let reason = content.renderer?.mistakeReason?(content, answer, result)
     {
       if content.template == "labeledDiagram" || content.template == "categorize" {
         return (reason, false)
@@ -597,7 +597,8 @@ struct LessonExplainView: View {
       if case .activity(let answer) = shown.answer { answer } else { nil }
 
     return renderer.explain(
-      ActivityChecked(content: content, answer: answer, isCorrect: result.isCorrect, work: work))
+      ActivityChecked(
+        content: content, answer: answer, isCorrect: result.isCorrect, result: result, work: work))
   }
 
   @MainActor

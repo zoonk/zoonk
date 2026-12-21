@@ -126,7 +126,9 @@ internal fun PracticeHints(
     val hint = if (shown == 1) help.runHint ?: help.hint else help.hint
     val solution = shown >= practice.hints.size
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (!solution || (!step.exploration && (step.content as? StepContent.Activity)?.frame?.template != "scene")) {
+        if (!solution ||
+            (!step.exploration && (step.content as? StepContent.Activity)?.frame?.template !in setOf("scene", "fillTable", "categorize"))
+        ) {
             TextButton(
                 onClick = {
                     if (solution) {

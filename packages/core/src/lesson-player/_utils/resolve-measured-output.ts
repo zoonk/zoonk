@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
-import "server-only";
 import { prisma } from "@zoonk/db";
+import "server-only";
+import { privateActivity } from "../../library/activities/activity-templates";
 import { sameInput } from "../../library/activities/programs/program-input";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
@@ -23,6 +24,15 @@ function isRevealed(answer: LessonStepAnswer): boolean {
   return answer.kind === "activity" && answer.answer.kind === "revealed";
 }
 
+function usesStoredSubmission(
+  step: PlayableLibraryStep,
+): step is Extract<PlayableLibraryStep, { kind: "activity" }> {
+  return (
+    step.kind === "activity" &&
+    (step.content.template === "timeline" || privateActivity(step.content.template))
+  );
+}
+
 export async function resolveMeasuredOutput({
   answer,
   savedAnswer,
@@ -34,14 +44,10 @@ export async function resolveMeasuredOutput({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<LessonStepAnswer | null> {
-  if (
-    step.kind === "activity" &&
-    ["timeline", "scene"].includes(step.content.template) &&
-    savedAnswer
-  ) {
+  if (usesStoredSubmission(step) && savedAnswer) {
     const saved = lessonStepAnswerSchema.safeParse(savedAnswer);
 
-    if (step.content.template === "scene" && !isDeepStrictEqual(saved.data, answer)) {
+    if (privateActivity(step.content.template) && !isDeepStrictEqual(saved.data, answer)) {
       return null;
     }
 

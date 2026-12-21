@@ -30,7 +30,10 @@ struct PracticeHints: View {
       let solution = count >= practice.hints.count
       let active = scene == .active && visible && state.phase == .playing
       VStack(alignment: .leading, spacing: 4) {
-        if !solution || (!content.check.isExplore && content.template != "scene") {
+        if !solution
+          || (!content.check.isExplore
+            && !["scene", "fillTable", "categorize"].contains(content.template))
+        {
           Button {
             if solution { reveal() } else { next() }
           } label: {

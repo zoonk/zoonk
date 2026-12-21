@@ -10,7 +10,7 @@ import {
   type PlayableLibraryLesson,
 } from "../lesson/lesson-player-types";
 import { PreviewAction } from "./preview-action";
-import { missedAnswer, rightAnswer } from "./preview-answers";
+import { missedAnswer, rightAnswer, shownPreviewStep } from "./preview-answers";
 import { type PreviewState } from "./preview-catalog";
 import { PREVIEW_LEARNER_ID, localAdapters } from "./preview-lesson";
 import { PreviewLink } from "./preview-link";
@@ -136,6 +136,7 @@ export function PlayerPreview({
 
   const shown = missed ? missedAnswer(first) : rightAnswer(first);
   const firstAnswer = checks ? shown : null;
+  const visible = { ...lesson, steps: lesson.steps.map(shownPreviewStep) };
 
   return (
     <SpeechPlayerProvider voice={null}>
@@ -143,7 +144,7 @@ export function PlayerPreview({
         adapters={adapters}
         firstAnswer={firstAnswer}
         key={`${lesson.id}:${state}`}
-        lesson={lesson}
+        lesson={visible}
         linkComponent={PreviewLink}
         routes={ROUTES}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}

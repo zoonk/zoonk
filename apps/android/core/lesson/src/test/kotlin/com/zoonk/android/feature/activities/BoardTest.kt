@@ -46,7 +46,7 @@ class BoardTest {
         val task = step.content as StepContent.Activity
         val finished = LessonAnswer.Activity(controlAnswer(mapOf("day" to 5.0, "limit" to 6.0)))
         assertTrue(step.practiceReady(finished))
-        var answer = (step.retryAnswer(finished) as LessonAnswer.Activity).answer
+        var answer = (step.retryAnswer(finished, expected = null) as LessonAnswer.Activity).answer
         repeat(5) { day ->
             assertFalse(step.practiceReady(LessonAnswer.Activity(answer)))
             assertEquals(mapOf("day" to day.toDouble(), "limit" to 2.0, "previous" to 6.0), answer.controls)

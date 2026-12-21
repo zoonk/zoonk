@@ -11,6 +11,7 @@ extension ActivityRendererRegistry {
       .codeRunner,
       .codeTracer,
       .combinationGrid,
+      .fillTable,
       .findError,
       .guessReveal,
       .keyboardFretboard,

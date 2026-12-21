@@ -1,8 +1,9 @@
-import "server-only";
 import { type ReadingScript } from "@zoonk/utils/reading-script";
+import "server-only";
 import { z } from "zod";
 import { inReaderScript } from "../../language/reading-script/_utils/in-reader-script";
 import { firstAssignments } from "../../library/activities/activity-answer-schema";
+import { privateActivity } from "../../library/activities/activity-templates";
 import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
@@ -175,7 +176,7 @@ function practiceResult(
   };
 }
 
-async function restoreScenes(
+async function restorePrivateActivities(
   lesson: RestoringLesson | null,
   userId: string,
   answered: ReadonlySet<string>,
@@ -185,7 +186,7 @@ async function restoreScenes(
   }
 
   const stepIds = lesson.steps.flatMap((step) =>
-    step.kind === "activity" && step.content.template === "scene" && answered.has(step.id)
+    step.kind === "activity" && privateActivity(step.content.template) && answered.has(step.id)
       ? [step.id]
       : [],
   );
@@ -236,7 +237,7 @@ export async function restoreRunAnswers({
   takes: readonly LessonTake[];
   userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
-  const lesson = await restoreScenes(
+  const lesson = await restorePrivateActivities(
     shown,
     userId,
     new Set([...attempts, ...completions].map((answer) => answer.stepId)),

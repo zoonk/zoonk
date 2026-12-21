@@ -303,5 +303,17 @@ export function previewLesson(
   { id, label, lesson, next, screen }: PreviewEntry,
   state: PreviewState,
 ): PlayableLibraryLesson {
-  return buildLesson([screen(state), ...(next?.() ?? [])], { id, title: label, ...lesson });
+  const step = screen(state);
+
+  const table =
+    step.kind === "activity" && step.content.template === "fillTable"
+      ? step.content.practice?.bridge
+      : null;
+
+  return buildLesson([step, ...(next?.() ?? [])], {
+    id,
+    title: table?.title ?? label,
+    ...(table && { language: "pt" }),
+    ...lesson,
+  });
 }

@@ -9,6 +9,7 @@ import {
   codeTracerTemplate,
   sqlPlaygroundTemplate,
 } from "./templates/computing";
+import { fillTableTemplate, visibleTable } from "./templates/fill-table";
 import { formulaModelTemplate } from "./templates/formula-model";
 import { geometryBoardTemplate, unitCircleTemplate } from "./templates/geometry";
 import { guessRevealTemplate } from "./templates/guess-reveal";
@@ -50,6 +51,7 @@ import { speakTemplate } from "./templates/speak";
 
 export const activityTemplates = [
   formulaModelTemplate,
+  fillTableTemplate,
   sceneTemplate,
   numberLineTemplate,
   areaModelTemplate,
@@ -108,6 +110,10 @@ export const activityContentSchema = z.discriminatedUnion(
 );
 export type ActivityStepContent = z.infer<typeof activityContentSchema>;
 
+export function privateActivity(template: ActivityTemplateId) {
+  return template === "scene" || template === "fillTable" || template === "categorize";
+}
+
 export type ActivityContentFor<TId extends ActivityTemplateId> = Extract<
   ActivityStepContent,
   { template: TId }
@@ -135,4 +141,37 @@ const templatesById: ReadonlyMap<string, ActivityTemplate> = new Map(
 
 export function getActivityTemplate(id: string): ActivityTemplate | null {
   return templatesById.get(id) ?? null;
+}
+
+export function showAssignment(
+  content: ActivityStepContent,
+  language: string,
+): ActivityStepContent {
+  const hidden = { explanation: " ", kind: "interaction" as const };
+
+  if (content.template === "fillTable") {
+    const fields = visibleTable(content.fields, language);
+
+    if (!fields) {
+      throw new Error("Invalid published table");
+    }
+
+    return { ...content, check: hidden, fields };
+  }
+
+  if (content.template === "categorize") {
+    const { fields } = content;
+
+    return {
+      ...content,
+      check: hidden,
+      fields: {
+        ...fields,
+        groups: fields.groups.map(({ id, label }) => ({ id, label, rule: " " })),
+        items: fields.items.map(({ id, text }) => ({ groupId: " ", id, text, why: " " })),
+      },
+    };
+  }
+
+  return content;
 }

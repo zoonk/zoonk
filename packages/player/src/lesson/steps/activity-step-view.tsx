@@ -98,6 +98,7 @@ export function ActivityStepView({
         key={step.content.template}
         stepId={step.id}
         answer={answer?.kind === "activity" ? answer.answer : null}
+        expected={result?.expected}
         content={step.content}
         isCorrect={result?.checked ? result.isCorrect : null}
         isLocked={isRequiredPictureDrawing}

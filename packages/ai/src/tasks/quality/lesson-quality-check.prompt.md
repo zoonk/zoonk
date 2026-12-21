@@ -22,6 +22,9 @@ Report only these:
 {{#speak}}
 For `speak`, judge the speech requested. A short or unrelated recording can complete an unscored exercise. That alone is never a shortcut. For `work`, put the visible facts in the order they appear and read them aloud with only a pronoun change or light paraphrase. Flag a ready-made response, even for an optional role. When organizing a response is the skill, compare that sequence with the required parts. If all parts are already there in order, quote them. If the speaker must reorder them or supply a substantive part, the structure is theirs to build. A hidden sample is fine.
 {{/speak}}
+{{#fillTable}}
+For `fillTable`, try filling the whole grid by kind alone and in the order the pieces appear (source facts, then extra labels). Flag a reliable shortcut under work. Rebuild each record from the slip, calculate the signed sum independently, and check that the key allows every defensible row and column order. Flag a visible calculated answer under instructions.
+{{/fillTable}}
 {{#markText}}
 For `markText`, try to select exactly the targets without interpreting the passages. Compare their lengths in characters. Would picking the longest or shortest passages alone work? Test each connective, punctuation mark, repeated word form and named entity separately too. A cue can identify all the targets by its presence or by its absence. Under `work` flag any cue that separates the whole set and show the evidence, unless identifying it is the skill being taught.
 {{/markText}}

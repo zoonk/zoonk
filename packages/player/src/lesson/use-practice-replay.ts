@@ -18,6 +18,15 @@ type Replay = {
   position: number;
 };
 
+function retainedCells(pairs: Record<string, string>, expected: Record<string, string>) {
+  return {
+    kind: "assignment" as const,
+    pairs: Object.fromEntries(
+      Object.entries(pairs).filter(([id, value]) => expected[id] === value),
+    ),
+  };
+}
+
 export function usePracticeReplay({
   dispatch,
   runtime,
@@ -47,12 +56,22 @@ export function usePracticeReplay({
   const { content } = step;
   const tool = getActivityTemplate(content.template);
   const previous = state.answers[step.id];
+  const checked = state.results[step.id]?.expected;
 
   function start() {
     actions.retryStart();
 
-    const next =
+    const original =
       previous?.kind === "activity" ? tool?.retry(content.fields, previous.answer) : null;
+
+    const next =
+      content.template === "fillTable" &&
+      previous?.kind === "activity" &&
+      previous.answer.kind === "assignment" &&
+      checked?.kind === "interaction" &&
+      checked.answer.kind === "assignment"
+        ? retainedCells(previous.answer.pairs, checked.answer.pairs)
+        : original;
 
     setReplay({
       initial: next ? { answer: next, kind: "activity" } : null,

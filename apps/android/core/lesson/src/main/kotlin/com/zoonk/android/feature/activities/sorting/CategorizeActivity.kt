@@ -65,6 +65,7 @@ import com.zoonk.android.feature.activities.ReportWork
 import com.zoonk.android.feature.activities.activityDraggable
 import com.zoonk.android.feature.activities.activityDropTarget
 import com.zoonk.android.feature.activities.assignmentPairs
+import com.zoonk.android.feature.activities.assignmentReasons
 import com.zoonk.android.feature.activities.rememberActivityDragDrop
 import com.zoonk.android.feature.activities.restoredWork
 import com.zoonk.android.feature.activities.seededShuffle
@@ -649,7 +650,9 @@ private fun CategorizeExplain(checked: ActivityChecked) {
     val placements = checked.answer.assignmentPairs.orEmpty()
     ExplainLines {
         fields.items.filter { placements[it.id] != expected[it.id] }.forEach { item ->
-            ExplainLine(note = { RichInlineText(item.why, style = LocalTextStyle.current) }) {
+            ExplainLine(
+                note = { RichInlineText(checked.expected.assignmentReasons?.get(item.id) ?: item.why, style = LocalTextStyle.current) },
+            ) {
                 RichInlineText(
                     stringResource(
                         R.string.activities_sorting_belongs_in,
