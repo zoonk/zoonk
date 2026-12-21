@@ -25,6 +25,7 @@ import {
 import { imageContent, readPacket } from "@/lib/comparisons/readers";
 import { formatDecision } from "@/lib/comparisons/report";
 import {
+  type Attempt,
   type Comparison,
   type Manifest,
   type SealedPacket,
@@ -124,6 +125,11 @@ const id = identifier.parse(options.id);
 const dir = directory(taskId, id);
 await pullSavedResults(taskResults(taskId));
 const attempt = identifier.parse(options.attempt ?? "first");
+
+/** A saved read that passed, or one from this attempt, isn't read or paid for again. */
+function isSkipped(stored: Pick<Attempt, "attempt" | "passed">): boolean {
+  return stored.passed || stored.attempt === attempt;
+}
 routeEvalCalls();
 
 const limit = z.coerce
@@ -338,7 +344,7 @@ async function readOrder(
     }
 
     return !comparison.attempts.some(
-      (stored) => stored.packetId === packet.id && (stored.passed || stored.attempt === attempt),
+      (stored) => stored.packetId === packet.id && isSkipped(stored),
     );
   });
 
@@ -478,11 +484,11 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     }),
   ]);
 
-  // A resume pays only for the packets each reader hasn't read yet.
+  // A resume pays only for the packets each reader will read again.
   const byReader = planned.map((item) => {
     const read = new Set(
       comparison.attempts
-        .filter(({ reader }) => reader.model === item.reader.model)
+        .filter((stored) => stored.reader.model === item.reader.model && isSkipped(stored))
         .map(({ packetId }) => packetId),
     ).size;
 
