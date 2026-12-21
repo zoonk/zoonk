@@ -1,3 +1,8 @@
+import { type MapVisualView } from "../visuals/map-visual";
+
+let renderer: Promise<{ MapVisualView: typeof MapVisualView }> | undefined;
+
 export function preloadMapVisual() {
-  return import("../visuals/map-visual").then(({ MapVisualView }) => ({ default: MapVisualView }));
+  renderer ??= import("../visuals/map-visual");
+  return renderer;
 }
