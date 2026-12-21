@@ -188,7 +188,7 @@ function draw(lang: Lang, format: Format, source: string) {
         ]
       : [
           art("geometryBoard", { id: "tool-1", width: 141, x: -33, y: top + 124 }),
-          art("numberLine", { id: "tool-2", width: 144, x: 115, y: top + 130 }),
+          art("numberLine", { id: "tool-2", width: 144, x: 115, y: top + 142 }),
           art("balance", { id: "tool-3", width: 159, x: 270, y: top + 127 }),
         ]),
     `<section id="goal">${stack("goal", goal.length + 1, { ...goalPlace, y: top + (wide ? 280 : 188) })}</section>`,

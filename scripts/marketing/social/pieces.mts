@@ -44,29 +44,51 @@ async function nameTwoLayers(page: Page) {
   }
 }
 
+/** Past the call's result, to what to say differently. */
+async function openReview(page: Page) {
+  await page.keyboard.press("Enter");
+}
+
 const PIECES = {
+  /** The call up to the learner's first question, which the review then corrects. */
   call: {
     pad: 14,
-    show: slots("character-row", "message-scroller-content"),
+    range: [0, 2],
+    show: slots("character-row", "learner-bubble"),
     view: { en: store("call.en-US"), pt: store("call") },
+  },
+  callReview: {
+    act: openReview,
+    pad: 10,
+    show: "[data-slot=collapsible-content] [data-slot=result-row]",
+    view: "call-feedback",
   },
   change: { pad: 16, range: [1, 3], show: slots("message"), view: "tutor-practice" },
   chart: { height: 961, show: slots("chart-visual"), view: exam },
   duel: { pad: 16, show: slots("checkpoint-question"), view: "duel" },
-  essay: { pad: 16, show: slots("writing-result"), view: "writing-result" },
+  essay: {
+    pad: 16,
+    show: "[data-slot=step-header],[data-slot=writing-result] blockquote:first-of-type,[data-slot=writing-result] blockquote:first-of-type + p",
+    view: "writing-result",
+  },
   goal: {
     show: slots("goal-field"),
     view: { en: store("goal.plan"), pt: store(`goal.${MARKET.pt}`) },
   },
   keys: { show: slots("piano-keyboard"), view: store("lesson") },
-  layers: {
+  labels: {
     act: nameTwoLayers,
     height: 810,
     pad: 8,
-    show: "[data-slot=activity-canvas] ol",
+    show: "[data-slot=activity-canvas] ul",
     view: store("earth"),
   },
-  missed: { height: 961, pad: 8, show: slots("player-choice-scene-options"), view: retry },
+  missed: {
+    height: 961,
+    pad: 14,
+    show: slots("question-title", "player-choice-scene-options"),
+    view: retry,
+  },
   mockClock: { show: slots("task-header"), view: store("mock") },
   mockKeys: { pad: 10, show: slots("question-actions"), view: store("mock") },
   mockQuestion: { pad: 16, show: "[data-slot=mock-question] h2", view: store("mock") },

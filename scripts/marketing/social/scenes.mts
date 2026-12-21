@@ -22,11 +22,13 @@ export const SCENES = {
   call: {
     ground: "mint",
     tall: ({ piece, zu }) =>
-      zu("happy", { turn: 7, width: 160, x: 222, y: 92 }) +
-      piece("call", { turn: -2, width: 350, x: 25, y: 222 }),
+      zu("happy", { turn: 7, width: 146, x: 236, y: 88 }) +
+      piece("call", { turn: -2, width: 316, x: 24, y: 194 }) +
+      piece("callReview", { turn: 1, width: 300, x: 72, y: 352 }),
     wide: ({ piece, zu }) =>
       zu("happy", { turn: -4, width: 196, x: 70, y: 152 }) +
-      piece("call", { turn: -2, width: 268, x: 350, y: 80 }),
+      piece("call", { turn: -2, width: 268, x: 340, y: 32 }) +
+      piece("callReview", { turn: 1, width: 262, x: 356, y: 176 }),
     words: {
       en: ["Practice the call", "before you make it."],
       pt: ["Treine a conversa", "antes de ligar."],
@@ -35,8 +37,8 @@ export const SCENES = {
   change: {
     ground: "mint",
     tall: ({ piece, zu }) =>
-      zu("cheer", { turn: 6, width: 150, x: 222, y: 92 }) +
-      piece("change", { turn: -1, width: 342, x: 29, y: 212 }),
+      zu("cheer", { turn: 6, width: 156, x: 226, y: 110 }) +
+      piece("change", { turn: -1, width: 322, x: 36, y: 222 }),
     wide: ({ piece, zu }) =>
       zu("cheer", { turn: -4, width: 196, x: 70, y: 152 }) +
       piece("change", { turn: 2, width: 276, x: 344, y: 82 }),
@@ -45,20 +47,20 @@ export const SCENES = {
   earth: {
     ground: "peach",
     tall: ({ art, piece, zu }) =>
-      art("world", { turn: -4, width: 262, x: 20, y: 128 }) +
-      zu("think", { turn: 8, width: 152, x: 246, y: 176 }) +
-      piece("layers", { turn: 1, width: 312, x: 44, y: 324 }),
+      art("world", { turn: -4, width: 300, x: 22, y: 134 }) +
+      piece("labels", { turn: 1, width: 330, x: 32, y: 392 }) +
+      zu("think", { turn: 8, width: 158, x: 244, y: 278 }),
     wide: ({ art, piece, zu }) =>
       zu("think", { turn: -4, width: 192, x: 70, y: 154 }) +
-      art("world", { turn: 4, width: 226, x: 350, y: 20 }) +
-      piece("layers", { turn: -2, width: 262, x: 344, y: 200 }),
+      art("world", { turn: 4, width: 262, x: 344, y: 26 }) +
+      piece("labels", { turn: -2, width: 262, x: 344, y: 250 }),
     words: { en: ["What’s hiding", "at number 3?"], pt: ["O que tem", "no número 3?"] },
   },
   essay: {
     ground: "light",
     tall: ({ piece, zu }) =>
       zu("happy", { turn: 7, width: 150, x: 230, y: 88 }) +
-      piece("essay", { turn: -1, width: 344, x: 28, y: 217 }),
+      piece("essay", { turn: -1, width: 304, x: 40, y: 212 }),
     wide: ({ piece, zu }) =>
       zu("happy", { turn: -4, width: 192, x: 70, y: 154 }) +
       piece("essay", { turn: 2, width: 262, x: 352, y: 34 }),
@@ -74,7 +76,10 @@ export const SCENES = {
       zu("wow", { turn: -4, width: 186, x: 60, y: 158 }) +
       piece("chart", { cut: 275, turn: 3, width: 226, x: 356, y: 18 }) +
       piece("options", { turn: -2, width: 236, x: 340, y: 212 }),
-    words: { en: ["From 400 to 500.", "Up how much?"], pt: ["De 500 para 300.", "Caiu quanto?"] },
+    words: {
+      en: ["From 400 to 500.", "Up what percent?"],
+      pt: ["De 500 para 300.", "Caiu quantos %?"],
+    },
   },
   lesson: {
     ground: "light",
@@ -94,13 +99,13 @@ export const SCENES = {
   mistakes: {
     ground: "peach",
     tall: ({ piece, zu }) =>
-      piece("missed", { turn: -3, width: 318, x: 22, y: 146 }) +
-      piece("notebook", { turn: 2, width: 262, x: 20, y: 352 }) +
-      zu("kind", { turn: 8, width: 178, x: 224, y: 276 }),
+      piece("missed", { turn: -2, width: 316, x: 24, y: 126 }) +
+      piece("notebook", { turn: 2, width: 250, x: 20, y: 374 }) +
+      zu("kind", { turn: 8, width: 168, x: 232, y: 300 }),
     wide: ({ piece, zu }) =>
       zu("kind", { turn: -4, width: 192, x: 70, y: 154 }) +
-      piece("missed", { turn: 3, width: 268, x: 346, y: 26 }) +
-      piece("notebook", { turn: -2, width: 262, x: 338, y: 210 }),
+      piece("missed", { turn: 2, width: 262, x: 346, y: 18 }) +
+      piece("notebook", { turn: -2, width: 246, x: 340, y: 236 }),
     words: { en: ["Got it wrong?", "It comes back."], pt: ["Errou?", "A questão volta."] },
   },
   mock: {
@@ -122,7 +127,7 @@ export const SCENES = {
     ground: "blue",
     loose: ({ art }) =>
       art("geometryBoard", { turn: -12, width: 141, x: -33, y: 124 }) +
-      art("numberLine", { turn: 6, width: 144, x: 115, y: 130 }) +
+      art("numberLine", { turn: 6, width: 144, x: 115, y: 142 }) +
       art("balance", { turn: -7, width: 159, x: 270, y: 127 }),
     tall: ({ piece, zu }) =>
       piece("goal", { cut: 59, width: 347, x: 27, y: 188 }) +
@@ -136,7 +141,7 @@ export const SCENES = {
       piece("ready", { width: 228, x: 386, y: 88 }),
     words: {
       en: ["Type a goal.", "Get a study plan."],
-      pt: ["Seu objetivo.", "Seu plano de estudo."],
+      pt: ["Seu objetivo.", "Seu plano de estudos."],
     },
   },
   rest: {
@@ -149,7 +154,7 @@ export const SCENES = {
       piece("today", { turn: 2, width: 268, x: 350, y: 30 }),
     words: {
       en: ["Take a day off.", "Nothing piles up."],
-      pt: ["Tire um dia.", "Nada se acumula."],
+      pt: ["Tire uma folga.", "Nada se acumula."],
     },
   },
   triangle: {
@@ -167,7 +172,7 @@ export const SCENES = {
   trickster: {
     ground: "purple",
     tall: ({ piece, trickster }) =>
-      trickster("sly", { width: 252, x: 78, y: 97 }) +
+      trickster("sly", { width: 240, x: 84, y: 110 }) +
       piece("duel", { turn: -2, width: 333, x: 33, y: 326 }),
     wide: ({ piece, trickster }) =>
       trickster("sly", { width: 236, x: 60, y: 128 }) +
@@ -197,7 +202,7 @@ export const SCENES = {
     wide: ({ trickster, zu }) =>
       trickster("defeated", { width: 300, x: 330, y: 40 }) +
       zu("cheer", { turn: -4, width: 180, x: 90, y: 160 }),
-    words: { en: ["Beat the", "Trickster."], pt: ["Vença o", "Pegadinha."] },
+    words: { en: ["End each stage", "with a win."], pt: ["Termine cada fase", "com uma vitória."] },
   },
 } as const satisfies Record<string, Scene>;
 
