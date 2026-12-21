@@ -5,13 +5,14 @@ import {
   gatewayPricesSchema,
 } from "./gateway-prices";
 import gatewayPricesFile from "./gateway-prices.json";
-import { PRICE_CHANGES, PRICE_OVERRIDES } from "./price-overrides";
+import { PRICE_CHANGES, PRICE_OVERRIDES, RELEASE_OVERRIDES } from "./price-overrides";
 
 const GATEWAY_LISTING = gatewayPricesSchema.parse(gatewayPricesFile);
 
 export const GATEWAY_PRICES = {
   ...GATEWAY_LISTING,
   models: { ...GATEWAY_LISTING.models, ...PRICE_OVERRIDES },
+  released: { ...GATEWAY_LISTING.released, ...RELEASE_OVERRIDES },
 };
 
 export type CallUsage = {

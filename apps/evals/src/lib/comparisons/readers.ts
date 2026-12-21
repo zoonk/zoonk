@@ -384,17 +384,19 @@ export async function readPacket<T>({
     assertTakesNewRuns(model);
   }
 
-  if (reader.channel === "seat") {
-    try {
-      if (reader.family !== "anthropic" || content) {
-        throw new Error("The subscription client is qualified for Claude text packets only.");
-      }
+  // A seat read is free, and a failed one isn't paid for again on the gateway: the run stops. Only an
+  // image packet, which the subscription client can't read, goes through the gateway as forecast.
+  if (reader.channel === "seat" && !content) {
+    return readSeatWithReset({ model: reader.model, packet, protocol, schema }).catch(
+      (error: unknown) => {
+        const reason = error instanceof Error ? error.message : "Unknown seat failure.";
 
-      return await readSeatWithReset({ model: reader.model, packet, protocol, schema });
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : "Unknown seat failure.";
-      process.stderr.write(`Seat read for ${reader.model}: ${reason} Using gateway.\n`);
-    }
+        throw new Error(
+          `Seat read for ${reader.model} failed: ${reason} Run the comparison again later to resume; it doesn't pay the gateway for a seat's read.`,
+          { cause: error },
+        );
+      },
+    );
   }
 
   const prices = await pricesFor([reader.model]);
