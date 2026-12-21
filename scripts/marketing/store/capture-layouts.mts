@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { type Page } from "@playwright/test";
 import sharp from "sharp";
 
-/** Device pixels for each CSS pixel of a store capture. */
 export const SCALE = 4;
 
 const spreads = new Set(["earth", "balance", "exam", "retry"]);
@@ -62,6 +61,7 @@ async function fit(page: Page, name: string, width: number, spread: boolean) {
     const plan = box("first-set");
     const action = box("bottom-bar");
     const stage = box("lesson-stage");
+    const mock = scene === "mock" ? box("mock-question") : undefined;
     const message = box("message");
     const input = box("input-group");
     const review = box("mock-review");
@@ -85,10 +85,12 @@ async function fit(page: Page, name: string, width: number, spread: boolean) {
       return { height: Math.ceil(review.height) + 24, y: Math.floor(review.top) - 8 };
     }
 
-    if (stage && action && scene !== "reply") {
+    const end = stage?.bottom ?? (mock && mock.bottom + 32);
+
+    if (end && action && scene !== "reply") {
       return {
         foot: Math.ceil(action.height),
-        height: Math.ceil(stage.bottom + action.height) + 10,
+        height: Math.ceil(end + action.height) + 10,
         resize: true,
         y: 0,
       };
