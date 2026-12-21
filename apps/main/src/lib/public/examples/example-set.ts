@@ -5,7 +5,7 @@ export type ExampleLessons = {
   titles: readonly [string, string, string];
 };
 
-export type MockSection = { correct: number; name: string; questions: number };
+type MockSection = { correct: number; name: string; questions: number };
 
 /** One country's exam, written in the page's language, since only that page shows it. */
 type ExamExample = {

@@ -1,4 +1,4 @@
-import { type ExamplePlan } from "@/components/demo/demo-plans-story";
+import { type MorePlans } from "@/components/demo/demo-plans-story";
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
@@ -274,7 +274,7 @@ export async function getExamPlan(kind: "essay" | "exam"): Promise<DemoPlan> {
   return kind === "essay" ? writing : exam;
 }
 /** The plan a file starts: its chapter, the next lessons from it, then the chapter after. */
-export async function getMaterialPlan(goal: string, title: string): Promise<ExamplePlan> {
+export async function getMaterialPlan(goal: string, title: string): Promise<MorePlans[number]> {
   const t = await getExtracted("marketing");
 
   return {

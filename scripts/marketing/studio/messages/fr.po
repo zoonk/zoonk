@@ -24,12 +24,6 @@ msgctxt "marketing.RDdQQf"
 msgid "What we understood from your file"
 msgstr "Ce qu’on a compris de ton fichier"
 
-#. Read aloud for the ✕ that leaves an example of the app and goes back to the page {page}.
-#: src/app/[lang]/demo/[screen]/page.tsx
-msgctxt "marketing.KeiV4d"
-msgid "Back to {page}"
-msgstr "Retour à {page}"
-
 #: src/app/[lang]/demo/[screen]/page.tsx
 msgctxt "dVx3yz"
 msgid "Memory"

@@ -1,10 +1,12 @@
 import "server-only";
-import { type MockSection } from "@/lib/public/examples/example-set";
+import { type ExampleSet } from "@/lib/public/examples/example-set";
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { type GradedMockAnswer, analyzeMock } from "@zoonk/core/exams/mocks/mock-analysis";
 import { type MockVerdict, type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { getMockVerdict } from "@zoonk/core/exams/mocks/mock-verdict";
 import { getExtracted } from "next-intl/server";
+
+type MockSection = NonNullable<ExampleSet["exam"]["mock"]>["sections"][number];
 
 export type DemoMockStory = {
   counts: MockView["scoreNotes"]["counts"];

@@ -6,7 +6,7 @@ import { getExampleTargetLanguage } from "./demo-certificate-story";
 import { getAnythingPlans, getSchoolPlans } from "./demo-plans-more-story";
 
 /** A plan's goal, as the visitor would write it after "I want to", and the lessons it opens on. */
-export type ExamplePlan = { goal: string; lessons: ExampleLessons };
+type ExamplePlan = { goal: string; lessons: ExampleLessons };
 
 /** A solution's other example goals, after its first one: the chips that swap its plan. */
 export type MorePlans = readonly [ExamplePlan, ExamplePlan];

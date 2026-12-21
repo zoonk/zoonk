@@ -1,8 +1,4 @@
-import {
-  type ExamplePlan,
-  type MorePlansSolution,
-  getMorePlans,
-} from "@/components/demo/demo-plans-story";
+import { type MorePlansSolution, getMorePlans } from "@/components/demo/demo-plans-story";
 import "server-only";
 import { type DemoUnderstoodStory, getUnderstoodStory } from "@/components/demo/demo-study-story";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
@@ -92,7 +88,7 @@ async function getMorePlanStory(slug: MorePlansSolution, index: 0 | 1): Promise<
 
 async function getMaterialPlanStory(): Promise<DemoStory> {
   const { goal, understood } = await getUnderstoodStory("biology");
-  const plan: ExamplePlan = await getMaterialPlan(goal, understood.draft.title);
+  const plan = await getMaterialPlan(goal, understood.draft.title);
   return { kind: "plan", today: toToday(plan) };
 }
 

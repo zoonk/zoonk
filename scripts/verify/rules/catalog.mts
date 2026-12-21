@@ -16,7 +16,7 @@ type CatalogRule = Rule & {
 };
 
 const NAMES_PLANS =
-  /(?:^|\/)(?:pricing|subscription|subscribe)[^/]*(?:\/|$)|Subscriptions\.xcstrings$|strings_subscription\.xml$|^apps\/main\/src\/app\/\[lang\]\/demo\/store\/page\.tsx$/u;
+  /(?:^|\/)(?:pricing|subscription|subscribe)[^/]*(?:\/|$)|Subscriptions\.xcstrings$|strings_subscription\.xml$|^scripts\/marketing\/studio\/src\/app\/\[lang\]\/demo\/store\/page\.tsx$/u;
 
 export const CATALOG_RULES = [
   {
