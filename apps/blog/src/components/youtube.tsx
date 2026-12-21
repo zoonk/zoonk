@@ -12,7 +12,7 @@ const PLAY_IN_CORNER_CLASS = "[&_.lty-playbtn]:[background-position:right_1rem_b
 
 export function YouTube({ id }: YouTubeProps) {
   return (
-    <div className={cn("not-prose my-6 w-full overflow-hidden rounded-xl", PLAY_IN_CORNER_CLASS)}>
+    <div className={cn("blog-wide not-prose overflow-hidden rounded-3xl", PLAY_IN_CORNER_CLASS)}>
       <YouTubeEmbed videoid={id} playlabel="Play YouTube video" />
     </div>
   );

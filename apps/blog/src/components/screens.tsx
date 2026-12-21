@@ -6,7 +6,8 @@ export function Screens({ children }: { children: React.ReactNode }) {
   return (
     <div
       aria-label="Screenshots"
-      className="not-prose bg-ground focus-visible:ring-ring/50 -mx-4 my-10 flex flex-col items-center gap-8 p-4 outline-none *:w-[min(72%,15.5rem)] focus-visible:ring-[3px] focus-visible:ring-inset sm:-mx-6 sm:snap-x sm:snap-mandatory sm:scroll-px-6 sm:flex-row sm:items-start sm:justify-center-safe sm:gap-4 sm:overflow-x-auto sm:p-6 md:rounded-xl lg:-mx-28 lg:gap-5 lg:p-8 lg:*:w-76 lg:has-[>:nth-child(3)]:*:w-62"
+      className="blog-wide blog-screens not-prose"
+      data-tone="sky"
       role="group"
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A row that scrolls must take keyboard focus to scroll with the arrow keys.
       tabIndex={0}
@@ -36,8 +37,8 @@ export function Screen({
   videoSrc?: string;
 }) {
   return (
-    <figure className="shrink-0 snap-start">
-      <div className="bg-card ring-border relative aspect-390/844 overflow-hidden rounded-4xl ring-1">
+    <figure>
+      <div className="blog-phone">
         {videoSrc && darkVideoSrc ? (
           <ThemeVideo
             darkPoster={darkSrc}
@@ -58,11 +59,7 @@ export function Screen({
         )}
       </div>
 
-      {children && (
-        <figcaption className="text-muted-foreground mt-3 text-sm text-balance sm:text-center">
-          {children}
-        </figcaption>
-      )}
+      {children && <figcaption>{children}</figcaption>}
     </figure>
   );
 }

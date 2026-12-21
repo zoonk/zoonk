@@ -1,20 +1,26 @@
-import { BackLink } from "@zoonk/ui/components/page-top";
-import Link from "next/link";
+import { PostPoster } from "@/components/post-poster";
+import { ReadNext } from "@/components/read-next";
+import { POSTS } from "@/lib/posts";
 
-const BLOG_NAME = "Zoonk blog";
+const READ_NEXT_TITLE = "Read next";
+const READ_NEXT_COUNT = 7;
+
+const READ_NEXT = POSTS.slice(0, READ_NEXT_COUNT).map((post, index) => ({
+  id: post.id,
+  poster: <PostPoster flip={index % 2 === 0} key={post.id} post={post} />,
+}));
 
 export default function PostLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <nav aria-label="Blog" className="mb-6">
-        <BackLink aria-label={`Back to ${BLOG_NAME}`} render={<Link href="/" />}>
-          {BLOG_NAME}
-        </BackLink>
-      </nav>
+      <article className="blog-post prose prose-neutral dark:prose-invert">{children}</article>
 
-      <article className="prose prose-neutral dark:prose-invert prose-h1:text-balance prose-h2:text-balance prose-h3:text-balance prose-h4:text-balance prose-h2:font-semibold prose-h3:font-semibold prose-h4:font-semibold prose-p:leading-[1.6] prose-li:leading-[1.6] prose-li:marker:text-muted-foreground prose-ul:ps-5 prose-ol:ps-5 prose-li:ps-2 max-w-none">
-        {children}
-      </article>
+      <section className="blog-next">
+        <h2 className="st-wrap st-headline" data-size="small">
+          {READ_NEXT_TITLE}
+        </h2>
+        <ReadNext label={READ_NEXT_TITLE} posters={READ_NEXT} />
+      </section>
     </>
   );
 }

@@ -1,0 +1,297 @@
+/* What only the blog has: its wall, a post's first screen, and the article under it. */
+
+.blog-home {
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+
+@media (width < 64rem) {
+  .blog-login {
+    display: none;
+  }
+}
+
+.blog-goal {
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+  background: none;
+  color: var(--st-ink);
+  caret-color: var(--st-accent);
+  letter-spacing: inherit;
+  text-overflow: ellipsis;
+  outline: none;
+
+  &::placeholder {
+    color: color-mix(in oklch, var(--st-ink) 60%, var(--st-paper));
+    opacity: 1;
+  }
+}
+
+/* ================= the index ================= */
+.blog-index {
+  padding-block: calc(72 * var(--u)) calc(200 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(56 * var(--u)) calc(130 * var(--u));
+  }
+}
+
+.blog-news {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  margin-top: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  border-radius: 8px;
+  outline: none;
+
+  & svg {
+    width: 18px;
+    height: 18px;
+    color: var(--st-accent);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.blog-wall {
+  margin-top: calc(64 * var(--u));
+
+  @media (width < 64rem) {
+    margin-top: calc(40 * var(--u));
+  }
+}
+
+/* A poster's pieces start where its words end, so a title of any length keeps clear of them. */
+.blog-poster {
+  display: flex;
+  flex-direction: column;
+
+  & > .st-scene {
+    position: relative;
+    flex: 1;
+    inset: auto;
+  }
+
+  & .st-headline[data-size="newest"] {
+    --size: 68;
+    max-width: calc(560 * var(--u));
+  }
+
+  @media (width >= 64rem) {
+    &[data-newest] > .st-scene {
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  @media (width < 64rem) {
+    & .st-headline:is([data-size="goal"], [data-size="newest"]) {
+      --size: 37;
+    }
+  }
+}
+
+/* ================= a post's first screen ================= */
+.blog-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 22px;
+  margin-top: calc(26 * var(--u));
+}
+
+.blog-opening {
+  & .st-headline {
+    --size: 84;
+    padding-right: calc(50 * var(--u));
+
+    @media (width < 64rem) {
+      --size: 48;
+      padding-right: 0;
+    }
+  }
+
+  @media (width < 64rem) {
+    & .st-words {
+      padding-top: calc(36 * var(--u));
+    }
+  }
+}
+
+/* ================= the article ================= */
+.blog-post {
+  --tw-prose-body: var(--st-muted);
+  --tw-prose-invert-body: var(--st-muted);
+  --tw-prose-headings: var(--st-ink);
+  --tw-prose-invert-headings: var(--st-ink);
+  --tw-prose-bold: var(--st-ink);
+  --tw-prose-invert-bold: var(--st-ink);
+  --tw-prose-links: var(--st-ink);
+  --tw-prose-invert-links: var(--st-ink);
+  --tw-prose-bullets: var(--st-faint);
+  --tw-prose-invert-bullets: var(--st-faint);
+  --tw-prose-hr: var(--st-line);
+  --tw-prose-invert-hr: var(--st-line);
+  max-width: none;
+  font-size: 1.125rem;
+  line-height: 1.65;
+
+  & > * {
+    width: min(45rem, 100% - 2 * var(--st-margin));
+    margin-inline: auto;
+  }
+
+  & > .st-field {
+    width: 100%;
+  }
+
+  & > .blog-wide {
+    width: min(60rem, 100% - 2 * var(--st-margin));
+    margin-block: 3.5rem;
+  }
+
+  /* What the post is about, in its first paragraph. */
+  & > .st-field + p {
+    font-size: clamp(1.375rem, calc(28 * var(--u)), 1.75rem);
+    line-height: 1.36;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+    color: var(--st-ink);
+    text-wrap: pretty;
+  }
+
+  & :is(h2, h3, h4) {
+    font-weight: 680;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  & h2 {
+    margin-top: 4.5rem;
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.875rem, calc(38 * var(--u)), 2.375rem);
+    line-height: 1.08;
+  }
+
+  & h3 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+}
+
+/* The paper slides over the first screen with round shoulders, as a field would. */
+.blog-opening {
+  margin-bottom: calc(72 * var(--u));
+  padding-bottom: var(--st-shoulder);
+
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: 7;
+    inset: auto 0 0;
+    height: var(--st-shoulder);
+    border-radius: var(--st-shoulder) var(--st-shoulder) 0 0;
+    background: var(--st-paper);
+  }
+}
+
+/* A section's screens on a soft field: under each other on a phone, a row to scroll from `sm`. */
+.blog-screens {
+  --screen: min(72%, 15.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 32px 16px;
+  border-radius: 32px;
+  background: var(--st-field);
+  outline: none;
+
+  & > figure {
+    flex: none;
+    width: var(--screen);
+  }
+
+  & figcaption {
+    margin-top: 16px;
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 540;
+    letter-spacing: -0.015em;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--st-ink);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media (width >= 40rem) {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: safe center;
+    gap: 28px;
+    padding: 40px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 40px;
+
+    & > figure {
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (width >= 64rem) {
+    --screen: 19rem;
+
+    &:has(> :nth-child(3)) {
+      --screen: 16.75rem;
+    }
+  }
+}
+
+.blog-phone {
+  position: relative;
+  aspect-ratio: 390 / 844;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--st-surface);
+  box-shadow: 0 16px 40px #0015551f;
+}
+
+/* ================= the end ================= */
+.blog-next {
+  padding-block: calc(110 * var(--u)) calc(110 * var(--u));
+
+  & .st-rail {
+    padding-top: calc(36 * var(--u));
+  }
+}
+
+.blog-foot {
+  padding: 88px 0 56px;
+  font-size: 14px;
+  line-height: 20px;
+
+  & .st-newsletter {
+    margin: 0 0 40px;
+  }
+
+  & .st-foot-logo {
+    margin-bottom: 40px;
+  }
+
+  @media (width < 64rem) {
+    padding: 64px 0 40px;
+  }
+}
