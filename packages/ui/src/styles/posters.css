@@ -541,6 +541,35 @@
   color: var(--st-muted);
 }
 
+.st-rail-box {
+  position: relative;
+}
+
+.st-rail-button {
+  position: absolute;
+  inset-block-start: calc(50% - 20 * var(--u) - 28px);
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--st-paper);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  &[data-way="left"] {
+    left: 24px;
+  }
+
+  &[data-way="right"] {
+    right: 24px;
+  }
+
+  @media (pointer: coarse) {
+    display: none;
+  }
+}
+
 .st-rail {
   display: flex;
   gap: calc(20 * var(--u));
@@ -550,6 +579,10 @@
   padding: 10px max(var(--st-margin), calc(50vw - 600 * var(--u))) calc(50 * var(--u));
   scrollbar-width: none;
   outline: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
 
   & > .st-poster {
     scroll-snap-align: start;

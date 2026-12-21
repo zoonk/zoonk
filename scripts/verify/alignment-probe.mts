@@ -1767,7 +1767,8 @@ export function readAlignment({
         text: element.textContent?.trim() ?? "",
         ...(textRole(element) ? { textRole: textRole(element) } : {}),
         // A screen names its stage by its own slot (Up next's `next-stop`), so it's found by its title.
-        ...(element.closest("[data-align=center]:has([data-slot=stage-title])")
+        // A public page's headline is a poster's: two big lines, centered over what the poster shows.
+        ...(element.closest("[data-align=center]:has([data-slot=stage-title]),[data-slot=headline]")
           ? { stage: true as const }
           : {}),
       };
@@ -1903,7 +1904,7 @@ export function readAlignment({
         !(element instanceof HTMLElement) ||
         !present(element) ||
         element.closest(
-          "svg,[data-slot=horizontal-scroll],[data-slot=sideways-scroll],[data-slot=contribution-calendar-viewport]",
+          "svg,[data-slot=horizontal-scroll],[data-slot=sideways-scroll],[data-slot=poster-rail],[data-slot=contribution-calendar-viewport]",
         )
       ) {
         return [];
@@ -1913,7 +1914,9 @@ export function readAlignment({
       const overflow = style.overflowX;
       const across = element.scrollWidth - element.clientWidth;
 
-      if (!["auto", "scroll"].includes(overflow) || across <= 1) {
+      const fades = style.maskImage !== "" && style.maskImage !== "none";
+
+      if (!["auto", "scroll"].includes(overflow) || across <= 1 || fades) {
         return [];
       }
 
@@ -1997,12 +2000,8 @@ export function readAlignment({
     const box = child.getBoundingClientRect();
     const outer = clip.getBoundingClientRect();
 
-    // A public page's stage shows a screen of the product anchored to its top and cut at its
-    // bottom edge on purpose; words on the stage itself still count.
-    if (
-      clip.matches("[data-slot=marketing-stage]") &&
-      (child.closest("[data-slot=product-frame]") || child.matches("img"))
-    ) {
+    // A poster's pictures run off its edge on purpose; its words and controls still count.
+    if (child.matches("img") && child.closest("[data-slot=scene]")) {
       return true;
     }
 

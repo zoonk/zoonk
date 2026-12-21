@@ -76,7 +76,7 @@ export function Scene({
   };
 
   return (
-    <div className={cn("st-scene", className)} style={style}>
+    <div className={cn("st-scene", className)} data-slot="scene" style={style}>
       {children}
     </div>
   );
@@ -271,16 +271,6 @@ export function Poster({
         {children}
       </Scene>
     </Link>
-  );
-}
-
-/** Posters side by side that scroll across the page, the way a store shows its screenshots. */
-export function PosterRail({ children, label }: { children: ReactNode; label: string }) {
-  return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A scrolling region needs a stop for the keyboard's arrows.
-    <div aria-label={label} className="st-rail" role="region" tabIndex={0}>
-      {children}
-    </div>
   );
 }
 

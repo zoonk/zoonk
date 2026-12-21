@@ -111,7 +111,7 @@ async function SubjectFilter({
     .toSorted((one, other) => one.label.localeCompare(other.label, locale));
 
   return (
-    <nav aria-label={t("Course categories")} className="st-subjects">
+    <nav aria-label={t("Course categories")} className="st-subjects max-lg:scroll-fade-x">
       <Link aria-current={category ? undefined : "page"} className="st-chip" href="/courses">
         {t("All courses")}
         <span>{total}</span>

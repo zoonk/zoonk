@@ -1,7 +1,8 @@
-import { Poster, PosterRail } from "@/components/marketing/poster";
+import { Poster } from "@/components/marketing/poster";
 import { Field, Headline } from "@/components/marketing/poster-field";
 import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { type Subject } from "@zoonk/learn/_components/subject-label";
+import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { type ComponentProps, type ReactNode } from "react";
 import { CourseArtPiece } from "./course-art-piece";
 import { type CourseTone } from "./course-tone";

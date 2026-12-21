@@ -41,7 +41,7 @@ export function Headline({
   ...props
 }: ComponentProps<"h2"> & { as?: "h1" | "h2" | "p"; size?: HeadlineSize }) {
   return (
-    <Tag className={cn("st-headline", className)} data-size={size} {...props}>
+    <Tag className={cn("st-headline", className)} data-size={size} data-slot="headline" {...props}>
       {children}
     </Tag>
   );

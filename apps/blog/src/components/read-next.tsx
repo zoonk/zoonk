@@ -1,5 +1,6 @@
 "use client";
 
+import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 
@@ -14,10 +15,5 @@ export function ReadNext({
   const pathname = usePathname();
   const others = posters.filter((item) => `/${item.id}` !== pathname);
 
-  return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A scrolling region needs a stop for the keyboard's arrows.
-    <div aria-label={label} className="st-rail" role="region" tabIndex={0}>
-      {others.map((item) => item.poster)}
-    </div>
-  );
+  return <PosterRail label={label}>{others.map((item) => item.poster)}</PosterRail>;
 }
