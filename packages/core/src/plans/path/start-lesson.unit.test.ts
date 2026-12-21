@@ -371,6 +371,28 @@ describe("the first lesson a goal opens on", () => {
       expect(second).toStrictEqual(first);
     });
 
+    it("keeps a lesson after what it builds on when lesson 1 moves past both", () => {
+      const before = plan(
+        { A0: "A", B0: "B", C0: "C", D0: "D", E0: "E", F0: "F" },
+        { prerequisites: new Map([["F", ["D"]]]) },
+      );
+
+      const items = key(before).map((item) =>
+        item.lessonId === "A0" ? { ...item, status: "done" as const } : item,
+      );
+
+      const input = {
+        ...before,
+        items,
+        startLessonId: "E0",
+        startedItemIds: new Set(["lesson:E0"]),
+      };
+
+      for (const order of refreshes(input, 3)) {
+        expect(order).toStrictEqual(["A0", "B0", "C0", "E0", "D0", "F0"]);
+      }
+    });
+
     it("keeps untouched lessons behind a topic they now build on", () => {
       const items = key(plan({ A0: "A", B0: "B", C0: "C", D0: "D", E0: "E" }));
 
