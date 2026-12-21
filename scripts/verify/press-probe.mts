@@ -288,7 +288,7 @@ export function readRegions({
   targetId: string;
 }): Regions {
   const LABEL_LENGTH = 40;
-  const { label, place } = globalThis.zoonkPage;
+  const { label, place, shownInLayout } = globalThis.zoonkPage;
   const target = document.querySelector(`[data-zoonk-act="${targetId}"]`);
   const before = globalThis.zoonkLayout?.[from] ?? [];
   const known = new Set(before.map(({ element }) => element));
@@ -296,15 +296,6 @@ export function readRegions({
   const ids = `${controls} ${target?.getAttribute("aria-controls") ?? ""}`
     .split(/\s+/u)
     .filter(Boolean);
-
-  function shownNow(element: HTMLElement) {
-    return (
-      element.isConnected &&
-      element.offsetWidth > 0 &&
-      element.offsetHeight > 0 &&
-      element.checkVisibility({ visibilityProperty: true })
-    );
-  }
 
   function tied(element: HTMLElement) {
     return ids.some((id) => {
@@ -347,7 +338,9 @@ export function readRegions({
   }
 
   const left = new Set(
-    outermost(before.filter(({ element }) => !shownNow(element)).map(({ element }) => element)),
+    outermost(
+      before.filter(({ element }) => !shownInLayout(element)).map(({ element }) => element),
+    ),
   );
 
   const gone = before
@@ -360,7 +353,7 @@ export function readRegions({
     }));
 
   const added = [...document.body.querySelectorAll<HTMLElement>("*")].filter(
-    (element) => !known.has(element) && shownNow(element),
+    (element) => !known.has(element) && shownInLayout(element),
   );
 
   const appeared = outermost(added).map((element) => ({

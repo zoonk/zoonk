@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { focusReturned } from "./keys-probe.mts";
 import { type Target } from "./measure.mts";
 import { installPageHelpers } from "./page-helpers.mts";
-import { markActions } from "./states-probe.mts";
+import { compareLayout, markActions, snapshotLayout } from "./states-probe.mts";
 import { walkStates } from "./states.mts";
 
 vi.mock("./network-quiet.mts", () => ({
@@ -418,3 +418,17 @@ test.each([
     );
   },
 );
+
+test("a press catches a moving hairline but ignores a fully clipped announcement", () => {
+  document.body.innerHTML = '<span style="clip-path: inset(50%)">On the keys</span><hr>';
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(1);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(1);
+  const left = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockReturnValue(0);
+  snapshotLayout();
+  left.mockReturnValue(16);
+
+  assert.deepEqual(
+    compareLayout("key").moved.map(({ label }) => label),
+    ["hr"],
+  );
+});
