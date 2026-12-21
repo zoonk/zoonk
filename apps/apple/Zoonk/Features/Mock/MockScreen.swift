@@ -251,21 +251,6 @@ extension MockRun {
   }
 }
 
-/// A mock step's buttons; its note goes over the page with `barNote(run.barNote)`.
-struct MockActionBar<Actions: View>: View {
-  @ViewBuilder let actions: Actions
-
-  var body: some View {
-    AccessibilityStack(spacing: 12) {
-      actions
-    }
-    .environment(\.mainActionFillsRow, true)
-    .scenePadding(.horizontal)
-    .padding(.top, 10)
-    .barFootRoom(10)
-  }
-}
-
 /// Main's `StepCard` on a mock's step: its mark, if it has one, then its title and line, at the top
 /// of the page; the mock's name stays in the bar.
 private struct MockStepCard: View {

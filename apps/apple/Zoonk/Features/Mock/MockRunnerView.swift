@@ -111,7 +111,9 @@ struct MockRunnerView: View {
   private func pages(_ question: MockQuestion) -> some View {
     if showsAnswerSheet, fitsTwoPages {
       PaneSplit(primaryShare: 0.5, isSpread: true) {
-        QuestionColumn(readableWidth: 720, spacing: 16, note: run.barNote) {
+        QuestionColumn(
+          readableWidth: 720, spacing: 16, note: run.barNote, usesPracticeBar: true
+        ) {
           progress
         } content: {
           questionParts(question)
@@ -132,7 +134,7 @@ struct MockRunnerView: View {
   private func spread(_ question: MockQuestion) -> some View {
     QuestionSpread(
       readableWidth: 720, spacing: 16, hasPassage: question.practice?.hasPassage == true,
-      note: run.barNote
+      note: run.barNote, usesPracticeBar: true
     ) {
       progress
     } stimulus: {
@@ -191,7 +193,7 @@ struct MockRunnerView: View {
   }
 
   private var actionBar: some View {
-    MockActionBar {
+    PracticeActionRow {
       UnsureButton(run: run)
       nextButton
     }
@@ -242,11 +244,12 @@ struct MockRunnerView: View {
       }
     }
     .buttonStyle(.mainAction)
-    .controlSize(.large)
     .disabled(run.busy != .submit && (run.pending || !run.moves.canAdvance))
     // In a written answer's field Return is a new line, so it never moves on from one.
     .keyboardShortcut(
-      isLastQuestion || run.question?.format == .essay ? nil : .defaultAction)
+      isLastQuestion || run.question?.format == .essay ? nil : .defaultAction
+    )
+    .practiceMainAction()
   }
 
   private var handInTitle: Text {
@@ -461,7 +464,6 @@ private struct MockEssayBox: View {
 /// Marks the question as one the learner isn't sure of, to check before handing in where it can
 /// still change; the result shows how those answers went. The first mark on a device says so once.
 private struct UnsureButton: View {
-  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
   @AppStorage("mockUnsureTipShown") private var tipShown = false
   @State private var showsTip = false
@@ -496,11 +498,10 @@ private struct UnsureButton: View {
       }
     }
     .toggleStyle(.button)
-    .labelStyle(
-      typeSize.isAccessibilitySize ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon)
-    )
+    .labelStyle(.titleAndIcon)
     .buttonStyle(.outline)
     .controlSize(.large)
+    .buttonSizing(.flexible)
     .buttonTone(unsure ? .warning : .neutral)
     .disabled(run.timeUp || run.pending)
     .shortcut(.unsure, isEnabled: !typesAnswer && !run.timeUp && !run.pending, perform: toggle)
