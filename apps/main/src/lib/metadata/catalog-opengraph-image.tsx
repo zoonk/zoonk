@@ -39,6 +39,9 @@ export const NARROW_EM = 0.51;
 
 const WORD_SPACE_EM = 0.25;
 
+/** A word that fills its line to the last pixel wraps. */
+const WORD_SLACK = 1.03;
+
 /** Geist's letters by kind at the title's weight: one average is short for a word such as "mesmo". */
 const LETTER_EM = { capital: 0.66, slim: 0.35, usual: 0.55, wide: 0.85 };
 
@@ -145,7 +148,7 @@ function getWordEms(word: string): number {
     ems += getLetterEm(letter);
   }
 
-  return ems;
+  return ems * WORD_SLACK;
 }
 
 /** How many lines the words take, filled one after another as Satori fills them. */
