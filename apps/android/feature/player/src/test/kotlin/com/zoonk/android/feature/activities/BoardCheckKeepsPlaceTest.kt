@@ -215,7 +215,11 @@ class BoardCheckKeepsPlaceTest(
         assumeTrue("$fixture has no board", template in activityRenderers)
         harness.play(listOf(ActivityFixtures.step(fixture, id = fixture)), heldAnswer = LessonAnswer.Activity(missed)) {
             grade = { _, _ ->
-                checkResult(false, expected = ActivityFixtures.expected(fixture)).copy(readings = ActivityFixtures.readings(fixture))
+                checkResult(
+                    false,
+                    expected = ActivityFixtures.expected(fixture),
+                    feedback = ActivityFixtures.missedCheck(fixture)?.second.takeIf { template == "scene" },
+                ).copy(readings = ActivityFixtures.readings(fixture))
             }
         }
         val before = settledPages()
@@ -283,6 +287,10 @@ class BoardCheckKeepsPlaceTest(
             } else {
                 null
             }
+        if (template == "scene") {
+            assertTrue(before.ends.isNotEmpty())
+            assertTrue(after.ends.keys.containsAll(before.ends.keys))
+        }
         val grown =
             before.ends.mapNotNull { (page, end) ->
                 val now = after.ends[page] ?: return@mapNotNull null
@@ -382,7 +390,11 @@ class BoardCheckKeepsPlaceTest(
         fun visit(node: SemanticsNode) {
             val page = node.page()
             val words = node.words()
-            if (page != null && node.size.height > 0) {
+            // A scene loses its Hint button below the board. Measure through the last answer label in both states.
+            val board =
+                template != "scene" ||
+                    (node.config.contains(SemanticsProperties.Text) && words != rule.activity.getString(R.string.activities_code_hint))
+            if (board && page != null && node.size.height > 0) {
                 val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()
                 val bottom = (node.positionInRoot.y - page.positionInRoot.y + scrolled + node.size.height) / density
                 ends[page.id] = maxOf(ends[page.id] ?: 0f, bottom)

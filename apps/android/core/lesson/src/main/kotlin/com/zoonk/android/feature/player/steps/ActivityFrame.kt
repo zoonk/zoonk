@@ -330,7 +330,7 @@ internal fun ActivityView(
                                 null
                             }
                         }
-                    if (why != null && (!result.checked || result.feedback != why)) {
+                    if (!why.isNullOrBlank() && (!result.checked || result.feedback != why)) {
                         val explanation: @Composable () -> Unit = { RichText(why, style = MaterialTheme.typography.bodyLarge) }
                         renderer?.practice?.feedback?.invoke(props, explanation) ?: explanation()
                     }

@@ -100,7 +100,13 @@ export async function activityFixtures() {
           {
             baseMap,
             ...(scene && right && { readings: sceneResult(scene, right)?.readings, right }),
-            content: scene ? { ...content, fields: sceneView(scene) } : content,
+            content: scene
+              ? {
+                  ...content,
+                  check: { explanation: " ", kind: "interaction" },
+                  fields: sceneView(scene),
+                }
+              : content,
             expected: getActivityExpected(content),
             explore: explore && {
               content: explore,

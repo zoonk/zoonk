@@ -1159,10 +1159,7 @@
       "kind": "scene"
     },
     "content": {
-      "check": {
-        "explanation": "O Sol produz luz. A Lua só brilha quando recebe e reflete essa luz.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": " ", "kind": "interaction" },
       "fields": {
         "rounds": [
           {
@@ -3535,10 +3532,7 @@
       "kind": "scene"
     },
     "content": {
-      "check": {
-        "explanation": "Só passa corrente pelas duas lâmpadas quando o circuito está fechado.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": " ", "kind": "interaction" },
       "fields": {
         "rounds": [
           {
@@ -3801,10 +3795,7 @@
       "kind": "scene"
     },
     "content": {
-      "check": {
-        "explanation": "Abrir os olhos já é uma resposta, mesmo sem falar.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": " ", "kind": "interaction" },
       "fields": {
         "rounds": [
           {
@@ -4387,10 +4378,7 @@
       "kind": "scene"
     },
     "content": {
-      "check": {
-        "explanation": "O vento também move o papel. Sem vento, só o bastão carregado atrai a tira ao se aproximar.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": " ", "kind": "interaction" },
       "fields": {
         "rounds": [
           {
@@ -4875,10 +4863,7 @@
       "kind": "scene"
     },
     "content": {
-      "check": {
-        "explanation": "O vento também move o papel. Sem vento, só o bastão carregado atrai a tira ao se aproximar.",
-        "kind": "interaction"
-      },
+      "check": { "explanation": " ", "kind": "interaction" },
       "fields": {
         "rounds": [
           {

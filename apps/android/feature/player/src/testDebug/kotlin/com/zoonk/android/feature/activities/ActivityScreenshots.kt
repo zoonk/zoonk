@@ -224,7 +224,9 @@ class ActivityScreenshots {
                     "act",
                     checkResult(
                         shot.isCorrect,
-                        feedback = shot.graded?.second,
+                        feedback =
+                            shot.graded?.second
+                                ?: ActivityFixtures.missedCheck(shot.fixture)?.second?.takeIf { shot.fixture.startsWith("scene") },
                         expected = ActivityFixtures.expected(shot.fixture),
                         correctAnswer = shot.graded?.first,
                     ).copy(readings = ActivityFixtures.readings(shot.fixture)).toStepResult(null),
