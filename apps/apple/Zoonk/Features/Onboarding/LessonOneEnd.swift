@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Main's `LessonOneEnd`: lesson 1's story ends top-aligned, "Lesson 1 done" and the buddy's line
-/// over the way to the plan. "See plan" counts "See your plan" done, so a first mission finished by
-/// it plays its moment before the plan. With the questions put off, Personalize is offered once,
-/// with "See plan" above it.
+/// over the way to the plan. With the plan ready, "See plan" counts "See your plan" done, so a
+/// first mission finished by it plays its moment before the plan. With the questions put off,
+/// Personalize is offered once, with "See plan" above it.
 struct LessonOneEnd: View {
   let lead: PlanRevealLead
   /// Nil while the lesson's content isn't at hand.
@@ -81,8 +81,13 @@ struct LessonOneEnd: View {
   }
 
   /// "See your plan" is done on this press; the moment of a mission it finished plays over the
-  /// plan it opens.
+  /// plan it opens. A plan still being built opens on its wait, whose own "See plan" counts it.
   private func see() {
+    guard lead.planReady else {
+      seePlan()
+      return
+    }
+
     seeing.run {
       do {
         let missions = try await onboarding.markPlanRevealed(goalID: lead.goalID)

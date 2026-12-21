@@ -50,6 +50,12 @@ struct PlanStep: View {
         shows = next == .planReady ? .plan : .wait
       }
     }
+    // Lesson 1's "See plan" counted "See your plan" over this wait: the plan is what it asked for.
+    .onChange(of: setup == .planReady && view.planRevealed) { _, seen in
+      if seen {
+        shows = .plan
+      }
+    }
     .task(id: Poll(active: polls(read))) {
       guard polls(read) else { return }
 
