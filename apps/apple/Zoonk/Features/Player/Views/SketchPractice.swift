@@ -51,24 +51,7 @@ struct SketchCanvas: View {
           Text("Example from the lesson", tableName: "Player")
         }
       }.typeStyle(.note).multilineTextAlignment(.center)
-      if let note {
-        VerdictBar(tone: note.right ? .right : .almost) {
-          VerdictBarHeader(
-            note.right
-              ? Text("Correct!", tableName: "Player")
-              : Text(
-                "Almost there", tableName: "Player",
-                comment: "[answer-verdict] Verdict on an answer that is almost right."))
-          switch note.subject {
-          case .drawing: ForEach(note.points, id: \.self) { Text(verbatim: $0) }
-          case .blank: Text("The page looks blank.", tableName: "Player")
-          case .unreadable, .unrecognized:
-            Text("The drawing is hard to see. Try a clearer photo.", tableName: "Player")
-          case .unrelated:
-            Text("This doesn’t look like the drawing in the task.", tableName: "Player")
-          }
-        }.frame(maxWidth: .infinity, alignment: .leading)
-      }
+
     } else {
       VStack(spacing: 12) {
         picture("reference", fields.reference, preview ? 160 : 128)
@@ -222,7 +205,9 @@ struct ReopenSketch: View {
           if failed { Text("Something went wrong. Try again.", tableName: "Player") }
         }
       }
-    }.bottomBar {
+    }.bottomBar(
+      band: result ? PracticeAssessment(sketch: answer)?.band(content: content, next: review) : nil
+    ) {
       StepBackButton(label: Text("Previous screen", tableName: "Player"), action: review).disabled(
         busy)
       if result {

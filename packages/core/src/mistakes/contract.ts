@@ -11,7 +11,14 @@ const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
 
 export const mistakeAvailabilitySchema = z.object({
-  ready: z.number().int().min(0).meta({ description: "Open mistakes with practice material" }),
+  ready: z
+    .number()
+    .int()
+    .min(0)
+    .meta({
+      description:
+        "How many open mistakes with practice material the next practice round asks: all of them, up to a round's ten questions",
+    }),
   resume: z.boolean().meta({ description: "An unfinished practice round exists in this scope" }),
 });
 

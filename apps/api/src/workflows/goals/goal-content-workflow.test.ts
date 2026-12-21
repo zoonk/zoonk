@@ -1505,6 +1505,46 @@ describe(goalContentWorkflow, () => {
     ]);
   });
 
+  it("opens a started course's written plan on the lesson its learner began, from a band the graph left out", async () => {
+    const course = await courseFixture({ isPublished: true, visibility: "public" });
+
+    const [overview] = await courseBandsFixture({
+      courseId: course.id,
+      levels: ["overview", "beginner"],
+    });
+
+    if (!overview) {
+      throw new Error("The course needs its overview band.");
+    }
+
+    const { goal } = await newGoal({
+      details: { courseStart: { chapterId: null }, level: "none" },
+      openingLessonId: overview.lesson.id,
+      openingSkill: {
+        course: { countrySpecific: false, id: course.id, key: course.slug, title: course.title },
+        skill: {
+          area: course.title,
+          description: "",
+          estimatedLessons: 1,
+          id: overview.skill.id,
+          key: overview.skill.id,
+          level: "overview",
+          name: overview.skill.name,
+        },
+      },
+      openingStartedAt: new Date(),
+      primaryCourseId: course.id,
+    });
+
+    await expect(goalContentWorkflow({ goalId: goal.id })).resolves.toMatchObject({
+      status: "built",
+    });
+
+    const [first] = await loadPlanLessons(goal.id);
+
+    expect(first?.lessonId).toBe(overview.lesson.id);
+  });
+
   it("writes ahead once for a goal that came with its plan: missing outlines, placement and first lessons", async () => {
     const { goal } = await newGoal();
 

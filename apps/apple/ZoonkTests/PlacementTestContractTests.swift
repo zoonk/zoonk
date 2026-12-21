@@ -131,6 +131,37 @@ final class PlacementTestContractTests: XCTestCase {
     XCTAssertEqual(testOut.sitting.result?.value1.lessonsSkipped, 6)
   }
 
+  func testAChapterTestOutReadsAQuestionOfEachFormat() throws {
+    let testOut = try TestOutSitting(
+      JSONDecoder().decode(
+        Components.Schemas.TestOut.self,
+        from: Data(
+          #"""
+          {"answered":0,"celebration":null,"chapterId":"c367d72f-4d87-408a-ba10-6bbcddca31ba",
+           "chapterTitle":"Sound","generationId":null,"id":"c367d72f-4d87-408a-ba10-6bbcddca31bb",
+           "lessonsAhead":4,"level":null,"result":null,"targetLanguage":null,"total":4,
+           "trueFalseLabels":"trueFalse","onboardingMissions":null,
+           "questions":[
+            {"context":null,"image":null,"itemId":"c367d72f-4d87-408a-ba10-6bbcddca31bc",
+             "skillId":"c367d72f-4d87-408a-ba10-6bbcddca31b0","visual":null,
+             "format":"multipleChoice","options":["Pitch","Volume"],
+             "question":"What does frequency set?","select":1,"set":null},
+            {"context":null,"image":null,"itemId":"c367d72f-4d87-408a-ba10-6bbcddca31bd",
+             "skillId":"c367d72f-4d87-408a-ba10-6bbcddca31b0","visual":null,"format":"trueFalse",
+             "options":null,"question":"Sound travels in a vacuum.","set":null},
+            {"context":null,"image":null,"itemId":"c367d72f-4d87-408a-ba10-6bbcddca31be",
+             "skillId":"c367d72f-4d87-408a-ba10-6bbcddca31b0","visual":null,"format":"matchPairs",
+             "key":null,"left":["Kazoo","Tuning fork"],"options":null,
+             "question":"Match each to its sound.","right":["Buzz","Pure tone"],"set":null},
+            {"context":null,"image":null,"itemId":"c367d72f-4d87-408a-ba10-6bbcddca31bf",
+             "skillId":"c367d72f-4d87-408a-ba10-6bbcddca31b0","visual":null,"format":"order",
+             "options":["Pluck","Vibrate","Hear"],"question":"Put them in order.","set":null}]}
+          """#.utf8)))
+
+    XCTAssertEqual(
+      testOut.questions.map(\.format), [.multipleChoice, .trueFalse, .matchPairs, .order])
+  }
+
   @MainActor
   func testCantListenNowSendsItsDeferralWithTheAnswer() async throws {
     let server = LevelTestAnswerServer()

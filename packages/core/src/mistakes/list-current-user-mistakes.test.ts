@@ -18,6 +18,20 @@ import { listCurrentUserMistakes } from "./list-current-user-mistakes";
 const query = (input: object = {}) => mistakeListInputSchema.parse(input);
 
 describe(listCurrentUserMistakes, () => {
+  it("offers one round of ten when more mistakes wait", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    await Promise.all(
+      Array.from({ length: 11 }, () => playableMistakeFixture({ userId: user.id })),
+    );
+
+    await expect(listCurrentUserMistakes(query())).resolves.toMatchObject({
+      availability: { ready: 10 },
+      counts: { open: 11 },
+    });
+  });
+
   it("requires a signed-in learner", async () => {
     mockSession(null);
 

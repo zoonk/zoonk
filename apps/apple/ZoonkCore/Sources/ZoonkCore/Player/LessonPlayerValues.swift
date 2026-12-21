@@ -186,15 +186,18 @@ public struct PlanRevealLead: Hashable, Sendable {
   public let planQuestions: Int
   /// How long a language goal's level test takes, when it's offered with the questions.
   public let testMinutes: Int?
+  /// False while the plan is still being built: "See plan" leads to its wait, which counts it.
+  public let planReady: Bool
 
   public init(
     goalID: String, goalTitle: String, questionsLater: Bool = false, planQuestions: Int = 0,
-    testMinutes: Int? = nil
+    testMinutes: Int? = nil, planReady: Bool = true
   ) {
     self.goalID = goalID
     self.goalTitle = goalTitle
     self.questionsLater = questionsLater
     self.planQuestions = planQuestions
     self.testMinutes = testMinutes
+    self.planReady = planReady
   }
 }

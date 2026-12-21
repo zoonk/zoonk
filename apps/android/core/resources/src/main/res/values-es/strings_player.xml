@@ -35,7 +35,6 @@
   "player_comes_back_at_end": "59182d83cdb24541f7e2e2d89e7209f08db57192b43ecfc688bfad122a3f87a6",
   "player_correction_right": "20d320aa8c0e741872123e8fe8a873777296554b16167a02910536d4816ee126",
   "player_correction_yours": "bde590d8176b81a15e76d7eb54cf1a0422512af677e4aff7181138a9d12e5844",
-  "player_course_size": "99d988022416294ae4312ce93a150b23f834e55449dc8a831d0ba24116b443f4",
   "player_create_account_to_save": "7152875babbda21a5f4c831a0a7d167a2a077402c5e318b62168b0cf1749bee4",
   "player_decrease": "a2dd99295f6682f6f6aef10115ad92d680d9365c863b24814bc2714c70943133",
   "player_didnt_get_it": "ecf14b9e1a9cbcff9ae0bf60c67892a133af3eed6518a05a317e6bccdbcac393",
@@ -346,11 +345,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_back_to_chapter">Volver al capítulo</string>
     <string name="player_back_to_unit">Volver a la unidad</string>
     <string name="player_part_of">Forma parte de</string>
-    <plurals name="player_course_size">
-        <item quantity="one">%1$s capítulo · aproximadamente %2$s</item>
-        <item quantity="many">%1$s capítulos · aproximadamente %2$s</item>
-        <item quantity="other">%1$s capítulos · aproximadamente %2$s</item>
-    </plurals>
     <!-- [lesson-position] Position of the current lesson within the full sequence. -->
     <plurals name="player_lesson_of">
         <item quantity="one">%1$s de %2$s lección</item>

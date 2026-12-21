@@ -534,6 +534,13 @@ fun LessonPlayer(
             }
             return@SpreadScreen
         }
+        val feedback =
+            if (sketch != null && state?.phase == LessonPhase.Feedback && shownStep != null) {
+                val reading = state.results[shownStep.id]?.readings as? com.zoonk.api.models.ActivityReadings.SketchReadingsValue
+                sketchFeedback(sketch.value, reading?.value?.assessment)
+            } else {
+                null
+            }
         TaskScaffold(
             onClose = exits::close,
             modifier =
@@ -616,7 +623,7 @@ fun LessonPlayer(
                 state?.takeIf { screen?.primary != null }?.let { lessonBarNote(screen?.step, it, actions) }
                     ?: disputeNote(shown?.let { viewModel.disputeFor(it.step.id) }),
             barBand =
-                shown?.let { verdict ->
+                feedback?.band(askButton, actions::runPrimary) ?: shown?.let { verdict ->
                     {
                         val prompt = language.prompt
                         val exercise = verdict.step.content as? StepContent.Language
@@ -637,7 +644,7 @@ fun LessonPlayer(
                         )
                     }
                 },
-            barTone = shown?.tone,
+            barTone = feedback?.verdict?.tone ?: shown?.tone,
             barArrives = state?.reviewing == false,
         ) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).onLessonInput(viewModel::act)) {

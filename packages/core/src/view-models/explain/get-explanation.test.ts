@@ -119,7 +119,6 @@ describe(getExplanation, () => {
 
     expect(explanation?.goFurther.course).toStrictEqual({
       brandSlug: organization.slug,
-      chapterCount: 0,
       courseSlug: course.slug,
       description: "The physics behind everyday things",
       id: course.id,

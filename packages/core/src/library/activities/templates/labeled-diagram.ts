@@ -61,7 +61,7 @@ function labeledDiagramIssues(fields: LabeledDiagramFields) {
 export const labeledDiagramTemplate = defineActivityTemplate({
   checks: ["interaction"],
   description:
-    "Put names on the numbered parts of one picture, like the chambers of the heart or the parts of a flower: code draws the whole once (`picture`: what it shows, with no words in it, and its alt text) with a number on each part, 1 for the first in `parts`, and the learner matches each number with its name. The parts are pieces of one whole, never separate things. Fills: the picture, the parts in order (each with its name in the lesson's language and, in English, the part its number marks), distractor names and feedback for each likely mix-up.",
+    "Put names on the numbered parts of one picture, like the chambers of the heart or the parts of a flower: code draws the whole once (`picture`: what it shows, with no words in it, and its alt text) with a number on each part, 1 for the first in `parts`, and the learner matches each number with its name. Parts the field already numbers (a pianist's fingers, the ribs) go in that order, so each drawn number is the part's own. The parts are pieces of one whole, never separate things. Fills: the picture, the parts in order (each with its name in the lesson's language and, in English, the part its number marks), distractor names and feedback for each likely mix-up.",
   expected: (fields) => ({
     kind: "assignment",
     pairs: Object.fromEntries(fields.parts.map((part, index) => [spotNumber(index), part.label])),

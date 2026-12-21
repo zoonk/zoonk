@@ -2711,27 +2711,13 @@ msgid "Drawing pad full. Undo a stroke to keep drawing."
 msgstr "그림판이 꽉 찼어요. 계속 그리려면 획 하나를 되돌려 보세요."
 
 #: src/activities/sketch/sketch-activity.tsx
-msgctxt "HcADVa"
-msgid "The page looks blank."
-msgstr "페이지가 비어 있는 것 같아요."
-
-#: src/activities/sketch/sketch-activity.tsx
-msgctxt "ZD5AlJ"
-msgid "The drawing is hard to see. Try a clearer photo."
-msgstr "그림이 잘 안 보여요. 더 선명한 사진을 사용해 보세요."
-
-#: src/activities/sketch/sketch-activity.tsx
-msgctxt "-5xi3m"
-msgid "This doesn’t look like the drawing in the task."
-msgstr "이 그림은 과제에 나온 그림과 달라 보여요."
-
-#: src/activities/sketch/sketch-activity.tsx
 msgctxt "yk-xpK"
 msgid "Your drawing"
 msgstr "내 그림"
 
 #: src/activities/sketch/sketch-activity.tsx
 #: src/activities/speak/speak-panes.tsx
+#: src/lesson/lesson-step-actions.tsx
 msgctxt "35lc6U"
 msgid "Example from the lesson"
 msgstr "레슨 예시"
@@ -3589,6 +3575,21 @@ msgstr "다시 들어 보세요"
 msgctxt "yiuZKW"
 msgid "“{card}”"
 msgstr "“{card}”"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HcADVa"
+msgid "The page looks blank."
+msgstr "페이지가 비어 있는 것 같아요."
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "ZD5AlJ"
+msgid "The drawing is hard to see. Try a clearer photo."
+msgstr "그림이 잘 안 보여요. 더 선명한 사진을 사용해 보세요."
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "이 그림은 과제에 나온 그림과 달라 보여요."
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"

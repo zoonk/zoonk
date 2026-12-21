@@ -3,14 +3,13 @@
 {
   "catalog_all": "24cf3b505c001343bcac181a19f0dc024b30dc484e2c25a58df3f58f3c541b07",
   "catalog_answer_starts_lesson": "6cf72f8919be6a0de97b3c9dfec57cb494e1f2d2ff1312e9f26d6020780f0a98",
-  "catalog_at_level": "aeca665ffdbd86367c23bb2355bad15494a32eb51a06180ebc6f13332b3530da",
   "catalog_audience": "633121e916bd71985bf6c19847ec56908847217a01a53013741c7564ab2860fd",
   "catalog_categories": "79c0bfd943588d9027f9909cd14e489f0f69c2c7c775e0079527a1c6f641888c",
   "catalog_category_title": "d390f4f74716907a5dbd7b3a25a6e9472f4ed6e53fc7b77dfa5fb655b0743184",
   "catalog_chapter_closing": "1ac70f30ad3b233f129df9e53b6cd2176d27f7e40f12b3cdd581d5ff3eae5ba3",
   "catalog_chapter_closing_steps": "1b94adab888bdadfe5688d2ded60137c71f69ed689bb56b77078709e32f63882",
   "catalog_chapter_heading": "92a8564f1f5ac77b2515b9923157b6d2fbb73c5c0d4346dda06d4bb9b8dd1c1b",
-  "catalog_chapter_position": "32006a6ac7bed8bfdeb0fe7102639a85c314812077998fcd8bff9a9a189995fe",
+  "catalog_chapter_position": "da297ba7df24abc3682bce4452b9a4b1f6d7274a0529ea6f58d120e3b4a6457d",
   "catalog_chapter_writes_lessons": "b5814f52ce45724a0363dc2abd5909f290f82a315810ed6a2c9f54d7302d7291",
   "catalog_chapters": "d4c78c6649a8318db97d1a8df17a2b3c3b547b21793eee94912c4e2dd68195e1",
   "catalog_closing_follows": "1043c5d0fd6a1099b7345977bbfc40e803951b08084bfef6eb90b9e660e3567c",
@@ -19,7 +18,6 @@
   "catalog_collapse": "f408e130b3d4ba9105a0baf631c96e57f110c1104b60da19c211a90a576c94c5",
   "catalog_continue_lesson": "78e92b10b837b7063ea07f56cf59cd7dcbcb5a119afb0391a135e92df84ae9ae",
   "catalog_continue_plan": "400261e62be2284b8d6e70b2894f000b542bbef77abc83a9279415a84d362cb1",
-  "catalog_course_meta": "4daa4948ed01c73f97513868482bd9606b798ccf619fd029a38ae62e13ea23e7",
   "catalog_edition_notice": "ecbd56a4f35fb5e8718c525e79543654b7705884dd4eb44d304b686b5846738f",
   "catalog_empty_description": "8a5078d5c31a490d3e93c710703b5f00986262710fa984e0b35f3403fc145c8f",
   "catalog_empty_title": "48d52344cbb1f0ae7ed904575d7a0f8e047b749b1f524a9522d3640c4db4ad3d",
@@ -154,11 +152,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tous</string>
     <string name="catalog_categories">Catégories de cours</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="one">%1$d leçon · %2$s</item>
-        <item quantity="many">%1$d leçons · %2$s</item>
-        <item quantity="other">%1$d leçons · %2$s</item>
-    </plurals>
     <string name="catalog_empty_title">Pas encore de cours ici</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">Écris ce que tu veux apprendre dans la case au-dessus et nous créerons un plan adapté.</string>
@@ -166,11 +159,6 @@
     <string name="catalog_load_more_failed">Un problème est survenu. Réessaie.</string>
     <string name="catalog_edition_notice">Ce cours est aussi disponible en %1$s.</string>
     <string name="catalog_plan_line">Un plan de leçons courtes, à ton niveau</string>
-    <plurals name="catalog_at_level">
-        <item quantity="one">%1$d leçon, à ton niveau</item>
-        <item quantity="many">%1$d leçons, à ton niveau</item>
-        <item quantity="other">%1$d leçons, à ton niveau</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">Nous préparons un plan d’étude qui commence à ce chapitre, avec quelques leçons à la fois.</string>
     <string name="catalog_start_course">Commencer le cours</string>
     <string name="catalog_continue_plan">Continuer ton plan</string>
@@ -223,7 +211,7 @@
     <string name="catalog_chapter_closing_steps">Tu obtiens un plan qui couvre ce chapitre jusqu’à la fin du cours, avec quelques leçons à la fois.</string>
     <string name="catalog_lessons">Leçons</string>
     <string name="catalog_part_of">Dans le cours %1$s</string>
-    <string name="catalog_chapter_position">Chapitre %1$s sur %2$s</string>
+    <string name="catalog_chapter_position">Chapitre %1$s</string>
     <string name="catalog_this_chapter">Ce chapitre</string>
     <string name="catalog_start_lesson">Commencer la leçon</string>
     <string name="catalog_start_this_lesson">Commencer cette leçon</string>

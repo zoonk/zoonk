@@ -462,7 +462,16 @@ test.describe("Onboarding from a typed goal", () => {
     await page.getByRole("button", { exact: true, name: "More" }).click();
     await page.getByRole("menuitem", { name: "Skip all" }).click();
 
-    // No test is offered while its questions can't be asked yet: setup goes on.
+    // The test is offered while the plan and its questions are still being written.
+    await expect(
+      page.getByRole("heading", { name: "Where would you like to start?" }),
+    ).toBeVisible();
+
+    await expect(page.getByRole("radio", { name: /^Test.*Up to 8 questions/u })).toBeChecked();
+
+    await page.getByRole("radio", { name: /^First lesson/u }).click();
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
     await expect(page.getByText("Writing lesson 1")).toBeVisible();
 
     await mapGoalSkills({ goalId: created.id });
@@ -513,7 +522,7 @@ test.describe("Onboarding from a typed goal", () => {
             .map((event) => event.data.question),
         ),
       ])
-      .toEqual(["level", "work"]);
+      .toEqual(["level", "work", "placement"]);
 
     expect(events).toContainEqual(
       expect.objectContaining({
@@ -595,6 +604,9 @@ test("a learner who starts another goal from Today lands on it, never on the goa
 
   await page.getByRole("button", { exact: true, name: "More" }).click();
   await page.getByRole("menuitem", { name: "Skip all" }).click();
+
+  await page.getByRole("radio", { name: /^First lesson/u }).click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
   await expect(page.getByText("Writing lesson 1")).toBeVisible();
 

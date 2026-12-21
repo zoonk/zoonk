@@ -66,6 +66,13 @@ export function useMissionName(buddy: Pick<LearnBuddy, "kind" | "name"> | null) 
         return t("Ask {buddy} something", { buddy: buddyName });
       case "weakSpot":
         return area(detail);
+      case "practiceMistakes":
+        return t({
+          description:
+            "A mission to practice a round of mistakes from the mistakes notebook, saying how many, such as “Practice 10 mistakes”.",
+          message: "Practice {count, plural, one {# mistake} other {# mistakes}}",
+          values: { count: detail?.count ?? 0 },
+        });
       default:
         return kind satisfies never;
     }
@@ -102,6 +109,8 @@ function useOpensLabel(buddy: LearnBuddy | null) {
       case "practice":
       case "weakSpot":
         return t(", go to today’s practice");
+      case "practiceMistakes":
+        return t(", go to mistake practice");
       case "pronunciation":
         return t(", go to pronunciation practice");
       case "call":

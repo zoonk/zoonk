@@ -7,7 +7,13 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { expectVerdict, pressOnSlider, sortCard, valueInput } from "../_test-utils/activity-player";
+import {
+  expectVerdict,
+  openExplain,
+  pressOnSlider,
+  sortCard,
+  valueInput,
+} from "../_test-utils/activity-player";
 import {
   buildAdapters,
   renderLessonPlayer,
@@ -131,6 +137,64 @@ describe("Hands-on practice", () => {
     await button("Undo").click();
 
     await expect.element(button("Undo")).toBeDisabled();
+  });
+
+  it("restores both sketch points in the feedback band even though a drawing has no score", async () => {
+    const step = activityStep({ content: activityContentFixtures.sketch });
+    const lesson = buildLesson([step, teachingStep("check")]);
+
+    const drawing = {
+      kind: "sketch" as const,
+      strokes: [
+        [
+          { x: 0, y: 0 },
+          { x: 1, y: 1 },
+        ],
+      ],
+    };
+
+    const saved = runAnswer({
+      answer: { answer: drawing, kind: "activity" },
+      isCorrect: false,
+      stepId: step.id,
+    });
+
+    const points = ["The rim is oval.", "Join the handle to the cup."];
+
+    saved.result = {
+      ...saved.result,
+      checked: false,
+      readings: { ...drawing, assessment: { points, right: false, subject: "drawing" } },
+    };
+
+    const place: LessonPlaceInput["place"] = {
+      atMap: false,
+      examples: [],
+      guesses: [],
+      missing: [],
+      round: 0,
+      samples: [],
+      stepId: step.id,
+      view: "debrief",
+    };
+
+    const resume = [saved];
+
+    const adapters = buildAdapters(lesson, {
+      startLesson: async () => ({ ...startedRun({ answers: resume }), place }),
+      updateLessonPlace,
+    });
+
+    renderLessonPlayer({ adapters, lesson, place, resume });
+    const feedback = page.getByRole("region", { name: "Answer feedback" });
+
+    await expect.element(feedback.getByText("Almost there")).toBeVisible();
+    await expect.element(feedback.getByText("The rim is oval.")).toBeVisible();
+    await expect.element(feedback.getByText("Join the handle to the cup.")).toBeVisible();
+
+    const panel = await openExplain();
+
+    await expect.element(panel.getByText("Join the handle to the cup.")).toBeVisible();
   });
 
   it("leaves speaking open before asking for the microphone and continues to the next check", async () => {

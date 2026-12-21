@@ -1,7 +1,7 @@
 /**
- * Firebase Test Lab sets this on its devices, Google Play's pre-launch reports among them, and the
- * Android app sends it on every API request. It only lowers what a request gets, so a forged one
- * costs its sender alone.
+ * The Android app's release build sends this on every API request from Google Play's pre-launch
+ * robots (Firebase Test Lab devices) and from emulators. It only lowers what a request gets, so a
+ * forged one costs its sender alone.
  */
 const AUTOMATED_TEST_HEADER = "zoonk-automated-test";
 

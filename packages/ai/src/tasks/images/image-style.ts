@@ -4,7 +4,7 @@ import { type CourseCategory } from "@zoonk/utils/categories";
  * Bump it when new images would look different. Stored images are never redrawn on their own:
  * that's a person's call, and this version is how they find an older style's images.
  */
-export const IMAGE_STYLE_VERSION = 5;
+export const IMAGE_STYLE_VERSION = 6;
 
 /**
  * A hook or step picture is landscape, leaving room on a phone for the words and options under it,

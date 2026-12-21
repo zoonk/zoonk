@@ -759,7 +759,6 @@ msgid "Your lessons in order, a few at a time."
 msgstr "レッスンを順番に、いくつかずつ。"
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, other {#章}} · {lessons, plural, other {#レッスン}}"
@@ -1442,11 +1441,9 @@ msgstr "学習なし"
 #. At the end of the free plan's row in a picture of a month of study: its lessons.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
-#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {#レッスン}}"
@@ -1753,9 +1750,9 @@ msgstr "自分に合ったレベルから始める。"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "第{number}章（全{total}章）"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "第{number}章"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1783,6 +1780,7 @@ msgid "See what it covers"
 msgstr "内容を見る"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -1814,9 +1812,9 @@ msgid "Your first lesson"
 msgstr "最初のレッスン"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.1HUhI3"
-msgid "{lessons, plural, one {Part {number} · # lesson} other {Part {number} · # lessons}}"
-msgstr "{lessons, plural, other {第{number}部 · #レッスン}}"
+msgctxt "marketing.YOo7vo"
+msgid "Part {number}"
+msgstr "パート{number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.HY_O62"
@@ -1827,11 +1825,6 @@ msgstr "レッスン{number} · {duration}"
 msgctxt "marketing.es-KvT"
 msgid "A plan of short lessons, starting at your level"
 msgstr "自分に合ったレベルから始められる、短いレッスンの学習計画"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.EIzcf-"
-msgid "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}"
-msgstr "{count, plural, other {#レッスン、自分に合ったレベルからスタート}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.J6erL0"
@@ -2588,11 +2581,6 @@ msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "ログインして続ける"
 
-#: src/components/catalog-site/catalog-courses.ts
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, other {#レッスン}}・{duration}"
-
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "tuZsq-"
 msgid "Course categories"
@@ -2770,15 +2758,6 @@ msgctxt "marketing.9zT_hN"
 msgid "Lessons are written when you build your plan"
 msgstr "学習計画の作成時にレッスンを作成します"
 
-#. How many chapters a finished course's plan held.
-#: src/components/catalog-site/course-outline-section.tsx
-#: src/components/catalog-site/course-outline.tsx
-#: src/lib/certificates/certificate-view.ts
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, other {#章}}"
-
 #: src/components/catalog-site/course-outline.tsx
 msgctxt "AvS60l"
 msgid "Go to the chapter"
@@ -2795,25 +2774,17 @@ msgctxt "JoRkQz"
 msgid "Chapters are ready by the time you reach this level."
 msgstr "このレベルに到達する頃には、章が用意されています。"
 
+#. How many chapters a finished course's plan held.
+#: src/components/catalog-site/course-outline.tsx
+#: src/lib/certificates/certificate-view.ts
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, other {#章}}"
+
 #: src/components/catalog-site/course-place.tsx
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "「{course}」の一部"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, =1 {章を見る} other {すべての#章を見る}}"
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.h9-lci"
-msgid "{count, plural, one {# lesson of a few minutes, {duration} in all.} other {# lessons of a few minutes each, {duration} in all.}} Your plan skips what you already know, so yours can be shorter."
-msgstr "{count, plural, other {1レッスンあたり数分で、#レッスンの合計は{duration}です。}} 学習計画では、すでに知っている内容がスキップされるため、短くなることがあります。"
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.FRZE4X"
-msgid "How long does the course take?"
-msgstr "コースを終えるのにどれくらいかかりますか？"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"
@@ -2834,6 +2805,16 @@ msgstr "このコースのレッスンは、学習計画を作成するときに
 msgctxt "marketing.JdBWv-"
 msgid "Why is there no list of lessons yet?"
 msgstr "レッスン一覧がまだないのはなぜですか？"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.hnqeAM"
+msgid "Your plan skips what you already know, so it depends on where you start. Each lesson takes a few minutes."
+msgstr "学習計画は、すでに知っている内容をスキップするため、始めるレベルによって変わります。各レッスンは数分で終わります。"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.FRZE4X"
+msgid "How long does the course take?"
+msgstr "コースを終えるのにどれくらいかかりますか？"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
@@ -2913,9 +2894,9 @@ msgid "Skip what you already know."
 msgstr "知っていることはスキップ。"
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.tnqlqk"
-msgid "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}"
-msgstr "{count, plural, =1 {今のレベルから学習計画が始まり、次のレッスンが表示されます。コース全体が一度に表示されることはありません。} other {今のレベルから学習計画が始まり、次のレッスンが表示されます。#レッスンすべてが一度に表示されることはありません。}}"
+msgctxt "marketing.jEtZME"
+msgid "Your plan starts at your level and shows the next few lessons, never the whole course at once."
+msgstr "学習計画は今のレベルから始まり、コース全体を一度に見せるのではなく、次の数レッスンを表示します。"
 
 #. The word beside an idea's number: practice calls placed in the study plan.
 #. The word beside an idea's number: mock exams placed in the study plan.
@@ -3038,22 +3019,6 @@ msgstr "新しい学習計画に並ぶこのコースのレッスン。最初の
 msgctxt "marketing.UVX8AI"
 msgid "One lesson of a whole course."
 msgstr "コースの中の1レッスン"
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.Do1Pfd"
-msgid "Chapters"
-msgstr "章"
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.iqLF8D"
-msgid "Lessons"
-msgstr "レッスン"
-
-#. Labels how long the whole course takes, beside a duration such as “12 h”: the length of time, never a time of day.
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.courseTotalTime"
-msgid "Length"
-msgstr "所要時間"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"

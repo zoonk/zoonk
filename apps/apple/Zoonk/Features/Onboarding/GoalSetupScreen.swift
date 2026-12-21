@@ -25,6 +25,8 @@ struct GoalSetupContent: View {
   @Environment(AppRouter.self) private var router
   /// Whether the first read was checked for a plan already revealed.
   @State private var checkedReveal = false
+  /// Lesson 1's "See plan" counted the plan seen: the plan shows, and the goal stays here.
+  @State private var reveals = false
   /// The read as this opening found it: what a past opening left says nothing of lesson 1 or the
   /// plan now, and the screen decides from its first read what was ready as it opened.
   @State private var opened: (key: String, revision: Int)?
@@ -57,6 +59,7 @@ struct GoalSetupContent: View {
           view: view, store: onboarding, tailor: tailor, overview: overview,
           onStartOver: onStartOver, onBackToCard: backToCard?(view)
         ) { goalID = $0 }
+        .environment(\.revealsPlan, reveals)
         .id("\(view.goal.id)|\(tailor)")
       case .failed:
         GoalLoadFailure {
@@ -71,12 +74,17 @@ struct GoalSetupContent: View {
     }
     .navigationTitle(Text("Your plan", tableName: "Onboarding", comment: "Title of a new plan"))
     .toolbarTitleDisplayMode(.inline)
+    .onChange(of: router.planReveal == goalID, initial: true) { _, asked in
+      guard asked else { return }
+      router.planReveal = nil
+      reveals = true
+    }
     // Only the first read decides, so the reveal's own Start, which marks it revealed, stays put.
     .onChange(of: isRead ? resource.value?.goal.id : nil, initial: true) {
       guard !checkedReveal, isRead, let view = resource.value else { return }
       checkedReveal = true
 
-      if view.livesOnToday(tailor: tailor) {
+      if !reveals, view.livesOnToday(tailor: tailor) {
         router.dismissTask()
         router.showRoot(of: .today)
       }

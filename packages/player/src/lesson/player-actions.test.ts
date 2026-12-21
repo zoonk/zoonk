@@ -73,3 +73,36 @@ describe("Player actions", () => {
     },
   );
 });
+
+describe("Practice feedback", () => {
+  it.each([
+    { platform: "web", sources: ["packages/player/src/activities/**/*.tsx"] },
+    {
+      platform: "Android",
+      sources: [
+        "apps/android/core/lesson/src/main/**/activities/**/*.kt",
+        "apps/android/feature/player/src/main/**/player/{Reopen*,*Practice}.kt",
+      ],
+    },
+    {
+      platform: "iPhone",
+      sources: [
+        "apps/apple/Zoonk/Features/Activities/**/*.swift",
+        "apps/apple/Zoonk/Features/Player/Views/*Practice.swift",
+      ],
+    },
+  ])("keeps verdicts out of $platform practice canvases", ({ sources }) => {
+    const files = globSync(sources, { cwd: root });
+
+    expect(files.length).toBeGreaterThan(0);
+
+    expect(
+      files.filter((file) =>
+        /(?:<|\b)Verdict(?:Bar(?:Header|Verdict)?|Header)\s*[({> ]/u.test(
+          readFileSync(resolve(root, file), "utf8"),
+        ),
+      ),
+      "Pass the assessment to the player's shared feedback band.",
+    ).toStrictEqual([]);
+  });
+});

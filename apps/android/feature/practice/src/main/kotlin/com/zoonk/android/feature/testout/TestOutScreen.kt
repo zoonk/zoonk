@@ -85,9 +85,9 @@ import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.TestOut
-import com.zoonk.api.models.TestOutQuestion
 import com.zoonk.api.models.TestOutScopeLevel
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonElement
 import java.util.UUID
 
 /**
@@ -212,7 +212,7 @@ private fun TestOutBody(
             if (sitting.result == null && (sitting.questions.isEmpty() || ui.writing)) {
                 TestOutPreparing(viewModel, ui, title, topic, navigator)
             } else {
-                val questions = remember(sitting.questions) { sitting.questions.map { it.recode<TestOutQuestion, Question>() } }
+                val questions = remember(sitting.questions) { sitting.questions.map { it.recode<JsonElement, Question>() } }
                 val run =
                     TestOutRunPage(
                         title,

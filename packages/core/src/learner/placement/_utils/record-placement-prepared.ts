@@ -43,6 +43,17 @@ export async function recordPlacementPrepared({
 
     const bank = await readCourseBank(goal, tx);
 
+    if (!bank.possible && bank.topics.length > 0) {
+      // A test opened before its plan existed, on a course too short for one.
+      await tx.$executeRaw`
+        UPDATE goals SET details = details #- '{placementTest,attempt}'
+        WHERE id=${goalId}::uuid AND details #>> '{placementTest,attempt,id}'=${attempt.id}
+        AND details #> '{placementTest,attempt,search,topics}'='null'::jsonb
+      `;
+
+      return;
+    }
+
     if (!bank.ready && bank.topics.length === 0) {
       return;
     }

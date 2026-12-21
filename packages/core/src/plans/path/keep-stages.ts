@@ -191,12 +191,25 @@ function arrange<Item extends ChapterLesson>({
   });
 }
 
+function isUntouched(block: LessonBlock<ChapterLesson>): boolean {
+  return !block.items.some((item) => isReached(item)) && !(block.saved && isReached(block.saved));
+}
+
 /**
  * The goal's lesson 1 opens the kept stage that holds it: its block moves to the front, lesson 1
- * first, and the untouched blocks the stage saved ahead of it go back to their place in the order.
- * It stays put once its block's practice began.
+ * first, and the untouched blocks the stage saved ahead of it go back to their place in the order,
+ * never ahead of that stage, with the untouched blocks after it that build on them. It stays put
+ * once its block's practice began.
  */
-function leadStage({ opening, places }: { opening: string | null; places: Map<string, Place> }) {
+function leadStage({
+  opening,
+  places,
+  prerequisites,
+}: {
+  opening: string | null;
+  places: Map<string, Place>;
+  prerequisites: ReadonlyMap<string, readonly string[]>;
+}) {
   const place = opening === null ? undefined : places.get(opening);
   const closer = place?.block?.saved;
 
@@ -206,25 +219,31 @@ function leadStage({ opening, places }: { opening: string | null; places: Map<st
 
   const own = [...places].filter(([, other]) => other.stage === place.stage);
   const blocks = [...new Set(own.flatMap(([, other]) => other.block ?? []))];
-  const ahead = blocks.slice(0, blocks.indexOf(place.block));
+  const index = blocks.indexOf(place.block);
+  const released = new Set(blocks.slice(0, index).filter((block) => isUntouched(block)));
+  const skills = new Set([...released].flatMap((block) => block.items.map((item) => item.skillId)));
 
-  const untouched = new Set(
-    ahead.filter(
-      (block) =>
-        !block.items.some((item) => isReached(item)) && !(block.saved && isReached(block.saved)),
-    ),
-  );
+  for (const block of blocks.slice(index + 1)) {
+    const buildsOn = block.items.some((item) =>
+      (prerequisites.get(item.skillId ?? "") ?? []).some((id) => skills.has(id)),
+    );
+
+    if (buildsOn && isUntouched(block)) {
+      released.add(block);
+      block.items.forEach((item) => skills.add(item.skillId));
+    }
+  }
 
   for (const [key, other] of own) {
-    if (other.block && untouched.has(other.block)) {
-      places.delete(key);
+    if (other.block && released.has(other.block)) {
+      places.set(key, { position: 0, section: place.section + 1, stage: null });
     }
   }
 
   const sameBlock = own.filter(([key, other]) => other.block === place.block && key !== opening);
 
-  for (const [index, [key, other]] of [[opening, place] as const, ...sameBlock].entries()) {
-    places.set(key, { ...other, position: index - sameBlock.length - 1 });
+  for (const [entry, [key, other]] of [[opening, place] as const, ...sameBlock].entries()) {
+    places.set(key, { ...other, position: entry - sameBlock.length - 1 });
   }
 }
 
@@ -248,7 +267,7 @@ export function keepStages<Item extends ChapterLesson>({
   studiedSkillIds?: ReadonlySet<string>;
 }) {
   const places = savedPlaces({ fixed, items, most, saved });
-  leadStage({ opening, places });
+  leadStage({ opening, places, prerequisites });
   const kept = new Set([...places].flatMap(([key, place]) => (place.stage === null ? [] : [key])));
 
   const started = new Set(

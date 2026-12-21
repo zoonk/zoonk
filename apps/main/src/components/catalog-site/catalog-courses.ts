@@ -1,6 +1,5 @@
 import "server-only";
 import { getCategoryNames } from "@/lib/categories/category";
-import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import {
   type CourseWithOrg,
   LIST_COURSES_LIMIT,
@@ -9,7 +8,6 @@ import {
 import { type Subject, getSubject } from "@zoonk/learn/_components/subject-label";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { normalizeString } from "@zoonk/utils/string";
-import { getExtracted } from "next-intl/server";
 
 /** What a course's card draws, with the words search matches already folded. */
 export type CourseCardData = {
@@ -19,7 +17,6 @@ export type CourseCardData = {
   imageUrl: string | null;
   line: string | null;
   match: { line: string; title: string };
-  sizeLine: string | null;
   subject: Subject;
   /** Its subject's name, a word in the card's last row. */
   subjectName: string | null;
@@ -66,39 +63,29 @@ export async function getCatalogCards({
   category?: CourseCategory;
   language: string;
 }): Promise<CourseCardData[]> {
-  const [t, names, courses] = await Promise.all([
-    getExtracted(),
+  const [names, courses] = await Promise.all([
     getCategoryNames(),
     listEveryCourse({ category, language }),
   ]);
 
-  return Promise.all(
-    courses.map(async (course) => {
-      const forProfessionals = course.audience === "practitioner";
-      const marked = forProfessionals || course.audienceTwin;
-      const audience = forProfessionals ? "practitioner" : "general";
-      const line = course.promise ?? course.description;
-      const subject = getSubject(course.categories);
+  return courses.map((course) => {
+    const forProfessionals = course.audience === "practitioner";
+    const marked = forProfessionals || course.audienceTwin;
+    const audience = forProfessionals ? "practitioner" : "general";
+    const line = course.promise ?? course.description;
+    const subject = getSubject(course.categories);
 
-      return {
-        audience: marked ? audience : null,
-        href: `/b/${course.organization.slug}/c/${course.slug}` as const,
-        id: course.id,
-        imageUrl: course.imageUrl,
-        line,
-        match: { line: normalizeString(line ?? ""), title: normalizeString(course.title) },
-        sizeLine:
-          course.lessonCount > 0
-            ? t("{count, plural, one {# lesson} other {# lessons}} · {duration}", {
-                count: course.lessonCount,
-                duration: await getTotalDurationLabel(course.estimatedMinutes),
-              })
-            : null,
-        subject,
-        subjectName: names[subject] ?? null,
-        targetLanguage: course.targetLanguage,
-        title: course.title,
-      };
-    }),
-  );
+    return {
+      audience: marked ? audience : null,
+      href: `/b/${course.organization.slug}/c/${course.slug}` as const,
+      id: course.id,
+      imageUrl: course.imageUrl,
+      line,
+      match: { line: normalizeString(line ?? ""), title: normalizeString(course.title) },
+      subject,
+      subjectName: names[subject] ?? null,
+      targetLanguage: course.targetLanguage,
+      title: course.title,
+    };
+  });
 }

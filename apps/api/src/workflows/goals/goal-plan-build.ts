@@ -72,7 +72,7 @@ export async function buildPlan({
       : {
           opening:
             replacement?.skill ??
-            (rebuild ? readOwnOpening({ goalId, opening: null, scope }) : opening?.skill),
+            (opening ? opening.skill : readOwnOpening({ goalId, opening: null, scope })),
         };
 
   const curriculum = await buildCurriculum({

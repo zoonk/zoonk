@@ -1,6 +1,8 @@
 import { setTimeout as delay } from "node:timers/promises";
 import { prisma } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
+import { goalFixture, planFixture, plannedSkills } from "@zoonk/testing/fixtures/goals";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it } from "vitest";
@@ -101,6 +103,54 @@ describe("preparing course placement", () => {
     await recordPlacementPrepared({ goalId, planRunId: plan.runId });
 
     await expect(read()).resolves.toStrictEqual(frozen);
+  });
+
+  it("waits for a plan that's still being built, then asks from it", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const goal = await goalFixture({
+      details: { answered: ["level"], level: "basic" },
+      kind: "learn",
+      userId: user.id,
+    });
+
+    await expect(startPlacementSitting({ goalId: goal.id, input: {} })).resolves.toMatchObject({
+      placement: { next: null, status: "waitingForQuestions" },
+    });
+
+    const skills = await Promise.all(Array.from({ length: 4 }, () => skillFixture()));
+    const plan = await planFixture({ goalId: goal.id, graph: { skills: plannedSkills(skills) } });
+
+    await Promise.all(skills.map((skill) => lowGuessTapItems(skill.id)));
+    await recordPlacementPrepared({ goalId: goal.id, planRunId: plan.runId });
+
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: { answered: 0, status: "asking" },
+    });
+  });
+
+  it("ends a test opened before its plan when the plan is too short for one", async () => {
+    const user = await userFixture();
+    mockSession(user.id);
+
+    const goal = await goalFixture({
+      details: { answered: ["level"], level: "basic" },
+      kind: "learn",
+      userId: user.id,
+    });
+
+    await startPlacementSitting({ goalId: goal.id, input: {} });
+
+    const skill = await skillFixture();
+    const plan = await planFixture({ goalId: goal.id, graph: { skills: plannedSkills([skill]) } });
+
+    await lowGuessTapItems(skill.id);
+    await recordPlacementPrepared({ goalId: goal.id, planRunId: plan.runId });
+
+    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
+      placement: { status: "unavailable" },
+    });
   });
 
   it("retries an incomplete writer from the same explicit sitting", async () => {

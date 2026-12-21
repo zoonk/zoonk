@@ -34037,18 +34037,6 @@
       "CourseResult": {
         "type": "object",
         "properties": {
-          "estimatedMinutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
-          },
-          "lessonCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
-          },
           "audience": {
             "nullable": true,
             "description": "The course's intended audience. Null means a general audience.",
@@ -34134,8 +34122,6 @@
           }
         },
         "required": [
-          "estimatedMinutes",
-          "lessonCount",
           "audience",
           "audienceTwin",
           "description",
@@ -34819,18 +34805,6 @@
       "CourseResource": {
         "type": "object",
         "properties": {
-          "estimatedMinutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
-          },
-          "lessonCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
-          },
           "audience": {
             "nullable": true,
             "description": "The course's intended audience. Null means a general audience.",
@@ -35043,8 +35017,6 @@
           }
         },
         "required": [
-          "estimatedMinutes",
-          "lessonCount",
           "audience",
           "categories",
           "contentCountry",
@@ -43595,6 +43567,7 @@
                 "call",
                 "askBuddy",
                 "weakSpot",
+                "practiceMistakes",
                 "__unknown_api_value__"
               ]
             },
@@ -43644,6 +43617,7 @@
               "call",
               "askBuddy",
               "weakSpot",
+              "practiceMistakes",
               "__unknown_api_value__"
             ]
           },
@@ -43714,6 +43688,9 @@
           },
           {
             "$ref": "#/components/schemas/StudyMissionOpensMockChooser"
+          },
+          {
+            "$ref": "#/components/schemas/StudyMissionOpensMistakePractice"
           },
           {
             "$ref": "#/components/schemas/StudyMissionOpensUnknown"
@@ -48812,6 +48789,7 @@
                 "call",
                 "askBuddy",
                 "weakSpot",
+                "practiceMistakes",
                 "__unknown_api_value__"
               ]
             },
@@ -49824,21 +49802,10 @@
             "description": "The public course the chapter is part of; null outside one",
             "type": "object",
             "properties": {
-              "chapterCount": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "id": {
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "minutes": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Every lesson of the course, in minutes"
               },
               "startChapterId": {
                 "nullable": true,
@@ -49852,9 +49819,7 @@
               }
             },
             "required": [
-              "chapterCount",
               "id",
-              "minutes",
               "startChapterId",
               "title"
             ]
@@ -55035,12 +55000,6 @@
             "description": "With `courseSlug`, the course's public page; null for private courses",
             "type": "string"
           },
-          "chapterCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Chapters in the course, at every level"
-          },
           "courseId": {
             "type": "string",
             "format": "uuid",
@@ -55080,7 +55039,6 @@
         },
         "required": [
           "brandSlug",
-          "chapterCount",
           "courseId",
           "courseSlug",
           "levels",
@@ -58842,6 +58800,7 @@
               "call",
               "askBuddy",
               "weakSpot",
+              "practiceMistakes",
               "__unknown_api_value__"
             ]
           },
@@ -58865,6 +58824,9 @@
               },
               {
                 "$ref": "#/components/schemas/GoalMissionOpensMockChooser"
+              },
+              {
+                "$ref": "#/components/schemas/GoalMissionOpensMistakePractice"
               },
               {
                 "$ref": "#/components/schemas/GoalMissionOpensUnknown"
@@ -61167,7 +61129,7 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "Open mistakes with practice material"
+                "description": "How many open mistakes with practice material the next practice round asks: all of them, up to a round's ten questions"
               },
               "resume": {
                 "type": "boolean",
@@ -64488,11 +64450,6 @@
                   "brandSlug": {
                     "type": "string"
                   },
-                  "chapterCount": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
                   "courseSlug": {
                     "type": "string"
                   },
@@ -64512,7 +64469,6 @@
                 },
                 "required": [
                   "brandSlug",
-                  "chapterCount",
                   "courseSlug",
                   "description",
                   "id",
@@ -75445,6 +75401,20 @@
           "kind"
         ]
       },
+      "StudyMissionOpensMistakePractice": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mistakePractice"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
       "StudyMissionOpensUnknown": {
         "properties": {
           "kind": {
@@ -75455,6 +75425,7 @@
               "buddy",
               "areaPractice",
               "mockChooser",
+              "mistakePractice",
               "__unknown_api_union_tag__"
             ],
             "type": "string"
@@ -99787,6 +99758,7 @@
                 "call",
                 "askBuddy",
                 "weakSpot",
+                "practiceMistakes",
                 "__unknown_api_value__"
               ]
             }
@@ -102019,6 +101991,20 @@
           "kind"
         ]
       },
+      "GoalMissionOpensMistakePractice": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mistakePractice"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
       "GoalMissionOpensUnknown": {
         "properties": {
           "kind": {
@@ -102029,6 +102015,7 @@
               "buddy",
               "areaPractice",
               "mockChooser",
+              "mistakePractice",
               "__unknown_api_union_tag__"
             ],
             "type": "string"

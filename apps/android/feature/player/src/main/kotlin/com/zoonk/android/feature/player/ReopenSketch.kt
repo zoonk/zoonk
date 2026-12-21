@@ -103,7 +103,10 @@ internal fun ReopenSketch(
             }
         }
     }
-    TaskScaffold(onClose = close, title = { Text(lesson.title) }, bottomBar = {
+    val feedback = sketchFeedback(content, assessment)
+    TaskScaffold(barBand = feedback?.band(ask, review), barTone = feedback?.verdict?.tone, barArrives = true, onClose = close, title = {
+        Text(lesson.title)
+    }, bottomBar = {
         TaskActionBar {
             LessonStepActions(review, !busy, ask) { main ->
                 if (result) {

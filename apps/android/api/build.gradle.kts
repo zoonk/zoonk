@@ -65,6 +65,8 @@ val openApiGenerate =
                 "MeDeletion",
                 "PronunciationAnswerRequest",
                 "SpokenAnswerRequest",
+                // A placement question's union with its set, which the generator flattens into its last variant: every known format fails.
+                "TestOutQuestion",
                 "__schema0",
                 "__schema1",
                 // TutorActivity accepts unknown templates, including the table and worked steps alongside it. Read the tag first.
@@ -124,10 +126,12 @@ sourceSets.main {
 val rootDir = isolated.rootProject.projectDirectory
 val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json").asFile
 val completionStories = rootDir.file("../../packages/core/fixtures/completion-stories.json").asFile
+val contract = layout.projectDirectory.file("openapi.json").asFile
 
 tasks.withType<Test>().configureEach {
     fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
     fixturePath("zoonk.completionStories", completionStories)
+    fixturePath("zoonk.contract", contract)
 }
 
 dependencies {

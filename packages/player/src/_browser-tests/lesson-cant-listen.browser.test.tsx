@@ -3,10 +3,11 @@ import {
   type PlayableSpokenAnswerStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { chooseScreenOption, openScreenOptions } from "../_test-utils/screen-options";
+import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
 import { CANT_LISTEN_TODAY, setChosenToday } from "../lesson/use-today-choice";
 import { buildLesson } from "../preview/preview-lesson";
@@ -56,6 +57,8 @@ function openLesson(step: PlayableLibraryStep) {
 }
 
 describe("a learner who can't listen now", () => {
+  beforeEach(startTodayAtNoon);
+
   afterEach(() => {
     vi.restoreAllMocks();
   });

@@ -759,7 +759,6 @@ msgid "Your lessons in order, a few at a time."
 msgstr "Derslerin sırayla, her seferinde birkaç tane."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, other {# ünite}} · {lessons, plural, other {# ders}}"
@@ -1442,11 +1441,9 @@ msgstr "Çalışılmadı"
 #. At the end of the free plan's row in a picture of a month of study: its lessons.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
-#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {# ders}}"
@@ -1753,9 +1750,9 @@ msgstr "Kendi seviyenden başla."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "Ünite {number} / {total}"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "{number}. ünite"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1783,6 +1780,7 @@ msgid "See what it covers"
 msgstr "İçeriğini gör"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -1814,9 +1812,9 @@ msgid "Your first lesson"
 msgstr "İlk dersin"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.1HUhI3"
-msgid "{lessons, plural, one {Part {number} · # lesson} other {Part {number} · # lessons}}"
-msgstr "{lessons, plural, one {{number}. kısım · # ders} other {{number}. kısım · # ders}}"
+msgctxt "marketing.YOo7vo"
+msgid "Part {number}"
+msgstr "Kısım {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.HY_O62"
@@ -1827,11 +1825,6 @@ msgstr "{number}. ders · {duration}"
 msgctxt "marketing.es-KvT"
 msgid "A plan of short lessons, starting at your level"
 msgstr "Seviyene uygun, kısa derslerden oluşan bir plan"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.EIzcf-"
-msgid "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}"
-msgstr "{count, plural, one {# ders, seviyene uygun} other {# ders, seviyene uygun}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.J6erL0"
@@ -2588,11 +2581,6 @@ msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "Devam etmek için giriş yap"
 
-#: src/components/catalog-site/catalog-courses.ts
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, other {# ders}} · {duration}"
-
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "tuZsq-"
 msgid "Course categories"
@@ -2770,15 +2758,6 @@ msgctxt "marketing.9zT_hN"
 msgid "Lessons are written when you build your plan"
 msgstr "Planını oluşturduğunda dersler hazırlanır"
 
-#. How many chapters a finished course's plan held.
-#: src/components/catalog-site/course-outline-section.tsx
-#: src/components/catalog-site/course-outline.tsx
-#: src/lib/certificates/certificate-view.ts
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, other {# ünite}}"
-
 #: src/components/catalog-site/course-outline.tsx
 msgctxt "AvS60l"
 msgid "Go to the chapter"
@@ -2795,25 +2774,17 @@ msgctxt "JoRkQz"
 msgid "Chapters are ready by the time you reach this level."
 msgstr "Bu seviyeye ulaştığında üniteler hazır olur."
 
+#. How many chapters a finished course's plan held.
+#: src/components/catalog-site/course-outline.tsx
+#: src/lib/certificates/certificate-view.ts
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, other {# ünite}}"
+
 #: src/components/catalog-site/course-place.tsx
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "{course} kursunun bir parçası"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, one {Üniteyi gör} other {Tüm # üniteyi gör}}"
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.h9-lci"
-msgid "{count, plural, one {# lesson of a few minutes, {duration} in all.} other {# lessons of a few minutes each, {duration} in all.}} Your plan skips what you already know, so yours can be shorter."
-msgstr "{count, plural, one {# kısa ders, toplam {duration}} other {Her biri birkaç dakika süren # kısa ders, toplam {duration}}} Planın zaten bildiklerini atlar; böylece daha kısa olabilir."
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.FRZE4X"
-msgid "How long does the course take?"
-msgstr "Kurs ne kadar sürüyor?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"
@@ -2834,6 +2805,16 @@ msgstr "Bu kurstaki dersler, planını oluşturduğunda zaten bildiklerinden ba�
 msgctxt "marketing.JdBWv-"
 msgid "Why is there no list of lessons yet?"
 msgstr "Derslerin listesini neden henüz göremiyorum?"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.hnqeAM"
+msgid "Your plan skips what you already know, so it depends on where you start. Each lesson takes a few minutes."
+msgstr "Planın zaten bildiklerini atlar, bu yüzden nereden başladığına göre şekillenir. Her ders birkaç dakika sürer."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.FRZE4X"
+msgid "How long does the course take?"
+msgstr "Kurs ne kadar sürüyor?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
@@ -2913,9 +2894,9 @@ msgid "Skip what you already know."
 msgstr "Zaten bildiklerini atla."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.tnqlqk"
-msgid "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}"
-msgstr "{count, plural, one {Planın seviyene göre başlar ve sıradaki birkaç dersi gösterir; kursun tamamını bir kerede göstermez.} other {Planın seviyene göre başlar ve sıradaki birkaç dersi gösterir; # dersin tamamını bir kerede göstermez.}}"
+msgctxt "marketing.jEtZME"
+msgid "Your plan starts at your level and shows the next few lessons, never the whole course at once."
+msgstr "Planın seviyenden başlar ve sıradaki dersleri gösterir; tüm kursu bir kerede göstermez."
 
 #. The word beside an idea's number: practice calls placed in the study plan.
 #. The word beside an idea's number: mock exams placed in the study plan.
@@ -3038,22 +3019,6 @@ msgstr "Yeni bir plandaki bu kursun ilk dersleri; ilki başlamaya hazır."
 msgctxt "marketing.UVX8AI"
 msgid "One lesson of a whole course."
 msgstr "Tüm kurstan tek bir ders."
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.Do1Pfd"
-msgid "Chapters"
-msgstr "Üniteler"
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.iqLF8D"
-msgid "Lessons"
-msgstr "Dersler"
-
-#. Labels how long the whole course takes, beside a duration such as “12 h”: the length of time, never a time of day.
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.courseTotalTime"
-msgid "Length"
-msgstr "Süre"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"

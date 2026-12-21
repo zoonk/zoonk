@@ -7,8 +7,6 @@ import {
   usePlacedSound,
 } from "@zoonk/learn/_components/main-action-slot";
 import {
-  QuestionActions,
-  QuestionBack,
   QuestionDontKnow,
   QuestionMainAction,
   QuestionSecondAction,
@@ -24,7 +22,6 @@ import { useExtracted } from "next-intl";
 import { SketchPhotoAction } from "../activities/sketch/sketch-photo-action";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
-import { TutorAskButton } from "../questions/tutor-dock";
 import { useIsRequiredPictureDrawing } from "./_components/lesson-pictures";
 import {
   LESSON_EXPLAIN_PRIMARY_ID,
@@ -44,6 +41,7 @@ import {
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { type LessonScreen } from "./lesson-player-screen";
+import { LessonStepActions, PracticeActionBar } from "./lesson-step-actions";
 
 /** The bar's main action, from its button or the Enter key: it leaves Explain behind. */
 export function useRunPrimary(): () => void {
@@ -170,39 +168,6 @@ function useLessonCheckNote(): React.ReactNode {
   });
 }
 
-export function LessonStepActions({
-  children,
-  onBack,
-  backEnabled,
-  secondary,
-  sheet = false,
-}: {
-  children: React.ReactNode;
-  onBack: () => void;
-  backEnabled: boolean;
-  secondary: React.ReactNode;
-  sheet?: boolean;
-}) {
-  const { screen } = useLessonPlayer();
-  const { deferred } = useLessonPlayerConfig();
-
-  return (
-    <QuestionActions
-      ask={<TutorAskButton offer={!deferred && screen.struggleOffer ? "simpler" : undefined} />}
-      back={
-        <QuestionBack
-          disabled={!backEnabled}
-          data-lesson-back={sheet ? undefined : true}
-          onClick={(event) => pressKeepingFocus(event, onBack)}
-        />
-      }
-      secondary={secondary}
-    >
-      {children}
-    </QuestionActions>
-  );
-}
-
 /**
  * The bar's row, which is also the foot of Explain's sheet on a phone (`sheet`): there the way back
  * closes Explain, and every control keeps its place.
@@ -300,7 +265,8 @@ function AnswerOpenAgain() {
  * learner first confused, which Explain lists.
  */
 export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode }) {
-  const { state } = useLessonPlayer();
+  const { state, screen } = useLessonPlayer();
+  const press = useRunPrimary();
   const { lesson, track } = useLessonPlayerConfig();
   const { explaining, setExplaining } = useLessonInteraction();
   const primary = useLessonPrimary();
@@ -312,6 +278,24 @@ export function LessonActionBar({ boardMisses }: { boardMisses?: React.ReactNode
 
   if (!primary) {
     return null;
+  }
+
+  const { step } = screen;
+
+  if (
+    state.phase === "feedback" &&
+    step?.kind === "activity" &&
+    step.content.template === "sketch"
+  ) {
+    return (
+      <PracticeActionBar
+        content={step.content}
+        readings={state.results[step.id]?.readings}
+        onContinue={press}
+      >
+        <LessonActions />
+      </PracticeActionBar>
+    );
   }
 
   const openExplain = (open: boolean) => {

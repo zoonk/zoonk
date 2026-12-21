@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.zoonk.android.data.ShownFailureReport
 import com.zoonk.android.data.ShownFailures
+import com.zoonk.android.data.isAutomatedTestDevice
 import io.sentry.Breadcrumb
 import io.sentry.Sentry
 import io.sentry.SentryEvent
@@ -16,9 +17,12 @@ import io.sentry.protocol.Message
 import io.sentry.protocol.SentrySpan
 import java.util.regex.Pattern
 
-/** Starts Sentry in release builds, the only ones that name a DSN. */
+/**
+ * Starts Sentry in release builds, the only ones that name a DSN, and never on a pre-launch robot: its network
+ * refuses API calls and its device is too slow to draw, which says nothing about a learner's app.
+ */
 internal fun startErrorReporting(context: Context) {
-    if (BuildConfig.SENTRY_DSN.isEmpty()) return
+    if (BuildConfig.SENTRY_DSN.isEmpty() || context.isAutomatedTestDevice()) return
     SentryAndroid.init(context) { options ->
         options.dsn = BuildConfig.SENTRY_DSN
         options.configureReporting(apiBaseUrl = BuildConfig.API_BASE_URL)

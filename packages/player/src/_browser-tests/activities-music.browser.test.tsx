@@ -18,6 +18,7 @@ import {
 } from "../_test-utils/activity-player";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { chooseScreenOption } from "../_test-utils/screen-options";
+import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { CANT_LISTEN_TODAY } from "../lesson/use-today-choice";
@@ -108,6 +109,7 @@ function tapRhythm() {
 
 describe("music activities", () => {
   beforeEach(() => {
+    startTodayAtNoon();
     localStorage.removeItem(DEVICE_DELAY_KEY);
     localStorage.removeItem(CANT_LISTEN_TODAY);
   });

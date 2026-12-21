@@ -75,6 +75,12 @@ function findNextLesson(input: BuildPathInput): string | null | undefined {
     ?.lessonId;
 }
 
+function listToDo(input: BuildPathInput): string[] {
+  return buildPath(input).items.flatMap((item) =>
+    item.kind === "lesson" && item.status === "todo" && item.lessonId ? [item.lessonId] : [],
+  );
+}
+
 /** Keeps only the first lessons of S0, so its stages end before S1's. */
 function isShortS0(lessonId: string): boolean {
   return !lessonId.startsWith("S0") || Number(lessonId.slice(3)) < 12;
@@ -232,6 +238,27 @@ describe("the first lesson a goal opens on", () => {
     );
   });
 
+  it("opens its stage once named, after the learner took lessons from the front of the plan that buried it", () => {
+    const input = shortExam({});
+    const saved = saveItems(input);
+    const front = new Set(saved.filter((item) => item.kind === "lesson").slice(0, 11));
+
+    const items = saved.map((item) =>
+      front.has(item) ? { ...item, status: "done" as const } : item,
+    );
+
+    const started = items.find((item) => item.lessonId === "S0-19")?.id ?? "";
+    const taking = { ...input, items, startedItemIds: new Set([started]) };
+
+    expect(listToDo(taking).slice(0, 3)).toStrictEqual(["S0-11", "S0-12", "S0-13"]);
+
+    expect(listToDo({ ...taking, startLessonId: "S0-19" }).slice(0, 3)).toStrictEqual([
+      "S0-11",
+      "S0-19",
+      "S0-20",
+    ]);
+  });
+
   describe("against the rest of the plan", () => {
     it("leads its own chapter, and its chapter-mates keep what they build on", () => {
       const input = plan(
@@ -342,6 +369,28 @@ describe("the first lesson a goal opens on", () => {
 
       expect(first?.[0]).toBe("B0");
       expect(second).toStrictEqual(first);
+    });
+
+    it("keeps a lesson after what it builds on when lesson 1 moves past both", () => {
+      const before = plan(
+        { A0: "A", B0: "B", C0: "C", D0: "D", E0: "E", F0: "F" },
+        { prerequisites: new Map([["F", ["D"]]]) },
+      );
+
+      const items = key(before).map((item) =>
+        item.lessonId === "A0" ? { ...item, status: "done" as const } : item,
+      );
+
+      const input = {
+        ...before,
+        items,
+        startLessonId: "E0",
+        startedItemIds: new Set(["lesson:E0"]),
+      };
+
+      for (const order of refreshes(input, 3)) {
+        expect(order).toStrictEqual(["A0", "B0", "C0", "E0", "D0", "F0"]);
+      }
     });
 
     it("keeps untouched lessons behind a topic they now build on", () => {

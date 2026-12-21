@@ -1,11 +1,14 @@
 package com.zoonk.android.feature.missions
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.feature.session.DayMission
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.api.models.StudyMission.Kind
 
 @Composable
@@ -67,6 +70,11 @@ fun missionName(
             mission.areaTitle?.let { stringResource(R.string.missions_practice_area, it) }
                 ?: stringResource(R.string.missions_practice)
         }
+
+        Kind.PRACTICE_MISTAKES -> {
+            val count = mission.count ?: 0
+            pluralStringResource(R.plurals.mistakes_practice_count, count, formatNumber(count.toDouble(), currentLocale()))
+        }
     }
 
 /** What TalkBack says a tap does, or null when the mission opens nothing. */
@@ -122,6 +130,10 @@ fun missionOpenLabel(
             stringResource(R.string.missions_open_pronunciation)
         }
 
+        Kind.PRACTICE_MISTAKES -> {
+            stringResource(R.string.missions_open_mistake_practice)
+        }
+
         Kind.CALL -> {
             stringResource(R.string.missions_open_call)
         }
@@ -143,6 +155,6 @@ val Kind.learnKind: LearnKind
             Kind.ESSAY -> LearnKind.Essay
             Kind.FINISH_CHAPTER, Kind.SOMETHING_NEW -> LearnKind.Lesson
             Kind.MOCK -> LearnKind.Mock
-            Kind.PRACTICE, Kind.WEAK_SPOT, Kind.UNKNOWN_DEFAULT_OPEN_API -> LearnKind.Practice
+            Kind.PRACTICE, Kind.PRACTICE_MISTAKES, Kind.WEAK_SPOT, Kind.UNKNOWN_DEFAULT_OPEN_API -> LearnKind.Practice
             Kind.PRONUNCIATION, Kind.REVIEW -> LearnKind.Review
         }

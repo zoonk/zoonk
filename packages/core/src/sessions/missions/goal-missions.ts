@@ -8,6 +8,7 @@ import {
 } from "../../entitlements/_utils/usage-counts";
 import { getActivityDay } from "../../learner/_utils/activity-day";
 import { getLearnerTier } from "../../lookahead/learner-lookahead";
+import { type PracticeMistake } from "../../mistakes/mistake-practice-eligibility";
 import { type PathItem, loadPathItems } from "../../plans/path/path-items";
 import { parsePlanSettings } from "../../plans/path/plan-state";
 import { readPracticeAmount } from "../../plans/path/study-choices";
@@ -21,6 +22,7 @@ import { countMissionDone, loadDayActivity } from "./goal-mission-activity";
 import { type GoalMission, toGoalMission } from "./goal-mission-view";
 import { languageCandidates } from "./language-candidates";
 import { type GoalMissionFacts, pickGoalMissions } from "./pick-goal-missions";
+import { practiceMistakesCandidate } from "./practice-mistakes";
 import { weakAreaCandidate } from "./weak-area";
 
 const RECENT_SESSIONS = 7;
@@ -29,6 +31,7 @@ const OUTSIDE_KINDS = ["askBuddy", "call", "pronunciation"] as const;
 /** Facts a GET already read for its page; without them, they're read fresh. */
 type MissionReads = {
   readItems?: () => Promise<readonly PathItem[] | null>;
+  readMistakes?: () => Promise<readonly PracticeMistake[]>;
   readPreparation?: () => ReturnType<typeof loadPreparationInputs>;
   readSubscription?: typeof findActiveSubscription;
   readUsage?: () => Promise<UsageTotals>;
@@ -95,6 +98,7 @@ async function loadOutsideCandidates({
   goal,
   items,
   now,
+  readMistakes,
   readSubscription,
   readUsage,
 }: Omit<GoalMissionInput, "items" | "next"> & { items: readonly PathItem[] }): Promise<
@@ -102,10 +106,11 @@ async function loadOutsideCandidates({
 > {
   const { userId } = goal;
 
-  const [tier, usage, done] = await Promise.all([
+  const [tier, usage, done, mistakes] = await Promise.all([
     getLearnerTier(userId, readSubscription),
     readUsage ? readUsage() : loadUsageTotals({ client: prisma, now, userId }),
     listDoneOutside({ goal, now }),
+    practiceMistakesCandidate({ goal, now, readMistakes }),
   ]);
 
   const language = await languageCandidates({
@@ -125,6 +130,7 @@ async function loadOutsideCandidates({
   });
 
   const open: MissionPick[] = [
+    ...(mistakes ? [mistakes] : []),
     ...language,
     ...(canAsk
       ? [{ anchor: {}, kind: "askBuddy" as const, opens: { kind: "buddy" as const }, total: 1 }]

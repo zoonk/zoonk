@@ -34,6 +34,7 @@ const LINKS = {
     areaPractice: () => "#",
     buddy: "#",
     call: () => "#",
+    mistakePractice: "#",
     mockChooser: "#",
     pronunciation: "#",
   },

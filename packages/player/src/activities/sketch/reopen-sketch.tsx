@@ -4,16 +4,16 @@ import { type ActivityReadings } from "@zoonk/core/library/activities/activity-r
 import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
-import { TaskActionBar, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
+import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
 import { LESSON_PRIMARY_ID, pressKeepingFocus } from "../../lesson/_utils/lesson-focus";
-import { LessonStepActions } from "../../lesson/lesson-action-bar";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type PlayableLibraryStep } from "../../lesson/lesson-player-types";
+import { LessonStepActions, PracticeActionBar } from "../../lesson/lesson-step-actions";
 import { practiceReady } from "../_utils/practice-controls";
 import { OpenPractice } from "../speak/speak-panes";
 import { SketchCanvas } from "./sketch-activity";
@@ -146,7 +146,7 @@ export function ReopenSketch({
           )}
         </InteractiveStepLayout>
       </main>
-      <TaskActionBar>
+      <PracticeActionBar content={content} readings={readings} onContinue={dismiss}>
         <LessonStepActions
           backEnabled={!busy}
           onBack={dismiss}
@@ -193,7 +193,7 @@ export function ReopenSketch({
             <TaskActionLabel>{returning ? t("Open practice") : submitLabel}</TaskActionLabel>
           </EnterButton>
         </LessonStepActions>
-      </TaskActionBar>
+      </PracticeActionBar>
     </>
   );
 }

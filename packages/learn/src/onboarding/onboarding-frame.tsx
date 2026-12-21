@@ -282,11 +282,6 @@ export function OnboardingBottomBar({ children, failed = false, note }: ActionsP
   );
 }
 
-/** A quiet line about the actions, for `OnboardingActions`' `note`. */
-export function OnboardingActionsNote({ children }: { children: ReactNode }) {
-  return <p className="text-muted-foreground text-sm lg:text-right">{children}</p>;
-}
-
 /** The screen's main action: one look with a lesson's, and Enter presses it. */
 export function OnboardingPrimaryButton({
   children,

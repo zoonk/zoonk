@@ -7647,6 +7647,12 @@ msgctxt "missions.3x5cH9"
 msgid "Ask {buddy} something"
 msgstr "Pregúntale algo a {buddy}"
 
+#. A mission to practice a round of mistakes from the mistakes notebook, saying how many, such as “Practice 10 mistakes”.
+#: src/missions/mission-copy.tsx
+msgctxt "missions.iM0Anq"
+msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
+msgstr "Practicar {count, plural, one {# error} other {# errores}}"
+
 #: src/missions/mission-copy.tsx
 msgctxt "GQWmIw"
 msgid ", choose a mock exam"
@@ -7696,6 +7702,11 @@ msgstr ", ir a la redacción de hoy"
 msgctxt "B7vepU"
 msgid ", go to today’s practice"
 msgstr ", ir a la práctica de hoy"
+
+#: src/missions/mission-copy.tsx
+msgctxt "jVEq_8"
+msgid ", go to mistake practice"
+msgstr ", ve a practicar errores"
 
 #: src/missions/mission-copy.tsx
 msgctxt "MuPgWl"
@@ -9633,11 +9644,6 @@ msgid "This is part of"
 msgstr "Forma parte de"
 
 #: src/onboarding/guest-lesson-ending.tsx
-msgctxt "W5Ff78"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · about {time}"
-msgstr "{chapters, plural, one {# capítulo} other {# capítulos}} · aproximadamente {time}"
-
-#: src/onboarding/guest-lesson-ending.tsx
 msgctxt "ik72yw"
 msgid "{number, number} of {total, plural, one {# lesson} other {# lessons}}"
 msgstr "{number, number} de {total, plural, one {# lección} other {# lecciones}}"
@@ -9976,11 +9982,6 @@ msgstr "{document, select, notice {Tu plan se basará en las materias, los temas
 msgctxt "Tgcqx2"
 msgid "Let’s start with your lessons"
 msgstr "Empecemos por tus lecciones"
-
-#: src/onboarding/steps/placement-waiting.tsx
-msgctxt "BGeoDm"
-msgid "You can take the test later, from your plan."
-msgstr "Puedes hacer la prueba más adelante, desde tu plan."
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "hzXWla"

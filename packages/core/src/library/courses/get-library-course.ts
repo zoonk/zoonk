@@ -107,9 +107,6 @@ async function toLibraryOutline(course: CachedCourse, visibleRows: VisibleRows) 
     visibleRows,
   );
 
-  const chapters = levels.flatMap((band) => band.chapters);
-  const lessons = chapters.flatMap((chapter) => chapter.lessons);
-
   return {
     ...details,
     contentCountry: toContentCountryView({
@@ -121,11 +118,6 @@ async function toLibraryOutline(course: CachedCourse, visibleRows: VisibleRows) 
     }),
     levels,
     release: productRelease ? { isPinned: course.isPinned, name: productRelease.name } : undefined,
-    stats: {
-      chapterCount: chapters.length,
-      estimatedMinutes: lessons.reduce((sum, lesson) => sum + lesson.estimatedMinutes, 0),
-      lessonCount: lessons.length,
-    },
   };
 }
 

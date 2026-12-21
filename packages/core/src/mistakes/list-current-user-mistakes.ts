@@ -6,6 +6,7 @@ import { getLearnerModelCacheTag } from "../cache/tags";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getOwnedGoal } from "../learner/get-owned-goal";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
+import { QUESTION_CAP } from "../sessions/question-cap";
 import { getSession } from "../users/get-session";
 import { getScopeSkillIds, readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
@@ -137,7 +138,7 @@ export async function listCurrentUserMistakes(
   });
 
   return {
-    availability: { ready: readyIds.size, resume },
+    availability: { ready: Math.min(readyIds.size, QUESTION_CAP), resume },
     counts: { ...counts, open: readyIds.size, unavailable },
     hasMore: rows.length > input.limit,
     mistakes: await Promise.all(

@@ -148,7 +148,7 @@ export function FocusTestFlow({
             questionsReady={test.questionsReady}
             retry={shown.startFailed ? test.onRetryWait : undefined}
             run={run}
-            skip={shown.answered ? { label: seeResult, note: null } : waitLeave}
+            skip={shown.answered ? seeResult : waitLeave}
             skipFailed={failed}
             skipping={pressed === "other"}
           />

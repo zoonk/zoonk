@@ -66,7 +66,6 @@ describe("bounded catalog completion ledger", () => {
 
     await expect(getCatalogCourseProgress({ courseId: catalog.course.id })).resolves.toStrictEqual({
       chapters: [{ chapterId: catalog.chapters[0]!.id, completedLessons: 2, totalLessons: 3 }],
-      percentComplete: 67,
     });
   });
 

@@ -17,6 +17,7 @@ import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readActiveGoal, readLearningProfile } from "../learner/facts/learning-profile";
+import { readPracticeMistakes } from "../learner/facts/practice-mistakes";
 import { readPreparationInputs } from "../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../learner/facts/request-instant";
 import { readActiveSubscription } from "../learner/facts/subscription";
@@ -97,6 +98,7 @@ async function loadActiveGoalMissions({ goal, now }: { goal: Goal | null; now: D
         items: (await readPathItems(goal.userId, goal.id)) ?? [],
         next,
         now,
+        readMistakes: () => readPracticeMistakes(goal.userId, goal.id),
         readPreparation: () => readPreparationInputs(goal.userId, goal.id),
         readSubscription: readActiveSubscription,
         readUsage: () => readUsageTotals(goal.userId),

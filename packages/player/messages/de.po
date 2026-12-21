@@ -2711,27 +2711,13 @@ msgid "Drawing pad full. Undo a stroke to keep drawing."
 msgstr "Zeichenfläche voll. Mach einen Strich rückgängig, um weiterzuzeichnen."
 
 #: src/activities/sketch/sketch-activity.tsx
-msgctxt "HcADVa"
-msgid "The page looks blank."
-msgstr "Die Seite sieht leer aus."
-
-#: src/activities/sketch/sketch-activity.tsx
-msgctxt "ZD5AlJ"
-msgid "The drawing is hard to see. Try a clearer photo."
-msgstr "Die Zeichnung ist schwer zu erkennen. Versuch es mit einem klareren Foto."
-
-#: src/activities/sketch/sketch-activity.tsx
-msgctxt "-5xi3m"
-msgid "This doesn’t look like the drawing in the task."
-msgstr "Das sieht nicht wie die Zeichnung in der Aufgabe aus."
-
-#: src/activities/sketch/sketch-activity.tsx
 msgctxt "yk-xpK"
 msgid "Your drawing"
 msgstr "Deine Zeichnung"
 
 #: src/activities/sketch/sketch-activity.tsx
 #: src/activities/speak/speak-panes.tsx
+#: src/lesson/lesson-step-actions.tsx
 msgctxt "35lc6U"
 msgid "Example from the lesson"
 msgstr "Beispiel aus der Lektion"
@@ -3589,6 +3575,21 @@ msgstr "Noch einmal anhören"
 msgctxt "yiuZKW"
 msgid "“{card}”"
 msgstr "„{card}“"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "HcADVa"
+msgid "The page looks blank."
+msgstr "Die Seite sieht leer aus."
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "ZD5AlJ"
+msgid "The drawing is hard to see. Try a clearer photo."
+msgstr "Die Zeichnung ist schwer zu erkennen. Versuch es mit einem klareren Foto."
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "Das sieht nicht wie die Zeichnung in der Aufgabe aus."
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "_pgT1X"

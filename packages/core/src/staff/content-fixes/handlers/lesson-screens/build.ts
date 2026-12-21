@@ -10,7 +10,7 @@ import { prepareAdded } from "./added";
 import { checkBasis, remapBasis } from "./basis";
 import { setContent } from "./content";
 import { mapIdeas, remapMarks } from "./ideas";
-import { setPictureRequest } from "./media";
+import { setPictureRequest } from "./pictures";
 import { changedRows } from "./references";
 import { type Screen, type ScreenList, type StoredScreens } from "./schema";
 import { type ScreenLesson } from "./snapshot";

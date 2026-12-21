@@ -7647,6 +7647,12 @@ msgctxt "missions.3x5cH9"
 msgid "Ask {buddy} something"
 msgstr "{buddy}에게 물어보기"
 
+#. A mission to practice a round of mistakes from the mistakes notebook, saying how many, such as “Practice 10 mistakes”.
+#: src/missions/mission-copy.tsx
+msgctxt "missions.iM0Anq"
+msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
+msgstr "{count, plural, other {오답 #개 연습하기}}"
+
 #: src/missions/mission-copy.tsx
 msgctxt "GQWmIw"
 msgid ", choose a mock exam"
@@ -7696,6 +7702,11 @@ msgstr ", 오늘의 에세이로 이동하기"
 msgctxt "B7vepU"
 msgid ", go to today’s practice"
 msgstr ", 오늘의 연습으로 이동하기"
+
+#: src/missions/mission-copy.tsx
+msgctxt "jVEq_8"
+msgid ", go to mistake practice"
+msgstr ", 오답 연습으로 이동"
 
 #: src/missions/mission-copy.tsx
 msgctxt "MuPgWl"
@@ -9633,11 +9644,6 @@ msgid "This is part of"
 msgstr "이 레슨이 속한 코스"
 
 #: src/onboarding/guest-lesson-ending.tsx
-msgctxt "W5Ff78"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · about {time}"
-msgstr "{chapters, plural, other {챕터 #개}} · 약 {time}"
-
-#: src/onboarding/guest-lesson-ending.tsx
 msgctxt "ik72yw"
 msgid "{number, number} of {total, plural, one {# lesson} other {# lessons}}"
 msgstr "{total, plural, other {레슨 {number, number}/#개}}"
@@ -9976,11 +9982,6 @@ msgstr "{document, select, notice {시험의 과목, 주제, 일정에 맞춰 �
 msgctxt "Tgcqx2"
 msgid "Let’s start with your lessons"
 msgstr "레슨부터 시작해요"
-
-#: src/onboarding/steps/placement-waiting.tsx
-msgctxt "BGeoDm"
-msgid "You can take the test later, from your plan."
-msgstr "나중에 계획에서 테스트를 볼 수 있어요."
 
 #: src/onboarding/steps/placement-waiting.tsx
 msgctxt "hzXWla"

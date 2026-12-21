@@ -7,12 +7,6 @@ import {
   inkRemaining,
   pointCount,
 } from "@zoonk/core/library/activities/sketch-contract";
-import {
-  VERDICT_TONE,
-  VerdictBar,
-  VerdictBarHeader,
-  VerdictBarVerdict,
-} from "@zoonk/learn/_components/verdict-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { Undo2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -173,15 +167,6 @@ export function SketchCanvas({
   const source = step ?? current;
   const drawing = readings?.kind === "sketch" ? readings : answer;
   const assessment = readings?.kind === "sketch" ? readings.assessment : undefined;
-  const verdict = assessment?.right ? "correct" : "almost";
-
-  const issues = {
-    blank: t("The page looks blank."),
-    drawing: null,
-    unreadable: t("The drawing is hard to see. Try a clearer photo."),
-    unrelated: t("This doesn’t look like the drawing in the task."),
-  };
-
   const strokes = drawing?.kind === "sketch" ? drawing.strokes : [];
 
   const picture = (name: "reference" | "construction") =>
@@ -193,56 +178,41 @@ export function SketchCanvas({
 
   if (phase === "checked") {
     return (
-      <>
-        {" "}
-        <ActivityCanvas
-          labelId={labelId}
-          className="grid grid-cols-2 gap-4 text-center text-sm font-medium"
-        >
-          <div>
-            <div className="bg-background mb-2 flex h-28 justify-center rounded-xl border p-2">
-              {assessment?.thumbnail ? (
-                <Image
-                  alt={t("Your drawing")}
-                  unoptimized
-                  width={96}
-                  height={96}
-                  className="object-contain"
-                  src={`data:image/jpeg;base64,${assessment.thumbnail}`}
-                />
-              ) : (
-                <svg
-                  role="img"
-                  aria-label={t("Your drawing")}
-                  viewBox="0 0 1 1"
-                  className="size-full"
-                >
-                  <Ink strokes={strokes} />
-                </svg>
-              )}
-            </div>
-            {t("Your drawing")}
-          </div>
-          <div>
-            <div className="bg-background mb-2 flex min-h-28 items-center justify-center rounded-xl border p-2 [&_img]:size-24">
-              {picture("construction")}
-            </div>
-            {t("Example from the lesson")}
-          </div>
-        </ActivityCanvas>
-        {assessment && (
-          <VerdictBar tone={VERDICT_TONE[verdict]} role="status">
-            <VerdictBarHeader>
-              <VerdictBarVerdict verdict={verdict} />
-            </VerdictBarHeader>
-            {assessment.subject === "drawing" ? (
-              assessment.points.map((point) => <p key={point}>{point}</p>)
+      <ActivityCanvas
+        labelId={labelId}
+        className="grid grid-cols-2 gap-4 text-center text-sm font-medium"
+      >
+        <div>
+          <div className="bg-background mb-2 flex h-28 justify-center rounded-xl border p-2">
+            {assessment?.thumbnail ? (
+              <Image
+                alt={t("Your drawing")}
+                unoptimized
+                width={96}
+                height={96}
+                className="object-contain"
+                src={`data:image/jpeg;base64,${assessment.thumbnail}`}
+              />
             ) : (
-              <p>{issues[assessment.subject]}</p>
+              <svg
+                role="img"
+                aria-label={t("Your drawing")}
+                viewBox="0 0 1 1"
+                className="size-full"
+              >
+                <Ink strokes={strokes} />
+              </svg>
             )}
-          </VerdictBar>
-        )}
-      </>
+          </div>
+          {t("Your drawing")}
+        </div>
+        <div>
+          <div className="bg-background mb-2 flex min-h-28 items-center justify-center rounded-xl border p-2 [&_img]:size-24">
+            {picture("construction")}
+          </div>
+          {t("Example from the lesson")}
+        </div>
+      </ActivityCanvas>
     );
   }
 

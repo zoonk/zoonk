@@ -2,6 +2,8 @@ import { imageSceneSchema } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type LessonDiagramParams } from "@zoonk/ai/tasks/images/lesson-diagram";
 import scenes from "./scenes.json" with { type: "json" };
 
+export type PaletteRole = "accent" | "lines" | "parts" | "surface";
+
 export type LessonDiagramInput = Required<Pick<LessonDiagramParams, "alt" | "scene">> & {
   language: string;
   /**
@@ -9,6 +11,12 @@ export type LessonDiagramInput = Required<Pick<LessonDiagramParams, "alt" | "sce
    * on several screens and must keep its colors from one to the next.
    */
   mainColor?: "surface";
+  /**
+   * The palette roles the shapes must use, accent only when listed, and no color off the palette,
+   * for a scene whose lesson draws the same things on other screens: a thing in another role, or
+   * in a color off the palette, looks like a different thing from one screen to the next.
+   */
+  roles?: PaletteRole[];
   /** Lines the scene asks for as ordinary text, which a bold drawing contradicts. */
   regularTexts?: string[];
 };
@@ -22,6 +30,7 @@ const PRODUCTION_CASES = scenes.map((entry) => ({
     language: entry.language,
     ...("mainColor" in entry && { mainColor: "surface" as const }),
     ...("regularTexts" in entry && { regularTexts: entry.regularTexts }),
+    ...("roles" in entry && { roles: entry.roles as PaletteRole[] }),
     scene: imageSceneSchema.parse(entry.scene),
   } satisfies LessonDiagramInput,
 }));

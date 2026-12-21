@@ -22,6 +22,7 @@ export type MissionLinks = {
     areaPractice: (areaId: string) => string;
     buddy: string;
     call: (chapterId: string) => string;
+    mistakePractice: string;
     mockChooser: string;
     pronunciation: string;
   };
@@ -78,6 +79,8 @@ export function useMissionOpen({
       return page(hrefs.areaPractice(opens.areaId));
     case "call":
       return page(hrefs.call(opens.chapterId));
+    case "mistakePractice":
+      return page(hrefs.mistakePractice);
     case "mockChooser":
       return page(hrefs.mockChooser);
     case "pronunciation":

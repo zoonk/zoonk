@@ -20,6 +20,7 @@ import { readGoalPlan } from "../_utils/read-goal-plan";
 import { listToConfirm } from "../_utils/skill-claims";
 import { readClaimEvents } from "./claim-events";
 import { readOwnedGoal } from "./owned-goal";
+import { readPracticeMistakes } from "./practice-mistakes";
 import { readPreparationInputs } from "./preparation-inputs";
 import { getRequestInstant } from "./request-instant";
 import { readSavedPlan } from "./saved-plan";
@@ -148,6 +149,7 @@ export async function readGoalMissionPicks(userId: string, goalId: string, timeZ
     next: readGoalStops(userId, goalId, timeZone),
     now,
     readItems: () => readPathItems(userId, goalId),
+    readMistakes: () => readPracticeMistakes(userId, goalId),
     readPreparation: () => readPreparationInputs(userId, goalId),
     readSubscription: () => readActiveSubscription(userId),
     readUsage: () => readUsageTotals(userId),

@@ -34,6 +34,15 @@ async function findSourceGoal({
     return findGoal({ goalId: question?.goalId, userId });
   }
 
+  if (kind === "mistakePractice") {
+    const run = await prisma.learningEvent.findFirst({
+      select: { goalId: true },
+      where: { id, userId },
+    });
+
+    return findGoal({ goalId: run?.goalId, userId });
+  }
+
   if (kind === "pronunciationRound") {
     const round = await prisma.learningEvent.findFirst({
       orderBy: { id: "desc" },
@@ -65,16 +74,16 @@ export async function openActivityDay({
 }): Promise<void> {
   const current = await findSourceGoal({ source, userId });
   const goal = current && (await studyGoalAt({ goal: current, now, timeZone }));
-  const next = goal && (await loadGoalNext({ goal, now }));
 
-  if (!goal || !next) {
+  if (!goal) {
     return;
   }
 
   const day = { goalId: goal.id, localDate: getActivityDay({ finishedAt: now, goal }), userId };
   const saved = await prisma.studySession.findUnique({ where: { userGoalDate: day } });
+  const next = saved ? null : await loadGoalNext({ goal, now });
 
-  if (saved) {
+  if (!next) {
     return;
   }
 

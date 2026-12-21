@@ -19,7 +19,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
 
   struct Course: Decodable, Equatable, Sendable {
     let brandSlug: String?
-    let chapterCount: Int
     let courseId: String
     let courseSlug: String
     let planChapterCount: Int

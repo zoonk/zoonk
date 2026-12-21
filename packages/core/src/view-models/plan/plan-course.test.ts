@@ -29,7 +29,6 @@ describe("the plan's course", () => {
 
     expect(plan?.course).toMatchObject({
       brandSlug: organization.slug,
-      chapterCount: 3,
       courseId: course.id,
       nextLevel: "beginner",
       planChapterCount: 2,
