@@ -1,3 +1,4 @@
+import { isAtMostSlight } from "../newer-model";
 import { type Decision, type Direction, decisionSchema } from "./decision-schema";
 import { deliveryTable } from "./delivery-table";
 import {
@@ -6,6 +7,7 @@ import {
   caseVotes,
   missingReaderFamilies,
   needsBlindOwnerRead,
+  opposite,
   readerPreferences,
   readerRecords,
   settle,
@@ -13,7 +15,7 @@ import {
   verifiedClaims,
 } from "./evidence";
 import { type Comparison } from "./schemas";
-import { meetsWaitSaving, tradeBounds } from "./trade-bounds";
+import { meetsWaitSaving, newerSide, tradeBounds } from "./trade-bounds";
 
 export { decisionSchema, type Decision } from "./decision-schema";
 type Claims = ReturnType<typeof verifiedClaims>;
@@ -367,7 +369,8 @@ function lacksWait(row: TableRow): boolean {
 
 /**
  * A task that weighs the wait can't let a challenger win on a wait a learner never had. Without a
- * budget, a latency-first task compares the two waits, so it needs the incumbent's too.
+ * budget, a latency-first task compares the two waits, so it needs the incumbent's too, and so does
+ * a newer model, which wins only when it's at most slightly slower.
  */
 function missingLearnerWait({
   challenger,
@@ -384,7 +387,11 @@ function missingLearnerWait({
     return "challenger";
   }
 
-  return latencyFirst && !manifest.latencyBudget && lacksWait(incumbent) ? "incumbent" : null;
+  const comparesWaits = manifest.latencyBudget
+    ? newerSide({ challenger, incumbent, manifest }) === "challenger"
+    : latencyFirst;
+
+  return comparesWaits && lacksWait(incumbent) ? "incumbent" : null;
 }
 
 function missingMatchMatters({
@@ -619,23 +626,49 @@ function lengthensUnbudgetedWait({
   );
 }
 
-function eligibleChoice({
-  challenger,
-  incumbent,
-  quality,
-  manifest,
-  votes,
-}: {
+type ChoiceInput = {
   challenger: TableRow;
-  quality: ReturnType<typeof tradeBounds>["best"];
   incumbent: TableRow;
   manifest: Comparison["manifest"];
+  quality: ReturnType<typeof tradeBounds>["best"];
   votes: (Direction | undefined)[];
-}): Choice {
-  if (incumbent.status === "disqualified") {
+};
+
+/** The newer model wins when it's at most slightly worse than the older one. */
+function newerModelChoice({
+  challenger,
+  incumbent,
+  manifest,
+  quality,
+  votes,
+}: ChoiceInput): Choice | null {
+  const newer = newerSide({ challenger, incumbent, manifest });
+
+  if (!newer) {
+    return null;
+  }
+
+  const won = votes.filter((vote) => vote === newer).length;
+  const lost = votes.filter((vote) => vote === opposite(newer)).length;
+
+  if (!quality.newerHolds || !isAtMostSlight(lost - won, votes.length)) {
+    return null;
+  }
+
+  return newer === "challenger"
+    ? result("switch", "The challenger is the newer model and at most slightly worse.")
+    : result("retain", "The current model is the newer one and at most slightly worse.");
+}
+
+function eligibleChoice(input: ChoiceInput): Choice {
+  if (input.incumbent.status === "disqualified") {
     return result("switch", "Only the challenger qualifies.");
   }
 
+  return newerModelChoice(input) ?? tradeChoice(input);
+}
+
+function tradeChoice({ challenger, incumbent, manifest, quality, votes }: ChoiceInput): Choice {
   const { priorities } = manifest;
   const savings = (incumbent.costPer1000 ?? 0) - (challenger.costPer1000 ?? 0);
 

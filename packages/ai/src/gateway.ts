@@ -6,18 +6,25 @@ import { wrapProvider } from "ai";
 import { isTestEnvironment } from "./_utils/is-test-environment";
 import { isAiSpendDisabled } from "./_utils/no-ai-spend";
 import { noPromptTrainingImageMiddleware, noPromptTrainingMiddleware } from "./data-protection";
+import { isLocalRun, withLocalGateway } from "./local-spend/local-gateway";
+import { localTierMiddleware } from "./local-spend/local-tier";
 import { promptCacheMiddleware } from "./prompt-cache";
 import { billedCallMiddleware } from "./provenance/billed-calls";
 
 const isTest = isTestEnvironment();
 const noAiSpend = isAiSpendDisabled();
+const isLocal = isLocalRun();
 
 function gatewayFetch() {
   if (isTest) {
     return blockTestGatewayFetch;
   }
 
-  return noAiSpend ? noAiSpendGatewayFetch : undefined;
+  if (noAiSpend) {
+    return noAiSpendGatewayFetch;
+  }
+
+  return isLocal ? withLocalGateway() : undefined;
 }
 
 export const zoonkGateway = createGateway({
@@ -36,6 +43,7 @@ export const zoonkDefaultProvider = wrapProvider({
     noPromptTrainingMiddleware,
     promptCacheMiddleware,
     billedCallMiddleware,
+    ...(isLocal ? [localTierMiddleware] : []),
   ],
   provider: zoonkGateway,
 });

@@ -427,7 +427,7 @@ async function freeze(options: PrepareOptions) {
         forecastKeySolves({ generate, manifest: selection, outputs: blobs, slots, task }),
       ]);
 
-  confirmForecast({
+  await confirmForecast({
     answerKeys,
     byReader,
     confirm: options.confirm,
@@ -492,7 +492,7 @@ async function checkPendingGeneration({
   assertTakesNewRuns(resolveModel(frozen.challengerModel));
   await assertPromptsCurrent([options.task.id]);
 
-  if (!resumed || options.confirm) {
+  if (!resumed) {
     return;
   }
 
@@ -526,10 +526,10 @@ async function checkPendingGeneration({
     }),
   ]);
 
-  confirmForecast({
+  await confirmForecast({
     answerKeys,
     byReader,
-    confirm: false,
+    confirm: options.confirm,
     generation: generationForecast({ generate: true, history, plan: frozen, slots: pending }),
     limit: options.limit,
   });
