@@ -17,7 +17,13 @@ import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
-import { getMapLesson, getPianoLesson, getRodsLesson, getSpeechResult } from "./demo-hands-on";
+import {
+  getMapLesson,
+  getPianoLesson,
+  getRodsLesson,
+  getSketchLesson,
+  getSpeechLesson,
+} from "./demo-hands-on";
 import { getBudgetLesson, getDiscountLesson } from "./demo-lesson-practice";
 import {
   getCustomersLesson,
@@ -86,8 +92,6 @@ export type DemoStory =
   | { kind: "plan"; today: GoalTodayView }
   | { kind: "planPath"; path: DemoPlanPathStory }
   | { kind: "reminders"; reminder: StudyReminderView }
-  | { kind: "sketch" }
-  | { kind: "speech"; speech: Awaited<ReturnType<typeof getSpeechResult>> }
   | { kind: "testOut"; testOut: DemoTestOutStory }
   | { kind: "tutor"; tutor: DemoTutorStory }
   | { kind: "understood"; understood: DemoUnderstoodStory }
@@ -170,8 +174,8 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-map": async () => lessonStory(await getMapLesson(), { answered: "selected" }),
   "lesson-piano": async () => lessonStory(await getPianoLesson()),
   "lesson-rods": async () => lessonStory(await getRodsLesson(), { answered: "selected" }),
-  "lesson-sketch": async () => ({ kind: "sketch" }),
-  "lesson-speech": async () => ({ kind: "speech", speech: await getSpeechResult() }),
+  "lesson-sketch": async () => lessonStory(await getSketchLesson()),
+  "lesson-speech": async () => lessonStory(await getSpeechLesson()),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),
   "lesson-try": async () => lessonStory(await getDiscountLesson()),
   "lesson-worked": async () => lessonStory(await getPercentLesson("worked")),

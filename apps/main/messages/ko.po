@@ -3829,6 +3829,53 @@ msgctxt "marketing.l9VwdQ"
 msgid "You say what you need help with and when. Someone can volunteer right away."
 msgstr "무엇을 언제 도와주면 되는지 말하면 누군가 바로 나설 수 있어요."
 
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.zZ-DDl"
+msgid "Try your request out loud."
+msgstr "요청할 말을 소리 내어 연습해 보세요."
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+#: src/components/marketing/solutions/career-change.tsx
+msgctxt "marketing.LPucBt"
+msgid "Public speaking"
+msgstr "대중 연설"
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.gj1HXR"
+msgid "Record what you’d say to your team. See which words made it clear how someone could help."
+msgstr "팀에 할 말을 녹음해 보세요. 어떤 표현 덕분에 상대가 어떻게 도와야 할지 분명해졌는지 확인해 보세요."
+
+#. The subject of a lesson on drawing by hand.
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.i9b7yO"
+msgid "Freehand drawing"
+msgstr "손으로 그리기"
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.0Iyaqd"
+msgid "Draw a mug in three shapes."
+msgstr "세 가지 도형으로 머그컵 그리기."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.OSvEdX"
+msgid "Compare the two mugs."
+msgstr "머그컵 두 개를 비교해 보세요."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.WR0DoY"
+msgid "An oval on top of a rectangle with a curved handle on the right."
+msgstr "오른쪽에 곡선 손잡이가 달린 직사각형 위에 타원이 있는 그림."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.YHVzrN"
+msgid "Both ends of the handle touch the mug."
+msgstr "손잡이 양쪽 끝이 머그컵에 닿아 있어요."
+
 #: src/components/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"
 msgid "Set the discount so the bike costs {price}."
@@ -4780,21 +4827,6 @@ msgstr "2 × 3 행렬과 3 × 4 행렬을 곱하면 어떤 크기의 행렬�
 msgctxt "marketing.TlaYCz"
 msgid "Can three vectors in a plane be linearly independent?"
 msgstr "평면 위의 벡터 3개는 선형 독립일 수 있나요?"
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.WR0DoY"
-msgid "An oval on top of a rectangle with a curved handle on the right."
-msgstr "오른쪽에 곡선 손잡이가 달린 직사각형 위에 타원이 있는 그림."
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.OSvEdX"
-msgid "Compare the two mugs."
-msgstr "머그컵 두 개를 비교해 보세요."
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.YHVzrN"
-msgid "Both ends of the handle touch the mug."
-msgstr "손잡이 양쪽 끝이 머그컵에 닿아 있어요."
 
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/components/demo/demo-study-story.ts
@@ -6333,17 +6365,6 @@ msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "실제 대화 전에 소리 내어 하는 대화 연습 | Zoonk"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.0Iyaqd"
-msgid "Draw a mug in three shapes."
-msgstr "세 가지 도형으로 머그컵 그리기."
-
-#. The subject of a lesson on drawing by hand.
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.i9b7yO"
-msgid "Freehand drawing"
-msgstr "손으로 그리기"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.AuHc4Z"
 msgid "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug."
 msgstr "화면에 스케치하거나 그림을 사진으로 찍어 보세요. 예시와 비교해 손잡이가 머그컵에 닿는 부분을 확인해 보세요."
@@ -6395,22 +6416,6 @@ msgstr "남아메리카 지리 배우기"
 msgctxt "marketing.L1qmJA"
 msgid "Try it <em>yourself.</em>"
 msgstr "배운 걸 <em>직접 해 보세요.</em>"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.zZ-DDl"
-msgid "Try your request out loud."
-msgstr "요청할 말을 소리 내어 연습해 보세요."
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-#: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.LPucBt"
-msgid "Public speaking"
-msgstr "대중 연설"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.gj1HXR"
-msgid "Record what you’d say to your team. See which words made it clear how someone could help."
-msgstr "팀에 할 말을 녹음해 보세요. 어떤 표현 덕분에 상대가 어떻게 도와야 할지 분명해졌는지 확인해 보세요."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 #: src/components/marketing/solutions/career-change.tsx

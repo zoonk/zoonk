@@ -77,6 +77,7 @@ async function walk(
 
   async function reload() {
     await loadPage(page, url, guard);
+    await presses?.reachDemoStep();
     await page.evaluate(markActions, "body");
   }
 
@@ -309,6 +310,7 @@ async function walk(
     });
   }
 
+  await presses?.reachDemoStep();
   await presses?.overlaps("at rest", "");
 
   const actions = await page.evaluate(markActions, "body");

@@ -3829,6 +3829,53 @@ msgctxt "marketing.l9VwdQ"
 msgid "You say what you need help with and when. Someone can volunteer right away."
 msgstr "Neye ve ne zaman yardım gerektiğini söylüyorsun. Biri hemen gönüllü olabilir."
 
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.zZ-DDl"
+msgid "Try your request out loud."
+msgstr "İsteğini sesli söylemeyi dene."
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+#: src/components/marketing/solutions/career-change.tsx
+msgctxt "marketing.LPucBt"
+msgid "Public speaking"
+msgstr "Topluluk önünde konuşma"
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.gj1HXR"
+msgid "Record what you’d say to your team. See which words made it clear how someone could help."
+msgstr "Ekibine ne söyleyeceğini kaydet. Birinin nasıl yardımcı olabileceğini hangi kelimelerin açıkça anlattığını gör."
+
+#. The subject of a lesson on drawing by hand.
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.i9b7yO"
+msgid "Freehand drawing"
+msgstr "Serbest çizim"
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.0Iyaqd"
+msgid "Draw a mug in three shapes."
+msgstr "Üç şekil kullanarak bir kupa çiz."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.OSvEdX"
+msgid "Compare the two mugs."
+msgstr "İki kupayı karşılaştır."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.WR0DoY"
+msgid "An oval on top of a rectangle with a curved handle on the right."
+msgstr "Üstünde oval, sağında kıvrımlı kulp olan bir dikdörtgen."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.YHVzrN"
+msgid "Both ends of the handle touch the mug."
+msgstr "Kulpun iki ucu da kupaya değiyor."
+
 #: src/components/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"
 msgid "Set the discount so the bike costs {price}."
@@ -4780,21 +4827,6 @@ msgstr "2 × 3 boyutundaki bir matris ile 3 × 4 boyutundaki bir matris çar
 msgctxt "marketing.TlaYCz"
 msgid "Can three vectors in a plane be linearly independent?"
 msgstr "Bir düzlemdeki üç vektör doğrusal bağımsız olabilir mi?"
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.WR0DoY"
-msgid "An oval on top of a rectangle with a curved handle on the right."
-msgstr "Üstünde oval, sağında kıvrımlı kulp olan bir dikdörtgen."
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.OSvEdX"
-msgid "Compare the two mugs."
-msgstr "İki kupayı karşılaştır."
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.YHVzrN"
-msgid "Both ends of the handle touch the mug."
-msgstr "Kulpun iki ucu da kupaya değiyor."
 
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/components/demo/demo-study-story.ts
@@ -6333,17 +6365,6 @@ msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "Gerçek konuşmadan önce sesli konuşma pratiği | Zoonk"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.0Iyaqd"
-msgid "Draw a mug in three shapes."
-msgstr "Üç şekil kullanarak bir kupa çiz."
-
-#. The subject of a lesson on drawing by hand.
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.i9b7yO"
-msgid "Freehand drawing"
-msgstr "Serbest çizim"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.AuHc4Z"
 msgid "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug."
 msgstr "Ekranda çiz ya da çiziminin fotoğrafını çek. Örnekle karşılaştır ve kulpun kupayla nerede birleştiğini gör."
@@ -6395,22 +6416,6 @@ msgstr "Güney Amerika coğrafyasını öğrenmek"
 msgctxt "marketing.L1qmJA"
 msgid "Try it <em>yourself.</em>"
 msgstr "Dersi <em>kendin dene.</em>"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.zZ-DDl"
-msgid "Try your request out loud."
-msgstr "İsteğini sesli söylemeyi dene."
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-#: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.LPucBt"
-msgid "Public speaking"
-msgstr "Topluluk önünde konuşma"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.gj1HXR"
-msgid "Record what you’d say to your team. See which words made it clear how someone could help."
-msgstr "Ekibine ne söyleyeceğini kaydet. Birinin nasıl yardımcı olabileceğini hangi kelimelerin açıkça anlattığını gör."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 #: src/components/marketing/solutions/career-change.tsx

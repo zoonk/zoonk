@@ -1,13 +1,17 @@
 import { gradeStepAnswer } from "@zoonk/core/lesson-player/grade-step-answer";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
-import { type LessonPlayerAdapters, type LessonStartOutcome } from "../lesson/lesson-player-types";
+import {
+  type LessonPlayerAdapters,
+  type LessonRunAnswers,
+  type LessonStartOutcome,
+} from "../lesson/lesson-player-types";
 
 export const PREVIEW_LEARNER_ID = "preview";
 
-function startedRun(): Extract<LessonStartOutcome, { reason: "started" }> {
+function startedRun(answers: LessonRunAnswers): Extract<LessonStartOutcome, { reason: "started" }> {
   return {
-    answers: [],
+    answers,
     clockId: null,
     hyperdrive: { knownStepIds: [], streak: 0 },
     learnerId: PREVIEW_LEARNER_ID,
@@ -40,7 +44,10 @@ export function buildLesson(
 }
 
 /** Written and spoken checks fail here; use a server adapter to grade them. */
-export function localAdapters(lesson: PlayableLibraryLesson): LessonPlayerAdapters {
+export function localAdapters(
+  lesson: PlayableLibraryLesson,
+  answers: LessonRunAnswers = [],
+): LessonPlayerAdapters {
   return {
     checkStep: ({ answer, stepId }) => {
       const step = lesson.steps.find((item) => item.id === stepId);
@@ -87,6 +94,6 @@ export function localAdapters(lesson: PlayableLibraryLesson): LessonPlayerAdapte
         },
         status: "completed" as const,
       }),
-    startLesson: () => Promise.resolve(startedRun()),
+    startLesson: () => Promise.resolve(startedRun(answers)),
   };
 }

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { focusReturned } from "./keys-probe.mts";
 import { type Target } from "./measure.mts";
 import { installPageHelpers } from "./page-helpers.mts";
-import { markActions } from "./states-probe.mts";
+import { compareLayout, markActions, snapshotLayout } from "./states-probe.mts";
 import { walkStates } from "./states.mts";
 
 vi.mock("./network-quiet.mts", () => ({
@@ -128,6 +128,7 @@ function fixture(html: string) {
     },
     url: () => state.url,
     waitForLoadState: () => Promise.resolve(),
+    waitForTimeout: () => Promise.resolve(),
   };
 
   const boundary: unknown = {
@@ -418,3 +419,33 @@ test.each([
     );
   },
 );
+
+test("a press catches a moving hairline but ignores a fully clipped announcement", () => {
+  document.body.innerHTML = '<span style="clip-path: inset(50%)">On the keys</span><hr>';
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(1);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(1);
+  const left = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockReturnValue(0);
+  snapshotLayout();
+  left.mockReturnValue(16);
+
+  assert.deepEqual(
+    compareLayout("key").moved.map(({ label }) => label),
+    ["hr"],
+  );
+});
+
+test("the press walk reaches the demo's controls past its introduction", async () => {
+  const { page, state, target } = fixture('<div data-still-enter="1"></div>');
+
+  page.keyboard.press = async () => {
+    document.body.innerHTML = '<button id="note" aria-label="C" aria-pressed="false"></button>';
+  };
+
+  await walkStates(target, {
+    path: "/demo/lesson-piano",
+    pressIn: target.browser,
+    viewport: "phone",
+  });
+
+  assert.ok(state.clicks.includes("note"));
+});

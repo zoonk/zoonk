@@ -68,21 +68,20 @@ async function unionBox(page: Page, selector: string) {
   return { height: Math.max(...boxes.map((box) => box.bottom)) - top, y: top };
 }
 
-/**
- * A screen that pins a piece to its foot, such as a lesson's word bank, leaves a band above the
- * piece on a tall screen. The capture's screen gets only as tall as brings the piece up under what
- * comes before it.
- */
+/** Fit the lesson to its content. A shorter viewport can hide a verdict's reason. */
 async function raisePinned(page: Page, pinned: string) {
-  const band = await page
-    .locator(pinned)
-    .evaluate((piece) => Number(getComputedStyle(piece).marginTop.replace("px", "")));
+  const piece = page.locator(pinned).first();
+  await piece.waitFor({ state: "visible" });
 
-  const screen = page.viewportSize();
+  await piece.evaluate((element) => {
+    const player = element.closest<HTMLElement>("[data-slot=lesson-player]");
 
-  if (screen && band > 0) {
-    await page.setViewportSize({ height: screen.height - Math.floor(band), width: screen.width });
-  }
+    if (!player) {
+      throw new Error("Expected the pinned piece in the lesson player");
+    }
+
+    player.style.height = "max-content";
+  });
 }
 
 /**

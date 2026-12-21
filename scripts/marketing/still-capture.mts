@@ -9,6 +9,7 @@ import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { type PlateSpec } from "../../apps/main/src/lib/public/plate-stills.ts";
 import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
+import { DEMO_SETTLE_MS, pressThrough } from "./demo-step.mts";
 
 export const MAIN = resolve(import.meta.dirname, "../../apps/main");
 const STILLS = join(MAIN, "public/marketing/stills");
@@ -28,9 +29,6 @@ type StillFile = { height: number; src: string; width: number };
  * capture draws the screen on that surface, and no darker rectangle shows inside the ring.
  */
 const DARK_PLATE_SURFACE = ":root { --background: oklch(0.205 0.007 270); }";
-
-/** Time for a late font or picture after the network goes quiet. */
-const SETTLE_MS = 800;
 
 const CAPTURE_IDLE_MS = 30_000;
 
@@ -65,23 +63,6 @@ export async function save({ image, name }: { image: Buffer; name: string }): Pr
 
   await writeFile(join(STILLS, file), webp);
   return { height, src: `/marketing/stills/${file}`, width };
-}
-
-/**
- * A screen that opens on a step before the one it shows, such as a result's stars before its
- * feedback, says how many times to press Enter, the product's own way to the next step.
- */
-async function pressThrough(page: Page) {
-  const marker = page.locator("[data-still-enter]").first();
-  const marked = (await marker.count()) > 0;
-  const presses = marked ? Number(await marker.evaluate((node) => node.dataset.stillEnter)) : 0;
-
-  for (let press = 0; press < presses; press += 1) {
-    // oxlint-disable-next-line no-await-in-loop -- Each press waits for the step it opens.
-    await page.keyboard.press("Enter");
-    // oxlint-disable-next-line no-await-in-loop -- As above.
-    await page.waitForTimeout(SETTLE_MS);
-  }
 }
 
 export type Size = PlateSpec["laptop"];
@@ -129,7 +110,7 @@ export async function openScreen({
   }
 
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(SETTLE_MS);
+  await page.waitForTimeout(DEMO_SETTLE_MS);
   await pressThrough(page);
 
   await page.evaluate(() => {
