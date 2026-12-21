@@ -1,10 +1,15 @@
+import { postAsLearner } from "@/lib/api/learner-api";
 import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
 import { logRefusedInput } from "@/lib/refused-input";
-import { checkLessonStep } from "@zoonk/core/lesson-player/check-lesson-step";
-import { lessonStepCheckInputSchema } from "@zoonk/core/lesson-player/contract";
+import {
+  lessonStepCheckInputSchema,
+  lessonStepCheckResultSchema,
+} from "@zoonk/core/lesson-player/contract";
 import { type LessonCheckOutcome } from "@zoonk/player/lesson/lesson-player-types";
+import { httpStatus } from "@zoonk/utils/http-status";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
+const INVALID_ANSWER = 422;
 const stepIdSchema = uuidSchema();
 
 /**
@@ -22,14 +27,17 @@ export const POST = appPostRoute<{ stepId: string }>(
       return { status: "refused" };
     }
 
-    const outcome = await checkLessonStep({ input: input.data, stepId });
+    const response = await postAsLearner({ body: input.data, path: `/v1/steps/${stepId}/checks` });
 
-    if (outcome.status === "checked") {
-      return { result: outcome.result, status: "checked" };
+    if (response.ok) {
+      const result = lessonStepCheckResultSchema.safeParse(response.json);
+      return result.success ? { result: result.data, status: "checked" } : { status: "failed" };
     }
 
-    return outcome.status === "unauthorized" || outcome.status === "retryable"
-      ? { status: "failed" }
-      : { status: "refused" };
+    return response.status === httpStatus.conflict ||
+      response.status === httpStatus.notFound ||
+      response.status === INVALID_ANSWER
+      ? { status: "refused" }
+      : { status: "failed" };
   },
 );
