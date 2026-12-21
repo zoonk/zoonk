@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +41,7 @@ import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.api.models.ActivityReadings.SketchReadingsValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue

@@ -84,6 +84,7 @@ import com.zoonk.api.models.LessonFit
 import com.zoonk.api.models.LessonPlace
 import com.zoonk.api.models.LessonPlaceInput
 import com.zoonk.api.models.LessonStepAnswer
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer
 import com.zoonk.api.models.LessonStepCheckInput
 import com.zoonk.api.models.LessonStepCheckResult
 import com.zoonk.api.models.LibraryLessonCompletion
@@ -91,6 +92,7 @@ import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonRunAnswer
 import com.zoonk.api.models.OnboardingMissions
 import com.zoonk.api.models.ReadingScript
+import com.zoonk.api.models.SketchUpload
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -858,11 +860,31 @@ class LessonPlayerViewModel(
         }
     }
 
-    suspend fun uploadSketch(file: com.zoonk.android.feature.onboarding.PickedFile): String? {
+    private fun LessonAnswer.photoAttempt(): UUID? {
+        val photo = (this as? LessonAnswer.Activity)?.answer as? LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue ?: return null
+        return UUID.fromString(
+            photo.value.pathname
+                .substringAfterLast("/sketch-")
+                .removeSuffix(".jpg"),
+        )
+    }
+
+    suspend fun uploadSketch(
+        file: com.zoonk.android.feature.onboarding.PickedFile,
+        stepId: String,
+        reopened: String? = null,
+    ): String? {
         val session = owner ?: return null
         if (session != sessions.current) return null
         val visit = work
-        return store.api.uploadSketch(session, file)?.takeIf { visit === work && sessions.current == session }
+        if (reopened == null) {
+            activate()
+            if (!awaitRun() || mutableState.value?.currentStep?.id != stepId) return null
+        }
+        val run = reopened?.let(UUID::fromString) ?: admittedRunId ?: return null
+        val sketch = SketchUpload(runId = run, stepId = UUID.fromString(stepId))
+        if (visit !== work || sessions.current != session) return null
+        return store.api.uploadSketch(session, file, sketch)?.takeIf { visit === work && sessions.current == session }
     }
 
     suspend fun submitPractice(
@@ -890,7 +912,7 @@ class LessonPlayerViewModel(
             LessonStepCheckInput(
                 answer = answer.toApi() ?: return null,
                 durationMs = clip?.durationMs ?: 0L,
-                attemptId = attempt ?: clip?.attemptId ?: UUID.randomUUID(),
+                attemptId = answer.photoAttempt() ?: attempt ?: clip?.attemptId ?: UUID.randomUUID(),
                 practiceAction = action,
                 recording = clip?.let { android.util.Base64.encodeToString(it.audio, android.util.Base64.NO_WRAP) },
                 runId = run,
@@ -939,7 +961,7 @@ class LessonPlayerViewModel(
         }
 
         val apiAnswer = answer.toApi() ?: return
-        val attemptId = unverdicted[step.id]?.takeIf { it.first == answer }?.second ?: UUID.randomUUID()
+        val attemptId = answer.photoAttempt() ?: unverdicted[step.id]?.takeIf { it.first == answer }?.second ?: UUID.randomUUID()
         val durationMs = state.answerDurationMs()
         val answeredAt = Instant.fromEpochMilliseconds(now())
         val local = if (state.original == null) gradeOnDevice(step, answer) else null

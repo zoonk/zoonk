@@ -8,7 +8,7 @@ export function practiceActions(
   adapters: LessonPlayerAdapters,
   dispatch: Dispatch<LessonPlayerAction>,
   ensureRun: ReturnType<typeof useLessonRun>["ensureRun"],
-): Pick<LessonPlayerActions, "deferPractice" | "editPractice" | "hintShown"> {
+): Pick<LessonPlayerActions, "deferPractice" | "editPractice" | "hintShown" | "uploadSketch"> {
   return {
     deferPractice: (stepId) => {
       dispatch({ stepId, type: "checkStarted" });
@@ -46,6 +46,13 @@ export function practiceActions(
       }
 
       dispatch({ shown, stepId, type: "hintShown" });
+    },
+    uploadSketch: async ({ file, stepId, reopened }) => {
+      const run = reopened ? { runId: reopened } : await ensureRun();
+
+      return run && adapters.uploadSketch
+        ? adapters.uploadSketch({ file, runId: run.runId, stepId })
+        : null;
     },
   };
 }

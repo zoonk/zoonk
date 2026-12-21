@@ -33,6 +33,7 @@ export function getRunStudySessionId(run: Pick<LearningEvent, "contentIds">): st
 
 /** Returns null for another learner's run or a run of another lesson. */
 export async function findLessonRun({
+  client = prisma,
   lessonId,
   runId,
   userId,
@@ -40,8 +41,9 @@ export async function findLessonRun({
   lessonId: string;
   runId: string;
   userId: string;
+  client?: TransactionClient;
 }): Promise<LearningEvent | null> {
-  const run = await prisma.learningEvent.findFirst({
+  const run = await client.learningEvent.findFirst({
     where: { id: runId, kind: { in: [...LESSON_RUN_KINDS] }, userId },
   });
 

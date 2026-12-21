@@ -19,6 +19,12 @@ export const REQUEST_STATES: Record<string, string> = {
     "The test's task owns its writes in ScreenTasks, which it ends as it closes; closing discards the failure.",
   "Features/PlanLink/PlanLinkScreen.swift: PlanLinkScreen":
     "A newly presented shared-plan task owns the minutes and submission error. No split rebuilds it; success replaces the form with goal setup or closes the task for Plan, and closing discards it.",
+  "Features/Player/Views/SketchPractice.swift: ReopenSketch":
+    "The reopened practice owns the submitted drawing and its retry until review replaces it or the lesson closes. It sits above the stage split.",
+  "Features/Player/Views/SketchPractice.swift: SketchPhotoButton":
+    "The photo picker belongs to this sketch exercise. Removing the picker on submission or leaving the exercise discards its upload alert.",
+  "Features/Player/Views/TakePlayback.swift: TakePlayback":
+    "Playback stops when the recording leaves the screen. Trying again or discarding that take clears its playback error.",
   "Features/Practice/Challenge/ChallengeScreen.swift: ChallengeScreen":
     "The challenge task owns its action above PracticeTaskLayout. Starts dismiss it before navigating, and closing discards its start/move problems; the split's children never cancel the action.",
   "Features/Settings/DataExportRow.swift: DataExportRow":

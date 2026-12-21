@@ -66,23 +66,24 @@ export async function findClosingAnswer({
 }
 
 /** A guest's answers keep their ids once they sign up; an answer sent without a key is a new attempt. */
-export async function findRunAttempt({
-  key,
-  run,
-  stepId,
-  userId,
-}: {
+type RunAttempt = {
   key?: string;
   run: Pick<LearningEvent, "contentIds">;
   stepId: string;
   userId: string;
-}) {
-  const attemptId = getAnswerAttemptId({
+};
+
+export function runAttemptId({ key, run, stepId, userId }: RunAttempt) {
+  return getAnswerAttemptId({
     key: key ?? crypto.randomUUID(),
     questionId: stepId,
     userId: getString(run.contentIds, "guestId") ?? userId,
   });
+}
 
+export async function findRunAttempt(input: RunAttempt) {
+  const { key, userId } = input;
+  const attemptId = runAttemptId(input);
   return { attemptId, saved: key ? await findSavedAttempt({ attemptId, userId }) : null };
 }
 

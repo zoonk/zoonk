@@ -3,7 +3,7 @@ import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-ans
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { useExtracted } from "next-intl";
 import { useRef, useState } from "react";
-import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
+import { useLessonPlayer } from "../../lesson/lesson-player-context";
 
 const QUALITY = 0.85;
 const EDGE = 1024;
@@ -31,14 +31,18 @@ async function jpeg(file: File) {
 
 export function SketchPhotoAction({
   disabled,
+  reopened,
+  stepId,
   choose,
   remove,
 }: {
   disabled: boolean;
+  reopened?: string;
+  stepId: string;
   choose: (photo: ActivityAnswer | null) => void;
   remove: boolean;
 }) {
-  const { adapters } = useLessonPlayerConfig();
+  const { actions } = useLessonPlayer();
   const t = useExtracted();
   const camera = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -55,7 +59,7 @@ export function SketchPhotoAction({
     setOpen(false);
 
     const path = await jpeg(file)
-      .then((photo) => photo && adapters.uploadSketch?.(photo))
+      .then((photo) => photo && actions.uploadSketch?.({ file: photo, reopened, stepId }))
       .catch(() => null);
 
     setBusy(false);

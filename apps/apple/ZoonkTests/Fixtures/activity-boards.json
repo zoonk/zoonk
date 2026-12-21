@@ -854,6 +854,77 @@
     }
   },
   {
+    "id": "activity-scene",
+    "missed": {
+      "answer": {
+        "frames": [
+          { "marked": [], "none": true, "positions": "0", "rejected": [], "round": 0 },
+          { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
+        ],
+        "kind": "scene"
+      },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "O Sol produz luz. A Lua só brilha quando recebe e reflete essa luz.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "rounds": [
+            {
+              "start": "0",
+              "variants": [
+                { "causes": [], "rows": [{ "fair": true, "positions": "0", "states": [0, 0] }] }
+              ]
+            },
+            {
+              "start": "1",
+              "variants": [
+                { "causes": [], "rows": [{ "fair": true, "positions": "1", "states": [0, 1] }] }
+              ]
+            }
+          ],
+          "switches": [
+            {
+              "kind": "barrier",
+              "label": "Barreira",
+              "options": ["Barreira entre o Sol e a Lua", "Barreira depois da Lua"]
+            }
+          ],
+          "things": [
+            { "item": "sun", "name": "Sol" },
+            { "item": "moon", "name": "Lua" }
+          ],
+          "timing": "predict"
+        },
+        "practice": {
+          "bridge": {
+            "text": "Uma barreira bloqueia a luz. Imagine o que você verá em cada posição.",
+            "title": "O Sol como estrela"
+          },
+          "hints": [
+            { "text": "Marque os astros em cada desenho." },
+            { "text": "Siga o caminho da luz até a barreira." }
+          ]
+        },
+        "prompt": "Marque o que vai brilhar em cada caso.",
+        "template": "scene"
+      },
+      "id": "preview-activity-scene",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
     "id": "activity-codeRunner",
     "missed": { "answer": { "kind": "revealed" }, "kind": "activity" },
     "step": {
@@ -2503,6 +2574,302 @@
         "template": "randomSimulation"
       },
       "id": "preview-activity-randomSimulation-sampling",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-scene-indicators",
+    "missed": {
+      "answer": {
+        "frames": [
+          { "marked": [0], "none": false, "positions": "0", "rejected": [], "round": 0 },
+          { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
+        ],
+        "kind": "scene"
+      },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "Só passa corrente pelas duas lâmpadas quando o circuito está fechado.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "rounds": [
+            {
+              "start": "0",
+              "variants": [
+                { "causes": [], "rows": [{ "fair": true, "positions": "0", "states": [0, 0] }] }
+              ]
+            },
+            {
+              "start": "1",
+              "variants": [
+                { "causes": [], "rows": [{ "fair": true, "positions": "1", "states": [1, 1] }] }
+              ]
+            }
+          ],
+          "switches": [{ "kind": "switch", "label": "Circuito", "options": ["Aberto", "Fechado"] }],
+          "things": [
+            { "item": "indicator", "name": "A" },
+            { "item": "indicator", "name": "B" }
+          ],
+          "timing": "predict"
+        },
+        "practice": {
+          "bridge": {
+            "text": "As lâmpadas estão no mesmo circuito, com uma única chave.",
+            "title": "Duas lâmpadas em série"
+          },
+          "hints": [
+            { "text": "Compare as duas posições da chave." },
+            { "text": "Em qual delas a corrente pode passar?" }
+          ]
+        },
+        "prompt": "Marque as lâmpadas que vão acender.",
+        "template": "scene"
+      },
+      "id": "preview-activity-scene-indicators",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-scene-response",
+    "missed": {
+      "answer": {
+        "frames": [
+          { "marked": [], "none": false, "positions": "11", "rejected": [1, 0], "round": 0 }
+        ],
+        "kind": "scene"
+      },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "Abrir os olhos já é uma resposta, mesmo sem falar.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "rounds": [
+            {
+              "start": "00",
+              "variants": [
+                {
+                  "causes": [0],
+                  "rows": [
+                    { "fair": false, "positions": "00", "states": [0, 0] },
+                    { "fair": false, "positions": "01", "states": [0, 0] },
+                    { "fair": false, "positions": "10", "states": [1, 0] },
+                    { "fair": true, "positions": "11", "states": [1, 0] }
+                  ]
+                }
+              ]
+            }
+          ],
+          "switches": [
+            {
+              "kind": "action",
+              "label": "A",
+              "options": ["Em repouso", "Chamar e tocar de leve nos ombros"]
+            },
+            {
+              "kind": "action",
+              "label": "B",
+              "options": ["Em repouso", "Chamar e tocar de leve nos ombros"]
+            }
+          ],
+          "things": [
+            { "item": "personA", "name": "A" },
+            { "item": "personB", "name": "B" }
+          ],
+          "timing": "observe"
+        },
+        "practice": {
+          "bridge": {
+            "text": "O local é seguro. Verifique se cada pessoa adulta reage ao chamado e ao toque.",
+            "title": "Verificação de resposta"
+          },
+          "hints": [
+            { "text": "Faça a verificação nas duas pessoas." },
+            { "text": "Procure uma mudança, mesmo sem ouvir uma palavra." }
+          ]
+        },
+        "prompt": "Confira se cada pessoa respondeu.",
+        "template": "scene"
+      },
+      "id": "preview-activity-scene-response",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-scene-rods",
+    "missed": {
+      "answer": {
+        "frames": [{ "marked": [], "none": true, "positions": "01", "rejected": [], "round": 0 }],
+        "kind": "scene"
+      },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "O vento também move o papel. Sem vento, só o bastão carregado atrai a tira ao se aproximar.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "rounds": [
+            {
+              "start": "10",
+              "variants": [
+                {
+                  "causes": [0],
+                  "rows": [
+                    { "fair": false, "positions": "00", "states": [0, 1] },
+                    { "fair": true, "positions": "01", "states": [1, 1] },
+                    { "fair": false, "positions": "10", "states": [2, 2] },
+                    { "fair": false, "positions": "11", "states": [3, 3] }
+                  ]
+                },
+                {
+                  "causes": [1],
+                  "rows": [
+                    { "fair": false, "positions": "00", "states": [0, 1] },
+                    { "fair": true, "positions": "01", "states": [0, 2] },
+                    { "fair": false, "positions": "10", "states": [2, 2] },
+                    { "fair": false, "positions": "11", "states": [3, 3] }
+                  ]
+                }
+              ]
+            }
+          ],
+          "switches": [
+            { "kind": "fan", "label": "Ventilador", "options": ["Desligado", "Ligado"] },
+            { "kind": "distance", "label": "Bastões", "options": ["Longe", "Perto, sem tocar"] }
+          ],
+          "things": [
+            { "item": "strip", "name": "Bastão A" },
+            { "item": "strip", "name": "Bastão B" }
+          ],
+          "timing": "observe"
+        },
+        "practice": {
+          "bridge": {
+            "text": "Um dos bastões está carregado. Compare as tiras de papel para descobrir qual.",
+            "title": "Carga elétrica"
+          },
+          "hints": [
+            { "text": "Mude a distância e compare cada tira com a de longe." },
+            { "text": "O vento também pode mover o papel." }
+          ]
+        },
+        "prompt": "Teste e marque o bastão carregado.",
+        "template": "scene"
+      },
+      "id": "preview-activity-scene-rods",
+      "image": null,
+      "imagePending": false,
+      "kind": "activity",
+      "marks": null,
+      "position": 0,
+      "skillId": null,
+      "minTolerance": null,
+      "roundedAnswer": null
+    }
+  },
+  {
+    "id": "activity-scene-rodsB",
+    "missed": {
+      "answer": {
+        "frames": [
+          { "marked": [1, 0], "none": false, "positions": "01", "rejected": [], "round": 0 }
+        ],
+        "kind": "scene"
+      },
+      "kind": "activity"
+    },
+    "step": {
+      "citation": null,
+      "content": {
+        "check": {
+          "explanation": "O vento também move o papel. Sem vento, só o bastão carregado atrai a tira ao se aproximar.",
+          "kind": "interaction"
+        },
+        "fields": {
+          "rounds": [
+            {
+              "start": "10",
+              "variants": [
+                {
+                  "causes": [1],
+                  "rows": [
+                    { "fair": false, "positions": "00", "states": [0, 1] },
+                    { "fair": true, "positions": "01", "states": [0, 2] },
+                    { "fair": false, "positions": "10", "states": [2, 2] },
+                    { "fair": false, "positions": "11", "states": [3, 3] }
+                  ]
+                },
+                {
+                  "causes": [0],
+                  "rows": [
+                    { "fair": false, "positions": "00", "states": [0, 1] },
+                    { "fair": true, "positions": "01", "states": [1, 1] },
+                    { "fair": false, "positions": "10", "states": [2, 2] },
+                    { "fair": false, "positions": "11", "states": [3, 3] }
+                  ]
+                }
+              ]
+            }
+          ],
+          "switches": [
+            { "kind": "fan", "label": "Ventilador", "options": ["Desligado", "Ligado"] },
+            { "kind": "distance", "label": "Bastões", "options": ["Longe", "Perto, sem tocar"] }
+          ],
+          "things": [
+            { "item": "strip", "name": "Bastão A" },
+            { "item": "strip", "name": "Bastão B" }
+          ],
+          "timing": "observe"
+        },
+        "practice": {
+          "bridge": {
+            "text": "Um dos bastões está carregado. Compare as tiras de papel para descobrir qual.",
+            "title": "Carga elétrica"
+          },
+          "hints": [
+            { "text": "Mude a distância e compare cada tira com a de longe." },
+            { "text": "O vento também pode mover o papel." }
+          ]
+        },
+        "prompt": "Teste e marque o bastão carregado.",
+        "template": "scene"
+      },
+      "id": "preview-activity-scene-rodsB",
       "image": null,
       "imagePending": false,
       "kind": "activity",

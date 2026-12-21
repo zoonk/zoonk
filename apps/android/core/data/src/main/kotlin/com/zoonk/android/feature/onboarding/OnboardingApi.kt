@@ -42,6 +42,7 @@ import com.zoonk.api.models.PlacementSittingInput
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.ReleaseConfirmedSetupInput
+import com.zoonk.api.models.SketchUpload
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.StartLanguageLevelTestInput
 import com.zoonk.api.models.StartMaterial
@@ -530,17 +531,19 @@ internal suspend fun ApiClients.uploadPrivateFile(
     session: AuthenticatedSession,
     pathname: String,
     file: PickedFile,
+    sketch: SketchUpload? = null,
 ) {
-    val signed = perform { uploadToken(session, pathname) }.presignedUrlPayload
+    val signed = perform { uploadToken(session, pathname, sketch) }.presignedUrlPayload
     putBlob(pathname, file, signed.delegationToken, signed.signature, signed.params)
 }
 
 private suspend fun ApiClients.uploadToken(
     session: AuthenticatedSession,
     pathname: String,
+    sketch: SketchUpload?,
 ) = clients(session).sources.createUploadToken(
     UploadTokenRequest(
-        payload = UploadTokenRequestPayload(clientPayload = null, multipart = false, pathname = pathname),
+        payload = UploadTokenRequestPayload(clientPayload = null, multipart = false, pathname = pathname, sketch = sketch),
         type = UploadTokenRequest.Type.BLOB_PERIOD_GENERATE_PRESIGNED_URL,
     ),
 )

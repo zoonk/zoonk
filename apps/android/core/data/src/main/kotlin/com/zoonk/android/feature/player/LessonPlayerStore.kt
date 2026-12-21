@@ -34,6 +34,7 @@ import com.zoonk.api.models.LibraryLessonCompletion
 import com.zoonk.api.models.LibraryLessonCompletionInput
 import com.zoonk.api.models.LibraryLessonRun
 import com.zoonk.api.models.LibraryLessonStartInput
+import com.zoonk.api.models.SketchUpload
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.TeachingChange
 import com.zoonk.api.models.TeachingChangeDecision
@@ -54,6 +55,7 @@ interface LessonPlayerApi {
     suspend fun uploadSketch(
         session: AuthenticatedSession,
         file: PickedFile,
+        sketch: SketchUpload,
     ): String? = null
 
     suspend fun lesson(
@@ -156,11 +158,12 @@ class LiveLessonPlayerApi(
     override suspend fun uploadSketch(
         session: AuthenticatedSession,
         file: PickedFile,
+        sketch: SketchUpload,
     ): String {
         val path = "sources/${session.accountId}/sketch-${UUID.randomUUID()}.jpg"
-        val jpeg = withContext(Dispatchers.IO) { file.shrunkPhoto(stripMetadata = true) }
+        val jpeg = withContext(Dispatchers.IO) { file.shrunkPhoto(sketch = true) }
         require(jpeg.mimeType == "image/jpeg")
-        api.uploadPrivateFile(session, path, jpeg)
+        api.uploadPrivateFile(session, path, jpeg, sketch)
         return path
     }
 

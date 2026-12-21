@@ -304,7 +304,10 @@ fun LessonPlayer(
                     value: String,
                 ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, key, value))
 
-                override suspend fun uploadSketch(file: com.zoonk.android.feature.onboarding.PickedFile) = viewModel.uploadSketch(file)
+                override suspend fun uploadSketch(
+                    file: com.zoonk.android.feature.onboarding.PickedFile,
+                    stepId: String,
+                ) = viewModel.uploadSketch(file, stepId)
 
                 override fun deferPractice(stepId: String) = viewModel.deferPractice(stepId)
 
@@ -493,7 +496,7 @@ fun LessonPlayer(
                         ->
                         viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt, retry)
                     },
-                    viewModel::uploadSketch,
+                    { viewModel.uploadSketch(it, exercise.id, deferred.runId) },
                     exits::close,
                     askButton,
                 ) { reviewed = true }
@@ -1190,7 +1193,7 @@ private fun ActionBar(
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
             } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
                 val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
-                SketchPhotoButton(chosen, state.phase == LessonPhase.Playing, actions::uploadSketch) { answer ->
+                SketchPhotoButton(chosen, state.phase == LessonPhase.Playing, { actions.uploadSketch(it, step.id) }) { answer ->
                     actions.select(
                         answer?.let {
                             com.zoonk.android.feature.player.model.LessonAnswer

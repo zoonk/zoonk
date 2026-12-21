@@ -2675,13 +2675,6 @@ msgstr "Ver resultado"
 
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "Algo salió mal. Inténtalo de nuevo."
-
-#: src/activities/sketch/reopen-sketch.tsx
-#: src/activities/speak/speak-activity.tsx
 msgctxt "h6ernD"
 msgid "Review lesson"
 msgstr "Revisar lección"
@@ -2822,6 +2815,12 @@ msgstr "Grabar de nuevo"
 msgctxt "7Y6Yvq"
 msgid "Record"
 msgstr "Grabar"
+
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "Algo salió mal. Inténtalo de nuevo."
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"

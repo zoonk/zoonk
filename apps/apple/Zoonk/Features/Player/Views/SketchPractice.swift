@@ -221,7 +221,8 @@ struct ReopenSketch: View {
       } else {
         if opened {
           SketchPhotoButton(
-            store: store, remove: answer?.value["pathname"] != nil, change: edit
+            store: store, stepId: step.id, reopened: runId,
+            remove: answer?.value["pathname"] != nil, change: edit
           ).disabled(busy)
         }
         Button(action: review) {
@@ -300,6 +301,8 @@ private struct SketchPhotoPreview: View {
 
 struct SketchPhotoButton: View {
   let store: LessonPlayerStore
+  let stepId: String
+  var reopened: String?
   let remove: Bool
   let change: (ActivityAnswer?) -> Void
   @State private var selected: PhotosPickerItem?
@@ -362,7 +365,9 @@ struct SketchPhotoButton: View {
     busy = true
     Task {
       defer { busy = false }
-      guard let image = await load(), let answer = await store.uploadSketch(image) else {
+      guard let image = await load(),
+        let answer = await store.uploadSketch(image, stepId: stepId, reopened: reopened)
+      else {
         failed = true
         return
       }

@@ -174,6 +174,8 @@ export function ReopenSketch({
               <>
                 {!returning && (
                   <SketchPhotoAction
+                    reopened={runId}
+                    stepId={step.id}
                     remove={answer?.kind === "sketchPhoto"}
                     disabled={busy}
                     choose={edit}

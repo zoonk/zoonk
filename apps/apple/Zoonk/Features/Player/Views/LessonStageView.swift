@@ -558,7 +558,7 @@ struct LessonActionBar: View {
         case .activity(let content) = step.content, content.template == SketchFields.template
       {
         SketchPhotoButton(
-          store: store, remove: SketchFields.hasPhoto(state.answers[step.id])
+          store: store, stepId: step.id, remove: SketchFields.hasPhoto(state.answers[step.id])
         ) { photo in
           guard store.state?.currentStep?.id == step.id, store.state?.phase == .playing else {
             return
