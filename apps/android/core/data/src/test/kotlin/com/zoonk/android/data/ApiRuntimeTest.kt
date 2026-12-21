@@ -70,9 +70,9 @@ class ApiRuntimeTest {
         }
 
     @Test
-    fun onlyATestLabRobotTellsTheApiItIsOne() =
+    fun onlyAPreLaunchRobotTellsTheApiItIsOne() =
         runTest {
-            val robot = ApiClients(server.url("/v1/"), apiHttpClient(testLab = true))
+            val robot = ApiClients(server.url("/v1/"), apiHttpClient(automatedTest = true))
             repeat(2) { server.enqueue(MockResponse.Builder().code(204).build()) }
             perform { robot.clients(ana).sessions.deleteCurrentSession() }
             perform { api.clients(ana).sessions.deleteCurrentSession() }
