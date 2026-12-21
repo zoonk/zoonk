@@ -338,6 +338,21 @@ describe("publishing one reviewed lesson screen version", () => {
     expect(restored).toMatchObject({ answerExplanations: [], version: 3 });
   });
 
+  it("keeps a question's quote when the screen it quotes is replaced by one saying the same sentence", async () => {
+    const { lesson, check } = await publishedLesson();
+
+    await apply([
+      change(lesson.id, [
+        { content: { ...intro, title: "Adding again" }, kind: "explanation" },
+        { id: check.id },
+      ]),
+    ]);
+
+    const next = await current(lesson.id);
+
+    expect(next[1]?.content).toMatchObject({ basis: question.basis });
+  });
+
   it("refuses both a lost quote and an unknown skill and rejects overlapping batch writes", async () => {
     const { lesson, check, reading } = await publishedLesson();
     await signInProposer();

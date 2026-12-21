@@ -23,7 +23,7 @@ export function remapBasis({
 
   const source = lesson.before.screens.find((row) => row.position === basis.position);
   const position = list.screens.findIndex((entry) => "id" in entry && entry.id === source?.id);
-  return { ...content, basis: { ...basis, position } };
+  return position === -1 ? content : { ...content, basis: { ...basis, position } };
 }
 
 export function checkBasis({
