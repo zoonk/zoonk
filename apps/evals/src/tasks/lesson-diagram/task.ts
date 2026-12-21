@@ -4,7 +4,10 @@ import { type Reasoning } from "@zoonk/ai/provider-options";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
 import { type ImagePalette, getImagePalette } from "@zoonk/ai/tasks/images/image-style";
 import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
-import { DiagramFlawError } from "@zoonk/core/library/media/_utils/diagram-shapes";
+import {
+  DiagramFlawError,
+  readDiagramShapes,
+} from "@zoonk/core/library/media/_utils/diagram-shapes";
 import { renderDiagram } from "@zoonk/core/library/media/_utils/render-diagram";
 import sharp from "sharp";
 import { type LessonDiagramInput, type PaletteRole, TEST_CASES } from "./test-cases";
@@ -81,7 +84,18 @@ function readRoles({ accent, colors, lines }: ImagePalette): Map<string, Palette
 /** Colors drawn by every diagram whatever its palette: the page and a grid's lines. */
 const SHARED_COLORS = new Set([WHITE, "#CBD5E1"]);
 
-/** A thing drawn in another role, or off the palette, reads as a different thing on the next screen. */
+const NAMED_COLORS: Record<string, string> = { none: "", white: WHITE };
+
+/** A color as the renderer reads it, so a name, `rgb()` or quotes can't pass for another color. */
+function readColor(value: string): string {
+  const color = value.trim().toLowerCase();
+  return NAMED_COLORS[color] ?? (/^#[\da-f]{6}$/u.test(color) ? color.toUpperCase() : color);
+}
+
+/**
+ * A thing drawn in another role, or off the palette, reads as a different thing on the next
+ * screen. Each role listed must be drawn, and accent, which singles a part out, only when listed.
+ */
 function findRoleProblems({
   palette,
   roles,
@@ -93,16 +107,17 @@ function findRoleProblems({
 
   const byColor = readRoles(palette);
 
-  const drawn = [...shapes.matchAll(/(?:fill|stroke)="(?<color>#[\da-f]{6})"/giu)]
-    .map((match) => String(match.groups?.color).toUpperCase())
-    .filter((color) => !SHARED_COLORS.has(color));
+  const drawn = [...readDiagramShapes(shapes).matchAll(/(?:fill|stroke)="(?<color>[^"]*)"/gu)]
+    .map((match) => readColor(String(match.groups?.color)))
+    .filter((color) => color && !SHARED_COLORS.has(color));
 
   const offPalette = [...new Set(drawn.filter((color) => !byColor.has(color)))];
   const used = new Set(drawn.flatMap((color) => byColor.get(color) ?? []));
+  const singledOut = used.has("accent") && !roles.includes("accent");
 
   return [
     ...offPalette.map((color) => `it draws in ${color}, off the palette`),
-    ...[...used].filter((role) => !roles.includes(role)).map((role) => `it uses ${role}`),
+    ...(singledOut ? ["it uses accent"] : []),
     ...roles.filter((role) => !used.has(role)).map((role) => `it draws nothing in ${role}`),
   ];
 }

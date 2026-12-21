@@ -247,7 +247,8 @@
       "motion": null,
       "relation": "The upper arrow runs from the start to the far point, the lower arrow runs back from the far point to the middle point, and the thick blue arrow runs directly from the start to the middle point",
       "supportingObjects": []
-    }
+    },
+    "roles": ["accent", "lines"]
   },
   {
     "alt": "An airplane banked right; Lift points up-right, its dashed upward part matches a downward Weight arrow, and its dashed sideways part points right.",

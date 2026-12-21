@@ -12,9 +12,9 @@ export type LessonDiagramInput = Required<Pick<LessonDiagramParams, "alt" | "sce
    */
   mainColor?: "surface";
   /**
-   * Every palette role the shapes use, and only those, for a scene whose lesson draws the same
-   * things on other screens: a thing in another role, or in a color off the palette, looks like a
-   * different thing from one screen to the next.
+   * The palette roles the shapes must use, accent only when listed, and no color off the palette,
+   * for a scene whose lesson draws the same things on other screens: a thing in another role, or
+   * in a color off the palette, looks like a different thing from one screen to the next.
    */
   roles?: PaletteRole[];
   /** Lines the scene asks for as ordinary text, which a bold drawing contradicts. */
