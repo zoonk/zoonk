@@ -48,6 +48,7 @@
     <string name="subscription_already_plus_website">You already have Plus through the Zoonk website.</string>
     <string name="subscription_benefits_summary">Every goal · every lesson</string>
     <string name="subscription_benefit_plan">Your whole study plan, with no monthly limit on lessons</string>
+    <!-- [benefit] A benefit of Plus. -->
     <string name="subscription_benefit_mocks">Mock exams, timed like the real one</string>
     <string name="subscription_benefit_buddy">An AI study buddy whenever you’re stuck</string>
     <string name="subscription_benefit_calls">More speaking practice calls</string>

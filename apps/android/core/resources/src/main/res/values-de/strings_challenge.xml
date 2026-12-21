@@ -36,7 +36,7 @@
     <string name="challenge_writing_test">Wir erstellen deinen Test</string>
     <string name="challenge_writing_questions">Wir erstellen Fragen zu dem, was du gelernt hast</string>
     <string name="challenge_writing_title">Wir bereiten deine Herausforderung vor</string>
-    <!-- Title of a Trickster duel's intro. -->
+    <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">Den Trickser besiegen</string>
     <string name="challenge_weekly_detail">Fragen zu dem, was du gelernt hast.</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->

@@ -137,6 +137,7 @@
     <string name="subscription_already_plus_website">Zoonkのウェブサイト経由でPlusに登録済みです。</string>
     <string name="subscription_benefits_summary">すべての目標・すべてのレッスン</string>
     <string name="subscription_benefit_plan">レッスン数に月ごとの上限がない、学習計画の全内容</string>
+    <!-- [benefit] A benefit of Plus. -->
     <string name="subscription_benefit_mocks">本番と同じ制限時間の模試</string>
     <string name="subscription_benefit_buddy">困ったときはいつでも、AIが学習の相棒に</string>
     <string name="subscription_benefit_calls">会話練習の回数が増えます</string>

@@ -73,6 +73,7 @@ final class AppRouter {
   /// them, kept to put back over the place while Today shows it as the resize left it.
   private var parked: (place: AppTab, today: NavigationPath, stack: TabStack)?
   let playback = SessionPlayback()
+  let ratings = RatingRequests()
   @ObservationIgnored private let openBlock: BlockOpener
 
   typealias BlockOpener =

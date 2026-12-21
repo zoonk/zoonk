@@ -5,11 +5,13 @@
   gap: inherit;
 }
 
-@media (35rem <= width < 64rem) and (height < 480px) {
+@media (35rem <= width < 64rem) and (height < 480px),
+  (width >= 35rem) and (orientation: landscape) and (pointer: coarse) {
   :is(
     [data-slot="task-body"],
     [data-slot="question-block"],
     [data-slot="lesson-screen"] .max-w-column,
+    [data-slot="activity-step"],
     [data-slot="player-choice-scene"],
     [data-slot="interactive-step-layout"],
     [data-slot="onboarding-column"]
@@ -17,40 +19,52 @@
     max-width: none;
   }
 
-  :is(main, [data-slot="session-frame"], [data-slot="task-frame"], [data-slot="lesson-player"]):has(
-    .question-pages
+  [data-slot="lesson-player"]:has([data-slot="lesson-screen"]),
+  [data-slot="mistake-practice"],
+  :is(main, [data-slot="session-frame"], [data-slot="task-frame"]):has(
+    .question-pages:not([hidden] *, [data-screen-hidden] *)
   ) {
-    :is([data-slot="task-header-progress"], [data-slot="task-header-segments"]) {
-      max-width: none;
+    :is(
+      [data-slot="task-header-progress"],
+      [data-slot="task-header-segments"],
+      [data-slot="player-read-scene"]:not(:has(.question-pages)),
+      [data-slot="lesson-stage"]
+        > [data-slot="player-content-frame"]:not(:has([data-slot="lesson-spoken-words"]))
+    ) {
+      max-width: 40rem;
+      width: 50%;
+      margin-inline-end: 50%;
     }
 
-    @container bottom-bar (width >= 35rem) {
-      [data-slot="bottom-bar-row"] {
-        width: 50%;
-        margin-inline-end: 0;
+    [data-slot="player-content-frame"]:has([data-slot="lesson-spoken-words"]),
+    [data-slot="bottom-bar"] {
+      width: min(50%, 40rem);
+      margin-inline: 50% 0;
+    }
 
-        @container bottom-bar (width < 40rem) {
-          :is([data-slot="question-dont-know"], [data-slot="question-main-action"]) {
-            padding-inline: 8px;
-          }
-        }
+    @container bottom-bar (width < 20rem) {
+      :is([data-slot="question-dont-know"], [data-slot="question-main-action"]) {
+        padding-inline: 8px;
       }
     }
   }
 
-  .question-pages {
+  .question-pages:not(.question-turn *) {
     display: flex;
     container: question / inline-size;
     flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
     column-gap: 32px;
-  }
 
-  .question-reading,
-  .question-turn {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 min(100%, 15rem);
-    min-width: 0;
+    & > .question-reading,
+    & > .question-turn {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 min(100%, 15rem);
+      min-width: 0;
+      max-width: 38rem;
+    }
   }
 
   @container question (width >= 32rem) {
@@ -58,12 +72,14 @@
       scroll-margin-top: 4.5rem;
     }
 
-    .question-reading {
+    .question-reading:not(.question-turn *) {
       position: sticky;
       top: 4.5rem;
       align-self: flex-start;
       max-height: max(5rem, 100dvh - 5rem - var(--task-dock, 5.5rem));
       overflow-y: auto;
+      padding-inline: var(--spacing-bleed);
+      margin-inline: calc(-1 * var(--spacing-bleed));
     }
 
     [data-slot="lesson-screen"] .question-reading {

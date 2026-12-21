@@ -6,7 +6,7 @@
     <string name="challenge_writing_questions">Writing questions on what you studied</string>
     <string name="challenge_writing_title">Getting your challenge ready</string>
 
-    <!-- Title of a Trickster duel's intro. -->
+    <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">Beat the Trickster</string>
     <string name="challenge_weekly_detail">Questions on what you studied.</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->

@@ -74,6 +74,7 @@ import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
+import com.zoonk.android.feature.rating.RatingRequests
 import com.zoonk.android.feature.session.StopStart
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
@@ -261,6 +262,8 @@ class LessonPlayerViewModel(
     private val tried: Boolean = false,
     /** Counts "See your plan" on lesson 1's "See plan", answering with the missions it finished. */
     private val markPlanRevealed: (suspend (goalId: String) -> WriteOutcome<OnboardingMissions?>)? = null,
+    /** Hears each lesson finished, to ask for a store rating once it closes; none in a test. */
+    private val ratings: RatingRequests? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<LessonPlayerState?>(null)
     val blockSessionId: String? get() = studySessionId
@@ -1617,6 +1620,7 @@ class LessonPlayerViewModel(
                 clock = null
                 readEnding()
                 dispatch(LessonAction.CompletionSaved(outcome.completion))
+                ratings?.lessonFinished()
             }
 
             CompletionOutcome.Incomplete -> {

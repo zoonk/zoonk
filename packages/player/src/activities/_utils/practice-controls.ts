@@ -4,7 +4,7 @@ import {
   submittedControls,
 } from "@zoonk/core/library/activities/activity-answer-schema";
 import { numericSubmission } from "@zoonk/core/library/activities/activity-answers";
-import { type getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
+import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import {
   type ActivityStepContent,
   getActivityTemplate,
@@ -60,6 +60,26 @@ export function numericDistance(content: ActivityStepContent, answer: ActivityAn
   }
 
   return Infinity;
+}
+
+export function expectedInputs(content: ActivityStepProps["content"]) {
+  if (!content.practice || content.check.kind !== "numeric") {
+    return false;
+  }
+
+  const expected = getActivityExpected(content);
+  return expected?.kind === "numeric" && expected.inputs !== undefined;
+}
+
+export function canvasKey(
+  content: ActivityStepProps["content"],
+  answer: ActivityStepProps["answer"],
+) {
+  return answer?.kind === "revealed" &&
+    content.practice &&
+    !activityRenderers[content.template].sandbox
+    ? "solution"
+    : "task";
 }
 
 export function answerOnCanvas({

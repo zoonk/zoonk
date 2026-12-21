@@ -37,9 +37,8 @@ struct QuestionBlockScreen: View {
         }
       }
       .taskClose {
-        PracticeCloseButton(
-          label: LocalizedStringResource("Leave. Your answers are saved.", table: "Practice")
-        ) { dismiss() }
+        PracticeCloseButton { dismiss() }
+          .accessibilityHint(Text("Your answers are saved.", tableName: "Practice"))
       }
       .taskTitle(Text(title), isShown: !title.isEmpty)
     }

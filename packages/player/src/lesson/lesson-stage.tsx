@@ -110,6 +110,7 @@ export function LessonStage({
       answer={state.answers[step.id]}
       isLocked={isShown && state.phase !== "playing"}
       onAnswer={(answer) => actions.selectAnswer(step.id, answer)}
+      recap={<LessonRecapRow />}
       result={result}
       step={step}
     />
@@ -145,7 +146,6 @@ export function LessonStage({
           {!isChecked && !isLanguageStep(presented) && (
             <LessonCitation citation={presented.citation} />
           )}
-          <LessonRecapRow />
           <UpcomingPictures steps={getUpcomingSteps(state)} />
         </>
       )}

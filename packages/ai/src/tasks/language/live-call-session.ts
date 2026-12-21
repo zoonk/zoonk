@@ -1,5 +1,8 @@
 import "server-only";
 import { getString, isJsonObject } from "@zoonk/utils/json";
+import { isTestEnvironment } from "../../_utils/is-test-environment";
+import { checkLocalBudget } from "../../local-spend/local-budget";
+import { isLocalRun } from "../../local-spend/local-gateway";
 import { type LiveCallTurn, getLiveCallStartupInput } from "./_utils/live-call-startup-input";
 import { LIVE_CALL_CREATE_TIMEOUT_MS } from "./live-call-creation";
 
@@ -32,6 +35,16 @@ export async function createLiveCallSession({
   turns: readonly LiveCallTurn[];
   voice: string;
 }): Promise<LiveCallSession> {
+  // GPT-Live answers from OpenAI directly, outside the local AI key's budget, so a call from a
+  // contributor's machine starts only while that budget has something left.
+  if (isLocalRun() && !isTestEnvironment()) {
+    const overBudget = await checkLocalBudget({ needUsd: 0, unknown: true });
+
+    if (overBudget) {
+      throw new Error(overBudget);
+    }
+  }
+
   const { getLiveCallModel, toCreationError } = await import("./_utils/live-call-provider");
 
   const created = getLiveCallModel().doCreateWebRTCSession({

@@ -649,17 +649,56 @@ struct ArrangeWordsView: View {
     case tile(Int)
   }
 
+  /// A placed word held after a long press, in the row's space: the word, the place it would take,
+  /// its middle when it lifted and how far the finger has moved it since. It aims at the places the
+  /// words had when it lifted, as main's drag does, so the words making room never move the target
+  /// from under the finger.
+  private struct WordDrag {
+    let from: Int
+    var to: Int
+    let middle: CGPoint
+    var moved = CGSize.zero
+    let places: [Int: CGRect]
+
+    var center: CGPoint { CGPoint(x: middle.x + moved.width, y: middle.y + moved.height) }
+
+    var nearest: Int {
+      places.min { distance($0.value) < distance($1.value) }?.key ?? to
+    }
+
+    private func distance(_ place: CGRect) -> CGFloat {
+      hypot(place.midX - center.x, place.midY - center.y)
+    }
+  }
+
+  /// A placed word keeps its view by the tile it came from, so dropping it in its new place
+  /// moves no other word.
+  private struct PlacedTile: Hashable {
+    let position: Int
+    let id: Int
+  }
+
+  private nonisolated static let row = "arrangedWords"
+
   @Environment(\.lessonAudio) private var audio
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @AccessibilityFocusState private var focus: WordFocus?
   @ActivityState("slots") private var picked: [Int?] = []
   @Environment(LessonPromptAudio.self) private var prompt
+  /// Where each placed word is, by its `PlacedTile.id`.
+  @State private var places: [Int: CGRect] = [:]
+  @State private var drag: WordDrag?
+  /// A press that lifted a word ends as a drop, so its release never also takes the word back.
+  @State private var dropped = false
+  @GestureState private var isHolding = false
 
   let exercise: LanguageExercise
   let context: LessonStepContext
   let part: LessonStepPart
   @Binding var cantListen: Bool
 
-  @Environment(\.replyLine) private var replyLine
+  @Environment(\.lessonLanguage) private var lessonLanguage
+  @Environment(\.layoutDirection) private var layoutDirection
   private var isListening: Bool { exercise.kind == .listening }
   private var isReply: Bool { exercise.kind == .reply }
 
@@ -668,6 +707,12 @@ struct ArrangeWordsView: View {
     case .reading(let words), .reply(let words), .listening(let words): words
     default: []
     }
+  }
+
+  private var wordsDirection: LayoutDirection {
+    guard let lessonLanguage else { return layoutDirection }
+    return Locale.Language(identifier: lessonLanguage).characterDirection == .rightToLeft
+      ? .rightToLeft : .leftToRight
   }
 
   private var slots: [Int?] {
@@ -768,41 +813,72 @@ struct ArrangeWordsView: View {
         .typeStyle(.body)
         .foregroundStyle(.mutedForeground)
       }
-      ForEach(arranged.indices, id: \.self) { position in
-        let option = slots[position].map { exercise.wordBankOptions[$0] }
-        let word = option?.label ?? arranged[position]
-
-        if let marks {
-          let tile = CheckedWord(
-            word: word, romanization: option?.romanization, isRight: marks[position])
-          if context.isLocked {
-            tile
-          } else {
-            Button {
-              remove(at: position)
-            } label: {
-              tile
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(placedWord(word, at: position))
-            .accessibilityValue(marks[position].map(CheckedWord.verdict) ?? Text(verbatim: ""))
-            .accessibilityFocused($focus, equals: .placed(position))
-          }
+      ForEach(shownTiles(slots), id: \.id) { tile in
+        let position = tile.position
+        if context.isLocked {
+          placedTile(position, slots: slots, marks: marks)
         } else {
-          Button {
-            remove(at: position)
-          } label: {
-            LessonWordLabel(word: word, romanization: option?.romanization)
+          Group {
+            if drag?.from == position {
+              liftedWord(position, slots: slots, marks: marks)
+                .opacity(0.3)
+            } else {
+              placedTile(position, slots: slots, marks: marks)
+            }
           }
-          .wordChip()
-          .tint(.primary)
-          .disabled(context.isLocked)
-          .accessibilityLabel(placedWord(word, at: position), isEnabled: !context.isLocked)
-          .accessibilityFocused($focus, equals: .placed(position))
+          .onGeometryChange(for: CGRect.self) {
+            $0.frame(in: .named(Self.row))
+          } action: {
+            places[tile.id] = $0
+          }
+          .simultaneousGesture(reorder(position), isEnabled: arranged.count > 1)
+          .accessibilityActions {
+            if position > 0 {
+              Button {
+                move(from: position, to: position - 1)
+              } label: {
+                Text(
+                  "Move earlier", tableName: "Player",
+                  comment: "VoiceOver action that moves a placed word one place earlier")
+              }
+            }
+            if position < arranged.count - 1 {
+              Button {
+                move(from: position, to: position + 1)
+              } label: {
+                Text(
+                  "Move later", tableName: "Player",
+                  comment: "VoiceOver action that moves a placed word one place later")
+              }
+            }
+          }
         }
       }
     }
     .frame(maxWidth: .infinity, minHeight: 52, alignment: .topLeading)
+    .coordinateSpace(.named(Self.row))
+    .overlay(alignment: .topLeading) {
+      if let drag, arranged.indices.contains(drag.from) {
+        liftedWord(drag.from, slots: slots, marks: marks)
+          .background(.boxBackground, in: .rect(cornerRadius: Radius.lg))
+          .shadow(color: .black.opacity(0.1), radius: 8, y: 6)
+          .position(drag.center)
+          // The finger and the places are measured from the left in either direction.
+          .environment(\.layoutDirection, .leftToRight)
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+      }
+    }
+    .zIndex(drag == nil ? 0 : 1)
+    .sensoryFeedback(.selection, trigger: drag?.from) { _, from in from != nil }
+    .onChange(of: isHolding) { _, isHolding in
+      if !isHolding {
+        drag = nil
+        dropped = false
+      }
+    }
+    // The hint is the interface's, so only placed words flow the way the lesson's language reads.
+    .environment(\.layoutDirection, arranged.isEmpty ? layoutDirection : wordsDirection)
     .padding(.bottom, 12)
     .overlay(alignment: .bottom) { RowDivider() }
     .revealsAnswer(context)
@@ -812,7 +888,6 @@ struct ArrangeWordsView: View {
         Text(exercise.content.cue ?? "")
           .typeStyle(.body.weight(.medium))
         row
-          .environment(\.layoutDirection, replyLine?.direction ?? .leftToRight)
       }
     } else {
       row
@@ -833,6 +908,114 @@ struct ArrangeWordsView: View {
         .accessibilityFocused($focus, equals: .tile(index))
       }
     }
+  }
+
+  /// The placed words as they show: a held word's place moves to where it would land.
+  private func shownTiles(_ slots: [Int?]) -> [PlacedTile] {
+    var tiles = arranged.indices.map { PlacedTile(position: $0, id: slots[$0] ?? -1 - $0) }
+    if let drag, tiles.indices.contains(drag.from), tiles.indices.contains(drag.to) {
+      tiles.insert(tiles.remove(at: drag.from), at: drag.to)
+    }
+    return tiles
+  }
+
+  @ViewBuilder
+  private func placedTile(_ position: Int, slots: [Int?], marks: [Bool?]?) -> some View {
+    let option = slots[position].map { exercise.wordBankOptions[$0] }
+    let word = option?.label ?? arranged[position]
+
+    if let marks {
+      let tile = CheckedWord(
+        word: word, romanization: option?.romanization, isRight: marks[position])
+      if context.isLocked {
+        tile
+      } else {
+        Button {
+          tap(position)
+        } label: {
+          tile
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(placedWord(word, at: position))
+        .accessibilityValue(marks[position].map(CheckedWord.verdict) ?? Text(verbatim: ""))
+        .accessibilityFocused($focus, equals: .placed(position))
+      }
+    } else {
+      Button {
+        tap(position)
+      } label: {
+        LessonWordLabel(word: word, romanization: option?.romanization)
+      }
+      .wordChip()
+      .tint(.primary)
+      .disabled(context.isLocked)
+      .accessibilityLabel(placedWord(word, at: position), isEnabled: !context.isLocked)
+      .accessibilityFocused($focus, equals: .placed(position))
+    }
+  }
+
+  /// A held word, drawn without its button, so letting go of it never also takes it back.
+  private func liftedWord(_ position: Int, slots: [Int?], marks: [Bool?]?) -> some View {
+    let option = slots[position].map { exercise.wordBankOptions[$0] }
+    return CheckedWord(
+      word: option?.label ?? arranged[position], romanization: option?.romanization,
+      isRight: marks?[position] ?? nil)
+  }
+
+  /// Main's drag: a long press lifts a placed word, the others make room as it moves, and letting
+  /// go puts it there.
+  private func reorder(_ position: Int) -> some Gesture {
+    LongPressGesture(minimumDuration: 0.2)
+      .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.row)))
+      .updating($isHolding) { value, isHolding, _ in
+        if case .second(true, _) = value { isHolding = true }
+      }
+      .onChanged { value in
+        guard case .second(true, let moved) = value else { return }
+        hold(position, at: moved)
+      }
+      .onEnded { _ in
+        guard let drag else { return }
+        self.drag = nil
+        dropped = true
+        if drag.to != drag.from { move(from: drag.from, to: drag.to) }
+      }
+  }
+
+  private func tap(_ position: Int) {
+    if !dropped && drag == nil { remove(at: position) }
+  }
+
+  private func hold(_ position: Int, at moved: DragGesture.Value?) {
+    guard var held = drag else {
+      let held = Dictionary(
+        uniqueKeysWithValues: shownTiles(slots).compactMap { tile in
+          places[tile.id].map { (tile.position, $0) }
+        })
+      guard let place = held[position] else { return }
+      drag = WordDrag(
+        from: position, to: position, middle: CGPoint(x: place.midX, y: place.midY),
+        moved: moved?.translation ?? .zero, places: held)
+      return
+    }
+    guard let moved else { return }
+    held.moved = moved.translation
+    let to = held.nearest
+    drag = held
+    if to != held.to {
+      withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { drag?.to = to }
+    }
+  }
+
+  private func move(from: Int, to: Int) {
+    guard arranged.indices.contains(from), arranged.indices.contains(to) else { return }
+    var words = arranged
+    words.insert(words.remove(at: from), at: to)
+    var slots = self.slots
+    slots.insert(slots.remove(at: from), at: to)
+    picked = slots
+    set(words)
+    focus = .placed(to)
   }
 
   private func placedWord(_ word: String, at position: Int) -> Text {

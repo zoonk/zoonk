@@ -45,7 +45,12 @@ const listedPricingSchema = listedRatesSchema.extend({
 
 const gatewayModelsSchema = z.object({
   data: z.array(
-    z.object({ id: z.string(), pricing: z.unknown().optional(), type: z.string().optional() }),
+    z.object({
+      id: z.string(),
+      pricing: z.unknown().optional(),
+      released: z.number().optional(),
+      type: z.string().optional(),
+    }),
   ),
 });
 
@@ -91,6 +96,8 @@ export type TierRates = z.infer<typeof tierRatesSchema>;
 export const gatewayPricesSchema = z.object({
   fetchedAt: z.string(),
   models: z.record(z.string(), modelPricingSchema),
+  /** The day each model came out, which the evals' model choice weighs. */
+  released: z.record(z.string(), z.iso.date()),
   source: z.string(),
 });
 
@@ -209,14 +216,27 @@ export async function fetchGatewayPrices(): Promise<GatewayPrices> {
     }),
   );
 
-  return { fetchedAt: new Date().toISOString(), models, source: GATEWAY_MODELS_URL };
+  const released = Object.fromEntries(
+    data.flatMap((model) =>
+      model.released
+        ? [[model.id, new Date(model.released * 1000).toISOString().slice(0, 10)]]
+        : [],
+    ),
+  );
+
+  return { fetchedAt: new Date().toISOString(), models, released, source: GATEWAY_MODELS_URL };
 }
 
 /** A model the gateway stops listing keeps its last price: saved eval results still cost its calls. */
 export async function refreshGatewayPrices(file: URL): Promise<GatewayPrices> {
   const saved = gatewayPricesSchema.parse(JSON.parse(await fs.readFile(file, "utf8")));
   const listed = await fetchGatewayPrices();
-  const prices: GatewayPrices = { ...listed, models: { ...saved.models, ...listed.models } };
+
+  const prices: GatewayPrices = {
+    ...listed,
+    models: { ...saved.models, ...listed.models },
+    released: { ...saved.released, ...listed.released },
+  };
 
   await fs.writeFile(file, `${JSON.stringify(prices, null, 2)}\n`);
 

@@ -33,6 +33,7 @@ import com.zoonk.android.ui.characters.BuddyExpression
 import com.zoonk.android.ui.components.StageLabel
 import com.zoonk.android.ui.components.StageObject
 import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.TagBesideOrUnder
 import com.zoonk.android.ui.components.celebrates
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -91,16 +92,22 @@ internal fun ColumnScope.MissionDoneScreen(
             MissionsRing(0, beat.nextSteps.coerceAtLeast(1), Modifier.size(32.dp)) {
                 Buddy(buddy.look, Modifier.size(24.dp), crop = BuddyCrop.Face)
             }
-            Text(
-                stringResource(R.string.missions_next, onboardingMissionName(next)),
-                Modifier.weight(1f),
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Text(
-                pluralStringResource(R.plurals.missions_steps, beat.nextSteps, beat.nextSteps),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data.withTabularFigures(),
+            TagBesideOrUnder(
+                modifier = Modifier.weight(1f),
+                content = {
+                    Text(
+                        stringResource(R.string.missions_next, onboardingMissionName(next)),
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                },
+                tag = {
+                    Text(
+                        pluralStringResource(R.plurals.missions_steps, beat.nextSteps, beat.nextSteps),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.zoonkType.data.withTabularFigures(),
+                    )
+                },
             )
         }
     }

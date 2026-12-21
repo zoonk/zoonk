@@ -29,7 +29,10 @@ export async function getPlusBenefits() {
       values: { feature: features["conversation-practice"].name },
     }),
     certificates: t("A certificate for every course and level you finish"),
-    mocks: t("Mock exams, timed like the real one"),
+    mocks: t({
+      description: "[benefit] A benefit of Plus.",
+      message: "Mock exams, timed like the real one",
+    }),
     plan: t("Your whole study plan, with no monthly limit on lessons"),
   };
 

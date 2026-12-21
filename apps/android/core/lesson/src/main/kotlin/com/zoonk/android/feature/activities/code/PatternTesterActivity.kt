@@ -75,6 +75,7 @@ import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.rememberWork
 import com.zoonk.android.feature.activities.rememberWorkText
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.KeepTypedWords
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.answerTone
 import com.zoonk.android.ui.components.arrowKeyScroll
@@ -323,28 +324,30 @@ private fun PatternField(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         if (isRegex) delimiter()
-        BasicTextField(
-            state = value,
-            modifier =
-                Modifier
-                    .weight(1f)
-                    .focusRequester(focus)
-                    .onFocusChanged { focused = it.isFocused }
-                    .semantics { contentDescription = label },
-            readOnly = readOnly,
-            textStyle = style,
-            keyboardOptions = codeKeyboard,
-            lineLimits = TextFieldLineLimits.SingleLine,
-            cursorBrush = SolidColor(colors.primary),
-            decorator = { field ->
-                Box {
-                    if (placeholder != null && value.text.isEmpty()) {
-                        Text(placeholder, color = colors.onSurfaceVariant, style = style, maxLines = 1, softWrap = false)
+        KeepTypedWords(codeKeyboard) {
+            BasicTextField(
+                state = value,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .focusRequester(focus)
+                        .onFocusChanged { focused = it.isFocused }
+                        .semantics { contentDescription = label },
+                readOnly = readOnly,
+                textStyle = style,
+                keyboardOptions = codeKeyboard,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                cursorBrush = SolidColor(colors.primary),
+                decorator = { field ->
+                    Box {
+                        if (placeholder != null && value.text.isEmpty()) {
+                            Text(placeholder, color = colors.onSurfaceVariant, style = style, maxLines = 1, softWrap = false)
+                        }
+                        field()
                     }
-                    field()
-                }
-            },
-        )
+                },
+            )
+        }
         if (isRegex) delimiter()
     }
 }

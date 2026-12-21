@@ -225,7 +225,7 @@ internal fun PracticeRun(
                 )
             }
         },
-        closeLabel = if (hasAnswers) stringResource(R.string.mistakes_practice_end) else null,
+        closeHint = if (hasAnswers) stringResource(R.string.mistakes_practice_end) else null,
         verdict =
             questionRunVerdict(
                 checked,

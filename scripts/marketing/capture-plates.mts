@@ -53,12 +53,27 @@ async function measurePlanRows(page: Page, top: number) {
 
 /** The box around every element `selector` names, such as a result's picture, title and numbers. */
 async function unionBox(page: Page, selector: string) {
-  const boxes = await page.locator(selector).evaluateAll((nodes) =>
-    nodes
-      .map((node) => node.getBoundingClientRect())
+  const boxes = await page.locator(selector).evaluateAll((nodes) => {
+    const rects: DOMRect[] = [];
+
+    function measure(node: Element) {
+      if (getComputedStyle(node).display === "contents") {
+        for (const child of node.children) {
+          measure(child);
+        }
+      } else {
+        rects.push(node.getBoundingClientRect());
+      }
+    }
+
+    for (const node of nodes) {
+      measure(node);
+    }
+
+    return rects
       .filter((rect) => rect.height > 0)
-      .map((rect) => ({ bottom: rect.bottom, top: rect.top })),
-  );
+      .map((rect) => ({ bottom: rect.bottom, top: rect.top }));
+  });
 
   if (boxes.length === 0) {
     return null;
@@ -109,7 +124,14 @@ export async function capturePlate({
   theme: Theme;
   through?: string;
 }) {
-  const { context, page } = await openScreen({ base, browser, locale, screen, size, theme });
+  const { context, page, screenshot } = await openScreen({
+    base,
+    browser,
+    locale,
+    screen,
+    size,
+    theme,
+  });
 
   if (pinned) {
     await raisePinned(page, pinned);
@@ -169,7 +191,7 @@ export async function capturePlate({
     ? await measurePlanRows(page, clip.y)
     : undefined;
 
-  const image = await page.screenshot({ clip });
+  const image = await screenshot({ clip });
   await context.close();
 
   const file = await save({ image, name: `${screen}/${locale}-${theme}-${getPlateCrop(size)}` });

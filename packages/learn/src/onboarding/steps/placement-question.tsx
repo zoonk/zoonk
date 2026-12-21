@@ -161,13 +161,20 @@ export function PlacementQuestionScreen({
     }
   };
 
-  const beside = Boolean(question.context?.trim());
+  const hasTitle = !drawsOwnTitle(question.format);
+
+  const hasReading = [hasTitle, question.context, question.image, question.visual, media].some(
+    Boolean,
+  );
 
   const support = (
-    <div className={beside ? "flex flex-col gap-5" : "flex flex-col gap-5 pb-4 empty:hidden"}>
-      {media}
-      <ItemSupport context={question.context} image={question.image} visual={question.visual} />
-    </div>
+    <OnboardingHeading className="empty:hidden">
+      <div className="flex flex-col gap-5 pb-4 empty:hidden">
+        {media}
+        <ItemSupport context={question.context} image={question.image} visual={question.visual} />
+      </div>
+      {hasTitle && <QuestionTitle {...titleProps} text={question.question} />}
+    </OnboardingHeading>
   );
 
   return (
@@ -212,14 +219,8 @@ export function PlacementQuestionScreen({
         // A question's title sits as far over its options as in a session and the wait's quiz.
         className="gap-5"
       >
-        <QuestionPages support={beside && support}>
-          <OnboardingHeading className="empty:hidden">
-            {!beside && support}
-            {!drawsOwnTitle(question.format) && (
-              <QuestionTitle {...titleProps} text={question.question} />
-            )}
-          </OnboardingHeading>
-
+        <QuestionPages support={hasReading && support}>
+          {!hasReading && support}
           <QuestionInputs
             key={sent ? "submitted" : "open"}
             initial={sent}

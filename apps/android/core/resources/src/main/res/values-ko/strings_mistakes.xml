@@ -21,7 +21,7 @@
   "mistakes_practice_already_fixed": "00cb49176daf11504bbb147eb8a9824b0e1f8eaaa1fc951ea88d86b8ae37d433",
   "mistakes_practice_count": "ca5e28dedbbba7998247bb0b413fbbfdb1cd258854de650ebedef9858afa1c2a",
   "mistakes_practice_done": "0a29443494aecc664a156bd82a5bb5ca4f6d4d8384ec9f3e04a7946069d87e20",
-  "mistakes_practice_end": "fffe220e6f6e1f41f6380ffead980c4bc9829f9107048eba8b29cce4135dc95b",
+  "mistakes_practice_end": "2bcbc9631e38069a03cc7b164a600f81ca609dd7b429a3909153ecbe85b94ca6",
   "mistakes_practice_later_day": "bde3665e203c9306c734fbe26851a4af6e36a81c4d0af8ccecec0df4c9f928c8",
   "mistakes_practice_not_marked": "8aafdf6c361556643c324c9ea0618ca391f5f736672be23b268c744ab0c33f8b",
   "mistakes_practice_not_saved": "258b6b027d9f2d32d17307eda9fd8d6d993e22c540fa4b718088c2432de1731d",
@@ -41,7 +41,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">틀린 문제 연습</string>
-    <string name="mistakes_practice_end">나가기. 지금까지 답한 내용은 반영돼요.</string>
+    <string name="mistakes_practice_end">지금까지 답한 내용은 반영돼요.</string>
     <string name="mistakes_nothing_title">연습할 문제가 없어요</string>
     <string name="mistakes_notebook_title">오답 노트</string>
     <string name="mistakes_practice">틀린 문제 연습</string>

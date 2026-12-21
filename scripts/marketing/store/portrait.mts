@@ -1,0 +1,107 @@
+/* oxlint-disable no-magic-numbers -- Art direction in CSS pixels, including rotation and crop rectangles. */
+import { type Parts, type Request } from "./composition.mts";
+import { hero, plan } from "./parts.mts";
+
+function phoneEdges(
+  scene: Request["scene"],
+  { piece, buddy }: Parts,
+  spanHeight: number,
+  y: number,
+) {
+  if (scene === "intro") {
+    return buddy("happy", 108, y - 29, 187, 4);
+  }
+
+  if (scene === "work") {
+    return (
+      piece("numberLine", -73, 235, 190, -16, 15) +
+      piece("unitCircle", 298, spanHeight - 254, 201, 12)
+    );
+  }
+
+  if (["speaking", "reply", "lesson"].includes(scene)) {
+    return "";
+  }
+
+  if (scene === "earth") {
+    return piece("unitCircle", -86, 200, 167, -8);
+  }
+
+  return (
+    piece("geometryBoard", -114, 258, 222, -16, 25) +
+    piece("balance", 312, spanHeight - 286, 218, 12, 24)
+  );
+}
+export function portrait(req: Request, parts: Parts, spanHeight: number) {
+  const { caption, under } = parts;
+  const tall = spanHeight > 800;
+  const intro = under + caption(25, tall ? 32 : 21, 352, tall ? 53 : 44);
+  return intro + phoneContent(req, parts, spanHeight, tall ? 161 : 133);
+}
+function phoneContent(req: Request, parts: Parts, spanHeight: number, y: number) {
+  const { scene } = req;
+  const { piece, buddy, plus } = parts;
+
+  if (["plan", "examPlan", "languagePlan"].includes(scene)) {
+    return plan(req, parts, spanHeight, y);
+  }
+
+  if (scene === "tutor") {
+    const size = spanHeight > 800 ? 398 : 330;
+    const top = y + (spanHeight - y) * 0.34;
+    const width = Math.min(368, (spanHeight - top - 12) * 0.95);
+
+    return (
+      piece("moleculeBuilder", (402 - size) / 2, top - size * 0.42, size * 0.72, -9, 18) +
+      buddy("kind", 201 + size * 0.01, top - size * 0.7, size * 0.66, 9) +
+      piece("tutor", (402 - width) / 2, top, width)
+    );
+  }
+
+  if (scene === "duel") {
+    const width = Math.min((spanHeight - y - 12) * 0.445, 321);
+
+    return (
+      piece("duel", (402 - width) / 2, y, width, 0, 20, [52, 365]) +
+      piece("win", (402 - width) / 2, y + width * 1.04, width, 0, 20, [158, 416])
+    );
+  }
+
+  if (scene === "motion") {
+    return (
+      piece("triangle", 23, y + 18, 354, -3) +
+      piece("curve", 13, y + (spanHeight - y) * 0.53, 377, 3)
+    );
+  }
+
+  if (scene === "result") {
+    const width = Math.min(350, (spanHeight - y - 55) * 0.68);
+    const left = (402 - width) / 2;
+
+    return (
+      piece("result", left, y + 38, width, 0, 18, [0, 117]) +
+      buddy("cheer", 205, y - 6, 134, 7) +
+      piece("review", left, y + width * 0.34 + 54, width, 0, 19, [55, 388])
+    );
+  }
+
+  if (["review", "feedback"].includes(scene)) {
+    const main = hero(req);
+    const offset = Math.min(232, (spanHeight - y) * 0.36);
+    const width = Math.min(368, ((spanHeight - y - offset - 12) * 360) / main.height);
+
+    return (
+      (scene === "feedback"
+        ? piece("call", 35, y + 6, 332, -3, 19, [66, 264])
+        : buddy("cheer", 84, y - 19, 219, 7)) +
+      piece(main.name, (402 - width) / 2, y + offset, width, 0, 22, main.cut)
+    );
+  }
+
+  const item = hero(req);
+  const top = y + (plus ? 25 : 0) + (scene === "intro" ? (spanHeight - y) * 0.26 : 0);
+  const width = Math.min(365, ((spanHeight - top - 15) * 360) / item.height);
+
+  const surround = phoneEdges(scene, parts, spanHeight, y);
+  return surround + piece(item.name, (402 - width) / 2, top, width, 0, 21, item.cut);
+}

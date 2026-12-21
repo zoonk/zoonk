@@ -3,13 +3,10 @@ import SwiftUI
 /// Like the exam room: one question at a time with no feedback.
 struct MockRunnerView: View {
   @Environment(\.stacksContent) private var isStacked
-  @Environment(\.windowWidth) private var windowWidth
   @Environment(\.windowHeight) private var windowHeight
-  /// Kept through folding and unfolding iPhone Duo, and never turned into a sheet over the question
-  /// when the screen narrows.
+  /// Only where the answer sheet isn't beside the question, so closing iPhone Duo never covers the
+  /// question with it.
   @State private var showsAnswerSheet = false
-  @State private var answerSheetInSheet = false
-  @State private var fitsTwoPages = false
   @State private var confirmsHandIn = false
   @State private var pace: MockPaceReading?
   @Bindable var run: MockRun
@@ -27,35 +24,9 @@ struct MockRunnerView: View {
           .itemClock(run: run, question: question)
       }
     }
-    .onGeometryChange(for: Bool.self) {
-      [isStacked, windowWidth, windowHeight] proxy in
-      PaneSpace(proxy).panes(
-        primaryShare: 0.5, stacked: isStacked,
-        window: CGSize(width: windowWidth, height: windowHeight)) != nil
-    } action: {
-      fitsTwoPages = $0
-    }
     .navigationTitle(MockLabels.title(number: view.number))
     .toolbar {
       ToolbarItem(placement: .principal) { MockClock(deadline: current.deadline, pace: pace) }
-      ToolbarItem(placement: .primaryAction) {
-        Button {
-          // One left open beside the question before iPhone Duo closed is hidden, so this opens it.
-          if showsAnswerSheet, fitsTwoPages {
-            showsAnswerSheet = false
-          } else {
-            showsAnswerSheet = true
-            answerSheetInSheet = !fitsTwoPages
-          }
-        } label: {
-          Text(
-            "Sheet", tableName: "Mock",
-            comment:
-              "Short label of a small button that opens the mock exam's answer sheet. Screen readers and voice control call the button \"Answer sheet\", so the label must be a word copied letter for letter from your translation of \"Answer sheet\", such as its first word."
-          )
-        }
-        .accessibilityLabel(Text("Answer sheet", tableName: "Mock"))
-      }
     }
     .questionOptions(
       run.question.flatMap {
@@ -69,19 +40,9 @@ struct MockRunnerView: View {
         try? await Task.sleep(for: .seconds(1))
       }
     }
-    .sheet(
-      isPresented: Binding(
-        get: { showsAnswerSheet && answerSheetInSheet },
-        set: { isShown in
-          // SwiftUI also calls this when the sheet leaves for the pane, which keeps it open.
-          if !isShown, answerSheetInSheet { showsAnswerSheet = false }
-        })
-    ) {
+    .sheet(isPresented: $showsAnswerSheet) {
       answerSheet(isBeside: false).presentationDetents([.medium, .fraction(0.8)])
         .zoonkSheet()
-    }
-    .onChange(of: fitsTwoPages) { _, fits in
-      if fits { answerSheetInSheet = false }
     }
     .alert(handInTitle, isPresented: $confirmsHandIn) {
       Button(role: .cancel) {
@@ -105,34 +66,55 @@ struct MockRunnerView: View {
     }
   }
 
-  /// Side panels are panes, never inspectors: one presented while iPhone Duo is folded misplaces
-  /// the screen beside it.
-  @ViewBuilder
+  /// At a hinge the question spreads, as a practice question does, so its material faces its
+  /// options on pages a phone wide. On a wide window its answer sheet faces it, as main's aside and
+  /// Android's. The question keeps its views as the sheet comes and goes, so a resize keeps the
+  /// reading place, an open passage and a text selection. A pane, never an inspector: one presented
+  /// while iPhone Duo is folded misplaces the screen beside it.
   private func pages(_ question: MockQuestion) -> some View {
-    if showsAnswerSheet, fitsTwoPages {
-      PaneSplit(primaryShare: 0.5, isSpread: true) {
-        QuestionColumn(readableWidth: 720, spacing: 16, note: run.barNote) {
-          progress
-        } content: {
-          questionParts(question)
-        } actions: {
-          actionBar
-        }
-        .environment(\.isPaneSplit, false)
-      } secondary: {
+    // A reader, so the hinge is known in the same layout pass and no frame shows the other layout.
+    GeometryReader { proxy in
+      // Text too large to spread keeps a page each, the answer sheet on the page after the hinge.
+      let spreads = PaneSpace(proxy).hinge != nil && !isStacked
+
+      PaneBeside(isAvailable: !spreads, paneEdge: .trailing, primaryShare: 0.55) {
         answerSheet(isBeside: true)
-      } single: {
-        spread(question)
+      } content: { isBeside in
+        column(question, atHinge: spreads, isBeside: isBeside)
+          .toolbar {
+            if !isBeside {
+              ToolbarItem(placement: .primaryAction) {
+                Button {
+                  showsAnswerSheet = true
+                } label: {
+                  Text(
+                    "Sheet", tableName: "Mock",
+                    comment:
+                      "Short label of a small button that opens the mock exam's answer sheet. Screen readers and voice control call the button \"Answer sheet\", so the label must be a word copied letter for letter from your translation of \"Answer sheet\", such as its first word."
+                  )
+                }
+                .accessibilityLabel(Text("Answer sheet", tableName: "Mock"))
+              }
+            }
+          }
+          .onChange(of: isBeside) { _, beside in
+            if beside { showsAnswerSheet = false }
+          }
       }
-    } else {
-      spread(question)
     }
   }
 
-  private func spread(_ question: MockQuestion) -> some View {
-    QuestionSpread(
-      readableWidth: 720, spacing: 16, hasPassage: question.practice?.hasPassage == true,
-      note: run.barNote
+  /// A spread at a hinge; elsewhere one column, except a passage beside its question on a
+  /// landscape phone.
+  private func column(_ question: MockQuestion, atHinge: Bool, isBeside: Bool) -> some View {
+    let splitsPassage =
+      !isBeside && question.practice?.hasPassage == true
+      && (1..<PaneSpace.shortWindowHeight).contains(windowHeight)
+    let spreads = !isBeside && (atHinge || splitsPassage)
+
+    return QuestionSpread(
+      readableWidth: 720, spacing: 16, isSpread: spreads, atHingeOnly: !spreads,
+      hasPassage: splitsPassage, note: run.barNote, usesPracticeBar: true
     ) {
       progress
     } stimulus: {
@@ -142,16 +124,8 @@ struct MockRunnerView: View {
       MockQuestionCard(run: run, view: view, question: question, part: .response)
       MovesNote(moves: run.moves)
     } actions: {
-      actionBar
+      actionBar(showsMap: !isBeside)
     }
-  }
-
-  @ViewBuilder
-  private func questionParts(_ question: MockQuestion) -> some View {
-    MockQuestionMeta(run: run, question: question)
-    MockQuestionCard(run: run, view: view, question: question, part: .stimulus)
-    MockQuestionCard(run: run, view: view, question: question, part: .response)
-    MovesNote(moves: run.moves)
   }
 
   /// Main's `TaskHeaderProgress` under the bar: the share of this section answered, and a written
@@ -190,10 +164,17 @@ struct MockRunnerView: View {
     )
   }
 
-  private var actionBar: some View {
-    MockActionBar {
-      UnsureButton(run: run)
-      nextButton
+  /// Main's `RunnerFooter`: the question map over the buttons, unless the answer sheet is beside.
+  private func actionBar(showsMap: Bool) -> some View {
+    VStack(spacing: 12) {
+      if showsMap, run.questions.count > 1 {
+        MockQuestionMap(run: run)
+      }
+
+      PracticeActionRow {
+        UnsureButton(run: run)
+        nextButton
+      }
     }
     // Main's arrows: the next and the previous question, where the section lets the learner go.
     .shortcut(.next, isEnabled: !isLastQuestion && canGo(to: run.position + 1)) {
@@ -232,9 +213,14 @@ struct MockRunnerView: View {
       }
     } label: {
       if !isLastQuestion {
-        TaskActionLabel(
-          title: LocalizedStringResource(
-            "Next", table: "Mock", comment: "[navigation-action] The next question"))
+        let next = LocalizedStringResource(
+          "Next", table: "Mock", comment: "[navigation-action] The next question")
+        // Return is a written answer's new line, so its Next shows no key.
+        if run.question?.format == .essay {
+          Text(next)
+        } else {
+          TaskActionLabel(title: next)
+        }
       } else if view.isLastSectionCurrent {
         Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
       } else {
@@ -242,11 +228,12 @@ struct MockRunnerView: View {
       }
     }
     .buttonStyle(.mainAction)
-    .controlSize(.large)
     .disabled(run.busy != .submit && (run.pending || !run.moves.canAdvance))
     // In a written answer's field Return is a new line, so it never moves on from one.
     .keyboardShortcut(
-      isLastQuestion || run.question?.format == .essay ? nil : .defaultAction)
+      isLastQuestion || run.question?.format == .essay ? nil : .defaultAction
+    )
+    .practiceMainAction()
   }
 
   private var handInTitle: Text {
@@ -461,7 +448,6 @@ private struct MockEssayBox: View {
 /// Marks the question as one the learner isn't sure of, to check before handing in where it can
 /// still change; the result shows how those answers went. The first mark on a device says so once.
 private struct UnsureButton: View {
-  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
   @AppStorage("mockUnsureTipShown") private var tipShown = false
   @State private var showsTip = false
@@ -496,11 +482,10 @@ private struct UnsureButton: View {
       }
     }
     .toggleStyle(.button)
-    .labelStyle(
-      typeSize.isAccessibilitySize ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon)
-    )
+    .labelStyle(.titleAndIcon)
     .buttonStyle(.outline)
     .controlSize(.large)
+    .buttonSizing(.flexible)
     .buttonTone(unsure ? .warning : .neutral)
     .disabled(run.timeUp || run.pending)
     .shortcut(.unsure, isEnabled: !typesAnswer && !run.timeUp && !run.pending, perform: toggle)
@@ -722,14 +707,15 @@ private struct MockAnswerSheet: View {
       }
 
       Section {
-        ForEach(Array(run.questions.enumerated()), id: \.element.id) { index, question in
-          row(question, at: index)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 8)], spacing: 8) {
+          ForEach(Array(run.questions.enumerated()), id: \.element.id) { index, question in
+            MockQuestionCell(run: run, index: index, question: question, onPick: onPick)
+          }
         }
+        .padding(.vertical, 1)
+        .listRowBackground(Color.clear)
       } header: {
-        SectionTitle(
-          Text(
-            "Questions", tableName: "Mock", comment: "[question-label] The answer sheet's questions"
-          ))
+        SectionTitle(MockLabels.questions)
       } footer: {
         if let tools = view.currentSection?.tools {
           SectionFooter {
@@ -788,25 +774,6 @@ private struct MockAnswerSheet: View {
       }
     }
   }
-
-  private func row(_ question: MockQuestion, at index: Int) -> some View {
-    let draft = run.drafts[question.itemId]
-
-    return MockSheetRow(
-      name: question.format == .essay
-        ? MockLabels.writtenPlace(question.writing, area: question.area)
-        : String(
-          localized: "Question \(question.number)", table: "Mock",
-          locale: .appLanguage,
-          comment: "A question by number"),
-      answered: run.isCountedAsAnswered(question.itemId),
-      unsure: draft?.unsure ?? false,
-      isCurrent: index == run.position,
-      canOpen: run.moves.canOpen(index) && !run.timeUp
-    ) {
-      onPick(index)
-    }
-  }
 }
 
 extension MockRun {
@@ -814,54 +781,4 @@ extension MockRun {
     guard let place = question.writing?.place, place.total > 1 else { return nil }
     return (place.number, place.total)
   }
-}
-
-/// A question on the answer sheet: its number, whether it's answered or marked, and the one the
-/// learner is on.
-struct MockSheetRow: View {
-  let name: String
-  let answered: Bool
-  let unsure: Bool
-  let isCurrent: Bool
-  let canOpen: Bool
-  let onPick: () -> Void
-
-  var body: some View {
-    Button(action: onPick) {
-      HStack {
-        Text(name)
-          .typeWeight(isCurrent ? .semibold : .regular)
-          .foregroundStyle(.primary)
-
-        Spacer()
-
-        if unsure {
-          Image(systemName: "bookmark.fill")
-            .imageScale(.small)
-            .foregroundStyle(.warning)
-        }
-
-        Image(systemName: answered ? "circle.fill" : "circle")
-          .foregroundStyle(answered ? Color(.foreground) : .faint)
-      }
-    }
-    .accessibilityLabel(
-      unsure
-        ? Text(
-          "\(name), not sure", tableName: "Mock",
-          comment:
-            "A cell of the mock exam's answer sheet the learner marked with the \"Not sure\" button. %@ is \"Question 12\" or \"Written part\", so use a form that agrees with both."
-        )
-        : Text(name)
-    )
-    .accessibilityValue(answered ? MockAnswerMark.answered : MockAnswerMark.blank)
-    .accessibilityAddTraits(isCurrent ? .isSelected : [])
-    .disabled(!canOpen)
-    .currentRow(isCurrent)
-  }
-}
-
-private enum MockAnswerMark {
-  static var answered: Text { Text("Answered", tableName: "Mock") }
-  static var blank: Text { Text("Unanswered", tableName: "Mock") }
 }

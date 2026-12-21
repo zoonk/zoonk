@@ -94,6 +94,7 @@
     <string name="missions_finish_chapter_named">„%1$s“ abschließen</string>
     <string name="missions_finish_chapter">Das Kapitel abschließen</string>
     <string name="missions_rematch">Noch einmal gegen den Trickser antreten</string>
+    <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Den Trickser besiegen</string>
     <string name="missions_mock">Probeprüfung ablegen</string>
     <string name="missions_essay">Schreiben üben</string>

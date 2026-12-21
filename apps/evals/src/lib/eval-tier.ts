@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { zoonkDefaultProvider } from "@zoonk/ai/gateway";
+import { runAtProductionTier as keepProductionTier } from "@zoonk/ai/local-spend/local-tier";
 import {
   type ServiceTier,
   type TaskId,
@@ -35,7 +36,7 @@ const latencySample = new AsyncLocalStorage<TaskId>();
 
 /** Runs `work` at the task's production tier, so its waits are the learner's. */
 export function runAtProductionTier<T>(taskId: TaskId, work: () => Promise<T>): Promise<T> {
-  return latencySample.run(taskId, work);
+  return latencySample.run(taskId, () => keepProductionTier(work));
 }
 
 function chainOf(modelId: string, fallbackModels: unknown) {

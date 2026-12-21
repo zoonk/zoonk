@@ -137,6 +137,7 @@
     <string name="subscription_already_plus_website">이미 Zoonk 웹사이트에서 Plus를 구독 중이에요.</string>
     <string name="subscription_benefits_summary">모든 목표 · 모든 레슨</string>
     <string name="subscription_benefit_plan">레슨 월간 제한 없이 학습 계획 전체 이용</string>
+    <!-- [benefit] A benefit of Plus. -->
     <string name="subscription_benefit_mocks">실제 시험과 시간 제한이 같은 모의고사</string>
     <string name="subscription_benefit_buddy">막힐 때마다 도와주는 AI 공부 짝꿍</string>
     <string name="subscription_benefit_calls">더 많은 말하기 연습 대화</string>

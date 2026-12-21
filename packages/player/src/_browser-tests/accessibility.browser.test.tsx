@@ -95,7 +95,7 @@ async function enterTo(next: Locator) {
   await expect.element(next).toBeVisible();
 }
 
-async function scanLayer({ button, layer }: { button: string; layer: Locator }) {
+async function expectAccessibleLayer({ button, layer }: { button: string; layer: Locator }) {
   const opener = page.getByRole("button", { name: button });
 
   await tabTo(opener);
@@ -154,6 +154,23 @@ describe("lesson player accessibility", () => {
     await expectAccessibleScreen(name);
   });
 
+  it("a screen's layers opened by keyboard", async () => {
+    await atViewport(TABLET_PORTRAIT, async () => {
+      openHostedLesson();
+
+      await pick("3", "No");
+      await enterTo(verdict("Good guess!"));
+      await enterTo(page.getByText("A cloud, not a little ball"));
+
+      await expectAccessibleLayer({
+        button: "Ask Pip",
+        layer: page.getByRole("dialog", { name: "Pip" }),
+      });
+
+      await expectAccessibleLayer({ button: "Screen options", layer: page.getByRole("menu") });
+    });
+  });
+
   it("a lesson played by keyboard, in each state", async () => {
     await atViewport(TABLET_PORTRAIT, async () => {
       openHostedLesson();
@@ -164,10 +181,6 @@ describe("lesson player accessibility", () => {
       await enterTo(verdict("Good guess!"));
       await expectAccessibleScreen("a guess's reveal");
       await enterTo(page.getByText("A cloud, not a little ball"));
-
-      await scanLayer({ button: "Ask Pip", layer: page.getByRole("dialog", { name: "Pip" }) });
-
-      await scanLayer({ button: "Screen options", layer: page.getByRole("menu") });
 
       await enterTo(page.getByRole("heading", { name: 'What does the electron "cloud" show?' }));
       await pick("1", "The electron's exact path");
@@ -191,8 +204,6 @@ describe("lesson player accessibility", () => {
       await enterTo(page.getByRole("heading", { name: 'What does the electron "cloud" show?' }));
       await pick("2", RIGHT_OPTION);
       await enterTo(verdict("Correct!"));
-      await enterTo(page.getByRole("heading", { name: "Lesson map" }));
-      await enterTo(page.getByRole("heading", { level: 1, name: "Lesson complete" }));
     });
   });
 

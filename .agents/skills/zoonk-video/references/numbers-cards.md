@@ -1,6 +1,6 @@
 # Numbers cards
 
-A numbers card shows one measured result: a before and an after per item, the few other numbers that matter, and how they were measured. Use it when a post's point is a number, such as a faster build, a cheaper task or a smaller app, not a moment in the app (that's a [social still](social-stills.md)). `example/next-16-5/numbers.js` is the Next.js 16.5 upgrade card; copy it to start one.
+A numbers card shows one measured result: a before and an after per item, the few other numbers that matter, and how they were measured. Use it when a post's point is a number, such as a faster build, a cheaper task or a smaller app, not a moment in the app (that's a [social picture](../../zoonk-social-post/references/pictures.md)). `example/next-16-5/numbers.js` is the Next.js 16.5 upgrade card; copy it to start one.
 
 ## The look
 

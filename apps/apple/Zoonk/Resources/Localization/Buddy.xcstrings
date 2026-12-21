@@ -909,7 +909,7 @@
       }
     },
     "Beat the Trickster" : {
-      "comment" : "Opens the week's Trickster fight",
+      "comment" : "[label] Collection button that opens the weekly Trickster duel.",
       "localizations" : {
         "de" : {
           "stringUnit" : {

@@ -22,6 +22,10 @@ gradlePlugin {
             id = "zoonk.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
+        register("androidTest") {
+            id = "zoonk.android.test"
+            implementationClass = "AndroidTestConventionPlugin"
+        }
         register("jvmLibrary") {
             id = "zoonk.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"

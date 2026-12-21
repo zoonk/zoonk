@@ -36,7 +36,7 @@
     <string name="challenge_writing_test">テストを作成しています</string>
     <string name="challenge_writing_questions">学んだ内容の問題を作成しています</string>
     <string name="challenge_writing_title">チャレンジを準備しています</string>
-    <!-- Title of a Trickster duel's intro. -->
+    <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">トリックスターに勝つ</string>
     <string name="challenge_weekly_detail">学習した内容の問題です。</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->
