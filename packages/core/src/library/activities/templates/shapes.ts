@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { explanationSchema, labelSchema } from "../../steps/contract/content-schemas";
 import { expressionSchema, identifierSchema } from "../activity-schemas";
+import { sceneLayer } from "../scene-contract";
 import { spectralColor } from "./_utils/spectral-color";
 import { evaluateOrNull } from "./_utils/template-helpers";
 
@@ -19,7 +20,7 @@ const common = {
   y: coordinate,
 };
 
-const primitive = z.discriminatedUnion("kind", [
+const writtenPrimitive = z.discriminatedUnion("kind", [
   z.strictObject({
     ...common,
     arrow: z.boolean().optional().describe("Draws a head at (x2, y2): a vector, a force, a flow"),
@@ -36,10 +37,21 @@ const primitive = z.discriminatedUnion("kind", [
   z.strictObject({ ...common, kind: z.literal("ellipse"), rx: coordinate, ry: coordinate }),
   z.strictObject({ ...common, kind: z.literal("text"), size: coordinate, text: labelSchema }),
 ]);
+
+const primitive = z.discriminatedUnion("kind", [
+  ...writtenPrimitive.options,
+  z.strictObject({
+    ...common,
+    kind: z.literal("part"),
+    layers: z.array(sceneLayer),
+    part: z.enum(["pot", "soilBelow", "rootBall", "soilAround", "crown"]),
+  }),
+]);
 export const shapesSchema = z.strictObject({
   alt: explanationSchema,
   items: z.array(primitive).min(1),
 });
+export const writtenShapes = shapesSchema.extend({ items: z.array(writtenPrimitive).min(1) });
 type Shape = z.output<typeof primitive>;
 type Values = Readonly<Record<string, number>>;
 const WIDTH = 320;
@@ -49,19 +61,25 @@ function inside(x: number, y: number) {
   return x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT;
 }
 
+function visibleOpacity(opacity: number) {
+  return opacity >= 0 && opacity <= 1;
+}
+
 function draw(item: Shape, values: Values) {
   const number = (expression: string) => evaluateOrNull(expression, values) ?? Number.NaN;
   const x = number(item.x);
   const y = number(item.y);
   const opacity = number(item.opacity ?? "1");
 
-  if (!(inside(x, y) && opacity >= 0 && opacity <= 1)) {
+  if (!(inside(x, y) && visibleOpacity(opacity))) {
     return null;
   }
 
   const base = { description: item.description, opacity, tone: item.tone ?? "accent", x, y };
 
   switch (item.kind) {
+    case "part":
+      return { ...base, kind: item.kind, layers: item.layers, part: item.part };
     case "line": {
       const x2 = number(item.x2);
       const y2 = number(item.y2);
@@ -188,6 +206,7 @@ function markCrosses(mark: Drawn, label: Box, drawnOver: boolean) {
 
       return nearest < 1 && !(holds && drawnOver);
     }
+    case "part":
     case "line":
     case "text":
       return false;

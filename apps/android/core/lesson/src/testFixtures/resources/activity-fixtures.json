@@ -2941,1357 +2941,15 @@
     "baseMap": null,
     "content": {
       "check": {
-        "inputs": [
-          { "name": "base", "value": 4 },
-          { "name": "cover", "value": 0 }
-        ],
-        "output": "placement",
         "answer": 0,
-        "explanation": "O topo do torrão deve ficar um pouco abaixo da borda, com a base das folhas livre.",
+        "explanation": " ",
         "kind": "numeric",
         "question": "Ajuste a altura da muda no vaso.",
         "tolerance": { "kind": "absolute", "value": 0 }
       },
       "fields": {
-        "outputs": [
-          { "formula": "max(0,abs(base-4)-1)+cover", "id": "placement", "label": "Posição" }
-        ],
-        "setup": { "y": "124-10*base" },
-        "shapes": {
-          "alt": "Vaso em corte. No início, o torrão está fundo e a base das folhas está livre.",
-          "items": [
-            {
-              "tone": "ink",
-              "x": "72",
-              "y": "64",
-              "height": "125",
-              "kind": "rectangle",
-              "width": "8"
-            },
-            {
-              "tone": "ink",
-              "x": "240",
-              "y": "64",
-              "height": "125",
-              "kind": "rectangle",
-              "width": "8"
-            },
-            {
-              "tone": "ink",
-              "x": "66",
-              "y": "64",
-              "height": "8",
-              "kind": "rectangle",
-              "width": "14"
-            },
-            {
-              "tone": "ink",
-              "x": "240",
-              "y": "64",
-              "height": "8",
-              "kind": "rectangle",
-              "width": "14"
-            },
-            {
-              "tone": "ink",
-              "x": "80",
-              "y": "184",
-              "height": "6",
-              "kind": "rectangle",
-              "width": "25"
-            },
-            {
-              "tone": "ink",
-              "x": "111",
-              "y": "184",
-              "height": "6",
-              "kind": "rectangle",
-              "width": "46"
-            },
-            {
-              "tone": "ink",
-              "x": "163",
-              "y": "184",
-              "height": "6",
-              "kind": "rectangle",
-              "width": "46"
-            },
-            {
-              "tone": "ink",
-              "x": "215",
-              "y": "184",
-              "height": "6",
-              "kind": "rectangle",
-              "width": "25"
-            },
-            {
-              "tone": "highlight",
-              "x": "80",
-              "y": "184-10*base",
-              "height": "10*base",
-              "kind": "rectangle",
-              "width": "160"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "84",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "95",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "106",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "117",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "128",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "139",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "150",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "161",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "172",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "183",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "194",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "205",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "216",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-              "x": "227",
-              "y": "179",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "88",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "99",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "110",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "121",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "132",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "143",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "154",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "165",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "176",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "187",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "198",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "209",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "220",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-              "x": "231",
-              "y": "169",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "84",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "95",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "106",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "117",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "128",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "139",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "150",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "161",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "172",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "183",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "194",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "205",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "216",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [3, 4, 5, 6] },
-              "x": "227",
-              "y": "159",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "88",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "99",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "110",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "121",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "132",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "143",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "154",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "165",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "176",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "187",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "198",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "209",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "220",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [4, 5, 6] },
-              "x": "231",
-              "y": "149",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "84",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "95",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "106",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "117",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "128",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "139",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "150",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "161",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "172",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "183",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "194",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "205",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "216",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [5, 6] },
-              "x": "227",
-              "y": "139",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "88",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "99",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "110",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "121",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "132",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "143",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "154",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "165",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "176",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "187",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "198",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "209",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "220",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "tone": "highlight",
-              "when": { "name": "base", "values": [6] },
-              "x": "231",
-              "y": "129",
-              "kind": "ellipse",
-              "rx": "0.7",
-              "ry": "0.7"
-            },
-            {
-              "description": "O torrão está fundo.",
-              "tone": "ink",
-              "when": { "name": "base", "values": [1] },
-              "x": "115",
-              "y": "124-10*base",
-              "height": "60",
-              "kind": "rectangle",
-              "width": "90"
-            },
-            {
-              "description": "O topo está bem abaixo da borda.",
-              "tone": "ink",
-              "when": { "name": "base", "values": [2] },
-              "x": "115",
-              "y": "124-10*base",
-              "height": "60",
-              "kind": "rectangle",
-              "width": "90"
-            },
-            {
-              "description": "O topo está três centímetros abaixo da borda.",
-              "tone": "ink",
-              "when": { "name": "base", "values": [3] },
-              "x": "115",
-              "y": "124-10*base",
-              "height": "60",
-              "kind": "rectangle",
-              "width": "90"
-            },
-            {
-              "description": "O topo está dois centímetros abaixo da borda.",
-              "tone": "ink",
-              "when": { "name": "base", "values": [4] },
-              "x": "115",
-              "y": "124-10*base",
-              "height": "60",
-              "kind": "rectangle",
-              "width": "90"
-            },
-            {
-              "description": "O topo está um centímetro abaixo da borda.",
-              "tone": "ink",
-              "when": { "name": "base", "values": [5] },
-              "x": "115",
-              "y": "124-10*base",
-              "height": "60",
-              "kind": "rectangle",
-              "width": "90"
-            },
-            {
-              "description": "O topo chega à borda.",
-              "tone": "ink",
-              "when": { "name": "base", "values": [6] },
-              "x": "115",
-              "y": "124-10*base",
-              "height": "60",
-              "kind": "rectangle",
-              "width": "90"
-            },
-            {
-              "tone": "background",
-              "x": "160",
-              "y": "124-10*base",
-              "kind": "line",
-              "x2": "150",
-              "y2": "124-10*base+23"
-            },
-            {
-              "tone": "background",
-              "x": "150",
-              "y": "124-10*base+23",
-              "kind": "line",
-              "x2": "154",
-              "y2": "124-10*base+48"
-            },
-            {
-              "tone": "background",
-              "x": "160",
-              "y": "124-10*base",
-              "kind": "line",
-              "x2": "140",
-              "y2": "124-10*base+23"
-            },
-            {
-              "tone": "background",
-              "x": "140",
-              "y": "124-10*base+23",
-              "kind": "line",
-              "x2": "144",
-              "y2": "124-10*base+48"
-            },
-            {
-              "tone": "background",
-              "x": "160",
-              "y": "124-10*base",
-              "kind": "line",
-              "x2": "130",
-              "y2": "124-10*base+23"
-            },
-            {
-              "tone": "background",
-              "x": "130",
-              "y": "124-10*base+23",
-              "kind": "line",
-              "x2": "134",
-              "y2": "124-10*base+48"
-            },
-            {
-              "tone": "background",
-              "x": "160",
-              "y": "124-10*base",
-              "kind": "line",
-              "x2": "170",
-              "y2": "124-10*base+23"
-            },
-            {
-              "tone": "background",
-              "x": "170",
-              "y": "124-10*base+23",
-              "kind": "line",
-              "x2": "166",
-              "y2": "124-10*base+48"
-            },
-            {
-              "tone": "background",
-              "x": "160",
-              "y": "124-10*base",
-              "kind": "line",
-              "x2": "180",
-              "y2": "124-10*base+23"
-            },
-            {
-              "tone": "background",
-              "x": "180",
-              "y": "124-10*base+23",
-              "kind": "line",
-              "x2": "176",
-              "y2": "124-10*base+48"
-            },
-            {
-              "tone": "background",
-              "x": "160",
-              "y": "124-10*base",
-              "kind": "line",
-              "x2": "190",
-              "y2": "124-10*base+23"
-            },
-            {
-              "tone": "background",
-              "x": "190",
-              "y": "124-10*base+23",
-              "kind": "line",
-              "x2": "186",
-              "y2": "124-10*base+48"
-            },
-            {
-              "tone": "accent",
-              "x": "160",
-              "y": "124-10*base-0",
-              "kind": "line",
-              "x2": "158",
-              "y2": "124-10*base-13"
-            },
-            {
-              "tone": "accent",
-              "x": "158",
-              "y": "124-10*base-13",
-              "kind": "line",
-              "x2": "156",
-              "y2": "124-10*base-24"
-            },
-            {
-              "tone": "accent",
-              "x": "156",
-              "y": "124-10*base-24",
-              "kind": "line",
-              "x2": "154",
-              "y2": "124-10*base-32"
-            },
-            {
-              "tone": "accent",
-              "x": "154",
-              "y": "124-10*base-32",
-              "kind": "line",
-              "x2": "151",
-              "y2": "124-10*base-39"
-            },
-            {
-              "tone": "accent",
-              "x": "151",
-              "y": "124-10*base-39",
-              "kind": "line",
-              "x2": "149",
-              "y2": "124-10*base-44"
-            },
-            {
-              "tone": "accent",
-              "x": "149",
-              "y": "124-10*base-44",
-              "kind": "line",
-              "x2": "147",
-              "y2": "124-10*base-47"
-            },
-            {
-              "tone": "accent",
-              "x": "147",
-              "y": "124-10*base-47",
-              "kind": "line",
-              "x2": "145",
-              "y2": "124-10*base-48"
-            },
-            {
-              "tone": "accent",
-              "x": "160",
-              "y": "124-10*base-0",
-              "kind": "line",
-              "x2": "156",
-              "y2": "124-10*base-11"
-            },
-            {
-              "tone": "accent",
-              "x": "156",
-              "y": "124-10*base-11",
-              "kind": "line",
-              "x2": "151",
-              "y2": "124-10*base-19"
-            },
-            {
-              "tone": "accent",
-              "x": "151",
-              "y": "124-10*base-19",
-              "kind": "line",
-              "x2": "147",
-              "y2": "124-10*base-26"
-            },
-            {
-              "tone": "accent",
-              "x": "147",
-              "y": "124-10*base-26",
-              "kind": "line",
-              "x2": "142",
-              "y2": "124-10*base-31"
-            },
-            {
-              "tone": "accent",
-              "x": "142",
-              "y": "124-10*base-31",
-              "kind": "line",
-              "x2": "138",
-              "y2": "124-10*base-33"
-            },
-            {
-              "tone": "accent",
-              "x": "138",
-              "y": "124-10*base-33",
-              "kind": "line",
-              "x2": "133",
-              "y2": "124-10*base-34"
-            },
-            {
-              "tone": "accent",
-              "x": "133",
-              "y": "124-10*base-34",
-              "kind": "line",
-              "x2": "129",
-              "y2": "124-10*base-32"
-            },
-            {
-              "tone": "accent",
-              "x": "160",
-              "y": "124-10*base-0",
-              "kind": "line",
-              "x2": "153",
-              "y2": "124-10*base-9"
-            },
-            {
-              "tone": "accent",
-              "x": "153",
-              "y": "124-10*base-9",
-              "kind": "line",
-              "x2": "147",
-              "y2": "124-10*base-15"
-            },
-            {
-              "tone": "accent",
-              "x": "147",
-              "y": "124-10*base-15",
-              "kind": "line",
-              "x2": "140",
-              "y2": "124-10*base-20"
-            },
-            {
-              "tone": "accent",
-              "x": "140",
-              "y": "124-10*base-20",
-              "kind": "line",
-              "x2": "133",
-              "y2": "124-10*base-22"
-            },
-            {
-              "tone": "accent",
-              "x": "133",
-              "y": "124-10*base-22",
-              "kind": "line",
-              "x2": "126",
-              "y2": "124-10*base-22"
-            },
-            {
-              "tone": "accent",
-              "x": "126",
-              "y": "124-10*base-22",
-              "kind": "line",
-              "x2": "120",
-              "y2": "124-10*base-20"
-            },
-            {
-              "tone": "accent",
-              "x": "120",
-              "y": "124-10*base-20",
-              "kind": "line",
-              "x2": "113",
-              "y2": "124-10*base-16"
-            },
-            {
-              "tone": "accent",
-              "x": "160",
-              "y": "124-10*base-0",
-              "kind": "line",
-              "x2": "162",
-              "y2": "124-10*base-13"
-            },
-            {
-              "tone": "accent",
-              "x": "162",
-              "y": "124-10*base-13",
-              "kind": "line",
-              "x2": "164",
-              "y2": "124-10*base-24"
-            },
-            {
-              "tone": "accent",
-              "x": "164",
-              "y": "124-10*base-24",
-              "kind": "line",
-              "x2": "166",
-              "y2": "124-10*base-32"
-            },
-            {
-              "tone": "accent",
-              "x": "166",
-              "y": "124-10*base-32",
-              "kind": "line",
-              "x2": "169",
-              "y2": "124-10*base-39"
-            },
-            {
-              "tone": "accent",
-              "x": "169",
-              "y": "124-10*base-39",
-              "kind": "line",
-              "x2": "171",
-              "y2": "124-10*base-44"
-            },
-            {
-              "tone": "accent",
-              "x": "171",
-              "y": "124-10*base-44",
-              "kind": "line",
-              "x2": "173",
-              "y2": "124-10*base-47"
-            },
-            {
-              "tone": "accent",
-              "x": "173",
-              "y": "124-10*base-47",
-              "kind": "line",
-              "x2": "175",
-              "y2": "124-10*base-48"
-            },
-            {
-              "tone": "accent",
-              "x": "160",
-              "y": "124-10*base-0",
-              "kind": "line",
-              "x2": "164",
-              "y2": "124-10*base-11"
-            },
-            {
-              "tone": "accent",
-              "x": "164",
-              "y": "124-10*base-11",
-              "kind": "line",
-              "x2": "169",
-              "y2": "124-10*base-19"
-            },
-            {
-              "tone": "accent",
-              "x": "169",
-              "y": "124-10*base-19",
-              "kind": "line",
-              "x2": "173",
-              "y2": "124-10*base-26"
-            },
-            {
-              "tone": "accent",
-              "x": "173",
-              "y": "124-10*base-26",
-              "kind": "line",
-              "x2": "178",
-              "y2": "124-10*base-31"
-            },
-            {
-              "tone": "accent",
-              "x": "178",
-              "y": "124-10*base-31",
-              "kind": "line",
-              "x2": "182",
-              "y2": "124-10*base-33"
-            },
-            {
-              "tone": "accent",
-              "x": "182",
-              "y": "124-10*base-33",
-              "kind": "line",
-              "x2": "187",
-              "y2": "124-10*base-34"
-            },
-            {
-              "tone": "accent",
-              "x": "187",
-              "y": "124-10*base-34",
-              "kind": "line",
-              "x2": "191",
-              "y2": "124-10*base-32"
-            },
-            {
-              "tone": "accent",
-              "x": "160",
-              "y": "124-10*base-0",
-              "kind": "line",
-              "x2": "167",
-              "y2": "124-10*base-9"
-            },
-            {
-              "tone": "accent",
-              "x": "167",
-              "y": "124-10*base-9",
-              "kind": "line",
-              "x2": "173",
-              "y2": "124-10*base-15"
-            },
-            {
-              "tone": "accent",
-              "x": "173",
-              "y": "124-10*base-15",
-              "kind": "line",
-              "x2": "180",
-              "y2": "124-10*base-20"
-            },
-            {
-              "tone": "accent",
-              "x": "180",
-              "y": "124-10*base-20",
-              "kind": "line",
-              "x2": "187",
-              "y2": "124-10*base-22"
-            },
-            {
-              "tone": "accent",
-              "x": "187",
-              "y": "124-10*base-22",
-              "kind": "line",
-              "x2": "194",
-              "y2": "124-10*base-22"
-            },
-            {
-              "tone": "accent",
-              "x": "194",
-              "y": "124-10*base-22",
-              "kind": "line",
-              "x2": "200",
-              "y2": "124-10*base-20"
-            },
-            {
-              "tone": "accent",
-              "x": "200",
-              "y": "124-10*base-20",
-              "kind": "line",
-              "x2": "207",
-              "y2": "124-10*base-16"
-            },
-            {
-              "description": "Há substrato cobrindo a base das folhas.",
-              "tone": "highlight",
-              "when": { "name": "cover", "values": [1, 2] },
-              "x": "115",
-              "y": "124-10*base-10*cover",
-              "height": "10*cover",
-              "kind": "rectangle",
-              "width": "90"
-            }
-          ]
-        },
+        "outputs": [{ "formula": "0", "id": "position", "label": " " }],
+        "setup": { "y": "184-60-10*base" },
         "variables": [
           {
             "initial": 2,
@@ -4313,7 +2971,268 @@
             "unit": "cm",
             "control": "stepper"
           }
-        ]
+        ],
+        "shapes": {
+          "alt": "Vaso em corte. No início, o torrão está fundo e a base das folhas está livre.",
+          "items": [
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-10h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O torrão está fundo.",
+              "when": { "name": "base", "values": [1] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-20h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo está bem abaixo da borda.",
+              "when": { "name": "base", "values": [2] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-30h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1M95 -21l2 1M117 -21l2 -1M139 -21l2 0M161 -21l2 1M183 -21l2 -1M205 -21l2 0M227 -21l2 1M80 -27l2 -1M102 -27l2 0M124 -27l2 1M146 -27l2 -1M168 -27l2 0M190 -27l2 1M212 -27l2 -1M234 -27l2 0",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1M84 -21l2 -1M106 -21l2 0M128 -21l2 1M150 -21l2 -1M172 -21l2 0M194 -21l2 1M216 -21l2 -1M238 -21l2 0M91 -27l2 1M113 -27l2 -1M135 -27l2 0M157 -27l2 1M179 -27l2 -1M201 -27l2 0M223 -27l2 1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo está três centímetros abaixo da borda.",
+              "when": { "name": "base", "values": [3] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-40h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1M95 -21l2 1M117 -21l2 -1M139 -21l2 0M161 -21l2 1M183 -21l2 -1M205 -21l2 0M227 -21l2 1M80 -27l2 -1M102 -27l2 0M124 -27l2 1M146 -27l2 -1M168 -27l2 0M190 -27l2 1M212 -27l2 -1M234 -27l2 0M95 -33l2 0M117 -33l2 1M139 -33l2 -1M161 -33l2 0M183 -33l2 1M205 -33l2 -1M227 -33l2 0M80 -39l2 1M102 -39l2 -1M124 -39l2 0M146 -39l2 1M168 -39l2 -1M190 -39l2 0M212 -39l2 1M234 -39l2 -1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1M84 -21l2 -1M106 -21l2 0M128 -21l2 1M150 -21l2 -1M172 -21l2 0M194 -21l2 1M216 -21l2 -1M238 -21l2 0M91 -27l2 1M113 -27l2 -1M135 -27l2 0M157 -27l2 1M179 -27l2 -1M201 -27l2 0M223 -27l2 1M84 -33l2 1M106 -33l2 -1M128 -33l2 0M150 -33l2 1M172 -33l2 -1M194 -33l2 0M216 -33l2 1M238 -33l2 -1M91 -39l2 0M113 -39l2 1M135 -39l2 -1M157 -39l2 0M179 -39l2 1M201 -39l2 -1M223 -39l2 0",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo está dois centímetros abaixo da borda.",
+              "when": { "name": "base", "values": [4] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-50h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1M95 -21l2 1M117 -21l2 -1M139 -21l2 0M161 -21l2 1M183 -21l2 -1M205 -21l2 0M227 -21l2 1M80 -27l2 -1M102 -27l2 0M124 -27l2 1M146 -27l2 -1M168 -27l2 0M190 -27l2 1M212 -27l2 -1M234 -27l2 0M95 -33l2 0M117 -33l2 1M139 -33l2 -1M161 -33l2 0M183 -33l2 1M205 -33l2 -1M227 -33l2 0M80 -39l2 1M102 -39l2 -1M124 -39l2 0M146 -39l2 1M168 -39l2 -1M190 -39l2 0M212 -39l2 1M234 -39l2 -1M95 -45l2 -1M117 -45l2 0M139 -45l2 1M161 -45l2 -1M183 -45l2 0M205 -45l2 1M227 -45l2 -1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1M84 -21l2 -1M106 -21l2 0M128 -21l2 1M150 -21l2 -1M172 -21l2 0M194 -21l2 1M216 -21l2 -1M238 -21l2 0M91 -27l2 1M113 -27l2 -1M135 -27l2 0M157 -27l2 1M179 -27l2 -1M201 -27l2 0M223 -27l2 1M84 -33l2 1M106 -33l2 -1M128 -33l2 0M150 -33l2 1M172 -33l2 -1M194 -33l2 0M216 -33l2 1M238 -33l2 -1M91 -39l2 0M113 -39l2 1M135 -39l2 -1M157 -39l2 0M179 -39l2 1M201 -39l2 -1M223 -39l2 0M84 -45l2 0M106 -45l2 1M128 -45l2 -1M150 -45l2 0M172 -45l2 1M194 -45l2 -1M216 -45l2 0M238 -45l2 1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo está um centímetro abaixo da borda.",
+              "when": { "name": "base", "values": [5] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M76 0h168v-60h-168Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M80 -3l2 1M102 -3l2 -1M124 -3l2 0M146 -3l2 1M168 -3l2 -1M190 -3l2 0M212 -3l2 1M234 -3l2 -1M95 -9l2 -1M117 -9l2 0M139 -9l2 1M161 -9l2 -1M183 -9l2 0M205 -9l2 1M227 -9l2 -1M80 -15l2 0M102 -15l2 1M124 -15l2 -1M146 -15l2 0M168 -15l2 1M190 -15l2 -1M212 -15l2 0M234 -15l2 1M95 -21l2 1M117 -21l2 -1M139 -21l2 0M161 -21l2 1M183 -21l2 -1M205 -21l2 0M227 -21l2 1M80 -27l2 -1M102 -27l2 0M124 -27l2 1M146 -27l2 -1M168 -27l2 0M190 -27l2 1M212 -27l2 -1M234 -27l2 0M95 -33l2 0M117 -33l2 1M139 -33l2 -1M161 -33l2 0M183 -33l2 1M205 -33l2 -1M227 -33l2 0M80 -39l2 1M102 -39l2 -1M124 -39l2 0M146 -39l2 1M168 -39l2 -1M190 -39l2 0M212 -39l2 1M234 -39l2 -1M95 -45l2 -1M117 -45l2 0M139 -45l2 1M161 -45l2 -1M183 -45l2 0M205 -45l2 1M227 -45l2 -1M80 -51l2 0M102 -51l2 1M124 -51l2 -1M146 -51l2 0M168 -51l2 1M190 -51l2 -1M212 -51l2 0M234 -51l2 1M95 -57l2 1M117 -57l2 -1M139 -57l2 0M161 -57l2 1M183 -57l2 -1M205 -57l2 0M227 -57l2 1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M91 -3l2 0M113 -3l2 1M135 -3l2 -1M157 -3l2 0M179 -3l2 1M201 -3l2 -1M223 -3l2 0M84 -9l2 0M106 -9l2 1M128 -9l2 -1M150 -9l2 0M172 -9l2 1M194 -9l2 -1M216 -9l2 0M238 -9l2 1M91 -15l2 -1M113 -15l2 0M135 -15l2 1M157 -15l2 -1M179 -15l2 0M201 -15l2 1M223 -15l2 -1M84 -21l2 -1M106 -21l2 0M128 -21l2 1M150 -21l2 -1M172 -21l2 0M194 -21l2 1M216 -21l2 -1M238 -21l2 0M91 -27l2 1M113 -27l2 -1M135 -27l2 0M157 -27l2 1M179 -27l2 -1M201 -27l2 0M223 -27l2 1M84 -33l2 1M106 -33l2 -1M128 -33l2 0M150 -33l2 1M172 -33l2 -1M194 -33l2 0M216 -33l2 1M238 -33l2 -1M91 -39l2 0M113 -39l2 1M135 -39l2 -1M157 -39l2 0M179 -39l2 1M201 -39l2 -1M223 -39l2 0M84 -45l2 0M106 -45l2 1M128 -45l2 -1M150 -45l2 0M172 -45l2 1M194 -45l2 -1M216 -45l2 0M238 -45l2 1M91 -51l2 -1M113 -51l2 0M135 -51l2 1M157 -51l2 -1M179 -51l2 0M201 -51l2 1M223 -51l2 -1M84 -57l2 -1M106 -57l2 0M128 -57l2 1M150 -57l2 -1M172 -57l2 0M194 -57l2 1M216 -57l2 -1M238 -57l2 0",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilBelow",
+              "x": "0",
+              "y": "184",
+              "description": "O topo chega à borda.",
+              "when": { "name": "base", "values": [6] }
+            },
+            {
+              "kind": "part",
+              "layers": [],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-10*base",
+              "description": "A base das folhas está livre.",
+              "when": { "name": "cover", "values": [0] }
+            },
+            {
+              "kind": "part",
+              "layers": [],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-10*base",
+              "description": "Um centímetro de substrato cobre a base das folhas.",
+              "when": { "name": "cover", "values": [1] }
+            },
+            {
+              "kind": "part",
+              "layers": [],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-10*base",
+              "description": "Dois centímetros de substrato cobrem a base das folhas.",
+              "when": { "name": "cover", "values": [2] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                {
+                  "color": "#745540",
+                  "path": "M118 0H202Q204 0 204 2V58Q204 60 202 60H118Q116 60 116 58V2Q116 0 118 0Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "#593E2C",
+                  "path": "M118 0H202Q204 0 204 2V58Q204 60 202 60H118Q116 60 116 58V2Q116 0 118 0Z",
+                  "stroke": 2
+                },
+                {
+                  "color": "#EAD5B8",
+                  "path": "M160 1Q150 6 152 18Q154 30 145 42L148 52M152 18L143 23L139 31M160 1Q133 5 132 21L124 36L128 51M132 21L135 37L132 44M160 1Q163 15 174 19L182 36L178 49M174 19L172 32L166 41L167 53M160 1L187 12L194 30L192 49M187 12L185 21M158 3L163 26L160 34",
+                  "stroke": 1.6
+                }
+              ],
+              "part": "rootBall",
+              "x": "0",
+              "y": "184-60-10*base"
+            },
+            {
+              "kind": "part",
+              "layers": [
+                {
+                  "color": "#008C80",
+                  "path": "M160 0Q137 -58 101 -12Q135 -47 160 0M160 0Q146 -46 111 -46Q143 -43 160 0M160 0Q152 -73 128 -37Q148 -59 160 0M160 0Q154 -53 165 -57Q160 -41 160 0M160 0Q175 -78 193 -38Q175 -63 160 0M160 0Q185 -54 218 -13Q186 -41 160 0M160 0Q185 -38 209 -50Q174 -42 160 0",
+                  "stroke": 0
+                },
+                {
+                  "color": "#008C80",
+                  "path": "M160 0Q137 -58 101 -12Q135 -47 160 0M160 0Q146 -46 111 -46Q143 -43 160 0M160 0Q152 -73 128 -37Q148 -59 160 0M160 0Q154 -53 165 -57Q160 -41 160 0M160 0Q175 -78 193 -38Q175 -63 160 0M160 0Q185 -54 218 -13Q186 -41 160 0M160 0Q185 -38 209 -50Q174 -42 160 0",
+                  "stroke": 1.5
+                }
+              ],
+              "part": "crown",
+              "x": "0",
+              "y": "184-60-10*base"
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M116 0h88v-10h-88Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M120 -3l2 -1M142 -3l2 0M164 -3l2 1M186 -3l2 -1M135 -9l2 0M157 -9l2 1M179 -9l2 -1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M131 -3l2 1M153 -3l2 -1M175 -3l2 0M197 -3l2 1M124 -9l2 1M146 -9l2 -1M168 -9l2 0M190 -9l2 1",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-60-10*base",
+              "opacity": "0.8",
+              "when": { "name": "cover", "values": [1] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                { "color": "#C39B73", "path": "M116 0h88v-20h-88Z", "stroke": 0 },
+                {
+                  "color": "#F4D3AA",
+                  "path": "M120 -3l2 -1M142 -3l2 0M164 -3l2 1M186 -3l2 -1M135 -9l2 0M157 -9l2 1M179 -9l2 -1M120 -15l2 1M142 -15l2 -1M164 -15l2 0M186 -15l2 1",
+                  "stroke": 2
+                },
+                {
+                  "color": "#89623F",
+                  "path": "M131 -3l2 1M153 -3l2 -1M175 -3l2 0M197 -3l2 1M124 -9l2 1M146 -9l2 -1M168 -9l2 0M190 -9l2 1M131 -15l2 0M153 -15l2 1M175 -15l2 -1M197 -15l2 0",
+                  "stroke": 2
+                }
+              ],
+              "part": "soilAround",
+              "x": "0",
+              "y": "184-60-10*base",
+              "opacity": "0.8",
+              "when": { "name": "cover", "values": [2] }
+            },
+            {
+              "kind": "part",
+              "layers": [
+                {
+                  "color": "#DDDDDD",
+                  "path": "M69 64V190H99V184H76V64ZM109 184V190H155V184ZM165 184V190H211V184ZM221 184V190H251V64H244V184Z",
+                  "stroke": 0
+                },
+                {
+                  "color": "ink",
+                  "path": "M69 64V190H99V184H76V64ZM109 184V190H155V184ZM165 184V190H211V184ZM221 184V190H251V64H244V184Z",
+                  "stroke": 2
+                },
+                { "color": "#C6C6C6", "path": "M62 64h14v9H62ZM244 64h14v9H244Z", "stroke": 0 },
+                { "color": "ink", "path": "M62 64h14v9H62ZM244 64h14v9H244Z", "stroke": 2 }
+              ],
+              "part": "pot",
+              "x": "0",
+              "y": "0"
+            }
+          ]
+        }
       },
       "practice": {
         "bridge": {
@@ -4342,1341 +3261,26 @@
           "outputs": [
             { "formula": "max(0,abs(base-4)-1)+cover", "id": "placement", "label": "Posição" }
           ],
-          "setup": { "y": "124-10*base" },
-          "shapes": {
-            "alt": "Vaso em corte. No início, o torrão está fundo e a base das folhas está livre.",
-            "items": [
-              {
-                "tone": "ink",
-                "x": "72",
-                "y": "64",
-                "height": "125",
-                "kind": "rectangle",
-                "width": "8"
-              },
-              {
-                "tone": "ink",
-                "x": "240",
-                "y": "64",
-                "height": "125",
-                "kind": "rectangle",
-                "width": "8"
-              },
-              {
-                "tone": "ink",
-                "x": "66",
-                "y": "64",
-                "height": "8",
-                "kind": "rectangle",
-                "width": "14"
-              },
-              {
-                "tone": "ink",
-                "x": "240",
-                "y": "64",
-                "height": "8",
-                "kind": "rectangle",
-                "width": "14"
-              },
-              {
-                "tone": "ink",
-                "x": "80",
-                "y": "184",
-                "height": "6",
-                "kind": "rectangle",
-                "width": "25"
-              },
-              {
-                "tone": "ink",
-                "x": "111",
-                "y": "184",
-                "height": "6",
-                "kind": "rectangle",
-                "width": "46"
-              },
-              {
-                "tone": "ink",
-                "x": "163",
-                "y": "184",
-                "height": "6",
-                "kind": "rectangle",
-                "width": "46"
-              },
-              {
-                "tone": "ink",
-                "x": "215",
-                "y": "184",
-                "height": "6",
-                "kind": "rectangle",
-                "width": "25"
-              },
-              {
-                "tone": "highlight",
-                "x": "80",
-                "y": "184-10*base",
-                "height": "10*base",
-                "kind": "rectangle",
-                "width": "160"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "84",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "95",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "106",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "117",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "128",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "139",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "150",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "161",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "172",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "183",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "194",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "205",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "216",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [1, 2, 3, 4, 5, 6] },
-                "x": "227",
-                "y": "179",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "88",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "99",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "110",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "121",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "132",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "143",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "154",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "165",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "176",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "187",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "198",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "209",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "220",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [2, 3, 4, 5, 6] },
-                "x": "231",
-                "y": "169",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "84",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "95",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "106",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "117",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "128",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "139",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "150",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "161",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "172",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "183",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "194",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "205",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "216",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [3, 4, 5, 6] },
-                "x": "227",
-                "y": "159",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "88",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "99",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "110",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "121",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "132",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "143",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "154",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "165",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "176",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "187",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "198",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "209",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "220",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [4, 5, 6] },
-                "x": "231",
-                "y": "149",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "84",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "95",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "106",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "117",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "128",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "139",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "150",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "161",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "172",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "183",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "194",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "205",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "216",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [5, 6] },
-                "x": "227",
-                "y": "139",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "88",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "99",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "110",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "121",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "132",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "143",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "154",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "165",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "176",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "187",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "198",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "209",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "220",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "tone": "highlight",
-                "when": { "name": "base", "values": [6] },
-                "x": "231",
-                "y": "129",
-                "kind": "ellipse",
-                "rx": "0.7",
-                "ry": "0.7"
-              },
-              {
-                "description": "O torrão está fundo.",
-                "tone": "ink",
-                "when": { "name": "base", "values": [1] },
-                "x": "115",
-                "y": "124-10*base",
-                "height": "60",
-                "kind": "rectangle",
-                "width": "90"
-              },
-              {
-                "description": "O topo está bem abaixo da borda.",
-                "tone": "ink",
-                "when": { "name": "base", "values": [2] },
-                "x": "115",
-                "y": "124-10*base",
-                "height": "60",
-                "kind": "rectangle",
-                "width": "90"
-              },
-              {
-                "description": "O topo está três centímetros abaixo da borda.",
-                "tone": "ink",
-                "when": { "name": "base", "values": [3] },
-                "x": "115",
-                "y": "124-10*base",
-                "height": "60",
-                "kind": "rectangle",
-                "width": "90"
-              },
-              {
-                "description": "O topo está dois centímetros abaixo da borda.",
-                "tone": "ink",
-                "when": { "name": "base", "values": [4] },
-                "x": "115",
-                "y": "124-10*base",
-                "height": "60",
-                "kind": "rectangle",
-                "width": "90"
-              },
-              {
-                "description": "O topo está um centímetro abaixo da borda.",
-                "tone": "ink",
-                "when": { "name": "base", "values": [5] },
-                "x": "115",
-                "y": "124-10*base",
-                "height": "60",
-                "kind": "rectangle",
-                "width": "90"
-              },
-              {
-                "description": "O topo chega à borda.",
-                "tone": "ink",
-                "when": { "name": "base", "values": [6] },
-                "x": "115",
-                "y": "124-10*base",
-                "height": "60",
-                "kind": "rectangle",
-                "width": "90"
-              },
-              {
-                "tone": "background",
-                "x": "160",
-                "y": "124-10*base",
-                "kind": "line",
-                "x2": "150",
-                "y2": "124-10*base+23"
-              },
-              {
-                "tone": "background",
-                "x": "150",
-                "y": "124-10*base+23",
-                "kind": "line",
-                "x2": "154",
-                "y2": "124-10*base+48"
-              },
-              {
-                "tone": "background",
-                "x": "160",
-                "y": "124-10*base",
-                "kind": "line",
-                "x2": "140",
-                "y2": "124-10*base+23"
-              },
-              {
-                "tone": "background",
-                "x": "140",
-                "y": "124-10*base+23",
-                "kind": "line",
-                "x2": "144",
-                "y2": "124-10*base+48"
-              },
-              {
-                "tone": "background",
-                "x": "160",
-                "y": "124-10*base",
-                "kind": "line",
-                "x2": "130",
-                "y2": "124-10*base+23"
-              },
-              {
-                "tone": "background",
-                "x": "130",
-                "y": "124-10*base+23",
-                "kind": "line",
-                "x2": "134",
-                "y2": "124-10*base+48"
-              },
-              {
-                "tone": "background",
-                "x": "160",
-                "y": "124-10*base",
-                "kind": "line",
-                "x2": "170",
-                "y2": "124-10*base+23"
-              },
-              {
-                "tone": "background",
-                "x": "170",
-                "y": "124-10*base+23",
-                "kind": "line",
-                "x2": "166",
-                "y2": "124-10*base+48"
-              },
-              {
-                "tone": "background",
-                "x": "160",
-                "y": "124-10*base",
-                "kind": "line",
-                "x2": "180",
-                "y2": "124-10*base+23"
-              },
-              {
-                "tone": "background",
-                "x": "180",
-                "y": "124-10*base+23",
-                "kind": "line",
-                "x2": "176",
-                "y2": "124-10*base+48"
-              },
-              {
-                "tone": "background",
-                "x": "160",
-                "y": "124-10*base",
-                "kind": "line",
-                "x2": "190",
-                "y2": "124-10*base+23"
-              },
-              {
-                "tone": "background",
-                "x": "190",
-                "y": "124-10*base+23",
-                "kind": "line",
-                "x2": "186",
-                "y2": "124-10*base+48"
-              },
-              {
-                "tone": "accent",
-                "x": "160",
-                "y": "124-10*base-0",
-                "kind": "line",
-                "x2": "158",
-                "y2": "124-10*base-13"
-              },
-              {
-                "tone": "accent",
-                "x": "158",
-                "y": "124-10*base-13",
-                "kind": "line",
-                "x2": "156",
-                "y2": "124-10*base-24"
-              },
-              {
-                "tone": "accent",
-                "x": "156",
-                "y": "124-10*base-24",
-                "kind": "line",
-                "x2": "154",
-                "y2": "124-10*base-32"
-              },
-              {
-                "tone": "accent",
-                "x": "154",
-                "y": "124-10*base-32",
-                "kind": "line",
-                "x2": "151",
-                "y2": "124-10*base-39"
-              },
-              {
-                "tone": "accent",
-                "x": "151",
-                "y": "124-10*base-39",
-                "kind": "line",
-                "x2": "149",
-                "y2": "124-10*base-44"
-              },
-              {
-                "tone": "accent",
-                "x": "149",
-                "y": "124-10*base-44",
-                "kind": "line",
-                "x2": "147",
-                "y2": "124-10*base-47"
-              },
-              {
-                "tone": "accent",
-                "x": "147",
-                "y": "124-10*base-47",
-                "kind": "line",
-                "x2": "145",
-                "y2": "124-10*base-48"
-              },
-              {
-                "tone": "accent",
-                "x": "160",
-                "y": "124-10*base-0",
-                "kind": "line",
-                "x2": "156",
-                "y2": "124-10*base-11"
-              },
-              {
-                "tone": "accent",
-                "x": "156",
-                "y": "124-10*base-11",
-                "kind": "line",
-                "x2": "151",
-                "y2": "124-10*base-19"
-              },
-              {
-                "tone": "accent",
-                "x": "151",
-                "y": "124-10*base-19",
-                "kind": "line",
-                "x2": "147",
-                "y2": "124-10*base-26"
-              },
-              {
-                "tone": "accent",
-                "x": "147",
-                "y": "124-10*base-26",
-                "kind": "line",
-                "x2": "142",
-                "y2": "124-10*base-31"
-              },
-              {
-                "tone": "accent",
-                "x": "142",
-                "y": "124-10*base-31",
-                "kind": "line",
-                "x2": "138",
-                "y2": "124-10*base-33"
-              },
-              {
-                "tone": "accent",
-                "x": "138",
-                "y": "124-10*base-33",
-                "kind": "line",
-                "x2": "133",
-                "y2": "124-10*base-34"
-              },
-              {
-                "tone": "accent",
-                "x": "133",
-                "y": "124-10*base-34",
-                "kind": "line",
-                "x2": "129",
-                "y2": "124-10*base-32"
-              },
-              {
-                "tone": "accent",
-                "x": "160",
-                "y": "124-10*base-0",
-                "kind": "line",
-                "x2": "153",
-                "y2": "124-10*base-9"
-              },
-              {
-                "tone": "accent",
-                "x": "153",
-                "y": "124-10*base-9",
-                "kind": "line",
-                "x2": "147",
-                "y2": "124-10*base-15"
-              },
-              {
-                "tone": "accent",
-                "x": "147",
-                "y": "124-10*base-15",
-                "kind": "line",
-                "x2": "140",
-                "y2": "124-10*base-20"
-              },
-              {
-                "tone": "accent",
-                "x": "140",
-                "y": "124-10*base-20",
-                "kind": "line",
-                "x2": "133",
-                "y2": "124-10*base-22"
-              },
-              {
-                "tone": "accent",
-                "x": "133",
-                "y": "124-10*base-22",
-                "kind": "line",
-                "x2": "126",
-                "y2": "124-10*base-22"
-              },
-              {
-                "tone": "accent",
-                "x": "126",
-                "y": "124-10*base-22",
-                "kind": "line",
-                "x2": "120",
-                "y2": "124-10*base-20"
-              },
-              {
-                "tone": "accent",
-                "x": "120",
-                "y": "124-10*base-20",
-                "kind": "line",
-                "x2": "113",
-                "y2": "124-10*base-16"
-              },
-              {
-                "tone": "accent",
-                "x": "160",
-                "y": "124-10*base-0",
-                "kind": "line",
-                "x2": "162",
-                "y2": "124-10*base-13"
-              },
-              {
-                "tone": "accent",
-                "x": "162",
-                "y": "124-10*base-13",
-                "kind": "line",
-                "x2": "164",
-                "y2": "124-10*base-24"
-              },
-              {
-                "tone": "accent",
-                "x": "164",
-                "y": "124-10*base-24",
-                "kind": "line",
-                "x2": "166",
-                "y2": "124-10*base-32"
-              },
-              {
-                "tone": "accent",
-                "x": "166",
-                "y": "124-10*base-32",
-                "kind": "line",
-                "x2": "169",
-                "y2": "124-10*base-39"
-              },
-              {
-                "tone": "accent",
-                "x": "169",
-                "y": "124-10*base-39",
-                "kind": "line",
-                "x2": "171",
-                "y2": "124-10*base-44"
-              },
-              {
-                "tone": "accent",
-                "x": "171",
-                "y": "124-10*base-44",
-                "kind": "line",
-                "x2": "173",
-                "y2": "124-10*base-47"
-              },
-              {
-                "tone": "accent",
-                "x": "173",
-                "y": "124-10*base-47",
-                "kind": "line",
-                "x2": "175",
-                "y2": "124-10*base-48"
-              },
-              {
-                "tone": "accent",
-                "x": "160",
-                "y": "124-10*base-0",
-                "kind": "line",
-                "x2": "164",
-                "y2": "124-10*base-11"
-              },
-              {
-                "tone": "accent",
-                "x": "164",
-                "y": "124-10*base-11",
-                "kind": "line",
-                "x2": "169",
-                "y2": "124-10*base-19"
-              },
-              {
-                "tone": "accent",
-                "x": "169",
-                "y": "124-10*base-19",
-                "kind": "line",
-                "x2": "173",
-                "y2": "124-10*base-26"
-              },
-              {
-                "tone": "accent",
-                "x": "173",
-                "y": "124-10*base-26",
-                "kind": "line",
-                "x2": "178",
-                "y2": "124-10*base-31"
-              },
-              {
-                "tone": "accent",
-                "x": "178",
-                "y": "124-10*base-31",
-                "kind": "line",
-                "x2": "182",
-                "y2": "124-10*base-33"
-              },
-              {
-                "tone": "accent",
-                "x": "182",
-                "y": "124-10*base-33",
-                "kind": "line",
-                "x2": "187",
-                "y2": "124-10*base-34"
-              },
-              {
-                "tone": "accent",
-                "x": "187",
-                "y": "124-10*base-34",
-                "kind": "line",
-                "x2": "191",
-                "y2": "124-10*base-32"
-              },
-              {
-                "tone": "accent",
-                "x": "160",
-                "y": "124-10*base-0",
-                "kind": "line",
-                "x2": "167",
-                "y2": "124-10*base-9"
-              },
-              {
-                "tone": "accent",
-                "x": "167",
-                "y": "124-10*base-9",
-                "kind": "line",
-                "x2": "173",
-                "y2": "124-10*base-15"
-              },
-              {
-                "tone": "accent",
-                "x": "173",
-                "y": "124-10*base-15",
-                "kind": "line",
-                "x2": "180",
-                "y2": "124-10*base-20"
-              },
-              {
-                "tone": "accent",
-                "x": "180",
-                "y": "124-10*base-20",
-                "kind": "line",
-                "x2": "187",
-                "y2": "124-10*base-22"
-              },
-              {
-                "tone": "accent",
-                "x": "187",
-                "y": "124-10*base-22",
-                "kind": "line",
-                "x2": "194",
-                "y2": "124-10*base-22"
-              },
-              {
-                "tone": "accent",
-                "x": "194",
-                "y": "124-10*base-22",
-                "kind": "line",
-                "x2": "200",
-                "y2": "124-10*base-20"
-              },
-              {
-                "tone": "accent",
-                "x": "200",
-                "y": "124-10*base-20",
-                "kind": "line",
-                "x2": "207",
-                "y2": "124-10*base-16"
-              },
-              {
-                "description": "Há substrato cobrindo a base das folhas.",
-                "tone": "highlight",
-                "when": { "name": "cover", "values": [1, 2] },
-                "x": "115",
-                "y": "124-10*base-10*cover",
-                "height": "10*cover",
-                "kind": "rectangle",
-                "width": "90"
-              }
-            ]
+          "setup": {
+            "repotting": {
+              "above": [
+                "A base das folhas está livre.",
+                "Um centímetro de substrato cobre a base das folhas.",
+                "Dois centímetros de substrato cobrem a base das folhas."
+              ],
+              "alt": "Vaso em corte. No início, o torrão está fundo e a base das folhas está livre.",
+              "below": [
+                "O torrão está fundo.",
+                "O topo está bem abaixo da borda.",
+                "O topo está três centímetros abaixo da borda.",
+                "O topo está dois centímetros abaixo da borda.",
+                "O topo está um centímetro abaixo da borda.",
+                "O topo chega à borda."
+              ],
+              "fill": "over",
+              "potDepth": 12,
+              "rootHeight": 6
+            }
           },
           "variables": [
             {

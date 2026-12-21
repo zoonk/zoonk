@@ -62,8 +62,11 @@ export function ActivityModelSliders({
 
         if (variable.control === "stepper") {
           return (
-            <div key={variable.name} className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-medium">{variable.label}</span>
+            <div
+              key={variable.name}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
+            >
+              <span className="text-sm font-medium wrap-anywhere">{variable.label}</span>
               <ActivityStepper
                 label={variable.label}
                 decrease={

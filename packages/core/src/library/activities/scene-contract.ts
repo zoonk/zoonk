@@ -21,12 +21,12 @@ export const sceneAnswerSchema = z.strictObject({
     .max(3),
   kind: z.literal("scene"),
 });
-const layer = z
+export const sceneLayer = z
   .strictObject({ color: z.string(), path: z.string(), stroke: z.number() })
   .meta({ id: "SceneLayer" });
 
 const drawing = z
-  .strictObject({ alt: z.string(), layers: z.array(layer) })
+  .strictObject({ alt: z.string(), layers: z.array(sceneLayer) })
   .meta({ id: "SceneDrawing" });
 export const sceneReadings = z
   .strictObject({

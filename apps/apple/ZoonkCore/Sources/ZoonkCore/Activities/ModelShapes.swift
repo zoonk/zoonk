@@ -13,12 +13,18 @@ public struct ModelShapes: Decodable, Hashable, Sendable {
     public let values: [Double]
   }
 
+  public struct Layer: Decodable, Hashable, Sendable {
+    public let path: String
+    public let color: String
+    public let stroke: Double
+  }
   public struct Item: Decodable, Hashable, Sendable {
     public enum Kind: String, Decodable, Hashable, Sendable {
-      case line, rectangle, ellipse, text
+      case line, rectangle, ellipse, text, part
     }
 
     public let kind: Kind
+    public let layers: [Layer]?
     /// A line's head at (x2, y2): a vector, a force, a flow.
     public let arrow: Bool?
     public let description: String?
@@ -46,6 +52,7 @@ public struct ModelShapes: Decodable, Hashable, Sendable {
 extension ModelShapes {
   public struct Drawn: Hashable, Sendable {
     public enum Shape: Hashable, Sendable {
+      case part([Layer])
       case line(x2: Double, y2: Double, arrow: Bool)
       case rectangle(width: Double, height: Double)
       case ellipse(rx: Double, ry: Double)
@@ -83,6 +90,9 @@ extension ModelShapes {
     let shape: Drawn.Shape
 
     switch item.kind {
+    case .part:
+      guard let layers = item.layers else { return nil }
+      shape = .part(layers)
     case .line:
       let (x2, y2) = (number(item.x2), number(item.y2))
       guard inside(x2, y2) else { return nil }

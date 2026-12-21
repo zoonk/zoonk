@@ -131,7 +131,9 @@ private struct SceneRound: View {
         if fields.switches.first?.kind == .action {
           ForEach(fields.things.indices, id: \.self) { i in
             ScenePicture(drawing: drawings[i], width: 240, height: 164)
-              .frame(maxWidth: 240).frame(maxWidth: .infinity)
+              .frame(maxWidth: 200).frame(maxWidth: .infinity)
+            Text(verbatim: fields.things[i].name).typeStyle(.body.weight(.medium))
+              .multilineTextAlignment(.center).frame(maxWidth: .infinity).accessibilityHidden(true)
             if positions[i] == 0 {
               pick(fields.switches[i].options[1], false) { move(i, 1) }
             } else {
@@ -215,19 +217,25 @@ private struct ScenePicture: View {
     Canvas { context, size in
       context.scaleBy(x: size.width / width, y: size.height / height)
       for layer in drawing.layers {
-        let path = Path(svg: layer.path)
-        let color = paint(layer.color)
-        if layer.stroke == 0 {
-          context.fill(path, with: .color(color))
-        } else {
-          context.stroke(
-            path, with: .color(color),
-            style: StrokeStyle(lineWidth: layer.stroke, lineCap: .round, lineJoin: .round))
-        }
+        context.drawLayer(svg: layer.path, paint: layer.color, stroke: layer.stroke)
       }
     }.aspectRatio(width / height, contentMode: .fit).accessibilityLabel(Text(verbatim: drawing.alt))
   }
-  private func paint(_ text: String) -> Color {
+}
+
+extension GraphicsContext {
+  mutating func drawLayer(svg: String, paint: String, stroke: Double) {
+    let path = Path(svg: svg)
+    let color = layerColor(paint)
+    if stroke == 0 {
+      fill(path, with: .color(color))
+    } else {
+      self.stroke(
+        path, with: .color(color),
+        style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
+    }
+  }
+  private func layerColor(_ text: String) -> Color {
     guard let rgb = Int(text.dropFirst(), radix: 16) else { return .primary }
     return Color(
       red: Double(rgb >> 16) / 255, green: Double((rgb >> 8) & 255) / 255,

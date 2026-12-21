@@ -96,10 +96,52 @@ function readingIssues(
   return [];
 }
 
+function invalidPot(fields: Fields) {
+  const pot = fields.setup?.repotting;
+  const [base, fill] = fields.variables;
+
+  return (
+    pot &&
+    (fields.shapes ||
+      fields.setup?.y ||
+      fields.plot ||
+      fields.compareAt !== undefined ||
+      !base ||
+      !fill ||
+      base.unit !== fill.unit ||
+      base.min < 0 ||
+      fill.min < 0 ||
+      base.step !== 1 ||
+      fill.step !== 1 ||
+      pot.below.length !== positions(base).length ||
+      pot.above.length !== positions(fill).length)
+  );
+}
+
 function setupIssues({ fields, check, practice }: CheckContent<Fields>) {
+  if (fields.shapes?.items.some(({ kind }) => kind === "part")) {
+    return [
+      issue(
+        "inconsistentFields",
+        "fields.shapes",
+        "Use setup.repotting for the built-in drawing. Its parts cannot be authored.",
+      ),
+    ];
+  }
+
+  if (invalidPot(fields)) {
+    return [
+      issue(
+        "inconsistentFields",
+        "fields.setup.repotting",
+        "Use only the built-in pot, two nonnegative unit steppers and one description for every stop.",
+      ),
+    ];
+  }
+
   if (
     fields.setup &&
-    (!fields.shapes ||
+    ((!fields.setup.repotting && (!fields.shapes || !fields.setup.y)) ||
       !practice ||
       check?.kind !== "numeric" ||
       check.inputs?.length !== 2 ||
@@ -140,7 +182,7 @@ export function controlIssues({ fields, check, practice }: CheckContent<Fields>)
     return [];
   }
 
-  if (!fields.shapes) {
+  if (!fields.shapes && !fields.setup) {
     return [
       issue(
         "inconsistentFields",
@@ -166,7 +208,7 @@ export function controlIssues({ fields, check, practice }: CheckContent<Fields>)
     ];
   }
 
-  if (entry && fields.shapes.items.some(({ when }) => when?.name === entry.name)) {
+  if (entry && fields.shapes?.items.some(({ when }) => when?.name === entry.name)) {
     return [
       issue("inconsistentFields", "fields.shapes", "The answer must not control the drawing"),
     ];
