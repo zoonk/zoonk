@@ -284,7 +284,7 @@ function ScreenAside({ step }: { step: PlayableLibraryStep }) {
   );
 }
 
-function BuddyAside() {
+export function BuddyAside() {
   const t = useExtracted();
 
   return (

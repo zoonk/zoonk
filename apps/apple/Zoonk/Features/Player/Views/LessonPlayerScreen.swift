@@ -235,7 +235,7 @@ private struct LessonPlayerContent: View {
       }
     }
     .sheet(isPresented: isShowingAskSheet) {
-      LessonAskPanel(store: store, isBeside: false)
+      LessonAskPanel(store: store, isBeside: false, practice: deferredStep)
         .zoonkSheet()
     }
     .sheet(isPresented: $isShowingMap) {
@@ -368,6 +368,11 @@ private struct LessonPlayerContent: View {
       == false
   }
 
+  private var deferredStep: LessonStep? {
+    guard !reviewed, let open = store.lesson?.deferredPractice else { return nil }
+    return store.state?.steps[open.stepId]
+  }
+
   @ViewBuilder
   private var content: some View {
     if store.holdsWritten, case .waiting(let outline, let writing) = store.screen,
@@ -457,8 +462,8 @@ private struct LessonPlayerContent: View {
         } else if state.phase == .map, let lesson = store.lesson, let summary = lesson.summary {
           LessonMapStage(store: store, state: state, title: lesson.title, summary: summary)
         } else {
-          if !reviewed, let open = store.lesson?.deferredPractice,
-            let step = state.steps[open.stepId], case .activity(let content) = step.content,
+          if let step = deferredStep, let open = store.lesson?.deferredPractice,
+            case .activity(let content) = step.content,
             let fields = content.tool as? SpeakFields
           {
             SpeakPractice(
@@ -773,16 +778,23 @@ struct LessonAskPanel: View {
 
   let store: LessonPlayerStore
   let isBeside: Bool
+  var practice: LessonStep?
 
   var body: some View {
     if let panel = tutor.panel, let lesson = store.lesson {
-      let stepId = store.state?.currentStep?.id
+      let stepId = practice?.id ?? store.state?.currentStep?.id
+      let number =
+        practice.flatMap { step in lesson.steps.firstIndex { $0.id == step.id } }
+        ?? store.state?.position
 
       panel(
         LessonTutorScope(
           lessonId: lesson.id, stepId: stepId,
-          stepNumber: store.state.flatMap { $0.currentStep == nil ? nil : $0.position + 1 },
-          answer: store.state?.answerInView, quote: store.state?.tutorQuote,
+          stepNumber: stepId == nil ? nil : number.map { $0 + 1 },
+          answer: practice == nil ? store.state?.answerInView : nil,
+          quote: practice == nil
+            ? store.state?.tutorQuote
+            : practice?.tutorSubject.map { LessonTutorQuote(subject: $0) },
           stepIds: store.state?.lessonOrder ?? [], suggestions: lesson.tutorSuggestions,
           language: lesson.language, asksWhy: lesson.tutorAsksWhy,
           startingOffer: store.startingOffer(about: stepId)),

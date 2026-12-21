@@ -3509,6 +3509,11 @@ msgid "“{card}”"
 msgstr "“{card}”"
 
 #: src/lesson/lesson-action-bar.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Tekrar göndermeyi dene"
+
+#: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Cevabını değiştir, sonra tekrar kontrol et."
@@ -3685,11 +3690,6 @@ msgstr "Tarayıcı ayarlarından mikrofona izin ver, ardından Kaydet’e bas."
 msgctxt "VgCgdp"
 msgid "We can’t use your microphone. Check it, then press Record."
 msgstr "Mikrofonunu kullanamıyoruz. Mikrofonu kontrol et, ardından Kaydet’e bas."
-
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "_pgT1X"
-msgid "Try sending again"
-msgstr "Tekrar göndermeyi dene"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

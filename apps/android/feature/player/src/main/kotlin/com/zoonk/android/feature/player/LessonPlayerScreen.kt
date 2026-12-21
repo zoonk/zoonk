@@ -288,22 +288,6 @@ fun LessonPlayer(
     val deferred = remember(lesson.id) { lesson.deferredPractice }?.takeUnless { reviewed }
     val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
     val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
-    if (state != null && state.run !is LessonRun.Refused && spoken != null) {
-        key(exercise.id, deferred?.runId, state.original != null) {
-            SpeakPractice(
-                lesson,
-                state,
-                exercise,
-                spoken.value,
-                viewModel.practiceTakes[exercise.id],
-                viewModel::dispatch,
-                { action, take, helped -> viewModel.speak(exercise.id, action, deferred?.runId, take, helped) },
-                exits::close,
-                deferred?.runId,
-            ) { reviewed = true }
-        }
-        return
-    }
     val stepKeys = remember(viewModel) { StepKeys() }
     val actions =
         remember(viewModel) {
@@ -375,10 +359,23 @@ fun LessonPlayer(
     val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
     // What the learner entered on a screen was in the letters it showed, so another alphabet starts each screen clean.
     val canvasWork = key(shownScript) { rememberSaveableStateHolder() }
-    val stepId = screen?.step?.id
+    val stepId = exercise?.id
     val context =
-        remember(state, screen) {
-            if (state != null && screen != null && screen.step?.isUnsupported != true) state.tutorContext(screen) else null
+        remember(state, screen, deferred) {
+            when {
+                deferred != null && spoken != null -> {
+                    val number = lesson.steps.indexOfFirst { it.id == exercise.id } + 1
+                    exercise.practiceTutorContext(lesson.id, number)
+                }
+
+                state != null && screen != null && screen.step?.isUnsupported != true -> {
+                    state.tutorContext(screen)
+                }
+
+                else -> {
+                    null
+                }
+            }
         }
     val stepMenuItem = remember(stepId) { mutableStateOf<StepMenuItem?>(null) }
     var asking by rememberSaveable(stepId) { mutableStateOf(false) }
@@ -386,7 +383,7 @@ fun LessonPlayer(
     var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
     val simpler = tutor.suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
-    val nudge = simpler?.takeIf { screen?.struggleOffer != null && stepId !in closedOffers }
+    val nudge = simpler?.takeIf { deferred == null && screen?.struggleOffer != null && stepId !in closedOffers }
     val ask = { suggestion: TutorOffer? ->
         pending = suggestion.takeIf { tutor.canAsk }
         asking = true
@@ -399,7 +396,7 @@ fun LessonPlayer(
         } else {
             { AskBuddyOffer(tutor.identity, onAsk = { ask(TutorOffer(simpler)) }, onDismiss = closeOffer) }
         }
-    val beside = tutor.canAsk && shownStep?.teachesInText == true
+    val beside = spoken == null && tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     // Escape leaves as back does, so leaving with an unsent answer asks first.
@@ -475,6 +472,24 @@ fun LessonPlayer(
             }
         if (asking && !docked && context != null) {
             tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
+        }
+        if (state != null && state.run !is LessonRun.Refused && spoken != null) {
+            key(exercise.id, deferred?.runId, state.original != null) {
+                SpeakPractice(
+                    lesson,
+                    state,
+                    exercise,
+                    spoken.value,
+                    viewModel.practiceTakes[exercise.id],
+                    viewModel::dispatch,
+                    { action, take, helped -> viewModel.speak(exercise.id, action, deferred?.runId, take, helped) },
+                    exits::close,
+                    deferred?.runId,
+                    backEnabled = screen?.canGoBack == true,
+                    ask = askButton,
+                ) { reviewed = true }
+            }
+            return@SpreadScreen
         }
         TaskScaffold(
             onClose = exits::close,
@@ -1099,6 +1114,23 @@ private suspend fun PointerInputScope.countTouches(touches: MutableIntState) {
 }
 
 @Composable
+internal fun LessonStepActions(
+    onBack: () -> Unit,
+    backEnabled: Boolean,
+    ask: @Composable () -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    // Drawn while it can't go back too, so the bar's buttons keep their places from screen to screen.
+    val back: @Composable () -> Unit = {
+        OutlinedIconButton(onClick = onBack, enabled = backEnabled) {
+            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.player_previous_screen))
+        }
+    }
+
+    TaskActions(back, ask = ask, content = content)
+}
+
+@Composable
 private fun ActionBar(
     state: LessonPlayerState,
     screen: LessonScreen,
@@ -1114,19 +1146,12 @@ private fun ActionBar(
 ) {
     val primary = screen.primary ?: return
 
-    // Drawn while it can't go back too, so the bar's buttons keep their places from screen to screen.
-    val back: @Composable () -> Unit = {
-        OutlinedIconButton(onClick = onBack, enabled = backEnabled) {
-            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.player_previous_screen))
-        }
-    }
-
     val step = screen.step
     val records = primary.label == PrimaryLabel.Check && !primary.busy && recordsInBar(step, state, actions)
 
     // The bar's sound and Record take P and Enter from the frame while they show.
     CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
-        TaskActions(back, ask = ask) { width ->
+        LessonStepActions(onBack, backEnabled, ask) { width ->
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
             } else if (dontKnow) {
