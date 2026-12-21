@@ -3,6 +3,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref } from "@/lib/public/marketing-pages";
 import { getExtracted } from "next-intl/server";
 import { em } from "../index-hero";
+import { getDrawingIdea } from "../pages/hands-on-practice";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Plate, Scene, Stem, ToolDoor } from "../site-pieces";
 import { type SolutionContent, ink } from "../solution-page";
@@ -53,12 +54,13 @@ async function getRelatedFeatures(): Promise<SolutionContent["also"]> {
 }
 
 export async function getAnySubjectSolution(): Promise<SolutionContent> {
-  const [t, also, goals, more, questions] = await Promise.all([
+  const [t, also, goals, more, questions, drawing] = await Promise.all([
     getExtracted("marketing"),
     getRelatedFeatures(),
     getExampleGoals(),
     getMorePlans("learn-anything"),
     getAnySubjectQuestions(),
+    getDrawingIdea(),
   ]);
 
   const goal = goals["learn-anything"];
@@ -130,20 +132,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
           </Scene>
         ),
       },
-      {
-        feature: "hands-on-practice",
-        headline: t("Hear what one note changes."),
-        label: t("Music"),
-        lead: t("Play a major chord on the keyboard. Change one note to hear the minor chord."),
-        scene: (
-          <Scene>
-            <Plate
-              alt={t("A piano keyboard with the three notes of a C major chord marked.")}
-              name="practicePiano"
-            />
-          </Scene>
-        ),
-      },
+      { ...drawing, feature: "hands-on-practice" },
       {
         feature: "personal-tutor",
         headline: t("Ask whatever comes next."),

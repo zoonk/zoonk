@@ -24,6 +24,7 @@ export const DEMO_SCREENS = {
   "lesson-map": "hands-on-practice",
   "lesson-piano": "hands-on-practice",
   "lesson-rods": "hands-on-practice",
+  "lesson-sketch": "hands-on-practice",
   "lesson-speech": "hands-on-practice",
   "lesson-sql": "career-change",
   "lesson-try": "short-lessons",

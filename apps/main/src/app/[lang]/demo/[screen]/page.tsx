@@ -7,6 +7,7 @@ import { DemoPlan } from "@/components/demo/demo-plan";
 import { DemoPlanPath } from "@/components/demo/demo-plan-path";
 import { DemoLevel, DemoMockReview, DemoTestOut } from "@/components/demo/demo-practice";
 import { DemoMockResult } from "@/components/demo/demo-screens";
+import { DemoSketch } from "@/components/demo/demo-sketch";
 import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
 import { DemoNotebook, DemoReminders, DemoUnderstood } from "@/components/demo/demo-study";
 import { DEMO_NOTEBOOK_CLOCK } from "@/components/demo/demo-study-story";
@@ -132,6 +133,8 @@ function DemoContent({
       return <DemoWritingResult writing={story.writing} />;
     case "writingCriterion":
       return <DemoWritingCriterion grade={story.grade} />;
+    case "sketch":
+      return <DemoSketch />;
     case "speech":
       return (
         <div className="flex flex-col gap-4 pt-4" data-slot="demo-recording">
@@ -189,6 +192,7 @@ export default async function Demo({ params }: Props) {
     mockReview: page.name,
     planPath: page.name,
     reminders: page.name,
+    sketch: page.name,
     speech: page.name,
     tutor: t({
       description:

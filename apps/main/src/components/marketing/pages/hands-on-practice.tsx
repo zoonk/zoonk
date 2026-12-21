@@ -6,6 +6,27 @@ import { em } from "../index-hero";
 import { Plate } from "../site-pieces";
 import { getFreeQuestion } from "./shared-questions";
 
+export async function getDrawingIdea() {
+  const t = await getExtracted("marketing");
+
+  return {
+    headline: t("Draw a mug in three shapes."),
+    label: t({
+      description: "The subject of a lesson on drawing by hand.",
+      message: "Freehand drawing",
+    }),
+    lead: t(
+      "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug.",
+    ),
+    scene: (
+      <IdeaPlate
+        name="practiceSketch"
+        alt={t("A hand-drawn mug beside the lesson’s rectangle, oval and curved handle.")}
+      />
+    ),
+  };
+}
+
 export async function getExperimentIdea() {
   const t = await getExtracted("marketing");
 
@@ -25,10 +46,11 @@ export async function getExperimentIdea() {
 }
 
 export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
-  const [t, freeQuestion, experiment] = await Promise.all([
+  const [t, freeQuestion, experiment, drawing] = await Promise.all([
     getExtracted("marketing"),
     getFreeQuestion(),
     getExperimentIdea(),
+    getDrawingIdea(),
   ]);
 
   return {
@@ -58,6 +80,7 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       </>
     ),
     ideas: [
+      drawing,
       experiment,
       {
         headline: t("Try your request out loud."),

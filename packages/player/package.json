@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./activities/sketch/sketch-activity": "./src/activities/sketch/sketch-activity.tsx",
     "./activities/speak/speak-panes": "./src/activities/speak/speak-panes.tsx",
     "./lesson/can-say-it": "./src/lesson/can-say-it.ts",
     "./lesson/lesson-player-context": "./src/lesson/lesson-player-context.tsx",

@@ -4816,6 +4816,21 @@ msgctxt "marketing.TlaYCz"
 msgid "Can three vectors in a plane be linearly independent?"
 msgstr "평면 위의 벡터 3개는 선형 독립일 수 있나요?"
 
+#: src/components/demo/demo-sketch.tsx
+msgctxt "marketing.WR0DoY"
+msgid "An oval on top of a rectangle with a curved handle on the right."
+msgstr "오른쪽에 곡선 손잡이가 달린 직사각형 위에 타원이 있는 그림."
+
+#: src/components/demo/demo-sketch.tsx
+msgctxt "marketing.OSvEdX"
+msgid "Compare the two mugs."
+msgstr "머그컵 두 개를 비교해 보세요."
+
+#: src/components/demo/demo-sketch.tsx
+msgctxt "marketing.YHVzrN"
+msgid "Both ends of the handle touch the mug."
+msgstr "손잡이 양쪽 끝이 머그컵에 닿아 있어요."
+
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/components/demo/demo-study-story.ts
 msgctxt "marketing.8Vdw1J"
@@ -6351,6 +6366,27 @@ msgstr "<b>말하기는 대부분의 사람이 연습하지 않는 부분이에�
 msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "실제 대화 전에 소리 내어 하는 대화 연습 | Zoonk"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.0Iyaqd"
+msgid "Draw a mug in three shapes."
+msgstr "세 가지 도형으로 머그컵 그리기."
+
+#. The subject of a lesson on drawing by hand.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.i9b7yO"
+msgid "Freehand drawing"
+msgstr "손으로 그리기"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.AuHc4Z"
+msgid "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug."
+msgstr "화면에 스케치하거나 그림을 사진으로 찍어 보세요. 예시와 비교해 손잡이가 머그컵에 닿는 부분을 확인해 보세요."
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.P-S6dQ"
+msgid "A hand-drawn mug beside the lesson’s rectangle, oval and curved handle."
+msgstr "레슨에 나온 직사각형, 타원, 곡선 손잡이 옆에 손으로 그린 머그컵."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.DSMuzR"
@@ -7897,26 +7933,6 @@ msgstr "무엇을 이해하고 싶은지 알려 주면, 처음부터 계획을 �
 msgctxt "marketing.W7CWW1"
 msgid "Today’s lessons in a plan about quantum physics, the next one ready to start."
 msgstr "양자 물리학 계획의 오늘 레슨과 바로 시작할 수 있는 다음 레슨."
-
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.JbsNfq"
-msgid "Hear what one note changes."
-msgstr "음 하나가 소리를 어떻게 바꾸는지 들어 보세요."
-
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.79lLl-"
-msgid "Music"
-msgstr "음악"
-
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.8wKC31"
-msgid "Play a major chord on the keyboard. Change one note to hear the minor chord."
-msgstr "건반으로 장화음을 연주해 보세요. 음 하나를 바꿔 단화음을 들어 보세요."
-
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.ATHp6g"
-msgid "A piano keyboard with the three notes of a C major chord marked."
-msgstr "C 장화음의 세 음이 표시된 피아노 건반."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jtIvVM"

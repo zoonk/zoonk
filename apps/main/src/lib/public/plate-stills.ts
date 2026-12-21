@@ -233,6 +233,7 @@ export const PLATES = {
   practiceMap: plate("lesson-map", { width: CELL }, { part: PRACTICE }),
   practicePiano: plate("lesson-piano", { width: SCENE }, { part: PRACTICE }),
   practiceRods: plate("lesson-rods", { width: SCENE }, { part: PRACTICE }),
+  practiceSketch: plate("lesson-sketch", { width: SCENE }, { part: "[data-slot=demo-sketch] > *" }),
   practiceSpeech: plate(
     "lesson-speech",
     { width: SCENE },

@@ -4816,6 +4816,21 @@ msgctxt "marketing.TlaYCz"
 msgid "Can three vectors in a plane be linearly independent?"
 msgstr "Três vetores em um plano podem ser linearmente independentes?"
 
+#: src/components/demo/demo-sketch.tsx
+msgctxt "marketing.WR0DoY"
+msgid "An oval on top of a rectangle with a curved handle on the right."
+msgstr "Um oval sobre um retângulo, com uma alça curva à direita."
+
+#: src/components/demo/demo-sketch.tsx
+msgctxt "marketing.OSvEdX"
+msgid "Compare the two mugs."
+msgstr "Compare as duas canecas."
+
+#: src/components/demo/demo-sketch.tsx
+msgctxt "marketing.YHVzrN"
+msgid "Both ends of the handle touch the mug."
+msgstr "As duas pontas da alça encostam na caneca."
+
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/components/demo/demo-study-story.ts
 msgctxt "marketing.8Vdw1J"
@@ -6351,6 +6366,27 @@ msgstr "<b>Falar é a parte que a maioria das pessoas nunca pratica.</b> Numa co
 msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "Pratique conversação em voz alta antes da conversa de verdade | Zoonk"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.0Iyaqd"
+msgid "Draw a mug in three shapes."
+msgstr "Desenhe uma caneca usando três formas."
+
+#. The subject of a lesson on drawing by hand.
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.i9b7yO"
+msgid "Freehand drawing"
+msgstr "Desenho à mão livre"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.AuHc4Z"
+msgid "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug."
+msgstr "Faça um esboço na tela ou tire uma foto do seu desenho. Compare com o exemplo e veja onde a alça encontra a caneca."
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.P-S6dQ"
+msgid "A hand-drawn mug beside the lesson’s rectangle, oval and curved handle."
+msgstr "Uma caneca desenhada à mão ao lado do retângulo, do oval e da alça curva da aula."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.DSMuzR"
@@ -7897,26 +7933,6 @@ msgstr "Conte pra gente o que você quer entender, e seu plano começa do zero."
 msgctxt "marketing.W7CWW1"
 msgid "Today’s lessons in a plan about quantum physics, the next one ready to start."
 msgstr "As aulas de hoje em um plano de física quântica, com a próxima pronta para começar."
-
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.JbsNfq"
-msgid "Hear what one note changes."
-msgstr "Ouça a diferença que uma nota faz."
-
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.79lLl-"
-msgid "Music"
-msgstr "Música"
-
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.8wKC31"
-msgid "Play a major chord on the keyboard. Change one note to hear the minor chord."
-msgstr "Toque um acorde maior no teclado. Mude uma nota para ouvir o acorde menor."
-
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.ATHp6g"
-msgid "A piano keyboard with the three notes of a C major chord marked."
-msgstr "Um teclado de piano com as três notas de um acorde de dó maior marcadas."
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jtIvVM"

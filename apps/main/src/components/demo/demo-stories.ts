@@ -86,6 +86,7 @@ export type DemoStory =
   | { kind: "plan"; today: GoalTodayView }
   | { kind: "planPath"; path: DemoPlanPathStory }
   | { kind: "reminders"; reminder: StudyReminderView }
+  | { kind: "sketch" }
   | { kind: "speech"; speech: Awaited<ReturnType<typeof getSpeechResult>> }
   | { kind: "testOut"; testOut: DemoTestOutStory }
   | { kind: "tutor"; tutor: DemoTutorStory }
@@ -169,6 +170,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-map": async () => lessonStory(await getMapLesson(), { answered: "selected" }),
   "lesson-piano": async () => lessonStory(await getPianoLesson()),
   "lesson-rods": async () => lessonStory(await getRodsLesson(), { answered: "selected" }),
+  "lesson-sketch": async () => ({ kind: "sketch" }),
   "lesson-speech": async () => ({ kind: "speech", speech: await getSpeechResult() }),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),
   "lesson-try": async () => lessonStory(await getDiscountLesson()),
