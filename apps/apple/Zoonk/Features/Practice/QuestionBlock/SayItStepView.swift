@@ -226,6 +226,7 @@ struct SayItStepView: View {
         }
         .practiceFocus(.next)
       } else if mode == .speak, let record = recordInBar.button, !speechChecking {
+        recordInBar.resendButton
         record
           .practiceMainAction()
       } else {

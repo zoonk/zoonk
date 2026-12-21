@@ -4,12 +4,14 @@ import com.zoonk.android.feature.activities.ActivityFixtures
 import com.zoonk.android.feature.activities.PracticeFixtures
 import com.zoonk.android.feature.activities.code.revealedAnswer
 import com.zoonk.android.feature.activities.controlAnswer
+import com.zoonk.android.feature.activities.sketchAnswer
 import com.zoonk.android.feature.player.checkStep
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.shownVerdict
 import com.zoonk.api.models.LessonPlace
+import com.zoonk.api.models.SketchPoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -29,6 +31,21 @@ class PracticeTest {
         leisure: Double,
         savings: Double,
     ) = act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("leisure" to leisure, "savings" to savings)))))
+
+    @Test
+    fun sketchDraftKeepsPenLiftsOnReturn() {
+        val step = ActivityFixtures.step(PracticeFixtures.mug, id)
+        val initial = LessonPlayerState.initial("lesson", listOf(step), 0)
+        val pad = initial.act(LessonAction.Continue)
+        val lines = listOf(listOf(SketchPoint(0.0, 0.0), SketchPoint(0.1, 0.0)), listOf(SketchPoint(0.9, 1.0), SketchPoint(1.0, 1.0)))
+        val answer = LessonAnswer.Activity(sketchAnswer(lines))
+        val edit = pad.act(LessonAction.SelectAnswer(id, answer))
+        assertFalse(step.practiceReady(answer))
+        assertTrue(
+            step.practiceReady(LessonAnswer.Activity(sketchAnswer(lines + listOf(listOf(SketchPoint(0.0, 0.0), SketchPoint(1.0, 1.0)))))),
+        )
+        assertEquals(answer, initial.resume(emptyList(), 1, edit.localPlace).answers[id])
+    }
 
     @Test
     fun leavingTheRecordingForLaterAdvancesWithoutScoringTheTake() {

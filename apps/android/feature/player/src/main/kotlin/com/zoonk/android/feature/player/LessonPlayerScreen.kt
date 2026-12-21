@@ -208,6 +208,7 @@ import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSketchValue as SketchContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue as SpeakContent
 
 /** Where the player leads: other features' routes, over the lesson or in its place. */
@@ -287,23 +288,8 @@ fun LessonPlayer(
     var reviewed by remember(lesson.id) { mutableStateOf(false) }
     val deferred = remember(lesson.id) { lesson.deferredPractice }?.takeUnless { reviewed }
     val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
+    val sketch = (exercise?.content as? StepContent.Activity)?.content as? SketchContent
     val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
-    if (state != null && state.run !is LessonRun.Refused && spoken != null) {
-        key(exercise.id, deferred?.runId, state.original != null) {
-            SpeakPractice(
-                lesson,
-                state,
-                exercise,
-                spoken.value,
-                viewModel.practiceTakes[exercise.id],
-                viewModel::dispatch,
-                { action, take, helped -> viewModel.speak(exercise.id, action, deferred?.runId, take, helped) },
-                exits::close,
-                deferred?.runId,
-            ) { reviewed = true }
-        }
-        return
-    }
     val stepKeys = remember(viewModel) { StepKeys() }
     val actions =
         remember(viewModel) {
@@ -317,6 +303,14 @@ fun LessonPlayer(
                     key: String,
                     value: String,
                 ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, key, value))
+
+                override suspend fun prepareSketch(stepId: String) {
+                    viewModel.submitPractice(stepId, com.zoonk.api.models.LessonStepCheckInput.PracticeAction.PREPARE, null, null, false)
+                }
+
+                override suspend fun uploadSketch(file: com.zoonk.android.feature.onboarding.PickedFile) = viewModel.uploadSketch(file)
+
+                override fun deferPractice(stepId: String) = viewModel.deferPractice(stepId)
 
                 override fun replay() = viewModel.dispatch(LessonAction.TryAgain)
 
@@ -375,10 +369,23 @@ fun LessonPlayer(
     val shownScript by viewModel.shownScript.collectAsStateWithLifecycle()
     // What the learner entered on a screen was in the letters it showed, so another alphabet starts each screen clean.
     val canvasWork = key(shownScript) { rememberSaveableStateHolder() }
-    val stepId = screen?.step?.id
+    val stepId = exercise?.id
     val context =
-        remember(state, screen) {
-            if (state != null && screen != null && screen.step?.isUnsupported != true) state.tutorContext(screen) else null
+        remember(state, screen, deferred) {
+            when {
+                deferred != null && exercise != null -> {
+                    val number = lesson.steps.indexOfFirst { it.id == exercise.id } + 1
+                    exercise.practiceTutorContext(lesson.id, number)
+                }
+
+                state != null && screen != null && screen.step?.isUnsupported != true -> {
+                    state.tutorContext(screen)
+                }
+
+                else -> {
+                    null
+                }
+            }
         }
     val stepMenuItem = remember(stepId) { mutableStateOf<StepMenuItem?>(null) }
     var asking by rememberSaveable(stepId) { mutableStateOf(false) }
@@ -386,7 +393,7 @@ fun LessonPlayer(
     var closedOffers by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val closeOffer = { if (stepId != null) closedOffers = closedOffers + stepId }
     val simpler = tutor.suggestions.firstOrNull { it.id == SIMPLER_SUGGESTION }
-    val nudge = simpler?.takeIf { screen?.struggleOffer != null && stepId !in closedOffers }
+    val nudge = simpler?.takeIf { deferred == null && screen?.struggleOffer != null && stepId !in closedOffers }
     val ask = { suggestion: TutorOffer? ->
         pending = suggestion.takeIf { tutor.canAsk }
         asking = true
@@ -399,7 +406,7 @@ fun LessonPlayer(
         } else {
             { AskBuddyOffer(tutor.identity, onAsk = { ask(TutorOffer(simpler)) }, onDismiss = closeOffer) }
         }
-    val beside = tutor.canAsk && shownStep?.teachesInText == true
+    val beside = spoken == null && tutor.canAsk && shownStep?.teachesInText == true
     val unsent = screen?.unsentAnswer == true
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     // Escape leaves as back does, so leaving with an unsent answer asks first.
@@ -475,6 +482,57 @@ fun LessonPlayer(
             }
         if (asking && !docked && context != null) {
             tutor.conversation(context, tutor.suggestions, pending, { pending = null }) { asking = false }
+        }
+        if (state != null && state.run !is LessonRun.Refused && deferred != null && sketch != null) {
+            key(exercise.id, deferred.runId) {
+                ReopenSketch(
+                    lesson,
+                    state.steps[exercise.id] ?: exercise,
+                    sketch.value,
+                    {
+                        answer,
+                        attempt,
+                        helped,
+                        retry,
+                        ->
+                        viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt, retry)
+                    },
+                    { retry ->
+                        viewModel
+                            .submitPractice(
+                                exercise.id,
+                                com.zoonk.api.models.LessonStepCheckInput.PracticeAction.PREPARE,
+                                deferred.runId,
+                                null,
+                                false,
+                                retrySketch = retry,
+                            )?.practiceStatus ==
+                            com.zoonk.api.models.LessonStepCheckResult.PracticeStatus.DEFERRED
+                    },
+                    viewModel::uploadSketch,
+                    exits::close,
+                    askButton,
+                ) { reviewed = true }
+            }
+            return@SpreadScreen
+        }
+        if (state != null && state.run !is LessonRun.Refused && spoken != null) {
+            key(exercise.id, deferred?.runId, state.original != null) {
+                SpeakPractice(
+                    lesson,
+                    state,
+                    exercise,
+                    spoken.value,
+                    viewModel.practiceTakes[exercise.id],
+                    viewModel::dispatch,
+                    { action, take, helped -> viewModel.submitPractice(exercise.id, action, deferred?.runId, take, helped) },
+                    exits::close,
+                    deferred?.runId,
+                    backEnabled = screen?.canGoBack == true,
+                    ask = askButton,
+                ) { reviewed = true }
+            }
+            return@SpreadScreen
         }
         TaskScaffold(
             onClose = exits::close,
@@ -1099,6 +1157,23 @@ private suspend fun PointerInputScope.countTouches(touches: MutableIntState) {
 }
 
 @Composable
+internal fun LessonStepActions(
+    onBack: () -> Unit,
+    backEnabled: Boolean,
+    ask: @Composable () -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    // Drawn while it can't go back too, so the bar's buttons keep their places from screen to screen.
+    val back: @Composable () -> Unit = {
+        OutlinedIconButton(onClick = onBack, enabled = backEnabled) {
+            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.player_previous_screen))
+        }
+    }
+
+    TaskActions(back, ask = ask, content = content)
+}
+
+@Composable
 private fun ActionBar(
     state: LessonPlayerState,
     screen: LessonScreen,
@@ -1114,21 +1189,29 @@ private fun ActionBar(
 ) {
     val primary = screen.primary ?: return
 
-    // Drawn while it can't go back too, so the bar's buttons keep their places from screen to screen.
-    val back: @Composable () -> Unit = {
-        OutlinedIconButton(onClick = onBack, enabled = backEnabled) {
-            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.player_previous_screen))
-        }
-    }
-
     val step = screen.step
     val records = primary.label == PrimaryLabel.Check && !primary.busy && recordsInBar(step, state, actions)
 
     // The bar's sound and Record take P and Enter from the frame while they show.
     CompositionLocalProvider(LocalTaskBarKeys provides barKeys) {
-        TaskActions(back, ask = ask) { width ->
+        LessonStepActions(onBack, backEnabled, ask) { width ->
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
+            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
+                val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
+                SketchPhotoButton(step.id, chosen, state.phase == LessonPhase.Playing, {
+                    actions.prepareSketch(step.id)
+                }, actions::uploadSketch) { answer ->
+                    actions.select(
+                        answer?.let {
+                            com.zoonk.android.feature.player.model.LessonAnswer
+                                .Activity(it)
+                        },
+                    )
+                }
+                OutlinedButton(enabled = state.phase == LessonPhase.Playing, onClick = {
+                    actions.deferPractice(step.id)
+                }) { Text(stringResource(R.string.player_not_now_action)) }
             } else if (dontKnow) {
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
             } else if (step?.isUnsupported == true) {

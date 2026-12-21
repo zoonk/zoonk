@@ -27,7 +27,7 @@ extension LessonPlayerState {
 }
 
 extension LessonStep {
-  fileprivate var tutorSubject: String? {
+  var tutorSubject: String? {
     let text: String?
     switch content {
     case .check(let check): text = LessonQuestionParts(check.question).question

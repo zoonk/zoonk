@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { gradeTypedAnswer } from "@zoonk/ai/tasks/grading/grade-typed-answer";
+import { inspectSketch } from "@zoonk/ai/tasks/grading/sketch-feedback";
 import { giveWritingFeedback } from "@zoonk/ai/tasks/grading/writing-feedback";
 import { transcribeSpeech } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { prisma } from "@zoonk/db";
@@ -19,6 +20,7 @@ import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { settleWithin } from "@zoonk/utils/timeout";
+import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../auth/src/guests/link-guest-account";
 import { useIsolatedBudgetDay } from "../_test-utils/isolated-budget-day";
@@ -27,6 +29,7 @@ import { getUsagePeriodStarts } from "../entitlements/_utils/usage-periods";
 import { GUEST_DAILY_SPEND_BUDGET_MICROS, getUsageRule } from "../entitlements/limits";
 import { applyLevelEvidence } from "../language/levels/skill-level-rules";
 import { generatedProvenance } from "../library/items/_test-utils/generated-items";
+import { readUploadedBlob } from "../library/sources/upload-blob";
 import { answerMistakePractice } from "../mistakes/answer-mistake-practice";
 import { getMistakePractice } from "../mistakes/get-mistake-practice";
 import { lessonPlace } from "./_test-utils/lesson-place";
@@ -44,6 +47,7 @@ import type * as SkillLevelRules from "../language/levels/skill-level-rules";
 import type * as Timeout from "@zoonk/utils/timeout";
 
 // Fail just the write after the assist has succeeded, keeping the real claim and replay.
+vi.mock("../library/sources/upload-blob", { spy: true });
 vi.mock("./_utils/answer-recording", { spy: true });
 
 vi.mock("@zoonk/utils/timeout", async (importOriginal) => {
@@ -1757,6 +1761,234 @@ async function setupSpeech(guest = false) {
 
   return { lessonId: setup.lesson.id, runId, send, stepId, userId: setup.user.id };
 }
+
+describe("a sketch practice", () => {
+  it("keeps a timed out sketch claim and defers the next drawing before submission", async () => {
+    const { steps, user, run } = await setupRun({
+      guest: true,
+      steps: [{ content: activityContentFixtures.sketch, kind: "activity" }],
+    });
+
+    const stepId = stepOfKind(steps, "activity").id;
+    const userId = user.id;
+    const count = getUsageRule({ kind: "assist", tier: "guest" }).day ?? 1;
+    await usageRecordsFixture({ count: count - 1, createdAt: new Date(), kind: "assist", userId });
+    const input = { attemptId: randomUUID(), durationMs: 1000, runId: run.id, timeZone: "UTC" };
+
+    const prepare = () =>
+      checkLessonStep({
+        input: {
+          ...input,
+          answer: { answer: { kind: "assignment", pairs: {} }, kind: "activity" },
+          attemptId: randomUUID(),
+          practiceAction: "prepare",
+        },
+        stepId,
+      });
+
+    await expect(prepare()).resolves.toMatchObject({ result: { practiceStatus: "ready" } });
+
+    vi.mocked(settleWithin).mockResolvedValueOnce({ status: "timedOut" });
+
+    const submit = () =>
+      checkLessonStep({
+        input: {
+          ...input,
+          answer: {
+            answer: {
+              kind: "sketch",
+              strokes: [
+                [
+                  { x: 0, y: 0 },
+                  { x: 1, y: 1 },
+                ],
+              ],
+            },
+            kind: "activity",
+          },
+        },
+        stepId,
+      });
+
+    await expect(submit()).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
+    await expect(submit()).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
+    await expect(prepare()).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
+
+    await expect(
+      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+    ).resolves.toBe(count);
+
+    expect(inspectSketch).not.toHaveBeenCalled();
+  });
+
+  it("checks a private photo once, refusing someone else's file and disguised nonimages, then restores the reduced photo and feedback", async () => {
+    const { lesson, run, steps, user } = await setupRun({
+      steps: [{ content: activityContentFixtures.sketch, kind: "activity" }],
+    });
+
+    const stepId = stepOfKind(steps, "activity").id;
+    const attemptId = randomUUID();
+
+    const send = (id: string) =>
+      check({
+        answer: {
+          answer: { kind: "sketchPhoto", pathname: `sources/${id}/sketch-${attemptId}.jpg` },
+          kind: "activity",
+        },
+        attemptId,
+        runId: run.id,
+        stepId,
+      });
+
+    await expect(send(randomUUID())).resolves.toMatchObject({ status: "invalid" });
+    expect(readUploadedBlob).not.toHaveBeenCalled();
+
+    const blob = { contentType: "image/jpeg", url: "private" };
+    vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes: new Uint8Array([1, 2]) });
+
+    await expect(send(user.id)).resolves.toMatchObject({ status: "invalid" });
+    expect(inspectSketch).not.toHaveBeenCalled();
+
+    const bytes = await sharp({
+      create: { background: "white", channels: 3, height: 600, width: 720 },
+    })
+      .jpeg()
+      .toBuffer();
+
+    vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes });
+
+    vi.mocked(inspectSketch).mockResolvedValueOnce({
+      ...writingNote(null),
+      data: { present: [true, true, false], subject: "drawing" },
+    });
+
+    const fields = activityContentFixtures.sketch.fields;
+
+    const result = {
+      readings: {
+        assessment: {
+          points: [fields.criteria[0]?.strength, fields.criteria[2]?.revision],
+          right: false,
+          thumbnail: expect.stringMatching(/^\/9j/u),
+        },
+        kind: "sketch",
+      },
+    };
+
+    vi.mocked(savePracticeAnswer).mockRejectedValueOnce(new Error("save interrupted"));
+
+    await expect(send(user.id)).rejects.toThrow("save interrupted");
+    await expect(send(user.id)).resolves.toMatchObject({ result });
+
+    await expect(
+      startLibraryLesson({ input: { runId: run.id, timeZone: "UTC" }, lessonId: lesson.id }),
+    ).resolves.toMatchObject({ run: { answers: [{ result }] } });
+
+    expect(inspectSketch).toHaveBeenCalledOnce();
+    expect(readUploadedBlob).toHaveBeenCalledTimes(2);
+  });
+
+  it("accepts a deferred sketch once, unscored, without joining separate strokes", async () => {
+    const { lesson, run, steps } = await setupRun({
+      steps: [{ content: activityContentFixtures.sketch, kind: "activity" }],
+    });
+
+    const stepId = stepOfKind(steps, "activity").id;
+    const runId = run.id;
+    const lessonId = lesson.id;
+    const input = { attemptId: randomUUID(), durationMs: 1000, runId, timeZone: "UTC" };
+
+    await expect(
+      checkLessonStep({
+        input: {
+          ...input,
+          answer: { answer: { kind: "assignment", pairs: {} }, kind: "activity" },
+          practiceAction: "defer",
+        },
+        stepId,
+      }),
+    ).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
+
+    await expect(
+      completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
+    ).resolves.toMatchObject({ status: "completed" });
+
+    await expect(getPlayableLibraryLesson({ lessonId })).resolves.toMatchObject({
+      lesson: { deferredPractice: { runId, stepId } },
+    });
+
+    const sketch = {
+      kind: "sketch" as const,
+      strokes: [
+        [
+          { x: 0, y: 0 },
+          { x: 0.1, y: 0 },
+        ],
+        [
+          { x: 1, y: 1 },
+          { x: 0.9, y: 1 },
+        ],
+      ],
+    };
+
+    const attemptId = randomUUID();
+
+    const send = () =>
+      checkLessonStep({
+        input: { ...input, answer: { answer: sketch, kind: "activity" }, attemptId },
+        stepId,
+      });
+
+    await expect(send()).resolves.toMatchObject({ status: "invalid" });
+
+    sketch.strokes.push([
+      { x: 0, y: 0 },
+      { x: 0.6, y: 0 },
+    ]);
+
+    vi.mocked(inspectSketch).mockResolvedValueOnce({
+      ...writingNote(null),
+      data: { present: [true, true, true], subject: "drawing" },
+    });
+
+    await expect(send()).resolves.toMatchObject({
+      result: { checked: false, readings: { ...sketch, assessment: { right: true } } },
+    });
+
+    const original = structuredClone(sketch);
+    sketch.strokes.pop();
+
+    await expect(send()).resolves.toMatchObject({ result: { checked: false, readings: original } });
+
+    expect(inspectSketch).toHaveBeenCalledOnce();
+
+    vi.mocked(inspectSketch).mockResolvedValueOnce({
+      ...writingNote(null),
+      data: { present: [], subject: "unrelated" },
+    });
+
+    await expect(
+      checkLessonStep({
+        input: {
+          ...input,
+          answer: { answer: original, kind: "activity" },
+          attemptId: randomUUID(),
+          retryRound: 0,
+        },
+        stepId,
+      }),
+    ).resolves.toMatchObject({
+      result: { readings: { assessment: { right: false, subject: "unrelated" } } },
+    });
+
+    expect(inspectSketch).toHaveBeenCalledTimes(2);
+
+    const read = await getPlayableLibraryLesson({ lessonId });
+
+    expect(read?.status === "ready" && read.lesson.deferredPractice).toBeUndefined();
+    await expect(prisma.attempt.count({ where: { stepId } })).resolves.toBe(0);
+  });
+});
 
 describe("a spoken practice", () => {
   it.each(["prepare", "record"] as const)(

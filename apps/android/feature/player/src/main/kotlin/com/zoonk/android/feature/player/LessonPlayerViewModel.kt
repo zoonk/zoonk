@@ -841,12 +841,39 @@ class LessonPlayerViewModel(
 
     val practiceTakes = mutableMapOf<String, VoiceRecording>()
 
-    suspend fun speak(
+    fun deferPractice(stepId: String) {
+        if (mutableState.value?.original != null) {
+            dispatch(LessonAction.GoBack)
+            return
+        }
+        if (mutableState.value?.phase != LessonPhase.Playing) return
+        val visit = work
+        dispatch(LessonAction.CheckStarted(stepId))
+        viewModelScope.launch {
+            if (submitPractice(stepId, LessonStepCheckInput.PracticeAction.DEFER, null, null, false) == null &&
+                work === visit && mutableState.value?.currentStep?.id == stepId
+            ) {
+                dispatch(LessonAction.CheckFailed(stepId))
+            }
+        }
+    }
+
+    suspend fun uploadSketch(file: com.zoonk.android.feature.onboarding.PickedFile): String? {
+        val session = owner ?: return null
+        if (session != sessions.current) return null
+        val visit = work
+        return store.api.uploadSketch(session, file)?.takeIf { visit === work && sessions.current == session }
+    }
+
+    suspend fun submitPractice(
         stepId: String,
-        action: LessonStepCheckInput.PracticeAction,
+        action: LessonStepCheckInput.PracticeAction?,
         reopened: String?,
         clip: VoiceRecording?,
         helped: Boolean,
+        sketch: com.zoonk.api.models.LessonStepAnswerActivityAnswer? = null,
+        attempt: UUID? = null,
+        retrySketch: Boolean = false,
     ): LessonStepCheckResult? {
         val visitWork = work
         if (reopened == null) {
@@ -856,18 +883,18 @@ class LessonPlayerViewModel(
         val run = reopened?.let(UUID::fromString) ?: admittedRunId ?: return null
         val answer =
             LessonAnswer.Activity(
-                com.zoonk.android.feature.activities
+                sketch ?: com.zoonk.android.feature.activities
                     .assignmentAnswer(emptyMap()),
             )
         val input =
             LessonStepCheckInput(
                 answer = answer.toApi() ?: return null,
                 durationMs = clip?.durationMs ?: 0L,
-                attemptId = clip?.attemptId ?: UUID.randomUUID(),
+                attemptId = attempt ?: clip?.attemptId ?: UUID.randomUUID(),
                 practiceAction = action,
                 recording = clip?.let { android.util.Base64.encodeToString(it.audio, android.util.Base64.NO_WRAP) },
                 runId = run,
-                retryRound = if (reopened == null && mutableState.value?.original != null) 0L else null,
+                retryRound = if (retrySketch || (reopened == null && mutableState.value?.original != null)) 0L else null,
                 timeZone = timeZone(),
                 usedHelp = helped,
             )
@@ -877,7 +904,7 @@ class LessonPlayerViewModel(
         if (visitWork !== work || sessions.current != owner) return null
         if (reopened == null && mutableState.value?.currentStep?.id == stepId) {
             if (response.practiceStatus == LessonStepCheckResult.PracticeStatus.DEFERRED && clip == null) {
-                dispatch(if (mutableState.value?.original != null) LessonAction.GoBack else LessonAction.SkipSteps(listOf(stepId)))
+                dispatch(if (mutableState.value?.original != null) LessonAction.GoBack else LessonAction.PracticeDeferred(stepId))
             } else if (response.readings is com.zoonk.api.models.ActivityReadings.ActivityReadingsSpeakValue) {
                 if (clip != null) practiceTakes[stepId] = clip
                 select(answer)
@@ -1276,6 +1303,10 @@ class LessonPlayerViewModel(
             val timeout = if (step.kind == StepKind.SpokenAnswer) SPOKEN_TIMEOUT else TYPED_TIMEOUT
             when (val outcome = withTimeoutOrNull(timeout) { if (saveBeforeGrading(step)) send(pending) else CheckOutcome.Failed }) {
                 is CheckOutcome.Checked -> {
+                    if (outcome.result.practiceStatus == LessonStepCheckResult.PracticeStatus.DEFERRED) {
+                        dispatch(if (pending.input.retryRound != null) LessonAction.GoBack else LessonAction.PracticeDeferred(step.id))
+                        return@launch
+                    }
                     val result = outcome.result.toStepResult(answerText)
                     unverdicted.remove(step.id)
                     countActivity(step)

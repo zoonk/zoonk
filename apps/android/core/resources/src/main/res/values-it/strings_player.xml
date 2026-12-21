@@ -121,6 +121,15 @@
   "player_set_aside_description": "2dfe206907126b0d8a30395247cbff56f8b266b268b4639ffb6a0f988858c613",
   "player_set_aside_title": "b6195a1e6f53f9d423e450523b07cb4211a5bbfd4ca41fcbd2ad552202c6a102",
   "player_show_solution": "0034378d32d66889d1528047b2587abf98093309ff2c3133dd089b7cf0cb0257",
+  "player_sketch_add": "0828dc11876817f576d507815563f7e63d955a16aa4e8627e2e30816bd9998a2",
+  "player_sketch_blank": "4fef8e52b11daa84e8c6ff41fef9ff34a2951073767a2ef903c91250f8587c81",
+  "player_sketch_failed": "b7968df18c2b293df33a36365c3cbb0f7b10f1f44e42f151ec192ea6225e053d",
+  "player_sketch_full": "7f0f4296dfbf9a50e2ed2f28ff2f02a2447954ee72592d1b94fc08ad63bc0076",
+  "player_sketch_pad": "9c836058b0ead04560f8c44fcf267c202d58d58ab8daddb379ee4505dd856945",
+  "player_sketch_remove": "706b175332b7032d7a6731f3cb2f0048b55c41be913ac77d4a7ddd33cd5a3bc0",
+  "player_sketch_unreadable": "1b813b30aae77954375b30ceedbefbeb22e9bf898319417c763202b00e3faefb",
+  "player_sketch_unrelated": "0efb7f223c5059b94826eb67db9c0ccae467664fcb3ae6c875bf8c8dce434a09",
+  "player_sketch_yours": "c273aa0be9f9ca6f3adaf2964da6ba631884332bbf85aa5871dedd9000fc4287",
   "player_slow_down_description": "af3d37848dcfb775f2ceb0bb4aa187a2242c810bf21127d7627d29e90d9687fe",
   "player_slow_down_title": "a4e17c7f7a9d0e174c9f4004e14acd66dae1849da4d28239c08f296f178dae13",
   "player_slowly": "8736d29322b222b1e0be05433715df2c8c7ef12b833987f06357dcff2807a26d",
@@ -395,4 +404,13 @@ Marks the learner's answer as wrong. -->
     <string name="player_sample_recording">Esempio della lezione</string>
     <string name="player_practice_hint">Suggerimento</string>
     <string name="player_practice_error">Qualcosa è andato storto. Riprova.</string>
+    <string name="player_sketch_pad">Area di disegno</string>
+    <string name="player_sketch_full">Area di disegno piena. Annulla un tratto per continuare a disegnare.</string>
+    <string name="player_sketch_blank">La pagina sembra vuota.</string>
+    <string name="player_sketch_unrelated">Non sembra il disegno dell’attività.</string>
+    <string name="player_sketch_unreadable">Il disegno si vede poco. Prova con una foto più nitida.</string>
+    <string name="player_sketch_failed">Non è stato possibile aggiungere la foto. Riprova o disegna sul foglio.</string>
+    <string name="player_sketch_add">Aggiungi foto</string>
+    <string name="player_sketch_remove">Rimuovi foto</string>
+    <string name="player_sketch_yours">Il tuo disegno</string>
 </resources>

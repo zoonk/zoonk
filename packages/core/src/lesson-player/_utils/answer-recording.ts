@@ -140,6 +140,10 @@ async function retryTarget(
     where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
   });
 
+  return findOriginal(answers, attempts, round);
+}
+
+function findOriginal(answers: PracticeAnswer[], attempts: { id: string }[], round: number) {
   const original = [...attempts, ...answers.filter((item) => !item.retryOf)][round];
 
   if (!original) {
@@ -172,28 +176,22 @@ export async function savePracticeAnswer({
     const scope = { lessonId, stepId: submission.stepId, userId };
     let retryOf: string | undefined;
 
-    if (reopened) {
-      const saved = await tx.learningEvent.findUniqueOrThrow({
-        select: { contentIds: true },
-        where: { id: run.id },
-      });
+    const current = await tx.learningEvent.findUniqueOrThrow({
+      select: { contentIds: true },
+      where: { id: run.id },
+    });
 
-      if (
-        !readDeferredStepIds([saved]).includes(scope.stepId) ||
-        practiceAnswers([saved]).some((item) => item.stepId === scope.stepId)
-      ) {
-        return unchanged("invalid");
-      }
-    } else if (retryRound === undefined) {
-      const closing = await findClosingAnswer({ ...scope, client: tx, until: run.startedAt });
+    const answers = practiceAnswers([current]);
+    const previous = answers.filter((item) => item.stepId === scope.stepId);
 
-      if (closing) {
-        return unchanged("closed");
-      }
+    if (reopened && !readDeferredStepIds([current]).includes(scope.stepId)) {
+      return unchanged("invalid");
+    }
 
-      await finishPractice(tx, { ...scope, run });
-    } else {
-      const target = await retryTarget(tx, { ...scope, round: retryRound, run });
+    if (retryRound !== undefined) {
+      const target = reopened
+        ? findOriginal(previous, [], retryRound)
+        : await retryTarget(tx, { ...scope, round: retryRound, run });
 
       if (!target || target.id === submission.id) {
         return unchanged("invalid");
@@ -207,16 +205,23 @@ export async function savePracticeAnswer({
       }
 
       retryOf = target.id;
-    }
+    } else if (reopened) {
+      if (previous.length > 0) {
+        return unchanged("invalid");
+      }
+    } else {
+      const closing = await findClosingAnswer({ ...scope, client: tx, until: run.startedAt });
 
-    const current = await tx.learningEvent.findUniqueOrThrow({
-      select: { contentIds: true },
-      where: { id: run.id },
-    });
+      if (closing) {
+        return unchanged("closed");
+      }
+
+      await finishPractice(tx, { ...scope, run });
+    }
 
     const ids = isJsonObject(current.contentIds) ? current.contentIds : {};
 
-    const kept = practiceAnswers([current]).filter((item) => !retryOf || item.retryOf !== retryOf);
+    const kept = answers.filter((item) => !retryOf || item.retryOf !== retryOf);
 
     await tx.learningEvent.update({
       data: {

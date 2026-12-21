@@ -16,6 +16,7 @@ import {
   type LessonPlayerLesson,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
+import { practiceActions } from "./practice-actions";
 import { useLessonRun } from "./use-lesson-run";
 import { usePageLifecycle } from "./use-page-lifecycle";
 import { type CheckContext, useStepGrading } from "./use-step-grading";
@@ -130,25 +131,6 @@ function useCompletionSave({
       }
     },
   });
-}
-
-function practiceActions(
-  dispatch: Dispatch<LessonPlayerAction>,
-  ensureRun: () => unknown,
-): Pick<LessonPlayerActions, "editPractice" | "hintShown"> {
-  return {
-    editPractice: (stepId, key, value) => {
-      void ensureRun();
-      dispatch({ key, stepId, type: "practiceEdited", value });
-    },
-    hintShown: (stepId, shown) => {
-      if (shown) {
-        void ensureRun();
-      }
-
-      dispatch({ shown, stepId, type: "hintShown" });
-    },
-  };
 }
 
 export function useLessonPlayerActions(options: ActionsInput) {
@@ -268,7 +250,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
           dispatch({ stepId, type: "skipWriting" });
         }
       },
-      ...practiceActions(dispatch, ensureRun),
+      ...practiceActions(adapters, dispatch, ensureRun),
       engage: () => {
         dispatch({ type: "engaged" });
 
@@ -308,7 +290,7 @@ export function useLessonPlayerActions(options: ActionsInput) {
       tryAgain: () => dispatch({ type: "tryAgain" }),
     }),
     [
-      adapters.spokenTakes,
+      adapters,
       check,
       dispatch,
       ensureRun,

@@ -21,6 +21,7 @@ import {
 } from "@zoonk/learn/_components/verdict-explain";
 import { useSpokenDisputeNote } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
+import { SketchPhotoAction } from "../activities/sketch/sketch-photo-action";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
 import { TutorAskButton } from "../questions/tutor-dock";
@@ -95,11 +96,47 @@ function PromptAudio() {
   return <PromptAudioButton audio={audio} variant="icon" />;
 }
 
-/** A written answer can be given up; one that has its explanation ahead offers that first instead. */
-function DontKnow() {
+function sketchExercise(screen: ReturnType<typeof useLessonPlayer>["screen"]) {
+  const { step } = screen;
+
+  return step?.kind === "activity" &&
+    step.content.template === "sketch" &&
+    screen.practice?.view === "exercise" &&
+    !screen.notebook
+    ? step.id
+    : null;
+}
+
+function LessonSecondAction({ sheet }: { sheet: boolean }) {
+  const t = useExtracted();
   const { actions, screen, state } = useLessonPlayer();
   const { showWritingAlternatives = true } = useLessonPlayerConfig();
   const { step } = screen;
+  const take = state.failedTake;
+
+  if (take && take.stepId === step?.id) {
+    return (
+      <QuestionSecondAction
+        onClick={(event) => pressKeepingFocus(event, () => actions.submitSpokenAnswer(take))}
+      >
+        {t("Try sending again")}
+      </QuestionSecondAction>
+    );
+  }
+
+  if (!sheet && !screen.notebook && screen.practice?.view === "debrief") {
+    return (
+      <QuestionSecondAction onClick={(event) => pressKeepingFocus(event, actions.tryAgain)}>
+        {t("Try again")}
+      </QuestionSecondAction>
+    );
+  }
+
+  const sketch = sketchExercise(screen);
+
+  if (sketch) {
+    return <DeferSketch stepId={sketch} />;
+  }
 
   const offered =
     step?.kind === "typedAnswer" &&
@@ -133,16 +170,76 @@ function useLessonCheckNote(): React.ReactNode {
   });
 }
 
+export function LessonStepActions({
+  children,
+  onBack,
+  backEnabled,
+  secondary,
+  sheet = false,
+}: {
+  children: React.ReactNode;
+  onBack: () => void;
+  backEnabled: boolean;
+  secondary: React.ReactNode;
+  sheet?: boolean;
+}) {
+  const { screen } = useLessonPlayer();
+  const { deferred } = useLessonPlayerConfig();
+
+  return (
+    <QuestionActions
+      ask={<TutorAskButton offer={!deferred && screen.struggleOffer ? "simpler" : undefined} />}
+      back={
+        <QuestionBack
+          disabled={!backEnabled}
+          data-lesson-back={sheet ? undefined : true}
+          onClick={(event) => pressKeepingFocus(event, onBack)}
+        />
+      }
+      secondary={secondary}
+    >
+      {children}
+    </QuestionActions>
+  );
+}
+
 /**
  * The bar's row, which is also the foot of Explain's sheet on a phone (`sheet`): there the way back
  * closes Explain, and every control keeps its place.
  */
-function LessonActions({ sheet = false }: { sheet?: boolean }) {
+function DeferSketch({ stepId }: { stepId: string }) {
+  const { actions, state, screen } = useLessonPlayer();
   const t = useExtracted();
+
+  const answer = state.answers[stepId];
+
+  return (
+    <>
+      <SketchPhotoAction
+        key={stepId}
+        stepId={stepId}
+        retry={screen.practicingAgain}
+        disabled={state.phase !== "playing"}
+        remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}
+        choose={(photo) =>
+          actions.selectAnswer(stepId, photo ? { answer: photo, kind: "activity" } : null)
+        }
+        leave={() => (screen.practicingAgain ? actions.goBack() : actions.skipSteps([stepId]))}
+      />
+      <QuestionSecondAction
+        disabled={state.phase !== "playing"}
+        onClick={() =>
+          screen.practicingAgain ? actions.goBack() : actions.deferPractice?.(stepId)
+        }
+      >
+        {t("Not now")}
+      </QuestionSecondAction>
+    </>
+  );
+}
+
+function LessonActions({ sheet = false }: { sheet?: boolean }) {
   const { actions, screen } = useLessonPlayer();
-
-  const retry = !sheet && !screen.notebook && screen.practice?.view === "debrief";
-
   const explain = useVerdictExplain();
   const primary = useLessonPrimary();
   const press = useRunPrimary();
@@ -152,26 +249,11 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
   }
 
   return (
-    <QuestionActions
-      ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}
-      back={
-        <QuestionBack
-          disabled={!explain.open && !screen.canGoBack}
-          data-lesson-back={sheet ? undefined : true}
-          onClick={(event) =>
-            explain.open ? explain.setOpen(false) : pressKeepingFocus(event, actions.goBack)
-          }
-        />
-      }
-      secondary={
-        retry ? (
-          <QuestionSecondAction onClick={(event) => pressKeepingFocus(event, actions.tryAgain)}>
-            {t("Try again")}
-          </QuestionSecondAction>
-        ) : (
-          <DontKnow />
-        )
-      }
+    <LessonStepActions
+      sheet={sheet}
+      backEnabled={explain.open || screen.canGoBack}
+      onBack={explain.open ? () => explain.setOpen(false) : actions.goBack}
+      secondary={<LessonSecondAction sheet={sheet} />}
     >
       <PromptAudio />
 
@@ -186,7 +268,7 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
           onClick={(event) => pressKeepingFocus(event, press)}
         />
       </MainActionSlot>
-    </QuestionActions>
+    </LessonStepActions>
   );
 }
 

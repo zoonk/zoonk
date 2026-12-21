@@ -55,6 +55,17 @@ final class RecordInBar {
   /// False while the microphone is off on a screen whose other way on is to skip.
   fileprivate(set) var canRecord = true
   fileprivate(set) var line: RecordNote?
+  var resend: (() -> Void)?
+
+  @ViewBuilder var resendButton: some View {
+    if let resend {
+      Button(action: resend) {
+        Text("Try sending again", tableName: "Voice")
+      }
+      .buttonStyle(.outline)
+    }
+  }
+
   @ObservationIgnored fileprivate var start: (() -> Void)?
 
   var button: RecordButton? {
@@ -158,6 +169,7 @@ extension View {
       if bar?.recorder === recorder {
         bar?.recorder = nil
         bar?.start = nil
+        bar?.resend = nil
         bar?.isChecking = false
         bar?.canRecord = true
         bar?.line = nil

@@ -138,6 +138,7 @@ export type LessonPlayerAction =
   | { direction: "next" | "prev"; type: "navigate" }
   | { opening?: boolean; stepId?: string; type: "skipWriting" }
   | { opening?: boolean; stepIds: string[]; type: "skipSpeaking" }
+  | { stepId: string; type: "practiceDeferred" }
   | { stepIds: string[]; type: "skipSteps" }
   | { refusal: LessonRunRefusal; type: "runRefused" }
   | { result: LessonPlayerCompletionState["result"]; type: "completionSaved" }

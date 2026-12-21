@@ -462,8 +462,44 @@ extension LessonPlayerState {
   }
 }
 
+struct LessonAskButton: View {
+  @Environment(\.lessonTutor) private var tutor
+  let store: LessonPlayerStore
+  var isInExplain = false
+  var canOffer = true
+
+  var body: some View {
+    let offers = canOffer && store.showsStruggleOffer
+
+    if tutor.panel != nil {
+      TutorAskControl(offers: offers) {
+        if isInExplain {
+          store.askFromExplain()
+        } else if store.isAsking, store.isSpread {
+          store.isAsking = false
+        } else {
+          store.ask(suggestionId: offers ? "simpler" : nil)
+        }
+      }
+      .tutorAskIcon()
+      .overlay(alignment: .topTrailing) {
+        if offers {
+          Circle()
+            .fill(Color(.foreground))
+            .frame(width: 8, height: 8)
+            .padding(4)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+      }
+    }
+  }
+}
+
 /// Return does what the main button says, as on main.
 struct LessonActionBar: View {
+  @State private var deferring = false
+  @State private var failedDeferral = false
   let store: LessonPlayerStore
   let state: LessonPlayerState
   /// Nil on the lesson map, which is read like a screen.
@@ -472,7 +508,6 @@ struct LessonActionBar: View {
   var isInExplain = false
 
   @Environment(\.activityRenderers) private var activityRenderers
-  @Environment(\.lessonTutor) private var tutor
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
@@ -503,8 +538,42 @@ struct LessonActionBar: View {
         }
       }
 
+      recordInBar?.resendButton
+
       if state.practiceView == .debrief {
         PracticeRetryButton(action: store.repeatPractice)
+      } else if state.practiceView == .exercise, let step,
+        case .activity(let content) = step.content, content.template == SketchFields.template
+      {
+        SketchPhotoButton(
+          store: store, stepId: step.id, remove: SketchFields.hasPhoto(state.answers[step.id])
+        ) { photo in
+          guard store.state?.currentStep?.id == step.id, store.state?.phase == .playing else {
+            return
+          }
+          store.select(photo.map(LessonAnswer.activity))
+        }.disabled(state.phase != .playing)
+        BusyButton(
+          isBusy: deferring,
+          action: {
+            if state.practicingAgain {
+              store.goBack()
+              return
+            }
+            deferring = true
+            Task {
+              failedDeferral =
+                await store.submitPractice(._defer, stepId: step.id, reopened: nil) == nil
+              deferring = false
+            }
+          }
+        ) { Text("Not now", tableName: "Player") }.buttonStyle(.outline).disabled(
+          state.phase != .playing
+        )
+        .alert(
+          Text("Something went wrong. Try again.", tableName: "Player"),
+          isPresented: $failedDeferral
+        ) {}
       }
 
       if showsDontKnow {
@@ -529,14 +598,14 @@ struct LessonActionBar: View {
         {
           record
         } else {
-          primaryButton
+          primaryButton.disabled(deferring)
         }
       }
       .barMainAction()
 
       // The buddy can't see a screen this build can't show, so there's nothing to ask about.
-      if step?.kind != .unsupported, tutor.panel != nil {
-        askButton
+      if step?.kind != .unsupported {
+        LessonAskButton(store: store, isInExplain: isInExplain)
       }
     }
   }
@@ -566,31 +635,6 @@ struct LessonActionBar: View {
       store.continueLesson()
     }
     .buttonStyle(.mainAction)
-  }
-
-  private var askButton: some View {
-    let offers = store.showsStruggleOffer
-
-    return TutorAskControl(offers: offers) {
-      if isInExplain {
-        store.askFromExplain()
-      } else if store.isAsking, store.isSpread {
-        store.isAsking = false
-      } else {
-        store.ask(suggestionId: offers ? "simpler" : nil)
-      }
-    }
-    .tutorAskIcon()
-    .overlay(alignment: .topTrailing) {
-      if offers {
-        Circle()
-          .fill(Color(.foreground))
-          .frame(width: 8, height: 8)
-          .padding(4)
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-      }
-    }
   }
 
   /// A written answer's way to see a good answer, left of Check, when "Explain first" isn't offered.

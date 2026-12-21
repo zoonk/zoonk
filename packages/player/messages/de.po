@@ -171,6 +171,7 @@ msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "Wir konnten keinen Hinweis abrufen. Versuch es gleich noch einmal."
 
 #: src/activities/_sandbox/hint-surface.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
@@ -239,6 +240,7 @@ msgstr "Lauffähigen Code anzeigen"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
@@ -495,6 +497,7 @@ msgstr "Beide Seiten in {count} gleich große Gruppen teilen"
 #: src/activities/categorize/categorize-sorting.tsx
 #: src/activities/keyboard-fretboard/keyboard-fretboard-header.tsx
 #: src/activities/molecule-builder/molecule-palette.tsx
+#: src/activities/sketch/sketch-activity.tsx
 #: src/questions/tutor-teaching-card.tsx
 msgctxt "JkS37H"
 msgid "Undo"
@@ -2531,6 +2534,7 @@ msgid "Start the beat"
 msgstr "Rhythmus starten"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/lesson-player-shell.tsx
@@ -2664,6 +2668,110 @@ msgctxt "xrCRnH"
 msgid "Example"
 msgstr "Beispiel"
 
+#: src/activities/sketch/reopen-sketch.tsx
+msgctxt "4tdaRm"
+msgid "See result"
+msgstr "Ergebnis ansehen"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "Etwas ist schiefgelaufen. Versuch es noch einmal."
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+msgctxt "h6ernD"
+msgid "Review lesson"
+msgstr "Lektion wiederholen"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/lesson-action-bar.tsx
+msgctxt "dUCA4K"
+msgid "Not now"
+msgstr "Jetzt nicht"
+
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/lesson-player-shell.tsx
+msgctxt "rhO6-u"
+msgid "Open practice"
+msgstr "Übung öffnen"
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "rC5pIk"
+msgid "Drawing pad"
+msgstr "Zeichenfläche"
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "zj4fww"
+msgid "Drawing pad full. Undo a stroke to keep drawing."
+msgstr "Zeichenfläche voll. Mach einen Strich rückgängig, um weiterzuzeichnen."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "HcADVa"
+msgid "The page looks blank."
+msgstr "Die Seite sieht leer aus."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "ZD5AlJ"
+msgid "The drawing is hard to see. Try a clearer photo."
+msgstr "Die Zeichnung ist schwer zu erkennen. Versuch es mit einem klareren Foto."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "Das sieht nicht wie die Zeichnung in der Aufgabe aus."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "yk-xpK"
+msgid "Your drawing"
+msgstr "Deine Zeichnung"
+
+#: src/activities/sketch/sketch-activity.tsx
+#: src/activities/speak/speak-panes.tsx
+msgctxt "35lc6U"
+msgid "Example from the lesson"
+msgstr "Beispiel aus der Lektion"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "qXIV9W"
+msgid "Remove photo"
+msgstr "Foto entfernen"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "Dh4rZI"
+msgid "Couldn’t add the photo. Try again or draw on the pad."
+msgstr "Foto konnte nicht hinzugefügt werden. Versuch es noch einmal oder zeichne auf der Zeichenfläche."
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "leu3Fa"
+msgid "Take photo"
+msgstr "Foto aufnehmen"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "OVU--Q"
+msgid "Photo library"
+msgstr "Fotomediathek"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+#: src/questions/tutor-markdown.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "ctmWxW"
+msgid "Adding photo…"
+msgstr "Foto wird hinzugefügt…"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "GIFFBZ"
+msgid "Add photo"
+msgstr "Foto hinzufügen"
+
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
 msgid "What to mark: {passages}."
@@ -2711,11 +2819,6 @@ msgctxt "rbrahO"
 msgid "Close"
 msgstr "Schließen"
 
-#: src/activities/speak/speak-activity.tsx
-msgctxt "rhO6-u"
-msgid "Open practice"
-msgstr "Übung öffnen"
-
 #. [start-button] Button that starts a learning activity.
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
 #: src/activities/speak/speak-activity.tsx
@@ -2734,31 +2837,10 @@ msgctxt "7Y6Yvq"
 msgid "Record"
 msgstr "Aufnehmen"
 
-#: src/activities/speak/speak-activity.tsx
-msgctxt "h6ernD"
-msgid "Review lesson"
-msgstr "Lektion wiederholen"
-
-#: src/activities/speak/speak-activity.tsx
-msgctxt "dUCA4K"
-msgid "Not now"
-msgstr "Jetzt nicht"
-
-#: src/activities/speak/speak-activity.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "Etwas ist schiefgelaufen. Versuch es noch einmal."
-
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"
 msgid "Your recording"
 msgstr "Deine Aufnahme"
-
-#: src/activities/speak/speak-panes.tsx
-msgctxt "35lc6U"
-msgid "Example from the lesson"
-msgstr "Beispiel aus der Lektion"
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "_DUim9"
@@ -3509,6 +3591,11 @@ msgid "“{card}”"
 msgstr "„{card}“"
 
 #: src/lesson/lesson-action-bar.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Noch einmal senden"
+
+#: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Ändere deine Antwort und prüfe sie dann noch einmal."
@@ -3685,11 +3772,6 @@ msgstr "Erlaube den Zugriff auf das Mikrofon in deinen Browsereinstellungen und 
 msgctxt "VgCgdp"
 msgid "We can’t use your microphone. Check it, then press Record."
 msgstr "Wir können dein Mikrofon nicht verwenden. Überprüfe es und drücke dann auf Aufnehmen."
-
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "_pgT1X"
-msgid "Try sending again"
-msgstr "Noch einmal senden"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"
@@ -4280,11 +4362,6 @@ msgstr "Diesen Link öffnen?"
 msgctxt "YGP6Yl"
 msgid "This link opens a website outside Zoonk."
 msgstr "Dieser Link öffnet eine Website außerhalb von Zoonk."
-
-#: src/questions/tutor-markdown.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Abbrechen"
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "YtFTtA"

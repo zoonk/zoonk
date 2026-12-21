@@ -16,7 +16,7 @@ import { LessonAccessScreen } from "./access/lesson-access-screen";
 import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { LessonActionBar } from "./lesson-action-bar";
-import { LessonAside } from "./lesson-aside";
+import { BuddyAside, LessonAside } from "./lesson-aside";
 import { LessonMapScreen } from "./lesson-map-screen";
 import {
   LessonPlayerRuntimeContext,
@@ -33,6 +33,10 @@ import { useLessonKeyboard } from "./use-lesson-keyboard";
 import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
+
+const ReopenSketch = lazy(() =>
+  import("../activities/sketch/reopen-sketch").then((module) => ({ default: module.ReopenSketch })),
+);
 
 const LessonCompletionMoment = lazy(() =>
   import("./completion/lesson-completion-moment").then((mod) => ({
@@ -170,25 +174,45 @@ function LessonScreen({
 }
 
 export function LessonPlayerShell() {
-  const { lesson } = useLessonPlayerConfig();
-  const { state } = useLessonPlayer();
-  const deferred = lesson.deferredPractice;
-  const step = deferred && state.steps[deferred.stepId];
-  const [dismissed, setDismissed] = useState(false);
+  const t = useExtracted();
+  const { deferred } = useLessonPlayerConfig();
+  const step = deferred?.step;
 
-  if (deferred && !dismissed && step?.kind === "activity" && step.content.template === "speak") {
+  if (
+    deferred &&
+    step?.kind === "activity" &&
+    (step.content.template === "speak" || step.content.template === "sketch")
+  ) {
+    const aside = getTaskAsideRootProps();
+
     return (
       <QuestionOptionProvider>
-        <div className="bg-background flex h-dvh flex-col">
+        <div
+          className={cn("bg-background flex h-dvh flex-col", aside.className)}
+          data-aside={aside["data-aside"]}
+          data-slot="lesson-player"
+        >
           <LessonPlayerHeader saves={null} />
-          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <SpeakScreen
-              content={step.content}
-              stepId={step.id}
-              reopened={deferred.runId}
-              dismiss={() => setDismissed(true)}
-            />
-          </main>
+          {step.content.template === "sketch" ? (
+            <Suspense fallback={<PendingMoment action={t("Open practice")} />}>
+              <ReopenSketch
+                step={step}
+                content={step.content}
+                runId={deferred.runId}
+                dismiss={deferred.dismiss}
+              />
+            </Suspense>
+          ) : (
+            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <SpeakScreen
+                content={step.content}
+                stepId={step.id}
+                reopened={deferred.runId}
+                dismiss={deferred.dismiss}
+              />
+            </main>
+          )}
+          <BuddyAside />
         </div>
       </QuestionOptionProvider>
     );

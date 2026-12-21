@@ -108,5 +108,9 @@ export function createAdapters({
         keepalive: true,
         path: `/api/library/lessons/${encodeURIComponent(lessonId)}/place`,
       }),
+    uploadSketch: async (file) => {
+      const { uploadSketch } = await import("@/lib/goals/goal-uploads");
+      return uploadSketch(file);
+    },
   };
 }

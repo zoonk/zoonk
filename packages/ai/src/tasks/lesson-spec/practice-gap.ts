@@ -4,15 +4,18 @@ export const SHORT_WRITING_TEMPLATE = "shortWriting";
 
 export function isSkillMismatch({
   template,
+  drawingSkill,
   speakingSkill,
   writingSkill,
 }: {
   template: string | null;
+  drawingSkill?: boolean;
   speakingSkill?: boolean;
   writingSkill?: boolean;
 }) {
   return (
     (template?.trim() === SHORT_WRITING_TEMPLATE && !writingSkill) ||
+    (template?.trim() === "sketch" && !drawingSkill) ||
     (template?.trim() === "speak" && !speakingSkill)
   );
 }

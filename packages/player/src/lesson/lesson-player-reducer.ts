@@ -156,6 +156,7 @@ function recordVerdict(state: LessonPlayerState, action: ActionOf<"checkResolved
 
 const SERVER_ACTION_TYPES = [
   "allSaved",
+  "practiceDeferred",
   "practiceRetried",
   "completionFailed",
   "completionRetried",
@@ -178,6 +179,10 @@ function isServerAction(action: LessonPlayerAction): action is ServerAction {
 
 function reduceServerAction(state: LessonPlayerState, action: ServerAction): LessonPlayerState {
   switch (action.type) {
+    case "practiceDeferred":
+      return state.phase === "checking"
+        ? skipSteps({ ...state, phase: "playing" }, [action.stepId])
+        : state;
     case "practiceRetried":
       return replacePracticeResult(rememberRetry(state, action), action);
     case "runStarting":

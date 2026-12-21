@@ -24,6 +24,7 @@ type RawLessonScreen = {
 export type RawLessonSpec = {
   canDo: string;
   description: string;
+  drawingSkill?: boolean;
   speakingSkill?: boolean;
   writingSkill?: boolean;
   practiceFit?: { action: string; limitation: string | null; template: string };
@@ -169,6 +170,7 @@ function practiceGap(raw: RawLessonSpec, screen: RawLessonScreen) {
 
   if (
     isSkillMismatch({
+      drawingSkill: raw.drawingSkill,
       speakingSkill: raw.speakingSkill,
       template: screen.activityTemplate,
       writingSkill: raw.writingSkill,
@@ -176,10 +178,7 @@ function practiceGap(raw: RawLessonSpec, screen: RawLessonScreen) {
   ) {
     return {
       action: raw.practiceFit?.action ?? raw.canDo,
-      limitation:
-        screen.activityTemplate?.trim() === "speak"
-          ? "Speaking about the skill cannot replace doing it."
-          : "Writing an answer cannot replace doing the skill.",
+      limitation: skillLimitation(screen.activityTemplate?.trim()),
       template: screen.activityTemplate?.trim() ?? "",
     };
   }
@@ -187,13 +186,22 @@ function practiceGap(raw: RawLessonSpec, screen: RawLessonScreen) {
   return null;
 }
 
-function plannedScreen(raw: RawLessonSpec, screen: RawLessonScreen): RawLessonScreen {
-  if (screen.kind !== "application") {
-    return screen;
+function skillLimitation(template: string | undefined) {
+  if (template === "sketch") {
+    return "Drawing a diagram cannot replace doing the skill.";
   }
 
+  if (template === "speak") {
+    return "Speaking about the skill cannot replace doing it.";
+  }
+
+  return "Writing an answer cannot replace doing the skill.";
+}
+
+function plannedScreen(raw: RawLessonSpec, screen: RawLessonScreen): RawLessonScreen {
   if (
     isSkillMismatch({
+      drawingSkill: raw.drawingSkill,
       speakingSkill: raw.speakingSkill,
       template: screen.activityTemplate,
       writingSkill: raw.writingSkill,
@@ -208,7 +216,9 @@ function plannedScreen(raw: RawLessonSpec, screen: RawLessonScreen): RawLessonSc
     };
   }
 
-  return raw.practiceFit?.limitation ? { ...screen, activityTemplate: null } : screen;
+  return screen.kind === "application" && raw.practiceFit?.limitation
+    ? { ...screen, activityTemplate: null }
+    : screen;
 }
 
 export function normalizeLessonSpec({

@@ -47,6 +47,20 @@ export async function gradeRunAnswer({
       userId,
     });
 
+    if (completed?.sketchAssessment && verdict?.readings?.kind === "sketch") {
+      return {
+        grade: {
+          answer,
+          durationMs,
+          verdict: {
+            ...verdict,
+            readings: { ...verdict.readings, assessment: completed.sketchAssessment },
+          },
+        },
+        status: "ready",
+      };
+    }
+
     if (completed && verdict?.readings?.kind === "speak") {
       return {
         grade: {

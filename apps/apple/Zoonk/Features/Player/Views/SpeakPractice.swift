@@ -140,9 +140,14 @@ struct SpeakPractice: View {
           Text("Not now", tableName: "Player")
         }.buttonStyle(.outline)
       }
-      BusyButton(isBusy: busy, action: press) { label }.buttonStyle(.mainAction).barMainAction()
+      BusyButton(isBusy: busy, action: press) { label }
+        .keyboardShortcut(.defaultAction)
+        .buttonStyle(.mainAction)
+        .barMainAction()
+      LessonAskButton(store: store, canOffer: false)
     }
     .lonePage()
+    .onAppear { store.isSpread = false }
     .task(id: state.practicingAgain) { if result == nil { await send(.prepare) } }
     .onDisappear {
       recorder.cancel()
@@ -191,7 +196,7 @@ struct SpeakPractice: View {
   private func send(_ action: Components.Schemas.LessonStepCheckInput.PracticeActionPayload) async {
     status = action == .record ? "sending" : "preparing"
     guard
-      let response = await store.spokenPractice(
+      let response = await store.submitPractice(
         action, stepId: step.id, reopened: reopened, clip: action == .record ? clip : nil,
         usedHelp: hint > 0)
     else {
