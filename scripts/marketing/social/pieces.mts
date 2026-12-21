@@ -13,9 +13,10 @@ export type Lang = "en" | "pt";
 /** The store market whose exam and goal each language's posts show. */
 const MARKET = { en: "en-US", pt: "pt-BR" } as const;
 
-/** Every piece is captured at a phone's width, so a tile's `cut` is in the app's own pixels. */
-export const PIECE_WIDTH = 360;
-const SCALE = 4;
+const PHONE_WIDTH = 360;
+
+/** Device pixels for each of the app's own in a capture. */
+export const PIECE_SCALE = 4;
 
 type Piece = {
   /** Works the screen before the capture, as a learner would. */
@@ -98,11 +99,11 @@ export async function openPhone({
 }) {
   const page = await browser.newPage({
     colorScheme: "light",
-    deviceScaleFactor: SCALE,
+    deviceScaleFactor: PIECE_SCALE,
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",
-    viewport: { height, width: PIECE_WIDTH },
+    viewport: { height, width: PHONE_WIDTH },
   });
 
   const screenshot = await loadCapture(page, `${base}/${lang}/demo/${view}`);

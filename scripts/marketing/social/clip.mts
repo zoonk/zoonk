@@ -22,11 +22,29 @@ const PARALLEL = 5;
 const FULL_HD = 1.2;
 const LESSON_WORDS = { en: ["Learn", "by doing."], pt: ["Aprenda", "na prática."] } as const;
 
-/** Where each part rests, per shape. A Reel's own buttons and caption cover the rest of a 9:16 frame. */
+/** Where each part rests, per shape. A Reel's own buttons and caption cover a 9:16 frame's edges, so its words stay inside them. */
 const LAYOUT = {
-  "16x9": { left: 306, titleSize: 43, titleWidth: 290, titleX: 32, titleY: 34, top: -148 },
-  "4x5": { left: 0, titleSize: 44, titleWidth: 346, titleX: 27, titleY: 27, top: 0 },
-  "9x16": { left: 0, titleSize: 44, titleWidth: 336, titleX: 46, titleY: 104, top: 80 },
+  "16x9": {
+    left: 306,
+    lesson: { width: 296, x: 322, y: 18 },
+    title: { size: 43, width: 290, x: 32, y: 34 },
+    top: -148,
+    verdict: { width: 310, x: 315, y: 262 },
+  },
+  "4x5": {
+    left: 0,
+    lesson: { width: 320, x: 40, y: 148 },
+    title: { size: 44, width: 346, x: 27, y: 27 },
+    top: 0,
+    verdict: { width: 347, x: 27, y: 407 },
+  },
+  "9x16": {
+    left: 8,
+    lesson: { width: 250, x: 76, y: 196 },
+    title: { size: 44, width: 309, x: 46, y: 104 },
+    top: 80,
+    verdict: { width: 270, x: 66, y: 392 },
+  },
 } as const satisfies Record<Format, object>;
 
 function beats(lang: Lang) {
@@ -137,9 +155,9 @@ function timeline(lang: Lang, format: Format): Timeline {
 
 function draw(lang: Lang, format: Format, source: string) {
   const { answers, goal } = STORY[lang];
-  const { left, titleSize, titleWidth, titleX, titleY, top } = LAYOUT[format];
+  const { left, lesson, title: heading, top, verdict } = LAYOUT[format];
   const { shot, art, zu } = kit(source, lang);
-  const { ground, words } = SCENES.plan;
+  const { ground, words: lines } = SCENES.plan;
   const wide = format === "16x9";
 
   const stack = (
@@ -151,18 +169,17 @@ function draw(lang: Lang, format: Format, source: string) {
       shot(`clip/${id}-${index}`, { ...place, id: `${id}-${index}` }),
     ).join("");
 
-  const heading = (index: number, rows: readonly [string, string], size: number = titleSize) =>
-    `<section id="title-${index}" style="position:relative;z-index:5">${title(ground, rows, { size, width: titleWidth, x: titleX, y: titleY })}</section>`;
+  const words = (index: number, rows: readonly [string, string], size: number = heading.size) =>
+    `<section id="title-${index}" style="position:relative;z-index:5">${title(ground, rows, { ...heading, size })}</section>`;
 
-  const rows = words[lang];
-  const goalPlace = { cut: 64, width: wide ? 300 : 347, x: left + (wide ? 16 : 27) };
-  const lessonPlace = wide ? { width: 296, x: left + 16 } : { width: 320, x: 40 };
+  const rows = lines[lang];
+  const goalPlace = { cut: 59, width: wide ? 300 : 347, x: left + (wide ? 16 : 27) };
 
   const body = [
-    heading(1, [rows[0], ""]),
-    heading(2, LESSON_WORDS[lang]),
-    heading(3, rows),
-    heading(4, ["zoonk.com", ""], 66),
+    words(1, [rows[0], ""]),
+    words(2, LESSON_WORDS[lang]),
+    words(3, rows),
+    words(4, ["zoonk.com", ""], 66),
     ...(wide
       ? [
           art("geometryBoard", { id: "tool-1", width: 118, x: -40, y: 236 }),
@@ -178,15 +195,8 @@ function draw(lang: Lang, format: Format, source: string) {
     zu("think", { id: "zu-think", width: 167, x: 0, y: 0 }),
     zu("wow", { id: "zu-wow", width: 167, x: 0, y: 0 }),
     zu("cheer", { id: "zu-cheer", width: 167, x: 0, y: 0 }),
-    `<section id="lesson">${stack("lesson", answers.length + 2, { ...lessonPlace, y: wide ? 18 : top + 148 })}</section>`,
-    shot("clip/verdict", {
-      cut: 92,
-      id: "verdict",
-      tint: "#e6effc",
-      width: wide ? 310 : 347,
-      x: left + (wide ? 9 : 27),
-      y: wide ? 262 : top + 407,
-    }),
+    `<section id="lesson">${stack("lesson", answers.length + 2, lesson)}</section>`,
+    shot("clip/verdict", { ...verdict, cut: 90, id: "verdict", tint: "#e6effc" }),
     shot(`clip/goal-${goal.length}`, { ...goalPlace, id: "final-goal", y: top + 188 }),
     shot("clip/plan", {
       id: "plan",

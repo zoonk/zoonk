@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- Art direction in design units, 400 across a portrait post. */
 import { type Ground } from "../store/composition.mts";
 import { type Lang } from "./pieces.mts";
 import { type Kit } from "./sheet.mts";
@@ -68,12 +67,12 @@ export const SCENES = {
   exam: {
     ground: "blue",
     tall: ({ piece, zu }) =>
-      piece("chart", { cut: 276 + 26, turn: -3, width: 259, x: 24, y: 124 }) +
-      zu("wow", { turn: 7, width: 156, x: 252, y: 176 }) +
-      piece("options", { turn: 1, width: 268, x: 66, y: 350 }),
+      piece("chart", { cut: 275, turn: -3, width: 288, x: 16, y: 120 }) +
+      zu("wow", { turn: 7, width: 142, x: 268, y: 222 }) +
+      piece("options", { turn: 1, width: 236, x: 40, y: 366 }),
     wide: ({ piece, zu }) =>
       zu("wow", { turn: -4, width: 186, x: 60, y: 158 }) +
-      piece("chart", { cut: 276 + 26, turn: 3, width: 226, x: 356, y: 18 }) +
+      piece("chart", { cut: 275, turn: 3, width: 226, x: 356, y: 18 }) +
       piece("options", { turn: -2, width: 236, x: 340, y: 212 }),
     words: { en: ["From 400 to 500.", "Up how much?"], pt: ["De 500 para 300.", "Caiu quanto?"] },
   },
@@ -126,14 +125,14 @@ export const SCENES = {
       art("numberLine", { turn: 6, width: 144, x: 115, y: 130 }) +
       art("balance", { turn: -7, width: 159, x: 270, y: 127 }),
     tall: ({ piece, zu }) =>
-      piece("goal", { cut: 64, width: 347, x: 27, y: 188 }) +
+      piece("goal", { cut: 59, width: 347, x: 27, y: 188 }) +
       piece("ready", { width: 311, x: 27, y: 261 }) +
       zu("cheer", { turn: 6, width: 167, x: 253, y: 324 }),
     wide: ({ art, piece, zu }) =>
       art("balance", { turn: -10, width: 172, x: -24, y: 256 }) +
       art("geometryBoard", { turn: 10, width: 118, x: 250, y: 240 }) +
       zu("cheer", { turn: -3, width: 192, x: 112, y: 156 }) +
-      piece("goal", { cut: 64, turn: 2, width: 236, x: 382, y: 30 }) +
+      piece("goal", { cut: 59, turn: 2, width: 236, x: 382, y: 30 }) +
       piece("ready", { width: 228, x: 386, y: 88 }),
     words: {
       en: ["Type a goal.", "Get a study plan."],

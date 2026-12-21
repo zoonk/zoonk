@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   GROUNDS,
@@ -9,7 +10,7 @@ import {
   headline,
   storeStyle,
 } from "../store/composition.mts";
-import { type Lang, PIECE_WIDTH, type PieceId } from "./pieces.mts";
+import { type Lang, PIECE_SCALE, type PieceId } from "./pieces.mts";
 
 /** Design units and the pixels each becomes. A post is drawn at a phone's scale, as the store's are. */
 export const FORMATS = {
@@ -35,12 +36,16 @@ type Mood = "cheer" | "happy" | "kind" | "sleepy" | "think" | "wow";
 
 type Place = { id?: string; turn?: number; width: number; x: number; y: number };
 
-/** `cut` keeps only a piece's top, in the app's own pixels at a phone's width. */
+/** `cut` keeps only a piece's top, in the app's own pixels. */
 type Cut = { cut?: number; tint?: string };
+
+/** Where a PNG's header holds its width. */
+const PNG_WIDTH = 16;
 
 function picture(file: string, place: Place & Cut) {
   const { cut, id = "", tint = "white", turn = 0, width, x, y } = place;
-  const height = cut ? `height:${(cut * width) / PIECE_WIDTH}px;` : "";
+  const drawn = cut ? readFileSync(file).readUInt32BE(PNG_WIDTH) / PIECE_SCALE : width;
+  const height = cut ? `height:${(cut * width) / drawn}px;` : "";
 
   return `<div class="tile" id="${id}" style="${at(x, y, width, turn)}${height}border-radius:16px;background:${tint}"><img src="${data(file)}"></div>`;
 }
