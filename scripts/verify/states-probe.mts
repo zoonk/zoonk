@@ -167,11 +167,11 @@ export function markActions(scope: string): Action[] {
           element.dataset.zoonkAct = id;
         }
 
-        const menu = element.closest("[role=menu]");
+        const panel = element.closest("[role=menu], [data-slot=drawer-popup]");
 
-        const trigger = menu?.id
-          ? [...document.querySelectorAll("[aria-haspopup=menu]")].find((node) =>
-              node.getAttribute("aria-controls")?.split(/\s+/u).includes(menu.id),
+        const trigger = panel?.id
+          ? [...document.querySelectorAll("[aria-haspopup]")].find((node) =>
+              node.getAttribute("aria-controls")?.split(/\s+/u).includes(panel.id),
             )
           : null;
 

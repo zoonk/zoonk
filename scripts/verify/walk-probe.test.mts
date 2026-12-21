@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { focusReturned } from "./keys-probe.mts";
 import { type Target } from "./measure.mts";
 import { installPageHelpers } from "./page-helpers.mts";
+import { markActions } from "./states-probe.mts";
 import { walkStates } from "./states.mts";
 
 vi.mock("./network-quiet.mts", () => ({
@@ -336,6 +337,21 @@ function menuClick(event: Event) {
     document.querySelector<HTMLElement>("[role=dialog]")?.focus();
   }
 }
+
+test("returns from a closed drawer’s confirmation to its surviving trigger", () => {
+  document.body.innerHTML =
+    '<button id="sheet" aria-haspopup="dialog" aria-controls="answers">Sheet</button><div role="dialog" data-slot="drawer-popup" id="answers"><button aria-haspopup="dialog">Hand in</button></div><button id="other">Other</button>';
+
+  const actions = markActions("body");
+  const handIn = actions.find(({ name }) => name === "Hand in");
+  assert.ok(handIn);
+  document.querySelector("#answers")?.remove();
+  document.querySelector<HTMLElement>("#sheet")?.focus();
+  const target = { opener: handIn.id, returnTo: handIn.returnTo };
+  assert.equal(focusReturned(target), true);
+  document.querySelector<HTMLElement>("#other")?.focus();
+  assert.equal(focusReturned(target), false);
+});
 
 test("opens a menu item's panel and accepts focus on the surviving menu trigger", async () => {
   const { page, target } = fixture(
