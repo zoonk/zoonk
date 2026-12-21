@@ -2698,6 +2698,8 @@ msgctxt "mBcCTM"
 msgid "You beat the Trickster!"
 msgstr "Spryciarz pokonany!"
 
+#. [label] Title of a Trickster duel.
+#. [label] Collection button that opens the weekly Trickster duel.
 #: src/challenge/duel-intro.tsx
 #: src/collection/collection-labels.tsx
 msgctxt "_N9GlC"
@@ -7563,6 +7565,7 @@ msgctxt "missions.XyU_yC"
 msgid "Rematch the Trickster"
 msgstr "Zmierz się ponownie ze Spryciarzem"
 
+#. [label] Name of the mission to beat the Trickster.
 #: src/missions/mission-copy.tsx
 msgctxt "missions._N9GlC"
 msgid "Beat the Trickster"
@@ -7981,9 +7984,9 @@ msgid "Practice this topic"
 msgstr "Przećwicz ten temat"
 
 #: src/mistakes/mistake-practice-run.tsx
-msgctxt "z2HeMD"
-msgid "Leave. What you answered counts."
-msgstr "Wyjdź. Dotychczasowe odpowiedzi się liczą."
+msgctxt "JkBmw6"
+msgid "What you answered counts."
+msgstr "Dotychczasowe odpowiedzi się liczą."
 
 #. Under "Already fixed" when marking the day's practice done didn't reach the server.
 #: src/mistakes/mistake-practice-run.tsx
@@ -8984,6 +8987,7 @@ msgid "Mock exam handed in"
 msgstr "Egzamin próbny oddany"
 
 #: src/mock/mock-screen.tsx
+#: src/session/question-block/question-block-header.tsx
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "Zapisano twoje odpowiedzi."
@@ -12321,11 +12325,6 @@ msgstr "Zostaw bez odpowiedzi"
 msgctxt "jI4Ikl"
 msgid "Keep this order"
 msgstr "Zachowaj tę kolejność"
-
-#: src/session/question-block/question-block-header.tsx
-msgctxt "2vhowQ"
-msgid "Leave. Your answers are saved."
-msgstr "Wyjdź. Twoje odpowiedzi są zapisane."
 
 #: src/session/question-block/question-feedback.tsx
 msgctxt "ZnZgUJ"

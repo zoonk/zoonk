@@ -365,12 +365,12 @@ struct MistakePracticeScreen: View {
   }
 
   private var closeButton: some View {
-    PracticeCloseButton(
-      label: state.verdicts.isEmpty
-        ? LocalizedStringResource("Leave", table: "Practice")
-        : LocalizedStringResource("Leave. What you answered counts.", table: "Practice")
-    ) { leave() }
-    .disabled(checking != nil || state.phase == .lessonChecking)
+    PracticeCloseButton { leave() }
+      .accessibilityHint(
+        Text("What you answered counts.", tableName: "Practice"),
+        isEnabled: !state.verdicts.isEmpty
+      )
+      .disabled(checking != nil || state.phase == .lessonChecking)
   }
 
   /// A day's step is left for Today, not on into the day, which its own Continue does.

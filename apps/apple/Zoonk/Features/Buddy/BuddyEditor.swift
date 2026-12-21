@@ -103,6 +103,7 @@ private struct BuddyCards: View {
   @Binding var name: String
   let glasses: BuddyGlasses
 
+  @ScaledMetric(relativeTo: .body) private var fourColumnWidth: CGFloat = 512
   @State private var columns = 2
 
   var body: some View {
@@ -120,8 +121,8 @@ private struct BuddyCards: View {
         }
       }
     }
-    .onGeometryChange(for: Int.self) {
-      $0.size.width >= 512 ? 4 : 2
+    .onGeometryChange(for: Int.self) { [fourColumnWidth] in
+      $0.size.width >= fourColumnWidth ? 4 : 2
     } action: {
       columns = $0
     }

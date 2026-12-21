@@ -9,7 +9,7 @@
   "practice_finish": "2a0892e4f4042c35a8ded465e06f28b1ed4a938c3ae1648448b446338137bb41",
   "practice_finish_ready_detail": "3519650036cef727ded8b3479d7ef4829f769f1b02a19a8b82446369340e6667",
   "practice_finish_ready_title": "018e4c22b8531efd14a0510b8fc3edfaff28b0305b556aa61717f7da02c6ae34",
-  "practice_leave_saved": "6611c4014ad677f3b9ac599503de5a9a359f55e1b5b67d3695a4a6b188b9ae90",
+  "practice_leave_saved": "a95ebdc4baf9323d365d6546202e9c3f9c360603d99724a13f5a54902a6ce59f",
   "practice_net": "773e400b823978fdded4ac71e7ad4c2fcbc2ff93a11178bb6ed7c7fb25652b61",
   "practice_net_right": "e813ce58a66a6446aea5559704f3cd7829c4193ee096e9226bb7be6cc821e8dc",
   "practice_net_tally": "bfe3eaa9b0bf4090fb434141f42c388ca5156d314c120f7255464d2aa36477a1",
@@ -28,7 +28,7 @@
     <string name="practice_continue">Continuer</string>
     <!-- [finish-button] Completes an activity, submits answers, or closes the summary. -->
     <string name="practice_finish">Terminer</string>
-    <string name="practice_leave_saved">Quitter. Tes réponses sont enregistrées.</string>
+    <string name="practice_leave_saved">Tes réponses sont enregistrées.</string>
     <!-- [navigation-action] Goes to the next question of a test graded only at its end. -->
     <string name="practice_next">Suivant</string>
     <!-- Sends a test's answers when its last questions couldn't be written. -->

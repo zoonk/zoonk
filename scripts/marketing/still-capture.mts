@@ -9,8 +9,11 @@ import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
 
-export const MAIN = resolve(import.meta.dirname, "../../apps/main");
-const STILLS = join(MAIN, "public/marketing/stills");
+export const STILLS_ROOT =
+  process.env.ZOONK_STILLS_ROOT ?? resolve(import.meta.dirname, "../../apps/main");
+const LIGHTEST_INK = 200;
+const MAX_FRAME_BYTES = 8_000_000;
+const STILLS = join(STILLS_ROOT, "public/marketing/stills");
 
 /** Device pixels for each CSS pixel of a capture: sharp on a laptop's and most phones' screens. */
 const SCALE = 2;
@@ -35,6 +38,39 @@ const CAPTURE_IDLE_MS = 30_000;
 
 /** How much of a still's content hash its file name carries. */
 const HASH_LENGTH = 8;
+
+export async function saveFrame({
+  file,
+  height,
+  image,
+  width,
+}: {
+  file: string;
+  height: number;
+  image: Buffer;
+  width: number;
+}) {
+  const composed = sharp(image);
+
+  const [{ channels }, info] = await Promise.all([composed.stats(), composed.metadata()]);
+
+  if (channels.every(({ min }) => min > LIGHTEST_INK)) {
+    throw new Error(`Empty frame: ${file}`);
+  }
+
+  if (
+    info.width !== width ||
+    info.height !== height ||
+    info.channels !== 3 ||
+    info.format !== "png" ||
+    image.length > MAX_FRAME_BYTES
+  ) {
+    throw new Error(`Unexpected output size or channels for ${file}`);
+  }
+
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, image);
+}
 
 /**
  * Saves a still under a name that carries its content's hash, such as `mock-result/en-light-w470-
@@ -81,11 +117,50 @@ async function pressThrough(page: Page) {
 
 export type Size = { cut?: number; width: number };
 
+const HTTP_CLIENT_ERROR = 400;
+const CAPTURE_ASSETS = new Set(["stylesheet", "image", "font"]);
+
+export async function loadCapture(page: Page, url: string) {
+  const failures: string[] = [];
+
+  page.on("response", (response) => {
+    if (
+      CAPTURE_ASSETS.has(response.request().resourceType()) &&
+      response.status() >= HTTP_CLIENT_ERROR
+    ) {
+      failures.push(`${response.status()} ${response.url()}`);
+    }
+  });
+
+  page.on("requestfailed", (request) => {
+    if (CAPTURE_ASSETS.has(request.resourceType())) {
+      failures.push(`${request.failure()?.errorText} ${request.url()}`);
+    }
+  });
+
+  const response = await page.goto(url);
+
+  if (!response?.ok()) {
+    throw new Error(`Cannot capture ${url}: ${response?.status() ?? "no response"}`);
+  }
+
+  return async (options?: Parameters<Page["screenshot"]>[0]) => {
+    const image = await page.screenshot(options);
+
+    if (failures.length > 0) {
+      throw new Error(`Failed assets for ${url}: ${failures.join(", ")}`);
+    }
+
+    return image;
+  };
+}
+
 /** Opens a screen at its plate's width, drawn on the plate's surface when dark. */
 export async function openScreen({
   base,
   browser,
   locale,
+  scale = SCALE,
   screen,
   size,
   theme,
@@ -93,6 +168,7 @@ export async function openScreen({
   base: string;
   browser: Browser;
   locale: string;
+  scale?: number;
   screen: string;
   size: Size;
   theme: Theme;
@@ -100,7 +176,7 @@ export async function openScreen({
   // A phone's touch screen: its controls' sizes, and no keycaps, which only a keyboard shows.
   const context = await browser.newContext({
     colorScheme: theme,
-    deviceScaleFactor: SCALE,
+    deviceScaleFactor: scale,
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",
@@ -110,7 +186,7 @@ export async function openScreen({
   const page = await context.newPage();
   const network = watchNetwork(page);
   const url = `${base}/${locale}/demo/${screen}`;
-  await page.goto(url);
+  const screenshot = await loadCapture(page, url);
 
   if (!(await waitForNetworkIdle(page, network, { timeoutMs: CAPTURE_IDLE_MS }))) {
     throw new Error(`${url} still had requests open after ${CAPTURE_IDLE_MS} ms`);
@@ -133,7 +209,7 @@ export async function openScreen({
     }
   });
 
-  return { context, page };
+  return { context, page, screenshot };
 }
 
 /**

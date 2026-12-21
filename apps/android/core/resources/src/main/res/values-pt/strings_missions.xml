@@ -94,6 +94,7 @@
     <string name="missions_finish_chapter_named">Concluir “%1$s”</string>
     <string name="missions_finish_chapter">Concluir o capítulo</string>
     <string name="missions_rematch">Enfrentar o Pegadinha de novo</string>
+    <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Vencer o Pegadinha</string>
     <string name="missions_mock">Fazer o simulado</string>
     <string name="missions_essay">Praticar redação</string>

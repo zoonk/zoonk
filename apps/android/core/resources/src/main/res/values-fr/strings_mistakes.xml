@@ -21,7 +21,7 @@
   "mistakes_practice_already_fixed": "c9758cd4f97ae760756ce5763db56c2b3c61cf246ad47b175aa6bed65803987b",
   "mistakes_practice_count": "5e32d3972adcb58706610377a7d2c393a437611aa8436b789860cc02b60ededd",
   "mistakes_practice_done": "ca409549e922038e8fd4364f869939dc000219a8dfa0b5cdb10d3c0ca7cee5cf",
-  "mistakes_practice_end": "2c0e863eab8371db704c8c1393c3967052da313f4bed8f15524d5abc2a23678e",
+  "mistakes_practice_end": "a6c86a894452870e5f63f804d6d637f937aaa24dff9d2ce2f25025ced94f584a",
   "mistakes_practice_later_day": "d95a01bad198fbec18ab91084e2da5355226b8b565ae77c33fdf44d25fd6a4ec",
   "mistakes_practice_not_marked": "0f7433e59e02de3aa5a1fa817434653376bbf4111a6e39c5439eab97bbb888dc",
   "mistakes_practice_not_saved": "a8fcbf3510a61bd88a54a249baeb5344d255f1ad9818ef9cbb7ced4269dd3574",
@@ -41,7 +41,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Corriger tes erreurs</string>
-    <string name="mistakes_practice_end">Quitter. Tes réponses comptent.</string>
+    <string name="mistakes_practice_end">Tes réponses comptent.</string>
     <string name="mistakes_nothing_title">Rien à corriger</string>
     <string name="mistakes_notebook_title">Carnet d’erreurs</string>
     <string name="mistakes_practice">Corriger tes erreurs</string>

@@ -245,6 +245,7 @@ internal fun PlayingLesson(
                 readingScripts = app.readingScripts,
                 takes = app.spokenTakes,
                 markPlanRevealed = app.onboarding::markPlanRevealed,
+                ratings = app.ratings,
             )
         }
     VisitOf(viewModel.visit)

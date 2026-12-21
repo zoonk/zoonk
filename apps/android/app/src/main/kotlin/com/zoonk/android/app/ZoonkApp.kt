@@ -227,6 +227,8 @@ fun ZoonkApp(
         LocalCodeLanguages provides app.codeLanguages,
         LocalStoryHost provides rememberStoryHost(app, navigator),
     ) {
+        AsksForRating(app.ratings, navigator)
+
         val sendFeedback = rememberSendFeedback(app, "sidebar")
 
         SearchHost(app, navigator) {

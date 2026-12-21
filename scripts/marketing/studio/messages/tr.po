@@ -1,0 +1,1430 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @eloqnt/format-po\n"
+"X-Message-Key: msgctxt\n"
+
+#. The title of a page showing an example certificate, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.SKaj3y"
+msgid "An example certificate"
+msgstr "Örnek sertifika"
+
+#. The title of a page showing an example conversation with the study buddy, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.DyqSch"
+msgid "A conversation with your buddy"
+msgstr "Ders arkadaşınla yazışma"
+
+#. The title of a page showing what Zoonk read from an example file someone attached, read by screen readers.
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "marketing.RDdQQf"
+msgid "What we understood from your file"
+msgstr "Dosyanı anladıklarımız"
+
+#: src/app/[lang]/demo/[screen]/page.tsx
+msgctxt "dVx3yz"
+msgid "Memory"
+msgstr "Bellek"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.8T2ElB"
+msgid "Beat the <em>Trickster</em>"
+msgstr "Hilebaz’ı <em>yen</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.mKlyUJ"
+msgid "Label the <em>diagram</em>"
+msgstr "Şeklin bölümlerini <em>adlandır</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.B-GGQP"
+msgid "Say it <em>more naturally</em>"
+msgstr "Daha doğal <em>söyle</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.CmjENb"
+msgid "Practice <em>renting a flat</em>"
+msgstr "Ev kiralamayı <em>deneyimle</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.s_EjX-"
+msgid "A plan for <em>Spanish</em>"
+msgstr "İngilizce <em>çalışma planın</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.swb9Yl"
+msgid "Learn <em>by doing</em>"
+msgstr "Deneyerek <em>öğren</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.kukYjl"
+msgid "Try a timed <em>mock exam</em>"
+msgstr "Süreli deneme <em>sınavına gir</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.vEq60u"
+msgid "Move it. <em>See what changes.</em>"
+msgstr "Hareket ettir. <em>Ne değişti?</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.TfxkHB"
+msgid "Type a goal. <em>Get a study plan.</em>"
+msgstr "Senin hedefin. <em>Senin çalışma planın.</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.YZFk7D"
+msgid "Build <em>your reply</em>"
+msgstr "Yanıtını <em>oluştur</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.v-M2i3"
+msgid "See <em>your results</em>"
+msgstr "Sonucunu <em>gör</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.u9ciPf"
+msgid "Try it <em>again</em>"
+msgstr "Tekrar <em>dene</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.XJUJNf"
+msgid "Check <em>each answer</em>"
+msgstr "Her yanıtı <em>incele</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.ebbKx5"
+msgid "Turn goals <em>into lessons</em>"
+msgstr "Hedefinden <em>derslere</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.xVEwzK"
+msgid "Practice speaking <em>Spanish</em>"
+msgstr "İngilizce <em>konuş</em>"
+
+#. [headline] Store picture. Two short lines. Highlight the second with em.
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.l3V8PG"
+msgid "Ask your <em>AI tutor</em>"
+msgstr "Yapay zekâ öğretmenine <em>sor</em>"
+
+#: src/app/[lang]/demo/store/page.tsx
+msgctxt "marketing.JoN8Mn"
+msgid "Requires Zoonk Plus"
+msgstr "Zoonk Plus gerekir"
+
+#. The city name London, where an example practice call is set.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.YekgnB"
+msgid "London"
+msgstr "Londra"
+
+#. The city name Mexico City, where an example practice call is set.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.SiOybn"
+msgid "Mexico City"
+msgstr "Mexico City"
+
+#. The role of a woman (Emma or Lucía) in an example practice call on a public page: she rents out a flat.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.B3hjRR"
+msgid "Landlord"
+msgstr "Ev sahibi"
+
+#. Encouragement after an example practice call on a public page, from the app to the learner.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.ndMiKz"
+msgid "You kept the conversation going and asked clear questions."
+msgstr "Yazışmayı sürdürdün ve açık sorular sordun."
+
+#. Why a phrasing is better, after an example practice call on a public page.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.Q_KuRT"
+msgid "A full question sounds more natural, and “please” is polite with a stranger."
+msgstr "Soruyu tam sormak daha doğal, tanımadığın birine “lütfen” demek de kibarcadır."
+
+#. The situation of an example practice call on a public page.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.EsN4gR"
+msgid "You’re calling the landlord about a flat for rent."
+msgstr "Kiralık bir daire için ev sahibini arıyorsun."
+
+#. The title of an example practice call on a public page.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.NMkS59"
+msgid "Renting a flat"
+msgstr "Daire kiralama"
+
+#. A tip after an example IELTS speaking practice on a public page, about the learner's spoken English.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.BITH2L"
+msgid "Link your ideas with “because” and “so” to give longer answers."
+msgstr "Daha uzun cevaplar vermek için fikirlerini “because” ve “so” ile ilişkilendir."
+
+#. The role of a character in an example speaking exam practice on a public page.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.PDE8eO"
+msgid "Examiner"
+msgstr "Değerlendirici"
+
+#. The situation of an example speaking exam practice on a public page.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.6QBlKe"
+msgid "Part 1 of the IELTS speaking test: short questions about you and your daily life."
+msgstr "IELTS konuşma sınavının 1. bölümü: kendin ve günlük yaşamın hakkında kısa sorular."
+
+#. The title of an example speaking exam practice on a public page.
+#: src/demo/demo-call-story.ts
+msgctxt "marketing.psNjPC"
+msgid "IELTS speaking, part 1"
+msgstr "IELTS konuşma, 1. bölüm"
+
+#. An example learner's full name on a certificate on a public page: a common first and last name in your country, not a famous person.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.mrbQP1"
+msgid "Sam Rivera"
+msgstr "Mehmet Yılmaz"
+
+#. The title of an example course on a certificate on a public page.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.zfDq-e"
+msgid "Quantum physics"
+msgstr "Kuantum fiziği"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-certificate-story.ts
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.9ywXc9"
+msgid "The double-slit experiment"
+msgstr "Çift yarık deneyi"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-certificate-story.ts
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.9vSF8g"
+msgid "Light that comes in packets"
+msgstr "Parçacıklar hâlinde gelen ışık"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.PG5R6e"
+msgid "The Bohr model of the atom"
+msgstr "Atomun Bohr modeli"
+
+#. The title of an example course on a certificate on a public page.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.kmg9j5"
+msgid "Data analysis with SQL"
+msgstr "SQL ile veri analizi"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.DXF23m"
+msgid "Filtering rows"
+msgstr "Satırları filtreleme"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.y33eHl"
+msgid "Joining tables"
+msgstr "Tabloları birleştirme"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.U4C774"
+msgid "Grouping and totals"
+msgstr "Gruplama ve toplamlar"
+
+#. A topic covered by an example course certificate on a public page.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing._zpiLt"
+msgid "Cleaning messy data"
+msgstr "Dağınık verileri temizleme"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.rppMQ6"
+msgid "Order food and ask about the menu"
+msgstr "Yemek sipariş etmek ve menü hakkında soru sormak"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.P7JrT6"
+msgid "Talk about your plans for the weekend"
+msgstr "Hafta sonu planların hakkında konuşmak"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.L0r-T1"
+msgid "Follow a conversation about everyday topics"
+msgstr "Günlük konular hakkındaki konuşmaları takip etmek"
+
+#. Something a learner can do in a language, listed on an example certificate.
+#: src/demo/demo-certificate-story.ts
+msgctxt "marketing.7RHa5R"
+msgid "Write a short message to a friend"
+msgstr "Bir arkadaşına kısa bir mesaj yazmak"
+
+#. Who the learner talks to in an example language lesson's conversation, named like a chat's contact beside a person icon, on a public page.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.CmWOJT"
+msgid "Taxi driver"
+msgstr "Taksi şoförü"
+
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.yb-RGn"
+msgid "Politely ask the driver to take you to the Museum of Anthropology."
+msgstr "Şoförden seni Antropoloji Müzesi’ne götürmesini kibarca rica et."
+
+#. Instruction for a passenger replying to a taxi driver asking for their destination. The passenger must name the museum and say please.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.AnsQuc"
+msgid "Politely ask the driver to take you to the Natural History Museum."
+msgstr "Şoförden seni Doğa Tarihi Müzesi’ne götürmesini kibarca rica et."
+
+#. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.uojlJf"
+msgid "Say where you’re going and please: polite with someone you don’t know."
+msgstr "Nereye gideceğini söyleyip lütfen demek, tanımadığın birine karşı nazik olmaktır."
+
+#. The translation of what a taxi driver says in an example language lesson on a public page.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.vm7LBh"
+msgid "Good afternoon! Where can I take you?"
+msgstr "İyi günler! Sizi nereye götüreyim?"
+
+#. What the passenger says to the taxi driver to name their destination.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.jyQoD6"
+msgid "To the Museum of Anthropology, please."
+msgstr "Antropoloji Müzesi’ne, lütfen."
+
+#. What the passenger says to the taxi driver to name their destination.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.2kkXOE"
+msgid "To the Natural History Museum, please."
+msgstr "Doğa Tarihi Müzesi’ne, lütfen."
+
+#. What the learner should say next in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.OJqEnA"
+msgid "Say that’s fine and thank the driver."
+msgstr "Olur de ve şoföre teşekkür et."
+
+#. Why a reply is right in an example language lesson's conversation with a taxi driver, on a public page.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.qSOtJw"
+msgid "A short yes and a thank-you is all the driver needs."
+msgstr "Şoför için kısa bir evet ve teşekkür yeterli."
+
+#. The translation of what a taxi driver says in an example language lesson on a public page.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.4OrSZP"
+msgid "Sure. There’s a lot of traffic, so about twenty minutes. Is that OK?"
+msgstr "Tabii. Trafik çok yoğun, bu yüzden yaklaşık yirmi dakika sürer. Uygun mu?"
+
+#. The translation of a reply to a taxi driver in an example language lesson on a public page.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.c_8uMJ"
+msgid "That’s fine, thank you."
+msgstr "Tamam, teşekkür ederim."
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-dialogue-story.ts
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.f5gkO4"
+msgid "Taking a taxi"
+msgstr "Taksiye binmek"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.moT1Fd"
+msgid "With someone you’ve just met, the polite words do the work your tone can’t: a greeting and *please*. Leave them out and a short answer can sound rude, even when you don’t mean it."
+msgstr "Yeni tanıştığın biriyle konuşurken ses tonunun anlatamadığını nazik ifadeler anlatır: selam vermek ve *lütfen* demek. Bunları kullanmazsan kısa bir cevap, kaba olmak istemesen bile kaba gelebilir."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.sWyzPr"
+msgid "At a café it’s the same: greet, say what you’d like, then add *please*. The greeting changes with the time of day, the rest stays."
+msgstr "Kafede de durum aynı: selam ver, ne istediğini söyle, sonra *lütfen* de. Selamlaşma günün saatine göre değişir, geri kalanı aynı kalır."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-dialogue-story.ts
+msgctxt "marketing.bTVPW4"
+msgid "With a driver you’ve just met, say hello, say where you’re going and add *please*. That’s polite without sounding stiff."
+msgstr "Yeni tanıştığın bir şoföre selam ver, nereye gittiğini söyle ve *lütfen* de. Böylece yapmacık olmadan nazik davranmış olursun."
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.b1Wxj3"
+msgid "It spreads out like a wave"
+msgstr "Dalga gibi yayılır"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.JPOlXy"
+msgid "It always travels in a straight line"
+msgstr "Her zaman düz bir çizgide ilerler"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.w9W4BU"
+msgid "It can’t pass through two slits"
+msgstr "İki yarıktan geçemez"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.iQaAhz"
+msgid "What did the double-slit experiment show about light?"
+msgstr "Çift yarık deneyi ışık hakkında ne gösterdi?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.0gOBUq"
+msgid "A kind of electron"
+msgstr "Bir elektron türü"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.B0kk4-"
+msgid "A packet of light’s energy"
+msgstr "Işık enerjisinin bir paketi"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.J8iOXR"
+msgid "A wave of sound"
+msgstr "Bir ses dalgası"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.942R33"
+msgid "What is a photon?"
+msgstr "Foton nedir?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.6kPeIi"
+msgid "The electron splits in two"
+msgstr "Elektron ikiye ayrılır"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.lmWUNp"
+msgid "Nothing changes"
+msgstr "Hiçbir şey değişmez"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.Y7LiVs"
+msgid "The wave pattern disappears"
+msgstr "Dalga deseni kaybolur"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.qkrfJ4"
+msgid "What happens when you watch which slit each electron goes through?"
+msgstr "Her elektronun hangi yarıktan geçtiğini gözlemlersen ne olur?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.gK5ODl"
+msgid "Its frequency"
+msgstr "Frekansı"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.TSyGkP"
+msgid "How bright the light is"
+msgstr "Işığın parlaklığı"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.9yZKCn"
+msgid "How far it has traveled"
+msgstr "Aldığı yol"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing._BUoIz"
+msgid "What does a photon’s energy depend on?"
+msgstr "Bir fotonun enerjisi neye bağlıdır?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.2QQhJs"
+msgid "Brighter light frees faster electrons"
+msgstr "Daha parlak ışık, elektronları daha hızlı koparır"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.pZ9J1Y"
+msgid "Light’s energy arrives in packets"
+msgstr "Işığın enerjisi paketler hâlinde gelir"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.8q8162"
+msgid "Metals give off light when cold"
+msgstr "Metaller soğukken ışık yayar"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.KQUZeD"
+msgid "What did the photoelectric effect show?"
+msgstr "Fotoelektrik etki neyi gösterdi?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.1_CUAz"
+msgid "Every measurement is a little wrong"
+msgstr "Her ölçüm biraz hatalıdır"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.4O6a2M"
+msgid "Particles stop moving when measured"
+msgstr "Ölçüldüklerinde parçacıklar hareket etmeyi bırakır"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.1HaU4s"
+msgid "Position and momentum can’t both be known exactly"
+msgstr "Konum ve momentum aynı anda tam olarak bilinemez"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.zlCgzV"
+msgid "What does the uncertainty principle say?"
+msgstr "Belirsizlik ilkesi ne söyler?"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.gs5gaC"
+msgid "An electron"
+msgstr "Bir elektron"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.fFmwI8"
+msgid "Nothing but light"
+msgstr "Yalnızca ışık"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.kHLEm9"
+msgid "Only sound"
+msgstr "Yalnızca ses"
+
+#. An example challenge question on a public page, about light and quantum physics, for a visitor to try.
+#: src/demo/demo-duel-questions.ts
+msgctxt "marketing.O2oMqQ"
+msgid "Which of these also behaves like a wave?"
+msgstr "Bunlardan hangisi dalga gibi de davranır?"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.eLSmPx"
+msgid "A percent change always compares with **where it started**. That’s why going up {step} and then down {step} leaves you below the start: the drop is taken from the bigger number."
+msgstr "Yüzde değişim her zaman **başlangıç değerine** göre hesaplanır. Bu yüzden {step} artıp sonra {step} azalınca başlangıç değerinin altında kalırsın: azalma daha büyük sayı üzerinden hesaplanır."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.4Zld8x"
+msgid "A ticket costs {before} and goes up to {after}. The change is {change}, and it started at {before}: {change} ÷ {before} = {share}. The price rose **{percent}**."
+msgstr "Bir biletin fiyatı {before} ve {after} oluyor. Değişim {change}; başlangıç fiyatı {before}: {change} ÷ {before} = {share}. Fiyat **%{percent}** arttı."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.aolBA_"
+msgid "A percent change asks how big the change is **next to where you started**. Take the change, divide it by the starting number, and write it as a percent."
+msgstr "Yüzde değişim, değişimin **başlangıç değerine kıyasla** ne kadar büyük olduğunu gösterir. Değişimi başlangıç sayısına böl ve yüzde olarak yaz."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.RTKcnT"
+msgid "Right: the change, {change}, divided by where it started, {from}."
+msgstr "Doğru: değişim miktarı {change}, başlangıç değeri {from}’a bölünür."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.do9Xlp"
+msgid "That divides by the new value, {to}. Divide by where it started."
+msgstr "Yeni değer {to}’ya bölüyorsun. Başlangıç değerine böl."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.KW83xV"
+msgid "That’s the change in people. A percent compares it with where it started."
+msgstr "Bu, kişi sayısındaki değişim. Yüzde, bu değişimi başlangıç değeriyle karşılaştırır."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+#: src/demo/demo-practice-story.ts
+#: src/demo/demo-study-story.ts
+msgctxt "marketing.1gYFZs"
+msgid "A town grows from {from} to {to} people. By what percent did it grow?"
+msgstr "Bir kasabanın nüfusu {from} kişiden {to} kişiye çıkıyor. Yüzde kaç artmış olur?"
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.O09_RI"
+msgid "Right: a drop of {change} out of {to}."
+msgstr "Doğru: {to} içinden {change} kadar azalma."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.UcSC3J"
+msgid "That divides by {from}. This time the start is {to}."
+msgstr "{from}’a bölünüyor. Bu kez başlangıç değeri {to}."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.3iDkhs"
+msgid "It’s back where it began, but this change starts from {to}."
+msgstr "Başladığı yere geri döndü ama bu değişim {to}’dan başlıyor."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.nwgM34"
+msgid "A year later it shrinks from {to} back to {from}. What’s the percent change?"
+msgstr "Bir yıl sonra {to}’dan {from}’a düşüyor. Yüzde değişim kaç?"
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.3VqCxs"
+msgid "Right: {up} then {down} leaves {left} of the start."
+msgstr "Doğru: önce {up}, sonra {down}; başlangıç değerinin {left}’i kalıyor."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.SY5kRK"
+msgid "The drop is taken from the higher price, so it takes away more."
+msgstr "İndirim daha yüksek fiyattan yapıldığı için daha fazla eksiltiyor."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.rjBreS"
+msgid "The rise and the drop are the same percent, and the drop starts from more."
+msgstr "Artış ve düşüş aynı yüzde oranında, ama düşüş daha yüksek bir değerden başlıyor."
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.wkCXkc"
+msgid "Below where it started"
+msgstr "Başlangıç değerinin altında"
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.nWTKT-"
+msgid "Where it started"
+msgstr "Başlangıç değeri"
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.ViJd2Z"
+msgid "Above where it started"
+msgstr "Başlangıç değerinin üstünde"
+
+#. An example exam question on a public page, in a short lesson a visitor can try.
+#: src/demo/demo-exam-lesson.ts
+msgctxt "marketing.XsttEh"
+msgid "A price goes up {up}, then down {down}. Where does it end?"
+msgstr "Bir ürünün fiyatı önce {up} artıyor, sonra {down} düşüyor. Son fiyat ne oluyor?"
+
+#. An example lesson's title on a public page.
+#. A topic of an example exam's study plan, on a public page.
+#: src/demo/demo-exam-lesson.ts
+#: src/demo/demo-study-story.ts
+msgctxt "marketing.qQiWb2"
+msgid "Percent change"
+msgstr "Yüzde değişimi"
+
+#. A short lesson's explanation on a public page, before an SQL query that joins two tables and its result. Keep `JOIN` as written.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.8kmm5c"
+msgid "`JOIN` matches each order to the customer who placed it:"
+msgstr "`JOIN`, her siparişi onu veren müşteriyle eşleştirir:"
+
+#. A sentence after a table of rows an SQL query returned, in a lesson on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.iABuFl"
+msgid "Every order now has its customer’s name next to it."
+msgstr "Artık her siparişin yanında müşterisinin adı da var."
+
+#. The heading of one screen in an example SQL lesson on a public page: joining two tables on the column they share.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.huCliO"
+msgid "Join on the column they share"
+msgstr "Ortak sütuna göre birleştir"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-lesson-stories.ts
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.CJ4skw"
+msgid "Matching rows from two tables"
+msgstr "İki tablodaki eşleşen satırlar"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.UTRtpv"
+msgid "`JOIN` keeps only the rows that find a match, so a customer who never ordered drops out. To keep every customer, put customers first and use `LEFT JOIN`: their orders show up empty."
+msgstr "`JOIN` yalnızca eşleşen satırları tutar; bu yüzden hiç sipariş vermemiş bir müşteri sonuçta görünmez. Tüm müşterileri tutmak için müşterileri ilk sıraya koyup `LEFT JOIN` kullan: siparişleri boş görünür."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.F1INwY"
+msgid "Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts each book’s author next to its title."
+msgstr "Diyelim ki `books` ve `authors` tabloların var. `JOIN authors ON authors.id = books.author_id`, her kitabın yazarını başlığının yanına getirir."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.n4qJQ2"
+msgid "`JOIN` puts two tables side by side and lines up the rows that belong together. `ON` says how to tell: an order’s `customer_id` is the same as its customer’s `id`."
+msgstr "`JOIN`, iki tabloyu yan yana getirir ve birbiriyle ilişkili satırları eşleştirir. `ON`, eşleşmenin nasıl bulunacağını söyler: bir siparişin `customer_id` değeri, müşterisinin `id` değeriyle aynıdır."
+
+#. Where an example small business's customers found it, on a chart in a lesson on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.577x9K"
+msgid "Local fair"
+msgstr "Yerel fuar"
+
+#. Where an example small business's customers found it, on a chart in a lesson on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.NUknhD"
+msgid "Friends"
+msgstr "Arkadaşlar"
+
+#. Where an example small business's customers found it, on a chart in a lesson on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.ZEEVQX"
+msgid "Social media"
+msgstr "Sosyal medya"
+
+#. A short lesson's explanation on a public page, next to a bar chart of where a business's first customers came from.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.O00KW_"
+msgid "Most first customers came from people who already knew the owner. Start where people already trust you."
+msgstr "İlk müşterilerin çoğu, işletme sahibini zaten tanıyan kişilerdi. İnsanların sana zaten güvendiği yerden başla."
+
+#. The heading of one screen in an example business lesson on a public page, over a bar chart of where a new business's first customers came from.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.F2nj1v"
+msgid "Where first customers come from"
+msgstr "İlk müşteriler nereden geliyor"
+
+#. The label of a chart's axis, where customers came from, in a lesson on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.bMGDGw"
+msgid "Where they came from"
+msgstr "Nereden geldiler"
+
+#. The name of a chart's values, a business's first customers, in a lesson on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.cuzOVZ"
+msgid "First customers"
+msgstr "İlk müşteriler"
+
+#. The title of a bar chart in an example lesson on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.y6shql"
+msgid "How the first 23 customers found the business"
+msgstr "İlk 23 müşteri işletmeyi nasıl buldu"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-lesson-stories.ts
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.Y0m09j"
+msgid "Where they already look"
+msgstr "Zaten nerelere bakıyorlar?"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.7eHlwp"
+msgid "First customers come from trust more than reach. Ask the first few **who else** has the same need and where they look for help. Each answer shows you the next place to be."
+msgstr "İlk müşterilerini bulurken erişim alanından çok güven önemlidir. İlk birkaç müşterine aynı ihtiyacı olan **başka kimlerin** olduğunu ve nereden yardım aldıklarını sor. Her cevap, sıradaki adımını gösterir."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.Ht6O5p"
+msgid "A dog walker starts with the neighbors on their street, puts a note up at the vet and asks each happy owner to tell one friend. Soon most new clients come from those friends."
+msgstr "Bir köpek gezdiricisi önce sokağındaki komşularla işe başlar, veterinere bir ilan asar ve memnun kalan her müşterisinden bir arkadaşına söylemesini ister. Çok geçmeden yeni müşterilerinin çoğu bu arkadaşlar aracılığıyla gelir."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.LvyxzC"
+msgid "Most first customers already know you or someone close to you. So start where people already see you: friends, a local fair, the social media you already use."
+msgstr "İlk müşterilerinin çoğu seni ya da yakınlarından birini zaten tanır. Bu yüzden insanların seni zaten görebildiği yerlerden başla: arkadaşların, yerel bir panayır, kullandığın sosyal medya."
+
+#. Why an answer is right, in an example lesson about light on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.sjN0gd"
+msgid "Right: it spreads like a wave, and it arrives in packets like a particle."
+msgstr "Doğru: Işık, bakış açısına göre dalga gibi yayılır ve parçacık gibi paketler hâlinde gelir."
+
+#. Why an answer is wrong, in an example lesson about light on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.YOd1Xq"
+msgid "It does spread like a wave, but it also arrives in packets."
+msgstr "Dalga gibi yayılır ama paketler hâlinde de gelir."
+
+#. Why an answer is wrong, in an example lesson about light on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.uswO-g"
+msgid "It does arrive in packets, but it also spreads like a wave."
+msgstr "Paketler hâlinde gelir ama dalga gibi de yayılır."
+
+#. An answer to an example question about light on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.GXsfwJ"
+msgid "Both, depending on how you look"
+msgstr "Bakış açısına göre ikisi de"
+
+#. An answer to an example question about light on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.8ND0Tn"
+msgid "Only a wave"
+msgstr "Yalnızca dalga"
+
+#. An answer to an example question about light on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.cg0mWo"
+msgid "Only a particle"
+msgstr "Yalnızca parçacık"
+
+#. An example question in a short lesson about light, on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.-4PeC5"
+msgid "Is light a wave or a particle?"
+msgstr "Işık dalga mı, parçacık mı?"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-lesson-stories.ts
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing._JYy7q"
+msgid "Both at once"
+msgstr "İkisi birden"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.dHds9D"
+msgid "Send light through two slits one particle at a time and it still builds stripes, the way waves do. Yet each particle lands on **one spot**, the way particles do. So light is both."
+msgstr "Işığı iki yarıktan teker teker parçacıklar hâlinde gönder; yine de dalgalar gibi çizgiler oluşturur. Ama her parçacık, parçacıkların yaptığı gibi **tek bir noktaya** düşer. Demek ki ışık ikisi birden."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.UicOVs"
+msgid "Electrons do it too. Fired through two slits, they build the same stripes as light, even though each electron lands as a single dot."
+msgstr "Elektronlar da aynı şeyi yapar. İki yarıktan gönderildiklerinde, her elektron tek bir nokta olarak düşse de ışıkla aynı çizgileri oluştururlar."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.uAZ-4E"
+msgid "Light spreads out like a wave while it travels, and arrives in tiny packets like a particle when it hits something. It shows one side or the other depending on how you look."
+msgstr "Işık yol alırken dalga gibi yayılır, bir şeye çarptığında ise parçacık gibi minicik paketler hâlinde ulaşır. Ona nasıl baktığına bağlı olarak bu iki özelliğinden birini görürsün."
+
+#. Why an answer is right, in an example linear algebra review question on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.FH5c_f"
+msgid "Right: a row holds one equation’s numbers, x’s, then y’s, then the answer."
+msgstr "Doğru: Bir satırda tek bir denklemin sayıları bulunur: önce x’ler, sonra y’ler, ardından cevap."
+
+#. Why an answer is wrong, in an example linear algebra review question on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.W8GZsz"
+msgid "That takes x from both equations. A row holds one equation."
+msgstr "Bu, her iki denklemdeki x’i alıyor. Bir satırda tek bir denklem bulunur."
+
+#. Why an answer is wrong, in an example linear algebra review question on a public page.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.TmfdjV"
+msgid "That’s the first equation backwards. Keep x, then y, then the answer."
+msgstr "Bu, ilk denklemin tersten yazılmış hâli. Önce x, sonra y, ardından cevap."
+
+#. An example review question on a public page, from an earlier lesson on writing a system of equations as a matrix. Keep the equations as written.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.bpPigB"
+msgid "x + 2y = 5 and 3x − y = 4. What is the first row of their matrix?"
+msgstr "x + 2y = 5 ve 3x − y = 4. Bu denklemlerin matrisindeki ilk satır nedir?"
+
+#. [noun] The title of a review session in an example study plan on a public page.
+#: src/demo/demo-lesson-stories.ts
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.exampleReviewTitle"
+msgid "Review"
+msgstr "Tekrar"
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.JM-vy1"
+msgid "Each row is one equation and each column one unknown, so the last column holds the answers. Row reduction then works on the rows the way you’d work on the equations."
+msgstr "Her satır bir denklemi, her sütun da bir bilinmeyeni gösterir; bu yüzden en son sütunda cevaplar bulunur. Satır indirgeme de satırlar üzerinde, denklemler üzerinde çalışır gibi işlem yapar."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.UGoSVn"
+msgid "Take 2x + y = 7. Its row is **(2, 1, 7)**: 2 for x, 1 for y, and the answer, 7."
+msgstr "2x + y = 7 denklemini ele alalım. Satırı **(2, 1, 7)** olur: x için 2, y için 1 ve cevap olarak 7."
+
+#. An example answer from the study buddy beside an example lesson on a public page. Markdown is allowed.
+#: src/demo/demo-lesson-stories.ts
+msgctxt "marketing.uZPWM5"
+msgid "Write down only the numbers of each equation, in the same order every time: x’s number, y’s number, then the answer."
+msgstr "Her denklemin yalnızca sayılarını, her seferinde aynı sırayla yaz: x’in sayısı, y’nin sayısı, ardından cevap."
+
+#. A chapter's title in an example science study plan, on a public page.
+#: src/demo/demo-mind-maps-story.ts
+msgctxt "marketing.Bf_90o"
+msgid "Atoms and matter"
+msgstr "Atomlar ve madde"
+
+#. A chapter's title in an example science study plan, on a public page.
+#: src/demo/demo-mind-maps-story.ts
+msgctxt "marketing.MN_rzu"
+msgid "Elements and the periodic table"
+msgstr "Elementler ve periyodik tablo"
+
+#. A chapter's title in an example science study plan, on a public page.
+#: src/demo/demo-mind-maps-story.ts
+msgctxt "marketing.jv5SuO"
+msgid "How atoms bond"
+msgstr "Atomlar nasıl bağ kurar"
+
+#. [exam-subject] A part of an example exam's practice result on a public page: questions on reading and the language, named as the exam names the subject of its own language (in Brazil, “Português”).
+#: src/demo/demo-mock.ts
+msgctxt "marketing.exampleMockPartLanguage"
+msgid "Language"
+msgstr "Türkçe"
+
+#. A part of an example exam's practice result on a public page: math questions.
+#: src/demo/demo-mock.ts
+msgctxt "marketing.dPgwrL"
+msgid "Math"
+msgstr "Matematik"
+
+#. The title of an example practice exam's result.
+#: src/demo/demo-mock.ts
+msgctxt "marketing.33AQNC"
+msgid "Mock exam 2"
+msgstr "2. deneme sınavı"
+
+#. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.UdeahS"
+msgid "Sales grew from {from} in March to {to} in April: a change of {change}, or {percent}."
+msgstr "Satışlar mart ayında {from} iken nisan ayında {to} oldu: {change}, yani {percent} değişim."
+
+#. The title of a lesson screen with a chart, on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.hhCe9j"
+msgid "Reading a change on a chart"
+msgstr "Grafikteki değişimi okumak"
+
+#. The label of a chart's axis of months, in an example lesson on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.TBovrx"
+msgid "Month"
+msgstr "Ay"
+
+#. The name of a chart's values, sales in a shop, in an example lesson on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.c8nvms"
+msgid "Sales"
+msgstr "Satışlar"
+
+#. The title of a bar chart in an example lesson on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.-zMLU0"
+msgid "Sales by month"
+msgstr "Aylara göre satışlar"
+
+#. The problem of a worked example in a short lesson on a public page. Keep the numbers.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.Rlutd5"
+msgid "A bike costs {before}. On sale, it costs {after}. What’s the percent change?"
+msgstr "Bir bisikletin fiyatı {before}. İndirimde fiyatı {after}. Yüzde değişim kaç?"
+
+#. The answer of a worked example in a short lesson on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.U4fctx"
+msgid "The price dropped {percent}."
+msgstr "Fiyat %{percent} düştü."
+
+#. A step of a worked example in a short lesson on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.SMg77_"
+msgid "Find the change: {after} − {before} = {change}."
+msgstr "Değişimi bul: {after} − {before} = {change}."
+
+#. A step of a worked example in a short lesson on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.gGhEpJ"
+msgid "Divide by where it started: {change} ÷ {before} = {share}."
+msgstr "Başlangıç değerine böl: {change} ÷ {before} = {share}."
+
+#. A step of a worked example in a short lesson on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.P791_t"
+msgid "Write it as a percent: {percent}."
+msgstr "Yüzde olarak yaz: {percent}."
+
+#. The title of a worked example in a short lesson on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.k4kwAt"
+msgid "Find the percent change"
+msgstr "Yüzde değişimi bul"
+
+#. Why an answer is right, in an example review question on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.9NbyJF"
+msgid "Right: {rise} of {price} is {change}, so it’s {price} + {change}."
+msgstr "Doğru: {price} tutarının {rise} kadarı {change} eder, yani {price} + {change}."
+
+#. Why an answer is wrong, in an example review question on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.rN1O9R"
+msgid "That adds {rise} as a number. Take {rise} of the price first."
+msgstr "Bu, {rise} değerini doğrudan sayı olarak ekler. Önce fiyatın {rise} kadarı kadarını bul."
+
+#. Why an answer is wrong, in an example review question on a public page.
+#: src/demo/demo-percent-story.ts
+msgctxt "marketing.8hCFC-"
+msgid "That’s the rise alone. Add it to the price."
+msgstr "Bu yalnızca artış miktarı. Fiyata ekle."
+
+#. An example review question on a public page, from an earlier lesson on percents.
+#: src/demo/demo-percent-story.ts
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.AUknfs"
+msgid "A shirt costs {price} and its price goes up {rise}. What does it cost now?"
+msgstr "Bir gömleğin fiyatı {price} ve fiyatı {rise} artıyor. Yeni fiyatı ne olur?"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.IM75eU"
+msgid "When a row has no match"
+msgstr "Eşleşmesi olmayan satırlar"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.3o1oCQ"
+msgid "Joining a table to itself"
+msgstr "Bir tabloyu kendisiyle birleştirme"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.bGqTr9"
+msgid "Your first offer"
+msgstr "İlk teklifin"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.rm8nic"
+msgid "Finding your first customers"
+msgstr "İlk müşterilerini bulmak"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.EuvdYv"
+msgid "Who has the problem you solve"
+msgstr "Çözdüğün sorun kimde var"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.RnlssM"
+msgid "Starting the first conversation"
+msgstr "İlk konuşmayı başlatmak"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.QV72Dw"
+msgid "Renting a place to live"
+msgstr "Oturmak için ev kiralamak"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.OyVECT"
+msgid "Getting around the city"
+msgstr "Şehirde yolunu bulmak"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.8AqUKr"
+msgid "Asking for directions"
+msgstr "Yol tarifi istemek"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.Ai8Xfs"
+msgid "Buying a ticket"
+msgstr "Bilet almak"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.kw-23O"
+msgid "Determinants"
+msgstr "Determinantlar"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.54haEF"
+msgid "Systems of equations"
+msgstr "Denklem sistemleri"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.TZqucg"
+msgid "Writing a system as a matrix"
+msgstr "Denklem sistemini matris olarak yazmak"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.3Ynw90"
+msgid "Row reduction"
+msgstr "Satır indirgeme"
+
+#. A lesson's title in an example study plan on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.9jhpp5"
+msgid "When there’s no solution"
+msgstr "Çözüm olmadığında"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.bU8fmA"
+msgid "How cells divide"
+msgstr "Hücreler nasıl bölünür"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.UPxUtg"
+msgid "What a cell is made of"
+msgstr "Hücre nelerden oluşur"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.J4xVh3"
+msgid "The cell membrane"
+msgstr "Hücre zarı"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-plan-story.ts
+msgctxt "marketing.FgDa4v"
+msgid "How cells get energy"
+msgstr "Hücreler enerjiyi nasıl elde eder"
+
+#. Why an answer is right, in an example practice exam's review on a public page.
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.bQn1AG"
+msgid "The change, 10,000, divided by where it started, 40,000."
+msgstr "Değişim miktarı 10.000, başlangıç değeri olan 40.000’e bölünür."
+
+#. An example exam question that a learner later got right, on a public page.
+#: src/demo/demo-practice-story.ts
+#: src/demo/demo-study-story.ts
+msgctxt "marketing.K6MS1P"
+msgid "A jacket costs 80 after a 20% discount. What did it cost before?"
+msgstr "Bir ceket yüzde 20 indirimden sonra 80 liraya mal oluyor. İndirimden önce fiyatı ne kadardı?"
+
+#. The size of a matrix with 2 rows and 4 columns, as an answer in an example linear algebra practice exam on a public page.
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.uVClUQ"
+msgid "2 × 4"
+msgstr "2 × 4"
+
+#. [pass-option] An answer in an example linear algebra practice exam on a public page.
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.oUWADl"
+msgid "No"
+msgstr "Hayır"
+
+#. Why an answer is right, in an example linear algebra practice exam's review on a public page.
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.6WpqPq"
+msgid "Multiply the main diagonal and subtract the other one: 2 × 3 − 1 × 4 = 2."
+msgstr "Ana köşegendeki sayıları çarpıp diğer köşegendekilerin çarpımını çıkar: 2 × 3 − 1 × 4 = 2."
+
+#. An example question in a linear algebra class's practice exam, on a public page.
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.ByJXAi"
+msgid "What is the determinant of the matrix with rows (2, 1) and (4, 3)?"
+msgstr "Satırları (2, 1) ve (4, 3) olan matrisin determinantı nedir?"
+
+#. An example question in a linear algebra class's practice exam, on a public page.
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.m7qetK"
+msgid "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
+msgstr "2 × 3 boyutundaki bir matris ile 3 × 4 boyutundaki bir matris çarpılırsa sonuç matrisinin boyutları ne olur?"
+
+#. An example question in a linear algebra class's practice exam, on a public page.
+#: src/demo/demo-practice-story.ts
+msgctxt "marketing.TlaYCz"
+msgid "Can three vectors in a plane be linearly independent?"
+msgstr "Bir düzlemdeki üç vektör doğrusal bağımsız olabilir mi?"
+
+#. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
+#: src/demo/demo-study-story.ts
+msgctxt "marketing.8Vdw1J"
+msgid "sam.rivera@example.com"
+msgstr "mehmet.yilmaz@example.com"
+
+#. An example exam question that a learner later got right, on a public page.
+#: src/demo/demo-study-story.ts
+msgctxt "marketing.B5IqsF"
+msgid "A price goes up 10%, then down 10%. Where does it end?"
+msgstr "Bir ürünün fiyatı önce yüzde 10 artıp sonra yüzde 10 düşüyor. Son fiyat ne oluyor?"
+
+#. The study buddy's greeting at the top of an example conversation on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.q8ba0o"
+msgid "Hi! Ask me anything about what you’re studying."
+msgstr "Selam! Çalıştığın konuyla ilgili bana istediğini sor."
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.3VfIJ7"
+msgid "Sure. A class has {start} students and {added} more join. The change is {added}, and it started at {start}: {added} ÷ {start} = {share}. The class grew **{percent}**."
+msgstr "Tabii. Sınıfta {start} öğrenci var ve {added} öğrenci daha katılıyor. Artış {added}, başlangıç sayısıysa {start}: {added} ÷ {start} = {share}. Sınıf **{percent}** büyüdü."
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.BamHgK"
+msgid "Can you give me another example?"
+msgstr "Bir örnek daha verebilir misin?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.v8P2Ut"
+msgid "Start with the people who already trust you: friends, neighbors and past coworkers. Ask five of them **who they know** that has the problem you solve. Those first conversations teach you more than any ad."
+msgstr "Sana zaten güvenen kişilerle başla: arkadaşların, komşuların ve eski iş arkadaşların. Çözdüğün sorunu yaşayan **kimi tanıdıklarını** beşine de sor. Bu ilk konuşmalar sana herhangi bir reklamdan daha çok şey öğretir."
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.ukQZsp"
+msgid "I bake cakes at home. How do I find my first customers?"
+msgstr "Evde pasta yapıyorum. İlk müşterilerimi nasıl bulabilirim?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there, beside a lesson asking whether light is a wave or a particle. Markdown is allowed.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.xIM_2q"
+msgid "Sure. Electrons do it too. Send them through two slits one at a time, and each lands as a single dot, like a particle. After thousands, the dots form **stripes**, the way waves do."
+msgstr "Tabii. Elektronlar da aynı şeyi yapar. Onları iki yarıktan teker teker geçir; her biri bir parçacık gibi tek bir nokta olarak düşer. Binlercesinden sonra bu noktalar, dalgalardaki gibi **şeritler** oluşturur."
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.SCYf6W"
+msgid "Good idea. I can give percentages more room in your plan, with more practice on them."
+msgstr "Güzel fikir. Planında yüzdelere daha fazla yer açıp onlar üzerinde daha çok pratik yapmanı sağlayabilirim."
+
+#. A subject of an example study plan that the study buddy offers to focus on, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.uWZ77n"
+msgid "Percentages"
+msgstr "Yüzdeler"
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.orkV56"
+msgid "I keep mixing up percentages. Can I practice them more?"
+msgstr "Yüzde değişimini sık sık karıştırıyorum. Daha fazla pratik yapabilir miyim?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there, beside a linear algebra lesson on row reduction. Markdown is allowed.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.924qtL"
+msgid "Because each row is one equation. Swapping two only changes the order you write them in, so the equations, and **their solutions**, stay the same."
+msgstr "Çünkü her satır bir denklemdir. İki satırın yerini değiştirmek yalnızca denklemleri yazma sırasını değiştirir; denklemler ve **çözümleri** aynı kalır."
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.ubVX7O"
+msgid "Why can I swap two rows?"
+msgstr "İki satırın yerini neden değiştirebilirim?"
+
+#. An example answer from the study buddy on a public page, in the conversation shown there, beside an SQL lesson on joining two tables. Keep the SQL as written. Markdown is allowed.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.GYu7l0"
+msgid "Sure. Say you have `books` and `authors`. `JOIN authors ON authors.id = books.author_id` puts **each book’s author** next to its title."
+msgstr "Tabii. `books` ve `authors` tabloların olduğunu düşün. `JOIN authors ON authors.id = books.author_id`, **her kitabın yazarını** başlığının yanına getirir."
+
+#. An example answer from the study buddy on a public page, in the conversation shown there. Markdown is allowed.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.XXaOgN"
+msgid "Because a percent change compares the change with **where it started**. The town grew by {grown} people from {start}, so {grown} ÷ {start} = {share}, which is {percent}."
+msgstr "Çünkü yüzde değişimi, değişimi **başlangıçtaki değerle** karşılaştırır. Kasabanın nüfusu {start} kişiden {grown} kişi arttı; bu yüzden {grown} ÷ {start} = {share}, yani {percent}."
+
+#. An example question a learner asks the study buddy, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.9KzKm-"
+msgid "Why do we divide by where it started?"
+msgstr "Neden başlangıçtaki değere bölüyoruz?"
+
+#. The study buddy's answer when a visitor types their own question beside an example lesson on a public page, where it can only answer the questions it suggests.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.GNaZDe"
+msgid "This lesson is an example, so here I can only answer the questions I suggest. In your own lessons, ask me anything about what’s on your screen."
+msgstr "Bu ders bir örnek olduğu için burada yalnızca önerdiğim soruları cevaplayabilirim. Kendi derslerinde, ekranında gördüğün her şeyi bana sorabilirsin."
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.gYOj5P"
+msgid "Wants to study a little every evening after work"
+msgstr "İşten sonra her akşam biraz çalışmak istiyor"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.cuOrdG"
+msgid "Understands faster with a worked example first"
+msgstr "Önce çözümlü bir örnek görünce daha hızlı anlıyor"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.qFJHg4"
+msgid "Mixes up percent change and percentage points"
+msgstr "Yüzde değişimini ve yüzde puanı karıştırıyor"
+
+#. Something the study buddy remembers about an example learner, on a public page.
+#: src/demo/demo-tutor-story.ts
+msgctxt "marketing.5Psvu-"
+msgid "Likes examples about money and shopping"
+msgstr "Para ve alışverişle ilgili örnekleri seviyor"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.Gb0Yh-"
+msgid "Answers the question"
+msgstr "Soruyu cevaplıyor"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.DyEiVO"
+msgid "Arguments and evidence"
+msgstr "Argümanlar ve kanıtlar"
+
+#. [writing-criterion] A criterion an example essay is graded on, on a public page: how well the language is used.
+#: src/demo/demo-writing-story.ts
+#: src/demo/demo-writing-target-story.ts
+msgctxt "marketing.exampleEssayCriterionLanguage"
+msgid "Language"
+msgstr "Dil kullanımı"
+
+#. A criterion an example essay is graded on, on a public page.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.rihWTl"
+msgid "Structure"
+msgstr "Yapı"
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.RZh9GW"
+msgid "Cities should close their centers to cars. Streets without traffic are safer and quieter, and people walk and stay longer."
+msgstr "Şehirler merkezlerini araç trafiğine kapatmalı. Trafiğin olmadığı sokaklar daha güvenli ve daha sessiz olur; insanlar da daha çok yürür ve buralarda daha uzun vakit geçirir."
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.hNYA53"
+msgid "Some shop owners are afraid of losing customers, but this is not really a problem."
+msgstr "Bazı dükkân sahipleri müşteri kaybetmekten korkuyor ama bu aslında büyük bir sorun değil."
+
+#. Part of an example essay on a public page about writing feedback. Write it naturally in your language: it's an essay a student in your country would write.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.MRpHq8"
+msgid "To make the change fair, buses should run more often, and people who need a car to get around should still be able to drive in."
+msgstr "Bu değişikliğin adil olması için otobüsler daha sık sefer yapmalı; ulaşım için arabaya ihtiyaç duyanlar da şehir merkezine girebilmeli."
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.t3RFvZ"
+msgid "Name a city that closed its center to cars, and say what happened to its shops."
+msgstr "Merkezini araç trafiğine kapatan bir şehir örneği ver ve dükkânlarının durumunun ne olduğunu söyle."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.vsQHV8"
+msgid "This answers the strongest objection with an opinion. Give a reason or a fact that shows it."
+msgstr "Bu, en güçlü itiraza bir görüşle cevap veriyor. Bu görüşü destekleyen bir neden ya da bilgi ekle."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.uJrxkQ"
+msgid "Back up your answer to the objection"
+msgstr "İtiraza verdiğin cevabı destekle"
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.fGmZcL"
+msgid "Start with “Closing the center brings three changes:” and name them."
+msgstr "“Şehir merkezini araç trafiğine kapatmak üç değişiklik getirir:” diye başla ve bu değişiklikleri sırala."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.KYpkXL"
+msgid "Your opening states the thesis. Say how the essay will argue it, too."
+msgstr "Giriş bölümünde tezin yer alıyor. Denemenin bu tezi nasıl savunacağını da söyle."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.91mBl5"
+msgid "Say where the essay is going"
+msgstr "Denemenin nereye varacağını söyle"
+
+#. A suggestion on an example essay on a public page about writing feedback.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.BBWXiM"
+msgid "Swap “people who need a car to get around” for “residents with reduced mobility”."
+msgstr "“Ulaşım için arabaya ihtiyaç duyanlar” ifadesini “hareket kabiliyeti kısıtlı kişiler” ile değiştir."
+
+#. A comment on an example essay on a public page about writing feedback.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.PuDzk9"
+msgid "Clear and correct. A more precise word in places would read more formally."
+msgstr "Açık ve doğru. Bazı yerlerde daha kesin bir kelime kullanırsan metin daha resmî görünür."
+
+#. The title of a comment on an example essay, on a public page.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.4Gjj29"
+msgid "Choose the precise word"
+msgstr "Daha kesin bir kelime seç"
+
+#. The question of an example essay on a public page about writing feedback.
+#: src/demo/demo-writing-story.ts
+msgctxt "marketing.Oi8piL"
+msgid "Should cities close their centers to cars?"
+msgstr "Şehirler merkezlerini araç trafiğine kapatmalı mı?"
+
+#. A suggestion on a language learner's sentence, on a public page. {from}, {to} and {end} are words in the language they're learning, left as they are.
+#: src/demo/demo-writing-target-story.ts
+msgctxt "marketing.Q4UhQL"
+msgid "Swap “{from}” for “{to}”, and end with “{end}”."
+msgstr "“{from}” yerine “{to}” kullan ve “{end}” ile bitir."
+
+#. A comment on a language learner's sentence on a public page: it's right, and a softer verb is more polite with a stranger.
+#: src/demo/demo-writing-target-story.ts
+msgctxt "marketing.fAs2Wu"
+msgid "Clear and correct. With someone you don’t know, a softer verb sounds more polite."
+msgstr "Net ve doğru. Tanımadığın biriyle konuşurken daha yumuşak bir fiil daha kibar duyulur."
+
+#. The title of a comment on a language learner's sentence, on a public page: ask more politely.
+#: src/demo/demo-writing-target-story.ts
+msgctxt "marketing.vZa8Q4"
+msgid "Soften the request"
+msgstr "İsteği daha nazik ifade et"

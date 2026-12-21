@@ -36,6 +36,7 @@
 
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">Start the challenge</string>
+    <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Beat the Trickster</string>
     <string name="collection_do_cat_eye">Do today’s missions</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->

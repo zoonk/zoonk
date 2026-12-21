@@ -1,0 +1,122 @@
+{
+  "en": {
+    "goal": "Learn algebra",
+    "scale": "Balanced equations",
+    "remove": "Remove the same weights from both sides.",
+    "weight": "How much does one bag weigh?",
+    "why": "Why both sides?",
+    "explain": "Both sides stay equal when you subtract the same amount.",
+    "chem": "Carbon dioxide",
+    "build": "Build CO₂.",
+    "bonds": "Carbon forms a double bond with each oxygen.",
+    "lessons": ["Find the unknown", "Two-step equations"]
+  },
+  "de": {
+    "goal": "Algebra lernen",
+    "scale": "Gleichungen",
+    "remove": "Nimm auf beiden Seiten gleich viel weg.",
+    "weight": "Wie viel wiegt ein Beutel?",
+    "why": "Warum auf beiden Seiten?",
+    "explain": "Ziehst du auf beiden Seiten gleich viel ab, bleiben sie gleich.",
+    "chem": "Kohlendioxid",
+    "build": "Baue CO₂.",
+    "bonds": "Kohlenstoff bildet mit jedem Sauerstoffatom eine Doppelbindung.",
+    "lessons": ["Die Unbekannte finden", "Gleichungen in zwei Schritten"]
+  },
+  "es": {
+    "goal": "Aprender álgebra",
+    "scale": "Ecuaciones",
+    "remove": "Quita el mismo peso de ambos lados.",
+    "weight": "¿Cuánto pesa una bolsa?",
+    "why": "¿Por qué de ambos lados?",
+    "explain": "Si restas lo mismo en ambos lados, siguen siendo iguales.",
+    "chem": "Dióxido de carbono",
+    "build": "Construye CO₂.",
+    "bonds": "El carbono forma un enlace doble con cada oxígeno.",
+    "lessons": ["Hallar la incógnita", "Ecuaciones en dos pasos"]
+  },
+  "fr": {
+    "goal": "Apprendre l’algèbre",
+    "scale": "Équations",
+    "remove": "Retire le même poids des deux côtés.",
+    "weight": "Combien pèse un sac ?",
+    "why": "Pourquoi des deux côtés ?",
+    "explain": "En retirant la même quantité des deux côtés, on garde l’égalité.",
+    "chem": "Dioxyde de carbone",
+    "build": "Construis la molécule de CO₂.",
+    "bonds": "Le carbone forme une double liaison avec chaque oxygène.",
+    "lessons": ["Trouver l’inconnue", "Équations en deux étapes"]
+  },
+  "it": {
+    "goal": "Imparare l’algebra",
+    "scale": "Equazioni",
+    "remove": "Togli lo stesso peso da entrambi i lati.",
+    "weight": "Quanto pesa un sacco?",
+    "why": "Perché da entrambi i lati?",
+    "explain": "Sottraendo la stessa quantità da entrambi i lati, mantieni l’uguaglianza.",
+    "chem": "Anidride carbonica",
+    "build": "Costruisci la molecola di CO₂.",
+    "bonds": "Il carbonio forma un doppio legame con ogni ossigeno.",
+    "lessons": ["Trova l’incognita", "Equazioni in due passi"]
+  },
+  "ja": {
+    "goal": "代数の基礎を学ぶ",
+    "scale": "方程式",
+    "remove": "両側から同じ重さを取り除こう。",
+    "weight": "袋1つの重さは？",
+    "why": "なぜ両側から引くの？",
+    "explain": "両側から同じ数を引けば、左右は等しいままです。",
+    "chem": "二酸化炭素",
+    "build": "CO₂を作ろう。",
+    "bonds": "炭素はそれぞれの酸素と二重結合します。",
+    "lessons": ["未知数を求める", "2段階で解く方程式"]
+  },
+  "ko": {
+    "goal": "대수학 기초 배우기",
+    "scale": "방정식",
+    "remove": "양쪽에서 같은 무게만큼 빼세요.",
+    "weight": "한 봉지는 몇 kg인가요?",
+    "why": "왜 양쪽에서 빼나요?",
+    "explain": "양쪽에서 같은 양을 빼면 등식이 유지돼요.",
+    "chem": "이산화 탄소",
+    "build": "CO₂를 만드세요.",
+    "bonds": "탄소는 각 산소와 이중 결합을 해요.",
+    "lessons": ["미지수 구하기", "두 단계 방정식"]
+  },
+  "pl": {
+    "goal": "Nauczyć się algebry",
+    "scale": "Równania",
+    "remove": "Zdejmij taki sam ciężar z obu stron.",
+    "weight": "Ile waży jeden worek?",
+    "why": "Dlaczego z obu stron?",
+    "explain": "Gdy odejmiesz tyle samo po obu stronach, zachowasz równość.",
+    "chem": "Dwutlenek węgla",
+    "build": "Zbuduj cząsteczkę CO₂.",
+    "bonds": "Węgiel tworzy wiązanie podwójne z każdym atomem tlenu.",
+    "lessons": ["Znajdź niewiadomą", "Równania w dwóch krokach"]
+  },
+  "pt": {
+    "goal": "Aprender álgebra",
+    "scale": "Equações",
+    "remove": "Retire o mesmo peso dos dois lados.",
+    "weight": "Quanto pesa um saco?",
+    "why": "Por que dos dois lados?",
+    "explain": "Ao tirar a mesma quantidade dos dois lados, a igualdade se mantém.",
+    "chem": "Dióxido de carbono",
+    "build": "Monte a molécula de CO₂.",
+    "bonds": "O carbono faz uma ligação dupla com cada oxigênio.",
+    "lessons": ["Encontre a incógnita", "Equações em duas etapas"]
+  },
+  "tr": {
+    "goal": "Cebir öğrenmek",
+    "scale": "Denklemler",
+    "remove": "İki taraftan da aynı ağırlığı çıkar.",
+    "weight": "Bir torba kaç kilo?",
+    "why": "Neden iki taraftan da?",
+    "explain": "İki taraftan aynı miktarı çıkarırsan eşitlik korunur.",
+    "chem": "Karbondioksit",
+    "build": "CO₂ oluştur.",
+    "bonds": "Karbon her oksijenle çift bağ yapar.",
+    "lessons": ["Bilinmeyeni bulma", "İki adımlı denklemler"]
+  }
+}

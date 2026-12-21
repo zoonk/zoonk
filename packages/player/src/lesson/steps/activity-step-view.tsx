@@ -8,6 +8,7 @@ export function ActivityStepView({
   answer,
   isLocked,
   onAnswer,
+  recap,
   result,
   step,
 }: LessonStepViewProps<StepOf<"activity">>) {
@@ -24,6 +25,7 @@ export function ActivityStepView({
           onAnswer(value ? { answer: value, kind: "activity" } : null);
         }
       }}
+      recap={recap}
       phase={result ? "checked" : "answering"}
       picture={<LessonStepPicture asks step={step} />}
     />

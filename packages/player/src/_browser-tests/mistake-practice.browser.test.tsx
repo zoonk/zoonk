@@ -66,9 +66,10 @@ describe("exact lesson mistake practice", () => {
       expect.objectContaining({ itemId: expect.any(String) }),
     );
 
-    await expect
-      .element(page.getByRole("link", { name: "Leave. What you answered counts." }))
-      .toHaveAttribute("href", "/mistakes");
+    const leave = page.getByRole("link", { exact: true, name: "Leave" });
+
+    await expect.element(leave).toHaveAttribute("href", "/mistakes");
+    await expect.element(leave).toHaveAccessibleDescription("What you answered counts.");
 
     expect(actions.finish).not.toHaveBeenCalled();
   });

@@ -94,6 +94,7 @@
     <string name="missions_finish_chapter_named">Terminer « %1$s »</string>
     <string name="missions_finish_chapter">Terminer le chapitre</string>
     <string name="missions_rematch">Prendre ta revanche sur le Farceur</string>
+    <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Battre le Farceur</string>
     <string name="missions_mock">Passer l’examen blanc</string>
     <string name="missions_essay">S’entraîner à la rédaction</string>

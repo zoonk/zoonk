@@ -1,6 +1,6 @@
 "use client";
-
 import { NumberedLine } from "@zoonk/learn/_components/numbered-line";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { SURFACE_CLASS } from "@zoonk/learn/_components/surface";
 import { RichInlineSegments } from "@zoonk/learn/rich-text/rich-inline-segments";
 import { LESSON_BODY_CLASS, RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
@@ -72,36 +72,42 @@ export function WorkedExampleContent({
 
   return (
     <div className={cn(highlighter, "flex w-full flex-col gap-5")} data-slot="worked-example">
-      {/* The title heads the problem as an explanation's heads its text. */}
-      <div>
-        {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
-        <MarkedText className={LESSON_BODY_CLASS} marks={marks} text={content.problem} />
-      </div>
-      {figure}
+      <QuestionPages
+        support={
+          <>
+            {/* The title heads the problem as an explanation's heads its text. */}
+            <div>
+              {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
+              <MarkedText className={LESSON_BODY_CLASS} marks={marks} text={content.problem} />
+            </div>
+            {figure}
+          </>
+        }
+      >
+        <ol aria-label={t("Steps")} aria-live="polite" className="flex flex-col gap-3">
+          {content.steps.slice(0, revealed).map((step, index) => {
+            const key = `step-${index}`;
 
-      <ol aria-label={t("Steps")} aria-live="polite" className="flex flex-col gap-3">
-        {content.steps.slice(0, revealed).map((step, index) => {
-          const key = `step-${index}`;
+            return (
+              <WorkedExampleLine
+                entering={index >= openedWith}
+                key={key}
+                number={index + 1}
+                step={step}
+              />
+            );
+          })}
+        </ol>
 
-          return (
-            <WorkedExampleLine
-              entering={index >= openedWith}
-              key={key}
-              number={index + 1}
-              step={step}
-            />
-          );
-        })}
-      </ol>
+        {isDone && (
+          <div className={cn(SURFACE_CLASS, "flex flex-col gap-1 p-4")}>
+            <p className="text-muted-foreground text-sm font-medium">{t("Result")}</p>
+            <RichTextBlocks className={LESSON_BODY_CLASS} text={content.result} />
+          </div>
+        )}
 
-      {isDone && (
-        <div className={cn(SURFACE_CLASS, "flex flex-col gap-1 p-4")}>
-          <p className="text-muted-foreground text-sm font-medium">{t("Result")}</p>
-          <RichTextBlocks className={LESSON_BODY_CLASS} text={content.result} />
-        </div>
-      )}
-
-      <div aria-hidden="true" className="-mt-5 scroll-mb-24" ref={endRef} />
+        <div aria-hidden="true" className="-mt-5 scroll-mb-24" ref={endRef} />
+      </QuestionPages>
     </div>
   );
 }

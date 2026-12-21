@@ -21,7 +21,7 @@
   "mistakes_practice_already_fixed": "dcfdcb68489b6af9e0273184e00c614dc2d9c6608d572e00e52970f481be770d",
   "mistakes_practice_count": "9864742f63648313f22a67249745f5d625e81c11f00f887795539e22ef19ad34",
   "mistakes_practice_done": "8961b9ae0086d7250a95689c09ebf28c52bcbaf9d0f2d7e4e5eae870a1b81008",
-  "mistakes_practice_end": "5f2153ebb907a739e66e42afaa6079582fc5257b7ce2871379bdbda0ceb0a761",
+  "mistakes_practice_end": "09b6ca3a704b2e079763a6de239c28fbf49fb700e9e0888de7099213f6d21b4a",
   "mistakes_practice_later_day": "3f4067eb16d1428b1ef2c28383a292bb4d7d5d56e9056e36528699e0a463228b",
   "mistakes_practice_not_marked": "bfaa5a5d236d93641dbb74b2d3ad4b75a0dbc32acf75bb09a9a7efa062bbe8dd",
   "mistakes_practice_not_saved": "137de9e0a13f1846489c37a5ed867c579b429b7cd7358c82f46665736c8dfda7",
@@ -41,7 +41,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Yanlışlarına çalış</string>
-    <string name="mistakes_practice_end">Çık. Verdiğin cevaplar hesaba katılır.</string>
+    <string name="mistakes_practice_end">Verdiğin cevaplar hesaba katılır.</string>
     <string name="mistakes_nothing_title">Çalışılacak bir şey yok</string>
     <string name="mistakes_notebook_title">Yanlış defteri</string>
     <string name="mistakes_practice">Yanlışlarına çalış</string>

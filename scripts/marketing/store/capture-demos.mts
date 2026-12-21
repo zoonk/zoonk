@@ -1,0 +1,92 @@
+/* oxlint-disable no-magic-numbers -- Store canvas dimensions, crop coordinates and gesture timings. */
+/* oxlint-disable no-await-in-loop -- Each page runs one capture or interaction at a time. */
+import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
+import { type Browser, type Page } from "@playwright/test";
+import { openScreen } from "../still-capture.mts";
+import { captureLayouts } from "./capture-layouts.mts";
+
+const examples = {
+  duel: "duel",
+  feedback: "call-feedback",
+  intro: "call",
+  reply: "lesson-dialogue",
+  review: "mock-review",
+  win: "duel-won",
+} as const;
+export async function pick(page: Page, text: string) {
+  await page
+    .getByText(new RegExp(`^${text}$`, "iu"))
+    .first()
+    .click({ timeout: 5000 });
+}
+export async function captureDemos({
+  base,
+  browser,
+  locale,
+  out,
+  layouts,
+}: {
+  base: string;
+  browser: Browser;
+  locale: string;
+  out: string;
+  layouts: boolean;
+}) {
+  await mkdir(out, { recursive: true });
+
+  for (const [name, screen] of Object.entries(examples)) {
+    const { context, page, screenshot } = await openScreen({
+      base,
+      browser,
+      locale,
+      scale: 4,
+      screen,
+      size: { width: 360 },
+      theme: "light",
+    });
+
+    try {
+      if (name === "intro" || name === "reply") {
+        await page.setViewportSize({ height: name === "intro" ? 492 : 646, width: 360 });
+      }
+
+      if (name === "reply") {
+        for (const word of locale === "en" ? ["al", "Museo", "de"] : ["to", "the", "Natural"]) {
+          await pick(page, word);
+        }
+      }
+
+      if (name === "duel") {
+        await page.getByRole("radio").first().click({ timeout: 5000 });
+      }
+
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => document.fonts.ready);
+      await screenshot({ path: join(out, `${name}.png`) });
+
+      if (layouts) {
+        await captureLayouts(page, out, name);
+      }
+
+      if (name === "review") {
+        await page.setViewportSize({ height: 844, width: 360 });
+
+        await page
+          .locator("[data-slot=mock-review-entry] [data-slot=collapsible-trigger]:visible")
+          .first()
+          .click();
+
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(250);
+        await screenshot({ path: join(out, "solution.png") });
+
+        if (layouts) {
+          await captureLayouts(page, out, "solution");
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  }
+}

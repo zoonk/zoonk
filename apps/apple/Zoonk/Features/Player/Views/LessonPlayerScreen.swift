@@ -112,7 +112,8 @@ struct LessonPlayerScreen: View {
       saveSounds: player.saveSounds, saveReadingScript: player.saveReadingScript,
       lessonResource: player.lesson(id: lessonId, hostedAs: host),
       canRecord: recording.input != nil, blockFinished: player.blockFinished,
-      runStarting: player.runStarting, blockId: blockId, opensStop: opensStop,
+      lessonFinished: router.ratings.lessonFinished, runStarting: player.runStarting,
+      blockId: blockId, opensStop: opensStop,
       opensElsewhere: { destination in
         // What the stop opens instead starts from Today, as the tap would have opened it.
         router.showRoot(of: .today)

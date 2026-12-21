@@ -94,6 +94,7 @@
     <string name="missions_finish_chapter_named">Ukończ rozdział: „%1$s”</string>
     <string name="missions_finish_chapter">Ukończ rozdział</string>
     <string name="missions_rematch">Zmierz się ponownie ze Spryciarzem</string>
+    <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Pokonaj Spryciarza</string>
     <string name="missions_mock">Podejdź do egzaminu próbnego</string>
     <string name="missions_essay">Poćwicz pisanie</string>

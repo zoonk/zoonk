@@ -16,7 +16,7 @@ const PERCENT = 100;
 
 export function QuestionBlockClose({ href }: { href: string }) {
   const t = useExtracted();
-  return <TaskClose href={href} label={t("Leave. Your answers are saved.")} />;
+  return <TaskClose hint={t("Your answers are saved.")} href={href} />;
 }
 
 export function QuestionBlockHeader({

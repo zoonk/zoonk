@@ -7,6 +7,7 @@ import { MAX_MATCH_COLUMNS_MISTAKES } from "@zoonk/core/sessions/answer-limits";
 import { MatchBoard } from "@zoonk/learn/_components/match-board";
 import { MatchEntry } from "@zoonk/learn/_components/match-entry";
 import { MatchMisses } from "@zoonk/learn/_components/match-misses";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useMatchBoard } from "@zoonk/learn/_components/use-match-board";
 import { stripWrappingQuotes } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
@@ -109,24 +110,28 @@ export function MatchColumnsStep({
 
   return (
     <InteractiveStepLayout>
-      <div id={questionId}>
-        <QuestionText>{content.question ?? t("Match the pairs.")}</QuestionText>
-      </div>
+      <QuestionPages
+        support={
+          <div id={questionId}>
+            <QuestionText>{content.question ?? t("Match the pairs.")}</QuestionText>
+          </div>
+        }
+      >
+        <ActivityCanvas labelId={questionId}>
+          <MatchBoard
+            leftCount={left.length}
+            renderCard={(side, index) => (
+              <MatchEntry {...board.entry(side, index)}>{cardText(side, index)}</MatchEntry>
+            )}
+            rightCount={right.length}
+            solved={board.solved}
+          />
+        </ActivityCanvas>
 
-      <ActivityCanvas labelId={questionId}>
-        <MatchBoard
-          leftCount={left.length}
-          renderCard={(side, index) => (
-            <MatchEntry {...board.entry(side, index)}>{cardText(side, index)}</MatchEntry>
-          )}
-          rightCount={right.length}
-          solved={board.solved}
-        />
-      </ActivityCanvas>
-
-      <p aria-live="polite" className="sr-only">
-        {board.announcement}
-      </p>
+        <p aria-live="polite" className="sr-only">
+          {board.announcement}
+        </p>
+      </QuestionPages>
     </InteractiveStepLayout>
   );
 }

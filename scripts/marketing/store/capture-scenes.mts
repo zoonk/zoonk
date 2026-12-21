@@ -1,0 +1,256 @@
+/* oxlint-disable no-magic-numbers -- Store canvas dimensions, crop coordinates and gesture timings. */
+/* oxlint-disable no-await-in-loop -- Each page runs one capture or interaction at a time. */
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { type Browser, type Page } from "@playwright/test";
+import sharp from "sharp";
+import { z } from "zod";
+import { loadCapture } from "../still-capture.mts";
+import { type StoreMarket } from "../studio/src/store/store-frames.ts";
+import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
+import { pick } from "./capture-demos.mts";
+import { captureLayouts, spreadOnly } from "./capture-layouts.mts";
+
+const SCALE = 4;
+
+const samples = [
+  ["goal.plan", 692],
+  ["ready.plan", 692],
+  ["lesson", 726],
+  ["tutor", 692],
+  ["call", 620],
+  ["earth", 810],
+  ["goal.earth", 692],
+  ["goal.languagePlan", 692],
+  ["ready.languagePlan", 692],
+  ["mock", 670],
+  ["result", 530],
+] as const;
+
+const PAGE_WIDTH = 360;
+
+function marketScenes(id: StoreMarket): [string, number][] {
+  return [
+    [`goal.${id}`, 692],
+    [`ready.${id}`, 692],
+    [`exam.${id}`, 961],
+    [`retry.${id}`, 961],
+    [`work.${id}`, MARKET_SAMPLES[id].practice ? 790 : 1020],
+  ];
+}
+
+export async function settle(page: Page) {
+  await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+
+    await Promise.all(
+      [...document.images]
+        .filter((image) => image.src && image.loading !== "lazy")
+        .map((image) => image.decode()),
+    );
+  });
+
+  await page.waitForTimeout(700);
+}
+async function interact(page: Page, name: string) {
+  if (name === "duelWide") {
+    await page.getByRole("radio").first().click();
+  }
+
+  if (name === "earth") {
+    const labels = z
+      .array(z.string())
+      .length(2)
+      .parse(
+        JSON.parse((await page.locator("[data-store-scene]").getAttribute("data-layers")) ?? "[]"),
+      );
+
+    for (const label of labels) {
+      await pick(page, label);
+    }
+  }
+
+  const sql = page.locator("[data-slot=activity-code-editor] textarea");
+
+  if (name.startsWith("work.") && (await sql.count())) {
+    await sql.fill("SELECT id, price\nFROM orders\nWHERE price > 50;");
+    await sql.press("Control+Enter");
+    await page.locator("[data-slot=activity-canvas] table").nth(1).waitFor({ timeout: 9000 });
+    await page.locator("[data-slot=question-main-action]:visible").click();
+  }
+
+  await page.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  });
+
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(350);
+}
+
+async function crop(page: Page, name: string, height: number) {
+  if (name.startsWith("goal.")) {
+    const box = await page.locator("[data-slot=goal-field]").boundingBox();
+
+    if (!box) {
+      throw new Error("Missing goal");
+    }
+
+    return { height: Math.ceil(box.height) + 2, width: 330, x: 15, y: Math.floor(box.y) - 1 };
+  }
+
+  const area = { height, width: PAGE_WIDTH, x: 0, y: 0 };
+
+  if (name.startsWith("ready.")) {
+    const end = await page.locator("[data-slot=first-set]").boundingBox();
+
+    if (!end) {
+      throw new Error("Missing plan");
+    }
+
+    return { ...area, height: Math.ceil(end.y + end.height) + 16 };
+  }
+
+  if (name === "tutor") {
+    const box = await page.locator("[data-slot=message]").first().boundingBox();
+    const end = await page.locator("[data-slot=input-group]").first().boundingBox();
+
+    if (!box || !end) {
+      throw new Error("Missing tutor");
+    }
+
+    const y = Math.floor(box.y) - 20;
+    return { ...area, height: Math.ceil(end.y + end.height) - y + 16, y };
+  }
+
+  return area;
+}
+
+export async function saveCaptions(page: Page, out: string) {
+  const entries = await page
+    .locator("[data-caption]")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => [
+        node.dataset.caption,
+        [node.firstChild?.textContent?.trim(), node.querySelector("em")?.textContent],
+      ]),
+    );
+
+  await writeFile(join(out, "captions.json"), JSON.stringify(Object.fromEntries(entries)));
+}
+
+async function saveSection(page: Page, image: Buffer, out: string) {
+  const box = await page.locator("[data-slot=activity-canvas]").boundingBox();
+
+  if (!box) {
+    throw new Error("Missing diagram labels");
+  }
+
+  const top = Math.floor(box.y + box.height - 168);
+
+  await sharp(image)
+    .extract({ height: SCALE * 155, left: SCALE * 28, top: top * SCALE, width: SCALE * 304 })
+    .toFile(join(out, "layers.png"));
+}
+export async function captureScenes({
+  base,
+  browser,
+  locale,
+  out,
+  markets,
+  only,
+  layouts = false,
+}: {
+  base: string;
+  browser: Browser;
+  locale: string;
+  out: string;
+  markets: StoreMarket[];
+  only?: string[];
+  layouts?: boolean;
+}) {
+  await mkdir(out, { recursive: true });
+
+  const page = await browser.newPage({
+    colorScheme: "light",
+    deviceScaleFactor: SCALE,
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion: "reduce",
+  });
+
+  try {
+    const us: [string, number][] = markets.includes("en-US")
+      ? [
+          ["intro.en-US", 492],
+          ["call.en-US", 620],
+        ]
+      : [];
+
+    const wide: [string, number][] = layouts
+      ? [
+          ["balance", 900],
+          ["timed", 680],
+          ["duelWide", 680],
+          ...markets.map((id): [string, number] => [`query.${id}`, 680]),
+        ]
+      : [];
+
+    const targets = [...samples, ...wide, ...markets.flatMap((id) => marketScenes(id)), ...us];
+
+    for (const [name, height] of targets.filter(([key]) => !only || only.includes(key))) {
+      await page.setViewportSize({ height, width: PAGE_WIDTH });
+
+      const screenshot = await loadCapture(
+        page,
+        `${base}/${locale}/demo/store?take=${name}#${name}`,
+      );
+
+      await page.locator("[data-store-scene] > *").first().waitFor({ state: "visible" });
+      await settle(page);
+
+      if (name === "lesson") {
+        await page.waitForTimeout(950);
+      }
+
+      await interact(page, name);
+
+      if (name === "goal.plan") {
+        await saveCaptions(page, out);
+      }
+
+      if (!spreadOnly(name)) {
+        const image = await screenshot({
+          clip: await crop(page, name, height),
+          path: join(out, `${name}.png`),
+        });
+
+        if (name === "earth") {
+          await saveSection(page, image, out);
+        }
+
+        if (name === "lesson" && locale === "en") {
+          await mkdir(join(out, "..", "art"), { recursive: true });
+
+          await sharp(image)
+            .extract({
+              height: 144 * SCALE,
+              left: 32 * SCALE,
+              top: 284 * SCALE,
+              width: 296 * SCALE,
+            })
+            .toFile(join(out, "..", "art", "keys.png"));
+        }
+      }
+
+      if (layouts && name !== "goal.earth") {
+        await captureLayouts(page, out, name);
+      }
+    }
+  } finally {
+    await page.close();
+  }
+}

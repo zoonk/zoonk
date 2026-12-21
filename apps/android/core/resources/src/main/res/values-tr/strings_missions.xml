@@ -94,6 +94,7 @@
     <string name="missions_finish_chapter_named">“%1$s” ünitesini bitir</string>
     <string name="missions_finish_chapter">Üniteyi bitir</string>
     <string name="missions_rematch">Hilebaz’la rövanşa çık</string>
+    <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Hilebaz’ı yen</string>
     <string name="missions_mock">Deneme sınavına gir</string>
     <string name="missions_essay">Yazma alıştırması yap</string>

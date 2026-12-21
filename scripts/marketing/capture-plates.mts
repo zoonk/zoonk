@@ -84,7 +84,14 @@ export async function capturePlate({
   theme: Theme;
   through?: string;
 }) {
-  const { context, page } = await openScreen({ base, browser, locale, screen, size, theme });
+  const { context, page, screenshot } = await openScreen({
+    base,
+    browser,
+    locale,
+    screen,
+    size,
+    theme,
+  });
 
   const box = await page.locator("[data-slot=demo-content]").boundingBox();
 
@@ -142,7 +149,7 @@ export async function capturePlate({
     ? await measurePlanRows(page, clip.y)
     : undefined;
 
-  const image = await page.screenshot({ clip });
+  const image = await screenshot({ clip });
   await context.close();
 
   const file = await save({ image, name: `${screen}/${locale}-${theme}-${getPlateCrop(size)}` });

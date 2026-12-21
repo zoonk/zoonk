@@ -2,7 +2,7 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import manifest from "./stills.json";
 
 /**
- * Pictures of real product screens, captured from the demo routes by `pnpm --filter main
+ * Pictures of real product screens, captured from the studio by `pnpm --filter studio
  * marketing:stills` in each language and theme: each plate's capture at its own size (`w470`, or
  * `w470x400` when cut, from `getPlateCrop`). Content only: the frame and the stage are drawn by
  * the page.

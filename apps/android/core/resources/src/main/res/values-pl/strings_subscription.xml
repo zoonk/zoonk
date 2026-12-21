@@ -137,6 +137,7 @@
     <string name="subscription_already_plus_website">Masz już Plus wykupiony na stronie Zoonka.</string>
     <string name="subscription_benefits_summary">Każdy cel · każda lekcja</string>
     <string name="subscription_benefit_plan">Cały twój plan nauki, bez miesięcznego limitu lekcji</string>
+    <!-- [benefit] A benefit of Plus. -->
     <string name="subscription_benefit_mocks">Egzaminy próbne z limitem czasu jak na prawdziwym egzaminie</string>
     <string name="subscription_benefit_buddy">Kumpel do nauki z AI zawsze, gdy potrzebujesz pomocy</string>
     <string name="subscription_benefit_calls">Więcej rozmów, by ćwiczyć mówienie</string>

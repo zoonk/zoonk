@@ -724,7 +724,8 @@ struct PlusBenefits: View {
           "Your whole study plan, with no monthly limit on lessons", tableName: "Subscriptions"))
       benefit(
         Text(
-          "Mock exams, timed like the real one", tableName: "Subscriptions"))
+          "Mock exams, timed like the real one", tableName: "Subscriptions",
+          comment: "[benefit] A benefit of Plus."))
       benefit(
         Text(
           "An AI study buddy whenever you’re stuck", tableName: "Subscriptions"))

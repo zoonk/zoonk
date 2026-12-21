@@ -146,7 +146,11 @@ function LessonScreen({
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
         <LessonPrompt step={step}>
           <MainActionSlotProvider>
-            <div className="flex flex-1 flex-col" data-screen={screenKey}>
+            <div
+              className="flex flex-1 flex-col"
+              data-screen={screenKey}
+              data-screen-hidden={isShown ? undefined : ""}
+            >
               <LessonStage
                 isShown={isShown}
                 onBoardMisses={setBoardMisses}

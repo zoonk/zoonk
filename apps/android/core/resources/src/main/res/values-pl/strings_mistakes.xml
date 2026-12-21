@@ -21,7 +21,7 @@
   "mistakes_practice_already_fixed": "2a55288fdc7bb739ea962fefb733063b02d6544e718167b794c9627c02b85b78",
   "mistakes_practice_count": "edb16911c8505d4fdcccb034611641db3cc532f26dfa83484997c83dc89b016f",
   "mistakes_practice_done": "7365edaf817ec61db597cee3df5fa77c118098bb19da0cfc356122d25a23440c",
-  "mistakes_practice_end": "4c846a68eed2246a4c12c0277602c0618d6920a0357a4c42008ede9f0f9f62fc",
+  "mistakes_practice_end": "bf5ee0c577646c7ec5596af801aa9b921a104fdeefaed8e6d2eb92248bea714f",
   "mistakes_practice_later_day": "4627b4d8a4f3db7cebd9cc47cda40551b2959aa144929d467e5d07ee05474afd",
   "mistakes_practice_not_marked": "97ffc4a10c833b4f06b3f24b0b3ef19b635d9e0d9b9a1b1e0ff4ef1b114012f1",
   "mistakes_practice_not_saved": "6b0e4635b3d4d8ee0957954d81b3ba1893f66a3e9d2b67f79d358dbd731f36ab",
@@ -41,7 +41,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Popraw błędy</string>
-    <string name="mistakes_practice_end">Wyjdź. Dotychczasowe odpowiedzi się liczą.</string>
+    <string name="mistakes_practice_end">Dotychczasowe odpowiedzi się liczą.</string>
     <string name="mistakes_nothing_title">Nie ma nic do ćwiczenia</string>
     <string name="mistakes_notebook_title">Zeszyt błędów</string>
     <string name="mistakes_practice">Popraw błędy</string>

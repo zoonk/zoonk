@@ -1,6 +1,6 @@
 "use client";
-
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { DicesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -19,6 +19,7 @@ function HookGuess({
   answer,
   isLocked,
   onAnswer,
+  recap,
   result,
   step,
 }: LessonStepViewProps<StepOf<"hook">>) {
@@ -34,30 +35,37 @@ function HookGuess({
 
   return (
     <PlayerChoiceScene>
-      <PlayerChoiceScenePrompt>
-        <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
-          {t({
-            description:
-              "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
-            message: "Just a guess, it doesn’t count",
-          })}
-        </Eyebrow>
-        <ScreenSupport>
-          <LessonStepPicture asks priority step={step} />
-          <LessonVisual compact visual={step.content.visual} />
-          <LessonContext>{data ?? undefined}</LessonContext>
-        </ScreenSupport>
-        <LessonQuestion>{question}</LessonQuestion>
-      </PlayerChoiceScenePrompt>
-
-      <LessonChoiceOptions
-        result={result}
-        isGuess
-        isLocked={isLocked || isRequiredPictureDrawing}
-        onSelect={(optionId) => onAnswer(optionId ? { kind: "hook", optionId } : null)}
-        options={step.content.options}
-        selectedId={selectedId}
-      />
+      <QuestionPages
+        support={
+          <>
+            <PlayerChoiceScenePrompt>
+              <Eyebrow icon={<DicesIcon aria-hidden="true" />}>
+                {t({
+                  description:
+                    "Chip above the lesson's guess, which the learner answers after the opening scene and the first explanation. Guesses are never scored.",
+                  message: "Just a guess, it doesn’t count",
+                })}
+              </Eyebrow>
+              <ScreenSupport>
+                <LessonStepPicture asks priority step={step} />
+                <LessonVisual compact visual={step.content.visual} />
+                <LessonContext>{data ?? undefined}</LessonContext>
+              </ScreenSupport>
+              <LessonQuestion>{question}</LessonQuestion>
+            </PlayerChoiceScenePrompt>
+            {recap}
+          </>
+        }
+      >
+        <LessonChoiceOptions
+          result={result}
+          isGuess
+          isLocked={isLocked || isRequiredPictureDrawing}
+          onSelect={(optionId) => onAnswer(optionId ? { kind: "hook", optionId } : null)}
+          options={step.content.options}
+          selectedId={selectedId}
+        />
+      </QuestionPages>
     </PlayerChoiceScene>
   );
 }
@@ -71,10 +79,11 @@ function HookScene({ step }: LessonStepViewProps<StepOf<"hook">>) {
 
   return (
     <PlayerReadScene className="gap-5 sm:gap-6">
-      <LessonBody>{step.content.text}</LessonBody>
-      <LessonStepPicture className="order-first" hero priority step={step} />
-      <LessonVisual visual={step.content.visual} />
-      {lesson.summary && <OpeningMap ideas={lesson.summary.ideas} />}
+      <QuestionPages support={<LessonBody>{step.content.text}</LessonBody>}>
+        <LessonStepPicture className="order-first" hero priority step={step} />
+        <LessonVisual visual={step.content.visual} />
+        {lesson.summary && <OpeningMap ideas={lesson.summary.ideas} />}
+      </QuestionPages>
     </PlayerReadScene>
   );
 }

@@ -46,6 +46,7 @@ tink = "1.24.0"
 billing = "9.2.1"
 googleid = "1.2.1"
 playIntegrity = "1.7.0"
+playReview = "2.0.2"
 aboutLibraries = "15.3.0"
 
 # Speech clips and recorded answers.
@@ -144,6 +145,7 @@ billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = 
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutines" }
 play-integrity = { module = "com.google.android.play:integrity", version.ref = "playIntegrity" }
+play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
 aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutLibraries" }
 
 # Printing certificates.

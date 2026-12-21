@@ -94,6 +94,7 @@
     <string name="missions_finish_chapter_named">Completa “%1$s”</string>
     <string name="missions_finish_chapter">Completa il capitolo</string>
     <string name="missions_rematch">Sfida di nuovo il Briccone</string>
+    <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Batti il Briccone</string>
     <string name="missions_mock">Fai la simulazione</string>
     <string name="missions_essay">Esercitati a scrivere</string>

@@ -2,6 +2,7 @@
 
 import { segmentArrangeWords } from "@zoonk/core/player/contracts/arrange-words-answers";
 import { type WordBankOption } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useState } from "react";
 import { useWebHaptics } from "web-haptics/react";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
@@ -96,27 +97,27 @@ export function ArrangeWordsInteraction({
 
   return (
     <InteractiveStepLayout className={FILL_FOR_WORD_BANK_CLASS}>
-      {children}
+      <QuestionPages support={children}>
+        <ArrangeWordsAnswerArea
+          correctWords={expected}
+          isLocked={isLocked}
+          language={tileLanguage}
+          onDragStart={() => void trigger("selection")}
+          onMove={handleMove}
+          onRemove={handleRemove}
+          placedWords={placedWords}
+          result={result}
+        />
 
-      <ArrangeWordsAnswerArea
-        correctWords={expected}
-        isLocked={isLocked}
-        language={tileLanguage}
-        onDragStart={() => void trigger("selection")}
-        onMove={handleMove}
-        onRemove={handleRemove}
-        placedWords={placedWords}
-        result={result}
-      />
-
-      <WordBank
-        disabled={isLocked}
-        fillsAnswer={answerKind !== "reply" && placedWords.length + 1 === correctWords.length}
-        language={tileLanguage}
-        onPlace={handlePlace}
-        options={wordBankOptions}
-        placed={placedWords}
-      />
+        <WordBank
+          disabled={isLocked}
+          fillsAnswer={answerKind !== "reply" && placedWords.length + 1 === correctWords.length}
+          language={tileLanguage}
+          onPlace={handlePlace}
+          options={wordBankOptions}
+          placed={placedWords}
+        />
+      </QuestionPages>
     </InteractiveStepLayout>
   );
 }

@@ -70,6 +70,7 @@
     <string name="collection_pair_count">%1$s de %2$s</string>
     <!-- What the learner does to earn a pair, as the button that starts it: the feature's own verb. -->
     <string name="collection_do_star">Iniciar el desafío</string>
+    <!-- [label] Collection button that opens the weekly Trickster duel. -->
     <string name="collection_do_aviator">Vence al Tramposo</string>
     <string name="collection_do_cat_eye">Hacer las misiones de hoy</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->

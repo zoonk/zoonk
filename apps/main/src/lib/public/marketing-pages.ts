@@ -85,10 +85,6 @@ export function getFeatureHref(slug: FeatureSlug) {
   return `/features/${slug}` as const;
 }
 
-export function getMarketingHref(slug: MarketingSlug) {
-  return isSolutionSlug(slug) ? getSolutionHref(slug) : getFeatureHref(slug);
-}
-
 export const MARKETING_PATHS: readonly string[] = [
   "/solutions",
   ...SOLUTION_SLUGS.map((slug) => getSolutionHref(slug)),

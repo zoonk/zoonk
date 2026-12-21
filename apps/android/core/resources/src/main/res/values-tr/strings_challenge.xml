@@ -36,7 +36,7 @@
     <string name="challenge_writing_test">Testini hazırlıyoruz</string>
     <string name="challenge_writing_questions">Çalıştıklarınla ilgili sorular hazırlıyoruz</string>
     <string name="challenge_writing_title">Meydan okumanı hazırlıyoruz</string>
-    <!-- Title of a Trickster duel's intro. -->
+    <!-- [label] Title of a Trickster duel. -->
     <string name="challenge_beat_trickster">Hilebaz’ı yen</string>
     <string name="challenge_weekly_detail">Çalıştığın konularla ilgili sorular.</string>
     <!-- [practice-count] The number of practice or challenge questions outside an exam. -->

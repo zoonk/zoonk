@@ -19,7 +19,10 @@ export function useGlassesActionLabel(buddy: LearnBuddy | null): (glasses: Buddy
       case "star":
         return t("Start the challenge");
       case "aviator":
-        return t("Beat the Trickster");
+        return t({
+          description: "[label] Collection button that opens the weekly Trickster duel.",
+          message: "Beat the Trickster",
+        });
       case "catEye":
         return t("Do today’s missions");
       case "retro":

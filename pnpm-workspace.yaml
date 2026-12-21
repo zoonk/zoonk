@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - scripts/marketing/studio
 
 # The reviewed skills in .agents/skills are the repository's source of truth.
 skills:

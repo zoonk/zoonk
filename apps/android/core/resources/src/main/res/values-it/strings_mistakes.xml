@@ -21,7 +21,7 @@
   "mistakes_practice_already_fixed": "f891c3a65e2e0a557caeaf60e8af3802267e04956969005bcea22c134905b6e8",
   "mistakes_practice_count": "e34a41287ad81209ca903500d27b64e2e7f1efc304ffaac4c4a581d25493113a",
   "mistakes_practice_done": "5fa4f7f08a05f280fc88d84310d20378cd9513b8da0b493a426682a862a2a577",
-  "mistakes_practice_end": "ab984514bba57193480b620f831d6866e3393253c6080c7e3c2992bce3cd4b1b",
+  "mistakes_practice_end": "69027e1ed7c3639d29dae4a52a6e27cb12a73e26715f10ecd325a190b4d43a16",
   "mistakes_practice_later_day": "1294d24869279c446983cc807da37e066265f94874e286aaa5479136c3c1a577",
   "mistakes_practice_not_marked": "3758c6015ce2c61e2b902e9a33c232906cb1a8313069c8f04ff292cf7d6ef188",
   "mistakes_practice_not_saved": "0108ebf5a6476c3f6ff84dc8d77e4213129277c84f9da25cc529689ee3cafc1d",
@@ -41,7 +41,7 @@
 -->
 <resources>
     <string name="mistakes_practice_title">Esercitati sugli errori</string>
-    <string name="mistakes_practice_end">Esci. Le risposte date restano valide.</string>
+    <string name="mistakes_practice_end">Le risposte date restano valide.</string>
     <string name="mistakes_nothing_title">Niente da ripassare</string>
     <string name="mistakes_notebook_title">Quaderno degli errori</string>
     <string name="mistakes_practice">Esercitati sugli errori</string>

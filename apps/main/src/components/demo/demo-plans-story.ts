@@ -6,7 +6,7 @@ import { getExampleTargetLanguage } from "./demo-certificate-story";
 import { getAnythingPlans, getSchoolPlans } from "./demo-plans-more-story";
 
 /** A plan's goal, as the visitor would write it after "I want to", and the lessons it opens on. */
-export type ExamplePlan = { goal: string; lessons: ExampleLessons };
+type ExamplePlan = { goal: string; lessons: ExampleLessons };
 
 /** A solution's other example goals, after its first one: the chips that swap its plan. */
 export type MorePlans = readonly [ExamplePlan, ExamplePlan];
@@ -241,38 +241,4 @@ const MORE_PLANS: Readonly<Record<MorePlansSolution, () => Promise<MorePlans>>> 
 
 export function getMorePlans(slug: MorePlansSolution): Promise<MorePlans> {
   return MORE_PLANS[slug]();
-}
-
-/** The plan a file starts: its chapter, the next lessons from it, then the chapter after. */
-export async function getMaterialPlan(goal: string, title: string): Promise<ExamplePlan> {
-  const t = await getExtracted("marketing");
-
-  return {
-    goal,
-    lessons: {
-      next: t({
-        description:
-          "A lesson's title in an example study plan built from a biology file, on a public page.",
-        message: "How cells divide",
-      }),
-      title,
-      titles: [
-        t({
-          description:
-            "A lesson's title in an example study plan built from a biology file, on a public page.",
-          message: "What a cell is made of",
-        }),
-        t({
-          description:
-            "A lesson's title in an example study plan built from a biology file, on a public page.",
-          message: "The cell membrane",
-        }),
-        t({
-          description:
-            "A lesson's title in an example study plan built from a biology file, on a public page.",
-          message: "How cells get energy",
-        }),
-      ],
-    },
-  };
 }
