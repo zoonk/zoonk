@@ -2,8 +2,9 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getFeatureHref, getSolutionHref } from "@/lib/public/marketing-pages";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
-import { Cast, GoalWords, MapPiece, Piece, Poster, PosterWall, Prop, Scene } from "./poster";
+import { Cast, GoalWords, Piece, Poster, PosterWall, Prop, Scene } from "./poster";
 import { Field, Headline, em } from "./poster-field";
+import { MapPiece } from "./poster-map";
 import { ToolBoxLink } from "./tool-box-link";
 
 /** The lesson tools that lie around the home page's first words. */

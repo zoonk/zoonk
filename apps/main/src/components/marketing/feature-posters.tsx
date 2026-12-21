@@ -4,8 +4,9 @@ import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { getFeatureNames } from "./marketing-names";
-import { Cast, MapPiece, Piece, Poster } from "./poster";
+import { Cast, Piece, Poster } from "./poster";
 import { Field, Headline } from "./poster-field";
+import { MapPiece } from "./poster-map";
 
 /** What lies on each feature's poster: the product at work, 350 wide, under its two lines of words. */
 const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {

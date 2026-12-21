@@ -8,8 +8,9 @@ import {
   getToolGroupName,
   getToolNames,
 } from "./marketing-names";
-import { Cast, MapPiece, Piece, Poster, PosterWall } from "./poster";
+import { Cast, Piece, Poster, PosterWall } from "./poster";
 import { Headline } from "./poster-field";
+import { MapPiece } from "./poster-map";
 
 /** A poster's width at 1440 for each span of the wall's twelve columns. */
 const SPAN_WIDTH = { 12: 1200, 4: 387, 5: 488, 7: 692, 8: 793 } as const;

@@ -1,17 +1,12 @@
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { type CastName } from "@/lib/public/cast";
-import {
-  type ExampleMindMapId,
-  getExampleMindMap,
-} from "@/lib/public/examples/mind-maps/example-mind-maps";
 import { getPieceShots } from "@/lib/public/piece-shots";
 import { type PieceName } from "@/lib/public/pieces";
 import { type Art, type PropName, type Tone, getArtSrc } from "@/lib/public/tones";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
-import Image, { getImageProps } from "next/image";
 import { type ComponentProps, type ReactNode } from "react";
 import { Field, Headline, type HeadlineSize } from "./poster-field";
 
@@ -20,6 +15,11 @@ const PIECE_WIDTH = 360;
 
 /** A figure's own square, before its scene sizes it. */
 const FIGURE_SIZE = 440;
+
+/*
+ * Its pictures are plain `<img>`s: every public page draws some, and `next/image` would add its
+ * script to each. A mind map, which is resized, is in `poster-map.tsx`.
+ */
 
 /**
  * Where a piece lies in its scene: x, y and width in the design's pixels (a scene's own width at
@@ -84,7 +84,7 @@ export function Scene({
 
 /** A first screen's pictures load with the page, except one a phone leaves out. */
 function loadsAtOnce({ eager, placed }: { eager?: boolean; placed: Placed }) {
-  return eager && placed.phone ? "eager" : undefined;
+  return eager && placed.phone ? "eager" : "lazy";
 }
 
 /**
@@ -102,16 +102,6 @@ export async function Piece({
   const { dark, light } = getPieceShots({ locale: await getAppLocale(), name });
   const shown = Math.min(light.height, ((cut ?? Infinity) * light.width) / PIECE_WIDTH);
 
-  // The file itself is served: one capture per theme, sharp at every size a poster draws it.
-  const { props } = getImageProps({
-    alt,
-    height: light.height,
-    loading: loadsAtOnce({ eager, placed }),
-    src: light.src,
-    unoptimized: true,
-    width: light.width,
-  });
-
   return (
     <div
       className="st-piece"
@@ -120,7 +110,14 @@ export async function Piece({
     >
       <picture>
         <source media="(prefers-color-scheme: dark)" srcSet={dark.src} />
-        <img {...props} alt={alt} />
+        <img
+          alt={alt}
+          decoding="async"
+          height={light.height}
+          loading={loadsAtOnce({ eager, placed })}
+          src={light.src}
+          width={light.width}
+        />
       </picture>
     </div>
   );
@@ -128,23 +125,18 @@ export async function Piece({
 
 /** A character or a course's object standing among the pieces. Decoration, so it has no name. */
 function Figure({ eager, src, ...placed }: Placed & { eager?: boolean; src: string }) {
-  const { props } = getImageProps({
-    alt: "",
-    height: FIGURE_SIZE,
-    loading: loadsAtOnce({ eager, placed }),
-    src,
-    unoptimized: true,
-    width: FIGURE_SIZE,
-  });
-
   return (
     // oxlint-disable-next-line next/no-img-element -- A drawing served as its own file; the image service would only copy it.
     <img
-      {...props}
       alt=""
       className="st-figure"
       data-no-phone={placed.phone ? undefined : true}
+      decoding="async"
+      height={FIGURE_SIZE}
+      loading={loadsAtOnce({ eager, placed })}
+      src={src}
       style={placeStyle(placed)}
+      width={FIGURE_SIZE}
     />
   );
 }
@@ -159,44 +151,16 @@ export function Prop({ name, ...placed }: Placed & { eager?: boolean; name: Prop
 
 /** A page's picture in a menu, where the tile places it. */
 export function ArtImage({ art }: { art: Art }) {
-  const { props } = getImageProps({
-    alt: "",
-    height: FIGURE_SIZE,
-    src: getArtSrc(art),
-    unoptimized: true,
-    width: FIGURE_SIZE,
-  });
-
-  // oxlint-disable-next-line next/no-img-element -- As in `Figure`.
-  return <img {...props} alt="" />;
-}
-
-/** One of the two real mind maps, a page laid on the field: always whole, and white in dark too. */
-export async function MapPiece({
-  alt = "",
-  id,
-  ...placed
-}: Placed & { alt?: string; id: ExampleMindMapId }) {
-  const { picture } = getExampleMindMap({ id, locale: await getAppLocale() });
-
-  if (!picture) {
-    return null;
-  }
-
   return (
-    <div
-      className="st-piece st-piece-map"
-      data-no-phone={placed.phone ? undefined : true}
-      style={placeStyle(placed)}
-    >
-      <Image
-        alt={alt}
-        height={picture.height}
-        sizes="(width < 64rem) 100vw, 800px"
-        src={picture.url}
-        width={picture.width}
-      />
-    </div>
+    // oxlint-disable-next-line next/no-img-element -- As in `Figure`.
+    <img
+      alt=""
+      decoding="async"
+      height={FIGURE_SIZE}
+      loading="lazy"
+      src={getArtSrc(art)}
+      width={FIGURE_SIZE}
+    />
   );
 }
 
