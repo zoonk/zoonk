@@ -32,7 +32,7 @@ export async function getFeaturesIndexMetadata(): Promise<Metadata> {
   return {
     alternates: getLocalizedAlternates({ href: "/features", language }),
     description: t(
-      "Study plans, short lessons, mistake review, spaced review, mock exams, conversation practice and more. See everything built into a Zoonk plan.",
+      "Explore short lessons with hands-on practice, personal tutoring, mock exams and conversation practice in a Zoonk study plan.",
     ),
     openGraph: getPageShareCardImage({ alt: titles.features, href: "/features", locale: language }),
     title: { absolute: t("Features: everything your study plan does for you | Zoonk") },
@@ -206,10 +206,16 @@ async function LearnGroup({ names, word }: { names: Names; word: string }) {
 
 async function PracticeGroup({ names, word }: { names: Names; word: string }) {
   const t = await getExtracted("marketing");
-  const common = { names, span: "third" } as const;
+  const common = { names, span: "quarter" } as const;
 
   return (
     <Group id="practice" line={t("See if you’re ready before it counts.")} word={word}>
+      <ScreenCell
+        {...common}
+        alt={t("Brazil selected on a map of the Americas.")}
+        plate="featuresPractice"
+        slug="hands-on-practice"
+      />
       <ScreenCell
         {...common}
         alt={t("A mock exam result with the overall score and a breakdown by subject.")}

@@ -69,7 +69,7 @@ export async function getGrowYourBusinessSolution(): Promise<SolutionContent> {
         ),
       },
       {
-        feature: "short-lessons",
+        feature: "hands-on-practice",
         headline: t("Plan what to spend at a fair."),
         label: t({
           description: "An idea's label on the Grow your business page.",

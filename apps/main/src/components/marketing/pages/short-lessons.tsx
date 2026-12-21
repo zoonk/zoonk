@@ -127,7 +127,7 @@ export async function getShortLessonsPage(): Promise<FeaturePageContent> {
         lead: t(
           "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears.",
         ),
-        link: { name: names["short-lessons"].name, slug: "short-lessons" },
+        link: { name: names["hands-on-practice"].name, slug: "hands-on-practice" },
         scene: (
           <IdeaPlate
             alt={t("A slider changes the discount and shows the bike’s new price.")}

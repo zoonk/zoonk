@@ -61,7 +61,6 @@ async function PlanChapter({ example, names }: { example: string; names: Names }
   );
 }
 
-/** 02 Learn: a lesson's question, and the tutor answering about that very question. */
 async function LearnChapter({ names }: { names: Names }) {
   const [t, groups] = await Promise.all([getExtracted(), getFeatureGroupNames()]);
 
@@ -71,15 +70,8 @@ async function LearnChapter({ names }: { names: Names }) {
       scene={
         <Scene>
           <Plate
-            alt={t("A lesson’s question with three answers to pick from.")}
-            name="examQuestion"
-          />
-          <Stem />
-          <Plate
-            alt={t(
-              "The tutor draws the town’s growth as two bars and offers to use drawings in future lessons.",
-            )}
-            name="tutorWay"
+            alt={t("A piano keyboard with the three notes of a C major chord marked.")}
+            name="practicePiano"
           />
         </Scene>
       }
@@ -88,7 +80,7 @@ async function LearnChapter({ names }: { names: Names }) {
       <h2 className="st-h2 st-trim">{t("Lessons you’ll actually finish.")}</h2>
       <p className="st-lead st-trim">
         {t(
-          "We explain an idea, then you try it. Split a budget or fix a line of code. Prefer pictures? Ask your tutor to draw it.",
+          "We explain an idea, then you try it. Change one note in a chord and hear the difference. Stuck? Ask your tutor.",
         )}
       </p>
       <FeatureRows
@@ -128,11 +120,12 @@ async function PracticeChapter({ names }: { names: Names }) {
       <h2 className="st-h2 st-trim">{t("See if you’re ready before it counts.")}</h2>
       <p className="st-lead st-trim">
         {t(
-          "Mock exams, conversations out loud, essays with feedback and a rival to beat. Then a certificate with your name on it.",
+          "Practice a request before a meeting or write an essay before the exam. Get feedback on your own words.",
         )}
       </p>
       <FeatureRows
         rows={rows(names, [
+          ["hands-on-practice", t("Try it in the lesson")],
           ["mock-exams", t("Timed like the real one")],
           ["conversation-practice", t("Out loud")],
           ["writing-feedback", t("By your exam’s criteria")],

@@ -71,14 +71,24 @@ export function SpeechResult({
   result: LessonStepCheckResult;
   take?: Take;
 }) {
-  const t = useExtracted();
-  const labelId = useId();
   const heard = result.readings;
 
-  if (heard?.kind !== "speak") {
-    return null;
-  }
+  return heard?.kind === "speak" ? (
+    <RecordingResult heard={heard} sample={content.fields.sample} take={take} />
+  ) : null;
+}
 
+export function RecordingResult({
+  heard,
+  sample,
+  take,
+}: {
+  heard: Extract<LessonStepCheckResult["readings"], { kind: "speak" }>;
+  sample: string;
+  take?: Take;
+}) {
+  const t = useExtracted();
+  const labelId = useId();
   const { transcript, feedback } = heard;
   const start = feedback ? transcript.indexOf(feedback.quote) : -1;
 
@@ -106,7 +116,7 @@ export function SpeechResult({
       {!feedback && (
         <div className="flex flex-col gap-1">
           <span className="text-muted-foreground text-sm">{t("Example from the lesson")}</span>
-          <LessonBody>{content.fields.sample}</LessonBody>
+          <LessonBody>{sample}</LessonBody>
         </div>
       )}
     </>

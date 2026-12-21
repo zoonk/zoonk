@@ -103,6 +103,11 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       line: t("Real situations, out loud"),
       name: t("Conversation practice"),
     },
+    "hands-on-practice": {
+      line: t("Try it in the lesson and see how you did"),
+      name: t("Hands-on practice"),
+      short: t("Try it in the lesson"),
+    },
     "mind-maps": { line: t("A whole lesson or chapter on one page"), name: t("Mind maps") },
     "mistake-review": {
       line: t("Every miss comes back until you get it right"),
