@@ -139,7 +139,7 @@ function largestPieceBox(path: ReturnType<typeof geoPath>, geometry: Polygon | M
   return { height: round(bottom - y), width: round(right - x), x: round(x), y: round(y) };
 }
 
-export function renderMap(source: MapSource): BaseMapDrawing {
+export function renderMap(source: MapSource) {
   const fitted = createBaseMapProjection({ ...source.projection, scale: 1, translate: [0, 0] });
   const target = fitObject(source.fit);
   fitted.fitWidth(WIDTH, target);
@@ -210,5 +210,6 @@ export function renderMap(source: MapSource): BaseMapDrawing {
     width: WIDTH,
   };
 
-  return baseMapDrawingSchema.parse(drawing);
+  const centers = new Map(source.regions.map(({ id, geometry }) => [id, path.centroid(geometry)]));
+  return { centers, drawing: baseMapDrawingSchema.parse(drawing) };
 }
