@@ -1,0 +1,31 @@
+import { tailwindRules } from "@zoonk/ui/turbopack";
+import { mainCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withIntl = createNextIntlPlugin({
+  experimental: {
+    extract: { path: "./messages" },
+    messages: {
+      format: "po",
+      locales: [],
+      path: [
+        "./messages",
+        "../../../apps/main/messages",
+        "../../../packages/player/messages",
+        "../../../packages/learn/messages",
+      ],
+      precompile: false,
+      sourceLocale: "en",
+    },
+    srcPath: ["./src", "../../../apps/main/src"],
+  },
+  requestConfig: "./src/request.ts",
+});
+export default withIntl({
+  agentRules: false,
+  cacheLife: mainCatalogCacheLife,
+  devIndicators: false,
+  experimental: { agentUpgrade: false },
+  images: { unoptimized: true },
+  turbopack: { rules: { ...tailwindRules } },
+});

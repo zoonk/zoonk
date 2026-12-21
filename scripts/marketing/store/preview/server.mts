@@ -5,7 +5,6 @@ import sharp from "sharp";
 import { toAllowance } from "../../../../packages/core/src/entitlements/_utils/allowance-view.ts";
 import { lessonStepCheckInputSchema } from "../../../../packages/core/src/lesson-player/contract.ts";
 import { gradeStepAnswer } from "../../../../packages/core/src/lesson-player/grade-step-answer.ts";
-import { MAIN } from "../../still-capture.mts";
 import { marketSchema } from "./layout.mts";
 import { goalId, id, lessonData, sample } from "./lessons.mts";
 import { planData } from "./plan.mts";
@@ -14,7 +13,11 @@ const market = marketSchema.parse(process.argv[2]);
 const data = sample(market);
 const { t, lang, lessons } = data;
 const { me, summary, next, onboarding, plan } = planData(data);
-const earth = await sharp(`${MAIN}/public/marketing/store/earth.svg`).png().toBuffer();
+
+const earth = await sharp(`${import.meta.dirname}/../../studio/public/marketing/store/earth.svg`)
+  .png()
+  .toBuffer();
+
 const date = new Date().toISOString();
 
 const responses = new Map<string, unknown>([

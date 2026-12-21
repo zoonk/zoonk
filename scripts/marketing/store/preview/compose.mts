@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { chromium } from "@playwright/test";
 import { z } from "zod";
-import { STORE_MARKETS } from "../../../../apps/main/src/lib/public/store-frames.ts";
+import { STORE_MARKETS } from "../../studio/src/store/store-frames.ts";
 import { devices, films, marketSchema } from "./layout.mts";
 import { artwork } from "./overlay.mts";
 
@@ -15,7 +15,7 @@ const run = promisify(execFile);
 const [base, input, out] = process.argv.slice(2);
 
 if (!base || !input || !out) {
-  throw new Error("Pass the Main URL, a recording manifest and an output directory");
+  throw new Error("Pass the studio URL, a recording manifest and an output directory");
 }
 
 const cut = z.tuple([z.string(), z.number().nonnegative(), z.number().positive()]);

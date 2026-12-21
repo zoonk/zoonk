@@ -26,7 +26,7 @@ const { values } = parseArgs({
 const { base, out } = values;
 
 if (!base || !out || !isAbsolute(out)) {
-  throw new Error("Pass --base <Main URL> and --out <absolute folder>");
+  throw new Error("Pass --base <studio URL> and --out <absolute folder>");
 }
 
 const source = await mkdtemp(join(tmpdir(), "zoonk-store-"));

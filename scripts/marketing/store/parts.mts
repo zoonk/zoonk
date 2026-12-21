@@ -1,4 +1,4 @@
-import { MARKET_SAMPLES } from "../../../apps/main/src/lib/public/store-markets.ts";
+import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 /* oxlint-disable no-magic-numbers -- Art direction in CSS pixels, including rotation and crop rectangles. */
 import { type Parts, type Request } from "./composition.mts";
 

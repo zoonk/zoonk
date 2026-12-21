@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { type StoreMarket } from "../../../apps/main/src/lib/public/store-frames.ts";
+import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 
 const catalog = z.record(z.string(), z.tuple([z.string(), z.string().nullable()]));
 export function readCaptions(directory: string, market: StoreMarket) {

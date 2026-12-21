@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
-import { type StoreMarket } from "../../../apps/main/src/lib/public/store-frames.ts";
-import { MARKET_SAMPLES } from "../../../apps/main/src/lib/public/store-markets.ts";
 import { loadCapture } from "../still-capture.mts";
+import { type StoreMarket } from "../studio/src/store/store-frames.ts";
+import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { pick } from "./capture-demos.mts";
 
 const SCALE = 4;

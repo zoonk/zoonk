@@ -1,5 +1,5 @@
 /* oxlint-disable no-magic-numbers -- Art direction in CSS pixels, including crop rectangles. */
-import { MARKET_SAMPLES } from "../../../apps/main/src/lib/public/store-markets.ts";
+import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { type Parts, type Request } from "./composition.mts";
 
 type Slice = [string, number, number];

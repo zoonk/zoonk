@@ -1,12 +1,12 @@
 /* oxlint-disable no-magic-numbers -- Sample IDs, answer choices and activity values. */
 import { toAppSteps } from "../../../../apps/api/src/lib/app-steps.ts";
-import { earthStep, musicStep } from "../../../../apps/main/src/lib/public/store-activities.ts";
-import { getStoreExamples } from "../../../../apps/main/src/lib/public/store-examples.ts";
 import {
   activityStep,
   contentStep,
 } from "../../../../packages/player/src/preview/preview-steps.ts";
 import { activityContentFixtures } from "../../../../packages/testing/src/fixtures/activity-contents.ts";
+import { earthStep, musicStep } from "../../studio/src/store/store-activities.ts";
+import { getStoreExamples } from "../../studio/src/store/store-examples.ts";
 import { type Market, question } from "./layout.mts";
 import samples from "./samples.json" with { type: "json" };
 

@@ -9,10 +9,11 @@ import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { waitForNetworkIdle, watchNetwork } from "../verify/network-quiet.mts";
 
-export const MAIN = resolve(import.meta.dirname, "../../apps/main");
+export const STILLS_ROOT =
+  process.env.ZOONK_STILLS_ROOT ?? resolve(import.meta.dirname, "../../apps/main");
 const LIGHTEST_INK = 200;
 const MAX_FRAME_BYTES = 8_000_000;
-const STILLS = join(MAIN, "public/marketing/stills");
+const STILLS = join(STILLS_ROOT, "public/marketing/stills");
 
 /** Device pixels for each CSS pixel of a capture: sharp on a laptop's and most phones' screens. */
 const SCALE = 2;

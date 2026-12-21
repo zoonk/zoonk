@@ -1,7 +1,4 @@
-import {
-  type STORE_MARKETS,
-  type StoreFrame,
-} from "../../../apps/main/src/lib/public/store-frames.ts";
+import { type STORE_MARKETS, type StoreFrame } from "../studio/src/store/store-frames.ts";
 
 export const STORE_FRAMES = {
   "conversation-practice": [

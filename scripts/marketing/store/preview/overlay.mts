@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Page } from "@playwright/test";
 import sharp from "sharp";
-import { MARKET_SAMPLES } from "../../../../apps/main/src/lib/public/store-markets.ts";
+import { MARKET_SAMPLES } from "../../studio/src/store/store-markets.ts";
 import { savePoses } from "../capture-art.mts";
 import { saveCaptions } from "../capture-scenes.mts";
 import { headline, palette, storeStyle } from "../composition.mts";

@@ -3,8 +3,8 @@
 import { copyFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { type Browser } from "@playwright/test";
-import { STORE_MARKETS, type StoreMarket } from "../../../apps/main/src/lib/public/store-frames.ts";
 import { saveFrame } from "../still-capture.mts";
+import { STORE_MARKETS, type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { type Canvas, type Request, render } from "./composition.mts";
 import { STORE_FRAMES, type StoreListing, listingFrames } from "./frames.mts";
 

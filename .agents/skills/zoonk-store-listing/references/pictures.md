@@ -1,12 +1,12 @@
 # Store pictures and video
 
-Before making pictures, open every device tab and asset section in both consoles. List the maximum count and accepted sizes for every slot a learner can see. Fill each set to its maximum with distinct examples, including optional placements such as app previews and the Play video. Record why any slot stays empty.
+Check every device tab and asset section in both consoles. Record accepted sizes and counts. Fill the screenshot slots with distinct examples and explain any gaps.
 
 ## Show the product in action
 
-Make the first three pictures one story across different subjects. A goal becomes a plan, the learner tries a lesson, and the tutor helps when they get stuck. A first swipe through algebra, a chord and a chemistry question shows the range. In pictures 4–6 name real problems people in that market search for. Show a local exam, a second need such as concursos in Brazil or SQL for work in the US, then a speaking task. Show preparation without promising a pass. Custom pages start with the matching task.
+Tell one story across subjects. Start with an algebra goal becoming a plan, a chord to play and the tutor helping with chemistry. In 4–6 show a local exam, another local need (concursos in Brazil, SQL for work in the US) and a speaking task. Never promise a pass. Custom pages lead with the matching task.
 
-Let the tool fill the frame. Catch a real action and response together, such as a pressed piano key and the changed chord. Use a bold brand background, Zu reacting beside the work, and a short two-line sentence-case caption with its second line in the accent color. In the translated message mark that line with `<em>…</em>` and keep punctuation inside. Shorten the translation before shrinking the type. Avoid a row of summary cards on pale backgrounds.
+Fill the frame with an action and response, such as a pressed key and the changed chord. Use bold brand backgrounds and Zu reacting. Write two short sentence-case lines. Put the second line and its punctuation in `<em>…</em>` for the accent color. Shorten translations before shrinking type.
 
 - Use sample data and the shipping controls without OS chrome. Check each pictured interaction in both release builds. A Plus feature carries the localized “Requires Zoonk Plus” even where other captions are omitted.
 - Keep the Play phone caption within the top fifth. On Play tablets and Chromebook omit promotional text. On wide screens pair two related moments large enough to read, such as a query and its result. Keep one caption scale per foldable aspect.
@@ -14,14 +14,14 @@ Let the tool fill the frame. Catch a real action and response together, such as 
 
 ## Make the screenshots and artwork
 
-Choose the story and order in [frames.mts](../../../../scripts/marketing/store/frames.mts) and the supported markets and screens in [store-frames.ts](../../../../apps/main/src/lib/public/store-frames.ts). The [store page](../../../../apps/main/src/app/[lang]/demo/store/page.tsx) renders the player, calls, tutor and onboarding with [translated examples](../../../../apps/main/src/lib/public/examples/store/) and [market fixtures](../../../../apps/main/src/lib/public/store-markets.ts). Use the [Main catalogs](../../../../apps/main/messages/) for shared captions and the [translation guide](../../../guides/translations.md) for new copy.
+[Frames](../../../../scripts/marketing/store/frames.mts) set the order. The [studio](../../../../scripts/marketing/studio/src/app/[lang]/demo/store/) renders real controls with [market examples](../../../../scripts/marketing/studio/src/store/). [Translate](../../../guides/translations.md) captions in the [studio catalogs](../../../../scripts/marketing/studio/messages/).
 
-The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) uses [the store modules](../../../../scripts/marketing/store/) to operate those scenes and existing `/demo/[screen]` views, compose the crops with [store.css](../../../../apps/main/src/app/[lang]/demo/store/store.css) and write opaque PNGs. Change the piece in `composition.mts`, the device layout in `portrait.mts` or `landscape.mts`, and the dimensions and placements in `galleries.mts`.
+The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) operates the studio’s scenes and writes opaque PNGs. In [store](../../../../scripts/marketing/store/), edit pieces in `composition.mts`, phones in `portrait.mts`, landscape in `landscape.mts` and sizes in `galleries.mts`.
 
-Start Main with `ZOONK_NO_AI_SPEND=1 pnpm start main`. In another terminal use its URL and an absolute folder outside the repository.
+Start the local-only [capture studio](../../../../scripts/marketing/studio/) with `pnpm --filter studio studio`. In another terminal use its URL and an absolute folder outside the repository.
 
 ```sh
-pnpm --filter main store:screenshots --base <Main URL> --out <folder>
+pnpm --filter studio store:screenshots --base http://127.0.0.1:5199 --out <folder>
 ```
 
 Find pictures in `<folder>/<apple|play>/<store locale>/<listing>/<device>/`. Narrow a retake with `--store play --locale fr-CA --listing default --device tablet-10 --frame lesson`. A language such as `pt` selects all matching markets. A full run also writes the shared Apple subscription images.
@@ -30,7 +30,7 @@ Find pictures in `<folder>/<apple|play>/<store locale>/<listing>/<device>/`. Nar
 
 Use [app footage](https://developer.apple.com/app-store/app-previews/) with the stills’ captions and background. No device frames. Record portrait at standard text size on simulators (`iphone` 1320 × 2868, `ipad` 13-inch 2064 × 2752) and an Android emulator (`phone` 1080 × 2400).
 
-Run `pnpm --filter main store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Open the prewritten tutor answer without sending prompts. Restore settings and stop the server afterward.
+Run `pnpm --filter studio store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Open the prewritten tutor answer without sending prompts. Restore settings and stop the server afterward.
 
 - Algebra — `plan` reveal, `balance` both sides, `check` 3 kg, `tutor` explanation. Posters at 14 s on iPhone and iPad.
 - Practice — `lesson` change C major to minor, `earth` label layers, `chem` build CO₂, `exam` local lesson check. Posters at 9 / 13 s.
@@ -38,7 +38,7 @@ Run `pnpm --filter main store:fixtures en-US` for the market. Match the app lang
 
 Beside the recordings, extend `{"market":"en-US","device":"ipad","shots":{"lesson":["take.mp4",0.462,6.388]}}` with every shot for that device. Use in/out seconds or a hold like `["plan.png",0,1]`. Start iPad `check` after the keyboard closes. Check the [crops](../../../../scripts/marketing/store/preview/layout.mts) remove only blank space above feedback.
 
-With Main running, use `pnpm dev:queue pnpm --filter main store:preview <Main URL> <absolute JSON path> <new absolute folder>`. Use macOS FFmpeg with `aac_at` for Apple (H.264 High 4.0, 11 Mbps, 30 fps, stereo AAC 256 kbps, 48 kHz, under 500 MB). Watch muted and set posters after upload. App Store Connect keeps only whole seconds of a poster time, so pick a frame on a whole second.
+With the studio running, use `pnpm dev:queue pnpm --filter studio store:preview http://127.0.0.1:5199 <absolute JSON path> <new absolute folder>`. Use macOS FFmpeg with `aac_at` for Apple (H.264 High 4.0, 11 Mbps, 30 fps, stereo AAC 256 kbps, 48 kHz, under 500 MB). Watch muted and set posters after upload. App Store Connect keeps only whole seconds of a poster time, so pick a frame on a whole second.
 
 ## Sizes and counts
 

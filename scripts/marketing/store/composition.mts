@@ -2,18 +2,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Page } from "@playwright/test";
-import {
-  type StoreFrame,
-  type StoreMarket,
-} from "../../../apps/main/src/lib/public/store-frames.ts";
-import { MARKET_SAMPLES } from "../../../apps/main/src/lib/public/store-markets.ts";
-import { MAIN } from "../still-capture.mts";
+import { type StoreFrame, type StoreMarket } from "../studio/src/store/store-frames.ts";
+import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { wide } from "./landscape.mts";
 import { medium, portrait } from "./portrait.mts";
 import { readCaptions } from "./words.mts";
 
 const base = join(import.meta.dirname, "../../../packages/player/src/_test-utils/fonts");
-const style = readFileSync(join(MAIN, "src/app/[lang]/demo/store/store.css"), "utf8");
+const style = readFileSync(join(import.meta.dirname, "store.css"), "utf8");
 
 const fonts = ["geist-latin-ext", "geist-latin"]
   .map(
@@ -26,7 +22,7 @@ const fonts = ["geist-latin-ext", "geist-latin"]
 
 export const storeStyle = fonts + style;
 
-const world = join(MAIN, "public/marketing/store/earth.svg");
+const world = join(import.meta.dirname, "../studio/public/marketing/store/earth.svg");
 const blue = "linear-gradient(145deg,#133bf1,#2156ff 50%,#4b8afa)";
 const mint = "linear-gradient(147deg,#e5fff8,#a3eee4 70%,#8de2db)";
 const light = "linear-gradient(148deg,#f6f9ff,#dceaff 47%,#bcd2ff)";

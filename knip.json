@@ -20,6 +20,10 @@
       "project": ["scripts/**/*.mts"],
       "tailwind": false
     },
+    "scripts/marketing/studio": {
+      "entry": [".eloqnt/config.ts"],
+      "project": ["src/**/*.{ts,tsx}!"]
+    },
     "apps/android": {
       "entry": [
         ".eloqnt/config.ts",

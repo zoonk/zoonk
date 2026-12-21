@@ -15,12 +15,12 @@ Reach for a piece by its job: a page's first screen is `IndexHero` (a feature's 
 
 ## Product pictures
 
-- **A real screen, never an imitation.** A picture of the product is the real screen rendered at `/demo/[screen]` and captured as a still, shown in a plate whose ring, radius and shadow are CSS; a course page draws its course's own pieces on the server. So a visitor sees what a learner will meet, and the page ships no product JavaScript. A state the product can really reach gets its own demo state; a scene with nothing real has no picture.
+- **A real screen.** Capture a reachable product state in the [local studio](../../../../scripts/marketing/studio/). A plate adds its ring, radius and shadow in CSS. Course pages render the course’s pieces on the server. Neither ships product JavaScript. Skip a picture when there’s no real scene.
 - **Captured at its size.** Each plate's still is taken at the width the plate has on a laptop, a tablet and a phone (`PLATES` in `apps/main/src/lib/public/plate-stills.ts`), in every language and scheme, and is never stretched past it: scaled text stops matching the product and blurs.
 - **Fresh on each page.** A picture appears on two pages at most and once on a page, so no two pages offer the same proof; Features, the index, may be one of the two.
 - **It agrees with the page.** A picture never contradicts the words beside it or the page around it: its subject, course, language and exam are the page's.
 - **Clean edges.** No blank band inside a plate, and no cut that leaves an orphan divider, half a row or a clipped line (a plate's `cut` ends a tall screen above its last line). Plates in a row share a top and a bottom, and a plate's edges sit on the text column at every width.
-- **One command.** `pnpm --filter main marketing:stills --base <Main's URL>`, against `ZOONK_NO_AI_SPEND=1 pnpm start main`, regenerates every still with no model call. A new picture is a `PLATES` entry and a run.
+- **One command.** `pnpm --filter studio marketing:stills --base http://127.0.0.1:5199`, against `pnpm --filter studio studio`, regenerates every still with no model call. Set `ZOONK_STILLS_ROOT` to an empty external directory to compare a fresh capture with the checked-in set. A new picture is a `PLATES` entry and a run.
 
 ## Headlines
 

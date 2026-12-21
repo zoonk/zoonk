@@ -1,6 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Source pixels, output pixels and durations in seconds. */
 import { z } from "zod";
-import { STORE_MARKETS } from "../../../../apps/main/src/lib/public/store-frames.ts";
+import { STORE_MARKETS } from "../../studio/src/store/store-frames.ts";
 import exams from "./exams.json" with { type: "json" };
 
 export const marketSchema = z.enum([...STORE_MARKETS.apple, ...STORE_MARKETS.play]);

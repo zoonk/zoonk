@@ -1,27 +1,27 @@
 /* oxlint-disable no-console -- A CLI that reports what it captured. */
 /**
- * Captures the public pages' pictures of real product screens from Main's demo routes, in every
+ * Captures the public pages' pictures of real product screens from the studio, in every
  * language and theme: each plate's capture at the plate's own size (`PLATES`) on a laptop, a
  * tablet and a phone, content only (the page draws the frame, the ring and the stage). Run it
- * against a production server started with `ZOONK_NO_AI_SPEND=1 pnpm start main`; the demo routes
+ * against `pnpm --filter studio studio`; the demo routes
  * call no model.
  *
- * pnpm --filter main marketing:stills --base <Main's URL> [--screen <id>] [--locale <code>]
+ * pnpm --filter studio marketing:stills --base <studio URL> [--screen <id>] [--locale <code>]
  */
 import { execFileSync } from "node:child_process";
-import { readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { z } from "zod";
 import { getPlateCrop } from "../../apps/main/src/lib/public/plate-stills.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { capturePlate, plateJobs } from "./capture-plates.mts";
-import { MAIN } from "./still-capture.mts";
+import { STILLS_ROOT } from "./still-capture.mts";
 
-const STILLS = join(MAIN, "public/marketing/stills");
+const STILLS = join(STILLS_ROOT, "public/marketing/stills");
 
-const MANIFEST = join(MAIN, "src/lib/public/examples/stills.json");
+const MANIFEST = join(STILLS_ROOT, "src/lib/public/examples/stills.json");
 
 const AT_ONCE = 6;
 
@@ -81,7 +81,7 @@ async function folderBytes(): Promise<number> {
 
 async function main() {
   if (!values.base) {
-    throw new Error("Pass --base with the running Main's URL.");
+    throw new Error("Pass --base with the running studio URL.");
   }
 
   const chosen = values.screen ? new Set(values.screen) : null;
@@ -149,6 +149,7 @@ async function main() {
       ]),
   );
 
+  await mkdir(dirname(MANIFEST), { recursive: true });
   await writeFile(MANIFEST, `${JSON.stringify(sorted, null, 2)}\n`);
   execFileSync("pnpm", ["exec", "oxfmt", MANIFEST], { stdio: "inherit" });
   console.log(`Stills: ${(await folderBytes()) / 1024 / 1024} MiB under public/marketing/stills`);
