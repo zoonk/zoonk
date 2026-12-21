@@ -69,7 +69,9 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
             priority
             step={step}
           />
-          <LessonVisual visual={content.visual} />
+          <Suspense fallback={<ActivityCanvasSkeleton />}>
+            <LessonVisual visual={content.visual} />
+          </Suspense>
         </>
       )}
       {explored && (
