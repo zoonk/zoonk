@@ -60,6 +60,7 @@ function mockDraft({ heldBack, model }: { heldBack: boolean; model: string }) {
 
   if (heldBack) {
     vi.mocked(checkLessonQuality).mockResolvedValueOnce(taskResult({ issues: [] }, OPUS));
+
     vi.mocked(fixLessonDraft).mockResolvedValueOnce(
       taskResult({ changedScreens: [], lesson }, SOL),
     );
