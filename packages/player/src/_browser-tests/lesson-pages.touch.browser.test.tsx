@@ -30,6 +30,22 @@ describe("lesson pages on a touch screen", () => {
     });
   });
 
+  it("keeps the action bar on the trailing page of a screen with nothing to split", async () => {
+    await atViewport({ height: 820, width: 1180 }, async () => {
+      renderLessonPlayer({ lesson: buildLesson([teachingStep("summary")]) });
+
+      const action = page.getByRole("button", { name: /^Continue/u });
+
+      await expect.element(action).toBeVisible();
+
+      const main = page.getByRole("main").element();
+      const middle = main.getBoundingClientRect().left + main.clientWidth / 2;
+      const bar = action.element().closest('[data-slot="bottom-bar"]');
+
+      expect(bar?.getBoundingClientRect().left).toBeGreaterThanOrEqual(middle);
+    });
+  });
+
   it("keeps the recap in the open sidebar on a portrait tablet", async () => {
     await atViewport({ height: 1366, width: 1024 }, async () => {
       renderLessonPlayer({
