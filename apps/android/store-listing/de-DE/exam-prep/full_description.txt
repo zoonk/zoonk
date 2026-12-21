@@ -1,6 +1,8 @@
-Wie fängst du mit dem Lernen fürs Mathe-Abi an? Sag Zoonk, welche Prüfung ansteht. Dein Lernplan zeigt dir, womit du loslegen kannst.
+Hol dir deinen Lernplan fürs Abitur.
 
-Probier eine Aufgabe zu Ableitungen aus. Frag den KI-Tutor nach dem Schritt, an dem du hängen bleibst. Beim Wiederholen kannst du dich noch einmal an die Aufgabe wagen.
+• Lerne mit einem Foto deiner Notizen
+• Übe in kurzen Lektionen und hol dir einen Tipp, wenn du feststeckst
+• Lass dir vom KI-Tutor einen Fehler erklären und versuch die Aufgabe beim Wiederholen erneut
 
 ZOONK PLUS
 Starte kostenlos, ganz ohne Konto. Mit Zoonk Plus bekommst du deinen kompletten Plan ohne monatliches Limit für Lektionen. Dazu kommen Probeprüfungen, mehr Gespräche zum Üben und ein Zertifikat für jeden Kurs und jedes Level, das du abschließt.

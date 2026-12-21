@@ -9,9 +9,11 @@ TWÓJ PLAN NAUKI
 • Włącz przypomnienia o nauce, jeśli chcesz
 
 KRÓTKIE LEKCJE
-• Interaktywne lekcje, które możesz skończyć na przerwie
-• Przykłady, wykresy i ilustracje, które pomagają zrozumieć temat
-• Mapy myśli na dowolny temat
+• Krótkie lekcje, które możesz skończyć na przerwie
+• Na koniec każdej lekcji czas na praktykę. Rysuj, mów, przeprowadź eksperyment lub uzupełnij tabelę
+• Narysuj coś na ekranie lub zrób zdjęcie szkicu na papierze i otrzymaj wskazówki do swojego rysunku
+• Podpowiedź, gdy utkniesz, i wynik, który pokazuje, co się udało
+• Przykłady, wykresy, ilustracje i mapy myśli
 
 KOREPETYTOR POD RĘKĄ
 • Zapytaj korepetytora AI o wszystko, co chcesz
