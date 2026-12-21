@@ -122,10 +122,10 @@ struct ActivityStepView: View {
     if content.template == "categorize",
       let excerpt = try? content.fields(as: CategorizeFields.self).excerpt
     {
-      Text(verbatim: excerpt)
+      LessonTextBlocks(excerpt)
         .typeStyle(.body)
         .padding(.leading, 12)
-        .overlay(alignment: .leading) { Rectangle().fill(Color.accentColor).frame(width: 3) }
+        .overlay(alignment: .leading) { Rectangle().fill(Color.vizAccent).frame(width: 3) }
     }
   }
 

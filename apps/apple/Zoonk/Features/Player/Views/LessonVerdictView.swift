@@ -814,11 +814,6 @@ struct PracticeAssessment {
   let verdict: LessonVerdict
   let points: [String]
 
-  init(speech: LessonStepResult.PracticeFeedback) {
-    verdict = speech.kind == .strength ? .correct : .almost
-    points = [speech.explanation]
-  }
-
   init?(sketch: ActivityAnswer?) {
     guard
       let note = try? sketch?.value["assessment"]?.decode(
@@ -867,12 +862,6 @@ private struct PracticeVerdictView: View {
         LessonQuestionText(text: content.prompt)
         ForEach(assessment.points.indices, id: \.self) { index in
           Text(verbatim: assessment.points[index]).typeStyle(.reading)
-        }
-        if let speech = content.tool as? SpeakFields {
-          VStack(alignment: .leading, spacing: 4) {
-            Text("Example from the lesson", tableName: "Player").foregroundStyle(.mutedForeground)
-            Text(verbatim: speech.sample).typeStyle(.reading)
-          }
         }
         if let explanation = content.check.explanation {
           LessonRichText(explanation).typeStyle(.lessonText)

@@ -319,13 +319,6 @@ function FeedbackReason({ card, reason }: { card?: string; reason: string }) {
 export function usePracticeAssessment(readings?: ActivityReadings | null) {
   const t = useExtracted();
 
-  if (readings?.kind === "speak" && readings.feedback) {
-    return {
-      points: [readings.feedback.explanation],
-      right: readings.feedback.kind === "strength",
-    };
-  }
-
   if (readings?.kind !== "sketch" || !readings.assessment) {
     return null;
   }

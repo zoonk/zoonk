@@ -2710,7 +2710,6 @@ msgstr "Your drawing"
 
 #: src/activities/sketch/sketch-activity.tsx
 #: src/activities/speak/speak-panes.tsx
-#: src/lesson/lesson-step-actions.tsx
 msgctxt "35lc6U"
 msgid "Example from the lesson"
 msgstr "Example from the lesson"

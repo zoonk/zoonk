@@ -24,7 +24,6 @@ internal class PracticeFeedback(
     private val points: List<String>,
     private val prompt: String,
     private val check: ActivityCheck,
-    private val sample: String? = null,
 ) {
     val verdict = if (right) Verdict.Correct else Verdict.Almost
 
@@ -53,10 +52,6 @@ internal class PracticeFeedback(
                 ) {
                     Text(prompt, style = MaterialTheme.typography.headlineSmall)
                     points.forEach { VerdictReason(it) }
-                    if (sample != null) {
-                        Text(stringResource(R.string.player_sample_recording), style = MaterialTheme.typography.labelLarge)
-                        VerdictReason(sample)
-                    }
                     (check as? ActivityCheck.ActivityCheckExploreValue)?.value?.explanation?.let { VerdictReason(it) }
                 }
             }
