@@ -11,6 +11,7 @@ import {
   WRONG_PARAGRAPH_PLAN,
 } from "../lesson-fix/wrong-paragraph-plan";
 import writing from "../lesson-quality-check/writing.json";
+import practiceReview from "../practice-review.json";
 import { PRACTICE_PLANS } from "../practice-walks";
 import { sceneWriting, unsupportedScenes } from "../scene-practice";
 import { WRITING_PRACTICES } from "../writing-practices";
@@ -197,6 +198,14 @@ ${SHARED_EXPECTATIONS}`,
         level: userInput.level as LessonWriterInput["level"],
         spec: userInput.spec as LessonWriterInput["spec"],
       }),
+    })),
+  ...practiceReview
+    .filter(({ input }) => input.spec.screens.some((screen) => screen.activityTemplate === "speak"))
+    .map(({ id, input }) => ({
+      expectations: `Keep the spoken task. Give the facts out of order or leave a meaningful part to compose. Reading the situation with pronouns changed must not perform the requested structure, even if the brief supplies it in order. Keep the sample hidden until feedback.
+${SHARED_EXPECTATIONS}`,
+      id,
+      userInput: toInput(input as Omit<LessonWriterInput, "activityTemplates">),
     })),
   ...WRITING_PRACTICES.map(({ chapterTitle, courseTitle, expectations, id, oral, spec }) => ({
     expectations: `${expectations} ${oral ? "" : "Accept original attempts without a score. Keep the sample out of the case and hints."}\n${SHARED_EXPECTATIONS}`,

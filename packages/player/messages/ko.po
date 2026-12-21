@@ -2710,7 +2710,6 @@ msgstr "내 그림"
 
 #: src/activities/sketch/sketch-activity.tsx
 #: src/activities/speak/speak-panes.tsx
-#: src/lesson/lesson-step-actions.tsx
 msgctxt "35lc6U"
 msgid "Example from the lesson"
 msgstr "레슨 예시"

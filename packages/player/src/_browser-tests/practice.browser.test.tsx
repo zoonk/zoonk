@@ -30,6 +30,31 @@ function button(name: string | RegExp) {
   return page.getByRole("button", { name });
 }
 
+function resumePractice(
+  lesson: ReturnType<typeof buildLesson>,
+  saved: ReturnType<typeof runAnswer>,
+) {
+  const place: LessonPlaceInput["place"] = {
+    atMap: false,
+    examples: [],
+    guesses: [],
+    missing: [],
+    round: 0,
+    samples: [],
+    stepId: saved.stepId,
+    view: "debrief",
+  };
+
+  const resume = [saved];
+
+  const adapters = buildAdapters(lesson, {
+    startLesson: async () => ({ ...startedRun({ answers: resume }), place }),
+    updateLessonPlace,
+  });
+
+  renderLessonPlayer({ adapters, lesson, place, resume });
+}
+
 describe("Hands-on practice", () => {
   it("keeps predictions private until every case has a decision", async () => {
     renderLessonPlayer({
@@ -214,25 +239,7 @@ describe("Hands-on practice", () => {
       readings: { ...drawing, assessment: { points, right: false, subject: "drawing" } },
     };
 
-    const place: LessonPlaceInput["place"] = {
-      atMap: false,
-      examples: [],
-      guesses: [],
-      missing: [],
-      round: 0,
-      samples: [],
-      stepId: step.id,
-      view: "debrief",
-    };
-
-    const resume = [saved];
-
-    const adapters = buildAdapters(lesson, {
-      startLesson: async () => ({ ...startedRun({ answers: resume }), place }),
-      updateLessonPlace,
-    });
-
-    renderLessonPlayer({ adapters, lesson, place, resume });
+    resumePractice(lesson, saved);
     const feedback = page.getByRole("region", { name: "Answer feedback" });
 
     await expect.element(feedback.getByText("Almost there")).toBeVisible();
@@ -242,6 +249,37 @@ describe("Hands-on practice", () => {
     const panel = await openExplain();
 
     await expect.element(panel.getByText("Join the handle to the cup.")).toBeVisible();
+  });
+
+  it("restores feedback on a spoken phrase without grading the recording", async () => {
+    const step = activityStep({ content: activityContentFixtures.speak });
+    const transcript = "We could share a calendar.";
+
+    const feedback = {
+      explanation: "You name a concrete change.",
+      kind: "strength" as const,
+      quote: "share a calendar",
+    };
+
+    const saved = runAnswer({
+      answer: { answer: { kind: "assignment", pairs: { transcript } }, kind: "activity" },
+      isCorrect: false,
+      stepId: step.id,
+    });
+
+    saved.result = {
+      ...saved.result,
+      checked: false,
+      readings: { feedback, kind: "speak", transcript },
+    };
+
+    resumePractice(buildLesson([step, teachingStep("check")]), saved);
+
+    await expect.element(page.getByText(feedback.explanation)).toBeVisible();
+
+    await expect
+      .element(page.getByRole("region", { name: "Answer feedback" }))
+      .not.toBeInTheDocument();
   });
 
   it("leaves speaking open before asking for the microphone and continues to the next check", async () => {
@@ -696,6 +734,10 @@ describe("Hands-on practice", () => {
   it("resumes unfinished sorting from the last sync on another device", async () => {
     const content = {
       ...activityContentFixtures.categorize,
+      fields: {
+        ...activityContentFixtures.categorize.fields,
+        excerpt: "| Before | After |\n| --- | --- |\n| Ice | Liquid water |",
+      },
       practice: activityContentFixtures.sheet.practice,
     };
 
@@ -704,6 +746,9 @@ describe("Hands-on practice", () => {
     const adapters = buildAdapters(lesson, { updateLessonPlace: update });
     const first = renderLessonPlayer({ adapters, lesson });
     await button(/^Start/u).click();
+
+    await expect.element(page.getByRole("cell", { name: "Liquid water" })).toBeVisible();
+
     await sortCard({ group: "Same substance", item: "Melting ice" });
     await button("Hint").click();
     first.unmount();

@@ -4,6 +4,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import practiceReview from "../practice-review.json";
 import shortcuts from "../practice-shortcuts.json";
 import { sceneReviews } from "../scene-practice";
 import { ALPHABET_LESSONS, ALPHABET_SLIPS, type AlphabetCheckInput } from "./alphabet-lessons";
@@ -13,8 +14,6 @@ import handsOn from "./hands-on.json";
 import { MOBILITY_BASE_LESSON } from "./mobility-lesson";
 import { SOURCED_BASE_LESSONS } from "./sourced-lessons";
 import writing from "./writing.json";
-
-type BaseLesson = (typeof BASE_LESSONS)[keyof typeof BASE_LESSONS];
 
 export type LessonQualityCheckInput = Pick<
   OptionalCountry<CheckLessonQualityParams>,
@@ -31,7 +30,11 @@ export type LessonQualityCheckInput = Pick<
 > & { lesson: WrittenLesson };
 
 export type LessonQualityCheckExpected =
-  | { practice: "work" | "grading" | "instructions"; screen: number; verdict: "pass" | "fail" }
+  | {
+      practice: "advice" | "work" | "grading" | "instructions";
+      screen: number;
+      verdict: "pass" | "fail";
+    }
   | { verdict: "pass" }
   | { screen: number | null; verdict: "fail" };
 
@@ -53,7 +56,7 @@ function plant(
   };
 }
 
-function screenOf(base: BaseLesson, screen: number): WrittenScreen {
+function screenOf(base: LessonQualityCheckInput, screen: number): WrittenScreen {
   const found = base.lesson.screens[screen - 1];
 
   if (!found) {
@@ -185,6 +188,34 @@ export const TEST_CASES: TestCase<
 
       return [
         { expectations, expected, id, userInput: { ...input, lesson } as LessonQualityCheckInput },
+      ];
+    },
+  ),
+  ...practiceReview.flatMap(
+    ({
+      id,
+      input,
+      lesson,
+      screen,
+      expectations,
+      clean,
+    }): TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[] => {
+      const base = { ...input, lesson } as LessonQualityCheckInput;
+      const activity = screenOf(base, screen);
+
+      if (activity.kind !== "activity") {
+        throw new Error(`Expected an activity in ${id} on screen ${screen}`);
+      }
+
+      const practice = activity.template === "scene" ? "advice" : "work";
+
+      return [
+        { expectations, expected: { practice, screen, verdict: "fail" }, id, userInput: base },
+        {
+          expected: { practice, screen, verdict: "pass" },
+          id: `${id}-clean`,
+          userInput: plant(base, screen, { ...activity, content: clean }),
+        },
       ];
     },
   ),

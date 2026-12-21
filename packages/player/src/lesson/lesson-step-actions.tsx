@@ -14,7 +14,6 @@ import {
   useVerdictExplain,
 } from "@zoonk/learn/_components/verdict-explain";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
-import { useExtracted } from "next-intl";
 import { TutorAskButton } from "../questions/tutor-dock";
 import { LESSON_EXPLAIN_PRIMARY_ID, pressKeepingFocus } from "./_utils/lesson-focus";
 import { PracticeVerdict, usePracticeAssessment } from "./feedback/lesson-verdict";
@@ -61,12 +60,11 @@ export function PracticeActionBar({
   onContinue,
 }: {
   children: React.ReactNode;
-  content: ActivityContentFor<"sketch"> | ActivityContentFor<"speak">;
+  content: ActivityContentFor<"sketch">;
   note?: React.ReactNode;
   readings?: ActivityReadings | null;
   onContinue: () => void;
 }) {
-  const t = useExtracted();
   const assessment = usePracticeAssessment(readings);
   const { lesson, track } = useLessonPlayerConfig();
   const { state } = useLessonPlayer();
@@ -107,14 +105,6 @@ export function PracticeActionBar({
             {point}
           </p>
         ))}
-        {content.template === "speak" && (
-          <div className="flex flex-col gap-1">
-            <p className="text-muted-foreground text-sm font-medium">
-              {t("Example from the lesson")}
-            </p>
-            <p className="text-reading">{content.fields.sample}</p>
-          </div>
-        )}
         {content.check.kind === "explore" && <LessonRichText text={content.check.explanation} />}
       </VerdictExplainPanel>
     </VerdictExplain>

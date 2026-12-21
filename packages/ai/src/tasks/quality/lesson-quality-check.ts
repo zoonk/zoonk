@@ -101,6 +101,12 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
 
   const practice = lesson.screens.some((screen) => screen.kind === "activity");
 
+  const hasTemplate = (template: string) =>
+    lesson.screens.some(
+      ({ kind, content }) =>
+        kind === "activity" && isJsonObject(content) && content.template === template,
+    );
+
   const systemPrompt = selectPromptVariants({
     template: promptTemplate,
     variants: {
@@ -114,12 +120,11 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
           isJsonObject(content.fields) &&
           Boolean(content.fields.shapes),
       ),
+      markText: hasTemplate("markText"),
       practice,
       practitioner: Boolean(params.practitioner),
-      scene: lesson.screens.some(
-        ({ kind, content }) =>
-          kind === "activity" && isJsonObject(content) && content.template === "scene",
-      ),
+      scene: hasTemplate("scene"),
+      speak: hasTemplate("speak"),
     },
   });
 

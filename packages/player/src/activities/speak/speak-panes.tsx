@@ -113,7 +113,9 @@ function RecordingResult({
           </p>
         </div>
       </ActivityCanvas>
-      {!feedback && (
+      {feedback ? (
+        <p className="text-foreground text-lead wrap-anywhere">{feedback.explanation}</p>
+      ) : (
         <div className="flex flex-col gap-1">
           <span className="text-muted-foreground text-sm">{t("Example from the lesson")}</span>
           <LessonBody>{sample}</LessonBody>

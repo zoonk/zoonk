@@ -10,7 +10,7 @@ import { BrowserCanvas, CanvasBoundary } from "../../activities/browser-canvas";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { PlayerInteractionContext } from "../../player-context";
 import { LessonStepPicture, useIsRequiredPictureDrawing } from "../_components/lesson-pictures";
-import { LessonBody, LessonQuestion } from "../_components/lesson-step-text";
+import { LessonBody, LessonContext, LessonQuestion } from "../_components/lesson-step-text";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
 import { useLessonPlayer } from "../lesson-player-context";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
@@ -111,11 +111,8 @@ export function ActivityStepView({
           <>
             <LessonStepPicture asks step={step} />
             {excerpt && (
-              <blockquote
-                className="border-viz-accent border-s-3 ps-3 whitespace-pre-wrap"
-                dir="auto"
-              >
-                {excerpt}
+              <blockquote className="border-viz-accent border-s-3 ps-3" dir="auto">
+                <LessonContext>{excerpt}</LessonContext>
               </blockquote>
             )}
           </>

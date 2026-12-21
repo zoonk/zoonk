@@ -113,6 +113,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.exactFractionDigitsFor
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
 import com.zoonk.api.models.ActivityRoundedAnswer
@@ -303,8 +304,8 @@ internal fun ActivityView(
             }
             StepPicture(step, PictureFrame.Question)
             (content.content as? CategorizeContent)?.value?.fields?.excerpt?.let { excerpt ->
-                val tint = MaterialTheme.colorScheme.primary
-                androidx.compose.material3.Text(
+                val tint = MaterialTheme.zoonk.vizAccent
+                RichText(
                     excerpt,
                     Modifier
                         .drawBehind {

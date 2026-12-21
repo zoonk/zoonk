@@ -59,7 +59,9 @@ struct SpeakPractice: View {
             Text(marked(result)).typeStyle(.reading).fontWeight(.medium)
           }.frame(maxWidth: .infinity, alignment: .leading).padding().background(
             .muted, in: .rect(cornerRadius: Radius.lg))
-          if result.practiceFeedback == nil {
+          if let note = result.practiceFeedback {
+            Text(verbatim: note.explanation).typeStyle(.lessonText).foregroundStyle(.primary)
+          } else {
             Text("Example from the lesson", tableName: "Player").foregroundStyle(.mutedForeground)
             Text(verbatim: fields.sample)
           }
@@ -106,11 +108,7 @@ struct SpeakPractice: View {
         if status == "failed" { Text("Something went wrong. Try again.", tableName: "Player") }
       }
     }
-    .bottomBar(
-      band: result?.practiceFeedback.map {
-        PracticeAssessment(speech: $0).band(content: content, next: press)
-      }
-    ) {
+    .bottomBar {
       StepBackButton(label: Text("Previous screen", tableName: "Player")) {
         if let review { review() } else { store.goBack() }
       }.disabled(busy || recorder.isRecording || (!state.canGoBack && reopened == nil))
