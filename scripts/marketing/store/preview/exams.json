@@ -90,7 +90,7 @@
     "question": "De março a maio, o consumo caiu quantos por cento?",
     "reason": "A queda foi de 200 litros. Divida 200 por 500 para obter 40%.",
     "chart": {
-      "name": "Consumo em litros",
+      "name": "Litros por dia",
       "categoryLabel": "Mês",
       "categories": ["Mar", "Abr", "Mai"],
       "values": [500, 400, 300]

@@ -7,6 +7,7 @@ import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { RevealBody } from "@zoonk/learn/onboarding/steps/reveal-body";
 import { BuddyFigure } from "@zoonk/ui/components/buddy";
+import { TricksterFigure } from "@zoonk/ui/components/trickster";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { DemoCall } from "../../../../demo/demo-call";
@@ -42,6 +43,9 @@ function Field({ words }: { words: string }) {
   );
 }
 
+/** A post's Zu is one size in every mood; a store picture's belt also sets how grown the buddy is. */
+const POST_MOODS = ["cheer", "happy", "kind", "sleepy", "think", "wow"] as const;
+
 function Artwork() {
   return (
     <>
@@ -53,6 +57,17 @@ function Artwork() {
       </div>
       <div data-art="happy">
         <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="green" expression="happy" />
+      </div>
+      {POST_MOODS.map((mood) => (
+        <div data-art={`zu-${mood}`} key={mood}>
+          <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="blue" expression={mood} />
+        </div>
+      ))}
+      <div data-art="trickster-sly">
+        <TricksterFigure expression="sly" />
+      </div>
+      <div data-art="trickster-defeated">
+        <TricksterFigure cracks={2} expression="defeated" />
       </div>
     </>
   );

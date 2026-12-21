@@ -7,15 +7,35 @@ import sharp from "sharp";
 import { loadCapture } from "../still-capture.mts";
 import { settle } from "./capture-scenes.mts";
 
+/** Each crop from its drawing's top left corner, so text the player adds or drops above it moves nothing. */
 const pieces = [
-  ["moleculeBuilder", 58, 237, 274, 112],
-  ["geometryBoard", 38, 150, 314, 266],
-  ["balance", 32, 198, 326, 177],
-  ["unitCircle", 34, 210, 322, 298],
-  ["notationPlayer", 33, 228, 324, 162],
-  ["numberLine", 34, 255, 322, 155],
-  ["formulaModel-simulation", 33, 283, 324, 121],
+  ["moleculeBuilder", 26, 66, 274, 112],
+  ["geometryBoard", 6, 6, 314, 266],
+  ["balance", 0, 0, 326, 177],
+  ["unitCircle", 2, 0, 322, 298],
+  ["notationPlayer", 1, 1, 324, 162],
+  ["numberLine", 2, 0, 322, 155],
+  ["formulaModel-simulation", 1, 0, 324, 121],
 ] as const;
+
+/** The first drawing on the tool's canvas, past the icons on its buttons. */
+async function drawingOrigin(page: Page) {
+  const boxes = await page.locator("[data-slot=activity-canvas] svg").evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { width, x, y } = node.getBoundingClientRect();
+      return { width, x, y };
+    }),
+  );
+
+  const drawing = boxes.find(({ width }) => width > 200);
+
+  if (!drawing) {
+    throw new Error("No drawing on the canvas");
+  }
+
+  return { x: Math.round(drawing.x), y: Math.round(drawing.y) };
+}
+
 export async function captureArt({
   base,
   browser,
@@ -42,11 +62,13 @@ export async function captureArt({
     await loadCapture(page, `${url}#art`);
     await savePoses(page, out);
 
-    for (const [name, x, y, width, height] of pieces) {
+    for (const [name, left, top, width, height] of pieces) {
       const shot = await loadCapture(page, `${url}?piece=${name}#tool.${name}`);
       await page.locator("[data-slot=activity-canvas] svg").first().waitFor({ state: "attached" });
       await settle(page);
-      await shot({ clip: { height, width, x, y }, path: join(out, `${name}.png`) });
+      const origin = await drawingOrigin(page);
+      const clip = { height, width, x: origin.x + left, y: origin.y + top };
+      await shot({ clip, path: join(out, `${name}.png`) });
     }
   } finally {
     await page.close();

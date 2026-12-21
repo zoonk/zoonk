@@ -23,17 +23,47 @@ const fonts = ["geist-latin-ext", "geist-latin"]
 export const storeStyle = fonts + style;
 
 const world = join(import.meta.dirname, "../studio/public/marketing/store/earth.svg");
-const blue = "linear-gradient(145deg,#133bf1,#2156ff 50%,#4b8afa)";
-const mint = "linear-gradient(147deg,#e5fff8,#a3eee4 70%,#8de2db)";
-const light = "linear-gradient(148deg,#f6f9ff,#dceaff 47%,#bcd2ff)";
-const purple = "linear-gradient(148deg,#4221ad,#6b49eb 55%,#a388fe)";
-const peach = "linear-gradient(150deg,#fff6df,#ffc57d)";
 
 const aqua = "#acfff0",
-  cobalt = "#144af2",
   ink = "#0e1632";
 
-const grid = '<div class="grid"></div>';
+/** The brand's backgrounds, each with its headline colors, shared by the store and social pictures. */
+export const GROUNDS = {
+  blue: {
+    accent: aqua,
+    bg: "linear-gradient(145deg,#133bf1,#2156ff 50%,#4b8afa)",
+    color: "white",
+    dark: true,
+  },
+  light: {
+    accent: "#144af2",
+    bg: "linear-gradient(148deg,#f6f9ff,#dceaff 47%,#bcd2ff)",
+    color: ink,
+    dark: false,
+  },
+  mint: {
+    accent: "#00695f",
+    bg: "linear-gradient(147deg,#e5fff8,#a3eee4 70%,#8de2db)",
+    color: ink,
+    dark: false,
+  },
+  peach: {
+    accent: "#a43800",
+    bg: "linear-gradient(150deg,#fff6df,#ffc57d)",
+    color: ink,
+    dark: false,
+  },
+  purple: {
+    accent: aqua,
+    bg: "linear-gradient(148deg,#4221ad,#6b49eb 55%,#a388fe)",
+    color: "white",
+    dark: true,
+  },
+} as const;
+
+export type Ground = keyof typeof GROUNDS;
+
+export const grid = '<div class="grid"></div>';
 type Scene = StoreFrame | "header" | "feature";
 export type Canvas = { id: string; width: number; height: number };
 export type Request = {
@@ -44,14 +74,14 @@ export type Request = {
   source: string;
 };
 
-const escape = (text: string) =>
+export const escape = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-function at(x: number, y: number, spanWidth: number, rotation = 0) {
+export function at(x: number, y: number, spanWidth: number, rotation = 0) {
   return `left:${x}px;top:${y}px;width:${spanWidth}px;transform:rotate(${rotation}deg);`;
 }
 
-function data(file: string) {
+export function data(file: string) {
   return `data:${file.endsWith("svg") ? "image/svg+xml" : "image/png"};base64,${readFileSync(
     file,
   ).toString("base64")}`;
@@ -79,34 +109,31 @@ const tools = new Set([
 
 type Artwork = Scene | "balance" | "check" | "chem";
 
-function background(scene: Artwork) {
+function background(scene: Artwork): Ground {
   if (["check", "lesson", "languagePlan", "feedback", "retry", "result"].includes(scene)) {
-    return light;
+    return "light";
   }
 
   if (["tutor", "speaking", "review"].includes(scene)) {
-    return mint;
+    return "mint";
   }
 
   if (scene === "earth") {
-    return peach;
+    return "peach";
   }
 
-  return ["balance", "chem", "duel", "work", "reply", "motion"].includes(scene) ? purple : blue;
+  return ["balance", "chem", "duel", "work", "reply", "motion"].includes(scene) ? "purple" : "blue";
 }
 
 export function palette(scene: Artwork) {
-  const bg = background(scene);
-  const dark = bg === purple || bg === blue;
-  const accents: Record<string, string> = { [mint]: "#00695f", [peach]: "#a43800" };
-  const accent = dark ? aqua : (accents[bg] ?? cobalt);
-  const color = dark ? "white" : ink;
-
-  return { accent, bg, color, dark };
+  return GROUNDS[background(scene)];
 }
 
-export function headline(scene: Artwork, rows: readonly [string, string | null], position: string) {
-  const { accent, color } = palette(scene);
+export function headline(
+  { accent, color }: (typeof GROUNDS)[Ground],
+  rows: readonly [string, string | null],
+  position: string,
+) {
   return `<h1 style="${position}color:${color}"><span>${escape(rows[0])}</span><span style="color:${accent}">${escape(rows[1] ?? "")}</span></h1>`;
 }
 
@@ -130,7 +157,7 @@ function elements({ market, scene, source, featureTitle }: Request) {
 
     const title = discloseOnly
       ? ""
-      : headline(scene, rows, `${at(x, y, width)}font-size:${size}px;`);
+      : headline(palette(scene), rows, `${at(x, y, width)}font-size:${size}px;`);
 
     return title + (plus ? `<p style="${at(x, y, width)}color:${color}">${escape(plus)}</p>` : "");
   }
@@ -229,6 +256,35 @@ function layout(scene: Scene, canvas: Canvas) {
     ? { compose: portrait, width: 402 }
     : { compose: deviceLayout, width: 720 };
 }
+/** Waits for the fonts and pictures, then shrinks a headline too long for its room. */
+export function settleTitle(page: Page) {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map((img) => img.decode()));
+
+    for (const title of document.querySelectorAll("h1")) {
+      const maximum = title.clientWidth;
+      let size = Number(getComputedStyle(title).fontSize.replace("px", ""));
+
+      while (title.scrollWidth > maximum && size > 20) {
+        size -= 0.5;
+        title.style.fontSize = `${size}px`;
+      }
+
+      if (title.scrollWidth > maximum) {
+        throw new Error("Title does not fit");
+      }
+    }
+
+    const title = document.querySelector("h1");
+    const disclosure = document.querySelector("p");
+
+    if (title && disclosure) {
+      disclosure.style.top = `${title.offsetTop + title.clientHeight + 6}px`;
+    }
+  });
+}
+
 export async function render(page: Page, req: Request) {
   const { canvas, scene } = req;
   const { width, height } = canvas;
@@ -243,33 +299,6 @@ export async function render(page: Page, req: Request) {
     `<!doctype html><html lang="${parts.locale}"><head><meta charset="utf-8"><style>${storeStyle}</style></head><body><main style="transform:scale(${scale});width:${designWidth}px;height:${designHeight}px;background:${parts.bg}">${content}</main></body></html>`,
   );
 
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all([...document.images].map((img) => img.decode()));
-    const title = document.querySelector("h1");
-
-    if (!title) {
-      return;
-    }
-
-    const maximum = title.clientWidth;
-    let size = Number(getComputedStyle(title).fontSize.replace("px", ""));
-
-    while (title.scrollWidth > maximum && size > 20) {
-      size -= 0.5;
-      title.style.fontSize = `${size}px`;
-    }
-
-    if (title.scrollWidth > maximum) {
-      throw new Error("Title does not fit");
-    }
-
-    const disclosure = document.querySelector("p");
-
-    if (disclosure) {
-      disclosure.style.top = `${title.offsetTop + title.clientHeight + 6}px`;
-    }
-  });
-
+  await settleTitle(page);
   return page.screenshot({ type: "png" });
 }
