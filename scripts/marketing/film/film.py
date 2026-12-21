@@ -794,7 +794,7 @@ def stuck(options):
 
 
 def boss_enter(options):
-    s = Set(options, 6, "night", glow=0.62, seed=119)
+    s = Set(options, 4, "night", glow=0.62, seed=119)
     boss = Trickster(s.shot, s.pick(2.05, 1.8))
     zu = Zu(s.shot, "white", 0.95)
     title = s.head("boss", s.pick(1.75, 1.6), s.pick((-3.75, 1.6, 5.5), (0, 0.5, 10.0)), width=s.pick(6.7, 7.8))
@@ -803,17 +803,17 @@ def boss_enter(options):
     spot = s.pick((3.3, 0.8), (0.9, 1.0))
     s.jolt(0.0, 3.0)
     for k in range(4):
-        s.jolt((2.5 + k * 0.5) * B, 0.9)
+        s.jolt((1.5 + k * 0.5) * B, 0.9)
 
     @s.shot.on
     def go(t):
         boss.at = (*spot, 0)
         boss.squash = squash(t, 0.0, force=0.9)
-        laughing = 2.5 * B < t < 5.2 * B
+        laughing = 1.5 * B < t < 3.4 * B
         shake = abs(math.sin(TAU * t / B)) if laughing else 0
         boss.squash += 0.07 * shake
         boss.laugh = shake > 0.35
-        boss.face = "sly" if t < 2.2 * B or t > 5.3 * B else "smug"
+        boss.face = "sly" if t < 1.3 * B or t > 3.5 * B else "smug"
         boss.look = (-0.9, -0.8)
         boss.yaw, boss.roll = -0.12, 0.05 * math.sin(t * 5)
         boss.tail = 0.16 * math.sin(t * 6) + 0.4 * ring(t, 0.0, 3, 4)
@@ -824,17 +824,17 @@ def boss_enter(options):
         home = s.pick((-3.4, -3.4, 0), (-2.0, -3.4, 0))
         jump = abs(math.sin(math.pi * clamp(t / 0.35))) * 1.1
         zu.at = (home[0], home[1], jump)
-        zu.yaw = keys(t, (0, 0.0), (0.6 * B, 0.0), (1.0 * B, 2.3), (4.7 * B, 2.3), (5.1 * B, 0.25))
-        zu.face = "wow" if t < 4.8 * B else "proud"
-        zu.look = (1, 1) if t < 4.8 * B else (0, 0)
-        zu.nod = -0.25 if 1.0 * B < t < 4.7 * B else 0
-        zu.arms = [0.3 + 0.12 * math.sin(t * 40), 0.3 + 0.12 * math.sin(t * 40)] if t < 4.7 * B else [0.75, 0.75]
-        zu.squash = squash(t, 5.1 * B, force=0.5)
+        zu.yaw = keys(t, (0, 0.0), (0.3 * B, 0.0), (0.7 * B, 2.3), (2.9 * B, 2.3), (3.3 * B, 0.25))
+        zu.face = "wow" if t < 3.0 * B else "proud"
+        zu.look = (1, 1) if t < 3.0 * B else (0, 0)
+        zu.nod = -0.25 if 0.7 * B < t < 2.9 * B else 0
+        zu.arms = [0.3 + 0.12 * math.sin(t * 40), 0.3 + 0.12 * math.sin(t * 40)] if t < 2.9 * B else [0.75, 0.75]
+        zu.squash = squash(t, 3.3 * B, force=0.5)
         zu.pose(t)
         dust.hit(t, 0.0, (*spot, 0.1), 9, 0.7)
-        title.land(t, 0.9 * B, 0.022, row_gap=0.12)
-        title.bounce(t, B / 2 if laughing else B, 0.06, 2.5 * B)
-        push = smooth(ramp(t, 0, 6 * B))
+        title.land(t, 0.4 * B, 0.022, row_gap=0.12)
+        title.bounce(t, B / 2 if laughing else B, 0.06, 1.5 * B)
+        push = smooth(ramp(t, 0, 4 * B))
         at = s.pick((-0.8 + push * 0.8, -16.8 + push * 1.8, 1.5), (0, -20.2 + push * 1.4, 2.3))
         s.shoot(t, at, s.pick((0, 0, 3.9), (0, 0, 5.6)), 40, 0.03 - 0.05 * push)
 
@@ -842,7 +842,7 @@ def boss_enter(options):
 
 
 def boss_fight(options):
-    s = Set(options, 10, "night", glow=0.8, seed=130)
+    s = Set(options, 8, "night", glow=0.8, seed=130)
     boss = Trickster(s.shot, s.pick(1.75, 1.6))
     zu = Zu(s.shot, "white", 1.1)
     width = s.pick(6.2, 6.8)
@@ -890,8 +890,8 @@ def boss_fight(options):
             zu.roll = TAU * smooth(ramp(t, kick, 5.0 * B)) if t < 5.1 * B else 0
             zu.squash = squash(t, 5.1 * B)
             zu.face, zu.yaw, zu.arms = "cheer", 0.1, [2.0, 2.0]
-            if t > 7 * B:
-                groove(zu, t - 7 * B, height=0.8)
+            if t > 6.3 * B:
+                groove(zu, t - 6.3 * B, height=0.8)
         zu.pose(t)
         grow = spring(t, kick, 3.2, 7)
         tick.root.location = (target[0], target[1] - 0.12, target[2])
@@ -912,11 +912,11 @@ def boss_fight(options):
         boss.at = (spot[0] + (0.9 * out_cubic(clamp(x / 0.35)) if hit else 0), spot[1], 0)
         boss.squash = squash(t, crack, force=1.0)
         boss.roll = 0.32 * ring(t, crack, 2.4, 4)
-        boss.face = "smug" if not hit else "shocked" if x < 1.7 * B else "defeated"
-        boss.look = (-0.9, 0) if x < 1.7 * B else (-0.6, -0.8)
+        boss.face = "smug" if not hit else "shocked" if x < 1.2 * B else "defeated"
+        boss.look = (-0.9, 0) if x < 1.2 * B else (-0.6, -0.8)
         boss.laugh = 1 if 0.6 * B < t < 3.6 * B and int(t * 10) % 2 else 0
         boss.tail = 0.12 * math.sin(t * 7) + (1.1 * ring(t, crack, 3, 3) + 0.35 * smooth(ramp(t, crack, crack + 0.5)) if hit else 0)
-        boss.arms = [0.3, 0.5] if not hit else [1.8, 1.8] if x < 1.5 * B else [0.0, 0.0]
+        boss.arms = [0.3, 0.5] if not hit else [1.8, 1.8] if x < 1.1 * B else [0.0, 0.0]
         apart = clamp(x / 1.25) if hit else 0
         boss.break_apart = out_cubic(apart) * 1.5
         boss.guard = 1.0 if apart < 0.75 else 1 - smooth((apart - 0.75) / 0.25)
@@ -930,7 +930,7 @@ def boss_fight(options):
         boss.crown.rotation_euler = (0, -0.42, 0)
         boss.crown.scale = (boss.size,) * 3
         if hit:
-            land = 7 * B
+            land = 6 * B
             origin = (spot[0] + cx * boss.size, spot[1] + cy * boss.size, (1.0 + cz) * boss.size)
             head = (zu.at[0], zu.at[1], zu.at[2] + 2.42 * zu.squash * zu.size)
             u = ramp(t, crack, land)
@@ -941,9 +941,9 @@ def boss_fight(options):
             boss.crown.rotation_euler = (turn, turn * 0.6, turn * 0.8) if u < 1 else (0, zu.roll + zu.tilt - 0.1, 0)
             boss.crown.scale = (mix(boss.size, 1.15, u),) * 3
         bits.burst(t, crack, (spot[0] - 0.4, spot[1] + 1.4, 2.6), power=18)
-        more.burst(t, 7 * B, (rest[0], rest[1] + s.pick(1.2, 4.6), 4.4), power=15)
+        more.burst(t, 6 * B, (rest[0], rest[1] + s.pick(1.2, 4.6), 4.4), power=15)
         dust.hit(t, crack, (spot[0], spot[1], 0.1), 9, 0.6)
-        push = smooth(ramp(t, crack, 8 * B))
+        push = smooth(ramp(t, crack, 7 * B))
         slow = math.exp(-5 * x) if hit else 0
         at = s.pick((0.2, -17.4 + push * 1.2 - slow, 2.8), (0, -20 + push * 1.2 - slow, 3.8))
         s.shoot(t, at, s.pick((0.2, 0, 3.4), (0, 0, 4.4)), 40, 0.02 * math.sin(t * 2))
@@ -1187,7 +1187,8 @@ def timeline():
     """(name, first film frame, frame count) for each shot. Cuts round to the frame nearest the beat."""
     out, beat = [], 0
     for name, beats, _ in FILM:
-        first, last = round(beat * B * FPS), round((beat + beats) * B * FPS)
+        # Half up, like the renderer's Math.round. Python's own round would put some cuts a frame early.
+        first, last = (int(edge * B * FPS + 0.5) for edge in (beat, beat + beats))
         out.append((name, first, last - first))
         beat += beats
     return out

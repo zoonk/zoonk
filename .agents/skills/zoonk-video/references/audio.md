@@ -21,7 +21,7 @@ There is no narrator. The music sets the grid, the cast has voices, and every hi
 - Vary pitch when a sound repeats, and don't reuse a voice take in one film.
 - **Reactions come from the sound-effects model,** described as creatures ("tiny cute alien creature amazed 'oooh'"). A speech model's laugh or cheer sounds like an adult reading one.
 - **Lines with words** need the speech model. Direct who is speaking and how big they are, and pitch a toy up. A human on a call keeps their own voice, through a phone.
-- Put distance between loud voices. Three in a second turn into a scream.
+- A handful of voices is plenty, and none in the first second: squeaks are the first thing a stranger finds annoying. Put distance between loud ones. Three in a second turn into a scream.
 
 ## Levels
 

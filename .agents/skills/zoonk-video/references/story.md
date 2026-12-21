@@ -2,7 +2,7 @@
 
 ## The arc
 
-The launch film is 108 beats at 128 BPM, 50 seconds, in both shapes:
+The launch film is 104 beats at 128 BPM, 49 seconds, in both shapes:
 
 1. **Knock.** Zu knocks on the screen from inside and asks what you want to learn. A face and movement on the first frame.
 2. **Goals.** Four goals flip past on the real goal box, each in its own world.
@@ -27,5 +27,6 @@ A shorter film keeps the knock, one goal, the stomp, two or three verbs, the bos
 ## Time
 
 - A headline of up to four words holds at least three beats. A question the viewer should read holds four before anything covers it.
+- A character bit runs one or two bars. The boss fight dragged at four bars and works at three.
 - Cut on an impact. Between worlds, whip the camera out of one and into the next (`come`, `leave`).
 - The close holds the address for at least five seconds, and something in it keeps changing.

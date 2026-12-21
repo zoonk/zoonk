@@ -18,11 +18,6 @@
   ],
   "vo": [
     {
-      "id": "whee",
-      "seconds": 0.9,
-      "text": "Tiny cute alien creature squealing with joy while jumping, 'wheee', high pitched, adorable, short"
-    },
-    {
       "id": "ooh",
       "seconds": 0.9,
       "text": "Tiny cute alien creature amazed 'oooh', adorable high pitched cartoon voice, soft, short"
@@ -53,11 +48,6 @@
       "text": "Tiny cute alien creature impressed, breathy 'whoooa', soft, adorable high pitched cartoon voice, short, clean"
     },
     {
-      "id": "woohoo",
-      "seconds": 1.0,
-      "text": "Tiny cute alien creature dancing and shouting 'woo-hoo', adorable high pitched cartoon voice, short, clean"
-    },
-    {
       "id": "hola",
       "voice": "Kore",
       "text": "¡Hola!",
@@ -80,11 +70,6 @@
       "voice": "Puck",
       "text": "How much is the rent?",
       "instructions": "A tiny squeaky cartoon alien the size of a teacup, voiced like an animated movie sidekick: very high, nasal, bouncy and exaggerated, never like a real adult or child. Clear words, a little slower than normal."
-    },
-    {
-      "id": "eep",
-      "seconds": 0.5,
-      "text": "Tiny cute alien creature startled, one quick squeaky 'eep!', adorable high pitched cartoon voice, short, clean"
     },
     {
       "id": "tada",
@@ -113,13 +98,21 @@
       "seconds": 0.5,
       "text": "Cute video game jump sound, short, soft rising blip, mobile game"
     },
-    { "id": "land", "seconds": 0.5, "text": "Soft rubbery toy landing thump, short, cute, dry" },
+    {
+      "id": "land",
+      "seconds": 0.5,
+      "text": "Soft rubbery toy landing thump, short, cute, dry"
+    },
     {
       "id": "stomp",
       "seconds": 1.6,
       "text": "Massive cartoon ground-pound impact, deep bass boom with a satisfying button click, short tail"
     },
-    { "id": "pop", "seconds": 0.5, "text": "Single crisp bubble pop, cute UI sound, very short" },
+    {
+      "id": "pop",
+      "seconds": 0.5,
+      "text": "Single crisp bubble pop, cute UI sound, very short"
+    },
     {
       "id": "letters",
       "seconds": 0.7,
@@ -180,7 +173,11 @@
       "seconds": 0.5,
       "text": "Two magnetic balls snapping together with a satisfying click and spark, short"
     },
-    { "id": "knock", "seconds": 0.6, "text": "Two knuckle taps on thick glass, close, dry" },
+    {
+      "id": "knock",
+      "seconds": 0.6,
+      "text": "Two knuckle taps on thick glass, close, dry"
+    },
     {
       "id": "crash",
       "seconds": 2.5,
