@@ -8,7 +8,7 @@ import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
 import { formatDollars, formatMeasuredSeconds } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
 import { DEFAULT_REASONING, getModelById, onlyClassifies } from "@/lib/models";
-import { isNewerModel, isSlight } from "@/lib/newer-model";
+import { ROUNDING, isAtMostSlight, isNewerModel } from "@/lib/newer-model";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
@@ -347,12 +347,9 @@ function isAtMostSlightlyWorse({
   const rivalWait = learnerP50(rival.stats);
 
   return (
-    missesMore <= COMPARISON_TRADES[task.priorities.distribution].majorIncreasePer100 &&
-    (cost <= rivalCost || isSlight(cost - rivalCost, rivalCost)) &&
-    (wait === null ||
-      rivalWait === null ||
-      wait <= rivalWait ||
-      isSlight(wait - rivalWait, rivalWait))
+    missesMore <= COMPARISON_TRADES[task.priorities.distribution].majorIncreasePer100 + ROUNDING &&
+    isAtMostSlight(cost - rivalCost, rivalCost) &&
+    (wait === null || rivalWait === null || isAtMostSlight(wait - rivalWait, rivalWait))
   );
 }
 
@@ -387,6 +384,7 @@ function tradeTakes({
     }
   } else if (
     isNewerModel(ours.gatewayModelId, theirs.gatewayModelId) &&
+    meetsLatencyBudget({ budget: task.latencyBudget, latency: ours.stats.latency }) !== false &&
     isAtMostSlightlyWorse({ model: ours, rival: theirs, task })
   ) {
     return false;

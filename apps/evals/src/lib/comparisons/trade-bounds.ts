@@ -1,4 +1,4 @@
-import { isNewerModel } from "../newer-model";
+import { isAtMostSlight, isNewerModel } from "../newer-model";
 import { checkCriteria, criterionWeight } from "./check-policy";
 import { type Decision } from "./decision-schema";
 import { weightedAffectedRuns } from "./delivery-table";
@@ -21,6 +21,40 @@ export function meetsWaitSaving(incumbent: Delivery, challenger: Delivery, secon
   );
 }
 
+/**
+ * The newer model, unless it costs or waits more than slightly more than the older one. It wins
+ * when its quality and the readers' preference are at most slightly worse too.
+ */
+export function newerSide({
+  challenger,
+  incumbent,
+  variants,
+}: {
+  challenger: Row;
+  incumbent: Row;
+  variants: Comparison["manifest"]["variants"];
+}): Side | null {
+  if (!variants.incumbent) {
+    return null;
+  }
+
+  const newer = isNewerModel(variants.challenger.model, variants.incumbent.model);
+
+  if (!newer && !isNewerModel(variants.incumbent.model, variants.challenger.model)) {
+    return null;
+  }
+
+  const [recent, older] = newer ? [challenger, incumbent] : [incumbent, challenger];
+  const olderCost = older.costPer1000 ?? 0;
+
+  const costs = isAtMostSlight((recent.costPer1000 ?? 0) - olderCost, olderCost);
+
+  const waits =
+    recent.p50 === null || older.p50 === null || isAtMostSlight(recent.p50 - older.p50, older.p50);
+
+  return costs && waits ? recent.side : null;
+}
+
 function tradeLimit({
   incumbent,
   challenger,
@@ -29,7 +63,7 @@ function tradeLimit({
 }: {
   incumbent: Delivery;
   challenger: Delivery;
-  newer: boolean;
+  newer: Side | null;
   trade: Rules["trade"];
 }) {
   if (!trade) {
@@ -45,7 +79,7 @@ function tradeLimit({
     (trade.saveCostShare !== null && costShare !== null && costShare >= trade.saveCostShare) ||
     meetsWaitSaving(incumbent, challenger, trade.saveSeconds);
 
-  return savingsMeetTrade || newer ? trade.majorIncreasePer100 : 0;
+  return savingsMeetTrade || newer === "challenger" ? trade.majorIncreasePer100 : 0;
 }
 
 function codeCheckPending(comparison: Comparison) {
@@ -140,10 +174,10 @@ export function tradeBounds({
   const unchecked = codeCheckPending(comparison);
   const uncheckedKeySet = new Set(uncheckedKeys.map((slot) => `${caseRunKey(slot)}:${slot.side}`));
   const { taskId, variants } = comparison.manifest;
+  const newer = newerSide({ challenger, incumbent, variants });
 
-  const newer =
-    variants.incumbent !== null &&
-    isNewerModel(variants.challenger.model, variants.incumbent.model);
+  /** What an older challenger must fix before it's better than a newer model by more than a little. */
+  const gain = newer === "incumbent" ? (rules.trade?.majorIncreasePer100 ?? 0) : 0;
 
   const codeWeight = Math.max(
     1,
@@ -222,11 +256,11 @@ export function tradeBounds({
 
   const quality = (kind: "best" | "current" | "worst", deficit: typeof best) => ({
     deficit: reason(deficit, kind),
-    improved: bounds.some((bound) => bound[kind] < 0),
+    improved: bounds.some((bound) => bound[kind] < -gain),
   });
 
   const relevant = bounds.filter(
-    (bound) => bound.worst > bound.limit || (!worst && bound.best < 0 && bound.worst >= 0),
+    (bound) => bound.worst > bound.limit || (!worst && bound.best < -gain && bound.worst >= -gain),
   );
 
   return {
