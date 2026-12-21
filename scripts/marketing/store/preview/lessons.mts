@@ -75,13 +75,6 @@ export function sample(market: Market) {
 
   const t = samples[lang];
   const examples = getStoreExamples(lang);
-  const english = lang === "en";
-  const said = english ? "¿Cuánto cuesta?" : "How much is it?";
-
-  const better = english
-    ? "¿Podría decirme cuánto cuesta el alquiler?"
-    : "Could you tell me how much the rent is?";
-
   const balance = structuredClone(activityContentFixtures.balance);
   balance.prompt = t.remove;
   Object.assign(balance.check, { explanation: t.explain, question: t.weight });
@@ -115,7 +108,6 @@ export function sample(market: Market) {
     ["earth", examples.earth.title, diagram],
     ["chem", t.chem, activityStep({ content: chem })],
     ["exam", exam.title, check(exam)],
-    ["reply", t.rent, check({ options: [said, better], question: t.reply, reason: t.polite })],
   ] as const;
 
   const lessons = scenes.map(([name, title, item], i) => ({
@@ -125,7 +117,7 @@ export function sample(market: Market) {
     title,
   }));
 
-  return { better, english, lang, lessons, said, t };
+  return { lang, lessons, t };
 }
 export type Sample = ReturnType<typeof sample>;
 

@@ -23,29 +23,10 @@ export const devices = {
 };
 export type Device = keyof typeof devices;
 
-export type Scene =
-  | "plan"
-  | "balance"
-  | "check"
-  | "tutor"
-  | "lesson"
-  | "earth"
-  | "chem"
-  | "exam"
-  | "speaking"
-  | "ended"
-  | "feedback"
-  | "reply";
+export type Scene = "plan" | "balance" | "check" | "tutor" | "lesson" | "earth" | "chem" | "exam";
 type Shot = [Scene, number];
 export function films(device: Device): Record<string, Shot[]> {
   const ipad = device === "ipad";
-
-  const review: Shot[] = ipad
-    ? [
-        ["ended", 1.5],
-        ["feedback", 6],
-      ]
-    : [["feedback", 7.5]];
 
   return device === "phone"
     ? {
@@ -55,9 +36,6 @@ export function films(device: Device): Record<string, Shot[]> {
           ["earth", 5.5],
           ["chem", 7],
           ["exam", 6],
-          ["speaking", 3],
-          ["feedback", 5.5],
-          ["reply", 5],
         ],
       }
     : {
@@ -73,7 +51,6 @@ export function films(device: Device): Record<string, Shot[]> {
           ["chem", 8],
           ["exam", 6.5],
         ],
-        "03-conversation": [["speaking", 3], ...review, ["reply", 7]],
       };
 }
 
@@ -84,13 +61,9 @@ function tablet(scene: Scene, market: Market) {
     check: [1424, 184, 1424, 2332, 1152],
     chem: [1424, 184, 1592, 2448, 1152],
     earth: [1464, 184, 1938, 0, 1088],
-    ended: [1560, 1006, 1746, 0, 1120],
     exam: [1424, 66, "chart" in question(market) ? 1420 : 756, 2448, 1152],
-    feedback: [1560, 66, 806, 0, 1120],
     lesson: [1424, 66, 918, 2448, 1152],
     plan: [1344, 114, 1146, 0, 1112],
-    reply: [1424, 66, 586, 2448, 1152],
-    speaking: [1560, 66, 924, 0, 1120],
     tutor: [1136, 860, 1430, 0, 1112],
   };
 

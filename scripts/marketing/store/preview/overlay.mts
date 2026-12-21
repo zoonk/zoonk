@@ -46,8 +46,7 @@ export async function artwork({
   await page.setViewportSize({ height, width });
 
   return async (scene: Scene) => {
-    const key = scene === "ended" ? "feedback" : scene;
-    const words = rows[key];
+    const words = rows[scene];
 
     if (!words?.[0] || !words[1]) {
       throw new Error(`No caption for ${scene}`);
@@ -56,23 +55,19 @@ export async function artwork({
     const box = layout(device, scene, market);
     const shift = Math.round((box.y - band) * 0.82);
 
-    const poses: Partial<Record<Scene, string>> = {
-      check: "cheer",
-      feedback: "happy",
-      tutor: "happy",
-    };
+    const poses: Partial<Record<Scene, string>> = { check: "cheer", tutor: "happy" };
 
-    const pose = poses[key];
+    const pose = poses[scene];
     const span = pose ? Math.round(band * 0.61) : 0;
 
     const buddy = pose
       ? `<img class="art" style="width:${span}px;right:${left}px;top:${shift + Math.round(band * 0.14)}px" src="data:image/svg+xml;base64,${readFileSync(join(dir, `${pose}.svg`), "base64")}">`
       : "";
 
-    const title = headline(key, [words[0], words[1]], `left:${left}px;font-size:${size}px;`);
+    const title = headline(scene, [words[0], words[1]], `left:${left}px;font-size:${size}px;`);
 
     await page.setContent(`<html lang="${lang}"><style>${storeStyle}</style><body>
-    <main style="width:${width}px;height:${height}px;background:${palette(key).bg}">
+    <main style="width:${width}px;height:${height}px;background:${palette(scene).bg}">
       <div class="grid" style="background-size:36px 36px"></div>
       <div style="left:${box.x}px;top:${box.y}px;width:${box.width}px;height:${box.height}px;border-radius:32px;box-shadow:0 20px 55px #00155526,0 3px 8px #0c1c5712"></div>
       ${title}${buddy}</main></body></html>`);

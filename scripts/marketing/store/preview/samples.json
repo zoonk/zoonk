@@ -9,15 +9,7 @@
     "chem": "Carbon dioxide",
     "build": "Build CO₂.",
     "bonds": "Carbon forms a double bond with each oxygen.",
-    "rent": "Renting a flat",
-    "role": "Landlord",
-    "place": "At the apartment",
-    "task": "Ask Ana how much the rent is.",
-    "good": "You asked about the rent clearly.",
-    "feedback": "Ana understood your question.",
-    "polite": "Use “podría” to sound more polite.",
-    "lessons": ["Find the unknown", "Two-step equations"],
-    "reply": "Which question is more polite?"
+    "lessons": ["Find the unknown", "Two-step equations"]
   },
   "de": {
     "goal": "Algebra lernen",
@@ -29,15 +21,7 @@
     "chem": "Kohlendioxid",
     "build": "Baue CO₂.",
     "bonds": "Kohlenstoff bildet mit jedem Sauerstoffatom eine Doppelbindung.",
-    "rent": "Wohnung mieten",
-    "role": "Vermieterin",
-    "place": "In der Wohnung",
-    "task": "Frag Ana nach der Miete.",
-    "good": "Du hast klar nach der Miete gefragt.",
-    "feedback": "Ana hat dich verstanden.",
-    "polite": "Mit „could“ klingt die Frage höflicher.",
-    "lessons": ["Die Unbekannte finden", "Gleichungen in zwei Schritten"],
-    "reply": "Welche Frage ist höflicher?"
+    "lessons": ["Die Unbekannte finden", "Gleichungen in zwei Schritten"]
   },
   "es": {
     "goal": "Aprender álgebra",
@@ -49,15 +33,7 @@
     "chem": "Dióxido de carbono",
     "build": "Construye CO₂.",
     "bonds": "El carbono forma un enlace doble con cada oxígeno.",
-    "rent": "Alquilar una vivienda",
-    "role": "Propietaria",
-    "place": "En la vivienda",
-    "task": "Pregúntale a Ana cuánto cuesta el alquiler.",
-    "good": "Preguntaste por el alquiler con claridad.",
-    "feedback": "Ana entendió tu pregunta.",
-    "polite": "Con «could» la pregunta suena más amable.",
-    "lessons": ["Hallar la incógnita", "Ecuaciones en dos pasos"],
-    "reply": "¿Qué pregunta es más cortés?"
+    "lessons": ["Hallar la incógnita", "Ecuaciones en dos pasos"]
   },
   "fr": {
     "goal": "Apprendre l’algèbre",
@@ -69,15 +45,7 @@
     "chem": "Dioxyde de carbone",
     "build": "Construis la molécule de CO₂.",
     "bonds": "Le carbone forme une double liaison avec chaque oxygène.",
-    "rent": "Louer un appartement",
-    "role": "Propriétaire",
-    "place": "Dans l’appartement",
-    "task": "Demande à Ana le montant du loyer.",
-    "good": "Ta question sur le loyer était claire.",
-    "feedback": "Ana a compris ta question.",
-    "polite": "Avec « could », la question est plus polie.",
-    "lessons": ["Trouver l’inconnue", "Équations en deux étapes"],
-    "reply": "Quelle question est la plus polie ?"
+    "lessons": ["Trouver l’inconnue", "Équations en deux étapes"]
   },
   "it": {
     "goal": "Imparare l’algebra",
@@ -89,15 +57,7 @@
     "chem": "Anidride carbonica",
     "build": "Costruisci la molecola di CO₂.",
     "bonds": "Il carbonio forma un doppio legame con ogni ossigeno.",
-    "rent": "Affittare una casa",
-    "role": "Proprietaria",
-    "place": "In casa",
-    "task": "Chiedi ad Ana quanto costa l’affitto.",
-    "good": "Hai chiesto il prezzo in modo chiaro.",
-    "feedback": "Ana ha capito la domanda.",
-    "polite": "Con “could” la domanda è più cortese.",
-    "lessons": ["Trova l’incognita", "Equazioni in due passi"],
-    "reply": "Quale domanda è più cortese?"
+    "lessons": ["Trova l’incognita", "Equazioni in due passi"]
   },
   "ja": {
     "goal": "代数の基礎を学ぶ",
@@ -109,15 +69,7 @@
     "chem": "二酸化炭素",
     "build": "CO₂を作ろう。",
     "bonds": "炭素はそれぞれの酸素と二重結合します。",
-    "rent": "部屋を借りる",
-    "role": "大家さん",
-    "place": "アパートで",
-    "task": "アナに家賃を聞いてみよう。",
-    "good": "家賃についてはっきり聞けました。",
-    "feedback": "質問がアナに伝わりました。",
-    "polite": "「could」を使うとより丁寧です。",
-    "lessons": ["未知数を求める", "2段階で解く方程式"],
-    "reply": "より丁寧な聞き方はどれ？"
+    "lessons": ["未知数を求める", "2段階で解く方程式"]
   },
   "ko": {
     "goal": "대수학 기초 배우기",
@@ -129,15 +81,7 @@
     "chem": "이산화 탄소",
     "build": "CO₂를 만드세요.",
     "bonds": "탄소는 각 산소와 이중 결합을 해요.",
-    "rent": "집 구하기",
-    "role": "집주인",
-    "place": "아파트에서",
-    "task": "아나에게 월세를 물어보세요.",
-    "good": "월세를 명확하게 물어봤어요.",
-    "feedback": "아나가 질문을 이해했어요.",
-    "polite": "“could”를 쓰면 더 공손해요.",
-    "lessons": ["미지수 구하기", "두 단계 방정식"],
-    "reply": "더 공손한 질문은 무엇인가요?"
+    "lessons": ["미지수 구하기", "두 단계 방정식"]
   },
   "pl": {
     "goal": "Nauczyć się algebry",
@@ -149,15 +93,7 @@
     "chem": "Dwutlenek węgla",
     "build": "Zbuduj cząsteczkę CO₂.",
     "bonds": "Węgiel tworzy wiązanie podwójne z każdym atomem tlenu.",
-    "rent": "Wynajem mieszkania",
-    "role": "Właścicielka",
-    "place": "W mieszkaniu",
-    "task": "Zapytaj Anę o czynsz.",
-    "good": "Pytanie o czynsz było jasne.",
-    "feedback": "Ana zrozumiała pytanie.",
-    "polite": "„Could” brzmi uprzejmiej.",
-    "lessons": ["Znajdź niewiadomą", "Równania w dwóch krokach"],
-    "reply": "Które pytanie brzmi uprzejmiej?"
+    "lessons": ["Znajdź niewiadomą", "Równania w dwóch krokach"]
   },
   "pt": {
     "goal": "Aprender álgebra",
@@ -169,15 +105,7 @@
     "chem": "Dióxido de carbono",
     "build": "Monte a molécula de CO₂.",
     "bonds": "O carbono faz uma ligação dupla com cada oxigênio.",
-    "rent": "Alugar um apartamento",
-    "role": "Proprietária",
-    "place": "No apartamento",
-    "task": "Pergunte à Ana o valor do aluguel.",
-    "good": "A pergunta sobre o aluguel foi clara.",
-    "feedback": "Ana entendeu sua pergunta.",
-    "polite": "Com “could”, a pergunta fica mais educada.",
-    "lessons": ["Encontre a incógnita", "Equações em duas etapas"],
-    "reply": "Qual pergunta é mais educada?"
+    "lessons": ["Encontre a incógnita", "Equações em duas etapas"]
   },
   "tr": {
     "goal": "Cebir öğrenmek",
@@ -189,14 +117,6 @@
     "chem": "Karbondioksit",
     "build": "CO₂ oluştur.",
     "bonds": "Karbon her oksijenle çift bağ yapar.",
-    "rent": "Ev kiralama",
-    "role": "Ev sahibi",
-    "place": "Dairede",
-    "task": "Ana’ya kirayı sor.",
-    "good": "Kirayı açıkça sordun.",
-    "feedback": "Ana sorunu anladı.",
-    "polite": "“Could” ile daha kibar sorabilirsin.",
-    "lessons": ["Bilinmeyeni bulma", "İki adımlı denklemler"],
-    "reply": "Hangi soru daha kibar?"
+    "lessons": ["Bilinmeyeni bulma", "İki adımlı denklemler"]
   }
 }

@@ -12,49 +12,10 @@ import { planData } from "./plan.mts";
 
 const market = marketSchema.parse(process.argv[2]);
 const data = sample(market);
-const { t, lang, lessons, english, said, better } = data;
+const { t, lang, lessons } = data;
 const { me, summary, next, onboarding, plan } = planData(data);
 const earth = await sharp(`${MAIN}/public/marketing/store/earth.svg`).png().toBuffer();
 const date = new Date().toISOString();
-
-function call(completed: boolean) {
-  return {
-    challenge: null,
-    character: { name: "Ana", place: t.place, role: t.role },
-    exam: null,
-    examTask: null,
-    goalId,
-    hintMeanings: [t.task],
-    hints: [better],
-    id: id(completed ? 8 : 7),
-    kind: "practice",
-    level: "A2",
-    locked: false,
-    minutes: 2,
-    objectives: [{ description: t.task, label: english ? "El alquiler" : "Rent", met: completed }],
-    openingLine: english ? "¡Hola! ¿Te gusta el apartamento?" : "Hi! Do you like the apartment?",
-    planned: false,
-    result: completed
-      ? {
-          brainPower: 20,
-          feedback: {
-            communication: t.feedback,
-            corrections: [{ occurrences: [{ better, said }], why: t.polite }],
-            kind: "call",
-            pronunciation: [],
-            strength: t.good,
-          },
-          spokenSeconds: 52,
-        }
-      : null,
-    runningMockId: null,
-    situation: t.task,
-    status: completed ? "completed" : "ready",
-    targetLanguage: english ? "es" : "en",
-    title: t.rent,
-    unit: null,
-  };
-}
 
 const responses = new Map<string, unknown>([
   ["/sessions/email-code", { token: "local-preview" }],
@@ -79,15 +40,9 @@ const responses = new Map<string, unknown>([
   [`/goals/${goalId}/onboarding`, onboarding],
   [`/goals/${goalId}/next`, next],
   [`/goals/${goalId}/plan`, plan],
-  [`/language-conversations/${id(7)}`, call(false)],
-  [`/language-conversations/${id(8)}`, call(true)],
 ]);
 
-const routes: Record<string, string> = {
-  feedback: `/conversation/${id(8)}`,
-  plan: `/start/${goalId}`,
-  speaking: `/conversation/${id(7)}`,
-};
+const routes: Record<string, string> = { plan: `/start/${goalId}` };
 
 await Promise.all(
   lessons.map(async (lesson) => {

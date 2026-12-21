@@ -28,14 +28,13 @@ Find pictures in `<folder>/<apple|play>/<store locale>/<listing>/<device>/`. Nar
 
 ## Record and compose previews
 
-Use [app footage](https://developer.apple.com/app-store/app-previews/) with the stills’ captions and background. No device frames. Record portrait at standard text size on simulators (`iphone` 1320 × 2868, reused for Duo, `ipad` 13-inch 2064 × 2752) and an Android emulator (`phone` 1080 × 2400).
+Use [app footage](https://developer.apple.com/app-store/app-previews/) with the stills’ captions and background. No device frames. Record portrait at standard text size on simulators (`iphone` 1320 × 2868, `ipad` 13-inch 2064 × 2752) and an Android emulator (`phone` 1080 × 2400).
 
-Run `pnpm --filter main store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Open prewritten feedback without calling or sending prompts. Restore settings and stop the server afterward.
+Run `pnpm --filter main store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Open the prewritten tutor answer without sending prompts. Restore settings and stop the server afterward.
 
 - Algebra — `plan` reveal, `balance` both sides, `check` 3 kg, `tutor` explanation. Posters at 14 s on iPhone and iPad.
 - Practice — `lesson` change C major to minor, `earth` label layers, `chem` build CO₂, `exam` local lesson check. Posters at 9 / 13 s.
-- Conversation — `speaking` two-minute rental task, `ended` call summary (iPad only), `feedback` correction, `reply` polite question. Posters at 9 / 6 s.
-- Play — `lesson`, `plan`, `earth`, `chem`, `exam`, `speaking`, `feedback`, `reply` (41.5 s, 1080 × 1920).
+- Play — `lesson`, `plan`, `earth`, `chem`, `exam` (28 s, 1080 × 1920).
 
 Beside the recordings, extend `{"market":"en-US","device":"ipad","shots":{"lesson":["take.mp4",0.462,6.388]}}` with every shot for that device. Use in/out seconds or a hold like `["plan.png",0,1]`. Start iPad `check` after the keyboard closes. Check the [crops](../../../../scripts/marketing/store/preview/layout.mts) remove only blank space above feedback.
 
@@ -45,24 +44,24 @@ With Main running, use `pnpm dev:queue pnpm --filter main store:preview <Main UR
 
 Check [Apple screenshots](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [app previews](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/), [creative assets](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) and [Play assets](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en) against the consoles. The table gives the maximum to deliver per localization for each device and placement. For Apple screenshots and app previews, reverse the dimensions for landscape.
 
-| Slot                                          | Pixels                                                    | Delivery target                                                       |
-| --------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
-| iPhone with Dynamic Island, medium (`iphone`) | 1206 × 2622 or 1179 × 2556                                | 10 screenshots                                                        |
-| iPhone Duo                                    | 2007 × 2853 or 1398 × 2034                                | 10 screenshots                                                        |
-| iPad 13-inch (`ipad`)                         | 2064 × 2752 or 2048 × 2732                                | 10 screenshots                                                        |
-| App previews                                  | iPhone including Duo 886 × 1920, iPad 13-inch 1200 × 1600 | 3 per device size, 15–30 seconds each                                 |
-| Apple product page header                     | 3840 × 1646 (21:9)                                        | One, safe area 1646 × 661 at (1097, 493)                              |
-| Apple search results                          | 1920 × 1280 to 3840 × 2560 (3:2)                          | One, safe area 2168 × 1030 at (836, 765) on the largest canvas        |
-| Apple universal artwork                       | 5244 × 2950                                               | One PNG can fill both placements, safe area 1402 × 962 at (1921, 660) |
-| Play phone (`phone`)                          | 1440 × 2560                                               | 8 screenshots, up to 8 MB each                                        |
-| Play 7-inch tablet (`tablet-7`)               | 1440 × 2560                                               | 8 screenshots, up to 8 MB each                                        |
-| Play 10-inch tablet (`tablet-10`)             | 2560 × 1440                                               | 8 screenshots, up to 8 MB each                                        |
-| Play Foldable (`foldable`)                    | 1440 × 2304 folded, 1920 × 1920 and 2048 × 1536 unfolded  | 8 total covering all three shapes, up to 8 MB each                    |
-| Play Desktop (`desktop`)                      | 2560 × 1440                                               | 8 screenshots, up to 8 MB each                                        |
-| Apple subscription promotion                  | 1024 × 1024                                               | One original image per promoted product                               |
-| Play feature graphic (`feature`)              | 1024 × 500                                                | One, up to 15 MB                                                      |
-| Play video                                    | YouTube URL                                               | One public or unlisted video, embeddable, ads off, no age restriction |
-| Play app icon                                 | 512 × 512                                                 | One, up to 1 MB                                                       |
+| Slot                                          | Pixels                                                   | Delivery target                                                       |
+| --------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------- |
+| iPhone with Dynamic Island, medium (`iphone`) | 1206 × 2622 or 1179 × 2556                               | 10 screenshots                                                        |
+| iPhone Duo                                    | 2007 × 2853 or 1398 × 2034                               | 10 screenshots                                                        |
+| iPad 13-inch (`ipad`)                         | 2064 × 2752 or 2048 × 2732                               | 10 screenshots                                                        |
+| App previews                                  | iPhone 886 × 1920, iPad 13-inch 1200 × 1600              | 2 per device size, 15–30 seconds each. No Duo previews.               |
+| Apple product page header                     | 3840 × 1646 (21:9)                                       | One, safe area 1646 × 661 at (1097, 493)                              |
+| Apple search results                          | 1920 × 1280 to 3840 × 2560 (3:2)                         | One, safe area 2168 × 1030 at (836, 765) on the largest canvas        |
+| Apple universal artwork                       | 5244 × 2950                                              | One PNG can fill both placements, safe area 1402 × 962 at (1921, 660) |
+| Play phone (`phone`)                          | 1440 × 2560                                              | 8 screenshots, up to 8 MB each                                        |
+| Play 7-inch tablet (`tablet-7`)               | 1440 × 2560                                              | 8 screenshots, up to 8 MB each                                        |
+| Play 10-inch tablet (`tablet-10`)             | 2560 × 1440                                              | 8 screenshots, up to 8 MB each                                        |
+| Play Foldable (`foldable`)                    | 1440 × 2304 folded, 1920 × 1920 and 2048 × 1536 unfolded | 8 total covering all three shapes, up to 8 MB each                    |
+| Play Desktop (`desktop`)                      | 2560 × 1440                                              | 8 screenshots, up to 8 MB each                                        |
+| Apple subscription promotion                  | 1024 × 1024                                              | One original image per promoted product                               |
+| Play feature graphic (`feature`)              | 1024 × 500                                               | One, up to 15 MB                                                      |
+| Play video                                    | YouTube URL                                              | One public or unlisted video, embeddable, ads off, no age restriction |
+| Play app icon                                 | 512 × 512                                                | One, up to 1 MB                                                       |
 
 As of December 2026, Play Console offers neither a phone immersive header nor an alt text field on Zoonk’s default listing.
 
