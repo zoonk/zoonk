@@ -2716,14 +2716,14 @@ msgid "The page looks blank."
 msgstr "Die Seite sieht leer aus."
 
 #: src/activities/sketch/sketch-activity.tsx
-msgctxt "-5xi3m"
-msgid "This doesn’t look like the drawing in the task."
-msgstr "Das sieht nicht wie die Zeichnung in der Aufgabe aus."
-
-#: src/activities/sketch/sketch-activity.tsx
 msgctxt "ZD5AlJ"
 msgid "The drawing is hard to see. Try a clearer photo."
 msgstr "Die Zeichnung ist schwer zu erkennen. Versuch es mit einem klareren Foto."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "Das sieht nicht wie die Zeichnung in der Aufgabe aus."
 
 #: src/activities/sketch/sketch-activity.tsx
 msgctxt "yk-xpK"
@@ -3591,6 +3591,11 @@ msgid "“{card}”"
 msgstr "„{card}“"
 
 #: src/lesson/lesson-action-bar.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Noch einmal senden"
+
+#: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Ändere deine Antwort und prüfe sie dann noch einmal."
@@ -3767,11 +3772,6 @@ msgstr "Erlaube den Zugriff auf das Mikrofon in deinen Browsereinstellungen und 
 msgctxt "VgCgdp"
 msgid "We can’t use your microphone. Check it, then press Record."
 msgstr "Wir können dein Mikrofon nicht verwenden. Überprüfe es und drücke dann auf Aufnehmen."
-
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "_pgT1X"
-msgid "Try sending again"
-msgstr "Noch einmal senden"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

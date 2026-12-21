@@ -2716,14 +2716,14 @@ msgid "The page looks blank."
 msgstr "페이지가 비어 있는 것 같아요."
 
 #: src/activities/sketch/sketch-activity.tsx
-msgctxt "-5xi3m"
-msgid "This doesn’t look like the drawing in the task."
-msgstr "이 그림은 과제에 나온 그림과 달라 보여요."
-
-#: src/activities/sketch/sketch-activity.tsx
 msgctxt "ZD5AlJ"
 msgid "The drawing is hard to see. Try a clearer photo."
 msgstr "그림이 잘 안 보여요. 더 선명한 사진을 사용해 보세요."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "이 그림은 과제에 나온 그림과 달라 보여요."
 
 #: src/activities/sketch/sketch-activity.tsx
 msgctxt "yk-xpK"
@@ -3591,6 +3591,11 @@ msgid "“{card}”"
 msgstr "“{card}”"
 
 #: src/lesson/lesson-action-bar.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "다시 보내기"
+
+#: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "답을 바꾼 다음 다시 확인해 보세요."
@@ -3767,11 +3772,6 @@ msgstr "브라우저 설정에서 마이크를 허용한 다음 ‘녹음’을 
 msgctxt "VgCgdp"
 msgid "We can’t use your microphone. Check it, then press Record."
 msgstr "마이크를 사용할 수 없어요. 확인한 다음 ‘녹음’을 누르세요."
-
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "_pgT1X"
-msgid "Try sending again"
-msgstr "다시 보내기"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

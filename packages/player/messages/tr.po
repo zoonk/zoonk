@@ -2716,14 +2716,14 @@ msgid "The page looks blank."
 msgstr "Sayfa boş görünüyor."
 
 #: src/activities/sketch/sketch-activity.tsx
-msgctxt "-5xi3m"
-msgid "This doesn’t look like the drawing in the task."
-msgstr "Bu, görevdeki çizime benzemiyor."
-
-#: src/activities/sketch/sketch-activity.tsx
 msgctxt "ZD5AlJ"
 msgid "The drawing is hard to see. Try a clearer photo."
 msgstr "Çizim zor görünüyor. Daha net bir fotoğraf dene."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "Bu, görevdeki çizime benzemiyor."
 
 #: src/activities/sketch/sketch-activity.tsx
 msgctxt "yk-xpK"
@@ -3591,6 +3591,11 @@ msgid "“{card}”"
 msgstr "“{card}”"
 
 #: src/lesson/lesson-action-bar.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Tekrar göndermeyi dene"
+
+#: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Cevabını değiştir, sonra tekrar kontrol et."
@@ -3767,11 +3772,6 @@ msgstr "Tarayıcı ayarlarından mikrofona izin ver, ardından Kaydet’e bas."
 msgctxt "VgCgdp"
 msgid "We can’t use your microphone. Check it, then press Record."
 msgstr "Mikrofonunu kullanamıyoruz. Mikrofonu kontrol et, ardından Kaydet’e bas."
-
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "_pgT1X"
-msgid "Try sending again"
-msgstr "Tekrar göndermeyi dene"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

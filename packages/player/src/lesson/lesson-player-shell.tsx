@@ -16,7 +16,7 @@ import { LessonAccessScreen } from "./access/lesson-access-screen";
 import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
 import { LessonActionBar } from "./lesson-action-bar";
-import { LessonAside } from "./lesson-aside";
+import { BuddyAside, LessonAside } from "./lesson-aside";
 import { LessonMapScreen } from "./lesson-map-screen";
 import {
   LessonPlayerRuntimeContext,
@@ -175,21 +175,23 @@ function LessonScreen({
 
 export function LessonPlayerShell() {
   const t = useExtracted();
-  const { lesson } = useLessonPlayerConfig();
-  const { state } = useLessonPlayer();
-  const deferred = lesson.deferredPractice;
-  const step = deferred && state.steps[deferred.stepId];
-  const [dismissed, setDismissed] = useState(false);
+  const { deferred } = useLessonPlayerConfig();
+  const step = deferred?.step;
 
   if (
     deferred &&
-    !dismissed &&
     step?.kind === "activity" &&
     (step.content.template === "speak" || step.content.template === "sketch")
   ) {
+    const aside = getTaskAsideRootProps();
+
     return (
       <QuestionOptionProvider>
-        <div className="bg-background flex h-dvh flex-col">
+        <div
+          className={cn("bg-background flex h-dvh flex-col", aside.className)}
+          data-aside={aside["data-aside"]}
+          data-slot="lesson-player"
+        >
           <LessonPlayerHeader saves={null} />
           {step.content.template === "sketch" ? (
             <Suspense fallback={<PendingMoment action={t("Open practice")} />}>
@@ -197,7 +199,7 @@ export function LessonPlayerShell() {
                 step={step}
                 content={step.content}
                 runId={deferred.runId}
-                dismiss={() => setDismissed(true)}
+                dismiss={deferred.dismiss}
               />
             </Suspense>
           ) : (
@@ -206,10 +208,11 @@ export function LessonPlayerShell() {
                 content={step.content}
                 stepId={step.id}
                 reopened={deferred.runId}
-                dismiss={() => setDismissed(true)}
+                dismiss={deferred.dismiss}
               />
             </main>
           )}
+          <BuddyAside />
         </div>
       </QuestionOptionProvider>
     );

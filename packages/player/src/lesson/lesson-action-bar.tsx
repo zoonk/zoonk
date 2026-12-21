@@ -96,19 +96,46 @@ function PromptAudio() {
   return <PromptAudioButton audio={audio} variant="icon" />;
 }
 
-/** A written answer can be given up; one that has its explanation ahead offers that first instead. */
-function DontKnow() {
-  const { actions, screen, state } = useLessonPlayer();
-  const { showWritingAlternatives = true } = useLessonPlayerConfig();
+function sketchExercise(screen: ReturnType<typeof useLessonPlayer>["screen"]) {
   const { step } = screen;
 
-  if (
-    step?.kind === "activity" &&
+  return step?.kind === "activity" &&
     step.content.template === "sketch" &&
     screen.practice?.view === "exercise" &&
     !screen.notebook
-  ) {
-    return <DeferSketch stepId={step.id} />;
+    ? step.id
+    : null;
+}
+
+function LessonSecondAction({ sheet }: { sheet: boolean }) {
+  const t = useExtracted();
+  const { actions, screen, state } = useLessonPlayer();
+  const { showWritingAlternatives = true } = useLessonPlayerConfig();
+  const { step } = screen;
+  const take = state.failedTake;
+
+  if (take && take.stepId === step?.id) {
+    return (
+      <QuestionSecondAction
+        onClick={(event) => pressKeepingFocus(event, () => actions.submitSpokenAnswer(take))}
+      >
+        {t("Try sending again")}
+      </QuestionSecondAction>
+    );
+  }
+
+  if (!sheet && !screen.notebook && screen.practice?.view === "debrief") {
+    return (
+      <QuestionSecondAction onClick={(event) => pressKeepingFocus(event, actions.tryAgain)}>
+        {t("Try again")}
+      </QuestionSecondAction>
+    );
+  }
+
+  const sketch = sketchExercise(screen);
+
+  if (sketch) {
+    return <DeferSketch stepId={sketch} />;
   }
 
   const offered =
@@ -141,6 +168,39 @@ function useLessonCheckNote(): React.ReactNode {
     checking: state.phase === "checking",
     failed: state.checkFailed && !state.checkIssue,
   });
+}
+
+export function LessonStepActions({
+  children,
+  onBack,
+  backEnabled,
+  secondary,
+  sheet = false,
+}: {
+  children: React.ReactNode;
+  onBack: () => void;
+  backEnabled: boolean;
+  secondary: React.ReactNode;
+  sheet?: boolean;
+}) {
+  const { screen } = useLessonPlayer();
+  const { deferred } = useLessonPlayerConfig();
+
+  return (
+    <QuestionActions
+      ask={<TutorAskButton offer={!deferred && screen.struggleOffer ? "simpler" : undefined} />}
+      back={
+        <QuestionBack
+          disabled={!backEnabled}
+          data-lesson-back={sheet ? undefined : true}
+          onClick={(event) => pressKeepingFocus(event, onBack)}
+        />
+      }
+      secondary={secondary}
+    >
+      {children}
+    </QuestionActions>
+  );
 }
 
 /**
@@ -179,11 +239,7 @@ function DeferSketch({ stepId }: { stepId: string }) {
 }
 
 function LessonActions({ sheet = false }: { sheet?: boolean }) {
-  const t = useExtracted();
   const { actions, screen } = useLessonPlayer();
-
-  const retry = !sheet && !screen.notebook && screen.practice?.view === "debrief";
-
   const explain = useVerdictExplain();
   const primary = useLessonPrimary();
   const press = useRunPrimary();
@@ -193,26 +249,11 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
   }
 
   return (
-    <QuestionActions
-      ask={<TutorAskButton offer={screen.struggleOffer ? "simpler" : undefined} />}
-      back={
-        <QuestionBack
-          disabled={!explain.open && !screen.canGoBack}
-          data-lesson-back={sheet ? undefined : true}
-          onClick={(event) =>
-            explain.open ? explain.setOpen(false) : pressKeepingFocus(event, actions.goBack)
-          }
-        />
-      }
-      secondary={
-        retry ? (
-          <QuestionSecondAction onClick={(event) => pressKeepingFocus(event, actions.tryAgain)}>
-            {t("Try again")}
-          </QuestionSecondAction>
-        ) : (
-          <DontKnow />
-        )
-      }
+    <LessonStepActions
+      sheet={sheet}
+      backEnabled={explain.open || screen.canGoBack}
+      onBack={explain.open ? () => explain.setOpen(false) : actions.goBack}
+      secondary={<LessonSecondAction sheet={sheet} />}
     >
       <PromptAudio />
 
@@ -227,7 +268,7 @@ function LessonActions({ sheet = false }: { sheet?: boolean }) {
           onClick={(event) => pressKeepingFocus(event, press)}
         />
       </MainActionSlot>
-    </QuestionActions>
+    </LessonStepActions>
   );
 }
 

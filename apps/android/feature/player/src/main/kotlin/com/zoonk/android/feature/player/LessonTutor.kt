@@ -130,6 +130,14 @@ data class LessonTutorContext(
     val quote: TutorQuote?,
 )
 
+internal fun LessonStep.practiceTutorContext(
+    lessonId: String,
+    number: Int,
+): LessonTutorContext {
+    val question = content.quoteText()?.shortQuote()
+    return LessonTutorContext(TutorScope.Step(lessonId, id, number), question?.let { TutorQuote(it) })
+}
+
 internal fun LessonPlayerState.tutorContext(screen: LessonScreen): LessonTutorContext {
     val scope = tutorScope(screen)
     val step = screen.step ?: return LessonTutorContext(scope, null)

@@ -1,18 +1,15 @@
 "use client";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
-import {
-  QuestionActions,
-  QuestionBack,
-  QuestionSecondAction,
-} from "@zoonk/learn/_components/question-actions";
-import { TaskActionBar } from "@zoonk/learn/_components/task-layout";
+import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
+import { TaskActionBar, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
-import { TutorAskButton } from "../../questions/tutor-dock";
+import { LESSON_PRIMARY_ID, pressKeepingFocus } from "../../lesson/_utils/lesson-focus";
+import { LessonStepActions } from "../../lesson/lesson-action-bar";
 import { OpenPractice, RecordingPane, type Speak, SpeakPreview, SpeechResult } from "./speak-panes";
 import { type Props, usePractice } from "./use-practice";
 
@@ -222,20 +219,20 @@ export function SpeakScreen(props: Props) {
         </InteractiveStepLayout>
       </div>
       <TaskActionBar>
-        <QuestionActions
-          back={
-            <QuestionBack
-              disabled={busy || live || (!reopened && !screen.canGoBack)}
-              onClick={dismiss ?? actions.goBack}
-            />
-          }
-          ask={!reopened && <TutorAskButton />}
+        <LessonStepActions
+          backEnabled={!busy && !live && (Boolean(reopened) || screen.canGoBack)}
+          onBack={dismiss ?? actions.goBack}
           secondary={secondary()}
         >
-          <EnterButton busy={busy} enter={busy ? "off" : "bound"} onClick={press}>
-            {label()}
+          <EnterButton
+            busy={busy}
+            enter={busy ? "off" : "bound"}
+            id={LESSON_PRIMARY_ID}
+            onClick={(event) => pressKeepingFocus(event, press)}
+          >
+            <TaskActionLabel>{label()}</TaskActionLabel>
           </EnterButton>
-        </QuestionActions>
+        </LessonStepActions>
       </TaskActionBar>
     </>
   );

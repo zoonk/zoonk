@@ -3,17 +3,15 @@ import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-ans
 import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import {
-  QuestionActions,
-  QuestionBack,
-  QuestionSecondAction,
-} from "@zoonk/learn/_components/question-actions";
-import { TaskActionBar } from "@zoonk/learn/_components/task-layout";
+import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
+import { TaskActionBar, TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
+import { LESSON_PRIMARY_ID, pressKeepingFocus } from "../../lesson/_utils/lesson-focus";
+import { LessonStepActions } from "../../lesson/lesson-action-bar";
 import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { type PlayableLibraryStep } from "../../lesson/lesson-player-types";
 import { practiceReady } from "../_utils/practice-controls";
@@ -21,8 +19,28 @@ import { OpenPractice } from "../speak/speak-panes";
 import { SketchCanvas } from "./sketch-activity";
 import { SketchPhotoAction } from "./sketch-photo-action";
 
-function sketchHints(content: ActivityContentFor<"sketch">) {
-  return content.practice?.hints ?? [];
+function SketchHints({
+  content,
+  hint,
+  next,
+}: {
+  content: ActivityContentFor<"sketch">;
+  hint: number;
+  next: () => void;
+}) {
+  const t = useExtracted();
+  const hints = content.practice?.hints ?? [];
+
+  return (
+    <>
+      {hint < hints.length && (
+        <Button variant="ghost" onClick={next}>
+          {t("Hint")}
+        </Button>
+      )}
+      {hint > 0 && <LessonBody>{hints[hint - 1]?.text ?? ""}</LessonBody>}
+    </>
+  );
 }
 
 function canSubmit(content: ActivityContentFor<"sketch">, answer: ActivityAnswer | null) {
@@ -53,7 +71,6 @@ export function ReopenSketch({
   const busy = view === "busy";
   const result = view === "result";
   const submitLabel = result ? t("Continue") : t("See result");
-  const hints = sketchHints(content);
 
   async function press() {
     if (returning) {
@@ -122,14 +139,7 @@ export function ReopenSketch({
                   {content.check.kind === "explore" ? content.check.explanation : ""}
                 </LessonBody>
               ) : (
-                <>
-                  {hint < hints.length && (
-                    <Button variant="ghost" onClick={() => setHint(hint + 1)}>
-                      {t("Hint")}
-                    </Button>
-                  )}
-                  {hint > 0 && <LessonBody>{hints[hint - 1]?.text ?? ""}</LessonBody>}
-                </>
+                <SketchHints content={content} hint={hint} next={() => setHint(hint + 1)} />
               )}
               {view === "error" && <p role="alert">{t("Something went wrong. Try again.")}</p>}
             </>
@@ -137,8 +147,9 @@ export function ReopenSketch({
         </InteractiveStepLayout>
       </main>
       <TaskActionBar>
-        <QuestionActions
-          back={<QuestionBack disabled={busy} onClick={dismiss} />}
+        <LessonStepActions
+          backEnabled={!busy}
+          onBack={dismiss}
           secondary={
             result ? (
               <QuestionSecondAction
@@ -175,12 +186,13 @@ export function ReopenSketch({
           <EnterButton
             busy={busy}
             disabled={!returning && !result && !canSubmit(content, answer)}
-            enter="bound"
-            onClick={() => void press()}
+            enter={busy ? "off" : "bound"}
+            id={LESSON_PRIMARY_ID}
+            onClick={(event) => pressKeepingFocus(event, () => void press())}
           >
-            {returning ? t("Open practice") : submitLabel}
+            <TaskActionLabel>{returning ? t("Open practice") : submitLabel}</TaskActionLabel>
           </EnterButton>
-        </QuestionActions>
+        </LessonStepActions>
       </TaskActionBar>
     </>
   );

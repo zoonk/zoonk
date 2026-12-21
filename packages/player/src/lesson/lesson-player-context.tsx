@@ -16,6 +16,7 @@ import {
   type LessonPlayerRoutes,
   type LessonStepResult,
   type PlayableLibraryLesson,
+  type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { type ExampleLines } from "./use-example-lines";
 
@@ -97,10 +98,8 @@ type LessonPlayerConfig = {
   adapters: LessonPlayerAdapters;
   buddy?: LearnBuddy | null;
   exampleLines: ExampleLines;
-  lesson: Pick<
-    PlayableLibraryLesson,
-    "deferredPractice" | "id" | "language" | "summary" | "targetLanguage" | "title"
-  > &
+  deferred?: { step: PlayableLibraryStep; stepIndex: number; runId: string; dismiss: () => void };
+  lesson: Pick<PlayableLibraryLesson, "id" | "language" | "summary" | "targetLanguage" | "title"> &
     ReaderScriptView;
   linkComponent: PlayerLinkComponent;
   outline: boolean;

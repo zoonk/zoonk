@@ -32,9 +32,7 @@ import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.StepBackButton
 import com.zoonk.android.ui.components.TaskActionBar
-import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityReadings
@@ -53,6 +51,7 @@ internal fun ReopenSketch(
     prepare: suspend (Boolean) -> Boolean,
     upload: suspend (com.zoonk.android.feature.onboarding.PickedFile) -> String?,
     close: () -> Unit,
+    ask: @Composable () -> Unit,
     review: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -106,7 +105,7 @@ internal fun ReopenSketch(
     }
     TaskScaffold(onClose = close, title = { Text(lesson.title) }, bottomBar = {
         TaskActionBar {
-            TaskActions(back = { StepBackButton(onClick = review, enabled = !busy) }) { main ->
+            LessonStepActions(review, !busy, ask) { main ->
                 if (result) {
                     OutlinedButton(onClick = {
                         retry = true

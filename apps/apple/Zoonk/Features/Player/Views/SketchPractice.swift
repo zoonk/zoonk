@@ -257,9 +257,10 @@ struct ReopenSketch: View {
         } else {
           Text("See result", tableName: "Player")
         }
-      }.buttonStyle(.mainAction).barMainAction().disabled(
+      }.keyboardShortcut(.defaultAction).buttonStyle(.mainAction).barMainAction().disabled(
         opened && !result && fields.distance(answer) > 0)
-    }.lonePage()
+      LessonAskButton(store: store, canOffer: false)
+    }.lonePage().onAppear { store.isSpread = false }
   }
   private func press() {
     if !opened {

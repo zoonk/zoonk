@@ -462,6 +462,40 @@ extension LessonPlayerState {
   }
 }
 
+struct LessonAskButton: View {
+  @Environment(\.lessonTutor) private var tutor
+  let store: LessonPlayerStore
+  var isInExplain = false
+  var canOffer = true
+
+  var body: some View {
+    let offers = canOffer && store.showsStruggleOffer
+
+    if tutor.panel != nil {
+      TutorAskControl(offers: offers) {
+        if isInExplain {
+          store.askFromExplain()
+        } else if store.isAsking, store.isSpread {
+          store.isAsking = false
+        } else {
+          store.ask(suggestionId: offers ? "simpler" : nil)
+        }
+      }
+      .tutorAskIcon()
+      .overlay(alignment: .topTrailing) {
+        if offers {
+          Circle()
+            .fill(Color(.foreground))
+            .frame(width: 8, height: 8)
+            .padding(4)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+      }
+    }
+  }
+}
+
 /// Return does what the main button says, as on main.
 struct LessonActionBar: View {
   @State private var deferring = false
@@ -474,7 +508,6 @@ struct LessonActionBar: View {
   var isInExplain = false
 
   @Environment(\.activityRenderers) private var activityRenderers
-  @Environment(\.lessonTutor) private var tutor
   @Environment(\.horizontalSizeClass) private var sizeClass
   @Environment(\.stacksContent) private var isStacked
   @Environment(RecordInBar.self) private var recordInBar: RecordInBar?
@@ -504,6 +537,8 @@ struct LessonActionBar: View {
           .buttonStyle(sizeClass == .compact ? .outline.tight : .outline)
         }
       }
+
+      recordInBar?.resendButton
 
       if state.practiceView == .debrief {
         PracticeRetryButton(action: store.repeatPractice)
@@ -569,8 +604,8 @@ struct LessonActionBar: View {
       .barMainAction()
 
       // The buddy can't see a screen this build can't show, so there's nothing to ask about.
-      if step?.kind != .unsupported, tutor.panel != nil {
-        askButton
+      if step?.kind != .unsupported {
+        LessonAskButton(store: store, isInExplain: isInExplain)
       }
     }
   }
@@ -600,31 +635,6 @@ struct LessonActionBar: View {
       store.continueLesson()
     }
     .buttonStyle(.mainAction)
-  }
-
-  private var askButton: some View {
-    let offers = store.showsStruggleOffer
-
-    return TutorAskControl(offers: offers) {
-      if isInExplain {
-        store.askFromExplain()
-      } else if store.isAsking, store.isSpread {
-        store.isAsking = false
-      } else {
-        store.ask(suggestionId: offers ? "simpler" : nil)
-      }
-    }
-    .tutorAskIcon()
-    .overlay(alignment: .topTrailing) {
-      if offers {
-        Circle()
-          .fill(Color(.foreground))
-          .frame(width: 8, height: 8)
-          .padding(4)
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-      }
-    }
   }
 
   /// A written answer's way to see a good answer, left of Check, when "Explain first" isn't offered.
