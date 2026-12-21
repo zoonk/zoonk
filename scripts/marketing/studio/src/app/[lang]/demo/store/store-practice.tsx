@@ -1,12 +1,12 @@
 "use client";
-import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { ConversationLive } from "@zoonk/learn/language/conversation/conversation-live";
 import { MockScreen } from "@zoonk/learn/mock/mock-screen";
+import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type ComponentProps, useMemo } from "react";
 import { type DemoReviewStory } from "../../../../demo/demo-practice-story";
+import { timed } from "../../../../store/store-mock";
 
-const REMAINING_MS = 222_000;
 const ignore = () => null;
 const empty = () => Promise.resolve(null);
 
@@ -72,108 +72,14 @@ export function LiveExample({ conversation }: { conversation: LanguageConversati
   );
 }
 
-function timed({ review, sections }: DemoReviewStory): MockView {
-  const questions = review.map(
-    ({ question, itemId, number, correctAnswer, learnerAnswer }, index) => ({
-      area: null,
-      context: null,
-      entry: null,
-      format: "multipleChoice" as const,
-      image: null,
-      itemId,
-      number,
-      options:
-        index === 0
-          ? [learnerAnswer ?? "20%", correctAnswer ?? "25%", "30%", "35%"]
-          : [correctAnswer ?? "", "42", "50", "75"],
-      question,
-      select: null,
-      set: null,
-      skillId: "skill",
-      unit: null,
-      visual: null,
-    }),
-  );
-
-  const minutes = 5;
-
-  return {
-    adapt: null,
-    blockId: "demo",
-    brainPower: 0,
-    breakUntil: null,
-    ceremony: null,
-    certificates: [],
-    checklist: [],
-    current: {
-      changedItemIds: [],
-      changesLeft: null,
-      deadline: new Date(Date.now() + REMAINING_MS).toISOString(),
-      drafts: [
-        {
-          answer: { selectedIndex: 0 },
-          durationMs: 40_000,
-          flagged: true,
-          itemId: questions[0]?.itemId ?? "",
-        },
-      ],
-      kind: null,
-      pace: null,
-      plays: [],
-      questionTotal: questions.length,
-      questions,
-      resume: 0,
-      section: 0,
-    },
-    date: "2026-11-03",
-    day: null,
-    essays: [],
-    examDocument: "notice",
-    examName: null,
-    examQuestions: questions.length,
-    fullLength: false,
-    goalId: "demo",
-    leftOut: [],
-    minutes,
-    missionMoment: null,
-    mistakes: [],
-    mockId: "mock",
-    number: 2,
-    passMarks: null,
-    planItemId: "mock-item",
-    practiceAvailable: false,
-    purpose: "planned",
-    questions: questions.length,
-    reached: { energy: null, level: null },
-    result: null,
-    reusedQuestions: 0,
-    review: [],
-    scoreNotes: { counts: "rightAnswers", noticeScoring: null, relative: false, scale: null },
-    scoring: "raw",
-    scoringNote: null,
-    sections: sections.map((section) => ({ ...section, minutes, status: "current" })),
-    sessionId: null,
-    settling: false,
-    shape: { area: null, day: null, kind: "half" },
-    sizeSource: {
-      formats: "notice",
-      material: false,
-      pastEdition: null,
-      questions: "notice",
-      subjects: "notice",
-      time: "notice",
-    },
-    speaking: null,
-    startTime: null,
-    status: "running",
-    timeZone: "UTC",
-    trueFalseLabels: "trueFalse",
-    verdict: null,
-    week: null,
-  };
-}
-export function TimedExample({ review }: { review: DemoReviewStory }) {
-  const mock = useMemo(() => timed(review), [review]);
+export function TimedExample({
+  review,
+  locale,
+}: {
+  review: DemoReviewStory;
+  locale?: SupportedLocale;
+}) {
+  const mock = useMemo(() => timed(review, locale), [review, locale]);
 
   return (
     <MockScreen

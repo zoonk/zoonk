@@ -3,10 +3,12 @@ import { getAppLocale } from "@/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import { getCallStory } from "../../../../demo/demo-call-story";
+import { getDuelStory } from "../../../../demo/demo-duel-story";
 import { getMockStory } from "../../../../demo/demo-mock";
 import { getMockReviewStory } from "../../../../demo/demo-practice-story";
 import { getStoreExamples } from "../../../../store/store-examples";
 import { type StoreFrame } from "../../../../store/store-frames";
+import { illustratedDuel } from "../../../../store/store-mock";
 import { StoreScene } from "./store-scene";
 
 function em(words: ReactNode) {
@@ -14,11 +16,12 @@ function em(words: ReactNode) {
 }
 
 export default async function Store() {
-  const [t, locale, call, review] = await Promise.all([
+  const [t, locale, call, review, duel] = await Promise.all([
     getExtracted("marketing"),
     getAppLocale(),
     getCallStory({ completed: false }),
     getMockReviewStory("percent"),
+    getDuelStory({ won: false }),
   ]);
 
   const captions: Record<Exclude<StoreFrame, "exam" | "work" | "examPlan">, ReactNode> = {
@@ -140,6 +143,7 @@ export default async function Store() {
         ))}
       </div>
       <StoreScene
+        duel={illustratedDuel(duel, "/marketing/store/slits.svg")}
         result={result}
         call={call}
         examples={examples}

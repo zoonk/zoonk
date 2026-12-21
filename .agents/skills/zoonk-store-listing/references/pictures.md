@@ -1,6 +1,6 @@
 # Store pictures and video
 
-Check every device tab and asset section in both consoles. Record accepted sizes and counts. Fill the screenshot slots with distinct examples and explain any gaps.
+Check all device tabs and assets in both consoles. Record sizes and counts. Fill slots with distinct examples and explain gaps.
 
 ## Show the product in action
 
@@ -17,11 +17,13 @@ Fill the frame with an action and response, such as a pressed key and the change
 
 [Frames](../../../../scripts/marketing/store/frames.mts) set the order. The [studio](../../../../scripts/marketing/studio/src/app/[lang]/demo/store/) renders real controls with [market examples](../../../../scripts/marketing/studio/src/store/). [Translate](../../../guides/translations.md) captions in the [studio catalogs](../../../../scripts/marketing/studio/messages/).
 
-The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) operates the studio’s scenes and writes opaque PNGs. In [store](../../../../scripts/marketing/store/), edit pieces in `composition.mts`, phones in `portrait.mts`, wide captures in `capture-layouts.mts`, their framing in `device-layout.mts` and sizes in `galleries.mts`.
+The [capture script](../../../../scripts/marketing/capture-store-screenshots.mts) writes opaque PNGs. [Store](../../../../scripts/marketing/store/) owns framing and sizes.
 
-Open the [debug apps](#record-and-compose-previews) flat in each language (Duo landscape, Pixel 10 Pro Fold portrait). Save full `balance` and `earth` screens as `<native>/<language>/{duo,foldable}.{lesson,earth}.png`. `native.mts` checks size and crops the system bars and Duo rail. Use the live web player in landscape for Chromebook and 10-inch tablet. Compare against the Android tablet. Keep short prompts on the cover or in portrait. Never inject layout CSS.
+Capture open questions [natively](../../../../scripts/marketing/store/native.mts) with the [fixtures](#record-and-compose-previews) and studio running. Use Duo landscape or Pixel Fold portrait, flat. Switch Android in Settings → System → Languages. Save full screens in `<native>/<language>/` as `{duo,foldable}.{lesson,earth,mock,duel}.png` (`balance` gives `lesson`) and `{duo,foldable}.{exam,retry,work}.<market>.png` (such as `duo.work.en-US.png`). Capture `chart` before and after checking the first wrong answer for exam and retry. Hold missing slots.
 
-Start the local-only [capture studio](../../../../scripts/marketing/studio/) with `pnpm --filter studio studio`. In another terminal use its URL and an absolute folder outside the repository.
+Use web controls for phones, covers (including calls), portrait tablets, plans, tutor, results and artwork. Chromebook shows the Android app in the same touch landscape layout as the 10-inch tablet. Use the same web captures for both and check against Android. Never inject layout CSS.
+
+Run `pnpm --filter studio studio` locally. In another terminal, write outside the repo.
 
 ```sh
 pnpm --filter studio store:screenshots --base http://127.0.0.1:5199 --out <folder> --native <native>

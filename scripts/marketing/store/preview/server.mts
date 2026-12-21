@@ -18,6 +18,10 @@ const earth = await sharp(`${import.meta.dirname}/../../studio/public/marketing/
   .png()
   .toBuffer();
 
+const slits = await sharp(`${import.meta.dirname}/../../studio/public/marketing/store/slits.svg`)
+  .png()
+  .toBuffer();
+
 const date = new Date().toISOString();
 
 const responses = new Map<string, unknown>([
@@ -45,7 +49,11 @@ const responses = new Map<string, unknown>([
   [`/goals/${goalId}/plan`, plan],
 ]);
 
-const routes: Record<string, string> = { plan: `/start/${goalId}` };
+const routes: Record<string, string> = {
+  duel: `/checkpoint/${id(10)}`,
+  mock: `/mock/${id(11)}`,
+  plan: `/start/${goalId}`,
+};
 
 await Promise.all(
   lessons.map(async (lesson) => {
@@ -78,6 +86,26 @@ await Promise.all(
   }),
 );
 
+const practice = new Map([
+  [`/checkpoints/${id(10)}`, "duel"],
+  [`/mocks/${id(11)}`, "mock"],
+]);
+
+async function practiceView(path: string) {
+  const fixture = practice.get(path);
+
+  if (!fixture) {
+    return null;
+  }
+
+  const response = await fetch(`http://127.0.0.1:5199/fixtures?scene=${fixture}`, {
+    headers: { "X-NEXT-INTL-LOCALE": lang },
+  }).catch(() => null);
+
+  const value: unknown = response?.ok ? await response.json() : {};
+  return { status: response?.status ?? 503, value };
+}
+
 createServer(async (req, res) => {
   const path = new URL(req.url ?? "/", "http://localhost").pathname.replace(/^\/v1\//u, "/");
 
@@ -92,9 +120,16 @@ createServer(async (req, res) => {
     return;
   }
 
-  if (path === "/earth.png") {
+  const fixture = await practiceView(path);
+
+  if (fixture) {
+    send(fixture.value, fixture.status);
+    return;
+  }
+
+  if (path === "/earth.png" || path === "/slits.png") {
     res.writeHead(200, { "content-type": "image/png" });
-    res.end(earth);
+    res.end(path === "/earth.png" ? earth : slits);
     return;
   }
 

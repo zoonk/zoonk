@@ -10,6 +10,8 @@ import { BuddyFigure } from "@zoonk/ui/components/buddy";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { DemoCall } from "../../../../demo/demo-call";
+import { DemoDuel } from "../../../../demo/demo-duel";
+import { type DemoDuelStory } from "../../../../demo/demo-duel-story";
 import { type DemoMockStory } from "../../../../demo/demo-mock";
 import { type DemoReviewStory } from "../../../../demo/demo-practice-story";
 import { DemoMockResult } from "../../../../demo/demo-screens";
@@ -21,6 +23,7 @@ import { LiveExample, TimedExample } from "./store-practice";
 type Plan = { goal: string; title: string; id: string; next: GoalNext | null };
 
 type Props = {
+  duel: DemoDuelStory;
   result: DemoMockStory;
   examples: StoreExamples;
   call: LanguageConversationView;
@@ -57,6 +60,7 @@ function Artwork() {
 
 function Subject({
   result,
+  duel,
   call,
   examples,
   locale,
@@ -127,8 +131,12 @@ function Subject({
     );
   }
 
-  if (scene === "mock") {
-    return <TimedExample review={review} />;
+  if (scene === "duelWide") {
+    return <DemoDuel back="#" duel={duel} />;
+  }
+
+  if (scene === "mock" || scene === "timed") {
+    return <TimedExample review={review} locale={scene === "timed" ? locale : undefined} />;
   }
 
   if (scene === "art") {

@@ -1,6 +1,7 @@
 /* oxlint-disable no-magic-numbers -- Artwork coordinates on a 720-unit canvas. */
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { type Parts, type Request } from "./composition.mts";
+import { nativeScene } from "./native.mts";
 
 type Screen = ReturnType<Parts["screen"]>;
 
@@ -9,18 +10,20 @@ function fit(screen: Screen, center: number, top: number, width: number, height:
   return screen.draw(center - span / 2, top + (height - span * screen.ratio) / 2, span);
 }
 
-function workingArea({ canvas, scene, market }: Request, { screen }: Parts) {
+function workingArea(req: Request, { screen }: Parts) {
+  const { canvas, scene, market } = req;
+  const native = nativeScene(req);
+
+  if (native) {
+    return screen(canvas.id, native);
+  }
+
   const cover = canvas.width === 1398 || (canvas.width === 1440 && canvas.id === "foldable");
   const variant = cover ? "cover" : "tablet";
+  const wide = canvas.id === "desktop" || canvas.id === "tablet-10";
 
-  if (scene === "lesson" || scene === "earth") {
-    if (canvas.id === "duo" || canvas.id === "foldable") {
-      return screen(canvas.id, scene);
-    }
-
-    if (canvas.id === "desktop" || canvas.id === "tablet-10") {
-      return screen("spread", scene === "lesson" ? "balance" : scene);
-    }
+  if (wide && ["lesson", "earth", "mock", "duel"].includes(scene)) {
+    return screen("spread", scene === "lesson" ? "balance" : scene);
   }
 
   if (scene === "speaking") {
@@ -32,9 +35,8 @@ function workingArea({ canvas, scene, market }: Request, { screen }: Parts) {
   }
 
   if (["exam", "retry", "work"].includes(scene)) {
-    const wide = canvas.id === "desktop" || canvas.id === "tablet-10";
-    const spread = wide && (scene !== "work" || MARKET_SAMPLES[market].practice);
-    return screen(spread ? "spread" : variant, `${scene}.${market}`);
+    const name = wide && scene === "work" ? "query" : scene;
+    return screen(wide ? "spread" : variant, `${name}.${market}`);
   }
 
   return screen(variant, scene);
@@ -201,7 +203,8 @@ function content(req: Request, parts: Parts, area: Area) {
 
   const main = workingArea(req, parts);
 
-  return ["result", "duel", "feedback"].includes(scene)
+  return ["result", "feedback"].includes(scene) ||
+    (scene === "duel" && ["ipad", "tablet-7"].includes(req.canvas.id))
     ? pair(scene, main, parts, area)
     : single(req, main, parts, area);
 }

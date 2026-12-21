@@ -29,15 +29,10 @@ const dimensions: Record<string, readonly [number, number]> = {
 };
 
 function canvas(id: string, scene: Request["scene"]): Canvas {
-  const square = ["tutor", "result", "feedback", "earth", "lesson"].includes(scene)
-    ? [1920, 1920]
-    : [2048, 1536];
-
-  const cover = ["intro", "speaking", "reply", "work", "exam", "retry", "mock", "duel"].includes(
-    scene,
-  );
-
-  const fold = cover || scene === "review" ? [1440, 2304] : square;
+  const square = ["tutor", "result", "feedback", "earth", "lesson"].includes(scene);
+  const cover = ["intro", "speaking", "reply"].includes(scene);
+  const open = square ? [1920, 1920] : [2048, 1536];
+  const fold = cover || scene === "review" ? [1440, 2304] : open;
   const size = id === "foldable" ? fold : dimensions[id];
 
   if (id === "duo" && cover) {

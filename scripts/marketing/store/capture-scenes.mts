@@ -9,7 +9,7 @@ import { loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
 import { pick } from "./capture-demos.mts";
-import { captureLayouts } from "./capture-layouts.mts";
+import { captureLayouts, spreadOnly } from "./capture-layouts.mts";
 
 const SCALE = 4;
 
@@ -55,6 +55,10 @@ export async function settle(page: Page) {
   await page.waitForTimeout(700);
 }
 async function interact(page: Page, name: string) {
+  if (name === "duelWide") {
+    await page.getByRole("radio").first().click();
+  }
+
   if (name === "earth") {
     const labels = z
       .array(z.string())
@@ -186,7 +190,15 @@ export async function captureScenes({
         ]
       : [];
 
-    const wide: [string, number][] = layouts ? [["balance", 900]] : [];
+    const wide: [string, number][] = layouts
+      ? [
+          ["balance", 900],
+          ["timed", 680],
+          ["duelWide", 680],
+          ...markets.map((id): [string, number] => [`query.${id}`, 680]),
+        ]
+      : [];
+
     const targets = [...samples, ...wide, ...markets.flatMap((id) => marketScenes(id)), ...us];
 
     for (const [name, height] of targets.filter(([key]) => !only || only.includes(key))) {
@@ -210,21 +222,28 @@ export async function captureScenes({
         await saveCaptions(page, out);
       }
 
-      const image = await screenshot({
-        clip: await crop(page, name, height),
-        path: join(out, `${name}.png`),
-      });
+      if (!spreadOnly(name)) {
+        const image = await screenshot({
+          clip: await crop(page, name, height),
+          path: join(out, `${name}.png`),
+        });
 
-      if (name === "earth") {
-        await saveSection(page, image, out);
-      }
+        if (name === "earth") {
+          await saveSection(page, image, out);
+        }
 
-      if (name === "lesson" && locale === "en") {
-        await mkdir(join(out, "..", "art"), { recursive: true });
+        if (name === "lesson" && locale === "en") {
+          await mkdir(join(out, "..", "art"), { recursive: true });
 
-        await sharp(image)
-          .extract({ height: 144 * SCALE, left: 32 * SCALE, top: 284 * SCALE, width: 296 * SCALE })
-          .toFile(join(out, "..", "art", "keys.png"));
+          await sharp(image)
+            .extract({
+              height: 144 * SCALE,
+              left: 32 * SCALE,
+              top: 284 * SCALE,
+              width: 296 * SCALE,
+            })
+            .toFile(join(out, "..", "art", "keys.png"));
+        }
       }
 
       if (layouts && name !== "goal.earth") {

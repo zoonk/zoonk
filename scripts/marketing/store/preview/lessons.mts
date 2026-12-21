@@ -7,6 +7,7 @@ import {
 import { activityContentFixtures } from "../../../../packages/testing/src/fixtures/activity-contents.ts";
 import { balanceStep, earthStep, musicStep } from "../../studio/src/store/store-activities.ts";
 import { getStoreExamples } from "../../studio/src/store/store-examples.ts";
+import { selected } from "../../studio/src/store/store-question.ts";
 import { type Market, question } from "./layout.mts";
 import samples from "./samples.json" with { type: "json" };
 
@@ -86,6 +87,9 @@ export function sample(market: Market) {
 
   diagram.image = { ...diagram.image, id: id(300), url: "http://localhost:47638/earth.png" };
   const exam = examStep(market);
+  const scene = { examples, id: market, locale: lang };
+  const chart = selected({ ...scene, scene: "exam" });
+  const work = selected({ ...scene, scene: "query" });
 
   const scenes = [
     ["balance", t.scale, balanceStep(lang)],
@@ -93,6 +97,8 @@ export function sample(market: Market) {
     ["earth", examples.earth.title, diagram],
     ["chem", t.chem, activityStep({ content: chem })],
     ["exam", exam.title, check(exam)],
+    ["work", work.title, work.step],
+    ["chart", chart.title, chart.step],
   ] as const;
 
   const lessons = scenes.map(([name, title, item], i) => ({

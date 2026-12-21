@@ -3,10 +3,16 @@ import { getAllMessages } from "@/i18n/messages";
 import { isJsonObject } from "@zoonk/utils/json";
 import { getFormattingLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { getRequestConfig } from "next-intl/server";
+import { headers } from "next/headers";
 import { lang } from "next/root-params";
 
 export default getRequestConfig(async () => {
-  const locale = getSupportedLocaleFromLanguage(await lang());
+  const request = await headers();
+
+  const locale = getSupportedLocaleFromLanguage(
+    request.get("X-NEXT-INTL-LOCALE") ?? (await lang()),
+  );
+
   const studio: unknown = await import(`../messages/${locale}.po`);
 
   if (!isJsonObject(studio) || !isJsonObject(studio.default)) {

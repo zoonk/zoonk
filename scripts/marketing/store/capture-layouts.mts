@@ -3,19 +3,13 @@
 import { join } from "node:path";
 import { type Page } from "@playwright/test";
 
-const spreads = new Set(["earth", "balance", "exam", "retry", "work"]);
+const spreads = new Set(["earth", "balance", "exam", "retry"]);
 
-const covers = new Set([
-  "intro",
-  "call",
-  "reply",
-  "solution",
-  "exam",
-  "retry",
-  "work",
-  "mock",
-  "duel",
-]);
+export function spreadOnly(key: string) {
+  return key === "duelWide" || key === "timed" || key.startsWith("query.");
+}
+
+const covers = new Set(["intro", "call", "reply", "solution"]);
 
 function frame(name: string, spread: boolean) {
   if (spread) {
@@ -105,7 +99,7 @@ async function fit(page: Page, name: string, width: number, spread: boolean) {
 
 export async function captureLayouts(page: Page, out: string, key: string) {
   const name = key.split(".")[0] ?? key;
-  const variants = ["tablet"];
+  const variants = spreadOnly(key) ? ["spread"] : ["tablet"];
 
   if (spreads.has(name)) {
     variants.push("spread");
@@ -135,6 +129,7 @@ export async function captureLayouts(page: Page, out: string, key: string) {
       }
     }
 
-    await page.screenshot({ clip, path: join(out, `${variant}.${key}.png`) });
+    const file = key.replace(/^timed$/u, "mock").replace(/^duelWide$/u, "duel");
+    await page.screenshot({ clip, path: join(out, `${variant}.${file}.png`) });
   }
 }
