@@ -73,6 +73,7 @@ export function PlayablePiano() {
         aria-pressed={held.includes(note)}
         className="st-play-key"
         data-black={black || undefined}
+        data-slot="piano-key"
         data-high={note >= SEMITONES || undefined}
         key={note}
         onPointerDown={() => press(note)}

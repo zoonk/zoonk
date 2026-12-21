@@ -1835,7 +1835,7 @@ export function readAlignment({
     const selectors = `button,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea,[role=button],[data-slot=button],${composite}`;
 
     const ownSize =
-      "[role=checkbox],[role=radio],[role=switch],[data-slot=composer-send],[data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch],:has(> [data-slot=avatar]:only-child)";
+      "[role=checkbox],[role=radio],[role=switch],[data-slot=composer-send],[data-slot=checkbox],[data-slot=radio-group-item],[data-slot=switch],[data-slot=piano-key],:has(> [data-slot=avatar]:only-child)";
 
     const parents = new Map<Element | null, string>();
 
