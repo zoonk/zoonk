@@ -9,9 +9,12 @@ TWÓJ PLAN NAUKI
 • Włącz przypomnienia o nauce, jeśli chcesz
 
 KRÓTKIE LEKCJE
-• Interaktywne lekcje, które możesz skończyć na przerwie
-• Przykłady, wykresy i ilustracje, które pomagają zrozumieć temat
-• Mapy myśli na dowolny temat
+• Narysuj kubek na ekranie lub zrób zdjęcie rysunku na papierze. Sprawdź, czy oba końce ucha dotykają kubka
+• Ćwicz wystąpienia publiczne. Nagraj prośbę o pomoc, przeczytaj, co usłyszał Zoonk, i sprawdź, które słowa jasno mówią, czego potrzebujesz
+• Przeprowadź doświadczenie z fizyki. Wyłącz wentylator i sprawdź, co porusza paskami papieru
+• Zależnie od lekcji możesz wypełnić tabelę, wybrać właściwy obrazek, znaleźć Brazylię na mapie lub uruchomić kod
+• Na koniec lekcji spróbuj samodzielnie. W razie potrzeby skorzystaj z podpowiedzi i sprawdź, co się udało lub co warto poprawić
+• Korzystaj z przykładów, wykresów, ilustracji i map myśli
 
 KOREPETYTOR POD RĘKĄ
 • Zapytaj korepetytora AI o wszystko, co chcesz

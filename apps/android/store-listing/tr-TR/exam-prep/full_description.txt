@@ -2,6 +2,8 @@ TYT matematikte yüzde sorularını çözerken hangi sayıyı esas alacaksın? H
 
 Bir soru çöz ve sonucun neden farklı çıktığını yapay zekâ öğretmenine sor. Tekrar zamanı geldiğinde yanlış yaptığın soruyu yeniden dene.
 
+Yüzdeler dersinde bir indirim hesabındaki ilk hatayı bul. Takılırsan ipucu al ve hatayı düzeltince fiyatın nasıl değiştiğini gör.
+
 ZOONK PLUS
 Hesap açmadan ücretsiz başla. Zoonk Plus ile aylık ders sınırı olmadan çalışma planının tamamına erişirsin. Ayrıca deneme sınavlarına girebilir, konuşma pratiği için daha fazla sohbet edebilir ve bitirdiğin her kurs ve seviye için sertifika alabilirsin.
 

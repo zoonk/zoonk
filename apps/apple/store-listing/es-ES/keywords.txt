@@ -1,1 +1,1 @@
-selectividad,ebau,examen,simulacro,tutor,idiomas,repaso,mates,bachillerato,curso,conversación
+selectividad,ebau,examen,simulacro,tutor,idiomas,repaso,mates,bachillerato,curso,conversación,mapas

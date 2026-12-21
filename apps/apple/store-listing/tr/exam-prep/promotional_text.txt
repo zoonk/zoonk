@@ -1,1 +1,1 @@
-YKS’ye nereden hazırlanmaya başlayacağını bilmiyor musun? Çalışma planını oluştur, bir TYT sorusu çöz ve takıldığın adımı yapay zekâ öğretmenine sor.
+YKS’ye mi hazırlanıyorsun? TYT matematik dersinde bir indirim hesabındaki ilk hatayı bul. İpucu al ve hatayı düzeltince fiyatın nasıl değiştiğini gör.
