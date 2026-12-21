@@ -188,12 +188,10 @@ private func makeCourseSummary(
     audience: payload.audience?.rawValue,
     audienceTwin: payload.audienceTwin,
     description: payload.description,
-    estimatedMinutes: payload.estimatedMinutes,
     id: payload.id,
     imageURL: payload.imageUrl.flatMap(URL.init(string:)),
     language: payload.language,
     languageFlag: payload.languageFlag,
-    lessonCount: payload.lessonCount,
     organization: makeCourseOrganization(payload.organization),
     promise: payload.promise,
     slug: payload.slug,
@@ -223,8 +221,6 @@ private func makeCourse(
     editions: payload.editions.map {
       CourseEdition(id: $0.id, language: $0.language, title: $0.title)
     },
-    estimatedMinutes: payload.estimatedMinutes,
-    lessonCount: payload.lessonCount,
     examplePlan: payload.examplePlan.map { makeCoursePlanExample($0.value1) },
     isExam: payload.format == .exam,
     generationStatus: makeCatalogGenerationStatus(payload.generationStatus),

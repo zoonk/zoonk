@@ -918,16 +918,8 @@ private struct LessonGuestEndingView: View {
       VStack(alignment: .leading, spacing: 12) {
         if let course = fit.course {
           Label {
-            VStack(alignment: .leading, spacing: 2) {
-              Text(course.title)
-                .typeStyle(.body.weight(.semibold))
-              Text(
-                "\(course.chapterCount) chapters\u{00A0}· about \(studyDuration(minutes: max(1, (course.minutes + 30) / 60) * 60))",
-                tableName: "Player", comment: "A course's size at the end of a guest's lesson"
-              )
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-            }
+            Text(course.title)
+              .typeStyle(.body.weight(.semibold))
           } icon: {
             Image(systemName: "book")
           }

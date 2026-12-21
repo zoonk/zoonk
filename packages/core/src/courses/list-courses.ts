@@ -4,7 +4,6 @@ import { clampQueryItems } from "@zoonk/db/utils";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { cacheLife, cacheTag } from "next/cache";
 import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
-import { withOutlineTotals } from "./_utils/course-outline-totals";
 import { getCoursePromise } from "./course-landing-page";
 
 export const LIST_COURSES_LIMIT = 20;
@@ -114,15 +113,13 @@ async function findCourses({
 
   const twins = await findAudienceTwins({ courses, language });
 
-  return withOutlineTotals(
-    courses
-      .filter((course) => hasBrandOrganization(course))
-      .map(({ landingPage, ...course }) => ({
-        ...course,
-        audienceTwin: twins.has(getTwinKey(course)),
-        promise: getCoursePromise({ description: course.description, landingPage }),
-      })),
-  );
+  return courses
+    .filter((course) => hasBrandOrganization(course))
+    .map(({ landingPage, ...course }) => ({
+      ...course,
+      audienceTwin: twins.has(getTwinKey(course)),
+      promise: getCoursePromise({ description: course.description, landingPage }),
+    }));
 }
 
 export async function listCourses(params: ListCoursesInput) {

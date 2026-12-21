@@ -759,7 +759,6 @@ msgid "Your lessons in order, a few at a time."
 msgstr "레슨을 순서대로 몇 개씩 공부해요."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, other {챕터 #개}} · {lessons, plural, other {레슨 #개}}"
@@ -1435,11 +1434,9 @@ msgstr "학습 없음"
 #. At the end of the free plan's row in a picture of a month of study: its lessons.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
-#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, other {레슨 #개}}"
@@ -1746,9 +1743,9 @@ msgstr "내 수준에 맞춰 시작해요."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "챕터 {number} (총 {total}개)"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "챕터 {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1776,6 +1773,7 @@ msgid "See what it covers"
 msgstr "다룰 내용 보기"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -1807,9 +1805,9 @@ msgid "Your first lesson"
 msgstr "첫 레슨"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.1HUhI3"
-msgid "{lessons, plural, one {Part {number} · # lesson} other {Part {number} · # lessons}}"
-msgstr "{lessons, plural, other {파트 {number} · 레슨 #개}}"
+msgctxt "marketing.YOo7vo"
+msgid "Part {number}"
+msgstr "파트 {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.HY_O62"
@@ -1820,11 +1818,6 @@ msgstr "레슨 {number} · {duration}"
 msgctxt "marketing.es-KvT"
 msgid "A plan of short lessons, starting at your level"
 msgstr "내 수준에 맞춰 시작하는 짧은 레슨 계획"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.EIzcf-"
-msgid "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}"
-msgstr "{count, plural, other {레슨 #개, 내 수준에 맞춰 시작}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.J6erL0"
@@ -2581,11 +2574,6 @@ msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "계속하려면 로그인하세요"
 
-#: src/components/catalog-site/catalog-courses.ts
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, other {레슨 #개}} · {duration}"
-
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "tuZsq-"
 msgid "Course categories"
@@ -2763,15 +2751,6 @@ msgctxt "marketing.9zT_hN"
 msgid "Lessons are written when you build your plan"
 msgstr "계획을 만들면 레슨을 만들어요"
 
-#. How many chapters a finished course's plan held.
-#: src/components/catalog-site/course-outline-section.tsx
-#: src/components/catalog-site/course-outline.tsx
-#: src/lib/certificates/certificate-view.ts
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, other {챕터 #개}}"
-
 #: src/components/catalog-site/course-outline.tsx
 msgctxt "AvS60l"
 msgid "Go to the chapter"
@@ -2788,25 +2767,17 @@ msgctxt "JoRkQz"
 msgid "Chapters are ready by the time you reach this level."
 msgstr "이 레벨에 도달할 때쯤이면 챕터가 준비돼 있어요."
 
+#. How many chapters a finished course's plan held.
+#: src/components/catalog-site/course-outline.tsx
+#: src/lib/certificates/certificate-view.ts
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, other {챕터 #개}}"
+
 #: src/components/catalog-site/course-place.tsx
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "{course}의 한 챕터"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, =1 {챕터 보기} other {#개 챕터 모두 보기}}"
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.h9-lci"
-msgid "{count, plural, one {# lesson of a few minutes, {duration} in all.} other {# lessons of a few minutes each, {duration} in all.}} Your plan skips what you already know, so yours can be shorter."
-msgstr "{count, plural, other {몇 분씩 걸리는 레슨 #개, 총 {duration}예요.}} 이미 아는 내용은 계획에서 건너뛰므로, 계획이 더 짧아질 수 있어요."
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.FRZE4X"
-msgid "How long does the course take?"
-msgstr "코스는 얼마나 걸리나요?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"
@@ -2827,6 +2798,16 @@ msgstr "이 코스의 레슨은 계획을 만들 때 작성되므로, 이미 아
 msgctxt "marketing.JdBWv-"
 msgid "Why is there no list of lessons yet?"
 msgstr "아직 레슨 목록이 없는 이유가 뭔가요?"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.hnqeAM"
+msgid "Your plan skips what you already know, so it depends on where you start. Each lesson takes a few minutes."
+msgstr "내 계획은 이미 아는 내용을 건너뛰기 때문에 어디서 시작하느냐에 따라 달라져요. 레슨마다 몇 분이면 돼요."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.FRZE4X"
+msgid "How long does the course take?"
+msgstr "코스는 얼마나 걸리나요?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
@@ -2907,9 +2888,9 @@ msgid "Skip what you already know."
 msgstr "이미 아는 내용은 건너뛰기"
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.tnqlqk"
-msgid "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}"
-msgstr "{count, plural, =1 {내 계획은 현재 수준에서 시작하고, 코스 전체를 한꺼번에 보여 주지 않아요.} other {내 계획은 현재 수준에서 시작하고, 다음 레슨을 몇 개 보여 줘요. 한 번에 #개를 모두 보여 주지는 않아요.}}"
+msgctxt "marketing.jEtZME"
+msgid "Your plan starts at your level and shows the next few lessons, never the whole course at once."
+msgstr "내 계획은 현재 수준에서 시작해 다음 레슨을 보여 줘요. 코스 전체를 한꺼번에 보여 주지는 않아요."
 
 #. The word beside an idea's number: practice calls placed in the study plan.
 #. The word beside an idea's number: mock exams placed in the study plan.
@@ -3032,22 +3013,6 @@ msgstr "새 계획의 첫 레슨들. 첫 레슨은 바로 시작할 수 있어�
 msgctxt "marketing.UVX8AI"
 msgid "One lesson of a whole course."
 msgstr "전체 코스 중 레슨 하나"
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.Do1Pfd"
-msgid "Chapters"
-msgstr "챕터"
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.iqLF8D"
-msgid "Lessons"
-msgstr "레슨"
-
-#. Labels how long the whole course takes, beside a duration such as “12 h”: the length of time, never a time of day.
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.courseTotalTime"
-msgid "Length"
-msgstr "소요 시간"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"

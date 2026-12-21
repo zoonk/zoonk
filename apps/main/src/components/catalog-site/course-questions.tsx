@@ -12,7 +12,6 @@ import {
 import { PublicQuestions } from "@/components/public/public-questions";
 import { getAppLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
-import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { faqJsonLd } from "@/lib/public/structured-data";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSentenceSpace } from "@zoonk/utils/locale";
@@ -21,37 +20,7 @@ import { type CourseKind } from "./course-kind";
 
 type Question = { answer: string; id: string; pricing?: boolean; question: string };
 
-async function getLengthQuestion({
-  lessonCount,
-  totalMinutes,
-}: {
-  lessonCount: number;
-  totalMinutes: number;
-}): Promise<Question> {
-  const [t, duration] = await Promise.all([
-    getExtracted("marketing"),
-    getTotalDurationLabel(totalMinutes),
-  ]);
-
-  return {
-    answer: t(
-      "{count, plural, one {# lesson of a few minutes, {duration} in all.} other {# lessons of a few minutes each, {duration} in all.}} Your plan skips what you already know, so yours can be shorter.",
-      { count: lessonCount, duration },
-    ),
-    id: "length",
-    question: t("How long does the course take?"),
-  };
-}
-
-async function getQuestions({
-  kind,
-  lessonCount,
-  totalMinutes,
-}: {
-  kind: CourseKind;
-  lessonCount: number;
-  totalMinutes: number;
-}): Promise<Question[]> {
+async function getQuestions({ kind }: { kind: CourseKind }): Promise<Question[]> {
   const [t, aiLessons, free] = await Promise.all([
     getExtracted("marketing"),
     getAiLessonsQuestion(),
@@ -80,7 +49,13 @@ async function getQuestions({
     ];
   }
 
-  const length = await getLengthQuestion({ lessonCount, totalMinutes });
+  const length: Question = {
+    answer: t(
+      "Your plan skips what you already know, so it depends on where you start. Each lesson takes a few minutes.",
+    ),
+    id: "length",
+    question: t("How long does the course take?"),
+  };
 
   if (kind === "exam") {
     return [await getMockScoreQuestion(), length, aiLessons];
@@ -108,18 +83,10 @@ async function getQuestions({
 }
 
 /** Three questions a visitor asks about this kind of course, the first open, as a FAQ for search. */
-export async function CourseQuestions({
-  kind,
-  lessonCount,
-  totalMinutes,
-}: {
-  kind: CourseKind;
-  lessonCount: number;
-  totalMinutes: number;
-}) {
+export async function CourseQuestions({ kind }: { kind: CourseKind }) {
   const [t, questions, locale] = await Promise.all([
     getExtracted(),
-    getQuestions({ kind, lessonCount, totalMinutes }),
+    getQuestions({ kind }),
     getAppLocale(),
   ]);
 

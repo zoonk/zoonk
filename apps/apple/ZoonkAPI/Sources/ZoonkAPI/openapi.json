@@ -33128,18 +33128,6 @@
       "CourseResult": {
         "type": "object",
         "properties": {
-          "estimatedMinutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
-          },
-          "lessonCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
-          },
           "audience": {
             "nullable": true,
             "description": "The course's intended audience. Null means a general audience.",
@@ -33225,8 +33213,6 @@
           }
         },
         "required": [
-          "estimatedMinutes",
-          "lessonCount",
           "audience",
           "audienceTwin",
           "description",
@@ -33910,18 +33896,6 @@
       "CourseResource": {
         "type": "object",
         "properties": {
-          "estimatedMinutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "The estimated minutes of every lesson in the course's outline added up, as its page states its length"
-          },
-          "lessonCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Lessons in the course's outline; 0 while its lessons aren't written yet"
-          },
           "audience": {
             "nullable": true,
             "description": "The course's intended audience. Null means a general audience.",
@@ -34134,8 +34108,6 @@
           }
         },
         "required": [
-          "estimatedMinutes",
-          "lessonCount",
           "audience",
           "categories",
           "contentCountry",
@@ -48049,21 +48021,10 @@
             "description": "The public course the chapter is part of; null outside one",
             "type": "object",
             "properties": {
-              "chapterCount": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "id": {
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "minutes": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991,
-                "description": "Every lesson of the course, in minutes"
               },
               "startChapterId": {
                 "nullable": true,
@@ -48077,9 +48038,7 @@
               }
             },
             "required": [
-              "chapterCount",
               "id",
-              "minutes",
               "startChapterId",
               "title"
             ]
@@ -53117,12 +53076,6 @@
             "description": "With `courseSlug`, the course's public page; null for private courses",
             "type": "string"
           },
-          "chapterCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Chapters in the course, at every level"
-          },
           "courseId": {
             "type": "string",
             "format": "uuid",
@@ -53162,7 +53115,6 @@
         },
         "required": [
           "brandSlug",
-          "chapterCount",
           "courseId",
           "courseSlug",
           "levels",
@@ -62551,11 +62503,6 @@
                   "brandSlug": {
                     "type": "string"
                   },
-                  "chapterCount": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
                   "courseSlug": {
                     "type": "string"
                   },
@@ -62575,7 +62522,6 @@
                 },
                 "required": [
                   "brandSlug",
-                  "chapterCount",
                   "courseSlug",
                   "description",
                   "id",

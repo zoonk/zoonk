@@ -61,20 +61,13 @@ async function getTreeNodes({
   outline: Outline;
   params: Params;
 }): Promise<CatalogTreeNode[]> {
-  const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
-  const { stats } = outline;
+  const tMarketing = await getExtracted("marketing");
   const chapters = outline.levels.flatMap((band) => band.chapters);
 
   const whole: CatalogTreeNode = {
     anchor: COURSE_OUTLINE_ID,
     id: "outline",
-    kind:
-      kind === "new"
-        ? tMarketing("Before you start")
-        : t(
-            "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}",
-            { chapters: stats.chapterCount, lessons: stats.lessonCount },
-          ),
+    ...(kind === "new" && { kind: tMarketing("Before you start") }),
     words: kind === "new" ? tMarketing("See what it covers") : tMarketing("See the whole course"),
   };
 
@@ -91,21 +84,14 @@ async function getTreeNodes({
 
   if (sections.length > 1) {
     return [
-      ...sections.slice(0, TREE_LESSONS).map((area, index) => {
-        const lessons = chapters
-          .filter((chapter) => areas?.get(chapter.id) === area)
-          .reduce((sum, chapter) => sum + chapter.lessons.length, 0);
-
-        return {
+      ...sections
+        .slice(0, TREE_LESSONS)
+        .map((area, index) => ({
           anchor: COURSE_OUTLINE_ID,
           id: area,
-          kind: tMarketing(
-            "{lessons, plural, one {Part {number} · # lesson} other {Part {number} · # lessons}}",
-            { lessons, number: String(index + 1) },
-          ),
+          kind: tMarketing("Part {number}", { number: String(index + 1) }),
           words: area,
-        };
-      }),
+        })),
       whole,
     ];
   }
@@ -139,10 +125,9 @@ export async function LibraryCoursePage({
   route: LibraryCourseRoute;
 }) {
   const { course, outline } = route;
-  const { stats } = outline;
   const courseUrl = getCourseUrl({ ...params, language: course.language });
   const isOtherLanguage = getContentLocale(course.language) !== locale;
-  const kind = getCourseKind({ format: course.format, lessonCount: stats.lessonCount });
+  const kind = getCourseKind({ format: course.format, outline });
   const subject = getSubject(course.categories);
   const landingPage = parseCourseLandingPageContent(course.landingPage);
 
@@ -187,7 +172,6 @@ export async function LibraryCoursePage({
               language: course.language,
               levels: outline.levels.map((band) => levelLabels[band.level]),
               name: course.title,
-              totalMinutes: stats.estimatedMinutes,
               url: courseUrl,
             }),
             breadcrumbJsonLd([
@@ -225,14 +209,7 @@ export async function LibraryCoursePage({
           <CourseFacts course={course} outline={outline} />
           <CourseBar
             course={course}
-            words={
-              kind === "new"
-                ? tMarketing("A plan of short lessons, starting at your level")
-                : tMarketing(
-                    "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}",
-                    { count: stats.lessonCount },
-                  )
-            }
+            words={tMarketing("A plan of short lessons, starting at your level")}
           />
           <CatalogTree
             active={0}
@@ -248,7 +225,6 @@ export async function LibraryCoursePage({
         <CourseScenes
           courseId={course.id}
           kind={kind}
-          lessonCount={stats.lessonCount}
           locale={locale}
           outline={outline}
           params={params}
@@ -262,11 +238,7 @@ export async function LibraryCoursePage({
             params={params}
           />
         )}
-        <CourseQuestions
-          kind={kind}
-          lessonCount={stats.lessonCount}
-          totalMinutes={stats.estimatedMinutes}
-        />
+        <CourseQuestions kind={kind} />
       </>
     </PublicPage>
   );

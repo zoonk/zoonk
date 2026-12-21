@@ -57,7 +57,6 @@ describe("private courses in the catalog", () => {
       chapters: [{ chapter: { id: chapter!.id }, courseId: course.id, position: 0 }],
       courseProgress: {
         chapters: [{ chapterId: chapter!.id, completedLessons: 1, totalLessons: 2 }],
-        percentComplete: 50,
       },
       lessons: {
         chapterId: chapter!.id,

@@ -45,11 +45,10 @@ const WRAPPED_FILL = 0.85;
 
 export type CatalogSubjectChip = { label: string; text: string; tint: string };
 
-/** What a card says on its left: an optional line above the title, the title, and facts under it. */
-type ShareCardText = { facts?: string | null; language: string; lead?: ReactNode; title: string };
+/** What a card says on its left: an optional line above the title, and the title. */
+type ShareCardText = { language: string; lead?: ReactNode; title: string };
 
 type CatalogOpenGraphImageParams = {
-  facts: string | null;
   fallbackImagePath: string;
   imageUrl?: string | null;
   language: string;
@@ -214,13 +213,7 @@ export function CoverImage({ src }: { src: string }) {
   );
 }
 
-function ShareCardLayout({
-  art,
-  facts,
-  language,
-  lead,
-  title,
-}: ShareCardText & { art: ReactNode }) {
+function ShareCardLayout({ art, language, lead, title }: ShareCardText & { art: ReactNode }) {
   return (
     <div
       style={{
@@ -259,19 +252,6 @@ function ShareCardLayout({
           >
             {getOpenGraphText({ language, text: title })}
           </div>
-
-          {facts && (
-            <span
-              style={{
-                color: PAPER_COLORS.muted,
-                fontFamily: "Geist Mono",
-                fontSize: 26,
-                marginTop: 30,
-              }}
-            >
-              {facts}
-            </span>
-          )}
         </div>
       </div>
 

@@ -84,7 +84,6 @@ export async function loadPlanCourse({
 
   const view: PlanCourseView = {
     brandSlug: isPrivate ? null : (course.organization?.slug ?? null),
-    chapterCount: placements.length,
     courseId: course.id,
     courseSlug: course.slug,
     levels,

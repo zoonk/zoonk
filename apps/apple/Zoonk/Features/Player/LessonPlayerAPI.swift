@@ -72,8 +72,6 @@ struct LessonFit: Hashable, Sendable {
   struct Course: Hashable, Sendable {
     let id: String
     let title: String
-    let chapterCount: Int
-    let minutes: Int
     /// Where "Build my plan" starts the course: this lesson's chapter, or nil for its beginning.
     let startChapterId: String?
   }
@@ -535,8 +533,7 @@ struct LessonPlayerAPI: Sendable {
       lessonCount: fit.chapter.lessonCount,
       course: fit.course.map {
         LessonFit.Course(
-          id: $0.id, title: $0.title, chapterCount: $0.chapterCount, minutes: $0.minutes,
-          startChapterId: $0.startChapterId)
+          id: $0.id, title: $0.title, startChapterId: $0.startChapterId)
       })
   }
 

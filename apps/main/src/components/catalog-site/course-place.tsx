@@ -29,8 +29,9 @@ export async function CoursePlace({
     band.chapters.map((item) => ({ item, level: band.level })),
   );
 
-  const [t, levelLabels, { chapterAreas }] = await Promise.all([
+  const [t, tMarketing, levelLabels, { chapterAreas }] = await Promise.all([
     getExtracted(),
+    getExtracted("marketing"),
     getLevelLabels({ audience: outline.audience }),
     getCoursePathExample(course),
   ]);
@@ -48,7 +49,7 @@ export async function CoursePlace({
         <p className="st-gline st-ohead-facts">
           <FactSegments
             facts={[
-              t("Chapter {number} of {total}", { number: String(number), total: String(total) }),
+              t("Chapter {number}", { number: String(number) }),
               chapterAreas?.get(chapter.id) ?? (level && levelLabels[level]),
             ]}
           />
@@ -88,7 +89,7 @@ export async function CoursePlace({
       </ol>
 
       <Link className="st-more st-place-all" href={`${getCourseHref(params)}#${COURSE_OUTLINE_ID}`}>
-        {t("{count, plural, one {See the chapter} other {See all # chapters}}", { count: total })}
+        {tMarketing("See the whole course")}
         <ChevronRightIcon aria-hidden="true" />
       </Link>
     </section>

@@ -54,13 +54,10 @@ public struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
   /// Another listed course shares its title, written for the other audience.
   public var audienceTwin = false
   public let description: String?
-  public let estimatedMinutes: Int
   public let id: String
   public let imageURL: URL?
   public let language: String
   public let languageFlag: String?
-  /// 0 while its lessons aren't written yet.
-  public let lessonCount: Int
   public let organization: CourseOrganization
   /// The line the course's page leads with; the server falls back to the description.
   public let promise: String?
@@ -73,12 +70,10 @@ public struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
     audience: String? = nil,
     audienceTwin: Bool = false,
     description: String?,
-    estimatedMinutes: Int,
     id: String,
     imageURL: URL?,
     language: String,
     languageFlag: String?,
-    lessonCount: Int,
     organization: CourseOrganization,
     promise: String?,
     slug: String,
@@ -89,12 +84,10 @@ public struct CourseSummary: Codable, Equatable, Identifiable, Sendable {
     self.audience = audience
     self.audienceTwin = audienceTwin
     self.description = description
-    self.estimatedMinutes = estimatedMinutes
     self.id = id
     self.imageURL = imageURL
     self.language = language
     self.languageFlag = languageFlag
-    self.lessonCount = lessonCount
     self.organization = organization
     self.promise = promise
     self.slug = slug
@@ -125,8 +118,6 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   public var supportsEditions: Bool? = nil
   /// The course's published editions in every language, itself included.
   public let editions: [CourseEdition]
-  public var estimatedMinutes: Int
-  public var lessonCount: Int
   /// The page's example plan; nil for a learner's private course.
   public let examplePlan: CoursePlanExample?
   /// An exam's course: its page gets the learner ready for that exam.
@@ -159,8 +150,6 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     description: String?,
     supportsEditions: Bool? = nil,
     editions: [CourseEdition],
-    estimatedMinutes: Int,
-    lessonCount: Int,
     examplePlan: CoursePlanExample?,
     isExam: Bool = false,
     generationStatus: CatalogGenerationStatus,
@@ -184,8 +173,6 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     self.description = description
     self.supportsEditions = supportsEditions
     self.editions = editions
-    self.estimatedMinutes = estimatedMinutes
-    self.lessonCount = lessonCount
     self.examplePlan = examplePlan
     self.isExam = isExam
     self.generationStatus = generationStatus

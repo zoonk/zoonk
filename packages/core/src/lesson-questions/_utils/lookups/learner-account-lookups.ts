@@ -106,7 +106,6 @@ async function toCourse({ course, goal }: { course: { id: string; title: string 
       (total, chapter) => total + chapter.completedLessons,
       0,
     ),
-    percentDone: progress?.percentComplete ?? null,
     thisGoal: course.id === goal.primaryCourseId,
     title: course.title,
   };
