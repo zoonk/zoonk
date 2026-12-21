@@ -19,7 +19,7 @@ export function readCaptions(directory: string, market: StoreMarket) {
   }
 
   if (market === "pt-PT") {
-    captions.plan = ["A tua meta.", "O teu plano."];
+    captions.plan = ["O teu objetivo.", "O teu plano."];
     captions.retry = ["Tenta", "de novo"];
     captions.speaking = ["Pratica", "inglês"];
     captions.intro = ["Treina como", "arrendar casa"];
@@ -30,11 +30,11 @@ export function readCaptions(directory: string, market: StoreMarket) {
     captions.languagePlan = ["O teu plano", "de inglês"];
     captions.result = ["Vê o teu", "resultado"];
     captions.review = ["Confere", "cada resposta"];
-    captions.earth = ["Identifica as", "partes da figura"];
+    captions.earth = ["Identifica as", "partes do diagrama"];
     captions.motion = ["Move e vê", "o que muda"];
     captions.feedback = ["Fala com mais", "naturalidade"];
     captions.lesson = ["Aprende", "na prática"];
-    captions.search = ["Da tua meta", "às aulas"];
+    captions.search = ["Transforma objetivos", "em aulas"];
   }
 
   return captions;
