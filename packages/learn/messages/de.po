@@ -9262,11 +9262,11 @@ msgctxt "l_GlIi"
 msgid "We couldn’t save your material."
 msgstr "Dein Material konnte nicht gespeichert werden."
 
-#. Each branch names its own exam as people there call it (共通テスト, 수능): keep that exam in it, never another country's.
+#. The empty goal box's example after “I want to”: an exam, then a language. Each language shows its own learners' example here, not a translation: the main exam its students take, and English as the language to speak. In Brazilian Portuguese “passar no Enem, falar inglês…”.
 #: src/onboarding/entry/goal-box.tsx
-msgctxt "MBg8CD"
-msgid "{exam, select, abitur {pass the Abitur, speak {language}…} bac {pass the bac, speak {language}…} enem {pass the ENEM, speak {language}…} exani {pass the EXANI-II, speak {language}…} kyotsu {do well on the Common Test, speak {language}…} matura {pass the matura, speak {language}…} maturita {pass the maturità, speak {language}…} suneung {do well on the CSAT, speak {language}…} yks {do well on the YKS, speak {language}…} other {pass the SAT, speak {language}…}}"
-msgstr "{exam, select, abitur {Abitur bestehen, {language} sprechen…} bac {Bac bestehen, {language} sprechen…} enem {ENEM bestehen, {language} sprechen…} exani {EXANI-II bestehen, {language} sprechen…} kyotsu {beim Common Test gut abschneiden, {language} sprechen…} matura {Matura bestehen, {language} sprechen…} maturita {Maturità bestehen, {language} sprechen…} suneung {beim CSAT gut abschneiden, {language} sprechen…} yks {beim YKS gut abschneiden, {language} sprechen…} other {SAT bestehen, {language} sprechen…}}"
+msgctxt "YCuHYq"
+msgid "get ready for the SAT, speak Spanish…"
+msgstr "fürs Abitur lernen, Englisch sprechen…"
 
 #: src/onboarding/entry/goal-box.tsx
 msgctxt "lnZvgd"
@@ -9283,17 +9283,17 @@ msgctxt "eMGSGz"
 msgid "Your plan starts from the plan someone shared with you."
 msgstr "Dein Plan basiert auf dem Plan, den jemand mit dir geteilt hat."
 
-#. An example goal on the start page: passing a well-known entrance exam of the learner's country (the SAT in the US, ENEM in Brazil).
+#. An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”.
 #: src/onboarding/entry/goal-examples.tsx
-msgctxt "P9mfHe"
-msgid "Pass the SAT"
-msgstr "Den SAT bestehen"
+msgctxt "bEZOFS"
+msgid "Get ready for the SAT"
+msgstr "Fürs Abitur lernen"
 
-#. An example goal on the start page: a language for a reason. Use a language other than the app's own.
+#. An example goal on the start page: a language for a reason. Outside English, the language is English: in Brazilian Portuguese “Falar inglês em uma entrevista de emprego”.
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "YUWuMv"
 msgid "Speak Spanish for a job interview"
-msgstr "Für ein Vorstellungsgespräch Spanisch sprechen"
+msgstr "Für ein Vorstellungsgespräch Englisch sprechen"
 
 #. An example goal on the start page: a subject.
 #: src/onboarding/entry/goal-examples.tsx

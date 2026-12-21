@@ -71,8 +71,8 @@
   "onboarding_exam_date_pick_note": "4dd4c388dca1fe956a797ae6c7f1c61e611be276f5bbf97415f97e9de0cc60e2",
   "onboarding_exam_dates_confirm": "cf39cb5554f3ed541fc6369dcff3dade231099d84036c02098d9cd46325d6363",
   "onboarding_exam_expected": "6608fbefeccc3c3d3565e22efe2ded89f5df9f372925188794c9a6e4c6a4dc74",
-  "onboarding_example_exam": "8001e585ea5aa33c3a20f56f9f5d2eab3c04decf30646b2d970ded8e4620ec11",
-  "onboarding_example_language": "42663be2eb87d8ef54049c9f24e04d1a1764f19f8bb8b713a9ac4e8f8fffcd3e",
+  "onboarding_example_exam": "64a1937b49a17829e2a584f169ef9d6f7b3ebcdcfe8377408735f051fc16179c",
+  "onboarding_example_language": "701e67621b157ef56aa6a8d451feed4b3572cacd8285c576cb247fa25d972d25",
   "onboarding_example_question": "08653cdc8354d05d93a5e0204957ff38fec0994b5745308d33c1762aaf9c03d3",
   "onboarding_example_subject": "f0e2c54d5edf8232f281f9e579010e4fe790a1ddb8cd63af4764a5fe3ffa2e6d",
   "onboarding_examples": "c3b2524e0a3d30e73e3d58b617cc932d261c643ace8f976bdd17532e75eb6748",
@@ -817,10 +817,10 @@
     <string name="onboarding_about_you_now">Odpowiedz teraz</string>
     <!-- The start page's examples, under "Try a lesson": a tap starts that goal. -->
     <string name="onboarding_examples">Przykłady</string>
-    <!-- Name the main national exam where the language is spoken, as goal_box_placeholder does: the SAT in English, the ENEM in Portuguese. -->
-    <string name="onboarding_example_exam">Zdaj maturę</string>
-    <!-- %1$s is a language other than the app's, as in goal_box_placeholder. -->
-    <string name="onboarding_example_language">Mów po %1$s podczas rozmowy kwalifikacyjnej</string>
+    <!-- An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”. -->
+    <string name="onboarding_example_exam">Przygotować się do matury</string>
+    <!-- An example goal on the start page: a language for a reason. Outside English, the language is English: in Brazilian Portuguese “Falar inglês em uma entrevista de emprego”. -->
+    <string name="onboarding_example_language">Mówić po angielsku na rozmowie kwalifikacyjnej</string>
     <string name="onboarding_example_subject">Zrozumieć fizykę kwantową</string>
     <!-- A question answered by a quick explanation, read in a few minutes. -->
     <string name="onboarding_example_question">Jak działa inflacja?</string>

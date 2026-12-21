@@ -33,15 +33,15 @@ function useExamples(): Example[] {
       icon: GraduationCapIcon,
       words: t({
         description:
-          "An example goal on the start page: passing a well-known entrance exam of the learner's country (the SAT in the US, ENEM in Brazil).",
-        message: "Pass the SAT",
+          "An example goal on the start page. Each language names the main exam its own students take, not the SAT: in Brazilian Portuguese “Passar no Enem”.",
+        message: "Get ready for the SAT",
       }),
     },
     {
       icon: LanguagesIcon,
       words: t({
         description:
-          "An example goal on the start page: a language for a reason. Use a language other than the app's own.",
+          "An example goal on the start page: a language for a reason. Outside English, the language is English: in Brazilian Portuguese “Falar inglês em uma entrevista de emprego”.",
         message: "Speak Spanish for a job interview",
       }),
     },
