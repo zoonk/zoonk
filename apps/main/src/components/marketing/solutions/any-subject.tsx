@@ -14,7 +14,7 @@ async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   return [
     {
       answer: t(
-        "Anything you can learn by reading and practicing: science, history, art, music theory, how money works, and much more.",
+        "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another.",
       ),
       id: "what",
       question: t("What can I learn?"),
@@ -30,10 +30,32 @@ async function getAnySubjectQuestions(): Promise<SolutionContent["questions"]> {
   ];
 }
 
-/** Where do I start, will I finish it, can I go further, and will it stay fun. */
+async function getRelatedFeatures(): Promise<SolutionContent["also"]> {
+  const t = await getExtracted("marketing");
+
+  return {
+    cells: [
+      {
+        alt: t("A certificate for a quantum physics course, with the learner’s name."),
+        feature: "certificates",
+        plate: "anythingCertificate",
+        what: t("One for each course or level you finish"),
+      },
+      {
+        alt: t("An email reminder set for the time you picked."),
+        feature: "study-reminders",
+        plate: "anythingReminders",
+        what: t("An email at the time you pick"),
+      },
+    ],
+    span: "half",
+  };
+}
+
 export async function getAnySubjectSolution(): Promise<SolutionContent> {
-  const [t, goals, more, questions] = await Promise.all([
+  const [t, also, goals, more, questions] = await Promise.all([
     getExtracted("marketing"),
+    getRelatedFeatures(),
     getExampleGoals(),
     getMorePlans("learn-anything"),
     getAnySubjectQuestions(),
@@ -42,23 +64,7 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
   const goal = goals["learn-anything"];
 
   return {
-    also: {
-      cells: [
-        {
-          alt: t("A certificate for a quantum physics course, with the learner’s name."),
-          feature: "certificates",
-          plate: "anythingCertificate",
-          what: t("One for each course or level you finish"),
-        },
-        {
-          alt: t("An email reminder set for the time you picked."),
-          feature: "study-reminders",
-          plate: "anythingReminders",
-          what: t("An email at the time you pick"),
-        },
-      ],
-      span: "half",
-    },
+    also,
     description: t(
       "Tell Zoonk what you’re curious about. You get a course from scratch in lessons of a few minutes, with mind maps and challenges along the way. Start free.",
     ),
@@ -120,6 +126,20 @@ export async function getAnySubjectSolution(): Promise<SolutionContent> {
                 "Today’s lessons in a plan about quantum physics, the next one ready to start.",
               )}
               name="homePlan"
+            />
+          </Scene>
+        ),
+      },
+      {
+        feature: "hands-on-practice",
+        headline: t("Hear what one note changes."),
+        label: t("Music"),
+        lead: t("Play a major chord on the keyboard. Change one note to hear the minor chord."),
+        scene: (
+          <Scene>
+            <Plate
+              alt={t("A piano keyboard with the three notes of a C major chord marked.")}
+              name="practicePiano"
             />
           </Scene>
         ),

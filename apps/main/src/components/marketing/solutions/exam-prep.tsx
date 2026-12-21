@@ -102,7 +102,7 @@ export async function getExamPrepSolution(): Promise<SolutionContent> {
         feature: "short-lessons",
         headline: t("Questions like the ones you’ll get."),
         label: t({ description: "An idea's label on the Exam prep page.", message: "The lessons" }),
-        lead: t("Each lesson works through an example, then asks you one the way your exam would."),
+        lead: t("Work through an example, then try a question like one on your exam."),
         scene: (
           <Scene>
             <Plate

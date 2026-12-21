@@ -17,6 +17,7 @@ export const FEATURE_HUES: Readonly<Record<FeatureSlug, FeatureHue>> = {
   certificates: "brain",
   challenges: "mock",
   "conversation-practice": "conversation",
+  "hands-on-practice": "success",
   "mind-maps": "mindMap",
   "mistake-review": "review",
   "mock-exams": "mock",

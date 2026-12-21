@@ -86,7 +86,7 @@ function toStep(step: DemoStep, position: number): PlayableLibraryStep {
 }
 
 type DemoLessonProps = {
-  answered: boolean;
+  answered: boolean | "selected";
   /** Opens on the lesson's end with this story: its one screen is read, so the lesson finishes. */
   finished: CompletionStory | null;
   back: string;
@@ -171,7 +171,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
         tutor={lessonTutor}
         viewer={{ learnerId: PREVIEW_LEARNER_ID }}
       >
-        <PreviewAction action="check" enabled={firstAnswer !== null} />
+        <PreviewAction action="check" enabled={answered === true && firstAnswer !== null} />
         <PreviewAction action="continue" enabled={finished !== null} />
         <LessonPlayerShell />
       </LessonPlayerProvider>

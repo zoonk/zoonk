@@ -24,6 +24,7 @@ import { getAppLocale } from "@/i18n/locale";
 import { DEMO_SCREENS, DEMO_SCREEN_IDS, isDemoScreen } from "@/lib/public/demo-screens";
 import { getMarketingHref } from "@/lib/public/marketing-pages";
 import { LearnerClockProvider } from "@zoonk/learn/_utils/learner-clock";
+import { RecordingResult } from "@zoonk/player/activities/speak/speak-panes";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -48,6 +49,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return isDemoScreen(screen) ? { robots: { follow: false, index: false } } : getNotFoundMetadata();
 }
 
+/** Screens that write dates relative to today, which a prerender can't know, draw on the device. */
+const ON_DEVICE = [
+  "certificate",
+  "memory",
+  "mindMaps",
+  "tutor",
+  "understood",
+] as const satisfies readonly DemoStory["kind"][];
+
+type DeviceStory = Extract<DemoStory, { kind: (typeof ON_DEVICE)[number] }>;
+
+function onDevice(story: DemoStory): story is DeviceStory {
+  return ON_DEVICE.some((kind) => kind === story.kind);
+}
+
+function DeviceContent({ story }: { story: DeviceStory }) {
+  switch (story.kind) {
+    case "certificate":
+      return <DemoCertificatePage facts={story.facts} />;
+    case "memory":
+      return <DemoMemory memory={story.memory} />;
+    case "mindMaps":
+      return <DemoMindMaps mindMaps={story.mindMaps} />;
+    case "tutor":
+      return <DemoTutor tutor={story.tutor} />;
+    case "understood":
+      return <DemoUnderstood understood={story.understood} />;
+    default:
+      return null;
+  }
+}
+
 function DemoContent({
   back,
   language,
@@ -55,13 +88,11 @@ function DemoContent({
 }: {
   back: string;
   language: string;
-  story: DemoStory;
+  story: Exclude<DemoStory, DeviceStory>;
 }) {
   switch (story.kind) {
     case "call":
       return <DemoCall back={back} call={story.call} />;
-    case "certificate":
-      return <DemoCertificatePage facts={story.facts} />;
     case "criterion":
       return <DemoCriterion card={story.card} />;
     case "duel":
@@ -79,10 +110,6 @@ function DemoContent({
       );
     case "level":
       return <DemoLevel back={back} level={story.level} />;
-    case "memory":
-      return <DemoMemory memory={story.memory} />;
-    case "mindMaps":
-      return <DemoMindMaps mindMaps={story.mindMaps} />;
     case "mock":
       return <DemoMockResult mock={story.mock} />;
     case "mockReview":
@@ -101,27 +128,20 @@ function DemoContent({
       return <DemoReminders reminder={story.reminder} />;
     case "testOut":
       return <DemoTestOut back={back} testOut={story.testOut} />;
-    case "tutor":
-      return <DemoTutor tutor={story.tutor} />;
-    case "understood":
-      return <DemoUnderstood understood={story.understood} />;
     case "writing":
       return <DemoWritingResult writing={story.writing} />;
     case "writingCriterion":
       return <DemoWritingCriterion grade={story.grade} />;
+    case "speech":
+      return (
+        <div className="flex flex-col gap-4 pt-4" data-slot="demo-recording">
+          <RecordingResult heard={story.speech} sample={story.speech.transcript} />
+        </div>
+      );
     default:
       return null;
   }
 }
-
-/** Screens that write dates relative to today, which a prerender can't know, draw on the device. */
-const ON_DEVICE: ReadonlySet<DemoStory["kind"]> = new Set([
-  "certificate",
-  "memory",
-  "mindMaps",
-  "tutor",
-  "understood",
-]);
 
 /** Screens that bring their own bar and ✕, as the product draws them. */
 const FULL_SCREEN: ReadonlySet<DemoStory["kind"]> = new Set([
@@ -169,6 +189,7 @@ export default async function Demo({ params }: Props) {
     mockReview: page.name,
     planPath: page.name,
     reminders: page.name,
+    speech: page.name,
     tutor: t({
       description:
         "The title of a page showing an example conversation with the study buddy, read by screen readers.",
@@ -195,9 +216,9 @@ export default async function Demo({ params }: Props) {
       heading={headings[story.kind]}
       title={story.kind === "memory" ? tApp("Memory") : undefined}
     >
-      {ON_DEVICE.has(story.kind) ? (
+      {onDevice(story) ? (
         <OnDevice>
-          <DemoContent back={back} language={locale} story={story} />
+          <DeviceContent story={story} />
         </OnDevice>
       ) : (
         <DemoContent back={back} language={locale} story={story} />

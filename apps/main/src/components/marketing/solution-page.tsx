@@ -31,7 +31,7 @@ import "@/components/public/public-site.css";
 import "@/components/public/public-site-solutions.css";
 import "@/components/public/public-site-pages.css";
 
-/** One of a solution page's four ideas: its label, its headline, one sentence and the feature it leads to. */
+/** One of a solution page’s ideas: its label, its headline, one sentence and the feature it leads to. */
 type SolutionIdea = {
   feature: FeatureSlug;
   headline: string;
@@ -49,7 +49,7 @@ export type SolutionContent = {
   also: { cells: readonly SolutionCell[]; span: CellSpan };
   description: string;
   examples: readonly [string, string, string, string];
-  ideas: readonly [SolutionIdea, SolutionIdea, SolutionIdea, SolutionIdea];
+  ideas: readonly SolutionIdea[];
   /** Zu's face on the closing band. */
   mood: BuddyExpression;
   /** The H1, with its one highlighted phrase in `<em>`. */
@@ -59,8 +59,6 @@ export type SolutionContent = {
   /** The search result's and the browser tab's title, whole. */
   title: string;
 };
-
-const NUMBERS = ["01", "02", "03", "04"] as const;
 
 /** A headline's sentence that starts its own line on a laptop. */
 export const line = (chunks: ReactNode) => <span className="st-line">{chunks}</span>;
@@ -165,7 +163,7 @@ export async function SolutionPage({
           flip={index % 2 === 1}
           idea={{ ...idea, link: { name: features[idea.feature].name, slug: idea.feature } }}
           key={idea.feature}
-          number={NUMBERS[index] ?? ""}
+          number={String(index + 1).padStart(2, "0")}
         />
       ))}
 

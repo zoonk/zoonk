@@ -17,6 +17,7 @@ import { getCertificateStory } from "./demo-certificate-story";
 import { getDialogueLesson } from "./demo-dialogue-story";
 import { type DemoDuelStory, getDuelStory } from "./demo-duel-story";
 import { type DemoLessonStory, getExamLesson } from "./demo-exam-lesson";
+import { getMapLesson, getPianoLesson, getRodsLesson, getSpeechResult } from "./demo-hands-on";
 import { getBudgetLesson, getDiscountLesson } from "./demo-lesson-practice";
 import {
   getCustomersLesson,
@@ -71,7 +72,7 @@ export type DemoStory =
   | { kind: "duel"; duel: DemoDuelStory }
   | {
       kind: "lesson";
-      answered: boolean;
+      answered: boolean | "selected";
       finished: CompletionStory | null;
       lesson: DemoLessonStory;
       tutor: DemoLessonTutor;
@@ -85,6 +86,7 @@ export type DemoStory =
   | { kind: "plan"; today: GoalTodayView }
   | { kind: "planPath"; path: DemoPlanPathStory }
   | { kind: "reminders"; reminder: StudyReminderView }
+  | { kind: "speech"; speech: Awaited<ReturnType<typeof getSpeechResult>> }
   | { kind: "testOut"; testOut: DemoTestOutStory }
   | { kind: "tutor"; tutor: DemoTutorStory }
   | { kind: "understood"; understood: DemoUnderstoodStory }
@@ -105,7 +107,10 @@ async function getMaterialPlanStory(): Promise<DemoStory> {
 
 async function lessonStory(
   lesson: DemoLessonStory,
-  { answered = false, finished = false }: { answered?: boolean; finished?: boolean } = {},
+  {
+    answered = false,
+    finished = false,
+  }: { answered?: boolean | "selected"; finished?: boolean } = {},
 ): Promise<DemoStory> {
   return {
     answered,
@@ -161,6 +166,10 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "lesson-dialogue": async () => lessonStory(await getDialogueLesson()),
   "lesson-done": async () => lessonStory(await getPercentLesson("chart"), { finished: true }),
   "lesson-light": async () => lessonStory(await getLightLesson()),
+  "lesson-map": async () => lessonStory(await getMapLesson(), { answered: "selected" }),
+  "lesson-piano": async () => lessonStory(await getPianoLesson()),
+  "lesson-rods": async () => lessonStory(await getRodsLesson(), { answered: "selected" }),
+  "lesson-speech": async () => ({ kind: "speech", speech: await getSpeechResult() }),
   "lesson-sql": async () => lessonStory(await getSqlLesson()),
   "lesson-try": async () => lessonStory(await getDiscountLesson()),
   "lesson-worked": async () => lessonStory(await getPercentLesson("worked")),

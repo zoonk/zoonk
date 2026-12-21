@@ -103,7 +103,7 @@ export const PLATES = {
   examTutor: plate("tutor-practice", { width: CELL }),
   examWorked: plate("lesson-worked", { width: SCENE }, { through: LESSON_STAGE }),
   featuresCall: {
-    laptop: { cut: 500, width: CELL },
+    laptop: { cut: 500, width: NARROW },
     phone: { cut: 600, width: PHONE },
     screen: "call",
     tablet: { cut: 600, width: TABLET },
@@ -151,7 +151,7 @@ export const PLATES = {
     through: TEST_RESULT,
   },
   featuresMock: {
-    laptop: { width: CELL },
+    laptop: { width: NARROW },
     phone: { width: PHONE },
     screen: "mock-result",
     tablet: { width: TABLET },
@@ -169,6 +169,7 @@ export const PLATES = {
     screen: "plan-career-change",
     tablet: { width: TABLET },
   },
+  featuresPractice: plate("lesson-map", { width: NARROW }, { part: PRACTICE }),
   featuresReminders: {
     laptop: { width: NARROW },
     phone: { width: PHONE },
@@ -193,7 +194,7 @@ export const PLATES = {
     tablet: { width: TABLET },
     through: LESSON_STAGE,
   },
-  featuresWriting: FEATURE_PLATES.writingHeroResult,
+  featuresWriting: { ...FEATURE_PLATES.writingHeroResult, laptop: { width: NARROW } },
   homeCertificate: {
     laptop: { width: SCENE },
     part: CERTIFICATE,
@@ -229,6 +230,14 @@ export const PLATES = {
   languageReminders: plate("reminders-language", { width: WIDE }),
   languageWriting: plate("writing-target", { width: SCENE }),
   mistakeWide: plate("mistake", { width: WIDE }, { through: LESSON_STAGE }),
+  practiceMap: plate("lesson-map", { width: CELL }, { part: PRACTICE }),
+  practicePiano: plate("lesson-piano", { width: SCENE }, { part: PRACTICE }),
+  practiceRods: plate("lesson-rods", { width: SCENE }, { part: PRACTICE }),
+  practiceSpeech: plate(
+    "lesson-speech",
+    { width: SCENE },
+    { part: "[data-slot=demo-recording] > *" },
+  ),
   reviewWide: plate("review-question", { width: WIDE }, { through: LESSON_STAGE }),
   schoolMaterial: plate("understood-school", { width: SCENE }),
   schoolMock: plate("mock-review-school", { width: SCENE }),

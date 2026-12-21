@@ -6,33 +6,61 @@ import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Plate, Said, Scene, Stem } from "../site-pieces";
 import { type SolutionContent, ink } from "../solution-page";
 
-/** What does the job ask for, how do I learn it, what can I skip, and how do I show it. */
+async function getRelatedFeatures(): Promise<SolutionContent["also"]> {
+  const t = await getExtracted("marketing");
+
+  return {
+    cells: [
+      {
+        alt: t("A question answered wrong in an earlier lesson, back to try again."),
+        feature: "mistake-review",
+        plate: "mistakeWide",
+        what: t("Every miss comes back until you get it right"),
+      },
+      {
+        alt: t("The personal tutor giving another example of joining two tables with SQL."),
+        feature: "personal-tutor",
+        plate: "careerTutor",
+        what: t("Ask about the question you’re on"),
+      },
+    ],
+    span: "half",
+  };
+}
+
+async function getCareerQuestions(): Promise<SolutionContent["questions"]> {
+  const [t, aiQuestion] = await Promise.all([getExtracted("marketing"), getAiLessonsQuestion()]);
+
+  return [
+    {
+      answer: t(
+        "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for.",
+      ),
+      id: "which-careers",
+      question: t("Which careers can I plan for?"),
+    },
+    {
+      answer: t(
+        "We can’t promise a job. We teach what the job asks for and show how far you’ve come. The applications and interviews are yours.",
+      ),
+      id: "job",
+      question: t("Will this get me a job?"),
+    },
+    aiQuestion,
+  ];
+}
+
 export async function getCareerChangeSolution(): Promise<SolutionContent> {
-  const [t, goals, more, aiQuestion] = await Promise.all([
+  const [t, also, goals, more, questions] = await Promise.all([
     getExtracted("marketing"),
+    getRelatedFeatures(),
     getExampleGoals(),
     getMorePlans("career-change"),
-    getAiLessonsQuestion(),
+    getCareerQuestions(),
   ]);
 
   return {
-    also: {
-      cells: [
-        {
-          alt: t("A question answered wrong in an earlier lesson, back to try again."),
-          feature: "mistake-review",
-          plate: "mistakeWide",
-          what: t("Every miss comes back until you get it right"),
-        },
-        {
-          alt: t("The personal tutor giving another example of joining two tables with SQL."),
-          feature: "personal-tutor",
-          plate: "careerTutor",
-          what: t("Ask about the question you’re on"),
-        },
-      ],
-      span: "half",
-    },
+    also,
     description: t(
       "Tell Zoonk the job you want. It builds a plan of what that job asks for, in order, skips what you already know and gives you a few short lessons at a time. Start free.",
     ),
@@ -88,6 +116,24 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
         ),
       },
       {
+        feature: "hands-on-practice",
+        headline: t("Practice asking your team for help."),
+        label: t("Public speaking"),
+        lead: t(
+          "Record a short request. See what we heard and which words made the next step clear.",
+        ),
+        scene: (
+          <Scene>
+            <Plate
+              alt={t(
+                "A recorded request with the last question underlined and its effect explained.",
+              )}
+              name="practiceSpeech"
+            />
+          </Scene>
+        ),
+      },
+      {
         feature: "skip-what-you-know",
         headline: t("Skip what you already know."),
         label: t({
@@ -131,23 +177,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
       message: "Get ready for <em>your next job.</em>",
       values: { em },
     }),
-    questions: [
-      {
-        answer: t(
-          "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for.",
-        ),
-        id: "which-careers",
-        question: t("Which careers can I plan for?"),
-      },
-      {
-        answer: t(
-          "We can’t promise a job. We teach what the job asks for and show how far you’ve come. The applications and interviews are yours.",
-        ),
-        id: "job",
-        question: t("Will this get me a job?"),
-      },
-      aiQuestion,
-    ],
+    questions,
     statement: t.rich({
       description:
         "The Career change page's statement. <ink> marks the two sentences drawn in full ink; the middle one is drawn faint.",

@@ -27,6 +27,7 @@ export const FEATURE_GROUPS = [
   {
     id: "practice",
     slugs: [
+      "hands-on-practice",
       "mock-exams",
       "conversation-practice",
       "writing-feedback",
