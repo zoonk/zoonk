@@ -24,6 +24,8 @@ struct MockQuestionCell: View {
       mark
         .typeStyle(.data)
         .foregroundStyle(answered || isCurrent ? Color(.foreground) : .mutedForeground)
+        // Room under the number for the current one's bar, however large the text.
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 44)
         .background(fill(answered: answered, unsure: unsure), in: shape)
         .overlay {
