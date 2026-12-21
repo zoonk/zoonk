@@ -5396,22 +5396,22 @@ msgstr "Il tuo materiale: un piano di studio dai tuoi PDF e appunti | Zoonk"
 
 #. Names a slider on the home page that changes the angle of a throw and draws how far it goes.
 #: src/components/marketing/playables/playable-curve.tsx
-msgctxt "marketing.9VByZi"
+msgctxt "homePlay.9VByZi"
 msgid "Angle of the throw"
 msgstr "Angolo del lancio"
 
 #: src/components/marketing/playables/playable-piano.tsx
-msgctxt "marketing.msIqcc"
+msgctxt "homePlay.msIqcc"
 msgid "Piano keys you can play"
-msgstr "Tasti del pianoforte da suonare"
+msgstr "Tasti del piano da suonare"
 
 #: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "marketing.fha8NW"
+msgctxt "homePlay.fha8NW"
 msgid "A triangle whose corners you can move"
-msgstr "Un triangolo con angoli che puoi spostare"
+msgstr "Un triangolo con vertici spostabili"
 
 #: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "marketing.YXktON"
+msgctxt "homePlay.YXktON"
 msgid "Corner {number}"
 msgstr "Vertice {number}"
 

@@ -5396,22 +5396,22 @@ msgstr "Tes propres documents : un plan d’étude à partir de tes PDF et de t
 
 #. Names a slider on the home page that changes the angle of a throw and draws how far it goes.
 #: src/components/marketing/playables/playable-curve.tsx
-msgctxt "marketing.9VByZi"
+msgctxt "homePlay.9VByZi"
 msgid "Angle of the throw"
 msgstr "Angle du lancer"
 
 #: src/components/marketing/playables/playable-piano.tsx
-msgctxt "marketing.msIqcc"
+msgctxt "homePlay.msIqcc"
 msgid "Piano keys you can play"
-msgstr "Touches de piano jouables"
+msgstr "Touches de piano que tu peux jouer"
 
 #: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "marketing.fha8NW"
+msgctxt "homePlay.fha8NW"
 msgid "A triangle whose corners you can move"
 msgstr "Un triangle dont tu peux déplacer les sommets"
 
 #: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "marketing.YXktON"
+msgctxt "homePlay.YXktON"
 msgid "Corner {number}"
 msgstr "Sommet {number}"
 

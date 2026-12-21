@@ -48,7 +48,7 @@ function ring(audio: AudioContext, note: number) {
 
 /** A lesson's keyboard, light enough for a page: a tap plays a key and keeps it held. */
 export function PlayablePiano() {
-  const t = useExtracted("marketing");
+  const t = useExtracted("homePlay");
   const [held, setHeld] = useState(C_MINOR);
   const audio = useRef<AudioContext>(null);
 

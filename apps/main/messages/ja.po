@@ -5396,22 +5396,22 @@ msgstr "自分の資料で学ぶ：PDFやノートから学習計画を作成 | 
 
 #. Names a slider on the home page that changes the angle of a throw and draws how far it goes.
 #: src/components/marketing/playables/playable-curve.tsx
-msgctxt "marketing.9VByZi"
+msgctxt "homePlay.9VByZi"
 msgid "Angle of the throw"
 msgstr "投げる角度"
 
 #: src/components/marketing/playables/playable-piano.tsx
-msgctxt "marketing.msIqcc"
+msgctxt "homePlay.msIqcc"
 msgid "Piano keys you can play"
 msgstr "演奏できるピアノの鍵盤"
 
 #: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "marketing.fha8NW"
+msgctxt "homePlay.fha8NW"
 msgid "A triangle whose corners you can move"
 msgstr "頂点を動かせる三角形"
 
 #: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "marketing.YXktON"
+msgctxt "homePlay.YXktON"
 msgid "Corner {number}"
 msgstr "頂点{number}"
 

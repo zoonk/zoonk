@@ -31,7 +31,7 @@ const CURVE = Array.from({ length: RIGHT_ANGLE / DRAWN_EVERY + 1 }, (_, step) =>
 
 /** A lesson's formula you can move: the angle of a throw, and how far it lands. */
 export function PlayableCurve() {
-  const t = useExtracted("marketing");
+  const t = useExtracted("homePlay");
   const [angle, setAngle] = useState(START_ANGLE);
   const spot = getSpot(angle);
   const distance = `${Math.round(getHeight(angle))} m`;

@@ -68,7 +68,7 @@ function readCorner(points: readonly Point[], index: number) {
 
 /** A lesson's geometry board, light enough for a page: drag a corner and its angles follow. */
 export function PlayableTriangle() {
-  const t = useExtracted("marketing");
+  const t = useExtracted("homePlay");
   const [points, setPoints] = useState(START);
   const svg = useRef<SVGSVGElement>(null);
 

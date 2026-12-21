@@ -5396,22 +5396,22 @@ msgstr "Seu próprio material: um plano de estudos feito com seus PDFs e anotaç
 
 #. Names a slider on the home page that changes the angle of a throw and draws how far it goes.
 #: src/components/marketing/playables/playable-curve.tsx
-msgctxt "marketing.9VByZi"
+msgctxt "homePlay.9VByZi"
 msgid "Angle of the throw"
-msgstr "Ângulo do arremesso"
+msgstr "Ângulo do lançamento"
 
 #: src/components/marketing/playables/playable-piano.tsx
-msgctxt "marketing.msIqcc"
+msgctxt "homePlay.msIqcc"
 msgid "Piano keys you can play"
-msgstr "Teclas de piano para tocar"
+msgstr "Teclas de piano que você pode tocar"
 
 #: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "marketing.fha8NW"
+msgctxt "homePlay.fha8NW"
 msgid "A triangle whose corners you can move"
-msgstr "Um triângulo com cantos que você pode mover"
+msgstr "Um triângulo cujos vértices você pode mover"
 
 #: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "marketing.YXktON"
+msgctxt "homePlay.YXktON"
 msgid "Corner {number}"
 msgstr "Vértice {number}"
 
