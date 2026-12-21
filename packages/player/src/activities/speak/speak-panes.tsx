@@ -92,7 +92,7 @@ export function SpeechResult({
             {feedback && start >= 0 ? (
               <>
                 {transcript.slice(0, start)}
-                <mark className="bg-success/15 text-foreground underline underline-offset-2">
+                <mark className="text-foreground bg-transparent underline underline-offset-2">
                   {feedback.quote}
                 </mark>
                 {transcript.slice(start + feedback.quote.length)}
@@ -103,9 +103,7 @@ export function SpeechResult({
           </p>
         </div>
       </ActivityCanvas>
-      {feedback ? (
-        <LessonBody>{feedback.explanation}</LessonBody>
-      ) : (
+      {!feedback && (
         <div className="flex flex-col gap-1">
           <span className="text-muted-foreground text-sm">{t("Example from the lesson")}</span>
           <LessonBody>{content.fields.sample}</LessonBody>

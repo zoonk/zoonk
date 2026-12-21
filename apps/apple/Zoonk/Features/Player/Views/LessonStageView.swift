@@ -77,6 +77,12 @@ struct LessonStageView: View {
   }
 
   private func band(_ shown: ShownVerdict?, step: LessonStep, explains: Bool) -> BarBand? {
+    if state.phase == .feedback, case .activity(let content) = step.content,
+      let assessment = PracticeAssessment(sketch: state.currentResult?.sketch)
+    {
+      return assessment.band(
+        content: content, arrives: !state.reviewing, next: store.continueLesson)
+    }
     guard let shown else { return nil }
 
     let save: VerdictSave? =

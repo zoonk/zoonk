@@ -1,5 +1,6 @@
 "use client";
 
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import {
   VERDICT_TONE,
   type Verdict,
@@ -312,5 +313,51 @@ function FeedbackReason({ card, reason }: { card?: string; reason: string }) {
       {card && <>{t("“{card}”", { card })} </>}
       <LessonRichText text={reason} />
     </>
+  );
+}
+
+export function usePracticeAssessment(readings?: ActivityReadings | null) {
+  const t = useExtracted();
+
+  if (readings?.kind === "speak" && readings.feedback) {
+    return {
+      points: [readings.feedback.explanation],
+      right: readings.feedback.kind === "strength",
+    };
+  }
+
+  if (readings?.kind !== "sketch" || !readings.assessment) {
+    return null;
+  }
+
+  const issues = {
+    blank: t("The page looks blank."),
+    unreadable: t("The drawing is hard to see. Try a clearer photo."),
+    unrelated: t("This doesn’t look like the drawing in the task."),
+  };
+
+  const { right, subject, points } = readings.assessment;
+  return { points: subject === "drawing" ? points : [issues[subject]], right };
+}
+
+export function PracticeVerdict({
+  verdict,
+  points,
+}: {
+  verdict: "correct" | "almost";
+  points: string[];
+}) {
+  const t = useExtracted();
+
+  return (
+    <VerdictBar aria-label={t("Answer feedback")} tone={VERDICT_TONE[verdict]}>
+      <VerdictBarHeader>
+        <VerdictBarVerdict verdict={verdict} />
+      </VerdictBarHeader>
+      {points.map((point) => (
+        <VerdictBarReason key={point}>{point}</VerdictBarReason>
+      ))}
+      <VerdictExplainRow />
+    </VerdictBar>
   );
 }

@@ -37,14 +37,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.player.Verdict
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
-import com.zoonk.android.ui.components.VerdictBar
-import com.zoonk.android.ui.components.VerdictHeader
 import com.zoonk.api.models.ActivityReadings.SketchReadingsValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchAnswerValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue
@@ -174,31 +171,6 @@ fun SketchCanvas(
                             )
                         }
                     }
-                }
-            }
-        }
-    }
-    if (result && note != null) {
-        val verdict = if (note.right) Verdict.Correct else Verdict.Almost
-        VerdictBar(verdict.tone) {
-            VerdictHeader(stringResource(verdict.label))
-            when (note.subject) {
-                SketchAssessment.Subject.DRAWING -> {
-                    note.points.forEach { Text(it) }
-                }
-
-                SketchAssessment.Subject.BLANK -> {
-                    Text(stringResource(R.string.player_sketch_blank))
-                }
-
-                SketchAssessment.Subject.UNRELATED -> {
-                    Text(stringResource(R.string.player_sketch_unrelated))
-                }
-
-                SketchAssessment.Subject.UNREADABLE, SketchAssessment.Subject.UNKNOWN_DEFAULT_OPEN_API -> {
-                    Text(
-                        stringResource(R.string.player_sketch_unreadable),
-                    )
                 }
             }
         }

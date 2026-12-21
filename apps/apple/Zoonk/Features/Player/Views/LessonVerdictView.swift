@@ -730,6 +730,17 @@ struct LessonVerdict {
 }
 
 extension LessonVerdict {
+  static let correct = LessonVerdict(
+    title: LocalizedStringResource(
+      "Correct!", table: "Player"), tone: .right,
+    name: "correct")
+  static let almost = LessonVerdict(
+    title: LocalizedStringResource(
+      "Almost there", table: "Player",
+      comment: "[answer-verdict] Verdict on an answer that is almost right."
+    ),
+    tone: .almost, name: "almost")
+
   static let notQuite = LessonVerdict(
     title: LocalizedStringResource(
       "Not quite", table: "Player",
@@ -777,10 +788,7 @@ extension LessonVerdict {
 
     if result.isCorrect {
       return result.spelling == nil
-        ? LessonVerdict(
-          title: LocalizedStringResource(
-            "Correct!", table: "Player"), tone: .right,
-          name: "correct")
+        ? .correct
         : LessonVerdict(
           title: LocalizedStringResource(
             "Right, watch the spelling", table: "Player"),
@@ -788,12 +796,7 @@ extension LessonVerdict {
     }
 
     if let score = result.score, score > 0 {
-      return LessonVerdict(
-        title: LocalizedStringResource(
-          "Almost there", table: "Player",
-          comment: "[answer-verdict] Verdict on an answer that is almost right."
-        ),
-        tone: .almost, name: "almost")
+      return .almost
     }
 
     return .notQuite
@@ -804,5 +807,86 @@ extension LessonStep {
   var isLanguageStep: Bool {
     if case .language = content { return true }
     return false
+  }
+}
+
+struct PracticeAssessment {
+  let verdict: LessonVerdict
+  let points: [String]
+
+  init(speech: LessonStepResult.PracticeFeedback) {
+    verdict = speech.kind == .strength ? .correct : .almost
+    points = [speech.explanation]
+  }
+
+  init?(sketch: ActivityAnswer?) {
+    guard
+      let note = try? sketch?.value["assessment"]?.decode(
+        as: Components.Schemas.SketchAssessment.self)
+    else { return nil }
+    verdict = note.right ? .correct : .almost
+    switch note.subject {
+    case .drawing: points = note.points
+    case .blank: points = [String(localized: "The page looks blank.", table: "Player")]
+    case .unreadable, .unrecognized:
+      points = [
+        String(localized: "The drawing is hard to see. Try a clearer photo.", table: "Player")
+      ]
+    case .unrelated:
+      points = [
+        String(localized: "This doesn’t look like the drawing in the task.", table: "Player")
+      ]
+    }
+  }
+
+  @MainActor func band(
+    content: ActivityStepContent, arrives: Bool = true, next: @escaping () -> Void
+  ) -> BarBand {
+    BarBand(tone: verdict.tone, arrives: arrives) {
+      PracticeVerdictView(assessment: self, content: content, next: next)
+    }
+  }
+}
+
+private struct PracticeVerdictView: View {
+  let assessment: PracticeAssessment
+  let content: ActivityStepContent
+  let next: () -> Void
+  @State private var explaining = false
+
+  var body: some View {
+    VerdictBar(tone: assessment.verdict.tone) {
+      VerdictBarHeader(Text(assessment.verdict.title))
+      ForEach(assessment.points.indices, id: \.self) { index in
+        VerdictBarReason { Text(verbatim: assessment.points[index]) }
+      }
+      VerdictExplainRow { explaining = true }
+    }
+    .sheet(isPresented: $explaining) {
+      VerdictExplainSheet(close: { explaining = false }) {
+        LessonQuestionText(text: content.prompt)
+        ForEach(assessment.points.indices, id: \.self) { index in
+          Text(verbatim: assessment.points[index]).typeStyle(.reading)
+        }
+        if let speech = content.tool as? SpeakFields {
+          VStack(alignment: .leading, spacing: 4) {
+            Text("Example from the lesson", tableName: "Player").foregroundStyle(.mutedForeground)
+            Text(verbatim: speech.sample).typeStyle(.reading)
+          }
+        }
+        if let explanation = content.check.explanation {
+          LessonRichText(explanation).typeStyle(.lessonText)
+        }
+      } bar: {
+        StepBackButton(label: Text("Previous screen", tableName: "Player")) { explaining = false }
+        Button {
+          explaining = false
+          next()
+        } label: {
+          Text("Continue", tableName: "Player")
+        }
+        .keyboardShortcut(.defaultAction).buttonStyle(.mainAction).barMainAction()
+      }
+    }
   }
 }

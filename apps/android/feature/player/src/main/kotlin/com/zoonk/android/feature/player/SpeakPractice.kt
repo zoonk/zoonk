@@ -56,6 +56,7 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ActivityReadings.ActivityReadingsSpeakValue
+import com.zoonk.api.models.ActivityReadingsShortWritingFeedback.Kind
 import com.zoonk.api.models.ActivityReadingsSpeak
 import com.zoonk.api.models.LessonStepCheckInput.PracticeAction
 import com.zoonk.api.models.LessonStepCheckResult.PracticeStatus
@@ -154,7 +155,14 @@ internal fun SpeakPractice(
             else -> record()
         }
     }
+    val feedback =
+        result?.feedback?.let {
+            PracticeFeedback(it.kind == Kind.STRENGTH, listOf(it.explanation), content.prompt, content.check, content.fields.sample)
+        }
     TaskScaffold(
+        barBand = feedback?.band(ask, press),
+        barTone = feedback?.verdict?.tone,
+        barArrives = !state.reviewing,
         onClose = close,
         title = { Text(lesson.title) },
         bottomBar = {
@@ -288,8 +296,10 @@ internal fun SpeakPractice(
                     }
                 }
                 if (result != null) {
-                    if (result.feedback == null) Text(stringResource(R.string.player_sample_recording))
-                    Text(result.feedback?.explanation ?: content.fields.sample)
+                    if (result.feedback == null) {
+                        Text(stringResource(R.string.player_sample_recording))
+                        Text(content.fields.sample)
+                    }
                 } else if (!live && !busy && !bridge && !deferred) {
                     val hints = content.practice?.hints.orEmpty()
                     hints.getOrNull(hint - 1)?.let { Text(it.text) }
