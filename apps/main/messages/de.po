@@ -6136,7 +6136,7 @@ msgstr "Die heutigen Lektionen in einem Plan für eine Prüfung in linearer Alge
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.9Q5hct"
 msgid "Know what to go over <em>before the test.</em>"
-msgstr "Vor der Prüfung wissen, <em>was du wiederholen solltest.</em>"
+msgstr "Vor der Prüfung wissen, <em>was du wiederholst.</em>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.08wMjL"

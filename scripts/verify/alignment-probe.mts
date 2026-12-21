@@ -1767,8 +1767,10 @@ export function readAlignment({
         text: element.textContent?.trim() ?? "",
         ...(textRole(element) ? { textRole: textRole(element) } : {}),
         // A screen names its stage by its own slot (Up next's `next-stop`), so it's found by its title.
-        // A public page's headline is a poster's: two big lines, centered over what the poster shows.
-        ...(element.closest("[data-align=center]:has([data-slot=stage-title]),[data-slot=headline]")
+        // A public page's headline, and the line under one that's centered, are a poster's words.
+        ...(element.closest(
+          "[data-align=center]:has([data-slot=stage-title]),[data-slot=headline],[data-slot=poster-words]",
+        )
           ? { stage: true as const }
           : {}),
       };
@@ -2000,8 +2002,11 @@ export function readAlignment({
     const box = child.getBoundingClientRect();
     const outer = clip.getBoundingClientRect();
 
-    // A poster's pictures run off its edge on purpose; its words and controls still count.
-    if (child.matches("img") && child.closest("[data-slot=scene]")) {
+    // A poster's pictures and rings run off its edge on purpose; its words and controls still count.
+    if (
+      child.closest("[data-slot=scene]") &&
+      (child.matches("img") || (child.matches("div") && child.childNodes.length === 0))
+    ) {
       return true;
     }
 

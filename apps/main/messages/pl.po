@@ -3541,7 +3541,7 @@ msgstr "Zmień C-dur na c-moll."
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.qdUdzd"
 msgid "You bring the goal. <em>We plan the rest.</em>"
-msgstr "Ty podajesz cel. <em>My planujemy resztę.</em>"
+msgstr "Ty podajesz cel. <em>Resztę zaplanujemy.</em>"
 
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.5QdwoP"
@@ -3569,7 +3569,7 @@ msgstr "Przykładowe cele"
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.m7SqqZ"
 msgid "Stuck? Ask your <em>personal tutor.</em>"
-msgstr "Masz problem? Zapytaj <em>osobistego korepetytora.</em>"
+msgstr "Masz problem? <em>Zapytaj korepetytora.</em>"
 
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.RWa858"
@@ -4145,7 +4145,7 @@ msgstr "Certyfikaty za każdy ukończony kurs i poziom | Zoonk"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing._wEpZ_"
 msgid "A few short lessons. <em>Then the duel.</em>"
-msgstr "Kilka krótkich lekcji. <em>Potem pojedynek.</em>"
+msgstr "Najpierw lekcje. <em>Potem pojedynek.</em>"
 
 #. The goal box's example on the Challenges page, after “I want to”: the plan its pictures come from, about light.
 #: src/components/marketing/pages/challenges.tsx
@@ -4856,7 +4856,7 @@ msgstr "Przykład rozwiązany krok po kroku: obliczanie zmiany procentowej."
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.h__Spq"
 msgid "A plan of them, <em>for your goal.</em>"
-msgstr "Plan krótkich lekcji. <em>Dla twojego celu.</em>"
+msgstr "Plan lekcji <em>dla twojego celu.</em>"
 
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.LHnfJ9"
@@ -5889,7 +5889,7 @@ msgstr "Czy dzięki temu zdobędę klientów?"
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.jgMqqh"
 msgid "What’s your <em>next step?</em>"
-msgstr "Jaki będzie <em>twój następny krok?</em>"
+msgstr "Jaki jest <em>następny krok?</em>"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.fKUckC"
@@ -5900,7 +5900,7 @@ msgstr "Powiedz Zoonkowi, jaki jest twój następny krok, na przykład zdobycie 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.cyHKQw"
 msgid "Your next step, <em>a few lessons at a time.</em>"
-msgstr "Twój następny krok, <em>zawsze tylko kilka lekcji.</em>"
+msgstr "Następny krok: <em>zawsze tylko kilka lekcji.</em>"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.paoHEN"

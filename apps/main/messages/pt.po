@@ -2581,7 +2581,7 @@ msgstr "Um teste aprovado e as aulas que o plano agora pula."
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "marketing.yHCS01"
 msgid "Not on the list? <em>Type it.</em>"
-msgstr "Não está na lista? <em>Digite mesmo assim.</em>"
+msgstr "Não está na lista? <em>É só digitar.</em>"
 
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "HtSqLE"

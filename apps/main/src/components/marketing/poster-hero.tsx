@@ -137,7 +137,7 @@ export function CenterHero({
   return (
     <Field clip={clip} first tone={tone}>
       {behind && <div className="st-behind">{behind}</div>}
-      <div className="st-wrap st-center st-center-hero" style={style}>
+      <div className="st-wrap st-center st-center-hero" data-slot="poster-words" style={style}>
         <Headline as="h1" id={id} size={size}>
           {title}
         </Headline>

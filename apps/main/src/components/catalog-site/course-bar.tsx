@@ -72,7 +72,7 @@ export async function CourseClosing({
 
   return (
     <Field aria-labelledby="closing-title" tone={tone}>
-      <div className="st-wrap st-close">
+      <div className="st-wrap st-close" data-slot="poster-words">
         <Headline className="st-cclose-title" id="closing-title" size="wide">
           <CourseGoalSwitch
             continueLink={t("Your plan follows this course")}

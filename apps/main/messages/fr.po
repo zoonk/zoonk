@@ -5011,7 +5011,7 @@ msgstr "Les leçons du jour dans un plan d’étude, avec une courte révision p
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.v_TrJE"
 msgid "Words and <em>grammar too.</em>"
-msgstr "Du vocabulaire et <em>de la grammaire aussi.</em>"
+msgstr "Le vocabulaire <em>et la grammaire.</em>"
 
 #: src/components/marketing/pages/spaced-review.tsx
 msgctxt "marketing.UA1exT"
@@ -5900,7 +5900,7 @@ msgstr "Dis à Zoonk quelle est ta prochaine étape, comme trouver tes premiers 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.cyHKQw"
 msgid "Your next step, <em>a few lessons at a time.</em>"
-msgstr "Ta prochaine étape, <em>quelques leçons à la fois.</em>"
+msgstr "L’étape suivante, <em>quelques leçons à la fois.</em>"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.paoHEN"

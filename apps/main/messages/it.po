@@ -5493,7 +5493,7 @@ msgstr "Ciò che abbiamo capito dagli appunti delle lezioni di algebra lineare d
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.2dfGKO"
 msgid "So, what’s <em>yours?</em>"
-msgstr "E tu, <em>che obiettivo hai?</em>"
+msgstr "E il tuo, <em>qual è?</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.13hsS4"
@@ -5900,7 +5900,7 @@ msgstr "Dì a Zoonk qual è il tuo prossimo passo, come trovare i primi clienti 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.cyHKQw"
 msgid "Your next step, <em>a few lessons at a time.</em>"
-msgstr "Il tuo prossimo passo, <em>qualche lezione alla volta.</em>"
+msgstr "Prossimo passo: <em>qualche lezione alla volta.</em>"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.paoHEN"

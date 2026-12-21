@@ -18,7 +18,7 @@ export function CenterIdea({
 }) {
   return (
     <Field clip={clip} tone={tone}>
-      <div className="st-wrap st-center st-room-top st-center-idea">
+      <div className="st-wrap st-center st-room-top st-center-idea" data-slot="poster-words">
         <Headline>{headline}</Headline>
         {lead && <p className="st-lead">{lead}</p>}
       </div>

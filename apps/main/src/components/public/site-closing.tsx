@@ -35,7 +35,7 @@ export async function SiteClosing({
 
   return (
     <Field aria-labelledby="closing-title" tone={tone}>
-      <div className="st-wrap st-close">
+      <div className="st-wrap st-close" data-slot="poster-words">
         <Headline id="closing-title" size="wide">
           {title ??
             t.rich({

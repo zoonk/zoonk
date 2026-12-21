@@ -116,7 +116,7 @@ async function BuddiesSection() {
         </Headline>
         <ul className="st-buddies">
           {buddies.map(({ cast, name, tone }) => (
-            <li data-tone={tone} key={cast}>
+            <li data-slot="scene" data-tone={tone} key={cast}>
               <Headline as="p" size="poster">
                 {name}
               </Headline>

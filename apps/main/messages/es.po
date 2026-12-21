@@ -3680,7 +3680,7 @@ msgstr "Aprender cualquier materia: ¿por dónde empiezo?"
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.BAI84G"
 msgid "Make a mind map of any topic."
-msgstr "Crea un mapa mental de cualquier tema."
+msgstr "Crea un mapa mental del tema que quieras."
 
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.JGsiIL"
@@ -4145,7 +4145,7 @@ msgstr "Certificados por cada curso y nivel que termines | Zoonk"
 #: src/components/marketing/pages/challenges.tsx
 msgctxt "marketing._wEpZ_"
 msgid "A few short lessons. <em>Then the duel.</em>"
-msgstr "Unas lecciones cortas. <em>Luego, el duelo.</em>"
+msgstr "Primero, unas lecciones. <em>Luego, el duelo.</em>"
 
 #. The goal box's example on the Challenges page, after “I want to”: the plan its pictures come from, about light.
 #: src/components/marketing/pages/challenges.tsx
@@ -4358,7 +4358,7 @@ msgstr "Crea un mapa mental: escribe un tema o agrega tus apuntes, un PDF o la f
 #: src/components/marketing/pages/mind-maps.tsx
 msgctxt "marketing.uoNljX"
 msgid "Make a mind map <em>of any topic.</em>"
-msgstr "Crea un mapa mental <em>de cualquier tema.</em>"
+msgstr "Crea un mapa mental <em>del tema que quieras.</em>"
 
 #. On the Mind map maker page: a map can be made from the visitor's notes. <em> marks the part on its own line.
 #. On the School and college page, over a plan made from the student's own file. <em> marks the part on its own line.
@@ -5248,7 +5248,7 @@ msgstr "Dos criterios con sus niveles: Estructura (buena) y Lenguaje (bueno), ca
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.aO9_bB"
 msgid "Essays come <em>with your lessons.</em>"
-msgstr "Las redacciones vienen <em>con tus lecciones.</em>"
+msgstr "Escribe redacciones <em>en tus lecciones.</em>"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.QCNMiK"
