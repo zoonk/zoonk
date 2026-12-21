@@ -5,7 +5,8 @@
   gap: inherit;
 }
 
-@media (width >= 35rem) and (orientation: landscape) {
+@media (35rem <= width < 64rem) and (height < 480px),
+  (width >= 35rem) and (orientation: landscape) and (pointer: coarse) {
   :is(
     [data-slot="task-body"],
     [data-slot="question-block"],

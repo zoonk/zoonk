@@ -14,10 +14,7 @@ function aside() {
 }
 
 function markedText(): string | null {
-  return (
-    document.querySelector('[data-slot="lesson-recap-row"] mark, [data-slot="lesson-recap"] mark')
-      ?.textContent ?? null
-  );
+  return aside().element().querySelector("mark")?.textContent ?? null;
 }
 
 function question(basis?: { position: number; quote: string }) {
@@ -41,12 +38,7 @@ describe("lesson recap", () => {
     renderLessonPlayer({ lesson });
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await page.getByRole("button", { name: /From the lesson/u }).click();
-
-    await expect
-      .poll(() => document.querySelector('[data-slot="lesson-recap-row"]')?.textContent)
-      .toContain(MARKED);
-
+    await expect.element(aside().getByText("From the lesson")).toBeVisible();
     expect(markedText()).toBeNull();
 
     await answer(WRONG_OPTION, "Not quite");

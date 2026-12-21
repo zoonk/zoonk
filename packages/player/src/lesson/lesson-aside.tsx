@@ -128,22 +128,40 @@ function RecapBody({
   );
 }
 
-function LessonRecap({ mark, step }: { mark: string | null; step: RecapStep }) {
+function LessonRecap({
+  folded,
+  mark,
+  step,
+}: {
+  folded: boolean;
+  mark: string | null;
+  step: RecapStep;
+}) {
   return (
-    <TaskAsideContent className="without-aside:hidden flex flex-col gap-3" data-slot="lesson-recap">
+    <TaskAsideContent
+      className={cn("without-aside:hidden flex flex-col gap-3", folded && "pointer-coarse:hidden")}
+      data-slot="lesson-recap"
+    >
       <RecapBody mark={mark} step={step} />
     </TaskAsideContent>
   );
 }
 
 function useScreenRecap() {
+  const t = useExtracted();
+
+  const recapTitle = t({
+    description: "Heading of the panel that recaps the lesson, not a button.",
+    message: "From the lesson",
+  });
+
   const { screen, state } = useLessonPlayer();
   const recap = getLessonRecap(state);
   const showsMiss = useShowsMiss();
   const mark = showsMiss && screen.step ? getRecapMark({ recap, step: screen.step }) : null;
 
   const folded = state.phase !== "feedback" && getExplanationsAfter(state).length === 0;
-  return { folded, mark, recap };
+  return { folded, mark, recap, recapTitle };
 }
 
 export function useHasRecap(): boolean {
@@ -152,20 +170,14 @@ export function useHasRecap(): boolean {
 
 /** The lesson's own screen behind a checked answer, where Explain shows it. */
 export function LessonRecapSection() {
-  const t = useExtracted();
-  const { mark, recap } = useScreenRecap();
+  const { mark, recap, recapTitle } = useScreenRecap();
 
   if (!recap) {
     return null;
   }
 
   return (
-    <TaskAsideSection
-      title={t({
-        description: "Heading of the panel that recaps the lesson, not a button.",
-        message: "From the lesson",
-      })}
-    >
+    <TaskAsideSection title={recapTitle}>
       <div className="flex flex-col gap-3" data-slot="lesson-explain-recap">
         <RecapBody mark={mark} step={recap.step} />
       </div>
@@ -175,8 +187,7 @@ export function LessonRecapSection() {
 
 /** Folded under a question on a phone until it's checked; then Explain holds it. */
 export function LessonRecapRow() {
-  const t = useExtracted();
-  const { folded, mark, recap } = useScreenRecap();
+  const { folded, mark, recap, recapTitle } = useScreenRecap();
 
   if (!recap || !folded) {
     return null;
@@ -185,7 +196,10 @@ export function LessonRecapRow() {
   const { title } = recap.step.content;
 
   return (
-    <PlayerContentFrame className="order-last px-0" data-slot="lesson-recap-row">
+    <PlayerContentFrame
+      className="with-aside:not-pointer-coarse:hidden order-last px-0"
+      data-slot="lesson-recap-row"
+    >
       <Disclosure
         description={title ? <LessonRichText text={title} /> : undefined}
         icon={
@@ -193,10 +207,7 @@ export function LessonRecapRow() {
             <TextQuoteIcon />
           </ListRowIcon>
         }
-        title={t({
-          description: "Heading of the panel that recaps the lesson, not a button.",
-          message: "From the lesson",
-        })}
+        title={recapTitle}
       >
         <div className="flex flex-col gap-3">
           <RecapBody mark={mark} step={recap.step} titled={false} />
@@ -264,8 +275,7 @@ function useShowsOutline(step: PlayableLibraryStep): boolean {
 
 function ScreenAside({ step }: { step: PlayableLibraryStep }) {
   const t = useExtracted();
-  const { folded, mark, recap: source } = useScreenRecap();
-  const recap = folded ? null : source;
+  const { folded, mark, recap, recapTitle } = useScreenRecap();
   const showsOutline = useShowsOutline(step);
 
   return (
@@ -273,16 +283,14 @@ function ScreenAside({ step }: { step: PlayableLibraryStep }) {
       label={t("Help with this screen")}
       meta={<TutorConversationLink />}
       title={
-        (recap &&
-          t({
-            description: "Heading of the panel that recaps the lesson, not a button.",
-            message: "From the lesson",
-          })) ||
+        (recap && (
+          <span className={folded ? "pointer-coarse:hidden" : undefined}>{recapTitle}</span>
+        )) ||
         (showsOutline && t("Outline")) ||
         undefined
       }
     >
-      {recap && <LessonRecap mark={mark} step={recap.step} />}
+      {recap && <LessonRecap folded={folded} mark={mark} step={recap.step} />}
       {showsOutline && (
         <TaskAsideContent className="with-aside:group-data-aside/task:pt-0">
           <LessonOutline />

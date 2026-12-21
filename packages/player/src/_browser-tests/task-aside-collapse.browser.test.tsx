@@ -32,16 +32,13 @@ describe("collapsing a task's sidebar", () => {
     localStorage.removeItem(SIDEBAR_STATE.end.key);
   });
 
-  it("keeps the lesson recap open across sidebar changes and remembers the choice", async () => {
+  it("moves what it holds into the lesson and remembers the choice", async () => {
     playQuestion();
     await page.getByRole("button", { name: /^Continue/u }).click();
 
     await expect.element(aside()).toBeVisible();
-
-    const recap = page.getByRole("button", { name: /From the lesson/u });
-    await recap.click();
-
-    await expect.element(recap).toHaveAttribute("aria-expanded", "true");
+    await expect.element(aside().getByText("From the lesson")).toBeVisible();
+    await expect.poll(showsRecapRow).toBe(false);
     expect(page.getByRole("button", { exact: true, name: "Ask" }).query()).toBeNull();
 
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
@@ -60,7 +57,7 @@ describe("collapsing a task's sidebar", () => {
     await page.getByRole("button", { name: "Expand sidebar" }).click();
 
     await expect.element(aside()).toBeVisible();
-    await expect.element(recap).toHaveAttribute("aria-expanded", "true");
+    await expect.poll(showsRecapRow).toBe(false);
     expect(localStorage.getItem(SIDEBAR_STATE.end.key)).toBe("false");
   });
 });
