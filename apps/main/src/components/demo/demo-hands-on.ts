@@ -8,6 +8,7 @@ import {
 } from "@zoonk/testing/fixtures/activity-contents";
 import { getExtracted } from "next-intl/server";
 import { type DemoLessonStory } from "./demo-exam-lesson";
+import strokes from "./mug-strokes.json";
 
 export async function getMapLesson(): Promise<DemoLessonStory> {
   const t = await getExtracted("marketing");
@@ -139,7 +140,7 @@ export async function getRodsLesson(): Promise<DemoLessonStory> {
   };
 }
 
-export async function getSpeechResult() {
+export async function getSpeechLesson(): Promise<DemoLessonStory> {
   const t = await getExtracted("marketing");
   const quote = t("Can someone test it with me today?");
 
@@ -154,9 +155,85 @@ export async function getSpeechResult() {
     "You say what you need help with and when. Someone can volunteer right away.",
   );
 
+  const prompt = t("Try your request out loud.");
+  const title = t("Public speaking");
+
+  const situation = t(
+    "Record what you’d say to your team. See which words made it clear how someone could help.",
+  );
+
   return {
-    feedback: { explanation, kind: "strength" as const, quote },
-    kind: "speak" as const,
-    transcript,
+    steps: [
+      {
+        content: {
+          check: { explanation: quote, kind: "explore" },
+          fields: { sample: transcript, situation },
+          practice: {
+            bridge: { text: situation, title },
+            hints: [{ text: explanation }, { text: quote }],
+          },
+          prompt,
+          template: "speak",
+        },
+        kind: "activity",
+        readings: { feedback: { explanation, kind: "strength", quote }, kind: "speak", transcript },
+      },
+    ],
+    title,
+    tutor: { deeper: explanation, example: transcript, simpler: quote },
+  };
+}
+
+export async function getSketchLesson(): Promise<DemoLessonStory> {
+  const t = await getExtracted("marketing");
+
+  const title = t({
+    description: "The subject of a lesson on drawing by hand.",
+    message: "Freehand drawing",
+  });
+
+  const prompt = t("Draw a mug in three shapes.");
+  const comparison = t("Compare the two mugs.");
+  const explanation = t("An oval on top of a rectangle with a curved handle on the right.");
+  const point = t("Both ends of the handle touch the mug.");
+  const { fields } = activityContentFixtures.sketch;
+
+  return {
+    steps: [
+      {
+        content: {
+          check: { explanation, kind: "explore" },
+          fields: {
+            ...fields,
+            comparison,
+            construction: { ...fields.construction, alt: explanation },
+            reference: { ...fields.reference, alt: prompt },
+          },
+          practice: {
+            bridge: { text: prompt, title },
+            hints: [{ text: explanation }, { text: point }],
+          },
+          prompt,
+          template: "sketch",
+        },
+        kind: "activity",
+        optionPictures: {
+          construction: {
+            alt: explanation,
+            height: 480,
+            id: "mug",
+            url: "/marketing/mug-shapes.svg",
+            width: 480,
+          },
+        },
+        readings: {
+          assessment: { points: [point], right: true, subject: "drawing" },
+          kind: "sketch",
+          strokes,
+        },
+      },
+    ],
+    title,
+    tutor: { deeper: point, example: explanation, simpler: prompt },
   };
 }

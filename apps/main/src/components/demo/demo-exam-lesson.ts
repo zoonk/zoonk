@@ -1,6 +1,8 @@
 import "server-only";
 import { getAppLocale } from "@/i18n/locale";
+import { type PlayableStepImage } from "@zoonk/core/lesson-player/playable-lesson";
 import { type LessonScreenSuggestion } from "@zoonk/core/lesson-questions/contract";
+import { type ActivityReadings } from "@zoonk/core/library/activities/activity-readings";
 import { type ReplyConversation } from "@zoonk/player/preview/preview-replies";
 import { getFormattingLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
@@ -13,7 +15,12 @@ export type DemoQuestion = {
 
 /** A lesson screen of the real player, written as the lesson's content: a question or a page. */
 export type DemoStep =
-  | { kind: "activity"; content: { [field: string]: unknown; template: string } }
+  | {
+      kind: "activity";
+      content: { [field: string]: unknown; template: string };
+      optionPictures?: Record<string, PlayableStepImage>;
+      readings?: Extract<ActivityReadings, { kind: "sketch" | "speak" }>;
+    }
   | { kind: "check"; question: DemoQuestion }
   | { kind: "explanation"; content: object }
   | { kind: "reply"; conversation: ReplyConversation; turn: number }

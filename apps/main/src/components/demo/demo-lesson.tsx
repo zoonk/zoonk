@@ -11,7 +11,10 @@ import { type CompletionStory } from "@zoonk/core/sessions/completion-story-cont
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
-import { type LessonTutorConfig } from "@zoonk/player/lesson/lesson-player-types";
+import {
+  type LessonRunAnswers,
+  type LessonTutorConfig,
+} from "@zoonk/player/lesson/lesson-player-types";
 import { PreviewAction } from "@zoonk/player/preview/preview-action";
 import { rightAnswer } from "@zoonk/player/preview/preview-answers";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
@@ -67,7 +70,7 @@ function toCheck({
 function buildStep(step: DemoStep, id: string, position: number): PlayableLibraryStep {
   switch (step.kind) {
     case "activity":
-      return activityStep({ content: step.content, id });
+      return activityStep({ content: step.content, id, optionPictures: step.optionPictures });
     case "check":
       return toCheck({ id, position, question: step.question });
     case "explanation":
@@ -83,6 +86,40 @@ function buildStep(step: DemoStep, id: string, position: number): PlayableLibrar
 
 function toStep(step: DemoStep, position: number): PlayableLibraryStep {
   return { ...buildStep(step, demoStepId(position), position), position };
+}
+
+function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined {
+  if (step?.kind !== "activity" || !step.readings) {
+    return;
+  }
+
+  const { readings } = step;
+
+  return [
+    {
+      answer:
+        readings.kind === "sketch"
+          ? { answer: { kind: "sketch", strokes: readings.strokes }, kind: "activity" }
+          : null,
+      answeredAt: "2026-11-18T18:30:00.000Z",
+      isCorrect: false,
+      result: {
+        answerText: readings.kind === "speak" ? readings.transcript : null,
+        checked: false,
+        correctAnswer: null,
+        corrections: [],
+        expected: null,
+        feedback: null,
+        isCorrect: false,
+        keyPoints: null,
+        readings,
+        savedMistake: false,
+        score: null,
+        spelling: null,
+      },
+      stepId: demoStepId(0),
+    },
+  ];
 }
 
 type DemoLessonProps = {
@@ -158,6 +195,7 @@ function DemoLessonPlayer({ answered, back, finished, language, lesson, tutor }:
         adapters={adapters}
         firstAnswer={firstAnswer}
         lesson={playable}
+        resume={savedPractice(lesson.steps[0])}
         linkComponent={Link}
         routes={{
           exit: back,

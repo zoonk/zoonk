@@ -3829,6 +3829,53 @@ msgctxt "marketing.l9VwdQ"
 msgid "You say what you need help with and when. Someone can volunteer right away."
 msgstr "You say what you need help with and when. Someone can volunteer right away."
 
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.zZ-DDl"
+msgid "Try your request out loud."
+msgstr "Try your request out loud."
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+#: src/components/marketing/solutions/career-change.tsx
+msgctxt "marketing.LPucBt"
+msgid "Public speaking"
+msgstr "Public speaking"
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.gj1HXR"
+msgid "Record what you’d say to your team. See which words made it clear how someone could help."
+msgstr "Record what you’d say to your team. See which words made it clear how someone could help."
+
+#. The subject of a lesson on drawing by hand.
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.i9b7yO"
+msgid "Freehand drawing"
+msgstr "Freehand drawing"
+
+#: src/components/demo/demo-hands-on.ts
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.0Iyaqd"
+msgid "Draw a mug in three shapes."
+msgstr "Draw a mug in three shapes."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.OSvEdX"
+msgid "Compare the two mugs."
+msgstr "Compare the two mugs."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.WR0DoY"
+msgid "An oval on top of a rectangle with a curved handle on the right."
+msgstr "An oval on top of a rectangle with a curved handle on the right."
+
+#: src/components/demo/demo-hands-on.ts
+msgctxt "marketing.YHVzrN"
+msgid "Both ends of the handle touch the mug."
+msgstr "Both ends of the handle touch the mug."
+
 #: src/components/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"
 msgid "Set the discount so the bike costs {price}."
@@ -4780,21 +4827,6 @@ msgstr "A 2 × 3 matrix times a 3 × 4 matrix gives a matrix of what size?"
 msgctxt "marketing.TlaYCz"
 msgid "Can three vectors in a plane be linearly independent?"
 msgstr "Can three vectors in a plane be linearly independent?"
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.WR0DoY"
-msgid "An oval on top of a rectangle with a curved handle on the right."
-msgstr "An oval on top of a rectangle with a curved handle on the right."
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.OSvEdX"
-msgid "Compare the two mugs."
-msgstr "Compare the two mugs."
-
-#: src/components/demo/demo-sketch.tsx
-msgctxt "marketing.YHVzrN"
-msgid "Both ends of the handle touch the mug."
-msgstr "Both ends of the handle touch the mug."
 
 #. The example learner's email address on a reminders screen on a public page: the name on their example certificate in lowercase Latin letters, first and last name joined by a dot, at example.com.
 #: src/components/demo/demo-study-story.ts
@@ -6333,17 +6365,6 @@ msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "Conversation practice out loud, before the real one | Zoonk"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.0Iyaqd"
-msgid "Draw a mug in three shapes."
-msgstr "Draw a mug in three shapes."
-
-#. The subject of a lesson on drawing by hand.
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.i9b7yO"
-msgid "Freehand drawing"
-msgstr "Freehand drawing"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.AuHc4Z"
 msgid "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug."
 msgstr "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug."
@@ -6395,22 +6416,6 @@ msgstr "learn the geography of South America"
 msgctxt "marketing.L1qmJA"
 msgid "Try it <em>yourself.</em>"
 msgstr "Try it <em>yourself.</em>"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.zZ-DDl"
-msgid "Try your request out loud."
-msgstr "Try your request out loud."
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-#: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.LPucBt"
-msgid "Public speaking"
-msgstr "Public speaking"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.gj1HXR"
-msgid "Record what you’d say to your team. See which words made it clear how someone could help."
-msgstr "Record what you’d say to your team. See which words made it clear how someone could help."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 #: src/components/marketing/solutions/career-change.tsx

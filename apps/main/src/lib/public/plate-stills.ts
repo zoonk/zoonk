@@ -45,6 +45,12 @@ const CERTIFICATE = "[data-slot=certificate-drawing]";
 const LESSON_STAGE = "[data-slot=lesson-stage]";
 /** A result (a lesson finished, a challenge won): its picture, title and numbers, without the bar. */
 const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
+
+const PRACTICE_RESULT = {
+  part: `${PRACTICE}, [data-slot=interactive-step-layout] > *, [data-slot=verdict-bar]`,
+  pinned: "[data-slot=verdict-reason]",
+};
+
 const CHALLENGE_QUESTION = "[data-slot=checkpoint-question]";
 
 /** A five-column scene (486px): the homepage's chapters and the Solutions page. */
@@ -233,12 +239,8 @@ export const PLATES = {
   practiceMap: plate("lesson-map", { width: CELL }, { part: PRACTICE }),
   practicePiano: plate("lesson-piano", { width: SCENE }, { part: PRACTICE }),
   practiceRods: plate("lesson-rods", { width: SCENE }, { part: PRACTICE }),
-  practiceSketch: plate("lesson-sketch", { width: SCENE }, { part: "[data-slot=demo-sketch] > *" }),
-  practiceSpeech: plate(
-    "lesson-speech",
-    { width: SCENE },
-    { part: "[data-slot=demo-recording] > *" },
-  ),
+  practiceSketch: plate("lesson-sketch", { width: SCENE }, PRACTICE_RESULT),
+  practiceSpeech: plate("lesson-speech", { width: SCENE }, PRACTICE_RESULT),
   reviewWide: plate("review-question", { width: WIDE }, { through: LESSON_STAGE }),
   schoolMaterial: plate("understood-school", { width: SCENE }),
   schoolMock: plate("mock-review-school", { width: SCENE }),

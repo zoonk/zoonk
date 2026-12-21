@@ -78,7 +78,7 @@ export function SpeechResult({
   ) : null;
 }
 
-export function RecordingResult({
+function RecordingResult({
   heard,
   sample,
   take,

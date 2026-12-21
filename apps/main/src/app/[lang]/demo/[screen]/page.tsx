@@ -7,7 +7,6 @@ import { DemoPlan } from "@/components/demo/demo-plan";
 import { DemoPlanPath } from "@/components/demo/demo-plan-path";
 import { DemoLevel, DemoMockReview, DemoTestOut } from "@/components/demo/demo-practice";
 import { DemoMockResult } from "@/components/demo/demo-screens";
-import { DemoSketch } from "@/components/demo/demo-sketch";
 import { type DemoStory, getDemoStory } from "@/components/demo/demo-stories";
 import { DemoNotebook, DemoReminders, DemoUnderstood } from "@/components/demo/demo-study";
 import { DEMO_NOTEBOOK_CLOCK } from "@/components/demo/demo-study-story";
@@ -25,7 +24,6 @@ import { getAppLocale } from "@/i18n/locale";
 import { DEMO_SCREENS, DEMO_SCREEN_IDS, isDemoScreen } from "@/lib/public/demo-screens";
 import { getMarketingHref } from "@/lib/public/marketing-pages";
 import { LearnerClockProvider } from "@zoonk/learn/_utils/learner-clock";
-import { RecordingResult } from "@zoonk/player/activities/speak/speak-panes";
 import { getEnvironment } from "@zoonk/utils/environment";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -133,14 +131,6 @@ function DemoContent({
       return <DemoWritingResult writing={story.writing} />;
     case "writingCriterion":
       return <DemoWritingCriterion grade={story.grade} />;
-    case "sketch":
-      return <DemoSketch />;
-    case "speech":
-      return (
-        <div className="flex flex-col gap-4 pt-4" data-slot="demo-recording">
-          <RecordingResult heard={story.speech} sample={story.speech.transcript} />
-        </div>
-      );
     default:
       return null;
   }
@@ -192,8 +182,6 @@ export default async function Demo({ params }: Props) {
     mockReview: page.name,
     planPath: page.name,
     reminders: page.name,
-    sketch: page.name,
-    speech: page.name,
     tutor: t({
       description:
         "The title of a page showing an example conversation with the study buddy, read by screen readers.",
