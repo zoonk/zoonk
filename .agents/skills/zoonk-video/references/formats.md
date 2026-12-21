@@ -6,7 +6,7 @@ From platform docs and creator research, November 2026. Check the platform's pag
 
 - 3840×2160 at 60 fps. A 4K upload gets a better YouTube encode even for people watching in 1080p.
 - YouTube's end screen covers the last 5 to 20 seconds. Keep the address and the goal box clear of where you'll place its cards, or leave the end screen off a film this short.
-- Thumbnail: 1280×720 PNG under 2 MB. A face, a few words and the brand.
+- Thumbnail: 1280×720 PNG under 2 MB, a big face and two or three words. `--shot cover --still 0` renders it, and the vertical cover, from the film's own cast.
 
 ## Vertical, for Reels, TikTok and Shorts
 

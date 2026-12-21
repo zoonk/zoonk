@@ -23,11 +23,6 @@
       "text": "Tiny cute alien creature squealing with joy while jumping, 'wheee', high pitched, adorable, short"
     },
     {
-      "id": "yay",
-      "seconds": 0.9,
-      "text": "Tiny cute alien creature cheering 'yaaay', adorable high pitched cartoon voice, short, clean"
-    },
-    {
       "id": "ooh",
       "seconds": 0.9,
       "text": "Tiny cute alien creature amazed 'oooh', adorable high pitched cartoon voice, soft, short"
@@ -63,11 +58,6 @@
       "text": "Tiny cute alien creature dancing and shouting 'woo-hoo', adorable high pitched cartoon voice, short, clean"
     },
     {
-      "id": "think",
-      "seconds": 1.4,
-      "text": "Tiny cute alien creature working out a puzzle, 'mm... mm... aha!', adorable high pitched cartoon voice, short, clean"
-    },
-    {
       "id": "hola",
       "voice": "Kore",
       "text": "¡Hola!",
@@ -95,6 +85,11 @@
       "id": "eep",
       "seconds": 0.5,
       "text": "Tiny cute alien creature startled, one quick squeaky 'eep!', adorable high pitched cartoon voice, short, clean"
+    },
+    {
+      "id": "tada",
+      "seconds": 1.0,
+      "text": "Tiny cute alien creature singing 'ta-daa' proudly, adorable high pitched cartoon voice, short, clean"
     }
   ],
   "fx": [
@@ -184,11 +179,6 @@
       "id": "snap",
       "seconds": 0.5,
       "text": "Two magnetic balls snapping together with a satisfying click and spark, short"
-    },
-    {
-      "id": "crowd",
-      "seconds": 2.0,
-      "text": "Small group of kids and cute creatures cheering happily, short, energetic, animated movie"
     },
     { "id": "knock", "seconds": 0.6, "text": "Two knuckle taps on thick glass, close, dry" },
     {

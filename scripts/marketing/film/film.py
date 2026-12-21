@@ -1,7 +1,7 @@
 """The Zoonk 2.0 launch film. One function per shot, timed in beats, for both cuts and languages.
 
 blender -b -noaudio -P film.py -- --lang en --cut wide --shot play --assets <folder> --out <folder>
-  --still 1.5,3   only these beats, for a storyboard
+  --still 1.5,3   only these beats, for a storyboard (`--shot cover --still 0` is the thumbnail)
   --scale 50      a smaller draft          --samples 16   EEVEE samples
 """
 
@@ -240,7 +240,7 @@ def goal_toys(s, index):
         left, right, extra = pencil(1.35), Tick(1.15).root, None
         spins = ((0, 0.5, 0), (0, -0.18, 0))
     elif index == 1:
-        left = Bubble(s.text("hello"), 1.05, tail=1).root
+        left = Bubble(s.text("hello"), s.pick(1.05, 0.72), tail=1).root
         globe = Earth()
         globe.front.rotation_euler = (0, 0, 0)
         right, extra = empty("globe"), None
@@ -541,7 +541,7 @@ PINS = (((2.4, 1.4), (1.55, 1.25)), ((2.75, 0.3), (1.25, 0.25)), ((2.4, -0.9), (
 
 def open_earth(options):
     s = Set(options, 4, "blue", seed=75)
-    zu = Zu(s.shot, "white", s.pick(0.88, 0.95))
+    zu = Zu(s.shot, "white", s.pick(0.88, 0.86))
     earth = Earth()
     whole = s.pick(0.84, 0.92)
     base = (s.pick(-0.6, 0.0), 0.0, s.pick(2.05, 2.7))
@@ -653,7 +653,7 @@ def solve(options):
     bars.root.location = (*base, 0)
     card, slide = verb_card(s, "exam", (-4.3, 1.9, 1.1), (0.0, 3.6, 4.2), (6.4, 6.0), 0.2, crop=(0, 0.452, 1, 0.728))
     title = s.head("solve", s.pick(1.85, 1.95), s.pick((3.0, 3.2, 6.5), (0, 2.4, 9.9)), width=s.pick(8, 7.6))
-    tick = Tick(1.05)
+    tick = Tick(s.pick(1.05, 0.68))
     bits = Confetti(50, 13)
     for i in range(4):
         s.jolt(i * B, 0.6)
@@ -680,7 +680,7 @@ def solve(options):
         zu.face, zu.look = ("happy" if n < 2 else "cheer"), (0.8, 0.4)
         zu.pose(t)
         grow = spring(t, 3 * B, 3, 7)
-        tick.root.location = s.pick((-1.35, -0.2, 3.0), (2.5, 1.6, 5.7))
+        tick.root.location = s.pick((-1.35, -0.2, 3.0), (-3.2, 2.6, 6.1))
         tick.root.scale = (grow,) * 3
         bits.burst(t, 3 * B, (*spot(2)[:2], spot(2)[2] + 1), power=12)
         slide(t)
@@ -941,7 +941,7 @@ def boss_fight(options):
             boss.crown.rotation_euler = (turn, turn * 0.6, turn * 0.8) if u < 1 else (0, zu.roll + zu.tilt - 0.1, 0)
             boss.crown.scale = (mix(boss.size, 1.15, u),) * 3
         bits.burst(t, crack, (spot[0] - 0.4, spot[1] + 1.4, 2.6), power=18)
-        more.burst(t, 7 * B, (rest[0], rest[1] + 1.2, 4.4), power=15)
+        more.burst(t, 7 * B, (rest[0], rest[1] + s.pick(1.2, 4.6), 4.4), power=15)
         dust.hit(t, crack, (spot[0], spot[1], 0.1), 9, 0.6)
         push = smooth(ramp(t, crack, 8 * B))
         slow = math.exp(-5 * x) if hit else 0
@@ -1073,8 +1073,8 @@ def party(options):
 
 def cta(options):
     s = Set(options, 16, "blue", seed=152)
-    zu = Zu(s.shot, "black", s.pick(0.98, 1.1))
-    crew = [Beep(s.shot, "green", s.pick(0.88, 0.95)), Noodle(s.shot, "yellow", s.pick(0.82, 0.95)), Otto(s.shot, "red", s.pick(0.82, 0.95))]
+    zu = Zu(s.shot, "black", s.pick(0.98, 0.95))
+    crew = [Beep(s.shot, "green", s.pick(0.88, 0.86)), Noodle(s.shot, "yellow", s.pick(0.82, 0.86)), Otto(s.shot, "red", s.pick(0.82, 0.86))]
     boss = Trickster(s.shot, 0.8)
     title = s.head("cta", s.pick(1.8, 1.75), s.pick((0, 1.6, 6.7), (0, 1.2, 10.1)), "cta1", width=s.pick(12, 7.8))
     width = s.pick(8.4, 6.7)
@@ -1086,7 +1086,7 @@ def cta(options):
     gap = 0.4
     mark_width = s.pick(1.1, 1.2)
     row = mark_width + gap + url.width
-    low = s.pick(0.7, 3.2)
+    low = s.pick(0.7, 3.4)
     spots = s.pick(((-5.15, -0.9), (5.2, -0.9), (-7.1, 0.3), (7.05, 0.3)), ((-1.9, -1.6), (1.9, -1.6), (-3.4, 2.6), (3.4, 2.6)))
     bits = Confetti(80, 61)
     s.jolt(0.3, 0.9)
@@ -1141,12 +1141,41 @@ def cta(options):
     return s
 
 
+# ---------- the still for a video's cover ----------
+
+
+def cover(options):
+    """Not in the cut: one frame that says "this is fun" at the size of a stamp."""
+    s = Set(options, 1, "blue", scatter=False)
+    zu = Zu(s.shot, "black", s.pick(2.0, 1.9))
+    boss = Trickster(s.shot, s.pick(1.45, 1.35))
+    s.head("any", s.pick(2.5, 2.05), s.pick((-3.9, 0.6, 5.0), (0, 1.0, 10.2)), width=s.pick(7.4, 7.6))
+    toys = [note(1.0, "#ffd23e"), rocket(0.85)[0], atom(0.85), pencil(0.62)]
+    spots = s.pick(((-6.3, 0, 0.7), (-4.1, 0, 1.8), (-1.8, 0, 1.55), (6.2, 3.0, 7.2)), ((-3.0, 1, 5.9), (3.0, 1, 7.0), (0.2, 2, 7.3), (-3.2, 2, 3.4)))
+    for toy, spot, turn in zip(toys, spots, (0.2, 0.45, 0.2, 0.7)):
+        toy.location, toy.rotation_euler = spot, (0, turn, 0)
+    bits = Confetti(70, 71)
+
+    @s.shot.on
+    def go(t):
+        zu.at, zu.yaw, zu.tilt = s.pick((2.9, -1.6, -0.2), (-0.9, -1.6, 0)), -0.12, -0.08
+        zu.face, zu.arms, zu.reach = "cheer", [2.2, 2.2], [1.5, 1.5]
+        zu.pose(0)
+        boss.at, boss.roll, boss.yaw = s.pick((6.1, 1.8, 0.3), (2.3, 1.8, 0.2)), 0.1, -0.15
+        boss.face, boss.look, boss.guard = "shocked", (-0.9, 0.1), 0.0
+        boss.pose(0)
+        bits.burst(0.55, 0.0, (1.0, 7.5, 2.5), power=22, spread=1.2)
+        s.shoot(1.0, s.pick((0, -17.0, 3.2), (0, -19.6, 4.6)), s.pick((0, 0, 3.7), (0, 0, 4.8)), 40)
+
+    return s
+
+
 # ---------- the cut ----------
 
 SCENES = {
     "knock": knock, "stomp": stomp, "plan": plan, "play": play, "balance": balance, "open": open_earth,
     "build": build_molecule, "solve": solve, "say": say, "stuck": stuck, "enter": boss_enter, "fight": boss_fight,
-    "party": party, "cta": cta,
+    "party": party, "cta": cta, "cover": cover,
     **{f"goal{i}": goal(i) for i in range(4)}, **{f"belt{i}": belt(i) for i in range(8)},
 }
 
@@ -1188,9 +1217,8 @@ def main():
     for name in options.shot.split(","):
         begin = time.time()
         scene = reset()
-        build = next(make for title, _, make in FILM if title == name)
-        s = build(options)
-        first, count = spans[name]
+        s = SCENES[name](options)
+        first, count = spans.get(name, (0, 1))
         size = (3840, 2160) if options.cut == "wide" else (2160, 3840)
         quality(scene, *size, options.samples, not options.still, options.scale)
         if options.still:
