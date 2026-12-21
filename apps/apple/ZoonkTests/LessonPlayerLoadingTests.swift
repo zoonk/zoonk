@@ -698,9 +698,12 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let checked = try JSONDecoder().decode(
       Components.Schemas.LessonStepCheckResult.self,
       from: Data(
-        #"{"checked":false,"isCorrect":false,"savedMistake":false,"corrections":[],"readings":{"kind":"sketch","strokes":[[{"x":0,"y":0},{"x":1,"y":1}]]}}"#
+        #"{"checked":false,"isCorrect":false,"savedMistake":false,"corrections":[],"readings":{"kind":"sketch","strokes":[[{"x":0,"y":0},{"x":1,"y":1}]],"assessment":{"subject":"drawing","points":["A curva toca o corpo."],"right":true}}}"#
           .utf8))
-    XCTAssertTrue(tool.complete(try XCTUnwrap(LessonStepResult(checked).sketch)))
+    let graded = try XCTUnwrap(LessonStepResult(checked).sketch)
+    XCTAssertTrue(tool.requestsFeedback)
+    XCTAssertTrue(tool.complete(graded))
+    XCTAssertEqual(graded.value["assessment"]?["right"], .bool(true))
     XCTAssertFalse(tool.complete(restored))
     XCTAssertTrue(
       tool.complete(

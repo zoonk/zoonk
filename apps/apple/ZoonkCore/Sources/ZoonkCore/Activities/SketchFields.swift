@@ -6,6 +6,7 @@ public struct SketchFields: PracticeTool {
   public let reference, construction: Picture
   public let comparison: String
   public var explores: Bool { true }
+  public var requestsFeedback: Bool { true }
   public struct Point: Codable, Sendable, Equatable {
     public let x, y: Double
     public init(x: Double, y: Double) {
