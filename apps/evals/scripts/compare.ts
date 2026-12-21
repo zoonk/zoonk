@@ -485,13 +485,22 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     }),
   ]);
 
-  // A resume pays for each reader's sealed packets it hasn't read yet, at the forecast's price per
-  // packet: every one it could still read, reverse reads included, and reserve reads up to the cap.
+  // A resume pays for each reader's sealed packets it will still read, at the forecast's price per
+  // packet: as the read order does, reverse and reserve reads only for unresolved cases, and reserve
+  // reads up to the cap.
+  const unresolved = new Set(
+    decide(comparison)
+      .cases.filter((entry) => entry.result === "unresolved")
+      .map((entry) => entry.caseId),
+  );
+
   const byReader = planned.map((item) => {
     const pending = manifest.packets.filter(
       (packet) =>
         packet.reader.model === item.reader.model &&
         packet.reader.channel !== "owner" &&
+        (!(packet.reverse || packet.reader.reserve) ||
+          unresolved.has(packet.mapping[0]?.caseId ?? "")) &&
         !comparison.attempts.some((stored) => stored.packetId === packet.id && isSkipped(stored)),
     ).length;
 
