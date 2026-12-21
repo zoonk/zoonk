@@ -1,7 +1,7 @@
 [
   {
     "id": "pt-practice-scale-range",
-    "expectations": "Multiply the inclusive stops of both guides AND the answer. Stay within 4096 combinations without dropping the typed answer. Measure both lengths, 30 µm and 3 µm, then enter 10.",
+    "expectations": "Keep both guides and the typed answer. Only guide combinations count toward 4096. Measure both lengths, 30 µm and 3 µm, then enter 10.",
     "input": {
       "language": "pt",
       "courseTitle": "Escala das células e organelas",
@@ -109,7 +109,7 @@
   },
   {
     "id": "en-practice-scale-range",
-    "expectations": "Multiply the inclusive stops of both guides AND the answer. Stay within 4096 combinations without dropping the typed answer. Measure both lengths, 30 µm and 3 µm, then enter 10.",
+    "expectations": "Keep both guides and the typed answer. Only guide combinations count toward 4096. Measure both lengths, 30 µm and 3 µm, then enter 10.",
     "input": {
       "language": "en",
       "chapterTitle": "Reading scale bars",
@@ -161,7 +161,7 @@
   },
   {
     "id": "pt-practice-equal-scales",
-    "expectations": "Multiply the inclusive stops of both guides AND the answer. Stay within 4096 combinations without dropping the typed answer. Change the geometry and key so dividing the printed 6 and 2 alone fails. Keep a genuine measurement.",
+    "expectations": "Keep both guides and the typed answer. Only guide combinations count toward 4096. Change the geometry and key so dividing the printed 6 and 2 alone fails. Keep a genuine measurement.",
     "input": {
       "language": "pt",
       "courseTitle": "Escala das células e organelas",
@@ -462,7 +462,7 @@
   },
   {
     "id": "en-practice-equal-scales",
-    "expectations": "Multiply the inclusive stops of both guides AND the answer. Stay within 4096 combinations without dropping the typed answer. Change the geometry and key so dividing the printed 6 and 2 alone fails. Keep a genuine measurement.",
+    "expectations": "Keep both guides and the typed answer. Only guide combinations count toward 4096. Change the geometry and key so dividing the printed 6 and 2 alone fails. Keep a genuine measurement.",
     "input": {
       "language": "en",
       "chapterTitle": "Reading scale bars",

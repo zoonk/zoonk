@@ -1,7 +1,7 @@
 import { type CheckContent } from "../../define-activity-template";
 import { parseExpression } from "../../expression/parse-expression";
 import { type FormulaModelFields as Fields } from "../formula-model";
-import { MAX_SLIDER_POSITIONS, isClose, issue } from "./template-helpers";
+import { MAX_SLIDER_POSITIONS, isClose, issue, onGrid } from "./template-helpers";
 
 const PRECISION = 14;
 
@@ -28,7 +28,7 @@ function distinct(items: { label: string; value: number }[]) {
 
 function variableIssues(variable: Fields["variables"][number]) {
   const { choices, control, min, max, step, unit } = variable;
-  const stops = positions(variable);
+  const stops = choices || control === "stepper" ? positions(variable) : [];
 
   if (
     choices &&
@@ -124,13 +124,13 @@ export function controlIssues({ fields, check, practice }: CheckContent<Fields>)
     (answers.length !== 1 ||
       !practice ||
       check?.kind !== "numeric" ||
-      !check.inputs?.some(({ name }) => name === entry.name))
+      !check.inputs?.some(({ name, value }) => name === entry.name && onGrid(entry, value)))
   ) {
     return [
       issue(
         "answerMismatch",
         "check.inputs",
-        "Include the one answer field in the numeric practice solution",
+        "Include one reachable answer in the numeric practice solution",
       ),
     ];
   }

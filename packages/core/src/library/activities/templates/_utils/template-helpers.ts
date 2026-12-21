@@ -106,7 +106,8 @@ export function variableIssues(variable: ActivityVariable, path: string): Activi
     variable.max > variable.min &&
       positions < 1 &&
       issue("missingInteraction", path, `Slider "${variable.name}" step is larger than its range`),
-    positions > MAX_SLIDER_POSITIONS &&
+    !("control" in variable && variable.control === "answer") &&
+      positions > MAX_SLIDER_POSITIONS &&
       issue("inconsistentFields", path, `Slider "${variable.name}" step is too small to use`),
   ].filter((item) => item !== false);
 }

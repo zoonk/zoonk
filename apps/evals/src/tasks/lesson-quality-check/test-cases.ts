@@ -8,6 +8,7 @@ import shortcuts from "../practice-shortcuts.json";
 import { ALPHABET_LESSONS, ALPHABET_SLIPS, type AlphabetCheckInput } from "./alphabet-lessons";
 import { BASE_LESSONS } from "./base-lessons";
 import { EXAM_PREP_BASE_LESSON } from "./exam-prep-lessons";
+import handsOn from "./hands-on.json";
 import { MOBILITY_BASE_LESSON } from "./mobility-lesson";
 import { SOURCED_BASE_LESSONS } from "./sourced-lessons";
 import writing from "./writing.json";
@@ -186,6 +187,7 @@ export const TEST_CASES: TestCase<
       ];
     },
   ),
+  ...(handsOn as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   {
     expected: { verdict: "pass" },
