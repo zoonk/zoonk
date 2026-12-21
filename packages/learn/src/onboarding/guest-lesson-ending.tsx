@@ -7,15 +7,11 @@ import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BookOpenIcon, UserPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SURFACE_CLASS } from "../_components/surface";
-import { useFormatDuration } from "../_utils/time-format";
 import { ONBOARDING_ACTION_LINK_CLASS } from "./onboarding-frame";
-
-const MINUTES_PER_HOUR = 60;
 
 /** Where a visitor's lesson sits in its course, under the lesson's end. */
 export function GuestLessonFit({ fit }: { fit: LessonFit }) {
   const t = useExtracted();
-  const formatDuration = useFormatDuration();
   const { chapter, course } = fit;
   const lessons = Math.max(1, chapter.lessonCount);
 
@@ -26,17 +22,7 @@ export function GuestLessonFit({ fit }: { fit: LessonFit }) {
       {course && (
         <div className="flex items-start gap-3">
           <BookOpenIcon aria-hidden="true" className="text-muted-foreground mt-1 size-4 shrink-0" />
-          <span className="flex min-w-0 flex-col">
-            <span className="font-semibold">{course.title}</span>
-            <span className="text-muted-foreground text-sm">
-              {t("{chapters, plural, one {# chapter} other {# chapters}} · about {time}", {
-                chapters: course.chapterCount,
-                time: formatDuration(
-                  Math.max(1, Math.round(course.minutes / MINUTES_PER_HOUR)) * MINUTES_PER_HOUR,
-                ),
-              })}
-            </span>
-          </span>
+          <span className="min-w-0 font-semibold">{course.title}</span>
         </div>
       )}
 

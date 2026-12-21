@@ -29,6 +29,7 @@ import com.zoonk.android.data.GenerationFailure
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.TrackVisibleWait
+import com.zoonk.android.data.awaited
 import com.zoonk.android.data.progress
 import com.zoonk.android.data.stepLabel
 import com.zoonk.android.feature.player.engine.LessonRefusal
@@ -110,17 +111,22 @@ fun LessonWaitingScreen(
         stuck = true
     }
     val holding = stuck
-    val firstLessonWait = offersLessons && waits
+    val firstLessonWait = offersLessons && (waits || current == LessonWriting.Failed)
     val readyGuard = rememberPressGuard(current == LessonWriting.Ready, arrives = true)
 
-    val shown = if (current == LessonWriting.Ready) GenerationRun(status = GenerationRun.Status.Ready) else run
+    // Only readiness says whether the lesson's writing stopped, as on main.
+    val shown =
+        when (current) {
+            LessonWriting.Ready -> GenerationRun(status = GenerationRun.Status.Ready)
+            LessonWriting.Failed -> GenerationRun(status = GenerationRun.Status.Failed, failure = GenerationFailure.Generation)
+            else -> run.awaited
+        }
     val showsStart = current == LessonWriting.NotStarted || current == LessonWriting.Starting
     val moment =
         when {
             showsStart -> WaitMoment.NotReady
             holding -> WaitMoment.Ready
             current == LessonWriting.Failed -> WaitMoment.Stopped
-            waits && shown.status == GenerationRun.Status.Failed && shown.failure != GenerationFailure.Connection -> WaitMoment.Stopped
             waits -> WaitMoment.GettingReady
             else -> null
         }
@@ -157,7 +163,7 @@ fun LessonWaitingScreen(
                     }
                 }
 
-                moment == WaitMoment.Stopped -> {
+                moment == WaitMoment.Stopped && !firstLessonWait -> {
                     { Button(onClick = retry, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.player_try_again)) } }
                 }
 
@@ -181,7 +187,7 @@ fun LessonWaitingScreen(
     ) {
         LessonColumnBeforeFold {
             if (firstLessonWait) {
-                FirstLessonWait(outline, shown, current == LessonWriting.Ready, viewModel::retry, tries)
+                FirstLessonWait(outline, shown, current == LessonWriting.Ready, retry, tries)
                 return@LessonColumnBeforeFold
             }
             if (moment != null) {

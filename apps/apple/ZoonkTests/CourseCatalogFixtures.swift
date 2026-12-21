@@ -13,12 +13,10 @@ extension CourseOrganization {
 extension CourseSummary {
   static let testFixture = CourseSummary(
     description: "Understand the night sky.",
-    estimatedMinutes: 45,
     id: "00000000-0000-7000-8000-000000000002",
     imageURL: URL(string: "https://cdn.zoonk.test/course.png"),
     language: "en",
     languageFlag: nil,
-    lessonCount: 3,
     organization: .testFixture,
     promise: "Read the night sky on your own.",
     slug: "astronomy",
@@ -28,12 +26,10 @@ extension CourseSummary {
 
   static let secondTestFixture = CourseSummary(
     description: "Learn how computers work.",
-    estimatedMinutes: 0,
     id: "00000000-0000-7000-8000-000000000003",
     imageURL: nil,
     language: "en",
     languageFlag: nil,
-    lessonCount: 0,
     organization: .testFixture,
     promise: "Learn how computers work.",
     slug: "computer-science",
@@ -52,8 +48,6 @@ extension Course {
       CourseEdition(
         id: "00000000-0000-7000-8000-000000000009", language: "pt", title: "Astronomia"),
     ],
-    estimatedMinutes: CourseSummary.testFixture.estimatedMinutes,
-    lessonCount: CourseSummary.testFixture.lessonCount,
     examplePlan: CoursePlanExample(chapterAreas: nil),
     generationStatus: .completed,
     id: CourseSummary.testFixture.id,

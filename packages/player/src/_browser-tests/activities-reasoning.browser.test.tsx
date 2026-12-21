@@ -17,8 +17,7 @@ async function matchCards(left: string, right: string) {
   await page.getByRole("button", { exact: true, name: right }).click();
 }
 
-const sortedStatus = () =>
-  page.getByRole("paragraph").filter({ hasText: "All sorted. Choose a card to move it." });
+const sortedStatus = () => page.getByRole("paragraph").filter({ hasText: "3 of 3 sorted" });
 
 describe("reasoning activities", () => {
   it("categorize: Undo takes back the last card", async () => {

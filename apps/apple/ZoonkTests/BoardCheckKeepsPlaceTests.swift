@@ -53,9 +53,11 @@ final class BoardCheckKeepsPlaceTests: XCTestCase {
     }
   ]
 
-  /// A cause-effect chain adds the links the learner missed under theirs, as dashed rows, so the
-  /// board grows below what was on the screen and moves none of it.
-  private static let growsBelowAtCheck: Set<String> = ["activity-causeEffectChain"]
+  /// A code trace logs the predictions its screen isn't asking, so the board grows below what was on
+  /// the screen and moves none of it.
+  private static let growsBelowAtCheck: Set<String> = [
+    "activity-codeTracer", "activity-codeTracer-input",
+  ]
 
   func testAMissedCheckKeepsWhatWasOnTheScreenInPlace() async throws {
     try await readsWhatVoiceOverReads()

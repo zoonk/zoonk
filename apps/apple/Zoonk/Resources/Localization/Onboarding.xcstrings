@@ -7924,6 +7924,65 @@
         }
       }
     },
+    "It may still be working." : {
+      "comment" : "Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready.",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vielleicht wird noch daran gearbeitet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que aún se esté preparando."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La préparation est peut-être toujours en cours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebbe essere ancora in corso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ処理中の可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 작업 중일 수 있어요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przygotowanie może nadal trwać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda pode estar funcionando."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hâlâ hazırlanıyor olabilir."
+          }
+        }
+      }
+    },
     "Join waitlist" : {
       "comment" : "Joins the waitlist for lessons that teach playing an instrument",
       "localizations" : {
@@ -10343,6 +10402,65 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sadece yeni ya da zor konular"
+          }
+        }
+      }
+    },
+    "Only your first lesson takes a while. I’ll get your next lessons ready while you study." : {
+      "comment" : "The buddy while the learner's first lesson is written",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur deine erste Lektion dauert eine Weile. Während du lernst, bereite ich schon die nächsten Lektionen vor."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tu primera lección tarda un poco. Mientras estudias, prepararé las lecciones que siguen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seule ta première leçon prend un peu de temps. Je préparerai la suite pendant que tu étudies."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo la tua prima lezione richiede un po’ di tempo. Intanto preparo le lezioni successive mentre studi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のレッスンだけ少し時間がかかります。学習している間に、次のレッスンを準備しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 레슨만 준비하는 데 시간이 조금 걸려요. 공부하는 동안 다음 레슨을 준비해 둘게요."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko pierwsza lekcja potrwa dłużej. Przygotuję kolejne lekcje, gdy będziesz się uczyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só a sua primeira aula demora um pouco. Vou preparar as próximas aulas enquanto você estuda."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sadece ilk dersin biraz uzun sürecek. Sen çalışırken sonraki derslerini hazırlayacağım."
           }
         }
       }
@@ -20766,65 +20884,6 @@
         }
       }
     },
-    "We stopped getting updates. It may still be working." : {
-      "comment" : "Why a wait stopped getting updates",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wir erhalten keine Updates mehr. Vielleicht läuft es noch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dejamos de recibir actualizaciones. Puede que el proceso aún esté en marcha."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nous ne recevons plus de nouvelles. La préparation est peut-être toujours en cours."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non riceviamo più aggiornamenti. La preparazione potrebbe essere ancora in corso."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "進捗状況が届かなくなりました。準備は続いているかもしれません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "진행 상황을 더 이상 확인할 수 없어요. 작업은 계속 진행 중일 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie otrzymujemy już informacji o postępie. Praca może nadal trwać."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A gente parou de receber atualizações. O processo ainda pode estar em andamento."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Güncellemeleri alamıyoruz. İşlem hâlâ sürüyor olabilir."
-          }
-        }
-      }
-    },
     "We’ll write you a short explanation that takes about 5 minutes to read." : {
       "comment" : "Offers a quick explanation of the learner's question, written once they tap Explain it",
       "localizations" : {
@@ -22125,65 +22184,6 @@
         }
       }
     },
-    "While I write your first lesson, you can play one that’s ready." : {
-      "comment" : "The buddy while the learner's first lesson is written",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Während ich deine erste Lektion erstelle, kannst du schon eine fertige Lektion machen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mientras preparo tu primera lección, puedes hacer una que ya esté lista."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pendant que je prépare ta première leçon, tu peux en suivre une qui est prête."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mentre preparo la tua prima lezione, puoi seguire quella già pronta."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初のレッスンを作成している間、準備できているレッスンを学べます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "첫 레슨을 만드는 동안 준비된 레슨을 해 볼 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przygotowuję twoją pierwszą lekcję. W tym czasie możesz zacząć gotową."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enquanto crio sua primeira aula, você pode fazer uma que já está pronta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İlk dersini hazırlarken hazır olan bir dersi oynayabilirsin."
-          }
-        }
-      }
-    },
     "Why are you learning it?" : {
       "comment" : "Onboarding question for a language goal",
       "localizations" : {
@@ -22770,64 +22770,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bugün müziğin temelleriyle başlayabilirsin: nota okuma, ritim ve kulak eğitimi."
-          }
-        }
-      }
-    },
-    "You can take the test later, from your plan." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kannst den Test später über deinen Plan machen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puedes hacer la prueba más adelante, desde tu plan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu peux faire le test plus tard, depuis ton plan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puoi fare il test più avanti, dal tuo piano."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あとで学習計画からテストを受けられます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "나중에 계획에서 테스트를 볼 수 있어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Test możesz zrobić później. Znajdziesz go w swoim planie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você pode fazer o teste depois, pelo seu plano."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testi daha sonra planından çözebilirsin."
           }
         }
       }

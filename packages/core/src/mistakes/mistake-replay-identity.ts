@@ -1,4 +1,3 @@
-import { isDeepStrictEqual } from "node:util";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type MistakeReplay } from "./mistake-replay";
 
@@ -44,6 +43,17 @@ function questionContent(replay: MistakeReplay): unknown {
   return { content: orderedContent(step.content), kind: step.kind };
 }
 
+/** One string per question, the same for any two replays that ask it, whatever order their fields came in. */
+export function getMistakeQuestionKey(replay: MistakeReplay): string {
+  return JSON.stringify(questionContent(replay), (_key, value: unknown) =>
+    isJsonObject(value)
+      ? Object.fromEntries(
+          Object.entries(value).toSorted(([left], [right]) => (left < right ? -1 : 1)),
+        )
+      : value,
+  );
+}
+
 export function isSameMistakeQuestion({
   answered,
   saved,
@@ -51,9 +61,5 @@ export function isSameMistakeQuestion({
   answered: MistakeReplay;
   saved: MistakeReplay;
 }): boolean {
-  const savedJson = JSON.stringify(questionContent(saved));
-  const answeredJson = JSON.stringify(questionContent(answered));
-  const savedContent: unknown = JSON.parse(savedJson);
-  const answeredContent: unknown = JSON.parse(answeredJson);
-  return isDeepStrictEqual(savedContent, answeredContent);
+  return getMistakeQuestionKey(answered) === getMistakeQuestionKey(saved);
 }

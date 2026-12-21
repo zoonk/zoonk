@@ -206,7 +206,11 @@ struct GenerationWait: Equatable, Sendable {
     change(&self)
     let progress = self.progress
 
-    guard progress.share != drift.share || progress.target != drift.target else {
+    // A replayed report can name when the running stage began without moving the share, as a
+    // reload does: the bar then goes on from that start instead of from when the screen opened.
+    let learnedStart = drift.stageStart == nil && runningSince != nil
+
+    guard learnedStart || progress.share != drift.share || progress.target != drift.target else {
       return
     }
 
@@ -704,14 +708,8 @@ struct GenerationFollower<Content: View>: View {
 
       return current.isDone ? .ended : .ready
     } catch {
-      return Self.endsRun(error) ? .stopped : .lost
+      return GenerationStopped.endsRun(error) ? .stopped : .lost
     }
-  }
-
-  /// A run that stopped, or one the API can't find, won't come back by reconnecting: its way on is
-  /// starting it again.
-  static func endsRun(_ error: any Error) -> Bool {
-    error is GenerationStopped || error as? APIError == .notFound
   }
 
   private func finish(_ ending: Ending) async {
@@ -930,8 +928,10 @@ struct GenerationFailureNotice: View {
   private var description: String? {
     failure == .connection
       ? String(
-        localized: "We stopped getting updates. It may still be working.", table: "Onboarding",
-        comment: "Why a wait stopped getting updates")
+        localized: "It may still be working.", table: "Onboarding",
+        comment:
+          "Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready."
+      )
       : nil
   }
 
@@ -981,6 +981,35 @@ struct GenerationWaitBar: View {
   }
 }
 
+/// About how long a run has left, in steps of 15 seconds; nothing once it's nearly done.
+func waitTimeLeft(weights: [Double], share: Double) -> String? {
+  let remaining = weights.reduce(0, +) * (1 - share)
+  guard remaining >= 15 else { return nil }
+  let duration = progressLearningTime(Int((remaining / 15).rounded()) * 15)
+  return String(localized: "About \(duration) left", table: "Mock")
+}
+
+/// Main's `WaitLine`: the step a run is on, shimmering while it works, over about how long is left.
+struct WaitLine: View {
+  var step: Text?
+  var time: String?
+  var isWorking: Bool
+  var alignment: HorizontalAlignment = .leading
+
+  var body: some View {
+    if step != nil || time != nil {
+      VStack(alignment: alignment, spacing: 2) {
+        step?.shimmering(isWorking)
+        if let time {
+          Text(time).foregroundStyle(.mutedForeground)
+        }
+      }
+      .typeStyle(.note)
+    }
+  }
+}
+
+/// Main's `WaitMeter`: a followed run's bar over the step it's on and about how long is left.
 struct GenerationMeter: View {
   let label: Text
   let share: Double
@@ -990,34 +1019,13 @@ struct GenerationMeter: View {
   var compact = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  private var time: String? {
-    let remaining = weights.reduce(0, +) * (1 - share)
-    guard remaining >= 15 else { return nil }
-    let duration = progressLearningTime(Int((remaining / 15).rounded()) * 15)
-    return String(localized: "About \(duration) left", table: "Mock")
-  }
-
   var body: some View {
-    VStack(alignment: .leading, spacing: 12) {
+    VStack(alignment: .leading, spacing: compact ? 8 : 12) {
       FilledParts(share: share, weights: weights, states: states, compact: compact)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: share)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-      if !compact, step != nil || time != nil {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .firstTextBaseline, spacing: 12) {
-            step?.fixedSize()
-            Spacer(minLength: 0)
-            if let time { Text(time).fixedSize() }
-          }
-          VStack(alignment: .leading, spacing: 4) {
-            step
-            if let time { Text(time) }
-          }
-        }
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-      }
+      WaitLine(step: step, time: waitTimeLeft(weights: weights, share: share), isWorking: share < 1)
     }
   }
 }

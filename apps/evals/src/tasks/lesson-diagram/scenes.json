@@ -26,12 +26,12 @@
       "focalObject": "a front-facing guitar neck shown upright with six clearly separated vertical strings getting visibly thinner from left to right, the thickest string on the left and the thinnest string on the right",
       "kind": "diagram",
       "labels": [
-        { "target": "next to the thickest string on the left", "text": "1" },
-        { "target": "next to the second thickest string from the left", "text": "2" },
-        { "target": "next to the third string from the left", "text": "3" },
-        { "target": "next to the fourth string from the left", "text": "4" },
-        { "target": "next to the second-thinnest string", "text": "5" },
-        { "target": "next to the thinnest string on the right", "text": "6" }
+        { "target": "next to the thinnest string on the right", "text": "1" },
+        { "target": "next to the second-thinnest string", "text": "2" },
+        { "target": "next to the third string from the right", "text": "3" },
+        { "target": "next to the fourth string from the right", "text": "4" },
+        { "target": "next to the second thickest string from the left", "text": "5" },
+        { "target": "next to the thickest string on the left", "text": "6" }
       ],
       "layout": "single",
       "motion": null,
@@ -247,7 +247,8 @@
       "motion": null,
       "relation": "The upper arrow runs from the start to the far point, the lower arrow runs back from the far point to the middle point, and the thick blue arrow runs directly from the start to the middle point",
       "supportingObjects": []
-    }
+    },
+    "roles": ["accent", "lines"]
   },
   {
     "alt": "An airplane banked right; Lift points up-right, its dashed upward part matches a downward Weight arrow, and its dashed sideways part points right.",
@@ -388,5 +389,306 @@
         "a second horizontal black strip below the first, with eight thin vertical lines on it, from left to right a violet line, a blue line, a second blue line, a blue-green line, a green line, a bright yellow line, a red line and a deep red line near the right end, all at different places along the strip, with an identical rainbow color scale directly beneath it running violet on the left to red on the right"
       ]
     }
+  },
+  {
+    "alt": "Fluxo do contêiner ao DelegatingFilterProxy e ao bean com o FilterChainProxy, que se ramifica para Cadeia A e Cadeia B, selecionando no máximo uma.",
+    "id": "spring-filter-chain-flow-pt",
+    "language": "pt",
+    "scene": {
+      "focalObject": "a horizontal flow diagram on a light background with a rectangle on the far left, a horizontal arrow to a rectangle in the middle, a horizontal arrow to a large rectangle on the right containing a smaller nested rectangle, and two arrows branching rightward from the large rectangle to an upper-right rectangle and a lower-right rectangle",
+      "kind": "diagram",
+      "labels": [
+        { "target": "on the far-left rectangle", "text": "Contêiner Servlet" },
+        { "target": "on the middle rectangle", "text": "DelegatingFilterProxy" },
+        {
+          "target": "at the top inside the large rectangle on the right",
+          "text": "Bean springSecurityFilterChain"
+        },
+        {
+          "target": "inside the small nested rectangle inside the large right rectangle",
+          "text": "FilterChainProxy"
+        },
+        { "target": "on the upper far-right rectangle", "text": "Cadeia A" },
+        { "target": "on the lower far-right rectangle", "text": "Cadeia B" },
+        {
+          "target": "centered below the two branching arrows leaving the large right rectangle",
+          "text": "seleciona no máximo uma"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Arrows run from the far-left rectangle through the middle rectangle into the large right rectangle, and branch from that large rectangle to the upper and lower far-right rectangles",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right, labeled at both ends.",
+    "id": "guitar-neck-thickest-thinnest-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "an upright front-facing guitar neck, a long vertical rectangle with six clearly separated vertical strings running its length, visibly thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost string", "text": "thickest" },
+        { "target": "next to the rightmost string", "text": "thinnest" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings run vertically along the neck, decreasing in thickness from left to right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A guitar neck with six strings; the thickest is labeled E, lowest sound, and the thinnest E, highest sound.",
+    "id": "guitar-neck-two-e-strings-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright with six vertical strings getting thinner from left to right, the thickest string on the left and the thinnest on the right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost thickest string", "text": "E, lowest sound" },
+        { "target": "next to the rightmost thinnest string", "text": "E, highest sound" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings run vertically along the upright neck from thickest on the left to thinnest on the right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A guitar neck with six strings; from the left, E lowest sound and A are labeled, and the thinnest is E, highest sound.",
+    "id": "guitar-neck-e-a-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright, with six vertical strings getting thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the first string on the left", "text": "E, lowest sound" },
+        { "target": "next to the second string from the left", "text": "A" },
+        { "target": "next to the rightmost string", "text": "E, highest sound" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Six strings run along the neck, getting thinner from left to right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A guitar neck with six strings; from the left, E lowest sound, A and D are labeled, and the thinnest is E, highest sound.",
+    "id": "guitar-neck-e-a-d-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright with six vertical strings getting thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost thickest string", "text": "E, lowest sound" },
+        { "target": "next to the second string from the left", "text": "A" },
+        { "target": "next to the third string from the left", "text": "D" },
+        { "target": "next to the rightmost thinnest string", "text": "E, highest sound" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The strings run vertically along the neck, thickest on the left and thinnest on the right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A guitar neck with six strings; from the left, E lowest sound, A, D and G are labeled, and the thinnest is E, highest sound.",
+    "id": "guitar-neck-e-a-d-g-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing guitar neck shown upright, with six strings getting thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost string", "text": "E, lowest sound" },
+        { "target": "next to the second string from the left", "text": "A" },
+        { "target": "next to the third string from the left", "text": "D" },
+        { "target": "next to the fourth string from the left", "text": "G" },
+        { "target": "next to the rightmost thinnest string", "text": "E, highest sound" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "mainColor": "surface"
+  },
+  {
+    "alt": "A web page with Pet Care as the main heading, Dog Walking as a smaller heading, and Walks tailored to your dog. as plain text below it.",
+    "id": "page-paragraph-plain-en",
+    "language": "en",
+    "regularTexts": ["Walks tailored to your dog."],
+    "scene": {
+      "focalObject": "a browser window seen flat from the front showing a web page with a plain white background",
+      "kind": "diagram",
+      "labels": [
+        {
+          "target": "at the top of the web page inside the browser window, the largest bold text",
+          "text": "Pet Care"
+        },
+        { "target": "below the main heading, smaller bold text", "text": "Dog Walking" },
+        {
+          "target": "directly under the Dog Walking heading, ordinary regular-size text",
+          "text": "Walks tailored to your dog."
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A fingertip presses the thickest string near the tuning pegs while another hand is ready to pluck it over the guitar body.",
+    "id": "guitar-fingertip-first-fret-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "an angled view of a guitar with its thickest string highlighted, a fingertip pressing that string just behind the first fret nearest the tuning pegs, and another hand waiting above the guitar body ready to pluck the same string",
+      "kind": "diagram",
+      "labels": [],
+      "layout": "single",
+      "motion": null,
+      "relation": "The fingertip presses the thickest string against the neck near the tuning pegs while the other hand waits over the body to pluck the same string",
+      "supportingObjects": []
+    }
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right, labeled at both ends.",
+    "id": "guitar-neck-dark-fingerboard-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing upright guitar neck with a dark rectangular fingerboard, horizontal fret lines, and six clearly separated vertical strings getting visibly thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost string", "text": "thickest" },
+        { "target": "next to the rightmost string", "text": "thinnest" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right, labeled at both ends.",
+    "id": "guitar-neck-fretboard-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "a front-facing upright guitar neck with a fretboard and six clearly separated vertical strings getting visibly thinner from left to right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "next to the leftmost string", "text": "thickest" },
+        { "target": "next to the rightmost string", "text": "thinnest" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings run side by side along the neck, decreasing in thickness from left to right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "A guitar neck with six strings, thickest on the left and thinnest on the right.",
+    "id": "guitar-neck-headstock-fret-wires-en",
+    "language": "en",
+    "scene": {
+      "focalObject": "an upright front-facing guitar neck with a wide headstock at the top holding six tuning pegs, a pale nut below the headstock, and a long fretboard tapering wider toward the bottom, with evenly spaced horizontal metal fret wires across it and small round dot inlays centered between some frets, and six clearly separated vertical strings running over the nut and fretboard from thickest on the far left, progressively thinner through the middle strings, to thinnest on the far right",
+      "kind": "diagram",
+      "labels": [
+        { "target": "pointing at the string 1, the thickest string on the left", "text": "1" },
+        { "target": "pointing at the string 2, second from the thickest side", "text": "2" },
+        { "target": "pointing at the string 3, third from the thickest side", "text": "3" },
+        { "target": "pointing at the string 4, fourth from the thickest side", "text": "4" },
+        { "target": "pointing at the string 5, second-thinnest string", "text": "5" },
+        { "target": "pointing at the string 6, the thinnest string on the right", "text": "6" }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "The six strings lie over the nut and fretboard in order from thickest on the left to thinnest on the right",
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "Une pizza coupée en quatre parts égales, dont une seule est colorée avec l'étiquette 1/4 de pizza.",
+    "id": "pizza-quarter-colored-fr",
+    "language": "fr",
+    "scene": {
+      "focalObject": "a pizza seen from above on a plain white background, cut into four equal slices, one slice bright orange and the other three pale",
+      "kind": "diagram",
+      "labels": [{ "target": "on the bright orange slice", "text": "1/4 de pizza" }],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "Trois pizzas coupées en quatre ; une part de chacune est colorée, avec l'étiquette Pour une personne : 3/4 de pizza.",
+    "id": "three-pizzas-quarter-each-fr",
+    "language": "fr",
+    "scene": {
+      "focalObject": "three identical round pizzas seen from above in a row, each cut into four equal quarters, with one quarter of each pizza colored in the same bright orange",
+      "kind": "diagram",
+      "labels": [
+        {
+          "target": "below the three pizzas, common to all three",
+          "text": "Pour une personne : 3/4 de pizza"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "three identical pizzas side by side, each with one orange quarter",
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "Trois pizzas coupées en quatre ; une part de chacune est colorée, avec l'étiquette Pour une personne : 3/4 de pizza.",
+    "id": "three-pizzas-light-cheese-fr",
+    "language": "fr",
+    "scene": {
+      "focalObject": "three identical round pizzas seen from above, side by side in a row on a plain white background, each cut into four equal quarters, with the top-right quarter of each pizza colored bright orange and the other three quarters plain light cheese color",
+      "kind": "diagram",
+      "labels": [
+        {
+          "target": "below the three pizzas, on a common label",
+          "text": "Pour une personne : 3/4 de pizza"
+        }
+      ],
+      "layout": "single",
+      "motion": null,
+      "relation": "Three identical pizzas sit side by side in a row, each showing one orange quarter",
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["lines", "parts", "surface"]
+  },
+  {
+    "alt": "Koło rowerowe z boku, wentyl na samej górze obręczy z podpisem „wentyl”.",
+    "id": "bicycle-wheel-valve-pl",
+    "language": "pl",
+    "scene": {
+      "focalObject": "a bicycle wheel seen from the side, with a valve clearly marked at the very top of the rim",
+      "kind": "diagram",
+      "labels": [{ "target": "next to the valve at the very top of the rim", "text": "wentyl" }],
+      "layout": "single",
+      "motion": null,
+      "relation": null,
+      "supportingObjects": []
+    },
+    "mainColor": "surface",
+    "roles": ["accent", "lines", "parts", "surface"]
   }
 ]

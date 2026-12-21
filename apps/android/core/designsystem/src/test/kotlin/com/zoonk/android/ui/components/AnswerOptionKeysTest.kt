@@ -37,7 +37,7 @@ import org.junit.runner.RunWith
 class AnswerOptionKeysTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
-    private val keys = ScreenKeys()
+    private val keys = ScreenKeys(showShortcuts = {})
     private var picks by mutableStateOf(emptyList<Int>())
     private var checked by mutableStateOf(false)
     private var mainPresses by mutableIntStateOf(0)
@@ -111,5 +111,15 @@ class AnswerOptionKeysTest {
         }
 
         assertEquals(2, mainPresses)
+    }
+
+    @Test
+    fun `a pick made away from the focused answer takes the focus to it`() {
+        showAnswers(Role.RadioButton)
+        focusSecondAnswer()
+
+        picks = listOf(2)
+
+        compose.onNodeWithText("Option 3").assertIsFocused()
     }
 }

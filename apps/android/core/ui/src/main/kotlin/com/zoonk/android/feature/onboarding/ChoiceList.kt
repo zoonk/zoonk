@@ -15,6 +15,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -29,11 +30,13 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LayoutPart
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PickFocusGroup
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.controlInk
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.components.pickIndex
+import com.zoonk.android.ui.components.rememberFollowsPick
 import com.zoonk.android.ui.theme.disabledEmphasis
 import com.zoonk.android.ui.theme.zoonk
 
@@ -76,46 +79,50 @@ fun <T> ChoiceList(
         }
     }
 
-    Column(
-        modifier =
-            modifier
-                .bleed(LIST_ITEM_INSET)
-                .layoutPart(LayoutPart.CHOICES, LayoutPart.Part.Group, gap = DividerDefaults.Thickness)
-                .selectableGroup()
-                .semantics { contentDescription = label },
-    ) {
-        choices.forEachIndexed { index, choice ->
-            val selected = choice.value == value
-            if (index > 0) ListDivider(besideHighlight = selected || choices[index - 1].value == value)
-            val interaction = remember { MutableInteractionSource() }
-            ListRow(
-                headline = { Text(choice.label) },
-                busy = busyValue != null && choice.value == busyValue,
-                meta = choice.meta?.let { { Text(it) } },
-                interactionSource = interaction,
-                highlighted = selected,
-                highlightColor = MaterialTheme.zoonk.selectedTint,
-                modifier =
-                    Modifier
-                        .onPreviewKeyEvent { event ->
-                            val numbered = event.key.pickIndex()?.let(choices::getOrNull)
-                            if (event.type == KeyEventType.KeyUp && numbered != null) {
-                                choose(numbered)
-                                true
-                            } else {
-                                false
-                            }
-                        }.selectable(
-                            selected = selected,
-                            interactionSource = interaction,
-                            indication = null,
-                            enabled = !readOnly,
-                            role = Role.RadioButton,
-                        ) { choose(choice) },
-                supporting = listRowDescription(choice.description),
-                trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) },
-            )
-            afterChoice(choice.value)
+    PickFocusGroup { followsPick ->
+        Column(
+            modifier =
+                modifier
+                    .bleed(LIST_ITEM_INSET)
+                    .layoutPart(LayoutPart.CHOICES, LayoutPart.Part.Group, gap = DividerDefaults.Thickness)
+                    .selectableGroup()
+                    .then(followsPick)
+                    .semantics { contentDescription = label },
+        ) {
+            choices.forEachIndexed { index, choice ->
+                val selected = choice.value == value
+                if (index > 0) ListDivider(besideHighlight = selected || choices[index - 1].value == value)
+                val interaction = remember { MutableInteractionSource() }
+                ListRow(
+                    headline = { Text(choice.label) },
+                    busy = busyValue != null && choice.value == busyValue,
+                    meta = choice.meta?.let { { Text(it) } },
+                    interactionSource = interaction,
+                    highlighted = selected,
+                    highlightColor = MaterialTheme.zoonk.selectedTint,
+                    modifier =
+                        Modifier
+                            .focusRequester(rememberFollowsPick(selected))
+                            .onPreviewKeyEvent { event ->
+                                val numbered = event.key.pickIndex()?.let(choices::getOrNull)
+                                if (event.type == KeyEventType.KeyUp && numbered != null) {
+                                    choose(numbered)
+                                    true
+                                } else {
+                                    false
+                                }
+                            }.selectable(
+                                selected = selected,
+                                interactionSource = interaction,
+                                indication = null,
+                                enabled = !readOnly,
+                                role = Role.RadioButton,
+                            ) { choose(choice) },
+                    supporting = listRowDescription(choice.description),
+                    trailing = { RadioButton(selected = selected, onClick = null, modifier = Modifier.controlInk()) },
+                )
+                afterChoice(choice.value)
+            }
         }
     }
 }

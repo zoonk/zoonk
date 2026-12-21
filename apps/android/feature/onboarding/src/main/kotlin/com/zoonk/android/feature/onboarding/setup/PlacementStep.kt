@@ -57,6 +57,7 @@ import com.zoonk.android.feature.questions.QuestionAnswer
 import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.wait.Announced
+import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.ReadyStrip
 import com.zoonk.android.feature.wait.StoppedStrip
 import com.zoonk.android.feature.wait.WaitStrip
@@ -155,11 +156,8 @@ internal fun ColumnScope.PlacementWaiting(
             run.status == GenerationRun.Status.Failed -> strip()
             else -> GenerationWait(kind, run, onRetry, focusRetry = startFailed)
         }
-        val note =
-            setupNotes(
-                if (failed && !pending) ({ BarError(stringResource(R.string.onboarding_save_failed)) }) else null,
-                waitNote(R.string.focustest_skip_note.takeIf { onboarding && skipLabel == null && !ready }),
-            )
+        val note: (@Composable () -> Unit)? =
+            if (failed && !pending) ({ BarError(stringResource(R.string.onboarding_save_failed)) }) else null
         PageActions(note = note) {
             if (ready) {
                 Announced(stringResource(R.string.onboarding_placement_ready).takeIf { !readyOnOpen }) {
@@ -168,10 +166,11 @@ internal fun ColumnScope.PlacementWaiting(
                     }
                 }
             } else {
-                TaskActions {
+                TaskActions { main ->
                     QuietAction(busy = pending, onClick = onSkip) {
                         Text(skipLabel ?: stringResource(if (onboarding) R.string.onboarding_skip else R.string.placementtest_not_now))
                     }
+                    LocalSetupWait.current.lessons?.let { PlayLessonNow(it, main) }
                 }
             }
         }

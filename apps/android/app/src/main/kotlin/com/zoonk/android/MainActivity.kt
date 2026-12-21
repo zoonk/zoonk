@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -21,11 +23,12 @@ import com.zoonk.android.feature.reminders.reminderGoalId
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ScreenKeys
+import com.zoonk.android.ui.components.keyboardShortcutGroups
 import com.zoonk.android.ui.theme.ZoonkTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
-    private val screenKeys = ScreenKeys()
+    private val screenKeys = ScreenKeys(showShortcuts = ::requestShowKeyboardShortcuts)
     private var pendingLink by mutableStateOf<AppRoute?>(null)
 
     // A device language Zoonk lacks stays first in Android's configuration while the strings fall back
@@ -65,6 +68,15 @@ class MainActivity : ComponentActivity() {
     // Activity exposes this override. Lint sees the restricted androidx.core base class that implements it.
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = screenKeys.dispatch(event) || super.dispatchKeyEvent(event)
+
+    override fun onProvideKeyboardShortcuts(
+        data: MutableList<KeyboardShortcutGroup>,
+        menu: Menu?,
+        deviceId: Int,
+    ) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += keyboardShortcutGroups(this)
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

@@ -1,22 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import {
-  catalogCourseFixture,
-  privateCourseFixture,
-} from "@zoonk/testing/fixtures/library-courses";
+import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import {
   chapterLessonFixture,
   libraryLessonFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { cacheTag } from "next/cache";
-import { describe, expect, it, vi } from "vitest";
-import { COURSE_LIST_CACHE_TAG, getCourseCurriculumCacheTag } from "../cache/tags";
+import { describe, expect, it } from "vitest";
+import { COURSE_LIST_CACHE_TAG } from "../cache/tags";
 import { listCatalogChapterLessons } from "../catalog/chapter-lessons";
 import { listCatalogCourseChapters } from "../catalog/course-chapters";
-import { getCourseDetail } from "./get-course-detail";
 import { listCourses, listCoursesPage } from "./list-courses";
 
 function createTestLanguage() {
@@ -45,10 +40,6 @@ describe(listCourses, () => {
     expect(ids).not.toContain(draftCourse.id);
     expect(ids).not.toContain(schoolCourse.id);
     expect(cacheTag).toHaveBeenCalledWith(COURSE_LIST_CACHE_TAG);
-    // A lesson split expires the course's curriculum, so the listed totals expire with it.
-    expect(vi.mocked(cacheTag).mock.calls.flat()).toContain(
-      getCourseCurriculumCacheTag(publishedCourse.id),
-    );
   });
 
   it("lists a shared course only once its page details are written, and never a private one", async () => {
@@ -144,11 +135,9 @@ describe(listCourses, () => {
       "audienceTwin",
       "categories",
       "description",
-      "estimatedMinutes",
       "id",
       "imageUrl",
       "language",
-      "lessonCount",
       "organization",
       "promise",
       "slug",
@@ -206,42 +195,7 @@ describe(listCourses, () => {
     expect(offsetPage.hasMore).toBe(false);
   });
 
-  it("counts each course's shared lessons and adds up their estimated minutes", async () => {
-    const language = createTestLanguage();
-
-    const [{ chapters, course, organization }, owner] = await Promise.all([
-      catalogCourseFixture({ language, lessonCounts: [3, 2] }),
-      userFixture(),
-    ]);
-
-    const [longLesson, emptyCourse] = await Promise.all([
-      libraryLessonFixture({ estimatedMinutes: 12, language }),
-      courseFixture({ isPublished: true, language, organizationId: organization.id }),
-      privateCourseFixture({ language, lessonCounts: [2], ownerId: owner.id }),
-    ]);
-
-    await chapterLessonFixture({ chapterId: chapters[0]!.id, lessonId: longLesson.id });
-
-    const [list, page] = await Promise.all([
-      listCourses({ language, limit: 100 }),
-      listCoursesPage({ language, limit: 100 }),
-    ]);
-
-    const expected = [
-      { estimatedMinutes: 5 * 4 + 12, id: course.id, lessonCount: 6 },
-      { estimatedMinutes: 0, id: emptyCourse.id, lessonCount: 0 },
-    ];
-
-    const totals = (courses: typeof list) =>
-      courses
-        .map(({ estimatedMinutes, id, lessonCount }) => ({ estimatedMinutes, id, lessonCount }))
-        .toSorted((a, b) => b.lessonCount - a.lessonCount);
-
-    expect(totals(list)).toStrictEqual(expected);
-    expect(totals(page.courses)).toStrictEqual(expected);
-  });
-
-  it("adds each lesson's minutes to its chapter and course, including language lessons and dedicated activities", async () => {
+  it("adds each lesson's minutes to its chapter, including language lessons and dedicated activities", async () => {
     const language = createTestLanguage();
     const { chapters, course } = await catalogCourseFixture({ language, lessonCounts: [0] });
     const chapterId = chapters[0]!.id;
@@ -264,17 +218,12 @@ describe(listCourses, () => {
       ),
     );
 
-    const [detail, listing, outline, chapter] = await Promise.all([
-      getCourseDetail({ courseId: course.id }),
-      listCourses({ language }),
+    const [outline, chapter] = await Promise.all([
       listCatalogCourseChapters({ courseId: course.id }),
       listCatalogChapterLessons({ chapterId, courseId: course.id }),
     ]);
 
     const minutes = [3, 3, 5, 5];
-
-    expect(listing).toMatchObject([{ estimatedMinutes: 16, lessonCount: 4 }]);
-    expect(detail).toMatchObject({ estimatedMinutes: 16, lessonCount: 4 });
 
     expect(outline?.[0]?.chapter.lessons.map((lesson) => lesson.estimatedMinutes)).toStrictEqual(
       minutes,

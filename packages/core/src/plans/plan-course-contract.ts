@@ -42,7 +42,6 @@ export const planCourseSchema = z
       .meta({
         description: "With `courseSlug`, the course's public page; null for private courses",
       }),
-    chapterCount: z.int().min(0).meta({ description: "Chapters in the course, at every level" }),
     courseId: uuidSchema(),
     courseSlug: z.string(),
     levels: z

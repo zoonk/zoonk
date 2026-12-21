@@ -18,10 +18,17 @@ struct SearchScreen: View {
   @Environment(\.openURL) private var openURL
   @ScaledMetric(relativeTo: .body) private var markColumn = MarkColumnMetrics.width
   @State private var query = ""
+  /// The field takes the keyboard as the screen opens, as main's palette does.
+  @State private var isSearching: Bool
   @State private var isFeedbackPresented = false
   @State private var goalSwitch = GoalSwitch()
   /// Continue's start, which opens the stop once it lands.
   @State private var continuing = VisitRequest<ContinueOutcome>()
+
+  /// `isFieldActive` for ⌘K over a task, where Search opens with its field taking the keyboard.
+  init(isFieldActive: Bool = false) {
+    _isSearching = State(initialValue: isFieldActive)
+  }
 
   var body: some View {
     PaneSplit(primaryShare: 0.55) {
@@ -48,6 +55,7 @@ struct SearchScreen: View {
     // title; wider windows keep the system's place in the bar, which leaves the tabs reachable.
     .searchable(
       text: $query,
+      isPresented: $isSearching,
       placement: horizontalSizeClass == .compact
         ? .navigationBarDrawer(displayMode: .always) : .automatic,
       prompt: Self.prompt
@@ -137,7 +145,6 @@ struct SearchScreen: View {
             }
           }
           .disabled(item.id == "continue" && continuing.isRunning)
-          .badge(item.badge)
           .foregroundStyle(.primary)
         }
       } header: {

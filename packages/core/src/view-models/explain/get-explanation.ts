@@ -43,7 +43,6 @@ async function findGoFurtherCourse({
 
   const course = await prisma.course.findFirst({
     select: {
-      _count: { select: { courseChapters: true } },
       description: true,
       id: true,
       organization: { select: { slug: true } },
@@ -59,7 +58,6 @@ async function findGoFurtherCourse({
 
   return {
     brandSlug: course.organization.slug,
-    chapterCount: course._count.courseChapters,
     courseSlug: course.slug,
     description: course.description,
     id: course.id,

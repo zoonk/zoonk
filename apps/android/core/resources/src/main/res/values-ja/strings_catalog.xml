@@ -3,14 +3,13 @@
 {
   "catalog_all": "12900628da83e32f3cb48ca2097ef7954fabf598544f1d279bfd84a2cc0495f5",
   "catalog_answer_starts_lesson": "5a63b417b005a7b72910b65e1146e870716cfc53d0dd4f6c59691bf0121995b5",
-  "catalog_at_level": "5d1b7675f8646c4afe7f6758ad6bda7041fc9d2c773dfce891d2f907a6977646",
   "catalog_audience": "2a4e71e6ba49f0f0d7d9be2bf288b77b269e70323497bd1f7738ec5e0076dc48",
   "catalog_categories": "c96f0ed9c1281a58be55d001925468d5e2102ffcfe91a05e9bc6c09e76bc8d57",
   "catalog_category_title": "4a03d7067812b7b9eec0cd5ed211a4613e5cd4f580f059317280df05fac0152b",
   "catalog_chapter_closing": "cb0149f40a0e71128cbf66d33ee55225acde6584096509037e0ea1f767f5da26",
   "catalog_chapter_closing_steps": "ee26b6b3bda8d7ba4d6606264dbcebdbd5c32679b6b34ee2e0c559ec10f1c975",
   "catalog_chapter_heading": "77b1ac732716d019060ac20fdcae1f84cb51bfb6cc767745a9e00ab9fc597c38",
-  "catalog_chapter_position": "9f48459b407d7d7583126c828faa9ab57dcd67f9206a553d0ce8a793cf93c923",
+  "catalog_chapter_position": "01cef73e83cd78f14b035ad7ab75005faa372d01c70da9413bd2aedbe3a0b83f",
   "catalog_chapter_writes_lessons": "92f7d7749ceab8f1acf15e2f405f3061774a3f909765a433e989a0dcac954897",
   "catalog_chapters": "734d34119b1c7242b20d1605e5e4c62169b0a3f36705c7453c7abf0158991898",
   "catalog_closing_follows": "571afeadc212d19a55a757903ab6fa80e90bb215850bae72920f77c6f2cadd7e",
@@ -19,7 +18,6 @@
   "catalog_collapse": "aa2093f9e1acb7ca7e24bd0635b8652a60a150bc27c2544bd12e3c23c41f2126",
   "catalog_continue_lesson": "e77ff73a82008e154aca833e23fd3dfa87bd0dac51c31e7b8eb94e3a6e971d2c",
   "catalog_continue_plan": "b7ed0c88255c0251d86f8b4a3c1e55c7c0445e0ef31b96a80b5145aaf25c5629",
-  "catalog_course_meta": "4815bb2991be92248edc9d028a46da79872fa8327b52a85ff27a901819d9da3b",
   "catalog_edition_notice": "e63ac49b264bd32de756b9b29185b55df21b6f3ff178df550a4aab7a41286f92",
   "catalog_empty_description": "74d1942cd4e5c3f1e91aa3b330339c08ed78f07e98355e7cf999bcf06ece008f",
   "catalog_empty_title": "7e3d29a1dfd0f5945584e06e80d35b5ef6402f38cad94c7450dfea9c897d13f6",
@@ -154,9 +152,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">すべて</string>
     <string name="catalog_categories">コースのカテゴリ</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="other">%1$dレッスン・%2$s</item>
-    </plurals>
     <string name="catalog_empty_title">まだコースがありません</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">学びたいことを上のボックスに入力すると、それに合わせた学習計画を作成します。</string>
@@ -164,9 +159,6 @@
     <string name="catalog_load_more_failed">うまくいきませんでした。もう一度お試しください。</string>
     <string name="catalog_edition_notice">このコースは%1$sでも学べます。</string>
     <string name="catalog_plan_line">自分に合ったレベルから始められる、短いレッスンの学習計画</string>
-    <plurals name="catalog_at_level">
-        <item quantity="other">%1$dレッスン、自分に合ったレベルからスタート</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">この章から始まる学習計画を作り、レッスンをいくつかずつ進めます。</string>
     <string name="catalog_start_course">コースを始める</string>
     <string name="catalog_continue_plan">学習計画を続ける</string>
@@ -213,7 +205,7 @@
     <string name="catalog_chapter_closing_steps">この章からコースの最後まで、レッスンをいくつかずつ進める学習計画を作ります。</string>
     <string name="catalog_lessons">レッスン</string>
     <string name="catalog_part_of">「%1$s」の一部</string>
-    <string name="catalog_chapter_position">第%1$s章（全%2$s章）</string>
+    <string name="catalog_chapter_position">第%1$s章</string>
     <string name="catalog_this_chapter">この章</string>
     <string name="catalog_start_lesson">レッスンを始める</string>
     <string name="catalog_start_this_lesson">このレッスンを始める</string>

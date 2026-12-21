@@ -30,7 +30,6 @@
   "activities_sorting_no_cards": "8175d67e16195c5191b34fb4f367c6f9fbe891be6bb796d1fa56a6608b0e26e9",
   "activities_sorting_not_a_link": "4d64ee1f7528461075f6502388a7e783dbfb72ec8ca2013a358346403f4880a7",
   "activities_sorting_not_straight": "23703a6be7001420524f4e0aa22294208a82bc3a96f53c342463eb8818352ef8",
-  "activities_sorting_now_pick": "da20f56bbc131d177731f855706dd03fe53a08d9cdb22657ce82e70f7551040e",
   "activities_sorting_pick_a_name": "d3778bf3b0affaf58f67900740ffa4ab93f350873ff1ae3d3d48a5604b9dbbb8",
   "activities_sorting_pick_cause": "9989566db95ccde10a72713daf392468c549705cb2c2a8c9522dfb12287e2856",
   "activities_sorting_place_on_timeline": "3cca138157d867f78bf57359d522cfaf27b56d14d219975d620b6840d8f3a0a0",
@@ -111,8 +110,6 @@
     <string name="activities_sorting_step_you_had_it_at">Étape %1$d, tu l’avais mis à l’emplacement %2$d :</string>
     <string name="activities_sorting_cards_to_match">Cartes à associer</string>
     <string name="activities_sorting_pick_cause">Choisis une cause, puis sa conséquence.</string>
-    <!-- After a cause is picked, like "Now pick what Years of drought led to." -->
-    <string name="activities_sorting_now_pick">Choisis maintenant la conséquence de « %1$s ».</string>
     <!-- Links made so far out of all, like "1 of 2 links". -->
     <plurals name="activities_sorting_links_count">
         <item quantity="one">%1$d lien sur %2$d</item>

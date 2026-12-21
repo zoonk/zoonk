@@ -758,7 +758,6 @@ msgid "Your lessons in order, a few at a time."
 msgstr "Tus lecciones en orden, unas cuantas a la vez."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, one {# capítulo} other {# capítulos}} · {lessons, plural, one {# lección} other {# lecciones}}"
@@ -1434,11 +1433,9 @@ msgstr "Sin estudio"
 #. At the end of the free plan's row in a picture of a month of study: its lessons.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
-#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# lección} other {# lecciones}}"
@@ -1745,9 +1742,9 @@ msgstr "Empieza en tu nivel."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "Capítulo {number} de {total}"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "Capítulo {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1775,6 +1772,7 @@ msgid "See what it covers"
 msgstr "Ver de qué trata"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -1806,9 +1804,9 @@ msgid "Your first lesson"
 msgstr "Tu primera lección"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.1HUhI3"
-msgid "{lessons, plural, one {Part {number} · # lesson} other {Part {number} · # lessons}}"
-msgstr "{lessons, plural, one {Parte {number} · # lección} other {Parte {number} · # lecciones}}"
+msgctxt "marketing.YOo7vo"
+msgid "Part {number}"
+msgstr "Parte {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.HY_O62"
@@ -1819,11 +1817,6 @@ msgstr "Lección {number} · {duration}"
 msgctxt "marketing.es-KvT"
 msgid "A plan of short lessons, starting at your level"
 msgstr "Un plan de lecciones cortas, a tu nivel"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.EIzcf-"
-msgid "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}"
-msgstr "{count, plural, one {# lección, a tu nivel} other {# lecciones, a tu nivel}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.J6erL0"
@@ -2371,7 +2364,6 @@ msgstr "Este plan"
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
 #: src/components/pricing/plus-plan.tsx
 #: src/components/public/course-start-failure.tsx
-#: src/components/public/public-footer.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Suscribirte"
@@ -2557,11 +2549,6 @@ msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "Inicia sesión para continuar"
 
-#: src/components/catalog-site/catalog-courses.ts
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, one {# lección} other {# lecciones}} · {duration}"
-
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "tuZsq-"
 msgid "Course categories"
@@ -2739,15 +2726,6 @@ msgctxt "marketing.9zT_hN"
 msgid "Lessons are written when you build your plan"
 msgstr "Las lecciones se preparan al crear tu plan"
 
-#. How many chapters a finished course's plan held.
-#: src/components/catalog-site/course-outline-section.tsx
-#: src/components/catalog-site/course-outline.tsx
-#: src/lib/certificates/certificate-view.ts
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, one {# capítulo} other {# capítulos}}"
-
 #: src/components/catalog-site/course-outline.tsx
 msgctxt "AvS60l"
 msgid "Go to the chapter"
@@ -2764,25 +2742,17 @@ msgctxt "JoRkQz"
 msgid "Chapters are ready by the time you reach this level."
 msgstr "Los capítulos estarán listos cuando llegues a este nivel."
 
+#. How many chapters a finished course's plan held.
+#: src/components/catalog-site/course-outline.tsx
+#: src/lib/certificates/certificate-view.ts
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, one {# capítulo} other {# capítulos}}"
+
 #: src/components/catalog-site/course-place.tsx
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "Parte de {course}"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, one {Ver el capítulo} other {Ver los # capítulos}}"
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.h9-lci"
-msgid "{count, plural, one {# lesson of a few minutes, {duration} in all.} other {# lessons of a few minutes each, {duration} in all.}} Your plan skips what you already know, so yours can be shorter."
-msgstr "{count, plural, one {# lección de unos minutos, {duration} en total.} other {# lecciones de unos minutos cada una, {duration} en total.}} Tu plan se salta lo que ya sabes, así que puede ser más corto."
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.FRZE4X"
-msgid "How long does the course take?"
-msgstr "¿Cuánto dura el curso?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"
@@ -2803,6 +2773,16 @@ msgstr "Las lecciones de este curso se preparan cuando creas tu plan, así que p
 msgctxt "marketing.JdBWv-"
 msgid "Why is there no list of lessons yet?"
 msgstr "¿Por qué aún no hay una lista de lecciones?"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.hnqeAM"
+msgid "Your plan skips what you already know, so it depends on where you start. Each lesson takes a few minutes."
+msgstr "Tu plan se salta lo que ya sabes, así que depende de dónde empieces. Cada lección dura unos minutos."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.FRZE4X"
+msgid "How long does the course take?"
+msgstr "¿Cuánto dura el curso?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
@@ -2883,9 +2863,9 @@ msgid "Skip what you already know."
 msgstr "Saltar lo que ya sabes."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.tnqlqk"
-msgid "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}"
-msgstr "{count, plural, one {Tu plan empieza a tu nivel y te muestra las próximas lecciones, nunca el curso completo de una sola vez.} other {Tu plan empieza a tu nivel y te muestra las próximas lecciones, nunca todas las # lecciones de golpe.}}"
+msgctxt "marketing.jEtZME"
+msgid "Your plan starts at your level and shows the next few lessons, never the whole course at once."
+msgstr "Tu plan empieza en tu nivel y muestra las siguientes lecciones, nunca todo el curso de una sola vez."
 
 #. The word beside an idea's number: practice calls placed in the study plan.
 #. The word beside an idea's number: mock exams placed in the study plan.
@@ -3008,22 +2988,6 @@ msgstr "Las primeras lecciones de este curso en un plan nuevo, con la primera li
 msgctxt "marketing.UVX8AI"
 msgid "One lesson of a whole course."
 msgstr "Una lección de todo un curso."
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.Do1Pfd"
-msgid "Chapters"
-msgstr "Capítulos"
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.iqLF8D"
-msgid "Lessons"
-msgstr "Lecciones"
-
-#. Labels how long the whole course takes, beside a duration such as “12 h”: the length of time, never a time of day.
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.courseTotalTime"
-msgid "Length"
-msgstr "Duración"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"
@@ -4890,14 +4854,14 @@ msgid "Later"
 msgstr "Después"
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing._dbuBn"
-msgid "A question you miss returns in your review on a later day, so you know the fix stuck."
-msgstr "Una pregunta que respondiste mal vuelve en tu repaso otro día, para que sepas que ya aprendiste a responderla bien."
+msgctxt "marketing.JA7LWc"
+msgid "Miss a question and it comes back when you start the next part of your plan, so you know the fix stuck."
+msgstr "Si te equivocas en una pregunta, vuelve a aparecer cuando empieces la siguiente parte de tu plan, para que confirmes que ya sabes responderla."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.5tziKL"
-msgid "Today’s lessons in a study plan, with a review among them."
-msgstr "Las lecciones de hoy en un plan de estudio, con un repaso entre ellas."
+msgctxt "marketing.lUo-TK"
+msgid "Today in a study plan, with mistakes from earlier days before the next lessons."
+msgstr "Plan de estudio de hoy, con errores anteriores antes de las siguientes lecciones"
 
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.xadx1w"
@@ -7069,15 +7033,22 @@ msgctxt "asqGnV"
 msgid "Solutions"
 msgstr "Soluciones"
 
+#. Under 'News and offers' in the site's footer: what Zoonk's newsletter sends.
 #: src/components/public/public-footer.tsx
-msgctxt "cowXuh"
-msgid "Thanks for subscribing."
-msgstr "Gracias por suscribirte."
+msgctxt "dDaVgG"
+msgid "Emails about new features, product updates and offers."
+msgstr "Correos sobre nuevas funciones, actualizaciones del producto y ofertas."
+
+#. Replaces the newsletter's email field once the address is saved.
+#: src/components/public/public-footer.tsx
+msgctxt "JPUvm_"
+msgid "Thanks! Your email is in."
+msgstr "¡Gracias! Ya registramos tu correo."
 
 #: src/components/public/public-footer.tsx
-msgctxt "gbmq_x"
-msgid "Couldn’t subscribe. Try again."
-msgstr "No se pudo completar la suscripción. Inténtalo de nuevo."
+msgctxt "MAzFon"
+msgid "Couldn’t add your email. Try again."
+msgstr "No se pudo agregar tu correo electrónico. Inténtalo de nuevo."
 
 #. Above the email field in the site's footer: signing up for Zoonk's newsletter.
 #: src/components/public/public-footer.tsx
@@ -7089,6 +7060,12 @@ msgstr "Novedades y ofertas"
 msgctxt "sy-pv5"
 msgid "Email"
 msgstr "Correo electrónico"
+
+#. The button that adds an email to Zoonk's free newsletter.
+#: src/components/public/public-footer.tsx
+msgctxt "uPb_gh"
+msgid "Get updates"
+msgstr "Recibir novedades"
 
 #: src/components/public/public-footer.tsx
 msgctxt "k7JNE3"

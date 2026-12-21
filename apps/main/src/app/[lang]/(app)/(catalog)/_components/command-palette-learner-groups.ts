@@ -48,7 +48,7 @@ export const UNREAD_LEARNER_PALETTE: LearnerPalette = {
     exam: false,
     lessons: false,
     mindMaps: false,
-    readyMistakes: 0,
+    mistakes: false,
     speaking: false,
   },
   userId: null,
@@ -141,9 +141,8 @@ export function useLearnerPaletteGroups({
         label: t("Take a mock exam"),
         menu: getMenu("mock"),
       }),
-    places.readyMistakes > 0 &&
+    places.mistakes &&
       createNavigationPaletteItem({
-        count: places.readyMistakes,
         id: "practice-mistakes",
         label: t("Practice your mistakes"),
         menu: getMenu("mistakesPractice"),
@@ -186,7 +185,6 @@ export function useLearnerPaletteGroups({
         menu: getMenu("collection"),
       }),
     createNavigationPaletteItem({
-      count: places.readyMistakes,
       id: "mistakes",
       label: t("Mistakes notebook"),
       menu: getMenu("mistakes"),

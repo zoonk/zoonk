@@ -25,7 +25,6 @@
   "today_lesson_skipped": "31a2e404276da177768b40e9aeaad8c968f6955acee7a0dce7404212e1d0b750",
   "today_missions_row": "d5d66b476013e9e9ee70463b0ed6d40cf9d055ee926b03739362c28904a7b6e8",
   "today_mistakes_notebook": "ac592af7b759c937bf273984b5bcbaed0246737a29dd1d0b0bbb976a282b8d66",
-  "today_mistakes_ready": "86d7650f6015c640ef67f4cbb91ea728eef4eee7a6c0c97a1ad53aae5b12ebbf",
   "today_next_lessons": "ab4ad78f8dfc3d452e71e88baf6a04ef3ee7f5a4a1de71ea5abdf445edc60729",
   "today_next_preparing": "99e3db3d6fc3df7aebd127fac65a88dabbca4f3d34f53b15b8bbff5da3b20f44",
   "today_noted": "3f841ee338d5fb3ef3c1f1d38f4f30710c4aca42440911d518be5adde9203ca5",
@@ -116,9 +115,6 @@
     <string name="today_week_today">今日</string>
     <string name="today_practice_anytime">いつでも練習</string>
     <string name="today_mistakes_notebook">間違いノート</string>
-    <plurals name="today_mistakes_ready">
-        <item quantity="other">練習できる問題は%d問です</item>
-    </plurals>
     <string name="today_take_mock">模試を受ける</string>
     <string name="today_continue_mock">模試を再開する</string>
     <string name="today_notice_exam">試験</string>

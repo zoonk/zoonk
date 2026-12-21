@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
@@ -85,7 +84,6 @@ class TaskAside(
  * out, centered over the page before it, as main's title sits over the task's column; the actions
  * stay at the bar's end, past it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskTopBar(
     title: @Composable () -> Unit,
@@ -122,7 +120,6 @@ private fun TaskTopBar(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CenteredTopBar(
     foldStart: Dp?,
@@ -193,7 +190,6 @@ private val LocalTaskAsideBeside = compositionLocalOf { false }
  * task is one decision, such as a status or a gate: across an unfolded book's fold it keeps to the
  * page before it, its bars with it, and the page after it stays blank.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskScaffold(
     onClose: () -> Unit,

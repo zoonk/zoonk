@@ -123,7 +123,7 @@ private struct TodayStartGoal: View {
 
   private var showsPractice: Bool {
     guard let summary = learner.summary.value, summary.activeGoalID == nil else { return false }
-    return summary.places.lessons || summary.places.readyMistakes > 0
+    return summary.places.lessons || summary.places.mistakes
   }
 
   private var hasExplanation: Bool {

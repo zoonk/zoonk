@@ -61,7 +61,9 @@ import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.player.LessonTitle
+import com.zoonk.android.feature.player.steps.LocalStepMenuItem
 import com.zoonk.android.feature.player.steps.LocalStepViewHeight
+import com.zoonk.android.feature.player.steps.StepMenuItem
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.AnswerCheck
@@ -195,6 +197,7 @@ internal fun RunFrame(
     help: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
+    val stepMenuItem = remember(place) { mutableStateOf<StepMenuItem?>(null) }
     val barKeys = remember { TaskBarKeys(mainButtons = true) }
     val pickKeys = remember { PickKeys() }
     val set = question?.set?.takeIf { it.listening == null }
@@ -238,7 +241,7 @@ internal fun RunFrame(
                     },
                 title = { LessonTitle(title, if (spokenTitle) Modifier.drawWithContent {} else Modifier) },
                 actions = {
-                    val item = if (asideShown(hasAside, fold)) null else asideMenuItem
+                    val item = stepMenuItem.value ?: if (asideShown(hasAside, fold)) null else asideMenuItem
                     TaskBlockMenu(
                         skip,
                         other =
@@ -280,6 +283,7 @@ internal fun RunFrame(
                 val shown = asideShown(hasAside, fold)
 
                 CompositionLocalProvider(
+                    LocalStepMenuItem provides stepMenuItem,
                     LocalPickKeys provides pickKeys,
                     LocalAnswerArrives provides (verdict?.arrives == true),
                     LocalAnswerPick provides pickSound,

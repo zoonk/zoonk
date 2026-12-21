@@ -311,7 +311,7 @@ export function planStopBlock({
   target,
   ...input
 }: StopInput & {
-  target: Exclude<StopTarget, { kind: "changed" | "review" }>;
+  target: Exclude<StopTarget, { kind: "changed" | "mistakes" | "review" }>;
 }): Promise<StopBlockPlan> {
   switch (target.kind) {
     case "path":

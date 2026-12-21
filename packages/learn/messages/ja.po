@@ -1190,6 +1190,12 @@ msgctxt "stepKinds.2yz8Wb"
 msgid "The Trickster"
 msgstr "トリックスター"
 
+#: src/_components/stop-copy.ts
+#: src/session/use-kind-name.ts
+msgctxt "stepKinds.8anod9"
+msgid "Mistakes"
+msgstr "間違い"
+
 #. The name of a study step: a live voice call in the language being learned.
 #: src/_components/stop-copy.ts
 #: src/session/use-kind-name.ts
@@ -3288,11 +3294,6 @@ msgid "Open"
 msgstr "開く"
 
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "pfrUQg"
-msgid "{count, plural, one {# mistake to fix, with practice that brings it back.} other {# mistakes to fix, with practice that brings each one back.}}"
-msgstr "{count, plural, other {未克服の間違いが#件あります。練習でそれぞれ繰り返し出題されます。}}"
-
-#: src/conversation/tutor-feature-offers.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/mistakes/mistakes-row.tsx
 msgctxt "g3GlDw"
@@ -4505,10 +4506,11 @@ msgctxt "Eg11ZY"
 msgid "Reconnect"
 msgstr "再接続する"
 
+#. Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready.
 #: src/generation/generation-failure-notice.tsx
-msgctxt "53pCO9"
-msgid "We stopped getting updates. It may still be working."
-msgstr "進捗状況が届かなくなりました。準備は続いているかもしれません。"
+msgctxt "4QbLsP"
+msgid "It may still be working."
+msgstr "まだ処理中の可能性があります。"
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"
@@ -4531,7 +4533,6 @@ msgid "not started yet"
 msgstr "まだ始まっていません"
 
 #: src/generation/generation-wait.tsx
-#: src/mock/mock-preparing.tsx
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "89t5lc"
 msgid "About {time} left"
@@ -7619,6 +7620,12 @@ msgctxt "missions.3x5cH9"
 msgid "Ask {buddy} something"
 msgstr "{buddy}に質問する"
 
+#. A mission to practice a round of mistakes from the mistakes notebook, saying how many, such as “Practice 10 mistakes”.
+#: src/missions/mission-copy.tsx
+msgctxt "missions.iM0Anq"
+msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
+msgstr "間違いを{count, plural, other {#件}}練習する"
+
 #: src/missions/mission-copy.tsx
 msgctxt "GQWmIw"
 msgid ", choose a mock exam"
@@ -7668,6 +7675,11 @@ msgstr "、今日の小論文に進む"
 msgctxt "B7vepU"
 msgid ", go to today’s practice"
 msgstr "、今日の練習に進む"
+
+#: src/missions/mission-copy.tsx
+msgctxt "jVEq_8"
+msgid ", go to mistake practice"
+msgstr "、ミスの練習に進む"
 
 #: src/missions/mission-copy.tsx
 msgctxt "MuPgWl"
@@ -8047,11 +8059,6 @@ msgstr "克服した問題"
 msgctxt "iqfrWz"
 msgid "What you got wrong"
 msgstr "間違えた問題"
-
-#: src/mistakes/mistakes-row.tsx
-msgctxt "DWCSOn"
-msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
-msgstr "{count, plural, =0 {練習できる問題は#問です} other {練習できる問題は#問です}}"
 
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
 #: src/mistakes/mistakes-tally.tsx
@@ -9611,11 +9618,6 @@ msgid "This is part of"
 msgstr "このレッスンを含むコース"
 
 #: src/onboarding/guest-lesson-ending.tsx
-msgctxt "W5Ff78"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · about {time}"
-msgstr "{chapters, plural, other {#章}}・約{time}"
-
-#: src/onboarding/guest-lesson-ending.tsx
 msgctxt "ik72yw"
 msgid "{number, number} of {total, plural, one {# lesson} other {# lessons}}"
 msgstr "{total, plural, other {{number, number} / #レッスン}}"
@@ -9956,11 +9958,6 @@ msgid "Let’s start with your lessons"
 msgstr "レッスンから始めましょう"
 
 #: src/onboarding/steps/placement-waiting.tsx
-msgctxt "BGeoDm"
-msgid "You can take the test later, from your plan."
-msgstr "あとで学習計画からテストを受けられます。"
-
-#: src/onboarding/steps/placement-waiting.tsx
 msgctxt "hzXWla"
 msgid "Your test is ready"
 msgstr "テストの準備ができました"
@@ -9977,9 +9974,9 @@ msgid "Questions for later"
 msgstr "後で答える質問"
 
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "xTrrrJ"
-msgid "While I write your first lesson, you can play one that’s ready."
-msgstr "最初のレッスンを作成している間、準備できているレッスンを学べます。"
+msgctxt "HgA9pO"
+msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
+msgstr "最初のレッスンだけ少し時間がかかります。学習している間に、次のレッスンを準備しています。"
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "L8oQfC"
@@ -12630,11 +12627,6 @@ msgstr "練習"
 msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "レッスン"
-
-#: src/session/use-kind-name.ts
-msgctxt "stepKinds.8anod9"
-msgid "Mistakes"
-msgstr "間違い"
 
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.9MidH4"

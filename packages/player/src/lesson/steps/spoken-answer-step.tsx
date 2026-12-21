@@ -1,5 +1,6 @@
 "use client";
 import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
+import { useQuestionOption } from "@zoonk/learn/_components/question-option";
 import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
@@ -11,11 +12,11 @@ import {
   useVoiceRecorder,
 } from "@zoonk/learn/speech/use-voice-recorder";
 import { Button } from "@zoonk/ui/components/button";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useState } from "react";
 import { InteractiveStepLayout } from "../../components/step-layouts";
-import { StepWayOut } from "../../components/step-way-out";
 import { LessonHelpLimitNotice } from "../_components/help-limit-notice";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { useLessonPlayer } from "../lesson-player-context";
@@ -123,62 +124,37 @@ function RecordAnswer({ stepId }: { stepId: string }) {
   );
 }
 
-function useAnswerMode({ onAnswer, step }: LessonStepViewProps<StepOf<"spokenAnswer">>) {
+function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<"spokenAnswer">>) {
+  const t = useExtracted();
   const { actions, state } = useLessonPlayer();
   const { mode, canSpeak, hearing, presented, setCantTalk } = useLessonPrompt();
   const canListen = hearing && Boolean(step.listening?.sentence?.audioUrl);
+  const speaking = mode === "speak";
+  const label = speaking ? t("I can’t talk now") : t("I can talk now");
 
-  const switchTo = (next: { cantTalk: boolean }) => {
+  function switchMode() {
     onAnswer(null);
 
-    if (!next.cantTalk && state.notice === "speakingSkipped") {
+    if (!speaking && state.notice === "speakingSkipped") {
       actions.restoreSkipped();
     } else {
-      setCantTalk(next.cantTalk);
+      setCantTalk(speaking);
     }
-  };
-
-  return { canListen, canSpeak, mode, presented, switchTo };
-}
-
-function ModeSwitch({
-  answerMode,
-  isLocked,
-}: {
-  answerMode: ReturnType<typeof useAnswerMode>;
-  isLocked?: boolean;
-}) {
-  const t = useExtracted();
-  const { canListen, canSpeak, mode, switchTo } = answerMode;
-
-  if (!canSpeak || mode === "type") {
-    return null;
   }
 
-  if (mode === "speak") {
-    const label = t("I can’t talk now");
-
-    return (
-      <StepWayOut
-        disabled={isLocked}
-        icon={<MicOffIcon aria-hidden="true" />}
-        label={canListen ? `${label}. ${t("Listen")}` : label}
-        onClick={() => switchTo({ cantTalk: true })}
+  useQuestionOption(
+    !isLocked && canSpeak && mode !== "type" && presented.kind !== "listening" && (
+      <DropdownMenuItem
+        aria-label={speaking && canListen ? `${label}. ${t("Listen")}` : label}
+        onClick={switchMode}
       >
+        {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
         {label}
-      </StepWayOut>
-    );
-  }
-
-  return (
-    <StepWayOut
-      disabled={isLocked}
-      icon={<MicIcon aria-hidden="true" />}
-      onClick={() => switchTo({ cantTalk: false })}
-    >
-      {t("I can talk now")}
-    </StepWayOut>
+      </DropdownMenuItem>
+    ),
   );
+
+  return { canSpeak, mode, presented };
 }
 
 export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAnswer">>) {
@@ -211,8 +187,6 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
             {t("This device can’t record your voice.")}
           </p>
         )}
-
-        <ModeSwitch answerMode={answerMode} isLocked={isLocked} />
       </QuestionPages>
     </InteractiveStepLayout>
   );

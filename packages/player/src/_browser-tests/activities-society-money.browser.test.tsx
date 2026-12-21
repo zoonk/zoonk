@@ -230,7 +230,7 @@ describe("money and society activities with a keyboard only", () => {
     await press("Enter");
     await press("Escape");
 
-    await expect.element(page.getByText("Pick a cause, then pick what it led to.")).toBeVisible();
+    await expect.element(drought).toHaveAttribute("aria-pressed", "false");
 
     await press("Enter");
     await focusOn(dust);

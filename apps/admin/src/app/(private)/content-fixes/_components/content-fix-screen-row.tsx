@@ -7,7 +7,7 @@ import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { isJsonObject } from "@zoonk/utils/json";
 import { type readMapIdeas } from "./content-fix-map";
 import { IdeaLine, ScreenQuoteLines, marksLinkOf } from "./content-fix-marks";
-import { type MediaItem, ScreenAttachments } from "./content-fix-media-item";
+import { type MediaItem, type ReviewPictures, ScreenAttachments } from "./content-fix-media-item";
 import {
   type ScreenRow,
   type ScreenSnapshot,
@@ -23,6 +23,7 @@ export type ScreenContext = {
   ideas: ReturnType<typeof readMapIdeas>;
   lang?: string;
   media: ScreenMedia;
+  pictures: ReviewPictures;
 };
 
 type ChangedRow = Extract<ScreenRow, { status: "changed" }>;

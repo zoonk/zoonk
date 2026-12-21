@@ -90,8 +90,9 @@ fun MistakePracticeScreen(
     }
     val key =
         PracticeKey(
-            // Core takes a mock run's goal from its sitting, so it works after the learner switched goals.
-            goalId = learner.activeGoalId.takeIf { route.mockId == null },
+            // Core takes a mock's or a day's block's goal from its own sitting or block, so the run works
+            // after the learner switched goals.
+            goalId = learner.activeGoalId.takeIf { route.mockId == null && route.blockId == null },
             skillId = route.skillId?.toUuid(),
             blockId = route.blockId?.toUuid(),
             mockId = route.mockId?.toUuid(),

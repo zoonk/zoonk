@@ -2,24 +2,10 @@ import { type JsonLdObject } from "@/components/public/json-ld";
 import { SITE_URL } from "@zoonk/utils/url";
 
 const SCHEMA_CONTEXT = "https://schema.org";
-const MINUTES_PER_HOUR = 60;
 
 type Named = { name: string; url: string };
 
 const PROVIDER: JsonLdObject = { "@type": "Organization", name: "Zoonk", sameAs: SITE_URL };
-
-/** Durations in structured data are ISO 8601 (`PT2H14M`). */
-function toIsoDuration(totalMinutes: number): string {
-  const minutes = Math.max(Math.round(totalMinutes), 0);
-  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
-  const rest = minutes % MINUTES_PER_HOUR;
-
-  if (hours === 0) {
-    return `PT${rest}M`;
-  }
-
-  return rest === 0 ? `PT${hours}H` : `PT${hours}H${rest}M`;
-}
 
 export function breadcrumbJsonLd(items: Named[]): JsonLdObject {
   return {
@@ -39,27 +25,13 @@ export function courseJsonLd({
   language,
   levels,
   name,
-  totalMinutes,
   url,
-}: Named & {
-  description: string;
-  language: string;
-  levels: string[];
-  totalMinutes: number;
-}): JsonLdObject {
+}: Named & { description: string; language: string; levels: string[] }): JsonLdObject {
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "Course",
     description,
     educationalLevel: levels.length > 0 ? levels : undefined,
-    hasCourseInstance:
-      totalMinutes > 0
-        ? {
-            "@type": "CourseInstance",
-            courseMode: "online",
-            courseWorkload: toIsoDuration(totalMinutes),
-          }
-        : undefined,
     inLanguage: language,
     isAccessibleForFree: true,
     name,

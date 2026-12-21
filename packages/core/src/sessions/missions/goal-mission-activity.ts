@@ -4,6 +4,7 @@ import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { MISTAKE_PRACTICE_EVENT } from "../../mistakes/_utils/practice-runs";
 import { isWorkFinished } from "../../plans/_utils/work-progress";
 import { addDays } from "../../plans/path/plan-date";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
@@ -18,6 +19,8 @@ export type DayActivity = {
   calls: number;
   finishedLessonIds: ReadonlySet<string>;
   lessons: number;
+  /** Mistakes asked again in practice. */
+  mistakes: number;
   mocks: number;
   pronunciation: number;
   questions: number;
@@ -38,6 +41,7 @@ const BLOCK_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
 const OUTSIDE_MISSIONS: ReadonlySet<MissionPick["kind"]> = new Set([
   "askBuddy",
   "call",
+  "practiceMistakes",
   "pronunciation",
 ]);
 
@@ -121,6 +125,7 @@ export async function loadDayActivity({
       ({ completedAt, status }) =>
         status === "done" && completedAt !== null && completedAt >= from && completedAt < to,
     ).length,
+    mistakes: progress?.mistakes ?? 0,
     mocks,
     pronunciation: progress?.pronunciation ?? 0,
     questions: progress?.questions ?? 0,
@@ -162,6 +167,8 @@ export function countMissionDone({
       return blocks.filter((block) => block.payload.milestoneReward?.bossWon).length;
     case "essay":
       return blocks.filter((block) => block.kind === "produce").length;
+    case "practiceMistakes":
+      return activity.mistakes;
     case "finishChapter":
       return (pick.anchor.lessonIds ?? []).filter((id) => activity.finishedLessonIds.has(id))
         .length;
@@ -186,7 +193,7 @@ export function countMissionDone({
   }
 }
 
-type DayProgress = { calls: number; pronunciation: number; questions: number };
+type DayProgress = { calls: number; mistakes: number; pronunciation: number; questions: number };
 
 /** Each goal's missions count only that goal's activity. */
 type DayProgressQuery = {
@@ -223,7 +230,14 @@ async function queryDayProgress(
         sql`(SELECT count(*) FROM tutor_question_activity
           WHERE user_id = ${userId}::uuid AND goal_id = ${goalId}::uuid
           AND asked_at >= ${from} AND asked_at < ${to})`,
-      )}::int AS questions`;
+      )}::int AS questions,
+      ${counted(
+        "practiceMistakes",
+        sql`(SELECT coalesce(sum(correct_answers + incorrect_answers), 0) FROM learning_events
+          WHERE user_id = ${userId}::uuid AND goal_id = ${goalId}::uuid
+          AND lesson_kind = ${MISTAKE_PRACTICE_EVENT.lessonKind}
+          AND ended_at >= ${from} AND ended_at < ${to})`,
+      )}::int AS mistakes`;
 
   return row;
 }

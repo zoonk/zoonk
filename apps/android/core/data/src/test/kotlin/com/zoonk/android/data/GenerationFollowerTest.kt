@@ -1,13 +1,16 @@
 package com.zoonk.android.data
 
 import com.zoonk.api.models.Generation
+import com.zoonk.api.models.LessonReadiness
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -326,6 +329,32 @@ class GenerationFollowerTest {
             runCurrent()
 
             assertEquals(GenerationRun.Status.Ready, follower.run.value.status)
+            assertEquals(StepState.Completed, follower.run.value.steps["readGoal"])
+        }
+
+    @Test
+    fun aLessonsRunFollowedAgainAfterItsUpdatesDropKeepsWhatItReported() =
+        runTest {
+            val source = FakeSource()
+            source.streams["a"] =
+                mutableListOf(
+                    flow {
+                        emit(event("readGoal"))
+                        throw ApiException(ApiError.Network)
+                    },
+                    flow { awaitCancellation() },
+                )
+            val follower = follower(source)
+            val writing =
+                LessonReadiness(alternative = null, generationId = "a", setAside = false, status = LessonReadiness.Status.GENERATING)
+
+            backgroundScope.launch {
+                LessonReadinessFollower(follower).follow(read = { MutationResult.Done(writing) }) { true }
+            }
+            runCurrent()
+
+            assertEquals(listOf("a", "a"), source.opened)
+            assertEquals(GenerationRun.Status.Following, follower.run.value.status)
             assertEquals(StepState.Completed, follower.run.value.steps["readGoal"])
         }
 

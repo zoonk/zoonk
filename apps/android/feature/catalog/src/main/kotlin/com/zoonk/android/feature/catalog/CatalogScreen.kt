@@ -47,9 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,9 +77,7 @@ import com.zoonk.android.ui.components.PageHeader
 import com.zoonk.android.ui.components.Subject
 import com.zoonk.android.ui.components.SubjectGlyph
 import com.zoonk.android.ui.components.SubjectLabel
-import com.zoonk.android.ui.format.FACT_SEPARATOR
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.onPageSpan
@@ -89,7 +85,6 @@ import com.zoonk.android.ui.scaffold.pageDirective
 import com.zoonk.android.ui.scaffold.pageListMargin
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.CourseCategoryCounts
 import com.zoonk.api.models.CourseResult
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -465,7 +460,6 @@ private fun CourseCell(
     category: String?,
     onClick: () -> Unit,
 ) {
-    val locale = currentLocale()
     val subject = Subject.of(course.subject?.value)
     val promise = course.promise?.let { firstSentence(it, course.language) }
 
@@ -498,9 +492,9 @@ private fun CourseCell(
                 // When another course for everyone shares its title, that one says so too, so neither reads as a copy.
                 val forProfessionals = course.audience?.value == PRACTITIONER
                 val marked = forProfessionals || course.audienceTwin
-                if (course.lessonCount > 0 || marked) {
+                if (marked) {
                     Spacer(Modifier.size(6.dp))
-                    CourseMeta(course, marked, locale)
+                    AudienceMark(forProfessionals, MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -520,37 +514,3 @@ internal fun firstSentence(
 }
 
 private const val LOAD_AHEAD = 4
-
-@Composable
-private fun CourseMeta(
-    course: CourseResult,
-    marked: Boolean,
-    locale: Locale,
-) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-        if (marked) {
-            AudienceMark(course.audience?.value == PRACTITIONER, MaterialTheme.typography.bodySmall)
-        }
-        if (marked && course.lessonCount > 0) {
-            Text(
-                FACT_SEPARATOR.trim(),
-                color = muted,
-                style = MaterialTheme.zoonkType.data,
-                modifier = Modifier.clearAndSetSemantics {},
-            )
-        }
-        if (course.lessonCount > 0) {
-            Text(
-                pluralStringResource(
-                    R.plurals.catalog_course_meta,
-                    course.lessonCount.toInt(),
-                    course.lessonCount.toInt(),
-                    formatTotalDuration(course.estimatedMinutes, locale),
-                ),
-                color = muted,
-                style = MaterialTheme.zoonkType.data,
-            )
-        }
-    }
-}

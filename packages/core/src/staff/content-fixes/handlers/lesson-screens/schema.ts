@@ -136,6 +136,8 @@ const screen = z.object({
   mediaAssetId: idSchema.nullable(),
   optionPictures: z.array(z.object({ mediaAssetId: idSchema, optionId: z.string() })),
   pictureAvailableAt: z.string().nullable(),
+  /** Fixes stored before the daily redraw counted tries have none. */
+  pictureRedraws: z.int().nonnegative().default(0),
   pictureRemovedAt: z.string().nullable(),
   position: z.int(),
   provenance,

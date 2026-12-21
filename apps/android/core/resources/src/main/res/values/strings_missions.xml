@@ -38,6 +38,7 @@
     <string name="missions_open_essay">Go to today’s essay</string>
     <string name="missions_open_practice">Go to today’s practice</string>
     <string name="missions_open_pronunciation">Go to pronunciation practice</string>
+    <string name="missions_open_mistake_practice">Go to mistake practice</string>
     <string name="missions_open_call">Choose a call</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">Go to %1$s</string>

@@ -24,12 +24,16 @@
   "challenge_win_line_recordings": "c3591687a24d39ee9e204080b45efc47f69cbd87326fefa701082fcd2d9dbbad",
   "challenge_win_line_right": "766a35c405fa3c313fafffa48c7584d674328bfa166d6da1a93f1cbfc65e7a49",
   "challenge_writing": "4a502696f6c0c8146867e662795b7964ae34bc7b169c8e220c67abc46ae34f46",
+  "challenge_writing_practice": "6ae8bfcce4bd14bd1eec1d5bec86b60426789d4835cddc747d0d94430c78675d",
   "challenge_writing_questions": "60696047270cb46b9dd013ec5714d24fed474a37ee7e4435e1cfb51c915a2989",
+  "challenge_writing_test": "5c7e2b813c3e9582c7f529917b148ca69ee2c4cbc0883c6ce6a2bfe83b5f5e4b",
   "challenge_writing_title": "172f905563852747b96e6be269c980bec98be1e636dd5c57ee459ee63eb52ff8"
 }
 -->
 <resources>
     <string name="challenge_writing">チャレンジを作成しています</string>
+    <string name="challenge_writing_practice">練習を作成しています</string>
+    <string name="challenge_writing_test">テストを作成しています</string>
     <string name="challenge_writing_questions">学んだ内容の問題を作成しています</string>
     <string name="challenge_writing_title">チャレンジを準備しています</string>
     <!-- [label] Title of a Trickster duel. -->

@@ -121,7 +121,6 @@ struct AppTabView: View {
             } label: {
               TabLabel(tab: tab)
             }
-            .badge(badge(for: tab))
           }
         } header: {
           Text(studyTitle)
@@ -193,12 +192,6 @@ struct AppTabView: View {
     return titles.reduce(70 + icons) { width, title in
       width + (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 32
     }
-  }
-
-  private func badge(for tab: AppTab) -> Text? {
-    guard tab == .mistakes, let count = learner.summary.value?.places.readyMistakes, count > 0
-    else { return nil }
-    return Text(count, format: .number)
   }
 
   private var nextBadge: Text? {
@@ -335,12 +328,20 @@ struct AppSheetView: View {
             .foregroundStyle(.mutedForeground)
         }
         .closesOnNavigation()
+      case .keyboardShortcuts:
+        KeyboardShortcutsSheet()
       case .makeRoom(let waitingGoal):
         WaitingGoalRoomSheet(waitingGoal: waitingGoal)
       case .makeRoomForPlan(let name):
         SharedPlanRoomSheet(displayName: name)
       case .mindMapMaker:
         MindMapMakerSheet()
+      case .search:
+        NavigationStack {
+          SearchScreen(isFieldActive: true)
+            .sheetClose { router.sheet = nil }
+        }
+        .closesOnNavigation()
       case .signIn:
         AccountSheet(signsIn: true)
       case .signInAfterLesson:

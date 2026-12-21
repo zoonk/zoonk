@@ -45,7 +45,11 @@ export function GenerationFailureNotice({
   const copy = {
     connection: {
       action: t("Reconnect"),
-      description: t("We stopped getting updates. It may still be working."),
+      description: t({
+        description:
+          "Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready.",
+        message: "It may still be working.",
+      }),
       title: t("Connection lost"),
     },
     generation: failed,

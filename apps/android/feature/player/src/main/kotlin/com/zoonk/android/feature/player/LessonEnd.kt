@@ -16,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -55,6 +54,7 @@ import com.zoonk.android.ui.components.MomentReadouts
 import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
+import com.zoonk.android.ui.components.SavingProgressTitle
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
@@ -65,15 +65,12 @@ import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.rememberSecondsLeft
 import com.zoonk.android.ui.components.stillReviewLine
 import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LessonFit
 import java.time.Instant
-import kotlin.math.roundToLong
 
 @Composable
 private fun AccessLayout(
@@ -298,17 +295,11 @@ fun LessonCompletionView(
         columnModifier = Modifier.taskColumn(),
         done = {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                StepTitle(
-                    stringResource(title),
-                    color =
-                        if (completion.status ==
-                            CompletionStatus.Saving
-                        ) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            Color.Unspecified
-                        },
-                )
+                if (completion.status == CompletionStatus.Saving) {
+                    SavingProgressTitle()
+                } else {
+                    StepTitle(stringResource(title))
+                }
                 when (completion.status) {
                     CompletionStatus.Ready -> {
                         Text(
@@ -386,7 +377,6 @@ fun CompletionActions(
 internal fun WhereItFits(fit: LessonFit) {
     val chapter = fit.chapter
     val lessons = chapter.lessonCount.toInt().coerceAtLeast(1)
-    val locale = currentLocale()
 
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -396,7 +386,6 @@ internal fun WhereItFits(fit: LessonFit) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             fit.course?.let { course ->
-                val hours = (course.minutes / MINUTES_PER_HOUR.toDouble()).roundToLong().coerceAtLeast(1)
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(
                         painterResource(R.drawable.ic_menu_book),
@@ -404,19 +393,7 @@ internal fun WhereItFits(fit: LessonFit) {
                         modifier = Modifier.padding(top = 4.dp).size(16.dp),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(course.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            pluralStringResource(
-                                R.plurals.player_course_size,
-                                course.chapterCount.toInt(),
-                                count(course.chapterCount.toInt()),
-                                formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale),
-                            ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
+                    Text(course.title, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -455,6 +432,3 @@ internal fun WhereItFits(fit: LessonFit) {
         }
     }
 }
-
-private const val MINUTES_PER_HOUR = 60L
-private const val SECONDS_PER_MINUTE = 60L

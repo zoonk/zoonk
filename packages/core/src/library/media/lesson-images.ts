@@ -89,7 +89,7 @@ export async function listLessonImageSteps({ lessonId }: { lessonId: string }): 
 /**
  * Updates every screen of the step's own version that asks for its picture and has none yet, so a
  * job queued before a regeneration finishes the version it was for and never fills the new one. A
- * screen whose picture was taken out stays without one.
+ * screen whose picture was taken out waits for the daily sweep to draw it again.
  */
 async function updatePictureScreens({
   data,
@@ -174,9 +174,9 @@ async function getPictureState(picture: LibraryPicture): Promise<PictureState> {
 }
 
 /**
- * Shows a picture only once it passed its check, so no learner sees one it rejects. One taken out
- * of use leaves the step's screens without a picture; one whose check couldn't end is left for the
- * lesson's next run.
+ * Shows a picture only once it passed its check, so no learner sees one it rejects. One that
+ * couldn't be drawn or was taken out of use marks the step's screens, so they stop waiting for it
+ * and the daily sweep draws it again; one whose check couldn't end is left for the lesson's next run.
  */
 export async function finishStepImage({
   plan: { step },
@@ -186,6 +186,7 @@ export async function finishStepImage({
   picture: LibraryPicture | null;
 }): Promise<StepImageOutcome> {
   if (!picture) {
+    await updatePictureScreens({ data: { pictureRemovedAt: new Date() }, step });
     return { status: "failed" };
   }
 
@@ -286,6 +287,7 @@ export async function finishStepOptionPicture({
   picture: LibraryPicture | null;
 }): Promise<StepImageOutcome> {
   if (!picture) {
+    await prisma.step.update({ data: { pictureRemovedAt: new Date() }, where: { id: stepId } });
     return { status: "failed" };
   }
 

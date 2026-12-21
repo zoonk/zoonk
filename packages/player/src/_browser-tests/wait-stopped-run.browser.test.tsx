@@ -116,7 +116,7 @@ function Placement({ run }: { run: GenerationRun }) {
 const LONG_QUIET_MS = 20 * 60_000;
 
 const tryAgain = () => page.getByRole("button", { name: "Try again" });
-const steps = () => page.getByRole("list", { name: "Writing your lesson" });
+const steps = () => page.getByRole("progressbar", { name: "Writing your lesson" });
 
 describe("a wait whose run stops offers to try again, and one that only lost its updates doesn't", () => {
   beforeEach(() => {

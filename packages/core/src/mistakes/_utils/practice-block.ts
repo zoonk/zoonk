@@ -1,6 +1,5 @@
 import "server-only";
 import { type Mistake, type TransactionClient, prisma } from "@zoonk/db";
-import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { readBlockPayload } from "../../sessions/block-payload";
@@ -79,22 +78,19 @@ export async function addUncheckedBlockMistakes(
   return true;
 }
 
+/** The block's mistakes its run hasn't asked yet, on whatever day the run asked the others. */
 export async function loadPendingBlockMistakes({
+  blockId,
   mistakeIds,
-  now,
-  timeZone,
   userId,
 }: {
+  blockId: string;
   mistakeIds: string[];
-  now: Date;
-  timeZone: string;
   userId: string;
 }): Promise<{ mistakes: Mistake[]; replays: Awaited<ReturnType<typeof loadMistakeReplays>> }> {
   if (mistakeIds.length === 0) {
     return { mistakes: [], replays: new Map() };
   }
-
-  const localDate = getDateInTimeZone({ date: now, timeZone });
 
   const [open, attempts] = await Promise.all([
     prisma.mistake.findMany({
@@ -103,8 +99,7 @@ export async function loadPendingBlockMistakes({
     prisma.attempt.findMany({
       select: { answer: true },
       where: {
-        OR: mistakeIds.map((id) => ({ answer: { equals: id, path: ["practiceMistakeId"] } })),
-        answeredAt: { gte: getStartOfLocalDay({ localDate, timeZone }) },
+        answer: { equals: blockId, path: ["practiceBlockId"] },
         studySessionId: null,
         userId,
       },

@@ -193,7 +193,6 @@ class LevelTestStepFlowTest {
 
         rule.onNodeWithText(appString(R.string.generation_placement)).assertIsDisplayed()
         rule.onNodeWithText(appString(R.string.onboarding_skip)).assertIsDisplayed()
-        rule.onNodeWithText(appString(R.string.focustest_skip_note)).assertIsDisplayed()
 
         api.levelTest = levelTestOf(attemptId = ATTEMPT)
         rule.mainClock.advanceTimeBy(POLL_MS)

@@ -20,6 +20,11 @@ export async function loadReminderWords(locale: string) {
     }),
     essay: t({ description: "A writing task, named in a reminder.", message: "Writing" }),
     lesson: t({ description: "A lesson, named in a reminder.", message: "Lesson" }),
+    mistakes: t({
+      description:
+        "Questions the learner got wrong on earlier days, asked again at the start of a stage, named in a reminder.",
+      message: "Mistakes",
+    }),
     mock: t({
       description: "A practice exam in the real exam's format, named in a reminder.",
       message: "Mock exam",

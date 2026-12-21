@@ -9,6 +9,7 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
     case finishChapter
     case mock
     case practice
+    case practiceMistakes
     case pronunciation
     case review
     case somethingNew
@@ -19,6 +20,7 @@ struct StudyMission: OmittableAPIContent, Hashable, Sendable {
   struct Detail: Decodable, Hashable, Sendable {
     let areaTitle: String?
     let chapterTitle: String?
+    let count: Int?
     let rematch: Bool?
     let title: String?
   }
@@ -95,6 +97,12 @@ extension StudyMission {
           localized: "Practice \($0)", table: "Today",
           comment: "[mission] Mission: practice an area")
       } ?? String(localized: "Practice", table: "Today", comment: "[action] Mission: practice")
+    case .practiceMistakes:
+      String(
+        localized: "Practice \(detail?.count ?? 0) mistakes", table: "Practice",
+        comment:
+          "Opens practice on the mistakes that are ready to fix, saying how many, such as “Practice 3 mistakes”."
+      )
     }
   }
 }
@@ -200,7 +208,7 @@ extension StudyMission.Kind {
     case .essay: .essay
     case .finishChapter, .somethingNew, .askBuddy: .lesson
     case .mock: .mock
-    case .practice, .weakSpot: .practice
+    case .practice, .practiceMistakes, .weakSpot: .practice
     case .pronunciation, .review: .review
     }
   }

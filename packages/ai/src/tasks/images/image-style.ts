@@ -4,7 +4,7 @@ import { type CourseCategory } from "@zoonk/utils/categories";
  * Bump it when new images would look different. Stored images are never redrawn on their own:
  * that's a person's call, and this version is how they find an older style's images.
  */
-export const IMAGE_STYLE_VERSION = 4;
+export const IMAGE_STYLE_VERSION = 6;
 
 /**
  * A hook or step picture is landscape, leaving room on a phone for the words and options under it,
@@ -20,7 +20,13 @@ export type ImageCanvas = keyof typeof IMAGE_SIZES;
  * anchor the names for the image model; the names do most of the work. No accent is red or pink:
  * the accent marks what a picture highlights, and red means a wrong answer in the app.
  */
-export type ImagePalette = { key: string; colors: readonly string[]; accent: string };
+export type ImagePalette = {
+  key: string;
+  colors: readonly string[];
+  accent: string;
+  /** What a drawn diagram strokes its lines in, where the third color is too light for them. */
+  lines?: string;
+};
 
 type PaletteKey = CourseCategory | "general";
 
@@ -60,6 +66,7 @@ const PALETTES: Readonly<Record<PaletteKey, Omit<ImagePalette, "key">>> = {
   geography: {
     accent: "sunflower yellow (#F8C630)",
     colors: ["sea blue (#6BB5D8)", "sand (#F3E7C9)", "leaf green (#8CC084)"],
+    lines: "slate gray (#64748B)",
   },
   health: {
     accent: "teal (#14B8A6)",
@@ -72,6 +79,7 @@ const PALETTES: Readonly<Record<PaletteKey, Omit<ImagePalette, "key">>> = {
   languages: {
     accent: "teal (#14B8A6)",
     colors: ["soft indigo (#6E6CD8)", "pale lavender (#E6E4FB)", "warm yellow (#F8D26A)"],
+    lines: "slate gray (#64748B)",
   },
   law: {
     accent: "gold (#D4A72C)",

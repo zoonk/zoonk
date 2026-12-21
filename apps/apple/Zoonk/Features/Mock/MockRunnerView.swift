@@ -195,6 +195,17 @@ struct MockRunnerView: View {
       UnsureButton(run: run)
       nextButton
     }
+    // Main's arrows: the next and the previous question, where the section lets the learner go.
+    .shortcut(.next, isEnabled: !isLastQuestion && canGo(to: run.position + 1)) {
+      run.go(to: run.position + 1)
+    }
+    .shortcut(.previous, isEnabled: canGo(to: run.position - 1)) {
+      run.go(to: run.position - 1)
+    }
+  }
+
+  private func canGo(to position: Int) -> Bool {
+    !run.pending && !run.timeUp && run.moves.canOpen(position)
   }
 
   private func answerSheet(isBeside: Bool) -> some View {
@@ -460,17 +471,15 @@ private struct UnsureButton: View {
     let unsure = run.question.map { run.drafts[$0.itemId]?.unsure ?? false } ?? false
     let typesAnswer = run.question.map { [.typed, .numeric, .essay].contains($0.format) } ?? true
 
-    Toggle(
-      isOn: Binding(
-        get: { unsure },
-        set: { isOn in
-          run.toggleUnsure()
-          if isOn, !tipShown {
-            tipShown = true
-            showsTip = true
-          }
-        })
-    ) {
+    let toggle = {
+      run.toggleUnsure()
+      if !unsure, !tipShown {
+        tipShown = true
+        showsTip = true
+      }
+    }
+
+    Toggle(isOn: Binding(get: { unsure }, set: { _ in toggle() })) {
       Label {
         HStack(spacing: 8) {
           Text(
@@ -494,7 +503,7 @@ private struct UnsureButton: View {
     .controlSize(.large)
     .buttonTone(unsure ? .warning : .neutral)
     .disabled(run.timeUp || run.pending)
-    .keyboardShortcut(typesAnswer ? nil : KeyboardShortcut("u", modifiers: []))
+    .shortcut(.unsure, isEnabled: !typesAnswer && !run.timeUp && !run.pending, perform: toggle)
     .popover(isPresented: $showsTip, attachmentAnchor: .point(.top), arrowEdge: .bottom) {
       Group {
         if run.moves.canRecheck {

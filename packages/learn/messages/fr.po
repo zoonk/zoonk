@@ -1190,6 +1190,12 @@ msgctxt "stepKinds.2yz8Wb"
 msgid "The Trickster"
 msgstr "Le Farceur"
 
+#: src/_components/stop-copy.ts
+#: src/session/use-kind-name.ts
+msgctxt "stepKinds.8anod9"
+msgid "Mistakes"
+msgstr "Erreurs"
+
 #. The name of a study step: a live voice call in the language being learned.
 #: src/_components/stop-copy.ts
 #: src/session/use-kind-name.ts
@@ -3288,11 +3294,6 @@ msgid "Open"
 msgstr "Ouvrir"
 
 #: src/conversation/tutor-feature-offers.tsx
-msgctxt "pfrUQg"
-msgid "{count, plural, one {# mistake to fix, with practice that brings it back.} other {# mistakes to fix, with practice that brings each one back.}}"
-msgstr "{count, plural, one {# erreur à corriger, avec des exercices pour la retravailler.} other {# erreurs à corriger, avec des exercices pour les retravailler.}}"
-
-#: src/conversation/tutor-feature-offers.tsx
 #: src/mistakes/mistakes-notebook.tsx
 #: src/mistakes/mistakes-row.tsx
 msgctxt "g3GlDw"
@@ -4505,10 +4506,11 @@ msgctxt "Eg11ZY"
 msgid "Reconnect"
 msgstr "Se reconnecter"
 
+#. Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready.
 #: src/generation/generation-failure-notice.tsx
-msgctxt "53pCO9"
-msgid "We stopped getting updates. It may still be working."
-msgstr "Nous ne recevons plus de nouvelles. La préparation est peut-être toujours en cours."
+msgctxt "4QbLsP"
+msgid "It may still be working."
+msgstr "La préparation est peut-être toujours en cours."
 
 #: src/generation/generation-wait.tsx
 msgctxt "NhDwgx"
@@ -4531,7 +4533,6 @@ msgid "not started yet"
 msgstr "pas encore commencé"
 
 #: src/generation/generation-wait.tsx
-#: src/mock/mock-preparing.tsx
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "89t5lc"
 msgid "About {time} left"
@@ -7619,6 +7620,12 @@ msgctxt "missions.3x5cH9"
 msgid "Ask {buddy} something"
 msgstr "Poser une question à {buddy}"
 
+#. A mission to practice a round of mistakes from the mistakes notebook, saying how many, such as “Practice 10 mistakes”.
+#: src/missions/mission-copy.tsx
+msgctxt "missions.iM0Anq"
+msgid "Practice {count, plural, one {# mistake} other {# mistakes}}"
+msgstr "{count, plural, one {Corriger # erreur} other {Corriger # erreurs}}"
+
 #: src/missions/mission-copy.tsx
 msgctxt "GQWmIw"
 msgid ", choose a mock exam"
@@ -7668,6 +7675,11 @@ msgstr ", accéder à la rédaction du jour"
 msgctxt "B7vepU"
 msgid ", go to today’s practice"
 msgstr ", accéder à l’entraînement du jour"
+
+#: src/missions/mission-copy.tsx
+msgctxt "jVEq_8"
+msgid ", go to mistake practice"
+msgstr ", va corriger tes erreurs"
 
 #: src/missions/mission-copy.tsx
 msgctxt "MuPgWl"
@@ -8047,11 +8059,6 @@ msgstr "Tes erreurs corrigées"
 msgctxt "iqfrWz"
 msgid "What you got wrong"
 msgstr "Tes erreurs"
-
-#: src/mistakes/mistakes-row.tsx
-msgctxt "DWCSOn"
-msgid "{count, plural, =0 {# ready to practice} one {# ready to practice} other {# ready to practice}}"
-msgstr "{count, plural, =0 {# erreur prête à corriger} one {# erreur prête à corriger} many {# erreurs prêtes à corriger} other {# erreurs prêtes à corriger}}"
 
 #. Beside the mistakes notebook's readout: how many mistakes the learner already fixed, such as “1 fixed”.
 #: src/mistakes/mistakes-tally.tsx
@@ -9611,11 +9618,6 @@ msgid "This is part of"
 msgstr "Fait partie de"
 
 #: src/onboarding/guest-lesson-ending.tsx
-msgctxt "W5Ff78"
-msgid "{chapters, plural, one {# chapter} other {# chapters}} · about {time}"
-msgstr "{chapters, plural, one {# chapitre} other {# chapitres}} · environ {time}"
-
-#: src/onboarding/guest-lesson-ending.tsx
 msgctxt "ik72yw"
 msgid "{number, number} of {total, plural, one {# lesson} other {# lessons}}"
 msgstr "{number, number} sur {total, plural, one {# leçon} other {# leçons}}"
@@ -9956,11 +9958,6 @@ msgid "Let’s start with your lessons"
 msgstr "Commençons par tes leçons"
 
 #: src/onboarding/steps/placement-waiting.tsx
-msgctxt "BGeoDm"
-msgid "You can take the test later, from your plan."
-msgstr "Tu peux faire le test plus tard, depuis ton plan."
-
-#: src/onboarding/steps/placement-waiting.tsx
 msgctxt "hzXWla"
 msgid "Your test is ready"
 msgstr "Ton test est prêt"
@@ -9977,9 +9974,9 @@ msgid "Questions for later"
 msgstr "Questions pour plus tard"
 
 #: src/onboarding/steps/plan-wait.tsx
-msgctxt "xTrrrJ"
-msgid "While I write your first lesson, you can play one that’s ready."
-msgstr "Pendant que je prépare ta première leçon, tu peux en suivre une qui est prête."
+msgctxt "HgA9pO"
+msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
+msgstr "Seule ta première leçon prend un peu de temps. Je préparerai la suite pendant que tu étudies."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "L8oQfC"
@@ -12630,11 +12627,6 @@ msgstr "Entraînement"
 msgctxt "stepKinds.PJivSX"
 msgid "Lesson"
 msgstr "Leçon"
-
-#: src/session/use-kind-name.ts
-msgctxt "stepKinds.8anod9"
-msgid "Mistakes"
-msgstr "Erreurs"
 
 #: src/session/use-kind-name.ts
 msgctxt "stepKinds.9MidH4"

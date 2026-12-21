@@ -1,5 +1,6 @@
 import { type CourseOutlineNeed } from "@zoonk/core/library/curriculum/curriculum-scope";
 import { listSkillExtensions } from "@zoonk/core/library/curriculum/skill-extensions";
+import { type GoalLearner, readGoalLearner } from "@zoonk/core/lookahead/learner-lookahead";
 import { endLessonsAsk } from "@zoonk/core/lookahead/lessons-ask";
 import { listPlanOutlineNeeds } from "@zoonk/core/lookahead/plan-outline-needs";
 import {
@@ -15,6 +16,12 @@ export async function readPlanOpeningTokenStep(goalId: string): Promise<string |
   "use step";
 
   return readPlanOpeningToken(goalId);
+}
+
+export async function readGoalLearnerStep(goalId: string): Promise<GoalLearner | null> {
+  "use step";
+
+  return readGoalLearner(goalId);
 }
 
 export async function readPlanFirstSkillStep(goalId: string): Promise<string | null> {

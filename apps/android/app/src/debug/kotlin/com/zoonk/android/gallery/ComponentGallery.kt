@@ -28,7 +28,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -197,7 +196,6 @@ internal val gallerySections =
         GallerySection("Audio") { Audio() },
     )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ComponentGallery() {
     Scaffold(topBar = { TopAppBar(title = { Text("Design system") }) }) { padding ->

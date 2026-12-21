@@ -21,7 +21,6 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { linkGuestAccount } from "../../../../auth/src/guests/link-guest-account";
 import { mockAccountSession } from "../../_test-utils/mock-session";
-import { getActiveGoalPractice } from "../../goals/get-active-goal-settings";
 import { mistakeListInputSchema } from "../../mistakes/contract";
 import { listCurrentUserMistakes } from "../../mistakes/list-current-user-mistakes";
 import { PATH_NOW, pathGoalFixture } from "../../stops/_test-utils/path-goal";
@@ -83,14 +82,14 @@ describe(getLearnerSummary, () => {
     signIn(account);
 
     await expect(getLearnerSummary()).resolves.toMatchObject({
-      places: { lessons: false, readyMistakes: 0 },
+      places: { lessons: false, mistakes: false },
     });
 
     await linkGuestAccount({ account, guestUserId: guest.id });
 
     await expect(getLearnerSummary()).resolves.toMatchObject({
       activeGoalId: null,
-      places: { lessons: true, readyMistakes: 1 },
+      places: { lessons: true, mistakes: true },
     });
   });
 
@@ -400,7 +399,7 @@ describe("the summary's ready mistakes", () => {
     vi.useRealTimers();
   });
 
-  it("counts the mistakes the notebook counts as ready, without writing", async () => {
+  it("lists the notebook when it has a mistake ready, without writing", async () => {
     const { goal, items, skills, user } = await learnerWithPlannedGoal();
     const [elsewhere, other] = await Promise.all([skillFixture(), userFixture()]);
     const outsideItem = await itemFixture({ content: choiceItemContent(), skillId: elsewhere.id });
@@ -451,9 +450,8 @@ describe("the summary's ready mistakes", () => {
 
     const counts = await countDatabaseStatements(() => getLearnerSummary());
 
-    expect(counts.result?.places.readyMistakes).toBe(3);
+    expect(counts.result?.places.mistakes).toBe(true);
     await expect(notebookReady(goal.id)).resolves.toBe(3);
-    await expect(getActiveGoalPractice(goal.id)).resolves.toMatchObject({ mistakes: { ready: 3 } });
     expect(counts.writes).toBe(0);
   });
 
@@ -473,19 +471,19 @@ describe("the summary's ready mistakes", () => {
 
     expect(today).toMatchObject({
       nextChangeAt: allowanceResets.getTime(),
-      places: { readyMistakes: 1 },
+      places: { mistakes: true },
     });
 
     vi.setSystemTime(allowanceResets);
 
     await expect(getLearnerSummary()).resolves.toMatchObject({
       nextChangeAt: nextMidnight.getTime(),
-      places: { readyMistakes: 1 },
+      places: { mistakes: true },
     });
 
     vi.setSystemTime(nextMidnight);
 
-    await expect(getLearnerSummary()).resolves.toMatchObject({ places: { readyMistakes: 1 } });
+    await expect(getLearnerSummary()).resolves.toMatchObject({ places: { mistakes: true } });
     await expect(notebookReady(goal.id)).resolves.toBe(1);
   });
 });

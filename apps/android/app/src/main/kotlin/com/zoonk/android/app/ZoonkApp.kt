@@ -146,8 +146,6 @@ import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.layoutAppFrame
 import com.zoonk.android.ui.components.layoutPart
 import com.zoonk.android.ui.components.rememberWholeWordsStyle
-import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.LocalBackTargetVisible
 import com.zoonk.android.ui.scaffold.LocalShownOnTop
@@ -657,7 +655,6 @@ private fun AppNavigationSuite(
                                 pending = tab == AppTab.Buddy && pendingBuddy,
                                 icon = { TabIcon(tab, isSelected, buddy, summary?.missions, pendingBuddy) },
                                 selected = isSelected,
-                                badge = null,
                                 modifier = Modifier.missionsState(tab, missions),
                             ) { navigator.select(tab) }
                         }
@@ -685,14 +682,13 @@ private fun DrawerVisitorLinks(navigator: AppNavigator) {
     val route = navigator.currentRoute
     val inCatalog = route.section == AppSection.Catalog
 
-    DrawerItem(stringResource(R.string.navigation_courses), { NavigationIcon(R.drawable.ic_grid_view) }, inCatalog, null) {
+    DrawerItem(stringResource(R.string.navigation_courses), { NavigationIcon(R.drawable.ic_grid_view) }, inCatalog) {
         navigator.open(AppRoute.Catalog())
     }
     DrawerItem(
         stringResource(R.string.account_menu_pricing),
         { NavigationIcon(R.drawable.ic_sell) },
         route == AppRoute.Subscription,
-        null,
     ) {
         navigator.open(AppRoute.Subscription)
     }
@@ -709,23 +705,7 @@ private fun DrawerLearnerPlaces(
 
     StudyPlace.entries.filter { it.isListed(summary?.places, shownPlace) }.forEach { place ->
         val isSelected = place == shownPlace
-        val badge =
-            when (place) {
-                StudyPlace.Mistakes -> {
-                    summary?.places?.readyMistakes?.takeIf { it > 0 }?.let {
-                        formatNumber(
-                            it.toDouble(),
-                            currentLocale(),
-                        )
-                    }
-                }
-
-                else -> {
-                    null
-                }
-            }
-
-        DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected, badge) {
+        DrawerItem(stringResource(place.label), { NavigationIcon(place.icon.drawable(isSelected)) }, isSelected) {
             navigator.open(place.route)
         }
     }
@@ -746,7 +726,6 @@ private fun DrawerLearnerPlaces(
                 }
             },
             isSelected,
-            null,
         ) {
             navigator.open(page.route)
         }
@@ -771,7 +750,6 @@ private fun DrawerItem(
     label: String,
     icon: @Composable () -> Unit,
     selected: Boolean,
-    badge: String?,
     modifier: Modifier = Modifier,
     pending: Boolean = false,
     onClick: () -> Unit,
@@ -781,15 +759,6 @@ private fun DrawerItem(
         selected = selected,
         onClick = onClick,
         icon = { NavigationMark(icon) },
-        badge =
-            badge?.let { count ->
-                {
-                    Text(
-                        count,
-                        Modifier.layoutPart(LayoutPart.NAVIGATION, LayoutPart.Part.Value),
-                    )
-                }
-            },
         modifier = modifier.navigationRow().padding(NavigationDrawerItemDefaults.ItemPadding),
     )
 }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -93,7 +92,6 @@ internal enum class ArrangeKind { Reading, Listening, Reply }
  * Build the sentence from the word bank (main's `ArrangeWordsInteraction`): a tap places a word and
  * plays it, a tap on a placed word takes it back, and a long press drags it to another place.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ArrangeWordsView(
     correctWords: List<String>,
@@ -222,7 +220,6 @@ private fun initialPlacement(
     return restoreWords(bank, words)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AnswerArea(
     bank: List<WordBankOption>,
@@ -378,7 +375,6 @@ private fun Modifier.longPressIsNotATap() =
  * Reading's prompt: the sentence in the learner's language, each word or phrase that stands for
  * words of the answer showing them on a tap.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ReadingPrompt(
     sentence: String,

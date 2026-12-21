@@ -5,6 +5,7 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type ExampleLessons } from "@/lib/public/examples/example-set";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type SolutionSlug } from "@/lib/public/marketing-pages";
+import goalNextFixtures from "@zoonk/core/fixtures/goal-next.json";
 import todayFixtures from "@zoonk/core/fixtures/today.json";
 import { type GoalStop, goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
@@ -51,16 +52,20 @@ function getLessonsBefore(end: DemoSetEnd | undefined): number {
  * with this example's lessons in it: the stage it sits in, the first lesson done, the second next,
  * a practice after the third. `end` puts the stage's fight or a unit's call in the practice's
  * place, the block that ends the stage, or serves a mock or an essay alone, as Today does a long
- * task. `stageEnd` is what ends the stage: a language plan's ends with a call.
+ * task. `stageEnd` is what ends the stage: a language plan's ends with a call. `mistakes` shows the
+ * stage's start instead (core's `mistakes-next`): nothing done yet, the goal's mistakes from earlier
+ * days first.
  */
 export function toToday(
   { goal, lessons }: DemoPlan,
   {
     end,
+    mistakes = false,
     mockQuestions,
     stageEnd = end === "call" ? "call" : "trickster",
   }: {
     end?: DemoSetEnd;
+    mistakes?: boolean;
     /** The mock's questions, as the page's mock result counts them. */
     mockQuestions?: number;
     stageEnd?: DemoBlockEnd;
@@ -68,13 +73,13 @@ export function toToday(
 ): GoalTodayView {
   const fixture = todayFixtures["mid-block"];
   const base = todayViewSchema.parse(fixture);
-  const next = goalNextSchema.parse(fixture.next);
+  const next = goalNextSchema.parse(mistakes ? goalNextFixtures["mistakes-next"] : fixture.next);
 
   const stage = "stage" in next ? next.stage : null;
   const stageFinish = stage?.end;
 
   if (next.status !== "study" || !stage || !stageFinish) {
-    throw new Error("The mid-block fixture has no block in a stage");
+    throw new Error("The Today fixture has no block in a stage");
   }
 
   const endsStage = end === "call" || end === "trickster";

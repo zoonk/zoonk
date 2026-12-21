@@ -1,6 +1,5 @@
 "use client";
 
-import { type MistakeAvailability } from "@zoonk/core/mistakes/contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { useExtracted } from "next-intl";
@@ -27,15 +26,13 @@ import { TodayNextWait } from "./today-next-wait";
 import { TodayNotice } from "./today-notice";
 import { TodayPathStage } from "./today-path-stage";
 import { TodayPractice } from "./today-practice";
-import { TodayDatedMock, TodaySet } from "./today-set";
+import { TodayOwnStop, TodaySet } from "./today-set";
 import { TodayStatusRows } from "./today-status-rows";
 import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
 
 export type { TodayHostNotices } from "./today-context";
 
 const WRITING_REFRESH_MS = 5000;
-
-const NO_MISTAKES = { ready: 0 };
 
 const NOTICE_CLASS = "max-[72rem]:-mt-4";
 
@@ -106,11 +103,14 @@ function TodayMain() {
   return (
     <section aria-label={t("Your next lessons")} className={TODAY_MAIN_CLASS}>
       <TodayHeading />
-      {datedMock && <TodayDatedMock className="mt-5" mock={datedMock} />}
+      {datedMock && <TodayOwnStop className="mt-5" stop={datedMock} />}
       {next.status !== "finished" && next.stage && next.stage.lessonsTotal > 0 && (
         <TodayPathStage className="mt-7" next={next} stage={next.stage} />
       )}
       {next.status === "study" && <TodaySet className="mt-7" next={next} />}
+      {next.status === "preparing" && next.mistakes && (
+        <TodayOwnStop className="mt-7" stop={next.mistakes} />
+      )}
       {next.status === "preparing" && !datedMock && <TodayNextWait className="mt-5" />}
     </section>
   );
@@ -152,7 +152,6 @@ export function TodayScreen({
   buddy,
   examOver = false,
   lessons = false,
-  mistakes = NO_MISTAKES,
   mockEntry = null,
   notices = NO_TODAY_HOST_NOTICES,
   readAt,
@@ -166,7 +165,6 @@ export function TodayScreen({
   buddy: LearnBuddy | null;
   examOver?: boolean;
   lessons?: boolean;
-  mistakes?: Pick<MistakeAvailability, "ready">;
   mockEntry?: React.ReactNode;
   notices?: TodayHostNotices;
   readAt: number;
@@ -202,7 +200,7 @@ export function TodayScreen({
             <TodayPractice
               lessons={lessons}
               lessonsHref={actions.lessonsHref}
-              mistakes={mistakes}
+              mistakes
               mistakesHref={actions.mistakesHref}
               mockEntry={isMockNext(today.next) ? null : mockEntry}
               speakingEntry={speakingEntry}

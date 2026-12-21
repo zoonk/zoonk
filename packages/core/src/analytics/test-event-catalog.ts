@@ -32,7 +32,6 @@ type TestEnd =
 
 export type TestEvents = {
   "Test Offered": TestEventContext & { preselected: TestRow; rows: string };
-  "Test Offer Deferred": TestEventContext;
   "Test Skipped": TestEventContext & { row: "first_lesson" | "not_now" };
   "Test Started": TestEventContext & { level?: CefrLevel; resumed: boolean; row: TestRow };
   "Test First Question Shown": TestEventContext & {

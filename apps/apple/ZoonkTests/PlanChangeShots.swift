@@ -5,7 +5,8 @@ import XCTest
 
 /// Review pictures of changing practice, the daily review and mock exams, written only on demand:
 /// `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/PlanChangeShots`.
-/// The buddy's card, a mock the learner dated on Today and in Up next, and Adjust plan's rows.
+/// The buddy's card, a mock the learner dated and a stage's mistakes on Today and in Up next, and
+/// Adjust plan's rows.
 @MainActor
 final class PlanChangeShots: XCTestCase {
   func testWritesPictures() async throws {
@@ -46,12 +47,23 @@ final class PlanChangeShots: XCTestCase {
       }
     }
 
-    for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
+    for name in [
+      "dated-mock", "dated-mock-preparing", "dated-mock-finished", "mistakes-next",
+      "mistakes-under-way",
+    ] {
       var day = try StudyFixtures.today("mid-block")
       day.next = try StudyFixtures.next(name)
       try await shoot("today-\(name)", in: folder) { _ in
         NavigationStack { TodayGoalView(view: day).pageGoalSwitch() }
       }
+    }
+
+    var mistakesPreparing = try StudyFixtures.today("mid-block")
+    mistakesPreparing.next = .preparing(
+      writing: false, stage: try StudyFixtures.study("mistakes-next").stage,
+      mistakes: try StudyFixtures.study("mistakes-next").mistakes)
+    try await shoot("today-mistakes-preparing", in: folder) { _ in
+      NavigationStack { TodayGoalView(view: mistakesPreparing).pageGoalSwitch() }
     }
 
     var practiceOff = try StudyFixtures.today("mid-block")
@@ -60,7 +72,7 @@ final class PlanChangeShots: XCTestCase {
       NavigationStack { TodayGoalView(view: practiceOff).pageGoalSwitch() }
     }
 
-    for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished"] {
+    for name in ["dated-mock", "dated-mock-preparing", "dated-mock-finished", "mistakes-next"] {
       let next = try XCTUnwrap(try StudyFixtures.next(name).open)
       try await shoot("up-next-\(name)", in: folder) { _ in
         NavigationStack { UpNextScreen(goalID: PageServer.goalID, read: next) }

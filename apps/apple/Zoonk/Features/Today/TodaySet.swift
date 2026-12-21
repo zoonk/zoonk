@@ -26,8 +26,9 @@ struct TodayPathStageSection: View {
   }
 }
 
-/// Main's `TodayDatedMock`: a mock the learner dated, over the block, since it isn't part of it.
-struct TodayDatedMockSection: View {
+/// Main's `TodayOwnStop`: a stop the goal offers outside the block, such as a mock the learner
+/// dated or the stage's mistakes, over the block, since it isn't part of it.
+struct TodayOwnStopSection: View {
   let stop: GoalStop
   let isNext: Bool
   let goalID: String
@@ -342,7 +343,7 @@ struct TodayActions: View {
   @ViewBuilder
   private var lessonsAction: some View {
     switch next {
-    case .preparing(writing: false, _, _, _):
+    case .preparing(writing: false, _, _, _, _):
       button(.prepare) {
         Text(
           "Get lessons", tableName: "Today",
@@ -365,7 +366,7 @@ struct TodayActions: View {
 
     return switch next {
     case .study: false
-    case .preparing(let writing, _, _, _): !writing
+    case .preparing(let writing, _, _, _, _): !writing
     case .finished(let finished, _): finished.offer?.isOneStep == true
     }
   }

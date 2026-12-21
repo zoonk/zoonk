@@ -3,7 +3,6 @@ package com.zoonk.android.feature.mock.result
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -190,7 +189,6 @@ private fun StepLabel(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PreparationReadout(preparation: MockResultPreparation) {
     val locale = currentLocale()

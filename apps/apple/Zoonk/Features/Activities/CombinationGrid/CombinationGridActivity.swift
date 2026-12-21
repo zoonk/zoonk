@@ -84,8 +84,8 @@ private struct CombinationGridCanvas: View {
         }
       }
 
-      if !isReadOnly {
-        palette
+      if !isReadOnly, let activeCell {
+        palette(activeCell)
           .accessibilityHidden(isChecked)
       }
     }
@@ -301,66 +301,52 @@ private struct CombinationGridCanvas: View {
       comment: "The tally of each trait under a Punnett square")
   }
 
-  private var palette: some View {
+  private func palette(_ activeCell: Int) -> some View {
     VStack(alignment: .leading, spacing: 8) {
-      Group {
-        if let activeCell {
-          if fields.isAllele {
-            Text(
-              "Which genotype goes in square \(activeCell + 1)?", tableName: "Activities",
-              comment: "Above the genotypes to put in a Punnett square's square")
-          } else {
-            Text(
-              "What goes in square \(activeCell + 1)?", tableName: "Activities",
-              comment: "Above the values to put in a grid's square")
-          }
-        } else {
-          Text(
-            "Every square is filled. Choose one to change it.", tableName: "Activities")
-        }
-      }
+      Text(
+        "What goes in the highlighted square?", tableName: "Activities",
+        comment: "Above the values to put in a grid's highlighted square"
+      )
       .typeStyle(.body.weight(.medium))
       .opacity(isChecked ? 0 : 1)
 
-      if let activeCell {
-        let columns = fields.columns.values
-        let row = fields.rows.values[activeCell / columns.count]
-        let column = columns[activeCell % columns.count]
-        let symbol = fields.rule == "sum" ? "+" : "×"
-        Text(verbatim: "\(row) \(symbol) \(column)")
-          .typeStyle(.body.weight(.semibold))
-          .opacity(isChecked ? 0 : 1)
+      let columns = fields.columns.values
+      let row = fields.rows.values[activeCell / columns.count]
+      let column = columns[activeCell % columns.count]
+      let symbol = fields.rule == "sum" ? "+" : "×"
+      Text(verbatim: "\(row) \(symbol) \(column)")
+        .typeStyle(.body.weight(.semibold))
+        .opacity(isChecked ? 0 : 1)
 
-        LazyVGrid(
-          columns: [GridItem(.adaptive(minimum: optionWidth), spacing: 8)], alignment: .leading,
-          spacing: 8
-        ) {
-          ForEach(Array(CombinationGrid.options(fields).enumerated()), id: \.element) {
-            index, option in
-            Button {
-              pick(option)
-            } label: {
-              VStack(spacing: 2) {
-                Text(option)
-                  .typeStyle(.body.weight(.semibold).monospaced())
-                if let traits = fields.traits {
-                  Text(CombinationGrid.isDominant(option) ? traits.dominant : traits.recessive)
-                    .typeStyle(.small)
-                    .foregroundStyle(.mutedForeground)
-                }
-                if hasKeyboard && index < 10 {
-                  KeyMarker(number: (index + 1) % 10).opacity(isChecked ? 0 : 1)
-                }
+      LazyVGrid(
+        columns: [GridItem(.adaptive(minimum: optionWidth), spacing: 8)], alignment: .leading,
+        spacing: 8
+      ) {
+        ForEach(Array(CombinationGrid.options(fields).enumerated()), id: \.element) {
+          index, option in
+          Button {
+            pick(option)
+          } label: {
+            VStack(spacing: 2) {
+              Text(option)
+                .typeStyle(.body.weight(.semibold).monospaced())
+              if let traits = fields.traits {
+                Text(CombinationGrid.isDominant(option) ? traits.dominant : traits.recessive)
+                  .typeStyle(.small)
+                  .foregroundStyle(.mutedForeground)
               }
-              .frame(maxWidth: .infinity)
+              if hasKeyboard && index < 10 {
+                KeyMarker(number: (index + 1) % 10).opacity(isChecked ? 0 : 1)
+              }
             }
-            .buttonStyle(ActivityTileStyle(mark: .plain))
-            .modifier(PickKey(index: index))
+            .frame(maxWidth: .infinity)
           }
+          .buttonStyle(ActivityTileStyle(mark: .plain))
+          .modifier(PickKey(index: index))
         }
-        .disabled(isChecked)
-        .opacity(isChecked ? 0.6 : 1)
       }
+      .disabled(isChecked)
+      .opacity(isChecked ? 0.6 : 1)
     }
   }
 

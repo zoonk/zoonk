@@ -42,8 +42,6 @@
   "activities_geometry_line_axis_up": "f7d30c4c9df4a742384029bb7de778194454a2f3f5b824976b0657f5556df7cf",
   "activities_geometry_line_before": "22000a82dc7d8e4dd7d72436f03773c717091514160a4d1b2c321a04edd317e0",
   "activities_geometry_line_description": "4890b00d78793b9e318a71de3e531ad41219e48faf6e9e2f387a3bb060030644",
-  "activities_geometry_line_hint_sideways": "69f903ffea59684394fb64c6aba4476062eee71d93fdb697f5df1f13a2c8c74a",
-  "activities_geometry_line_hint_up_down": "57884818bb7105e7aaccbd9c030305a1804407580426ccb8629cd2a0f2a37f3f",
   "activities_geometry_line_move": "cb9277c485e63c1a2b984b6a4abaa5c62231ca237a6d3fca644161633c3adea0",
   "activities_geometry_line_moved_down": "21d95983ba2b7d01913d0d7edbd847074e3061412851f005ec38ae7d79e261f7",
   "activities_geometry_line_moved_left": "b990ab5123365dca6c14fa857e4fe6b8826d60ab1cb9ab4399184b10dd392f91",
@@ -76,11 +74,8 @@
   "activities_geometry_molecule_remove": "ac2983edc5f88c2449858d091f61465a338952a4309ad19d9548d3615e9c9d20",
   "activities_geometry_molecule_remove_selected": "6c2fd043a9569578ea6a28a979d9fda89b8874a3bac13a143ab09ddc4718d96c",
   "activities_geometry_molecule_removed": "27801b0266ae3d60ebbc0bd1a3e51fba130f2e47ffe302f6654f24216a0b779d",
-  "activities_geometry_molecule_select_hint": "0887bd73f3d2c0a3d9f3f04975e54a3250c84a663a77a0514972623c87a3921c",
   "activities_geometry_molecule_selected": "866b8e8290a39d35f7fe557cad2eb5f98d32824f43be612c5c33c9b80a73ac67",
-  "activities_geometry_molecule_selected_hint": "58277973f031a45ffde7858ffdfb944d728b0c12393e7c87dda69d7f8445cb5e",
   "activities_geometry_molecule_single_bond": "42a4d31867b726515d3bd73858919e4585ed4018946ae4c1c9342fb6ebc97303",
-  "activities_geometry_molecule_start": "ac4b5a4129a3c18298e5c358a1310ef81fcaba0ece390133adaf883f4cb41cda",
   "activities_geometry_molecule_target": "2e2259ed9102ea0d29813d7d41c697e67a4f056e56cd83f62ea66556e0af6c3c",
   "activities_geometry_molecule_triple_bond": "676cce6584dbb2d5ba2b2c7449dd2ba9f316bb66562c0de9f14212aa9d7e7e61",
   "activities_geometry_molecule_undo": "b1764c9b686ccd48b5a401462ce3b26f47239d97435f8b9d982118565726a0fd",
@@ -174,7 +169,6 @@
     <string name="activities_geometry_molecule_undo">Annulla</string>
     <string name="activities_geometry_molecule_remove">Rimuovi %1$s</string>
     <string name="activities_geometry_molecule_remove_selected">Rimuovi l’atomo selezionato</string>
-    <string name="activities_geometry_molecule_start">Scegli un elemento per iniziare la tua molecola.</string>
     <string name="activities_geometry_molecule_over">%1$s ha più legami di quanti ne possa formare.</string>
     <plurals name="activities_geometry_molecule_open">
         <item quantity="one">%1$d atomo ha legami ancora da formare, indicati da puntini.</item>
@@ -182,8 +176,6 @@
         <item quantity="other">%1$d atomi hanno legami ancora da formare, indicati da puntini.</item>
     </plurals>
     <string name="activities_geometry_molecule_full">Ogni atomo ha tutti i suoi legami.</string>
-    <string name="activities_geometry_molecule_selected_hint">Hai selezionato %1$s. Scegli un altro atomo per legarli, oppure un elemento per aggiungerne uno legato a quello selezionato.</string>
-    <string name="activities_geometry_molecule_select_hint">Scegli un atomo.</string>
     <string name="activities_geometry_molecule_added">Aggiunto %1$s.</string>
     <string name="activities_geometry_molecule_added_bonded">Aggiunto %1$s, legato a %2$s.</string>
     <!-- Two atoms and the bond between them, like "Carbon 1 and Oxygen 1: no bond." -->
@@ -217,8 +209,6 @@
     <!-- How a chart axis's value where two lines cross changed, like “Eggs sold: down”: the value went down, not a direction to move. -->
     <string name="activities_geometry_line_axis_down">%1$s: diminuisce</string>
     <string name="activities_geometry_line_axis_same">%1$s: nessuna variazione</string>
-    <string name="activities_geometry_line_hint_sideways">Trascina una linea a sinistra o a destra usando la maniglia.</string>
-    <string name="activities_geometry_line_hint_up_down">Trascina una linea in alto o in basso usando la maniglia.</string>
     <string name="activities_geometry_line_before">Prima</string>
     <!-- [chart-label] Beside the dashed line showing how the line really moved, after checking the answer. -->
     <string name="activities_geometry_line_what_happened">Cos’è successo</string>

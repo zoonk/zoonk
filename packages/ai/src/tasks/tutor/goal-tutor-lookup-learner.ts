@@ -99,8 +99,6 @@ export type LearnerLookUpFound =
   | {
       courses: {
         lessonsDone: number;
-        /** From its written chapters; null before it can tell. */
-        percentDone: number | null;
         /** The course this goal is built on. */
         thisGoal: boolean;
         title: string;
@@ -149,7 +147,7 @@ export const LEARNER_LOOKUP_USES: Record<LearnerLookUp, string> = {
   account:
     "their account: Free or Plus (`guest` before they create an account), the call minutes left today and in the rolling month (null when uncapped; call this period a month, never a calendar reset), whether memory is on, and their preferences (the name they gave you, null when you go by your own; sounds). Each part links its page. Never say a price. For their plan, call time, memory or settings.",
   courses:
-    "the courses they study, most recent first, each with the lessons they finished and how far they are (`percentDone`), and whether it's the course this goal is built on. Narrow it with `query` (a course's title). For their courses outside this goal.",
+    "the courses they study, most recent first, each with the lessons they finished, and whether it's the course this goal is built on. Narrow it with `query` (a course's title). For their courses outside this goal.",
   goals:
     "every goal they have (not archived): its title, kind and status, the one the app has open (`open`) and the one this conversation is about (`thisGoal`), an exam's date, and its plan's studied, tested-out and total lesson counts. A test showed they already knew the tested-out lessons. Never say they studied or completed those. For their other goals or how they compare.",
   missions:

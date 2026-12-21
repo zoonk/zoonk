@@ -10,7 +10,14 @@ const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 50;
 
 export const mistakeAvailabilitySchema = z.object({
-  ready: z.number().int().min(0).meta({ description: "Open mistakes with practice material" }),
+  ready: z
+    .number()
+    .int()
+    .min(0)
+    .meta({
+      description:
+        "How many open mistakes with practice material the next practice round asks: all of them, up to a round's ten questions",
+    }),
   resume: z.boolean().meta({ description: "An unfinished practice round exists in this scope" }),
 });
 
@@ -51,7 +58,10 @@ export const mistakePracticeInputSchema = z
     blockId: uuidSchema().optional().meta({ description: "The day block with frozen mistake IDs" }),
     goalId: uuidSchema()
       .optional()
-      .meta({ description: "Only this goal's mistakes: on its skills, or on no goal's" }),
+      .meta({
+        description:
+          "Only this goal's mistakes: on its skills, or on no goal's. A block's or a mock's run follows its own goal and ignores this.",
+      }),
     includeAllFormats: z
       .enum(["true", "false"])
       .transform((value) => value === "true")
@@ -107,7 +117,10 @@ const mistakePracticeAnswerCommon = z
         blockId: mistakePracticeInputSchema.shape.blockId,
         goalId: uuidSchema()
           .optional()
-          .meta({ description: "The goal the run practiced. Omit for a mock run." }),
+          .meta({
+            description:
+              "The goal the run practiced. A mock's or a block's run follows its own goal and ignores this.",
+          }),
         mockId: mistakePracticeInputSchema.shape.mockId,
         roundId: uuidSchema().optional(),
         skillId: mistakePracticeInputSchema.shape.skillId,
@@ -170,7 +183,10 @@ export const mistakePracticeFinishInputSchema = z
       .meta({ description: "True once, when the learner reached the end or stopped early" }),
     goalId: uuidSchema()
       .optional()
-      .meta({ description: "The goal the run practiced. Omit for a mock run." }),
+      .meta({
+        description:
+          "The goal the run practiced. A mock's or a block's run follows its own goal and ignores this.",
+      }),
     includeAllFormats: z
       .boolean()
       .optional()

@@ -6,12 +6,12 @@ import com.posthog.android.PostHogAndroid
 import com.posthog.android.PostHogAndroidConfig
 import com.zoonk.android.data.AnalyticsLearner
 import com.zoonk.android.data.AnalyticsSdk
-import com.zoonk.android.data.isTestLabDevice
+import com.zoonk.android.data.isAutomatedTestDevice
 import java.util.Date
 
-/** PostHog in release builds, the only ones that name a project, and never on a Test Lab robot, which is no learner. */
+/** PostHog in release builds, the only ones that name a project, and never on a pre-launch robot, which is no learner. */
 internal fun productAnalytics(context: Context): AnalyticsSdk? =
-    BuildConfig.POSTHOG_PROJECT_TOKEN.takeIf { it.isNotEmpty() && !context.isTestLabDevice() }?.let {
+    BuildConfig.POSTHOG_PROJECT_TOKEN.takeIf { it.isNotEmpty() && !context.isAutomatedTestDevice() }?.let {
         PostHogAnalytics(context.applicationContext, it, BuildConfig.POSTHOG_HOST)
     }
 

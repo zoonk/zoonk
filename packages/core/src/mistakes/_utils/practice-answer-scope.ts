@@ -61,12 +61,7 @@ export async function getPracticeAnswerScope({
 
   const block = blockId ? await findPracticeBlock({ blockId, userId }) : null;
 
-  if (
-    blockId &&
-    (!block ||
-      !canAnswerBlockMistake({ block: block.block, mistakeId }) ||
-      (goalId !== undefined && block.session.goalId !== goalId))
-  ) {
+  if (blockId && (!block || !canAnswerBlockMistake({ block: block.block, mistakeId }))) {
     return null;
   }
 

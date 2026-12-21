@@ -33,6 +33,7 @@
   "missions_open_challenge": "2fb91f2d5a2ecf0aa843955a8a818d2e861d1c2cb394cc21416932354dff2e6f",
   "missions_open_chapter": "cfc9843dbe38f2d7a20e0909b6715b576c21bccb57c16cc27093abe239e24d82",
   "missions_open_essay": "3018e56c599910cb58bdc6ac858debf3ef421b4946cb17d8970b55dfe9e3e729",
+  "missions_open_mistake_practice": "2c5410d9a35c68f6df19de362ac652d4cc7d1794a08306746189a531b02e92b8",
   "missions_open_mock": "f88f18c8e7756ae794f72b15c4bd2bd19baf2c3ee856e21578741e8e12e2f6e4",
   "missions_open_mock_chooser": "9cecd0f457ac1f71fc974502e514c6057f699d802ad3bc679862aa991791cb42",
   "missions_open_new_lesson": "bae3755f46ff860cdcebdd1a9abfa01ee1d8e1c116b5ade7bc7282f32f32fdfc",
@@ -115,6 +116,7 @@
     <string name="missions_open_essay">Accéder à la rédaction du jour</string>
     <string name="missions_open_practice">Accéder à l’entraînement du jour</string>
     <string name="missions_open_pronunciation">Accéder à l’entraînement de prononciation</string>
+    <string name="missions_open_mistake_practice">Aller à la correction de tes erreurs</string>
     <string name="missions_open_call">Choisir un appel</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">Accéder à %1$s</string>

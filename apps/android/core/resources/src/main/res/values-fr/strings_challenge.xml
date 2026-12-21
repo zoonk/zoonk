@@ -24,12 +24,16 @@
   "challenge_win_line_recordings": "fc470120af8c6c8ab4b8d881e80641896f499c226394a930f4b1ebfdfd1fbade",
   "challenge_win_line_right": "e097ca9490a4e79ac17ba69277274d43d9929f2b6483b3c28a9d1a0ed78837fe",
   "challenge_writing": "a8c7d5787c299e63979e0880e3070af6afbcf505aaf11d08b6570153c0d9e46d",
+  "challenge_writing_practice": "f00e89e81b4df3a6b2d46d7c46609e31f2bfb504556c786f3edad74da57be4fa",
   "challenge_writing_questions": "f98ec320a7db703c90fd77db9a6daf024e5f5d6244725441b5b568d62ff66ddb",
+  "challenge_writing_test": "665f0305407298e1a9e044c3b3a2871c7ca1c8429aa8f02b427c826414d4a84f",
   "challenge_writing_title": "8bfdb4c05541b14ec982769a3a1b13204151b54aa7defa923b041be33d529d0e"
 }
 -->
 <resources>
     <string name="challenge_writing">Préparation de ton défi</string>
+    <string name="challenge_writing_practice">Préparation de ton entraînement</string>
+    <string name="challenge_writing_test">Préparation de ton test</string>
     <string name="challenge_writing_questions">Préparation des questions sur ce que tu as étudié</string>
     <string name="challenge_writing_title">Préparation de ton défi</string>
     <!-- [label] Title of a Trickster duel. -->

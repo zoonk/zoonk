@@ -8,7 +8,6 @@ import { useState } from "react";
 import {
   ACTIVITY_CARD_CLASS,
   ActivityCanvas,
-  ActivityCanvasLabel,
   ActivityTextAlternative,
 } from "../_components/activity-canvas";
 import { ActivityDragDrop } from "../_components/activity-drag-drop";
@@ -151,12 +150,6 @@ export function ArgumentBuilderActivity({
             part={openPart}
             reasoning={reasoning}
           />
-        )}
-
-        {openPart === null && (
-          <ActivityCanvasLabel className={isChecked ? "invisible" : undefined}>
-            {t("Your argument is ready. Check it, or take a part out to change it.")}
-          </ActivityCanvasLabel>
         )}
       </ActivityDragDrop>
 

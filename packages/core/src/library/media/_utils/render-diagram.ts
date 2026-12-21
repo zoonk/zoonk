@@ -4,21 +4,21 @@ import { type ImageCanvas } from "@zoonk/ai/tasks/images/image-style";
 import { type LessonDiagram, getCanvasSize } from "@zoonk/ai/tasks/images/lesson-diagram";
 import sharp from "sharp";
 import { loadBundledFonts } from "../../../images/text-fonts";
+import { assertWrittenOnTheirShapes } from "./diagram-label-room";
 import { DiagramFlawError, readDiagramShapes } from "./diagram-shapes";
 
 type DiagramLabel = LessonDiagram["labels"][number];
 type Box = { height: number; width: number; x: number; y: number };
-type PlacedLabel = DiagramLabel & { box: Box };
+type PlacedLabel = DiagramLabel & { box: Box; fontSize: number; lineBoxes: Box[] };
 
 const FONT = "Geist";
-const FONT_WEIGHT = 600;
+const FONT_WEIGHTS = { bold: 600, regular: 400 } as const;
 const COLORS = { dark: "#334155", white: "#ffffff" } as const;
 const PILL_BORDER = "#e2e8f0";
 const POINTER = "#64748b";
 
-/** Below it a label can't be read on a phone, where the picture is about 340 points wide. */
-const MIN_SIZE = 40;
-const MAX_SIZE = 80;
+/** The smallest can still be read on a phone, where the picture is about 340 points wide. */
+const FONT_SIZES = { large: 72, medium: 52, small: 44 } as const;
 const PILL_PADDING = { x: 28, y: 16 } as const;
 const MAX_PILL_RADIUS = 44;
 const EDGE = 12;
@@ -103,13 +103,21 @@ function assertSceneLabels({ labels, scene }: { labels: DiagramLabel[]; scene: I
 }
 
 /** The weight goes in the markup: in the font's name Pango measures another one than it draws. */
-async function measureWidth({ size, text }: { size: number; text: string }): Promise<number> {
+async function measureWidth({
+  size,
+  text,
+  weight,
+}: {
+  size: number;
+  text: string;
+  weight: DiagramLabel["weight"];
+}): Promise<number> {
   const { width } = await sharp({
     text: {
       dpi: 72,
       font: `${FONT} ${String(size)}`,
       rgba: true,
-      text: `<span font_weight="${String(FONT_WEIGHT)}">${escapeText(text)}</span>`,
+      text: `<span font_weight="${String(FONT_WEIGHTS[weight])}">${escapeText(text)}</span>`,
     },
   }).metadata();
 
@@ -123,14 +131,16 @@ async function placeLabel({
   canvas: { height: number; width: number };
   label: DiagramLabel;
 }): Promise<PlacedLabel> {
-  const size = clamp(label.size, MIN_SIZE, MAX_SIZE);
+  const size = FONT_SIZES[label.size];
   const padding = label.style === "pill" ? PILL_PADDING : { x: 0, y: 0 };
   const lines = readLines(label.text);
   const height = size * (1 + (lines.length - 1) * LINE_HEIGHT) + padding.y * 2;
 
-  const textWidth = Math.max(
-    ...(await Promise.all(lines.map((text) => measureWidth({ size, text })))),
+  const lineWidths = await Promise.all(
+    lines.map((text) => measureWidth({ size, text, weight: label.weight })),
   );
+
+  const textWidth = Math.max(...lineWidths);
 
   const width = Math.max(textWidth + padding.x * 2, label.style === "pill" ? height : 0);
   const asked = label.align === "left" ? label.x - padding.x : label.x - width / 2;
@@ -146,10 +156,18 @@ async function placeLabel({
   const left = clamp(asked, EDGE, room);
   const top = clamp(label.y - height / 2, EDGE, canvas.height - height - EDGE);
 
+  const lineBoxes = lineWidths.map((lineWidth, index) => ({
+    height: size,
+    width: lineWidth,
+    x: label.align === "left" ? left + padding.x : left + (width - lineWidth) / 2,
+    y: top + padding.y + index * size * LINE_HEIGHT,
+  }));
+
   return {
     ...label,
     box: { height, width, x: left, y: top },
-    size,
+    fontSize: size,
+    lineBoxes,
     x: left + width / 2,
     y: top + height / 2,
   };
@@ -208,7 +226,7 @@ function drawPointer({ pointTo, x, y }: PlacedLabel): string {
 }
 
 function drawLabel({ language, label }: { label: PlacedLabel; language: string }): string {
-  const { align, box, color, size, style, text, y } = label;
+  const { align, box, color, fontSize, style, text, weight, y } = label;
   const padding = style === "pill" ? PILL_PADDING.x : 0;
   const x = align === "left" ? box.x + padding : label.x;
 
@@ -219,16 +237,16 @@ function drawLabel({ language, label }: { label: PlacedLabel; language: string }
 
   const fill = style === "pill" ? COLORS.dark : COLORS[color];
   const lines = readLines(text);
-  const firstBaseline = y + size * (BASELINE - ((lines.length - 1) * LINE_HEIGHT) / 2);
+  const firstBaseline = y + fontSize * (BASELINE - ((lines.length - 1) * LINE_HEIGHT) / 2);
 
   const written = lines
     .map(
       (line, index) =>
-        `<tspan x="${String(x)}" y="${String(firstBaseline + index * size * LINE_HEIGHT)}">${escapeText(line)}</tspan>`,
+        `<tspan x="${String(x)}" y="${String(firstBaseline + index * fontSize * LINE_HEIGHT)}">${escapeText(line)}</tspan>`,
     )
     .join("");
 
-  return `${pill}<text xml:lang="${language}" font-family="${FONT}" font-size="${String(size)}" font-weight="${String(FONT_WEIGHT)}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
+  return `${pill}<text xml:lang="${language}" font-family="${FONT}" font-size="${String(fontSize)}" font-weight="${String(FONT_WEIGHTS[weight])}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
 }
 
 /**
@@ -264,6 +282,7 @@ export async function renderDiagram({
   );
 
   assertApart(labels);
+  await assertWrittenOnTheirShapes({ canvas: size, labels, shapes });
 
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${String(size.width)}" height="${String(size.height)}">`,

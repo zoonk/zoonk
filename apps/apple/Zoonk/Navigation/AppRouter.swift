@@ -6,10 +6,14 @@ enum AppSheet: Hashable, Identifiable {
   case chooseFocus(goalId: String?)
   case feedback(screen: String)
   case examDateNote(label: String, text: String)
+  /// The list `?` opens: main's keyboard shortcuts.
+  case keyboardShortcuts
   case makeRoom(LearnerWaitingGoal)
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
   case mindMapMaker
+  /// Main's ⌘K palette over a task, which closing leaves where it was.
+  case search
   case signIn
   case signInAfterLesson
   case subscription
@@ -56,6 +60,8 @@ final class AppRouter {
   var buddyConversation: BuddyOpenConversation?
   /// What a link or search asked the Buddy tab to open, taken as it shows.
   var buddyRequest: BuddyRequest?
+  /// The goal whose plan lesson 1's "See plan" counted seen, taken as its setup shows.
+  var planReveal: String?
   private(set) var tasks: [AppRoute] = [] {
     didSet {
       hiddenTasks = hiddenTasks.filter { tasks.count > $0 + 1 }
@@ -331,6 +337,16 @@ final class AppRouter {
       openSheets.insert(id)
     } else {
       openSheets.remove(id)
+    }
+  }
+
+  /// Main's ⌘K: Search from its start. Over a task it opens as a sheet, so closing it goes back to
+  /// the lesson; elsewhere it's the Search tab, whatever was pushed on it before.
+  func openSearch() {
+    if tasks.isEmpty {
+      showRoot(of: .search)
+    } else {
+      present(.search)
     }
   }
 

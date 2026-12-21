@@ -22,6 +22,7 @@
   "session_next_lesson_ready": "5847d644c59487063c2014a636d4ff4ca45ee7dfba1b7e7ff03ac7d54dce1fd1",
   "session_next_review_now": "710a80b79762b8297c4aa3cd84d9029093203d0c4862a08393c68d579d466553",
   "session_next_start": "de5d9f1ccb04562d8a2c666c94f465bd0987e52694e12a1fc2980f2b25215c3f",
+  "session_next_stop_failed": "5b7263f30636e72662bc9bbe410f12249354fa2bc18237cd9ad5f678e50914c6",
   "session_opening_slow": "9cdf7c9eb11c35fa1e33eacf0aaf9673f27c25756c2fed5d62a07275e4cc5193",
   "session_opening_very_slow": "33adaf594e5452d2a088e0dd4b93bb6f0796677a743e021d1598c05682c60ac6",
   "session_review_intro_forget": "5c292738dbdac614e142d5edeef70b65863f4520fe98954e7f72f5b20dc22910",
@@ -77,6 +78,7 @@
     <string name="session_next_start">Inizia</string>
     <string name="session_next_continue">Continua</string>
     <string name="session_next_lesson_failed">Non siamo riusciti a preparare questa lezione</string>
+    <string name="session_next_stop_failed">Non siamo riusciti a preparare questo</string>
     <string name="session_review_intro_title">Come funzionano i ripassi</string>
     <string name="session_review_intro_forget_title">Poco prima di dimenticare</string>
     <string name="session_review_intro_forget">Ogni concetto che studi torna poco prima che inizi a dimenticarlo.</string>

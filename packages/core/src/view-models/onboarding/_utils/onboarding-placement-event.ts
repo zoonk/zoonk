@@ -1,8 +1,6 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
-import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
-import { logWarning } from "@zoonk/utils/logger";
 import { type AnalyticsEvent } from "../../../analytics/events";
 import { type TestEventContext } from "../../../analytics/test-event-catalog";
 import { testEventContext, testSkipRow } from "../../../analytics/test-events";
@@ -13,7 +11,6 @@ import { readPlacementAttempt } from "../../../learner/placement/_utils/placemen
 import { readFocusTestRecord } from "../../../learner/placement/focus-test-state";
 import { type OnboardingAnswerInput } from "../onboarding-contract";
 import { isPlacementAhead } from "../onboarding-steps";
-import { readOnboardingPlacementOffer } from "./onboarding-placement";
 
 function canPassPlacement(goal: Goal): boolean {
   const details = isJsonObject(goal.details) ? goal.details : {};
@@ -69,41 +66,23 @@ function readSkip(goal: Goal): TestEventContext | null {
     : testEventContext(goal, { parts: null, questions: null, test: "course" });
 }
 
-export async function readOnboardingPlacementEvent({
+export function readOnboardingPlacementEvent({
   goal,
   input,
 }: {
   goal: Goal;
   input: OnboardingAnswerInput;
-}): Promise<AnalyticsEvent | null> {
-  if (input.question !== "placement" || !canPassPlacement(goal)) {
+}): AnalyticsEvent | null {
+  if (input.question !== "placement" || input.attemptId || !canPassPlacement(goal)) {
     return null;
   }
 
-  if (input.question === "placement") {
-    const skipped = input.attemptId ? null : readSkip(goal);
+  const skipped = readSkip(goal);
 
-    return skipped
-      ? {
-          name: "Test Skipped",
-          properties: { ...skipped, row: testSkipRow(goal, skipped.attempt_id) },
-        }
-      : null;
-  }
-
-  const details = isJsonObject(goal.details) ? goal.details : {};
-
-  if (details.placementRequested === true) {
-    return null;
-  }
-
-  const { data: offer, error } = await safeAsync(() => readOnboardingPlacementOffer(goal, "offer"));
-
-  if (error) {
-    logWarning("Reading a placement offer for its analytics event failed", error);
-  }
-
-  return offer && "cold" in offer
-    ? { name: "Test Offer Deferred", properties: testEventContext(goal, offer.cold) }
+  return skipped
+    ? {
+        name: "Test Skipped",
+        properties: { ...skipped, row: testSkipRow(goal, skipped.attempt_id) },
+      }
     : null;
 }

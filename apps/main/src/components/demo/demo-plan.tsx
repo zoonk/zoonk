@@ -29,6 +29,7 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
       areaPractice: () => "#",
       buddy: "#",
       call: () => "#",
+      mistakePractice: "#",
       mockChooser: "#",
       pronunciation: "#",
     },

@@ -2,7 +2,7 @@ import { type Goal, prisma } from "@zoonk/db";
 import "server-only";
 import { readExamPicks } from "../../exams/choices/exam-choices";
 import { type GoalPlanSource } from "../../learner/_utils/goal-plan-source";
-import { loadPlanEntries } from "../../learner/_utils/goal-skill-graph";
+import { loadPlanEntries } from "../../learner/_utils/plan-entries";
 import { readItemSkillRows } from "../../learner/_utils/plan-library-rows";
 import { type readSavedMindMaps } from "../../learner/facts/saved-mind-maps";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";

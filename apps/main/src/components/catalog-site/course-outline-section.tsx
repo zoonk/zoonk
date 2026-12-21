@@ -1,7 +1,5 @@
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
-import { getTotalDurationLabel } from "@/lib/public/public-labels";
 import { getCoursePromise } from "@zoonk/core/courses/course-landing-page";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getExtracted } from "next-intl/server";
 import { type CourseKind } from "./course-kind";
 import { COURSE_OUTLINE_ID, CourseOutline } from "./course-outline";
@@ -34,9 +32,7 @@ export async function CourseOutlineSection({
   outline: Outline;
   params: Params;
 }) {
-  const [t, tMarketing] = await Promise.all([getExtracted(), getExtracted("marketing")]);
-  const { stats } = outline;
-  const duration = await getTotalDurationLabel(stats.estimatedMinutes);
+  const tMarketing = await getExtracted("marketing");
   const description = getOwnDescription(course);
 
   const titles: Record<CourseKind, string> = {
@@ -52,23 +48,11 @@ export async function CourseOutlineSection({
         <h2 className="st-h2 st-trim" id="outline-title">
           {titles[kind]}
         </h2>
-        <p className="st-gline st-ohead-facts">
-          {kind === "new" ? (
-            tMarketing("Lessons are written when you build your plan")
-          ) : (
-            <FactSegments
-              facts={[
-                t("{count, plural, one {# chapter} other {# chapters}}", {
-                  count: stats.chapterCount,
-                }),
-                t("{count, plural, one {# lesson} other {# lessons}}", {
-                  count: stats.lessonCount,
-                }),
-                duration,
-              ]}
-            />
-          )}
-        </p>
+        {kind === "new" && (
+          <p className="st-gline st-ohead-facts">
+            {tMarketing("Lessons are written when you build your plan")}
+          </p>
+        )}
       </div>
 
       {description && <p className="st-lead st-odesc">{description}</p>}

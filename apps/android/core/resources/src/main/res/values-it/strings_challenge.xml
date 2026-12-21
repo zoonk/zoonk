@@ -24,12 +24,16 @@
   "challenge_win_line_recordings": "4dc7e2dba3ba3c08e300cfc10da38528c35293c64d7384eac8d04dbf0f3cf65a",
   "challenge_win_line_right": "d2201911d3709a4eda1a27511bf704fd589bbcd4a1e98e9eeae2b77b6a14b653",
   "challenge_writing": "d7b96228782c941790156ab4739f284a528cca0e116c00daeb59533fbc85de31",
+  "challenge_writing_practice": "7885d5c0d35ecaa2835c805a746ab6b87091ccaa246d0349f3441aa38d7c398d",
   "challenge_writing_questions": "60aa2c18775518b21928addea73e10569b8c093637b3acbdb3b3cdf671caa9c2",
+  "challenge_writing_test": "72d5661b2b9b5dcb365b03e090c4da8d84112843ace5cde97d3e8ac95edf5002",
   "challenge_writing_title": "db7988ef11a2e9f6e5f7b681c099507fd06dfc13abde614692a5bd7a1fab3f73"
 }
 -->
 <resources>
     <string name="challenge_writing">Stiamo preparando la tua sfida</string>
+    <string name="challenge_writing_practice">Stiamo preparando la tua esercitazione</string>
+    <string name="challenge_writing_test">Stiamo preparando il tuo test</string>
     <string name="challenge_writing_questions">Stiamo preparando le domande su ciò che hai studiato</string>
     <string name="challenge_writing_title">Stiamo preparando la tua sfida</string>
     <!-- [label] Title of a Trickster duel. -->

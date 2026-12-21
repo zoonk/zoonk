@@ -33,6 +33,7 @@
   "missions_open_challenge": "69aef155a44e06196a3010bffae37ffd5761fe6cb173dd6986f907ea8bf10b68",
   "missions_open_chapter": "6d8228398643fa46b4681979e1cc4121451cebe2f9827e9b977e49b924cfb19e",
   "missions_open_essay": "89a98528de7aad7c8e744ec6dc6faab4e4bcc400eff95e7f92bf2fc35dccfb65",
+  "missions_open_mistake_practice": "0d35fef30c7030c9a66a557485359f2791ffc9c11d289522915e13bfb035bc88",
   "missions_open_mock": "fcce05398d1cbe031f17f55b0539a13ef2bfd112c56324c7ccd2ea8e15ce0829",
   "missions_open_mock_chooser": "a9d13bbe7033220fdce40425fe711899335a5aa10334b819fbaea1676da711d6",
   "missions_open_new_lesson": "a6ef9a72fc1c1af0862a6810e5ce8cb1c2f09dffc3031bd477b93bca4795f5de",
@@ -115,6 +116,7 @@
     <string name="missions_open_essay">Ir a la redacción de hoy</string>
     <string name="missions_open_practice">Ir a la práctica de hoy</string>
     <string name="missions_open_pronunciation">Ir a la práctica de pronunciación</string>
+    <string name="missions_open_mistake_practice">Ir a practicar errores</string>
     <string name="missions_open_call">Elegir una llamada</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">Ir con %1$s</string>

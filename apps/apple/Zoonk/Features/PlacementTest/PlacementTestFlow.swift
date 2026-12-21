@@ -241,7 +241,6 @@ struct PlacementTestFlow: View {
         label: isOnboarding
           ? Text("Skip", tableName: "Onboarding", comment: "Skips an optional onboarding question")
           : Text(PlacementTestCopy.notNow),
-        note: isOnboarding ? PlacementWaitScreen.laterNote : nil,
         isBusy: pressed == .other, failed: failed
       ) {
         save(.other) { try await leave(attemptId: nil) }
