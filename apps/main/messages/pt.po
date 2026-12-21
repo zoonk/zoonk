@@ -2377,7 +2377,7 @@ msgstr "Fale de novo"
 #: src/components/public/site-closing.tsx
 msgctxt "marketing._nWqjH"
 msgid "What’s <em>your goal?</em>"
-msgstr "Qual é <em>seu objetivo?</em>"
+msgstr "Qual é <em>o seu objetivo?</em>"
 
 #. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
 #: src/app/[lang]/share-card/route.tsx

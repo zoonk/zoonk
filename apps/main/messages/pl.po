@@ -2377,7 +2377,7 @@ msgstr "Powiedz to jeszcze raz"
 #: src/components/public/site-closing.tsx
 msgctxt "marketing._nWqjH"
 msgid "What’s <em>your goal?</em>"
-msgstr "Jaki jest <em>twój cel?</em>"
+msgstr "Jaki <em>masz cel?</em>"
 
 #. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
 #: src/app/[lang]/share-card/route.tsx

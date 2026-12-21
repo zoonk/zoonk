@@ -2377,7 +2377,7 @@ msgstr "다시 소리 내어 말하기"
 #: src/components/public/site-closing.tsx
 msgctxt "marketing._nWqjH"
 msgid "What’s <em>your goal?</em>"
-msgstr "<em>목표가 무엇인가요?</em>"
+msgstr "어떤 목표를 <em>이루고 싶나요?</em>"
 
 #. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
 #: src/app/[lang]/share-card/route.tsx
@@ -3557,7 +3557,7 @@ msgstr "바로 시작할 수 있는 학습 계획: 처음 세 레슨과 연습 �
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.mVR1Dq"
 msgid "What do you <em>want to learn?</em>"
-msgstr "무엇을 <em>배우고 싶으세요?</em>"
+msgstr "무엇을 <em>배우고 싶나요?</em>"
 
 #: src/components/marketing/home-posters.tsx
 #: src/components/marketing/solutions/career-change.tsx

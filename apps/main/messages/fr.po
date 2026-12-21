@@ -2377,7 +2377,7 @@ msgstr "Redis-le"
 #: src/components/public/site-closing.tsx
 msgctxt "marketing._nWqjH"
 msgid "What’s <em>your goal?</em>"
-msgstr "Quel est <em>ton objectif ?</em>"
+msgstr "Quel est <em>ton objectif ?</em>"
 
 #. Example placeholder in the home goal box after ‘I want to’. It should start with a verb that completes the sentence.
 #: src/app/[lang]/share-card/route.tsx
@@ -3557,7 +3557,7 @@ msgstr "Un plan d’étude prêt à commencer : ses trois premières leçons, pu
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.mVR1Dq"
 msgid "What do you <em>want to learn?</em>"
-msgstr "Qu’est-ce que tu <em>veux apprendre ?</em>"
+msgstr "Que veux-tu <em>apprendre ?</em>"
 
 #: src/components/marketing/home-posters.tsx
 #: src/components/marketing/solutions/career-change.tsx

@@ -3557,7 +3557,7 @@ msgstr "Un piano pronto per iniziare: le prime tre lezioni e poi un’esercitazi
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.mVR1Dq"
 msgid "What do you <em>want to learn?</em>"
-msgstr "Che cosa <em>vuoi imparare?</em>"
+msgstr "Cosa <em>vuoi imparare?</em>"
 
 #: src/components/marketing/home-posters.tsx
 #: src/components/marketing/solutions/career-change.tsx
