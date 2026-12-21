@@ -1,3 +1,4 @@
+import { act } from "@testing-library/react";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { commands, page } from "vitest/browser";
@@ -454,7 +455,9 @@ async function checkHeldAnswer({
     renderLessonPlayer({ adapters, lesson });
     await page.getByRole("radio", { name: option.text }).click();
   } else {
-    renderLessonPlayer({ adapters, firstAnswer, lesson });
+    await act(async () => {
+      renderLessonPlayer({ adapters, firstAnswer, lesson });
+    });
   }
 
   const moved = await checkOnce({ entry, size });
