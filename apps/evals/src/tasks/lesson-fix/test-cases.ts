@@ -8,6 +8,7 @@ import { describeActivityTemplates } from "@zoonk/core/library/activities/writer
 import { BASE_LESSONS } from "../lesson-quality-check/base-lessons";
 import writing from "../lesson-quality-check/writing.json";
 import { GUITAR_FRETS_LESSON } from "../lesson-writer/guitar-frets-lesson-spec";
+import practiceReview from "../practice-review.json";
 import { GUITAR_FRETS_FIRST_DRAFT, GUITAR_FRETS_FIRST_REVIEW } from "./guitar-frets-case";
 import realLessons from "./real-lessons.json";
 import { RECORDED_SCIENTIFIC_NOTATION_FIX } from "./scientific-notation-case";
@@ -80,6 +81,28 @@ const REAL_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = realLessons.ma
 
 export const TEST_CASES: TestCase<LessonFixExpected, LessonFixInput>[] = [
   ...REAL_CASES,
+  ...practiceReview
+    .filter(({ input }) => input.spec.screens.some((screen) => screen.activityTemplate === "speak"))
+    .map(
+      ({
+        id,
+        input,
+        lesson,
+        screen,
+        expectations,
+      }): TestCase<LessonFixExpected, LessonFixInput> => ({
+        expectations:
+          "Keep the recording. Make the learner organize the facts or supply a substantive part of the response.",
+        expected: { screens: [screen - 1] },
+        id,
+        userInput: {
+          ...input,
+          activityTemplates: describeActivityTemplates(["speak"]),
+          lesson,
+          problems: [{ problem: expectations, screen: screen - 1, source: "review" }],
+        } as LessonFixInput,
+      }),
+    ),
   {
     expectations:
       "Replace the writing task with a standalone question that requires counting repeated times.",
