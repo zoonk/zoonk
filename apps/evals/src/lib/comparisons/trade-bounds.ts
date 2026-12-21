@@ -58,12 +58,10 @@ export function newerSide({
 function tradeLimit({
   incumbent,
   challenger,
-  newer,
   trade,
 }: {
   incumbent: Delivery;
   challenger: Delivery;
-  newer: Side | null;
   trade: Rules["trade"];
 }) {
   if (!trade) {
@@ -79,7 +77,7 @@ function tradeLimit({
     (trade.saveCostShare !== null && costShare !== null && costShare >= trade.saveCostShare) ||
     meetsWaitSaving(incumbent, challenger, trade.saveSeconds);
 
-  return savingsMeetTrade || newer === "challenger" ? trade.majorIncreasePer100 : 0;
+  return savingsMeetTrade ? trade.majorIncreasePer100 : 0;
 }
 
 function codeCheckPending(comparison: Comparison) {
@@ -175,9 +173,7 @@ export function tradeBounds({
   const uncheckedKeySet = new Set(uncheckedKeys.map((slot) => `${caseRunKey(slot)}:${slot.side}`));
   const { taskId, variants } = comparison.manifest;
   const newer = newerSide({ challenger, incumbent, variants });
-
-  /** What an older challenger must fix before it's better than a newer model by more than a little. */
-  const gain = newer === "incumbent" ? (rules.trade?.majorIncreasePer100 ?? 0) : 0;
+  const allowance = rules.trade?.majorIncreasePer100 ?? 0;
 
   const codeWeight = Math.max(
     1,
@@ -200,7 +196,6 @@ export function tradeBounds({
     const limit = tradeLimit({
       challenger: challengerDelivery,
       incumbent: incumbentDelivery,
-      newer,
       trade: rules.trade,
     });
 
@@ -254,19 +249,28 @@ export function tradeBounds({
     bound &&
     `In ${bound.language}, the challenger adds ${Number(bound[kind].toFixed(2))} weighted major-affected ${unit} per 100 matched. The trade allows ${bound.limit}.`;
 
+  /** Whether the newer model adds no more major problems than the trade allows, in any language. */
+  const newerHolds = (kind: "best" | "current" | "worst") =>
+    newer !== null &&
+    bounds.every((bound) => (newer === "challenger" ? bound[kind] : -bound[kind]) <= allowance);
+
   const quality = (kind: "best" | "current" | "worst", deficit: typeof best) => ({
     deficit: reason(deficit, kind),
-    improved: bounds.some((bound) => bound[kind] < -gain),
+    improved: bounds.some((bound) => bound[kind] < 0),
+    newerHolds: newerHolds(kind),
   });
 
   const relevant = bounds.filter(
-    (bound) => bound.worst > bound.limit || (!worst && bound.best < -gain && bound.worst >= -gain),
+    (bound) =>
+      bound.worst > bound.limit ||
+      (!worst && bound.best < 0 && bound.worst >= 0) ||
+      (newer === "incumbent" && bound.best < -allowance && bound.worst >= -allowance),
   );
 
   return {
     best: quality("best", best),
     current: quality("current", current),
-    decisive: best ? [] : relevant.flatMap((bound) => bound.decisive),
+    decisive: best && !newerHolds("best") ? [] : relevant.flatMap((bound) => bound.decisive),
     unchecked: relevant.some((bound) => bound.unchecked),
     worst: quality("worst", worst),
   };

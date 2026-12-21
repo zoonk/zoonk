@@ -650,9 +650,8 @@ function newerModelChoice({
 
   const won = votes.filter((vote) => vote === newer).length;
   const lost = votes.filter((vote) => vote === opposite(newer)).length;
-  const worse = newer === "challenger" ? Boolean(quality.deficit) : quality.improved;
 
-  if (worse || !isAtMostSlight(lost - won, votes.length)) {
+  if (!quality.newerHolds || !isAtMostSlight(lost - won, votes.length)) {
     return null;
   }
 
