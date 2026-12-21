@@ -1,0 +1,626 @@
+/*
+ * The poster look of the pages a visitor meets: Main's public site and the blog, each drawn as a stack
+ * of color fields with cards lying on them. Its tokens are scoped to the page's root (`.st`), so the
+ * app's screens never change. `--u` is one
+ * pixel of the design: 1440 wide from 64rem, 390 under it. Whatever lies on a poster is sized in it,
+ * so a scene keeps its composition at every width; running text is sized in rem.
+ */
+.st {
+  --u: calc(min(100vw, 1600px) / 1440);
+  --st-margin: 40px;
+  --st-header: 80px;
+  --st-shoulder: calc(56 * var(--u));
+
+  @media (width < 64rem) {
+    --u: calc(min(100vw, 640px) / 390);
+    --st-margin: 20px;
+    --st-header: 64px;
+    --st-shoulder: calc(36 * var(--u));
+  }
+
+  background: var(--st-paper);
+  color: var(--st-ink);
+  font-size: 16px;
+  line-height: 24px;
+  -webkit-font-smoothing: antialiased;
+  /* Japanese breaks a line between phrases, never inside a word; other languages are unaffected. */
+  word-break: auto-phrase;
+}
+
+/* Paper, and everything white that lies on a field: a piece, the goal box, an open menu. */
+.st,
+.st-field[data-tone="paper"],
+.st-piece,
+.st-bar,
+.st-card,
+.st-play,
+.st-panel,
+.st-sheet,
+.st-top[data-scrolled] {
+  --st-paper: #fff;
+  --st-surface: #fff;
+  --st-ink: #0e1632;
+  --st-accent: #144af2;
+  --st-muted: #525a73;
+  --st-faint: #8a91a6;
+  --st-line: #e4e7ef;
+  --st-line2: #cdd3e1;
+  --st-fill: #f3f5fa;
+  --st-fill2: #e7ebf4;
+  --st-go: #10121e;
+  --st-go-ink: #fff;
+  --st-lift: 0 calc(16 * var(--u)) calc(44 * var(--u)) #0015552e, 0 2px 5px #0c1c5714;
+  --st-pop: 0 0 0 1px #0c1c570f, 0 24px 60px #0a144033;
+
+  @media (prefers-color-scheme: dark) {
+    --st-paper: #0b0d17;
+    --st-surface: #15171f;
+    --st-ink: #f3f5ff;
+    --st-accent: #8fb4ff;
+    --st-muted: #a9b0c6;
+    --st-faint: #7f869c;
+    --st-line: #262a3a;
+    --st-line2: #3b4157;
+    --st-fill: #1b1f2d;
+    --st-fill2: #272c3e;
+    --st-go: #fff;
+    --st-go-ink: #10121e;
+    --st-lift: 0 0 0 1px #ffffff14, 0 calc(16 * var(--u)) calc(44 * var(--u)) #00000080;
+    --st-pop: 0 0 0 1px #ffffff1a, 0 24px 60px #000000b3;
+  }
+}
+
+/* The color fields, one job each (`tones.ts`). A header at rest wears its page's first field. */
+[data-tone="blue"] {
+  --st-field: linear-gradient(145deg, #133bf1, #2156ff 50%, #3573f3);
+  --st-solid: #1a45f6;
+
+  @media (prefers-color-scheme: dark) {
+    --st-field: linear-gradient(145deg, #0a1f94, #1238c4 55%, #2350c2);
+    --st-solid: #0c25a3;
+  }
+}
+
+[data-tone="violet"] {
+  --st-field: linear-gradient(148deg, #4221ad, #6242dc 55%, #7f62f0);
+  --st-solid: #4a29b8;
+
+  @media (prefers-color-scheme: dark) {
+    --st-field: linear-gradient(148deg, #24105f, #3d249c 55%, #5438b8);
+    --st-solid: #2a146c;
+  }
+}
+
+[data-tone="mint"] {
+  --st-field: linear-gradient(147deg, #e5fff8, #a3eee4 70%, #8de2db);
+  --st-solid: #defdf6;
+
+  @media (prefers-color-scheme: dark) {
+    --st-field: linear-gradient(147deg, #06302d, #0b4a45 70%, #0f5650);
+    --st-solid: #07332f;
+  }
+}
+
+[data-tone="sky"] {
+  --st-field: linear-gradient(148deg, #f6f9ff, #dceaff 47%, #bcd2ff);
+  --st-solid: #f3f7ff;
+
+  @media (prefers-color-scheme: dark) {
+    --st-field: linear-gradient(148deg, #0d1730, #14264f 50%, #1a3266);
+    --st-solid: #0e1934;
+  }
+}
+
+[data-tone="peach"] {
+  --st-field: linear-gradient(150deg, #fff6df, #ffc57d);
+  --st-solid: #fff3da;
+
+  @media (prefers-color-scheme: dark) {
+    --st-field: linear-gradient(150deg, #3a2208, #643a0d);
+    --st-solid: #3d2409;
+  }
+}
+
+[data-tone="paper"] {
+  --st-field: var(--st-paper);
+  --st-solid: var(--st-paper);
+}
+
+.st-field,
+.st-poster,
+.st-tile,
+.st-top:not([data-scrolled]) {
+  &:is([data-tone="blue"], [data-tone="violet"]) {
+    --st-ink: #fff;
+    --st-accent: #acfff0;
+    --st-muted: #e8ecff;
+    --st-line: #ffffff33;
+  }
+
+  &:is([data-tone="mint"], [data-tone="sky"], [data-tone="peach"]) {
+    --st-ink: #0e1632;
+    --st-accent: #144af2;
+    --st-muted: #38415f;
+    --st-line: #0e163224;
+  }
+
+  &[data-tone="mint"] {
+    --st-accent: #00635a;
+    --st-muted: #1d4a4c;
+  }
+
+  &[data-tone="peach"] {
+    --st-accent: #9c3500;
+    --st-muted: #553a1c;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:is([data-tone="mint"], [data-tone="sky"], [data-tone="peach"]) {
+      --st-ink: #f3f5ff;
+      --st-accent: #acfff0;
+      --st-muted: #ccd4e8;
+      --st-line: #ffffff24;
+    }
+
+    &[data-tone="peach"] {
+      --st-accent: #ffc98a;
+    }
+  }
+}
+
+/* ================= fields ================= */
+.st-field {
+  position: relative;
+  overflow-x: clip;
+  background: var(--st-field);
+  color: var(--st-ink);
+
+  &:not([data-first]) {
+    margin-top: calc(-1 * var(--st-shoulder));
+    border-radius: var(--st-shoulder) var(--st-shoulder) 0 0;
+  }
+
+  /* The first field runs under the header, which wears its color. */
+  &[data-first] {
+    margin-top: calc(-1 * var(--st-header));
+    padding-top: var(--st-header);
+  }
+
+  /* Its pieces end at its own foot, under the next field's shoulders. */
+  &[data-clip] {
+    overflow: clip;
+    isolation: isolate;
+  }
+}
+
+/* The lesson canvas's dot grid, on the deep fields. */
+.st-field,
+.st-poster {
+  &:is([data-tone="blue"], [data-tone="violet"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle at center, #ffffff40 1.05px, transparent 1.2px) center / 18px
+      18px;
+    mask-image: linear-gradient(transparent 4%, #0009 42%, transparent 96%);
+    pointer-events: none;
+  }
+}
+
+.st-wrap {
+  position: relative;
+  width: min(calc(1200 * var(--u)), 100% - 2 * var(--st-margin));
+  margin-inline: auto;
+
+  @media (width < 64rem) {
+    width: min(calc(350 * var(--u)), 100% - 2 * var(--st-margin));
+  }
+}
+
+/* A field's own room above and under its words. */
+.st-room {
+  padding-block: calc(120 * var(--u)) calc(160 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(72 * var(--u)) calc(96 * var(--u));
+  }
+}
+
+.st-room-top {
+  padding-top: calc(120 * var(--u));
+
+  @media (width < 64rem) {
+    padding-top: calc(72 * var(--u));
+  }
+}
+
+.st-center {
+  text-align: center;
+
+  & .st-lead,
+  & .st-bar {
+    margin-inline: auto;
+  }
+}
+
+/* Words beside a scene: the scene follows them, or leads on a laptop when `data-flip`. */
+.st-beside {
+  display: grid;
+  grid-template-columns: calc(600 * var(--u)) calc(600 * var(--u));
+  align-items: center;
+
+  & > .st-words {
+    position: relative;
+    z-index: 6;
+    padding-block: calc(80 * var(--u));
+  }
+
+  @media (width >= 64rem) {
+    &[data-flip] {
+      & > .st-scene {
+        order: -1;
+      }
+
+      & > .st-words {
+        padding-left: calc(50 * var(--u));
+      }
+    }
+  }
+
+  @media (width < 64rem) {
+    display: block;
+
+    & > .st-words {
+      padding-block: calc(72 * var(--u)) calc(16 * var(--u));
+    }
+  }
+}
+
+/* ================= words ================= */
+.st-headline {
+  --fit: 1;
+  font-size: calc(var(--size) * var(--fit) * var(--u));
+  font-weight: 730;
+  line-height: 1.01;
+  letter-spacing: -0.056em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 4 4;
+
+  & em {
+    display: block;
+    font-style: normal;
+    color: var(--st-accent);
+  }
+
+  &[data-size="wide"] {
+    --size: 112;
+  }
+
+  &[data-size="hero"] {
+    --size: 96;
+  }
+
+  &[data-size="section"] {
+    --size: 80;
+  }
+
+  &[data-size="poster"] {
+    --size: 44;
+  }
+
+  &[data-size="small"] {
+    --size: 56;
+  }
+
+  &[data-size="goal"] {
+    --size: 36;
+    letter-spacing: -0.05em;
+  }
+
+  &:is(:lang(es), :lang(fr), :lang(it), :lang(pl), :lang(pt), :lang(tr)) {
+    --fit: 0.88;
+  }
+
+  &:lang(de) {
+    --fit: 0.8;
+  }
+
+  &:is(:lang(ja), :lang(ko)) {
+    --fit: 0.82;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.14;
+    line-break: strict;
+  }
+
+  @media (width < 64rem) {
+    &[data-size="wide"] {
+      --size: 55;
+    }
+
+    &[data-size="hero"] {
+      --size: 50;
+    }
+
+    &[data-size="section"] {
+      --size: 46;
+    }
+
+    &[data-size="poster"] {
+      --size: 38;
+    }
+
+    &[data-size="small"] {
+      --size: 40;
+    }
+
+    &[data-size="goal"] {
+      --size: 32;
+    }
+  }
+}
+
+.st-lead {
+  max-width: 34rem;
+  margin-top: calc(26 * var(--u));
+  font-size: clamp(1.125rem, calc(22 * var(--u)), 1.5rem);
+  line-height: 1.42;
+  font-weight: 480;
+  letter-spacing: -0.018em;
+  color: var(--st-muted);
+  text-wrap: pretty;
+
+  @media (width < 64rem) {
+    margin-top: 16px;
+  }
+}
+
+/* The problem a page solves, in two sentences: the first steps back, the second answers it. */
+.st-say {
+  max-width: calc(1040 * var(--u));
+  font-size: calc(56 * var(--u));
+  font-weight: 680;
+  line-height: 1.08;
+  letter-spacing: -0.048em;
+  text-wrap: pretty;
+
+  &:is(:lang(de), :lang(ja), :lang(ko)) {
+    font-size: calc(48 * var(--u));
+  }
+
+  & span {
+    display: block;
+    color: var(--st-faint);
+  }
+
+  @media (width < 64rem) {
+    font-size: calc(34 * var(--u));
+
+    &:is(:lang(de), :lang(ja), :lang(ko)) {
+      font-size: calc(30 * var(--u));
+    }
+  }
+}
+
+.st-note {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--st-muted);
+}
+
+/* ================= scenes: what lies on a field ================= */
+.st-scene {
+  --scene-w: var(--scene-wide);
+  position: relative;
+  height: calc(var(--scene-h) * var(--u));
+
+  @media (width < 64rem) {
+    --scene-w: 390;
+    height: calc(var(--scene-phone) * var(--u));
+  }
+
+  /* On a phone a scene beside words takes the screen's width, past the column's margins. */
+  .st-beside > & {
+    @media (width < 64rem) {
+      margin-inline: calc(50% - 50vw);
+    }
+  }
+}
+
+.st-piece,
+.st-figure {
+  --x: var(--at-x);
+  --y: var(--at-y);
+  --w: var(--at-w);
+  --r: var(--at-r);
+  position: absolute;
+  z-index: 2;
+  left: calc(50% + (var(--x) - var(--scene-w) / 2) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+  max-width: none;
+  transform: rotate(calc(var(--r) * 1deg));
+
+  @media (width < 64rem) {
+    --x: var(--phone-x);
+    --y: var(--phone-y);
+    --w: var(--phone-w);
+    --r: var(--phone-r);
+
+    &[data-no-phone] {
+      display: none;
+    }
+  }
+}
+
+.st-piece {
+  overflow: hidden;
+  border-radius: calc(26 * var(--u));
+  background: var(--st-surface);
+  box-shadow: var(--st-lift);
+
+  & img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (width < 64rem) {
+    border-radius: calc(20 * var(--u));
+  }
+}
+
+.st-piece-map {
+  background: #fff;
+}
+
+.st-figure {
+  height: auto;
+  filter: drop-shadow(0 calc(10 * var(--u)) calc(10 * var(--u)) #09173822);
+  pointer-events: none;
+}
+
+/* ================= posters: cards that open a page ================= */
+.st-poster {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  width: calc(var(--poster-w) * var(--u));
+  height: calc(var(--poster-h) * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-field);
+  color: var(--st-ink);
+  outline: none;
+
+  & > .st-scene {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    transition: transform 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  @media (hover: hover) {
+    &:hover > .st-scene {
+      transform: translateY(calc(-8 * var(--u)));
+    }
+  }
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 3px var(--st-paper),
+      0 0 0 6px #144af2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > .st-scene {
+      transition: none;
+    }
+  }
+}
+
+.st-poster-words {
+  position: relative;
+  z-index: 5;
+  padding: calc(28 * var(--u)) calc(28 * var(--u)) 0;
+}
+
+.st-poster-note {
+  display: block;
+  max-width: calc(360 * var(--u));
+  margin-top: calc(10 * var(--u));
+  font-size: max(15px, calc(17 * var(--u)));
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  color: var(--st-muted);
+}
+
+.st-rail {
+  display: flex;
+  gap: calc(20 * var(--u));
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: calc(50vw - 600 * var(--u));
+  padding: 10px max(var(--st-margin), calc(50vw - 600 * var(--u))) calc(50 * var(--u));
+  scrollbar-width: none;
+  outline: none;
+
+  & > .st-poster {
+    scroll-snap-align: start;
+  }
+
+  &:focus-visible > .st-poster:first-child {
+    box-shadow:
+      0 0 0 3px var(--st-paper),
+      0 0 0 6px var(--st-accent);
+  }
+
+  @media (width < 64rem) {
+    gap: calc(14 * var(--u));
+    padding-inline: calc(50vw - 175 * var(--u));
+    scroll-padding-inline: calc(50vw - 175 * var(--u));
+
+    & > .st-poster {
+      --poster-w: 310;
+      height: calc(560 * var(--u));
+    }
+  }
+}
+
+/* A wall of posters on a 12-column grid; one column on a phone. */
+.st-wall {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+
+  & > .st-poster {
+    grid-column: span var(--poster-span, 6);
+    width: auto;
+  }
+
+  @media (width < 64rem) {
+    display: flex;
+    flex-direction: column;
+    gap: calc(16 * var(--u));
+
+    & > .st-poster {
+      height: calc(500 * var(--u));
+    }
+  }
+}
+
+/* On a phone every poster's scene is one card wide, whatever its span on a laptop. */
+@media (width < 64rem) {
+  .st-poster > .st-scene {
+    --scene-w: 350;
+  }
+}
+
+/* ================= buttons ================= */
+.st-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--st-go, #10121e);
+  color: var(--st-go-ink, #fff);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--st-paper),
+      0 0 0 4px var(--st-accent);
+  }
+}

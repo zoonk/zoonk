@@ -44,6 +44,8 @@
     "./patterns/links/pending-link": "./src/patterns/links/pending-link.tsx",
     "./sheet-sources": "./src/sheet-sources.ts",
     "./styles/globals.css": "./src/styles/globals.css",
+    "./styles/posters.css": "./src/styles/posters.css",
+    "./styles/site-frame.css": "./src/styles/site-frame.css",
     "./styles/theme.css": "./src/styles/theme.css",
     "./styles/typography.css": "./src/styles/typography.css",
     "./turbopack": "./src/turbopack.ts"
