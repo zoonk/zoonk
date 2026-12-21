@@ -22,3 +22,8 @@ A screen test in the Apple or Android app breaks whenever the screen's copy or l
 - A second test of what another already guards; keep the cheaper.
 
 A wording, layout or styling fix is checked on the device and in on-demand renders, without a permanent test. Android's renders (`*Screenshots` and `*Shots` classes) are a review tool, never goldens or CI tests: the build runs them only with `-Pzoonk.shots=<folder>`.
+
+## Writing an Apple test
+
+- Write a new test file with Swift Testing, UI tests included: it's the framework Apple builds on. Move an existing XCTest file when a change rewrites much of it.
+- A UI test closes the app when it ends (`defer { app.terminate() }`), and the `Zoonk` scheme captures screenshots, not videos. Swift Testing starts the next test while XCTest still waits for an open app or for a recording to stop, and when that wait times out it cuts the next test's own waits short. On our test simulators, stopping a recording can take longer than the 30 seconds XCTest gives it.

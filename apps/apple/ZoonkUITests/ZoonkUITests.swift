@@ -1,6 +1,6 @@
 import StoreKitTest
-import UIKit
-import XCTest
+import Testing
+import XCUIAutomation
 
 private enum UITestScenario {
   case freeSubscription
@@ -42,72 +42,59 @@ private let uiTestAccountJSON = """
   }
   """
 
-final class ZoonkUITests: XCTestCase {
-  private var storeKitSession: SKTestSession?
-
-  override func tearDown() {
-    storeKitSession?.clearTransactions()
-    storeKitSession?.resetToDefaultState()
-    storeKitSession = nil
-    super.tearDown()
-  }
-
-  @MainActor
-  func testFreeAccountOpensNativeSubscriptionStore() throws {
-    continueAfterFailure = false
-
+/// The tests drive one app, so they run one at a time, and each closes it when it ends: XCTest waits
+/// for an app left open while the next test already runs, then cuts that test's own waits short.
+@Suite(.serialized)
+@MainActor
+struct ZoonkUITests {
+  @Test func aFreeAccountOpensTheNativeSubscriptionStore() async throws {
     let app = makeApp(for: .freeSubscription)
-    addTeardownBlock {
-      app.terminate()
-    }
+    defer { app.terminate() }
     // On a simulator that hasn't run the app yet, StoreKit ignores a test session made before the
     // first launch and reports the products unavailable in the storefront.
-    launch(app)
+    try launch(app)
     app.terminate()
-    storeKitSession = try makeStoreKitSession()
-    launch(app)
-    openAccount(in: app)
+    let store = try makeStoreKitSession()
+    defer {
+      store.clearTransactions()
+      store.resetToDefaultState()
+    }
+    try launch(app)
+    try openAccount(in: app)
 
     let subscription = app.buttons["Subscription"]
-    XCTAssertTrue(subscription.waitForExistence(timeout: 5))
+    try #require(subscription.waitForExistence(timeout: 5))
     subscription.tap()
 
-    XCTAssertTrue(
+    try #require(
       app.navigationBars["Subscription"].waitForExistence(timeout: 5),
       "Expected the free account to reach the native subscription screen")
     let yearly = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Yearly"))
       .firstMatch
-    XCTAssertTrue(
+    try #require(
       yearly.waitForExistence(timeout: 30) && yearly.label.contains("$119.00"),
       "Expected the yearly plan with the App Store's price")
-    XCTAssertTrue(
+    try #require(
       app.staticTexts["Subscription"].firstMatch.exists,
       "Expected the native subscription screen to show the Subscription heading")
-    XCTAssertTrue(
+    try #require(
       app.buttons["Restore Purchases"].waitForExistence(timeout: 5),
       "Expected a semantic App Store restore action")
-    XCTAssertFalse(
-      app.buttons["Close"].exists,
+    try #require(
+      !app.buttons["Close"].exists,
       "Expected navigation Back to be the only way out of the pushed subscription screen")
 
-    let store = try XCTUnwrap(storeKitSession)
     yearly.tap()
     app.buttons["Subscribe"].tap()
-    let purchase = XCTNSPredicateExpectation(
-      predicate: NSPredicate { _, _ in
-        store.allTransactions().contains { $0.productIdentifier == "com.zoonk.plus.yearly" }
-      }, object: nil)
-    XCTAssertEqual(
-      XCTWaiter().wait(for: [purchase], timeout: 10), .completed,
+    try #require(
+      await waitForPurchase(of: "com.zoonk.plus.yearly", in: store),
       "Expected Subscribe to buy the picked plan from the App Store")
   }
 
-  @MainActor
-  func testTabsAndStatisticsPassTheAccessibilityAudit() throws {
-    continueAfterFailure = false
-
+  @Test func theTabsAndStatisticsPassTheAccessibilityAudit() throws {
     let app = makeApp(for: .progress)
-    launch(app)
+    defer { app.terminate() }
+    try launch(app)
 
     // Today and Plan have no fixtures, so they show the system's `ContentUnavailableView` for being
     // offline, whose title, message and button the audit finds don't follow Dynamic Type all the way.
@@ -119,33 +106,30 @@ final class ZoonkUITests: XCTestCase {
       (tabTitle: "Search", screenTitle: "Search", sizedBySystem: []),
     ] {
       app.primaryNavigationItem(destination.tabTitle).tap()
-      XCTAssertTrue(
+      try #require(
         app.navigationBars[destination.screenTitle].firstMatch.waitForExistence(timeout: 5),
         "Expected the \(destination.screenTitle) screen to render")
       try performAccessibilityAudit(in: app, sizedBySystem: destination.sizedBySystem)
     }
 
-    openStatistics(in: app)
-    XCTAssertTrue(
+    try openStatistics(in: app)
+    try #require(
       statRow("Days studied", in: app).waitForExistence(timeout: 5),
       "Expected Search's Statistics row to open Statistics")
     try performAccessibilityAudit(in: app)
   }
 
-  @MainActor
-  func testStatisticsAuthenticationLossAsksToLogIn() {
-    continueAfterFailure = false
-
+  @Test func losingAuthenticationInStatisticsAsksToLogIn() throws {
     let app = makeApp(for: .progressActivityUnauthorized)
-    launch(app)
-    openStatistics(in: app)
+    defer { app.terminate() }
+    try launch(app)
+    try openStatistics(in: app)
 
-    XCTAssertTrue(
+    try #require(
       app.buttons["Log in"].firstMatch.waitForExistence(timeout: 5),
       "Expected authentication loss to sign the learner out, with the way to log in again")
   }
 
-  @MainActor
   private func statRow(_ name: String, in app: XCUIApplication) -> XCUIElement {
     app.buttons.matching(
       NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, "\(name),")
@@ -162,7 +146,6 @@ final class ZoonkUITests: XCTestCase {
   ///   tab names are labels inside its buttons, which XCUITest can't find, and keep their size as
   ///   the iPhone's tab bar does.
   /// - Hit areas of elements that aren't controls, such as a chart's key.
-  @MainActor
   private func performAccessibilityAudit(
     in app: XCUIApplication, skipping skipped: XCUIAccessibilityAuditType = [],
     sizedBySystem labels: [String] = []
@@ -192,19 +175,14 @@ final class ZoonkUITests: XCTestCase {
     }
   }
 
-  @MainActor
-  private func launch(_ app: XCUIApplication) {
+  private func launch(_ app: XCUIApplication) throws {
     app.launch()
 
     let fixtureFailure = app.staticTexts["ui-test-fixture-failure"]
-    if fixtureFailure.exists {
-      continueAfterFailure = false
-      XCTFail(fixtureFailure.label)
-    }
+    try #require(!fixtureFailure.exists, "\(fixtureFailure.label)")
   }
 
   /// A shared simulator keeps the text size its last user picked, so every run sets its own.
-  @MainActor
   private func makeApp(for scenario: UITestScenario) -> XCUIApplication {
     let app = XCUIApplication()
     app.launchArguments += [
@@ -225,26 +203,37 @@ final class ZoonkUITests: XCTestCase {
     return app
   }
 
-  @MainActor
-  private func openStatistics(in app: XCUIApplication) {
+  private func openStatistics(in app: XCUIApplication) throws {
     app.primaryNavigationItem("Search").tap()
     let statistics = app.buttons["Statistics"].firstMatch
-    XCTAssertTrue(statistics.waitForExistence(timeout: 5), "Expected Search to list Statistics")
+    try #require(statistics.waitForExistence(timeout: 5), "Expected Search to list Statistics")
     statistics.tap()
   }
 
-  @MainActor
-  private func openAccount(in app: XCUIApplication) {
+  private func openAccount(in app: XCUIApplication) throws {
     let accountButton = app.buttons["Account"]
-    XCTAssertTrue(
+    try #require(
       accountButton.waitForExistence(timeout: 5), "Expected the account button to exist")
     accountButton.tap()
   }
 
+  private func waitForPurchase(of productID: String, in store: SKTestSession) async throws -> Bool {
+    let deadline = ContinuousClock.now + .seconds(10)
+
+    while ContinuousClock.now < deadline {
+      if store.allTransactions().contains(where: { $0.productIdentifier == productID }) {
+        return true
+      }
+
+      try await Task.sleep(for: .milliseconds(200))
+    }
+
+    return false
+  }
+
   private func makeStoreKitSession() throws -> SKTestSession {
-    let configurationURL = try XCTUnwrap(
-      Bundle(for: ZoonkUITests.self).url(
-        forResource: "Subscriptions", withExtension: "storekit"),
+    let configurationURL = try #require(
+      #bundle.url(forResource: "Subscriptions", withExtension: "storekit"),
       "Expected the UI-test bundle to contain Subscriptions.storekit")
     let session = try SKTestSession(contentsOf: configurationURL)
     session.resetToDefaultState()
