@@ -13,7 +13,7 @@ import { useActivityDropTarget } from "../_components/activity-drag-drop";
 
 type Group = { id: string; label: string; rule: string };
 
-const RULE_CLASS = "block text-muted-foreground text-compact leading-snug font-normal";
+const EMPTY_CLASS = "block text-muted-foreground text-compact leading-snug font-normal";
 
 /** Reserved before any card lands, so a group never grows under the learner's thumb. */
 function CategorizePreview({ latest, others }: { latest: string | null; others: number }) {
@@ -80,10 +80,6 @@ export function CategorizeGroupOption({
         <LessonRichText text={group.label} />
       </span>
 
-      <span className={RULE_CLASS}>
-        <LessonRichText text={group.rule} />
-      </span>
-
       <CategorizePreview latest={latest} others={others} />
     </AnswerOption>
   );
@@ -117,12 +113,8 @@ export function CategorizeGroupList({
         </SpokenMath>
       </h3>
 
-      <p className={RULE_CLASS}>
-        <LessonRichText text={group.rule} />
-      </p>
-
       {isEmpty ? (
-        <p className={cn(RULE_CLASS, "mt-2")}>
+        <p className={cn(EMPTY_CLASS, "mt-2")}>
           {t({
             description: "A group that holds no cards once every card is sorted.",
             message: "No cards here",

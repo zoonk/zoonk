@@ -95,7 +95,7 @@ private struct MarkTextResults: View {
             Text(verbatim: side).typeStyle(.meta).foregroundStyle(.mutedForeground)
           }
         }
-      }.layoutPriority(1)
+      }
       Spacer(minLength: 0)
       if let reason = passage.target?.reason {
         let prefix = Text(

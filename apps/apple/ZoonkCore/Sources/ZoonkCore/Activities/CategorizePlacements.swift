@@ -14,6 +14,7 @@ public struct CategorizeFields: Decodable, Hashable, Sendable {
     public let why: String
   }
 
+  public let excerpt: String?
   public let groups: [Group]
   public let items: [Item]
 

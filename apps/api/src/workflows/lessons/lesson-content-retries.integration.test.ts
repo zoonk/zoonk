@@ -146,7 +146,10 @@ describe("lesson draft durability", () => {
     ];
 
     const [failing] = pictures;
-    vi.mocked(generateLessonSpec).mockReset().mockResolvedValue(taskResult(recordedSpec));
+
+    vi.mocked(generateLessonSpec)
+      .mockReset()
+      .mockResolvedValue({ ...taskResult(recordedSpec), trace: [] });
 
     vi.mocked(judgePicture)
       .mockReset()

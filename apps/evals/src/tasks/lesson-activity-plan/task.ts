@@ -24,14 +24,17 @@ export const lessonActivityPlanTask: Task<
   criteria: LESSON_ACTIVITY_PLAN_CRITERIA,
   description:
     "Pick which practice screens of a lesson planned before activities were common become the activity built for the skill, or none for a lesson about ideas",
-  generate: ({ lessonId, model, reasoning, useFallback }) =>
-    planLessonActivities({
+  generate: async ({ lessonId, model, reasoning, useFallback }) => {
+    const result = await planLessonActivities({
       ...publishedLesson(lessonId),
       activityTemplates: listPlannerTemplates(),
       model,
       reasoning,
       useFallback,
-    }),
+    });
+
+    return { ...result, data: { ...result.data, practiceFit: result.trace } };
+  },
   id: "lesson-activity-plan",
   name: "Lesson activity plan",
   priorities: {

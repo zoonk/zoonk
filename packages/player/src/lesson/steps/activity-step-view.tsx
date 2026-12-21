@@ -36,9 +36,8 @@ function PracticeBridge({ content, picture }: Pick<Props, "content" | "picture">
         <LessonQuestion id={labelId}>{bridge.title}</LessonQuestion>
       </div>
       <LessonBody>{bridge.text}</LessonBody>
-      {content.template === "labeledDiagram" ? (
-        picture
-      ) : (
+      {picture}
+      {content.template !== "labeledDiagram" && (
         <PlayerInteractionContext value="paused">
           <div inert>
             <CanvasBoundary>
@@ -91,6 +90,7 @@ export function ActivityStepView({
   const isRequiredPictureDrawing = useIsRequiredPictureDrawing(step);
 
   const View = step.content.practice ? Practice : ActivityStep;
+  const excerpt = step.content.template === "categorize" && step.content.fields.excerpt;
 
   return (
     <Suspense fallback={<ActivityCanvasSkeleton />}>
@@ -107,7 +107,19 @@ export function ActivityStepView({
           }
         }}
         phase={result ? "checked" : "answering"}
-        picture={<LessonStepPicture asks step={step} />}
+        picture={
+          <>
+            <LessonStepPicture asks step={step} />
+            {excerpt && (
+              <blockquote
+                className="border-viz-accent border-s-3 ps-3 whitespace-pre-wrap"
+                dir="auto"
+              >
+                {excerpt}
+              </blockquote>
+            )}
+          </>
+        }
       />
     </Suspense>
   );

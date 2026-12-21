@@ -46,6 +46,7 @@ export const societyReasoningActivities = {
       "Burning and rusting make something new: ash and gas, iron oxide. Melted ice is still water.",
     ),
     fields: {
+      excerpt: "Look at what remains after each change.",
       groups: [
         { id: "chemical", label: "New substance", rule: "Something new forms." },
         { id: "physical", label: "Same substance", rule: "Only the form changes." },

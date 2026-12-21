@@ -3,17 +3,21 @@ package com.zoonk.android.feature.player.steps
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityChecked
@@ -117,6 +121,7 @@ import com.zoonk.api.models.ActivityCheck.ActivityCheckInteractionValue as Inter
 import com.zoonk.api.models.ActivityCheck.ActivityCheckNumericValue as NumericCheckValue
 import com.zoonk.api.models.ActivityData.ActivityDataIsExampleTrueValue as ExampleDataValue
 import com.zoonk.api.models.ActivityData.ActivityDataSourceValue as SourcedDataValue
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
 
 /** The one place a template gets its renderer. */
 val activityRenderers: Map<String, ActivityRenderer> =
@@ -283,7 +288,20 @@ internal fun ActivityView(
             if (practice != null && (preview || (state.notebook && !showsDebrief))) {
                 RichText(practice.bridge.text, style = MaterialTheme.typography.bodyLarge)
             }
-            if (!preview || frame.template == "labeledDiagram") StepPicture(step, PictureFrame.Question)
+            StepPicture(step, PictureFrame.Question)
+            (content.content as? CategorizeContent)?.value?.fields?.excerpt?.let { excerpt ->
+                val tint = MaterialTheme.colorScheme.primary
+                androidx.compose.material3.Text(
+                    excerpt,
+                    Modifier
+                        .drawBehind {
+                            val width = 3.dp.toPx()
+                            val x = if (layoutDirection == LayoutDirection.Ltr) width / 2 else size.width - width / 2
+                            drawLine(tint, Offset(x, 0f), Offset(x, size.height), width)
+                        }.padding(start = 15.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
             if (canvasOnScreen) canvas()
         }
 

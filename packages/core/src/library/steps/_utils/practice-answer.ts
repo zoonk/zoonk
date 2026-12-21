@@ -19,13 +19,16 @@ function cueProblem(content: ActivityStepContent, locale: string, lines: string[
   const { check } = content;
 
   if (content.template === "categorize") {
-    const groups = new Map(content.fields.groups.map(({ id, label }) => [id, words(label)]));
+    const groups = new Map(
+      content.fields.groups.map(({ id, label, rule }) => [id, [words(label), words(rule)]]),
+    );
 
     for (const item of content.fields.items) {
-      const label = groups.get(item.groupId);
+      const cues = groups.get(item.groupId);
+      const card = ` ${words(item.text)} `;
 
-      if (label && ` ${words(item.text)} `.includes(` ${label} `)) {
-        return "practice: Give evidence without repeating the correct group label on its card.";
+      if (cues?.some((cue) => cue && card.includes(` ${cue} `))) {
+        return "practice: Give evidence without repeating the correct group label or rule on its card.";
       }
     }
   }

@@ -30,7 +30,7 @@ import {
 import specTemplate from "./lesson-spec.prompt.md";
 import { LESSON_VISUAL_KINDS } from "./lesson-visuals";
 import { normalizeLessonSpec } from "./normalize-lesson-spec";
-import { missingToolSchema } from "./practice-gap";
+import { practiceFitSchema } from "./practice-gap";
 import quickLessonPrompt from "./quick-lesson.prompt.md";
 import {
   SECOND_TAKE_SCREENS,
@@ -88,9 +88,7 @@ const lessonSchema = z.object({
   canDo: z.string(),
   writingSkill: z.boolean(),
   description: z.string(),
-  practiceFit: missingToolSchema.extend({
-    limitation: missingToolSchema.shape.limitation.nullable(),
-  }),
+  practiceFit: practiceFitSchema,
   screens: z.array(screenSchema),
   skills: z.array(skillSchema),
   title: z.string(),
@@ -270,7 +268,8 @@ async function planLesson(params: LessonSpecParams) {
 
   const data: LessonSpecResult = { lessons };
 
-  return { data, provenance, systemPrompt: instructions, usage: result.usage, userPrompt };
+  const trace = result.output.lessons.map(({ practiceFit }) => practiceFit);
+  return { data, provenance, systemPrompt: instructions, trace, usage: result.usage, userPrompt };
 }
 
 /**

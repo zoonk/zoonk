@@ -278,6 +278,19 @@ function isMovedOnPurpose({
   now: Place;
   size: Size;
 }) {
+  // A sort's separate debrief drops the move controls and the empty correction lines. Its
+  // rows can close up, but its source stays in place and a normal check still holds every row.
+  if (moved < 0 && entry.group === "Practice") {
+    const board = now.node instanceof Element && now.node.matches(BOARD) ? now.node : null;
+
+    if (
+      board?.querySelector("[data-slot=categorize-group]") ||
+      now.node.parentElement?.closest("[data-slot=categorize-group]")
+    ) {
+      return true;
+    }
+  }
+
   if (growth && now.node instanceof Element && now.node.matches(BOARD)) {
     return moved > 0 && Math.abs(moved - sum(growth.grown)) < 1;
   }

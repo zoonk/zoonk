@@ -17,7 +17,10 @@ export const lessonSpecTask: Task<
   criteria: LESSON_SPEC_CRITERIA,
   description:
     "Plan a lesson before it's written: 1 to 3 skills, a 5 to 16 screen plan with checks, activities and visuals, split when it doesn't fit",
-  generate: (input) => generateLessonSpec({ ...input, country: input.country ?? null }),
+  generate: async (input) => {
+    const result = await generateLessonSpec({ ...input, country: input.country ?? null });
+    return { ...result, data: { ...result.data, practiceFit: result.trace } };
+  },
   id: "lesson-spec",
   name: "Lesson spec",
   priorities: {

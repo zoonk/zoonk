@@ -67,52 +67,52 @@ export function CategorizeSorting({
 
   return (
     <>
-      {sorted ? (
-        <details className="text-sm">
-          <summary className="text-muted-foreground cursor-pointer text-xs font-medium tabular-nums">
-            {label}
-          </summary>
-          {groups.map((group) => {
-            const placed = items.filter((item) => state.placements[item.id] === group.id);
+      <div className="flex min-h-7.5 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        {sorted ? (
+          <details className="text-sm">
+            <summary className="text-muted-foreground cursor-pointer text-xs font-medium tabular-nums">
+              {label}
+            </summary>
+            {groups.map((group) => {
+              const placed = items.filter((item) => state.placements[item.id] === group.id);
 
-            return (
-              placed.length > 0 && (
-                <div className="mt-3 flex flex-col gap-1" key={group.id}>
-                  <strong>
-                    <LessonRichText text={group.label} />
-                  </strong>
-                  {placed.map((item) => (
-                    <p key={item.id}>
-                      <LessonRichText text={item.text} />
-                    </p>
-                  ))}
-                </div>
-              )
-            );
-          })}
-        </details>
-      ) : (
-        <ActivityCanvasLabel className="tabular-nums">{label}</ActivityCanvasLabel>
-      )}
+              return (
+                placed.length > 0 && (
+                  <div className="mt-3 flex flex-col gap-1" key={group.id}>
+                    <strong>
+                      <LessonRichText text={group.label} />
+                    </strong>
+                    {placed.map((item) => (
+                      <p key={item.id}>
+                        <LessonRichText text={item.text} />
+                      </p>
+                    ))}
+                  </div>
+                )
+              );
+            })}
+          </details>
+        ) : (
+          <ActivityCanvasLabel className="tabular-nums">{label}</ActivityCanvasLabel>
+        )}
+
+        {state.history.length > 0 && (
+          <Button edge="end" onClick={onUndo} ref={undoRef} size="sm" variant="ghost">
+            <Undo2 aria-hidden="true" />
+            {t("Undo")}
+          </Button>
+        )}
+      </div>
 
       <CategorizeCard cardId={card.id} items={items} />
 
       <div className="flex flex-col gap-2">
-        <div className="flex min-h-7.5 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="text-muted-foreground text-compact" id={askId}>
-            {t({
-              description: "Under the card being sorted, above the groups to choose from.",
-              message: "Which group does it belong in?",
-            })}
-          </p>
-
-          {state.history.length > 0 && (
-            <Button edge="end" onClick={onUndo} ref={undoRef} size="sm" variant="ghost">
-              <Undo2 aria-hidden="true" />
-              {t("Undo")}
-            </Button>
-          )}
-        </div>
+        <p className="sr-only" id={askId}>
+          {t({
+            description: "Under the card being sorted, above the groups to choose from.",
+            message: "Which group does it belong in?",
+          })}
+        </p>
 
         <div aria-labelledby={askId} className="flex flex-col gap-2.5" ref={groupsRef} role="group">
           {groups.map((group, index) => (

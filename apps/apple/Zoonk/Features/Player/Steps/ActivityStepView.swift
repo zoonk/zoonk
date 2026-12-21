@@ -46,10 +46,7 @@ struct ActivityStepView: View {
           LessonQuestionText(text: practice.bridge.title)
         }
         LessonRichText(practice.bridge.text).typeStyle(.body)
-        if content.template == "labeledDiagram" {
-          LessonPictureView(
-            image: step.image, alt: step.picture?.alt, isPending: step.imagePending, asks: true)
-        }
+        source
       } else if content.template != "labeledDiagram" {
         canvas.disabled(true).allowsHitTesting(false)
       }
@@ -102,8 +99,7 @@ struct ActivityStepView: View {
       if let practice = content.practice, context.practiceView == nil, !showsDebrief {
         LessonRichText(practice.bridge.text).typeStyle(.body).foregroundStyle(.mutedForeground)
       }
-      LessonPictureView(
-        image: step.image, alt: step.picture?.alt, isPending: step.imagePending, asks: true)
+      source
 
       if isCanvasOnScreen {
         canvas
@@ -117,6 +113,19 @@ struct ActivityStepView: View {
           LessonRichText(explanation).typeStyle(.lessonText)
         }
       }
+    }
+  }
+
+  @ViewBuilder private var source: some View {
+    LessonPictureView(
+      image: step.image, alt: step.picture?.alt, isPending: step.imagePending, asks: true)
+    if content.template == "categorize",
+      let excerpt = try? content.fields(as: CategorizeFields.self).excerpt
+    {
+      Text(verbatim: excerpt)
+        .typeStyle(.body)
+        .padding(.leading, 12)
+        .overlay(alignment: .leading) { Rectangle().fill(Color.accentColor).frame(width: 3) }
     }
   }
 

@@ -13,6 +13,7 @@ import { ActivityDragDrop } from "../_components/activity-drag-drop";
 import { expectedInteraction } from "../_utils/activity-expected";
 import { usePracticeState } from "../_utils/use-practice-state";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { CategorizeCard } from "./categorize-card";
 import { handDragId, rowDragItem } from "./categorize-drag-ids";
 import {
   type SortState,
@@ -59,13 +60,15 @@ export function CategorizeActivity({
   labelId,
   onAnswerChange,
   phase,
+  preview,
+  showsDebrief,
 }: CategorizeProps) {
   const announce = useSortAnnouncements();
   const domPrefix = useId();
   const interactionState = usePlayerInteractionState();
   const { groups } = content.fields;
   const isChecked = phase === "checked";
-  const isInteractive = !isChecked && interactionState !== "paused";
+  const isInteractive = !preview && !isChecked && interactionState !== "paused";
 
   const items = seededShuffle(
     content.fields.items,
@@ -173,6 +176,14 @@ export function CategorizeActivity({
     },
   });
 
+  if (preview && card) {
+    return (
+      <ActivityCanvas labelId={labelId}>
+        <CategorizeCard cardId={card.id} items={items} />
+      </ActivityCanvas>
+    );
+  }
+
   return (
     <ActivityCanvas labelId={labelId}>
       <ActivityDragDrop disabled={!isInteractive} onDrop={drop} underPointerOnly>
@@ -189,6 +200,7 @@ export function CategorizeActivity({
           />
         ) : (
           <CategorizeSorted
+            compact={showsDebrief}
             checkedPairs={
               isChecked ? (expectedInteraction(expected, "assignment")?.pairs ?? null) : null
             }
@@ -206,7 +218,7 @@ export function CategorizeActivity({
         {announcement}
       </p>
 
-      <CategorizeTextAlternative groups={groups} total={items.length} />
+      {!preview && <CategorizeTextAlternative groups={groups} total={items.length} />}
     </ActivityCanvas>
   );
 }
