@@ -108,6 +108,8 @@ const OWNERS: Record<string, string> = {
     "The lesson's screen, above its stage's split.",
   "Features/Player/Views/LessonSpokenWordsView.swift: playback":
     "The comparison ends when the spoken verdict leaves the screen.",
+  "Features/Player/Views/SpeakPractice.swift: recorder":
+    "The lesson player presents the recording step above the stage split, keyed by step. Leaving that step ends capture.",
   "Features/Practice/Challenge/ChallengeScreen.swift: action":
     "The challenge's action, owned above its layout.",
   "Features/Practice/Mistakes/MistakePracticeScreen.swift: again":
