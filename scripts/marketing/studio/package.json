@@ -11,6 +11,7 @@
     "film:screens": "node ../film/screens.mts",
     "film:sound": "node ../film/make-sound.mts",
     "film:watch": "node ../film/watch.mts",
+    "social:posts": "node ../capture-social-posts.mts",
     "store:fixtures": "tsx ../store/preview/server.mts",
     "store:preview": "node ../store/preview/compose.mts",
     "store:screenshots": "node ../capture-store-screenshots.mts",

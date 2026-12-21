@@ -9,13 +9,7 @@ const server = await createServer({
 const viewParams = { act: { k: "timeline" }, activity: { id: "activity-timeline" } };
 
 function params(view, lang) {
-  return new URLSearchParams({
-    lang,
-    view,
-    ...(view.startsWith("learner-")
-      ? { learner: lang === "pt" ? "ana" : "madrid" }
-      : viewParams[view]),
-  });
+  return new URLSearchParams({ lang, view, ...viewParams[view] });
 }
 
 async function open(page, url, target) {
