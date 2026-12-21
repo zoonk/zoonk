@@ -1,6 +1,6 @@
 import "./browser.css";
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeAll } from "vitest";
+import { afterEach, beforeAll, beforeEach, vi } from "vitest";
 import { commands } from "vitest/browser";
 
 declare module "vitest/browser" {
@@ -28,7 +28,16 @@ beforeAll(async () => {
   }
 });
 
+/** "Today" choices are kept by date, so a test that crosses midnight would lose them mid-test. */
+beforeEach(() => {
+  const noon = new Date();
+  noon.setHours(12, 0, 0, 0);
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
+  vi.setSystemTime(noon);
+});
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.useRealTimers();
 });
