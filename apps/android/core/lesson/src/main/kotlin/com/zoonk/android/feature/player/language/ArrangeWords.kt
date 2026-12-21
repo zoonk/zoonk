@@ -1,14 +1,17 @@
 package com.zoonk.android.feature.player.language
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -27,23 +31,27 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -69,9 +77,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.zIndex
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.slideToPlace
 import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.audio.SpokenText
 import com.zoonk.android.feature.audio.rememberSpokenAudio
@@ -83,6 +92,7 @@ import com.zoonk.android.ui.components.AnswerResult
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.diffWords
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.balanced
 import kotlinx.coroutines.launch
 
@@ -233,110 +243,159 @@ private fun AnswerArea(
 ) {
     if (!editable && placed.isEmpty()) return
     val answerLabel = stringResource(R.string.player_language_your_answer)
-    val bounds = remember { mutableStateMapOf<Int, Rect>() }
-    var dragging by remember { mutableStateOf<Int?>(null) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    val places = remember { mutableStateMapOf<Int, Rect>() }
+    var drag by remember { mutableStateOf<WordDrag?>(null) }
     val haptics = LocalHapticFeedback.current
     val earlier = stringResource(R.string.player_language_move_earlier)
     val later = stringResource(R.string.player_language_move_later)
     val remove = stringResource(R.string.player_language_remove)
     val correct = stringResource(R.string.player_language_correct)
     val incorrect = stringResource(R.string.player_language_incorrect)
+    val ids = placed.mapIndexed { index, word -> word.bankIndex ?: (-1 - index) }
 
-    fun drop(rtl: Boolean) {
-        val from = dragging ?: return
-        val point = bounds[from]?.center?.plus(offset)
-        dragging = null
-        offset = Offset.Zero
-        val to = point?.let { dropIndex(it, bounds.filterKeys { key -> key <= placed.lastIndex }, rtl) } ?: return
-        if (to != from) onMove(from, to)
+    fun lift(index: Int) {
+        val held = placed.indices.mapNotNull { position -> places[ids[position]]?.let { position to it } }.toMap()
+        if (index !in held) return
+        drag = WordDrag(from = index, to = index, offset = Offset.Zero, places = held)
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+
+    fun follow(
+        amount: Offset,
+        rtl: Boolean,
+    ) {
+        val held = drag ?: return
+        val offset = held.offset + amount
+        val to = dropIndex(held.center(offset), held.places, rtl) ?: held.to
+        drag = held.copy(offset = offset, to = to)
+    }
+
+    fun drop() {
+        val held = drag ?: return
+        drag = null
+        if (held.to != held.from) onMove(held.from, held.to)
     }
 
     Column(Modifier.revealAnswer(marks != null)) {
         TargetDirection(language) {
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-            FlowRow(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 64.dp)
-                    .padding(bottom = 12.dp)
-                    .semantics { contentDescription = answerLabel },
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (placed.isEmpty()) {
-                    Text(
-                        stringResource(R.string.player_language_pick_words),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-                placed.forEachIndexed { index, word ->
-                    val option = word.option(bank)
-                    val label = option?.tileWord ?: word.word
-                    val result = marks?.getOrNull(index)
-                    val verdict = if (result == AnswerResult.Right) correct else incorrect
-                    val description =
-                        if (result == null) {
-                            stringResource(R.string.player_language_position, index + 1, label)
-                        } else {
-                            stringResource(R.string.player_language_checked_word, label, verdict)
+            val order = placed.indices.toMutableList()
+            drag?.takeIf { it.from in order.indices && it.to in order.indices }?.let { order.add(it.to, order.removeAt(it.from)) }
+            LookaheadScope {
+                Box(contentAlignment = AbsoluteAlignment.TopLeft) {
+                    FlowRow(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 64.dp)
+                            .padding(bottom = 12.dp)
+                            .semantics { contentDescription = answerLabel },
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (placed.isEmpty()) {
+                            Text(
+                                stringResource(R.string.player_language_pick_words),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                         }
-                    val moves =
-                        listOfNotNull(
-                            CustomAccessibilityAction(earlier) { true.also { onMove(index, index - 1) } }.takeIf { index > 0 },
-                            CustomAccessibilityAction(later) { true.also { onMove(index, index + 1) } }.takeIf { index < placed.lastIndex },
-                        )
-                    WordChip(
-                        word = label,
-                        romanization = option?.romanization,
-                        language = language,
-                        result = result,
-                        enabled = editable,
-                        clickLabel = remove,
-                        onClick = { onRemove(index) },
-                        modifier =
-                            with(focus) { Modifier.word(index) }
-                                .onGloballyPositioned { bounds[index] = it.boundsInParent() }
-                                .zIndex(if (dragging == index) 1f else 0f)
-                                .graphicsLayer {
-                                    if (dragging == index) {
-                                        translationX = offset.x
-                                        translationY = offset.y
-                                    }
-                                }.semantics {
-                                    contentDescription = description
-                                    if (editable) customActions = moves
-                                }.then(
-                                    if (editable) {
-                                        Modifier
-                                            .longPressIsNotATap()
-                                            .pointerInput(index, placed) {
-                                                detectDragGesturesAfterLongPress(
-                                                    onDragStart = {
-                                                        dragging = index
-                                                        offset = Offset.Zero
-                                                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                                    },
-                                                    onDrag = { change, amount ->
-                                                        change.consume()
-                                                        offset += amount
-                                                    },
-                                                    onDragEnd = { drop(rtl) },
-                                                    // The release that ends a drag is consumed, so a drag ends as a cancel.
-                                                    onDragCancel = { drop(rtl) },
-                                                )
-                                            }
+                        order.forEach { index ->
+                            key(ids[index]) {
+                                val word = placed[index]
+                                val option = word.option(bank)
+                                val label = option?.tileWord ?: word.word
+                                val result = marks?.getOrNull(index)
+                                val verdict = if (result == AnswerResult.Right) correct else incorrect
+                                val description =
+                                    if (result == null) {
+                                        stringResource(R.string.player_language_position, index + 1, label)
                                     } else {
-                                        Modifier
-                                    },
-                                ),
-                    )
+                                        stringResource(R.string.player_language_checked_word, label, verdict)
+                                    }
+                                val moves =
+                                    listOfNotNull(
+                                        CustomAccessibilityAction(earlier) { true.also { onMove(index, index - 1) } }.takeIf { index > 0 },
+                                        CustomAccessibilityAction(later) { true.also { onMove(index, index + 1) } }.takeIf {
+                                            index <
+                                                placed.lastIndex
+                                        },
+                                    )
+                                WordChip(
+                                    word = label,
+                                    romanization = option?.romanization,
+                                    language = language,
+                                    result = result,
+                                    enabled = editable,
+                                    clickLabel = remove,
+                                    onClick = { onRemove(index) },
+                                    modifier =
+                                        with(focus) { Modifier.word(index) }
+                                            .slideToPlace(this@LookaheadScope, slide = drag != null)
+                                            .onGloballyPositioned { places[ids[index]] = it.boundsInParent() }
+                                            .alpha(if (drag?.from == index) 0.3f else 1f)
+                                            .semantics {
+                                                contentDescription = description
+                                                if (editable) customActions = moves
+                                            }.then(
+                                                if (editable) {
+                                                    Modifier
+                                                        .longPressIsNotATap()
+                                                        .pointerInput(index, placed) {
+                                                            detectDragGesturesAfterLongPress(
+                                                                onDragStart = { lift(index) },
+                                                                onDrag = { change, amount ->
+                                                                    change.consume()
+                                                                    follow(amount, rtl)
+                                                                },
+                                                                onDragEnd = { drop() },
+                                                                // The release that ends a drag is consumed, so a drag ends as a cancel.
+                                                                onDragCancel = { drop() },
+                                                            )
+                                                        }
+                                                } else {
+                                                    Modifier
+                                                },
+                                            ),
+                                )
+                            }
+                        }
+                    }
+                    drag?.let { held ->
+                        val word = placed[held.from]
+                        val option = word.option(bank)
+                        val shape = RoundedCornerShape(ZoonkRadius.md)
+                        WordChip(
+                            word = option?.tileWord ?: word.word,
+                            romanization = option?.romanization,
+                            language = language,
+                            result = marks?.getOrNull(held.from),
+                            onClick = {},
+                            modifier =
+                                Modifier
+                                    .absoluteOffset { (held.places.getValue(held.from).topLeft + held.offset).round() }
+                                    .shadow(8.dp, shape)
+                                    .background(MaterialTheme.colorScheme.surface, shape)
+                                    .clearAndSetSemantics {},
+                        )
+                    }
                 }
             }
         }
         HorizontalDivider()
     }
+}
+
+/**
+ * A placed word held after a long press: where it was, the place it would take, how far the finger moved it, and where the words
+ * were when it lifted. It aims at those places, as main's drag does, so the words making room never move the target from under it.
+ */
+private data class WordDrag(
+    val from: Int,
+    val to: Int,
+    val offset: Offset,
+    val places: Map<Int, Rect>,
+) {
+    fun center(offset: Offset): Offset = places.getValue(from).center + offset
 }
 
 /** The word nearest the drop; past the last word on its line, the last place. */
