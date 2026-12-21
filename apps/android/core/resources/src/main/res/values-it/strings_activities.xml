@@ -32,6 +32,15 @@
   "activities_guess_too_big": "1516a18ae4718a4239b087cc58481e9ea3db2c1638bcf978b664483b06c1f0e8",
   "activities_guess_too_small": "1175d794db3129cf35722cd071686adb4553743dddcbb910b59f05199a999a9d",
   "activities_guess_yours": "e5fe506a553b0e02fc2863e64a901294c904c347c47620dc1523d1edc7f99904",
+  "activities_map_bottom_center": "92cb8be5dd7d82d8bde0179272a42099e3803b761762267c097a7bd9b7ed2359",
+  "activities_map_bottom_left": "50bcb02f3ab7986645c91874cbf55fa8df59da6cb202003a50511b36d4e38164",
+  "activities_map_bottom_right": "e3f6189b0ad73e928c2df3861ef5800aa26799350f12a6e4de127217491ae01d",
+  "activities_map_center": "0fdb269f6100ce8560dc1a9f52ed0ef96328c2fcb3b7610e02546ace5c99be55",
+  "activities_map_middle_left": "5f6c9a25314ce35e5b942ec389418abab69893cb77d79e1244115b9542d92f35",
+  "activities_map_middle_right": "6e075038d2429d5c81081145a469899f0d74d41873dc17da01d741058b3e26df",
+  "activities_map_top_center": "b93ddd3ed9908574b2f47d4f48e74f920d5a41a53ed0664c810d8105f2834cba",
+  "activities_map_top_left": "af667bfbb98db38ca35d174cafa3b55db3de835a145fbbf740612aecf3e094f6",
+  "activities_map_top_right": "7d6b51407391ac95c52eee589dba55ee7bb67f88ddfd21614148046534bbdbfc",
   "activities_pattern_blank": "c8c1c19e62b142cc5dee3ecb72c84312a571dd06756aabf09e4338d8ae4775a4",
   "activities_pattern_endings": "5f040783c4daec8c2f0a899fce17fb210e4213da25fe08328ea3cdadf4ca2188",
   "activities_pattern_which_ending": "f834917a7f3f00d949292623ff31b2a6411bfe282942536a437edeabe437eedb",
@@ -106,4 +115,13 @@
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">Sposta su</string>
     <string name="activities_sortable_move_down">Sposta in basso</string>
+    <string name="activities_map_top_left">In alto a sinistra</string>
+    <string name="activities_map_top_center">In alto al centro</string>
+    <string name="activities_map_top_right">In alto a destra</string>
+    <string name="activities_map_middle_left">Al centro a sinistra</string>
+    <string name="activities_map_center">Al centro</string>
+    <string name="activities_map_middle_right">Al centro a destra</string>
+    <string name="activities_map_bottom_left">In basso a sinistra</string>
+    <string name="activities_map_bottom_center">In basso al centro</string>
+    <string name="activities_map_bottom_right">In basso a destra</string>
 </resources>

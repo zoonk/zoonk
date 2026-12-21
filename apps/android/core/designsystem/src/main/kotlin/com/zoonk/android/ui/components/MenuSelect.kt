@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 
 /** Main's `NativeSelect`: one of [options], the picked one showing in a field named [label], or [placeholder] while none is. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -31,16 +32,19 @@ fun <T> MenuSelect(
     enabled: Boolean = true,
     placeholder: String? = null,
     showLabel: Boolean = true,
+    valueLabel: String? = null,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it && enabled }, modifier = modifier) {
+        val option = value?.let { optionLabel(it) }.orEmpty()
         OutlinedTextField(
-            state = readOnlyFieldState(value?.let { optionLabel(it) }.orEmpty()),
+            state = readOnlyFieldState(valueLabel ?: option),
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
+                    .then(if (valueLabel != null && valueLabel != option) Modifier.semantics { stateDescription = option } else Modifier)
                     .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label }),
             enabled = enabled,
             readOnly = true,

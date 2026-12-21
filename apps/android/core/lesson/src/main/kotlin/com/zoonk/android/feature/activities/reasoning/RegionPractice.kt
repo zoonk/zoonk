@@ -47,6 +47,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatAmount
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.zoonk
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Locale
@@ -54,10 +55,43 @@ import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibrarySt
 import com.zoonk.api.models.TutorActivityMapExplorerFieldsTarget as Target
 
 @Serializable
+private enum class Position(
+    val label: Int,
+) {
+    @SerialName("topLeft")
+    TopLeft(R.string.activities_map_top_left),
+
+    @SerialName("topCenter")
+    TopCenter(R.string.activities_map_top_center),
+
+    @SerialName("topRight")
+    TopRight(R.string.activities_map_top_right),
+
+    @SerialName("middleLeft")
+    MiddleLeft(R.string.activities_map_middle_left),
+
+    @SerialName("center")
+    Center(R.string.activities_map_center),
+
+    @SerialName("middleRight")
+    MiddleRight(R.string.activities_map_middle_right),
+
+    @SerialName("bottomLeft")
+    BottomLeft(R.string.activities_map_bottom_left),
+
+    @SerialName("bottomCenter")
+    BottomCenter(R.string.activities_map_bottom_center),
+
+    @SerialName("bottomRight")
+    BottomRight(R.string.activities_map_bottom_right),
+}
+
+@Serializable
 private data class Region(
     val id: String,
     val name: String,
-    val position: String,
+    val position: Position,
+    val ordinal: Int?,
 )
 
 private val regions by lazy {
@@ -191,7 +225,13 @@ internal fun RegionPractice(
             }
         }
         if (!props.preview && !props.showsDebrief) {
-            val choices = if (props.isChecked) names else regions[id].orEmpty().mapValues { it.value.position }
+            val entries = regions[id].orEmpty()
+            val labels = if (props.isChecked) names else entries.mapValues { stringResource(it.value.position.label) }
+            val choices =
+                entries.mapValues { (key, region) ->
+                    val label = labels.getValue(key)
+                    if (props.isChecked || region.ordinal == null) label else "$label (${formatNumber(region.ordinal.toDouble(), locale)})"
+                }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(count) { index ->
                     val current = picked.getOrNull(index)
@@ -204,6 +244,7 @@ internal fun RegionPractice(
                         options = listOf("") + choices.keys.filter { it == current || it !in picked },
                         value = current.orEmpty(),
                         optionLabel = { choices[it] ?: label },
+                        valueLabel = if (map != null && count == 1) labels[current] else null,
                         enabled = !props.isChecked && !props.isLocked && index <= picked.size,
                         onPick = { next ->
                             val ids = picked.toMutableList()

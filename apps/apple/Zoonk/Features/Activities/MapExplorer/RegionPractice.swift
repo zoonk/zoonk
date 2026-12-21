@@ -13,9 +13,10 @@ struct RegionPractice: View {
 
   var body: some View {
     let labels = regionLabels(baseMapId, locale: locale)
+    let geometry = maps?.map(baseMapId).value
     let colors = legendColors(target)
     VStack(alignment: .leading, spacing: 16) {
-      if let geometry = maps?.map(baseMapId).value {
+      if let geometry {
         let crop = CGRect(x: 0, y: 0, width: geometry.width, height: geometry.height)
         GeometryReader { proxy in
           let transform = BaseMapFrame(crop: crop, width: proxy.size.width).transform
@@ -60,7 +61,9 @@ struct RegionPractice: View {
         )
         .frame(maxWidth: .infinity)
       }
-      if !context.preview && !context.showsDebrief { pickers(labels).disabled(checked) }
+      if !context.preview && !context.showsDebrief {
+        pickers(labels, short: geometry != nil && target.count == 1).disabled(checked)
+      }
       if context.showsDebrief {
         RegionResult(baseMapId: baseMapId, target: target, picked: picked)
       }
@@ -71,10 +74,15 @@ struct RegionPractice: View {
     context.setAnswer(ids.isEmpty ? nil : .selection(ids))
   }
 
-  private func pickers(_ names: [String: String]) -> some View {
+  private func pickers(_ names: [String: String], short: Bool) -> some View {
     let regions = RegionFields.regions(baseMapId)
-    let choices =
-      checked ? names : Dictionary(uniqueKeysWithValues: regions.map { ($0.id, $0.position) })
+    let choices = Dictionary(
+      uniqueKeysWithValues: regions.map { region in
+        let label = checked ? (names[region.id] ?? region.name) : region.position.label
+        let option =
+          !checked ? region.ordinal.map { "\(label) (\($0.formatted()))" } ?? label : label
+        return (region.id, (label: short ? label : option, option: option))
+      })
     let answer = String(localized: "Your answer", table: "Player")
     return VStack(spacing: 8) {
       ForEach(0..<target.count, id: \.self) { index in
@@ -95,7 +103,7 @@ struct RegionPractice: View {
             Text(verbatim: label).tag("")
             ForEach(regions, id: \.id) { region in
               let id = region.id
-              Text(verbatim: choices[id] ?? region.position).tag(id).disabled(
+              Text(verbatim: choices[id]?.option ?? label).tag(id).disabled(
                 id != current && picked.contains(id))
             }
           } label: {
@@ -103,17 +111,59 @@ struct RegionPractice: View {
           }
         } label: {
           HStack {
-            Text(verbatim: choices[current] ?? label)
+            Text(verbatim: choices[current]?.label ?? label)
             Spacer()
             Image(systemName: "chevron.down").foregroundStyle(.mutedForeground)
           }.padding(.horizontal, 12).fieldBorder()
         }.buttonStyle(.plain).disabled(index > picked.count)
           .accessibilityLabel(Text(verbatim: label)).accessibilityValue(
-            Text(verbatim: choices[current] ?? ""))
+            Text(verbatim: choices[current]?.option ?? ""))
       }
     }.typeStyle(.body)
   }
 
+}
+
+extension RegionFields.Region.Position {
+  fileprivate var label: String {
+    switch self {
+    case .topLeft:
+      String(
+        localized: "Top left", table: "Activities",
+        comment: "Where a region is on an unlabeled map.")
+    case .topCenter:
+      String(
+        localized: "Top center", table: "Activities",
+        comment: "Where a region is on an unlabeled map.")
+    case .topRight:
+      String(
+        localized: "Top right", table: "Activities",
+        comment: "Where a region is on an unlabeled map.")
+    case .middleLeft:
+      String(
+        localized: "Middle left", table: "Activities",
+        comment: "Where a region is on an unlabeled map.")
+    case .center:
+      String(
+        localized: "Center", table: "Activities", comment: "Where a region is on an unlabeled map.")
+    case .middleRight:
+      String(
+        localized: "Middle right", table: "Activities",
+        comment: "Where a region is on an unlabeled map.")
+    case .bottomLeft:
+      String(
+        localized: "Bottom left", table: "Activities",
+        comment: "Where a region is on an unlabeled map.")
+    case .bottomCenter:
+      String(
+        localized: "Bottom center", table: "Activities",
+        comment: "Where a region is on an unlabeled map.")
+    case .bottomRight:
+      String(
+        localized: "Bottom right", table: "Activities",
+        comment: "Where a region is on an unlabeled map.")
+    }
+  }
 }
 
 private func regionLabels(_ baseMapId: String, locale: Locale) -> [String: String] {

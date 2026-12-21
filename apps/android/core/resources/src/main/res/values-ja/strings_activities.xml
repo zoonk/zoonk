@@ -32,6 +32,15 @@
   "activities_guess_too_big": "376591b92d4e37e0b7762dcb584ce3575b65871f68eea9b9994d0585b7ac1611",
   "activities_guess_too_small": "f9435d676fbf761c8a0a2c8424f84b409228cba4abdccc87413690fe80c9809d",
   "activities_guess_yours": "876b5e8afbd7c7296e5b99e18d61a2a9adbd0337003f68e9b9e04bf02899503f",
+  "activities_map_bottom_center": "a4f25493ff38d15e087c392c24e0896f15cc9e2bcc1042d048d905c893e83bbd",
+  "activities_map_bottom_left": "79f32b0ec292efe2d660a48797150217109de5c93ce5562e6d126c203ff8e8ad",
+  "activities_map_bottom_right": "00da8b0e5b54f512631a988285afc8a22250e1fe3f1b165a78ca6004910f90e7",
+  "activities_map_center": "b18070597b816a02630f9b1197894be36c77160012c5198158bc0f1c8cfa572a",
+  "activities_map_middle_left": "54a5fccc8315fad99529aec37041940f02a37efcbf219ef35dabeb60f8b40d4c",
+  "activities_map_middle_right": "c223ec0e80bfb94761bd8c9d20489e298412799d5fefab1675fe8998171784b2",
+  "activities_map_top_center": "ccf1c955c40b3182ad862360eb61261dacb48261e5a4eee346cf1ca8955eaa61",
+  "activities_map_top_left": "f7a6d3de1a675f84d9ea683c659f2ec827d48daed86955c52ca3e38acd5e9807",
+  "activities_map_top_right": "95cd1c3e9bc86a94a0d5bfa89a6ed260ac13572335ac00e2ea01def73b139cde",
   "activities_pattern_blank": "951d5d59cf4d0df03d087ba9b15dc171adf419444413b29159c12e3e64a429e0",
   "activities_pattern_endings": "3f1bf85e29337e80ac620663742fa42fb81999b16a46232202ca00111f651c9c",
   "activities_pattern_which_ending": "57700f500d2f2ba823ea546ff9f2dddbe1bfd209e2a98d537889ca13a44cb31a",
@@ -106,4 +115,13 @@
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">上に移動する</string>
     <string name="activities_sortable_move_down">下に移動する</string>
+    <string name="activities_map_top_left">左上</string>
+    <string name="activities_map_top_center">中央上</string>
+    <string name="activities_map_top_right">右上</string>
+    <string name="activities_map_middle_left">左中央</string>
+    <string name="activities_map_center">中央</string>
+    <string name="activities_map_middle_right">右中央</string>
+    <string name="activities_map_bottom_left">左下</string>
+    <string name="activities_map_bottom_center">中央下</string>
+    <string name="activities_map_bottom_right">右下</string>
 </resources>

@@ -5,7 +5,12 @@ import { type BaseMapRegionIndex } from "./base-maps/base-map-index";
 import selectable from "./base-maps/generated/selectable.json" with { type: "json" };
 
 const MAX_PICKS = 5;
-type Region = Pick<BaseMapRegionIndex, "aliases" | "id" | "name"> & { position: string };
+
+type Region = Pick<BaseMapRegionIndex, "aliases" | "id" | "name"> & {
+  ordinal: number | null;
+  position: string;
+};
+
 const maps: ReadonlyMap<string, readonly Region[]> = new Map(Object.entries(selectable));
 
 export const regionTargetSchema = z.strictObject({

@@ -32,6 +32,15 @@
   "activities_guess_too_big": "57a060a80442db97d4e1d50c5cd6b8c50edc81f8640cd5c4819ad4e20b660228",
   "activities_guess_too_small": "9130f63caf01b6dd6eae0f6ab2a50eb12c28e87f51a0ef8b635347fb0142c578",
   "activities_guess_yours": "1b123e4902c7dc360e33b7356868bdce907d656c50481af058072585c44ebe52",
+  "activities_map_bottom_center": "e8de0fef87c23d05097754a2da2dee1def5c40c7761082af35c35d642a087dd3",
+  "activities_map_bottom_left": "de472b00d6fe4ddcd9680b9e4a1f9746923cd8c3ebdf59f010d03f477996d7be",
+  "activities_map_bottom_right": "fcbf23eb016277dde0b388f5ede12b84741a5e13626813f75caef19d7be06389",
+  "activities_map_center": "ac734a9299785798b83510e577fcad6b044f9306f1c64da4115409620384fa99",
+  "activities_map_middle_left": "9e09876ebbb3a076952f58a6c80d46375929716423be23ac3837a5c9f8012a5c",
+  "activities_map_middle_right": "456ddae2d329f0f019afe623f953cb8f9dc7e084e21d475f2447d519e5ee7294",
+  "activities_map_top_center": "7b8c31497aa3db998e3de0155d44e4a261852a90ea73d172f691489286e16636",
+  "activities_map_top_left": "6bbb0129f694f625ee6868f48bca2903fca267f1fcc9b97a2617eb6301c8649f",
+  "activities_map_top_right": "fb5f6332a2ad951059016d1cdb82650e68316d1bac5b285db088e4d9059b0583",
   "activities_pattern_blank": "43bcb4a301c584380fc5b9c7bd0686e8249546d37643d8a2b96893a88fa17ea6",
   "activities_pattern_endings": "409418020be1fc31eab0651c7548f29148265135b9e4d76aa46a40b6e2e506f5",
   "activities_pattern_which_ending": "978a89c336460ed62b994491272fe6d496beb70ac319a007e057604881142c2f",
@@ -106,4 +115,13 @@
     <!-- TalkBack actions that move a row of a list one place. -->
     <string name="activities_sortable_move_up">Przesuń w górę</string>
     <string name="activities_sortable_move_down">Przesuń w dół</string>
+    <string name="activities_map_top_left">U góry po lewej</string>
+    <string name="activities_map_top_center">U góry na środku</string>
+    <string name="activities_map_top_right">U góry po prawej</string>
+    <string name="activities_map_middle_left">Na środku po lewej</string>
+    <string name="activities_map_center">Na środku</string>
+    <string name="activities_map_middle_right">Na środku po prawej</string>
+    <string name="activities_map_bottom_left">Na dole po lewej</string>
+    <string name="activities_map_bottom_center">Na dole na środku</string>
+    <string name="activities_map_bottom_right">Na dole po prawej</string>
 </resources>
