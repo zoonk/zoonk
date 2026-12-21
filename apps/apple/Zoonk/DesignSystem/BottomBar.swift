@@ -565,8 +565,10 @@ struct BarNote: View {
     }
   }
 
+  /// At an accessibility size its action goes under its words, which would otherwise break inside
+  /// a word beside it.
   private var line: some View {
-    HStack(spacing: 12) {
+    AccessibilityStack(spacing: 12, stackedSpacing: 8) {
       switch tone {
       case .failure:
         FailureLine(message: message, reports: reports)
