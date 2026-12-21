@@ -8,6 +8,7 @@ import { getTaskResults, loadExistingScoredResults } from "@/lib/eval-runner";
 import { formatDollars, formatMeasuredSeconds } from "@/lib/format";
 import { meetsLatencyBudget } from "@/lib/latency";
 import { DEFAULT_REASONING, getModelById, onlyClassifies } from "@/lib/models";
+import { isNewerModel, isSlight } from "@/lib/newer-model";
 import { getAllOutputsForTask } from "@/lib/output-loader";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { type TaskStats, getStatsFromResults } from "@/lib/stats";
@@ -329,6 +330,32 @@ function rightShare({ right, total }: ModelRuns["checked"]): number {
   return total > 0 ? right / total : 0;
 }
 
+/** As right, cheap and fast as the other model, or worse by no more than a newer model may be. */
+function isAtMostSlightlyWorse({
+  model,
+  rival,
+  task,
+}: {
+  model: ModelRuns;
+  rival: ModelRuns;
+  task: RegisteredTask;
+}): boolean {
+  const missesMore = (rightShare(rival.checked) - rightShare(model.checked)) * 100;
+  const cost = model.stats.costPer1000Runs ?? Infinity;
+  const rivalCost = rival.stats.costPer1000Runs ?? 0;
+  const wait = learnerP50(model.stats);
+  const rivalWait = learnerP50(rival.stats);
+
+  return (
+    missesMore <= COMPARISON_TRADES[task.priorities.distribution].majorIncreasePer100 &&
+    (cost <= rivalCost || isSlight(cost - rivalCost, rivalCost)) &&
+    (wait === null ||
+      rivalWait === null ||
+      wait <= rivalWait ||
+      isSlight(wait - rivalWait, rivalWait))
+  );
+}
+
 /** A tie on quality goes to the faster model when it costs no more. */
 function isFasterForNoMore({ ours, theirs }: { ours: TaskStats; theirs: TaskStats }): boolean {
   return (
@@ -351,6 +378,17 @@ function tradeTakes({
   theirs: ModelRuns;
 }): boolean {
   if (meetsLatencyBudget({ budget: task.latencyBudget, latency: theirs.stats.latency }) === false) {
+    return false;
+  }
+
+  if (isNewerModel(theirs.gatewayModelId, ours.gatewayModelId)) {
+    if (isAtMostSlightlyWorse({ model: theirs, rival: ours, task })) {
+      return true;
+    }
+  } else if (
+    isNewerModel(ours.gatewayModelId, theirs.gatewayModelId) &&
+    isAtMostSlightlyWorse({ model: ours, rival: theirs, task })
+  ) {
     return false;
   }
 
@@ -383,7 +421,9 @@ function tradeTakes({
  * right than the default by more than the trade lets a cheaper model miss (any gain when quality
  * comes first or the rival costs no more), as right and faster for no more, or as right and saving
  * the trade's share of the cost, or its seconds when the learner waits, within the task's latency
- * budget. Judge scores never decide, so other tasks get no such lead.
+ * budget. A newer rival is a lead when it's no more than slightly worse, and an older one only when
+ * the default is more than slightly worse. Judge scores never decide, so other tasks get no such
+ * lead.
  */
 function isLead({
   defaultModel,
@@ -473,7 +513,8 @@ function auditChain({
         )
         .map((rival) => {
           const inChain = chain.models.some((model) => matches(rival, model));
-          return `compare ${describe(rival)}${inChain ? " (in the chain)" : ""} with the default, ${describe(defaultModel)}`;
+          const newer = isNewerModel(rival.gatewayModelId, defaultModel.gatewayModelId);
+          return `compare ${describe(rival)}${newer ? " (newer)" : ""}${inChain ? " (in the chain)" : ""} with the default, ${describe(defaultModel)}`;
         })
     : [];
 

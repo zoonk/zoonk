@@ -1,3 +1,4 @@
+import { isNewerModel, isSlight } from "../newer-model";
 import { type Decision, type Direction, decisionSchema } from "./decision-schema";
 import { deliveryTable } from "./delivery-table";
 import {
@@ -637,19 +638,11 @@ function eligibleChoice({
   }
 
   const { priorities } = manifest;
-  const savings = (incumbent.costPer1000 ?? 0) - (challenger.costPer1000 ?? 0);
-
-  const seconds =
-    incumbent.p95 === null || challenger.p95 === null ? 0 : incumbent.p95 - challenger.p95;
-
+  const newer = newerSide(manifest);
+  const { lead, savings, seconds } = challengerGains({ challenger, incumbent, manifest, votes });
   const faster = meetsWaitTrade({ challenger, incumbent, manifest });
-  const currentWins = votes.filter((vote) => vote === "incumbent").length;
-  const challengerWins = votes.filter((vote) => vote === "challenger").length;
 
-  if (
-    (priorities.comparison?.preference === "canBlock" || savings === 0) &&
-    currentWins > challengerWins
-  ) {
+  if ((priorities.comparison?.preference === "canBlock" || savings === 0) && lead < 0) {
     return result("retain", preferenceReason);
   }
 
@@ -662,7 +655,7 @@ function eligibleChoice({
   }
 
   if (savings < 0 && !faster) {
-    if (challengerWins <= currentWins && !quality.improved) {
+    if (lead <= 0 && !quality.improved) {
       return result("retain", "The challenger costs more without a demonstrated quality gain.");
     }
 
@@ -672,11 +665,57 @@ function eligibleChoice({
     );
   }
 
-  if (savings === 0 && !votes.includes("challenger") && seconds <= 0 && !faster) {
+  const improved =
+    newer === "incumbent" ? lead > 0 || quality.improved : votes.includes("challenger");
+
+  if (newer !== "challenger" && savings === 0 && !improved && seconds <= 0 && !faster) {
     return result("retain", "No demonstrated improvement.");
   }
 
   return result("switch", switchReason({ faster, manifest, savings }));
+}
+
+/** What the challenger saves and wins; between an older and a newer model, a slight gap counts as none. */
+function challengerGains({
+  challenger,
+  incumbent,
+  manifest,
+  votes,
+}: {
+  challenger: TableRow;
+  incumbent: TableRow;
+  manifest: Comparison["manifest"];
+  votes: (Direction | undefined)[];
+}) {
+  const newer = newerSide(manifest);
+
+  const weigh = (difference: number, base: number) =>
+    newer && isSlight(difference, base) ? 0 : difference;
+
+  const cost = incumbent.costPer1000 ?? 0;
+  const won = votes.filter((vote) => vote === "challenger").length;
+  const lost = votes.filter((vote) => vote === "incumbent").length;
+
+  return {
+    lead: weigh(won - lost, votes.length),
+    savings: weigh(cost - (challenger.costPer1000 ?? 0), cost),
+    seconds:
+      incumbent.p95 === null || challenger.p95 === null
+        ? 0
+        : weigh(incumbent.p95 - challenger.p95, incumbent.p95),
+  };
+}
+
+function newerSide({ variants }: Comparison["manifest"]) {
+  if (!variants.incumbent) {
+    return null;
+  }
+
+  if (isNewerModel(variants.challenger.model, variants.incumbent.model)) {
+    return "challenger";
+  }
+
+  return isNewerModel(variants.incumbent.model, variants.challenger.model) ? "incumbent" : null;
 }
 
 function switchReason({
@@ -690,6 +729,10 @@ function switchReason({
 }) {
   if (savings <= 0 && faster) {
     return "The challenger saves the required median wait and meets the weighted quality trade in every language.";
+  }
+
+  if (savings === 0 && newerSide(manifest) === "challenger") {
+    return "The challenger is the newer model and no more than slightly worse.";
   }
 
   if (manifest.priorities.comparison?.trade) {

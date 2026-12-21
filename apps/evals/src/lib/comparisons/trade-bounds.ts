@@ -1,3 +1,4 @@
+import { isNewerModel } from "../newer-model";
 import { checkCriteria, criterionWeight } from "./check-policy";
 import { type Decision } from "./decision-schema";
 import { weightedAffectedRuns } from "./delivery-table";
@@ -23,10 +24,12 @@ export function meetsWaitSaving(incumbent: Delivery, challenger: Delivery, secon
 function tradeLimit({
   incumbent,
   challenger,
+  newer,
   trade,
 }: {
   incumbent: Delivery;
   challenger: Delivery;
+  newer: boolean;
   trade: Rules["trade"];
 }) {
   if (!trade) {
@@ -42,7 +45,7 @@ function tradeLimit({
     (trade.saveCostShare !== null && costShare !== null && costShare >= trade.saveCostShare) ||
     meetsWaitSaving(incumbent, challenger, trade.saveSeconds);
 
-  return savingsMeetTrade ? trade.majorIncreasePer100 : 0;
+  return savingsMeetTrade || newer ? trade.majorIncreasePer100 : 0;
 }
 
 function codeCheckPending(comparison: Comparison) {
@@ -136,7 +139,11 @@ export function tradeBounds({
   const languages = new Map(cases.map((item) => [item.caseId, item.language]));
   const unchecked = codeCheckPending(comparison);
   const uncheckedKeySet = new Set(uncheckedKeys.map((slot) => `${caseRunKey(slot)}:${slot.side}`));
-  const taskId = comparison.manifest.taskId;
+  const { taskId, variants } = comparison.manifest;
+
+  const newer =
+    variants.incumbent !== null &&
+    isNewerModel(variants.challenger.model, variants.incumbent.model);
 
   const codeWeight = Math.max(
     1,
@@ -159,6 +166,7 @@ export function tradeBounds({
     const limit = tradeLimit({
       challenger: challengerDelivery,
       incumbent: incumbentDelivery,
+      newer,
       trade: rules.trade,
     });
 
