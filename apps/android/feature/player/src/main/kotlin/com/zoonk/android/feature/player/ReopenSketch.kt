@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,6 +33,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityReadings
