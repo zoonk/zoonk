@@ -143,7 +143,7 @@ function total(fields: TableKey, formula: z.infer<typeof sum>) {
     0,
   );
 
-  return Math.abs(minor) <= MAX_MINOR ? { minor, unit } : null;
+  return minor >= 0 && minor <= MAX_MINOR ? { minor, unit } : null;
 }
 
 function matrix(columns: Column[], rows: Row[]) {
@@ -236,7 +236,7 @@ export function tableLayout(fields: TableKey, language = "en") {
     arrangement: style,
     extras: extras.map((entry) => ({ id: piece(entry.id)?.id, label: "", text: entry.label })),
     facts: facts.map((fact) => ({
-      id: fact.chip && piece(fact.chip.id)?.id,
+      ...(fact.chip && { id: piece(fact.chip.id)?.id }),
       label: fact.label,
       text: display(fact.value, language, style === "receipt" && unitInHeader(fact.value, columns)),
     })),
@@ -255,7 +255,7 @@ export function tableLayout(fields: TableKey, language = "en") {
         return {
           id: `r${rowIndex}c${i}`,
           text: "",
-          unit: "sum" in entry ? calculation?.unit : undefined,
+          ...("sum" in entry && calculation && { unit: calculation.unit }),
         };
       }),
     ),

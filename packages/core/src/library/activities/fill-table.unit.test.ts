@@ -16,6 +16,19 @@ function answer(pairs: Record<string, string>) {
 }
 
 describe("fillTable", () => {
+  it("refuses a calculated amount that would require a minus key", () => {
+    const fields = tableKey.parse(budget.fields);
+    const salary = fields.source.facts[0]?.value;
+
+    if (salary?.kind !== "amount") {
+      throw new Error("Missing salary");
+    }
+
+    salary.minor = 200_000;
+
+    expect(validateActivity({ ...budget, fields })).toMatchObject({ ok: false });
+  });
+
   it.each(Object.entries(tableFixtures))("publishes %s without showing its key", (_, fixture) => {
     expect(validateActivity(fixture)).toMatchObject({ ok: true });
 

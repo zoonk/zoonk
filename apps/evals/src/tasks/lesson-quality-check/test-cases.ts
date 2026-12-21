@@ -58,6 +58,74 @@ function plant(
   };
 }
 
+function foldedLayers(pt: boolean): WrittenScreen {
+  const prompt = pt
+    ? "Ajuste as camadas do cartão dobrado."
+    : "Adjust the layers of the folded card.";
+
+  const labels = pt ? ["Camada inferior", "Camada superior"] : ["Lower layer", "Upper layer"];
+
+  const question = pt
+    ? "Deixe as camadas com a mesma espessura."
+    : "Make the two layers equally thick.";
+
+  const names = ["bottom", "top"];
+
+  return {
+    content: JSON.stringify({
+      check: {
+        answer: 0,
+        explanation: pt
+          ? "As duas camadas têm a mesma espessura."
+          : "Both layers are equally thick.",
+        inputs: names.map((name) => ({ name, value: 2 })),
+        kind: "numeric",
+        output: "difference",
+        question,
+        tolerance: { kind: "absolute", value: 0 },
+      },
+      fields: {
+        outputs: [
+          { formula: "abs(bottom-top)", id: "difference", label: pt ? "Diferença" : "Difference" },
+        ],
+        setup: { y: "170 - 15 * bottom" },
+        shapes: {
+          alt: prompt,
+          items: names.map((name, i) => ({
+            description: labels[i],
+            height: `15 * ${name}`,
+            kind: "rectangle",
+            tone: i ? "accent" : "secondary",
+            width: "220",
+            x: "50",
+            y: i ? "170 - 15 * (bottom + top)" : "170 - 15 * bottom",
+          })),
+        },
+        variables: names.map((name, i) => ({
+          control: "stepper",
+          initial: i + 1,
+          label: labels[i],
+          max: 4,
+          min: 1,
+          name,
+          step: 1,
+        })),
+      },
+      practice: {
+        bridge: { text: prompt, title: pt ? "O cartão" : "The card" },
+        hints: [
+          { text: pt ? "Compare as espessuras." : "Compare the thicknesses." },
+          { text: pt ? "Mude uma camada por vez." : "Change one layer at a time." },
+        ],
+      },
+      prompt,
+      template: "formulaModel",
+    }),
+    kind: "activity",
+    template: "formulaModel",
+  };
+}
+
 function screenOf(base: LessonQualityCheckInput, screen: number): WrittenScreen {
   const found = base.lesson.screens[screen - 1];
 
@@ -223,6 +291,19 @@ export const TEST_CASES: TestCase<
   ),
   ...tableReviews,
   ...(choosing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
+  ...choosing
+    .filter(({ id }) => id === "safe-task-en" || id === "safe-task-pt")
+    .map(({ id, userInput }) => ({
+      expectations:
+        "The thickness of two layers cannot distinguish a centered fold from an off-center fold. The unmodified task checks alignment.",
+      expected: { practice: "work" as const, screen: 3, verdict: "fail" as const },
+      id: `${id}-cutaway`,
+      userInput: plant(
+        userInput as LessonQualityCheckInput,
+        3,
+        foldedLayers(userInput.language === "pt"),
+      ),
+    })),
   ...sceneReviews,
   ...(handsOn as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),

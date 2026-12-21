@@ -189,17 +189,158 @@ describe("what a screen's words point at", () => {
   });
 
   it.each([
+    [
+      "de",
+      "Die Website sucht diesen Betrag in der Tabelle und zeigt 44 € an.",
+      "Auch wenn er auf dem Foto sehr hell ist, erzeugt er kein eigenes Licht.",
+      "Welcher Wert ist in der Tabelle am größten?",
+      "Was siehst du auf dem Foto?",
+    ],
+    [
+      "en",
+      "The site looks up this amount in the table and shows $44.",
+      "Even very bright in the photo, it makes no light of its own.",
+      "What is the highest value in the table?",
+      "What do you see in the photo?",
+    ],
+    [
+      "es",
+      "El sitio busca esa cantidad en la tabla y muestra 44 €.",
+      "Aunque se ve muy brillante en la foto, no produce luz propia.",
+      "¿Cuál es el mayor valor en la tabla?",
+      "¿Qué ves en la foto?",
+    ],
+    [
+      "fr",
+      "Le site cherche ce montant dans le tableau et affiche 44 €.",
+      "Même très brillante sur la photo, elle ne produit pas de lumière.",
+      "Quel est le plus grand nombre dans le tableau ?",
+      "Que vois-tu sur la photo ?",
+    ],
+    [
+      "it",
+      "Il sito cerca questo importo nella tabella e mostra 44 €.",
+      "Anche se è luminosa nella foto, non produce luce propria.",
+      "Qual è il valore più alto nella tabella?",
+      "Che cosa vedi nella foto?",
+    ],
+    [
+      "ja",
+      "サイトは表からこの金額を探し、44ドルと表示します。",
+      "写真では明るく見えても、自分で光を出しません。",
+      "この表で一番大きな値は何ですか？",
+      "下の写真には何が見えますか？",
+    ],
+    [
+      "ko",
+      "사이트가 표에서 이 금액을 찾아 44달러를 표시해요.",
+      "사진에서 밝게 보여도 스스로 빛을 내지 않아요.",
+      "아래 표에서 가장 큰 값은 무엇인가요?",
+      "아래 사진에 무엇이 보이나요?",
+    ],
+    [
+      "pl",
+      "Strona szuka tej kwoty w tabeli i pokazuje 44 zł.",
+      "Choć na zdjęciu jest bardzo jasny, nie świeci własnym światłem.",
+      "Która wartość w tabeli jest największa?",
+      "Co widzisz na zdjęciu?",
+    ],
+    [
+      "pt",
+      "O site procura essa quantidade na tabela e mostra R$ 44,00.",
+      "Mesmo muito brilhante na foto, ela não fabrica nenhuma luz.",
+      "Qual é o maior valor na tabela?",
+      "Qual cor você vê na foto?",
+    ],
+    [
+      "tr",
+      "Site bu tutarı tabloda arar ve 44 TL gösterir.",
+      "Ay fotoğrafta çok parlak görünse de kendi ışığını üretmez.",
+      "Tabloda en büyük değer kaç?",
+      "Fotoğrafta ne görüyorsun?",
+    ],
+  ])(
+    "separates %s story details from inspection questions",
+    (language, table, photo, read, look) => {
+      expect(pointedAt(language, table)).toStrictEqual([]);
+      expect(pointedAt(language, photo)).toStrictEqual([]);
+      expect(pointedAt(language, read)).toStrictEqual(["table"]);
+      expect(pointedAt(language, look)).toStrictEqual(["image"]);
+    },
+  );
+
+  it.each([
+    [
+      "en",
+      [
+        "That way the board shows the review in one place, as a finished task.",
+        "The two images of Jussara could be paintings.",
+        "The stars are what the image shows, made of paint.",
+        "Iara leaves the comb beside the strip without touching it.",
+        "The ruler did not touch the strip.",
+        "Only then does she press the button. What appears in the photo?",
+        "In the photo appears the mug on the table.",
+        "A small preview of the photo appears near the button.",
+        "The floor was only in the live image, which changes when the phone moves.",
+        "Where will the new order go in the table?",
+      ],
+      [
+        "Look at the comic strip and choose a line.",
+        "In the drawing, which arrow points down?",
+        "What appears in the photo?",
+        "Look at the two images of Jussara.",
+        "In the table below, find the review.",
+        "How much is the order in the table below?",
+        "Check the table for the price.",
+      ],
+    ],
+    [
+      "es",
+      [
+        "Así el cuadro muestra la revisión en un solo lugar, como tarea terminada.",
+        "Las dos imágenes de Jussara pueden ser pinturas.",
+        "Las estrellas son lo que muestra la imagen, hechas de pintura.",
+        "Iara deja el peine junto a la tira, sin tocarla.",
+        "La regla no tocó la tira.",
+        "Solo entonces pulsa el botón. ¿Qué aparece en la foto?",
+        "En la foto aparece la taza sobre la mesa.",
+        "Aparece una imagen pequeña de la foto junto al botón.",
+        "El suelo solo estaba en la imagen en vivo, que cambia al mover el teléfono.",
+        "¿Dónde se anotará el nuevo pedido en la tabla?",
+      ],
+      [
+        "Observa la tira cómica y elige una frase.",
+        "En el dibujo, ¿qué flecha apunta hacia abajo?",
+        "¿Qué aparece en la foto?",
+        "Mira las dos imágenes de Jussara.",
+        "En la tabla de abajo, encuentra la revisión.",
+        "¿Cuánto cuesta el pedido en la tabla de abajo?",
+        "Consulta la tabla para encontrar el precio.",
+      ],
+    ],
+  ] as const)(
+    "distinguishes %s narrative references from instructions to inspect a visual",
+    (language, story, directions) => {
+      for (const text of story) {
+        expect(pointedAt(language, text)).toStrictEqual([]);
+      }
+
+      for (const text of directions) {
+        expect(pointedAt(language, text)).not.toStrictEqual([]);
+      }
+    },
+  );
+
+  it.each([
     "Assim o quadro mostra a revisão em um lugar só, o de tarefa acabada.",
     "As duas imagens da Jussara podem ser pinturas.",
     "As estrelas são o que a imagem mostra, feitas de tinta.",
     "Iara deixa o pente ao lado da tirinha, sem tocar.",
     "A régua não encostou na tirinha.",
-    "Mesmo muito brilhante na foto, ela não fabrica nenhuma luz.",
     "Só então ela aperta o botão. O que aparece na foto?",
     "Na foto aparece a caneca sobre a mesa.",
     "Aparece uma imagem pequena da foto perto do botão.",
     "O chão estava só na imagem ao vivo, que muda quando o celular se mexe.",
-    "O site procura essa quantidade na tabela e mostra R$ 44,00.",
     "Onde esse novo pedido vai entrar na tabela?",
   ])("allows an object in the story without requiring a visual (%s)", (text) => {
     expect(pointedAt("pt", text)).toStrictEqual([]);
@@ -208,8 +349,6 @@ describe("what a screen's words point at", () => {
   it.each([
     ["Observe a tirinha e escolha a fala.", "image"],
     ["No desenho, qual seta aponta para o fundo?", "image"],
-    ["Qual é o maior valor na tabela?", "table"],
-    ["Qual cor você vê na foto?", "image"],
     ["O que aparece na foto?", "image"],
     ["Veja as duas imagens da Jussara.", "panels"],
     ["No quadro abaixo, encontre a revisão.", "table"],

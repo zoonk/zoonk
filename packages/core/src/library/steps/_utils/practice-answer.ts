@@ -22,7 +22,7 @@ function cardTokens(text: string) {
     text
       .normalize("NFKC")
       .toLowerCase()
-      .match(/[+-]?\p{Nd}+(?:[.,]\p{Nd}+)*|[\p{L}\p{M}]{4,}/gu) ?? [];
+      .match(/[+-]?\p{Nd}+(?:[.,]\p{Nd}+)*|[\p{L}\p{M}]{2,}/gu) ?? [];
 
   return new Set(parts.map((part) => (/^\p{L}/u.test(part) ? part.slice(0, STEM_LENGTH) : part)));
 }
