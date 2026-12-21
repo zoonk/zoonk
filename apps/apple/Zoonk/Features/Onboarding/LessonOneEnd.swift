@@ -9,8 +9,8 @@ struct LessonOneEnd: View {
   /// Nil while the lesson's content isn't at hand.
   let lessonTitle: String?
   let end: StoryEnd
-  /// Leaves the lesson for the plan's setup, or for its questions.
-  let seePlan: () -> Void
+  /// Leaves the lesson for the plan's wait, or, once it counted the plan seen, for the plan.
+  let seePlan: (_ revealed: Bool) -> Void
   let personalize: () -> Void
 
   @Environment(AppRouter.self) private var router
@@ -84,7 +84,7 @@ struct LessonOneEnd: View {
   /// plan it opens. A plan still being built opens on its wait, whose own "See plan" counts it.
   private func see() {
     guard lead.planReady else {
-      seePlan()
+      seePlan(false)
       return
     }
 
@@ -92,7 +92,7 @@ struct LessonOneEnd: View {
       do {
         let missions = try await onboarding.markPlanRevealed(goalID: lead.goalID)
         today.show(missions)
-        seePlan()
+        seePlan(true)
         router.celebrate(missions)
         return nil
       } catch {

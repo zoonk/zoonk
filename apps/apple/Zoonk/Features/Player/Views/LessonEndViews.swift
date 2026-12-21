@@ -129,7 +129,7 @@ struct LessonCompletionView: View {
             AnyView(
               LessonOneEnd(
                 lead: planReveal, lessonTitle: lesson?.title, end: end,
-                seePlan: { seePlan(planReveal) },
+                seePlan: { seePlan(planReveal, revealed: $0) },
                 personalize: {
                   router.dismissTask()
                   router.open(.goalSetup(goalId: planReveal.goalID, tailor: true))
@@ -348,8 +348,13 @@ struct LessonCompletionView: View {
   }
 
   /// The plan's setup takes it from here: its wait while the plan is built, daily time when it's
-  /// unanswered, then the reveal. A setup already under the lesson is gone back to.
-  private func seePlan(_ lead: PlanRevealLead) {
+  /// unanswered, then the reveal. A setup already under the lesson is gone back to. `revealed`: the
+  /// press counted the plan seen, so the setup shows the plan, not its wait.
+  private func seePlan(_ lead: PlanRevealLead, revealed: Bool = false) {
+    if revealed {
+      router.planReveal = lead.goalID
+    }
+
     router.dismissTask()
 
     switch router.tasks.last {
