@@ -107,7 +107,6 @@ async function captureLesson({ out, ...where }: Where) {
   await page.close();
 }
 
-/** Every state the clip shows, taken while the real screens are typed in and answered. */
 export async function captureSteps(where: Where) {
   await mkdir(where.out, { recursive: true });
   await Promise.all([captureGoal(where), captureLesson(where), capturePlan(where)]);

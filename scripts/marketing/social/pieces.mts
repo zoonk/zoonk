@@ -10,7 +10,6 @@ import { settle } from "../store/capture-scenes.mts";
 
 export type Lang = "en" | "pt";
 
-/** The store market whose exam and goal each language's posts show. */
 const MARKET = { en: "en-US", pt: "pt-BR" } as const;
 
 const PHONE_WIDTH = 360;
@@ -19,7 +18,6 @@ const PHONE_WIDTH = 360;
 export const PIECE_SCALE = 4;
 
 type Piece = {
-  /** Works the screen before the capture, as a learner would. */
   act?: (page: Page) => Promise<void>;
   height?: number;
   pad?: number;

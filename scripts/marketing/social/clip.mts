@@ -274,7 +274,6 @@ async function saveCut({
   }
 }
 
-/** The silent clip, one cut per shape: a goal typed, a lesson answered, the plan that follows. */
 export async function saveClip(where: {
   browser: Browser;
   lang: Lang;

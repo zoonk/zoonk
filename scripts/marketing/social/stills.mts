@@ -39,7 +39,6 @@ function slide(tools: Kit, index: number, scene: Scene) {
   return (index === 0 ? first : "") + scene.tall(tools) + over + last;
 }
 
-/** Every picture of the set in one language: each post in both shapes, then the carousel's slides. */
 export function stills({
   lang,
   only,

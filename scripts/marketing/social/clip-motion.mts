@@ -2,7 +2,6 @@
 
 type Offset = { turn?: number; x?: number; y?: number };
 
-/** A piece that springs in from an offset, then leaves the other way. */
 export type Track = {
   from: Offset;
   id: string;
@@ -26,7 +25,6 @@ type Cue = { at: number; id: string };
 
 export type Timeline = {
   finish: number;
-  /** Pictures of one thing changing, each replaced by the next. */
   steps: Cue[][];
   titles: Cue[];
   tracks: Track[];
@@ -113,7 +111,6 @@ function character(beats: Beat[], t: number): Look[] {
   }));
 }
 
-/** Everything the clip shows at `t`, as the styles of each part. */
 export function looksAt({ steps, titles, tracks, zu }: Timeline, t: number): Look[] {
   return [
     ...tracks.map((track) => card(track, t)),

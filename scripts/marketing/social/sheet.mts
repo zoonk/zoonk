@@ -64,7 +64,6 @@ export function kit(source: string, lang: Lang) {
     art: (name: Art, place: Place) =>
       picture(name === "world" ? world : join(source, "art", `${name}.png`), place),
     piece: (name: PieceId, place: Place & Cut) => picture(join(source, lang, `${name}.png`), place),
-    /** One of the clip's own captures. */
     shot: (name: string, place: Place & Cut) => picture(join(source, lang, `${name}.png`), place),
     trickster: (mood: "defeated" | "sly", place: Place) => character(`trickster-${mood}`, place),
     zu: (mood: Mood, place: Place) => character(`zu-${mood}`, place),
