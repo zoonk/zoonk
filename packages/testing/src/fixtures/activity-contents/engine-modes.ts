@@ -3,6 +3,7 @@ import { exampleData, explained, numericCheck, reasonedChoice } from "./activity
 import { boardModes } from "./board-modes";
 import { combinationGridModes } from "./combination-grid-modes";
 import { patternTesterModes } from "./pattern-tester-modes";
+import { repotting } from "./repotting";
 import { indicators, response, rods } from "./scene";
 
 function moneyGuess(actual: number, max: number) {
@@ -59,6 +60,7 @@ export const engineModeFixtures = {
       prompt: "Add an extra payment to the example mortgage.",
       template: "formulaModel",
     },
+    repotting,
     scenario: {
       check: {
         ...numericCheck(1000, {

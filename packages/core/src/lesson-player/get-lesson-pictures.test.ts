@@ -165,22 +165,13 @@ describe(getLessonPictures, () => {
       data: { mediaAssetId: asset.id, optionId: "gothic", stepId: steps[0]?.id ?? "" },
     });
 
-    const [gothic] = pictureCheckContent.options;
-
-    await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([
-      {
-        image: expect.objectContaining({ alt: gothic?.picture.alt, id: asset.id }),
-        optionId: "gothic",
-        stepId: steps[0]?.id,
-      },
-    ]);
+    await expect(getLessonPictures({ lessonId: lesson.id })).resolves.toStrictEqual([]);
 
     const replayed = await getPlayableLibraryLesson({ lessonId: lesson.id });
 
-    expect(replayed?.status === "ready" && replayed.lesson.steps[0]).toMatchObject({
-      imagePending: true,
-      optionPictures: { gothic: expect.objectContaining({ id: asset.id }) },
-    });
+    expect(replayed?.status === "ready" && replayed.lesson.steps[0]).not.toHaveProperty(
+      "optionPictures",
+    );
   });
 
   it("leaves out a question about a numbered picture that never came, and a diagram's key", async () => {

@@ -139,9 +139,15 @@ function getShapeIssues(spec: LessonSpec) {
       detail: "The lesson must open with exactly one hook screen.",
     },
     (applications !== 1 ||
-      screens.slice(application + 1).some((screen) => screen.kind !== "check")) && {
+      screens
+        .slice(application + 1)
+        .some(
+          (screen, index) =>
+            screen.kind !== "check" &&
+            !(index === 0 && screen.kind === "explanation" && !screen.activityTemplate),
+        )) && {
       code: "application" as const,
-      detail: `Has ${applications} application screens; plan exactly one followed only by retrieval checks.`,
+      detail: `Has ${applications} application screens; plan exactly one followed only by an optional real-world explanation and retrieval checks.`,
     },
     screens.some((screen) => screen.kind === "activity" && !screen.activityTemplate) && {
       code: "activityTemplate" as const,

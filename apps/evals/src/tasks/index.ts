@@ -61,6 +61,7 @@ import { gradeReplyTask } from "./grade-reply/task";
 import { gradeTypedAnswerTask } from "./grade-typed-answer/task";
 import { iconMatchTask } from "./icon-match/task";
 import { imageCheckTask } from "./image-check/task";
+import { imageChoiceTask } from "./image-choice/task";
 import { imageInputSafetyRewriteTask } from "./image-input-safety-rewrite/task";
 import { imageSceneTask } from "./image-scene/task";
 import { languageAudioTask } from "./language-audio/task";
@@ -222,6 +223,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       lessonDiagramTask,
       lessonImageTask,
       imageCheckTask,
+      imageChoiceTask,
       lessonPictureTask,
       iconMatchTask,
       mindMapRequestTask,

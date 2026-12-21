@@ -199,6 +199,13 @@ export function missedActivity(content: ActivityStepContent): ActivityAnswer | n
     return wrong ? { kind: "choice", optionId: wrong.id } : null;
   }
 
+  if (content.template === "formulaModel" && content.fields.setup) {
+    return {
+      inputs: content.fields.variables.map(({ initial, name }) => ({ name, value: initial })),
+      kind: "inputs",
+    };
+  }
+
   const pick = missedPick(content);
 
   if (pick) {

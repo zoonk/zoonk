@@ -48,9 +48,13 @@ import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.zoonk
@@ -299,7 +303,14 @@ internal fun SpeakPractice(
                 } else if (!live && !busy && !bridge && !deferred) {
                     val hints = content.practice?.hints.orEmpty()
                     hints.getOrNull(hint - 1)?.let { Text(it.text) }
-                    if (hint < hints.size) OutlinedButton(onClick = { hint++ }) { Text(stringResource(R.string.player_practice_hint)) }
+                    if (hint < hints.size) {
+                        TextButton(
+                            onClick = { hint++ },
+                            leadingIcon = { ButtonIcon(R.drawable.ic_lightbulb) },
+                            size = ButtonSize.Small,
+                            edge = ButtonEdge.Start,
+                        ) { Text(stringResource(R.string.player_practice_hint)) }
+                    }
                 }
             }
             if (failed) Text(stringResource(R.string.player_practice_error))

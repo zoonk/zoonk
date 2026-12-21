@@ -591,6 +591,55 @@ describe(checkLessonStep, () => {
     });
   });
 
+  it("replays only the saved setup and restores its accepted range from the private model", async () => {
+    const { lesson, run, steps } = await setupRun({
+      steps: [{ content: engineModeFixtures.formulaModel.repotting, kind: "activity" }],
+    });
+
+    const send = {
+      attemptId: randomUUID(),
+      runId: run.id,
+      stepId: stepOfKind(steps, "activity").id,
+    };
+
+    const inputs = [
+      { name: "base", value: 5 },
+      { name: "cover", value: 0 },
+    ];
+
+    const answer = { answer: { inputs, kind: "inputs" }, kind: "activity" } as const;
+    const result = await check({ ...send, answer });
+
+    const expected = {
+      expected: null,
+      isCorrect: true,
+      readings: { inputs, kind: "setup", maxY: 94, minY: 74, y: 74 },
+    };
+
+    expect(result).toMatchObject({ result: expected, status: "checked" });
+    await expect(check({ ...send, answer })).resolves.toStrictEqual(result);
+
+    await expect(
+      check({
+        ...send,
+        answer: {
+          ...answer,
+          answer: {
+            ...answer.answer,
+            inputs: [
+              { name: "base", value: 2 },
+              { name: "cover", value: 2 },
+            ],
+          },
+        },
+      }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      resume: [{ answer, result: expected }],
+    });
+  });
+
   it("seals both predictions before revealing light and restores that submission on resume", async () => {
     const { lesson, run, steps } = await setupRun({
       steps: [{ content: activityContentFixtures.scene, kind: "activity" }],

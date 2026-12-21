@@ -26,6 +26,7 @@ import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityExpression
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.SetupReadings
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner as ShapeItem
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemEllipseValue as EllipseMark
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemLineValue as LineMark
@@ -182,6 +183,8 @@ private val numericLabel = Regex("""^[+−-]?\p{N}""")
 internal fun ColumnScope.ModelShapes(
     items: List<ShapeItem>,
     values: ModelValues,
+    setup: SetupReadings?,
+    verdict: Boolean?,
 ) {
     val marks = remember(items, values) { drawShapes(items, values) } ?: return
     val colors = MaterialTheme.colorScheme
@@ -223,6 +226,7 @@ internal fun ColumnScope.ModelShapes(
                     mark.wavelength != null -> spectralColor(mark.wavelength)
                     mark.tone == "background" -> colors.surface
                     mark.tone == "ink" -> colors.onSurface
+                    mark.tone == "highlight" -> palette.vizHighlight
                     mark.tone == "secondary" -> palette.vizSecondary
                     else -> palette.vizAccent
                 }.copy(alpha = opacity)
@@ -262,6 +266,26 @@ internal fun ColumnScope.ModelShapes(
         }
         scale(factor, pivot = Offset.Zero) {
             marks.forEach { drawMark(it) }
+            if (setup != null && verdict != null) {
+                val top = setup.minY?.toFloat()
+                val bottom = setup.maxY?.toFloat()
+                if (verdict && top != null && bottom != null) {
+                    for (x in listOf(90f, 230f)) {
+                        val end = x + if (x < 160f) -6f else 6f
+                        val bracket =
+                            Path().apply {
+                                moveTo(x, top)
+                                lineTo(end, top)
+                                lineTo(end, bottom)
+                                lineTo(x, bottom)
+                            }
+                        drawPath(bracket, colors.onTertiaryContainer, style = Stroke(3f))
+                    }
+                }
+                val center = Offset(160f, setup.y.toFloat())
+                drawCircle(if (verdict) colors.onTertiaryContainer else colors.error, 5f, center)
+                drawCircle(colors.background, 5f, center, style = Stroke(1f))
+            }
         }
     }
 }

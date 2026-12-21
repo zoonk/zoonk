@@ -112,7 +112,9 @@ import com.zoonk.android.ui.components.unitBeforeNumber
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.exactFractionDigitsFor
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.richtext.RichBlock
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.parseRichBlocks
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityCheck
 import com.zoonk.api.models.ActivityExpectedFormulaTolerance
@@ -307,12 +309,16 @@ internal fun ActivityView(
                 val tint = MaterialTheme.zoonk.vizAccent
                 RichText(
                     excerpt,
-                    Modifier
-                        .drawBehind {
-                            val width = 3.dp.toPx()
-                            val x = if (layoutDirection == LayoutDirection.Ltr) width / 2 else size.width - width / 2
-                            drawLine(tint, Offset(x, 0f), Offset(x, size.height), width)
-                        }.padding(start = 15.dp),
+                    if (parseRichBlocks(excerpt).any { it is RichBlock.Table }) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .drawBehind {
+                                val width = 3.dp.toPx()
+                                val x = if (layoutDirection == LayoutDirection.Ltr) width / 2 else size.width - width / 2
+                                drawLine(tint, Offset(x, 0f), Offset(x, size.height), width)
+                            }.padding(start = 15.dp)
+                    },
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }

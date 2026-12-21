@@ -5,6 +5,7 @@ import { sameInput } from "../../library/activities/programs/program-input";
 import { isSandboxLanguage } from "../../library/activities/programs/program-languages";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../contract";
 import { type PlayableLibraryStep } from "../playable-lesson";
+import { needsPrivateCheck } from "./private-check";
 
 type CodeRunnerStep = Extract<PlayableLibraryStep, { kind: "activity" }> & {
   content: { template: "codeRunner" };
@@ -23,6 +24,12 @@ function isRevealed(answer: LessonStepAnswer): boolean {
   return answer.kind === "activity" && answer.answer.kind === "revealed";
 }
 
+function usesSavedAnswer(step: PlayableLibraryStep) {
+  return (
+    needsPrivateCheck(step) || (step.kind === "activity" && step.content.template === "timeline")
+  );
+}
+
 export async function resolveMeasuredOutput({
   answer,
   savedAnswer,
@@ -34,14 +41,10 @@ export async function resolveMeasuredOutput({
   step: PlayableLibraryStep;
   userId: string;
 }): Promise<LessonStepAnswer | null> {
-  if (
-    step.kind === "activity" &&
-    ["timeline", "scene"].includes(step.content.template) &&
-    savedAnswer
-  ) {
+  if (usesSavedAnswer(step) && savedAnswer) {
     const saved = lessonStepAnswerSchema.safeParse(savedAnswer);
 
-    if (step.content.template === "scene" && !isDeepStrictEqual(saved.data, answer)) {
+    if (needsPrivateCheck(step) && !isDeepStrictEqual(saved.data, answer)) {
       return null;
     }
 

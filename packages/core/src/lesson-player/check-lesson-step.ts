@@ -12,6 +12,7 @@ import { gradeRunAnswer } from "./_utils/grade-run-answer";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
 import { findLastLessonFinish, findLessonRun } from "./_utils/lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./_utils/practice-answers";
+import { needsPrivateCheck } from "./_utils/private-check";
 import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
 import { assignScene, lessonSeed } from "./_utils/shown-step-options";
@@ -247,19 +248,13 @@ async function assignedStep(
   });
 }
 
-function unrecordedScene(
-  answer: LessonStepAnswer,
+function unrecordedPrivateCheck(
+  step: PlayableLibraryStep,
   recorded: boolean,
   replayed: boolean,
   retryRound?: number,
 ) {
-  return (
-    answer.kind === "activity" &&
-    answer.answer.kind === "scene" &&
-    !recorded &&
-    !replayed &&
-    retryRound === undefined
-  );
+  return needsPrivateCheck(step) && !recorded && !replayed && retryRound === undefined;
 }
 
 function invalidReplay(completed: PracticeAnswer, { input, row }: Submission, reopened: boolean) {
@@ -325,7 +320,7 @@ async function loadSubmission(submission: Submission) {
 
   const isRecorded = await shouldRecord(submission, attemptId, saved, reopened);
 
-  if (unrecordedScene(answer, isRecorded, replayed, input.retryRound)) {
+  if (unrecordedPrivateCheck(step, isRecorded, replayed, input.retryRound)) {
     return { status: "invalid" as const };
   }
 

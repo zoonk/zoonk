@@ -1,12 +1,5 @@
-import { exactFractionDigitsFor } from "@zoonk/utils/localized-number";
-import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { wordSeparator } from "@zoonk/utils/string";
-import {
-  checkActivityAnswer,
-  getActivityRoundedAnswer,
-  getCheckedAnswerDigits,
-  numericSubmission,
-} from "../library/activities/activity-answers";
+import { checkActivityAnswer } from "../library/activities/activity-answers";
 import { getActivityExpected } from "../library/activities/activity-expected";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { type ActivityReadings } from "../library/activities/activity-readings";
@@ -18,6 +11,7 @@ import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
 import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
+import { gradeNumericActivity } from "./_utils/grade-numeric-activity";
 import { gradeExploration, revealPractice } from "./_utils/grade-practice";
 import { type LessonStepAnswer } from "./contract";
 import {
@@ -27,6 +21,7 @@ import {
   type PlayableTeachingStepOf,
 } from "./playable-lesson";
 
+export { needsPrivateCheck } from "./_utils/private-check";
 export { getStepSampleAnswer } from "./_utils/step-sample-answer";
 
 export type GradedStepAnswer = {
@@ -141,6 +136,14 @@ function gradeActivity({
 }): GradedStepAnswer | null {
   const { check } = step.content;
 
+  if (
+    step.content.template === "formulaModel" &&
+    step.content.fields.setup &&
+    (check.kind !== "numeric" || !check.inputs)
+  ) {
+    return null;
+  }
+
   if (step.content.template === "scene" && answer.answer.kind !== "scene") {
     return null;
   }
@@ -161,44 +164,7 @@ function gradeActivity({
     return gradeInteraction({ answer, language, step });
   }
 
-  const value = numericSubmission(step.content, answer.answer);
-
-  if (value === null) {
-    return null;
-  }
-
-  const isCorrect = checkActivityAnswer(step.content, answer.answer);
-  const rounded = getActivityRoundedAnswer(step.content);
-
-  const exactDigits = exactFractionDigitsFor({
-    expected: check.answer,
-    tolerance: check.tolerance,
-    value,
-  });
-
-  const write = (number: number, places: number | null | undefined) =>
-    formatMathAnswer({
-      language,
-      maximumFractionDigits: places ?? exactDigits,
-      unit: check.unit ?? null,
-      value: number,
-    });
-
-  const reading = getActivityTemplate(step.content.template)?.controls?.formatReading(
-    step.content.fields,
-    { answer: answer.answer, check, language, value },
-  ) ?? {
-    answerText: write(value, getCheckedAnswerDigits({ content: step.content, isCorrect, value })),
-    correctAnswer: write(rounded?.value ?? check.answer, rounded?.places),
-  };
-
-  return {
-    answerText: reading.answerText,
-    correctAnswer: isCorrect ? null : reading.correctAnswer,
-    expected: getActivityExpected(step.content),
-    feedback: check.explanation,
-    isCorrect,
-  };
+  return gradeNumericActivity({ answer, language, step });
 }
 
 function findOptionText(

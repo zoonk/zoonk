@@ -119,6 +119,7 @@ export async function activityFixtures() {
             missedCheck: missedCheck && {
               correctAnswer: missedCheck.correctAnswer,
               feedback: missedCheck.feedback,
+              ...(missedCheck.readings?.kind === "setup" && { readings: missedCheck.readings }),
             },
             value,
           },

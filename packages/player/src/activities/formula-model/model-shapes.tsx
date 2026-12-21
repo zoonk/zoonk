@@ -12,11 +12,18 @@ const FILL_OPACITY = 0.45;
 const ARROW_LENGTH = 9;
 const ARROW_HALF_WIDTH = 5;
 const DRAWING_WIDTH = 320;
+
+const BRACKETS = [
+  { offset: -6, x: 90 },
+  { offset: 6, x: 230 },
+];
+
 const MIN_LABEL_PIXELS = 12;
 
 const tones = {
   accent: "text-viz-accent",
   background: "text-background",
+  highlight: "text-viz-highlight",
   ink: "text-foreground",
   secondary: "text-viz-secondary",
 };
@@ -106,7 +113,9 @@ function PrimitiveMark({ item, minLabelSize }: { item: Primitive; minLabelSize: 
   }
 }
 
-function ShapesFigure({ items }: { items: readonly Primitive[] }) {
+type Target = { minY?: number; maxY?: number; y: number; tone: "right" | "wrong" };
+
+function ShapesFigure({ items, target }: { items: readonly Primitive[]; target?: Target }) {
   const space = useSentenceSpace();
   const { measured, ref, width } = useMeasuredWidth<HTMLDivElement>();
   const minLabelSize = measured ? (MIN_LABEL_PIXELS * DRAWING_WIDTH) / width : 0;
@@ -131,6 +140,30 @@ function ShapesFigure({ items }: { items: readonly Primitive[] }) {
           {keyedByPosition(items, (item) => item.kind).map(({ item, key }) => (
             <PrimitiveMark key={key} item={item} minLabelSize={minLabelSize} />
           ))}
+          {target && (
+            <g className="text-success-text">
+              {target.tone === "right" &&
+                target.minY !== undefined &&
+                target.maxY !== undefined &&
+                BRACKETS.map(({ x, offset }) => (
+                  <path
+                    key={x}
+                    d={["M", x, target.minY, "h", offset, "V", target.maxY, "h", -offset].join(" ")}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={3}
+                  />
+                ))}
+              <circle
+                cx={160}
+                cy={target.y}
+                r={5}
+                className={target.tone === "right" ? "fill-success-text" : "fill-destructive-text"}
+                strokeWidth={1}
+                stroke="var(--background)"
+              />
+            </g>
+          )}
         </svg>
       </div>
       <p aria-live="polite" className="sr-only">
@@ -141,11 +174,13 @@ function ShapesFigure({ items }: { items: readonly Primitive[] }) {
 }
 
 export function ModelShapes({
+  target,
   shapes,
   values,
 }: {
+  target?: Target;
   shapes: Parameters<typeof drawShapes>[0];
   values: Parameters<typeof drawShapes>[1];
 }) {
-  return <ShapesFigure items={drawShapes(shapes, values) ?? []} />;
+  return <ShapesFigure target={target} items={drawShapes(shapes, values) ?? []} />;
 }

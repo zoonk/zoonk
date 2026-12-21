@@ -8,7 +8,11 @@ import {
   planStepImage,
   planStepOptionPicture,
 } from "@zoonk/core/library/media/lesson-images";
-import { reportFromWorkflow } from "../../_shared/workflow-report";
+import {
+  checkPictureChoices,
+  releasePictureChoices,
+} from "@zoonk/core/library/media/picture-choices";
+import { reportFromWorkflow, settle } from "../../_shared/workflow-report";
 import { checkPicture } from "../check-picture";
 import { drawPicture } from "../library-image";
 
@@ -71,7 +75,7 @@ async function finishStepOptionPictureStep(input: Parameters<typeof finishStepOp
   return finishStepOptionPicture(input);
 }
 
-export async function createStepOptionPicture(
+async function createStepOptionPicture(
   input: Parameters<typeof planStepOptionPicture>[0],
 ): Promise<StepImageOutcome> {
   const plan = await planStepOptionPictureStep(input);
@@ -79,4 +83,61 @@ export async function createStepOptionPicture(
   return plan
     ? finishStepOptionPictureStep({ picture: await drawCheckedPicture(plan.input), plan })
     : { status: "none" };
+}
+
+async function checkChoicesStep(input: Parameters<typeof checkPictureChoices>[0]) {
+  "use step";
+  return checkPictureChoices(input);
+}
+
+async function releaseChoicesStep(input: Parameters<typeof releasePictureChoices>[0]) {
+  "use step";
+  return releasePictureChoices(input);
+}
+
+async function drawChoices(
+  stepId: string,
+  options: OptionPictureTarget[],
+  analytics: ImageAnalytics,
+): Promise<StepImageOutcome[]> {
+  const results = await settle(
+    "pictureChoices",
+    options.map((option) => createStepOptionPicture({ ...option, analytics })),
+  );
+
+  const links = results.flatMap((result, index) => {
+    const option = options[index];
+
+    return option && result.status === "fulfilled" && "mediaAssetId" in result.value
+      ? [{ mediaAssetId: result.value.mediaAssetId, optionId: option.optionId }]
+      : [];
+  });
+
+  const review =
+    links.length === options.length
+      ? await checkChoicesStep({ analytics, links, stepId }).catch(async (error: unknown) => {
+          await reportFromWorkflow("Checking picture choices failed", { error });
+          return null;
+        })
+      : null;
+
+  const passed = await releaseChoicesStep({ review, stepId });
+
+  return results.map((result) =>
+    passed && result.status === "fulfilled" ? result.value : { status: "failed" },
+  );
+}
+
+export function createOptionPictures(options: OptionPictureTarget[], analytics: ImageAnalytics) {
+  const sets = Map.groupBy(
+    options.filter((option) => option.choice),
+    (option) => option.stepId,
+  );
+
+  return [
+    ...options
+      .filter((option) => !option.choice)
+      .map((option) => createStepOptionPicture({ ...option, analytics })),
+    ...Array.from(sets, ([stepId, choices]) => drawChoices(stepId, choices, analytics)),
+  ];
 }

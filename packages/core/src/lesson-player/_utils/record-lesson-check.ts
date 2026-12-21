@@ -21,6 +21,7 @@ import {
   hasAnswerSince,
   lockOpenRun,
 } from "./lesson-runs";
+import { needsPrivateCheck } from "./private-check";
 
 const EXPECTED_ANSWER_MS: Partial<Record<StepKind, number>> = {
   activity: 45_000,
@@ -135,8 +136,7 @@ export async function recordCheck({
   });
 
   if (
-    step.kind === "activity" &&
-    step.content.template === "scene" &&
+    needsPrivateCheck(step) &&
     (outcome.status === "refused" ||
       (outcome.status === "saved" && !isDeepStrictEqual(outcome.saved.answer, input.answer)))
   ) {
@@ -206,7 +206,10 @@ export async function recordCompletion({
     userId,
   });
 
-  if (status === "closed" && answer.kind === "activity" && answer.answer.kind === "scene") {
+  if (
+    status === "closed" &&
+    (verdict.readings?.kind === "scene" || verdict.readings?.kind === "setup")
+  ) {
     return { status: "invalid" };
   }
 

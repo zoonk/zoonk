@@ -6,6 +6,7 @@ import {
   type CheckLessonQualityParams,
   checkLessonQuality,
 } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { getOptionPictureRequests } from "../media/_utils/step-image-request";
 import { type ConvertedScreen } from "../steps/written-screens";
 import {
   type LessonCheckProblem,
@@ -138,8 +139,17 @@ export async function runLessonQualityGate({
   const needsReview =
     review === true ||
     (review === "practice" &&
-      (context.spec.screens.some((screen) => screen.activityTemplate) ||
-        checked.screens.some((screen) => screen.ok && screen.kind === "activity")) &&
+      (context.spec.screens.some(
+        (screen, index, screens) =>
+          screen.activityTemplate ||
+          (screen.kind === "explanation" && screens[index - 1]?.kind === "application"),
+      ) ||
+        checked.screens.some(
+          (screen) =>
+            screen.ok &&
+            (screen.kind === "activity" ||
+              (screen.kind === "check" && getOptionPictureRequests(screen).length > 0)),
+        )) &&
       (firstDraft || codeProblems.every((entry) => entry.isMinor)));
 
   const reviewer = needsReview

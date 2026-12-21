@@ -171,6 +171,8 @@ class BoardCheckKeepsPlaceTest(
 
     private val template = fixture.substringBefore('.')
 
+    private val readings = ActivityFixtures.missedReadings(fixture)
+
     private val missed: ActivityAnswer =
         moreMisses[case]?.let { ApiJson.decodeFromString(ActivityAnswer.serializer(), it.second) }
             ?: checkNotNull(ActivityFixtures.missed(fixture))
@@ -218,8 +220,8 @@ class BoardCheckKeepsPlaceTest(
                 checkResult(
                     false,
                     expected = ActivityFixtures.expected(fixture),
-                    feedback = ActivityFixtures.missedCheck(fixture)?.second.takeIf { template == "scene" },
-                ).copy(readings = ActivityFixtures.readings(fixture))
+                    feedback = ActivityFixtures.missedCheck(fixture)?.second.takeIf { readings != null },
+                ).copy(readings = readings)
             }
         }
         val before = settledPages()
@@ -287,7 +289,7 @@ class BoardCheckKeepsPlaceTest(
             } else {
                 null
             }
-        if (template == "scene") {
+        if (readings != null) {
             assertTrue(before.ends.isNotEmpty())
             assertTrue(after.ends.keys.containsAll(before.ends.keys))
         }
@@ -390,9 +392,9 @@ class BoardCheckKeepsPlaceTest(
         fun visit(node: SemanticsNode) {
             val page = node.page()
             val words = node.words()
-            // A scene loses its Hint button below the board. Measure through the last answer label in both states.
+            // Private checks lose the Hint button below the board. Measure through the last answer label in both states.
             val board =
-                template != "scene" ||
+                readings == null ||
                     (node.config.contains(SemanticsProperties.Text) && words != rule.activity.getString(R.string.activities_code_hint))
             if (board && page != null && node.size.height > 0) {
                 val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()

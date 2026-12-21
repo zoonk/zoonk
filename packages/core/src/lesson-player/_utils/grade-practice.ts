@@ -3,6 +3,7 @@ import { getActivityTemplate } from "../../library/activities/activity-templates
 import { type LessonStepAnswer } from "../contract";
 import { type GradedStepAnswer } from "../grade-step-answer";
 import { type PlayableTeachingStepOf } from "../playable-lesson";
+import { setupReadings } from "./setup-readings";
 
 export function gradeExploration({
   answer,
@@ -47,6 +48,7 @@ export function revealPractice(step: PlayableTeachingStepOf<"activity">): Graded
 
   return {
     answerText: null,
+    ...setupReadings(step.content),
     checked: false,
     correctAnswer:
       option?.text ??

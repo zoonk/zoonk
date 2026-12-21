@@ -67,6 +67,7 @@ import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
 import com.zoonk.api.models.TutorActivityFormulaModelFieldsVariablesInner.Control
 import java.util.Locale
@@ -136,8 +137,9 @@ private fun FormulaModelBoard(
     val locale = currentLocale()
     // A checked model with nothing kept starts at the check's inputs, which puts the expected point on the drawn curve
     // (main's `startingModel`). Before Check it never does: those inputs would read out the expected value.
+    val setup = (props.readings as? ActivityReadings.SetupReadingsValue)?.value
     val answered =
-        props.answer.controls ?: numeric
+        setup?.inputs?.associate { it.name to it.`value` } ?: props.answer.controls ?: numeric
             ?.inputs
             ?.takeIf { props.isChecked }
             .orEmpty()
@@ -187,7 +189,7 @@ private fun FormulaModelBoard(
                 }.orEmpty()
     }
     val formatX = { value: Double -> formatAmount(value, locale, axis.unit) }
-    val readouts = readouts(charted, view, formatOutput).filterNot { entry != null && it.isPrimary }
+    val readouts = readouts(charted, view, formatOutput).filterNot { fields.setup != null || (entry != null && it.isPrimary) }
     val update = { nextSliders: ModelValues, nextEvents: ModelValues ->
         localSliders = nextSliders
         localEvents = nextEvents
@@ -217,7 +219,7 @@ private fun FormulaModelBoard(
         }
         val left =
             if (shapes != null) {
-                ModelShapes(shapes.items, sliders + events)
+                ModelShapes(shapes.items, sliders + events, setup, graded)
                 null
             } else {
                 val ticks = niceTicks(view.yDomain, Y_TICKS)
@@ -327,7 +329,7 @@ private fun FormulaModelBoard(
                     value = value,
                     valueLabel = reading,
                     valueText =
-                        if (entry == null) {
+                        if (entry == null && fields.setup == null) {
                             stringResource(R.string.activities_math_formula_slider_value, reading, charted.label, drives)
                         } else {
                             reading

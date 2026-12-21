@@ -122,6 +122,28 @@ function showActivity({
 
   const { check } = step.content;
 
+  if (
+    step.content.template === "formulaModel" &&
+    step.content.fields.setup &&
+    check.kind === "numeric"
+  ) {
+    return {
+      ...step,
+      content: {
+        ...step.content,
+        check: {
+          answer: 0,
+          explanation: " ",
+          kind: "numeric",
+          question: check.question,
+          tolerance: { kind: "absolute", value: 0 },
+        },
+        fields: { ...step.content.fields, outputs: [{ formula: "0", id: "position", label: " " }] },
+      },
+      roundedAnswer: null,
+    };
+  }
+
   const content =
     check.kind === "choice"
       ? {

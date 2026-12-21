@@ -32,6 +32,15 @@ export const activityReadingsSchema = z
     boardReadings,
     z
       .strictObject({
+        inputs: z.array(namedValueSchema),
+        kind: z.literal("setup"),
+        maxY: z.number().optional(),
+        minY: z.number().optional(),
+        y: z.number(),
+      })
+      .meta({ id: "SetupReadings" }),
+    z
+      .strictObject({
         correct: z.array(z.string()),
         kind: z.literal("mapExplorer"),
         picked: z.array(z.string()),

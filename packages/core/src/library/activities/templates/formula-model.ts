@@ -1,7 +1,13 @@
 import { formatMathAnswer } from "@zoonk/utils/math-answer";
 import { z } from "zod";
 import { idSchema, labelSchema, uniqueIdsSchema } from "../../steps/contract/content-schemas";
-import { aimForItems, identifierSchema, outputSchema, variableSchema } from "../activity-schemas";
+import {
+  aimForItems,
+  expressionSchema,
+  identifierSchema,
+  outputSchema,
+  variableSchema,
+} from "../activity-schemas";
 import { type ActivityCheckTarget, defineActivityTemplate } from "../define-activity-template";
 import { parseExpression } from "../expression/parse-expression";
 import { computeOutput, formulaModelIssues, outputFormulas } from "./_utils/formula-model";
@@ -32,6 +38,7 @@ const formulaModelFields = z
     events: z.array(eventSchema).describe(aimForItems(EVENTS_TARGET)).optional(),
     outputs: uniqueIdsSchema(modelOutput, { min: 1 }).describe(aimForItems(OUTPUTS_TARGET)),
     plot: z.object({ x: identifierSchema, y: idSchema }).strict().optional(),
+    setup: z.strictObject({ y: expressionSchema }).optional(),
     shapes: shapesSchema.optional(),
     title: labelSchema.optional(),
     variables: z.array(modelVariable).min(1).describe(aimForItems(VARIABLES_TARGET)),
@@ -192,7 +199,7 @@ export const formulaModelTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Variables at initial, events off. Live drawing or plot and readings. An answer box starts empty and hides its graded output.",
+      "Variables at initial, events off. Live drawing or plot and readings. With setup, only the drawing and steppers are visible. The output is private. An answer box starts empty and hides its graded output.",
     result: "Submitted settings and reading. Solution inputs are for reveal only.",
   },
   value: modelValue,
@@ -203,7 +210,8 @@ export const formulaModelTemplate = defineActivityTemplate({
   ],
   verifyCheck: modelProof,
   writtenFields: formulaModelFields.describe(
-    "Give each variable a short label, initial value, range and step, with at most 1000 steps per slider. Events start at 0 and toggle to 1. Practice accepts only a numeric check with one reachable solution in inputs and the graded output id in output. If the skill requires interpreting the result and no numeric response can test it, write a standalone check with practiceGap. Never attach choices to the model. Every setting giving that reading passes. Start outside tolerance. Every output is visible live except the one replaced by a typed answer. Grade a configuration only when creating the effect is the original skill. A control that merely reveals evidence cannot grade a conclusion about it. For a configuration goal use just one output, the raw setting the learner controls. Even if the brief requests a meter, omit any output that computes the result for them, announces success or names the desired state. Ask about the effect in words. Grade the controlling variable directly. Never add a typed answer to repeat it. Ask for the observable outcome, never a code. Keep solution settings out of hints. Start the explanation with what the successful state shows and why. " +
+    "Give each variable a short label, initial value, range and step, with at most 1000 steps per slider. Events start at 0 and toggle to 1. Practice accepts only a numeric check with one reachable solution in inputs and the graded output id in output. If the skill requires interpreting the result and no numeric response can test it, write a standalone check with practiceGap. Never attach choices to the model. Every setting giving that reading passes. Start outside tolerance. Every output is visible live except the one replaced by a typed answer. Grade a configuration only when creating the effect is the original skill. A control that merely reveals evidence cannot grade a conclusion about it. For a configuration goal use just one output, normally the raw setting the learner controls. Even if the brief requests a meter, omit any output that computes the result for them, announces success or names the desired state. Ask about the effect in words. Grade the controlling variable directly. Never add a typed answer to repeat it. Ask for the observable outcome, never a code. Keep solution settings out of hints. Start the explanation with what the successful state shows and why. " +
+      "For a physical height set by two independent amounts, use setup: {y} with the expression for the moving contact point at the horizontal center (x=160) of the cutaway, y increasing downwards. Keep x=90 and 230 clear beside it. Give two whole-number steppers (step 1, at most 20 steps), no events. Replace fractional increments in the brief with whole units that keep the taught range reachable. The only output is private: compute the distance outside the taught interval plus the absolute error of the second amount. Zero passes with zero tolerance. Include both settings of one solution in inputs. Test every combination, especially the same total divided differently. Accept every height the lesson allows. Omit scale, reference line, target and computed readings. Use conditional descriptions for each position. The result alone marks the contact point and accepted band. Explain the rule in the lesson's own words without assuming a particular error. " +
       "For drawings choose by meaning, even when the plan says slider. For named positions give the variable choices, one {label,value} for each stop including both ends. For a small whole-number range use control 'stepper' (up to 20 steps). Otherwise omit both for a slider. Use states on each categorical output, one {label,value} for each possible result. Give positions and states short names in words, never a numbered key or a unit. A measured quantity keeps its unit as a symbol or abbreviation that reads the same after any number (L, min, Ω). A count of things takes no unit, and its label names what is counted. " +
       "When the learner must supply a count or measurement, make the last variable control 'answer' with the measurement unit. Omit units for a count, including on the check. For an answer field the active title is check.question. Keep it short and include any required condition. This one blank numeric field replaces the graded readout. Include its value in check.inputs and make the graded formula just the answer variable name. The right value passes at any guide setting. Use this only when measuring by eye is enough. Choose values so that omitting any required measurement changes the answer beyond tolerance. Adjust the drawing and key together if needed. Use an initial placeholder outside tolerance. Never use it in the drawing or other readings. Leave counting and arithmetic to the learner. Keep a separate control that changes the drawing. " +
       "For a setup use shapes alone, without plot, compareAt or image. Draw the actual parts and their response in 320 × 200 from top left, y down. Keep the drawing simple. Use unlabeled marks with names in the controls, especially for moving parts. For independently positioned parts put each in its own row and use just a line or dot at each chosen position. A numeric formula can combine required positions. Use a separate row per part even if two can share a position. Put labels on separate rows outside all moving paths. Each text starts at its left baseline and needs at least 0.55 × max(11, size) units per character. Draw a container before its label and fit the entire label inside at every position. Never place independently moving labels in the same lane. Coordinates, sizes and opacity (0 to 1) are expression strings even for constants. Use variable and event names directly, never output ids. Use when with one control name and its visible values for alternate states. Lines end at (x2, y2), with an optional arrow there. A spectral line takes its wavelength in nm. Rectangles start at the top left, ellipses at their center. Keep sizes positive and everything within bounds at every setting. Trace every path and its endpoints, including crossings and gaps. Keep labels out of its way. Check alignment, scale and direction at both extremes and each switch state. In alt identify the initial state explicitly. Describe what changes in each item. " +

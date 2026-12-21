@@ -4,6 +4,7 @@ import {
   type WrittenScreen,
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import choosing from "../lesson-quality-check/choosing.json";
 import practiceReview from "../practice-review.json";
 import shortcuts from "../practice-shortcuts.json";
 import { sceneReviews } from "../scene-practice";
@@ -219,6 +220,7 @@ export const TEST_CASES: TestCase<
       ];
     },
   ),
+  ...(choosing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   ...sceneReviews,
   ...(handsOn as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),

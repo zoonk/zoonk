@@ -172,7 +172,6 @@ msgstr "We couldn’t get a hint. Try again in a moment."
 
 #: src/activities/_sandbox/hint-surface.tsx
 #: src/activities/sketch/reopen-sketch.tsx
-#: src/activities/speak/speak-activity.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "Hint"

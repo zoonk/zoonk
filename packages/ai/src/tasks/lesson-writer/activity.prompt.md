@@ -22,7 +22,7 @@ For `sketch`, ask for a quick freehand drawing and use explore. Supply two indep
 {{/sketch}}
 
 {{#speak}}
-For `speak`, give the audience a specific reason to listen. Give enough context in one line of `situation` for a 30-second response. When organizing the speech is the skill, supply facts out of the order the learner must build, or leave a substantive part for them to invent. Try reading the visible facts aloud with only a change of pronouns. If that performs the task, rewrite the situation, even if the plan lists the facts in order. Ask for the speech itself in the prompt. Keep the example `sample` hidden until the result. Use explore. Explain a feature of that example that the lesson taught. Never judge delivery or assume what the learner said.
+For `speak`, the brief's complete answer belongs **only in the hidden sample**, even when the brief asks to supply every fact. Write that sample first. Remove its entire closing move from every visible field. No reason, proposal, recommendation or other fact that supplies that move may survive, even paraphrased or out of order. Adding a little detail to a complete answer is too easy. In one line of `situation`, give just the listener, their need and a starting fact. The speaker can invent what is missing. Never require personal details. Read the situation, bridge and hints together with only pronouns changed. If they perform the whole task, cut the closing move. Ask for the speech itself in the prompt. Use explore. After recording explain a feature of the example the lesson taught. Never judge delivery or assume what the learner said.
 {{/speak}}
 
 {{#shortWriting}}

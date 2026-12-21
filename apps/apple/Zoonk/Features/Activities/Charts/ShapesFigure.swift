@@ -1,7 +1,16 @@
 import SwiftUI
 
+struct SetupResult: Decodable {
+  let inputs: [ActivityCheck.Input]
+  let minY: Double?
+  let maxY: Double?
+  let y: Double
+}
+
 struct ShapesFigure: View {
-  let items: [ModelShapes.Drawn]
+  var items: [ModelShapes.Drawn]
+  var setup: SetupResult?
+  var verdict: Bool?
 
   /// A label never draws smaller than this on screen, however narrow the drawing.
   private static let minLabelPoints = 12.0
@@ -25,6 +34,22 @@ struct ShapesFigure: View {
       for item in items {
         draw(item, in: &context, minLabelSize: minimum, tick: tick)
       }
+      if let setup, let verdict {
+        if verdict, let top = setup.minY, let bottom = setup.maxY {
+          for x in [90.0, 230.0] {
+            let end = x + (x < 160 ? -6 : 6)
+            var path = Path()
+            path.move(to: CGPoint(x: x, y: top))
+            path.addLine(to: CGPoint(x: end, y: top))
+            path.addLine(to: CGPoint(x: end, y: bottom))
+            path.addLine(to: CGPoint(x: x, y: bottom))
+            context.stroke(path, with: .color(.successText), lineWidth: 3)
+          }
+        }
+        let dot = Path(ellipseIn: CGRect(x: 155, y: setup.y - 5, width: 10, height: 10))
+        context.fill(dot, with: .color(verdict ? .successText : .destructiveText))
+        context.stroke(dot, with: .color(Color(.background)), lineWidth: 1)
+      }
     }
     .aspectRatio(ModelShapes.width / ModelShapes.height, contentMode: .fit)
     .frame(maxWidth: 384)
@@ -35,6 +60,7 @@ struct ShapesFigure: View {
     switch tone {
     case .accent: .vizAccent
     case .background: Color(.background)
+    case .highlight: .vizHighlight
     case .ink: Color(.foreground)
     case .secondary: .vizSecondary
     }
