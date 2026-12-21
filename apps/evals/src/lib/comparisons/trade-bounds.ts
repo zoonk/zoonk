@@ -22,18 +22,21 @@ export function meetsWaitSaving(incumbent: Delivery, challenger: Delivery, secon
 }
 
 /**
- * The newer model, unless it costs or waits more than slightly more than the older one. It wins
- * when its quality and the readers' preference are at most slightly worse too.
+ * The newer model, unless it costs more than slightly more than the older one, or waits longer on a
+ * task that weighs the wait. It wins when its quality and the readers' preference are at most
+ * slightly worse too.
  */
 export function newerSide({
   challenger,
   incumbent,
-  variants,
+  manifest,
 }: {
   challenger: Row;
   incumbent: Row;
-  variants: Comparison["manifest"]["variants"];
+  manifest: Comparison["manifest"];
 }): Side | null {
+  const { latencyBudget, priorities, variants } = manifest;
+
   if (!variants.incumbent) {
     return null;
   }
@@ -50,7 +53,10 @@ export function newerSide({
   const costs = isAtMostSlight((recent.costPer1000 ?? 0) - olderCost, olderCost);
 
   const waits =
-    recent.p50 === null || older.p50 === null || isAtMostSlight(recent.p50 - older.p50, older.p50);
+    (!latencyBudget && priorities.first !== "latency") ||
+    recent.p50 === null ||
+    older.p50 === null ||
+    isAtMostSlight(recent.p50 - older.p50, older.p50);
 
   return costs && waits ? recent.side : null;
 }
@@ -171,8 +177,8 @@ export function tradeBounds({
   const languages = new Map(cases.map((item) => [item.caseId, item.language]));
   const unchecked = codeCheckPending(comparison);
   const uncheckedKeySet = new Set(uncheckedKeys.map((slot) => `${caseRunKey(slot)}:${slot.side}`));
-  const { taskId, variants } = comparison.manifest;
-  const newer = newerSide({ challenger, incumbent, variants });
+  const taskId = comparison.manifest.taskId;
+  const newer = newerSide({ challenger, incumbent, manifest: comparison.manifest });
   const allowance = rules.trade?.majorIncreasePer100 ?? 0;
 
   const codeWeight = Math.max(

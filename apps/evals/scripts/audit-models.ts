@@ -349,7 +349,10 @@ function isAtMostSlightlyWorse({
   return (
     missesMore <= COMPARISON_TRADES[task.priorities.distribution].majorIncreasePer100 + ROUNDING &&
     isAtMostSlight(cost - rivalCost, rivalCost) &&
-    (wait === null || rivalWait === null || isAtMostSlight(wait - rivalWait, rivalWait))
+    ((!task.latencyBudget && task.priorities.first !== "latency") ||
+      wait === null ||
+      rivalWait === null ||
+      isAtMostSlight(wait - rivalWait, rivalWait))
   );
 }
 

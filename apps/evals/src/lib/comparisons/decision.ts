@@ -388,7 +388,7 @@ function missingLearnerWait({
   }
 
   const comparesWaits = manifest.latencyBudget
-    ? newerSide({ challenger, incumbent, variants: manifest.variants }) === "challenger"
+    ? newerSide({ challenger, incumbent, manifest }) === "challenger"
     : latencyFirst;
 
   return comparesWaits && lacksWait(incumbent) ? "incumbent" : null;
@@ -642,7 +642,7 @@ function newerModelChoice({
   quality,
   votes,
 }: ChoiceInput): Choice | null {
-  const newer = newerSide({ challenger, incumbent, variants: manifest.variants });
+  const newer = newerSide({ challenger, incumbent, manifest });
 
   if (!newer) {
     return null;
