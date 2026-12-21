@@ -494,6 +494,9 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
       .map((entry) => entry.caseId),
   );
 
+  const reserveStarted = await reserveStarts(comparison);
+  const reserveLeft = Math.max(0, activeReserveCap(manifest) - reserveStarted.size);
+
   const byReader = planned.map((item) => {
     const pending = manifest.packets.filter(
       (packet) =>
@@ -504,7 +507,7 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
         !comparison.attempts.some((stored) => stored.packetId === packet.id && isSkipped(stored)),
     ).length;
 
-    const left = item.reader.reserve ? Math.min(pending, activeReserveCap(manifest)) : pending;
+    const left = item.reader.reserve ? Math.min(pending, reserveLeft) : pending;
     const perPacket = item.packets === 0 ? 0 : item.estimatedUsd / item.packets;
 
     return { ...item, estimatedUsd: perPacket * left, packets: left };
