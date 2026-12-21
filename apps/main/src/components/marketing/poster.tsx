@@ -82,6 +82,11 @@ export function Scene({
   );
 }
 
+/** A first screen's pictures load with the page, except one a phone leaves out. */
+function loadsAtOnce({ eager, placed }: { eager?: boolean; placed: Placed }) {
+  return eager && placed.phone ? "eager" : undefined;
+}
+
 /**
  * A real product screen as a card on the field, in the visitor's language, dark on a dark device.
  * `alt` says what the screen shows; one that only repeats another beside it leaves it out. `cut`
@@ -90,7 +95,7 @@ export function Scene({
 export async function Piece({
   alt = "",
   cut,
-  eager = false,
+  eager,
   name,
   ...placed
 }: Placed & { alt?: string; cut?: number; eager?: boolean; name: PieceName }) {
@@ -100,9 +105,8 @@ export async function Piece({
   // The file itself is served: one capture per theme, sharp at every size a poster draws it.
   const { props } = getImageProps({
     alt,
-    fetchPriority: eager ? "high" : undefined,
     height: light.height,
-    loading: "eager",
+    loading: loadsAtOnce({ eager, placed }),
     src: light.src,
     unoptimized: true,
     width: light.width,
@@ -123,11 +127,11 @@ export async function Piece({
 }
 
 /** A character or a course's object standing among the pieces. Decoration, so it has no name. */
-function Figure({ src, ...placed }: Placed & { src: string }) {
+function Figure({ eager, src, ...placed }: Placed & { eager?: boolean; src: string }) {
   const { props } = getImageProps({
     alt: "",
     height: FIGURE_SIZE,
-    loading: "eager",
+    loading: loadsAtOnce({ eager, placed }),
     src,
     unoptimized: true,
     width: FIGURE_SIZE,
@@ -145,11 +149,11 @@ function Figure({ src, ...placed }: Placed & { src: string }) {
   );
 }
 
-export function Cast({ name, ...placed }: Placed & { name: CastName }) {
+export function Cast({ name, ...placed }: Placed & { eager?: boolean; name: CastName }) {
   return <Figure src={getArtSrc({ cast: name })} {...placed} />;
 }
 
-export function Prop({ name, ...placed }: Placed & { name: PropName }) {
+export function Prop({ name, ...placed }: Placed & { eager?: boolean; name: PropName }) {
   return <Figure src={getArtSrc({ prop: name })} {...placed} />;
 }
 

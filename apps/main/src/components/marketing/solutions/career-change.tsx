@@ -37,20 +37,27 @@ async function CareerHero() {
       scene={
         <Scene height={880} phone={620}>
           <Piece
+            eager
             alt={t("The first lessons of a plan to become a data analyst.")}
             at={[180, 90, 440, 3]}
-            eager
             layer={3}
             name="planCareer"
             phone={[35, 40, 325, 2]}
           />
           <Prop
+            eager
             at={[-25, 400, 250, -8]}
             layer={4}
             name="data-science"
             phone={[-14, 390, 150, -8]}
           />
-          <Prop at={[340, 540, 310, 8]} layer={4} name="laptop-chart" phone={[215, 420, 170, 8]} />
+          <Prop
+            eager
+            at={[340, 540, 310, 8]}
+            layer={4}
+            name="laptop-chart"
+            phone={[215, 420, 170, 8]}
+          />
         </Scene>
       }
       title={t.rich({

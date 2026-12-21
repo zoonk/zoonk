@@ -93,7 +93,10 @@ export function SplitHero({
   );
 }
 
-/** A page's first screen with its words in the middle: `behind` lies around them, `scene` under. */
+/**
+ * A page's first screen with its words in the middle: `behind` lies around them and, on a phone,
+ * under them, however many lines they take; `scene` lies under them on both.
+ */
 export function CenterHero({
   behind,
   children,
@@ -115,6 +118,7 @@ export function CenterHero({
   height?: number;
   id?: string;
   lead?: ReactNode;
+  /** The same on a phone, for words that stand alone. */
   phone?: number;
   scene?: ReactNode;
   size?: "hero" | "wide";

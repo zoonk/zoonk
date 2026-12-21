@@ -1952,8 +1952,8 @@ msgid "Back to {page}"
 msgstr "Volver a {page}"
 
 #: src/app/[lang]/c/[code]/certificate-view.tsx
-msgctxt "Sn9-EO"
-msgid "{name} finished <em>{certificate}</em>"
+msgctxt "hruMSx"
+msgid "{name} completed <em>{certificate}</em>"
 msgstr "{name} completó <em>{certificate}</em>"
 
 #: src/app/[lang]/c/[code]/certificate-view.tsx

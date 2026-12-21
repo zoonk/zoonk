@@ -26,14 +26,14 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
           <Scene height={880} phone={590}>
             <EssayPage at={[20, 60, 430, -7]} phone={[6, 10, 240, -7]} />
             <Piece
+              eager
               alt={t("A passage from an essay and a suggestion for how to back up the argument.")}
               at={[200, 310, 430, 3]}
-              eager
               layer={3}
               name="writingResult"
               phone={[70, 180, 300, 3]}
             />
-            <Prop at={[430, 40, 300, 6]} layer={4} name="drawing" phone={[235, 24, 160, 6]} />
+            <Prop eager at={[430, 40, 300, 6]} layer={4} name="drawing" phone={[235, 24, 160, 6]} />
           </Scene>
         }
         title={t.rich({

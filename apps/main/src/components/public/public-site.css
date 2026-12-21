@@ -388,12 +388,6 @@
   color: var(--st-muted);
 }
 
-.st-sheet-alls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-}
-
 .st-acc-link {
   display: flex;
   align-items: center;
@@ -416,42 +410,6 @@
   gap: 8px;
   padding: 12px var(--st-margin) max(20px, env(safe-area-inset-bottom));
   border-top: 1px solid var(--st-line);
-}
-
-/* ================= tabs ================= */
-.st-tabs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--st-fill);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 500;
-  color: var(--st-muted);
-
-  & > * {
-    display: flex;
-    align-items: center;
-    height: max(40px, var(--control-height));
-    padding: 0 16px;
-    border-radius: 10px;
-    white-space: nowrap;
-    outline: none;
-  }
-
-  & > [aria-selected="true"],
-  & > [aria-current="true"] {
-    background: var(--st-surface);
-    color: var(--st-ink);
-    box-shadow:
-      0 0 0 1px var(--st-line),
-      0 1px 2px oklch(0.17 0.006 270 / 8%);
-  }
-
-  & > :focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
 }
 
 /* ================= small pieces ================= */
@@ -635,11 +593,14 @@
 }
 
 .st-play-keys {
+  --white: 10%;
   position: relative;
   height: calc(300 * var(--u));
   background: #fff;
 
+  /* An octave on a phone, so every key is wide enough for a finger. */
   @media (width < 64rem) {
+    --white: calc(100% / 7);
     height: calc(200 * var(--u));
   }
 }
@@ -647,11 +608,11 @@
 .st-play-key {
   position: absolute;
   top: 0;
-  left: calc(var(--key) * 10%);
+  left: calc(var(--key) * var(--white));
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 10%;
+  width: var(--white);
   height: 100%;
   padding-bottom: calc(16 * var(--u));
   border: solid #dcdcd8;
@@ -662,12 +623,27 @@
   touch-action: manipulation;
 
   &[data-black] {
-    left: calc(var(--key) * 10% + 6.8%);
-    width: 6.4%;
+    left: calc((var(--key) + 0.68) * var(--white));
+    width: calc(0.64 * var(--white));
     height: 58%;
     border: 0;
     border-radius: 0 0 calc(9 * var(--u)) calc(9 * var(--u));
     background: #15151a;
+
+    /* A finger's width, though the key is drawn narrower. */
+    @media (pointer: coarse) {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0 calc(-7 * var(--u));
+      }
+    }
+  }
+
+  &[data-high] {
+    @media (width < 64rem) {
+      display: none;
+    }
   }
 
   & span {
@@ -708,7 +684,7 @@
   }
 
   @media (width < 64rem) {
-    min-height: 0;
+    min-height: calc(var(--hero-phone, 0) * var(--u) - var(--st-header));
 
     & > .st-words {
       padding-top: calc(28 * var(--u));
@@ -738,7 +714,7 @@
   padding-top: calc(64 * var(--u));
 
   @media (width < 64rem) {
-    min-height: calc(var(--hero-phone, 0) * var(--u) - var(--st-header));
+    min-height: 0;
     padding-top: calc(28 * var(--u));
   }
 }
@@ -749,6 +725,19 @@
   inset: 0;
   overflow: hidden;
   border-radius: inherit;
+
+  @media (width < 64rem) {
+    position: relative;
+    order: 1;
+    margin-top: calc(16 * var(--u));
+  }
+}
+
+.st-field:has(> .st-behind) {
+  @media (width < 64rem) {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 /* Goals that fill the box at a press. */

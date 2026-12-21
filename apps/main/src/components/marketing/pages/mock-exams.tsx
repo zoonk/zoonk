@@ -24,16 +24,23 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
         lead={t("The real exam’s sections, its pace and its clock.")}
         scene={
           <Scene height={860} phone={690}>
-            <Cast at={[390, -10, 200, 9]} layer={1} name="zu-think" phone={[220, 0, 140, 8]} />
+            <Cast
+              eager
+              at={[390, -10, 200, 9]}
+              layer={1}
+              name="zu-think"
+              phone={[220, 0, 140, 8]}
+            />
             <Piece
+              eager
               alt={t("A question in a timed mock exam, with the time left at the top.")}
               at={[150, 100, 410, 3]}
-              eager
               layer={3}
               name="mock"
               phone={[50, 90, 310, 2]}
             />
             <Piece
+              eager
               alt={t("A mock exam result with the overall score and a breakdown by subject.")}
               at={[0, 630, 300, -7]}
               cut={250}

@@ -51,7 +51,7 @@ export async function getChallengesPage(): Promise<FeaturePageContent> {
         lead={t("It waits at the end of each stage and asks about what you just learned.")}
         scene={
           <Scene height={960} phone={440}>
-            <Cast at={[-30, 130, 740, 3]} name="trickster-smug" phone={[5, 10, 380, 3]} />
+            <Cast eager at={[-30, 130, 740, 3]} name="trickster-smug" phone={[5, 10, 380, 3]} />
           </Scene>
         }
         size="giant"

@@ -23,19 +23,26 @@ async function SchoolHero() {
       lead={t("Attach your notes, slides or syllabus, and the plan follows your class.")}
       scene={
         <Scene height={860} phone={640}>
-          <Prop at={[-110, 30, 250, -12]} name="mathematics" phone={[-20, 6, 130, -12]} />
-          <Prop at={[370, 20, 260, 12]} name="creative-writing" phone={[268, 24, 130, 12]} />
+          <Prop eager at={[-110, 30, 250, -12]} name="mathematics" phone={[-20, 6, 130, -12]} />
+          <Prop eager at={[370, 20, 260, 12]} name="creative-writing" phone={[268, 24, 130, 12]} />
           <Piece
+            eager
             alt={t("What we understood from a student’s linear algebra lecture notes.")}
             at={[60, 90, 400, -4]}
             cut={352}
-            eager
             layer={3}
             name="understoodSchool"
             phone={[40, 60, 300, -3]}
           />
-          <Prop at={[-150, 500, 250, 8]} layer={4} name="history" phone={[-20, 420, 120, 8]} />
+          <Prop
+            eager
+            at={[-150, 500, 250, 8]}
+            layer={4}
+            name="history"
+            phone={[-20, 420, 120, 8]}
+          />
           <Piece
+            eager
             alt={t("The personal tutor explaining why swapping two rows of a matrix is allowed.")}
             at={[180, 462, 380, 4]}
             layer={5}

@@ -8,7 +8,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "@playwright/test";
 import { z } from "zod";
@@ -123,6 +123,8 @@ async function main() {
   const screens = Object.fromEntries(
     Object.entries(sorted(manifest.screens)).map(([name, shots]) => [name, sorted(shots)]),
   );
+
+  await mkdir(dirname(MANIFEST), { recursive: true });
 
   await writeFile(
     MANIFEST,

@@ -30,23 +30,33 @@ async function ExploreHero({ example }: { example: string }) {
   return (
     <CenterHero
       behind={
-        <Scene height={860} phone={790} width={1440}>
+        <Scene height={860} phone={270} width={1440}>
           <Prop
+            eager
             at={[-40, 210, 170, -12]}
             name="american-sign-language"
-            phone={[-6, 680, 96, -12]}
+            phone={[-6, 164, 96, -12]}
           />
-          <Prop at={[1270, 200, 190, 10]} name="biology" phone={null} />
-          <Prop at={[110, 500, 170, -10]} name="music" phone={[4, 535, 88, -10]} />
-          <Prop at={[290, 590, 220, 6]} name="photography" phone={[118, 620, 124, 6]} />
-          <Prop at={[545, 650, 170, -6]} name="software-engineering" phone={[252, 528, 104, -6]} />
-          <Prop at={[755, 655, 180, 8]} name="law" phone={null} />
-          <Prop at={[960, 590, 190, -5]} name="pour-over-coffee" phone={[282, 672, 104, -5]} />
-          <Prop at={[1180, 620, 170, 8]} name="metallurgy" phone={null} />
+          <Prop eager at={[1270, 200, 190, 10]} name="biology" phone={null} />
+          <Prop eager at={[110, 500, 170, -10]} name="music" phone={[4, 20, 88, -10]} />
+          <Prop eager at={[290, 590, 220, 6]} name="photography" phone={[118, 92, 124, 6]} />
+          <Prop
+            eager
+            at={[545, 650, 170, -6]}
+            name="software-engineering"
+            phone={[252, 12, 104, -6]}
+          />
+          <Prop eager at={[755, 655, 180, 8]} name="law" phone={null} />
+          <Prop
+            eager
+            at={[960, 590, 190, -5]}
+            name="pour-over-coffee"
+            phone={[282, 156, 104, -5]}
+          />
+          <Prop eager at={[1180, 620, 170, 8]} name="metallurgy" phone={null} />
         </Scene>
       }
       height={860}
-      phone={790}
       title={t.rich({
         description:
           "Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.",

@@ -1,6 +1,8 @@
 /* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { Cast, Scene } from "@/components/marketing/poster";
 import { Field, Headline, em } from "@/components/marketing/poster-field";
+import { getAppLocale } from "@/i18n/locale";
+import { getPathname } from "@/i18n/navigation";
 import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
 import { getNotFoundWords } from "./not-found-message";
@@ -9,7 +11,11 @@ import "./public-site.css";
 
 /** The first field of a public address that leads nowhere: the Trickster has the page, and a way out. */
 export async function NotFoundField({ tone = "violet" }: { tone?: Tone }) {
-  const [t, words] = await Promise.all([getExtracted("marketing"), getNotFoundWords()]);
+  const [t, words, locale] = await Promise.all([
+    getExtracted("marketing"),
+    getNotFoundWords(),
+    getAppLocale(),
+  ]);
 
   // A full load also resets whatever broke the route. The signed-in look is set before the first
   // paint, so a learner is offered Today and a visitor the home page.
@@ -27,12 +33,16 @@ export async function NotFoundField({ tone = "violet" }: { tone?: Tone }) {
           </Headline>
           <p className="st-lead">{words.description}</p>
           <p className="st-lost-ways">
-            {/* oxlint-disable-next-line next/no-html-link-for-pages -- See above. */}
-            <a className="st-button st-card st-visitor-only" href="/">
+            <a
+              className="st-button st-card st-visitor-only"
+              href={getPathname({ href: "/", locale })}
+            >
               {words.home}
             </a>
-            {/* oxlint-disable-next-line next/no-html-link-for-pages -- See above. */}
-            <a className="st-button st-card st-learner-only" href="/today">
+            <a
+              className="st-button st-card st-learner-only"
+              href={getPathname({ href: "/today", locale })}
+            >
               {words.today}
             </a>
           </p>

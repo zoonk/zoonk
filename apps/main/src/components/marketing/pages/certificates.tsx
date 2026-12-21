@@ -23,16 +23,22 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
         lead={t("A certificate with your name, to share with a link or add to LinkedIn.")}
         scene={
           <Scene height={600} phone={400} width={1440}>
-            <Cast at={[80, 190, 330, -6]} name="noodle-cheer" phone={[0, 210, 150, -6]} />
+            <Cast eager at={[80, 190, 330, -6]} name="noodle-cheer" phone={[0, 210, 150, -6]} />
             <Piece
+              eager
               alt={t("A beginner SQL certificate with the learner’s name and completion date.")}
               at={[370, 50, 700, -3]}
-              eager
               layer={3}
               name="certificateCourse"
               phone={[20, 34, 350, -3]}
             />
-            <Cast at={[960, 170, 370, 7]} layer={4} name="zu-proud" phone={[225, 200, 165, 7]} />
+            <Cast
+              eager
+              at={[960, 170, 370, 7]}
+              layer={4}
+              name="zu-proud"
+              phone={[225, 200, 165, 7]}
+            />
           </Scene>
         }
         title={t.rich({

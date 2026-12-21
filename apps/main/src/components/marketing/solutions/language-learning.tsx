@@ -56,16 +56,22 @@ async function LanguageHero() {
             {HELLO[target]}
           </p>
           <Piece
+            eager
             alt={t(
               "A practice call with a landlord about a flat, and the learner’s turn to speak.",
             )}
             at={[205, 60, 415, 3]}
-            eager
             layer={3}
             name="call"
             phone={[45, 60, 320, 2]}
           />
-          <Cast at={[-20, 470, 240, -6]} layer={1} name="zu-happy" phone={[262, -14, 108, 8]} />
+          <Cast
+            eager
+            at={[-20, 470, 240, -6]}
+            layer={1}
+            name="zu-happy"
+            phone={[262, -14, 108, 8]}
+          />
         </Scene>
       }
       title={t.rich({

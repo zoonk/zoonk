@@ -95,7 +95,6 @@ export default async function HomePage() {
           behind={<HomeHeroPieces />}
           height={940}
           id={TITLE_ID}
-          phone={780}
           title={t.rich({
             description:
               "The home page's headline: what a visitor does, then what they get. <em> marks the part on its own line. Portuguese says “objetivo” for goal.",

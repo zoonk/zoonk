@@ -23,6 +23,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
         scene={
           <Scene height={720} phone={540} width={1440}>
             <Piece
+              eager
               alt={t(
                 "A practice call about renting a flat, with the landlord’s name and the situation.",
               )}
@@ -30,16 +31,23 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
               name="callIntro"
               phone={null}
             />
-            <Cast at={[180, 370, 290, -5]} layer={4} name="zu-wow" phone={[-22, 120, 125, -8]} />
+            <Cast
+              eager
+              at={[180, 370, 290, -5]}
+              layer={4}
+              name="zu-wow"
+              phone={[-22, 120, 125, -8]}
+            />
             <Piece
+              eager
               alt={t("A practice call in progress: both sides of the conversation so far.")}
               at={[525, 50, 390, 0]}
-              eager
               layer={3}
               name="call"
               phone={[98, 34, 270, 2]}
             />
             <Piece
+              eager
               alt={t(
                 "After the call: each mistake, with what you said and a better way to say it.",
               )}

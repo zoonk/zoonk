@@ -26,7 +26,7 @@ export async function getSkipWhatYouKnowPage(): Promise<FeaturePageContent> {
         scene={
           <Scene height={590} phone={340} width={1440}>
             <KnownSteps at={[20, 100, 1400]} phone={[-30, 90, 560]} />
-            <Cast at={[805, 6, 230, 4]} layer={4} name="zu-cheer" phone={[270, 20, 122, 4]} />
+            <Cast eager at={[805, 6, 230, 4]} layer={4} name="zu-cheer" phone={[270, 20, 122, 4]} />
           </Scene>
         }
         title={t.rich({

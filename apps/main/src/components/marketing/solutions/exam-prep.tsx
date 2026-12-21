@@ -47,29 +47,38 @@ async function ExamHero() {
       clip
       scene={
         <Scene height={680} phone={540} width={1440}>
-          <Cast at={[985, -38, 210, 8]} layer={1} name="zu-think" phone={null} />
+          <Cast eager at={[985, -38, 210, 8]} layer={1} name="zu-think" phone={null} />
           <Piece
+            eager
             alt={t("A chart in a lesson on percent change.")}
             at={[170, 100, 350, -6]}
             name="lessonChart"
             phone={[-140, 90, 230, -7]}
           />
           <Piece
+            eager
             alt={t("The personal tutor offering to give percentages more room in a plan.")}
             at={[920, 146, 350, 6]}
             name="tutorPractice"
             phone={[300, 100, 230, 7]}
           />
           <Piece
+            eager
             alt={t("A question in a timed mock exam, with the time left at the top.")}
             at={[520, 60, 400]}
-            eager
             layer={3}
             name="mock"
             phone={[45, 30, 300]}
           />
-          <Prop at={[40, 380, 200, -10]} layer={4} name="history" phone={[-8, 370, 110, -10]} />
           <Prop
+            eager
+            at={[40, 380, 200, -10]}
+            layer={4}
+            name="history"
+            phone={[-8, 370, 110, -10]}
+          />
+          <Prop
+            eager
             at={[1200, 400, 210, 10]}
             layer={4}
             name="mathematics"

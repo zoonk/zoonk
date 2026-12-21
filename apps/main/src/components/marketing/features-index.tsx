@@ -70,10 +70,10 @@ export async function FeaturesIndexPage() {
         clip
         scene={
           <Scene height={190} phone={150} width={1440}>
-            <Cast at={[440, 30, 140, -5]} name="noodle-happy" phone={[22, 24, 100, -5]} />
-            <Cast at={[580, 6, 160, 3]} layer={3} name="zu-cheer" phone={[108, 8, 115, 3]} />
-            <Cast at={[740, 30, 140, -3]} name="beep-happy" phone={[206, 24, 100, -3]} />
-            <Cast at={[890, 38, 140, 6]} name="otto-cheer" phone={[288, 28, 100, 6]} />
+            <Cast eager at={[440, 30, 140, -5]} name="noodle-happy" phone={[22, 24, 100, -5]} />
+            <Cast eager at={[580, 6, 160, 3]} layer={3} name="zu-cheer" phone={[108, 8, 115, 3]} />
+            <Cast eager at={[740, 30, 140, -3]} name="beep-happy" phone={[206, 24, 100, -3]} />
+            <Cast eager at={[890, 38, 140, 6]} name="otto-cheer" phone={[288, 28, 100, 6]} />
           </Scene>
         }
         size="hero"

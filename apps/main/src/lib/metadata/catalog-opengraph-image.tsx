@@ -39,6 +39,9 @@ export const NARROW_EM = 0.51;
 
 const WORD_SPACE_EM = 0.25;
 
+/** How full a line may be: an average is short for some words, and one that wraps again runs off the card. */
+const LINE_FILL = 0.92;
+
 /** What a card says on its left: an optional line above the title, and the title. */
 type ShareCardText = {
   language: string;
@@ -130,7 +133,7 @@ function getLines({
   size: number;
   text: string;
 }): number {
-  const room = TITLE_WIDTH / size;
+  const room = (TITLE_WIDTH * LINE_FILL) / size;
   const space = getContentLocale(language) === "ja" ? 0 : WORD_SPACE_EM;
   const words = getOpenGraphPieces({ language, text }).map((piece) => getEmWidth(piece));
 

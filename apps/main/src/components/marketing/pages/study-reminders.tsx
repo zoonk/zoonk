@@ -25,16 +25,22 @@ export async function getStudyRemindersPage(): Promise<FeaturePageContent> {
           <Scene height={860} phone={520}>
             <Clock at={[120, 40, 570, 0]} phone={[45, 6, 300, 0]} />
             <Piece
+              eager
               alt={t(
                 "Email reminders turned on, every day at 7:00 PM, with a button to change the time.",
               )}
               at={[0, 560, 450, -4]}
-              eager
               layer={3}
               name="reminders"
               phone={[10, 262, 268, -4]}
             />
-            <Cast at={[440, 470, 290, 6]} layer={4} name="zu-sleepy" phone={[258, 290, 140, 6]} />
+            <Cast
+              eager
+              at={[440, 470, 290, 6]}
+              layer={4}
+              name="zu-sleepy"
+              phone={[258, 290, 140, 6]}
+            />
           </Scene>
         }
         title={t.rich({

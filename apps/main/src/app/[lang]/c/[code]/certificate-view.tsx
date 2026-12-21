@@ -53,7 +53,7 @@ function CertificateHeadline({ facts }: { facts: CertificateFacts }) {
   return (
     <Headline as="h1" size="hero">
       {facts.recipientName
-        ? t.rich("{name} finished <em>{certificate}</em>", {
+        ? t.rich("{name} completed <em>{certificate}</em>", {
             certificate,
             em,
             name: facts.recipientName,

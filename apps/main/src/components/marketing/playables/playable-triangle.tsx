@@ -123,9 +123,10 @@ export function PlayableTriangle() {
               cx={corner.x}
               cy={corner.y}
               onKeyDown={(event) => onKeyDown(event, index)}
+              // oxlint-disable-next-line zoonk/held-press-control -- A drag has nothing to replay once scripts run.
+              onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
               onPointerMove={(event) => {
-                if (event.buttons > 0) {
-                  event.currentTarget.setPointerCapture(event.pointerId);
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
                   move(index, readPointer(event));
                 }
               }}

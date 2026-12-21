@@ -2,6 +2,8 @@
 import { Cast, Scene } from "@/components/marketing/poster";
 import { Field, Headline } from "@/components/marketing/poster-field";
 import { getNotFoundWords } from "@/components/public/not-found-message";
+import { getAppLocale } from "@/i18n/locale";
+import { getPathname } from "@/i18n/navigation";
 import { getExtracted } from "next-intl/server";
 
 /** Non-breaking hyphens keep the example code on one line. */
@@ -12,7 +14,11 @@ const EXAMPLE_LINK = "zoonk.com/c/K7QF\u20112M9X\u2011HD4P";
  * stays on the page instead of `notFound()`, which would swap in the site's generic message.
  */
 export async function CertificateNotFound() {
-  const [t, { home }] = await Promise.all([getExtracted(), getNotFoundWords()]);
+  const [t, { home }, locale] = await Promise.all([
+    getExtracted(),
+    getNotFoundWords(),
+    getAppLocale(),
+  ]);
 
   return (
     <Field clip first tone="sky">
@@ -23,8 +29,8 @@ export async function CertificateNotFound() {
             {t("Check the link. It ends in a code like {example}.", { example: EXAMPLE_LINK })}
           </p>
           <p className="st-lost-ways">
-            {/* oxlint-disable-next-line next/no-html-link-for-pages -- A full load of the home page also resets whatever broke the route. */}
-            <a className="st-button st-card" href="/">
+            {/* A full load of the home page also resets whatever broke the route. */}
+            <a className="st-button st-card" href={getPathname({ href: "/", locale })}>
               {home}
             </a>
           </p>

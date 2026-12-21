@@ -197,7 +197,12 @@ export async function MarketingNav({
           foot={
             <div aria-label={tools.title} className="st-mfoot-tools" role="group">
               {tools.rows.map((row) => (
-                <Link className="st-chip" href={row.href} key={row.href}>
+                <Link
+                  aria-current={row.current ? "page" : undefined}
+                  className="st-chip"
+                  href={row.href}
+                  key={row.href}
+                >
                   {row.name}
                 </Link>
               ))}

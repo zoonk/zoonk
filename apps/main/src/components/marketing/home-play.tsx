@@ -34,7 +34,7 @@ export async function PlaySection() {
         <Cast at={[1040, -190, 250, 8]} name="zu-wow" phone={[240, -330, 140, 8]} />
         <Play
           at={[120, 60, 660, -2]}
-          phone={[16, 30, 420, -2]}
+          phone={[16, 30, 358, -2]}
           title={t({
             description: "Over piano keys the visitor can press on the home page.",
             message: "Turn C major into C minor.",

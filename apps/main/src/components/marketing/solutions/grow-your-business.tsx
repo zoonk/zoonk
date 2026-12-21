@@ -23,27 +23,29 @@ async function BusinessHero() {
       lead={t("One step at a time, with examples from businesses like yours.")}
       scene={
         <Scene height={860} phone={590}>
-          <Prop at={[6, 384, 205, -4]} name="pour-over-coffee" phone={[4, 208, 118, -4]} />
+          <Prop eager at={[6, 384, 205, -4]} name="pour-over-coffee" phone={[4, 208, 118, -4]} />
           <Piece
+            eager
             alt={t("A lesson that works out how much a price dropped.")}
             at={[2, 570, 222]}
             layer={3}
             name="lessonWorked"
             phone={[-14, 310, 150]}
           />
-          <Prop at={[238, 200, 195, 4]} name="economics" phone={[144, 112, 110, 4]} />
+          <Prop eager at={[238, 200, 195, 4]} name="economics" phone={[144, 112, 110, 4]} />
           <Piece
+            eager
             alt={t("Today’s lessons in a plan about a restaurant’s costs and prices.")}
             at={[212, 380, 240]}
             layer={4}
             name="planMistakes"
             phone={[122, 210, 150]}
           />
-          <Cast at={[458, -8, 224, 6]} name="zu-cheer" phone={[262, -4, 124, 6]} />
+          <Cast eager at={[458, -8, 224, 6]} name="zu-cheer" phone={[262, -4, 124, 6]} />
           <Piece
+            eager
             alt={t("A lesson step with a chart of a business’s sales by month.")}
             at={[446, 190, 256]}
-            eager
             layer={5}
             name="lessonChart"
             phone={[258, 110, 160]}

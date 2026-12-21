@@ -9,12 +9,12 @@ import { ToolBoxLink } from "./tool-box-link";
 /** The lesson tools that lie around the home page's first words. */
 export function HomeHeroPieces() {
   return (
-    <Scene height={940} phone={800} width={1440}>
-      <Piece at={[-70, 130, 310, -12]} name="triangle" phone={[-90, 560, 170, -12]} />
-      <Piece at={[-50, 460, 310, 8]} name="notation" phone={null} />
-      <Piece at={[70, 680, 300, -7]} name="molecule" phone={[-60, 680, 200, 8]} />
-      <Piece at={[1190, 120, 330, 10]} name="balance" phone={[275, 560, 180, 11]} />
-      <Piece at={[1200, 380, 290, -8]} name="unitCircle" phone={[262, 660, 170, -8]} />
+    <Scene height={940} phone={250} width={1440}>
+      <Piece eager at={[-70, 130, 310, -12]} name="triangle" phone={[-90, 24, 170, -12]} />
+      <Piece eager at={[-50, 460, 310, 8]} name="notation" phone={null} />
+      <Piece eager at={[70, 680, 300, -7]} name="molecule" phone={[-60, 144, 200, 8]} />
+      <Piece eager at={[1190, 120, 330, 10]} name="balance" phone={[275, 24, 180, 11]} />
+      <Piece eager at={[1200, 380, 290, -8]} name="unitCircle" phone={[262, 124, 170, -8]} />
     </Scene>
   );
 }

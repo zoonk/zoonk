@@ -29,7 +29,7 @@ const BLACK_KEYS = [
   { at: 8, name: "E♭", note: 15 },
 ];
 
-const C_MINOR: readonly number[] = [0, 3, 7];
+const C_MAJOR: readonly number[] = [0, 4, 7];
 
 function ring(audio: AudioContext, note: number) {
   const tone = audio.createOscillator();
@@ -49,7 +49,7 @@ function ring(audio: AudioContext, note: number) {
 /** A lesson's keyboard, light enough for a page: a tap plays a key and keeps it held. */
 export function PlayablePiano() {
   const t = useExtracted("homePlay");
-  const [held, setHeld] = useState(C_MINOR);
+  const [held, setHeld] = useState(C_MAJOR);
   const audio = useRef<AudioContext>(null);
 
   const press = (note: number) => {
@@ -73,6 +73,7 @@ export function PlayablePiano() {
         aria-pressed={held.includes(note)}
         className="st-play-key"
         data-black={black || undefined}
+        data-high={note >= SEMITONES || undefined}
         key={note}
         onPointerDown={() => press(note)}
         onClick={(event) => {

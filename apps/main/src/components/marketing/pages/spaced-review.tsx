@@ -26,14 +26,20 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
           <Scene height={620} phone={440} width={1440}>
             <MemoryCurve at={[0, 110, 1440]} phone={[0, 120, 900]} />
             <Piece
+              eager
               alt={t("A review question from an earlier lesson: a shirt’s price after a 10% rise.")}
               at={[500, 220, 330, -3]}
-              eager
               layer={3}
               name="lessonReview"
               phone={[24, 190, 230, -3]}
             />
-            <Cast at={[1010, 230, 290, 7]} layer={4} name="zu-happy" phone={[240, 220, 150, 7]} />
+            <Cast
+              eager
+              at={[1010, 230, 290, 7]}
+              layer={4}
+              name="zu-happy"
+              phone={[240, 220, 150, 7]}
+            />
           </Scene>
         }
         title={t.rich({

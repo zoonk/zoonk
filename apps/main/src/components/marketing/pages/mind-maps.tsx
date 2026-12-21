@@ -27,8 +27,8 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
       <CenterHero
         behind={
           <Scene height={620} phone={0} width={1440}>
-            <Prop at={[60, 250, 200, -10]} name="music" phone={null} />
-            <Prop at={[1130, 250, 210, 14]} name="biology" phone={null} />
+            <Prop eager at={[60, 250, 200, -10]} name="music" phone={null} />
+            <Prop eager at={[1130, 250, 210, 14]} name="biology" phone={null} />
           </Scene>
         }
         scene={
@@ -40,8 +40,20 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
               phone={[15, 24, 360, -2]}
               priority
             />
-            <Prop at={[110, 160, 290, -14]} layer={4} name="drawing" phone={[-16, 330, 120, -14]} />
-            <Cast at={[1050, 250, 330, 9]} layer={4} name="zu-wow" phone={[248, 300, 150, 8]} />
+            <Prop
+              eager
+              at={[110, 160, 290, -14]}
+              layer={4}
+              name="drawing"
+              phone={[-16, 330, 120, -14]}
+            />
+            <Cast
+              eager
+              at={[1050, 250, 330, 9]}
+              layer={4}
+              name="zu-wow"
+              phone={[248, 300, 150, 8]}
+            />
           </Scene>
         }
         title={t.rich({

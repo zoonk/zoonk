@@ -26,16 +26,17 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
             <Mark at={[130, 210, 170, -8]} kind="miss" phone={[26, 40, 84, -8]} />
             <Hops at={[230, 10, 840, 0]} phone={null} />
             <Piece
+              eager
               alt={t(
                 "A question on percent change, answered wrong before and right on a later day.",
               )}
               at={[420, 200, 400, -3]}
-              eager
               layer={3}
               name="lessonMistake"
               phone={[60, 100, 310, -3]}
             />
             <Piece
+              eager
               alt={t("The mistakes notebook with three mistakes fixed in the same lesson.")}
               at={[920, 130, 400, 4]}
               layer={3}
@@ -43,7 +44,13 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
               phone={null}
             />
             <Mark at={[1230, 80, 150, 8]} kind="right" layer={5} phone={[290, 66, 84, 8]} />
-            <Cast at={[190, 440, 280, -6]} layer={4} name="zu-proud" phone={[0, 402, 150, -6]} />
+            <Cast
+              eager
+              at={[190, 440, 280, -6]}
+              layer={4}
+              name="zu-proud"
+              phone={[0, 402, 150, -6]}
+            />
           </Scene>
         }
         title={t.rich({
