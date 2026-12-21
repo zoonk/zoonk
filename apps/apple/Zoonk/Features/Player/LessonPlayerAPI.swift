@@ -323,7 +323,8 @@ struct LessonPlayerAPI: Sendable {
           planReveal: completion.planReveal.map {
             PlanRevealLead(
               goalID: $0.goalId, goalTitle: $0.goalTitle, questionsLater: $0.questionsLater,
-              planQuestions: $0.planQuestions, testMinutes: $0.testMinutes)
+              planQuestions: $0.planQuestions, testMinutes: $0.testMinutes,
+              planReady: $0.planReady)
           },
           placementOffer: completion.placementOffer.flatMap {
             switch $0 {

@@ -60,6 +60,8 @@ final class AppRouter {
   var buddyConversation: BuddyOpenConversation?
   /// What a link or search asked the Buddy tab to open, taken as it shows.
   var buddyRequest: BuddyRequest?
+  /// The goal whose plan lesson 1's "See plan" counted seen, taken as its setup shows.
+  var planReveal: String?
   private(set) var tasks: [AppRoute] = [] {
     didSet {
       hiddenTasks = hiddenTasks.filter { tasks.count > $0 + 1 }

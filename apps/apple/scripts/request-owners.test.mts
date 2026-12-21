@@ -74,8 +74,6 @@ const OWNERS: Record<string, string> = {
     "The start flow has no split.",
   "Features/Onboarding/GoalStartScreen.swift: creation":
     "The draft's visit (DraftCreation): leaving it is the end its create waits for.",
-  "Features/Onboarding/LessonOneEnd.swift: seeing":
-    "Lesson 1's last page, inside the lesson task; leaving the lesson ends See plan's outcome.",
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
   "Features/Onboarding/PlanStep.swift: starting":
@@ -101,7 +99,9 @@ const OWNERS: Record<string, string> = {
     "The Plan, which holds its PaneSplit.",
   "Features/PlanLink/PlanLinkScreen.swift: startTask": "A shared plan's page has no split.",
   "Features/Player/Views/LessonEndViews.swift: offerDismissal":
-    "The lesson's end, which holds its PaneSplit.",
+    "The lesson's end, which holds its PaneSplit; a task over it keeps the offer's answer.",
+  "Features/Player/Views/LessonEndViews.swift: seeing":
+    "The lesson's end: a task opened over it ends See plan, so its answer opens nothing over that task.",
   "Features/Player/Views/LessonEndViews.swift: starting":
     "The guest gate, shown in the lesson's place, not in a split.",
   "Features/Player/Views/LessonPlayerScreen.swift: soundSave, store":

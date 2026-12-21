@@ -1,5 +1,10 @@
 import SwiftUI
 
+extension EnvironmentValues {
+  /// Lesson 1's "See plan" counted the plan seen: setup shows the plan.
+  @Entry var revealsPlan = false
+}
+
 struct PlanStep: View {
   let view: GoalOnboarding
   /// The goal's run, which setup follows; nil where the plan is only revealed, as on Today.
@@ -13,6 +18,7 @@ struct PlanStep: View {
   @Environment(GoalSetupFlow.self) private var flow: GoalSetupFlow?
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(TodayStore.self) private var today
+  @Environment(\.revealsPlan) private var revealsPlan
   @State private var shows: Shown?
   /// "See plan": "See your plan" is done on the press, so a first mission it finished plays its
   /// moment before the plan.
@@ -48,6 +54,11 @@ struct PlanStep: View {
     .onChange(of: setup, initial: true) { _, next in
       if shows == nil, let next {
         shows = next == .planReady ? .plan : .wait
+      }
+    }
+    .onChange(of: revealsPlan && read?.ready == true, initial: true) { _, reveals in
+      if reveals {
+        shows = .plan
       }
     }
     .task(id: Poll(active: polls(read))) {
