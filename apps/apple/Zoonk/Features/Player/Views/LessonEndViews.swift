@@ -36,8 +36,17 @@ struct LessonCompletionView: View {
   /// Held above the split, which a resize draws again: true once "Not now" saved, false when it
   /// failed.
   @State private var offerDismissal = VisitRequest<Bool>()
-  /// "See plan" counting the plan seen: false when it didn't save.
-  @State private var seeing = VisitRequest<Bool>()
+  /// "See plan" counting the plan seen.
+  @State private var seeing = VisitRequest<PlanSeen>()
+
+  private enum PlanSeen {
+    case seen(OnboardingMissions?)
+    case notSaved
+  }
+
+  private var seeFailed: Bool {
+    if case .notSaved = seeing.outcome { true } else { false }
+  }
 
   var body: some View {
     end
@@ -45,7 +54,7 @@ struct LessonCompletionView: View {
         isPresented: $showsSaveReport,
         context: FeedbackContext(screen: "lesson-end", reportType: .saveFailure), isReport: true
       )
-      .onDisappear {
+      .onVisitEnd {
         offerDismissal.leave()
         seeing.leave()
       }
@@ -134,7 +143,7 @@ struct LessonCompletionView: View {
             AnyView(
               LessonOneEnd(
                 lead: planReveal, lessonTitle: lesson?.title, end: end,
-                isSeeing: seeing.isRunning, seeFailed: seeing.outcome == false,
+                isSeeing: seeing.isRunning, seeFailed: seeFailed,
                 seePlan: { see(planReveal) },
                 personalize: {
                   router.dismissTask()
@@ -177,7 +186,7 @@ struct LessonCompletionView: View {
       triedWaitView
     }
     .taskProgressBar(end.dots)
-    .bottomBar(note: seeing.outcome == false ? BarNote(SetupNote.notSaved) : nil) {
+    .bottomBar(note: seeFailed ? BarNote(SetupNote.notSaved) : nil) {
       // As on main, "See plan" is the bar's one action.
       if planReveal == nil, let back = end.back {
         StepBackButton(
@@ -366,12 +375,14 @@ struct LessonCompletionView: View {
       do {
         let missions = try await onboarding.markPlanRevealed(goalID: lead.goalID)
         today.show(missions)
-        seePlan(lead, revealed: true)
-        router.celebrate(missions)
-        return nil
+        return .seen(missions)
       } catch {
-        return false
+        return .notSaved
       }
+    } then: { outcome in
+      guard case .seen(let missions) = outcome else { return }
+      seePlan(lead, revealed: true)
+      router.celebrate(missions)
     }
   }
 
@@ -395,8 +406,11 @@ struct LessonCompletionView: View {
     switch router.tasks.last {
     case .goalSetup(let goalID, _)? where goalID == lead.goalID:
       break
-    case .startGoal? where fromSetup:
-      break
+    case .startGoal?, .courseStart?:
+      // A start flow hosts the setup the lesson was opened from; any other lesson opens its own.
+      if !fromSetup {
+        router.open(.goalSetup(goalId: lead.goalID))
+      }
     default:
       router.open(.goalSetup(goalId: lead.goalID))
     }
