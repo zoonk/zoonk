@@ -16,6 +16,7 @@ import {
   openActivityToResume,
   press,
 } from "../_test-utils/activity-player";
+import { atViewport } from "../_test-utils/browser-viewport";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
@@ -126,8 +127,9 @@ describe("music activities", () => {
       .poll(() => document.querySelectorAll(".abcjs-tab-number").length)
       .toBeGreaterThan(0);
 
-    // This four-bar melody fits on one line at desktop width.
-    expect(document.querySelectorAll(".abcjs-clef")).toHaveLength(1);
+    await atViewport({ height: 900, width: 1600 }, async () => {
+      await expect.poll(() => document.querySelectorAll(".abcjs-clef").length).toBe(1);
+    });
 
     await page.getByRole("button", { name: "Play the melody" }).click();
 

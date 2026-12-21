@@ -229,11 +229,20 @@ describe("lesson by keyboard", () => {
 
       await press("Enter");
 
-      const recap = page.getByRole("region", { name: "From the lesson" });
+      const recap = page.getByRole("button", { name: /From the lesson/u });
       await tabTo(recap);
+      await press("Enter");
+
+      await expect.element(recap).toHaveAttribute("aria-expanded", "true");
+
+      const reading = recap.element().closest(".question-reading");
+      assert.isNotNull(reading);
+
+      await expect.poll(() => reading.scrollHeight > reading.clientHeight).toBe(true);
+
       await press("PageDown");
 
-      await expect.poll(() => recap.element().scrollTop).toBeGreaterThan(0);
+      await expect.poll(() => reading.scrollTop).toBeGreaterThan(0);
     });
   });
 

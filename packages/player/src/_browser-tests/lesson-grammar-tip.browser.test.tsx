@@ -36,10 +36,6 @@ const tip = toStoredGrammarTip({
 
 const STEP_LINE = "Comece o pedido com “Could you”";
 
-function aside() {
-  return page.getByRole("complementary", { name: "Help with this screen" });
-}
-
 function shownText(): string {
   return document.body.textContent ?? "";
 }
@@ -65,7 +61,10 @@ describe("lesson grammar tip", () => {
 
     await page.getByRole("button", { name: /^Continue/u }).click();
 
-    await expect.element(aside().getByText(STEP_LINE)).toBeVisible();
-    expect(aside().element().textContent).not.toContain("✗");
+    await page.getByRole("button", { name: /From the lesson/u }).click();
+    const recap = document.querySelector('[data-slot="lesson-recap-row"]');
+
+    await expect.poll(() => recap?.textContent).toContain(STEP_LINE);
+    expect(recap?.textContent).not.toContain("✗");
   });
 });

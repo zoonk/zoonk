@@ -1,11 +1,11 @@
 "use client";
-
 import {
   getActivityRoundedAnswer,
   getCheckedAnswerDigits,
 } from "@zoonk/core/library/activities/activity-answers";
 import { getActivityExpected } from "@zoonk/core/library/activities/activity-expected";
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { NumericAnswerField } from "@zoonk/learn/questions/numeric-answer-field";
@@ -186,6 +186,7 @@ export function ActivityStep({
   onAnswerChange,
   phase,
   picture,
+  recap,
 }: ActivityStepProps) {
   const labelId = useId();
   const { arrives } = useAnswerFeel();
@@ -241,55 +242,70 @@ export function ActivityStep({
     onAnswerChange(next);
   }
 
+  const reveal = arrives && phase === "checked";
+
+  const board = (
+    <CanvasBoundary>
+      <ActivityBoard
+        arrives={reveal}
+        isLocked={isLocked}
+        setCanvasAsks={setCanvasAsks}
+        setCanvasHasKeys={setCanvasHasKeys}
+      >
+        <BrowserCanvas
+          answer={canvasAnswer}
+          content={content}
+          expected={expected}
+          labelId={labelId}
+          onAnswerChange={changeCanvasAnswer}
+          phase={phase}
+        />
+      </ActivityBoard>
+    </CanvasBoundary>
+  );
+
+  const separateCheck = check.kind !== "interaction" && !answersOnCanvas;
+
   return (
     <InteractiveStepLayout data-slot="activity-step">
-      <div
-        className="flex flex-col gap-3"
-        data-bar-anchor={answer?.kind === "revealed" ? "" : undefined}
+      <QuestionPages
+        support={
+          <>
+            <div
+              className="flex flex-col gap-3"
+              data-bar-anchor={answer?.kind === "revealed" ? "" : undefined}
+            >
+              {badgeKind && <ActivityBadge kind={badgeKind} over={[content.prompt]} />}
+              <LessonQuestion id={labelId}>{content.prompt}</LessonQuestion>
+            </div>
+
+            {picture}
+
+            {separateCheck && board}
+            {recap}
+          </>
+        }
       >
-        {badgeKind && <ActivityBadge kind={badgeKind} over={[content.prompt]} />}
-        <LessonQuestion id={labelId}>{content.prompt}</LessonQuestion>
-      </div>
-
-      {picture}
-
-      <CanvasBoundary>
-        <ActivityBoard
-          arrives={arrives && phase === "checked"}
-          isLocked={isLocked}
-          setCanvasAsks={setCanvasAsks}
-          setCanvasHasKeys={setCanvasHasKeys}
-        >
-          <BrowserCanvas
-            answer={canvasAnswer}
-            content={content}
-            expected={expected}
-            labelId={labelId}
-            onAnswerChange={changeCanvasAnswer}
-            phase={phase}
-          />
-        </ActivityBoard>
-
-        {!canvasAsks && !answersOnCanvas && (
-          <QuestionKeys paused={canvasHasKeys}>
-            <ActivityCheckArea
-              isCorrect={isCorrect}
-              answer={answer}
-              className="pt-2"
-              content={content}
-              maximumFractionDigits={maximumFractionDigits}
-              onAnswerChange={changeFieldAnswer}
-              phase={phase}
-              places={places}
-            />
-          </QuestionKeys>
-        )}
-      </CanvasBoundary>
-      {arrives &&
-        phase === "checked" &&
-        (content.template === "lineCrossing" || content.template === "formulaModel") && (
-          <RevealWhenShown keepWhole={CHART_PARTS} />
-        )}
+        {separateCheck
+          ? !canvasAsks && (
+              <QuestionKeys paused={canvasHasKeys}>
+                <ActivityCheckArea
+                  isCorrect={isCorrect}
+                  answer={answer}
+                  className="pt-2"
+                  content={content}
+                  maximumFractionDigits={maximumFractionDigits}
+                  onAnswerChange={changeFieldAnswer}
+                  phase={phase}
+                  places={places}
+                />
+              </QuestionKeys>
+            )
+          : board}
+      </QuestionPages>
+      {reveal && ["lineCrossing", "formulaModel"].includes(content.template) && (
+        <RevealWhenShown keepWhole={CHART_PARTS} />
+      )}
     </InteractiveStepLayout>
   );
 }

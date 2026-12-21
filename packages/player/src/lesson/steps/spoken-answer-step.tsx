@@ -1,6 +1,6 @@
 "use client";
-
 import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
+import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";
 import { RecordButton } from "@zoonk/learn/speech/record-button";
 import { RecordCue } from "@zoonk/learn/speech/record-cue";
@@ -193,25 +193,27 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
 
   return (
     <InteractiveStepLayout>
-      <TargetText step={step} />
+      <QuestionPages support={<TargetText step={step} />}>
+        {answerMode.mode === "type" && (
+          <LessonAnswerField
+            isLocked
+            label={spoken.blocks(splitQuestionData(step.content.prompt).question)}
+            onChange={(value) => onAnswer(value ? { kind: "spokenAnswer", text: value } : null)}
+            value={answer?.kind === "spokenAnswer" ? answer.text : ""}
+          />
+        )}
 
-      {answerMode.mode === "type" && (
-        <LessonAnswerField
-          isLocked
-          label={spoken.blocks(splitQuestionData(step.content.prompt).question)}
-          onChange={(value) => onAnswer(value ? { kind: "spokenAnswer", text: value } : null)}
-          value={answer?.kind === "spokenAnswer" ? answer.text : ""}
-        />
-      )}
+        {answerMode.mode === "speak" && !isLocked && <RecordAnswer stepId={step.id} />}
 
-      {answerMode.mode === "speak" && !isLocked && <RecordAnswer stepId={step.id} />}
+        {/* Only where nothing leaves this screen out, such as the mistakes notebook. */}
+        {answerMode.mode === null && !answerMode.canSpeak && (
+          <p className="text-muted-foreground text-sm">
+            {t("This device can’t record your voice.")}
+          </p>
+        )}
 
-      {/* Only where nothing leaves this screen out, such as the mistakes notebook. */}
-      {answerMode.mode === null && !answerMode.canSpeak && (
-        <p className="text-muted-foreground text-sm">{t("This device can’t record your voice.")}</p>
-      )}
-
-      <ModeSwitch answerMode={answerMode} isLocked={isLocked} />
+        <ModeSwitch answerMode={answerMode} isLocked={isLocked} />
+      </QuestionPages>
     </InteractiveStepLayout>
   );
 }

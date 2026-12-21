@@ -48,18 +48,22 @@ export function ChoiceStepLayout({
     </div>
   );
 
-  const beside = Boolean(context?.trim());
-
   return (
     <PlayerChoiceScene>
-      <QuestionPages support={beside && support}>
-        {!beside && support}
-        {question && (
-          <PlayerChoiceScenePrompt>
-            <PlayerChoiceSceneQuestion>{question}</PlayerChoiceSceneQuestion>
-          </PlayerChoiceScenePrompt>
-        )}
-
+      <QuestionPages
+        support={
+          (support || question) && (
+            <>
+              {support}
+              {question && (
+                <PlayerChoiceScenePrompt>
+                  <PlayerChoiceSceneQuestion>{question}</PlayerChoiceSceneQuestion>
+                </PlayerChoiceScenePrompt>
+              )}
+            </>
+          )
+        }
+      >
         <PlayerChoiceSceneOptions
           isChecked={result !== undefined && result.checked !== false}
           isLocked={result !== undefined}

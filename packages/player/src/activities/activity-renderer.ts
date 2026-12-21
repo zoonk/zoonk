@@ -48,6 +48,7 @@ export type ActivityStepProps = {
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
   picture: React.ReactNode;
+  recap?: React.ReactNode;
   isCorrect: boolean | null;
   isLocked?: boolean;
   onAnswerChange: (answer: ActivityAnswer | null) => void;

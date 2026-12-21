@@ -16,6 +16,7 @@ export function CheckStepView({
   isLocked,
   onAnswer,
   result,
+  recap,
   step,
 }: LessonStepViewProps<StepOf<"check">>) {
   const selectedId = answer?.kind === "check" ? answer.optionId : null;
@@ -33,16 +34,19 @@ export function CheckStepView({
     </LessonQuestionSupport>
   );
 
-  const beside = Boolean(step.content.context?.trim());
-
   return (
     <PlayerChoiceScene>
-      <QuestionPages support={beside && support}>
-        <PlayerChoiceScenePrompt>
-          {!beside && support}
-          <LessonQuestion>{question}</LessonQuestion>
-        </PlayerChoiceScenePrompt>
-
+      <QuestionPages
+        support={
+          <>
+            <PlayerChoiceScenePrompt>
+              {support}
+              <LessonQuestion>{question}</LessonQuestion>
+            </PlayerChoiceScenePrompt>
+            {recap}
+          </>
+        }
+      >
         {hasPictureOptions ? (
           <LessonPictureOptions
             result={result}

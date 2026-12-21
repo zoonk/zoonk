@@ -100,8 +100,16 @@ function RecapText({ mark, step }: { mark: string | null; step: RecapStep }) {
   return <RichTextBlocks className={RECAP_TEXT_CLASS} mark={mark} text={step.content.text} />;
 }
 
-function RecapBody({ mark, step }: { mark: string | null; step: RecapStep }) {
-  const { title } = step.content;
+function RecapBody({
+  mark,
+  step,
+  titled = true,
+}: {
+  mark: string | null;
+  step: RecapStep;
+  titled?: boolean;
+}) {
+  const title = titled && step.content.title;
 
   return (
     <>
@@ -134,7 +142,8 @@ function useScreenRecap() {
   const showsMiss = useShowsMiss();
   const mark = showsMiss && screen.step ? getRecapMark({ recap, step: screen.step }) : null;
 
-  return { mark, recap };
+  const folded = state.phase !== "feedback" && getExplanationsAfter(state).length === 0;
+  return { folded, mark, recap };
 }
 
 export function useHasRecap(): boolean {
@@ -167,17 +176,16 @@ export function LessonRecapSection() {
 /** Folded under a question on a phone until it's checked; then Explain holds it. */
 export function LessonRecapRow() {
   const t = useExtracted();
-  const { state } = useLessonPlayer();
-  const { mark, recap } = useScreenRecap();
+  const { folded, mark, recap } = useScreenRecap();
 
-  if (!recap || state.phase === "feedback" || getExplanationsAfter(state).length > 0) {
+  if (!recap || !folded) {
     return null;
   }
 
   const { title } = recap.step.content;
 
   return (
-    <PlayerContentFrame className="with-aside:hidden pb-6" data-slot="lesson-recap-row">
+    <PlayerContentFrame className="order-last px-0" data-slot="lesson-recap-row">
       <Disclosure
         description={title ? <LessonRichText text={title} /> : undefined}
         icon={
@@ -191,7 +199,7 @@ export function LessonRecapRow() {
         })}
       >
         <div className="flex flex-col gap-3">
-          <RecapBody mark={mark} step={recap.step} />
+          <RecapBody mark={mark} step={recap.step} titled={false} />
         </div>
       </Disclosure>
     </PlayerContentFrame>
@@ -256,7 +264,8 @@ function useShowsOutline(step: PlayableLibraryStep): boolean {
 
 function ScreenAside({ step }: { step: PlayableLibraryStep }) {
   const t = useExtracted();
-  const { mark, recap } = useScreenRecap();
+  const { folded, mark, recap: source } = useScreenRecap();
+  const recap = folded ? null : source;
   const showsOutline = useShowsOutline(step);
 
   return (
