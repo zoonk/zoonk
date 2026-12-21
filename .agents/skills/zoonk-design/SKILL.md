@@ -61,7 +61,7 @@ A screen tells the learner one thing, and its words are what's left once its [sk
 
 ## Marketing pages
 
-The landing page, the catalog, public course, chapter and lesson pages, pricing, shared links and the blog are read by someone who doesn't use Zoonk yet and is deciding whether to try it, so the Words budget doesn't apply. Write, edit and judge them by [marketing pages](references/marketing-pages.md): the order a page answers a visitor's questions in, its one action, its words, search, the skills to write it with and its first-glance test. Every page but the blog is drawn in [the public site](references/public-site.md)'s own system (paper and ink with one accent, the goal box, the tree, real screens in plates, the closing band), never the app's.
+The landing page, the catalog, public course, chapter and lesson pages, pricing, shared links and the blog are read by someone who doesn't use Zoonk yet and is deciding whether to try it, so the Words budget doesn't apply. Write, edit and judge them by [marketing pages](references/marketing-pages.md): the order a page answers a visitor's questions in, its one action, its words, search, the skills to write it with and its first-glance test. They are drawn, the blog included, in [the public site](references/public-site.md)'s own system (a stack of color fields, headlines at poster size, real screens as cards, a cast of characters, the goal box), never the app's.
 
 ## Zoonk's learning experience
 
