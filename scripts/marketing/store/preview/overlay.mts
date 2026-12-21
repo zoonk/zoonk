@@ -64,7 +64,11 @@ export async function artwork({
       ? `<img class="art" style="width:${span}px;right:${left}px;top:${shift + Math.round(band * 0.14)}px" src="data:image/svg+xml;base64,${readFileSync(join(dir, `${pose}.svg`), "base64")}">`
       : "";
 
-    const title = headline(scene, [words[0], words[1]], `left:${left}px;font-size:${size}px;`);
+    const title = headline(
+      palette(scene),
+      [words[0], words[1]],
+      `left:${left}px;font-size:${size}px;`,
+    );
 
     await page.setContent(`<html lang="${lang}"><style>${storeStyle}</style><body>
     <main style="width:${width}px;height:${height}px;background:${palette(scene).bg}">
