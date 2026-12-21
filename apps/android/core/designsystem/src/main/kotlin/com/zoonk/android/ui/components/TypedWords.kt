@@ -9,9 +9,10 @@ import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.platform.PlatformTextInputSession
 
 /**
- * Holds `autoCorrectEnabled = false` on every keyboard: Gboard still corrects a multi-line field without
- * `TYPE_TEXT_FLAG_AUTO_CORRECT` unless it's a browser's field, and Samsung Keyboard corrects any field until it
- * also asks for no suggestions. Only the two together kept typed words on both.
+ * Makes `autoCorrectEnabled = false` hold on Gboard and Samsung Keyboard, as far as a field can ask a keyboard:
+ * Gboard still corrects a multi-line field without `TYPE_TEXT_FLAG_AUTO_CORRECT` unless it's a browser's field,
+ * and Samsung Keyboard corrects any field until it also asks for no suggestions. Only the two together kept typed
+ * words on both.
  */
 @Composable
 fun KeepTypedWords(
