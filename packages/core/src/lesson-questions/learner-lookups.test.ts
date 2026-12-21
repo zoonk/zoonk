@@ -261,7 +261,6 @@ describe("the learner's data the buddy looks up", () => {
 
     expect(result.courses[0]).toStrictEqual({
       lessonsDone: 1,
-      percentDone: 50,
       thisGoal: true,
       title: studied.course.title,
     });

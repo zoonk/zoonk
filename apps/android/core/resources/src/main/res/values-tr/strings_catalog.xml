@@ -9,7 +9,7 @@
   "catalog_chapter_closing": "478f9c347c7ae98b308285e5cfac89164b4b12b918ae18cce689694bc7e2eb8c",
   "catalog_chapter_closing_steps": "84efa19dac8541733ccb0f1e8a0174b4bdd25fbe66bff4c8a03b3778d3c0af13",
   "catalog_chapter_heading": "ed7939ecbe30fe3f4e8b63f21b8161dc61feb8fbd2a7a48ae2374fd33f8bd493",
-  "catalog_chapter_position": "2cc21a732a236cad6b770b1de7ae952c339608a4d05ca32965b8215b18a5b0f2",
+  "catalog_chapter_position": "14bb61c169f99facf017631fc5de9a9e3ceb09e623133515410251868bf0a9fa",
   "catalog_chapter_writes_lessons": "3532f05a87d55307225cf47c3e411c66c2fb20cb1ae84060d5f1f3f246c1901a",
   "catalog_chapters": "200c5a1c03e45cbfca0a838a9c916989c805d33449bc8fd673ab1c5c6e14ffbd",
   "catalog_closing_follows": "73692e9631c28a5d50b7eeff184180212ffc5955cca7f0bdad6adcd8e0b7ac95",
@@ -208,7 +208,7 @@
     <string name="catalog_chapter_closing_steps">Bu üniteden kursun sonuna kadar olan planını alırsın; dersler sana her seferinde birkaç tane sunulur.</string>
     <string name="catalog_lessons">Dersler</string>
     <string name="catalog_part_of">%1$s kursunun bir parçası</string>
-    <string name="catalog_chapter_position">Ünite %1$s / %2$s</string>
+    <string name="catalog_chapter_position">%1$s. ünite</string>
     <string name="catalog_this_chapter">Bu ünite</string>
     <string name="catalog_start_lesson">Derse başla</string>
     <string name="catalog_start_this_lesson">Bu derse başla</string>

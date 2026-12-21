@@ -1743,9 +1743,9 @@ msgstr "Comece no seu nível."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "Capítulo {number} de {total}"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "Capítulo {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1773,6 +1773,7 @@ msgid "See what it covers"
 msgstr "Ver o que ela aborda"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -2777,11 +2778,6 @@ msgstr "{count, plural, one {# capítulo} other {# capítulos}}"
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "Parte de {course}"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, =1 {Ver o capítulo} one {Ver # capítulo} other {Ver todos os # capítulos}}"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"

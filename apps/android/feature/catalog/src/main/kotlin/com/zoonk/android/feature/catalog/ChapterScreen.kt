@@ -327,7 +327,6 @@ private fun chapterPosition(place: ChapterPlace): String {
     return stringResource(
         R.string.catalog_chapter_position,
         formatNumber(place.number.toDouble(), locale),
-        formatNumber(place.total.toDouble(), locale),
     )
 }
 

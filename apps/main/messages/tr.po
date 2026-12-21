@@ -1743,9 +1743,9 @@ msgstr "Kendi seviyenden başla."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "Ünite {number} / {total}"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "{number}. ünite"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1773,6 +1773,7 @@ msgid "See what it covers"
 msgstr "İçeriğini gör"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -2777,11 +2778,6 @@ msgstr "{count, plural, other {# ünite}}"
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "{course} kursunun bir parçası"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, one {Üniteyi gör} other {Tüm # üniteyi gör}}"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"

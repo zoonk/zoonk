@@ -53480,12 +53480,6 @@
             "description": "With `courseSlug`, the course's public page; null for private courses",
             "type": "string"
           },
-          "chapterCount": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Chapters in the course, at every level"
-          },
           "courseId": {
             "type": "string",
             "format": "uuid",
@@ -53524,7 +53518,6 @@
         },
         "required": [
           "brandSlug",
-          "chapterCount",
           "courseId",
           "courseSlug",
           "levels",
@@ -63047,11 +63040,6 @@
                   "brandSlug": {
                     "type": "string"
                   },
-                  "chapterCount": {
-                    "type": "integer",
-                    "minimum": -9007199254740991,
-                    "maximum": 9007199254740991
-                  },
                   "courseSlug": {
                     "type": "string"
                   },
@@ -63071,7 +63059,6 @@
                 },
                 "required": [
                   "brandSlug",
-                  "chapterCount",
                   "courseSlug",
                   "description",
                   "id",

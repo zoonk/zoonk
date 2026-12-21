@@ -1743,9 +1743,9 @@ msgstr "自分に合ったレベルから始める。"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "第{number}章（全{total}章）"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "第{number}章"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1773,6 +1773,7 @@ msgid "See what it covers"
 msgstr "内容を見る"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -2777,11 +2778,6 @@ msgstr "{count, plural, other {#章}}"
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "「{course}」の一部"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, =1 {章を見る} other {すべての#章を見る}}"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"

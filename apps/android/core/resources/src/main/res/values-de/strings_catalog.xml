@@ -9,7 +9,7 @@
   "catalog_chapter_closing": "1390c29941ec550d73b2847f7da8e70e4385e0156c368ffe39f48c4ae429e9bb",
   "catalog_chapter_closing_steps": "ed985a3da340a069805fed38eee7f14d110f2523a5c59575fee6d4302252d075",
   "catalog_chapter_heading": "921a80005ee06e2eefd85b80b005f8ad20d632c71c5e13df873f77082dd1980b",
-  "catalog_chapter_position": "230952a54f8f7b56846ce5c8970c80728763a0c9d12a3bf0cad4c9302d98741a",
+  "catalog_chapter_position": "e6740257513934ffab63bda20e54a35509f29b8b938509c697d42ee4de451538",
   "catalog_chapter_writes_lessons": "96dc69f21f709a56c3c61c90e001060d8559a84c527c6a39fe2a7f6fd6d11d79",
   "catalog_chapters": "7f0069f64242e15286507937028eaec3cd3523b3716f38e95a8475a60a0fd1a5",
   "catalog_closing_follows": "320d59f661180a1b02d1ab6c5d2d77cc138c8a1b552021debb88439eef4ee763",
@@ -208,7 +208,7 @@
     <string name="catalog_chapter_closing_steps">Du bekommst einen Plan ab diesem Kapitel bis zum Kursende, immer ein paar Lektionen auf einmal.</string>
     <string name="catalog_lessons">Lektionen</string>
     <string name="catalog_part_of">Teil von %1$s</string>
-    <string name="catalog_chapter_position">Kapitel %1$s von %2$s</string>
+    <string name="catalog_chapter_position">Kapitel %1$s</string>
     <string name="catalog_this_chapter">Dieses Kapitel</string>
     <string name="catalog_start_lesson">Lektion starten</string>
     <string name="catalog_start_this_lesson">Diese Lektion starten</string>

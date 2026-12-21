@@ -94,7 +94,7 @@ export async function LibraryChapterPage({
   params: Params;
   route: LibraryChapterRoute;
 }) {
-  const { chapter, course, number, total } = route;
+  const { chapter, course, number } = route;
   const hasLesson = chapter.lessons.length > 0;
   const startChapterId = hasLesson && number > 1 ? chapter.id : null;
 
@@ -152,12 +152,7 @@ export async function LibraryChapterPage({
       <CatalogHero
         crumbs={[
           { href: getCourseHref(params), label: course.title },
-          {
-            label: t("Chapter {number} of {total}", {
-              number: String(number),
-              total: String(total),
-            }),
-          },
+          { label: t("Chapter {number}", { number: String(number) }) },
         ]}
         id={`chapter-title-${chapter.id}`}
         lead={chapter.description}

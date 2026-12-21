@@ -1743,9 +1743,9 @@ msgstr "Zacznij na swoim poziomie."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "Rozdział {number} z {total}"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "Rozdział {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1773,6 +1773,7 @@ msgid "See what it covers"
 msgstr "Zobacz, czego dotyczy"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -2777,11 +2778,6 @@ msgstr "{count, plural, one {# rozdział} few {# rozdziały} many {# rozdziałó
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "Część kursu: {course}"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, one {Zobacz rozdział} few {Zobacz wszystkie # rozdziały} many {Zobacz wszystkie # rozdziałów} other {Zobacz wszystkie # rozdziału}}"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"

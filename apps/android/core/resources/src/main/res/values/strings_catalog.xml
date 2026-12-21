@@ -118,7 +118,7 @@
     <string name="catalog_chapter_closing_steps">You get a plan from this chapter to the end of the course, a few lessons at a time.</string>
     <string name="catalog_lessons">Lessons</string>
     <string name="catalog_part_of">Part of %1$s</string>
-    <string name="catalog_chapter_position">Chapter %1$s of %2$s</string>
+    <string name="catalog_chapter_position">Chapter %1$s</string>
     <string name="catalog_this_chapter">This chapter</string>
 
     <string name="catalog_start_lesson">Start the lesson</string>

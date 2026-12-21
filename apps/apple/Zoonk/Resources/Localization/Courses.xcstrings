@@ -984,67 +984,67 @@
         }
       }
     },
-    "Chapter %@ of %@ · %@" : {
+    "Chapter %@ · %@" : {
       "comment" : "Where a chapter sits in its course, and its level",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapitel %1$@ von %2$@ · %3$@"
+            "value" : "Kapitel %1$@ · %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Chapter %1$@ of %2$@ · %3$@"
+            "value" : "Chapter %1$@ · %2$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capítulo %1$@ de %2$@ · %3$@"
+            "value" : "Capítulo %1$@ · %2$@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chapitre %1$@ sur %2$@ · %3$@"
+            "value" : "Chapitre %1$@ · %2$@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capitolo %1$@ di %2$@ · %3$@"
+            "value" : "Capitolo %1$@ · %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第%1$@章（全%2$@章）・%3$@"
+            "value" : "第%1$@章 · %2$@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "챕터 %1$@/%2$@ · %3$@"
+            "value" : "챕터 %1$@ · %2$@"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozdział %1$@ z %2$@ · %3$@"
+            "value" : "Rozdział %1$@ · %2$@"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Capítulo %1$@ de %2$@ · %3$@"
+            "value" : "Capítulo %1$@ · %2$@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ünite %1$@ / %2$@ · %3$@"
+            "value" : "Ünite %1$@ · %2$@"
           }
         }
       }

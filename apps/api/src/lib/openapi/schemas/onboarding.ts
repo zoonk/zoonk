@@ -15,7 +15,6 @@ export const explanationResponseSchema = z
       course: z
         .object({
           brandSlug: z.string(),
-          chapterCount: z.int(),
           courseSlug: z.string(),
           description: z.string().nullable(),
           id: uuidSchema().meta({

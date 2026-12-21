@@ -9,7 +9,7 @@
   "catalog_chapter_closing": "cb0149f40a0e71128cbf66d33ee55225acde6584096509037e0ea1f767f5da26",
   "catalog_chapter_closing_steps": "ee26b6b3bda8d7ba4d6606264dbcebdbd5c32679b6b34ee2e0c559ec10f1c975",
   "catalog_chapter_heading": "77b1ac732716d019060ac20fdcae1f84cb51bfb6cc767745a9e00ab9fc597c38",
-  "catalog_chapter_position": "9f48459b407d7d7583126c828faa9ab57dcd67f9206a553d0ce8a793cf93c923",
+  "catalog_chapter_position": "01cef73e83cd78f14b035ad7ab75005faa372d01c70da9413bd2aedbe3a0b83f",
   "catalog_chapter_writes_lessons": "92f7d7749ceab8f1acf15e2f405f3061774a3f909765a433e989a0dcac954897",
   "catalog_chapters": "734d34119b1c7242b20d1605e5e4c62169b0a3f36705c7453c7abf0158991898",
   "catalog_closing_follows": "571afeadc212d19a55a757903ab6fa80e90bb215850bae72920f77c6f2cadd7e",
@@ -205,7 +205,7 @@
     <string name="catalog_chapter_closing_steps">この章からコースの最後まで、レッスンをいくつかずつ進める学習計画を作ります。</string>
     <string name="catalog_lessons">レッスン</string>
     <string name="catalog_part_of">「%1$s」の一部</string>
-    <string name="catalog_chapter_position">第%1$s章（全%2$s章）</string>
+    <string name="catalog_chapter_position">第%1$s章</string>
     <string name="catalog_this_chapter">この章</string>
     <string name="catalog_start_lesson">レッスンを始める</string>
     <string name="catalog_start_this_lesson">このレッスンを始める</string>

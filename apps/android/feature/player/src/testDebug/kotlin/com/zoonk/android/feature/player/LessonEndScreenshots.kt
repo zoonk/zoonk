@@ -378,6 +378,6 @@ private val FIT: LessonFit =
         LessonFit.serializer(),
         """
         {"chapter":{"id":"00000000-0000-4000-8000-000000000031","lessonCount":6,"lessonNumber":2,"title":"How clouds form"},
-         "course":{"chapterCount":8,"id":"00000000-0000-4000-8000-000000000032","minutes":240,"startChapterId":null,"title":"Weather, from the ground up"}}
+         "course":{"id":"00000000-0000-4000-8000-000000000032","startChapterId":null,"title":"Weather, from the ground up"}}
         """.trimIndent(),
     )

@@ -9,7 +9,7 @@
   "catalog_chapter_closing": "4f949ca0d354f48decc14978db0c2ad7c2d4fac332623338295779146f24775d",
   "catalog_chapter_closing_steps": "a6ab53459bf2940ca2d218788c68d9c41d8c1d067d464d901ed84c3bf8a56177",
   "catalog_chapter_heading": "0b730f0a28984aa6939bfc8bad7ac4a6a0c330dd1a41ee6f8d9fd6719b0e2408",
-  "catalog_chapter_position": "fdf8e6915e945e4291ede05ef04668764182784783e662ce512485c50e51e1bf",
+  "catalog_chapter_position": "d1917424f77cb92b99c71330fdf1a41d093fe43cb0abf0a6eee47bc40445f957",
   "catalog_chapter_writes_lessons": "53d82b3031d3c0db3147e1df49dec6fbe4c806d09ce3f0700f5f2e0a6709ade1",
   "catalog_chapters": "c97277d610a4cdafb328dd7100376e862364ca7e55a5307946c6785bd5fc1b65",
   "catalog_closing_follows": "52ccbc4014d59a7fc24baa32b2be1550e1db3bba04ca676638714be7579a89d0",
@@ -205,7 +205,7 @@
     <string name="catalog_chapter_closing_steps">이 챕터부터 코스 끝까지 이어지는 계획을 세워 드려요. 레슨을 한 번에 몇 개씩 공부해요.</string>
     <string name="catalog_lessons">레슨</string>
     <string name="catalog_part_of">%1$s의 한 챕터</string>
-    <string name="catalog_chapter_position">챕터 %1$s (총 %2$s개)</string>
+    <string name="catalog_chapter_position">챕터 %1$s</string>
     <string name="catalog_this_chapter">이 챕터</string>
     <string name="catalog_start_lesson">레슨 시작하기</string>
     <string name="catalog_start_this_lesson">이 레슨 시작하기</string>

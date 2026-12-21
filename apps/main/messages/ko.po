@@ -1743,9 +1743,9 @@ msgstr "내 수준에 맞춰 시작해요."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "챕터 {number} (총 {total}개)"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "챕터 {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1773,6 +1773,7 @@ msgid "See what it covers"
 msgstr "다룰 내용 보기"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -2777,11 +2778,6 @@ msgstr "{count, plural, other {챕터 #개}}"
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "{course}의 한 챕터"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, =1 {챕터 보기} other {#개 챕터 모두 보기}}"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"
