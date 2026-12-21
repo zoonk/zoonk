@@ -219,6 +219,7 @@ export async function findOpening(
     lesson: start.lesson,
     ready: startable > 0,
     skill: {
+      ...(course.audience && { audience: course.audience }),
       course: {
         countrySpecific: course.country !== null,
         id: course.id,
