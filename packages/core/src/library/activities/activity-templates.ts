@@ -42,6 +42,7 @@ import {
   findErrorTemplate,
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
+import { drawRepotting } from "./templates/repotting";
 import { sceneTemplate } from "./templates/scene";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
 import { sheetTemplate } from "./templates/sheet";
@@ -159,6 +160,27 @@ export function showAssignment(
   content: ActivityStepContent,
   language: string,
 ): ActivityStepContent {
+  if (
+    content.template === "formulaModel" &&
+    content.fields.setup &&
+    content.check.kind === "numeric"
+  ) {
+    return {
+      ...content,
+      check: {
+        answer: 0,
+        explanation: " ",
+        kind: "numeric",
+        question: content.check.question,
+        tolerance: { kind: "absolute", value: 0 },
+      },
+      fields: {
+        ...drawRepotting(content.fields),
+        outputs: [{ formula: "0", id: "position", label: " " }],
+      },
+    };
+  }
+
   const hidden = { explanation: " ", kind: "interaction" as const };
 
   if (content.template === "fillTable") {

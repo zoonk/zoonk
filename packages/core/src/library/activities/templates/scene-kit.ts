@@ -51,7 +51,7 @@ export function sceneLabels(language: string) {
   return words[getContentLocale(language) ?? "en"];
 }
 
-function layer(path: string, color: string, stroke = 0) {
+export function layer(path: string, color: string, stroke = 0) {
   return { color, path, stroke };
 }
 

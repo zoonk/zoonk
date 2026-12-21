@@ -25,9 +25,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +41,7 @@ import com.zoonk.api.models.LessonStepAnswerActivityAnswerScene
 import com.zoonk.api.models.SceneDrawing
 import com.zoonk.api.models.SceneFields
 import com.zoonk.api.models.SceneFrame
+import com.zoonk.api.models.SceneLayer
 import com.zoonk.api.models.SceneOutcome
 import com.zoonk.api.models.SceneView
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.LessonStepAnswerActivityAnswerSceneValue as SceneAnswer
@@ -136,7 +139,13 @@ private fun SceneRound(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (fields.switches.first().kind == Control.ACTION) {
             drawings.forEachIndexed { i, drawing ->
-                ScenePicture(drawing, 240f, 164f, Modifier.align(Alignment.CenterHorizontally).width(240.dp))
+                ScenePicture(drawing, 240f, 164f, Modifier.align(Alignment.CenterHorizontally).width(200.dp))
+                Text(
+                    fields.things[i].name,
+                    Modifier.fillMaxWidth().clearAndSetSemantics {},
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = TextAlign.Center,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (positions[i] == 0) {
                         Pick(fields.switches[i].options[1], false, locked) {
@@ -259,27 +268,32 @@ private fun ScenePicture(
     modifier: Modifier,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val paths =
-        remember(drawing, ink) {
-            drawing.layers.map {
-                Triple(
-                    PathParser().parsePathString(it.path).toPath(),
-                    if (it.color ==
-                        "ink"
-                    ) {
-                        ink
-                    } else {
-                        Color(it.color.toColorInt())
-                    },
-                    it.stroke.toFloat(),
-                )
-            }
-        }
+    val paths = remember(drawing, ink) { drawing.layers.map { it.toLayer(ink) } }
     Canvas(modifier.aspectRatio(width / height).semantics { contentDescription = drawing.alt }) {
         scale(size.width / width, size.height / height, pivot = Offset.Zero) {
-            paths.forEach { (path, color, stroke) ->
-                if (stroke > 0) drawPath(path, color, style = Stroke(stroke, cap = StrokeCap.Round)) else drawPath(path, color)
-            }
+            drawLayers(paths)
         }
+    }
+}
+
+internal data class DrawingLayer(
+    val path: androidx.compose.ui.graphics.Path,
+    val color: Color,
+    val stroke: Float,
+)
+
+internal fun SceneLayer.toLayer(ink: Color) =
+    DrawingLayer(
+        PathParser().parsePathString(path).toPath(),
+        if (color == "ink") ink else Color(color.toColorInt()),
+        stroke.toFloat(),
+    )
+
+internal fun DrawScope.drawLayers(
+    paths: List<DrawingLayer>,
+    alpha: Float = 1f,
+) {
+    paths.forEach { (path, color, stroke) ->
+        if (stroke > 0) drawPath(path, color, alpha, style = Stroke(stroke, cap = StrokeCap.Round)) else drawPath(path, color, alpha)
     }
 }

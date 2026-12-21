@@ -3,6 +3,7 @@
 import { sceneLabels, sceneView } from "@zoonk/core/library/activities/templates/scene";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ActivitySelectGridItem } from "../_components/activity-select-grid";
+import { DrawingLayers } from "../_components/drawing-layers";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { type Fields, type Frame, type View, choose, switched } from "./scene-frame";
 
@@ -26,19 +27,7 @@ function Drawing({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {picture.layers.map(({ color, path, stroke }) => {
-        const ink = color === "ink" ? "currentColor" : color;
-
-        return (
-          <path
-            key={path + stroke}
-            d={path}
-            fill={stroke ? "none" : ink}
-            stroke={stroke ? ink : "none"}
-            strokeWidth={stroke}
-          />
-        );
-      })}
+      <DrawingLayers layers={picture.layers} />
     </svg>
   );
 }
@@ -101,9 +90,12 @@ function People({
     <div className="flex flex-col gap-3">
       {things.map(({ name }, i) => (
         <div key={name} className="flex flex-col gap-2" role="group" aria-label={name}>
-          <div className="mx-auto w-full max-w-60">
+          <div className="mx-auto w-full max-w-44 sm:max-w-50">
             <Drawing picture={drawings[i]} size="240 164" />
           </div>
+          <span aria-hidden="true" className="text-center text-sm font-medium wrap-anywhere">
+            {name}
+          </span>
           {positions[i] === "0" ? (
             <Pick
               text={switches[i]?.options[1]}

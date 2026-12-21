@@ -286,12 +286,12 @@ private fun FormulaModelBoard(
                 if (variable.control == Control.ANSWER) return@forEach
                 if (variable.control == Control.STEPPER) {
                     val enabled = !props.isLocked && !props.preview
-                    FlowRow(
+                    Row(
                         Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        itemVerticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(variable.label, style = MaterialTheme.typography.titleSmall)
+                        Text(variable.label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                         ActivityStepper(
                             variable.label,
                             formatInput(value),

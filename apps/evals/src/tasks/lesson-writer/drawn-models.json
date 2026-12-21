@@ -433,7 +433,7 @@
   },
   {
     "id": "hands-pt-34",
-    "expectations": "Set the root ball height with independent support and cover amounts. Preserve the full valid range and an optional hands-on follow-up.",
+    "expectations": "Use setup.repotting without authored shapes to set the root ball height with independent support and cover amounts. Preserve the full valid range and an optional hands-on follow-up.",
     "input": {
       "language": "pt",
       "courseTitle": "Jardinagem",
@@ -549,7 +549,7 @@
   },
   {
     "id": "hands-en-34",
-    "expectations": "Set the root ball height with independent support and cover amounts. Preserve the full valid range and an optional hands-on follow-up.",
+    "expectations": "Use setup.repotting without authored shapes to set the root ball height with independent support and cover amounts. Preserve the full valid range and an optional hands-on follow-up.",
     "input": {
       "language": "en",
       "courseTitle": "Gardening",

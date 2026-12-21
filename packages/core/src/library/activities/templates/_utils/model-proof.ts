@@ -4,6 +4,7 @@ import { evaluateExpression } from "../../expression/evaluate-expression";
 import { parseExpression } from "../../expression/parse-expression";
 import { checkTarget } from "../../validate-check";
 import { type FormulaModelFields as Fields } from "../formula-model";
+import { drawRepotting } from "../repotting";
 import { drawShapes, findLabelClash } from "../shapes";
 import { MAX_COMBINATIONS, combinations, inactiveControls } from "./combinations";
 import { controlIssues, positions } from "./model-controls";
@@ -96,7 +97,7 @@ export function modelProof({ fields, check, practice: bridge }: CheckContent<Fie
 
   return compareResults({
     controls,
-    fields,
+    fields: drawRepotting(fields),
     initial: Object.fromEntries(controls.map(({ name, initial: value }) => [name, value])),
     practice,
     rows,
@@ -186,7 +187,7 @@ function currentDrawing(fields: Fields, values: Record<string, number>) {
 }
 
 function validPosition(fields: Fields, values: Record<string, number>) {
-  if (!fields.setup) {
+  if (!fields.setup?.y) {
     return true;
   }
 

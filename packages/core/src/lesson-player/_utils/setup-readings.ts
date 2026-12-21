@@ -7,6 +7,7 @@ import { type ActivityStepContent } from "../../library/activities/activity-temp
 import { combinations } from "../../library/activities/templates/_utils/combinations";
 import { positions } from "../../library/activities/templates/_utils/model-controls";
 import { evaluateOrNull } from "../../library/activities/templates/_utils/template-helpers";
+import { contactY } from "../../library/activities/templates/repotting";
 
 export function setupReadings(content: ActivityStepContent, answer?: ActivityAnswer) {
   if (
@@ -23,8 +24,14 @@ export function setupReadings(content: ActivityStepContent, answer?: ActivityAns
     return {};
   }
 
-  const { setup, variables } = content.fields;
-  const y = evaluateOrNull(setup.y, submittedControls({ inputs, kind: "inputs" }) ?? {});
+  const { variables } = content.fields;
+  const expression = contactY(content.fields);
+
+  if (!expression) {
+    return {};
+  }
+
+  const y = evaluateOrNull(expression, submittedControls({ inputs, kind: "inputs" }) ?? {});
 
   if (y === null) {
     return {};
@@ -47,7 +54,7 @@ export function setupReadings(content: ActivityStepContent, answer?: ActivityAns
       return [];
     }
 
-    return evaluateOrNull(setup.y, submittedControls(candidate) ?? {}) ?? [];
+    return evaluateOrNull(expression, submittedControls(candidate) ?? {}) ?? [];
   });
 
   if (!heights?.length) {

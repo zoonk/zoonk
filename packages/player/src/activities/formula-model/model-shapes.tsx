@@ -2,6 +2,7 @@ import { drawShapes } from "@zoonk/core/library/activities/templates/shapes";
 import { useSentenceSpace } from "@zoonk/learn/_utils/locale";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import { useLayoutEffect } from "react";
+import { DrawingLayers } from "../_components/drawing-layers";
 import { touchesBox } from "../_utils/drawing-label";
 import { keyedByPosition } from "../_utils/position-keys";
 
@@ -82,6 +83,12 @@ function PrimitiveMark({ item, minLabelSize }: { item: Primitive; minLabelSize: 
   };
 
   switch (item.kind) {
+    case "part":
+      return (
+        <g opacity={opacity} transform={`translate(${x} ${y})`}>
+          <DrawingLayers layers={item.layers} />
+        </g>
+      );
     case "ellipse":
       return <ellipse {...fill} cx={x} cy={y} rx={item.rx} ry={item.ry} />;
     case "rectangle":

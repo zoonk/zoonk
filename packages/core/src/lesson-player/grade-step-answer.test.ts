@@ -6,6 +6,7 @@ import {
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
 import { describe, expect, it } from "vitest";
 import { getActivityAnswerRules } from "../library/activities/activity-answers";
+import { drawShapes } from "../library/activities/templates/shapes";
 import { parseStepContent } from "../library/steps/contract/step-contract";
 import { serializeExerciseSteps } from "../player/contracts/prepare-lesson-data";
 import { restoreRunAnswers } from "./_utils/restore-run-answers";
@@ -68,6 +69,16 @@ describe(gradeStepAnswer, () => {
 
     expect(JSON.stringify(shown)).not.toContain("abs(base");
 
+    if (
+      shown.kind !== "activity" ||
+      shown.content.template !== "formulaModel" ||
+      !shown.content.fields.shapes
+    ) {
+      throw new Error("The player needs the assembled cutaway");
+    }
+
+    const { shapes } = shown.content.fields;
+
     function grade(base: number, cover?: number) {
       const inputs = [
         { name: "base", value: base },
@@ -96,6 +107,11 @@ describe(gradeStepAnswer, () => {
           feedback: engineModeFixtures.formulaModel.repotting.check.explanation,
           isCorrect,
         });
+
+        const drawing = drawShapes(shapes, { base, cover });
+        const crown = drawing?.find((item) => item.kind === "part" && item.part === "crown");
+
+        expect(crown?.y).toBe(124 - 10 * base);
 
         expect(result?.readings).toStrictEqual({
           inputs: [

@@ -110,6 +110,11 @@ struct ShapesFigure: View {
     let fillOpacity = item.tone == .background ? 1 : 0.45
 
     switch item.shape {
+    case .part(let paths):
+      layer.translateBy(x: item.x, y: item.y)
+      for path in paths {
+        layer.drawLayer(svg: path.path, paint: path.color, stroke: path.stroke)
+      }
     case .line(let x2, let y2, let arrow):
       let start = CGPoint(x: item.x, y: item.y)
       let end = CGPoint(x: x2, y: y2)

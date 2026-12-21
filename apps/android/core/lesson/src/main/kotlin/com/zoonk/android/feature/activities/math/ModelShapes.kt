@@ -19,23 +19,32 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.feature.activities.ActivityAnnouncement
 import com.zoonk.android.feature.activities.ActivityExpression
+import com.zoonk.android.feature.activities.drawLayers
+import com.zoonk.android.feature.activities.toLayer
 import com.zoonk.android.ui.format.joinSentences
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.SceneLayer
 import com.zoonk.api.models.SetupReadings
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner as ShapeItem
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemEllipseValue as EllipseMark
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemLineValue as LineMark
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemPartValue as PartMark
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemRectangleValue as RectangleMark
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemTextValue as TextMark
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsInner.PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemUnknownValue as UnknownMark
 import com.zoonk.api.models.TutorActivityFormulaModelFieldsShapesItemsItemLineWhen as Condition
 
 internal sealed interface Geometry {
+    data class Part(
+        val layers: List<SceneLayer>,
+    ) : Geometry
+
     data class Line(
         val end: Offset,
         val arrow: Boolean,
@@ -100,6 +109,12 @@ internal fun drawShapes(
     for (item in items) {
         val valid =
             when (item) {
+                is PartMark -> {
+                    with(item.value) {
+                        !visible(`when`) || add(x, y, tone?.value, wavelength, opacity, description) { _, _ -> Geometry.Part(layers) }
+                    }
+                }
+
                 is LineMark -> {
                     with(item.value) {
                         !visible(`when`) ||
@@ -189,6 +204,10 @@ internal fun ColumnScope.ModelShapes(
     val marks = remember(items, values) { drawShapes(items, values) } ?: return
     val colors = MaterialTheme.colorScheme
     val palette = MaterialTheme.zoonk
+    val layers =
+        remember(marks, colors.onSurface) {
+            marks.associateWith { mark -> (mark.geometry as? Geometry.Part)?.layers?.map { it.toLayer(colors.onSurface) } }
+        }
     val descriptions = marks.mapNotNull { it.description }
     if (descriptions.isNotEmpty()) ActivityAnnouncement(descriptions.joinSentences())
 
@@ -233,6 +252,10 @@ internal fun ColumnScope.ModelShapes(
             val fill = if (mark.tone == "background") color else color.copy(alpha = opacity * 0.45f)
             val origin = mark.origin
             when (val shape = mark.geometry) {
+                is Geometry.Part -> {
+                    translate(origin.x, origin.y) { drawLayers(layers[mark].orEmpty(), opacity) }
+                }
+
                 is Geometry.Line -> {
                     drawLine(color, origin, shape.end, 2f)
                     if (shape.arrow) arrowHead(origin, shape.end, color)

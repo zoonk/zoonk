@@ -77357,15 +77357,69 @@
               "setup": {
                 "type": "object",
                 "properties": {
+                  "repotting": {
+                    "type": "object",
+                    "properties": {
+                      "above": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "description": "Second control: one description per stop, from min to max."
+                      },
+                      "alt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 400 characters or fewer."
+                      },
+                      "below": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "description": "Soil beneath: one description per stop, from min to max."
+                      },
+                      "fill": {
+                        "type": "string",
+                        "enum": [
+                          "over",
+                          "filled",
+                          "around"
+                        ]
+                      },
+                      "potDepth": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      },
+                      "rootHeight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    },
+                    "required": [
+                      "above",
+                      "alt",
+                      "below",
+                      "fill",
+                      "potDepth",
+                      "rootHeight"
+                    ],
+                    "additionalProperties": false
+                  },
                   "y": {
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 300 characters or fewer."
                   }
                 },
-                "required": [
-                  "y"
-                ],
                 "additionalProperties": false
               },
               "shapes": {
@@ -77392,6 +77446,9 @@
                         },
                         {
                           "$ref": "#/components/schemas/TutorActivityFormulaModelFieldsShapesItemsItemText"
+                        },
+                        {
+                          "$ref": "#/components/schemas/TutorActivityFormulaModelFieldsShapesItemsItemPart"
                         },
                         {
                           "$ref": "#/components/schemas/TutorActivityFormulaModelFieldsShapesItemsItemUnknown"
@@ -77857,6 +77914,98 @@
         ],
         "additionalProperties": false
       },
+      "TutorActivityFormulaModelFieldsShapesItemsItemPart": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "highlight",
+              "ink",
+              "secondary"
+            ]
+          },
+          "wavelength": {
+            "type": "number",
+            "minimum": 380,
+            "maximum": 780
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "part"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneLayer"
+            }
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "pot",
+              "soilBelow",
+              "rootBall",
+              "soilAround",
+              "crown"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "layers",
+          "part"
+        ],
+        "additionalProperties": false
+      },
       "TutorActivityFormulaModelFieldsShapesItemsItemUnknown": {
         "properties": {
           "kind": {
@@ -77865,6 +78014,7 @@
               "rectangle",
               "ellipse",
               "text",
+              "part",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -81840,15 +81990,69 @@
               "setup": {
                 "type": "object",
                 "properties": {
+                  "repotting": {
+                    "type": "object",
+                    "properties": {
+                      "above": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "description": "Second control: one description per stop, from min to max."
+                      },
+                      "alt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 400 characters or fewer."
+                      },
+                      "below": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "description": "Soil beneath: one description per stop, from min to max."
+                      },
+                      "fill": {
+                        "type": "string",
+                        "enum": [
+                          "over",
+                          "filled",
+                          "around"
+                        ]
+                      },
+                      "potDepth": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      },
+                      "rootHeight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    },
+                    "required": [
+                      "above",
+                      "alt",
+                      "below",
+                      "fill",
+                      "potDepth",
+                      "rootHeight"
+                    ],
+                    "additionalProperties": false
+                  },
                   "y": {
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 300 characters or fewer."
                   }
                 },
-                "required": [
-                  "y"
-                ],
                 "additionalProperties": false
               },
               "shapes": {
@@ -81875,6 +82079,9 @@
                         },
                         {
                           "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemText"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemPart"
                         },
                         {
                           "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemUnknown"
@@ -82383,6 +82590,98 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemPart": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "highlight",
+              "ink",
+              "secondary"
+            ]
+          },
+          "wavelength": {
+            "type": "number",
+            "minimum": 380,
+            "maximum": 780
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "part"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneLayer"
+            }
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "pot",
+              "soilBelow",
+              "rootBall",
+              "soilAround",
+              "crown"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "layers",
+          "part"
+        ],
+        "additionalProperties": false
+      },
       "PlayableLibraryStepActivityContentFormulaModelFieldsShapesItemsItemUnknown": {
         "properties": {
           "kind": {
@@ -82391,6 +82690,7 @@
               "rectangle",
               "ellipse",
               "text",
+              "part",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -90463,15 +90763,69 @@
               "setup": {
                 "type": "object",
                 "properties": {
+                  "repotting": {
+                    "type": "object",
+                    "properties": {
+                      "above": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "description": "Second control: one description per stop, from min to max."
+                      },
+                      "alt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Aim for 400 characters or fewer."
+                      },
+                      "below": {
+                        "minItems": 2,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Aim for 400 characters or fewer."
+                        },
+                        "description": "Soil beneath: one description per stop, from min to max."
+                      },
+                      "fill": {
+                        "type": "string",
+                        "enum": [
+                          "over",
+                          "filled",
+                          "around"
+                        ]
+                      },
+                      "potDepth": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      },
+                      "rootHeight": {
+                        "type": "number",
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                      }
+                    },
+                    "required": [
+                      "above",
+                      "alt",
+                      "below",
+                      "fill",
+                      "potDepth",
+                      "rootHeight"
+                    ],
+                    "additionalProperties": false
+                  },
                   "y": {
                     "type": "string",
                     "minLength": 1,
                     "description": "Aim for 300 characters or fewer."
                   }
                 },
-                "required": [
-                  "y"
-                ],
                 "additionalProperties": false
               },
               "shapes": {
@@ -90498,6 +90852,9 @@
                         },
                         {
                           "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemText"
+                        },
+                        {
+                          "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemPart"
                         },
                         {
                           "$ref": "#/components/schemas/PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemUnknown"
@@ -90963,6 +91320,98 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemPart": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 400 characters or fewer."
+          },
+          "opacity": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "accent",
+              "background",
+              "highlight",
+              "ink",
+              "secondary"
+            ]
+          },
+          "wavelength": {
+            "type": "number",
+            "minimum": 380,
+            "maximum": 780
+          },
+          "when": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Z_a-z]\\w*$"
+              },
+              "values": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "values"
+            ],
+            "additionalProperties": false
+          },
+          "x": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "y": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 300 characters or fewer."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "part"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneLayer"
+            }
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "pot",
+              "soilBelow",
+              "rootBall",
+              "soilAround",
+              "crown"
+            ]
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "kind",
+          "layers",
+          "part"
+        ],
+        "additionalProperties": false
+      },
       "PlayableLibraryStepExplanationContentExploreFormulaModelFieldsShapesItemsItemUnknown": {
         "properties": {
           "kind": {
@@ -90971,6 +91420,7 @@
               "rectangle",
               "ellipse",
               "text",
+              "part",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
