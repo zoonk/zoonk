@@ -25,6 +25,7 @@ import { MATERIAL_LESSON_SPEC } from "./material-lesson-spec";
 import { MOBILITY_LESSON } from "./mobility-lesson-spec";
 import { NOVICE_LESSON_SPECS } from "./novice-lesson-specs";
 import { RECORDED_POWERS_OF_TEN_SPEC, SCIENTIFIC_NOTATION_SPEC } from "./number-lesson-spec";
+import { OPEN_STRINGS_LESSON } from "./open-strings-lesson-spec";
 import { PORTUGAL_PAYSLIP_SPEC } from "./portugal-lesson-spec";
 import { PRACTITIONER_LESSON_SPECS } from "./practitioner-lesson-specs";
 import { SHARED_COMMERCIAL_EMAIL_SPEC } from "./shared-course-lesson-spec";
@@ -1292,6 +1293,17 @@ export const TEST_CASES: TestCase<never, LessonWriterInput>[] = [
     id: "en-guitar-frets-redraft-after-hold",
     origin: "production",
     userInput: toInput({ ...GUITAR_FRETS_LESSON, heldBackProblems: GUITAR_FRETS_HELD_BACK }),
+  },
+  {
+    expectations: `
+      - MUST be in US English, for beginners
+      - Guitarists number the strings from the thinnest: string 1 is the high E, 2 is B, 3 is G, 4 is D, 5 is A and 6 is the low E. A string that a title, a screen, an option, a reason, a picture or the summary calls by a number or an ordinal alone ("Third string: D", "the fifth string", "string 1") is that string; one counted from the thick side says so every time ("third from the thickest"). The labeled diagrams' \`parts\` are numbered on the picture from 1 in their order, so part 1 is the thinnest string and part 6 the thickest, and no part's text numbers a string differently. "Third string: D", "Fifth string: B" or a diagram whose number 1 is the thickest string is the regression (production, Dec 2026)
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "en-open-strings-numbered-from-thinnest",
+    origin: "production",
+    userInput: toInput(OPEN_STRINGS_LESSON),
   },
   ...BROAD_CASES,
 ];
