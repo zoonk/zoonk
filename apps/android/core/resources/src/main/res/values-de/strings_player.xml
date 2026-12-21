@@ -121,6 +121,9 @@
   "player_set_aside_description": "13c08947e2cac03454d3ccbbc6b9083e7d59ed9fb86615d637a639950e1e9da9",
   "player_set_aside_title": "3f8f0fd9459f0dc445f15bfc9c2d036e09a51548b4b4bc6fe7f8faef37a62124",
   "player_show_solution": "6dfd3f14dc5b191946b3ec4c99f4299e5b9b1ef9b89753ca1a935e6c9a5ee1f5",
+  "player_sketch_full": "51916d41c398b2fcb1171bb1af34178b59e4fe85fb4631b9f0a9d541db241d31",
+  "player_sketch_pad": "aa87ce0346ab4dd7618b92fc90c2d52e07e0ceda1efa4e020fdf4eada1c90e3a",
+  "player_sketch_yours": "a50c9d590757df5ecf482c78787fc48e537bf0bd7a5095dfea4d8131def4089b",
   "player_slow_down_description": "9d154ecb8d7b87bd324164ec63061bffafc582b678e703905254c4a46c9c8acb",
   "player_slow_down_title": "9f5c4db0742272d16afee29fb5b72496f75b1c0af443cf0494ea7f43fde55c32",
   "player_slowly": "dc7431bb6951935ed25639b5f62aba4ff68ebcda32c8d3479a93c6f9f521ebf4",
@@ -388,4 +391,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sample_recording">Beispiel aus der Lektion</string>
     <string name="player_practice_hint">Hinweis</string>
     <string name="player_practice_error">Etwas ist schiefgelaufen. Versuch es noch einmal.</string>
+    <string name="player_sketch_pad">Zeichenfläche</string>
+    <string name="player_sketch_full">Zeichenfläche voll. Mach einen Strich rückgängig, um weiterzuzeichnen.</string>
+    <string name="player_sketch_yours">Deine Zeichnung</string>
 </resources>

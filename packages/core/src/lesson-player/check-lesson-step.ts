@@ -113,6 +113,10 @@ function isInvalidRetry(input: LessonStepCheckInput, step: PlayableLibraryStep, 
   );
 }
 
+function isUnscoredActivity(step: PlayableLibraryStep, isRecorded: boolean, checked: boolean) {
+  return isRecorded && !checked && step.kind === "activity";
+}
+
 async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutcome> {
   const { input, receivedAt, row, run, userId } = submission;
   const loaded = await loadSubmission(submission);
@@ -174,7 +178,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     };
   }
 
-  if (retry || (isRecorded && !verdict.checked && step.kind === "activity")) {
+  if (!loaded.completed && (retry || isUnscoredActivity(step, isRecorded, verdict.checked))) {
     return recordCompletion({
       answer: ready.answer,
       attemptId,

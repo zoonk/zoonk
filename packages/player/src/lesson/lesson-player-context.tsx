@@ -25,6 +25,7 @@ export type LessonPlayerActions = {
   continue: () => void;
   /** "I said it right" on the wrong spoken take the screen shows. */
   disputeSpokenAnswer: (stepId: string) => void;
+  deferPractice?: (stepId: string) => void;
   dontKnow: (stepId: string) => void;
   /** Any press or key in the player: a canvas can hold work it hasn't reported yet. */
   engage: () => void;

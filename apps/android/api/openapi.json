@@ -28804,6 +28804,9 @@
       "LessonStepAnswerActivityAnswer": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/SketchAnswer"
+          },
+          {
             "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerScene"
           },
           {
@@ -28862,6 +28865,56 @@
           }
         ],
         "type": "object"
+      },
+      "SketchAnswer": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sketch"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "strokes": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "minItems": 2,
+              "maxItems": 512,
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SketchPoint"
+              }
+            },
+            "description": "Up to 1600 points in stroke order, normalized to the square from its top left. Complete after half a side of ink in total, excluding gaps between strokes."
+          }
+        },
+        "required": [
+          "kind",
+          "strokes"
+        ],
+        "additionalProperties": false
+      },
+      "SketchPoint": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
       },
       "SceneFrame": {
         "type": "object",
@@ -41848,6 +41901,9 @@
       },
       "ActivityReadings": {
         "oneOf": [
+          {
+            "$ref": "#/components/schemas/SketchAnswer"
+          },
           {
             "$ref": "#/components/schemas/SceneReadings"
           },
@@ -69256,6 +69312,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "sketch",
               "scene",
               "assignment",
               "choice",
@@ -75382,6 +75439,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "sketch",
               "scene",
               "board",
               "mapExplorer",
@@ -81059,6 +81117,9 @@
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentShortWriting"
+              },
+              {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSketch"
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSpeak"
@@ -88250,6 +88311,132 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepActivityContentSketch": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "comparison": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 240 characters or fewer."
+              },
+              "construction": {
+                "type": "object",
+                "properties": {
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 160 characters or fewer."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  }
+                },
+                "required": [
+                  "alt",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              },
+              "reference": {
+                "type": "object",
+                "properties": {
+                  "alt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 160 characters or fewer."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 400 characters or fewer."
+                  }
+                },
+                "required": [
+                  "alt",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "comparison",
+              "construction",
+              "reference"
+            ],
+            "additionalProperties": false
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ],
+            "additionalProperties": false
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "sketch"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ],
+        "additionalProperties": false
+      },
       "PlayableLibraryStepActivityContentSpeak": {
         "type": "object",
         "properties": {
@@ -88461,6 +88648,7 @@
               "beforeAfter",
               "sheet",
               "shortWriting",
+              "sketch",
               "speak",
               "board",
               "__unknown_api_union_tag__"

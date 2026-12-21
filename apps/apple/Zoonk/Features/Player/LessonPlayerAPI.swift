@@ -679,6 +679,11 @@ extension LessonStepResult {
     if case .SceneReadings(let result) = payload.activityReadings {
       sceneOutcomes = try? JSONValue(encoding: result.outcomes)
     }
+    if case .SketchAnswer(let drawing) = payload.activityReadings,
+      let value = try? JSONValue(encoding: drawing)
+    {
+      sketch = ActivityAnswer(value: value)
+    }
     if case .ActivityReadingsSpeak(let result) = payload.activityReadings {
       self.answerText = result.transcript
       if let note = result.feedback, let kind = PracticeFeedback.Kind(rawValue: note.kind.rawValue)

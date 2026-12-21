@@ -191,7 +191,7 @@ struct SpeakPractice: View {
   private func send(_ action: Components.Schemas.LessonStepCheckInput.PracticeActionPayload) async {
     status = action == .record ? "sending" : "preparing"
     guard
-      let response = await store.spokenPractice(
+      let response = await store.submitPractice(
         action, stepId: step.id, reopened: reopened, clip: action == .record ? clip : nil,
         usedHelp: hint > 0)
     else {

@@ -3,6 +3,45 @@ package com.zoonk.android.feature.activities
 import com.zoonk.api.ApiJson
 
 object PracticeFixtures {
+    val mug =
+        ApiJson.parseToJsonElement(
+            """
+            {
+              "check": {
+                "kind": "explore",
+                "explanation": "No exemplo, um retângulo forma o corpo da caneca, um oval mostra a abertura e uma curva ligada ao corpo faz a alça."
+              },
+              "fields": {
+                "comparison": "Compare as etiquetas.",
+                "reference": {
+                  "alt": "Caneca branca com flores e alça à direita, vista um pouco de cima.",
+                  "prompt": "A single tall straight-sided white mug seen slightly from above, with small flowers, an oval opening and a curved handle on the right."
+                },
+                "construction": {
+                  "alt": "Retângulo com um oval no alto e uma curva na lateral direita.",
+                  "prompt": "A simple line drawing of a tall mug on white, seen slightly from above. An upright rectangle with a horizontal oval replacing its top edge and a C-shaped curve attached to the right side. No decoration."
+                }
+              },
+              "practice": {
+                "bridge": {
+                  "title": "Uma caneca na etiqueta",
+                  "text": "Na etiqueta da mudança, as flores de Nayara viraram um borrão. Vamos desenhar a caneca com poucas linhas."
+                },
+                "hints": [
+                  {
+                    "text": "Comece pela maior forma da caneca."
+                  },
+                  {
+                    "text": "Onde as pontas da alça encostam?"
+                  }
+                ]
+              },
+              "prompt": "Desenhe a caneca com poucas linhas.",
+              "template": "sketch"
+            }
+            """.trimIndent(),
+        )
+
     val libraryVolunteers =
         ApiJson.parseToJsonElement(
             """

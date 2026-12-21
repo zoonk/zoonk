@@ -228,4 +228,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sample_recording">Example from the lesson</string>
     <string name="player_practice_hint">Hint</string>
     <string name="player_practice_error">Something went wrong. Try again.</string>
+    <string name="player_sketch_pad">Drawing pad</string>
+    <string name="player_sketch_full">Drawing pad full. Undo a stroke to keep drawing.</string>
+    <string name="player_sketch_yours">Your drawing</string>
 </resources>

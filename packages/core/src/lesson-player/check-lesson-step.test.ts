@@ -1758,6 +1758,79 @@ async function setupSpeech(guest = false) {
   return { lessonId: setup.lesson.id, runId, send, stepId, userId: setup.user.id };
 }
 
+describe("a sketch practice", () => {
+  it("accepts a deferred sketch once, unscored, without joining separate strokes", async () => {
+    const { lesson, run, steps } = await setupRun({
+      steps: [{ content: activityContentFixtures.sketch, kind: "activity" }],
+    });
+
+    const stepId = stepOfKind(steps, "activity").id;
+    const runId = run.id;
+    const lessonId = lesson.id;
+    const input = { attemptId: randomUUID(), durationMs: 1000, runId, timeZone: "UTC" };
+
+    await expect(
+      checkLessonStep({
+        input: {
+          ...input,
+          answer: { answer: { kind: "assignment", pairs: {} }, kind: "activity" },
+          practiceAction: "defer",
+        },
+        stepId,
+      }),
+    ).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
+
+    await expect(
+      completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
+    ).resolves.toMatchObject({ status: "completed" });
+
+    await expect(getPlayableLibraryLesson({ lessonId })).resolves.toMatchObject({
+      lesson: { deferredPractice: { runId, stepId } },
+    });
+
+    const sketch = {
+      kind: "sketch" as const,
+      strokes: [
+        [
+          { x: 0, y: 0 },
+          { x: 0.1, y: 0 },
+        ],
+        [
+          { x: 1, y: 1 },
+          { x: 0.9, y: 1 },
+        ],
+      ],
+    };
+
+    const attemptId = randomUUID();
+
+    const send = () =>
+      checkLessonStep({
+        input: { ...input, answer: { answer: sketch, kind: "activity" }, attemptId },
+        stepId,
+      });
+
+    await expect(send()).resolves.toMatchObject({ status: "invalid" });
+
+    sketch.strokes.push([
+      { x: 0, y: 0 },
+      { x: 0.6, y: 0 },
+    ]);
+
+    await expect(send()).resolves.toMatchObject({ result: { checked: false, readings: sketch } });
+
+    const original = structuredClone(sketch);
+    sketch.strokes.pop();
+
+    await expect(send()).resolves.toMatchObject({ result: { checked: false, readings: original } });
+
+    const read = await getPlayableLibraryLesson({ lessonId });
+
+    expect(read?.status === "ready" && read.lesson.deferredPractice).toBeUndefined();
+    await expect(prisma.attempt.count({ where: { stepId } })).resolves.toBe(0);
+  });
+});
+
 describe("a spoken practice", () => {
   it.each(["prepare", "record"] as const)(
     "defers before any model call if no assist remains at %s",

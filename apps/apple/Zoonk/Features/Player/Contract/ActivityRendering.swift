@@ -3,6 +3,8 @@ import SwiftUI
 /// The answer lives in the player's state, never in the canvas: the canvas shows `answer` and
 /// reports changes with `setAnswer`.
 struct ActivityCanvasContext {
+  var optionPictures: [String: LessonStepImage] = [:]
+  var imagePending = false
   var preview = false
   var showsDebrief = false
   var result: LessonStepResult?

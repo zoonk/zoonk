@@ -87,6 +87,8 @@ interface StepActions {
 
     fun replay() = Unit
 
+    fun deferPractice(stepId: String) = Unit
+
     fun select(answer: LessonAnswer?)
 
     fun restoreAnswer(answer: LessonAnswer) = select(answer)

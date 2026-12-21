@@ -464,6 +464,8 @@ extension LessonPlayerState {
 
 /// Return does what the main button says, as on main.
 struct LessonActionBar: View {
+  @State private var deferring = false
+  @State private var failedDeferral = false
   let store: LessonPlayerStore
   let state: LessonPlayerState
   /// Nil on the lesson map, which is read like a screen.
@@ -505,6 +507,30 @@ struct LessonActionBar: View {
 
       if state.practiceView == .debrief {
         PracticeRetryButton(action: store.repeatPractice)
+      } else if state.practiceView == .exercise, let step,
+        case .activity(let content) = step.content, content.template == SketchFields.template
+      {
+        BusyButton(
+          isBusy: deferring,
+          action: {
+            if state.practicingAgain {
+              store.goBack()
+              return
+            }
+            deferring = true
+            Task {
+              failedDeferral =
+                await store.submitPractice(._defer, stepId: step.id, reopened: nil) == nil
+              deferring = false
+            }
+          }
+        ) { Text("Not now", tableName: "Player") }.buttonStyle(.outline).disabled(
+          state.phase != .playing
+        )
+        .alert(
+          Text("Something went wrong. Try again.", tableName: "Player"),
+          isPresented: $failedDeferral
+        ) {}
       }
 
       if showsDontKnow {
@@ -529,7 +555,7 @@ struct LessonActionBar: View {
         {
           record
         } else {
-          primaryButton
+          primaryButton.disabled(deferring)
         }
       }
       .barMainAction()

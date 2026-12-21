@@ -82,6 +82,57 @@ describe("Hands-on practice", () => {
     await expectVerdict("Correct!");
   });
 
+  it("resumes a sketch with undoable strokes and gates completion on the ink left", async () => {
+    const step = activityStep({ content: activityContentFixtures.sketch });
+    const lesson = buildLesson([step]);
+
+    const place: LessonPlaceInput["place"] = {
+      atMap: false,
+      draft: {
+        answer: {
+          kind: "sketch",
+          strokes: [
+            [
+              { x: 0, y: 0 },
+              { x: 0.3, y: 0 },
+            ],
+            [
+              { x: 1, y: 1 },
+              { x: 1, y: 0.7 },
+            ],
+          ],
+        },
+        revision: 2,
+        shown: 0,
+        work: {},
+      },
+      examples: [],
+      guesses: [],
+      missing: [],
+      round: 0,
+      samples: [],
+      stepId: step.id,
+      view: "exercise",
+    };
+
+    const adapters = buildAdapters(lesson, {
+      startLesson: async () => ({ ...startedRun({ answers: [] }), place }),
+      updateLessonPlace,
+    });
+
+    renderLessonPlayer({ adapters, lesson, place });
+
+    await expect.element(button(/^See result/u)).not.toHaveAttribute("aria-disabled", "true");
+
+    await button("Undo").click();
+
+    await expect.element(button(/^See result/u)).toHaveAttribute("aria-disabled", "true");
+
+    await button("Undo").click();
+
+    await expect.element(button("Undo")).toBeDisabled();
+  });
+
   it("leaves speaking open before asking for the microphone and continues to the next check", async () => {
     const step = activityStep({ content: activityContentFixtures.speak });
     const lesson = buildLesson([step, teachingStep("check")]);

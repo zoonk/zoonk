@@ -2,6 +2,7 @@ import { z } from "zod";
 import { idSchema } from "../steps/contract/content-schemas";
 import { namedValueSchema } from "./activity-schemas";
 import { sceneReadings } from "./scene-contract";
+import { sketchAnswerSchema } from "./sketch-contract";
 
 export const writingFeedbackSchema = z.strictObject({
   explanation: z.string(),
@@ -26,6 +27,7 @@ const boardReadings = z.strictObject({
 
 export const activityReadingsSchema = z
   .discriminatedUnion("kind", [
+    sketchAnswerSchema,
     sceneReadings,
     boardReadings,
     z

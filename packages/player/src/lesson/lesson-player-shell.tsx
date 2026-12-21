@@ -34,6 +34,10 @@ import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
 import { useSwipeNavigation } from "./use-swipe-navigation";
 
+const ReopenSketch = lazy(() =>
+  import("../activities/sketch/reopen-sketch").then((module) => ({ default: module.ReopenSketch })),
+);
+
 const LessonCompletionMoment = lazy(() =>
   import("./completion/lesson-completion-moment").then((mod) => ({
     default: mod.LessonCompletionMoment,
@@ -176,18 +180,34 @@ export function LessonPlayerShell() {
   const step = deferred && state.steps[deferred.stepId];
   const [dismissed, setDismissed] = useState(false);
 
-  if (deferred && !dismissed && step?.kind === "activity" && step.content.template === "speak") {
+  if (
+    deferred &&
+    !dismissed &&
+    step?.kind === "activity" &&
+    (step.content.template === "speak" || step.content.template === "sketch")
+  ) {
     return (
       <QuestionOptionProvider>
         <div className="bg-background flex h-dvh flex-col">
           <LessonPlayerHeader saves={null} />
           <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <SpeakScreen
-              content={step.content}
-              stepId={step.id}
-              reopened={deferred.runId}
-              dismiss={() => setDismissed(true)}
-            />
+            {step.content.template === "sketch" ? (
+              <Suspense fallback={null}>
+                <ReopenSketch
+                  step={step}
+                  content={step.content}
+                  runId={deferred.runId}
+                  dismiss={() => setDismissed(true)}
+                />
+              </Suspense>
+            ) : (
+              <SpeakScreen
+                content={step.content}
+                stepId={step.id}
+                reopened={deferred.runId}
+                dismiss={() => setDismissed(true)}
+              />
+            )}
           </main>
         </div>
       </QuestionOptionProvider>

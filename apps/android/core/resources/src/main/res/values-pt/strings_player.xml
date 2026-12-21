@@ -121,6 +121,9 @@
   "player_set_aside_description": "dd8d49c8ac09a476b7a6a8702b377168fa565ae58b481e86ed98adc401c1c156",
   "player_set_aside_title": "b76e347d475dd1d2babda4422d758a89f8c6d07ce9aca09125a24c22ab68bb6a",
   "player_show_solution": "271069295dc7bbb72c65c32c190019910ad62347a0d43a8cbce51f837b32d19b",
+  "player_sketch_full": "eee4143c2a1a610c9a551162c29b45880aa11db0241461eb365bbfe6ba5ca8ac",
+  "player_sketch_pad": "78bc41bf3e22bcce5610a9b02328c41427f194667f063e7d03c08da3a0c36319",
+  "player_sketch_yours": "a2e07a9428703fc6184e4cac6ef91ca7a035bcab652e0aaee8c62a6297478a32",
   "player_slow_down_description": "731e5aee9e1823f000f91c539d927467766da1434634d6db39c800c42ac96b3e",
   "player_slow_down_title": "1623381b1e2be502bae2649131a78ef70a2a9c34adef0bd454f017155626659a",
   "player_slowly": "c1b4ab884dcb58c410c3829a10b2e4000946ab8cb3209976ea9f26d17c35b5b0",
@@ -395,4 +398,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sample_recording">Exemplo da aula</string>
     <string name="player_practice_hint">Dica</string>
     <string name="player_practice_error">Algo deu errado. Tente de novo.</string>
+    <string name="player_sketch_pad">Área de desenho</string>
+    <string name="player_sketch_full">A área de desenho está cheia. Desfaça um traço para continuar desenhando.</string>
+    <string name="player_sketch_yours">Seu desenho</string>
 </resources>

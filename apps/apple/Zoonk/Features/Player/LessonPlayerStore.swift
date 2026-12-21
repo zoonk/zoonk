@@ -974,9 +974,10 @@ final class LessonPlayerStore {
 
   var practiceTakes: [String: VoiceRecording] = [:]
 
-  func spokenPractice(
-    _ action: Components.Schemas.LessonStepCheckInput.PracticeActionPayload, stepId: String,
-    reopened: String?, clip: VoiceRecording? = nil, usedHelp: Bool = false
+  func submitPractice(
+    _ action: Components.Schemas.LessonStepCheckInput.PracticeActionPayload?, stepId: String,
+    reopened: String?, clip: VoiceRecording? = nil, usedHelp: Bool = false,
+    sketch: ActivityAnswer? = nil, attemptId: String? = nil
   ) async -> LessonStepResult? {
     if reopened == nil {
       guard await ensureRunForAnswer(), state?.currentStep?.id == stepId else { return nil }
@@ -987,13 +988,14 @@ final class LessonPlayerStore {
     let output = await write(invalidating: action == .prepare ? [] : [.lessonProgress(lessonId)]) {
       token in
       try await api.checkStep(
-        stepId: stepId, answer: .activity(.assignment([:])),
-        attemptId: clip?.attemptId ?? UUID().uuidString, durationMs: clip?.durationMs ?? 0,
+        stepId: stepId, answer: .activity(sketch ?? .assignment([:])),
+        attemptId: attemptId ?? clip?.attemptId ?? UUID().uuidString,
+        durationMs: clip?.durationMs ?? 0,
         runId: runId, usedHelp: usedHelp, retryRound: retry ? 0 : nil, practiceAction: action,
         recording: clip?.audio, token: token)
     }
     guard case .done(.checked(let result)) = output else { return nil }
-    if result.practiceStatus == "deferred" || result.answerText != nil {
+    if sketch != nil || result.practiceStatus == "deferred" || result.answerText != nil {
       lessonResource.invalidate()
     }
     guard reopened == nil, state?.currentStep?.id == stepId else { return result }

@@ -161,6 +161,7 @@ struct ActivityStepView: View {
   @ViewBuilder
   private var canvas: some View {
     let canvasContext = ActivityCanvasContext(
+      optionPictures: step.optionPictures, imagePending: step.imagePending,
       preview: context.practiceView == .bridge, showsDebrief: showsDebrief,
       result: context.result, template: content.template,
       payload: content.payload, check: content.check,

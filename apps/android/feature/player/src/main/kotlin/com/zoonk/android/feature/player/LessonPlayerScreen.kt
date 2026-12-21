@@ -208,6 +208,7 @@ import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSketchValue as SketchContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue as SpeakContent
 
 /** Where the player leads: other features' routes, over the lesson or in its place. */
@@ -287,6 +288,22 @@ fun LessonPlayer(
     var reviewed by remember(lesson.id) { mutableStateOf(false) }
     val deferred = remember(lesson.id) { lesson.deferredPractice }?.takeUnless { reviewed }
     val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
+    val sketch = (exercise?.content as? StepContent.Activity)?.content as? SketchContent
+    if (state != null && state.run !is LessonRun.Refused && deferred != null && sketch != null) {
+        key(exercise.id, deferred.runId) {
+            ReopenSketch(
+                lesson,
+                state.steps[exercise.id] ?: exercise,
+                sketch.value,
+                { answer, attempt, helped -> viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt) },
+                exits::close,
+            ) {
+                reviewed =
+                    true
+            }
+        }
+        return
+    }
     val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
     if (state != null && state.run !is LessonRun.Refused && spoken != null) {
         key(exercise.id, deferred?.runId, state.original != null) {
@@ -297,7 +314,7 @@ fun LessonPlayer(
                 spoken.value,
                 viewModel.practiceTakes[exercise.id],
                 viewModel::dispatch,
-                { action, take, helped -> viewModel.speak(exercise.id, action, deferred?.runId, take, helped) },
+                { action, take, helped -> viewModel.submitPractice(exercise.id, action, deferred?.runId, take, helped) },
                 exits::close,
                 deferred?.runId,
             ) { reviewed = true }
@@ -317,6 +334,8 @@ fun LessonPlayer(
                     key: String,
                     value: String,
                 ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, key, value))
+
+                override fun deferPractice(stepId: String) = viewModel.deferPractice(stepId)
 
                 override fun replay() = viewModel.dispatch(LessonAction.TryAgain)
 
@@ -1129,6 +1148,10 @@ private fun ActionBar(
         TaskActions(back, ask = ask) { width ->
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
+            } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
+                OutlinedButton(enabled = state.phase == LessonPhase.Playing, onClick = {
+                    actions.deferPractice(step.id)
+                }) { Text(stringResource(R.string.player_not_now_action)) }
             } else if (dontKnow) {
                 NotSureButton(onClick = { step?.let { actions.dontKnow(it.id) } }, dontKnowYet = true)
             } else if (step?.isUnsupported == true) {

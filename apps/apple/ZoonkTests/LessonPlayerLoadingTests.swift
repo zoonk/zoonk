@@ -649,6 +649,65 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(checks, ["one in run"])
   }
 
+  func testSketchDraftKeepsPenLiftsAndReturnsToTheSamePad() throws {
+    let data = Data(
+      #"""
+      {
+        "check": {
+          "kind": "explore",
+          "explanation": "No exemplo, um retângulo forma o corpo da caneca, um oval mostra a abertura e uma curva ligada ao corpo faz a alça."
+        },
+        "fields": {
+          "comparison": "Compare as etiquetas.",
+          "reference": {
+            "alt": "Caneca branca com flores e alça à direita, vista um pouco de cima.",
+            "prompt": "A single tall straight-sided white mug seen slightly from above, with small flowers, an oval opening and a curved handle on the right."
+          },
+          "construction": {
+            "alt": "Retângulo com um oval no alto e uma curva na lateral direita.",
+            "prompt": "A simple line drawing of a tall mug on white, seen slightly from above. An upright rectangle with a horizontal oval replacing its top edge and a C-shaped curve attached to the right side. No decoration."
+          }
+        },
+        "practice": {
+          "bridge": {
+            "title": "Uma caneca na etiqueta",
+            "text": "Na etiqueta da mudança, as flores de Nayara viraram um borrão. Vamos desenhar a caneca com poucas linhas."
+          },
+          "hints": [
+            {
+              "text": "Comece pela maior forma da caneca."
+            },
+            {
+              "text": "Onde as pontas da alça encostam?"
+            }
+          ]
+        },
+        "prompt": "Desenhe a caneca com poucas linhas.",
+        "template": "sketch"
+      }
+
+      """#.utf8)
+    let content = try JSONDecoder().decode(ActivityStepContent.self, from: data)
+    let tool = try XCTUnwrap(content.tool)
+    let draft = try XCTUnwrap(
+      SketchFields.answer([
+        [.init(x: 0, y: 0), .init(x: 0.1, y: 0)], [.init(x: 0.9, y: 1), .init(x: 1, y: 1)],
+      ]))
+    let restored = try JSONDecoder().decode(ActivityAnswer.self, from: JSONEncoder().encode(draft))
+    let checked = try JSONDecoder().decode(
+      Components.Schemas.LessonStepCheckResult.self,
+      from: Data(
+        #"{"checked":false,"isCorrect":false,"savedMistake":false,"corrections":[],"readings":{"kind":"sketch","strokes":[[{"x":0,"y":0},{"x":1,"y":1}]]}}"#
+          .utf8))
+    XCTAssertTrue(tool.complete(try XCTUnwrap(LessonStepResult(checked).sketch)))
+    XCTAssertFalse(tool.complete(restored))
+    XCTAssertTrue(
+      tool.complete(
+        try XCTUnwrap(
+          SketchFields.answer(
+            SketchFields.strokes(restored) + [[.init(x: 0, y: 0), .init(x: 1, y: 1)]]))))
+  }
+
   func testSpeakingDefersBeforeRecordingAndReopensWithoutStartingAnotherRun() async throws {
     let data = Data(
       #"""
@@ -691,13 +750,13 @@ final class LessonPlayerLoadingTests: XCTestCase {
     let transport = OpeningStartTransport(holds: false)
     let store = openingPlayer(lesson, transport: transport)
     await store.load()
-    let ready = await store.spokenPractice(.prepare, stepId: step.id, reopened: nil)
+    let ready = await store.submitPractice(.prepare, stepId: step.id, reopened: nil)
     XCTAssertEqual(ready?.practiceStatus, "ready")
     store.continueLesson()
-    let deferred = await store.spokenPractice(._defer, stepId: step.id, reopened: nil)
+    let deferred = await store.submitPractice(._defer, stepId: step.id, reopened: nil)
     XCTAssertEqual(deferred?.practiceStatus, "deferred")
     let clip = VoiceRecording(audio: Data([1, 2, 3]), durationMs: 1500)
-    let result = await store.spokenPractice(
+    let result = await store.submitPractice(
       .record, stepId: step.id, reopened: "previous", clip: clip)
     XCTAssertEqual(result?.answerText, "Testamos hoje?")
     XCTAssertEqual(result?.practiceFeedback?.quote, "hoje")

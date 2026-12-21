@@ -121,6 +121,9 @@
   "player_set_aside_description": "c0927e7bf0dae246abb111715ddecf5154947be4da51be81ea262da60cd42a6f",
   "player_set_aside_title": "aeb9015764c458e309a1b4fcb2681afc88d345e13000734823b12bcac82a2f43",
   "player_show_solution": "5235b06d290a96da7a5f1df492a2fb89b48db15cff15353dd90e417ad5679c2a",
+  "player_sketch_full": "df3a9d4386dfed63ed824d51b3bd58d2ee75dfccc4806a8e6b806af9fe1424fb",
+  "player_sketch_pad": "37da53d20dc50b15f24111064ecc7f5ee318069b33391d2122d7030d7b79ea69",
+  "player_sketch_yours": "2566d0f3ffd791b499ce5912c770607ee0d47eb45bca3c30a7a6287b931ee450",
   "player_slow_down_description": "fd1d963a6655e7b07aea9c5fc8e0de652bdee28046c6c913d056a297c9a458f3",
   "player_slow_down_title": "c578344b1f3c1b2b6b46c937e7ad8591eb6e31acba2d0835089b7881461ae521",
   "player_slowly": "52e63eb3bb3c7d8da2bc126322e7cd917f8945f33bcd835ad4d628f1ebba6b7d",
@@ -381,4 +384,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sample_recording">レッスンの例</string>
     <string name="player_practice_hint">ヒント</string>
     <string name="player_practice_error">うまくいきませんでした。もう一度お試しください。</string>
+    <string name="player_sketch_pad">描画エリア</string>
+    <string name="player_sketch_full">描画エリアがいっぱいです。描き続けるには、線を1本取り消してください。</string>
+    <string name="player_sketch_yours">描いた絵</string>
 </resources>

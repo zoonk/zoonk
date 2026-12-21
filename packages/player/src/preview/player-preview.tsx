@@ -64,14 +64,18 @@ function previewAdapters({
     checkStep: (input) => {
       const step = lesson.steps.find((item) => item.id === input.stepId);
 
-      if (step?.kind === "activity" && step.content.template === "speak") {
+      if (
+        step?.kind === "activity" &&
+        (step.content.template === "speak" ||
+          (step.content.template === "sketch" && input.practiceAction === "defer"))
+      ) {
         const practiceStatus = input.practiceAction === "defer" ? "deferred" : "ready";
 
         const result: LessonStepCheckResult = {
           ...WRITTEN_RIGHT,
           checked: false,
           score: null,
-          ...(input.practiceAction === "record"
+          ...(input.practiceAction === "record" && step.content.template === "speak"
             ? { readings: { kind: "speak", transcript: step.content.fields.sample } }
             : { practiceStatus }),
         };

@@ -121,6 +121,9 @@
   "player_set_aside_description": "229bf4d5f76fdf2351ea9786af24dda7534c7b68be98a54e8e96a06f193bf758",
   "player_set_aside_title": "f4206140e4836018d137e086b3602e22f63e4f5f68e3aacd509e53255fb52256",
   "player_show_solution": "7507e503fe3cb90b7829141b8a382d9ebd3bc7c4db3ecfc22e35b8178b591b8c",
+  "player_sketch_full": "8e46f5bb746d8965ddd942b913455a0df0d0978cd80ef8005b31434a43039cd0",
+  "player_sketch_pad": "61c9a4f367fb6f6b676e276d7e18ca1132ab24666dd22fb66a8072f6792bf7c2",
+  "player_sketch_yours": "3cdaca027b9f0c76b147c84cb446a2768745b94410554299bf3196f5aa383663",
   "player_slow_down_description": "100ca1cdac638016e08fd12b6dc1db92c01eaf694a088b635f742e03caa97623",
   "player_slow_down_title": "8e543cff28110f6aa9b2c43c381faf457857ef34a41a949414abec1c0ff35b86",
   "player_slowly": "47b323074e9abee3fe38d9cad0ab57b184a4ed33544c82b3d3d7d05210e30cc1",
@@ -395,4 +398,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sample_recording">Ejemplo de la lección</string>
     <string name="player_practice_hint">Pista</string>
     <string name="player_practice_error">Algo salió mal. Inténtalo de nuevo.</string>
+    <string name="player_sketch_pad">Área de dibujo</string>
+    <string name="player_sketch_full">El área de dibujo está llena. Deshaz un trazo para seguir dibujando.</string>
+    <string name="player_sketch_yours">Tu dibujo</string>
 </resources>

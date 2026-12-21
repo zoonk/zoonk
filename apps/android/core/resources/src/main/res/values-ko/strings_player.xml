@@ -121,6 +121,9 @@
   "player_set_aside_description": "dbdbeb9f44cc3855f56225a801b97a0a6c2ac9a2743010786479e7edaa57918e",
   "player_set_aside_title": "afb001cc94201a57fe9b85855378bfb91bc1d502ba4a90fd69cf8e3573229cd5",
   "player_show_solution": "f6cd27d5aac92dd4c2fe4590f8edcec416a2fed6ddcd7b3570ad444e13844261",
+  "player_sketch_full": "34991d85871f6f0bd4a034cbf8a04f35440e19978e5d72cb9b754bdfc60233fb",
+  "player_sketch_pad": "9507d6d965a06613723146a83c4f948e8d456fc6e5899ec4a081988ed19460b6",
+  "player_sketch_yours": "915157fc8cfcc30f6dfc3528132a789e7125d9384dfc14af22b0c50c32497ecf",
   "player_slow_down_description": "221360a67c7a77803557ea0c21e94cf5a6399cbccbfc5565c61404308a770d06",
   "player_slow_down_title": "341f7acd510dddf982bc7bc3afb6a159ff0e6f21c9304b2e1dc73b977fcb1948",
   "player_slowly": "635332a1322c363ba2d079805024934fae27ed1a3f668c8b95a8450fcee67c8f",
@@ -381,4 +384,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_sample_recording">레슨 예시</string>
     <string name="player_practice_hint">힌트</string>
     <string name="player_practice_error">문제가 생겼어요. 다시 시도해 보세요.</string>
+    <string name="player_sketch_pad">그림판</string>
+    <string name="player_sketch_full">그림판이 꽉 찼어요. 계속 그리려면 획 하나를 되돌려 보세요.</string>
+    <string name="player_sketch_yours">내 그림</string>
 </resources>

@@ -138,6 +138,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
       shortWriting: params.spec.screens.some(
         (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,
       ),
+      sketch: params.spec.screens.some((screen) => screen.activityTemplate === "sketch"),
       speak: params.spec.screens.some((screen) => screen.activityTemplate === "speak"),
       spotAiMistake: params.spec.screens.some(
         (screen) => screen.activityTemplate === FIND_ERROR_TEMPLATE,

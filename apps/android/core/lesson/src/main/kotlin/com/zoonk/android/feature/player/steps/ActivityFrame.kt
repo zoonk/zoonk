@@ -161,6 +161,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "sqlPlayground" to sqlPlaygroundRenderer,
         "stepSolver" to stepSolverRenderer,
         "scene" to sceneRenderer,
+        "sketch" to com.zoonk.android.feature.activities.sketchRenderer,
         "sheet" to sheetRenderer,
         "shortWriting" to shortWritingRenderer,
         "speak" to
@@ -253,6 +254,7 @@ internal fun ActivityView(
             preview = preview,
             showsDebrief = showsDebrief,
             stepId = step.id,
+            step = step,
             navigator = navigator,
             codeLanguage = content.codeLanguage,
             readings = result?.readings,

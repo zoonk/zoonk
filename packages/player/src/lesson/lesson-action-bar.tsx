@@ -101,6 +101,15 @@ function DontKnow() {
   const { showWritingAlternatives = true } = useLessonPlayerConfig();
   const { step } = screen;
 
+  if (
+    step?.kind === "activity" &&
+    step.content.template === "sketch" &&
+    screen.practice?.view === "exercise" &&
+    !screen.notebook
+  ) {
+    return <DeferSketch stepId={step.id} />;
+  }
+
   const offered =
     step?.kind === "typedAnswer" &&
     state.phase === "playing" &&
@@ -137,6 +146,20 @@ function useLessonCheckNote(): React.ReactNode {
  * The bar's row, which is also the foot of Explain's sheet on a phone (`sheet`): there the way back
  * closes Explain, and every control keeps its place.
  */
+function DeferSketch({ stepId }: { stepId: string }) {
+  const { actions, state, screen } = useLessonPlayer();
+  const t = useExtracted();
+
+  return (
+    <QuestionSecondAction
+      disabled={state.phase !== "playing"}
+      onClick={() => (screen.practicingAgain ? actions.goBack() : actions.deferPractice?.(stepId))}
+    >
+      {t("Not now")}
+    </QuestionSecondAction>
+  );
+}
+
 function LessonActions({ sheet = false }: { sheet?: boolean }) {
   const t = useExtracted();
   const { actions, screen } = useLessonPlayer();

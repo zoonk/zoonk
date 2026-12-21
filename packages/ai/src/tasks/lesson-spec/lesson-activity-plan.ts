@@ -30,6 +30,7 @@ const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as 
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: whether the skill is writing is settled from the goal before a tool is chosen. */
 const schema = z.object({
+  drawingSkill: z.boolean(),
   speakingSkill: z.boolean(),
   writingSkill: z.boolean(),
   practiceFit: practiceFitSchema,
@@ -159,12 +160,14 @@ export function applyLessonActivityPlan({
   proposed,
   spec,
   templateIds,
+  drawingSkill,
   speakingSkill,
   writingSkill,
 }: {
   proposed: readonly Proposed[];
   spec: LessonSpec;
   templateIds: ReadonlySet<string>;
+  drawingSkill?: boolean;
   speakingSkill?: boolean;
   writingSkill?: boolean;
 }): { changes: PlannedActivityChange[]; spec: LessonSpec } {
@@ -173,7 +176,12 @@ export function applyLessonActivityPlan({
       .filter(
         (change) =>
           templateIds.has(change.activityTemplate) &&
-          !isSkillMismatch({ speakingSkill, template: change.activityTemplate, writingSkill }) &&
+          !isSkillMismatch({
+            drawingSkill,
+            speakingSkill,
+            template: change.activityTemplate,
+            writingSkill,
+          }) &&
           changesScreen({ screen: change.screen, spec }),
       )
       .map((change) => [change.screen - 1, change] as const),
@@ -235,6 +243,7 @@ export async function planLessonActivities(params: LessonActivityPlanParams) {
   const { practiceFit } = result.output;
 
   const data = applyLessonActivityPlan({
+    drawingSkill: result.output.drawingSkill,
     proposed: practiceFit.limitation ? [] : result.output.screens,
     speakingSkill: result.output.speakingSkill,
     spec: params.spec,
