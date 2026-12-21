@@ -295,7 +295,27 @@ fun LessonPlayer(
                 lesson,
                 state.steps[exercise.id] ?: exercise,
                 sketch.value,
-                { answer, attempt, helped -> viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt) },
+                {
+                    answer,
+                    attempt,
+                    helped,
+                    retry,
+                    ->
+                    viewModel.submitPractice(exercise.id, null, deferred.runId, null, helped, answer, attempt, retry)
+                },
+                { retry ->
+                    viewModel
+                        .submitPractice(
+                            exercise.id,
+                            com.zoonk.api.models.LessonStepCheckInput.PracticeAction.PREPARE,
+                            deferred.runId,
+                            null,
+                            false,
+                            retrySketch = retry,
+                        )?.practiceStatus ==
+                        com.zoonk.api.models.LessonStepCheckResult.PracticeStatus.DEFERRED
+                },
+                viewModel::uploadSketch,
                 exits::close,
             ) {
                 reviewed =
@@ -334,6 +354,12 @@ fun LessonPlayer(
                     key: String,
                     value: String,
                 ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, key, value))
+
+                override suspend fun prepareSketch(stepId: String) {
+                    viewModel.submitPractice(stepId, com.zoonk.api.models.LessonStepCheckInput.PracticeAction.PREPARE, null, null, false)
+                }
+
+                override suspend fun uploadSketch(file: com.zoonk.android.feature.onboarding.PickedFile) = viewModel.uploadSketch(file)
 
                 override fun deferPractice(stepId: String) = viewModel.deferPractice(stepId)
 
@@ -1149,6 +1175,17 @@ private fun ActionBar(
             if (step?.practice != null && state.phase == LessonPhase.Feedback) {
                 OutlinedButton(onClick = actions::replay) { Text(stringResource(R.string.player_action_try_again)) }
             } else if ((step?.content as? StepContent.Activity)?.frame?.template == "sketch" && !state.bridge && !state.notebook) {
+                val chosen = (state.answers[step.id] as? com.zoonk.android.feature.player.model.LessonAnswer.Activity)?.answer
+                SketchPhotoButton(step.id, chosen, state.phase == LessonPhase.Playing, {
+                    actions.prepareSketch(step.id)
+                }, actions::uploadSketch) { answer ->
+                    actions.select(
+                        answer?.let {
+                            com.zoonk.android.feature.player.model.LessonAnswer
+                                .Activity(it)
+                        },
+                    )
+                }
                 OutlinedButton(enabled = state.phase == LessonPhase.Playing, onClick = {
                     actions.deferPractice(step.id)
                 }) { Text(stringResource(R.string.player_not_now_action)) }

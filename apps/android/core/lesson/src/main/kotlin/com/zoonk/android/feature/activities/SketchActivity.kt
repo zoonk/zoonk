@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.activities
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,12 +37,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.player.Verdict
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PictureFrame
 import com.zoonk.android.ui.components.PictureShape
 import com.zoonk.android.ui.components.PrivatePicture
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.api.models.ActivityReadings.SketchReadingsValue
 import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchAnswerValue
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue
 import com.zoonk.api.models.SketchAnswer
+import com.zoonk.api.models.SketchAssessment
 import com.zoonk.api.models.SketchPoint
 import kotlin.math.hypot
 import kotlin.math.round
@@ -67,20 +76,30 @@ val sketchRenderer =
             PracticeTool(
                 title = { (it.content as SketchContent).value.fields.comparison },
                 read = { _, answer ->
-                    val remaining = inkRemaining((answer as? SketchAnswerValue)?.value?.strokes.orEmpty())
+                    val remaining =
+                        if (answer is SketchPhotoAnswerValue) {
+                            0.0
+                        } else {
+                            inkRemaining(
+                                (answer as? SketchAnswerValue)?.value?.strokes.orEmpty(),
+                            )
+                        }
                     PracticeReading(remaining == 0.0, remaining)
                 },
             ),
         canvas = { props ->
             val fields = (props.content as SketchContent).value.fields
+            val reading = (props.readings as? SketchReadingsValue)?.value
             SketchCanvas(
                 props.step,
                 fields.reference.alt,
                 fields.construction.alt,
                 props.preview,
                 props.isChecked,
-                (props.answer as? SketchAnswerValue)?.value?.strokes.orEmpty(),
+                reading?.strokes ?: (props.answer as? SketchAnswerValue)?.value?.strokes.orEmpty(),
                 props.isLocked,
+                (props.answer as? SketchPhotoAnswerValue)?.value?.pathname,
+                reading?.assessment,
             ) { strokes ->
                 props.onAnswerChange(if (strokes.isEmpty()) null else sketchAnswer(strokes))
             }
@@ -96,13 +115,27 @@ fun SketchCanvas(
     result: Boolean,
     strokes: Strokes,
     locked: Boolean,
+    photo: String?,
+    note: SketchAssessment?,
     edit: (Strokes) -> Unit,
 ) {
     ActivityCanvas {
         if (result) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Ink(strokes, Modifier.size(96.dp))
+                    val image =
+                        remember(note?.thumbnail) {
+                            note
+                                ?.thumbnail
+                                ?.let {
+                                    android.util.Base64.decode(it, 0)
+                                }?.let {
+                                    android.graphics.BitmapFactory
+                                        .decodeByteArray(it, 0, it.size)
+                                        ?.asImageBitmap()
+                                }
+                        }
+                    if (image != null) Image(image, null, Modifier.size(96.dp)) else Ink(strokes, Modifier.size(96.dp))
                     Text(
                         stringResource(R.string.player_sketch_yours),
                         textAlign = TextAlign.Center,
@@ -125,7 +158,48 @@ fun SketchCanvas(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Picture(step, "reference", reference, if (preview) 160 else 128)
-                if (!preview) Pad(strokes, locked, edit)
+                if (!preview) {
+                    if (photo == null) {
+                        Pad(strokes, locked, edit)
+                    } else {
+                        LocalPrivatePictures.current?.images?.fileUrl(photo)?.let { url ->
+                            PrivatePicture(
+                                url,
+                                stringResource(R.string.player_sketch_yours),
+                                null,
+                                null,
+                                PictureFrame.Question,
+                                Modifier.size(240.dp),
+                                PictureShape.Square,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (result && note != null) {
+        val verdict = if (note.right) Verdict.Correct else Verdict.Almost
+        VerdictBar(verdict.tone) {
+            VerdictHeader(stringResource(verdict.label))
+            when (note.subject) {
+                SketchAssessment.Subject.DRAWING -> {
+                    note.points.forEach { Text(it) }
+                }
+
+                SketchAssessment.Subject.BLANK -> {
+                    Text(stringResource(R.string.player_sketch_blank))
+                }
+
+                SketchAssessment.Subject.UNRELATED -> {
+                    Text(stringResource(R.string.player_sketch_unrelated))
+                }
+
+                SketchAssessment.Subject.UNREADABLE, SketchAssessment.Subject.UNKNOWN_DEFAULT_OPEN_API -> {
+                    Text(
+                        stringResource(R.string.player_sketch_unreadable),
+                    )
+                }
             }
         }
     }

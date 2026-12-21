@@ -113,6 +113,7 @@ import { readProductPagesTask } from "./read-product-pages/task";
 import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
+import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
 import { skillLevelsTask } from "./skill-levels/task";
 import { solveItemsTask } from "./solve-items/task";
@@ -245,6 +246,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeWritingPromptTask,
       pastQuestionsTask,
       gradeTypedAnswerTask,
+      sketchFeedbackTask,
       writingFeedbackTask,
       gradeReplyTask,
       gradeEssayTask,

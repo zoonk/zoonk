@@ -21,6 +21,7 @@ import {
 } from "@zoonk/learn/_components/verdict-explain";
 import { useSpokenDisputeNote } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
+import { SketchPhotoAction } from "../activities/sketch/sketch-photo-action";
 import { PromptAudioButton } from "../components/prompt-audio-button";
 import { usePromptAudio } from "../player-audio-context";
 import { TutorAskButton } from "../questions/tutor-dock";
@@ -150,13 +151,30 @@ function DeferSketch({ stepId }: { stepId: string }) {
   const { actions, state, screen } = useLessonPlayer();
   const t = useExtracted();
 
+  const answer = state.answers[stepId];
+
   return (
-    <QuestionSecondAction
-      disabled={state.phase !== "playing"}
-      onClick={() => (screen.practicingAgain ? actions.goBack() : actions.deferPractice?.(stepId))}
-    >
-      {t("Not now")}
-    </QuestionSecondAction>
+    <>
+      <SketchPhotoAction
+        key={stepId}
+        stepId={stepId}
+        retry={screen.practicingAgain}
+        disabled={state.phase !== "playing"}
+        remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}
+        choose={(photo) =>
+          actions.selectAnswer(stepId, photo ? { answer: photo, kind: "activity" } : null)
+        }
+        leave={() => (screen.practicingAgain ? actions.goBack() : actions.skipSteps([stepId]))}
+      />
+      <QuestionSecondAction
+        disabled={state.phase !== "playing"}
+        onClick={() =>
+          screen.practicingAgain ? actions.goBack() : actions.deferPractice?.(stepId)
+        }
+      >
+        {t("Not now")}
+      </QuestionSecondAction>
+    </>
   );
 }
 

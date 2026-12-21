@@ -121,8 +121,14 @@
   "player_set_aside_description": "b5d93fb366e8bfddd2721f7468185536162c7cbfeca8246207d5b68d5281f5a3",
   "player_set_aside_title": "23444672ae4c0eb70fdc82a0cb47955fe9150534a78510fc172f225e8436fa57",
   "player_show_solution": "25e661a1217f3daeec7b0365fbcdba7cfd343b461ace918490c1c5707b265383",
+  "player_sketch_add": "9af1855bec09240c387baf8ada8fdf157b72805f646e83bfdb21eeb98c775108",
+  "player_sketch_blank": "003dc5cfab205e94c346b5b1a710b278c84090188bf9e8eb831ad2f5886655a0",
+  "player_sketch_failed": "540d8dcede370bfc5a791f105ade018b1e56bdd46e2f32399790fa0607ac676a",
   "player_sketch_full": "884645e8c24f9bf92e98a45195d2dba1d465bcfe59a4dac00d56df32c39abfc3",
   "player_sketch_pad": "c734f2141443eab55ca80dcada6b169e7a6e3de1d6deddacce8a0d93a1141a68",
+  "player_sketch_remove": "756b135caa280a36eb0ca1837cc395bd2986503ba496c0d24f98f86c354e2eea",
+  "player_sketch_unreadable": "bc64de4bf9ce5f45cb98c28e192a9f4096c4307ca4858bc915e824f2fc487953",
+  "player_sketch_unrelated": "f545928057290cd9f1846798877cd8ebeb193e1c0f565886a82ad472c345b621",
   "player_sketch_yours": "fafc74ad3b96c847cc19d95bd838bdec78825e2576cc273ffcbb8767c076f4a2",
   "player_slow_down_description": "bbf9df6faf350e021f71c06bebabe7f348d07b166748091ec3df1d388da5ffd7",
   "player_slow_down_title": "e4062699c9e544c388e39cdf17d5cbf2208fa0d2c35b234782f1faac97318668",
@@ -407,5 +413,11 @@ Marks the learner's answer as wrong. -->
     <string name="player_practice_error">Coś poszło nie tak. Spróbuj ponownie.</string>
     <string name="player_sketch_pad">Pole do rysowania</string>
     <string name="player_sketch_full">Pole do rysowania jest pełne. Cofnij jedno pociągnięcie, aby dalej rysować.</string>
+    <string name="player_sketch_blank">Strona wygląda na pustą.</string>
+    <string name="player_sketch_unrelated">To nie wygląda na rysunek z zadania.</string>
+    <string name="player_sketch_unreadable">Rysunek jest słabo widoczny. Spróbuj zrobić wyraźniejsze zdjęcie.</string>
+    <string name="player_sketch_failed">Nie udało się dodać zdjęcia. Spróbuj ponownie lub narysuj na płótnie.</string>
+    <string name="player_sketch_add">Dodaj zdjęcie</string>
+    <string name="player_sketch_remove">Usuń zdjęcie</string>
     <string name="player_sketch_yours">Twój rysunek</string>
 </resources>

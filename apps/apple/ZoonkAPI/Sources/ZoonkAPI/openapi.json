@@ -28763,6 +28763,9 @@
             "$ref": "#/components/schemas/SketchAnswer"
           },
           {
+            "$ref": "#/components/schemas/SketchPhotoAnswer"
+          },
+          {
             "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerScene"
           },
           {
@@ -28867,6 +28870,26 @@
         "required": [
           "x",
           "y"
+        ]
+      },
+      "SketchPhotoAnswer": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sketchPhoto"
+            ]
+          },
+          "pathname": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^sources\\/[^/]+\\/sketch-[\\da-f-]{36}\\.jpg$"
+          }
+        },
+        "required": [
+          "kind",
+          "pathname"
         ]
       },
       "SceneFrame": {
@@ -41672,7 +41695,7 @@
       "ActivityReadings": {
         "oneOf": [
           {
-            "$ref": "#/components/schemas/SketchAnswer"
+            "$ref": "#/components/schemas/SketchReadings"
           },
           {
             "$ref": "#/components/schemas/SceneReadings"
@@ -41700,6 +41723,75 @@
           }
         ],
         "type": "object"
+      },
+      "SketchReadings": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sketch"
+            ]
+          },
+          "strokes": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "minItems": 2,
+              "maxItems": 512,
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SketchPoint"
+              }
+            },
+            "description": "Up to 1600 points in stroke order, normalized to the square from its top left. Complete after half a side of ink in total, excluding gaps between strokes."
+          },
+          "assessment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SketchAssessment"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "strokes"
+        ]
+      },
+      "SketchAssessment": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "right": {
+            "type": "boolean"
+          },
+          "subject": {
+            "type": "string",
+            "enum": [
+              "drawing",
+              "blank",
+              "unrelated",
+              "unreadable",
+              "__unknown_api_value__"
+            ]
+          },
+          "thumbnail": {
+            "description": "A private, metadata-free JPEG at label size, encoded in base64.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "points",
+          "right",
+          "subject"
+        ]
       },
       "SceneReadings": {
         "type": "object",
@@ -68631,6 +68723,7 @@
           "kind": {
             "enum": [
               "sketch",
+              "sketchPhoto",
               "scene",
               "assignment",
               "choice",
@@ -86944,6 +87037,30 @@
                   "prompt"
                 ]
               },
+              "criteria": {
+                "minItems": 1,
+                "maxItems": 4,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 240 characters or fewer."
+                    },
+                    "strength": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Aim for 240 characters or fewer."
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "strength"
+                  ]
+                }
+              },
               "reference": {
                 "type": "object",
                 "properties": {
@@ -86967,6 +87084,7 @@
             "required": [
               "comparison",
               "construction",
+              "criteria",
               "reference"
             ]
           },

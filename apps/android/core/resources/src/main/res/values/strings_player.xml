@@ -230,5 +230,11 @@ Marks the learner's answer as wrong. -->
     <string name="player_practice_error">Something went wrong. Try again.</string>
     <string name="player_sketch_pad">Drawing pad</string>
     <string name="player_sketch_full">Drawing pad full. Undo a stroke to keep drawing.</string>
+    <string name="player_sketch_blank">The page looks blank.</string>
+    <string name="player_sketch_unrelated">This doesn’t look like the drawing in the task.</string>
+    <string name="player_sketch_unreadable">The drawing is hard to see. Try a clearer photo.</string>
+    <string name="player_sketch_failed">Couldn’t add the photo. Try again or draw on the pad.</string>
+    <string name="player_sketch_add">Add photo</string>
+    <string name="player_sketch_remove">Remove photo</string>
     <string name="player_sketch_yours">Your drawing</string>
 </resources>

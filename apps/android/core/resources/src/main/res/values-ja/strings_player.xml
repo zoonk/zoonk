@@ -121,8 +121,14 @@
   "player_set_aside_description": "c0927e7bf0dae246abb111715ddecf5154947be4da51be81ea262da60cd42a6f",
   "player_set_aside_title": "aeb9015764c458e309a1b4fcb2681afc88d345e13000734823b12bcac82a2f43",
   "player_show_solution": "5235b06d290a96da7a5f1df492a2fb89b48db15cff15353dd90e417ad5679c2a",
+  "player_sketch_add": "76b728ead13de9ab1cc71af2b6951c22a49e6851a271fb2c4e026e3db82c4abd",
+  "player_sketch_blank": "653177c1ef903d103e761d1c08b759e4aa8bf04e3114745d89964467e12df2e9",
+  "player_sketch_failed": "a796123dfeeee35a0c859ea7b6865a1a1c92ffc2a9b8ca7b71b8e3ecc1f159da",
   "player_sketch_full": "df3a9d4386dfed63ed824d51b3bd58d2ee75dfccc4806a8e6b806af9fe1424fb",
   "player_sketch_pad": "37da53d20dc50b15f24111064ecc7f5ee318069b33391d2122d7030d7b79ea69",
+  "player_sketch_remove": "facfb226ea74f501cba44e5a0e8a2a88a39865f677dadb2b371e4a94ad1d0ee0",
+  "player_sketch_unreadable": "9576fc4ecbb82fe01298f2263fc87cd311277ffebc4e366f42dc5e52f183d8c7",
+  "player_sketch_unrelated": "845fab6e69b6d7c362ea022f6e08a86e7b0c2603ba1ea5503e842d82b9fb8c5d",
   "player_sketch_yours": "2566d0f3ffd791b499ce5912c770607ee0d47eb45bca3c30a7a6287b931ee450",
   "player_slow_down_description": "fd1d963a6655e7b07aea9c5fc8e0de652bdee28046c6c913d056a297c9a458f3",
   "player_slow_down_title": "c578344b1f3c1b2b6b46c937e7ad8591eb6e31acba2d0835089b7881461ae521",
@@ -386,5 +392,11 @@ Marks the learner's answer as wrong. -->
     <string name="player_practice_error">うまくいきませんでした。もう一度お試しください。</string>
     <string name="player_sketch_pad">描画エリア</string>
     <string name="player_sketch_full">描画エリアがいっぱいです。描き続けるには、線を1本取り消してください。</string>
+    <string name="player_sketch_blank">ページが空白のようです。</string>
+    <string name="player_sketch_unrelated">課題の絵とは違うようです。</string>
+    <string name="player_sketch_unreadable">絵が見えにくいです。もっと鮮明な写真を使ってみてください。</string>
+    <string name="player_sketch_failed">写真を追加できませんでした。もう一度試すか、描画パッドに描いてください。</string>
+    <string name="player_sketch_add">写真を追加</string>
+    <string name="player_sketch_remove">写真を削除</string>
     <string name="player_sketch_yours">描いた絵</string>
 </resources>

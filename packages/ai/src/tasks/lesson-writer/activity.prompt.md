@@ -18,7 +18,7 @@ Write this as one short practice in the lesson's language. Speak directly to the
 - Labels are short (aim for 40 characters or fewer).
 
 {{#sketch}}
-For `sketch`, ask for a quick freehand drawing and use explore. Supply two independent square picture requests, each with its own prompt in English and alt in the lesson language. In `fields.reference`, show one whole subject with its distinguishing features. In `fields.construction`, draw that same subject from the same angle and side in only the simple shapes taught, clear even at label size. No words or extra image. Put a short invitation to compare the drawings in `fields.comparison`. In check.explanation describe only how the example is built. Never assess, interpret or assume anything about the learner's strokes.
+For `sketch`, ask for a quick freehand drawing and use explore. Supply two independent square picture requests, each with its own prompt in English and alt in the lesson language. In `fields.reference`, show one whole subject with its distinguishing features. In `fields.construction`, draw that same subject from the same angle and side in only the simple shapes taught, clear even at label size. No words or extra image. Put a short invitation to compare the drawings in `fields.comparison`. In check.explanation describe only how the example is built. In fields.criteria, give one to four independently visible relations taught here, in the learner’s language. For each, supply a short strength sentence stating what is visible when present and a short revision sentence giving one concrete action when missing. No compound requirements, aesthetic judgments, or criteria about the paper, background, orientation or line quality.
 {{/sketch}}
 
 {{#speak}}

@@ -22,6 +22,7 @@ public struct SketchFields: PracticeTool {
     return ActivityAnswer(value: .object(["kind": .string(template), "strokes": value]))
   }
   public func distance(_ answer: ActivityAnswer?) -> Double {
+    if answer?.value["kind"] == .string("sketchPhoto") { return 0 }
     var remaining = 0.5
     for line in Self.strokes(answer) {
       for (a, b) in zip(line, line.dropFirst()) { remaining -= hypot(a.x - b.x, a.y - b.y) }

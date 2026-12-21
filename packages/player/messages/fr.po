@@ -240,6 +240,7 @@ msgstr "Afficher un code fonctionnel"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
@@ -2668,6 +2669,11 @@ msgid "Example"
 msgstr "Exemple"
 
 #: src/activities/sketch/reopen-sketch.tsx
+msgctxt "4tdaRm"
+msgid "See result"
+msgstr "Voir le résultat"
+
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "3kJE8G"
@@ -2689,14 +2695,10 @@ msgstr "Pas maintenant"
 
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
+#: src/lesson/lesson-player-shell.tsx
 msgctxt "rhO6-u"
 msgid "Open practice"
 msgstr "Ouvrir l’entraînement"
-
-#: src/activities/sketch/reopen-sketch.tsx
-msgctxt "4tdaRm"
-msgid "See result"
-msgstr "Voir le résultat"
 
 #: src/activities/sketch/sketch-activity.tsx
 msgctxt "rC5pIk"
@@ -2709,6 +2711,21 @@ msgid "Drawing pad full. Undo a stroke to keep drawing."
 msgstr "La zone de dessin est pleine. Annule un trait pour continuer à dessiner."
 
 #: src/activities/sketch/sketch-activity.tsx
+msgctxt "HcADVa"
+msgid "The page looks blank."
+msgstr "La page semble vide."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "Ça ne ressemble pas au dessin demandé."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "ZD5AlJ"
+msgid "The drawing is hard to see. Try a clearer photo."
+msgstr "Le dessin est difficile à voir. Essaie avec une photo plus nette."
+
+#: src/activities/sketch/sketch-activity.tsx
 msgctxt "yk-xpK"
 msgid "Your drawing"
 msgstr "Ton dessin"
@@ -2718,6 +2735,42 @@ msgstr "Ton dessin"
 msgctxt "35lc6U"
 msgid "Example from the lesson"
 msgstr "Exemple tiré de la leçon"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "qXIV9W"
+msgid "Remove photo"
+msgstr "Supprimer la photo"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "Dh4rZI"
+msgid "Couldn’t add the photo. Try again or draw on the pad."
+msgstr "Impossible d’ajouter la photo. Réessaie ou dessine sur la zone de dessin."
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "leu3Fa"
+msgid "Take photo"
+msgstr "Prendre une photo"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "OVU--Q"
+msgid "Photo library"
+msgstr "Photothèque"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+#: src/questions/tutor-markdown.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Annuler"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "ctmWxW"
+msgid "Adding photo…"
+msgstr "Ajout de la photo…"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "GIFFBZ"
+msgid "Add photo"
+msgstr "Ajouter une photo"
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
@@ -4309,11 +4362,6 @@ msgstr "Ouvrir ce lien ?"
 msgctxt "YGP6Yl"
 msgid "This link opens a website outside Zoonk."
 msgstr "Ce lien ouvre un site en dehors de Zoonk."
-
-#: src/questions/tutor-markdown.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Annuler"
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "YtFTtA"

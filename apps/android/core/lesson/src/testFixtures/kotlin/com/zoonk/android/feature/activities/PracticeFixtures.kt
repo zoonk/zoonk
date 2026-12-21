@@ -12,6 +12,7 @@ object PracticeFixtures {
                 "explanation": "No exemplo, um retângulo forma o corpo da caneca, um oval mostra a abertura e uma curva ligada ao corpo faz a alça."
               },
               "fields": {
+                "criteria": [{"strength": "O corpo lembra um retângulo.", "revision": "Use um retângulo para o corpo."}, {"strength": "Um oval mostra a abertura no alto.", "revision": "Desenhe um oval no alto para mostrar a abertura."}, {"strength": "A curva da alça toca o corpo nas duas pontas.", "revision": "Ligue as duas pontas da curva da alça ao corpo."}],
                 "comparison": "Compare as etiquetas.",
                 "reference": {
                   "alt": "Caneca branca com flores e alça à direita, vista um pouco de cima.",

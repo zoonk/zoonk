@@ -174,6 +174,17 @@ export const computingLanguagesActivities = {
         prompt:
           "A simple line drawing of a tall mug on white, seen slightly from above. An upright rectangle with a horizontal oval replacing its top edge and a C-shaped curve attached to the right side. No decoration.",
       },
+      criteria: [
+        { revision: "Use um retângulo para o corpo.", strength: "O corpo lembra um retângulo." },
+        {
+          revision: "Desenhe um oval no alto para mostrar a abertura.",
+          strength: "Um oval mostra a abertura no alto.",
+        },
+        {
+          revision: "Ligue as duas pontas da curva da alça ao corpo.",
+          strength: "A curva da alça toca o corpo nas duas pontas.",
+        },
+      ],
       reference: {
         alt: "Caneca branca com flores e alça à direita, vista um pouco de cima.",
         prompt:

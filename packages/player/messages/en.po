@@ -240,6 +240,7 @@ msgstr "Show working code"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
@@ -2668,6 +2669,11 @@ msgid "Example"
 msgstr "Example"
 
 #: src/activities/sketch/reopen-sketch.tsx
+msgctxt "4tdaRm"
+msgid "See result"
+msgstr "See result"
+
+#: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "3kJE8G"
@@ -2689,14 +2695,10 @@ msgstr "Not now"
 
 #: src/activities/sketch/reopen-sketch.tsx
 #: src/activities/speak/speak-activity.tsx
+#: src/lesson/lesson-player-shell.tsx
 msgctxt "rhO6-u"
 msgid "Open practice"
 msgstr "Open practice"
-
-#: src/activities/sketch/reopen-sketch.tsx
-msgctxt "4tdaRm"
-msgid "See result"
-msgstr "See result"
 
 #: src/activities/sketch/sketch-activity.tsx
 msgctxt "rC5pIk"
@@ -2709,6 +2711,21 @@ msgid "Drawing pad full. Undo a stroke to keep drawing."
 msgstr "Drawing pad full. Undo a stroke to keep drawing."
 
 #: src/activities/sketch/sketch-activity.tsx
+msgctxt "HcADVa"
+msgid "The page looks blank."
+msgstr "The page looks blank."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "-5xi3m"
+msgid "This doesn’t look like the drawing in the task."
+msgstr "This doesn’t look like the drawing in the task."
+
+#: src/activities/sketch/sketch-activity.tsx
+msgctxt "ZD5AlJ"
+msgid "The drawing is hard to see. Try a clearer photo."
+msgstr "The drawing is hard to see. Try a clearer photo."
+
+#: src/activities/sketch/sketch-activity.tsx
 msgctxt "yk-xpK"
 msgid "Your drawing"
 msgstr "Your drawing"
@@ -2718,6 +2735,42 @@ msgstr "Your drawing"
 msgctxt "35lc6U"
 msgid "Example from the lesson"
 msgstr "Example from the lesson"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "qXIV9W"
+msgid "Remove photo"
+msgstr "Remove photo"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "Dh4rZI"
+msgid "Couldn’t add the photo. Try again or draw on the pad."
+msgstr "Couldn’t add the photo. Try again or draw on the pad."
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "leu3Fa"
+msgid "Take photo"
+msgstr "Take photo"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "OVU--Q"
+msgid "Photo library"
+msgstr "Photo library"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+#: src/questions/tutor-markdown.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "ctmWxW"
+msgid "Adding photo…"
+msgstr "Adding photo…"
+
+#: src/activities/sketch/sketch-photo-action.tsx
+msgctxt "GIFFBZ"
+msgid "Add photo"
+msgstr "Add photo"
 
 #: src/activities/source-comparison/source-comparison-activity.tsx
 msgctxt "Kl2YjL"
@@ -4309,11 +4362,6 @@ msgstr "Open this link?"
 msgctxt "YGP6Yl"
 msgid "This link opens a website outside Zoonk."
 msgstr "This link opens a website outside Zoonk."
-
-#: src/questions/tutor-markdown.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Cancel"
 
 #: src/questions/tutor-markdown.tsx
 msgctxt "YtFTtA"

@@ -876,7 +876,7 @@ private enum MaterialDrop {
 }
 
 /// The system camera, for a photo of notes or a page.
-private struct CameraPicker: UIViewControllerRepresentable {
+struct CameraPicker: UIViewControllerRepresentable {
   let onTaken: (UIImage) -> Void
 
   @Environment(\.dismiss) private var dismiss

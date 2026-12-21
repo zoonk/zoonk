@@ -92,18 +92,22 @@ function needsPerformanceCheck(
     Boolean(
       input.practiceAction ||
       input.recording ||
-      (step.kind === "activity" && step.content.template === "speak"),
+      (step.kind === "activity" &&
+        (step.content.template === "speak" || step.content.template === "sketch")),
     )
   );
 }
 
 function canReopen({ run, input, row }: Submission) {
-  return Boolean(
-    run.endedAt &&
-    input.retryRound === undefined &&
-    readDeferredStepIds([run]).includes(row.id) &&
-    !practiceAnswers([run]).some((item) => item.stepId === row.id),
-  );
+  if (!run.endedAt || !readDeferredStepIds([run]).includes(row.id)) {
+    return false;
+  }
+
+  const prior = practiceAnswers([run]).find((item) => item.stepId === row.id && !item.retryOf);
+
+  return prior
+    ? input.retryRound === 0 && Boolean(prior.sketchAssessment)
+    : input.retryRound === undefined;
 }
 
 function isInvalidRetry(input: LessonStepCheckInput, step: PlayableLibraryStep, saved: unknown) {

@@ -858,6 +858,13 @@ class LessonPlayerViewModel(
         }
     }
 
+    suspend fun uploadSketch(file: com.zoonk.android.feature.onboarding.PickedFile): String? {
+        val session = owner ?: return null
+        if (session != sessions.current) return null
+        val visit = work
+        return store.api.uploadSketch(session, file)?.takeIf { visit === work && sessions.current == session }
+    }
+
     suspend fun submitPractice(
         stepId: String,
         action: LessonStepCheckInput.PracticeAction?,
@@ -866,6 +873,7 @@ class LessonPlayerViewModel(
         helped: Boolean,
         sketch: com.zoonk.api.models.LessonStepAnswerActivityAnswer? = null,
         attempt: UUID? = null,
+        retrySketch: Boolean = false,
     ): LessonStepCheckResult? {
         val visitWork = work
         if (reopened == null) {
@@ -886,7 +894,7 @@ class LessonPlayerViewModel(
                 practiceAction = action,
                 recording = clip?.let { android.util.Base64.encodeToString(it.audio, android.util.Base64.NO_WRAP) },
                 runId = run,
-                retryRound = if (reopened == null && mutableState.value?.original != null) 0L else null,
+                retryRound = if (retrySketch || (reopened == null && mutableState.value?.original != null)) 0L else null,
                 timeZone = timeZone(),
                 usedHelp = helped,
             )
@@ -1295,6 +1303,10 @@ class LessonPlayerViewModel(
             val timeout = if (step.kind == StepKind.SpokenAnswer) SPOKEN_TIMEOUT else TYPED_TIMEOUT
             when (val outcome = withTimeoutOrNull(timeout) { if (saveBeforeGrading(step)) send(pending) else CheckOutcome.Failed }) {
                 is CheckOutcome.Checked -> {
+                    if (outcome.result.practiceStatus == LessonStepCheckResult.PracticeStatus.DEFERRED) {
+                        dispatch(if (pending.input.retryRound != null) LessonAction.GoBack else LessonAction.PracticeDeferred(step.id))
+                        return@launch
+                    }
                     val result = outcome.result.toStepResult(answerText)
                     unverdicted.remove(step.id)
                     countActivity(step)

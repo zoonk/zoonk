@@ -121,8 +121,14 @@
   "player_set_aside_description": "424fa4963d4bd4787a939071557851369e4a71608e71b017d219b21a2c1b800a",
   "player_set_aside_title": "8d4fdb2a87e836c28f4620d697f9f1f6db5d910de1f41e77c5e0946600f6fe03",
   "player_show_solution": "eb5a7005c7e9dd2c313cb59729d6bafaba2f86107ee73e71071e81c4be95171e",
+  "player_sketch_add": "4df7d8af67b270f8454d5e8501e485be1aa41db3ae862475a0fa734e2ba8ea67",
+  "player_sketch_blank": "2dab7eb19ade6f01a7284863cf41893a30a09180d774b95de133fa07742d9a23",
+  "player_sketch_failed": "bddf709522aae3ebcfc223b067d362ab76e75592643f22f7eacbb0b72822feac",
   "player_sketch_full": "5bec7098637bdc1147e813b89508198a08c05ff05768c8d1a485662555158603",
   "player_sketch_pad": "a568dba7844d50ef7c18e87bc0edd03dd8c287d7ffb0e0e0c0548a0dfedaed4d",
+  "player_sketch_remove": "a90f029f90080a27bca37c40cf1ff572b0e98debb7667dabe4fc20278c7125ba",
+  "player_sketch_unreadable": "ddc025cfe93df3acd36196c6b944feccee38ad8b2432d4233eeffba1ac3664d4",
+  "player_sketch_unrelated": "58f5991fecb577a908806f006d3750f8912fcdff4f3ca5aae4be1f50db787955",
   "player_sketch_yours": "0ad2963c92f7ea3d42f6dcb118bf21a1531de87d04cdfb3d17c40031c9e5bbcb",
   "player_slow_down_description": "44bbdb196540ec1d9c20455aa4799c0894b5a529f43d7fc2fe491debe3f89aed",
   "player_slow_down_title": "0a8f9b79cfaf1aef148479c0049a0026a49c7e985330ff9e588134cce125a8b1",
@@ -400,5 +406,11 @@ Marks the learner's answer as wrong. -->
     <string name="player_practice_error">Un problème est survenu. Réessaie.</string>
     <string name="player_sketch_pad">Zone de dessin</string>
     <string name="player_sketch_full">La zone de dessin est pleine. Annule un trait pour continuer à dessiner.</string>
+    <string name="player_sketch_blank">La page semble vide.</string>
+    <string name="player_sketch_unrelated">Ça ne ressemble pas au dessin demandé.</string>
+    <string name="player_sketch_unreadable">Le dessin est difficile à voir. Essaie avec une photo plus nette.</string>
+    <string name="player_sketch_failed">Impossible d’ajouter la photo. Réessaie ou dessine sur la zone de dessin.</string>
+    <string name="player_sketch_add">Ajouter une photo</string>
+    <string name="player_sketch_remove">Supprimer la photo</string>
     <string name="player_sketch_yours">Ton dessin</string>
 </resources>

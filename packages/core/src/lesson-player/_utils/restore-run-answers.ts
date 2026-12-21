@@ -152,7 +152,23 @@ function restoreLessonTake(take: LessonTake): LibraryLessonRun["answers"][number
   };
 }
 
-function practiceResult(verdict: LessonAnswerVerdict, feedback: PracticeAnswer["writingFeedback"]) {
+function practiceResult(
+  verdict: LessonAnswerVerdict,
+  {
+    writingFeedback: feedback,
+    sketchAssessment,
+  }: Pick<PracticeAnswer, "writingFeedback" | "sketchAssessment">,
+) {
+  if (verdict.readings?.kind === "sketch" && sketchAssessment) {
+    return {
+      ...toCheckResult({
+        savedMistake: false,
+        verdict: { ...verdict, readings: { ...verdict.readings, assessment: sketchAssessment } },
+      }),
+      answerText: null,
+    };
+  }
+
   return {
     ...toCheckResult({ savedMistake: false, verdict: withWritingFeedback(verdict, feedback) }),
     answerText: verdict.answerText,
@@ -250,14 +266,7 @@ export async function restoreRunAnswers({
 
     const verdict = await gradeLessonAnswer({ answer, lesson, step, useModel: false, userId });
 
-    return (
-      verdict && {
-        ...original,
-        answer,
-        counted,
-        result: practiceResult(verdict, retry.writingFeedback),
-      }
-    );
+    return verdict && { ...original, answer, counted, result: practiceResult(verdict, retry) };
   }
 
   const [answers, unscored] = await Promise.all([
@@ -278,7 +287,7 @@ export async function restoreRunAnswers({
     Promise.all(
       completions
         .filter((item) => !item.retryOf)
-        .map(async ({ answer, answeredAt, id, stepId, writingFeedback }) => {
+        .map(async ({ answer, answeredAt, id, stepId, writingFeedback, sketchAssessment }) => {
           const latest = await retried(id, { answeredAt, isCorrect: false, stepId }, false);
 
           if (latest) {
@@ -307,7 +316,7 @@ export async function restoreRunAnswers({
             answer,
             answeredAt,
             isCorrect: false,
-            result: practiceResult(verdict, writingFeedback),
+            result: practiceResult(verdict, { sketchAssessment, writingFeedback }),
             stepId,
           };
         }),

@@ -121,8 +121,14 @@
   "player_set_aside_description": "dd8d49c8ac09a476b7a6a8702b377168fa565ae58b481e86ed98adc401c1c156",
   "player_set_aside_title": "b76e347d475dd1d2babda4422d758a89f8c6d07ce9aca09125a24c22ab68bb6a",
   "player_show_solution": "271069295dc7bbb72c65c32c190019910ad62347a0d43a8cbce51f837b32d19b",
+  "player_sketch_add": "760e09b9d921de3de5537994b9e2a462cbf6ab93a9b9907e065a65b9eda39805",
+  "player_sketch_blank": "32951f833610c9677162475a96b8428593efa9fd5f5b182433b8069349ab15bb",
+  "player_sketch_failed": "47a9304fd19025b2e86179d76a5e0921be2fc373b94e18e41adf33c2508ead5b",
   "player_sketch_full": "eee4143c2a1a610c9a551162c29b45880aa11db0241461eb365bbfe6ba5ca8ac",
   "player_sketch_pad": "78bc41bf3e22bcce5610a9b02328c41427f194667f063e7d03c08da3a0c36319",
+  "player_sketch_remove": "fe4ede8180757bbeaf75ec86ab5c103c2dfa498c0a5b403fa20483335c604976",
+  "player_sketch_unreadable": "a06c817f42271327e45f781734951e2a3758132edf4429c4a947775b37d4943b",
+  "player_sketch_unrelated": "b9a83f31ad910bf0190970b0b8e52b24f222eca9693f03205d893351d4b105a6",
   "player_sketch_yours": "a2e07a9428703fc6184e4cac6ef91ca7a035bcab652e0aaee8c62a6297478a32",
   "player_slow_down_description": "731e5aee9e1823f000f91c539d927467766da1434634d6db39c800c42ac96b3e",
   "player_slow_down_title": "1623381b1e2be502bae2649131a78ef70a2a9c34adef0bd454f017155626659a",
@@ -400,5 +406,11 @@ Marks the learner's answer as wrong. -->
     <string name="player_practice_error">Algo deu errado. Tente de novo.</string>
     <string name="player_sketch_pad">Área de desenho</string>
     <string name="player_sketch_full">A área de desenho está cheia. Desfaça um traço para continuar desenhando.</string>
+    <string name="player_sketch_blank">A página parece em branco.</string>
+    <string name="player_sketch_unrelated">O desenho não parece com o da tarefa.</string>
+    <string name="player_sketch_unreadable">O desenho está difícil de ver. Tente tirar uma foto mais nítida.</string>
+    <string name="player_sketch_failed">Não foi possível adicionar a foto. Tente de novo ou desenhe na área de desenho.</string>
+    <string name="player_sketch_add">Adicionar foto</string>
+    <string name="player_sketch_remove">Remover foto</string>
     <string name="player_sketch_yours">Seu desenho</string>
 </resources>

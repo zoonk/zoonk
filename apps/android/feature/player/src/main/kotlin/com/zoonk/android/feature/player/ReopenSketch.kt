@@ -49,7 +49,9 @@ internal fun ReopenSketch(
     lesson: PlayableLesson,
     step: LessonStep,
     content: PlayableLibraryStepActivityContentSketch,
-    submit: suspend (LessonStepAnswerActivityAnswer, UUID, Boolean) -> LessonStepCheckResult?,
+    submit: suspend (LessonStepAnswerActivityAnswer, UUID, Boolean, Boolean) -> LessonStepCheckResult?,
+    prepare: suspend (Boolean) -> Boolean,
+    upload: suspend (com.zoonk.android.feature.onboarding.PickedFile) -> String?,
     close: () -> Unit,
     review: () -> Unit,
 ) {
@@ -60,7 +62,11 @@ internal fun ReopenSketch(
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var hint by remember { mutableIntStateOf(0) }
-    val attempt = remember { UUID.randomUUID() }
+    var photo by remember { mutableStateOf<LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue?>(null) }
+    var assessment by remember { mutableStateOf<com.zoonk.api.models.SketchAssessment?>(null) }
+    var retry by remember { mutableStateOf(false) }
+    var attempt by remember { mutableStateOf(UUID.randomUUID()) }
+
     val label =
         when {
             !opened -> R.string.player_open_practice
@@ -81,9 +87,14 @@ internal fun ReopenSketch(
             !busy -> {
                 busy = true
                 scope.launch {
-                    val response = submit(sketchAnswer(drawing), attempt, hint > 0)
-                    val stored = (response?.readings as? ActivityReadings.SketchAnswerValue)?.value
+                    val response = submit(photo ?: sketchAnswer(drawing), attempt, hint > 0, retry)
+                    if (response?.practiceStatus == LessonStepCheckResult.PracticeStatus.DEFERRED) {
+                        review()
+                        return@launch
+                    }
+                    val stored = (response?.readings as? ActivityReadings.SketchReadingsValue)?.value
                     if (stored != null) {
+                        assessment = stored.assessment
                         drawing = stored.strokes
                         result = true
                     }
@@ -96,7 +107,22 @@ internal fun ReopenSketch(
     TaskScaffold(onClose = close, title = { Text(lesson.title) }, bottomBar = {
         TaskActionBar {
             TaskActions(back = { StepBackButton(onClick = review, enabled = !busy) }) { main ->
-                if (!result) {
+                if (result) {
+                    OutlinedButton(onClick = {
+                        retry = true
+                        result = false
+                        drawing = emptyList()
+                        photo = null
+                        assessment = null
+                        attempt = UUID.randomUUID()
+                    }) { Text(stringResource(R.string.player_action_try_again)) }
+                } else {
+                    if (opened) {
+                        SketchPhotoButton(step.id, photo, !busy, { if (prepare(retry)) review() }, upload) {
+                            photo = it
+                            drawing = emptyList()
+                        }
+                    }
                     OutlinedButton(enabled = !busy, onClick = review) {
                         Text(stringResource(if (opened) R.string.player_not_now_action else R.string.player_review_lesson_action))
                     }
@@ -105,7 +131,7 @@ internal fun ReopenSketch(
                     modifier = main,
                     onClick = { press() },
                     busy = busy,
-                    enabled = !opened || inkRemaining(drawing) == 0.0,
+                    enabled = !opened || result || photo != null || inkRemaining(drawing) == 0.0,
                 ) { Text(stringResource(label)) }
             }
         }
@@ -136,6 +162,8 @@ internal fun ReopenSketch(
                     result,
                     drawing,
                     busy,
+                    photo?.value?.pathname,
+                    assessment,
                 ) { drawing = it }
                 if (result) {
                     Text((content.check as ActivityCheck.ActivityCheckExploreValue).value.explanation)

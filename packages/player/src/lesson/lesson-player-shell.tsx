@@ -174,6 +174,7 @@ function LessonScreen({
 }
 
 export function LessonPlayerShell() {
+  const t = useExtracted();
   const { lesson } = useLessonPlayerConfig();
   const { state } = useLessonPlayer();
   const deferred = lesson.deferredPractice;
@@ -190,25 +191,25 @@ export function LessonPlayerShell() {
       <QuestionOptionProvider>
         <div className="bg-background flex h-dvh flex-col">
           <LessonPlayerHeader saves={null} />
-          <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            {step.content.template === "sketch" ? (
-              <Suspense fallback={null}>
-                <ReopenSketch
-                  step={step}
-                  content={step.content}
-                  runId={deferred.runId}
-                  dismiss={() => setDismissed(true)}
-                />
-              </Suspense>
-            ) : (
+          {step.content.template === "sketch" ? (
+            <Suspense fallback={<PendingMoment action={t("Open practice")} />}>
+              <ReopenSketch
+                step={step}
+                content={step.content}
+                runId={deferred.runId}
+                dismiss={() => setDismissed(true)}
+              />
+            </Suspense>
+          ) : (
+            <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               <SpeakScreen
                 content={step.content}
                 stepId={step.id}
                 reopened={deferred.runId}
                 dismiss={() => setDismissed(true)}
               />
-            )}
-          </main>
+            </main>
+          )}
         </div>
       </QuestionOptionProvider>
     );

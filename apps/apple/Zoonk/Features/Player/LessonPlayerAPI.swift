@@ -144,6 +144,10 @@ struct LessonPlayerAPI: Sendable {
     self.clients = clients
   }
 
+  func uploadSketch(file: URL, pathname: String, token: String) async throws {
+    try await OnboardingAPI(clients: clients).upload(file: file, pathname: pathname, token: token)
+  }
+
   func getLesson(id: String, token: String?) async throws -> LessonLoad {
     let output = try await clients.perform(token: token) {
       try await $0.getLibraryLesson(path: .init(lessonId: id))
@@ -679,7 +683,7 @@ extension LessonStepResult {
     if case .SceneReadings(let result) = payload.activityReadings {
       sceneOutcomes = try? JSONValue(encoding: result.outcomes)
     }
-    if case .SketchAnswer(let drawing) = payload.activityReadings,
+    if case .SketchReadings(let drawing) = payload.activityReadings,
       let value = try? JSONValue(encoding: drawing)
     {
       sketch = ActivityAnswer(value: value)

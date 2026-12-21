@@ -1,3 +1,5 @@
+import AVFoundation
+import PhotosUI
 import SwiftUI
 
 extension ActivityRenderer {
@@ -24,10 +26,20 @@ struct SketchCanvas: View {
 
   var body: some View {
     let strokes = SketchFields.strokes(answer)
+    let note = try? answer?.value["assessment"]?.decode(
+      as: Components.Schemas.SketchAssessment.self)
     if result {
       HStack(alignment: .top, spacing: 16) {
         VStack {
-          SketchInk(strokes: strokes).frame(width: 96, height: 96).accessibilityHidden(true)
+          Group {
+            if let encoded = note?.thumbnail, let data = Data(base64Encoded: encoded),
+              let image = UIImage(data: data)
+            {
+              Image(uiImage: image).resizable().scaledToFit()
+            } else {
+              SketchInk(strokes: strokes)
+            }
+          }.frame(width: 96, height: 96).accessibilityHidden(true)
             .padding(8).frame(maxWidth: .infinity).background(
               .background, in: .rect(cornerRadius: Radius.md))
           Text("Your drawing", tableName: "Player")
@@ -39,10 +51,34 @@ struct SketchCanvas: View {
           Text("Example from the lesson", tableName: "Player")
         }
       }.typeStyle(.note).multilineTextAlignment(.center)
+      if let note {
+        VerdictBar(tone: note.right ? .right : .almost) {
+          VerdictBarHeader(
+            note.right
+              ? Text("Correct!", tableName: "Player")
+              : Text(
+                "Almost there", tableName: "Player",
+                comment: "[answer-verdict] Verdict on an answer that is almost right."))
+          switch note.subject {
+          case .drawing: ForEach(note.points, id: \.self) { Text(verbatim: $0) }
+          case .blank: Text("The page looks blank.", tableName: "Player")
+          case .unreadable, .unrecognized:
+            Text("The drawing is hard to see. Try a clearer photo.", tableName: "Player")
+          case .unrelated:
+            Text("This doesn’t look like the drawing in the task.", tableName: "Player")
+          }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+      }
     } else {
       VStack(spacing: 12) {
         picture("reference", fields.reference, preview ? 160 : 128)
-        if !preview { SketchPad(strokes: strokes, edit: edit) }
+        if !preview {
+          if case .string(let path) = answer?.value["pathname"] {
+            SketchPhotoPreview(path: path).frame(width: 240, height: 240)
+          } else {
+            SketchPad(strokes: strokes, edit: edit)
+          }
+        }
       }.frame(maxWidth: .infinity)
     }
   }
@@ -139,6 +175,7 @@ struct ReopenSketch: View {
   @State private var answer: ActivityAnswer?
   @State private var attemptId = UUID().uuidString
   @State private var hint = 0
+  @State private var retry = false
   @State private var opened = false
   @State private var busy = false
   @State private var result = false
@@ -188,7 +225,22 @@ struct ReopenSketch: View {
     }.bottomBar {
       StepBackButton(label: Text("Previous screen", tableName: "Player"), action: review).disabled(
         busy)
-      if !result {
+      if result {
+        Button {
+          answer = nil
+          retry = true
+          result = false
+          attemptId = UUID().uuidString
+        } label: {
+          Text("Try again", tableName: "Player")
+        }.buttonStyle(.outline)
+      } else {
+        if opened {
+          SketchPhotoButton(
+            store: store, stepId: step.id, remove: answer?.value["pathname"] != nil,
+            reopened: runId, retry: retry, leave: review
+          ) { answer = $0 }.disabled(busy)
+        }
         Button(action: review) {
           if opened {
             Text("Not now", tableName: "Player")
@@ -223,13 +275,120 @@ struct ReopenSketch: View {
     Task {
       let response = await store.submitPractice(
         nil, stepId: step.id, reopened: runId, usedHelp: hint > 0, sketch: answer,
-        attemptId: attemptId)
+        attemptId: attemptId, retrySketch: retry)
+      if response?.practiceStatus == "deferred" {
+        review()
+        return
+      }
       if let drawing = response?.sketch {
         self.answer = drawing
         result = true
       }
       failed = !result
       busy = false
+    }
+  }
+}
+
+extension SketchFields {
+  static func hasPhoto(_ answer: LessonAnswer?) -> Bool {
+    guard case .activity(let sample) = answer else { return false }
+    return sample.value["pathname"] != nil
+  }
+}
+
+private struct SketchPhotoPreview: View {
+  let path: String
+  @Environment(\.imageLoader) private var images
+  @Environment(SessionStore.self) private var session
+  var body: some View {
+    if let images {
+      LessonPrivatePicture(
+        loader: images, token: session.authenticatedSession?.bearerToken,
+        url: AppConfiguration.current.apiBaseURL.appending(path: "v1/files").appending(path: path),
+        placeholder: LessonPicturePlaceholder(alt: nil, isDrawing: false))
+    }
+  }
+}
+
+struct SketchPhotoButton: View {
+  let store: LessonPlayerStore
+  let stepId: String
+  let remove: Bool
+  var reopened: String?
+  var retry = false
+  var leave: (() -> Void)?
+  let change: (ActivityAnswer?) -> Void
+  @State private var selected: PhotosPickerItem?
+  @State private var choosing = false
+  @State private var camera = false
+  @State private var failed = false
+  @State private var busy = false
+  var body: some View {
+    Group {
+      if remove {
+        Button {
+          change(nil)
+        } label: {
+          Text("Remove photo", tableName: "Player")
+        }
+      } else {
+        Menu {
+          if UIImagePickerController.isSourceTypeAvailable(.camera) {
+            Button {
+              Task {
+                if await AVCaptureDevice.requestAccess(for: .video) {
+                  camera = true
+                } else {
+                  failed = true
+                }
+              }
+            } label: {
+              Text("Take Photo", tableName: "Onboarding")
+            }
+          }
+          Button {
+            choosing = true
+          } label: {
+            Text("Photo Library", tableName: "Onboarding")
+          }
+        } label: {
+          if busy {
+            Text("Adding photo…", tableName: "Player")
+          } else {
+            Text("Add photo", tableName: "Player")
+          }
+        }.disabled(busy)
+      }
+    }.buttonStyle(.outline)
+      .task(id: stepId) {
+        let response = await store.submitPractice(
+          .prepare, stepId: stepId, reopened: reopened, retrySketch: retry)
+        if response?.practiceStatus == "deferred" { leave?() }
+      }
+      .photosPicker(isPresented: $choosing, selection: $selected, matching: .images)
+      .onChange(of: selected) { _, item in
+        guard let item else { return }
+        selected = nil
+        upload { try? await item.loadTransferable(type: PickedImage.self)?.image }
+      }
+      .fullScreenCover(isPresented: $camera) {
+        CameraPicker { image in upload { image } }.ignoresSafeArea()
+      }
+      .alert(
+        Text("Couldn’t add the photo. Try again or draw on the pad.", tableName: "Player"),
+        isPresented: $failed
+      ) {}
+  }
+  private func upload(_ load: @escaping () async -> UIImage?) {
+    busy = true
+    Task {
+      defer { busy = false }
+      guard let image = await load(), let answer = await store.uploadSketch(image) else {
+        failed = true
+        return
+      }
+      change(answer)
     }
   }
 }

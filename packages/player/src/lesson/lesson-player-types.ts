@@ -168,6 +168,7 @@ export type ExampleLine = { line: string | null };
 /** Hosts own auth and transport; omitting an optional adapter disables its controls. */
 export type LessonPlayerAdapters = {
   /** Retries must reuse the answer's `attemptId` so the server records it only once. */
+  uploadSketch?: (photo: File) => Promise<string | null>;
   checkStep: (input: {
     practiceAction?: "prepare" | "defer" | "record";
     recording?: string;

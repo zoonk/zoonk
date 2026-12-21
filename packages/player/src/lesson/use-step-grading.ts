@@ -69,6 +69,11 @@ function usePracticeRetry({ adapters, dispatch, ensureRun, resendUnsaved, state 
     }
 
     attempt.confirm();
+
+    if (outcome.result.practiceStatus === "deferred") {
+      return true;
+    }
+
     const result = fromServerCheck({ answerText: null, result: outcome.result });
     dispatch({ answer, position, result, stepId: step.id, type: "practiceRetried" });
     return true;
@@ -128,6 +133,11 @@ export function useStepGrading(options: Grading) {
 
       if (outcome?.status === "checked") {
         attempt.confirm();
+
+        if (outcome.result.practiceStatus === "deferred") {
+          dispatch({ stepId: step.id, type: "practiceDeferred" });
+          return;
+        }
 
         dispatch({
           counts: outcome.result.checked,
