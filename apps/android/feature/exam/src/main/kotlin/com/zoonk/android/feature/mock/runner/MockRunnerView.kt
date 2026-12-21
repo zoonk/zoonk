@@ -75,6 +75,7 @@ import com.zoonk.android.feature.mock.mockQuestionPlace
 import com.zoonk.android.feature.mock.mockSectionTitle
 import com.zoonk.android.feature.mock.mockTitle
 import com.zoonk.android.feature.mock.rememberNow
+import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -108,7 +109,6 @@ import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.onPageSpan
 import com.zoonk.android.ui.scaffold.passageBeside
-import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.spreadFold
 import com.zoonk.android.ui.scaffold.taskAsideBeside
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -149,12 +149,13 @@ internal fun MockRunnerView(
     }
 
     LaunchedEffect(question.itemId) { tip.dismiss() }
+    val itemStartedAt = rememberItemStart(question.itemId)
 
     var span by remember { mutableStateOf<PageSpan?>(null) }
     BoxWithConstraints(Modifier.onPageSpan { span = it }) {
         // At a fold the question spreads as a practice question does, so its material and its options face each other;
         // the answer sheet faces the question only on a wide window, as main's aside.
-        val fold = spreadFold(maxWidth, span)
+        val fold = if (passageBeside()) null else spreadFold(maxWidth, span)
         TaskScaffold(
             onClose = onClose,
             modifier =
@@ -204,27 +205,36 @@ internal fun MockRunnerView(
             // The whole pane scrolls, margins included, with the question held to a readable column.
             val noteRoom = LocalBarNoteRoom.current
             val passage = passageBeside()
-            val split = passage || fold != null
-            val answerScroll = key(question.itemId.takeIf { split }) { rememberScrollState() }
-            TrackBarEdge(answerScroll)
+            // The one column and the screen's page across a fold share their scroll, so the reading place keeps as the book
+            // opens or closes; the turn's page has its own. A new question starts at its top.
+            val readScroll = key(question.itemId) { rememberScrollState() }
+            val turnScroll = key(question.itemId) { rememberScrollState() }
+            val answerScroll = if (passage || fold != null) turnScroll else readScroll
+            TrackBarEdge(readScroll)
+            TrackBarEdge(turnScroll)
             Row(Modifier.padding(padding).fillMaxSize()) {
-                if (split) {
-                    val page = if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f)
-                    Column(page.fillMaxHeight().semantics { isTraversalGroup = true }, horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (fold != null) RunnerProgress(run, pace, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
-                        key(question.itemId) {
-                            Column(
-                                Modifier
-                                    .weight(1f)
-                                    .fillMaxWidth()
-                                    .verticalScroll(rememberBarScrollState())
-                                    .taskColumn()
-                                    .padding(vertical = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(16.dp),
-                            ) {
+                if (passage || fold != null) {
+                    Column(
+                        (if (fold != null) Modifier.width(fold.start) else Modifier.weight(1f))
+                            .fillMaxHeight()
+                            .semantics { isTraversalGroup = true },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if (fold != null) {
+                            RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
+                        }
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .verticalScroll(readScroll)
+                                .taskColumn()
+                                .padding(vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            key(question.itemId) {
                                 if (fold != null) {
-                                    key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
-                                    MockQuestionCard(viewModel, run, question, MockPart.Screen)
+                                    MockQuestionCard(viewModel, run, question, passageBeside = false, StepPart.Screen)
                                 } else {
                                     MockSupport(run, question)
                                 }
@@ -233,13 +243,15 @@ internal fun MockRunnerView(
                     }
                     if (fold != null) Spacer(Modifier.width(fold.end - fold.start))
                 }
-                // The learner's turn keeps its place with or without a fold, so what they typed stays as the book opens or closes.
-                // The progress stays under the bar while the answer scrolls, as a written answer's count does.
+                // The learner's turn keeps its place with or without a fold, so a recording and what the learner typed carry on as
+                // the book opens or closes; the question's clock starts above the pages it moves between.
                 Column(
                     Modifier.weight(1f).fillMaxSize().semantics { isTraversalGroup = true },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (fold == null) RunnerProgress(run, pace, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
+                    if (fold == null) {
+                        RunnerProgress(run, pace, itemStartedAt, onQuestionTimeUp = viewModel::timeOutQuestion, Modifier.taskColumn())
+                    }
                     Box(
                         Modifier
                             .weight(1f)
@@ -249,18 +261,14 @@ internal fun MockRunnerView(
                         contentAlignment = Alignment.TopCenter,
                     ) {
                         Column(
-                            Modifier.taskColumn().padding(vertical = if (split) 8.dp else 24.dp),
+                            Modifier.taskColumn().padding(vertical = if (passage || fold != null) 8.dp else 24.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp),
                         ) {
-                            if (fold == null) key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
-                            val part =
-                                when {
-                                    fold != null -> MockPart.Turn
-                                    passage -> MockPart.BesidePassage
-                                    else -> MockPart.Whole
-                                }
+                            key(question.question.set?.id) { MockRecording(viewModel, run, question, audio) }
                             key(question.itemId) {
-                                CompositionLocalProvider(LocalPickKeys provides picks) { MockQuestionCard(viewModel, run, question, part) }
+                                CompositionLocalProvider(LocalPickKeys provides picks) {
+                                    MockQuestionCard(viewModel, run, question, passage, if (fold != null) StepPart.Turn else StepPart.Whole)
+                                }
                             }
                             MovesNote(run.moves)
                             BarNoteInPage(noteRoom)
@@ -382,6 +390,7 @@ private fun runnerKey(
 private fun RunnerProgress(
     run: MockRun,
     pace: State<MockPaceReading?>,
+    itemStartedAt: Long,
     onQuestionTimeUp: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -420,7 +429,7 @@ private fun RunnerProgress(
         ) {
             val meta = MaterialTheme.typography.labelMedium.withTabularFigures()
             Box(Modifier.weight(1f)) { if (question.essay) MockEssayCount(run, question) }
-            run.moves.itemSeconds?.let { key(question.itemId) { ItemCountdown(it, onTimeUp = onQuestionTimeUp) } }
+            run.moves.itemSeconds?.let { ItemCountdown(it, itemStartedAt, onTimeUp = onQuestionTimeUp) }
             if (place != null) {
                 Text(
                     stringResource(R.string.mock_place, place.number, place.total),

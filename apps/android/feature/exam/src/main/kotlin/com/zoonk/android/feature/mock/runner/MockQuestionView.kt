@@ -25,6 +25,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,6 +56,7 @@ import com.zoonk.android.feature.essay.WritingLineCount
 import com.zoonk.android.feature.essay.WritingQuestionBody
 import com.zoonk.android.feature.essay.writingCount
 import com.zoonk.android.feature.player.language.countWords
+import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.ItemSetText
@@ -108,23 +110,23 @@ internal fun MockSupport(
 }
 
 /**
- * The parts of a question a page draws: all of it; beside its passage, the question and the answer;
- * on a spread's first page its material and the question, and on the second what the learner answers with.
+ * A question, or its [part] on a page of a spread: its material and the question on the screen's
+ * page, what the learner answers with on the turn's. Beside its [passageBeside], it's the question
+ * and the answer.
  */
-internal enum class MockPart { Whole, BesidePassage, Screen, Turn }
-
 @Composable
 internal fun MockQuestionCard(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     question: MockQuestion,
-    part: MockPart,
+    passageBeside: Boolean,
+    part: StepPart = StepPart.Whole,
 ) {
     val writing = question.writing.takeIf { question.essay }
-    val focus = if (part == MockPart.Turn) Modifier else Modifier.focusOnShow(question.itemId)
+    val focus = if (part.showsTurn) Modifier.focusOnShow(question.itemId) else Modifier
     Column(focus, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (part == MockPart.Whole || part == MockPart.Screen) MockSupport(run, question)
-        if (part != MockPart.Turn) {
+        if (part.showsScreen && !passageBeside) MockSupport(run, question)
+        if (part.showsScreen) {
             if (writing != null) {
                 // A written test's question reads as a practice question does: its topic, then the support text and what to write.
                 StepTitle(writing.title)
@@ -133,7 +135,7 @@ internal fun MockQuestionCard(
                 if (question.question.format != QuestionFormat.TrueFalse) QuestionTitle(question.question.question)
             }
         }
-        if (part != MockPart.Screen) AnswerInput(viewModel, run, question)
+        AnswerInput(viewModel, run, question, part)
     }
 }
 
@@ -142,11 +144,15 @@ private fun AnswerInput(
     viewModel: MockRunnerViewModel,
     run: MockRun,
     question: MockQuestion,
+    part: StepPart,
 ) {
     val draft = run.drafts[question.itemId]
     val locked = run.pending || !run.moves.canChange(run.position)
 
     when {
+        // A statement's card is the screen's and its options the turn's; every other answer is the turn's.
+        question.question.format != QuestionFormat.TrueFalse && !part.showsTurn -> {}
+
         question.essay -> {
             EssayAnswer(viewModel, run, question, draft)
         }
@@ -172,6 +178,7 @@ private fun AnswerInput(
                         viewModel.answer(answer)
                     }
                 },
+                part = part,
             )
         }
 
@@ -414,15 +421,15 @@ private fun CellLabel(
     }
 }
 
-/** A new clock for every question, started when it appears; it leaves the question when it runs out. */
+/** A question's own clock, from when it appeared ([rememberItemStart]); it leaves the question when it runs out. */
 @Composable
 internal fun ItemCountdown(
     seconds: Int,
+    startedAt: Long,
     onTimeUp: () -> Unit,
 ) {
     val clock = LocalClock.current
-    val startedAt = rememberSaveable { clock.millis() }
-    var remaining by rememberSaveable { mutableStateOf(seconds * MS_PER_SECOND) }
+    var remaining by remember(startedAt) { mutableStateOf((startedAt + seconds * MS_PER_SECOND - clock.millis()).coerceAtLeast(0)) }
     val label = stringResource(R.string.mock_time_left_question)
 
     LaunchedEffect(startedAt) {
@@ -444,6 +451,16 @@ internal fun ItemCountdown(
         Icon(painterResource(R.drawable.ic_timer), contentDescription = null, modifier = Modifier.size(14.dp))
         Text(formatClock(remaining), style = MaterialTheme.typography.labelMedium.withTabularFigures())
     }
+}
+
+/**
+ * When [itemId] appeared, kept above the pages its clock moves between, so the book opening or closing never
+ * starts the question's clock again.
+ */
+@Composable
+internal fun rememberItemStart(itemId: String): Long {
+    val clock = LocalClock.current
+    return key(itemId) { rememberSaveable { clock.millis() } }
 }
 
 /** The API's longest written answer. */
