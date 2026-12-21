@@ -29,11 +29,11 @@ for (const [command, args, fix] of [
 }
 
 const pkg = path.join(work, "package.json");
-// Init never overwrites a studio's files, so over one made before the stage it would leave the old views and
+// Init never overwrites a studio's files, so over one made before the type check it would leave the old views and
 // scripts in place. Those folders are scratch: start a fresh one and bring the films across.
 if (existsSync(pkg) && !JSON.parse(readFileSync(pkg, "utf8")).scripts?.typecheck) {
   throw new Error(
-    `${work} is a studio from before the stage. Make a fresh one (node init.mjs <new-dir>) and copy your films/ into it.`,
+    `${work} is a studio from before the type check. Make a fresh one (node init.mjs <new-dir>) and copy your films/ into it.`,
   );
 }
 

@@ -201,7 +201,7 @@ const samples = {
     plan: {
       goal: "estudar para o Enem",
       lessons: ["Ler um gráfico", "Calcular porcentagens", "Comparar consumos"],
-      title: "Matemática no Enem",
+      title: "Enem",
     },
     practice: {
       context: "No edital, a comissão anuncia a abertura de 80 vagas.",

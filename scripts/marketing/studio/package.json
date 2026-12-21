@@ -7,6 +7,7 @@
     "typecheck": "node ../../dev/typegen.mts studio && tsrs --noEmit",
     "i18n:extract": "eloqnt extract",
     "i18n:lint": "eloqnt lint --strict",
+    "social:posts": "node ../capture-social-posts.mts",
     "store:fixtures": "tsx ../store/preview/server.mts",
     "store:preview": "node ../store/preview/compose.mts",
     "store:screenshots": "node ../capture-store-screenshots.mts",

@@ -81,7 +81,7 @@ function chartData({ chart }: StoreExamples, locale: SupportedLocale, id: string
       reason: "A queda foi de 200 litros. Divida 200 por 500 para obter 40%.",
       subject: "Consumo de água",
       topic: "Uso de água em casa",
-      value: "Consumo em litros",
+      value: "Litros por dia",
       values: [500, 400, 300],
     };
   }

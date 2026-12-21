@@ -254,7 +254,8 @@ export async function captureTools({ base, browser }: { base: string; browser: B
       await Promise.all(
         CAST.map(async (pose) => {
           const name = getCastName(pose);
-          return [name, await readFile(join(root, "light", "art", `${name}.svg`), "utf8")] as const;
+          const file = join(root, "light", "art", `site-${name}.svg`);
+          return [name, await readFile(file, "utf8")] as const;
         }),
       ),
     );

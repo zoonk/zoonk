@@ -44,6 +44,9 @@ function Field({ words }: { words: string }) {
   );
 }
 
+/** A post's Zu is one size in every mood; a store picture's belt also sets how grown the buddy is. */
+const POST_MOODS = ["cheer", "happy", "kind", "sleepy", "think", "wow"] as const;
+
 function Artwork() {
   return (
     <>
@@ -57,7 +60,7 @@ function Artwork() {
         <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="green" expression="happy" />
       </div>
       {CAST.map((pose) => (
-        <div data-art={getCastName(pose)} key={getCastName(pose)}>
+        <div data-art={`site-${getCastName(pose)}`} key={getCastName(pose)}>
           {pose.kind === "trickster" ? (
             <TricksterFigure expression={pose.expression} />
           ) : (
@@ -65,6 +68,17 @@ function Artwork() {
           )}
         </div>
       ))}
+      {POST_MOODS.map((mood) => (
+        <div data-art={`zu-${mood}`} key={mood}>
+          <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="blue" expression={mood} />
+        </div>
+      ))}
+      <div data-art="trickster-sly">
+        <TricksterFigure expression="sly" />
+      </div>
+      <div data-art="trickster-defeated">
+        <TricksterFigure cracks={2} expression="defeated" />
+      </div>
     </>
   );
 }

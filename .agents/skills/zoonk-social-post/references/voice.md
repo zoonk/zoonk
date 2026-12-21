@@ -5,7 +5,7 @@ In the owner's words, posts should sound like talking to people, "just showing s
 ## The rules
 
 - **The first line says what it is.** Someone who reads only that line knows what Zoonk does or what's new. No warm-up, no question to the reader, no "big news".
-- **One concrete example.** A real sentence a learner would type, or one moment of the app, beats a list of features. "I want to speak Spanish before I move to Madrid in June." makes the product obvious in a way "personalized learning plans" never does.
+- **One concrete example.** A real sentence a learner would type, or one moment of the app, beats a list of features. "I want to speak Spanish before I move to Madrid." makes the product obvious in a way "personalized learning plans" never does.
 - **Say it the way you'd say it out loud.** If a friend would raise an eyebrow at a sentence, rewrite it. Everyday words, the app's real labels, no adjectives doing a job the example should do.
 - **Short.** One idea per post. A follow-up gets its own post or reply.
 - **Positive.** Say what Zoonk does; never what others get wrong.
@@ -26,7 +26,7 @@ Good, from the 2.0 launch drafts:
 >
 > So we built it.
 >
-> "I want to speak Spanish before I move to Madrid in June" → a plan that starts from what I already know, three lessons at a time. Skip a day and nothing piles up.
+> "I want to speak Spanish before I move to Madrid" → a plan that starts from what I already know, three lessons at a time. Skip a day and nothing piles up.
 >
 > zoonk.com
 

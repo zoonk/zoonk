@@ -6,7 +6,7 @@ Films show the app's own components, rendered with sample learner data in either
 
 `npm run harness` (in the studio) serves `realui/` with Vite on the port init was given (`studio.json`; 5199 by default). The scripts read the same port.
 
-- **One view per query:** `?view=<name>&lang=<en|pt>`, plus each view's own parameters (`state`, `done`, `scroll`, `at`…). With no `view`, the page lists every view. `views=<module>` (such as `views=learners`) loads only that module's code, which the stage uses so a scene with many pieces stays light.
+- **One view per query:** `?view=<name>&lang=<en|pt>`, plus each view's own parameters (`state`, `done`, `scroll`, `at`…). With no `view`, the page lists every view. `views=<module>` (such as `views=goals`) loads only that module's code.
 - **Repo files:** `@repo/…` imports the repo's files; init links the repo's React, next-intl, Vite and Playwright into the studio, so the harness runs the app's exact versions.
 - **Fixed date:** the story's `TODAY` (`realui/story.ts`) is the only date. `main.tsx` gives it to `NextIntlClientProvider` as `now`, with the locale (`en-US` or `pt-BR`) and the São Paulo time zone, and the capture scripts pin the browser clock to it (`scripts/story-clock.mjs`). Days left, review dates and timers read the same on any capture day.
 - **Translations:** the Vite config runs next-intl's own extraction and catalog loaders, the ones Main's build uses, and `main.tsx` merges the player, learn and Main catalogs as Main does. Screens show the app's exact wording in each language, namespaces included, and pick up catalog changes on reload.

@@ -27,7 +27,7 @@ export const pt: StoreSample = {
     title: "Inglês para se locomover",
   },
   music: {
-    explanation: "O mi desceu para mi bemol. Dó e sol não mudaram.",
+    explanation: "O E desceu para E♭. C e G não mudaram.",
     prompt: "Mude uma nota para passar de dó maior a dó menor.",
     title: "Maior e menor",
   },
