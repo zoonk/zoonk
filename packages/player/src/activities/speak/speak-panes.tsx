@@ -1,8 +1,11 @@
 "use client";
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { type ActivityContentFor } from "@zoonk/core/library/activities/activity-templates";
+import { LessonSummaryIdeas } from "@zoonk/learn/_components/lesson-summary-ideas";
 import { LevelTrack } from "@zoonk/learn/speech/record-cue";
+import { TakePlayer } from "@zoonk/learn/speech/recording-player";
 import { type Recording, type useVoiceRecorder } from "@zoonk/learn/speech/use-voice-recorder";
+import { CheckIcon, MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { LessonBody, LessonQuestion } from "../../lesson/_components/lesson-step-text";
@@ -56,32 +59,6 @@ export function SpeakPreview({
         </div>
       </div>
     </ActivityCanvas>
-  );
-}
-
-function TakePlayer({ take }: { take: Take }) {
-  const t = useExtracted();
-
-  return (
-    // oxlint-disable-next-line jsx-a11y/media-has-caption -- The learner's temporary take has its transcript directly below when available.
-    <audio
-      aria-label={t("Your recording")}
-      className="w-full"
-      controls
-      ref={(element) => {
-        if (!element) {
-          return;
-        }
-
-        const src = URL.createObjectURL(take.audio);
-        element.src = src;
-
-        return () => {
-          element.pause();
-          URL.revokeObjectURL(src);
-        };
-      }}
-    />
   );
 }
 
@@ -145,23 +122,25 @@ export function OpenPractice({ content, unavailable }: { content: Speak; unavail
 
   return (
     <>
-      {" "}
-      <LessonQuestion id={labelId}>{t("Lesson complete")}</LessonQuestion>
+      <div className="flex items-center gap-2">
+        <CheckIcon aria-hidden="true" />
+        <LessonQuestion id={labelId}>{t("Lesson complete")}</LessonQuestion>
+      </div>
       <ActivityCanvas labelId={labelId}>
-        <div>
-          <span className="text-muted-foreground text-sm">{t("Open practice")}</span>
-          <LessonBody>{content.practice?.bridge.title ?? content.prompt}</LessonBody>
-          {unavailable && <p>{t("Recording is unavailable right now.")}</p>}
+        <div className="flex items-center gap-3">
+          {unavailable ? (
+            <MicOffIcon aria-hidden="true" className="shrink-0" />
+          ) : (
+            <MicIcon aria-hidden="true" className="shrink-0" />
+          )}
+          <div>
+            <LessonBody>{content.practice?.bridge.title ?? content.prompt}</LessonBody>
+            {unavailable && <p>{t("Recording is unavailable right now.")}</p>}
+          </div>
         </div>
       </ActivityCanvas>
       {lesson.summary && (
-        <ol className="flex list-decimal flex-col gap-3 ps-5">
-          {lesson.summary.ideas.map((idea) => (
-            <li key={idea.text}>
-              <LessonBody>{idea.text}</LessonBody>
-            </li>
-          ))}
-        </ol>
+        <LessonSummaryIdeas ideas={lesson.summary.ideas.map((idea) => idea.text)} />
       )}
     </>
   );
@@ -186,19 +165,22 @@ export function RecordingPane({
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <div role="status" className="flex min-h-60 flex-col items-center justify-center gap-4">
+      <div
+        role="status"
+        className="flex min-h-60 flex-col items-stretch justify-center gap-4 text-center"
+      >
         {status === "deferred" && take && <TakePlayer take={take} />}
         {status === "noSpeech" && (
           <>
-            <div className="w-40 border-t-2 border-dotted" />
+            <div className="border-muted-foreground mx-auto w-40 border-t-2 border-dotted" />
             {t("I didn’t hear anything")}
           </>
         )}
-        {status === "deferred" && t("Recording is unavailable right now.")}
+        {status === "deferred" && t("Feedback is unavailable right now.")}
         {status === "sending" && (
           <>
             <span
-              className="border-muted-foreground size-6 rounded-full border-2 border-r-transparent motion-safe:animate-spin"
+              className="border-muted-foreground mx-auto size-6 rounded-full border-2 border-r-transparent motion-safe:animate-spin"
               aria-hidden="true"
             />
             {t("Transcribing…")}

@@ -2698,19 +2698,23 @@ msgstr "En pratique"
 #: src/activities/speak/speak-activity.tsx
 msgctxt "cw1IEM"
 msgid "Microphone unavailable"
-msgstr ""
+msgstr "Microphone indisponible"
 
 #: src/activities/speak/speak-activity.tsx
 #: src/activities/speak/speak-panes.tsx
 msgctxt "2gN9tn"
 msgid "Transcribing…"
-msgstr ""
+msgstr "Transcription…"
 
 #: src/activities/speak/speak-activity.tsx
-#: src/activities/speak/speak-panes.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Fermer"
+
+#: src/activities/speak/speak-activity.tsx
 msgctxt "rhO6-u"
 msgid "Open practice"
-msgstr ""
+msgstr "Ouvrir l’entraînement"
 
 #. [start-button] Button that starts a learning activity.
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
@@ -2723,22 +2727,22 @@ msgstr "Commencer"
 #: src/activities/speak/speak-activity.tsx
 msgctxt "rnf3Ss"
 msgid "Record again"
-msgstr ""
+msgstr "Réenregistrer"
 
 #: src/activities/speak/speak-activity.tsx
 msgctxt "7Y6Yvq"
 msgid "Record"
-msgstr ""
+msgstr "Enregistrer"
 
 #: src/activities/speak/speak-activity.tsx
 msgctxt "h6ernD"
 msgid "Review lesson"
-msgstr ""
+msgstr "Réviser la leçon"
 
 #: src/activities/speak/speak-activity.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
-msgstr ""
+msgstr "Pas maintenant"
 
 #: src/activities/speak/speak-activity.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -2749,27 +2753,32 @@ msgstr "Un problème est survenu. Réessaie."
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"
 msgid "Your recording"
-msgstr ""
+msgstr "Ton enregistrement"
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "35lc6U"
 msgid "Example from the lesson"
-msgstr ""
+msgstr "Exemple tiré de la leçon"
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "_DUim9"
 msgid "Lesson complete"
-msgstr ""
+msgstr "Leçon terminée"
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "jgONWf"
 msgid "Recording is unavailable right now."
-msgstr ""
+msgstr "L’enregistrement est indisponible pour le moment."
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "qjF6bV"
 msgid "I didn’t hear anything"
-msgstr ""
+msgstr "Je n’ai rien entendu"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "yfsqVo"
+msgid "Feedback is unavailable right now."
+msgstr "Les retours sont indisponibles pour le moment."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "I8aAH0"

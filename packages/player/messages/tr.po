@@ -2698,19 +2698,23 @@ msgstr "Uygulama"
 #: src/activities/speak/speak-activity.tsx
 msgctxt "cw1IEM"
 msgid "Microphone unavailable"
-msgstr ""
+msgstr "Mikrofon kullanılamıyor"
 
 #: src/activities/speak/speak-activity.tsx
 #: src/activities/speak/speak-panes.tsx
 msgctxt "2gN9tn"
 msgid "Transcribing…"
-msgstr ""
+msgstr "Yazıya aktarılıyor…"
 
 #: src/activities/speak/speak-activity.tsx
-#: src/activities/speak/speak-panes.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Kapat"
+
+#: src/activities/speak/speak-activity.tsx
 msgctxt "rhO6-u"
 msgid "Open practice"
-msgstr ""
+msgstr "Alıştırmayı aç"
 
 #. [start-button] Button that starts a learning activity.
 #. [start-button] Begins an activity, lesson, goal, or other learning flow.
@@ -2723,22 +2727,22 @@ msgstr "Başla"
 #: src/activities/speak/speak-activity.tsx
 msgctxt "rnf3Ss"
 msgid "Record again"
-msgstr ""
+msgstr "Tekrar kaydet"
 
 #: src/activities/speak/speak-activity.tsx
 msgctxt "7Y6Yvq"
 msgid "Record"
-msgstr ""
+msgstr "Kaydet"
 
 #: src/activities/speak/speak-activity.tsx
 msgctxt "h6ernD"
 msgid "Review lesson"
-msgstr ""
+msgstr "Dersi tekrar et"
 
 #: src/activities/speak/speak-activity.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
-msgstr ""
+msgstr "Şimdi değil"
 
 #: src/activities/speak/speak-activity.tsx
 #: src/questions/lesson-question-errors.tsx
@@ -2749,27 +2753,32 @@ msgstr "Bir sorun oluştu. Tekrar dene."
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"
 msgid "Your recording"
-msgstr ""
+msgstr "Kaydın"
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "35lc6U"
 msgid "Example from the lesson"
-msgstr ""
+msgstr "Dersten örnek"
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "_DUim9"
 msgid "Lesson complete"
-msgstr ""
+msgstr "Ders tamamlandı"
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "jgONWf"
 msgid "Recording is unavailable right now."
-msgstr ""
+msgstr "Şu anda kayıt yapılamıyor."
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "qjF6bV"
 msgid "I didn’t hear anything"
-msgstr ""
+msgstr "Hiçbir şey duyamadım"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "yfsqVo"
+msgid "Feedback is unavailable right now."
+msgstr "Geri bildirim şu anda kullanılamıyor."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "I8aAH0"

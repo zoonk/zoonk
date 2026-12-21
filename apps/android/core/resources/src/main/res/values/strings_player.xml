@@ -220,6 +220,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_not_now_action">Not now</string>
     <string name="player_record_again_action">Record again</string>
     <string name="player_recording_unavailable">Recording is unavailable right now.</string>
+    <string name="player_close_return">Close</string>
+    <string name="player_feedback_unavailable">Feedback is unavailable right now.</string>
     <string name="player_transcribing">Transcribing…</string>
     <string name="player_nothing_heard">I didn’t hear anything</string>
     <string name="player_your_recording">Your recording</string>

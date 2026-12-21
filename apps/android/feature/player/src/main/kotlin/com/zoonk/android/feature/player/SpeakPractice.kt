@@ -6,16 +6,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -33,7 +36,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.audio.SpeakCue
+import com.zoonk.android.feature.audio.TakePlayback
 import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.rememberRecordTap
@@ -43,9 +48,13 @@ import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.LessonSummaryIdeas
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.format.formatClock
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.ActivityReadings.ActivityReadingsSpeakValue
 import com.zoonk.api.models.ActivityReadingsSpeak
 import com.zoonk.api.models.LessonStepCheckInput.PracticeAction
@@ -73,8 +82,6 @@ internal fun SpeakPractice(
     val microphone by recorder.state.collectAsStateWithLifecycle()
     val live = microphone is VoiceRecorder.Status.Recording
     val speech = LocalLessonSpeech.current
-    val owner = remember { Any() }
-    DisposableEffect(speech) { onDispose { speech?.stop(owner) } }
     var clip by remember { mutableStateOf<VoiceRecording?>(null) }
     var status by remember { mutableStateOf<PracticeStatus?>(null) }
     var saved by remember { mutableStateOf<ActivityReadingsSpeak?>(null) }
@@ -116,7 +123,6 @@ internal fun SpeakPractice(
     }
     val record =
         rememberRecordTap(recorder, onRefused = { leave() }, record = {
-            speech?.stop(owner)
             status = PracticeStatus.READY
             recorder.start { take ->
                 clip = take
@@ -125,6 +131,7 @@ internal fun SpeakPractice(
         })
     val label =
         when {
+            returning && deferred -> R.string.player_close_return
             result != null || deferred -> R.string.player_action_continue
             failed -> R.string.player_action_try_again
             returning -> R.string.player_open_practice
@@ -187,12 +194,25 @@ internal fun SpeakPractice(
                     else -> content.prompt
                 }
             if (bridge) Text(stringResource(R.string.player_in_practice))
-            Text(title, style = MaterialTheme.typography.headlineSmall)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (returning) Icon(painterResource(R.drawable.ic_check), contentDescription = null)
+                Text(title, style = MaterialTheme.typography.headlineSmall)
+            }
             if (returning) {
-                Text(stringResource(R.string.player_open_practice))
-                Text(content.practice?.bridge?.title ?: content.prompt)
-                if (deferred) Text(stringResource(R.string.player_recording_unavailable))
-                lesson.map?.ideas?.forEachIndexed { index, idea -> Text("${index + 1}. ${idea.text}") }
+                ActivityCanvas {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(painterResource(if (deferred) R.drawable.ic_mic_off else R.drawable.ic_mic), contentDescription = null)
+                        Column {
+                            Text(content.practice?.bridge?.title ?: content.prompt, style = MaterialTheme.typography.titleMedium)
+                            if (deferred) Text(stringResource(R.string.player_recording_unavailable))
+                        }
+                    }
+                }
+                lesson.map?.ideas?.let { ideas -> LessonSummaryIdeas(ideas.map { it.text }) }
             } else {
                 if (result == null) {
                     Text(
@@ -206,17 +226,15 @@ internal fun SpeakPractice(
                         },
                     )
                 }
-                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                ActivityCanvas {
                     Column(
-                        Modifier.fillMaxWidth().padding(24.dp),
+                        Modifier.fillMaxWidth().heightIn(min = if (result == null) 240.dp else 0.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                     ) {
                         val take = clip ?: previous
                         if (take != null && (result != null || deferred) && speech != null) {
-                            OutlinedButton(onClick = { speech.playTake(owner, take, 0, take.durationMs) {} }) {
-                                Text("▶  0:" + (take.durationMs / 1000).toString().padStart(2, '0'))
-                            }
+                            TakePlayback(speech, take)
                         }
                         when {
                             result != null -> {
@@ -225,18 +243,21 @@ internal fun SpeakPractice(
                                         append(result.transcript)
                                         result.feedback?.quote?.let { quote ->
                                             val start = result.transcript.indexOf(quote)
-                                            if (start >=
-                                                0
-                                            ) {
+                                            if (start >= 0) {
                                                 addStyle(SpanStyle(textDecoration = TextDecoration.Underline), start, start + quote.length)
                                             }
                                         }
                                     },
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    style = MaterialTheme.zoonkType.lessonText,
                                 )
                             }
 
-                            deferred || microphone == VoiceRecorder.Status.Unavailable -> {
+                            deferred -> {
+                                Text(stringResource(R.string.player_feedback_unavailable))
+                            }
+
+                            microphone == VoiceRecorder.Status.Unavailable -> {
                                 Text(stringResource(R.string.player_recording_unavailable))
                             }
 
@@ -246,6 +267,11 @@ internal fun SpeakPractice(
                             }
 
                             status == PracticeStatus.NO_SPEECH -> {
+                                HorizontalDivider(
+                                    Modifier.width(160.dp),
+                                    thickness = 2.dp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                                 Text(stringResource(R.string.player_nothing_heard))
                             }
 
@@ -288,11 +314,11 @@ private fun RecordClock(
         CircularProgressIndicator(
             progress = { left.toFloat() / VoiceRecorder.MAX_DURATION_MS },
             modifier = Modifier.size(176.dp),
-            color = if (start == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
+            color = if (start == null) MaterialTheme.colorScheme.outline else MaterialTheme.zoonk.vizAccent,
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (start != null) SpeakCue(recorder, checking = false, modifier = Modifier.padding(horizontal = 24.dp), prompt = null)
-            Text("0:" + ((left + 999) / 1000).toString().padStart(2, '0'), style = MaterialTheme.typography.headlineMedium)
+            Text(formatClock(left), style = MaterialTheme.typography.headlineMedium)
         }
     }
 }

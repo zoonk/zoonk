@@ -2707,7 +2707,11 @@ msgid "Transcribing…"
 msgstr "Transcribing…"
 
 #: src/activities/speak/speak-activity.tsx
-#: src/activities/speak/speak-panes.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Close"
+
+#: src/activities/speak/speak-activity.tsx
 msgctxt "rhO6-u"
 msgid "Open practice"
 msgstr "Open practice"
@@ -2770,6 +2774,11 @@ msgstr "Recording is unavailable right now."
 msgctxt "qjF6bV"
 msgid "I didn’t hear anything"
 msgstr "I didn’t hear anything"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "yfsqVo"
+msgid "Feedback is unavailable right now."
+msgstr "Feedback is unavailable right now."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "I8aAH0"

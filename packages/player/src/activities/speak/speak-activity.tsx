@@ -123,6 +123,10 @@ export function SpeakScreen(props: Props) {
       return t("Transcribing…");
     }
 
+    if (returning && unavailable) {
+      return t("Close");
+    }
+
     if (result || unavailable) {
       return t("Continue");
     }
@@ -228,7 +232,7 @@ export function SpeakScreen(props: Props) {
           ask={!reopened && <TutorAskButton />}
           secondary={secondary()}
         >
-          <EnterButton busy={busy} onClick={press}>
+          <EnterButton busy={busy} enter={busy ? "off" : "bound"} onClick={press}>
             {label()}
           </EnterButton>
         </QuestionActions>

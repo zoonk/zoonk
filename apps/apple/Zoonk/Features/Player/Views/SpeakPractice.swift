@@ -23,7 +23,6 @@ struct SpeakPractice: View {
   @State private var opened = false
   @State private var saved: LessonStepResult?
   @State private var hint = 0
-  @State private var playing = false
 
   private var result: LessonStepResult? { reopened == nil ? state.results[step.id] : saved }
   private var returning: Bool { reopened != nil && !opened }
@@ -42,16 +41,24 @@ struct SpeakPractice: View {
           } icon: {
             Image(systemName: "checkmark")
           }.typeStyle(.lessonText)
-          Text("Open practice", tableName: "Player").foregroundStyle(.mutedForeground)
-          Text(verbatim: step.practice?.bridge.title ?? content.prompt).bold()
-          if deferred { Text("Recording is unavailable right now.", tableName: "Player") }
+          HStack(spacing: 12) {
+            Image(systemName: deferred ? "mic.slash" : "mic").accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+              Text(verbatim: step.practice?.bridge.title ?? content.prompt).bold()
+              if deferred { Text("Recording is unavailable right now.", tableName: "Player") }
+            }
+          }.frame(maxWidth: .infinity, alignment: .leading).padding().background(
+            .muted, in: .rect(cornerRadius: Radius.lg))
           if let summary = store.lesson?.summary {
             LessonSummaryIdeas(ideas: summary.ideas.map(\.text))
           }
         } else if let result {
           Text("Your recording", tableName: "Player").typeStyle(.lessonText)
-          playback
-          Text(marked(result)).typeStyle(.reading)
+          VStack(alignment: .leading, spacing: 16) {
+            playback
+            Text(marked(result)).typeStyle(.reading).fontWeight(.medium)
+          }.frame(maxWidth: .infinity, alignment: .leading).padding().background(
+            .muted, in: .rect(cornerRadius: Radius.lg))
           if let feedback = result.practiceFeedback {
             Text(verbatim: feedback.explanation)
           } else {
@@ -69,18 +76,19 @@ struct SpeakPractice: View {
           }
           VStack(spacing: 12) {
             if status == "sending" {
+              ProgressView()
               Text("Transcribing…", tableName: "Player")
             } else if status == "noSpeech" {
-              Divider()
+              Capsule().fill(.mutedForeground).frame(width: 160, height: 2)
               Text("I didn’t hear anything", tableName: "Player")
             } else if deferred {
               playback
-              Text("Recording is unavailable right now.", tableName: "Player")
+              Text("Feedback is unavailable right now.", tableName: "Player")
             } else {
               clock
             }
           }.frame(maxWidth: .infinity, minHeight: 240).background(
-            .quaternary, in: RoundedRectangle(cornerRadius: 24))
+            .muted, in: .rect(cornerRadius: Radius.lg))
           if recorder.microphoneProblem != nil {
             Text("Microphone unavailable", tableName: "Player")
           }
@@ -143,6 +151,7 @@ struct SpeakPractice: View {
   }
 
   private var label: Text {
+    if returning && deferred { return Text("Close", tableName: "Player") }
     if result != nil || deferred { return Text("Continue", tableName: "Player") }
     if status == "failed" { return Text("Try again", tableName: "Player") }
     if returning { return Text("Open practice", tableName: "Player") }
@@ -201,21 +210,7 @@ struct SpeakPractice: View {
   }
   @ViewBuilder private var playback: some View {
     if let take = clip ?? store.practiceTakes[step.id] {
-      Button {
-        Task {
-          playing = true
-          defer { playing = false }
-          do { try await audio.playTake(take.audio, milliseconds: 0..<take.durationMs) } catch {
-            status = "failed"
-          }
-        }
-      } label: {
-        Label {
-          Text(verbatim: PlanDate.clock(seconds: Int(ceil(Double(take.durationMs) / 1000))))
-        } icon: {
-          Image(systemName: "play.fill")
-        }
-      }.disabled(playing).buttonStyle(.outline)
+      TakePlayback(take: take)
     }
   }
   private var clock: some View {
