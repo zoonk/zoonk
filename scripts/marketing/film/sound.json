@@ -1,6 +1,6 @@
 {
   "bpm": 128,
-  "phase": {"groove": 0.07, "villain": 0.08},
+  "phase": { "groove": 0.07, "villain": 0.08 },
   "score": [
     ["groove", 0, 4, 0],
     ["groove", 24, 1, 0],
@@ -96,9 +96,9 @@
     ["solve", 3, "app/right", -9],
     ["solve", 3, "fx/confetti", -16.5],
     ["solve", 3.7, "fx/whip2", -13],
-    ["say", 0.4, {"en": "vo/hola", "pt": "vo/hi"}, -9, 1, "phone"],
+    ["say", 0.4, { "en": "vo/hola", "pt": "vo/hi" }, -9, 1, "phone"],
     ["say", 0.45, "fx/pop", -15],
-    ["say", 1.55, {"en": "vo/renta", "pt": "vo/rent"}, -6, 3],
+    ["say", 1.55, { "en": "vo/renta", "pt": "vo/rent" }, -6, 3],
     ["say", 1.6, "fx/pop", -15, 3],
     ["say", 3.7, "fx/whip", -13],
     ["stuck", 0, "fx/crash", -22.5],
@@ -161,10 +161,9 @@
     ["cta", 2, "fx/stomp", -10],
     ["cta", 2, "fx/confetti", -14.5],
     ["cta", 4, "fx/pop", -12, -3],
-    ["cta", 6.0, "fx/flip", -17, 0],
-    ["cta", 7.5, "fx/flip", -17, 2],
-    ["cta", 9.0, "fx/flip", -17, 4],
-    ["cta", 10.5, "fx/flip", -17, 6],
+    ["cta", 6, "fx/flip", -17, 0],
+    ["cta", 8, "fx/flip", -17, 2],
+    ["cta", 10, "fx/flip", -17, 4],
     ["cta", 12, "fx/riser", -13, 2, "end"],
     ["cta", 12, "fx/stomp", -10],
     ["cta", 12, "fx/crash", -13.5]

@@ -332,19 +332,11 @@ CHANNELS = (("location", 3), ("rotation_euler", 3), ("scale", 3))
 class Shot:
     """One shot: updates run for every frame, then every moving object's channels become keyframes.
 
-    Times are seconds from the shot's start. `beat(n)` is the n-th beat, so cuts and landings sit on the music.
+    Times are seconds from the shot's start.
     """
 
-    def __init__(self, beats, ground="blue", wide=True, lead=0.0):
-        self.beats, self.wide = beats, wide
-        self.length = beats * BEAT
+    def __init__(self):
         self.updates, self.steps, self.tints, self.data = [], set(), set(), []
-        self.ground = GROUNDS[ground]
-        self.camera = None
-
-    @staticmethod
-    def beat(n):
-        return n * BEAT
 
     def on(self, update):
         self.updates.append(update)
@@ -358,7 +350,7 @@ class Shot:
         """Bakes frames first..last (shot frames), with one spare on each side for motion blur."""
         scene = bpy.context.scene
         frames = list(range(first - 1, last + 2))
-        objects = [o for o in scene.objects if o.type != "LIGHT" or True]
+        objects = list(scene.objects)
         tracks = {o: [] for o in objects}
         colors = {o: [] for o in self.tints}
         extra = [[] for _ in self.data]

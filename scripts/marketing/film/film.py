@@ -33,7 +33,7 @@ class Set:
     def __init__(self, options, beats, ground, scatter=True, glow=1.0, seed=3):
         self.wide = options.cut == "wide"
         self.words, self.assets, self.lang = options.words, Path(options.assets), options.lang
-        self.shot = Shot(beats, "blue")
+        self.shot = Shot()
         self.ground = GROUNDS[ground] if isinstance(ground, str) else ground
         self.length = beats * B
         backdrop(self.ground)
@@ -179,7 +179,7 @@ GOAL_GROUNDS = ("purple", "mint", "peach", "night")
 def goal(index):
     def build(options):
         s = Set(options, 2, GOAL_GROUNDS[index], seed=20 + index)
-        width = s.pick(10.6, 7.1)
+        width = s.pick(10.6, 6.7)
         crop = (0.014, 0.06, 0.986, 0.66)
         log = empty("log")
         cards = []
@@ -237,22 +237,20 @@ def goal_toys(s, index):
     """What each goal looks like as a toy, bursting up from behind the box."""
     x, z = s.pick(5.0, 2.6), s.pick(5.3, 8.2)
     if index == 0:
-        left, right, extra = pencil(1.35), Tick(1.15).root, None
+        left, right = pencil(1.35), Tick(1.15).root
         spins = ((0, 0.5, 0), (0, -0.18, 0))
     elif index == 1:
         left = Bubble(s.text("hello"), s.pick(1.05, 0.72), tail=1).root
         globe = Earth()
         globe.front.rotation_euler = (0, 0, 0)
-        right, extra = empty("globe"), None
+        right = empty("globe")
         globe.root.parent, globe.root.scale = right, (s.pick(0.62, 0.5),) * 3
         spins = ((0, -0.1, 0), (0, 0.1, 0.4))
     elif index == 2:
-        left, right, extra = Bars((150, 270, 420), 0.72, 1 / 150, 0.18, "#144af2").root, camera_toy(1.0), None
-        right.scale = (0, 0, 0)
-        right = magnifier(1.0)
+        left, right = Bars((150, 270, 420), 0.72, 1 / 150, 0.18, "#144af2").root, magnifier(1.0)
         spins = ((0, 0, 0.15), (0, 0.4, 0))
     else:
-        left, right, extra = hole(1.45), rocket(0.95)[0], None
+        left, right = hole(1.45), rocket(0.95)[0]
         spins = ((0.42, 0.3, 0), (0, 0.6, 0))
     low = 2.4 if index == 1 else 1.5 if index == 2 else 0
 
@@ -324,7 +322,8 @@ def stomp(options):
         crane = smooth(ramp(t, 0.3 * B, 1.3 * B)) * (1 - smooth(ramp(t, 1.5 * B, hit)))
         kick = math.exp(-4 * (t - hit)) if t >= hit else 0
         at = s.pick((0, -17.8 - 1.6 * kick, 3.2), (0, -20.5 - 1.6 * kick, 4.6))
-        look = s.pick((0, 0, 3.5 + crane * 1.6), (0, 0, 5.2 + crane * 1.4))
+        rise = smooth(ramp(t, hit, hit + 0.8 * B))
+        look = s.pick((0, 0, 3.5 + crane * 1.6), (0, 0, 2.6 + crane * 1.6 + 2.6 * rise))
         s.shoot(t, at, look, 40, leave=1)
 
     return s
@@ -453,7 +452,7 @@ def play(options):
             down = 1 if t >= i * B else 0
             piano.press(name, down * (0.75 + 0.6 * math.exp(-9 * (t - i * B))) if down else 0)
         for i, toy in enumerate(notes):
-            start = (i % 3) * B + (3 * B if i >= 9 else 0) + (i // 3) * 0.09
+            start = (i % 3) * B + (i // 3) * 0.09
             x = t - start
             home = spot(chord[i % 3])
             if x <= 0:
@@ -544,9 +543,9 @@ def open_earth(options):
     zu = Zu(s.shot, "white", s.pick(0.88, 0.86))
     earth = Earth()
     whole = s.pick(0.84, 0.92)
-    base = (s.pick(-0.6, 0.0), 0.0, s.pick(2.05, 2.7))
+    base = (s.pick(-0.6, -0.75), 0.0, s.pick(2.05, 2.7))
     earth.root.location = base
-    card, slide = verb_card(s, "earth", (5.35, 2.2, 3.95), (-2.35, 3.4, 5.9), (4.6, 3.7), crop=(0, 0.085, 1, 0.415))
+    card, slide = verb_card(s, "earth", (5.35, 2.2, 3.95), (1.9, 3.4, 5.9), (4.6, 3.6), crop=(0, 0.085, 1, 0.415))
     title = s.head("open", s.pick(2.1, 2.0), s.pick((-4.95, 1.6, 6.0), (0, 2.4, 9.7)), width=s.pick(4.8, 7.6))
     pins = []
     for i, label in enumerate(s.text("layers")):
@@ -694,10 +693,10 @@ def solve(options):
 def say(options):
     s = Set(options, 4, "mint", seed=108)
     zu = Zu(s.shot, "white", 1.25)
-    base = (s.pick(-4.6, -1.7), -1.0, 0)
-    card, slide = verb_card(s, "call", (4.6, 1.9, 2.05), (0.3, 3.0, 5.9), (5.9, 6.4), crop=(0, 0.09, 1, 0.318))
+    base = (s.pick(-4.6, -2.1), -1.0, 0)
+    card, slide = verb_card(s, "call", (4.6, 1.9, 2.05), (0.1, 3.0, 6.5), (5.9, 6.2), crop=(0, 0.09, 1, 0.318))
     title = s.head("say", s.pick(1.95, 2.1), s.pick((-4.4, 3.2, 6.4), (0, 2.4, 9.5)))
-    hello = Bubble(s.text("hello"), s.pick(0.95, 0.85), tail=s.pick(1, 1))
+    hello = Bubble(s.text("hello"), s.pick(0.95, 0.72), tail=1)
     reply = Bubble(s.text("rent"), s.pick(0.62, 0.35), "#0e1632", "#ffffff", tail=-1)
     s.jolt(1.5 * B, 0.6)
 
@@ -716,11 +715,11 @@ def say(options):
             zu.at = (base[0] - 6 * (1 - out_cubic(t / 0.35)), base[1], base[2])
         zu.pose(t)
         up = spring(t, 0.45 * B, 3, 7)
-        hello.root.location = s.pick((-0.2, -0.6, 4.1), (1.8, -0.6, 3.5))
+        hello.root.location = s.pick((-0.2, -0.6, 4.1), (1.75, -0.6, 4.75))
         hello.root.scale = (up,) * 3
         hello.root.rotation_euler = (0, -0.06 + 0.05 * math.sin(t * 6), 0)
         up = spring(t, 1.6 * B, 3, 7)
-        reply.root.location = s.pick((0.45, -2.2, 0.65), (1.6, -2.2, 0.8))
+        reply.root.location = s.pick((0.45, -2.2, 0.65), (1.2, -2.2, 3.05))
         reply.root.scale = (up,) * 3
         reply.root.rotation_euler = (0, 0.05 + 0.03 * math.sin(t * 7), 0)
         slide(t)
@@ -1076,17 +1075,17 @@ def cta(options):
     zu = Zu(s.shot, "black", s.pick(0.98, 0.95))
     crew = [Beep(s.shot, "green", s.pick(0.88, 0.86)), Noodle(s.shot, "yellow", s.pick(0.82, 0.86)), Otto(s.shot, "red", s.pick(0.82, 0.86))]
     boss = Trickster(s.shot, 0.8)
-    title = s.head("cta", s.pick(1.8, 1.75), s.pick((0, 1.6, 6.7), (0, 1.2, 10.1)), "cta1", width=s.pick(12, 7.8))
+    title = s.head("cta", s.pick(1.8, 1.75), s.pick((0, 1.6, 6.7), (0, 1.2, 10.85)), "cta1", width=s.pick(12, 7.8))
     width = s.pick(8.4, 6.7)
-    fields = [s.screen(f"goal-{name}", width, crop=(0.014, 0.06, 0.986, 0.94), depth=0.4, radius=0.42) for name in (4, 5, 6, 7, 8)]
-    level = s.pick(2.95, 5.35)
+    fields = [s.screen(f"goal-{name}", width, crop=(0.014, 0.05, 0.986, 0.72), depth=0.4, radius=0.42) for name in (5, 6, 7, 8)]
+    level = s.pick(2.95, 6.2)
     url = Words(s.words["head"]["url"], s.pick(1.12, 1.12), ("#ffffff",))
     mark = logo(s.pick(1.1, 1.2))
     free = Bubble(s.words["head"]["free"], s.pick(0.62, 0.6), "#10121e", "#ffffff", tail=0, style="head")
     gap = 0.4
     mark_width = s.pick(1.1, 1.2)
     row = mark_width + gap + url.width
-    low = s.pick(0.7, 3.4)
+    low = s.pick(0.7, 4.2)
     spots = s.pick(((-5.15, -0.9), (5.2, -0.9), (-7.1, 0.3), (7.05, 0.3)), ((-1.9, -1.6), (1.9, -1.6), (-3.4, 2.6), (3.4, 2.6)))
     bits = Confetti(80, 61)
     s.jolt(0.3, 0.9)
@@ -1097,8 +1096,8 @@ def cta(options):
     def go(t):
         drop = spring(t, 0.06, 2.0, 5.5)
         # The box keeps taking new goals, so the last picture never sits still.
-        typed = 0 if t < 6 * B else min(4, 1 + int((t - 6 * B) / (1.5 * B)))
-        since = t - (6 + 1.5 * (typed - 1)) * B if typed else 9
+        typed = 0 if t < 6 * B else min(3, 1 + int((t - 6 * B) / (2 * B)))
+        since = t - (4 + 2 * typed) * B if typed else 9
         for order, field in enumerate(fields):
             field.root.location = (0, 0, level + (1 - drop) * 9 + 0.12 * math.exp(-9 * since))
             field.root.rotation_euler = (-0.5 * math.exp(-13 * since), 0.012 * math.sin(t * 3.3), 0)

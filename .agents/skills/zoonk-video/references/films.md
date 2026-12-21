@@ -1,6 +1,6 @@
 # Making a film
 
-The studio is [`scripts/marketing/film/`](../../../../scripts/marketing/film/). It needs Blender 5.3 or later, FFmpeg, and a Python environment outside the repo with `numpy`, `scipy`, `fonttools`, `brotli`, `skia-pathops` and `uharfbuzz`. The `pnpm --filter studio` commands run from the studio's folder, so give them absolute paths.
+The studio is [`scripts/marketing/film/`](../../../../scripts/marketing/film/). It needs Blender 5.3 or later, FFmpeg, and a Python environment outside the repo with `numpy`, `scipy`, `fonttools`, `brotli`, `skia-pathops` and `uharfbuzz`. The `pnpm --filter studio` commands run from the studio's folder, so give them absolute paths. Run the Python and Blender ones from `scripts/marketing/film/`. On macOS Blender is `/Applications/Blender.app/Contents/MacOS/Blender`, and `BLENDER` points `film:render` at another one.
 
 | File                               | What it decides                                                     |
 | ---------------------------------- | ------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ The studio is [`scripts/marketing/film/`](../../../../scripts/marketing/film/). 
 4. **Move it.** `pnpm --filter studio film:render --draft`, with the options of step 7, renders the whole cut small in a few minutes. Timing can't be judged from stills: sample the draft every quarter second and look at every frame.
 5. **Score it** with [sound](audio.md), against the draft.
 6. **Get it watched.** You can't watch or listen, so show the draft with its sound to a model that can: `pnpm --filter studio film:watch <draft.mp4> "<question>"`. Ask what a first-time viewer thinks the app does, what drags, what's too fast to read, what's covered or cut off, and what's out of sync, with timestamps. Check each finding against the frames before acting: asked for faults, it also reports some that aren't there. What comes back in several runs is real.
-7. **Render.** Every cut and language, with its mix: `pnpm --filter studio film:render --lang en --cut wide --assets <work>/tex --audio <mix.wav> --out <file.mp4>`. Frames stay beside the file, so a stopped render continues and `--shots play` replaces only that shot. A 4K cut takes about an hour. A sound change needs no new frames: running the same command again only rebuilds the video.
+7. **Render.** Every cut and language, with its mix: `pnpm --filter studio film:render --lang en --cut wide --assets <work>/tex --audio <mix.wav> --out <file.mp4>`. Frames stay beside the file, so a stopped render continues and `--shots play` replaces only that shot. A change to `cut.json` moves every later frame, so it needs `--fresh`. A 4K cut takes about an hour. A sound change needs no new frames: running the same command again only rebuilds the video.
 8. **Check the files** against [formats](formats.md): size, frame rate, length, loudness, a clean decode. Then open full-size frames from every shot of every file.
 
 ## Shape of a shot

@@ -30,7 +30,7 @@ const sources = z.object({
 
 const [folder, names] = process.argv.slice(2);
 
-if (!folder) {
+if (!folder || folder.startsWith("-")) {
   throw new Error("Usage: node film/make-sound.mts <audio folder> [clip,clip]");
 }
 
@@ -38,6 +38,13 @@ const out = resolve(folder);
 const only = names?.split(",");
 const file = join(import.meta.dirname, "sound-sources.json");
 const { models, ...kinds } = sources.parse(JSON.parse(await readFile(file, "utf8")));
+const known = new Set([...kinds.music, ...kinds.vo, ...kinds.fx].map(({ id }) => id));
+const unknown = only?.filter((id) => !known.has(id)) ?? [];
+
+if (unknown.length > 0) {
+  throw new Error(`No clip named ${unknown.join(", ")} in sound-sources.json.`);
+}
+
 const { generateSpeech } = gateway();
 const MS = 1000;
 

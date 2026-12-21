@@ -5,11 +5,11 @@
  *   node film/render.mts --lang en --cut wide --assets <folder> --out <file.mp4> [--audio <mix.wav>]
  *     [--draft] [--shots knock,play] [--workers 3] [--fresh]
  *
- * Frames stay in `<file>.frames`, so a stopped render continues and only changed shots render again
- * (`--shots`, which replaces their frames).
+ * Frames stay in `<file>.frames`, so a stopped render continues. `--shots` renders those shots again
+ * and keeps the rest. After a change to `cut.json`, start over with `--fresh`.
  */
 import { spawn } from "node:child_process";
-import { mkdir, readFile, readdir, rm } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
@@ -89,13 +89,39 @@ const timeline = cuts.map(([name, beats], index): Shot => {
 const total = timeline.reduce((sum, shot) => sum + shot.count, 0);
 const FRAME_DIGITS = 5;
 const only = values.shots?.split(",");
+const unknown = only?.filter((name) => !timeline.some((shot) => shot.name === name)) ?? [];
+
+if (unknown.length > 0) {
+  throw new Error(
+    `No shot named ${unknown.join(", ")}. Shots: ${cuts.map(([name]) => name).join(", ")}`,
+  );
+}
+
+if (only && values.fresh) {
+  throw new Error("--fresh drops every frame and --shots keeps the rest: use one of them.");
+}
+
 const file = (frame: number) => `${String(frame).padStart(FRAME_DIGITS, "0")}.png`;
 
 if (values.fresh) {
   await rm(frames, { force: true, recursive: true });
 }
 
+const { samples, scale } = values.draft
+  ? DRAFT
+  : { samples: FINAL_SAMPLES, scale: SIZES[cut].scale };
+
+/** What the kept frames are of. Frames of another cut, language or size would end up in this one. */
+const identity = JSON.stringify({ cut, cuts, lang: values.lang, samples, scale });
+const label = join(frames, "frames.json");
+const kept = await readFile(label, "utf8").catch(() => null);
+
+if (kept !== null && kept !== identity) {
+  throw new Error(`${frames} holds another render. Pass --fresh to replace it, or another --out.`);
+}
+
 await mkdir(frames, { recursive: true });
+await writeFile(label, identity);
 
 if (only) {
   const stale = timeline
@@ -112,10 +138,6 @@ const jobs = timeline
     return Array.from({ length: parts }, (_, part) => ({ part: `${part}/${parts}`, shot }));
   })
   .toSorted((a, b) => b.shot.count - a.shot.count);
-
-const { samples, scale } = values.draft
-  ? DRAFT
-  : { samples: FINAL_SAMPLES, scale: SIZES[cut].scale };
 
 const started = Date.now();
 let finished = 0;

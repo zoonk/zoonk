@@ -98,21 +98,13 @@
       "seconds": 0.5,
       "text": "Cute video game jump sound, short, soft rising blip, mobile game"
     },
-    {
-      "id": "land",
-      "seconds": 0.5,
-      "text": "Soft rubbery toy landing thump, short, cute, dry"
-    },
+    { "id": "land", "seconds": 0.5, "text": "Soft rubbery toy landing thump, short, cute, dry" },
     {
       "id": "stomp",
       "seconds": 1.6,
       "text": "Massive cartoon ground-pound impact, deep bass boom with a satisfying button click, short tail"
     },
-    {
-      "id": "pop",
-      "seconds": 0.5,
-      "text": "Single crisp bubble pop, cute UI sound, very short"
-    },
+    { "id": "pop", "seconds": 0.5, "text": "Single crisp bubble pop, cute UI sound, very short" },
     {
       "id": "letters",
       "seconds": 0.7,
@@ -173,11 +165,7 @@
       "seconds": 0.5,
       "text": "Two magnetic balls snapping together with a satisfying click and spark, short"
     },
-    {
-      "id": "knock",
-      "seconds": 0.6,
-      "text": "Two knuckle taps on thick glass, close, dry"
-    },
+    { "id": "knock", "seconds": 0.6, "text": "Two knuckle taps on thick glass, close, dry" },
     {
       "id": "crash",
       "seconds": 2.5,

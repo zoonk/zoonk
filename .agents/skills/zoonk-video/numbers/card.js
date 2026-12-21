@@ -24,7 +24,6 @@ function load(src) {
 /** The change from before to after, rounded half away from zero, as the card prints it. */
 function change(before, after) {
   if (before === 0) {
-    if (after === 0) return "0%";
     throw new Error(`A row going from 0 to ${after} has no percent change: show it another way`);
   }
   const percent = ((after - before) / before) * 100;

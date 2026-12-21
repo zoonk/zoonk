@@ -23,7 +23,7 @@ const WORKERS = 4;
 /** Four for the opening, the empty box, and four more for the close. */
 const GOALS = {
   en: [
-    "pass the SAT",
+    "ace the SAT",
     "speak Spanish",
     "switch careers",
     "explore space",
@@ -96,7 +96,7 @@ const screens: Screen[] = [
 
 const [base = "http://127.0.0.1:5199", out] = process.argv.slice(2);
 
-if (!out) {
+if (!out || base.startsWith("-")) {
   throw new Error("Usage: node film/screens.mts <base url> <out folder>");
 }
 
