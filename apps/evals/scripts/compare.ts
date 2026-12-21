@@ -485,21 +485,20 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     }),
   ]);
 
-  // A resume pays only for the packets each reader will read again.
+  // A resume pays for each reader's sealed packets it hasn't read yet, at the forecast's price per
+  // packet: every one it could still read, reverse reads included, and reserve reads up to the cap.
   const byReader = planned.map((item) => {
-    const read = new Set(
-      comparison.attempts
-        .filter((stored) => stored.reader.model === item.reader.model && isSkipped(stored))
-        .map(({ packetId }) => packetId),
-    ).size;
+    const pending = manifest.packets.filter(
+      (packet) =>
+        packet.reader.model === item.reader.model &&
+        packet.reader.channel !== "owner" &&
+        !comparison.attempts.some((stored) => stored.packetId === packet.id && isSkipped(stored)),
+    ).length;
 
-    const left = Math.max(0, item.packets - read);
+    const left = item.reader.reserve ? Math.min(pending, activeReserveCap(manifest)) : pending;
+    const perPacket = item.packets === 0 ? 0 : item.estimatedUsd / item.packets;
 
-    return {
-      ...item,
-      estimatedUsd: item.packets === 0 ? 0 : (item.estimatedUsd * left) / item.packets,
-      packets: left,
-    };
+    return { ...item, estimatedUsd: perPacket * left, packets: left };
   });
 
   // Reads already started skip the command's own limit unless one is given; the shared budget
