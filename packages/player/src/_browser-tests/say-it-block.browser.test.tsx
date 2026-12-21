@@ -1,10 +1,11 @@
 import { type StudyAnswerOutcome } from "@zoonk/learn/session/session-types";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
 import { choiceQuestion, openSayItBlock } from "../_test-utils/question-block";
 import { chooseScreenOption } from "../_test-utils/screen-options";
 import { wavClip } from "../_test-utils/speech-clips";
+import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { type SayItActions } from "../lesson/say-it-step";
 import { CANT_LISTEN_TODAY, CANT_TALK_TODAY, setChosenToday } from "../lesson/use-today-choice";
 import { spokenSentenceStep } from "../preview/preview-steps";
@@ -84,6 +85,8 @@ async function arrangeTheSentence() {
 }
 
 describe("a say-it in a practice block", () => {
+  beforeEach(startTodayAtNoon);
+
   afterEach(() => {
     setChosenToday(CANT_TALK_TODAY, false);
     setChosenToday(CANT_LISTEN_TODAY, false);
