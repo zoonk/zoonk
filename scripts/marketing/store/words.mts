@@ -25,7 +25,7 @@ export function readCaptions(directory: string, market: StoreMarket) {
     captions.intro = ["Treina como", "arrendar casa"];
     captions.tutor = ["Pergunta ao teu", "tutor de IA"];
     captions.duel = ["Vence o", "Pegadinha"];
-    captions.mock = ["Faz um exame", "com tempo limite"];
+    captions.mock = ["Faz um simulado", "com tempo limite"];
     captions.reply = ["Monta a", "tua resposta"];
     captions.languagePlan = ["O teu plano", "de inglês"];
     captions.result = ["Vê o teu", "resultado"];
