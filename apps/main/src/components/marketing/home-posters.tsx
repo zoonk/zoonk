@@ -202,7 +202,7 @@ export async function PracticeSection() {
             span={6}
             title={t.rich({
               description:
-                "A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.",
+                "[poster] A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.",
               message: "Beat the <em>Trickster</em>",
               values: { em },
             })}

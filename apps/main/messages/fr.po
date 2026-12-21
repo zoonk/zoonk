@@ -3463,9 +3463,9 @@ msgstr "Vois si tu es au point avant que ça compte."
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.SVR7uy"
-msgid "A question in a timed mock exam, with the time left at the top."
-msgstr "Une question dans un examen blanc chronométré, avec le temps restant en haut."
+msgctxt "marketing.vdLuVP"
+msgid "A question in a timed mock exam, with its clock at the top."
+msgstr "Une question d’examen blanc chronométré, avec son chronomètre en haut."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/conversation-practice.tsx
@@ -3598,7 +3598,7 @@ msgctxt "marketing.XE5Dxa"
 msgid "A rival to beat every few lessons"
 msgstr "Un rival à battre toutes les quelques leçons"
 
-#. A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
+#. [poster] A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
@@ -4599,7 +4599,7 @@ msgstr "Parce qu’on compare le changement à <strong>la valeur de départ</str
 #: src/components/marketing/pages/personal-tutor.tsx
 msgctxt "marketing.Wcc_Ub"
 msgid "10,000 ÷ 40,000 = <strong>25%</strong>"
-msgstr "10 000 ÷ 40 000 = <strong>25 %</strong>"
+msgstr "10 000 ÷ 40 000 = <strong>25 %</strong>"
 
 #. On the Personal tutor page: when an explanation didn't click, ask for a different one. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6370,8 +6370,7 @@ msgid "<link>Write to us</link> and we’ll look into it. Purchases in the App S
 msgstr "<link>Écris-nous</link> et on étudiera ta demande. Pour les achats sur l’App Store ou Google Play, les règles de remboursement d’Apple ou de Google s’appliquent."
 
 #. The Pricing page's headline, in two sentences. “Plus” is the name of the subscription. <em> marks the second, on its own line.
-#: src/components/pricing/pricing-page.tsx
-#: src/lib/metadata/page-opengraph-image.tsx
+#: src/components/pricing/pricing-headline.ts
 msgctxt "marketing.lyuKbe"
 msgid "Start free. <em>Keep going with Plus.</em>"
 msgstr "Commence gratuitement. <em>Continue avec Plus.</em>"

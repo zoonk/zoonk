@@ -33,7 +33,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
             />
             <Piece
               eager
-              alt={t("A question in a timed mock exam, with the time left at the top.")}
+              alt={t("A question in a timed mock exam, with its clock at the top.")}
               at={[150, 100, 410, 3]}
               layer={3}
               name="mock"

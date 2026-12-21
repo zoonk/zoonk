@@ -64,7 +64,7 @@ async function ExamHero() {
           />
           <Piece
             eager
-            alt={t("A question in a timed mock exam, with the time left at the top.")}
+            alt={t("A question in a timed mock exam, with its clock at the top.")}
             at={[520, 60, 400]}
             layer={3}
             name="mock"

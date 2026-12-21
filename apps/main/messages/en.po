@@ -3463,9 +3463,9 @@ msgstr "See if you’re ready before it counts."
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.SVR7uy"
-msgid "A question in a timed mock exam, with the time left at the top."
-msgstr "A question in a timed mock exam, with the time left at the top."
+msgctxt "marketing.vdLuVP"
+msgid "A question in a timed mock exam, with its clock at the top."
+msgstr "A question in a timed mock exam, with its clock at the top."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/conversation-practice.tsx
@@ -3598,7 +3598,7 @@ msgctxt "marketing.XE5Dxa"
 msgid "A rival to beat every few lessons"
 msgstr "A rival to beat every few lessons"
 
-#. A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
+#. [poster] A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
@@ -6370,8 +6370,7 @@ msgid "<link>Write to us</link> and we’ll look into it. Purchases in the App S
 msgstr "<link>Write to us</link> and we’ll look into it. Purchases in the App Store or Google Play follow Apple’s or Google’s refund rules."
 
 #. The Pricing page's headline, in two sentences. “Plus” is the name of the subscription. <em> marks the second, on its own line.
-#: src/components/pricing/pricing-page.tsx
-#: src/lib/metadata/page-opengraph-image.tsx
+#: src/components/pricing/pricing-headline.ts
 msgctxt "marketing.lyuKbe"
 msgid "Start free. <em>Keep going with Plus.</em>"
 msgstr "Start free. <em>Keep going with Plus.</em>"

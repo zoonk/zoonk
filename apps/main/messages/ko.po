@@ -3463,9 +3463,9 @@ msgstr "점수에 반영되기 전에 실력을 확인해 보세요."
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/mock-exams.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.SVR7uy"
-msgid "A question in a timed mock exam, with the time left at the top."
-msgstr "시간제한 모의고사 문제와 화면 위쪽에 표시된 남은 시간."
+msgctxt "marketing.vdLuVP"
+msgid "A question in a timed mock exam, with its clock at the top."
+msgstr "상단에 시계가 있는 시간 제한 모의고사 문제."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/conversation-practice.tsx
@@ -3598,7 +3598,7 @@ msgctxt "marketing.XE5Dxa"
 msgid "A rival to beat every few lessons"
 msgstr "몇 레슨마다 나타나는 도전 상대"
 
-#. A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
+#. [poster] A card that opens the Challenges page; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
@@ -6370,8 +6370,7 @@ msgid "<link>Write to us</link> and we’ll look into it. Purchases in the App S
 msgstr "<link>문의</link>해 주시면 확인해 볼게요. App Store나 Google Play에서 구매한 경우 Apple 또는 Google의 환불 규정이 적용돼요."
 
 #. The Pricing page's headline, in two sentences. “Plus” is the name of the subscription. <em> marks the second, on its own line.
-#: src/components/pricing/pricing-page.tsx
-#: src/lib/metadata/page-opengraph-image.tsx
+#: src/components/pricing/pricing-headline.ts
 msgctxt "marketing.lyuKbe"
 msgid "Start free. <em>Keep going with Plus.</em>"
 msgstr "무료로 시작해요. <em>Plus로 계속 공부해요.</em>"

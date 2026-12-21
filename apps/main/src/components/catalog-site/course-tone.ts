@@ -36,10 +36,11 @@ export function getSubjectTone(subject: Subject): CourseTone {
 }
 
 export function getCourseTone({ subject, title }: { subject: Subject; title: string }): CourseTone {
-  const turn = [...title].reduce(
-    (hash, letter) => (hash * SPREAD + (letter.codePointAt(0) ?? 0)) % MOST_TURNS,
-    0,
-  );
+  let turn = 0;
+
+  for (const letter of title) {
+    turn = (turn * SPREAD + (letter.codePointAt(0) ?? 0)) % MOST_TURNS;
+  }
 
   return (
     (subject === "languages" && LANGUAGE_TONES[turn % LANGUAGE_TONES.length]) ||

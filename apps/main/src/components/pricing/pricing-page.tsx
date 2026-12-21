@@ -1,11 +1,12 @@
 import { RelatedPosters } from "@/components/marketing/feature-posters";
-import { Field, em } from "@/components/marketing/poster-field";
+import { Field } from "@/components/marketing/poster-field";
 import { CenterHero } from "@/components/marketing/poster-hero";
 import { PricingQuestions, getPlusPricingMetadata } from "@/components/pricing/plus-pricing";
 import { getPricingName } from "@/components/pricing/pricing-words";
 import { PublicPage } from "@/components/public/public-page";
 import { SiteClosing } from "@/components/public/site-closing";
 import { getPlusPrices } from "@/data/subscriptions/get-plus-prices";
+import { getAppLocale } from "@/i18n/locale";
 import { getLocalizedAlternates } from "@/lib/metadata/localized-url";
 import { getPageShareCardImage } from "@/lib/metadata/share-card-image";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
@@ -14,6 +15,7 @@ import { BILLING_CURRENCIES, DEFAULT_CURRENCY } from "@zoonk/utils/currency";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
+import { getPricingHeadline } from "./pricing-headline";
 import { StudioMonth } from "./studio-month";
 import { StudioPlans } from "./studio-plans";
 import "@/components/public/public-site.css";
@@ -50,9 +52,10 @@ function readCurrency(currency: string): string {
  * Each currency is a static route that the proxy serves (`static-value-routes.test.ts`).
  */
 export async function PricingPage({ currency }: { currency: string }) {
-  const [t, goals, { monthlyPrice, yearlyPrice }] = await Promise.all([
+  const [t, goals, headline, { monthlyPrice, yearlyPrice }] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
+    getAppLocale().then(getPricingHeadline),
     getPlusPrices(readCurrency(currency)),
   ]);
 
@@ -66,12 +69,11 @@ export async function PricingPage({ currency }: { currency: string }) {
     >
       <CenterHero
         size="hero"
-        title={t.rich({
-          description:
-            "The Pricing page's headline, in two sentences. “Plus” is the name of the subscription. <em> marks the second, on its own line.",
-          message: "Start free. <em>Keep going with Plus.</em>",
-          values: { em },
-        })}
+        title={
+          <>
+            {headline.lead} <em>{headline.accent}</em>
+          </>
+        }
         tone="blue"
       >
         <div className="st-plans-room" />

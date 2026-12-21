@@ -189,7 +189,7 @@ export async function PracticeGroup() {
     >
       <WallPoster height={540} name={names["mock-exams"]} slug="mock-exams" span={5} tone="blue">
         <Piece
-          alt={t("A question in a timed mock exam, with the time left at the top.")}
+          alt={t("A question in a timed mock exam, with its clock at the top.")}
           at={[88, 165, 310, -3]}
           name="mock"
           phone={[30, 165, 290, -3]}

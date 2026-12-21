@@ -1,7 +1,8 @@
-import "server-only";
 import { getSubjectTone } from "@/components/catalog-site/course-tone";
+import "server-only";
 import { getMarketingHeroes } from "@/components/marketing/marketing-heroes";
 import { getFeatureNames, getSolutionNames } from "@/components/marketing/marketing-names";
+import { getPricingHeadline } from "@/components/pricing/pricing-headline";
 import { getPlanSummaries } from "@/components/pricing/pricing-words";
 import { getDefaultChapterImage } from "@/lib/catalog/default-images";
 import { getCategoryTitles } from "@/lib/categories/category";
@@ -150,10 +151,7 @@ function PlanRow({ locale, name, summary }: { locale: string; name: string; summ
 }
 
 async function createPricingCard(locale: string) {
-  const [t, plans] = await Promise.all([
-    getExtracted({ locale, namespace: "marketing" }),
-    getPlanSummaries(locale),
-  ]);
+  const [title, plans] = await Promise.all([getPricingHeadline(locale), getPlanSummaries(locale)]);
 
   return createShareCardImage({
     art: (
@@ -174,14 +172,7 @@ async function createPricingCard(locale: string) {
       </ArtTile>
     ),
     language: locale,
-    title: splitMarkedTitle(
-      t.markup({
-        description:
-          "The Pricing page's headline, in two sentences. “Plus” is the name of the subscription. <em> marks the second, on its own line.",
-        message: "Start free. <em>Keep going with Plus.</em>",
-        values: { em: keepEm },
-      }),
-    ),
+    title,
     tone: "blue",
   });
 }
