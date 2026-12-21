@@ -122,7 +122,7 @@ type ActivityTemplateDefinition<
   /** Without it, the data a template shows can only be an example (`{ isExample: true }`). */
   drawsData?: DataDrawing<z.output<TFields>>;
   fields: TFields;
-  writtenFields?: TFields;
+  writtenFields?: z.ZodType<z.output<TFields>>;
   id: TId;
   minTolerance?: ActivityTolerance;
   needsData: FieldsRule<z.output<TFields>>;

@@ -5,6 +5,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-writer/written-lesson-schema";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import shortcuts from "../practice-shortcuts.json";
+import { sceneReviews } from "../scene-practice";
 import { ALPHABET_LESSONS, ALPHABET_SLIPS, type AlphabetCheckInput } from "./alphabet-lessons";
 import { BASE_LESSONS } from "./base-lessons";
 import { EXAM_PREP_BASE_LESSON } from "./exam-prep-lessons";
@@ -187,6 +188,7 @@ export const TEST_CASES: TestCase<
       ];
     },
   ),
+  ...sceneReviews,
   ...(handsOn as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   ...(writing as TestCase<LessonQualityCheckExpected, LessonQualityCheckInput>[]),
   {

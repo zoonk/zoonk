@@ -12,6 +12,7 @@ import {
 } from "../lesson-fix/wrong-paragraph-plan";
 import writing from "../lesson-quality-check/writing.json";
 import { PRACTICE_PLANS } from "../practice-walks";
+import { sceneWriting, unsupportedScenes } from "../scene-practice";
 import { WRITING_PRACTICES } from "../writing-practices";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
@@ -207,11 +208,13 @@ ${SHARED_EXPECTATIONS}`,
     id,
     userInput: toInput({ ...input, spec }),
   })),
-  ...PRACTICE_LESSONS.map(({ expectations, id, input }) => ({
-    expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
-    id,
-    userInput: toInput(input),
-  })),
+  ...[...sceneWriting, ...unsupportedScenes, ...PRACTICE_LESSONS].map(
+    ({ expectations, id, input }) => ({
+      expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
+      id,
+      userInput: toInput(input),
+    }),
+  ),
   ...MAP_CASES,
   {
     expectations: `

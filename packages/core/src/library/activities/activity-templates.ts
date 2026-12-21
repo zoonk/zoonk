@@ -41,12 +41,14 @@ import {
   findErrorTemplate,
   matchPairsTemplate,
 } from "./templates/reasoning-writing";
+import { sceneTemplate } from "./templates/scene";
 import { moleculeBuilderTemplate, processOrderTemplate } from "./templates/science";
 import { sheetTemplate } from "./templates/sheet";
 import { shortWritingTemplate } from "./templates/short-writing";
 
 export const activityTemplates = [
   formulaModelTemplate,
+  sceneTemplate,
   numberLineTemplate,
   areaModelTemplate,
   balanceTemplate,

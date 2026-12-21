@@ -7,9 +7,12 @@ import { type LessonStepAnswer, type LibraryLessonRun, lessonStepAnswerSchema } 
 import { type PlayableLibraryLesson, type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, toCheckResult, toSavedVerdict } from "./check-results";
 import { type LessonAnswerVerdict, gradeLessonAnswer } from "./grade-lesson-answer";
-import { type ProgressAttempt } from "./lesson-runs";
+import { findPlayableStepRows } from "./lesson-rows";
+import { type ProgressAttempt, findLastLessonFinish } from "./lesson-runs";
 import { type LessonTake } from "./lesson-takes";
+import { loadPlayableSteps } from "./load-playable-steps";
 import { type PracticeAnswer, type practiceAnswers } from "./practice-answers";
+import { assignScene, lessonSeed } from "./shown-step-options";
 import { withWritingFeedback } from "./writing-feedback";
 
 /** Its steps are written in `readingScript`, the learner's script for its `targetLanguage`. */
@@ -156,6 +159,49 @@ function practiceResult(verdict: LessonAnswerVerdict, feedback: PracticeAnswer["
   };
 }
 
+async function restoreScenes(
+  lesson: RestoringLesson | null,
+  userId: string,
+  answered: ReadonlySet<string>,
+) {
+  if (!lesson) {
+    return null;
+  }
+
+  const stepIds = lesson.steps.flatMap((step) =>
+    step.kind === "activity" && step.content.template === "scene" && answered.has(step.id)
+      ? [step.id]
+      : [],
+  );
+
+  if (stepIds.length === 0) {
+    return lesson;
+  }
+
+  const rows = await findPlayableStepRows({ stepIds, userId });
+  const source = rows[0]?.lesson;
+
+  if (!source) {
+    return lesson;
+  }
+
+  const [steps, finish] = await Promise.all([
+    loadPlayableSteps({ lesson: source, rows }),
+    findLastLessonFinish({ lessonId: source.id, userId }),
+  ]);
+
+  const seed = lessonSeed(userId, source.id, finish);
+
+  const assigned = new Map(
+    steps.map((step) => [
+      step.id,
+      assignScene({ language: source.language, seed: `${seed}:${step.id}`, step }),
+    ]),
+  );
+
+  return { ...lesson, steps: lesson.steps.map((step) => assigned.get(step.id) ?? step) };
+}
+
 /**
  * Rebuilds each answer's result from what was saved, by code alone: no model call and no writes.
  * Saved tile text is stored in the language's stored script, so it's read in the lesson's script
@@ -164,7 +210,7 @@ function practiceResult(verdict: LessonAnswerVerdict, feedback: PracticeAnswer["
 export async function restoreRunAnswers({
   attempts,
   completions = [],
-  lesson,
+  lesson: shown,
   takes,
   userId,
 }: {
@@ -174,6 +220,12 @@ export async function restoreRunAnswers({
   takes: readonly LessonTake[];
   userId: string;
 }): Promise<LibraryLessonRun["answers"]> {
+  const lesson = await restoreScenes(
+    shown,
+    userId,
+    new Set([...attempts, ...completions].map((answer) => answer.stepId)),
+  );
+
   const retries = new Map(
     completions.filter((item) => item.retryOf).map((item) => [item.retryOf, item]),
   );

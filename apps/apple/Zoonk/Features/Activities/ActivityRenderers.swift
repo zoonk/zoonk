@@ -21,6 +21,7 @@ extension ActivityRendererRegistry {
       .notationPlayer,
       .processOrder,
       .rhythmTapper,
+      .scene,
       .sheet,
       .shortWriting,
       .sourceComparison,

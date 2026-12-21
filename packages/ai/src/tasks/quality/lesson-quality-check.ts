@@ -116,6 +116,10 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
       ),
       practice,
       practitioner: Boolean(params.practitioner),
+      scene: lesson.screens.some(
+        ({ kind, content }) =>
+          kind === "activity" && isJsonObject(content) && content.template === "scene",
+      ),
     },
   });
 

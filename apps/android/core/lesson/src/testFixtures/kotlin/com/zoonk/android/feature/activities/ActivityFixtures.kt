@@ -15,6 +15,7 @@ import com.zoonk.android.feature.player.model.toLessonStep
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.ActivityExpected
 import com.zoonk.api.models.ActivityExpectedAnswer
+import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.PlayableLibraryStep
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -41,6 +42,9 @@ object ActivityFixtures {
 
     fun content(name: String): ActivityStepContent =
         ApiJson.decodeFromJsonElement(ActivityStepContent.serializer(), entry(name).getValue("content"))
+
+    fun readings(name: String): ActivityReadings? =
+        entry(name)["readings"]?.let { ApiJson.decodeFromJsonElement(ActivityReadings.serializer(), it) }
 
     fun expected(name: String): ActivityExpected? =
         entry(name)["expected"]?.takeUnless { it is JsonNull }?.let { ApiJson.decodeFromJsonElement(ActivityExpected.serializer(), it) }
@@ -96,7 +100,7 @@ object ActivityFixtures {
             }
 
             null -> {
-                null
+                entry(name)["right"]?.let { ApiJson.decodeFromJsonElement(ActivityAnswer.serializer(), it) }
             }
         }
 

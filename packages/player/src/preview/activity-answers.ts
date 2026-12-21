@@ -3,6 +3,7 @@ import { getActivityExpected } from "@zoonk/core/library/activities/activity-exp
 import { type ActivityExpectedAnswer } from "@zoonk/core/library/activities/activity-expected-answer";
 import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
 import { findMoleculeStructure } from "@zoonk/core/library/activities/templates/_utils/molecule-structure";
+import { sceneSolution } from "@zoonk/core/library/activities/templates/scene";
 
 const PITCH_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
 
@@ -56,6 +57,10 @@ function interactionAnswer({
 }
 /** An activity's answer that the check marks right, as the preview holds it. */
 export function activityAnswer(content: ActivityStepContent): ActivityAnswer | null {
+  if (content.template === "scene") {
+    return sceneSolution(content.fields);
+  }
+
   const expected = getActivityExpected(content);
 
   if (expected?.kind === "numeric" && expected.inputs) {
@@ -73,7 +78,34 @@ function weakerMolecule(answer: Extract<ActivityAnswer, { kind: "molecule" }>): 
   return { ...answer, bonds: [...weaker, ...bonds] };
 }
 
-function missedInteraction(answer: ActivityAnswer): ActivityAnswer | null {
+function flip(values: number[]) {
+  return values.includes(0) ? values.filter((i) => i !== 0) : [...values, 0];
+}
+
+function missedScene(answer: Extract<ActivityAnswer, { kind: "scene" }>): ActivityAnswer | null {
+  const first = answer.frames[0];
+
+  if (!first) {
+    return null;
+  }
+
+  const marked = flip(first.marked);
+  const action = first.rejected.length > 0;
+
+  return {
+    ...answer,
+    frames: answer.frames.with(0, {
+      ...first,
+      marked,
+      none: !action && marked.length === 0,
+      rejected: action ? flip(first.rejected) : [],
+    }),
+  };
+}
+
+function missedInteraction(
+  answer: Exclude<ActivityAnswer, { kind: "scene" }>,
+): ActivityAnswer | null {
   switch (answer.kind) {
     case "timeline":
       return {
@@ -174,5 +206,10 @@ export function missedActivity(content: ActivityStepContent): ActivityAnswer | n
   }
 
   const right = activityAnswer(content);
+
+  if (right?.kind === "scene") {
+    return missedScene(right);
+  }
+
   return right ? missedInteraction(right) : null;
 }

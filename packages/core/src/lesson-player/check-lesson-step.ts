@@ -1,5 +1,5 @@
-import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
+import "server-only";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
@@ -9,13 +9,19 @@ import { checkSaved, toCheckResult } from "./_utils/check-results";
 import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
 import { gradeRunAnswer } from "./_utils/grade-run-answer";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
-import { findLessonRun } from "./_utils/lesson-runs";
+import { findLastLessonFinish, findLessonRun } from "./_utils/lesson-runs";
 import { practiceAnswers } from "./_utils/practice-answers";
 import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
+import { assignScene, lessonSeed } from "./_utils/shown-step-options";
 import { getStepQuestion } from "./_utils/step-question";
 import { toStoredAnswer } from "./_utils/stored-answer";
-import { type LessonStepCheckInput, type LessonStepCheckResult } from "./contract";
+import {
+  type LessonStepAnswer,
+  type LessonStepCheckInput,
+  type LessonStepCheckResult,
+} from "./contract";
+import { type PlayableLibraryStep } from "./playable-lesson";
 
 export type LessonStepCheckOutcome =
   | { result: LessonStepCheckResult; status: "checked" }
@@ -166,6 +172,44 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
   });
 }
 
+async function assignedStep(
+  step: PlayableLibraryStep,
+  row: PlayableStepRow,
+  userId: string,
+  before: Date,
+) {
+  if (step.kind !== "activity" || step.content.template !== "scene") {
+    return step;
+  }
+
+  const finishedAt = await findLastLessonFinish({ before, lessonId: row.lessonId, userId });
+
+  return assignScene({
+    language: row.lesson.language,
+    seed: `${lessonSeed(userId, row.lessonId, finishedAt)}:${step.id}`,
+    step,
+  });
+}
+
+function acceptsRetry(step: PlayableLibraryStep) {
+  return step.kind === "activity" && Boolean(step.content.practice);
+}
+
+function unrecordedScene(
+  answer: LessonStepAnswer,
+  recorded: boolean,
+  replayed: boolean,
+  retryRound?: number,
+) {
+  return (
+    answer.kind === "activity" &&
+    answer.answer.kind === "scene" &&
+    !recorded &&
+    !replayed &&
+    retryRound === undefined
+  );
+}
+
 async function loadSubmission({ input, receivedAt, row, run, userId }: Submission) {
   const stepId = row.id;
   const { attemptId, saved } = await findRunAttempt({ key: input.attemptId, run, stepId, userId });
@@ -181,17 +225,14 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
     return { status: "invalid" as const };
   }
 
-  if (run.endedAt && !saved && !completed) {
+  const replayed = Boolean(saved || completed);
+
+  if (run.endedAt && !replayed) {
     return { status: "runEnded" as const };
   }
 
   if (input.retryRound === undefined) {
-    await countLessonTakesMovedPast({
-      lessonId: row.lessonId,
-      receivedAt,
-      replayed: saved !== null || Boolean(completed),
-      userId,
-    });
+    await countLessonTakesMovedPast({ lessonId: row.lessonId, receivedAt, replayed, userId });
   }
 
   const loaded = await loadStepToCheck({ row, saved });
@@ -200,12 +241,9 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
     return loaded.outcome;
   }
 
-  const { step } = loaded;
+  const step = await assignedStep(loaded.step, row, userId, run.startedAt);
 
-  if (
-    input.retryRound !== undefined &&
-    (step.kind !== "activity" || !step.content.practice || saved)
-  ) {
+  if (input.retryRound !== undefined && (!acceptsRetry(step) || saved)) {
     return { status: "invalid" as const };
   }
 
@@ -232,6 +270,10 @@ async function loadSubmission({ input, receivedAt, row, run, userId }: Submissio
       until: run.startedAt,
       userId,
     })) === null;
+
+  if (unrecordedScene(answer, isRecorded, replayed, input.retryRound)) {
+    return { status: "invalid" as const };
+  }
 
   return { answer, attemptId, completed, isRecorded, saved, step };
 }

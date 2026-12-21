@@ -748,6 +748,7 @@ extension LessonStep {
     }
 
     if case .activity(let activity) = content, case .activity(let value) = answer {
+      if activity.template == "scene" { return sceneComplete(activity, value) }
       if value.kind == "revealed" { return !activity.check.isExplore }
       if let tool = activity.tool { return tool.complete(value) }
       if activity.usesControls { return activity.reading(value) != nil }

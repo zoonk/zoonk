@@ -68,6 +68,7 @@ import com.zoonk.android.feature.activities.reasoning.mapExplorerRenderer
 import com.zoonk.android.feature.activities.reasoning.markTextRenderer
 import com.zoonk.android.feature.activities.reasoning.sourceComparisonRenderer
 import com.zoonk.android.feature.activities.rememberPracticeHelp
+import com.zoonk.android.feature.activities.sceneRenderer
 import com.zoonk.android.feature.activities.sheetRenderer
 import com.zoonk.android.feature.activities.shortWritingRenderer
 import com.zoonk.android.feature.activities.sorting.categorizeRenderer
@@ -159,6 +160,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "sourceComparison" to sourceComparisonRenderer,
         "sqlPlayground" to sqlPlaygroundRenderer,
         "stepSolver" to stepSolverRenderer,
+        "scene" to sceneRenderer,
         "sheet" to sheetRenderer,
         "shortWriting" to shortWritingRenderer,
         "timeline" to timelineRenderer,
@@ -346,7 +348,7 @@ internal fun ActivityView(
                                 null
                             }
                         }
-                    if (why != null && (!result.checked || result.feedback != why)) {
+                    if (!why.isNullOrBlank() && (!result.checked || result.feedback != why)) {
                         val explanation: @Composable () -> Unit = { RichText(why, style = MaterialTheme.typography.bodyLarge) }
                         renderer?.practice?.feedback?.invoke(props, explanation) ?: explanation()
                     }

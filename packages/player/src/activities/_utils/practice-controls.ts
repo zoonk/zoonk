@@ -9,6 +9,7 @@ import {
   type ActivityStepContent,
   getActivityTemplate,
 } from "@zoonk/core/library/activities/activity-templates";
+import { completeScene } from "@zoonk/core/library/activities/templates/scene";
 import { activityRenderers } from "../activity-registry";
 import { type ActivityStepProps } from "../activity-renderer";
 
@@ -24,6 +25,10 @@ export function controlPositions(answer: ActivityAnswer | null): Record<string, 
 }
 
 export function practiceReady(content: ActivityStepContent, answer: ActivityAnswer) {
+  if (content.template === "scene") {
+    return answer.kind === "scene" && completeScene(content.fields, answer);
+  }
+
   if (answer.kind === "revealed") {
     return content.check.kind !== "explore";
   }

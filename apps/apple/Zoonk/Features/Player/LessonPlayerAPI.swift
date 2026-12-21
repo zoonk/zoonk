@@ -669,6 +669,9 @@ extension LessonStepResult {
     self.init(
       isCorrect: payload.isCorrect, answerText: answerText, correctAnswer: payload.correctAnswer,
       feedback: payload.feedback)
+    if case .SceneReadings(let result) = payload.activityReadings {
+      sceneOutcomes = try? JSONValue(encoding: result.outcomes)
+    }
     if case .ActivityReadingsShortWriting(let result) = payload.activityReadings,
       let note = result.feedback, let kind = PracticeFeedback.Kind(rawValue: note.kind.rawValue)
     {

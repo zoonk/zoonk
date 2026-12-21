@@ -56,6 +56,25 @@ export const checkLessonWriterOutput: TaskCodeChecks<LessonWriterExpected> = asy
     }),
   ];
 
+  if (testCase.id.includes("-scene-")) {
+    const index = input.spec.screens.findIndex((screen) => screen.activityTemplate === "scene");
+    const screen = lesson.screens[index];
+    const gap = testCase.id.endsWith("-gap");
+
+    if (
+      gap
+        ? screen?.kind !== "check" || !screen.practiceGap
+        : screen?.kind !== "activity" || screen.template !== "scene"
+    ) {
+      problems.push({
+        problem: gap
+          ? "Record why the kit cannot perform this action."
+          : "Preserve the planned scene.",
+        screen: index,
+      });
+    }
+  }
+
   if (testCase.expected) {
     const index = input.spec.screens.findIndex(
       (screen) => screen.activityTemplate === "shortWriting",

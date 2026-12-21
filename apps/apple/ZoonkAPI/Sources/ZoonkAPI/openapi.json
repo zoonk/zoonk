@@ -28760,6 +28760,9 @@
       "LessonStepAnswerActivityAnswer": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerScene"
+          },
+          {
             "$ref": "#/components/schemas/LessonStepAnswerActivityAnswerAssignment"
           },
           {
@@ -28815,6 +28818,48 @@
           }
         ],
         "type": "object"
+      },
+      "SceneFrame": {
+        "type": "object",
+        "properties": {
+          "marked": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            }
+          },
+          "none": {
+            "type": "boolean"
+          },
+          "positions": {
+            "type": "string",
+            "pattern": "^[01]{1,2}$"
+          },
+          "rejected": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            }
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "marked",
+          "none",
+          "positions",
+          "rejected",
+          "round"
+        ]
       },
       "ActivityNamedValue": {
         "type": "object",
@@ -41552,6 +41597,9 @@
       "ActivityReadings": {
         "oneOf": [
           {
+            "$ref": "#/components/schemas/SceneReadings"
+          },
+          {
             "$ref": "#/components/schemas/ActivityReadingsBoard"
           },
           {
@@ -41571,6 +41619,92 @@
           }
         ],
         "type": "object"
+      },
+      "SceneReadings": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scene"
+            ]
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneOutcome"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "outcomes"
+        ]
+      },
+      "SceneOutcome": {
+        "type": "object",
+        "properties": {
+          "correct": {
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            }
+          },
+          "drawings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneDrawing"
+            }
+          },
+          "fair": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "correct",
+          "drawings",
+          "fair"
+        ]
+      },
+      "SceneDrawing": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": "string"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneLayer"
+            }
+          }
+        },
+        "required": [
+          "alt",
+          "layers"
+        ]
+      },
+      "SceneLayer": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "stroke": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "color",
+          "path",
+          "stroke"
+        ]
       },
       "MapRegionReadings": {
         "type": "object",
@@ -47046,6 +47180,207 @@
         "required": [
           "bridge",
           "hints"
+        ]
+      },
+      "SceneFields": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rounds": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "pattern": "^[01]{1,2}$"
+                },
+                "variants": {
+                  "maxItems": 4,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "causes": {
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3
+                        }
+                      },
+                      "rows": {
+                        "minItems": 1,
+                        "maxItems": 4,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "fair": {
+                              "type": "boolean"
+                            },
+                            "positions": {
+                              "type": "string",
+                              "pattern": "^[01]{1,2}$"
+                            },
+                            "states": {
+                              "minItems": 2,
+                              "maxItems": 4,
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 3
+                              }
+                            }
+                          },
+                          "required": [
+                            "fair",
+                            "positions",
+                            "states"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "causes",
+                      "rows"
+                    ]
+                  }
+                },
+                "views": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SceneView"
+                  }
+                }
+              },
+              "required": [
+                "start",
+                "variants"
+              ]
+            }
+          },
+          "switches": {
+            "minItems": 1,
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "fan",
+                    "distance",
+                    "barrier",
+                    "action",
+                    "switch",
+                    "__unknown_api_value__"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 40 characters or fewer."
+                },
+                "options": {
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Aim for 40 characters or fewer."
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "label",
+                "options"
+              ]
+            }
+          },
+          "things": {
+            "minItems": 2,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item": {
+                  "type": "string",
+                  "enum": [
+                    "strip",
+                    "sun",
+                    "moon",
+                    "personA",
+                    "personB",
+                    "indicator",
+                    "__unknown_api_value__"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 40 characters or fewer."
+                }
+              },
+              "required": [
+                "item",
+                "name"
+              ]
+            }
+          },
+          "timing": {
+            "type": "string",
+            "enum": [
+              "observe",
+              "predict",
+              "__unknown_api_value__"
+            ]
+          }
+        },
+        "required": [
+          "rounds",
+          "switches",
+          "things",
+          "timing"
+        ]
+      },
+      "SceneView": {
+        "type": "object",
+        "properties": {
+          "drawings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneDrawing"
+            }
+          },
+          "positions": {
+            "type": "string",
+            "pattern": "^[01]{1,2}$"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneDrawing"
+            }
+          }
+        },
+        "required": [
+          "drawings",
+          "positions",
+          "references"
         ]
       },
       "BoardPlacement": {
@@ -67662,6 +67997,29 @@
         ],
         "additionalProperties": false
       },
+      "LessonStepAnswerActivityAnswerScene": {
+        "type": "object",
+        "properties": {
+          "frames": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SceneFrame"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scene"
+            ]
+          }
+        },
+        "required": [
+          "frames",
+          "kind"
+        ]
+      },
       "LessonStepAnswerActivityAnswerAssignment": {
         "type": "object",
         "properties": {
@@ -68165,6 +68523,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "scene",
               "assignment",
               "choice",
               "curveShift",
@@ -73995,6 +74354,7 @@
         "properties": {
           "kind": {
             "enum": [
+              "scene",
               "board",
               "mapExplorer",
               "markText",
@@ -79337,6 +79697,9 @@
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModel"
               },
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentScene"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentNumberLine"
               },
               {
@@ -80276,6 +80639,76 @@
           "kind"
         ],
         "type": "object"
+      },
+      "PlayableLibraryStepActivityContentScene": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "$ref": "#/components/schemas/SceneFields"
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "scene"
+            ]
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ]
       },
       "PlayableLibraryStepActivityContentNumberLine": {
         "type": "object",
@@ -86378,6 +86811,7 @@
           "template": {
             "enum": [
               "formulaModel",
+              "scene",
               "numberLine",
               "areaModel",
               "balance",

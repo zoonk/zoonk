@@ -1,3 +1,5 @@
+import { sceneView } from "../../library/activities/templates/scene";
+import { sceneLabels } from "../../library/activities/templates/scene-kit";
 import { withLearnerVisual } from "../../library/quality/learner-visual";
 import { hideMatchPairs } from "../../player/contracts/match-order";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
@@ -64,6 +66,36 @@ function showExercise({
   };
 }
 
+export function assignScene({
+  step,
+  seed,
+  language,
+}: {
+  step: PlayableLibraryStep;
+  seed: string;
+  language: string;
+}): PlayableLibraryStep {
+  if (step.kind !== "activity" || step.content.template !== "scene") {
+    return step;
+  }
+
+  const { fields } = step.content;
+
+  const rounds = fields.rounds.map(({ variants, start }, index) => ({
+    start,
+    variants: showInOrder({ items: variants, seed: `${seed}:scene:${index}` }).slice(0, 1),
+  }));
+
+  return {
+    ...step,
+    content: { ...step.content, fields: { ...fields, labels: sceneLabels(language), rounds } },
+  };
+}
+
+export function lessonSeed(userId: string, lessonId: string, finishedAt: Date | null) {
+  return `lesson:${userId}:${lessonId}:${finishedAt?.getTime() ?? "first"}`;
+}
+
 function showActivity({
   language,
   seed,
@@ -73,6 +105,21 @@ function showActivity({
   language: string;
   step: PlayableActivityStep;
 }): PlayableActivityStep {
+  if (step.content.template === "scene") {
+    const assigned = assignScene({ language, seed, step });
+
+    if (assigned.kind === "activity" && assigned.content.template === "scene") {
+      return {
+        ...assigned,
+        content: {
+          ...assigned.content,
+          check: { explanation: " ", kind: "interaction" },
+          fields: sceneView(assigned.content.fields, sceneLabels(language)),
+        },
+      };
+    }
+  }
+
   const { check } = step.content;
 
   const content =
@@ -142,7 +189,7 @@ export function showLessonSteps({
   steps: readonly PlayableLibraryStep[];
   userId: string;
 }) {
-  const seed = `lesson:${userId}:${lesson.id}:${finishedAt?.getTime() ?? "first"}`;
+  const seed = lessonSeed(userId, lesson.id, finishedAt);
   const opener = lesson.visibility === "public" ? lesson.steps[0]?.id : undefined;
 
   return steps.map((step) => showStepOptions({ lesson, opener: step.id === opener, seed, step }));

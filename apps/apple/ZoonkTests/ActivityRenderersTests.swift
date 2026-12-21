@@ -5,6 +5,27 @@ import XCTest
 /// On the fixtures main's player browser tests play (`@zoonk/testing/fixtures/activity-contents`),
 /// each renderer's grade must agree with core's `checkActivityAnswer`.
 final class ActivityRenderersTests: XCTestCase {
+  func testPredictionNeedsEveryFrameAndOnlyTheServerCanRevealIt() throws {
+    let json = """
+      {"template":"scene","prompt":"Predict","fields":{"timing":"predict","things":[{"item":"sun","name":"Sun"},{"item":"moon","name":"Moon"}],
+      "switches":[{"kind":"barrier","label":"Screen","options":["Between","Beyond"]}],
+      "rounds":[{"start":"0","variants":[]},{"start":"1","variants":[]}]},"check":{"kind":"interaction","explanation":" "}}
+      """
+    let content = try JSONDecoder().decode(ActivityStepContent.self, from: Data(json.utf8))
+    let step = LessonStep(id: "light", position: 0, content: .activity(content))
+    func answer(none: Bool) throws -> ActivityAnswer {
+      let submission = """
+        {"kind":"scene","frames":[{"round":0,"positions":"0","marked":[0],"rejected":[],"none":false},
+        {"round":1,"positions":"1","marked":[],"rejected":[],"none":\(none)}]}
+        """
+      return try JSONDecoder().decode(ActivityAnswer.self, from: Data(submission.utf8))
+    }
+    XCTAssertFalse(try sceneComplete(content, answer(none: false)))
+    let complete = try answer(none: true)
+    XCTAssertTrue(sceneComplete(content, complete))
+    XCTAssertNil(LessonGrading.grade(.activity(complete), step: step))
+  }
+
   func testTypedLengthDoesNotRequireMovingTheGuide() throws {
     let json = """
       {"id":"cell","position":0,"kind":"activity","content":{"template":"formulaModel","prompt":"Measure the cell",

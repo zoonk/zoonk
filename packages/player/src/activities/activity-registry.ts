@@ -197,6 +197,11 @@ export const activityRenderers: {
       ),
     template: "randomSimulation",
   }),
+  scene: defineActivityRenderer({
+    load: () => import("./scene/scene-activity").then((module) => module.SceneActivity),
+    restoreOnServer: true,
+    template: "scene",
+  }),
   sheet: defineActivityRenderer({
     answersOnCanvas: true,
     load: () => import("./sheet/sheet-activity").then((module) => module.SheetActivity),
