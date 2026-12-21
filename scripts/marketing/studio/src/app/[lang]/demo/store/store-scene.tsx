@@ -1,5 +1,6 @@
 "use client";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
+import { CAST, getCastName } from "@/lib/public/cast";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { GoalBox } from "@zoonk/learn/onboarding/entry/goal-box";
@@ -7,6 +8,7 @@ import { useGoalFieldAction } from "@zoonk/learn/onboarding/entry/goal-field";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { RevealBody } from "@zoonk/learn/onboarding/steps/reveal-body";
 import { BuddyFigure } from "@zoonk/ui/components/buddy";
+import { TricksterFigure } from "@zoonk/ui/components/trickster";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { DemoCall } from "../../../../demo/demo-call";
@@ -54,6 +56,15 @@ function Artwork() {
       <div data-art="happy">
         <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="green" expression="happy" />
       </div>
+      {CAST.map((pose) => (
+        <div data-art={getCastName(pose)} key={getCastName(pose)}>
+          {pose.kind === "trickster" ? (
+            <TricksterFigure expression={pose.expression} />
+          ) : (
+            <BuddyFigure {...pose} energy={0.8} studiedToday />
+          )}
+        </div>
+      ))}
     </>
   );
 }
