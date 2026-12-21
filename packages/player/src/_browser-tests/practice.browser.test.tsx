@@ -195,7 +195,7 @@ describe("Hands-on practice", () => {
     await expect.element(page.getByText("Two and a half guide lengths.")).toBeVisible();
   });
 
-  it("offers a tiny district by position only before checking, keeps a partial map ungraded and shows both picks on a miss", async () => {
+  it("offers a tiny district by position and accessible name before checking, keeps a partial map ungraded and shows both picks on a miss", async () => {
     const content = {
       ...regionPractice,
       fields: {
@@ -213,6 +213,12 @@ describe("Hands-on practice", () => {
 
     await expect.element(first).not.toHaveTextContent("São Paulo");
     await expect.element(first).not.toHaveTextContent("Minas Gerais");
+
+    const district = first.getByRole("option", { name: /, Federal District$/u });
+
+    await expect
+      .element(district)
+      .toHaveAccessibleName(`${district.element().textContent}, Federal District`);
 
     await first.selectOptions("BR-DF");
 
@@ -575,10 +581,7 @@ describe("Hands-on practice", () => {
 
       expect(button("Increase Savings").element().getBoundingClientRect().top).toBe(top);
 
-      const revealed = cue.element().getBoundingClientRect();
-
-      expect(revealed.top).toBeGreaterThanOrEqual(hint.top);
-      expect(revealed.top).toBeLessThan(hint.bottom);
+      expect(button("Hint").element().getBoundingClientRect().top).toBe(hint.top);
     } finally {
       vi.useRealTimers();
     }

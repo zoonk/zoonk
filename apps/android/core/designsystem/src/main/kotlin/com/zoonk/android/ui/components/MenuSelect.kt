@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -33,18 +34,20 @@ fun <T> MenuSelect(
     placeholder: String? = null,
     showLabel: Boolean = true,
     valueLabel: String? = null,
+    optionDescription: ((T) -> String)? = null,
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
 
     ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it && enabled }, modifier = modifier) {
         val option = value?.let { optionLabel(it) }.orEmpty()
+        val spoken = value?.let { optionDescription?.invoke(it) } ?: option
         OutlinedTextField(
             state = readOnlyFieldState(valueLabel ?: option),
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
-                    .then(if (valueLabel != null && valueLabel != option) Modifier.semantics { stateDescription = option } else Modifier)
+                    .then(if ((valueLabel ?: option) != spoken) Modifier.semantics { stateDescription = spoken } else Modifier)
                     .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = label }),
             enabled = enabled,
             readOnly = true,
@@ -56,7 +59,11 @@ fun <T> MenuSelect(
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(optionLabel(option)) },
+                    text = {
+                        val description = optionDescription?.invoke(option)
+                        val semantics = description?.let { Modifier.clearAndSetSemantics { contentDescription = it } }
+                        Text(optionLabel(option), semantics ?: Modifier)
+                    },
                     onClick = {
                         expanded = false
                         onPick(option)

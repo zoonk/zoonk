@@ -235,6 +235,7 @@ msgid "Show working code"
 msgstr "Lauffähigen Code anzeigen"
 
 #: src/activities/_sandbox/sandbox-run-bar.tsx
+#: src/activities/map-explorer/map-explorer-activity.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 #: src/lesson/access/lesson-access-screen.tsx
@@ -1524,6 +1525,16 @@ msgstr "{map} mit {count} Orten zum Erkunden: {places}."
 msgctxt "cvHifG"
 msgid "This map can’t be shown. Continue to the next screen."
 msgstr "Diese Karte kann nicht angezeigt werden. Geh zur nächsten Seite."
+
+#: src/activities/map-explorer/map-explorer-activity.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "Diese Seite konnte nicht geladen werden"
+
+#: src/activities/map-explorer/map-explorer-activity.tsx
+msgctxt "xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "Prüf deine Verbindung und versuch es noch einmal."
 
 #: src/activities/map-explorer/region-practice.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
@@ -3402,6 +3413,11 @@ msgstr "Rückmeldung zur Antwort"
 msgctxt "s0oKCO"
 msgid "Listen again"
 msgstr "Noch einmal anhören"
+
+#: src/lesson/feedback/lesson-verdict.tsx
+msgctxt "yiuZKW"
+msgid "“{card}”"
+msgstr "„{card}“"
 
 #: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"

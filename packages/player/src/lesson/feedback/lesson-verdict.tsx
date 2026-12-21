@@ -241,7 +241,8 @@ export function LessonVerdict({
   const answer = getBarAnswer(shown);
   const unchecked = useUncheckedReason(shown);
 
-  const { reason } = getBarReason(shown, lesson.language);
+  const feedback = getBarReason(shown, lesson.language);
+  const { reason } = feedback;
 
   const visible = useVisibleCorrection(shown);
   const revealed = revealsGuess(shown, answer, reason);
@@ -293,12 +294,23 @@ export function LessonVerdict({
 
       {(unchecked ?? reason) && (
         <VerdictBarReason className={revealed ? "block!" : undefined}>
-          {unchecked ?? (reason && <LessonRichText text={reason} />)}
+          {unchecked ?? (reason && <FeedbackReason card={feedback.card} reason={reason} />)}
         </VerdictBarReason>
       )}
 
       <ComesBack shown={shown} />
       {explains && <VerdictExplainRow />}
     </VerdictBar>
+  );
+}
+
+function FeedbackReason({ card, reason }: { card?: string; reason: string }) {
+  const t = useExtracted();
+
+  return (
+    <>
+      {card && <>{t("“{card}”", { card })} </>}
+      <LessonRichText text={reason} />
+    </>
   );
 }

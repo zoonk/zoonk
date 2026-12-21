@@ -277,7 +277,7 @@ private fun ShownVerdict.barReason(language: String): VerdictReasonText {
             val miss =
                 board.value.fields.items
                     .firstOrNull { placed[it.id] != expected[it.id] }
-            if (miss != null) return VerdictReasonText(more = false, reason = "“${miss.text}” ${miss.why}")
+            if (miss != null) return VerdictReasonText(more = false, reason = miss.why, quote = miss.text)
         }
     }
     if (!fixing && result.checked && step.practice != null && (step.content as? StepContent.Activity)?.frame?.template == "formulaModel") {
@@ -391,7 +391,8 @@ fun LessonVerdict(
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
-    val reason = if (whole) null else shown.barReason(language).reason
+    val feedback = if (whole) null else shown.barReason(language)
+    val reason = feedback?.reason
     val revealed = shown.step.kind == StepKind.Hook && answer is BarAnswer.Text && reason?.reveals(answer.text) == true
     val count = shown.verdictCount()
     val save = next?.save.takeUnless { shown.fixing }
@@ -440,7 +441,16 @@ fun LessonVerdict(
 
         if (listenAgain) VerdictReason(stringResource(R.string.player_listen_again))
         unchecked?.let { VerdictReason(it) }
-        reason?.takeIf { unchecked == null }?.let { VerdictReason(it, inExplain = onExplain != null && !revealed) }
+        reason?.takeIf { unchecked == null }?.let {
+            VerdictReason(
+                it,
+                inExplain = onExplain != null && !revealed,
+                quote =
+                    feedback.quote?.let { card ->
+                        stringResource(R.string.activities_reasoning_quote, card)
+                    },
+            )
+        }
         onExplain?.let { VerdictExplainRow(it, if (explainFocus == null) Modifier else Modifier.focusRequester(explainFocus)) }
     }
 }

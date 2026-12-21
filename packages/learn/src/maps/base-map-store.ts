@@ -2,7 +2,7 @@
 
 import { type BaseMapDrawing } from "@zoonk/core/library/activities/base-maps/base-map-drawing";
 import { loadBaseMap } from "@zoonk/core/library/activities/base-maps/load-base-map";
-import { use, useEffect } from "react";
+import { use, useEffect, useReducer } from "react";
 import { preloadMapVisual } from "./preload-map-visual";
 
 type Loaded = BaseMapDrawing | null;
@@ -33,16 +33,15 @@ function preloadBaseMaps(ids: Iterable<string>): Promise<Loaded[]> {
     void preloadMapVisual().catch(() => null);
   }
 
-  return Promise.all(
-    maps.map((id) => {
-      if (failed.has(id)) {
-        failed.delete(id);
-        loads.delete(id);
-      }
+  return Promise.all(maps.map((id) => reloadBaseMap(id)));
+}
 
-      return readBaseMap(id);
-    }),
-  );
+function reloadBaseMap(id: string) {
+  if (failed.delete(id)) {
+    loads.delete(id);
+  }
+
+  return readBaseMap(id);
 }
 
 /** @internal */
@@ -72,4 +71,16 @@ export function usePreloadBaseMaps(data: unknown) {
 
 export function useBaseMap(id: string): Loaded {
   return use(readBaseMap(id));
+}
+
+export function usePracticeMap(id: string) {
+  const [, refresh] = useReducer((count: number) => count + 1, 0);
+  const drawing = useBaseMap(id);
+
+  function retry() {
+    void reloadBaseMap(id);
+    refresh();
+  }
+
+  return { drawing, retry };
 }

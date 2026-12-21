@@ -178,11 +178,11 @@ struct SandboxHints: View {
     {
       let checked = context.phase != .answering
       VStack(alignment: .leading, spacing: 4) {
-        CodeHintNote(checked: checked, authored: hints?.lastAuthored ?? authored)
         if let hints {
           CodeHintButton(
             hints: hints, running: running || checked, work: work, complete: context.complete)
         }
+        CodeHintNote(checked: checked, authored: hints?.lastAuthored ?? authored)
       }
       .opacity(checked ? 0 : 1)
       .disabled(checked)

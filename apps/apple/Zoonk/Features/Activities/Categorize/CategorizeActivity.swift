@@ -8,7 +8,10 @@ extension ActivityRenderer {
         case .assignment(let expected) = fields.expected, let pairs = answer.pairs
       else { return nil }
       return fields.items.first(where: { pairs[$0.id] != expected[$0.id] }).map {
-        "“\($0.text)” \($0.why)"
+        let card = String(
+          localized: "“\($0.text)”", table: "Activities",
+          comment: "A quoted card in the explanation of a missed placement")
+        return "\(card) \($0.why)"
       }
     },
     expected: { $0.expected },

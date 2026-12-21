@@ -40,8 +40,9 @@ export function HintNote({
 
   return (
     <div className={cn("flex flex-col", checked && "invisible")}>
+      {action}
       {/* Mounted while empty: a screen reader reads a line added to a live region it already knows. */}
-      <div className="not-empty:mb-1" role="status">
+      <div className="not-empty:mt-1" role="status">
         {limit && <LessonHelpLimitNotice limit={limit} />}
         {failed && (
           <p className="text-muted-foreground text-sm">
@@ -63,7 +64,6 @@ export function HintNote({
             </ActivityHintRow>
           ))}
       </div>
-      {action}
     </div>
   );
 }

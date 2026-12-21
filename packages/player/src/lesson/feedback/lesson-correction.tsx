@@ -79,14 +79,17 @@ function getActivityReason(shown: ShownVerdict) {
     const miss = step.content.fields.items.find((item) => actual[item.id] !== expected[item.id]);
 
     if (miss) {
-      return { more: false, reason: `“${miss.text}” ${miss.why}` };
+      return { card: miss.text, more: false, reason: miss.why };
     }
   }
 
   return null;
 }
 
-export function getBarReason(shown: ShownVerdict, language: string) {
+export function getBarReason(
+  shown: ShownVerdict,
+  language: string,
+): { card?: string; more: boolean; reason: string | null } {
   const reason = getActivityReason(shown);
 
   if (reason) {

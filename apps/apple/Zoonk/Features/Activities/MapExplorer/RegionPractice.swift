@@ -13,10 +13,10 @@ struct RegionPractice: View {
 
   var body: some View {
     let labels = regionLabels(baseMapId, locale: locale)
-    let geometry = maps?.map(baseMapId).value
+    let resource = maps?.map(baseMapId)
     let colors = legendColors(target)
     VStack(alignment: .leading, spacing: 16) {
-      if let geometry {
+      if let geometry = resource?.value {
         let crop = CGRect(x: 0, y: 0, width: geometry.width, height: geometry.height)
         GeometryReader { proxy in
           let transform = BaseMapFrame(crop: crop, width: proxy.size.width).transform
@@ -60,28 +60,51 @@ struct RegionPractice: View {
             ? nil : (context.showsDebrief && target.legend != nil ? 224 : 288)
         )
         .frame(maxWidth: .infinity)
-      }
-      if !context.preview && !context.showsDebrief {
-        pickers(labels, short: geometry != nil && target.count == 1).disabled(checked)
+        if !context.preview && !context.showsDebrief {
+          pickers(labels).disabled(checked)
+        }
+      } else if let resource {
+        switch resource.state {
+        case .loading, .idle:
+          ProgressView()
+        case .failed, .empty:
+          PageLoadFailure(inBar: false) {
+            Label {
+              Text("This page didn’t load", tableName: "Progress")
+            } icon: {
+              Image(systemName: "exclamationmark.triangle")
+            }
+          } description: {
+            Text("Check your connection and try again.", tableName: "Progress")
+          } retry: {
+            await resource.refresh()
+          }
+        case .loaded:
+          EmptyView()
+        }
       }
       if context.showsDebrief {
         RegionResult(baseMapId: baseMapId, target: target, picked: picked)
       }
-    }
+    }.loads(resource.map { [$0] } ?? [], refreshable: false)
   }
 
   private func change(_ ids: [String]) {
     context.setAnswer(ids.isEmpty ? nil : .selection(ids))
   }
 
-  private func pickers(_ names: [String: String], short: Bool) -> some View {
+  private func pickers(_ names: [String: String]) -> some View {
     let regions = RegionFields.regions(baseMapId)
     let choices = Dictionary(
       uniqueKeysWithValues: regions.map { region in
-        let label = checked ? (names[region.id] ?? region.name) : region.position.label
+        let name = names[region.id] ?? region.name
+        let label = checked ? name : region.position.label
         let option =
           !checked ? region.ordinal.map { "\(label) (\($0.formatted()))" } ?? label : label
-        return (region.id, (label: short ? label : option, option: option))
+        let spoken = checked ? name : "\(option), \(name)"
+        return (
+          region.id, (label: target.count == 1 ? label : option, option: option, spoken: spoken)
+        )
       })
     let answer = String(localized: "Your answer", table: "Player")
     return VStack(spacing: 8) {
@@ -103,8 +126,10 @@ struct RegionPractice: View {
             Text(verbatim: label).tag("")
             ForEach(regions, id: \.id) { region in
               let id = region.id
-              Text(verbatim: choices[id]?.option ?? label).tag(id).disabled(
-                id != current && picked.contains(id))
+              Text(verbatim: choices[id]?.option ?? label)
+                .accessibilityLabel(Text(verbatim: choices[id]?.spoken ?? label))
+                .tag(id).disabled(
+                  id != current && picked.contains(id))
             }
           } label: {
             Text(verbatim: label)
@@ -117,7 +142,7 @@ struct RegionPractice: View {
           }.padding(.horizontal, 12).fieldBorder()
         }.buttonStyle(.plain).disabled(index > picked.count)
           .accessibilityLabel(Text(verbatim: label)).accessibilityValue(
-            Text(verbatim: choices[current]?.option ?? ""))
+            Text(verbatim: choices[current]?.spoken ?? ""))
       }
     }.typeStyle(.body)
   }
