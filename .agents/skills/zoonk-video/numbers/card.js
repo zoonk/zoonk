@@ -1,7 +1,7 @@
-// Draws a numbers card from a set's data file (see films/next-16-5/numbers.js):
-//   numbers.html?card=../films/<set>/numbers.js&lang=en&fmt=16x9&scheme=dark
+// Draws a numbers card from a set's data file (see next-16-5.js):
+//   card.html?card=<data file>&lang=en&fmt=16x9&scheme=dark
 // window.__ready resolves to the problems found once the fonts are in: a block whose words overflow it
-// or anything that reaches past the card's margins. scripts/numbers.mjs refuses a card with any.
+// or anything that reaches past the card's margins. render.mts refuses a card with any.
 const SIZES = { "16x9": [1600, 900], "4x5": [1080, 1350] };
 const LOCALES = { en: "en-US", pt: "pt-BR" };
 const MINUS = "−";

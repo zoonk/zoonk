@@ -1,4 +1,20 @@
 /* A numbers card: one before-and-after chart, up to three numbers beside it, the method under it. */
+@font-face {
+  font-family: "Geist";
+  src: url(../../../../packages/player/src/_test-utils/fonts/geist-latin.woff2) format("woff2");
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "GeistMono";
+  src: url(../../../../packages/player/src/_test-utils/fonts/geist-mono-latin.woff2) format("woff2");
+  font-weight: 100 900;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
 #card {
   --page: #000;
   --text: #f0f0f2;

@@ -1,37 +1,21 @@
 ---
 name: zoonk-video
-description: Use when asked for a Zoonk product, launch, feature or promo video with narration or music, or a numbers card, or to update one.
+description: Use when asked for a Zoonk launch, product, feature or promo film with music, a new cut or language of one, or a numbers card, or to update one.
 ---
 
-# Zoonk videos
+# Zoonk films
 
-A Zoonk video shows the real product, says only what the code backs, and ships in both of the brand's languages: global channels in US English, Brazil's in Brazilian Portuguese, each asset in `en-US/` and `pt-BR/`. The studio in this folder renders the app's own components with either locale's catalog and makes two kinds, each with its own steps:
+A Zoonk film is a fast 3D cartoon that makes someone think "this app is so cool, I want to use it". The cast plays inside giant versions of the app's real lesson tools, in the store screenshots' colors, and every landing sits on the beat. It is never a tour of screens: a phone in the middle of a pale frame with a narrator over it is what this replaced.
 
-- **A film** (a launch film, a promo, a social cut): captured screens animated in HTML with narration, music and the app's own sounds. Follow [films](references/films.md).
-- **A numbers card:** one measured result as a before-and-after chart, for a post whose point is a number. Follow [numbers cards](references/numbers-cards.md).
+- **A film:** follow [making a film](references/films.md). The current one, `scripts/marketing/film/`, is the 2.0 launch film and the template for the next.
+- **A numbers card:** one measured result as a before-and-after chart. Follow [numbers cards](references/numbers-cards.md).
 
-Post images, carousels and the silent clip come from the store screenshots' studio instead: [social pictures](../zoonk-social-post/references/pictures.md).
+Post images, carousels and short silent clips come from the [social pictures](../zoonk-social-post/references/pictures.md).
 
-## Set up the studio
+## Rules for both
 
-Run `node .agents/skills/zoonk-video/scripts/init.mjs <work-dir> [--port 5199]`.
-
-- Use a scratch folder outside the repo and a free port; nothing a video produces is committed.
-- It copies the engine, the harness, the scripts and the examples (`films/zoonk-2/`), installs GSAP, Lucide and Geist, links the repo's React, Vite, AI SDK and Playwright, and builds the icon and font files.
-- Before init, run `node .agents/skills/zoonk-video/scripts/check.mjs` from the repository: CI doesn't check the studio, so app changes since the last video may have broken views. It type-checks every view and renders each one in both languages. Fix what broke in this skill's folder, so the next video starts from a working template, and commit it with the video work.
-- Init ends with `npm run typecheck`: every view against the app's current contracts. Fix a drifted view before filming, since it draws wrong numbers. Run it again after pulling.
-- [The studio](references/studio.md) maps what init copies (each script, the engine, the harness and the examples) and says how to bring an older studio up to date.
-- It needs FFmpeg, Python 3 with NumPy, and the Chromium the repo's E2E tests use (`pnpm exec playwright install chromium`); it stops early if FFmpeg or NumPy is missing.
-- Then, in the studio: `npm run harness` (keep it running), and `node scripts/export-art.mjs` for the buddy and Trickster SVGs.
-
-## Rules for every kind
-
-- **Accuracy:**
-  - Show the real UI with sample learner data. Don't invent UI, features, labels or rules; when the code and the blog disagree, the code wins.
-  - For example:
-    - Energy replaces streaks.
-    - Brain Power is the XP behind the belts.
-    - The [stage fight](../zoonk-design/references/plan-and-progress.md#the-path-stages-and-challenges) pays +400 Brain Power on the first win for that fight. Match the pass mark to the questions shown (`packages/core/src/checkpoints/checkpoint-rules.ts`, `packages/core/src/sessions/brain-power.ts`).
-- **Capture hygiene:** don't edit harness files while a capture runs. Vite reloads the page and the frame comes out blank.
-- **Bugs found while making one:** start a separate thread with the repro (AGENTS.md), and keep the bug out of the shot.
-- **Deliver** where the user asked; the default is `~/Documents/<Video name>/{en-US,pt-BR}/`. Move earlier versions into a `vN (…)` subfolder rather than deleting them.
+- **Two languages.** US English for global channels and Brazilian Portuguese for Brazil, each with its own words, goals, exam and sample screens, in `en-US/` and `pt-BR/`.
+- **True to the product.** Screens are captured from the app's components with sample data, and every claim holds in the code (`packages/core`, the catalogs), whatever the blog or older copy says. The toys may exaggerate how a lesson feels, never what the app does.
+- **Nothing rendered is committed.** Work in a folder outside the repo. The scenes, words and cues are what the repo keeps.
+- **Deliver** where the user asked. The default is `~/Documents/<film>/{en-US,pt-BR}/`. Move an earlier version into a `vN (…)` folder there rather than deleting it.
+- **A bug you find while filming** goes to its own thread and stays out of the shot.
