@@ -130,7 +130,8 @@ private struct SceneRound: View {
       VStack(alignment: .leading, spacing: 8) {
         if fields.switches.first?.kind == .action {
           ForEach(fields.things.indices, id: \.self) { i in
-            ScenePicture(drawing: drawings[i], width: 326, height: 139)
+            ScenePicture(drawing: drawings[i], width: 240, height: 164)
+              .frame(maxWidth: 240).frame(maxWidth: .infinity)
             if positions[i] == 0 {
               pick(fields.switches[i].options[1], false) { move(i, 1) }
             } else {

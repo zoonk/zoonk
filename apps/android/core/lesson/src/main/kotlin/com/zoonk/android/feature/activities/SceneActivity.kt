@@ -136,7 +136,7 @@ private fun SceneRound(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (fields.switches.first().kind == Control.ACTION) {
             drawings.forEachIndexed { i, drawing ->
-                ScenePicture(drawing, 326f, 139f, Modifier.fillMaxWidth())
+                ScenePicture(drawing, 240f, 164f, Modifier.align(Alignment.CenterHorizontally).width(240.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (positions[i] == 0) {
                         Pick(fields.switches[i].options[1], false, locked) {

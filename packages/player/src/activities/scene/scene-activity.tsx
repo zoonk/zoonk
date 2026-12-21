@@ -101,7 +101,9 @@ function People({
     <div className="flex flex-col gap-3">
       {things.map(({ name }, i) => (
         <div key={name} className="flex flex-col gap-2" role="group" aria-label={name}>
-          <Drawing picture={drawings[i]} size="326 139" />
+          <div className="mx-auto w-full max-w-60">
+            <Drawing picture={drawings[i]} size="240 164" />
+          </div>
           {positions[i] === "0" ? (
             <Pick
               text={switches[i]?.options[1]}
