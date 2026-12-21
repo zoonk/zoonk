@@ -58,13 +58,11 @@ import {
 import { forecastTask, forecastTotal, formatForecast } from "@/lib/run-forecast";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
 import { calculateScore, hasValidScore } from "@/lib/score-calculation";
-import { describeBranchSpend, recordSpend } from "@/lib/spend-ledger";
 import {
   getMeteredCalls,
   isPricedFromOutputs,
   meterModelCalls,
   meterWork,
-  meteredCallCount,
   recordCalls,
 } from "@/lib/spend-meter";
 import { assertPromptsCurrent } from "@/lib/stale-prompts";
@@ -733,7 +731,6 @@ async function checkForecast({
   );
 
   const total = forecastTotal(forecasts.flatMap((item) => item.forecasts));
-  const spentSoFar = await Promise.all(plans.map((plan) => describeBranchSpend(plan.task.id)));
 
   const judge = {
     batch: "judge in a batch, half price",
@@ -746,12 +743,11 @@ async function checkForecast({
       `\nForecast (${judge}, ${args.latency ? "a latency sample at the production tier" : "flex, standard for a call with a deadline"}):`,
       ...forecasts.map((item) => formatForecast(item.taskId, item.forecasts)),
       `Total: ${total.unknown ? "at least " : ""}${formatDollars(total.usd)} (limit ${formatDollars(args.limitUsd)}).`,
-      ...spentSoFar,
       "",
     ].join("\n"),
   );
 
-  assertWithinForecast({ confirm: args.confirm, limit: args.limitUsd, ...total });
+  await assertWithinForecast({ confirm: args.confirm, limit: args.limitUsd, ...total });
 }
 
 async function runEvals(args: ReturnType<typeof parseCliArgs>) {
@@ -770,9 +766,7 @@ async function runEvals(args: ReturnType<typeof parseCliArgs>) {
     async (previous, plan) => [
       ...(await previous),
       {
-        rows: await withSpendRecorded({ prices, taskId: plan.task.id }, () =>
-          runTask({ fresh, judging, latency, plan, prices, runs, saved }),
-        ),
+        rows: await runTask({ fresh, judging, latency, plan, prices, runs, saved }),
         task: plan.task,
       },
     ],
@@ -790,28 +784,6 @@ async function runEvals(args: ReturnType<typeof parseCliArgs>) {
   ].join("\n");
 
   process.stdout.write(`${output}\n`);
-}
-
-/** Each task's spend joins the branch's ledger as it ends, a failed task's included. */
-async function withSpendRecorded<T>(
-  { prices, taskId }: { prices: GatewayPrices; taskId: string },
-  work: () => Promise<T>,
-): Promise<T> {
-  const start = meteredCallCount();
-
-  try {
-    return await work();
-  } finally {
-    const usd = (() => {
-      try {
-        return getCallsCost({ calls: getMeteredCalls(start), prices });
-      } catch {
-        return 0;
-      }
-    })();
-
-    await recordSpend({ command: "eval:run", taskId, usd });
-  }
 }
 
 /** Models with saved outputs for a task, so `--saved` works without naming them. */

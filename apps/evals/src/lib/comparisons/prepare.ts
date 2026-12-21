@@ -427,7 +427,7 @@ async function freeze(options: PrepareOptions) {
         forecastKeySolves({ generate, manifest: selection, outputs: blobs, slots, task }),
       ]);
 
-  confirmForecast({
+  await confirmForecast({
     answerKeys,
     byReader,
     confirm: options.confirm,
@@ -526,7 +526,7 @@ async function checkPendingGeneration({
     }),
   ]);
 
-  confirmForecast({
+  await confirmForecast({
     answerKeys,
     byReader,
     confirm: false,

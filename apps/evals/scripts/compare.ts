@@ -43,13 +43,10 @@ import {
 } from "@/lib/comparisons/storage";
 import { verifyClaims } from "@/lib/comparisons/verify";
 import { runInOrder } from "@/lib/concurrency";
-import { getCallsCost } from "@/lib/cost";
 import { routeEvalCalls } from "@/lib/eval-tier";
 import { pullSavedResults, taskResults } from "@/lib/saved-results";
-import { describeBranchSpend, recordSpend } from "@/lib/spend-ledger";
-import { getMeteredCalls, meterModelCalls } from "@/lib/spend-meter";
+import { meterModelCalls } from "@/lib/spend-meter";
 import { getTaskById } from "@/tasks";
-import { GATEWAY_PRICES } from "@zoonk/ai/pricing/call-cost";
 import { isProcessRunning } from "@zoonk/utils/process";
 import z from "zod";
 
@@ -488,7 +485,7 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     }),
   ]);
 
-  confirmForecast({ answerKeys, byReader, confirm: false, generation: 0, limit });
+  await confirmForecast({ answerKeys, byReader, confirm: false, generation: 0, limit });
 }
 
 function checkReaderConfiguration(manifest: Manifest) {
@@ -577,7 +574,6 @@ const marker = path.join(dir, `running-${process.pid}`);
 await fs.writeFile(marker, "");
 
 meterModelCalls();
-process.stdout.write(`${await describeBranchSpend(taskId)}\n`);
 
 try {
   const files = await fs.readdir(dir);
@@ -599,14 +595,4 @@ try {
   await run();
 } finally {
   await fs.unlink(marker);
-  await recordSpend({ command: "eval:compare", taskId, usd: meteredSpend() });
-}
-
-/** What this command's gateway calls cost; seat reads are free. */
-function meteredSpend(): number {
-  try {
-    return getCallsCost({ calls: getMeteredCalls(), prices: GATEWAY_PRICES });
-  } catch {
-    return 0;
-  }
 }

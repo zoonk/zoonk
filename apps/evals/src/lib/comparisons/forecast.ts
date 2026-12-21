@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { checkLocalBudget } from "@zoonk/ai/local-spend/local-budget";
 import { getCallCost } from "../cost";
 import { keySolveFile } from "../key-check";
 import { type RegisteredTask } from "../types";
@@ -194,7 +195,7 @@ export async function forecastKeySolves({
     : (pending * history.reduce((sum, cost) => sum + cost, 0)) / history.length;
 }
 
-export function confirmForecast({
+export async function confirmForecast({
   answerKeys,
   byReader,
   confirm,
@@ -225,7 +226,7 @@ export function confirmForecast({
     })}\n`,
   );
 
-  assertWithinForecast({
+  await assertWithinForecast({
     confirm,
     limit,
     unknown: generation === null || answerKeys === null,
@@ -233,8 +234,8 @@ export function confirmForecast({
   });
 }
 
-/** Shared by `eval:compare` and `eval:run`, so both stop before spending past the same limit. */
-export function assertWithinForecast({
+/** Shared by `eval:compare` and `eval:run`, so both stop before spending past the same limits. */
+export async function assertWithinForecast({
   confirm,
   limit,
   unknown,
@@ -244,10 +245,17 @@ export function assertWithinForecast({
   limit: number;
   unknown: boolean;
   usd: number;
-}): void {
+}): Promise<void> {
   if ((unknown || usd > limit) && !confirm) {
     throw new Error(
       "Forecast exceeds --limit-usd or has no measured cost to go on. Confirm with --confirm.",
     );
+  }
+
+  // `--confirm` passes a command's own limit, never the budget every machine shares.
+  const overBudget = await checkLocalBudget(usd);
+
+  if (overBudget) {
+    throw new Error(overBudget);
   }
 }

@@ -384,17 +384,22 @@ export async function readPacket<T>({
     assertTakesNewRuns(model);
   }
 
+  // A seat read is free; paying the gateway's price for it instead is the owner's call, not a retry.
   if (reader.channel === "seat") {
-    try {
-      if (reader.family !== "anthropic" || content) {
-        throw new Error("The subscription client is qualified for Claude text packets only.");
-      }
-
-      return await readSeatWithReset({ model: reader.model, packet, protocol, schema });
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : "Unknown seat failure.";
-      process.stderr.write(`Seat read for ${reader.model}: ${reason} Using gateway.\n`);
+    if (reader.family !== "anthropic" || content) {
+      throw new Error("The subscription client is qualified for Claude text packets only.");
     }
+
+    return readSeatWithReset({ model: reader.model, packet, protocol, schema }).catch(
+      (error: unknown) => {
+        const reason = error instanceof Error ? error.message : "Unknown seat failure.";
+
+        throw new Error(
+          `Seat read for ${reader.model} failed: ${reason} Run the comparison again later to resume; it doesn't pay the gateway for a seat's read.`,
+          { cause: error },
+        );
+      },
+    );
   }
 
   const prices = await pricesFor([reader.model]);

@@ -2,6 +2,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import {
+  checkLocalBudget,
+  formatUsd,
+} from "../../../../packages/ai/src/local-spend/local-budget.ts";
 
 const USAGE = `Usage: pnpm --filter api exam:reread <examBlueprintId> [--runs <n>] [--out <file>]
 
@@ -14,6 +18,9 @@ scanned PDFs.
 `;
 
 const MAX_RUNS = 5;
+
+/** The usage's "around $1 to $2" a re-read, so a forecast stays at or above what one pays. */
+const RUN_FORECAST_USD = 2;
 const USAGE_ERROR = 2;
 const API_FOLDER = resolve(import.meta.dirname, "../..");
 
@@ -36,11 +43,29 @@ function readArguments() {
     : null;
 }
 
-function readAgain({ examBlueprintId, out, runs }: NonNullable<ReturnType<typeof readArguments>>) {
+async function readAgain({
+  examBlueprintId,
+  out,
+  runs,
+}: NonNullable<ReturnType<typeof readArguments>>) {
   const envFile = resolve(API_FOLDER, ".env");
 
   if (existsSync(envFile)) {
     process.loadEnvFile(envFile);
+  }
+
+  // A re-read the budget stops halfway has paid for nothing it can show, so it checks first.
+  const forecast = RUN_FORECAST_USD * runs;
+
+  process.stdout.write(
+    `Forecast: about ${formatUsd(forecast)} (a re-read with long scanned PDFs costs about $7).\n`,
+  );
+
+  const overBudget = await checkLocalBudget(forecast);
+
+  if (overBudget) {
+    process.stderr.write(`${overBudget}\n`);
+    return 1;
   }
 
   const { status } = spawnSync(
@@ -64,7 +89,7 @@ function readAgain({ examBlueprintId, out, runs }: NonNullable<ReturnType<typeof
 const input = readArguments();
 
 if (input) {
-  process.exitCode = readAgain(input);
+  process.exitCode = await readAgain(input);
 } else {
   process.stderr.write(USAGE);
   process.exitCode = USAGE_ERROR;
