@@ -1,1 +1,1 @@
-YKS’ye mi hazırlanıyorsun? TYT matematik dersinde bir indirim hesabındaki ilk hatayı bul. İpucu al ve hatayı düzeltince fiyatın nasıl değiştiğini gör.
+YKS için bir çalışma planı oluştur. Kısa derslerle TYT ve AYT’ye hazırlan. Takıldığında ipucu al, çözümü inceleyip nerede hata yaptığını gör.

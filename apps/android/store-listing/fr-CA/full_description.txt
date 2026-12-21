@@ -1,4 +1,4 @@
-Un examen du ministère à préparer au secondaire? Une dissertation à écrire pour l’épreuve uniforme de français au cégep? Dis à Zoonk ce que tu veux apprendre et obtiens un plan d’étude adapté à ton objectif.
+Prépare un examen du ministère au secondaire ou l’épreuve uniforme de français au cégep. Dis à Zoonk ce que tu veux apprendre et obtiens un plan d’étude adapté à ton objectif.
 
 Commence par une courte leçon interactive. Si tu bloques sur une question, demande à ton tuteur IA de t’expliquer le raisonnement. Tu peux aussi pratiquer ton anglais pour une entrevue ou apprendre une autre langue avant un voyage.
 
@@ -9,12 +9,11 @@ TON PLAN D’ÉTUDE
 • Reçois des rappels pour étudier si tu le souhaites
 
 DES LEÇONS COURTES
-• Dessine une tasse à l’écran ou prends ton dessin sur papier en photo. Regarde où l’anse rejoint la tasse
-• Exerce-toi à parler en public. Enregistre une demande d’aide, lis ce que Zoonk a compris et vois quels mots précisent ce dont tu as besoin
-• Fais une expérience de physique. Éteins le ventilateur pour vérifier ce qui fait bouger le papier
-• Selon la leçon, remplis un tableau, choisis la bonne image, trouve le Brésil sur une carte ou exécute du code
-• À la fin de la leçon, passe à la pratique. Demande un indice au besoin, puis vois ce que tu as réussi ou ce que tu peux améliorer
-• Appuie-toi sur des exemples, des graphiques, des images et des cartes mentales
+• De courtes leçons que tu peux terminer pendant une pause
+• À la fin de chaque leçon, passe à la pratique. Dessine, parle, fais une expérience ou remplis un tableau
+• Dessine à l’écran ou prends ton croquis sur papier en photo pour recevoir des commentaires
+• Un indice si tu bloques et un résultat qui te montre ce que tu as réussi
+• Des exemples, des graphiques, des images et des cartes mentales
 
 UN TUTEUR À TES CÔTÉS
 • Pose toutes tes questions à ton tuteur IA
