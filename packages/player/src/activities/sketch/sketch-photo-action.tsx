@@ -2,8 +2,8 @@
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
 import { useExtracted } from "next-intl";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
+import { useRef, useState } from "react";
+import { useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 
 const QUALITY = 0.85;
 const EDGE = 1024;
@@ -30,66 +30,21 @@ async function jpeg(file: File) {
 }
 
 export function SketchPhotoAction({
-  stepId,
-  reopened,
   disabled,
   choose,
-  leave,
-  retry,
   remove,
 }: {
-  stepId: string;
-  reopened?: string;
   disabled: boolean;
   choose: (photo: ActivityAnswer | null) => void;
-  leave: () => void;
-  retry?: boolean;
   remove: boolean;
 }) {
   const { adapters } = useLessonPlayerConfig();
-  const { state } = useLessonPlayer();
-  const runId = reopened ?? (state.run.status === "started" ? state.run.runId : null);
   const t = useExtracted();
   const camera = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const onDefer = useEffectEvent(leave);
-
-  useEffect(() => {
-    if (!runId) {
-      return;
-    }
-
-    let active = true;
-
-    void adapters
-      .checkStep({
-        answer: { answer: { kind: "assignment", pairs: {} }, kind: "activity" },
-        attemptId: crypto.randomUUID(),
-        durationMs: 0,
-        practiceAction: "prepare",
-        retryRound: retry ? 0 : undefined,
-        runId,
-        stepId,
-        usedHelp: false,
-      })
-      .then((outcome) => {
-        if (
-          active &&
-          outcome.status === "checked" &&
-          outcome.result.practiceStatus === "deferred"
-        ) {
-          onDefer();
-        }
-      })
-      .catch(() => null);
-
-    return () => {
-      active = false;
-    };
-  }, [stepId, retry, runId, adapters]);
 
   async function upload(file?: File) {
     if (!file) {

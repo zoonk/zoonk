@@ -704,6 +704,14 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertTrue(tool.requestsFeedback)
     XCTAssertTrue(tool.complete(graded))
     XCTAssertEqual(graded.value["assessment"]?["right"], .bool(true))
+    let unassessed = try JSONDecoder().decode(
+      Components.Schemas.LessonStepCheckResult.self,
+      from: Data(
+        #"{"checked":false,"isCorrect":false,"savedMistake":false,"corrections":[],"readings":{"kind":"sketch","strokes":[],"thumbnail":"YWJj"}}"#
+          .utf8))
+    let photo = try XCTUnwrap(LessonStepResult(unassessed).sketch)
+    XCTAssertEqual(photo.value["thumbnail"], .string("YWJj"))
+    XCTAssertNil(PracticeAssessment(sketch: photo))
     XCTAssertFalse(tool.complete(restored))
     XCTAssertTrue(
       tool.complete(

@@ -182,14 +182,11 @@ function DeferSketch({ stepId }: { stepId: string }) {
     <>
       <SketchPhotoAction
         key={stepId}
-        stepId={stepId}
-        retry={screen.practicingAgain}
         disabled={state.phase !== "playing"}
         remove={answer?.kind === "activity" && answer.answer.kind === "sketchPhoto"}
         choose={(photo) =>
           actions.selectAnswer(stepId, photo ? { answer: photo, kind: "activity" } : null)
         }
-        leave={() => (screen.practicingAgain ? actions.goBack() : actions.skipSteps([stepId]))}
       />
       <QuestionSecondAction
         disabled={state.phase !== "playing"}

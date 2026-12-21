@@ -1763,130 +1763,170 @@ async function setupSpeech(guest = false) {
 }
 
 describe("a sketch practice", () => {
-  it("keeps a timed out sketch claim and defers the next drawing before submission", async () => {
-    const { steps, user, run } = await setupRun({
-      guest: true,
-      steps: [{ content: activityContentFixtures.sketch, kind: "activity" }],
-    });
-
-    const stepId = stepOfKind(steps, "activity").id;
-    const userId = user.id;
-    const count = getUsageRule({ kind: "assist", tier: "guest" }).day ?? 1;
-    await usageRecordsFixture({ count: count - 1, createdAt: new Date(), kind: "assist", userId });
-    const input = { attemptId: randomUUID(), durationMs: 1000, runId: run.id, timeZone: "UTC" };
-
-    const prepare = () =>
-      checkLessonStep({
-        input: {
-          ...input,
-          answer: { answer: { kind: "assignment", pairs: {} }, kind: "activity" },
-          attemptId: randomUUID(),
-          practiceAction: "prepare",
-        },
-        stepId,
+  it.each(["timeout", "error", "malformed", "exhausted"])(
+    "completes and restores a drawing without charging for missing feedback (%s)",
+    async (reason) => {
+      const { lesson, steps, user, run } = await setupRun({
+        guest: true,
+        steps: [{ content: activityContentFixtures.sketch, kind: "activity" }],
       });
 
-    await expect(prepare()).resolves.toMatchObject({ result: { practiceStatus: "ready" } });
+      const stepId = stepOfKind(steps, "activity").id;
+      const userId = user.id;
 
-    vi.mocked(settleWithin).mockResolvedValueOnce({ status: "timedOut" });
+      const count =
+        reason === "exhausted" ? (getUsageRule({ kind: "assist", tier: "guest" }).day ?? 1) : 0;
 
-    const submit = () =>
-      checkLessonStep({
-        input: {
-          ...input,
+      if (count) {
+        await usageRecordsFixture({ count, createdAt: new Date(), kind: "assist", userId });
+      }
+
+      const input = { attemptId: randomUUID(), durationMs: 1000, runId: run.id, timeZone: "UTC" };
+
+      await expect(
+        checkLessonStep({
+          input: {
+            ...input,
+            answer: { answer: { kind: "assignment", pairs: {} }, kind: "activity" },
+            attemptId: randomUUID(),
+            practiceAction: "prepare",
+          },
+          stepId,
+        }),
+      ).resolves.toMatchObject({ result: { practiceStatus: "ready" } });
+
+      if (reason === "timeout") {
+        vi.mocked(settleWithin).mockResolvedValueOnce({ status: "timedOut" });
+      } else if (reason === "error") {
+        vi.mocked(inspectSketch).mockRejectedValueOnce(new Error("provider unavailable"));
+      } else if (reason === "malformed") {
+        vi.mocked(inspectSketch).mockResolvedValueOnce({
+          ...writingNote(null),
+          data: { present: [], subject: "drawing" },
+        });
+      }
+
+      const drawing = {
+        kind: "sketch" as const,
+        strokes: [
+          [
+            { x: 0, y: 0 },
+            { x: 1, y: 1 },
+          ],
+        ],
+      };
+
+      const submit = () =>
+        checkLessonStep({
+          input: { ...input, answer: { answer: drawing, kind: "activity" } },
+          stepId,
+        });
+
+      const result = {
+        checked: false,
+        feedback: activityContentFixtures.sketch.check.explanation,
+        readings: drawing,
+      };
+
+      const response = await submit();
+
+      expect(response).toMatchObject({ result });
+      expect(response).not.toHaveProperty("result.readings.assessment");
+      await expect(submit()).resolves.toMatchObject({ result });
+
+      await expect(
+        startLibraryLesson({ input: { runId: run.id, timeZone: "UTC" }, lessonId: lesson.id }),
+      ).resolves.toMatchObject({ run: { answers: [{ result }] } });
+
+      await expect(
+        prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
+      ).resolves.toBe(count);
+
+      expect(inspectSketch).toHaveBeenCalledTimes(reason === "timeout" || count ? 0 : 1);
+    },
+  );
+
+  it.each([true, false])(
+    "restores a valid private photo at the material limit (assessed %s)",
+    async (assessed) => {
+      const { lesson, run, steps, user } = await setupRun({
+        steps: [{ content: activityContentFixtures.sketch, kind: "activity" }],
+      });
+
+      const stepId = stepOfKind(steps, "activity").id;
+      const attemptId = randomUUID();
+
+      await usageRecordsFixture({ count: 3, kind: "upload", userId: user.id });
+
+      const send = (id: string) =>
+        check({
           answer: {
-            answer: {
-              kind: "sketch",
-              strokes: [
-                [
-                  { x: 0, y: 0 },
-                  { x: 1, y: 1 },
-                ],
-              ],
-            },
+            answer: { kind: "sketchPhoto", pathname: `sources/${id}/sketch-${attemptId}.jpg` },
             kind: "activity",
           },
-        },
-        stepId,
+          attemptId,
+          runId: run.id,
+          stepId,
+        });
+
+      await expect(send(randomUUID())).resolves.toMatchObject({ status: "invalid" });
+      expect(readUploadedBlob).not.toHaveBeenCalled();
+
+      const blob = { contentType: "image/jpeg", url: "private" };
+      vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes: new Uint8Array([1, 2]) });
+
+      await expect(send(user.id)).resolves.toMatchObject({ status: "invalid" });
+      expect(inspectSketch).not.toHaveBeenCalled();
+
+      const bytes = await sharp({
+        create: { background: "white", channels: 3, height: 600, width: 720 },
+      })
+        .jpeg()
+        .toBuffer();
+
+      vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes });
+
+      vi.mocked(inspectSketch).mockResolvedValueOnce({
+        ...writingNote(null),
+        data: { present: assessed ? [true, true, false] : [], subject: "drawing" },
       });
 
-    await expect(submit()).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
-    await expect(submit()).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
-    await expect(prepare()).resolves.toMatchObject({ result: { practiceStatus: "deferred" } });
+      const fields = activityContentFixtures.sketch.fields;
 
-    await expect(
-      prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId } }),
-    ).resolves.toBe(count);
-
-    expect(inspectSketch).not.toHaveBeenCalled();
-  });
-
-  it("checks a private photo once, refusing someone else's file and disguised nonimages, then restores the reduced photo and feedback", async () => {
-    const { lesson, run, steps, user } = await setupRun({
-      steps: [{ content: activityContentFixtures.sketch, kind: "activity" }],
-    });
-
-    const stepId = stepOfKind(steps, "activity").id;
-    const attemptId = randomUUID();
-
-    const send = (id: string) =>
-      check({
-        answer: {
-          answer: { kind: "sketchPhoto", pathname: `sources/${id}/sketch-${attemptId}.jpg` },
-          kind: "activity",
-        },
-        attemptId,
-        runId: run.id,
-        stepId,
-      });
-
-    await expect(send(randomUUID())).resolves.toMatchObject({ status: "invalid" });
-    expect(readUploadedBlob).not.toHaveBeenCalled();
-
-    const blob = { contentType: "image/jpeg", url: "private" };
-    vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes: new Uint8Array([1, 2]) });
-
-    await expect(send(user.id)).resolves.toMatchObject({ status: "invalid" });
-    expect(inspectSketch).not.toHaveBeenCalled();
-
-    const bytes = await sharp({
-      create: { background: "white", channels: 3, height: 600, width: 720 },
-    })
-      .jpeg()
-      .toBuffer();
-
-    vi.mocked(readUploadedBlob).mockResolvedValueOnce({ ...blob, bytes });
-
-    vi.mocked(inspectSketch).mockResolvedValueOnce({
-      ...writingNote(null),
-      data: { present: [true, true, false], subject: "drawing" },
-    });
-
-    const fields = activityContentFixtures.sketch.fields;
-
-    const result = {
-      readings: {
-        assessment: {
-          points: [fields.criteria[0]?.strength, fields.criteria[2]?.revision],
-          right: false,
+      const result = {
+        readings: {
+          ...(assessed && {
+            assessment: {
+              points: [fields.criteria[0]?.strength, fields.criteria[2]?.revision],
+              right: false,
+            },
+          }),
+          kind: "sketch",
           thumbnail: expect.stringMatching(/^\/9j/u),
         },
-        kind: "sketch",
-      },
-    };
+      };
 
-    vi.mocked(savePracticeAnswer).mockRejectedValueOnce(new Error("save interrupted"));
+      vi.mocked(savePracticeAnswer).mockRejectedValueOnce(new Error("save interrupted"));
 
-    await expect(send(user.id)).rejects.toThrow("save interrupted");
-    await expect(send(user.id)).resolves.toMatchObject({ result });
+      await expect(send(user.id)).rejects.toThrow("save interrupted");
+      await expect(send(user.id)).resolves.toMatchObject({ result });
 
-    await expect(
-      startLibraryLesson({ input: { runId: run.id, timeZone: "UTC" }, lessonId: lesson.id }),
-    ).resolves.toMatchObject({ run: { answers: [{ result }] } });
+      await expect(
+        startLibraryLesson({ input: { runId: run.id, timeZone: "UTC" }, lessonId: lesson.id }),
+      ).resolves.toMatchObject({ run: { answers: [{ result }] } });
 
-    expect(inspectSketch).toHaveBeenCalledOnce();
-    expect(readUploadedBlob).toHaveBeenCalledTimes(2);
-  });
+      expect(inspectSketch).toHaveBeenCalledOnce();
+      expect(readUploadedBlob).toHaveBeenCalledTimes(2);
+
+      await expect(
+        prisma.usageRecord.count({ where: { kind: "assist", releasedAt: null, userId: user.id } }),
+      ).resolves.toBe(assessed ? 1 : 0);
+
+      await expect(
+        prisma.usageRecord.count({ where: { kind: "upload", userId: user.id } }),
+      ).resolves.toBe(3);
+    },
+  );
 
   it("accepts a deferred sketch once, unscored, without joining separate strokes", async () => {
     const { lesson, run, steps } = await setupRun({
@@ -1962,6 +2002,21 @@ describe("a sketch practice", () => {
 
     expect(inspectSketch).toHaveBeenCalledOnce();
 
+    // The response was lost. The learner edits without first seeing Try again.
+    const edited = { ...original, strokes: original.strokes.slice(-1) };
+
+    const edit = {
+      ...input,
+      answer: { answer: edited, kind: "activity" as const },
+      attemptId: randomUUID(),
+    };
+
+    vi.mocked(inspectSketch).mockRejectedValueOnce(new Error("unavailable"));
+    const changed = { result: { readings: edited } };
+
+    await expect(checkLessonStep({ input: edit, stepId })).resolves.toMatchObject(changed);
+    await expect(checkLessonStep({ input: edit, stepId })).resolves.toMatchObject(changed);
+
     vi.mocked(inspectSketch).mockResolvedValueOnce({
       ...writingNote(null),
       data: { present: [], subject: "unrelated" },
@@ -1981,7 +2036,7 @@ describe("a sketch practice", () => {
       result: { readings: { assessment: { right: false, subject: "unrelated" } } },
     });
 
-    expect(inspectSketch).toHaveBeenCalledTimes(2);
+    expect(inspectSketch).toHaveBeenCalledTimes(3);
 
     const read = await getPlayableLibraryLesson({ lessonId });
 

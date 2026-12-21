@@ -166,7 +166,7 @@ export function SketchCanvas({
   const current = use(LessonPlayerRuntimeContext)?.screen.step;
   const source = step ?? current;
   const drawing = readings?.kind === "sketch" ? readings : answer;
-  const assessment = readings?.kind === "sketch" ? readings.assessment : undefined;
+  const thumbnail = readings?.kind === "sketch" ? readings.thumbnail : undefined;
   const strokes = drawing?.kind === "sketch" ? drawing.strokes : [];
 
   const picture = (name: "reference" | "construction") =>
@@ -184,14 +184,14 @@ export function SketchCanvas({
       >
         <div>
           <div className="bg-background mb-2 flex h-28 justify-center rounded-xl border p-2">
-            {assessment?.thumbnail ? (
+            {thumbnail ? (
               <Image
                 alt={t("Your drawing")}
                 unoptimized
                 width={96}
                 height={96}
                 className="object-contain"
-                src={`data:image/jpeg;base64,${assessment.thumbnail}`}
+                src={`data:image/jpeg;base64,${thumbnail}`}
               />
             ) : (
               <svg

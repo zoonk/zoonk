@@ -56,11 +56,13 @@ export function LessonStepActions({
 export function PracticeActionBar({
   children,
   content,
+  note,
   readings,
   onContinue,
 }: {
   children: React.ReactNode;
   content: ActivityContentFor<"sketch"> | ActivityContentFor<"speak">;
+  note?: React.ReactNode;
   readings?: ActivityReadings | null;
   onContinue: () => void;
 }) {
@@ -72,7 +74,7 @@ export function PracticeActionBar({
   if (!assessment) {
     return (
       <VerdictExplain>
-        <TaskActionBar>{children}</TaskActionBar>
+        <TaskActionBar note={note}>{children}</TaskActionBar>
       </VerdictExplain>
     );
   }

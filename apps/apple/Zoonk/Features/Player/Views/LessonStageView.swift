@@ -1,5 +1,25 @@
 import SwiftUI
 
+extension BarNote {
+  /// A check that failed or runs slow, in the bar's note over the button that sent it; on a spoken
+  /// screen it takes the recording's line's place while it shows.
+  static func lessonCheck(failed: Bool, slow: Bool) -> BarNote? {
+    if failed {
+      return BarNote(
+        LocalizedStringResource(
+          "We couldn’t check your answer this time. Try again.", table: "Player"))
+    }
+
+    if slow {
+      return BarNote(
+        LocalizedStringResource(
+          "Still checking. This is taking longer than usual.", table: "Player"), tone: .status)
+    }
+
+    return nil
+  }
+}
+
 struct LessonStageView: View {
   @Environment(\.windowWidth) private var windowWidth
   @Environment(\.windowHeight) private var windowHeight
@@ -42,22 +62,8 @@ struct LessonStageView: View {
     AccessibilityNotification.Announcement(announcement).post()
   }
 
-  /// A check that failed or runs slow, in the bar's note over the button that sent it; on a spoken
-  /// screen it takes the recording's line's place while it shows.
   private var checkNote: BarNote? {
-    if state.checkFailed {
-      return BarNote(
-        LocalizedStringResource(
-          "We couldn’t check your answer this time. Try again.", table: "Player"))
-    }
-
-    if isCheckSlow, state.phase == .checking {
-      return BarNote(
-        LocalizedStringResource(
-          "Still checking. This is taking longer than usual.", table: "Player"), tone: .status)
-    }
-
-    return nil
+    BarNote.lessonCheck(failed: state.checkFailed, slow: isCheckSlow && state.phase == .checking)
   }
 
   private func visit(_ step: LessonStep) -> String {
@@ -552,7 +558,7 @@ struct LessonActionBar: View {
         case .activity(let content) = step.content, content.template == SketchFields.template
       {
         SketchPhotoButton(
-          store: store, stepId: step.id, remove: SketchFields.hasPhoto(state.answers[step.id])
+          store: store, remove: SketchFields.hasPhoto(state.answers[step.id])
         ) { photo in
           guard store.state?.currentStep?.id == step.id, store.state?.phase == .playing else {
             return

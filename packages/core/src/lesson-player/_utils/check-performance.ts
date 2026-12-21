@@ -143,10 +143,6 @@ async function checkSketch(
 
   const grade = await assessSketch({ ...submission, content });
 
-  if (grade.status === "deferred") {
-    return defer(submission);
-  }
-
   if (grade.status !== "ready") {
     return grade;
   }
@@ -214,6 +210,12 @@ export async function checkPerformance(submission: Submission): Promise<LessonSt
 }
 
 async function prepare(submission: Submission) {
+  const { step } = submission;
+
+  if (step.kind === "activity" && step.content.template === "sketch") {
+    return pending("ready");
+  }
+
   const viewer = await getEntitlementViewer();
 
   return viewer && (await canStartUsage({ kind: "assist", now: new Date(), viewer }))

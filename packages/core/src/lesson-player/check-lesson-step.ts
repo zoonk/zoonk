@@ -11,7 +11,7 @@ import { excuseFixedAnswer, loadStepToCheck } from "./_utils/fixed-screens";
 import { gradeRunAnswer } from "./_utils/grade-run-answer";
 import { findPlayableStepRow, getAnswerSkillId } from "./_utils/lesson-rows";
 import { findLastLessonFinish, findLessonRun } from "./_utils/lesson-runs";
-import { practiceAnswers } from "./_utils/practice-answers";
+import { type PracticeAnswer, practiceAnswers } from "./_utils/practice-answers";
 import { recordCheck, recordCompletion } from "./_utils/record-lesson-check";
 import { resolveMeasuredOutput } from "./_utils/resolve-measured-output";
 import { assignScene, lessonSeed } from "./_utils/shown-step-options";
@@ -98,6 +98,13 @@ function needsPerformanceCheck(
   );
 }
 
+function isDrawing(answer: LessonStepAnswer) {
+  return (
+    answer.kind === "activity" &&
+    (answer.answer.kind === "sketch" || answer.answer.kind === "sketchPhoto")
+  );
+}
+
 function canReopen({ run, input, row }: Submission) {
   if (!run.endedAt || !readDeferredStepIds([run]).includes(row.id)) {
     return false;
@@ -105,9 +112,14 @@ function canReopen({ run, input, row }: Submission) {
 
   const prior = practiceAnswers([run]).find((item) => item.stepId === row.id && !item.retryOf);
 
-  return prior
-    ? input.retryRound === 0 && Boolean(prior.sketchAssessment)
-    : input.retryRound === undefined;
+  if (!prior) {
+    return input.retryRound === undefined;
+  }
+
+  return (
+    isDrawing(prior.answer) &&
+    (input.retryRound === 0 || (input.retryRound === undefined && isDrawing(input.answer)))
+  );
 }
 
 function isInvalidRetry(input: LessonStepCheckInput, step: PlayableLibraryStep, saved: unknown) {
@@ -250,6 +262,13 @@ function unrecordedScene(
   );
 }
 
+function invalidReplay(completed: PracticeAnswer, { input, row }: Submission, reopened: boolean) {
+  const edited = reopened && completed.retryOf && isDrawing(completed.answer);
+  const retry = input.retryRound !== undefined || Boolean(edited);
+
+  return completed.stepId !== row.id || Boolean(completed.retryOf) !== retry;
+}
+
 async function loadSubmission(submission: Submission) {
   const { input, receivedAt, row, run, userId } = submission;
   const stepId = row.id;
@@ -259,15 +278,13 @@ async function loadSubmission(submission: Submission) {
   // it leaves the lesson's held takes to the run still open.
   const completed = practiceAnswers([run]).find((item) => item.id === attemptId);
 
-  if (
-    completed &&
-    (completed.stepId !== stepId || Boolean(completed.retryOf) !== (input.retryRound !== undefined))
-  ) {
+  const reopened = canReopen(submission);
+
+  if (completed && invalidReplay(completed, submission, reopened)) {
     return { status: "invalid" as const };
   }
 
   const replayed = Boolean(saved || completed);
-  const reopened = canReopen(submission);
 
   if (run.endedAt && !replayed && !reopened) {
     return { status: "runEnded" as const };

@@ -193,8 +193,12 @@ export async function recordCompletion({
       answeredAt: receivedAt.toISOString(),
       id: attemptId,
       stepId: row.id,
-      ...(verdict.readings?.kind === "sketch" &&
-        verdict.readings.assessment && { sketchAssessment: verdict.readings.assessment }),
+      ...(verdict.readings?.kind === "sketch" && {
+        sketchDetails: {
+          assessment: verdict.readings.assessment,
+          thumbnail: verdict.readings.thumbnail,
+        },
+      }),
       ...(verdict.readings &&
         "feedback" in verdict.readings &&
         verdict.readings.feedback && { writingFeedback: verdict.readings.feedback }),
