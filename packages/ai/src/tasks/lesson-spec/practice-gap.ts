@@ -17,4 +17,10 @@ export const practiceGapSchema = z.object({
   limitation: z.string().trim().min(1),
 });
 
-export const missingToolSchema = practiceGapSchema.extend({ template: z.string().trim().min(1) });
+const missingToolSchema = practiceGapSchema.extend({ template: z.string().trim().min(1) });
+
+export const practiceFitSchema = missingToolSchema.extend({
+  limitation: missingToolSchema.shape.limitation.nullable(),
+  rejected: z.array(missingToolSchema),
+  submission: z.string(),
+});

@@ -1553,6 +1553,7 @@
         "kind": "interaction"
       },
       "fields": {
+        "excerpt": "Look at what remains after each change.",
         "groups": [
           { "id": "chemical", "label": "New substance", "rule": "Something new forms." },
           { "id": "physical", "label": "Same substance", "rule": "Only the form changes." }

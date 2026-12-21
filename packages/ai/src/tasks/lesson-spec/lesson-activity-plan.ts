@@ -15,7 +15,7 @@ import {
   estimateLessonMinutes,
   isPlannedActivity,
 } from "./lesson-spec-rules";
-import { isWritingMismatch, missingToolSchema } from "./practice-gap";
+import { isWritingMismatch, practiceFitSchema } from "./practice-gap";
 
 const systemPrompt = promptTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
 
@@ -31,7 +31,7 @@ const fallbackModels = ["openai/gpt-6.1-terra", "anthropic/claude-opus-5.5"] as 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: whether the skill is writing is settled from the goal before a tool is chosen. */
 const schema = z.object({
   writingSkill: z.boolean(),
-  missingTool: missingToolSchema.nullable(),
+  practiceFit: practiceFitSchema,
   screens: z.array(
     z.object({
       activityTemplate: z.string(),
@@ -229,21 +229,23 @@ export async function planLessonActivities(params: LessonActivityPlanParams) {
     task: "lesson-activity-plan",
   });
 
+  const { practiceFit } = result.output;
+
   const data = applyLessonActivityPlan({
-    proposed: result.output.missingTool ? [] : result.output.screens,
+    proposed: practiceFit.limitation ? [] : result.output.screens,
     spec: params.spec,
     templateIds: new Set(params.activityTemplates.map((template) => template.id)),
     writingSkill: result.output.writingSkill,
   });
 
-  const gap = result.output.missingTool;
+  const { action, limitation, template } = practiceFit;
   const screen = params.spec.screens.findIndex((entry) => entry.kind === "application");
 
-  if (gap && screen !== -1) {
+  if (limitation && screen !== -1) {
     data.spec.practiceLosses = [
-      { ...gap, reason: "missingTool", screen, skill: params.spec.canDo },
+      { action, limitation, reason: "missingTool", screen, skill: params.spec.canDo, template },
     ];
   }
 
-  return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
+  return { data, provenance, systemPrompt, trace: practiceFit, usage: result.usage, userPrompt };
 }

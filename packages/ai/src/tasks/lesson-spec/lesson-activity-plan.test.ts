@@ -137,7 +137,7 @@ describe(planLessonActivities, () => {
 
   it("asks with the planner's activity rules and the lesson as learners see it", async () => {
     vi.mocked(generateText).mockResolvedValueOnce(
-      createGenerateTextResult({ screens: [change(4)] }),
+      createGenerateTextResult({ practiceFit: { limitation: null }, screens: [change(4)] }),
     );
 
     const { data } = await planLessonActivities({

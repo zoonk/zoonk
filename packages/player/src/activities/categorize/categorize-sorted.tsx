@@ -10,6 +10,7 @@ type Group = { id: string; label: string; rule: string };
 
 export function CategorizeSorted({
   checkedPairs,
+  compact,
   groups,
   items,
   onMove,
@@ -17,6 +18,7 @@ export function CategorizeSorted({
   rowId,
   sortedRef,
 }: {
+  compact?: boolean;
   checkedPairs: Readonly<Record<string, string>> | null;
   groups: readonly Group[];
   items: readonly Item[];
@@ -55,6 +57,7 @@ export function CategorizeSorted({
               {cards.map((item) =>
                 checkedPairs ? (
                   <CategorizeResultRow
+                    compact={compact}
                     groups={groups}
                     isRight={checkedPairs[item.id] === group.id}
                     key={item.id}

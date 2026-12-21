@@ -93,6 +93,13 @@ function planResult(
     },
     provenance: provenance("openai/gpt-6.1-sol"),
     systemPrompt: "",
+    trace: {
+      action: "Run code",
+      limitation: null,
+      rejected: [],
+      submission: "output",
+      template: "codeRunner",
+    },
     usage: {} as never,
     userPrompt: "",
   };

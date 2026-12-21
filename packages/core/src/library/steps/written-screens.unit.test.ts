@@ -140,18 +140,18 @@ describe(toStepContent, () => {
           hints: [{ text: "Tap one word per line." }, { text: "Start with “here”." }],
         },
       },
-      {
+      ...["A NEW substance forms.", "Burning wood: something new forms!"].map((text) => ({
         ...fixtures.categorize,
         fields: {
           ...groups,
           items: groups.items.map((item) => ({
             ...item,
-            text: item.groupId === "chemical" ? "A NEW substance forms." : item.text,
+            text: item.groupId === "chemical" ? text : item.text,
           })),
         },
         practice,
         prompt: "Group the changes.",
-      },
+      })),
       {
         ...fixtures.stepSolver,
         check: { ...numberLineActivity.check, answer: solver.steps.at(-1)?.value },

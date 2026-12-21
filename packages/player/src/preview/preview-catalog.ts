@@ -19,6 +19,7 @@ import { grammarTipEntries } from "./preview-grammar-tips";
 import { heardListeningStep, heardSpokenSentenceStep } from "./preview-heard";
 import { buildLesson } from "./preview-lesson";
 import { mapEntries } from "./preview-maps";
+import { practiceEntries } from "./preview-practice";
 import { replyEntries } from "./preview-replies";
 import {
   type ActivityContent,
@@ -282,6 +283,7 @@ const listeningByEar = entry({
 
 export const previewEntries: readonly PreviewEntry[] = [
   ...activityEntries,
+  ...practiceEntries,
   ...engineModeEntries,
   ...programInputEntries,
   ...screenEntries,

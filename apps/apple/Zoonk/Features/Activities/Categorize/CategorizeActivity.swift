@@ -67,7 +67,9 @@ private struct CategorizeCanvas: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
-      if expectedPairs == nil, let card = sorting.cardInHand(from: items) {
+      if context.preview, let card = items.first {
+        dealtCard(card)
+      } else if expectedPairs == nil, let card = sorting.cardInHand(from: items) {
         dealing(card)
       } else {
         ForEach(fields.groups) { group in
@@ -107,7 +109,7 @@ private struct CategorizeCanvas: View {
     let sorted = items.count - CategorizePlacements.unplaced(items, sorting.placements).count
     let label = ActivityCaption(sortedCount(sorted))
     return VStack(alignment: .leading, spacing: 0) {
-      Group {
+      HStack(alignment: .top) {
         if sorted > 0 {
           VStack(alignment: .leading, spacing: 0) {
             Button {
@@ -146,30 +148,21 @@ private struct CategorizeCanvas: View {
         } else {
           label.frame(minHeight: 44)
         }
+        Spacer(minLength: 8)
+        undoButton
       }
       .padding(.bottom, 8)
 
       dealtCard(card)
-
-      ViewThatFits(in: .horizontal) {
-        HStack(alignment: .firstTextBaseline) {
-          question
-          Spacer(minLength: 8)
-          undoButton
-        }
-
-        VStack(alignment: .leading, spacing: 0) {
-          question
-            .padding(.top, 8)
-          undoButton
-        }
-      }
+        .padding(.bottom, 12)
 
       VStack(spacing: 10) {
         ForEach(Array(fields.groups.enumerated()), id: \.element.id) { index, group in
           groupButton(group, index: index, card: card)
         }
       }
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(question)
     }
   }
 
@@ -199,13 +192,11 @@ private struct CategorizeCanvas: View {
     .draggable(ActivityDragItem(id: card.id))
   }
 
-  private var question: some View {
+  private var question: Text {
     Text(
       "Which group does it belong in?", tableName: "Activities",
       comment: "Under the card being sorted, above the groups to choose from."
     )
-    .typeStyle(.note)
-    .foregroundStyle(.mutedForeground)
   }
 
   /// Always laid out, so it appearing after the first card moves nothing.
@@ -240,9 +231,6 @@ private struct CategorizeCanvas: View {
     } label: {
       VStack(alignment: .leading, spacing: 4) {
         LessonRichText(group.label)
-        LessonRichText(group.rule)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
         preview(group)
       }
     }
@@ -267,11 +255,8 @@ private struct CategorizeCanvas: View {
     .accessibilityFocused($voiceOverFocus, equals: .group(group.id))
     // Named by what it shows, so Voice Control's "Tap <label>" finds it.
     .accessibilityLabel(Text(verbatim: LessonRichText.spoken(group.label)))
-    .accessibilityHint(Text(verbatim: LessonRichText.spoken(group.rule)))
   }
 
-  /// A plain chip sizes the row before the group's first card, and math in a card (raised or
-  /// lowered text) can't make it taller, so no group shifts the ones under it.
   private func preview(_ group: CategorizeFields.Group) -> some View {
     let sorted = sorting.history.filter { sorting.placements[$0] == group.id }
     let latest = items.first { $0.id == sorted.last }
@@ -318,9 +303,6 @@ private struct CategorizeCanvas: View {
           .accessibilityElement(children: .combine)
           .accessibilityAddTraits(.isHeader)
           .accessibilityFocused($voiceOverFocus, equals: .heading(group.id))
-        LessonRichText(group.rule)
-          .typeStyle(.note)
-          .foregroundStyle(.mutedForeground)
       }
       .focusable(isFirst && expectedPairs == nil)
       .focused($focus, equals: .heading(group.id))
@@ -409,8 +391,10 @@ private struct CategorizeCanvas: View {
   ) -> some View {
     let destination = ZStack(alignment: .topLeading) {
       // Sizing every card for the longest label keeps the board still without giving away a match.
-      ForEach(fields.groups) { group in
-        correctionLine(group.label).hidden()
+      if !context.showsDebrief {
+        ForEach(fields.groups) { group in
+          correctionLine(group.label).hidden()
+        }
       }
       if let correction {
         correctionLine(correction)
@@ -440,8 +424,8 @@ private struct CategorizeCanvas: View {
     .typeStyle(.body)
     .multilineTextAlignment(.leading)
     .padding(.horizontal, 12)
-    .padding(.vertical, 10)
-    .frame(minHeight: 44)
+    .padding(.vertical, context.showsDebrief ? 6 : 10)
+    .frame(minHeight: context.showsDebrief ? nil : 44)
     .contentShape(.rect)
   }
 

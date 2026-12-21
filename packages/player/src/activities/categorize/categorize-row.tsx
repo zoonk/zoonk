@@ -22,11 +22,13 @@ type Group = { id: string; label: string };
 const ROW_CLASS = "flex min-h-11 w-full items-start gap-2.5 px-3 py-2.5 text-left text-sm";
 
 function CategorizeCardText({
+  compact,
   correction,
   groups,
   text,
   verdict,
 }: {
+  compact?: boolean;
   correction?: Group;
   groups: readonly Group[];
   text: string;
@@ -38,23 +40,28 @@ function CategorizeCardText({
         <LessonRichText text={text} />
       </span>
       {verdict && <span className="sr-only">{verdict}</span>}
-      <span
-        aria-hidden="true"
-        className="text-success-text flex min-w-0 items-start gap-1.5 text-xs"
-        data-slot="categorize-correction"
-      >
-        <ArrowRightIcon className={cn("mt-0.5 size-3 shrink-0", !correction && "invisible")} />
-        <span className="grid min-w-0 flex-1">
-          {groups.map((group) => (
-            <span
-              className={cn("col-start-1 row-start-1 min-w-0", correction !== group && "invisible")}
-              key={group.id}
-            >
-              <LessonRichText text={group.label} />
-            </span>
-          ))}
+      {(!verdict || correction || !compact) && (
+        <span
+          aria-hidden="true"
+          className="text-success-text flex min-w-0 items-start gap-1.5 text-xs"
+          data-slot="categorize-correction"
+        >
+          <ArrowRightIcon className={cn("mt-0.5 size-3 shrink-0", !correction && "invisible")} />
+          <span className="grid min-w-0 flex-1">
+            {groups.map((group) => (
+              <span
+                className={cn(
+                  "col-start-1 row-start-1 min-w-0",
+                  correction !== group && "invisible",
+                )}
+                key={group.id}
+              >
+                <LessonRichText text={group.label} />
+              </span>
+            ))}
+          </span>
         </span>
-      </span>
+      )}
     </span>
   );
 }
@@ -158,12 +165,14 @@ export function CategorizeMoveRow({
 }
 
 export function CategorizeResultRow({
+  compact,
   groups,
   isRight,
   rightGroupId,
   text,
 }: {
   groups: readonly Group[];
+  compact?: boolean;
   isRight: boolean;
   rightGroupId: string | undefined;
   text: string;
@@ -190,10 +199,17 @@ export function CategorizeResultRow({
       <p
         className={cn(
           ROW_CLASS,
+          compact && "min-h-0 py-1.5",
           isRight ? "bg-success/9" : "bg-destructive/9 in-data-arrives:animate-dip",
         )}
       >
-        <CategorizeCardText correction={correction} groups={groups} text={text} verdict={verdict} />
+        <CategorizeCardText
+          compact={compact}
+          correction={correction}
+          groups={groups}
+          text={text}
+          verdict={verdict}
+        />
 
         {isRight ? (
           <Check

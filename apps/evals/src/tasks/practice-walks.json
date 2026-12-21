@@ -1321,7 +1321,6 @@
         "shape": "hub"
       }
     },
-    "plannerTemplates": ["formulaModel"],
     "templates": [],
     "expectations": "Decide where the light comes from. Sorting familiar names or recalling one fact is a check.",
     "question": "work"

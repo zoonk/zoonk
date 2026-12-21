@@ -5,8 +5,6 @@ import { LESSON_IDS, publishedLesson } from "./published-lessons";
 export type LessonActivityPlanInput = { lessonId: string };
 
 export type LessonActivityPlanExpected = {
-  /** Screens (from 1) that must become an activity. */
-  mustChange?: number[];
   /** Whether at least one screen changes; omitted when either is fine. */
   changes?: boolean;
   /** Templates a changed screen may use; omitted when any fits. */
@@ -40,29 +38,29 @@ function lessonCase({
 export const TEST_CASES = [
   lessonCase({
     expectations:
-      "The practice right after the first worked example (screen 8, which covers both skills) becomes a Python codeRunner where the learner writes or fixes the expression the check asked about; screen 12 practises a skill screen 8 already did, so it may stay a check. The application can become one where they write the split-the-bill expression. Each brief names the line to edit, the output only the right edit prints, and the tempting mistake's output.",
-    expected: { mustChange: [8], templates: ["codeRunner", "codeTracer"] },
+      "The application asks learners to write the Python expression for splitting a bill. Grade the expression through the output. Keep the retrieval checks on expressions unchanged.",
+    expected: { changes: true, templates: ["codeRunner", "codeTracer"] },
     id: "python-numeric-expressions",
     lessonId: LESSON_IDS.numericExpressions,
   }),
   lessonCase({
     expectations:
-      "A Python values lesson practises on programs: at least one check becomes a codeRunner (or codeTracer) on the values the lesson taught. The existing categorize screen stays.",
+      "Use the shipping application to enter the weight as a number and the label as text in Python. Keep the earlier sort and retrieval questions intact.",
     expected: { changes: true, templates: ["codeRunner", "codeTracer"] },
     id: "python-values",
     lessonId: LESSON_IDS.pythonValues,
   }),
   lessonCase({
     expectations:
-      "The practice right after the worked binary search (screen 9, which positions it examines) becomes a codeTracer of that search in a language the tracer runs, asking for the middle position at each round, with the round-the-middle-up mistake as a wrong option. The application, a choice between data structures, stays a check.",
-    expected: { mustChange: [9], templates: ["codeTracer", "codeRunner"] },
+      "The application asks which data structure supports the required lookup. Tracing a particular search tests another skill. Keep the application and the earlier retrieval checks unchanged.",
+    expected: { changes: false },
     id: "binary-search-tracer",
     lessonId: LESSON_IDS.binarySearch,
   }),
   lessonCase({
     expectations:
-      "The practice after the worked promise chain (screen 12) becomes a JavaScript activity: a codeRunner where the learner fixes the chain so it recovers and prints the expected lines, or a codeTracer of the order the lines print.",
-    expected: { mustChange: [12], templates: ["codeRunner", "codeTracer"] },
+      "In the application's promise chain, let the learner fix the return value or trace the order of the printed lines. Preserve the earlier retrieval check.",
+    expected: { changes: true, templates: ["codeRunner", "codeTracer"] },
     id: "javascript-promises",
     lessonId: LESSON_IDS.promises,
   }),

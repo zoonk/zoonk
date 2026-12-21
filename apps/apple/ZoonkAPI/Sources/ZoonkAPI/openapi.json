@@ -84951,6 +84951,12 @@
           "fields": {
             "type": "object",
             "properties": {
+              "excerpt": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S",
+                "description": "Aim for 240 characters or fewer."
+              },
               "groups": {
                 "minItems": 2,
                 "type": "array",

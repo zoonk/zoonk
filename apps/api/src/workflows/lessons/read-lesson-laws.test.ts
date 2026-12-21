@@ -102,7 +102,7 @@ function writtenSources(): (string | undefined)[] {
 
 describe(readLessonLaws, () => {
   beforeEach(() => {
-    vi.mocked(generateLessonSpec).mockResolvedValue(taskResult(recordedSpec));
+    vi.mocked(generateLessonSpec).mockResolvedValue({ ...taskResult(recordedSpec), trace: [] });
     vi.mocked(judgePicture).mockResolvedValue(true);
     vi.mocked(writeLessonDraft).mockResolvedValue(taskResult(recordedDraft));
 

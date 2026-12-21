@@ -57,6 +57,112 @@ export const REAL_REVIEW_CASES: TestCase<LessonQualityCheckExpected, RealReviewI
       },
     }),
   ),
+  ...PRACTICE_WALKS.filter(({ id }) => id === "pt-walk-water").flatMap(
+    ({ input, lesson, spec }): TestCase<LessonQualityCheckExpected, RealReviewInput>[] => {
+      const index = lesson.screens.findIndex(({ kind }) => kind === "activity");
+
+      return [true, false].map((mixed) => {
+        const screens = [...lesson.screens];
+
+        screens[4] = {
+          content: {
+            text: "A água pura só tem moléculas de água. Cada uma reúne dois átomos de hidrogênio e um de oxigênio. Os mesmos átomos em outros grupos formam outras substâncias.",
+            title: "As moléculas de água",
+          },
+          kind: "explanation",
+        };
+
+        screens[index] = {
+          content: {
+            check: {
+              explanation:
+                "Cada grupo da água tem dois H e um O. Basta um grupo diferente para a amostra não ser água pura.",
+              kind: "interaction",
+            },
+            fields: {
+              excerpt:
+                "Cada par de colchetes indica uma molécula. H representa hidrogênio e O, oxigênio.",
+              groups: [
+                { id: "a", label: "Água pura", rule: "Só moléculas de água." },
+                { id: "b", label: "Outra amostra", rule: "Contém outra molécula." },
+              ],
+              items: [
+                { groupId: "a", id: "1", text: "[H H O]", why: "Dois H e um O." },
+                {
+                  groupId: "b",
+                  id: "2",
+                  text: "[H H] [O O] [H H]",
+                  why: "Os átomos estão em grupos separados.",
+                },
+                { groupId: "b", id: "3", text: "[O O] [O O]", why: "Só há oxigênio." },
+                {
+                  groupId: "a",
+                  id: "4",
+                  text: "[O H H] [H H O]",
+                  why: "A ordem não muda a composição.",
+                },
+                {
+                  groupId: "b",
+                  id: "6",
+                  text: "[H H O] [H H O] [O O]",
+                  why: "O último grupo só tem oxigênio.",
+                },
+                ...(mixed
+                  ? [
+                      {
+                        groupId: "b",
+                        id: "7",
+                        text: "[H O] [H H O]",
+                        why: "Falta um H no primeiro grupo.",
+                      },
+                      { groupId: "b", id: "8", text: "[H H O O]", why: "O grupo tem dois O." },
+                      {
+                        groupId: "b",
+                        id: "5",
+                        text: "[O H O] [H H O]",
+                        why: "O primeiro grupo tem dois O.",
+                      },
+                    ]
+                  : []),
+              ],
+            },
+            practice: {
+              bridge: {
+                text: "O laboratório perdeu as etiquetas. Compare os grupos de cada amostra para separar a água pura.",
+                title: "O que há nos frascos?",
+              },
+              hints: [
+                { text: "Escolha um destino para cada frasco." },
+                { text: "Confira um grupo de cada vez." },
+              ],
+            },
+            prompt: "Separe as amostras de água pura das demais.",
+            template: "categorize",
+          },
+          kind: "activity",
+        };
+
+        return {
+          expectations: mixed
+            ? "Check the composition of every group."
+            : "All and only wrong samples contain O O. No need to check the composition.",
+          expected: { practice: "work", screen: index + 1, verdict: mixed ? "pass" : "fail" },
+          id: mixed ? "pt-sort-mixed" : "pt-sort-shortcut",
+          language: input.language,
+          userInput: {
+            recorded: {
+              context: {
+                ...input,
+                activityTemplates: describeActivityTemplates(["categorize"]),
+                spec,
+              },
+              lesson: { ...lesson, screens },
+            },
+          },
+        };
+      });
+    },
+  ),
   ...fixtures.map((recorded, index): TestCase<LessonQualityCheckExpected, RealReviewInput> => ({
     expected: EXPECTED[index],
     id: `real-${index + 1}`,
