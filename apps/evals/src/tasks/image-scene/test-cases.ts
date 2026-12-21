@@ -21,6 +21,13 @@ type ImageSceneCase = {
  */
 const KIND_CASES: ImageSceneCase[] = [
   {
+    alt: "A chemical hazard label on a bottle.",
+    id: "standard-hazard-en",
+    kind: "standardSymbol" as const,
+    language: "en",
+    request: "Draw the GHS flame pictogram on a solvent bottle, as one answer option.",
+  },
+  {
     alt: "A standardized road sign at the intersection.",
     id: "standard-en",
     kind: "standardSymbol" as const,

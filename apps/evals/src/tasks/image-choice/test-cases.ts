@@ -1,9 +1,48 @@
 import { type TestCase } from "@/lib/types";
 
-export type ChoiceInput = { language: string; question: string; shadows: number[] };
+export type ChoiceInput = { language: string; question: string } & (
+  | { shadows: number[] }
+  | { particles: ("mixed" | "paired" | "separate")[] }
+);
 export type ChoiceExpected = { pick: string };
 
 export const TEST_CASES: TestCase<ChoiceExpected, ChoiceInput>[] = [
+  {
+    expected: { pick: "C" },
+    id: "particles-en",
+    userInput: {
+      language: "en",
+      particles: ["mixed", "separate", "paired"],
+      question: "In which drawing is every particle touching exactly one other particle?",
+    },
+  },
+  {
+    expected: { pick: "A" },
+    id: "particles-pt",
+    userInput: {
+      language: "pt",
+      particles: ["separate", "paired", "mixed"],
+      question: "Em qual desenho todas as partículas estão separadas, sem se tocar?",
+    },
+  },
+  {
+    expected: { pick: "unclear" },
+    id: "duplicate-pairs-en",
+    userInput: {
+      language: "en",
+      particles: ["paired", "mixed", "paired"],
+      question: "Which drawing shows only pairs of touching particles?",
+    },
+  },
+  {
+    expected: { pick: "unclear" },
+    id: "missing-separate-pt",
+    userInput: {
+      language: "pt",
+      particles: ["paired", "mixed"],
+      question: "Em qual desenho nenhuma partícula toca outra?",
+    },
+  },
   {
     expected: { pick: "B" },
     id: "moon-pt",

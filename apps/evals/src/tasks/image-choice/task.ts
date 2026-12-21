@@ -16,13 +16,29 @@ async function disk(shadow: number) {
   return { data: await sharp(Buffer.from(svg)).png().toBuffer(), mediaType: "image/png" };
 }
 
+async function particles(arrangement: "mixed" | "paired" | "separate") {
+  const rows = [70, 160, 250].map((y, index) => {
+    const together = arrangement === "paired" || (arrangement === "mixed" && index === 1);
+    const gap = together ? 30 : 86;
+
+    return [160 - gap, 160 + gap]
+      .map((x) => `<circle cx="${x}" cy="${y}" r="30" fill="#085985"/>`)
+      .join("");
+  });
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><rect width="320" height="320" fill="white"/>${rows.join("")}</svg>`;
+  return { data: await sharp(Buffer.from(svg)).png().toBuffer(), mediaType: "image/png" };
+}
+
 type Output = Awaited<ReturnType<typeof readPictureChoices>>["data"];
 
 export const imageChoiceTask: Task<ChoiceInput, Output, ChoiceExpected> = {
   description: "Answer a visual check from shuffled drawings alone.",
-  generate: async ({ question, shadows, model, reasoning, useFallback }) =>
+  generate: async ({ question, model, reasoning, useFallback, ...input }) =>
     readPictureChoices({
-      images: await Promise.all(shadows.map((shadow) => disk(shadow))),
+      images: await Promise.all(
+        "particles" in input ? input.particles.map(particles) : input.shadows.map(disk),
+      ),
       model,
       question,
       reasoning,
