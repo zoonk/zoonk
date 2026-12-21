@@ -15,12 +15,11 @@ test.describe("Collection", () => {
     const page = await openAs(browser, user);
 
     try {
+      const prefetched = waitForFullPrefetch(page, "/collection");
       await page.goto("/buddy");
 
       const menu = page.getByRole("heading", { level: 1 }).getByRole("button");
       await expectHydrated(menu);
-
-      const prefetched = waitForFullPrefetch(page, "/collection");
       await menu.click();
 
       const collection = page.getByRole("menuitem", { name: "Collection" });
