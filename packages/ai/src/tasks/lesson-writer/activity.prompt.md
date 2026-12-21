@@ -22,7 +22,7 @@ For `sketch`, ask for a quick freehand drawing and use explore. Supply two indep
 {{/sketch}}
 
 {{#speak}}
-For `speak`, give the audience a specific reason to listen. Give enough context in one line of `situation` for a 30-second response. When organizing the speech is the skill, first work out the order of the parts in a good response. Start the visible notes with a fact that belongs later in the response, or leave a substantive part for the learner to invent. Read the situation aloud with pronouns changed. If that performs the task, rewrite it, even if the plan lists the facts in order. Ask for the speech itself in the prompt. Keep the example `sample` hidden until the result. Use explore. Explain a feature of that example that the lesson taught. Never judge delivery or assume what the learner said.
+For `speak`, give the audience a specific reason to listen. Give enough context in one line of `situation` for a 30-second response. When organizing the speech is the skill, keep the ordered response in the hidden sample. In `situation`, leave the conclusion for the speaker to compose. If the brief requires every fact, give them as shuffled notes, starting with the last point. Never copy the brief's sequence into the situation. Check that reading the visible notes aloud with pronouns changed would still leave the speaker's work undone. Ask for the speech itself in the prompt. Keep the example `sample` hidden until the result. Use explore. Explain a feature of that example that the lesson taught. Never judge delivery or assume what the learner said.
 {{/speak}}
 
 {{#shortWriting}}
