@@ -298,8 +298,8 @@ export function TitleHalf({
         color,
         display: "flex",
         flexWrap: "wrap",
-        // A balanced line is narrower than its box, which would put it off center.
-        ...(centered ? { justifyContent: "center", width: "100%" } : { textWrap: "balance" }),
+        // Not balanced: Satori then adds a line the title's size left no room for.
+        ...(centered && { justifyContent: "center", width: "100%" }),
       }}
     >
       {getOpenGraphText({ language, text })}

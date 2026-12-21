@@ -310,6 +310,11 @@
 }
 
 .st-bar-say[data-prompt] {
+  /* With goals to pick under it, the empty box needs room only for its cursor. */
+  & .st-bar-words {
+    flex-basis: 4rem;
+  }
+
   & [data-slot="goal-example"] {
     display: none;
   }
