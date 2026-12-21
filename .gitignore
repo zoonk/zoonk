@@ -91,3 +91,6 @@ debug.log
 
 # next-agents-md
 .next-docs/
+
+# Python
+__pycache__/

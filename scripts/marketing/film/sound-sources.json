@@ -1,0 +1,200 @@
+{
+  "models": {
+    "music": "elevenlabs/music-v2.5",
+    "vo": "google/gemini-3.8-flash-tts",
+    "fx": "elevenlabs/sound-effects-v2"
+  },
+  "music": [
+    {
+      "id": "groove",
+      "seconds": 54.0,
+      "text": "Instrumental, exactly 128 BPM, C major. Bright, bouncy, high-impact brand anthem like the best Apple and Nintendo commercials combined: crisp stomps and claps, rubber bass, chopped plucky synth hook, playful whistle, glockenspiel, huge punchy drops, funny stop-time gaps. Relentlessly upbeat and modern. Starts at full energy on beat one. 0:07 a one-beat stop then massive drop. 0:24 breakdown with snaps and bass only. 0:28 dark sneaky boss-fight groove, distorted 808 and tuba. 0:35 ecstatic final drop. 0:50 single final hit. No vocals, no fade."
+    },
+    {
+      "id": "villain",
+      "seconds": 20.0,
+      "text": "Instrumental, exactly 128 BPM, C minor. Cartoon boss battle: mischievous, stomping, heavy. Distorted synth bass riff, tuba, timpani, low brass stabs, snare rolls, sneaky pizzicato answers, big hits every bar. Full intensity from the first beat to the last, no intro. No vocals."
+    }
+  ],
+  "vo": [
+    {
+      "id": "whee",
+      "seconds": 0.9,
+      "text": "Tiny cute alien creature squealing with joy while jumping, 'wheee', high pitched, adorable, short"
+    },
+    {
+      "id": "yay",
+      "seconds": 0.9,
+      "text": "Tiny cute alien creature cheering 'yaaay', adorable high pitched cartoon voice, short, clean"
+    },
+    {
+      "id": "ooh",
+      "seconds": 0.9,
+      "text": "Tiny cute alien creature amazed 'oooh', adorable high pitched cartoon voice, soft, short"
+    },
+    {
+      "id": "hmm",
+      "seconds": 0.8,
+      "text": "Tiny cute alien creature thinking, curious 'hmmm?', adorable high pitched cartoon voice, short, clean"
+    },
+    {
+      "id": "uhoh",
+      "seconds": 0.8,
+      "text": "Tiny cute alien creature saying 'uh-oh', adorable high pitched cartoon voice, short, clean"
+    },
+    {
+      "id": "laugh",
+      "seconds": 2,
+      "text": "Small cartoon gremlin villain evil laugh, squeaky raspy and gleeful, mwah-ha-ha, animated movie creature, no human narrator"
+    },
+    {
+      "id": "boo",
+      "seconds": 1.4,
+      "text": "Cute cartoon monster whining in defeat, comic 'waaah', descending, creature voice, short"
+    },
+    {
+      "id": "whoa",
+      "seconds": 1.0,
+      "text": "Tiny cute alien creature impressed, breathy 'whoooa', soft, adorable high pitched cartoon voice, short, clean"
+    },
+    {
+      "id": "woohoo",
+      "seconds": 1.0,
+      "text": "Tiny cute alien creature dancing and shouting 'woo-hoo', adorable high pitched cartoon voice, short, clean"
+    },
+    {
+      "id": "think",
+      "seconds": 1.4,
+      "text": "Tiny cute alien creature working out a puzzle, 'mm... mm... aha!', adorable high pitched cartoon voice, short, clean"
+    },
+    {
+      "id": "hola",
+      "voice": "Kore",
+      "text": "¡Hola!",
+      "instructions": "A friendly woman from Mexico City answering the phone, bright, fast, native Mexican Spanish."
+    },
+    {
+      "id": "hi",
+      "voice": "Kore",
+      "text": "Hi!",
+      "instructions": "A friendly British woman answering the phone, bright and quick."
+    },
+    {
+      "id": "renta",
+      "voice": "Leda",
+      "text": "¿Cuánto es la renta?",
+      "instructions": "A tiny squeaky cartoon alien the size of a teacup, voiced like an animated movie sidekick: very high, nasal, bouncy and exaggerated, never like a real adult or child. Clear words, a little slower than normal. Mexican Spanish."
+    },
+    {
+      "id": "rent",
+      "voice": "Puck",
+      "text": "How much is the rent?",
+      "instructions": "A tiny squeaky cartoon alien the size of a teacup, voiced like an animated movie sidekick: very high, nasal, bouncy and exaggerated, never like a real adult or child. Clear words, a little slower than normal."
+    },
+    {
+      "id": "eep",
+      "seconds": 0.5,
+      "text": "Tiny cute alien creature startled, one quick squeaky 'eep!', adorable high pitched cartoon voice, short, clean"
+    }
+  ],
+  "fx": [
+    {
+      "id": "whip",
+      "seconds": 0.6,
+      "text": "Fast clean whoosh, a camera whip pan, airy, short, no reverb"
+    },
+    {
+      "id": "whip2",
+      "seconds": 0.6,
+      "text": "Quick punchy swish, cartoon whip pan transition, short"
+    },
+    {
+      "id": "boing",
+      "seconds": 0.7,
+      "text": "Single playful cartoon spring boing, short, bright, high quality foley"
+    },
+    {
+      "id": "jump",
+      "seconds": 0.5,
+      "text": "Cute video game jump sound, short, soft rising blip, mobile game"
+    },
+    { "id": "land", "seconds": 0.5, "text": "Soft rubbery toy landing thump, short, cute, dry" },
+    {
+      "id": "stomp",
+      "seconds": 1.6,
+      "text": "Massive cartoon ground-pound impact, deep bass boom with a satisfying button click, short tail"
+    },
+    { "id": "pop", "seconds": 0.5, "text": "Single crisp bubble pop, cute UI sound, very short" },
+    {
+      "id": "letters",
+      "seconds": 0.7,
+      "text": "Rapid sequence of eight tiny wooden toy blocks clacking down, playful, fast"
+    },
+    {
+      "id": "flip",
+      "seconds": 0.6,
+      "text": "Big wooden sign flipping over quickly, satisfying mechanical clack, short"
+    },
+    {
+      "id": "confetti",
+      "seconds": 1.2,
+      "text": "Party popper confetti cannon bang with paper flutter, short"
+    },
+    {
+      "id": "riser",
+      "seconds": 1.0,
+      "text": "Short exciting riser, cymbal swell and rising synth, building to a drop, ends abruptly"
+    },
+    {
+      "id": "slam",
+      "seconds": 1.6,
+      "text": "Giant heavy cartoon villain landing, earth-shaking low boom with rumble"
+    },
+    {
+      "id": "crack",
+      "seconds": 1.6,
+      "text": "Big magical shield shattering into pieces, glassy and metallic, powerful hit"
+    },
+    {
+      "id": "zap",
+      "seconds": 0.7,
+      "text": "Bright magic energy beam shot, quick, sparkling, video game"
+    },
+    {
+      "id": "crown",
+      "seconds": 0.8,
+      "text": "Tiny golden crown landing with a bright metallic ding and sparkle, short"
+    },
+    {
+      "id": "levelup",
+      "seconds": 1.0,
+      "text": "Joyful mobile game level-up sparkle chime, ascending, short, bright"
+    },
+    {
+      "id": "open",
+      "seconds": 1.0,
+      "text": "Big smooth stone door swinging open with a magical shimmer, short"
+    },
+    {
+      "id": "clunk",
+      "seconds": 0.7,
+      "text": "Heavy seesaw balance scale slamming down on one side, wooden and metallic clunk, cartoon, short"
+    },
+    {
+      "id": "snap",
+      "seconds": 0.5,
+      "text": "Two magnetic balls snapping together with a satisfying click and spark, short"
+    },
+    {
+      "id": "crowd",
+      "seconds": 2.0,
+      "text": "Small group of kids and cute creatures cheering happily, short, energetic, animated movie"
+    },
+    { "id": "knock", "seconds": 0.6, "text": "Two knuckle taps on thick glass, close, dry" },
+    {
+      "id": "crash",
+      "seconds": 2.5,
+      "text": "Bright cymbal crash with a punchy kick hit, pop music section change, long smooth tail"
+    }
+  ]
+}
