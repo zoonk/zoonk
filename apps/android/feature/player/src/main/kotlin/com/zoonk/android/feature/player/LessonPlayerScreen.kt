@@ -208,6 +208,7 @@ import com.zoonk.api.models.ReadingScript
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
+import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentSpeakValue as SpeakContent
 
 /** Where the player leads: other features' routes, over the lesson or in its place. */
 interface LessonPlayerExits {
@@ -282,6 +283,26 @@ fun LessonPlayer(
         viewModel.resendUnsaved()
         viewModel.retryFailedFinish()
         onStopOrDispose { if (activity?.isChangingConfigurations != true) viewModel.leave() }
+    }
+    var reviewed by remember(lesson.id) { mutableStateOf(false) }
+    val deferred = remember(lesson.id) { lesson.deferredPractice }?.takeUnless { reviewed }
+    val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
+    val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
+    if (state != null && state.run !is LessonRun.Refused && spoken != null) {
+        key(exercise.id, deferred?.runId, state.original != null) {
+            SpeakPractice(
+                lesson,
+                state,
+                exercise,
+                spoken.value,
+                viewModel.practiceTakes[exercise.id],
+                viewModel::dispatch,
+                { action, take, helped -> viewModel.speak(exercise.id, action, deferred?.runId, take, helped) },
+                exits::close,
+                deferred?.runId,
+            ) { reviewed = true }
+        }
+        return
     }
     val stepKeys = remember(viewModel) { StepKeys() }
     val actions =

@@ -972,6 +972,60 @@ final class LessonPlayerStore {
     if state?.practiceView == .exercise { savePlace() }
   }
 
+  var practiceTakes: [String: VoiceRecording] = [:]
+
+  func spokenPractice(
+    _ action: Components.Schemas.LessonStepCheckInput.PracticeActionPayload, stepId: String,
+    reopened: String?, clip: VoiceRecording? = nil, usedHelp: Bool = false
+  ) async -> LessonStepResult? {
+    if reopened == nil {
+      guard await ensureRunForAnswer(), state?.currentStep?.id == stepId else { return nil }
+    }
+    guard let runId = reopened ?? state?.runId else { return nil }
+    let api = api
+    let retry = state?.practicingAgain == true && reopened == nil
+    let output = await write(invalidating: action == .prepare ? [] : [.lessonProgress(lessonId)]) {
+      token in
+      try await api.checkStep(
+        stepId: stepId, answer: .activity(.assignment([:])),
+        attemptId: clip?.attemptId ?? UUID().uuidString, durationMs: clip?.durationMs ?? 0,
+        runId: runId, usedHelp: usedHelp, retryRound: retry ? 0 : nil, practiceAction: action,
+        recording: clip?.audio, token: token)
+    }
+    guard case .done(.checked(let result)) = output else { return nil }
+    if result.practiceStatus == "deferred" || result.answerText != nil {
+      lessonResource.invalidate()
+    }
+    guard reopened == nil, state?.currentStep?.id == stepId else { return result }
+    if let transcript = result.answerText {
+      let answer = LessonAnswer.activity(.assignment(["transcript": transcript]))
+      practiceTakes[stepId] = clip
+      if retry {
+        originalPractice?.replacePracticeResult(answer, result: result, round: replayRound)
+        state = originalPractice
+        originalPractice = nil
+      } else {
+        state?.select(answer, for: stepId)
+        state?.resolve(stepId, result: result, counts: false)
+      }
+      savePlace()
+    } else if result.practiceStatus == "deferred" && clip == nil {
+      leavePractice(stepId)
+    }
+    return result
+  }
+
+  func leavePractice(_ stepId: String) {
+    guard state?.currentStep?.id == stepId else { return }
+    if originalPractice != nil {
+      goBack()
+      return
+    }
+    state?.skipSteps([stepId])
+    savePlace()
+    finishIfCompleted()
+  }
+
   func repeatPractice() {
     guard state?.practiceView == .debrief else { return }
     act()

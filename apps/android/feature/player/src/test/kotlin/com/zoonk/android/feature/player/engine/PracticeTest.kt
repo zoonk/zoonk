@@ -31,6 +31,19 @@ class PracticeTest {
     ) = act(LessonAction.SelectAnswer(id, LessonAnswer.Activity(controlAnswer(mapOf("leisure" to leisure, "savings" to savings)))))
 
     @Test
+    fun leavingTheRecordingForLaterAdvancesWithoutScoringTheTake() {
+        val step = ActivityFixtures.step(PracticeFixtures.libraryVolunteers, id)
+        val initial = LessonPlayerState.initial("lesson", listOf(step, checkStep("after")), 0)
+        assertTrue(initial.bridge)
+        val recording = initial.act(LessonAction.Continue)
+        assertFalse(recording.bridge)
+        val next = recording.act(LessonAction.SkipSteps(listOf(id)))
+        assertEquals("after", next.currentStep?.id)
+        assertTrue(next.firstVerdicts.isEmpty())
+        assertTrue(next.answers.isEmpty())
+    }
+
+    @Test
     fun newerPartialWorkReopensTheCanvasEvenWhenBothAnswersAreStillBlank() {
         val step = ActivityFixtures.step("categorize", id)
         val task = step.content as StepContent.Activity

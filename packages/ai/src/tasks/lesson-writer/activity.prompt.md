@@ -17,6 +17,10 @@ Write this as one short practice in the lesson's language. Speak directly to the
 - When the template shows data, set `data` as its template's rules say: for real figures, the `DATA` table and one of its cells per value the fields show, in order, picked by row and column, never by a remembered value (the app copies each cell's published value and names the table as the source); otherwise `{ "isExample": true }` for made-up numbers in a clearly invented case, which name no source anywhere. Never present made-up numbers as facts, and never put them on real places. A template that shows no data (sorting, matching, ordering) has no `data`.
 - Labels are short (aim for 40 characters or fewer).
 
+{{#speak}}
+For `speak`, give the audience a specific reason to listen. In one line of `situation` supply the facts needed to speak for up to 30 seconds. Ask for the speech itself in the prompt. Keep the example `sample` hidden until the result. Use explore. Explain a feature of that example that the lesson taught. Never judge delivery or assume what the learner said.
+{{/speak}}
+
 {{#shortWriting}}
 For `shortWriting`, the learner composes or edits the actual text the lesson teaches them to write. Never ask for an explanation of their answer. Use `explore` and plain text throughout the fields. In `situation` give the audience, purpose and all the facts. Give each part a short `label`, an `original` only when revising and one possible `sample` of at most 240 characters, hidden until the result. If the sample appears anywhere in the situation, bridge or hints, rewrite the sample with the facts in a different order. The result marks a passage from the submission and explains it using the lesson. Write the fallback explanation as a concrete lesson point that holds for any attempt.
 

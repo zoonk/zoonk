@@ -171,6 +171,7 @@ msgid "We couldn’t get a hint. Try again in a moment."
 msgstr "Impossible d’obtenir un indice. Réessaie dans un instant."
 
 #: src/activities/_sandbox/hint-surface.tsx
+#: src/activities/speak/speak-activity.tsx
 msgctxt "n6WpC1"
 msgid "Hint"
 msgstr "Indice"
@@ -238,6 +239,7 @@ msgstr "Afficher un code fonctionnel"
 #: src/activities/map-explorer/map-explorer-activity.tsx
 #: src/activities/rhythm-tapper/rhythm-controls.tsx
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/speak/speak-activity.tsx
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/lesson/lesson-action-bar.tsx
 #: src/mind-maps/mind-map-slides.tsx
@@ -2032,6 +2034,7 @@ msgid "The music couldn’t load. Check your connection and try again."
 msgstr "La musique n’a pas pu se charger. Vérifie ta connexion et réessaie."
 
 #: src/activities/notation-player/notation-player-activity.tsx
+#: src/activities/speak/speak-activity.tsx
 msgctxt "q_uwLT"
 msgid "Stop"
 msgstr "Arrêter"
@@ -2528,6 +2531,7 @@ msgid "Start the beat"
 msgstr "Lancer le rythme"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/speak/speak-activity.tsx
 #: src/lesson/completion/lesson-completion-moment.tsx
 #: src/lesson/lesson-player-shell.tsx
 msgctxt "acrOoz"
@@ -2684,6 +2688,97 @@ msgstr "À marquer"
 msgctxt "4O8gKs"
 msgid "Two sources to compare: {first} and {second}."
 msgstr "Deux sources à comparer : {first} et {second}."
+
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/steps/activity-step-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "En pratique"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "cw1IEM"
+msgid "Microphone unavailable"
+msgstr "Microphone indisponible"
+
+#: src/activities/speak/speak-activity.tsx
+#: src/activities/speak/speak-panes.tsx
+msgctxt "2gN9tn"
+msgid "Transcribing…"
+msgstr "Transcription…"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Fermer"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "rhO6-u"
+msgid "Open practice"
+msgstr "Ouvrir l’entraînement"
+
+#. [start-button] Button that starts a learning activity.
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Commencer"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "rnf3Ss"
+msgid "Record again"
+msgstr "Réenregistrer"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "7Y6Yvq"
+msgid "Record"
+msgstr "Enregistrer"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "h6ernD"
+msgid "Review lesson"
+msgstr "Réviser la leçon"
+
+#: src/activities/speak/speak-activity.tsx
+msgctxt "dUCA4K"
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "Un problème est survenu. Réessaie."
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "7hx5EO"
+msgid "Your recording"
+msgstr "Ton enregistrement"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "35lc6U"
+msgid "Example from the lesson"
+msgstr "Exemple tiré de la leçon"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "_DUim9"
+msgid "Lesson complete"
+msgstr "Leçon terminée"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "jgONWf"
+msgid "Recording is unavailable right now."
+msgstr "L’enregistrement est indisponible pour le moment."
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "qjF6bV"
+msgid "I didn’t hear anything"
+msgstr "Je n’ai rien entendu"
+
+#: src/activities/speak/speak-panes.tsx
+msgctxt "yfsqVo"
+msgid "Feedback is unavailable right now."
+msgstr "Les retours sont indisponibles pour le moment."
 
 #: src/activities/sql-playground/sql-playground-activity.tsx
 msgctxt "I8aAH0"
@@ -3153,12 +3248,6 @@ msgctxt "practiceMistakesAction"
 msgid "Practice mistakes"
 msgstr "Corriger tes erreurs"
 
-#. [start-button] Begins an activity, lesson, goal, or other learning flow.
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Commencer"
-
 #: src/lesson/access/lesson-access-screen.tsx
 #: src/questions/lesson-question-errors.tsx
 msgctxt "gczcC5"
@@ -3559,11 +3648,6 @@ msgctxt "JfMPi0"
 msgid "I already know this"
 msgstr "Je sais déjà ça"
 
-#: src/lesson/steps/activity-step-view.tsx
-msgctxt "m3JTpF"
-msgid "In practice"
-msgstr "En pratique"
-
 #: src/lesson/steps/example-line.tsx
 msgctxt "ziwOEf"
 msgid "Your example"
@@ -3953,11 +4037,6 @@ msgstr "Cette leçon n’est plus disponible."
 msgctxt "nYCYdK"
 msgid "We couldn’t send this question. Try again."
 msgstr "Nous n’avons pas pu envoyer cette question. Réessaie."
-
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "Un problème est survenu. Réessaie."
 
 #: src/questions/lesson-question-panel.tsx
 msgctxt "BIwI4b"

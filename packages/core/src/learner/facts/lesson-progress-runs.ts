@@ -1,16 +1,22 @@
+import { prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import "server-only";
 import { getLibraryLessonCacheTag, getUserProgressCacheTag } from "../../cache/tags";
 import { findSittingVersion } from "../../lesson-player/_utils/lesson-rows";
 import {
+  NOT_A_CAPSULE,
   findLastLessonFinish,
+  lessonRunsWhere,
   loadProgressAnswers,
   loadVisitRuns,
 } from "../../lesson-player/_utils/lesson-runs";
 import { loadLessonTakes } from "../../lesson-player/_utils/lesson-takes";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { readPlaces } from "../../lesson-player/_utils/saved-place";
-import { readUncheckedStepIds } from "../../lesson-player/_utils/unchecked-answers";
+import {
+  readDeferredStepIds,
+  readUncheckedStepIds,
+} from "../../lesson-player/_utils/unchecked-answers";
 import { getRequestInstant } from "./request-instant";
 
 export async function readLastLessonFinish(userId: string, lessonId: string) {
@@ -94,4 +100,27 @@ export async function readLessonProgressAnswers(userId: string, lessonId: string
     takes: takes.filter((take) => !countedIds.has(take.id)),
     uncheckedStepIds: readUncheckedStepIds(runs),
   };
+}
+
+export async function readDeferredPractice(userId: string, lessonId: string) {
+  "use cache: private";
+  cacheTag(getUserProgressCacheTag(userId));
+
+  const last = await prisma.learningEvent.findFirst({
+    orderBy: { endedAt: "desc" },
+    select: { contentIds: true, id: true },
+    where: { ...lessonRunsWhere({ lessonId, userId }), ...NOT_A_CAPSULE, endedAt: { not: null } },
+  });
+
+  if (!last) {
+    return;
+  }
+
+  const answered = practiceAnswers([last]);
+
+  const stepId = readDeferredStepIds([last]).find(
+    (id) => !answered.some((item) => item.stepId === id),
+  );
+
+  return stepId ? { runId: last.id, stepId } : undefined;
 }

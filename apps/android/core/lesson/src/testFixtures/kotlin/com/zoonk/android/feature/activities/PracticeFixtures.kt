@@ -3,6 +3,38 @@ package com.zoonk.android.feature.activities
 import com.zoonk.api.ApiJson
 
 object PracticeFixtures {
+    val libraryVolunteers =
+        ApiJson.parseToJsonElement(
+            """
+            {
+              "check": {
+                "explanation": "A pergunta final convida o grupo a decidir quando testar a ideia.",
+                "kind": "explore"
+              },
+              "fields": {
+                "sample": "Sugiro uma caixa com etiqueta, para achar tudo. Testamos hoje?",
+                "situation": "As canetas e fichas da biblioteca vivem sumindo."
+              },
+              "practice": {
+                "bridge": {
+                  "text": "Os materiais da biblioteca somem. Grave uma sugestão para os voluntários e ouça como ficou.",
+                  "title": "Uma sugestão para o grupo"
+                },
+                "hints": [
+                  {
+                    "text": "Toque em Gravar e fale com os voluntários."
+                  },
+                  {
+                    "text": "O que o grupo pode fazer no próximo encontro?"
+                  }
+                ]
+              },
+              "prompt": "Faça uma sugestão ao grupo.",
+              "template": "speak"
+            }
+            """.trimIndent(),
+        )
+
     val juneBudget =
         ApiJson.parseToJsonElement(
             """

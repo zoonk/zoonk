@@ -29082,6 +29082,22 @@
             "maximum": 9007199254740991,
             "description": "Milliseconds from showing the question to the answer; anything over an hour counts as an hour"
           },
+          "practiceAction": {
+            "description": "For deferrable practice, prepare checks admission, defer leaves the practice open and record submits speech. Use an empty activity assignment. Only the server transcript becomes an answer.",
+            "type": "string",
+            "enum": [
+              "prepare",
+              "defer",
+              "record"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "recording": {
+            "description": "Base64 of up to 30 seconds of WebM Opus or MP4 AAC, only for record. Discarded after transcription.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2666668
+          },
           "retryRound": {
             "description": "A voluntary retry of a submitted practice. Zero identifies the initial exercise and one the end-of-lesson exercise. Only the displayed work changes.",
             "type": "integer",
@@ -41185,6 +41201,15 @@
               "additionalProperties": false
             }
           },
+          "practiceStatus": {
+            "description": "Admission, deferral or an inaudible take. None is a completed attempt.",
+            "type": "string",
+            "enum": [
+              "ready",
+              "deferred",
+              "noSpeech"
+            ]
+          },
           "readings": {
             "allOf": [
               {
@@ -41840,6 +41865,9 @@
           },
           {
             "$ref": "#/components/schemas/ActivityReadingsShortWriting"
+          },
+          {
+            "$ref": "#/components/schemas/ActivityReadingsSpeak"
           },
           {
             "$ref": "#/components/schemas/ActivityReadingsUnknown"
@@ -48134,6 +48162,15 @@
               ],
               "additionalProperties": false
             }
+          },
+          "practiceStatus": {
+            "description": "Admission, deferral or an inaudible take. None is a completed attempt.",
+            "type": "string",
+            "enum": [
+              "ready",
+              "deferred",
+              "noSpeech"
+            ]
           },
           "readings": {
             "allOf": [
@@ -64973,6 +65010,23 @@
                 ],
                 "additionalProperties": false
               },
+              "deferredPractice": {
+                "description": "A practice left open on a completed lesson. Its run accepts only that practice.",
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string"
+                  },
+                  "stepId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "runId",
+                  "stepId"
+                ],
+                "additionalProperties": false
+              },
               "level": {
                 "type": "string",
                 "enum": [
@@ -75279,6 +75333,51 @@
         ],
         "additionalProperties": false
       },
+      "ActivityReadingsSpeak": {
+        "type": "object",
+        "properties": {
+          "feedback": {
+            "type": "object",
+            "properties": {
+              "explanation": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "conflict",
+                  "revision",
+                  "strength"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "explanation",
+              "kind",
+              "quote"
+            ],
+            "additionalProperties": false
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "speak"
+            ],
+            "x-zoonk-closed-enum": true
+          },
+          "transcript": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "transcript"
+        ],
+        "additionalProperties": false
+      },
       "ActivityReadingsUnknown": {
         "properties": {
           "kind": {
@@ -75289,6 +75388,7 @@
               "markText",
               "sheet",
               "shortWriting",
+              "speak",
               "__unknown_api_union_tag__"
             ],
             "type": "string",
@@ -76321,6 +76421,23 @@
                 "required": [
                   "id",
                   "title"
+                ],
+                "additionalProperties": false
+              },
+              "deferredPractice": {
+                "description": "A practice left open on a completed lesson. Its run accepts only that practice.",
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string"
+                  },
+                  "stepId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "runId",
+                  "stepId"
                 ],
                 "additionalProperties": false
               },
@@ -80942,6 +81059,9 @@
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentShortWriting"
+              },
+              {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentSpeak"
               },
               {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentBoard"
@@ -88130,6 +88250,96 @@
         ],
         "additionalProperties": false
       },
+      "PlayableLibraryStepActivityContentSpeak": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "properties": {
+              "sample": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "situation": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 240 characters or fewer."
+              }
+            },
+            "required": [
+              "sample",
+              "situation"
+            ],
+            "additionalProperties": false
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ],
+            "additionalProperties": false
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "speak"
+            ],
+            "x-zoonk-closed-enum": true
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ],
+        "additionalProperties": false
+      },
       "PlayableLibraryStepActivityContentBoard": {
         "type": "object",
         "properties": {
@@ -88251,6 +88461,7 @@
               "beforeAfter",
               "sheet",
               "shortWriting",
+              "speak",
               "board",
               "__unknown_api_union_tag__"
             ],

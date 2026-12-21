@@ -23,7 +23,7 @@ extension ActivityRendererRegistry {
       .rhythmTapper,
       .scene,
       .sheet,
-      .shortWriting,
+      .shortWriting, .speak,
       .sourceComparison,
       .sqlPlayground,
       .stepSolver,

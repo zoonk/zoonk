@@ -82,6 +82,34 @@ describe("Hands-on practice", () => {
     await expectVerdict("Correct!");
   });
 
+  it("leaves speaking open before asking for the microphone and continues to the next check", async () => {
+    const step = activityStep({ content: activityContentFixtures.speak });
+    const lesson = buildLesson([step, teachingStep("check")]);
+    const microphone = vi.spyOn(navigator.mediaDevices, "getUserMedia");
+
+    const checkStep = vi.fn<ReturnType<typeof buildAdapters>["checkStep"]>(
+      async ({ practiceAction }) => ({
+        result: {
+          ...runAnswer({ stepId: step.id }).result,
+          checked: false,
+          practiceStatus: practiceAction === "prepare" ? ("ready" as const) : ("deferred" as const),
+        },
+        status: "checked" as const,
+      }),
+    );
+
+    renderLessonPlayer({ adapters: buildAdapters(lesson, { checkStep }), lesson });
+    await button(/^Start/u).click();
+    await button(/^Not now/u).click();
+
+    await expect.element(page.getByText(/What does the electron/u)).toBeVisible();
+    expect(microphone).not.toHaveBeenCalled();
+
+    expect(checkStep).toHaveBeenLastCalledWith(
+      expect.objectContaining({ practiceAction: "defer", recording: undefined, stepId: step.id }),
+    );
+  });
+
   it("accepts the current shown at 13 ohms even though the exact target is at 12", async () => {
     const content = activityContentSchema.parse({
       ...activityContentFixtures.formulaModel,

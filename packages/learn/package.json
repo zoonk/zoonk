@@ -323,6 +323,7 @@
     "./speech/record-button": "./src/speech/record-button.tsx",
     "./speech/record-cue": "./src/speech/record-cue.tsx",
     "./speech/record-note": "./src/speech/record-note.tsx",
+    "./speech/recording-player": "./src/speech/recording-player.tsx",
     "./speech/sounds-like": "./src/speech/sounds-like.tsx",
     "./speech/speech-parts": "./src/speech/speech-parts.tsx",
     "./speech/speech-player-provider": "./src/speech/speech-player-provider.tsx",
