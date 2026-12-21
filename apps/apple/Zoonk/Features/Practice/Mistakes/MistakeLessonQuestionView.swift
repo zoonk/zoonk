@@ -304,6 +304,7 @@ struct MistakeLessonQuestionView: View {
           state.select(.activity(next.answer), for: replay.step.id)
         }.practiceFocus(.check)
       } else if let record = recordInBar.button, !speechChecking {
+        recordInBar.resendButton
         record
           .practiceMainAction()
       } else {

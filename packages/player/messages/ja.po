@@ -3509,6 +3509,11 @@ msgid "“{card}”"
 msgstr "「{card}」"
 
 #: src/lesson/lesson-action-bar.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "もう一度送信する"
+
+#: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "答えを変えて、もう一度答え合わせをしてください。"
@@ -3685,11 +3690,6 @@ msgstr "ブラウザーの設定でマイクを許可してから、「録音す
 msgctxt "VgCgdp"
 msgid "We can’t use your microphone. Check it, then press Record."
 msgstr "マイクが使えません。マイクを確認してから、「録音する」を押してください。"
-
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "_pgT1X"
-msgid "Try sending again"
-msgstr "もう一度送信する"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

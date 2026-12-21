@@ -3509,6 +3509,11 @@ msgid "“{card}”"
 msgstr "« {card} »"
 
 #: src/lesson/lesson-action-bar.tsx
+msgctxt "_pgT1X"
+msgid "Try sending again"
+msgstr "Réessayer l’envoi"
+
+#: src/lesson/lesson-action-bar.tsx
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Change ta réponse, puis vérifie-la à nouveau."
@@ -3685,11 +3690,6 @@ msgstr "Autorise le micro dans les paramètres de ton navigateur, puis appuie su
 msgctxt "VgCgdp"
 msgid "We can’t use your microphone. Check it, then press Record."
 msgstr "Impossible d’utiliser ton micro. Vérifie-le, puis appuie sur Enregistrer."
-
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "_pgT1X"
-msgid "Try sending again"
-msgstr "Réessayer l’envoi"
 
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "Du_2Gi"

@@ -1,12 +1,32 @@
 "use client";
 import { type LessonStepCheckResult } from "@zoonk/core/lesson-player/contract";
 import { useVoiceRecorder } from "@zoonk/learn/speech/use-voice-recorder";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { fromServerCheck } from "../../lesson/_utils/lesson-results";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
+import { type PlayableLibraryLesson } from "../../lesson/lesson-player-types";
 import { type Speak, type Status, type Take } from "./speak-panes";
 
 export type Props = { stepId: string; content: Speak; reopened?: string; dismiss?: () => void };
+
+export function useDeferredPractice(lesson: PlayableLibraryLesson) {
+  const [reviewed, setReviewed] = useState(false);
+
+  return useMemo(() => {
+    const open = lesson.deferredPractice;
+
+    if (reviewed || !open) {
+      return;
+    }
+
+    const stepIndex = lesson.steps.findIndex((item) => item.id === open.stepId);
+    const step = lesson.steps[stepIndex];
+
+    if (step?.kind === "activity" && step.content.template === "speak") {
+      return { dismiss: () => setReviewed(true), runId: open.runId, step, stepIndex };
+    }
+  }, [lesson, reviewed]);
+}
 
 export function usePractice({ stepId, reopened }: Props) {
   const { adapters, practiceTakes } = useLessonPlayerConfig();

@@ -74,6 +74,8 @@ internal fun SpeakPractice(
     submit: suspend (PracticeAction, VoiceRecording?, Boolean) -> com.zoonk.api.models.LessonStepCheckResult?,
     close: () -> Unit,
     reopened: String?,
+    backEnabled: Boolean,
+    ask: @Composable () -> Unit,
     review: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -157,7 +159,11 @@ internal fun SpeakPractice(
         title = { Text(lesson.title) },
         bottomBar = {
             TaskActionBar {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+                LessonStepActions(
+                    onBack = { if (reopened != null) review() else dispatch(LessonAction.GoBack) },
+                    backEnabled = !busy && !live && (reopened != null || backEnabled),
+                    ask = ask,
+                ) { main ->
                     when {
                         returning && !deferred -> {
                             OutlinedButton(
@@ -171,13 +177,13 @@ internal fun SpeakPractice(
                             }) { Text(stringResource(R.string.player_action_try_again)) }
                         }
 
-                        !bridge && result == null && !live && !deferred && !busy -> {
+                        !returning && !bridge && result == null && !live && !deferred && !busy -> {
                             OutlinedButton(onClick = { leave() }) {
                                 Text(stringResource(R.string.player_not_now_action))
                             }
                         }
                     }
-                    Button(onClick = press, busy = busy) { Text(stringResource(label)) }
+                    Button(onClick = press, modifier = main, busy = busy) { Text(stringResource(label)) }
                 }
             }
         },

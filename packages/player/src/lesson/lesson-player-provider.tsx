@@ -6,6 +6,7 @@ import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
+import { useDeferredPractice } from "../activities/speak/use-practice";
 import { type PlayerLinkComponent } from "../player-context";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { skipSteps } from "./_utils/lesson-flow";
@@ -267,10 +268,13 @@ export function LessonPlayerProvider({
 
   const practiceTakes = useMemo(() => new Map<string, Recording & { id: string }>(), []);
 
+  const deferred = useDeferredPractice(lesson);
+
   const config = useMemo(
     () => ({
       adapters,
       buddy: tutor?.buddy,
+      deferred,
       exampleLines: exampleLines.lines,
       lesson: lessonDetails(lesson),
       linkComponent,
@@ -287,6 +291,7 @@ export function LessonPlayerProvider({
     [
       adapters,
       tutor?.buddy,
+      deferred,
       exampleLines.lines,
       lesson,
       linkComponent,
@@ -329,7 +334,6 @@ export function LessonPlayerProvider({
 
 function lessonDetails(lesson: LessonPlayerProviderProps["lesson"]) {
   return {
-    deferredPractice: lesson.deferredPractice,
     id: lesson.id,
     language: lesson.language,
     readingScript: lesson.readingScript ?? null,
