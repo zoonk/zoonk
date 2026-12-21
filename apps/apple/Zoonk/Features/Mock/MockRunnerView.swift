@@ -118,7 +118,7 @@ struct MockRunnerView: View {
         } content: {
           questionParts(question)
         } actions: {
-          actionBar
+          actionBar(showsMap: false)
         }
         .environment(\.isPaneSplit, false)
       } secondary: {
@@ -144,7 +144,7 @@ struct MockRunnerView: View {
       MockQuestionCard(run: run, view: view, question: question, part: .response)
       MovesNote(moves: run.moves)
     } actions: {
-      actionBar
+      actionBar(showsMap: true)
     }
   }
 
@@ -192,10 +192,17 @@ struct MockRunnerView: View {
     )
   }
 
-  private var actionBar: some View {
-    PracticeActionRow {
-      UnsureButton(run: run)
-      nextButton
+  /// Main's `RunnerFooter`: the question map over the buttons, unless the answer sheet is beside.
+  private func actionBar(showsMap: Bool) -> some View {
+    VStack(spacing: 12) {
+      if showsMap, run.questions.count > 1 {
+        MockQuestionMap(run: run)
+      }
+
+      PracticeActionRow {
+        UnsureButton(run: run)
+        nextButton
+      }
     }
     // Main's arrows: the next and the previous question, where the section lets the learner go.
     .shortcut(.next, isEnabled: !isLastQuestion && canGo(to: run.position + 1)) {
@@ -234,9 +241,14 @@ struct MockRunnerView: View {
       }
     } label: {
       if !isLastQuestion {
-        TaskActionLabel(
-          title: LocalizedStringResource(
-            "Next", table: "Mock", comment: "[navigation-action] The next question"))
+        let next = LocalizedStringResource(
+          "Next", table: "Mock", comment: "[navigation-action] The next question")
+        // Return is a written answer's new line, so its Next shows no key.
+        if run.question?.format == .essay {
+          Text(next)
+        } else {
+          TaskActionLabel(title: next)
+        }
       } else if view.isLastSectionCurrent {
         Text("Hand in", tableName: "Mock", comment: "Hands in the last section")
       } else {
@@ -723,14 +735,15 @@ private struct MockAnswerSheet: View {
       }
 
       Section {
-        ForEach(Array(run.questions.enumerated()), id: \.element.id) { index, question in
-          row(question, at: index)
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 8)], spacing: 8) {
+          ForEach(Array(run.questions.enumerated()), id: \.element.id) { index, question in
+            MockQuestionCell(run: run, index: index, question: question, onPick: onPick)
+          }
         }
+        .padding(.vertical, 1)
+        .listRowBackground(Color.clear)
       } header: {
-        SectionTitle(
-          Text(
-            "Questions", tableName: "Mock", comment: "[question-label] The answer sheet's questions"
-          ))
+        SectionTitle(MockLabels.questions)
       } footer: {
         if let tools = view.currentSection?.tools {
           SectionFooter {
@@ -789,25 +802,6 @@ private struct MockAnswerSheet: View {
       }
     }
   }
-
-  private func row(_ question: MockQuestion, at index: Int) -> some View {
-    let draft = run.drafts[question.itemId]
-
-    return MockSheetRow(
-      name: question.format == .essay
-        ? MockLabels.writtenPlace(question.writing, area: question.area)
-        : String(
-          localized: "Question \(question.number)", table: "Mock",
-          locale: .appLanguage,
-          comment: "A question by number"),
-      answered: run.isCountedAsAnswered(question.itemId),
-      unsure: draft?.unsure ?? false,
-      isCurrent: index == run.position,
-      canOpen: run.moves.canOpen(index) && !run.timeUp
-    ) {
-      onPick(index)
-    }
-  }
 }
 
 extension MockRun {
@@ -815,54 +809,4 @@ extension MockRun {
     guard let place = question.writing?.place, place.total > 1 else { return nil }
     return (place.number, place.total)
   }
-}
-
-/// A question on the answer sheet: its number, whether it's answered or marked, and the one the
-/// learner is on.
-struct MockSheetRow: View {
-  let name: String
-  let answered: Bool
-  let unsure: Bool
-  let isCurrent: Bool
-  let canOpen: Bool
-  let onPick: () -> Void
-
-  var body: some View {
-    Button(action: onPick) {
-      HStack {
-        Text(name)
-          .typeWeight(isCurrent ? .semibold : .regular)
-          .foregroundStyle(.primary)
-
-        Spacer()
-
-        if unsure {
-          Image(systemName: "bookmark.fill")
-            .imageScale(.small)
-            .foregroundStyle(.warning)
-        }
-
-        Image(systemName: answered ? "circle.fill" : "circle")
-          .foregroundStyle(answered ? Color(.foreground) : .faint)
-      }
-    }
-    .accessibilityLabel(
-      unsure
-        ? Text(
-          "\(name), not sure", tableName: "Mock",
-          comment:
-            "A cell of the mock exam's answer sheet the learner marked with the \"Not sure\" button. %@ is \"Question 12\" or \"Written part\", so use a form that agrees with both."
-        )
-        : Text(name)
-    )
-    .accessibilityValue(answered ? MockAnswerMark.answered : MockAnswerMark.blank)
-    .accessibilityAddTraits(isCurrent ? .isSelected : [])
-    .disabled(!canOpen)
-    .currentRow(isCurrent)
-  }
-}
-
-private enum MockAnswerMark {
-  static var answered: Text { Text("Answered", tableName: "Mock") }
-  static var blank: Text { Text("Unanswered", tableName: "Mock") }
 }
