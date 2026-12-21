@@ -12,12 +12,18 @@ const index: Record<string, unknown> = {};
 const selectable: Record<string, unknown> = {};
 const practiceMaps: ReadonlySet<string> = new Set([...THEMATIC_BASE_MAP_IDS, "world-continents"]);
 
-const PERCENT = 100;
+const positions = [
+  ["topLeft", "topCenter", "topRight"],
+  ["middleLeft", "center", "middleRight"],
+  ["bottomLeft", "bottomCenter", "bottomRight"],
+] as const;
 
-function span(start: number, length: number, total: number) {
-  const low = Math.round((PERCENT * start) / total);
-  const high = Math.round((PERCENT * (start + length)) / total);
-  return low === high ? `${low}%` : `${low}–${high}%`;
+function third(fraction: number) {
+  if (fraction < 1 / positions.length) {
+    return 0;
+  }
+
+  return fraction < 2 / positions.length ? 1 : 2;
 }
 
 function aliasesFor(id: string): string[] {
@@ -47,15 +53,30 @@ for (const map of activityBaseMaps) {
   };
 
   if (practiceMaps.has(map.id)) {
-    selectable[map.id] = regions
+    const choices = regions
       .filter((region) => region.assignable || map.id === "world-continents")
-      .toSorted((a, b) => a.box.y - b.box.y || a.box.x - b.box.x)
-      .map(({ aliases, box, id, name }, order) => ({
+      .map(({ aliases, box, id, name }) => ({
         aliases,
         id,
         name,
-        position: `${order + 1} · X ${span(box.x, box.width, drawing.width)} · Y ${span(box.y, box.height, drawing.height)}`,
+        x: (box.x + box.width / 2) / drawing.width,
+        y: (box.y + box.height / 2) / drawing.height,
+      }))
+      .toSorted((a, b) => a.y - b.y || a.x - b.x);
+
+    const groups = Map.groupBy(choices, ({ x, y }) => positions[third(y)][third(x)]);
+
+    selectable[map.id] = positions.flat().flatMap((position) => {
+      const group = groups.get(position) ?? [];
+
+      return group.map(({ aliases, id, name }, order) => ({
+        aliases,
+        id,
+        name,
+        ordinal: group.length > 1 ? order + 1 : null,
+        position,
       }));
+    });
   }
 
   const json = JSON.stringify(drawing);

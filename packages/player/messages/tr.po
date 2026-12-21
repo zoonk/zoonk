@@ -1726,6 +1726,51 @@ msgctxt "yfivzh"
 msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "John Snow’un 1854 tarihli haritasından uyarlanmış sadeleştirilmiş sokak planı."
 
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "c8fzrJ"
+msgid "Bottom center"
+msgstr "Alt ortada"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "KR6ZL3"
+msgid "Bottom left"
+msgstr "Sol altta"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "ZOYrk7"
+msgid "Bottom right"
+msgstr "Sağ altta"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "QPmWTa"
+msgid "Center"
+msgstr "Ortada"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "S40SKM"
+msgid "Middle left"
+msgstr "Sol ortada"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "2XenRq"
+msgid "Middle right"
+msgstr "Sağ ortada"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "XzC4p8"
+msgid "Top center"
+msgstr "Üst ortada"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "UBZpAW"
+msgid "Top left"
+msgstr "Sol üstte"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "Wcr1kq"
+msgid "Top right"
+msgstr "Sağ üstte"
+
 #. Legend entry: a passage the learner marked by mistake.
 #: src/activities/mark-text/mark-text-activity.tsx
 #: src/activities/source-comparison/source-comparison-activity.tsx

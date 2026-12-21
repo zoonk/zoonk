@@ -135,3 +135,21 @@ export function useBaseMapNote(): (id: ActivityBaseMapId) => string | null {
     return notes[id] ?? null;
   };
 }
+
+export function useRegionPositions() {
+  const t = useExtracted();
+
+  const positions: Readonly<Record<string, string>> = {
+    bottomCenter: t("Bottom center"),
+    bottomLeft: t("Bottom left"),
+    bottomRight: t("Bottom right"),
+    center: t("Center"),
+    middleLeft: t("Middle left"),
+    middleRight: t("Middle right"),
+    topCenter: t("Top center"),
+    topLeft: t("Top left"),
+    topRight: t("Top right"),
+  };
+
+  return (position: string) => positions[position] ?? t("Center");
+}

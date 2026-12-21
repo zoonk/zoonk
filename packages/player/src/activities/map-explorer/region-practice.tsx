@@ -15,7 +15,7 @@ import { useExtracted } from "next-intl";
 import { ActivityCanvas } from "../_components/activity-canvas";
 import { type ActivityPractice } from "../_utils/define-activity-renderer";
 import { type ActivityRendererProps } from "../activity-renderer";
-import { useBaseMapLabels } from "./use-base-map-words";
+import { useBaseMapLabels, useRegionPositions } from "./use-base-map-words";
 
 type Props = ActivityRendererProps<"mapExplorer">;
 type Target = NonNullable<Props["content"]["fields"]["target"]>;
@@ -107,7 +107,7 @@ function RegionPicker({
 }: {
   disabled: boolean;
   picked: string[];
-  regions: Region[];
+  regions: (Region & { option: string })[];
   count: number;
   change: (ids: string[]) => void;
 }) {
@@ -144,7 +144,7 @@ function RegionPicker({
                 value={region.id}
                 disabled={region.id !== id && picked.includes(region.id)}
               >
-                {region.name}
+                {region.option}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -197,6 +197,8 @@ export function RegionPractice({
   const { names, regions } = useRegions(content.fields);
   const { baseMapId } = content.fields;
   const checked = phase === "checked";
+  const positions = useRegionPositions();
+  const format = useFormatNumber();
   const editable = !preview && phase === "answering";
 
   const {
@@ -297,10 +299,11 @@ export function RegionPractice({
           disabled={!editable}
           count={target.count}
           picked={picked}
-          regions={regions.map(({ id, position }) => ({
-            id,
-            name: checked ? (names.get(id) ?? position) : position,
-          }))}
+          regions={regions.map(({ id, name, position, ordinal }) => {
+            const label = checked ? (names.get(id) ?? name) : positions(position);
+            const option = checked || ordinal === null ? label : `${label} (${format(ordinal)})`;
+            return { id, name: drawing && target.count === 1 ? label : option, option };
+          })}
           change={change}
         />
       )}

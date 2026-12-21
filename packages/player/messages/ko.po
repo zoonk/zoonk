@@ -1726,6 +1726,51 @@ msgctxt "yfivzh"
 msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "존 스노의 1854년 지도를 바탕으로 간략하게 그린 거리 지도예요."
 
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "c8fzrJ"
+msgid "Bottom center"
+msgstr "가운데 아래"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "KR6ZL3"
+msgid "Bottom left"
+msgstr "왼쪽 아래"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "ZOYrk7"
+msgid "Bottom right"
+msgstr "오른쪽 아래"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "QPmWTa"
+msgid "Center"
+msgstr "정중앙"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "S40SKM"
+msgid "Middle left"
+msgstr "왼쪽 가운데"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "2XenRq"
+msgid "Middle right"
+msgstr "오른쪽 가운데"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "XzC4p8"
+msgid "Top center"
+msgstr "가운데 위"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "UBZpAW"
+msgid "Top left"
+msgstr "왼쪽 위"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "Wcr1kq"
+msgid "Top right"
+msgstr "오른쪽 위"
+
 #. Legend entry: a passage the learner marked by mistake.
 #: src/activities/mark-text/mark-text-activity.tsx
 #: src/activities/source-comparison/source-comparison-activity.tsx

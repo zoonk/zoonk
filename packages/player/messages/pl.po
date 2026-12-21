@@ -1726,6 +1726,51 @@ msgctxt "yfivzh"
 msgid "Simplified street plan, after John Snow’s 1854 map."
 msgstr "Uproszczony plan ulic na podstawie mapy Johna Snowa z 1854 roku."
 
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "c8fzrJ"
+msgid "Bottom center"
+msgstr "Na dole na środku"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "KR6ZL3"
+msgid "Bottom left"
+msgstr "Na dole po lewej"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "ZOYrk7"
+msgid "Bottom right"
+msgstr "Na dole po prawej"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "QPmWTa"
+msgid "Center"
+msgstr "Na środku"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "S40SKM"
+msgid "Middle left"
+msgstr "Na środku po lewej"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "2XenRq"
+msgid "Middle right"
+msgstr "Na środku po prawej"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "XzC4p8"
+msgid "Top center"
+msgstr "U góry na środku"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "UBZpAW"
+msgid "Top left"
+msgstr "U góry po lewej"
+
+#: src/activities/map-explorer/use-base-map-words.ts
+msgctxt "Wcr1kq"
+msgid "Top right"
+msgstr "U góry po prawej"
+
 #. Legend entry: a passage the learner marked by mistake.
 #: src/activities/mark-text/mark-text-activity.tsx
 #: src/activities/source-comparison/source-comparison-activity.tsx

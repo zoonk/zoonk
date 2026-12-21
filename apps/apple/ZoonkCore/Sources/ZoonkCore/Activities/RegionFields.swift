@@ -24,7 +24,13 @@ public struct RegionFields: PracticeTool {
   public let target: Target
 
   public struct Region: Decodable, Sendable {
-    public let id, name, position: String
+    public enum Position: String, Decodable, Sendable {
+      case topLeft, topCenter, topRight, middleLeft, center, middleRight, bottomLeft, bottomCenter,
+        bottomRight
+    }
+    public let id, name: String
+    public let position: Position
+    public let ordinal: Int?
   }
 
   private static let maps: [String: [Region]] = {
