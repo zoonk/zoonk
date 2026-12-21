@@ -1,6 +1,6 @@
 import "./browser.css";
 import { cleanup } from "@testing-library/react";
-import { afterEach, beforeAll } from "vitest";
+import { afterEach, beforeAll, vi } from "vitest";
 import { commands } from "vitest/browser";
 
 declare module "vitest/browser" {
@@ -31,4 +31,5 @@ beforeAll(async () => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  vi.useRealTimers();
 });

@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
-import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it, vi } from "vitest";
 import { serveStoredFile, storeBlobUploads } from "../../_test-utils/blob-uploads";
@@ -33,6 +34,8 @@ import {
   storeFixPicture,
 } from "./prepare-content-fix-media";
 import { proposeContentFix } from "./propose-content-fix";
+
+const heart = activityContentFixtures.labeledDiagram;
 
 describe("resources reviewed with a screen list", () => {
   it.each([false, true])(
@@ -107,6 +110,225 @@ describe("resources reviewed with a screen list", () => {
       ]);
     },
   );
+
+  it("draws one picture for every screen that asks for it, and asks to redraw it everywhere", async () => {
+    const { lesson, reading, check } = await publishedLesson();
+    const previous = await mediaAssetFixture({ checkOwedAt: null });
+    const picture = { alt: "Two apples", prompt: "Two apples on a plate" };
+    const shown = { ...intro, image: { alt: "Three pears", prompt: "Three pears on a plate" } };
+
+    const [other] = await Promise.all([
+      libraryStepFixture({
+        content: shown,
+        lessonId: lesson.id,
+        mediaAssetId: previous.id,
+        position: 2,
+      }),
+      prisma.step.update({
+        data: { content: shown, mediaAssetId: previous.id },
+        where: { id: reading.id },
+      }),
+    ]);
+
+    const change = (screens: unknown[]) => ({
+      changes: [{ id: lesson.id, model: "Lesson", setScreens: { screens, version: 1 } }],
+      reason: "Redraw the fruit.",
+    });
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix(
+        change([{ id: reading.id, picture: shown.image }, { id: check.id }, { id: other.id }]),
+        { check: true },
+      ),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("screens[2]: it shows the same picture as screens[0]"),
+      status: "invalid",
+    });
+
+    const another = await mediaAssetFixture({ checkOwedAt: null });
+
+    await expect(
+      proposeContentFix(
+        change([{ id: reading.id }, { id: check.id }, { id: other.id, mediaAssetId: another.id }]),
+        { check: true },
+      ),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("screens[2]: it shows the same picture as screens[0]"),
+      status: "invalid",
+    });
+
+    const fix = await proposeFix(
+      change([
+        { id: reading.id, picture },
+        { id: check.id },
+        { id: other.id, picture },
+        { content: intro, kind: "explanation", picture },
+      ]),
+    );
+
+    const needs = await listPendingFixMedia(fix.id);
+    const [need] = needs;
+
+    expect(needs).toHaveLength(1);
+    expect(need).toMatchObject({ kind: "picture", request: picture.prompt });
+
+    if (!need) {
+      throw new Error("Expected a pending picture");
+    }
+
+    const asset = await mediaAssetFixture({ checkOwedAt: null });
+
+    await recordFixMedia({
+      fixId: fix.id,
+      key: need.key,
+      result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
+    });
+
+    const { key } = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    await expect(
+      prisma.step.findMany({
+        orderBy: { position: "asc" },
+        select: { mediaAssetId: true },
+        where: { kind: "explanation", lessonId: lesson.id, ...CURRENT_STEPS },
+      }),
+    ).resolves.toStrictEqual([
+      { mediaAssetId: asset.id },
+      { mediaAssetId: asset.id },
+      { mediaAssetId: asset.id },
+    ]);
+  });
+
+  it("redraws a picture without bringing it back to a screen staff took it off", async () => {
+    const { lesson, reading, check } = await publishedLesson();
+    const previous = await mediaAssetFixture({ checkOwedAt: null });
+    const shown = { ...intro, image: { alt: "Three pears", prompt: "Three pears on a plate" } };
+
+    const [detached] = await Promise.all([
+      libraryStepFixture({
+        content: shown,
+        lessonId: lesson.id,
+        pictureRemovedAt: new Date(),
+        position: 2,
+      }),
+      prisma.step.update({
+        data: { content: shown, mediaAssetId: previous.id },
+        where: { id: reading.id },
+      }),
+    ]);
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix(
+        {
+          changes: [
+            {
+              id: lesson.id,
+              model: "Lesson",
+              setScreens: {
+                screens: [
+                  { id: reading.id, picture: shown.image },
+                  { id: check.id },
+                  { id: detached.id },
+                ],
+                version: 1,
+              },
+            },
+          ],
+          reason: "Redraw the pears.",
+        },
+        { check: true },
+      ),
+    ).resolves.not.toMatchObject({ status: "invalid" });
+  });
+
+  it.each([
+    { content: heart, kind: "activity" },
+    {
+      content: { ...intro, explore: { fields: heart.fields, template: "labeledDiagram" } },
+      kind: "explanation",
+    },
+  ] as const)("redraws a labeled diagram's picture in its own fields ($kind)", async (diagram) => {
+    const { lesson } = await publishedLesson();
+    const previous = await mediaAssetFixture({ checkOwedAt: null });
+    const picture = { alt: "A heart from the front", prompt: "A human heart seen from the front" };
+
+    const step = await libraryStepFixture({
+      content: diagram.content,
+      kind: diagram.kind,
+      lessonId: lesson.id,
+      mediaAssetId: previous.id,
+      position: 2,
+    });
+
+    const change = (entry: object) => ({
+      changes: [
+        {
+          id: lesson.id,
+          model: "Lesson",
+          setScreens: { screens: [{ id: step.id, ...entry }], version: 1 },
+        },
+      ],
+      reason: "Redraw the heart.",
+    });
+
+    await signInProposer();
+
+    await expect(
+      proposeContentFix(change({ picture: { ...picture, parts: ["aorta", "left atrium"] } }), {
+        check: true,
+      }),
+    ).resolves.toMatchObject({
+      message: expect.stringContaining("screens[0].picture.parts"),
+      status: "invalid",
+    });
+
+    const fix = await proposeFix(change({ picture }));
+    const [need] = await listPendingFixMedia(fix.id);
+
+    expect(need).toMatchObject({
+      kind: "picture",
+      numberedParts: heart.fields.parts.map(({ part }) => part),
+      request: picture.prompt,
+    });
+
+    if (!need) {
+      throw new Error("Expected a pending picture");
+    }
+
+    const asset = await mediaAssetFixture({ checkOwedAt: null });
+
+    await recordFixMedia({
+      fixId: fix.id,
+      key: need.key,
+      result: { key: need.key, kind: "picture", mediaAssetId: asset.id, url: asset.url },
+    });
+
+    const { key } = await signInApprover();
+
+    await expect(approve({ fixId: fix.id, key })).resolves.toMatchObject({
+      fix: { status: "applied" },
+    });
+
+    const redrawn = await prisma.step.findFirstOrThrow({
+      where: { lessonId: lesson.id, mediaAssetId: asset.id, ...CURRENT_STEPS },
+    });
+
+    const fields = { ...heart.fields, picture };
+
+    expect(redrawn.content).toStrictEqual(
+      diagram.kind === "activity"
+        ? { ...heart, fields }
+        : { ...intro, explore: { fields, template: "labeledDiagram" } },
+    );
+  });
 
   it("refuses a proposal before storing work when its new icons and alphabet clips exceed ten units", async () => {
     const [{ lesson, steps }, proposer] = await Promise.all([

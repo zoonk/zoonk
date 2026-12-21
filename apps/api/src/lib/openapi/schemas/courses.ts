@@ -1,11 +1,7 @@
 import { COURSE_CATEGORIES } from "@zoonk/utils/categories";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import {
-  courseAudienceSchema,
-  courseSizeFields,
-  organizationSummarySchema,
-} from "./catalog-resources";
+import { courseAudienceSchema, organizationSummarySchema } from "./catalog-resources";
 
 export const courseListQuerySchema = z
   .object({
@@ -29,7 +25,6 @@ export const courseListQuerySchema = z
 
 export const courseResultSchema = z
   .object({
-    ...courseSizeFields,
     audience: courseAudienceSchema,
     audienceTwin: z
       .boolean()

@@ -1,7 +1,6 @@
 import "server-only";
 import { cacheTag } from "next/cache";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../cache/tags";
-import { calculateCourseContinueProgressPercent } from "../progress/calculate-continue-progress";
 import { type CatalogPlacement, getCatalogCourse } from "./_utils/catalog-course";
 import { loadViewerFinishedLessons } from "./_utils/finished-lessons";
 
@@ -27,7 +26,6 @@ function toChapterProgress({
   return {
     chapterId: placement.chapter.id,
     completedLessons: countFinished({ finishedLessonIds, lessons }),
-    outlineStatus: placement.chapter.outlineStatus,
     totalLessons: lessons.length,
   };
 }
@@ -48,19 +46,12 @@ export async function getCatalogCourseProgress({ courseId }: { courseId: string 
   );
 
   if (!signedIn) {
-    return { chapters: [], percentComplete: null };
+    return { chapters: [] };
   }
 
-  const chapters = catalog.placements.map((placement) =>
-    toChapterProgress({ finishedLessonIds, placement }),
-  );
-
   return {
-    chapters: chapters.map(({ chapterId, completedLessons, totalLessons }) => ({
-      chapterId,
-      completedLessons,
-      totalLessons,
-    })),
-    percentComplete: calculateCourseContinueProgressPercent({ chapters }),
+    chapters: catalog.placements.map((placement) =>
+      toChapterProgress({ finishedLessonIds, placement }),
+    ),
   };
 }

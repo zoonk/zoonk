@@ -59,9 +59,7 @@ export function toCatalogCourse(course: CourseSummary) {
     ...toCourseSummary(course),
     audience: course.audience,
     audienceTwin: course.audienceTwin,
-    estimatedMinutes: course.estimatedMinutes,
     languageFlag: toLanguageFlag(course.targetLanguage),
-    lessonCount: course.lessonCount,
     promise: course.promise,
     subject: course.categories[0]?.category ?? null,
     targetLanguage: course.targetLanguage,
@@ -77,7 +75,6 @@ export function toCourseResource(course: CourseResource) {
     contentCountry: course.contentCountry,
     description: course.description,
     editions: course.editions.map(({ id, language, title }) => ({ id, language, title })),
-    estimatedMinutes: course.estimatedMinutes,
     examplePlan: course.examplePlan && {
       chapterAreas:
         course.examplePlan.chapterAreas &&
@@ -91,7 +88,6 @@ export function toCourseResource(course: CourseResource) {
     landingPage: parseCourseLandingPageContent(course.landingPage),
     language: course.language,
     languageFlag: toLanguageFlag(course.targetLanguage),
-    lessonCount: course.lessonCount,
     levels: course.levels,
     organization: toCourseOrganization(course.organization),
     quickTestMinutes: course.quickTestMinutes,

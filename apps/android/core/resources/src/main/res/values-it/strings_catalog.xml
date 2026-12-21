@@ -3,14 +3,13 @@
 {
   "catalog_all": "a3a206528629484a7a1269894f8a6405573cee445b98d59062ebd45c68242684",
   "catalog_answer_starts_lesson": "03decf3163ccb4b0fff401124d1811deec4952420e3b095df399543fb30fa438",
-  "catalog_at_level": "25e556e2189fa72c00b9cd399a1fb868fa0ee9425d81c123be971fd7fce44090",
   "catalog_audience": "a926687d0cc2f13fb98fb834e71ba0b02bc970e69a9c13da1e256f9aca00ac68",
   "catalog_categories": "78193f0acdb67eaa2388a7ae036ce7d4c08e0bd38132efe205ad02daef0468ed",
   "catalog_category_title": "129dabba0d63f76a8ff398bf0eaa9336e29211b4e6925481de1e616ec7bd5589",
   "catalog_chapter_closing": "b8d8b97b53e9883787e3bb55331fc7dc48b771b7f346a737b5303715b0edac05",
   "catalog_chapter_closing_steps": "72d30df1233db71017032367bf3389e9be7d8fdbe2cc8f4f296f9ec1734b5616",
   "catalog_chapter_heading": "fd25d949d64b304040a9ebb4ab51e2c76bc4740d5b72b7227d4ac4e4687be570",
-  "catalog_chapter_position": "a102a26ee4b7537d8086fcc6303a45c71c54fe8d84bea31a3943d997d8d84e1c",
+  "catalog_chapter_position": "1ffbfce4c118d6220c72a487720de9bae73fed68d3fa09339d1c585e03b11699",
   "catalog_chapter_writes_lessons": "d752f108de16e1f229b9c337035826a3e22e933eeb011ab890eaf5db86a1a407",
   "catalog_chapters": "476643f33b65b4ca055633a43a8b68af073c99fe75611a3de671d3633044213c",
   "catalog_closing_follows": "4124de777d6c20a9398ad7091c43d34ebcabf1fa59acc07c8deec38095ed4b27",
@@ -19,7 +18,6 @@
   "catalog_collapse": "f9a4669b961828a5aeae7a8aa09443698ed37adbc3ec17f036fd6f678b231d8c",
   "catalog_continue_lesson": "27c0319e389d67da8ff4a8bd23fe3019593b4e76faef364d872e7900cbaf9a94",
   "catalog_continue_plan": "ec94a75a966e113278d515af4425918e82ca60f4610c18b06667059a68dd6122",
-  "catalog_course_meta": "94a0bd179bf057356664556e7e58117e5359e647e471240d50591fdb5d854660",
   "catalog_edition_notice": "f872ce1b018b2e323d357676313af29f0d053fb7a5ee099340e5b5343c9f6b3d",
   "catalog_empty_description": "2bd06bfac312b6fe680db85afbe0837f7b9a4abd64787422b430333353e0fe15",
   "catalog_empty_title": "ea7cc237f7998ddb930d4c5e46c7d58a56c6f7f21d96b4888b3bccff18a1998e",
@@ -154,11 +152,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tutte</string>
     <string name="catalog_categories">Categorie dei corsi</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="one">%1$d lezione · %2$s</item>
-        <item quantity="many">%1$d lezioni · %2$s</item>
-        <item quantity="other">%1$d lezioni · %2$s</item>
-    </plurals>
     <string name="catalog_empty_title">Qui non ci sono ancora corsi</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">Scrivi nella casella qui sopra cosa vuoi imparare e creeremo un piano.</string>
@@ -166,11 +159,6 @@
     <string name="catalog_load_more_failed">Qualcosa è andato storto. Riprova.</string>
     <string name="catalog_edition_notice">Questo corso è disponibile anche in %1$s.</string>
     <string name="catalog_plan_line">Un piano di lezioni brevi, a partire dal tuo livello</string>
-    <plurals name="catalog_at_level">
-        <item quantity="one">%1$d lezione, a partire dal tuo livello</item>
-        <item quantity="many">%1$d lezioni, a partire dal tuo livello</item>
-        <item quantity="other">%1$d lezioni, a partire dal tuo livello</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">Ti prepariamo un piano di studio che parte da questo capitolo, con poche lezioni alla volta.</string>
     <string name="catalog_start_course">Inizia il corso</string>
     <string name="catalog_continue_plan">Continua il tuo piano</string>
@@ -223,7 +211,7 @@
     <string name="catalog_chapter_closing_steps">Hai un piano che parte da questo capitolo e prosegue fino alla fine del corso, con poche lezioni alla volta.</string>
     <string name="catalog_lessons">Lezioni</string>
     <string name="catalog_part_of">Parte di %1$s</string>
-    <string name="catalog_chapter_position">Capitolo %1$s di %2$s</string>
+    <string name="catalog_chapter_position">Capitolo %1$s</string>
     <string name="catalog_this_chapter">Questo capitolo</string>
     <string name="catalog_start_lesson">Inizia la lezione</string>
     <string name="catalog_start_this_lesson">Inizia questa lezione</string>

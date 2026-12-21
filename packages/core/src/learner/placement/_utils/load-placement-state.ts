@@ -53,7 +53,6 @@ export type PlacementState = {
 };
 
 export type PlacementLoad = {
-  firstQuestionReady?: boolean;
   /** What an exam goal's writes need beside the state; null for other goals. */
   focusTest: Awaited<ReturnType<typeof loadFocusTest>>;
   state: PlacementState;
@@ -67,7 +66,6 @@ export async function readPlacementDay(goal: Goal) {
 }
 
 type PlacementRead = {
-  checkReadiness?: boolean;
   ignoreAttempt?: boolean;
   goalId: string;
   /** A level the request gave; the one stored on the goal otherwise. */
@@ -138,7 +136,6 @@ type PlacementFacts = Awaited<ReturnType<typeof loadPlacementFacts>>;
 /** Uses all answers, not only placement's. */
 export async function loadPlacementWithSummary({
   goalId,
-  checkReadiness = false,
   ignoreAttempt = false,
   ownLevel: requestedLevel,
   plan: goalPlan,
@@ -171,7 +168,6 @@ export async function loadPlacementWithSummary({
   const facts = await loadPlacementFacts({ exam, goalId, requestedLevel, skillIds, tx, userId });
 
   const read = await loadLegacyPlacement({
-    checkReadiness,
     facts,
     plan,
     today:
@@ -187,24 +183,12 @@ export async function loadPlacementWithSummary({
   return read;
 }
 
-async function checkFirstFocusQuestion({
-  itemId,
-  tx,
-}: {
-  itemId: string | undefined;
-  tx: TransactionClient;
-}): Promise<boolean> {
-  return (await loadQuestion({ itemId, sortsOptions: true, tx })) !== null;
-}
-
 async function loadLegacyPlacement({
-  checkReadiness,
   facts,
   plan,
   today,
   tx,
 }: {
-  checkReadiness: boolean;
   facts: PlacementFacts;
   plan: GoalPlan;
   today: Date;
@@ -273,9 +257,6 @@ async function loadLegacyPlacement({
     ? await loadQuestion({ itemId: found.item?.id, sortsOptions: facts.sortsOptions, tx })
     : null;
 
-  const firstQuestionReady =
-    checkReadiness && (await checkFirstFocusQuestion({ itemId: found.item?.id, tx }));
-
   const answered = countPlacementAnswers({ attempts, since: exam.goalCreatedAt });
 
   const focusTest = await loadFocusTest({
@@ -293,7 +274,6 @@ async function loadLegacyPlacement({
   });
 
   return {
-    firstQuestionReady,
     focusTest,
     state: {
       answered,

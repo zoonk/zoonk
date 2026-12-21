@@ -759,7 +759,6 @@ msgid "Your lessons in order, a few at a time."
 msgstr "Tes leçons dans l’ordre, quelques-unes à la fois."
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, one {# chapitre} other {# chapitres}} · {lessons, plural, one {# leçon} other {# leçons}}"
@@ -1442,11 +1441,9 @@ msgstr "Aucune activité"
 #. At the end of the free plan's row in a picture of a month of study: its lessons.
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 #: src/app/[lang]/(app)/(stats)/activity/activity-stats.tsx
-#: src/components/catalog-site/course-outline-section.tsx
 #: src/components/catalog-site/course-outline.tsx
 #: src/components/catalog-site/course-place.tsx
 #: src/components/pricing/studio-month.tsx
-#: src/lib/metadata/course-opengraph-image.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# leçon} other {# leçons}}"
@@ -1753,9 +1750,9 @@ msgstr "Commence à ton niveau."
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 #: src/components/catalog-site/course-place.tsx
-msgctxt "BGwIJy"
-msgid "Chapter {number} of {total}"
-msgstr "Chapitre {number} sur {total}"
+msgctxt "js-IVa"
+msgid "Chapter {number}"
+msgstr "Chapitre {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx
 msgctxt "7_PU6V"
@@ -1783,6 +1780,7 @@ msgid "See what it covers"
 msgstr "Voir de quoi il s’agit"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/course-place.tsx
 #: src/components/catalog-site/course-whole.tsx
 msgctxt "marketing.fMTeFC"
 msgid "See the whole course"
@@ -1814,9 +1812,9 @@ msgid "Your first lesson"
 msgstr "Ta première leçon"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.1HUhI3"
-msgid "{lessons, plural, one {Part {number} · # lesson} other {Part {number} · # lessons}}"
-msgstr "{lessons, plural, one {Partie {number} · # leçon} other {Partie {number} · # leçons}}"
+msgctxt "marketing.YOo7vo"
+msgid "Part {number}"
+msgstr "Partie {number}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.HY_O62"
@@ -1827,11 +1825,6 @@ msgstr "Leçon {number} · {duration}"
 msgctxt "marketing.es-KvT"
 msgid "A plan of short lessons, starting at your level"
 msgstr "Un plan de leçons courtes, à ton niveau"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-msgctxt "marketing.EIzcf-"
-msgid "{count, plural, one {# lesson, starting at your level} other {# lessons, starting at your level}}"
-msgstr "{count, plural, one {# leçon, à ton niveau} other {# leçons, à ton niveau}}"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.J6erL0"
@@ -2588,11 +2581,6 @@ msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "Connecte-toi pour continuer"
 
-#: src/components/catalog-site/catalog-courses.ts
-msgctxt "nxKjXi"
-msgid "{count, plural, one {# lesson} other {# lessons}} · {duration}"
-msgstr "{count, plural, one {# leçon} other {# leçons}} · {duration}"
-
 #: src/components/catalog-site/catalog-index.tsx
 msgctxt "tuZsq-"
 msgid "Course categories"
@@ -2770,15 +2758,6 @@ msgctxt "marketing.9zT_hN"
 msgid "Lessons are written when you build your plan"
 msgstr "Les leçons sont préparées quand tu crées ton plan"
 
-#. How many chapters a finished course's plan held.
-#: src/components/catalog-site/course-outline-section.tsx
-#: src/components/catalog-site/course-outline.tsx
-#: src/lib/certificates/certificate-view.ts
-#: src/lib/metadata/course-opengraph-image.tsx
-msgctxt "GG6-cA"
-msgid "{count, plural, one {# chapter} other {# chapters}}"
-msgstr "{count, plural, one {# chapitre} other {# chapitres}}"
-
 #: src/components/catalog-site/course-outline.tsx
 msgctxt "AvS60l"
 msgid "Go to the chapter"
@@ -2795,25 +2774,17 @@ msgctxt "JoRkQz"
 msgid "Chapters are ready by the time you reach this level."
 msgstr "Les chapitres seront prêts quand tu atteindras ce niveau."
 
+#. How many chapters a finished course's plan held.
+#: src/components/catalog-site/course-outline.tsx
+#: src/lib/certificates/certificate-view.ts
+msgctxt "GG6-cA"
+msgid "{count, plural, one {# chapter} other {# chapters}}"
+msgstr "{count, plural, one {# chapitre} other {# chapitres}}"
+
 #: src/components/catalog-site/course-place.tsx
 msgctxt "ZUPmG0"
 msgid "Part of {course}"
 msgstr "Dans le cours {course}"
-
-#: src/components/catalog-site/course-place.tsx
-msgctxt "-n8ivB"
-msgid "{count, plural, one {See the chapter} other {See all # chapters}}"
-msgstr "{count, plural, =1 {Voir le chapitre} other {Voir les # chapitres}}"
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.h9-lci"
-msgid "{count, plural, one {# lesson of a few minutes, {duration} in all.} other {# lessons of a few minutes each, {duration} in all.}} Your plan skips what you already know, so yours can be shorter."
-msgstr "{count, plural, one {# leçon de quelques minutes, {duration} au total.} other {# leçons de quelques minutes chacune, {duration} au total.}} Ton plan ne contient pas ce que tu connais déjà, il peut donc être plus court."
-
-#: src/components/catalog-site/course-questions.tsx
-msgctxt "marketing.FRZE4X"
-msgid "How long does the course take?"
-msgstr "Combien de temps me prendra le cours ?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.rXm1X8"
@@ -2834,6 +2805,16 @@ msgstr "Les leçons de ce cours sont préparées quand tu crées ton plan, en fo
 msgctxt "marketing.JdBWv-"
 msgid "Why is there no list of lessons yet?"
 msgstr "Pourquoi est-ce que je ne vois pas encore la liste des leçons ?"
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.hnqeAM"
+msgid "Your plan skips what you already know, so it depends on where you start. Each lesson takes a few minutes."
+msgstr "Ton plan saute ce que tu connais déjà, donc il dépend de ton niveau de départ. Chaque leçon dure quelques minutes."
+
+#: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.FRZE4X"
+msgid "How long does the course take?"
+msgstr "Combien de temps me prendra le cours ?"
 
 #: src/components/catalog-site/course-questions.tsx
 msgctxt "marketing.EbKNBt"
@@ -2913,9 +2894,9 @@ msgid "Skip what you already know."
 msgstr "Saute ce que tu connais déjà."
 
 #: src/components/catalog-site/course-scenes.tsx
-msgctxt "marketing.tnqlqk"
-msgid "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}"
-msgstr "{count, plural, =0 {Ton plan commence à ton niveau et affiche les prochaines leçons, sans jamais afficher les # leçons du cours d’un seul coup.} one {Ton plan commence à ton niveau et affiche les prochaines leçons, sans jamais afficher tout le cours d’un seul coup.} other {Ton plan commence à ton niveau et affiche les prochaines leçons, sans jamais afficher les # leçons du cours d’un seul coup.}}"
+msgctxt "marketing.jEtZME"
+msgid "Your plan starts at your level and shows the next few lessons, never the whole course at once."
+msgstr "Ton plan commence à ton niveau et affiche les prochaines leçons, sans jamais montrer tout le cours d’un coup."
 
 #. The word beside an idea's number: practice calls placed in the study plan.
 #. The word beside an idea's number: mock exams placed in the study plan.
@@ -3038,22 +3019,6 @@ msgstr "Les premières leçons de ce cours dans un nouveau plan, avec la premiè
 msgctxt "marketing.UVX8AI"
 msgid "One lesson of a whole course."
 msgstr "Une leçon parmi tout un cours."
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.Do1Pfd"
-msgid "Chapters"
-msgstr "Chapitres"
-
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.iqLF8D"
-msgid "Lessons"
-msgstr "Leçons"
-
-#. Labels how long the whole course takes, beside a duration such as “12 h”: the length of time, never a time of day.
-#: src/components/catalog-site/course-whole.tsx
-msgctxt "marketing.courseTotalTime"
-msgid "Length"
-msgstr "Durée"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"

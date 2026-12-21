@@ -302,9 +302,7 @@ export const lessonFitSchema = z
     }),
     course: z
       .object({
-        chapterCount: z.int().min(0),
         id: uuidSchema(),
-        minutes: z.int().min(0).meta({ description: "Every lesson of the course, in minutes" }),
         startChapterId: uuidSchema()
           .nullable()
           .meta({

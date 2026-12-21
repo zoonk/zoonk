@@ -23,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -231,14 +230,8 @@ internal fun LineWithIcon(
 internal fun PlanLine(
     startsHere: Boolean,
     modifier: Modifier = Modifier,
-    lessonCount: Int = 0,
 ) {
-    val line =
-        when {
-            startsHere -> stringResource(R.string.catalog_plan_line_chapter)
-            lessonCount > 0 -> pluralStringResource(R.plurals.catalog_at_level, lessonCount, lessonCount)
-            else -> stringResource(R.string.catalog_plan_line)
-        }
+    val line = stringResource(if (startsHere) R.string.catalog_plan_line_chapter else R.string.catalog_plan_line)
     LineWithIcon(icon = R.drawable.ic_map, text = line, modifier = modifier)
 }
 

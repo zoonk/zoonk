@@ -11,11 +11,11 @@ import { type GenerationKind } from "../../generation/generation-kinds";
 import { type GenerationRun } from "../../generation/generation-run";
 import { GenerationSteps } from "../../generation/generation-steps";
 import { GenerationWait } from "../../generation/generation-wait";
+import { PlayLessonNowButton } from "../../ready-lessons/ready-lessons-sheet";
 import { ReadyStrip, StoppedStrip, WaitStrip, useRunWait } from "../../wait/wait-strip";
 import { useOnboardingWait } from "../onboarding-clock";
 import {
   OnboardingActions,
-  OnboardingActionsNote,
   OnboardingColumn,
   OnboardingHeading,
   OnboardingPrimaryButton,
@@ -28,15 +28,10 @@ type PlacementWaitKind = Extract<GenerationKind, "placement" | "placementQuestio
 
 const FAILED_RUN: GenerationRun = { failure: "generation", status: "failed", steps: {} };
 
-type WaitLeave = { label: string; note: string | null };
-
 /** The way on from a wait, there from the start: the test stays open and is taken later. */
-export function useWaitLeave(onboarding: boolean): WaitLeave {
+export function useWaitLeave(onboarding: boolean): string {
   const t = useExtracted();
-
-  return onboarding
-    ? { label: t("Skip"), note: t("You can take the test later, from your plan.") }
-    : { label: t("Not now"), note: null };
+  return onboarding ? t("Skip") : t("Not now");
 }
 
 type TestWait = { arrives: boolean; kind: PlacementWaitKind; ready: boolean; run: GenerationRun };
@@ -107,8 +102,8 @@ export function PlacementWaiting({
   /** The test couldn't start, or its questions couldn't be written: the wait offers "Try again". */
   retry?: () => void;
   run: GenerationRun | null;
-  /** What leaving the wait is called, and the line beside it. */
-  skip: WaitLeave;
+  /** What leaving the wait is called. */
+  skip: string;
   /** Leaving didn't save: said beside the control, which stays the retry. */
   skipFailed?: boolean;
   skipping: boolean;
@@ -140,13 +135,7 @@ export function PlacementWaiting({
     <OnboardingColumn
       bar={
         <div className="contents" {...pressGuard}>
-          <OnboardingActions
-            failed={skipFailed}
-            note={
-              !questionsReady &&
-              skip.note && <OnboardingActionsNote>{skip.note}</OnboardingActionsNote>
-            }
-          >
+          <OnboardingActions failed={skipFailed}>
             {questionsReady ? (
               <OnboardingPrimaryButton onClick={onQuestions}>
                 {t({
@@ -155,9 +144,12 @@ export function PlacementWaiting({
                 })}
               </OnboardingPrimaryButton>
             ) : (
-              <OnboardingSecondaryButton busy={skipping} onClick={onSkip}>
-                {skip.label}
-              </OnboardingSecondaryButton>
+              <>
+                <OnboardingSecondaryButton busy={skipping} onClick={onSkip}>
+                  {skip}
+                </OnboardingSecondaryButton>
+                <PlayLessonNowButton />
+              </>
             )}
           </OnboardingActions>
         </div>

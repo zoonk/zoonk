@@ -52,9 +52,9 @@ fun OkHttpClient.withBearer(token: String): OkHttpClient =
             )
         }.build()
 
-/** [testLab]: the device is a Firebase Test Lab robot ([isTestLabDevice]). */
+/** [automatedTest]: the device is a pre-launch robot ([isAutomatedTestDevice]). */
 fun apiHttpClient(
-    testLab: Boolean = false,
+    automatedTest: Boolean = false,
     configure: OkHttpClient.Builder.() -> Unit = {},
 ): OkHttpClient =
     OkHttpClient
@@ -63,11 +63,11 @@ fun apiHttpClient(
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .addInterceptor(ClientHeaders)
-        .apply { if (testLab) addInterceptor(TestLabHeader) }
+        .apply { if (automatedTest) addInterceptor(AutomatedTestHeader) }
         .apply(configure)
         .build()
 
-private val TestLabHeader =
+private val AutomatedTestHeader =
     Interceptor { chain ->
         chain.proceed(
             chain

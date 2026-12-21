@@ -3,14 +3,13 @@
 {
   "catalog_all": "43b58d2471eeb171aa90d107377c4ca9a5566dd69b083124a42d9667008ba450",
   "catalog_answer_starts_lesson": "c134ef123e1914ebd73794d132b27e9cbd32507212c6395a6f6f5a9e4394b354",
-  "catalog_at_level": "9cf09afc061444f468bfbbb415bcd50de7acd3ed50b65b90b6c0bf4569f4b5d8",
   "catalog_audience": "b6630ef778a0a0d82400d8ca5ba088b4a251aa0988f15c6f9beeb91151166b42",
   "catalog_categories": "50b823803c7dd65f73a8141c3c2603f55ca7eb904cff1690c3806d30c94f8556",
   "catalog_category_title": "e67f0bfd152d77576c0632e2685500648de5e2d78dde44aa72521d5677a90cb3",
   "catalog_chapter_closing": "478f9c347c7ae98b308285e5cfac89164b4b12b918ae18cce689694bc7e2eb8c",
   "catalog_chapter_closing_steps": "84efa19dac8541733ccb0f1e8a0174b4bdd25fbe66bff4c8a03b3778d3c0af13",
   "catalog_chapter_heading": "ed7939ecbe30fe3f4e8b63f21b8161dc61feb8fbd2a7a48ae2374fd33f8bd493",
-  "catalog_chapter_position": "2cc21a732a236cad6b770b1de7ae952c339608a4d05ca32965b8215b18a5b0f2",
+  "catalog_chapter_position": "14bb61c169f99facf017631fc5de9a9e3ceb09e623133515410251868bf0a9fa",
   "catalog_chapter_writes_lessons": "3532f05a87d55307225cf47c3e411c66c2fb20cb1ae84060d5f1f3f246c1901a",
   "catalog_chapters": "200c5a1c03e45cbfca0a838a9c916989c805d33449bc8fd673ab1c5c6e14ffbd",
   "catalog_closing_follows": "73692e9631c28a5d50b7eeff184180212ffc5955cca7f0bdad6adcd8e0b7ac95",
@@ -19,7 +18,6 @@
   "catalog_collapse": "c3c8144cc584fb220953048e27e86ccd1c525715a57be80571e5030153c39661",
   "catalog_continue_lesson": "cb296af89374ec228d13de555282d4cedf0c17579c323ed6e105d2c1d4464c27",
   "catalog_continue_plan": "c509d065a2f94f3cea37c78b4fbf35d4d4f4a5ad0fe46d463ad36fd82ce8e24f",
-  "catalog_course_meta": "d35095ea5c0b7ec072225b7c81e7ab5e5fd83f11996346ad6aeae3ee0de468ad",
   "catalog_edition_notice": "9cbf883c9c8b47de06b16f4964169ed1f8180deda9b0890c23c5053e9c537b17",
   "catalog_empty_description": "dda79b413935c2cc6ea282fce36559a45b074eb4f58f3672f1093329b2c822b1",
   "catalog_empty_title": "eeb2fa93245747d791d4829ac6ce9f2813a8c157fa15dfbc760d71047b3d9d40",
@@ -154,10 +152,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">Tümü</string>
     <string name="catalog_categories">Kurs kategorileri</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="one">%1$d ders · %2$s</item>
-        <item quantity="other">%1$d ders · %2$s</item>
-    </plurals>
     <string name="catalog_empty_title">Burada henüz kurs yok</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">Öğrenmek istediklerini yukarıdaki kutuya yaz, bunun için bir plan oluşturalım.</string>
@@ -165,10 +159,6 @@
     <string name="catalog_load_more_failed">Bir sorun oluştu. Lütfen tekrar dene.</string>
     <string name="catalog_edition_notice">Bu kursun %1$s sürümü de var.</string>
     <string name="catalog_plan_line">Seviyene uygun, kısa derslerden oluşan bir plan</string>
-    <plurals name="catalog_at_level">
-        <item quantity="one">%1$d ders, seviyene uygun</item>
-        <item quantity="other">%1$d ders, seviyene uygun</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">Bu üniteden başlayan, her seferinde birkaç ders sunan bir çalışma planı hazırlıyoruz.</string>
     <string name="catalog_start_course">Kursa başla</string>
     <string name="catalog_continue_plan">Planına devam et</string>
@@ -218,7 +208,7 @@
     <string name="catalog_chapter_closing_steps">Bu üniteden kursun sonuna kadar olan planını alırsın; dersler sana her seferinde birkaç tane sunulur.</string>
     <string name="catalog_lessons">Dersler</string>
     <string name="catalog_part_of">%1$s kursunun bir parçası</string>
-    <string name="catalog_chapter_position">Ünite %1$s / %2$s</string>
+    <string name="catalog_chapter_position">%1$s. ünite</string>
     <string name="catalog_this_chapter">Bu ünite</string>
     <string name="catalog_start_lesson">Derse başla</string>
     <string name="catalog_start_this_lesson">Bu derse başla</string>

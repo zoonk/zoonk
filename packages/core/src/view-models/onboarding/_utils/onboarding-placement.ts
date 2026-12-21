@@ -2,7 +2,6 @@ import "server-only";
 import { type Goal } from "@zoonk/db";
 import { getLanguageLevelTest } from "../../../language/level-test/get-language-level-test";
 import {
-  LANGUAGE_LEVEL_TEST_OFFER,
   type LanguageLevelTestView,
   getQuickTestMinutes,
 } from "../../../language/level-test/level-test-contract";
@@ -31,18 +30,13 @@ type PlacementRead = {
   language?: LanguageLevelTestView;
 };
 
-type PlacementOffer =
-  | PlacementRead
-  | { cold: { parts: number; questions: number; test: PlacementStep["test"]["kind"] } }
-  | null;
-
 async function readLanguage({
   goal,
   mode,
 }: {
   goal: Goal;
   mode: OfferMode;
-}): Promise<PlacementOffer> {
+}): Promise<PlacementRead | null> {
   const read = await getLanguageLevelTest(goal.id);
   const test = { kind: "language" as const };
 
@@ -61,21 +55,24 @@ async function readLanguage({
     };
   }
 
-  if (mode === "direct" || (read.test.status === "ready" && read.test.next.kind === "question")) {
+  if (mode === "direct" || read.test.status === "preparing" || read.test.next.kind === "question") {
     return { language: read.test, placement: { mode, test } };
   }
 
-  return read.test.status === "preparing"
-    ? { cold: { parts: 1, questions: LANGUAGE_LEVEL_TEST_OFFER.total, test: "language" } }
-    : null;
+  return null;
 }
 
-async function readFocus({ goal, mode }: { goal: Goal; mode: OfferMode }): Promise<PlacementOffer> {
+async function readFocus({
+  goal,
+  mode,
+}: {
+  goal: Goal;
+  mode: OfferMode;
+}): Promise<PlacementRead | null> {
   const record = readFocusTestRecord(goal);
   const [plan, today] = await Promise.all([loadPlacementPlan(goal.id), readPlacementDay(goal)]);
 
-  const { firstQuestionReady, state } = await loadPlacementWithSummary({
-    checkReadiness: true,
+  const { state } = await loadPlacementWithSummary({
     goalId: goal.id,
     plan,
     today,
@@ -96,11 +93,7 @@ async function readFocus({ goal, mode }: { goal: Goal; mode: OfferMode }): Promi
     };
   }
 
-  if (mode === "direct" || (firstQuestionReady && offer)) {
-    return { placement: { mode, test }, state };
-  }
-
-  return offer ? { cold: { parts: 1, questions: offer.questions, test: "focus" } } : null;
+  return mode === "direct" || offer ? { placement: { mode, test }, state } : null;
 }
 
 async function readCourse({
@@ -109,7 +102,7 @@ async function readCourse({
 }: {
   goal: Goal;
   mode: OfferMode;
-}): Promise<PlacementOffer> {
+}): Promise<PlacementRead | null> {
   const { attempt, result } = readPlacementAttempt(goal);
 
   if (attempt || result) {
@@ -122,13 +115,11 @@ async function readCourse({
     };
   }
 
-  const { offer, ready } = await readCoursePlacementOffer(goal);
+  const offer = await readCoursePlacementOffer(goal);
 
-  if (mode === "direct" || ready) {
-    return { placement: { mode, test: { kind: "course", offer } } };
-  }
-
-  return offer ? { cold: { parts: 1, questions: offer.questions, test: "course" } } : null;
+  return mode === "direct" || offer
+    ? { placement: { mode, test: { kind: "course", offer } } }
+    : null;
 }
 
 const SUBJECT_QUESTIONS = new Set<OnboardingStep>(ONBOARDING_QUESTIONS);
@@ -137,7 +128,8 @@ function hasSubjectQuestions(steps: OnboardingStep[]): boolean {
   return steps.some((step) => SUBJECT_QUESTIONS.has(step));
 }
 
-export function readOnboardingPlacementOffer(goal: Goal, mode: OfferMode): Promise<PlacementOffer> {
+/** A test is offered as soon as it can be made: one whose questions are still being written waits for them once opened. */
+function readPlacementOffer(goal: Goal, mode: OfferMode): Promise<PlacementRead | null> {
   if (goal.kind === "language") {
     return readLanguage({ goal, mode });
   }
@@ -166,9 +158,9 @@ export async function readOnboardingPlacement({
     return null;
   }
 
-  const outcome = await readOnboardingPlacementOffer(goal, requested ? "direct" : "offer");
+  const outcome = await readPlacementOffer(goal, requested ? "direct" : "offer");
 
-  if (!outcome || !("placement" in outcome)) {
+  if (!outcome) {
     return null;
   }
 

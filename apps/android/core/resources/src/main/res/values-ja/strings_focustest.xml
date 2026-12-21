@@ -36,7 +36,6 @@
   "focustest_right_of": "ca79c4a560bc268bbe850c9abb016073e2bc54e329de7873c466e7d241b218e3",
   "focustest_see_my_result": "9b5a59f1de7fcffc72098e0da27808e6fc91ff5c335fd5c017a7627e25ddf057",
   "focustest_see_your_result": "aa8d9ff8e7f12c89b3e3dc7735827faf94fd17c3105eaa9ef3ccb3b478892484",
-  "focustest_skip_note": "15aa1704095a99c11ba66db9285b071dcd445c51fcce1ef8957bbc74b1bfb21b",
   "focustest_speaking_not_checked": "17613384c33a6bc8356feb2e6fbce37c4551a369d193bfd40df914a1601bfbc1",
   "focustest_start": "981a3c1cfb728429a2883cf8ea0ae8cbc0b194368ed546ebb1eb7368c863039d",
   "focustest_subject_right": "193baa5d3f097549be5f3f107c220d80beb34e17a8d92baad990d9b2dad5a198",
@@ -60,7 +59,6 @@
     <string name="focustest_offer_sentence">テストで知っていることがわかるので、必要なことにもっと時間を使えます。</string>
     <string name="focustest_offer_line">このテストですでに知っている内容がわかるので、学習計画でその内容をスキップできます。</string>
     <string name="focustest_start">テストを始める</string>
-    <string name="focustest_skip_note">あとで学習計画からテストを受けられます。</string>
     <string name="focustest_not_now">今はやめておく</string>
     <string name="focustest_continue">続ける</string>
     <!-- Button that ends the Focus test with the answers given so far and shows its result. -->

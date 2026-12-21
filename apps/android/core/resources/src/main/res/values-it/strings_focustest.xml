@@ -36,7 +36,6 @@
   "focustest_right_of": "828ebfca04f4c5ba1eecf4122440408a8aeff3665ef5c96bc877456327f02077",
   "focustest_see_my_result": "03f4fb539ed3aab8d5d25f57d6937502ce86282411c7f27d3b7d13f7d089c14a",
   "focustest_see_your_result": "5b85a53e4478c00a810c42919071ca1880ad547c5fadb3ff57ccbc16310f0fad",
-  "focustest_skip_note": "d3026e7bc1eec7459e63dc03f2099f58e3232cad1235027eb75d9edc4003c5ab",
   "focustest_speaking_not_checked": "214be0eca4eb33becfd8a42e8a5cfe95f51721f966d817013616b8816c152cc7",
   "focustest_start": "12f3b7e323e4efeeafaf355ab6a070b491cecef80d1d54d5a42b539b93c7212d",
   "focustest_subject_right": "2a85408acfbf11bea514b433c9516600af51ad4b5e2c913f6afcae3eef209523",
@@ -60,7 +59,6 @@
     <string name="focustest_offer_sentence">Un test mostra cosa sai già, così puoi dedicare più tempo a ciò di cui hai più bisogno.</string>
     <string name="focustest_offer_line">Questo test mostra cosa sai già, così il tuo piano può saltare quegli argomenti.</string>
     <string name="focustest_start">Inizia il test</string>
-    <string name="focustest_skip_note">Puoi fare il test più avanti, dal tuo piano.</string>
     <string name="focustest_not_now">Non ora</string>
     <string name="focustest_continue">Continua</string>
     <!-- Button that ends the Focus test with the answers given so far and shows its result. -->

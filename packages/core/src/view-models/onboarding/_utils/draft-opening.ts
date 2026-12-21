@@ -83,7 +83,7 @@ async function readDraftGuide({
     planRevealed: false,
     questionsLater: false,
     requiredLeft: required.length > 0,
-    testMinutes: await readLevelTestMinutes({ goal: draft, steps }),
+    testMinutes: readLevelTestMinutes({ goal: draft, steps }),
   });
 }
 

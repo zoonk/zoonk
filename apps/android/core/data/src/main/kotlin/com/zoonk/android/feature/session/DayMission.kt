@@ -15,6 +15,8 @@ data class DayMission(
     val chapterTitle: String? = null,
     val areaTitle: String? = null,
     val rematch: Boolean = false,
+    /** How many it asks for, such as the mistakes to practice. */
+    val count: Int? = null,
     /** Where a tap leads; null for one that opens nothing. */
     val opens: MissionOpens? = null,
 )
@@ -37,6 +39,8 @@ sealed interface MissionOpens {
     ) : MissionOpens
 
     data object MockChooser : MissionOpens
+
+    data object MistakePractice : MissionOpens
 }
 
 /** The page a mission opens; a stop starts instead. */
@@ -48,6 +52,7 @@ fun MissionOpens.page(goalId: String): AppRoute? =
         MissionOpens.Buddy -> AppRoute.Buddy()
         is MissionOpens.AreaPractice -> AppRoute.Chapter(areaId)
         MissionOpens.MockChooser -> AppRoute.MockChooser
+        MissionOpens.MistakePractice -> AppRoute.MistakePractice()
     }
 
 /** Null for a mission this app doesn't know. */
@@ -60,6 +65,7 @@ fun GoalMission.toDayMission(): DayMission? {
         chapterTitle = detail?.chapterTitle,
         areaTitle = detail?.areaTitle,
         rematch = detail?.rematch == true,
+        count = detail?.count?.toInt(),
         opens = opens?.toMissionOpens(),
     )
 }
@@ -72,6 +78,7 @@ private fun GoalMissionOpens.toMissionOpens(): MissionOpens? =
         is GoalMissionOpens.GoalMissionOpensBuddyValue -> MissionOpens.Buddy
         is GoalMissionOpens.GoalMissionOpensAreaPracticeValue -> MissionOpens.AreaPractice(value.areaId)
         is GoalMissionOpens.GoalMissionOpensMockChooserValue -> MissionOpens.MockChooser
+        is GoalMissionOpens.GoalMissionOpensMistakePracticeValue -> MissionOpens.MistakePractice
         is GoalMissionOpens.GoalMissionOpensUnknownValue -> null
     }
 
@@ -84,5 +91,6 @@ fun StudyMission.toDayMission(): DayMission? {
         chapterTitle = detail?.chapterTitle,
         areaTitle = detail?.areaTitle,
         rematch = detail?.rematch == true,
+        count = detail?.count?.toInt(),
     )
 }

@@ -4,21 +4,15 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { cacheLife, cacheTag } from "next/cache";
 import {
   getCourseCacheTag,
+  getCourseCurriculumCacheTag,
   getLibraryChapterCacheTag,
   getLibraryLessonCacheTag,
 } from "../../cache/tags";
-import { findOutlineTotals } from "../../courses/_utils/course-outline-totals";
 
 /** startChapterId begins Build my plan at the played chapter; null lets normal level/placement choose from the course beginning. */
 export type LessonFit = {
   chapter: { id: string; lessonCount: number; lessonNumber: number; title: string };
-  course: {
-    chapterCount: number;
-    id: string;
-    minutes: number;
-    startChapterId: string | null;
-    title: string;
-  } | null;
+  course: { id: string; startChapterId: string | null; title: string } | null;
 };
 
 async function findHomeCourse({
@@ -32,14 +26,13 @@ async function findHomeCourse({
     return null;
   }
 
-  cacheTag(getCourseCacheTag(courseId));
+  cacheTag(getCourseCacheTag(courseId), getCourseCurriculumCacheTag(courseId));
 
-  const [course, totals, first, placed] = await Promise.all([
+  const [course, first, placed] = await Promise.all([
     prisma.course.findFirst({
-      select: { _count: { select: { courseChapters: true } }, id: true, title: true },
+      select: { id: true, title: true },
       where: { id: courseId, isPublished: true, visibility: "public" },
     }),
-    findOutlineTotals([courseId]),
     prisma.courseChapter.findFirst({
       orderBy: [{ level: "asc" }, { position: "asc" }],
       where: { courseId },
@@ -50,13 +43,7 @@ async function findHomeCourse({
   const startsAtChapter = placed > 0 && first?.chapterId !== chapterId;
 
   return course
-    ? {
-        chapterCount: course._count.courseChapters,
-        id: course.id,
-        minutes: totals.get(courseId)?.estimatedMinutes ?? 0,
-        startChapterId: startsAtChapter ? chapterId : null,
-        title: course.title,
-      }
+    ? { id: course.id, startChapterId: startsAtChapter ? chapterId : null, title: course.title }
     : null;
 }
 

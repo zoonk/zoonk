@@ -11,6 +11,8 @@ struct LessonEndSlot {
 
 struct LessonCompletionView: View {
   @Environment(AppRouter.self) private var router
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(TodayStore.self) private var today
   @Environment(\.lessonPlayerRoutes) private var routes
   @State private var showsSaveReport = false
   let completion: LessonPlayerState.Completion
@@ -34,6 +36,17 @@ struct LessonCompletionView: View {
   /// Held above the split, which a resize draws again: true once "Not now" saved, false when it
   /// failed.
   @State private var offerDismissal = VisitRequest<Bool>()
+  /// "See plan" counting the plan seen.
+  @State private var seeing = VisitRequest<PlanSeen>()
+
+  private enum PlanSeen {
+    case seen(OnboardingMissions?)
+    case notSaved
+  }
+
+  private var seeFailed: Bool {
+    if case .notSaved = seeing.outcome { true } else { false }
+  }
 
   var body: some View {
     end
@@ -43,6 +56,9 @@ struct LessonCompletionView: View {
       )
       .onDisappear {
         offerDismissal.leave()
+      }
+      .onVisitEnd {
+        seeing.leave()
       }
   }
 
@@ -129,7 +145,8 @@ struct LessonCompletionView: View {
             AnyView(
               LessonOneEnd(
                 lead: planReveal, lessonTitle: lesson?.title, end: end,
-                seePlan: { seePlan(planReveal) },
+                isSeeing: seeing.isRunning, seeFailed: seeFailed,
+                seePlan: { see(planReveal) },
                 personalize: {
                   router.dismissTask()
                   router.open(.goalSetup(goalId: planReveal.goalID, tailor: true))
@@ -171,7 +188,7 @@ struct LessonCompletionView: View {
       triedWaitView
     }
     .taskProgressBar(end.dots)
-    .bottomBar {
+    .bottomBar(note: seeFailed ? BarNote(SetupNote.notSaved) : nil) {
       // As on main, "See plan" is the bar's one action.
       if planReveal == nil, let back = end.back {
         StepBackButton(
@@ -347,17 +364,56 @@ struct LessonCompletionView: View {
     completion.status == .saved ? completion.summary?.planReveal : nil
   }
 
+  /// "See plan": with the plan ready it counts "See your plan" done, so a mission it finished plays
+  /// its moment over the plan; while the plan is built it leads to its wait, whose own "See plan"
+  /// counts it.
+  private func see(_ lead: PlanRevealLead) {
+    guard lead.planReady else {
+      seePlan(lead)
+      return
+    }
+
+    seeing.run {
+      do {
+        let missions = try await onboarding.markPlanRevealed(goalID: lead.goalID)
+        today.show(missions)
+        return .seen(missions)
+      } catch {
+        return .notSaved
+      }
+    } then: { outcome in
+      guard case .seen(let missions) = outcome else { return }
+      seePlan(lead, revealed: true)
+      router.celebrate(missions)
+    }
+  }
+
   /// The plan's setup takes it from here: its wait while the plan is built, daily time when it's
-  /// unanswered, then the reveal. A setup already under the lesson is gone back to.
-  private func seePlan(_ lead: PlanRevealLead) {
+  /// unanswered, then the reveal. The setup the lesson was opened from is gone back to. `revealed`:
+  /// the press counted the plan seen, so the setup shows the plan, not its wait.
+  private func seePlan(_ lead: PlanRevealLead, revealed: Bool = false) {
+    let fromSetup =
+      if case .lesson(_, _, _, _, _, _, _, _, let goalID)? = router.tasks.last {
+        goalID == lead.goalID
+      } else {
+        false
+      }
+
+    if revealed {
+      router.planReveal = lead.goalID
+    }
+
     router.dismissTask()
 
-    switch router.tasks.last {
-    case .goalSetup(let goalID, _)? where goalID == lead.goalID:
-      break
-    case .startGoal?:
-      break
-    default:
+    // A setup can host another goal than its route names, as a language goal turned exam does.
+    let hostsSetup =
+      switch router.tasks.last {
+      case .goalSetup(let goalID, _)?: goalID == lead.goalID || fromSetup
+      case .startGoal?, .courseStart?: fromSetup
+      default: false
+      }
+
+    if !hostsSetup {
       router.open(.goalSetup(goalId: lead.goalID))
     }
   }
@@ -401,9 +457,9 @@ struct LessonCompletionView: View {
           }
           .practiceMainAction()
         case .saved where planReveal != nil:
-          Button {
+          BusyButton(isBusy: seeing.isRunning) {
             if let planReveal {
-              seePlan(planReveal)
+              see(planReveal)
             }
           } label: {
             Text(
@@ -862,16 +918,8 @@ private struct LessonGuestEndingView: View {
       VStack(alignment: .leading, spacing: 12) {
         if let course = fit.course {
           Label {
-            VStack(alignment: .leading, spacing: 2) {
-              Text(course.title)
-                .typeStyle(.body.weight(.semibold))
-              Text(
-                "\(course.chapterCount) chapters\u{00A0}· about \(studyDuration(minutes: max(1, (course.minutes + 30) / 60) * 60))",
-                tableName: "Player", comment: "A course's size at the end of a guest's lesson"
-              )
-              .typeStyle(.note)
-              .foregroundStyle(.mutedForeground)
-            }
+            Text(course.title)
+              .typeStyle(.body.weight(.semibold))
           } icon: {
             Image(systemName: "book")
           }

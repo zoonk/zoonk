@@ -102,7 +102,6 @@ private fun courseBlocks(
                         app = app,
                         navigator = navigator,
                         course = course,
-                        lessonCount = detail.chapters.sumOf { it.lessonCount }.toInt(),
                         promise = promise,
                         showTryLesson = tryLesson != null && !beside && !started,
                         modifier = modifier,
@@ -161,7 +160,6 @@ private fun CourseHero(
     app: AppContainer,
     navigator: AppNavigator,
     course: CourseResource,
-    lessonCount: Int,
     promise: String?,
     showTryLesson: Boolean,
     modifier: Modifier = Modifier,
@@ -234,7 +232,7 @@ private fun CourseHero(
         }
 
         Spacer(Modifier.size(16.dp))
-        PlanLine(startsHere = false, lessonCount = lessonCount)
+        PlanLine(startsHere = false)
         Spacer(Modifier.size(24.dp))
         StartActions(app, navigator, course.id.toString(), showTryLesson = showTryLesson)
     }

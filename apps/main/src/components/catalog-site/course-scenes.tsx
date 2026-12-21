@@ -79,13 +79,7 @@ export async function CourseStatement({ kind }: { kind: CourseKind }) {
   return <Statement>{statements[kind]}</Statement>;
 }
 
-async function getScenes({
-  kind,
-  lessonCount,
-}: {
-  kind: CourseKind;
-  lessonCount: number;
-}): Promise<SceneContent[]> {
+async function getScenes({ kind }: { kind: CourseKind }): Promise<SceneContent[]> {
   const t = await getExtracted("marketing");
 
   const lessons: SceneContent = {
@@ -103,8 +97,7 @@ async function getScenes({
       {
         headline: t("Skip what you already know."),
         lead: t(
-          "{count, plural, one {Your plan starts at your level and shows the next few lessons, never the whole course at once.} other {Your plan starts at your level and shows the next few lessons, never all # at once.}}",
-          { count: lessonCount },
+          "Your plan starts at your level and shows the next few lessons, never the whole course at once.",
         ),
         name: t("Your plan"),
         picture: "plan",
@@ -270,20 +263,18 @@ async function getCoursePictures({
 export async function CourseScenes({
   courseId,
   kind,
-  lessonCount,
   locale,
   outline,
   params,
 }: {
   courseId: string;
   kind: CourseKind;
-  lessonCount: number;
   locale: SupportedLocale;
   outline: Outline;
   params: Params;
 }) {
   const [scenes, names, pictures] = await Promise.all([
-    getScenes({ kind, lessonCount }),
+    getScenes({ kind }),
     getFeatureNames(),
     getCoursePictures({ courseId, locale, outline, params }),
   ]);

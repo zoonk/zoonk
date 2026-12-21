@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,7 +36,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.AnswerResult
+import com.zoonk.android.ui.components.PickFocusGroup
 import com.zoonk.android.ui.components.answerTone
+import com.zoonk.android.ui.components.rememberFollowsPick
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -84,23 +87,28 @@ private fun FindErrorActivity(props: ActivityProps) {
             }
         }
         val listLabel = stringResource(if (isAi) R.string.activities_find_error_ai_answer else R.string.activities_find_error_worked)
-        Column(Modifier.selectableGroup().semantics { contentDescription = listLabel }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            fields.steps.forEachIndexed { index, step ->
-                val result =
-                    when {
-                        step.id == errorId -> AnswerResult.Right
-                        props.isChecked && step.id == pickedId -> AnswerResult.Wrong
-                        else -> null
-                    }
-                StepRow(
-                    number = index + 1,
-                    text = step.text,
-                    struck = result == AnswerResult.Right,
-                    picked = step.id == pickedId,
-                    result = result,
-                    enabled = !props.isLocked,
-                    onClick = { props.onAnswerChange(if (step.id == pickedId) null else selectionAnswer(listOf(step.id))) },
-                )
+        PickFocusGroup { followsPick ->
+            Column(
+                Modifier.selectableGroup().then(followsPick).semantics { contentDescription = listLabel },
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                fields.steps.forEachIndexed { index, step ->
+                    val result =
+                        when {
+                            step.id == errorId -> AnswerResult.Right
+                            props.isChecked && step.id == pickedId -> AnswerResult.Wrong
+                            else -> null
+                        }
+                    StepRow(
+                        number = index + 1,
+                        text = step.text,
+                        struck = result == AnswerResult.Right,
+                        picked = step.id == pickedId,
+                        result = result,
+                        enabled = !props.isLocked,
+                        onClick = { props.onAnswerChange(if (step.id == pickedId) null else selectionAnswer(listOf(step.id))) },
+                    )
+                }
             }
         }
     }
@@ -157,6 +165,7 @@ private fun StepRow(
                 .clip(shape)
                 .background(if (result == null) MaterialTheme.colorScheme.surface else tone.container)
                 .border(tone.border, shape)
+                .focusRequester(rememberFollowsPick(picked))
                 .selectable(selected = picked, enabled = enabled, role = Role.RadioButton, onClick = onClick)
                 .semantics { verdict?.let { stateDescription = it } }
                 .padding(horizontal = 14.dp, vertical = 12.dp),

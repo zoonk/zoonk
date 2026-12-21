@@ -19,34 +19,14 @@ struct PlacementWaitScreen: View {
   /// The way out of the wait, under its lessons to try.
   struct Skip {
     let label: Text
-    let note: BarNote?
     let isBusy: Bool
     let failed: Bool
     let action: () -> Void
   }
 
-  static var laterNote: BarNote {
-    BarNote(
-      LocalizedStringResource("You can take the test later, from your plan.", table: "Onboarding"),
-      tone: .status)
-  }
-
-  static func skipNote(_ hint: BarNote?, failed: Bool) -> BarNote? {
-    guard failed else { return hint }
-    guard let hint else { return BarNote(TestCopy.saveFailure) }
-    return BarNote { FailedSkip(hint: hint) }
-  }
-
-  private struct FailedSkip: View {
-    @Environment(\.multilineTextAlignment) private var alignment
-    let hint: BarNote
-
-    var body: some View {
-      VStack(alignment: alignment == .trailing ? .trailing : .leading, spacing: 8) {
-        BarNote(TestCopy.saveFailure)
-        hint
-      }
-    }
+  /// Leaving didn't save: said beside the way out, which stays the retry.
+  static func skipNote(failed: Bool) -> BarNote? {
+    failed ? BarNote(TestCopy.saveFailure) : nil
   }
 
   static let questionsReady = LocalizedStringResource(
@@ -63,7 +43,7 @@ struct PlacementWaitScreen: View {
       : Text(Self.questionsReady)
 
     WaitScreen(
-      tried: .wait(goalId: goalID),
+      tried: onboarding == nil ? .entry : .wait(goalId: goalID),
       stepsTitle: title,
       ready: holding.map { holding in
         WaitReady(
@@ -73,7 +53,7 @@ struct PlacementWaitScreen: View {
           action: holding.moveOn)
       },
       extraNote: holding == nil
-        ? Self.skipNote(skip.note, failed: skip.failed && !skip.isBusy) : nil
+        ? Self.skipNote(failed: skip.failed && !skip.isBusy) : nil
     ) {
       WaitPanel {
         if let failure {

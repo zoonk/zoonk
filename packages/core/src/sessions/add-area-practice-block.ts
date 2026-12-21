@@ -1,8 +1,9 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { listRemovedSkillIds, unique } from "../learner/_utils/goal-plan-projection";
-import { loadAreaTitles, loadPlanEntries } from "../learner/_utils/goal-skill-graph";
+import { loadAreaTitles } from "../learner/_utils/goal-skill-graph";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { loadPlanEntries } from "../learner/_utils/plan-entries";
 import { parsePlanGraph } from "../plans/path/plan-state";
 import { type TargetedPracticeResult, addTargetedPracticeBlock } from "./_utils/targeted-practice";
 import { type AreaPracticeInput } from "./contract";

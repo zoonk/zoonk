@@ -282,7 +282,7 @@ export async function readPathOnboarding({
         pickedCountry: readPickedCountry(goal),
         plannedSteps,
         required,
-        testMinutes: await readLevelTestMinutes({ goal, steps: plannedSteps }),
+        testMinutes: readLevelTestMinutes({ goal, steps: plannedSteps }),
       }),
       languageAim:
         goal.kind === "language"

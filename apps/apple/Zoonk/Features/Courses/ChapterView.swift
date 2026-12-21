@@ -215,7 +215,7 @@ private struct ChapterStrip: View {
 
     Section {
       Text(
-        "Chapter \((index + 1).formatted(.number.locale(.appLanguage))) of \(outline.count.formatted(.number.locale(.appLanguage)))\u{00A0}· \(label)",
+        "Chapter \((index + 1).formatted(.number.locale(.appLanguage)))\u{00A0}· \(label)",
         tableName: "Courses", comment: "Where a chapter sits in its course, and its level"
       )
       .typeStyle(.meta)

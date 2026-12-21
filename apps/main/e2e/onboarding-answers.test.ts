@@ -292,7 +292,10 @@ test("Finish later waits for the last save and stays on failure so it can be ret
 
   await page.getByRole("button", { exact: true, name: "Try again" }).click();
 
-  // A course with no questions written yet is passed by: the test is offered later, from the Plan.
+  // A course whose questions are still being written offers its test all the same.
+  await page.getByRole("radio", { name: /^First lesson/u }).click();
+  await page.getByRole("button", { exact: true, name: "Continue" }).click();
+
   await expect(planReveal(page)).toBeVisible();
 
   await more.click();

@@ -110,7 +110,10 @@ function withOnePractice(picks: readonly MissionPick[]): MissionPick[] {
   return picks.filter((pick) => pick === practice || !["practice", "weakSpot"].includes(pick.kind));
 }
 
-/** A new lesson, the day's Review and what the day has of its own, then work that takes turns. */
+/**
+ * A new lesson, the day's Review, mistakes when they pile up and what the day has of its own, then
+ * work that takes turns.
+ */
 export function pickGoalMissions(facts: GoalMissionFacts): MissionPick[] {
   const candidates = listCandidates(facts);
   const find = (kind: MissionKind) => candidates.filter((pick) => pick.kind === kind);
@@ -119,6 +122,7 @@ export function pickGoalMissions(facts: GoalMissionFacts): MissionPick[] {
   const ranked = [
     ...lesson,
     ...find("review"),
+    ...find("practiceMistakes"),
     ...DISTINCTIVE.flatMap((kind) => find(kind)),
     ...rankRotation(facts.recentPicks).flatMap((kind) => find(kind)),
   ];

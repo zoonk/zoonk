@@ -43,8 +43,8 @@ final class CourseCountryShots: XCTestCase {
         CourseView(
           course: CourseReference(
             CourseSummary(
-              description: course.description, estimatedMinutes: 45, id: course.id,
-              imageURL: nil, language: "en", languageFlag: nil, lessonCount: 3,
+              description: course.description, id: course.id,
+              imageURL: nil, language: "en", languageFlag: nil,
               organization: .testFixture, promise: "Plan your money in the UK.",
               slug: course.slug, subject: .business, targetLanguage: nil, title: course.title)))
       }

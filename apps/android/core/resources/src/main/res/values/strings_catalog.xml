@@ -55,10 +55,6 @@
     <!-- [catalog-filter] Shows courses from all categories in the course catalog. -->
     <string name="catalog_all">All</string>
     <string name="catalog_categories">Course categories</string>
-    <plurals name="catalog_course_meta">
-        <item quantity="one">%1$d lesson · %2$s</item>
-        <item quantity="other">%1$d lessons · %2$s</item>
-    </plurals>
     <string name="catalog_empty_title">No courses here yet</string>
     <!-- Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”. -->
     <string name="catalog_empty_description">Write what you want to learn in the box above, and we’ll build a plan for it.</string>
@@ -67,10 +63,6 @@
 
     <string name="catalog_edition_notice">This course is also in %1$s.</string>
     <string name="catalog_plan_line">A plan of short lessons, starting at your level</string>
-    <plurals name="catalog_at_level">
-        <item quantity="one">%1$d lesson, starting at your level</item>
-        <item quantity="other">%1$d lessons, starting at your level</item>
-    </plurals>
     <string name="catalog_plan_line_chapter">We build you a study plan that starts at this chapter, a few lessons at a time.</string>
     <string name="catalog_start_course">Start course</string>
     <string name="catalog_continue_plan">Continue your plan</string>
@@ -126,7 +118,7 @@
     <string name="catalog_chapter_closing_steps">You get a plan from this chapter to the end of the course, a few lessons at a time.</string>
     <string name="catalog_lessons">Lessons</string>
     <string name="catalog_part_of">Part of %1$s</string>
-    <string name="catalog_chapter_position">Chapter %1$s of %2$s</string>
+    <string name="catalog_chapter_position">Chapter %1$s</string>
     <string name="catalog_this_chapter">This chapter</string>
 
     <string name="catalog_start_lesson">Start the lesson</string>

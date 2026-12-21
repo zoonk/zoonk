@@ -17,6 +17,7 @@ const MISSION_MARKS = {
   finishChapter: "lesson",
   mock: "mock",
   practice: "practice",
+  practiceMistakes: "practice",
   pronunciation: "review",
   review: "review",
   somethingNew: "lesson",

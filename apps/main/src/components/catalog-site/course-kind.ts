@@ -1,3 +1,4 @@
+import { type LibraryOutline } from "@/data/catalog/resolve-catalog-route";
 import { type CourseFormat } from "@zoonk/db/enums";
 
 /**
@@ -9,12 +10,16 @@ export type CourseKind = "course" | "exam" | "language" | "new";
 
 export function getCourseKind({
   format,
-  lessonCount,
+  outline,
 }: {
   format: CourseFormat;
-  lessonCount: number;
+  outline: LibraryOutline;
 }): CourseKind {
-  if (lessonCount === 0) {
+  const hasLessons = outline.levels.some((band) =>
+    band.chapters.some((chapter) => chapter.lessons.length > 0),
+  );
+
+  if (!hasLessons) {
     return "new";
   }
 

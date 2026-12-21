@@ -33,6 +33,7 @@
   "missions_open_challenge": "f1fe1a7f08b9f68dd4e1728c495f97562ebccd1e5506b2bb166654c163972239",
   "missions_open_chapter": "e083732e3bf0c0fdc61824d69b7d7b8dcce5ba6150896b66d2ed3eff33cf0c62",
   "missions_open_essay": "36c35c9a977ab66e240b748407df75fd541eefdfdbd62296d0cc8d69b2f1211d",
+  "missions_open_mistake_practice": "d0cd7e519e684e1cadf4fef73943e73d7fa6780f5dfb1c73bb56e5e257d338f7",
   "missions_open_mock": "28aea28ca2ea566d033e4b35ad6e5d2211ec66fe22d0dbbb494cb8555c49d59e",
   "missions_open_mock_chooser": "e2a86d16a7d7633955984a3e5fb79917e8c76bf0406e8f7f12a753b9b93957fc",
   "missions_open_new_lesson": "8ebed556449137c481c8a9a46bf203b97f05e08ae7a903e7130ace11380285e9",
@@ -114,6 +115,7 @@
     <string name="missions_open_essay">오늘의 에세이로 이동</string>
     <string name="missions_open_practice">오늘의 연습으로 이동</string>
     <string name="missions_open_pronunciation">발음 연습으로 이동</string>
+    <string name="missions_open_mistake_practice">오답 연습으로 이동</string>
     <string name="missions_open_call">대화 선택하기</string>
     <!-- %1$s is the learner's buddy's name. -->
     <string name="missions_open_buddy">%1$s 페이지로 이동</string>

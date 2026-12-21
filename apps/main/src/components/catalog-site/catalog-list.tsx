@@ -64,8 +64,8 @@ function CourseCard({
 
       {course.line && <p className="st-card-line">{course.line}</p>}
 
-      <p className="st-card-meta">
-        <span>
+      {(course.audience || (showSubject && course.subjectName)) && (
+        <p className="st-card-meta">
           <FactSegments
             facts={[
               course.audience && {
@@ -75,9 +75,8 @@ function CourseCard({
               showSubject && course.subjectName,
             ]}
           />
-        </span>
-        {course.sizeLine && <span className="st-card-size">{course.sizeLine}</span>}
-      </p>
+        </p>
+      )}
     </li>
   );
 }

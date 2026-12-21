@@ -1,104 +1,13 @@
 import { createHash } from "node:crypto";
 import { type TransactionClient } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
 import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
-import {
-  getOptionPictureRequests,
-  getPictureKey,
-  getStepImageRequest,
-} from "../../../../library/media/_utils/step-image-request";
 import { isTaggedLesson, toMarksNeedScreen, toMarksTarget } from "../../_utils/screen-marks";
 import { type ContentFixMediaNeed, clipMediaKey } from "../../media-schema";
+import { type PendingMedia, preparePictures, validatePicture } from "./pictures";
 import { type Screen, type ScreenList, type ScreenMediaLink } from "./schema";
 import { type ScreenLesson } from "./snapshot";
 
 type PendingLink = { need: ContentFixMediaNeed; link: ScreenMediaLink };
-
-export function setPictureRequest({
-  entry,
-  path,
-  problems,
-  screen,
-}: {
-  entry: ScreenList["screens"][number];
-  path: string;
-  problems: string[];
-  screen: Screen;
-}) {
-  if (!entry.picture) {
-    return;
-  }
-
-  if (entry.mediaAssetId !== undefined) {
-    problems.push(`${path}.picture: request a new picture or link an existing mediaAssetId.`);
-  }
-
-  screen.content = { ...screen.content, image: entry.picture };
-  screen.mediaAssetId = null;
-  screen.pictureAvailableAt = null;
-  screen.pictureRedraws = 0;
-  screen.pictureRemovedAt = null;
-}
-
-function validatePicture({
-  screen,
-  original,
-  picture,
-  path,
-  problems,
-}: {
-  screen: Screen;
-  original?: Screen;
-  picture: boolean;
-  path: string;
-  problems: string[];
-}) {
-  const request = getPictureKey(screen);
-
-  if (
-    request &&
-    !picture &&
-    !screen.mediaAssetId &&
-    (!original || request !== getPictureKey(original))
-  ) {
-    problems.push(
-      `${path}.mediaAssetId: request a new picture or link an existing checked picture.`,
-    );
-  }
-
-  if (screen.mediaAssetId && !request && screen.mediaAssetId !== original?.mediaAssetId) {
-    problems.push(`${path}.content: add the picture request describing what the screen shows.`);
-  }
-
-  const previousOptions = original ? getOptionPictureRequests(original) : [];
-
-  for (const option of getOptionPictureRequests(screen)) {
-    if (
-      !previousOptions.some(
-        (old) =>
-          old.optionId === option.optionId &&
-          old.prompt === option.prompt &&
-          old.alt === option.alt,
-      )
-    ) {
-      problems.push(
-        `${path}.content.options: option ${option.optionId} needs a checked picture. Keep its current picture or supply a text option.`,
-      );
-    }
-  }
-
-  const image = screen.content.image;
-
-  if (
-    isJsonObject(image) &&
-    typeof image.url === "string" &&
-    image.url !== (isJsonObject(original?.content.image) ? original.content.image.url : null)
-  ) {
-    problems.push(
-      `${path}.content.image.url: use an existing checked mediaAssetId for a new picture.`,
-    );
-  }
-}
 
 async function prepareAlphabetClip(
   db: TransactionClient,
@@ -265,8 +174,8 @@ export async function checkProposedMedia(
     list,
     problems,
   }: { screens: Screen[]; lesson: ScreenLesson; list: ScreenList; problems: string[] },
-) {
-  const links = await Promise.all(
+): Promise<PendingMedia> {
+  const checked = await Promise.all(
     screens.map(async (screen) => {
       const entry = list.screens[screen.position];
 
@@ -277,31 +186,6 @@ export async function checkProposedMedia(
 
       const path = `screens[${String(screen.position)}]`;
       const issues: string[] = [];
-      const pending: PendingLink[] = [];
-
-      if (entry?.picture) {
-        const request = getStepImageRequest(screen);
-
-        if (request) {
-          const key = `picture:${String(screen.position)}`;
-
-          pending.push({
-            link: { key, position: screen.position, target: "picture" },
-            need: {
-              alt: request.alt,
-              context: request.screenText,
-              key,
-              kind: "picture",
-              language: lesson.language,
-              numberedParts: request.parts ? [...request.parts] : undefined,
-              request: request.prompt,
-              withoutText: lesson.targetLanguage === null ? undefined : true,
-            },
-          });
-        } else {
-          issues.push(`${path}.picture: use a screen kind that supports a picture.`);
-        }
-      }
 
       validatePicture({
         original,
@@ -319,15 +203,21 @@ export async function checkProposedMedia(
         screen,
       });
 
-      return { issues, pending: [...pending, ...(clip ? [clip] : [])] };
+      return { clip, issues };
     }),
   );
 
-  problems.push(...links.flatMap(({ issues }) => issues));
+  const pictures = preparePictures({ lesson, list, problems, screens });
+  problems.push(...checked.flatMap(({ issues }) => issues));
 
-  return [
-    ...links.flatMap(({ pending }) => pending),
+  const pending = [
+    ...checked.flatMap(({ clip }) => (clip ? [clip] : [])),
     ...prepareIdeaIcons(list),
     ...prepareScreenMarks({ lesson, list, problems, screens }),
   ];
+
+  return {
+    links: [...pictures.links, ...pending.map(({ link }) => link)],
+    media: [...pictures.media, ...pending.map(({ need }) => need)],
+  };
 }

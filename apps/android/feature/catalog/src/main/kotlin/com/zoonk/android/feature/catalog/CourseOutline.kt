@@ -41,7 +41,6 @@ import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
-import com.zoonk.android.ui.format.formatTotalDuration
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
@@ -67,25 +66,13 @@ internal fun CourseOutline(
     val course = detail.course
     val courseId = course.id.toString()
     val chapters = detail.chapters
-    val lessonCount = course.lessonCount.toInt()
     val hereChapter = goal?.courseChapterId?.toString()
     val hereLevel = goal?.takeIf { it.courseChapterId == null }?.courseLevel?.value
     val areas = course.examplePlan?.chapterAreas
 
-    val facts =
-        if (chapters.isEmpty()) {
-            null
-        } else {
-            listOfNotNull(
-                pluralStringResource(R.plurals.catalog_chapters, chapters.size, chapters.size),
-                pluralStringResource(R.plurals.catalog_plan_lessons, lessonCount, lessonCount).takeIf { lessonCount > 0 },
-                formatTotalDuration(course.estimatedMinutes, currentLocale()).takeIf { lessonCount > 0 },
-            ).factsLine()
-        }
-
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionTitle(stringResource(R.string.catalog_outline), facts = facts)
+            SectionTitle(stringResource(R.string.catalog_outline))
 
             lead?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
 
