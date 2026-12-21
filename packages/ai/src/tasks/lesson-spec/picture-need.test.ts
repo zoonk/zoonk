@@ -10,8 +10,8 @@ function verdict(probability: number) {
   return {
     answers: { teaches: { probability } },
     latencyMs: 400,
-    model: "typesafe-ai/jev",
-    requestedModel: "typesafe-ai/jev",
+    model: "typesafe-ai/jev-1.16.0",
+    requestedModel: "typesafe-ai/jev-1.16.0",
     state: "",
     usage: { inputTokens: 0, outputTokens: 0 },
   } as unknown as Awaited<ReturnType<typeof evaluateQuestions>>;
@@ -35,7 +35,7 @@ describe(judgePicture, () => {
   it("keeps a picture above the threshold and drops one below it", async () => {
     vi.mocked(evaluateQuestions)
       .mockResolvedValueOnce(verdict(0.9))
-      .mockResolvedValueOnce(verdict(0.2));
+      .mockResolvedValueOnce(verdict(0.02));
 
     await expect(judgePicture(input)).resolves.toBe(true);
     await expect(judgePicture(input)).resolves.toBe(false);

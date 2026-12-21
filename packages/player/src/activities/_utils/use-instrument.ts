@@ -1,15 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getActivityAudioContext, startActivityAudio } from "./activity-audio";
 import { type SoundEvent } from "./sound-events";
 
 type InstrumentName = "guitar" | "piano";
 
-type StopNote = () => void;
-
 type Voice = {
-  start: (note: { duration?: number; note: number; time?: number; velocity?: number }) => StopNote;
+  start: (note: { duration?: number; note: number; stopId: string; time?: number }) => unknown;
+  stop: (target: { stopId: string }) => void;
 };
 
 const PIANO_VELOCITY = 76;
@@ -62,7 +61,8 @@ export type InstrumentStatus = "loading" | "ready" | "unavailable";
 export function useInstrument(name: InstrumentName) {
   const [status, setStatus] = useState<InstrumentStatus>("loading");
   const plays = useRef(0);
-  const notes = useRef<StopNote[]>([]);
+  const playing = useRef<Voice | null>(null);
+  const stopId = useId();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,13 +76,12 @@ export function useInstrument(name: InstrumentName) {
   }, [name]);
 
   // The voice is shared by every screen, so this stops only the notes this one started, queued ones
-  // included (the voice's own stop leaves notes queued past its lookahead), and drops a play still
-  // starting. It also runs when the screen is hidden or gone.
+  // included, and drops a play still starting. It also runs when the screen is hidden or gone.
   const stop = useCallback(() => {
     plays.current += 1;
-    notes.current.forEach((stopNote) => stopNote());
-    notes.current = [];
-  }, []);
+    playing.current?.stop({ stopId });
+    playing.current = null;
+  }, [stopId]);
 
   useEffect(() => stop, [stop]);
 
@@ -105,17 +104,18 @@ export function useInstrument(name: InstrumentName) {
 
       const start = context.currentTime + SCHEDULE_AHEAD;
 
-      notes.current.push(
-        ...events.map((event) =>
-          voice.start({
-            duration: event.duration ?? duration,
-            note: event.midi,
-            time: start + event.at,
-          }),
-        ),
-      );
+      playing.current = voice;
+
+      for (const event of events) {
+        voice.start({
+          duration: event.duration ?? duration,
+          note: event.midi,
+          stopId,
+          time: start + event.at,
+        });
+      }
     },
-    [name],
+    [name, stopId],
   );
 
   return { play, status, stop };
