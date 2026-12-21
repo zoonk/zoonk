@@ -579,6 +579,7 @@ msgid "Advance one day"
 msgstr "Advance one day"
 
 #: src/activities/board/board-columns.tsx
+#: src/activities/fill-table/table-cell.tsx
 #: src/activities/map-explorer/region-practice.tsx
 #: src/activities/mark-text/mark-text-activity.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
@@ -588,6 +589,7 @@ msgid "Correct answer"
 msgstr "Correct answer"
 
 #: src/activities/board/board-columns.tsx
+#: src/activities/fill-table/table-cell.tsx
 #: src/activities/short-writing/short-writing-activity.tsx
 #: src/activities/timeline/timeline-event-card.tsx
 #: src/components/arrange-words-answer-area.tsx

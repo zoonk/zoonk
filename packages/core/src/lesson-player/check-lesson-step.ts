@@ -1,7 +1,8 @@
 import { isUuid } from "@zoonk/utils/uuid";
-import "server-only";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
+import "server-only";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
+import { privateActivity } from "../library/activities/activity-templates";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
 import { getSession } from "../users/get-session";
 import { findClosingAnswer, findRunAttempt } from "./_utils/answer-recording";
@@ -202,6 +203,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
       retryRound,
       row,
       run,
+      step,
       userId,
       verdict,
     });
@@ -247,15 +249,15 @@ async function assignedStep(
   });
 }
 
-function unrecordedScene(
-  answer: LessonStepAnswer,
+function unrecordedPrivateActivity(
+  step: PlayableLibraryStep,
   recorded: boolean,
   replayed: boolean,
   retryRound?: number,
 ) {
   return (
-    answer.kind === "activity" &&
-    answer.answer.kind === "scene" &&
+    step.kind === "activity" &&
+    privateActivity(step.content.template) &&
     !recorded &&
     !replayed &&
     retryRound === undefined
@@ -325,7 +327,7 @@ async function loadSubmission(submission: Submission) {
 
   const isRecorded = await shouldRecord(submission, attemptId, saved, reopened);
 
-  if (unrecordedScene(answer, isRecorded, replayed, input.retryRound)) {
+  if (unrecordedPrivateActivity(step, isRecorded, replayed, input.retryRound)) {
     return { status: "invalid" as const };
   }
 

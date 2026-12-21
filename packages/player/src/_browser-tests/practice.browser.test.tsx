@@ -21,6 +21,7 @@ import {
   runAnswer,
   startedRun,
 } from "../_test-utils/render-lesson-player";
+import { shownPreviewStep } from "../preview/preview-answers";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep, teachingStep } from "../preview/preview-steps";
 
@@ -56,6 +57,38 @@ function resumePractice(
 }
 
 describe("Hands-on practice", () => {
+  it("checks a private table, releases the wrong amount and keeps the other cells", async () => {
+    const lesson = buildLesson([activityStep({ content: engineModeFixtures.fillTable.budget })]);
+
+    renderLessonPlayer({
+      adapters: buildAdapters(lesson),
+      lesson: { ...lesson, steps: lesson.steps.map(shownPreviewStep) },
+    });
+
+    await button(/^Start/u).click();
+    await button("R$ 1.200").click();
+    await button("R$ 250").click();
+    await button("R$ 650").click();
+    const input = page.getByRole("textbox", { name: /Sobra/u });
+
+    await expect.element(button(/^Check/u)).toHaveAttribute("aria-disabled", "true");
+
+    await input.fill("950,00");
+    await button(/^Check/u).click();
+
+    await expect.element(page.getByRole("textbox", { name: /Sobra.*Incorrect/u })).toBeVisible();
+    await expect.element(button(/Moradia.*Correct answer/u)).toBeVisible();
+
+    await button("Try again").click();
+
+    await expect.element(input).toHaveValue("");
+    await expect.element(button(/Moradia.*1.200/u)).toBeVisible();
+
+    await input.fill("900");
+    await button(/^Check/u).click();
+    await expectVerdict("Correct!");
+  });
+
   it("keeps predictions private until every case has a decision", async () => {
     renderLessonPlayer({
       lesson: buildLesson([activityStep({ content: activityContentFixtures.scene })]),

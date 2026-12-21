@@ -196,6 +196,13 @@ function ActivityTitle({
   return typeof title === "string" ? <LessonQuestion id={id}>{title}</LessonQuestion> : title(id);
 }
 
+function checkedTarget(
+  content: ActivityStepProps["content"],
+  expected: ActivityStepProps["expected"],
+) {
+  return expected ?? getActivityExpected(content);
+}
+
 export function ActivityStep({
   before,
   after,
@@ -209,13 +216,16 @@ export function ActivityStep({
   picture,
   readings,
   restored,
+  expected: checkedExpected,
   showsDebrief,
 }: ActivityStepProps & { restored?: boolean; showsDebrief?: boolean }) {
   const labelId = useId();
   const { arrives } = useAnswerFeel();
   const { answersOnCanvas, badge, loadExplain } = activityRenderers[content.template];
   const places = getActivityRoundedAnswer(content)?.places ?? null;
-  const expected = phase === "checked" ? getActivityExpected(content) : null;
+
+  const expected = phase === "checked" ? checkedTarget(content, checkedExpected) : null;
+
   const badgeKind = content.practice ? null : badge(content);
 
   useEffect(() => {

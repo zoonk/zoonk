@@ -1,7 +1,10 @@
 "use client";
 
 import { type ActivityAnswer } from "@zoonk/core/library/activities/activity-answer-schema";
-import { type ActivityStepContent } from "@zoonk/core/library/activities/activity-templates";
+import {
+  type ActivityStepContent,
+  privateActivity,
+} from "@zoonk/core/library/activities/activity-templates";
 import { createContext, use, useEffect, useEffectEvent, useState } from "react";
 import { useLessonPlayer, useLessonPlayerConfig } from "../../lesson/lesson-player-context";
 import { useCheckWhenAnswered } from "../../lesson/use-check-when-answered";
@@ -41,7 +44,7 @@ function canAsk(content: ActivityStepContent, repeating?: boolean) {
 }
 
 function offersSolution(content: ActivityStepContent) {
-  return content.check.kind !== "explore" && content.template !== "scene";
+  return content.check.kind !== "explore" && !privateActivity(content.template);
 }
 export function usePracticeHints({
   answer,

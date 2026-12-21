@@ -207,6 +207,43 @@ export function missedActivity(content: ActivityStepContent): ActivityAnswer | n
 
   const right = activityAnswer(content);
 
+  if (content.template === "fillTable" && right?.kind === "assignment") {
+    const sum = Object.keys(right.pairs).find((id) => !right.pairs[id]?.startsWith("p"));
+
+    if (sum) {
+      const extraCents = 5000;
+
+      return {
+        ...right,
+        pairs: { ...right.pairs, [sum]: String(Number(right.pairs[sum]) + extraCents) },
+      };
+    }
+  }
+
+  if (
+    content.template === "fillTable" &&
+    right?.kind === "assignment" &&
+    !("grid" in content.fields)
+  ) {
+    const pieces = content.fields.source.facts.filter(
+      (fact) =>
+        !("grid" in content.fields) &&
+        content.fields.chips.some((chip) => "fact" in chip && chip.fact === fact.id),
+    );
+
+    const spare = pieces.findIndex(
+      (fact, i) => fact.value.kind === "amount" && !Object.values(right.pairs).includes(`p${i}`),
+    );
+
+    const cell = Object.keys(right.pairs).find(
+      (key) => pieces[Number(right.pairs[key]?.slice(1))]?.value.kind === "amount",
+    );
+
+    if (cell && spare !== -1) {
+      return { ...right, pairs: { ...right.pairs, [cell]: `p${spare}` } };
+    }
+  }
+
   if (right?.kind === "scene") {
     return missedScene(right);
   }

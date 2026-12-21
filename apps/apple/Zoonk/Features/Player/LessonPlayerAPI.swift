@@ -642,6 +642,7 @@ struct LessonPlayerAPI: Sendable {
 /// A live check's result and a saved answer's restored one share these fields, so both read into
 /// the player's result the same way.
 protocol CheckResultPayload {
+  var checkedActivity: Components.Schemas.ActivityExpected? { get }
   var activityReadings: Components.Schemas.ActivityReadings? { get }
   var checked: Bool { get }
   var correctAnswer: String? { get }
@@ -655,6 +656,7 @@ protocol CheckResultPayload {
 }
 
 extension Components.Schemas.LessonStepCheckResult: CheckResultPayload {
+  var checkedActivity: Components.Schemas.ActivityExpected? { expected?.value1 }
   var activityReadings: Components.Schemas.ActivityReadings? { readings?.value1 }
   var resultCorrections: [LessonStepResult.Correction] {
     corrections.map { .init(wrong: $0.wrong, right: $0.right) }
@@ -666,6 +668,7 @@ extension Components.Schemas.LessonStepCheckResult: CheckResultPayload {
 }
 
 extension Components.Schemas.LessonRunAnswerResult: CheckResultPayload {
+  var checkedActivity: Components.Schemas.ActivityExpected? { expected?.value1 }
   var activityReadings: Components.Schemas.ActivityReadings? { readings?.value1 }
   var resultCorrections: [LessonStepResult.Correction] {
     corrections.map { .init(wrong: $0.wrong, right: $0.right) }
@@ -681,6 +684,12 @@ extension LessonStepResult {
     self.init(
       isCorrect: payload.isCorrect, answerText: answerText, correctAnswer: payload.correctAnswer,
       feedback: payload.feedback)
+    if case .ActivityExpectedInteraction(let result) = payload.checkedActivity,
+      case .ActivityExpectedAssignment(let assignment) = result.answer
+    {
+      expectedPairs = assignment.pairs.additionalProperties
+      reasons = result.reasons?.additionalProperties
+    }
     if case .SceneReadings(let result) = payload.activityReadings {
       sceneOutcomes = try? JSONValue(encoding: result.outcomes)
     }

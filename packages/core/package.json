@@ -363,6 +363,7 @@
     "./library/activities/templates/computing": "./src/library/activities/templates/computing.ts",
     "./library/activities/templates/labeled-diagram": "./src/library/activities/templates/labeled-diagram.ts",
     "./library/activities/templates/line-crossing": "./src/library/activities/templates/line-crossing.ts",
+    "./library/activities/templates/fill-table": "./src/library/activities/templates/fill-table.ts",
     "./library/activities/templates/scene": "./src/library/activities/templates/scene.ts",
     "./library/activities/templates/shapes": "./src/library/activities/templates/shapes.ts",
     "./library/activities/templates/short-writing": "./src/library/activities/templates/short-writing.ts",

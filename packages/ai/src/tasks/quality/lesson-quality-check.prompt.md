@@ -22,6 +22,9 @@ Report only these:
 {{#speak}}
 For `speak`, try reading the situation aloud, changing only the speaker or lightly paraphrasing. Under `work` flag a ready-made speech even for an optional role or an unscored recording. When the skill is organizing a response, the facts must come out of the required order or leave a substantive part for the learner to supply. A hidden sample is fine.
 {{/speak}}
+{{#fillTable}}
+For `fillTable`, try filling the whole grid by kind alone and in the order the pieces appear (source facts, then extra labels). Flag a reliable shortcut under work. Rebuild each record from the slip, calculate the signed sum independently, and check that the key allows every defensible row and column order. Flag a visible calculated answer under instructions.
+{{/fillTable}}
 {{#markText}}
 For `markText`, compare the selectable passages without interpreting them. Try selecting exactly the targets by a connective, length, punctuation or named entity alone. Under `work` flag any such shortcut and name the cue. Targets and non-targets should share these features so the learner must use the meaning, unless the feature itself is what the lesson asks them to find.
 {{/markText}}

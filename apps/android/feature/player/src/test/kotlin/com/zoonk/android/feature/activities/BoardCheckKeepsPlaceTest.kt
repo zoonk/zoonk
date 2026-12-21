@@ -191,6 +191,8 @@ class BoardCheckKeepsPlaceTest(
 
     private val harness = LessonPlayerHarness(rule) { folder.newFolder() }
 
+    private val hasHint get() = template == "scene" || template == "fillTable"
+
     private val size get() = sizes.first { it.name == sizeName }
 
     @Before
@@ -287,7 +289,7 @@ class BoardCheckKeepsPlaceTest(
             } else {
                 null
             }
-        if (template == "scene") {
+        if (hasHint) {
             assertTrue(before.ends.isNotEmpty())
             assertTrue(after.ends.keys.containsAll(before.ends.keys))
         }
@@ -390,9 +392,9 @@ class BoardCheckKeepsPlaceTest(
         fun visit(node: SemanticsNode) {
             val page = node.page()
             val words = node.words()
-            // A scene loses its Hint button below the board. Measure through the last answer label in both states.
+            // The Hint button below the board disappears on check. Measure through the last answer label in both states.
             val board =
-                template != "scene" ||
+                !hasHint ||
                     (node.config.contains(SemanticsProperties.Text) && words != rule.activity.getString(R.string.activities_code_hint))
             if (board && page != null && node.size.height > 0) {
                 val scrolled = page.config[SemanticsProperties.VerticalScrollAxisRange].value()

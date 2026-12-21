@@ -14,6 +14,7 @@ import writing from "../lesson-quality-check/writing.json";
 import practiceReview from "../practice-review.json";
 import { PRACTICE_PLANS } from "../practice-walks";
 import { sceneWriting, unsupportedScenes } from "../scene-practice";
+import { tableWriting } from "../table-practice";
 import { WRITING_PRACTICES } from "../writing-practices";
 import { ACTIVITY_LESSON_SPECS } from "./activity-lesson-specs";
 import { BROAD_LESSONS } from "./broad-lesson-specs";
@@ -218,7 +219,7 @@ ${SHARED_EXPECTATIONS}`,
     id,
     userInput: toInput({ ...input, spec }),
   })),
-  ...[...sceneWriting, ...unsupportedScenes, ...PRACTICE_LESSONS].map(
+  ...[...tableWriting, ...sceneWriting, ...unsupportedScenes, ...PRACTICE_LESSONS].map(
     ({ expectations, id, input }) => ({
       expectations: `${expectations}\n${SHARED_EXPECTATIONS}`,
       id,

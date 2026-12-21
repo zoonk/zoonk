@@ -45,6 +45,7 @@ struct ActivityChecked {
   let answer: ActivityAnswer?
   let isCorrect: Bool
   /// The learner's work on the canvas (code run, pieces placed), when Explain needs it.
+  var result: LessonStepResult? = nil
   let work: ActivityWork?
 }
 
@@ -61,7 +62,7 @@ struct ActivityRenderer: Sendable {
   let checksEachPair: Bool
   let showsSortedBoard: Bool
   let firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)?
-  let mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer) -> String?)?
+  let mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer, LessonStepResult) -> String?)?
   let misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)?
   let numeric: @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer
   let reading: (@Sendable (ActivityStepContent, ActivityAnswer?) -> Double?)?
@@ -99,7 +100,8 @@ struct ActivityRenderer: Sendable {
     checksEachPair: Bool = false,
     showsSortedBoard: Bool = false,
     firstTryCount: (@Sendable (ActivityStepContent, ActivityAnswer) -> VerdictCount?)? = nil,
-    mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer) -> String?)? = nil,
+    mistakeReason: (@Sendable (ActivityStepContent, ActivityAnswer, LessonStepResult) -> String?)? =
+      nil,
     misses: (@MainActor @Sendable (ActivityStepContent, LessonAnswer?) -> MatchMisses?)? = nil,
     numeric: @escaping @MainActor @Sendable (Double, ActivityWork) -> ActivityAnswer = { value, _ in
       .numeric(value)

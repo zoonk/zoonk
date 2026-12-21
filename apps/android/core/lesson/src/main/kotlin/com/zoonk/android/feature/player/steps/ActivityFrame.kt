@@ -42,6 +42,7 @@ import com.zoonk.android.feature.activities.code.codeTracerRenderer
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.code.patternTesterRenderer
 import com.zoonk.android.feature.activities.code.sqlPlaygroundRenderer
+import com.zoonk.android.feature.activities.fillTableRenderer
 import com.zoonk.android.feature.activities.findErrorRenderer
 import com.zoonk.android.feature.activities.geometry.geometryBoardRenderer
 import com.zoonk.android.feature.activities.geometry.lineCrossingRenderer
@@ -161,6 +162,7 @@ val activityRenderers: Map<String, ActivityRenderer> =
         "sourceComparison" to sourceComparisonRenderer,
         "sqlPlayground" to sqlPlaygroundRenderer,
         "stepSolver" to stepSolverRenderer,
+        "fillTable" to fillTableRenderer,
         "scene" to sceneRenderer,
         "sketch" to com.zoonk.android.feature.activities.sketchRenderer,
         "sheet" to sheetRenderer,

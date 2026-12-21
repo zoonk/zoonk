@@ -54,6 +54,6 @@ class PracticeToolsTest {
         }
         val answer = message("June sales")
         assertTrue(step.practiceReady(answer))
-        assertEquals(answer, step.retryAnswer(answer))
+        assertEquals(answer, step.retryAnswer(answer, expected = null))
     }
 }

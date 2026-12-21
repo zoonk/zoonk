@@ -40,16 +40,19 @@ export type AnyActivityRendererProps = ActivityRendererSharedProps & {
 export type ActivityCheckedProps<TId extends ActivityTemplateId> = {
   answer: ActivityAnswer | null;
   content: ActivityContentFor<TId>;
+  expected?: ActivityExpected | null;
   isCorrect: boolean;
 };
 
 export type AnyActivityCheckedProps = {
   answer: ActivityAnswer | null;
   content: ActivityStepContent;
+  expected?: ActivityExpected | null;
   isCorrect: boolean;
 };
 
 export type ActivityStepProps = {
+  expected?: ActivityExpected | null;
   readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   content: ActivityStepContent;

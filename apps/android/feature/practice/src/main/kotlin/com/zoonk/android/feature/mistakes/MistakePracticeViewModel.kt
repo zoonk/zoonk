@@ -488,7 +488,7 @@ class MistakePracticeViewModel(
         val lesson = state.lesson ?: return
         val step = lesson.currentStep ?: return
         if (step.practice == null || state.lessonGrade?.answerId == null || state.run.phase !is RunPhase.Checked) return
-        val retry = step.retryAnswer(lesson.answers[step.id])
+        val retry = step.retryAnswer(lesson.answers[step.id], lesson.results[step.id]?.expected)
         mutableState.value =
             state.copy(
                 run = state.run.copy(phase = RunPhase.Answering),

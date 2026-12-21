@@ -1,3 +1,4 @@
+import { showAssignment } from "../../library/activities/activity-templates";
 import { sceneView } from "../../library/activities/templates/scene";
 import { sceneLabels } from "../../library/activities/templates/scene-kit";
 import { withLearnerVisual } from "../../library/quality/learner-visual";
@@ -105,6 +106,10 @@ function showActivity({
   language: string;
   step: PlayableActivityStep;
 }): PlayableActivityStep {
+  if (step.content.template === "fillTable" || step.content.template === "categorize") {
+    return { ...step, content: showAssignment(step.content, language) };
+  }
+
   if (step.content.template === "scene") {
     const assigned = assignScene({ language, seed, step });
 

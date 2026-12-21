@@ -40,6 +40,14 @@ export function getActivityExpected(
   const answer =
     getActivityTemplate(content.template)?.computeExpected(content.fields, submitted) ?? null;
 
+  if (answer && content.template === "categorize") {
+    return {
+      answer,
+      kind: "interaction",
+      reasons: Object.fromEntries(content.fields.items.map((item) => [item.id, item.why])),
+    };
+  }
+
   return answer ? { answer, kind: "interaction" } : null;
 }
 

@@ -198,5 +198,47 @@
     "id": "pt-boundary-notice",
     "expectations": "Compare edits against a shared notice. Reverse a relationship and vary a supporting detail.",
     "templates": ["categorize"]
+  },
+  {
+    "lessonTitle": "Registro de compras",
+    "lessonDescription": "Registrar a data, a descrição e o valor de uma compra com base na nota fiscal.",
+    "lessonCanDo": "Registrar a data, a descrição e o valor de uma compra com base na nota fiscal.",
+    "skills": ["Registrar a data, a descrição e o valor de uma compra com base na nota fiscal."],
+    "level": "overview",
+    "language": "pt",
+    "targetLanguage": null,
+    "courseTitle": "Registro de compras",
+    "chapterTitle": "Registro de compras",
+    "country": null,
+    "isPrivate": false,
+    "shortAnswers": false,
+    "practitioner": false,
+    "chapterLessons": [],
+    "exams": [],
+    "id": "pt-fill-table-record",
+    "expectations": "Have the learner fill the actual record from the source, preserving each whole row.",
+    "templates": ["fillTable"]
+  },
+  {
+    "lessonTitle": "Keeping a lab notebook",
+    "lessonDescription": "Enter the sample name and collection date for each of two test tubes into a lab record using the labels on the tubes.",
+    "lessonCanDo": "Enter the sample name and collection date for each of two test tubes into a lab record using the labels on the tubes.",
+    "skills": [
+      "Enter the sample name and collection date for each of two test tubes into a lab record using the labels on the tubes."
+    ],
+    "level": "overview",
+    "language": "en",
+    "targetLanguage": null,
+    "courseTitle": "Keeping a lab notebook",
+    "chapterTitle": "Keeping a lab notebook",
+    "country": null,
+    "isPrivate": false,
+    "shortAnswers": false,
+    "practitioner": false,
+    "chapterLessons": [],
+    "exams": [],
+    "id": "en-fill-table-record",
+    "expectations": "Have the learner fill the actual record from the source, preserving each whole row.",
+    "templates": ["fillTable"]
   }
 ]

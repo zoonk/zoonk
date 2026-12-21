@@ -18,19 +18,16 @@ public struct CategorizeFields: Decodable, Hashable, Sendable {
   public let groups: [Group]
   public let items: [Item]
 
-  public var expected: ActivityExpectedAnswer {
-    .assignment(
-      Dictionary(items.map { ($0.id, $0.groupId) }, uniquingKeysWith: { first, _ in first }))
-  }
-
   /// The same order as on the web, which is also the order cards are dealt in.
   public var shuffledItems: [Item] {
     SeededShuffle.shuffled(items, seed: items.map(\.id).joined(separator: " "))
   }
 
-  public func correction(for item: Item, placedIn groupId: String) -> String? {
-    guard item.groupId != groupId else { return nil }
-    return groups.first { $0.id == item.groupId }?.label
+  public func correction(for item: Item, placedIn groupId: String, expected: [String: String])
+    -> String?
+  {
+    guard let target = expected[item.id], target != groupId else { return nil }
+    return groups.first { $0.id == target }?.label
   }
 }
 

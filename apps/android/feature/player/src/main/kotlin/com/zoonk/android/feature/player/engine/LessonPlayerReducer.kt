@@ -197,7 +197,7 @@ fun reduce(
                 val id = step.id
                 val saved = (state.localPlace ?: state.resumedPlace)?.retry
                 val draft = saved?.takeIf { it.stepId.toString() == id && it.round == state.practiceRound }?.draft
-                val retry = if (draft == null) step.retryAnswer(state.answers[id]) else null
+                val retry = if (draft == null) step.retryAnswer(state.answers[id], state.results[id]?.expected) else null
                 state
                     .copy(
                         original = state.original ?: state,

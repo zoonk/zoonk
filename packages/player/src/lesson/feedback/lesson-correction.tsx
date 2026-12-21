@@ -79,7 +79,11 @@ function getActivityReason(shown: ShownVerdict) {
     const miss = step.content.fields.items.find((item) => actual[item.id] !== expected[item.id]);
 
     if (miss) {
-      return { card: miss.text, more: false, reason: miss.why };
+      return {
+        card: miss.text,
+        more: false,
+        reason: result.expected.reasons?.[miss.id] ?? miss.why,
+      };
     }
   }
 

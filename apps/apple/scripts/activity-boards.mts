@@ -7,7 +7,7 @@
  * pnpm --filter apple fixtures:boards
  */
 import { writeFile } from "node:fs/promises";
-import { missedAnswer } from "@zoonk/player/preview/preview-answers";
+import { missedAnswer, shownPreviewStep } from "@zoonk/player/preview/preview-answers";
 import { previewEntries } from "@zoonk/player/preview/preview-catalog";
 
 const FILE = new URL("../ZoonkTests/Fixtures/activity-boards.json", import.meta.url);
@@ -61,8 +61,9 @@ export const boards = previewEntries
       PLACED_WORDS.has(entry.id),
   )
   .flatMap((entry) => {
-    const step = entry.screen("missed");
-    const missed = missedAnswer(step);
+    const original = entry.screen("missed");
+    const missed = missedAnswer(original);
+    const step = shownPreviewStep(original);
     const more = moreMisses[entry.id];
     const id = more ? `${entry.id}-${more.suffix}` : null;
 

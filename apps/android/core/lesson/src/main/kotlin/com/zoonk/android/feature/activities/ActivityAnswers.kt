@@ -103,6 +103,9 @@ val ActivityExpected?.gridCells: List<String>? get() = (interaction as? Activity
 
 val ActivityAnswer?.assignmentPairs: Map<String, String>? get() = (this as? AssignmentAnswerValue)?.value?.pairs
 
+val ActivityExpected?.assignmentReasons: Map<String, String>? get() =
+    (this as? ActivityExpected.ActivityExpectedInteractionValue)?.value?.reasons
+
 val ActivityExpected?.assignmentPairs: Map<String, String>? get() =
     (interaction as? ActivityExpectedAnswer.ActivityExpectedAssignmentValue)
         ?.value

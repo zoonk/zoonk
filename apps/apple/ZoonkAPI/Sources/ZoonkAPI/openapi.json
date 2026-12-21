@@ -41175,6 +41175,12 @@
             "enum": [
               "interaction"
             ]
+          },
+          "reasons": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -47358,6 +47364,243 @@
         "required": [
           "bridge",
           "hints"
+        ]
+      },
+      "TableView": {
+        "type": "object",
+        "properties": {
+          "arrangement": {
+            "type": "string",
+            "enum": [
+              "list",
+              "pairs",
+              "bills",
+              "receipt",
+              "__unknown_api_value__"
+            ]
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TablePiece"
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TablePiece"
+            }
+          },
+          "grid": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/TableSlot"
+              }
+            }
+          },
+          "spreadsheet": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "arrangement",
+          "extras",
+          "facts",
+          "grid",
+          "spreadsheet",
+          "title"
+        ]
+      },
+      "TablePiece": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "text"
+        ]
+      },
+      "TableSlot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "TableKey": {
+        "type": "object",
+        "properties": {
+          "chips": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TableKeyChipsItemFactId"
+                },
+                {
+                  "$ref": "#/components/schemas/TableKeyChipsItemIdLabel"
+                }
+              ]
+            }
+          },
+          "columns": {
+            "minItems": 2,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "header": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/TableKeyColumnsItemHeaderCellChip"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TableKeyColumnsItemHeaderGiven"
+                    }
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "header",
+                "id"
+              ]
+            }
+          },
+          "rowOrder": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "any",
+              "__unknown_api_value__"
+            ]
+          },
+          "rows": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cells": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/TableKeyRowsItemCellsValueCellChip"
+                      },
+                      {
+                        "$ref": "#/components/schemas/TableKeyRowsItemCellsValueGiven"
+                      },
+                      {
+                        "$ref": "#/components/schemas/TableKeyRowsItemCellsValueCellSum"
+                      }
+                    ]
+                  }
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "cells",
+                "id"
+              ]
+            }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "facts": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/TableKeySourceFactsItemValueLabel"
+                        },
+                        {
+                          "$ref": "#/components/schemas/TableKeySourceFactsItemValueDate"
+                        },
+                        {
+                          "$ref": "#/components/schemas/TableKeySourceFactsItemValueAmount"
+                        },
+                        {
+                          "$ref": "#/components/schemas/TableKeySourceFactsItemValueUnknown"
+                        }
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "value"
+                  ]
+                }
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "facts",
+              "title"
+            ]
+          },
+          "spreadsheet": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "chips",
+          "columns",
+          "rowOrder",
+          "rows",
+          "source"
         ]
       },
       "SceneFields": {
@@ -79958,6 +80201,9 @@
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFormulaModel"
               },
               {
+                "$ref": "#/components/schemas/PlayableLibraryStepActivityContentFillTable"
+              },
+              {
                 "$ref": "#/components/schemas/PlayableLibraryStepActivityContentScene"
               },
               {
@@ -80906,6 +81152,83 @@
           "kind"
         ],
         "type": "object"
+      },
+      "PlayableLibraryStepActivityContentFillTable": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/ActivityCheck"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityData"
+              }
+            ]
+          },
+          "fields": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TableView"
+              },
+              {
+                "$ref": "#/components/schemas/TableKey"
+              }
+            ]
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 160 characters or fewer."
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Aim for 400 characters or fewer."
+              },
+              "parts": {
+                "minItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Aim for 80 characters or fewer."
+                }
+              }
+            },
+            "required": [
+              "alt",
+              "prompt"
+            ]
+          },
+          "practice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              }
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 240 characters or fewer."
+          },
+          "template": {
+            "type": "string",
+            "enum": [
+              "fillTable"
+            ]
+          }
+        },
+        "required": [
+          "check",
+          "fields",
+          "prompt",
+          "template"
+        ]
       },
       "PlayableLibraryStepActivityContentScene": {
         "type": "object",
@@ -87309,6 +87632,7 @@
           "template": {
             "enum": [
               "formulaModel",
+              "fillTable",
               "scene",
               "numberLine",
               "areaModel",
@@ -95981,6 +96305,326 @@
               "explore",
               "interaction",
               "numeric",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "TableKeyChipsItemFactId": {
+        "type": "object",
+        "properties": {
+          "fact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "fact",
+          "id"
+        ]
+      },
+      "TableKeyChipsItemIdLabel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
+      "TableKeyColumnsItemHeaderCellChip": {
+        "type": "object",
+        "properties": {
+          "cell": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "chip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "cell",
+          "chip"
+        ]
+      },
+      "TableKeyColumnsItemHeaderGiven": {
+        "type": "object",
+        "properties": {
+          "given": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "given"
+        ]
+      },
+      "TableKeyRowsItemCellsValueCellChip": {
+        "type": "object",
+        "properties": {
+          "cell": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "chip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "cell",
+          "chip"
+        ]
+      },
+      "TableKeyRowsItemCellsValueGiven": {
+        "type": "object",
+        "properties": {
+          "given": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TableKeyRowsItemCellsValueGivenGivenLabel"
+              },
+              {
+                "$ref": "#/components/schemas/TableKeyRowsItemCellsValueGivenGivenDate"
+              },
+              {
+                "$ref": "#/components/schemas/TableKeyRowsItemCellsValueGivenGivenAmount"
+              },
+              {
+                "$ref": "#/components/schemas/TableKeyRowsItemCellsValueGivenGivenUnknown"
+              }
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "given"
+        ]
+      },
+      "TableKeyRowsItemCellsValueGivenGivenLabel": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "label"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ]
+      },
+      "TableKeyRowsItemCellsValueGivenGivenDate": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "date"
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "kind"
+        ]
+      },
+      "TableKeyRowsItemCellsValueGivenGivenAmount": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "amount"
+            ]
+          },
+          "minor": {
+            "type": "integer",
+            "minimum": -999999999,
+            "maximum": 999999999
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "minor",
+          "unit"
+        ]
+      },
+      "TableKeyRowsItemCellsValueGivenGivenUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "label",
+              "date",
+              "amount",
+              "__unknown_api_union_tag__"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      },
+      "TableKeyRowsItemCellsValueCellSum": {
+        "type": "object",
+        "properties": {
+          "cell": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "sum": {
+            "type": "object",
+            "properties": {
+              "add": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "subtract": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            },
+            "required": [
+              "add",
+              "subtract"
+            ]
+          }
+        },
+        "required": [
+          "cell",
+          "sum"
+        ]
+      },
+      "TableKeySourceFactsItemValueLabel": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "label"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ]
+      },
+      "TableKeySourceFactsItemValueDate": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "date"
+            ]
+          }
+        },
+        "required": [
+          "day",
+          "kind"
+        ]
+      },
+      "TableKeySourceFactsItemValueAmount": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "amount"
+            ]
+          },
+          "minor": {
+            "type": "integer",
+            "minimum": -999999999,
+            "maximum": 999999999
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Aim for 40 characters or fewer."
+          }
+        },
+        "required": [
+          "kind",
+          "minor",
+          "unit"
+        ]
+      },
+      "TableKeySourceFactsItemValueUnknown": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "label",
+              "date",
+              "amount",
               "__unknown_api_union_tag__"
             ],
             "type": "string"

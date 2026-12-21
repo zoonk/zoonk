@@ -61,6 +61,7 @@ export const activityRenderers: {
     },
     load: () =>
       import("./categorize/categorize-activity").then((module) => module.CategorizeActivity),
+    restoreOnServer: true,
     template: "categorize",
   }),
   chartReader: defineActivityRenderer({
@@ -91,6 +92,13 @@ export const activityRenderers: {
         (module) => module.DistributionExplorerActivity,
       ),
     template: "distributionExplorer",
+  }),
+  fillTable: defineActivityRenderer({
+    answersOnCanvas: true,
+    load: () =>
+      import("./fill-table/fill-table-activity").then((module) => module.FillTableActivity),
+    restoreOnServer: true,
+    template: "fillTable",
   }),
   findError: defineActivityRenderer({
     explain: {

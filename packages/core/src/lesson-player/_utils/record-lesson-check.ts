@@ -1,11 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
-import "server-only";
 import { type StepKind, type TransactionClient } from "@zoonk/db";
+import "server-only";
 import {
   loadLanguageStepEvidence,
   writeLanguageStepEvidence,
 } from "../../language/levels/record-language-evidence";
 import { recordAnswerOnce } from "../../learner/_utils/answer-once";
+import { privateActivity } from "../../library/activities/activity-templates";
 import { recordLessonWindowAnswer } from "../../sessions/_utils/record-lesson-window";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
 import { type LessonStepCheckInput } from "../contract";
@@ -136,7 +137,7 @@ export async function recordCheck({
 
   if (
     step.kind === "activity" &&
-    step.content.template === "scene" &&
+    privateActivity(step.content.template) &&
     (outcome.status === "refused" ||
       (outcome.status === "saved" && !isDeepStrictEqual(outcome.saved.answer, input.answer)))
   ) {
@@ -175,12 +176,13 @@ export async function recordCompletion({
   retryRound,
   receivedAt,
   row,
+  step,
   run,
   userId,
   verdict,
 }: Pick<
   Parameters<typeof recordCheck>[0],
-  "attemptId" | "receivedAt" | "row" | "run" | "userId" | "verdict"
+  "attemptId" | "receivedAt" | "row" | "run" | "step" | "userId" | "verdict"
 > &
   Pick<LessonStepCheckInput, "answer" | "retryRound">): Promise<LessonStepCheckOutcome> {
   const status = await savePracticeAnswer({
@@ -206,7 +208,7 @@ export async function recordCompletion({
     userId,
   });
 
-  if (status === "closed" && answer.kind === "activity" && answer.answer.kind === "scene") {
+  if (status === "closed" && step.kind === "activity" && privateActivity(step.content.template)) {
     return { status: "invalid" };
   }
 

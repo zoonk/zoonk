@@ -539,6 +539,48 @@ describe(checkLessonStep, () => {
     expect(visit).not.toHaveProperty("place");
   });
 
+  it("keeps a table private until a complete submission, then restores the same marked rows", async () => {
+    const { lesson, run, steps } = await setupRun({
+      steps: [{ content: activityContentFixtures.fillTable, kind: "activity" }],
+    });
+
+    const send = {
+      attemptId: randomUUID(),
+      runId: run.id,
+      stepId: stepOfKind(steps, "activity").id,
+    };
+
+    const loaded = await getPlayableLibraryLesson({ lessonId: lesson.id });
+
+    const shown =
+      loaded?.status === "ready" && loaded.lesson.steps.find((step) => step.id === send.stepId);
+
+    expect(shown).toMatchObject({ content: { fields: { grid: expect.any(Array) } } });
+    expect(JSON.stringify(shown)).not.toMatch(/rowOrder|chip|Cada linha/u);
+
+    const pairs = { r1c0: "p5", r1c1: "p2", r2c0: "p1", r2c1: "p0" };
+    const answer = { answer: { kind: "assignment", pairs }, kind: "activity" } as const;
+
+    const result = {
+      expected: {
+        answer: { kind: "assignment", pairs: { ...pairs, r1c1: "p4" } },
+        kind: "interaction",
+      },
+      feedback: expect.stringContaining("11 → R$ 23"),
+      isCorrect: false,
+    };
+
+    await expect(
+      check({ ...send, answer: { answer: { kind: "revealed" }, kind: "activity" } }),
+    ).resolves.toMatchObject({ status: "invalid" });
+
+    await expect(check({ ...send, answer })).resolves.toMatchObject({ result, status: "checked" });
+
+    await expect(getLessonVisit({ lessonId: lesson.id })).resolves.toMatchObject({
+      resume: [{ answer, result }],
+    });
+  });
+
   it("grades the rod that moved in this sitting and restores it without exposing the key", async () => {
     const { lesson, run, steps } = await setupRun({
       steps: [{ content: engineModeFixtures.scene.rods, kind: "activity" }],
