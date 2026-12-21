@@ -16,6 +16,9 @@ packages/*/messages/*.po linguist-generated=true
 # Apple catalogs extracted by Xcode and translated by Eloqnt.
 apps/apple/Zoonk/Resources/Localization/*.xcstrings linguist-generated=true
 
+# Android baseline and startup profiles recorded on a device (apps/android/setup.md, Startup profiles).
+apps/android/app/src/release/generated/baselineProfiles/*.txt linguist-generated=true
+
 # Apple API contract exported by pnpm openapi:generate.
 apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json linguist-generated=true
 

@@ -66,6 +66,10 @@ androidxWebkit = "1.18.0"
 firebaseMessaging = "26.0.3"
 googleServices = "4.6.0"
 
+# Startup: the baseline and startup profiles.
+benchmark = "1.5.0"
+uiautomator = "2.4.1"
+
 # Crash and error reports.
 sentry = "8.69.0"
 sentryGradlePlugin = "6.29.0"
@@ -98,6 +102,8 @@ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling
 androidx-test-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidxTestEspresso" }
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidxTestExtJunit" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTest" }
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
+androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
 
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
@@ -175,6 +181,8 @@ posthog-android = { module = "com.posthog:posthog-android", version.ref = "posth
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
