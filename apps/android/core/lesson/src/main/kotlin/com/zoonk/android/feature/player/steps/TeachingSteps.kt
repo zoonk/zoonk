@@ -153,8 +153,11 @@ internal fun ReadScene(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-internal fun QuestionScene(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(QUESTION_SPACING), content = content)
+internal fun QuestionScene(
+    spacing: Dp = QUESTION_SPACING,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
 }
 
 internal val QUESTION_SPACING = 16.dp
@@ -288,7 +291,7 @@ internal fun WordBankScene(
         contents =
             listOf(
                 { history?.invoke() },
-                { QuestionScene(question) },
+                { QuestionScene(content = question) },
                 { Box(Modifier.padding(top = QUESTION_SPACING, bottom = 8.dp)) { bank() } },
             ),
         modifier = modifier,

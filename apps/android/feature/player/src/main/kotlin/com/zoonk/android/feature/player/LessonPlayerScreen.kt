@@ -226,10 +226,11 @@ interface LessonPlayerExits {
 @Composable
 private fun StepColumn(
     modifier: Modifier,
+    spacing: Dp = COLUMN_SPACING,
     align: Alignment.Horizontal = Alignment.CenterHorizontally,
     content: @Composable () -> Unit,
 ) {
-    FillingColumn(modifier.wrapContentWidth(align).taskColumn(), COLUMN_SPACING, content)
+    FillingColumn(modifier.wrapContentWidth(align).taskColumn(), spacing, content)
 }
 
 @Composable
@@ -884,6 +885,14 @@ private fun Content(
                             .verticalScroll(turnPageScroll)
                             .focusOnShow(screenKey)
                             .padding(vertical = STEP_PADDING),
+                        spacing =
+                            if (step.practice != null && !state.bridge &&
+                                state.phase == LessonPhase.Playing
+                            ) {
+                                4.dp
+                            } else {
+                                COLUMN_SPACING
+                            },
                         align =
                             when {
                                 fold == null -> Alignment.CenterHorizontally

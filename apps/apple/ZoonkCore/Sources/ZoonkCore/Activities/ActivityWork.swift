@@ -13,6 +13,7 @@ public final class ActivityWork {
   public private(set) var fields: [String: String]
   public private(set) var milestone = 0
   public private(set) var failed = false
+  public var runHint: String?
   private let template: String?
   private let changed: (@MainActor ([String: String]) -> Void)?
 

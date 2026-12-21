@@ -39,7 +39,7 @@ export function HintNote({
   }
 
   return (
-    <div className={cn("flex flex-col", practice && "min-h-20", checked && "invisible")}>
+    <div className={cn("flex flex-col", checked && "invisible")}>
       {/* Mounted while empty: a screen reader reads a line added to a live region it already knows. */}
       <div className="not-empty:mb-1" role="status">
         {limit && <LessonHelpLimitNotice limit={limit} />}

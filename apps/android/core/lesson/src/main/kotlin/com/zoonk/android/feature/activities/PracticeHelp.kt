@@ -3,7 +3,6 @@ package com.zoonk.android.feature.activities
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,7 +56,9 @@ internal class PracticeHelp(
     val personal: Boolean,
     val hint: String?,
     val progress: (Int, Boolean) -> Unit,
-)
+) {
+    var runHint by mutableStateOf<String?>(null)
+}
 
 @Composable
 internal fun PracticeProgress(
@@ -116,12 +118,14 @@ internal fun rememberPracticeHelp(
 internal fun PracticeHints(
     state: LessonPlayerState,
     actions: StepActions,
-    hint: String?,
+    help: PracticeHelp,
 ) {
     val step = state.currentStep ?: return
     val practice = step.practice ?: return
-    val solution = (state.revealed[step.id] ?: 0) >= practice.hints.size
-    Column(Modifier.heightIn(min = 92.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val shown = state.revealed[step.id] ?: 0
+    val hint = if (shown == 1) help.runHint ?: help.hint else help.hint
+    val solution = shown >= practice.hints.size
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (hint != null) PracticeHintRow(hint)
         if (!solution || !step.exploration) {
             TextButton(

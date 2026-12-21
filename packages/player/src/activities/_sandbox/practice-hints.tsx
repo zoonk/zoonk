@@ -13,6 +13,7 @@ import { useHintOffer } from "./use-hint-offer";
 
 export const PracticeHintsContext = createContext<{
   button: React.ReactNode;
+  chooseHint: (diagnosis: string | null) => string | null;
   hint: string | null;
   failed: () => void;
   milestone: (count: number) => void;
@@ -107,6 +108,8 @@ export function usePracticeHints({
     }
   }
 
+  const hint = hints[shown - 1]?.text ?? null;
+
   return {
     button:
       !personal && (shown < count || content.check.kind !== "explore") ? (
@@ -119,8 +122,9 @@ export function usePracticeHints({
           onClick={next}
         />
       ) : null,
+    chooseHint: (diagnosis: string | null) => (shown === 1 ? (diagnosis ?? hint) : hint),
     failed: () => setFailed(true),
-    hint: hints[shown - 1]?.text ?? null,
+    hint,
     milestone: setProgress,
     personal,
   };

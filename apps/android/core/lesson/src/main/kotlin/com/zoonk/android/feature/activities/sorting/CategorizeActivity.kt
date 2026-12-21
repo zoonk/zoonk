@@ -205,7 +205,7 @@ private fun CategorizeActivity(props: ActivityProps) {
     fun isOver(group: Group) = dragDrop.overId == group.id && group.id != liftedFrom
 
     ActivityDragDrop(dragDrop) {
-        ActivityCanvas {
+        ActivityCanvas(gap = if (card != null && !props.isChecked) 6.dp else 12.dp) {
             if (card != null && !props.isChecked) {
                 val label = pluralStringResource(R.plurals.activities_sorting_sorted_count, sorted, sorted, items.size)
                 if (sorted == 0) {

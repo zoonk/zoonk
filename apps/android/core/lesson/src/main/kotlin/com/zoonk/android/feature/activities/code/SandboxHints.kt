@@ -364,6 +364,7 @@ internal fun SandboxHints(
     onSolution: () -> Unit,
 ) {
     val practice = LocalPracticeHelp.current
+    LaunchedEffect(practice, runHint) { practice?.runHint = runHint }
     if ((practice != null && !practice.personal) || (model == null && runHint == null)) return
     Column(
         modifier = if (isChecked) Modifier.holdsRoomOnly() else Modifier,
