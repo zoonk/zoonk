@@ -1045,13 +1045,6 @@
   },
   "scene": {
     "baseMap": null,
-    "right": {
-      "frames": [
-        { "marked": [0], "none": false, "positions": "0", "rejected": [], "round": 0 },
-        { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
-      ],
-      "kind": "scene"
-    },
     "readings": {
       "kind": "scene",
       "outcomes": [
@@ -1157,6 +1150,13 @@
           "fair": true
         }
       ]
+    },
+    "right": {
+      "frames": [
+        { "marked": [0], "none": false, "positions": "0", "rejected": [], "round": 0 },
+        { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
+      ],
+      "kind": "scene"
     },
     "content": {
       "check": {
@@ -3436,13 +3436,6 @@
   },
   "scene.indicators": {
     "baseMap": null,
-    "right": {
-      "frames": [
-        { "marked": [], "none": true, "positions": "0", "rejected": [], "round": 0 },
-        { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
-      ],
-      "kind": "scene"
-    },
     "readings": {
       "kind": "scene",
       "outcomes": [
@@ -3533,6 +3526,13 @@
           "fair": true
         }
       ]
+    },
+    "right": {
+      "frames": [
+        { "marked": [], "none": true, "positions": "0", "rejected": [], "round": 0 },
+        { "marked": [0, 1], "none": false, "positions": "1", "rejected": [], "round": 1 }
+      ],
+      "kind": "scene"
     },
     "content": {
       "check": {
@@ -3679,10 +3679,6 @@
   },
   "scene.response": {
     "baseMap": null,
-    "right": {
-      "frames": [{ "marked": [0], "none": false, "positions": "11", "rejected": [1], "round": 0 }],
-      "kind": "scene"
-    },
     "readings": {
       "kind": "scene",
       "outcomes": [
@@ -3799,6 +3795,10 @@
           "fair": true
         }
       ]
+    },
+    "right": {
+      "frames": [{ "marked": [0], "none": false, "positions": "11", "rejected": [1], "round": 0 }],
+      "kind": "scene"
     },
     "content": {
       "check": {
@@ -4333,10 +4333,6 @@
   },
   "scene.rods": {
     "baseMap": null,
-    "right": {
-      "frames": [{ "marked": [0], "none": false, "positions": "01", "rejected": [], "round": 0 }],
-      "kind": "scene"
-    },
     "readings": {
       "kind": "scene",
       "outcomes": [
@@ -4385,6 +4381,10 @@
           "fair": true
         }
       ]
+    },
+    "right": {
+      "frames": [{ "marked": [0], "none": false, "positions": "01", "rejected": [], "round": 0 }],
+      "kind": "scene"
     },
     "content": {
       "check": {
@@ -4821,10 +4821,6 @@
   },
   "scene.rodsB": {
     "baseMap": null,
-    "right": {
-      "frames": [{ "marked": [1], "none": false, "positions": "01", "rejected": [], "round": 0 }],
-      "kind": "scene"
-    },
     "readings": {
       "kind": "scene",
       "outcomes": [
@@ -4873,6 +4869,10 @@
           "fair": true
         }
       ]
+    },
+    "right": {
+      "frames": [{ "marked": [1], "none": false, "positions": "01", "rejected": [], "round": 0 }],
+      "kind": "scene"
     },
     "content": {
       "check": {

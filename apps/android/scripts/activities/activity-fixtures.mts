@@ -89,6 +89,7 @@ export async function activityFixtures() {
 
         const scene =
           content.template === "scene" ? { ...content.fields, labels: sceneLabels("pt") } : null;
+
         const right = scene && sceneSolution(scene);
 
         const baseMap =
@@ -98,7 +99,7 @@ export async function activityFixtures() {
           name,
           {
             baseMap,
-            ...(scene && right && { right, readings: sceneResult(scene, right)?.readings }),
+            ...(scene && right && { readings: sceneResult(scene, right)?.readings, right }),
             content: scene ? { ...content, fields: sceneView(scene) } : content,
             expected: getActivityExpected(content),
             explore: explore && {
