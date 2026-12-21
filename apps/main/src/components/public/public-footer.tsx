@@ -1,4 +1,8 @@
-import { getMenuGroups, getMenuSolutions } from "@/components/marketing/marketing-menu-data";
+import {
+  getMenuGroups,
+  getMenuSolutions,
+  getMenuTools,
+} from "@/components/marketing/marketing-menu-data";
 import { LegalLink, Link } from "@/i18n/navigation";
 import { subscribeToNewsletterAction } from "@/lib/newsletter-actions";
 import { EmailSignupForm } from "@zoonk/ui/components/email-signup-form";
@@ -35,8 +39,9 @@ function FooterColumn({
 }
 
 async function SiteFooter({ pathname }: { pathname?: string }) {
-  const [t, groups, solutions, locale] = await Promise.all([
+  const [t, tools, groups, solutions, locale] = await Promise.all([
     getExtracted(),
+    getMenuTools(),
     getMenuGroups(),
     getMenuSolutions(),
     lang(),
@@ -55,7 +60,7 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
         links={solutions.map((item) => ({ href: item.href, name: item.name }))}
         title={t("Solutions")}
       />
-      {groups.map((group) => (
+      {[tools, ...groups].map((group) => (
         <FooterColumn
           id={group.id}
           key={group.id}
@@ -113,15 +118,14 @@ async function SiteFooter({ pathname }: { pathname?: string }) {
   );
 }
 
-/**
- * The ink band every public page ends on: the closing goal box where the page has one, then the
- * footer. The same band in both themes, one step deeper than a dark page.
- */
+/** What every public page ends on: the goal box's field where the page has one, then the footer. */
 export function PublicBand({ closing, pathname }: { closing?: ReactNode; pathname?: string }) {
   return (
-    <div className="st-band">
+    <>
       {closing}
-      <SiteFooter pathname={pathname} />
-    </div>
+      <div className="st-band">
+        <SiteFooter pathname={pathname} />
+      </div>
+    </>
   );
 }

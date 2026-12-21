@@ -1,10 +1,10 @@
 import { getExampleSet } from "@/lib/public/examples/get-example-set";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Pair, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Cast, Piece, Prop, Scene, back } from "../poster";
+import { em } from "../poster-field";
+import { HeroGoal, SplitHero } from "../poster-hero";
+import { EssayPage } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
@@ -19,77 +19,87 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
     description: t(
       "Write your exam’s essay and get feedback by its criteria: what improved, what to work on next, quoted from your own text. Start free.",
     ),
-    example: writing.goal,
-    headline: t.rich({
-      description:
-        "The Writing feedback page's headline: after each essay, the one thing to improve next. <em> marks the highlighted word.",
-      message: "Know what to fix <em>next.</em>",
-      values: { em },
-    }),
     hero: (
-      <>
-        <i aria-hidden="true" className="st-drop" />
-        <Stage
-          notes={[
-            { at: 0.2, side: "left", text: t("What you fixed since last time") },
-            { at: 0.41, side: "left", text: t("The one thing to do next") },
-            { at: 0.57, side: "left", text: t("Your own sentence, quoted") },
-            { at: 0.44, side: "right", text: t("How to fix it, with an example") },
-          ]}
-        >
-          <Pair>
-            {[
-              <Plate
-                alt={t("A passage from an essay and a suggestion for how to back up the argument.")}
-                key="result"
-                name="writingHeroResult"
-              />,
-              <Plate
-                alt={t(
-                  "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example.",
-                )}
-                key="structure"
-                name="writingHeroStructure"
-              />,
-            ]}
-          </Pair>
-        </Stage>
-      </>
+      <SplitHero
+        lead={t("Your own sentence, and how to make it stronger.")}
+        scene={
+          <Scene height={880} phone={590}>
+            <EssayPage at={[20, 60, 430, -7]} phone={[6, 10, 240, -7]} />
+            <Piece
+              alt={t("A passage from an essay and a suggestion for how to back up the argument.")}
+              at={[200, 310, 430, 3]}
+              eager
+              layer={3}
+              name="writingResult"
+              phone={[70, 180, 300, 3]}
+            />
+            <Prop at={[430, 40, 300, 6]} layer={4} name="drawing" phone={[235, 24, 160, 6]} />
+          </Scene>
+        }
+        title={t.rich({
+          description:
+            "The Writing feedback page's headline: after each essay, the one thing to improve next. <em> marks the part on its own line.",
+          message: "Know what <em>to fix next.</em>",
+          values: { em },
+        })}
+        tone="peach"
+      >
+        <HeroGoal example={writing.goal} />
+      </SplitHero>
     ),
     ideas: [
       {
-        headline: t("Scored by your exam’s own criteria."),
-        label: t({
-          description: "The word beside an idea's number: the exam's criteria for essays.",
-          message: "Criteria",
+        headline: t.rich({
+          description:
+            "On the Writing feedback page: an essay is scored by the exam's criteria. <em> marks the part on its own line.",
+          message: "Scored by your <em>exam’s own criteria.</em>",
+          values: { em },
         }),
-        lead: t(
-          "The criteria depend on the exam. In this example, see how to back up an argument with evidence.",
-        ),
+        id: "criteria",
+        lead: t("Each one with its level, a line from your essay and an example of a fix."),
         scene: (
-          <IdeaPlate
-            alt={t(
-              "The Arguments and evidence criterion, rated Partial: a comment, the learner’s sentence and an example of how to back it up.",
-            )}
-            name="writingArguments"
-          />
+          <Scene height={900} phone={640}>
+            <Piece
+              alt={t(
+                "Two criteria with their levels, Structure (Good) and Language (Good), each with a comment, the learner’s sentence and an example.",
+              )}
+              at={[0, 100, 440, -3]}
+              name="writingStructure"
+              phone={[14, 30, 312, -2]}
+            />
+            <Cast at={[430, 590, 260, 7]} layer={4} name="zu-think" phone={[244, 500, 145, 7]} />
+          </Scene>
         ),
+        tone: "blue",
       },
       {
-        headline: t("Essays come with your lessons."),
-        label: t({
-          description: "The word beside an idea's number: essays placed in the study plan.",
-          message: "Your plan",
+        headline: t.rich({
+          description:
+            "On the Writing feedback page: essays are placed among the lessons. <em> marks the part on its own line.",
+          message: "Essays come <em>with your lessons.</em>",
+          values: { em },
         }),
+        id: "plan",
         lead: t("Between your lessons, write one and get your next step."),
         scene: (
-          <IdeaPlate
-            alt={t(
-              "Today in an exam plan, partway through a stage, with an essay to write up next.",
-            )}
-            name="writingPlan"
-          />
+          <Scene height={700} phone={420}>
+            <Piece
+              alt={t(
+                "Today in an exam plan, partway through a stage, with an essay to write up next.",
+              )}
+              at={[20, 150, 500, 3]}
+              name="planEssay"
+              phone={[20, 40, 350, 3]}
+            />
+            <Prop
+              at={[350, 340, 270, 8]}
+              layer={4}
+              name="creative-writing"
+              phone={[222, 196, 155, 8]}
+            />
+          </Scene>
         ),
+        tone: "sky",
       },
     ],
     mood: "think",
@@ -113,13 +123,13 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         answer: t("You don’t need a subscription for feedback on essays in your study plan."),
       },
     ],
-    related: ["mock-exams", "conversation-practice", "personal-tutor"],
+    related: ["mock-exams", "conversation-practice", "personal-tutor", "mistake-review"],
     statement: t.rich({
       description:
-        "The Writing feedback page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+        "The Writing feedback page's problem, then what we do. <back> marks the first sentence, drawn lighter.",
       message:
-        "<b>A grade doesn’t tell you what to change.</b> Without someone reading every essay, you write the next one the same way. <b>We read it and tell you.</b>",
-      values: { b },
+        "<back>A grade doesn’t tell you what to change.</back> We read every essay and tell you.",
+      values: { back },
     }),
     title: t("Writing feedback by your exam’s own criteria | Zoonk"),
   };

@@ -1,61 +1,120 @@
 "use client";
 
 import { saveCertificateNameAction } from "@/components/learn/certificate-actions";
-import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
+import { Field, Headline, em } from "@/components/marketing/poster-field";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
 import { CertificateDetails } from "@zoonk/learn/certificates/certificate-details";
+import {
+  useCertificateDate,
+  useCertificateRowName,
+} from "@zoonk/learn/certificates/certificate-labels";
 import {
   CertificateCovered,
   CertificateMeaning,
 } from "@zoonk/learn/certificates/certificate-meaning";
 import {
-  CertificateIntro,
   CertificateOwnerActions,
   CertificatePaper,
+  CertificateVerified,
 } from "@zoonk/learn/certificates/certificate-page";
-import { cn } from "@zoonk/ui/lib/utils";
+import { LearnLink } from "@zoonk/learn/learn-link";
+import { BackLink } from "@zoonk/ui/components/page-top";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";
+import { useExtracted } from "next-intl";
 import { CertificatePrint } from "./certificate-print";
-import { CERTIFICATE_TOP_CLASS } from "./certificate-top";
 
-const BAND_CLASS = cn(PUBLIC_CONTAINER_CLASS, "py-14 sm:py-16");
+/** A date never breaks across two lines. */
+function keepWhole(chunks: React.ReactNode) {
+  return <span className="whitespace-nowrap">{chunks}</span>;
+}
+
+/** The owner's way back to their list; a visitor has none. */
+function OwnerBack() {
+  const t = useExtracted();
+  const parent = t("Certificates");
+
+  return (
+    <div className="st-certificate-back">
+      <BackLink
+        aria-label={t("Back to {page}", { page: parent })}
+        render={<LearnLink href="/certificates" />}
+      >
+        {parent}
+      </BackLink>
+    </div>
+  );
+}
+
+/** Who finished what: a learner who hasn't given their name yet leaves only what they finished. */
+function CertificateHeadline({ facts }: { facts: CertificateFacts }) {
+  const t = useExtracted();
+  const { name: certificate } = useCertificateRowName()(facts);
+
+  return (
+    <Headline as="h1" size="hero">
+      {facts.recipientName
+        ? t.rich("{name} finished <em>{certificate}</em>", {
+            certificate,
+            em,
+            name: facts.recipientName,
+          })
+        : certificate}
+    </Headline>
+  );
+}
 
 export function CertificateView({
   facts,
+  figures,
   links,
   owner,
 }: {
   facts: CertificateFacts;
+  /** The characters around the sheet, drawn on the server. */
+  figures: React.ReactNode;
   links: CertificateLinks;
   owner: boolean;
 }) {
+  const t = useExtracted();
+  const date = useCertificateDate();
   const ownerActions = owner ? { saveName: saveCertificateNameAction } : null;
 
   return (
     <>
-      <section className="bg-ground">
-        <div className={CERTIFICATE_TOP_CLASS}>
-          <CertificateIntro backHref={ownerActions ? "/certificates" : undefined} facts={facts} />
-
-          {ownerActions && (
-            <div className="mt-6">
-              <CertificateOwnerActions facts={facts} links={links} owner={ownerActions} />
-            </div>
-          )}
-
-          <div className="mt-8 grid grid-cols-1 items-start gap-7 min-[72rem]:grid-cols-[minmax(0,1fr)_320px] min-[72rem]:gap-12">
+      <Field first tone="sky">
+        <div className="st-wrap st-center st-certificate-top">
+          {owner && <OwnerBack />}
+          <CertificateVerified className="mb-5" />
+          <CertificateHeadline facts={facts} />
+          <p className="st-lead">
+            {t.rich("Certificate of completion, issued on <whole>{date}</whole>.", {
+              date: date.long(facts.completedOn),
+              whole: keepWhole,
+            })}
+          </p>
+        </div>
+        <div className="st-certificate">
+          {figures}
+          <div className="st-certificate-sheet">
             <CertificatePaper facts={facts} links={links} />
+          </div>
+        </div>
+      </Field>
+
+      <Field tone="paper">
+        <div className="st-wrap st-room st-certificate-facts">
+          <div>
+            <CertificateMeaning facts={facts} />
+            <CertificateCovered facts={facts} />
+          </div>
+          <div className="flex flex-col gap-8">
+            {ownerActions && (
+              <CertificateOwnerActions facts={facts} links={links} owner={ownerActions} />
+            )}
             <CertificateDetails facts={facts} links={links} owner={ownerActions} />
           </div>
         </div>
-      </section>
-
-      <section>
-        <div className={BAND_CLASS}>
-          <CertificateMeaning facts={facts} />
-          <CertificateCovered facts={facts} />
-        </div>
-      </section>
+      </Field>
 
       <CertificatePrint src={links.imageUrls.print} />
     </>

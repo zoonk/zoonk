@@ -1,10 +1,10 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Pair, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Cast, Piece, Prop, Scene, back } from "../poster";
+import { em } from "../poster-field";
+import { CenterHero, HeroGoal } from "../poster-hero";
+import { MemoryCurve } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
@@ -19,72 +19,81 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
     description: t(
       "Zoonk brings back what you learned right before you’d forget it, with short reviews between your lessons. Start free.",
     ),
-    example: goals["exam-prep"],
-    headline: t.rich({
-      description:
-        "The Spaced review page's headline: what you learned comes back just before you'd forget it. <em> marks the highlighted phrase.",
-      message: "Reviewed right before <em>you’d forget.</em>",
-      values: { em },
-    }),
     hero: (
-      <>
-        <i aria-hidden="true" className="st-drop" />
-        <Stage
-          notes={[
-            { at: 0.58, side: "left", text: t("A review among your lessons") },
-            { at: 0.3, side: "right", text: t("On something you learned before") },
-            { at: 0.6, side: "right", text: t("Answer it from memory") },
-          ]}
-        >
-          <Pair>
-            {[
-              <Plate
-                alt={t("Today’s lessons in an exam prep plan, with a review among them.")}
-                key="plan"
-                name="reviewHeroPlan"
-              />,
-              <Plate
-                alt={t(
-                  "A review question from an earlier lesson: a shirt’s price after a 10% rise.",
-                )}
-                key="question"
-                name="reviewHeroQuestion"
-              />,
-            ]}
-          </Pair>
-        </Stage>
-      </>
+      <CenterHero
+        clip
+        scene={
+          <Scene height={620} phone={440} width={1440}>
+            <MemoryCurve at={[0, 110, 1440]} phone={[0, 120, 900]} />
+            <Piece
+              alt={t("A review question from an earlier lesson: a shirt’s price after a 10% rise.")}
+              at={[500, 220, 330, -3]}
+              eager
+              layer={3}
+              name="lessonReview"
+              phone={[24, 190, 230, -3]}
+            />
+            <Cast at={[1010, 230, 290, 7]} layer={4} name="zu-happy" phone={[240, 220, 150, 7]} />
+          </Scene>
+        }
+        title={t.rich({
+          description:
+            "The Spaced review page's headline: what you learned comes back just before you'd forget it. <em> marks the part on its own line.",
+          message: "Reviewed right before <em>you’d forget.</em>",
+          values: { em },
+        })}
+        tone="peach"
+      >
+        <HeroGoal example={goals["exam-prep"]} />
+      </CenterHero>
     ),
     ideas: [
       {
-        headline: t("Sooner when you miss it."),
-        label: t({
-          description: "The word beside an idea's number: how often something comes back.",
-          message: "Timing",
+        headline: t.rich({
+          description:
+            "On the Spaced review page: something missed comes back sooner. <em> marks the part on its own line.",
+          message: "Sooner <em>when you miss it.</em>",
+          values: { em },
         }),
+        id: "timing",
         lead: t(
           "Get it right and it comes back later each time. Miss it and it comes back sooner.",
         ),
         scene: (
-          <IdeaPlate
-            alt={t("Today’s lessons in a study plan, with a short review in among them.")}
-            name="reviewPlan"
-          />
+          <Scene height={820} phone={540}>
+            <Piece
+              alt={t("Today’s lessons in a study plan, with a short review in among them.")}
+              at={[45, 110, 430, 3]}
+              name="planExam"
+              phone={[14, 30, 312, 2]}
+            />
+            <Prop at={[465, 440, 250, 7]} layer={4} name="psychology" phone={[246, 410, 145, 7]} />
+          </Scene>
         ),
+        tone: "sky",
       },
       {
-        headline: t("Words and grammar too."),
-        label: t({
-          description: "The word beside an idea's number: spaced review in a language plan.",
-          message: "Languages",
+        headline: t.rich({
+          description:
+            "On the Spaced review page: words and grammar of a language come back too. <em> marks the part on its own line.",
+          message: "Words and <em>grammar too.</em>",
+          values: { em },
         }),
+        id: "languages",
         lead: t("Learning a language? The words and grammar you learned come back the same way."),
         scene: (
-          <IdeaPlate
-            alt={t("A taxi driver asks where to go, and you build the reply from word tiles.")}
-            name="reviewDialogue"
-          />
+          <Scene height={720} phone={460}>
+            <Piece
+              alt={t("A taxi driver asks where to go, and you build the reply from word tiles.")}
+              at={[60, 120, 470, -3]}
+              cut={310}
+              name="lessonDialogue"
+              phone={[30, 30, 330, -2]}
+            />
+            <Cast at={[390, 390, 260, 8]} layer={4} name="zu-wow" phone={[230, 280, 155, 8]} />
+          </Scene>
         ),
+        tone: "mint",
       },
     ],
     mood: "happy",
@@ -101,13 +110,13 @@ export async function getSpacedReviewPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["mistake-review", "study-plan", "mind-maps"],
+    related: ["mistake-review", "study-plan", "mind-maps", "challenges"],
     statement: t.rich({
       description:
-        "The Spaced review page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+        "The Spaced review page's problem, then what we do. <back> marks the first sentence, drawn lighter.",
       message:
-        "<b>Most of what you learn this week is gone by next month.</b> Not because you didn’t learn it, but because nothing brought it back. <b>We bring it back.</b>",
-      values: { b },
+        "<back>Most of what you learn this week is gone by next month.</back> We bring it back.",
+      values: { back },
     }),
     title: t("Spaced review: remember what you learn | Zoonk"),
   };

@@ -6,7 +6,3 @@ export const FIRST_SCREEN_TOP_CLASS = {
   landing: "pt-3 sm:pt-8 lg:pt-14",
   page: "pt-6 sm:pt-10",
 } as const;
-
-export const HERO_CLASS = `${PUBLIC_CONTAINER_CLASS} ${FIRST_SCREEN_TOP_CLASS.page} grid grid-cols-1 gap-10 pb-4 lg:grid-cols-[minmax(0,1fr)_444px] lg:items-start lg:gap-14`;
-
-export const HERO_LEAD_CLASS = "text-lead mt-4 max-w-[600px] sm:mt-5";

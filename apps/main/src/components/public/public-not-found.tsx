@@ -1,10 +1,54 @@
-import { NotFoundMessage } from "./not-found-message";
+/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
+import { Cast, Scene } from "@/components/marketing/poster";
+import { Field, Headline, em } from "@/components/marketing/poster-field";
+import { type Tone } from "@/lib/public/tones";
+import { getExtracted } from "next-intl/server";
+import { getNotFoundWords } from "./not-found-message";
 import { PublicPage } from "./public-page";
+import "./public-site.css";
+
+/** The first field of a public address that leads nowhere: the Trickster has the page, and a way out. */
+export async function NotFoundField({ tone = "violet" }: { tone?: Tone }) {
+  const [t, words] = await Promise.all([getExtracted("marketing"), getNotFoundWords()]);
+
+  // A full load also resets whatever broke the route. The signed-in look is set before the first
+  // paint, so a learner is offered Today and a visitor the home page.
+  return (
+    <Field clip first tone={tone}>
+      <div className="st-wrap st-beside st-lost">
+        <div className="st-words">
+          <Headline as="h1">
+            {t.rich({
+              description:
+                "The heading of a page that doesn't exist, beside a picture of the Trickster, the app's masked villain. <em> marks the part on its own line.",
+              message: "The Trickster <em>took this page.</em>",
+              values: { em },
+            })}
+          </Headline>
+          <p className="st-lead">{words.description}</p>
+          <p className="st-lost-ways">
+            {/* oxlint-disable-next-line next/no-html-link-for-pages -- See above. */}
+            <a className="st-button st-card st-visitor-only" href="/">
+              {words.home}
+            </a>
+            {/* oxlint-disable-next-line next/no-html-link-for-pages -- See above. */}
+            <a className="st-button st-card st-learner-only" href="/today">
+              {words.today}
+            </a>
+          </p>
+        </div>
+        <Scene height={760} phone={440}>
+          <Cast at={[20, 60, 620, 4]} name="trickster-smug" phone={[30, 20, 350, 4]} />
+        </Scene>
+      </div>
+    </Field>
+  );
+}
 
 export function PublicNotFound() {
   return (
-    <PublicPage className="flex flex-col" menus={false}>
-      <NotFoundMessage underHeader />
+    <PublicPage className="flex flex-col" menus={false} tone="violet">
+      <NotFoundField />
     </PublicPage>
   );
 }

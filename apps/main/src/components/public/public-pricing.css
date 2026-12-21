@@ -1,0 +1,315 @@
+/* Pricing's own pieces, in the public site's tokens (`public-site.css`). */
+
+/* How far the plans rise over the first screen: its field leaves them the room. */
+.st-pricing {
+  --st-hang: calc(500 * var(--u));
+
+  @media (width < 64rem) {
+    --st-hang: 1000px;
+  }
+}
+
+/* The plans rise out of their own field, so its first child's negative margin stays inside it. */
+.st-plans-field {
+  display: flow-root;
+}
+
+.st-plans-room {
+  height: calc(var(--st-hang) + var(--st-shoulder) + 20 * var(--u));
+
+  @media (width < 64rem) {
+    height: calc(var(--st-hang) + var(--st-shoulder) + 30 * var(--u));
+  }
+}
+
+/* ================= the two plans: straight cards, since people read them closely ================= */
+.st-plans {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(470 * var(--u)) calc(550 * var(--u));
+  justify-content: center;
+  align-items: end;
+  gap: calc(24 * var(--u));
+  margin-top: calc(-1 * var(--st-hang));
+
+  @media (width < 64rem) {
+    grid-template-columns: min(calc(350 * var(--u)), 100% - 2 * var(--st-margin));
+    gap: 16px;
+  }
+}
+
+.st-plan {
+  position: relative;
+  z-index: 3;
+  padding: calc(40 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  @media (width < 64rem) {
+    padding: 28px 24px;
+    border-radius: 30px;
+  }
+}
+
+.st-pn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+
+  & h2 {
+    font-size: max(26px, calc(36 * var(--u)));
+    line-height: 1.1;
+    font-weight: 730;
+    letter-spacing: -0.05em;
+
+    @media (width < 64rem) {
+      font-size: 34px;
+    }
+  }
+}
+
+/* Where a long language's two periods don't fit one row, each takes a row of its own. */
+.st-bill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--st-fill);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--st-muted);
+
+  & label {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+
+    @media (width < 64rem) {
+      padding: 0 10px;
+      font-size: 14px;
+    }
+
+    @media not (pointer: fine) {
+      height: 44px;
+    }
+  }
+
+  & label:has(:checked) {
+    background: var(--st-surface);
+    color: var(--st-ink);
+    font-weight: 600;
+    box-shadow:
+      0 0 0 1px var(--st-line),
+      0 1px 2px oklch(0.17 0.006 270 / 8%);
+  }
+
+  & label:has(:focus-visible) {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  & em {
+    font-style: normal;
+    font-weight: 450;
+    color: var(--st-accent);
+  }
+}
+
+.st-price {
+  --price: calc(110 * var(--u));
+  display: flex;
+  align-items: flex-end;
+  column-gap: 14px;
+  margin-top: calc(24 * var(--u));
+
+  &[data-long] {
+    --price: calc(78 * var(--u));
+    flex-wrap: wrap;
+  }
+
+  @media (width < 64rem) {
+    --price: 84px;
+    margin-top: 20px;
+
+    &[data-long] {
+      --price: 60px;
+    }
+  }
+
+  & .st-price-amount {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--price) * 0.07);
+  }
+
+  & i {
+    margin-top: calc(var(--price) * 0.1);
+    font-style: normal;
+    font-size: calc(var(--price) * 0.28);
+    line-height: 1;
+    font-weight: 660;
+    letter-spacing: -0.04em;
+  }
+
+  & b {
+    font-size: var(--price);
+    line-height: 1;
+    font-weight: 730;
+    letter-spacing: -0.07em;
+  }
+
+  & .st-price-per {
+    padding-bottom: calc(var(--price) * 0.14);
+    font-size: 17px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--st-muted);
+  }
+}
+
+.st-price-variant {
+  grid-area: 1 / 1;
+}
+
+.st-pnote {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--st-muted);
+}
+
+.st-plan-next {
+  & > * {
+    margin-top: calc(28 * var(--u));
+    gap: 12px;
+
+    @media (width < 64rem) {
+      margin-top: 24px;
+    }
+  }
+
+  & .st-pnote {
+    text-align: center;
+  }
+
+  /* A learner's line in a button's place, as large as the button's own words. */
+  & p:not(.st-pnote) {
+    min-height: 56px;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  & :is(a, button) {
+    width: 100%;
+    min-height: 56px;
+    border-radius: 14px;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+.st-plan-inc {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: calc(32 * var(--u));
+  font-size: max(16px, calc(18 * var(--u)));
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+
+  & svg {
+    color: var(--st-accent);
+    stroke-width: 2.75;
+  }
+
+  & > .st-psum {
+    font-weight: 660;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 26px;
+    font-size: 17px;
+  }
+}
+
+/* ================= a month of lessons: Free's stop, Plus's leave the page ================= */
+.st-months {
+  overflow: hidden;
+  padding-block: calc(56 * var(--u)) calc(110 * var(--u));
+
+  & > div {
+    padding-left: calc(50vw - 600 * var(--u));
+
+    & + div {
+      margin-top: calc(40 * var(--u));
+    }
+  }
+
+  & h3 {
+    font-size: max(24px, calc(30 * var(--u)));
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  @media (width < 64rem) {
+    padding-block: 36px calc(64 * var(--u));
+
+    & > div {
+      padding-left: max(var(--st-margin), calc(50vw - 175 * var(--u)));
+
+      & + div {
+        margin-top: 32px;
+      }
+    }
+  }
+}
+
+/* The free month spans most of the column whatever its number, so its end is always in sight. */
+.st-month {
+  --mark: calc(900 * var(--u) / var(--month-marks));
+  display: flex;
+  gap: calc(var(--mark) * 0.2);
+  width: max-content;
+  margin-block: 12px;
+
+  & i {
+    flex: none;
+    width: calc(var(--mark) * 0.8);
+    height: calc(72 * var(--u));
+    border-radius: calc(var(--mark) * 0.26);
+    background: #c9d6f7;
+
+    @media (prefers-color-scheme: dark) {
+      background: #3a4a78;
+    }
+  }
+
+  &[data-endless] i {
+    background: linear-gradient(145deg, #133bf1, #2156ff 50%, #3573f3);
+  }
+
+  @media (width < 64rem) {
+    --mark: calc(270 * var(--u) / var(--month-marks));
+
+    & i {
+      height: calc(48 * var(--u));
+    }
+  }
+}

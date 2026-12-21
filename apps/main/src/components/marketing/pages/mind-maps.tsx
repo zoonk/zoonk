@@ -1,166 +1,107 @@
-import { HeroMap, MapMakerHero, getExampleMapTitles } from "@/components/tools/tool-heroes";
-import { getAppLocale } from "@/i18n/locale";
-import { type ExampleMindMapId } from "@/lib/public/examples/mind-maps/example-mind-maps";
-import {
-  MAP_NOTES,
-  MAP_NOTE_SPOTS,
-  type MapNote,
-} from "@/lib/public/examples/mind-maps/map-note-spots";
-import { getFeatureHref } from "@/lib/public/marketing-pages";
+import { HeroMap, MapMakerHero } from "@/components/tools/tool-heroes";
 import { getExtracted } from "next-intl/server";
-import { ExampleTabs } from "../example-tabs";
-import { Cell } from "../feature-cells";
 import { type FeaturePageContent } from "../feature-page";
-import { type MarginNote, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { getFeatureNames, getToolNames } from "../marketing-names";
-import { MapPicture, Plate, Said, Scene, Stem } from "../site-pieces";
-
-const MAP_UNITS = 1024;
-
-/** The four notes on a map, each joined to its spot. */
-async function getMapNotes(id: ExampleMindMapId): Promise<MarginNote[]> {
-  const [t, locale] = await Promise.all([getExtracted("marketing"), getAppLocale()]);
-  const spots = MAP_NOTE_SPOTS[locale][id];
-
-  const texts: Record<MapNote, string> = {
-    compare: t("Side by side when two things compare"),
-    drawing: t("A drawing where words fall short"),
-    numbered: t("Numbered in the order to read it"),
-    summary: t("The whole idea in one line"),
-  };
-
-  return MAP_NOTES.map((note) => ({
-    at: spots[note].y / MAP_UNITS,
-    side: spots[note].x < MAP_UNITS / 2 ? "left" : "right",
-    text: texts[note],
-    x: spots[note].x / MAP_UNITS,
-  }));
-}
-
-/** The hero: the two real maps as tabs, each with its notes. */
-async function MapsHero() {
-  const [t, titles, atomNotes, percentNotes] = await Promise.all([
-    getExtracted("marketing"),
-    getExampleMapTitles(),
-    getMapNotes("atom"),
-    getMapNotes("percent"),
-  ]);
-
-  return (
-    <ExampleTabs
-      label={t("Example maps")}
-      tabs={[
-        { id: "atom", name: titles.atom },
-        { id: "percent", name: titles.percent },
-      ]}
-    >
-      {[
-        <Stage key="atom" notes={atomNotes}>
-          <HeroMap id="atom" priority />
-        </Stage>,
-        <Stage key="percent" notes={percentNotes}>
-          <HeroMap id="percent" />
-        </Stage>,
-      ]}
-    </ExampleTabs>
-  );
-}
+import { getFeatureNames } from "../marketing-names";
+import { Cast, Piece, Prop, Scene, back } from "../poster";
+import { em } from "../poster-field";
+import { CenterHero } from "../poster-hero";
 
 export async function getMindMapsPage(): Promise<FeaturePageContent> {
-  const [t, names, tools] = await Promise.all([
-    getExtracted("marketing"),
-    getFeatureNames(),
-    getToolNames(),
-  ]);
+  const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
 
   return {
-    alsoCells: (
-      <>
-        <Cell
-          href={getFeatureHref("short-lessons")}
-          name={names["short-lessons"].name}
-          span="third"
-          what={names["short-lessons"].line}
-        >
-          <Plate
-            alt={t("A lesson screen with a bar chart of sales by month.")}
-            name="mapsAlsoChart"
-          />
-        </Cell>
-        <Cell
-          href={getFeatureHref("study-plan")}
-          name={tools["study-plan"].name}
-          span="third"
-          what={tools["study-plan"].line}
-        >
-          <Plate
-            alt={t("Today’s lessons in a plan made from a biology chapter.")}
-            name="mapsAlsoPlan"
-          />
-        </Cell>
-        <Cell
-          href={getFeatureHref("spaced-review")}
-          name={names["spaced-review"].name}
-          span="third"
-          what={names["spaced-review"].line}
-        >
-          <Plate alt={t("A review question from an earlier lesson.")} name="mapsAlsoReview" />
-        </Cell>
-      </>
-    ),
     closing: t({
       description: "The closing goal box's example on the Mind map maker page, after “I want to”.",
       message: "understand quantum physics",
     }),
+    closingTitle: t.rich({
+      description:
+        "The Mind map maker page's last line, over the goal box: turn the topic into a study plan. <em> marks the part on its own line.",
+      message: "Now make it <em>a study plan.</em>",
+      values: { em },
+    }),
     description: t(
       "A mind map maker: type a topic or add your notes, a PDF or a photo of a page, and get a drawn mind map to download or share. No account needed.",
     ),
-    headline: t.rich({
-      description:
-        "The Mind map maker page's headline. <em> marks the highlighted phrase, drawn in the accent color.",
-      message: "Make a mind map of <em>any topic.</em>",
-      values: { em },
-    }),
-    hero: <MapsHero />,
+    hero: (
+      <CenterHero
+        behind={
+          <Scene height={620} phone={0} width={1440}>
+            <Prop at={[60, 250, 200, -10]} name="music" phone={null} />
+            <Prop at={[1130, 250, 210, 14]} name="biology" phone={null} />
+          </Scene>
+        }
+        scene={
+          <Scene height={840} phone={450} width={1440}>
+            <HeroMap
+              at={[320, 50, 800, -2]}
+              id="atom"
+              layer={3}
+              phone={[15, 24, 360, -2]}
+              priority
+            />
+            <Prop at={[110, 160, 290, -14]} layer={4} name="drawing" phone={[-16, 330, 120, -14]} />
+            <Cast at={[1050, 250, 330, 9]} layer={4} name="zu-wow" phone={[248, 300, 150, 8]} />
+          </Scene>
+        }
+        title={t.rich({
+          description: "The Mind map maker page's headline. <em> marks the part on its own line.",
+          message: "Make a mind map <em>of any topic.</em>",
+          values: { em },
+        })}
+        tone="peach"
+      >
+        <MapMakerHero />
+      </CenterHero>
+    ),
     ideas: [
       {
-        headline: t("Start from your own notes."),
+        headline: t.rich({
+          description:
+            "On the Mind map maker page: a map can be made from the visitor's notes. <em> marks the part on its own line.",
+          message: "Start from <em>your own notes.</em>",
+          values: { em },
+        }),
+        id: "notes",
         lead: t(
           "Attach class notes or a photo of the board, and we draw a map that’s yours alone.",
         ),
         link: { name: names["your-own-material"].name, slug: "your-own-material" },
         scene: (
-          <Scene>
-            <Said
-              lead={t("A mind map of")}
-              words={t({
-                description:
-                  "What a learner gave the mind map maker in an example: their own notes from class.",
-                message: "my math notes",
-              })}
-            />
-            <Stem center />
-            <MapPicture
-              alt={t("A mind map of percent change, drawn from a learner’s math notes.")}
-              id="percent"
+          <Scene height={760} phone={440}>
+            <HeroMap at={[140, 90, 500, 5]} id="percent" phone={[85, 30, 290, 5]} />
+            <Prop
+              at={[-80, 360, 340, -10]}
+              layer={4}
+              name="creative-writing"
+              phone={[-10, 210, 190, -10]}
             />
           </Scene>
         ),
+        tone: "sky",
       },
       {
-        headline: t("In a plan, every lesson has one."),
+        headline: t.rich({
+          description:
+            "On the Mind map maker page: in a study plan, each lesson comes with a mind map. <em> marks the part on its own line.",
+          message: "Every lesson <em>has one.</em>",
+          values: { em },
+        }),
+        id: "plan",
         lead: t("Start a study plan and every lesson and chapter comes with its own map."),
         link: { name: names["study-plan"].name, slug: "study-plan" },
         scene: (
-          <Scene>
-            <Plate
+          <Scene height={760} phone={500}>
+            <Piece
               alt={t("The Mind maps page of a study plan, with a map for each lesson.")}
-              name="mapsLibrary"
+              at={[80, 90, 440, -3]}
+              name="mapLibrary"
+              phone={[30, 30, 330, -2]}
             />
+            <Cast at={[370, 390, 280, 8]} layer={4} name="zu-cheer" phone={[215, 290, 170, 8]} />
           </Scene>
         ),
+        tone: "violet",
       },
     ],
     mood: "wow",
@@ -185,14 +126,14 @@ export async function getMindMapsPage(): Promise<FeaturePageContent> {
         question: t("Are my files private?"),
       },
     ],
+    related: ["short-lessons", "study-plan", "personal-tutor", "spaced-review"],
     statement: t.rich({
       description:
-        "The Mind map maker page's statement: the pain, then what a map does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+        "The Mind map maker page's problem, then what a map gives. <back> marks the first sentence, drawn lighter.",
       message:
-        "<b>Notes run for pages.</b> The night before a test, you need the whole topic in one look. <b>A map gives you that.</b>",
-      values: { b },
+        "<back>Notes run for pages.</back> The night before a test, you need it all in one look.",
+      values: { back },
     }),
     title: t("Mind map maker, from any topic or your notes | Zoonk"),
-    tool: <MapMakerHero />,
   };
 }

@@ -39,7 +39,8 @@ type Segment = { isWordLike?: boolean; segment: string };
  * stays whole.
  */
 function startsPhrase(previous: Segment, { isWordLike, segment }: Segment): boolean {
-  if (!isWordLike) {
+  // A second particle (に + は) belongs to the first one's phrase.
+  if (!isWordLike || (PARTICLES.has(previous.segment) && PARTICLES.has(segment))) {
     return false;
   }
 
@@ -70,19 +71,18 @@ function getJapanesePhrases(text: string): string[] {
 
 /** The pieces a line can't break inside: Japanese phrases, and every other language's words. */
 export function getOpenGraphPieces({ language, text }: { language: string; text: string }) {
-  if (getContentLocale(language) === "ja") {
-    return getJapanesePhrases(text);
-  }
-
-  return Array.from(
-    new Intl.Segmenter(language, { granularity: "word" }).segment(text),
-    ({ segment }) => segment,
-  );
+  return getContentLocale(language) === "ja"
+    ? getJapanesePhrases(text)
+    : text.split(/\s+/u).filter(Boolean);
 }
 
+/** A space between two Korean words, as wide as the fallback font draws it. */
+const WORD_SPACE = "0.26em";
+
 /**
- * A share card's words. Satori ignores break hints inside Japanese, so each phrase is its own
- * unbreakable box, and the element holding them wraps (`flexWrap: "wrap"`) between them.
+ * A share card's words. Satori ignores break hints inside Japanese and loses spaces between Korean
+ * words that never break, so each phrase or word is its own unbreakable box, and the element holding
+ * them wraps (`flexWrap: "wrap"`) between them.
  */
 export function getOpenGraphText({
   language,
@@ -91,14 +91,19 @@ export function getOpenGraphText({
   language: string;
   text: string;
 }): ReactNode {
-  if (getContentLocale(language) !== "ja") {
+  const locale = getContentLocale(language);
+
+  if (locale !== "ja" && locale !== "ko") {
     return text;
   }
 
-  return getJapanesePhrases(text).map((phrase, index) => (
-    // oxlint-disable-next-line react/no-array-index-key -- A phrase can repeat, and the order never changes.
-    <span key={index} style={{ whiteSpace: "nowrap" }}>
-      {phrase}
+  return getOpenGraphPieces({ language, text }).map((piece, index) => (
+    <span
+      // oxlint-disable-next-line react/no-array-index-key -- A phrase can repeat, and the order never changes.
+      key={index}
+      style={{ marginRight: locale === "ko" ? WORD_SPACE : 0, whiteSpace: "nowrap" }}
+    >
+      {piece}
     </span>
   ));
 }

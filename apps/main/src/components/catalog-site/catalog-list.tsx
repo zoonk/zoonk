@@ -1,22 +1,24 @@
 "use client";
 
-import { GoalForm, findGoalField } from "@/components/public/goal-form";
+import { Headline } from "@/components/marketing/poster-field";
+import { GoalForm } from "@/components/public/goal-form";
 import { Link } from "@/i18n/navigation";
 import { AudienceName } from "@zoonk/learn/_components/audience-mark";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Input } from "@zoonk/ui/components/input";
-import { getSentenceSpace } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
-import { ChevronDownIcon, ChevronUpIcon, SearchIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode, useDeferredValue, useId, useState } from "react";
 import { type CourseCardData } from "./catalog-courses";
-import { CatalogMark } from "./catalog-mark";
+import { CourseArt } from "./course-art";
+import { getCourseTone } from "./course-tone";
 
-/** A laptop shows six rows of three at a time, a phone nine cards. */
-const LAPTOP_PAGE = 18;
-const PHONE_PAGE = 9;
+/** A laptop shows three rows of four at a time, a phone four rows of two. */
+const LAPTOP_PAGE = 12;
+const PHONE_PAGE = 8;
+
+/** A longer name is set smaller, so its picture still shows whole under it. */
+const LONG_NAME = 24;
 
 /** Shorter words match too many descriptions to help, as in the catalog's search. */
 const MIN_LINE_QUERY_LENGTH = 5;
@@ -44,39 +46,32 @@ function matchCourses(courses: readonly CourseCardData[], query: string): Course
   return [...titles, ...lines];
 }
 
-function CourseCard({
+function CoursePoster({
   course,
   hidden,
-  showSubject,
 }: {
   course: CourseCardData;
   hidden: "all" | "phone" | null;
-  showSubject: boolean;
 }) {
   return (
-    <li className="st-card" data-hidden={hidden ?? undefined}>
-      <Link className="st-card-link" href={course.href}>
-        <span className="st-card-head">
-          <CatalogMark course={course} />
-          <span className="st-card-title">{course.title}</span>
-        </span>
+    <li data-hidden={hidden ?? undefined}>
+      <Link
+        className="st-poster st-cposter"
+        data-tone={getCourseTone(course.subject)}
+        href={course.href}
+      >
+        <div className="st-poster-words">
+          <Headline as="p" data-long={course.title.length > LONG_NAME || undefined} size="goal">
+            {course.title}
+          </Headline>
+          {course.audience && (
+            <span className="st-poster-note">
+              <AudienceName audience={course.audience} />
+            </span>
+          )}
+        </div>
+        <CourseArt course={course} sizes="(width < 64rem) 50vw, 290px" subject={course.subject} />
       </Link>
-
-      {course.line && <p className="st-card-line">{course.line}</p>}
-
-      {(course.audience || (showSubject && course.subjectName)) && (
-        <p className="st-card-meta">
-          <FactSegments
-            facts={[
-              course.audience && {
-                content: <AudienceName audience={course.audience} />,
-                key: "audience",
-              },
-              showSubject && course.subjectName,
-            ]}
-          />
-        </p>
-      )}
     </li>
   );
 }
@@ -98,59 +93,42 @@ function getHidden({
   return index >= phoneCount ? "phone" : null;
 }
 
-/** "Show more courses" with how many show, then the way to a plan for anything. */
+/** "Show more courses" with how many show. */
 function ListEnd({
   laptopCount,
-  onFocusGoal,
   onMore,
   phoneCount,
   total,
 }: {
   laptopCount: number;
-  onFocusGoal: () => void;
   onMore: () => void;
   phoneCount: number;
   total: number;
 }) {
   const t = useExtracted();
-  const space = getSentenceSpace(useAppLocale());
 
   return (
-    <>
-      <div className="st-listend">
-        {phoneCount < total ? (
-          <button
-            className="st-listmore"
-            data-laptop-done={laptopCount === total || undefined}
-            onClick={onMore}
-            type="button"
-          >
-            {t("Show more courses")}
-            <ChevronDownIcon aria-hidden="true" />
-          </button>
-        ) : (
-          <span />
-        )}
-
-        <span className="st-listcount">
-          <span className="st-only-laptop">
-            {t("{shown, number} of {total, number}", { shown: laptopCount, total })}
-          </span>
-          <span className="st-only-phone">
-            {t("{shown, number} of {total, number}", { shown: phoneCount, total })}
-          </span>
-        </span>
-      </div>
-
-      <p className="st-anyline">
-        {t("Not on the list?")}
-        {space}
-        <button className="st-anyline-go" onClick={onFocusGoal} type="button">
-          {t("Build a plan for anything")}
-          <ChevronUpIcon aria-hidden="true" />
+    <div className="st-listend">
+      {phoneCount < total && (
+        <button
+          className="st-button st-button-ghost"
+          data-laptop-done={laptopCount === total || undefined}
+          onClick={onMore}
+          type="button"
+        >
+          {t("Show more courses")}
         </button>
-      </p>
-    </>
+      )}
+
+      <span className="st-note" hidden={total <= PHONE_PAGE}>
+        <span className="st-only-laptop">
+          {t("{shown, number} of {total, number}", { shown: laptopCount, total })}
+        </span>
+        <span className="st-only-phone">
+          {t("{shown, number} of {total, number}", { shown: phoneCount, total })}
+        </span>
+      </span>
+    </div>
   );
 }
 
@@ -168,7 +146,7 @@ function NoMatch({
 
   return (
     <div className="st-nomatch" role="status">
-      <h3 className="st-nomatch-title st-trim">
+      <h3 className="st-nomatch-title">
         {t({
           description:
             "Shown when no course in the catalog matches what the visitor typed in its search. {query} is what they typed.",
@@ -176,7 +154,7 @@ function NoMatch({
           values: { query },
         })}
       </h3>
-      <p className="st-lead st-nomatch-lead st-trim">
+      <p className="st-lead">
         {t("We don’t need one. Say it as a goal, and we build your plan and its lessons for you.")}
       </p>
       <div className="st-nomatch-bar">
@@ -187,29 +165,27 @@ function NoMatch({
 }
 
 /**
- * The catalog's courses, three to a row with a hairline between rows. Every course is in the page
- * as a plain link; "Show more courses" only shows the next rows, so the page keeps an end and the
- * footer stays reachable. Search filters the list as it's typed, with the catalog search's rules.
+ * The catalog's courses as a grid of posters. Every course is in the page as a plain link; "Show
+ * more courses" only shows the next rows, so the page keeps an end and the footer stays reachable.
+ * Search filters the list as it's typed, with the catalog search's rules.
  */
 export function CatalogList({
   courses,
+  empty,
   example,
+  filter,
   goalAction,
-  goalFormId,
   heading,
-  rail,
-  showSubject,
 }: {
   courses: readonly CourseCardData[];
+  /** In place of the list, for a subject with no course yet. */
+  empty: ReactNode;
   example: string;
+  /** The subjects, over the list. */
+  filter: ReactNode;
   goalAction: string;
-  /** The page's goal box, which "Build a plan for anything" moves to. */
-  goalFormId: string;
   /** The section's heading, beside the search field. */
   heading: ReactNode;
-  /** The subjects, beside the list. */
-  rail: ReactNode;
-  showSubject: boolean;
 }) {
   const t = useExtracted();
   const searchId = useId();
@@ -221,12 +197,15 @@ export function CatalogList({
   const laptopCount = searching ? shown.length : Math.min(shown.length, pages * LAPTOP_PAGE);
   const phoneCount = searching ? shown.length : Math.min(shown.length, pages * PHONE_PAGE);
 
-  const focusGoal = () => {
-    const field = findGoalField(goalFormId);
-    const still = globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    field?.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
-    field?.focus({ preventScroll: true });
-  };
+  if (courses.length === 0) {
+    return (
+      <>
+        <div className="st-cathead">{heading}</div>
+        {filter}
+        {empty}
+      </>
+    );
+  }
 
   return (
     <>
@@ -249,35 +228,30 @@ export function CatalogList({
         </div>
       </div>
 
-      <div className="st-cat">
-        {rail}
-        <div className="st-list">
-          {searching && shown.length === 0 ? (
-            <NoMatch example={example} goalAction={goalAction} query={deferredQuery.trim()} />
-          ) : (
-            <>
-              <ul aria-label={t("Courses")} className="st-cards">
-                {shown.map((course, index) => (
-                  <CourseCard
-                    course={course}
-                    hidden={getHidden({ index, laptopCount, phoneCount })}
-                    key={course.id}
-                    showSubject={showSubject}
-                  />
-                ))}
-              </ul>
+      {filter}
 
-              <ListEnd
-                laptopCount={laptopCount}
-                onFocusGoal={focusGoal}
-                onMore={() => setPages((page) => page + 1)}
-                phoneCount={phoneCount}
-                total={shown.length}
+      {searching && shown.length === 0 ? (
+        <NoMatch example={example} goalAction={goalAction} query={deferredQuery.trim()} />
+      ) : (
+        <>
+          <ul aria-label={t("Courses")} className="st-courses">
+            {shown.map((course, index) => (
+              <CoursePoster
+                course={course}
+                hidden={getHidden({ index, laptopCount, phoneCount })}
+                key={course.id}
               />
-            </>
-          )}
-        </div>
-      </div>
+            ))}
+          </ul>
+
+          <ListEnd
+            laptopCount={laptopCount}
+            onMore={() => setPages((page) => page + 1)}
+            phoneCount={phoneCount}
+            total={shown.length}
+          />
+        </>
+      )}
     </>
   );
 }

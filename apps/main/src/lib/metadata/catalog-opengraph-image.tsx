@@ -1,5 +1,6 @@
 import "server-only";
 import { countEms } from "@/lib/certificates/certificate-layout";
+import { getContentLocale } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 import { type ReactNode } from "react";
 import { truncateCatalogImageText } from "./catalog-opengraph-description";
@@ -14,51 +15,51 @@ import { PAPER_COLORS } from "./paper-palette";
 import { shareCardFonts } from "./share-card-fonts";
 import { SHARE_CARD_SIZE } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
+import { type ShareCardTitle } from "./share-card-title";
+import { SHARE_CARD_TONES, type ShareCardTone } from "./share-card-tones";
 
 const MAX_TITLE_LENGTH = 76;
-export const ART_SIZE = 420;
+const TILE_SIZE = 440;
 const CARD_INSET = 64;
-const ART_GAP = 56;
+const TILE_RIGHT = 56;
+const ART_WIDTH = 500;
+const TITLE_WIDTH = SHARE_CARD_SIZE.width - CARD_INSET - ART_WIDTH;
 
-const ART_BOTTOM_ON_TEXT_BASELINE = 64;
-const TITLE_WIDTH = SHARE_CARD_SIZE.width - CARD_INSET * 2 - ART_GAP - ART_SIZE;
+/** The room under the logo, which a line above the title takes some of. */
+const TITLE_HEIGHT = 440;
+const LEAD_HEIGHT = 66;
 
-/**
- * Each size the title steps down through, with the lines it may take there: one short word stands
- * large, and the smallest size holds whatever is left, unless one word is too long for its line.
- */
-const TITLE_STEPS = [
-  { lines: 1, size: 104 },
-  { lines: 2, size: 84 },
-  { lines: 2, size: 72 },
-] as const;
-
-const SMALLEST_TITLE_SIZE = 62;
-const MAX_LINES = 5;
-const MAX_LINES_UNDER_LEAD = 4;
+const LARGEST_TITLE_SIZE = 112;
+const SMALLEST_TITLE_SIZE = 36;
+const TITLE_SIZE_STEP = 2;
+const TITLE_LINE_HEIGHT = 1.02;
 
 /** Geist's average advance at the title's weight and tracking. */
-const NARROW_EM = 0.55;
+export const NARROW_EM = 0.51;
 
-/** Balanced lines on several rows don't fill each one, so they hold this much of their width. */
-const WRAPPED_FILL = 0.85;
-
-export type CatalogSubjectChip = { label: string; text: string; tint: string };
+const WORD_SPACE_EM = 0.25;
 
 /** What a card says on its left: an optional line above the title, and the title. */
-type ShareCardText = { language: string; lead?: ReactNode; title: string };
+type ShareCardText = {
+  language: string;
+  lead?: string | null;
+  title: ShareCardTitle;
+  tone: ShareCardTone;
+};
 
 type CatalogOpenGraphImageParams = {
   fallbackImagePath: string;
   imageUrl?: string | null;
   language: string;
-  subject: CatalogSubjectChip | null;
+  subject: string | null;
   title: string;
+  tone: ShareCardTone;
 };
 
 /**
- * A card in the catalog's shape: the words on the left and a square of art on the right. The title
- * is drawn whole, so a caller whose title has no bound, such as a course's, cuts it first.
+ * A page's card in its poster's look: its color field, the title on the left and its picture on the
+ * right. The title is drawn whole, so a caller whose title has no bound, such as a course's, cuts it
+ * first.
  */
 export function createShareCardImage({ art, ...text }: ShareCardText & { art: ReactNode }) {
   return new ImageResponse(<ShareCardLayout art={art} {...text} />, {
@@ -72,23 +73,22 @@ export async function createCatalogOpenGraphImage({
   fallbackImagePath,
   imageUrl,
   subject,
+  title,
   ...text
 }: CatalogOpenGraphImageParams) {
   const imageSrc = await getRenderableImageSrc({ fallbackImagePath, imageUrl });
 
   return createShareCardImage({
     ...text,
-    art: (
-      <ArtTile>
-        <CoverImage src={imageSrc} />
-      </ArtTile>
-    ),
-    lead: subject && <SubjectChip subject={subject} />,
-    title: truncateCatalogImageText({
-      language: text.language,
-      maxLength: getMaxTitleLength(text.title),
-      text: text.title,
-    }),
+    art: <CoverTile src={imageSrc} />,
+    lead: subject,
+    title: {
+      lead: truncateCatalogImageText({
+        language: text.language,
+        maxLength: getMaxTitleLength(title),
+        text: title,
+      }),
+    },
   });
 }
 
@@ -120,15 +120,32 @@ function getMaxTitleLength(title: string): number {
     : MAX_TITLE_LENGTH;
 }
 
-function getLongestWordEms({ language, title }: { language: string; title: string }): number {
-  const pieces = getOpenGraphPieces({ language, text: title });
-  return Math.max(0, ...pieces.map((piece) => getEmWidth(piece)));
+/** How many lines the words take, filled one after another as Satori fills them. */
+function getLines({
+  language,
+  size,
+  text,
+}: {
+  language: string;
+  size: number;
+  text: string;
+}): number {
+  const room = TITLE_WIDTH / size;
+  const space = getContentLocale(language) === "ja" ? 0 : WORD_SPACE_EM;
+  const words = getOpenGraphPieces({ language, text }).map((piece) => getEmWidth(piece));
+
+  const { lines } = words.reduce(
+    ({ lines: count, used }, word) =>
+      used + space + word <= room
+        ? { lines: count, used: used + space + word }
+        : { lines: word <= room ? count + 1 : Infinity, used: word },
+    { lines: 0, used: Infinity },
+  );
+
+  return lines;
 }
 
-/**
- * The smallest size holds as many lines as fit under the brand: fewer when a line such as a chip or
- * a visitor's worry sits above the title.
- */
+/** The largest size whose every word fits its line and whose lines all fit under the logo. */
 function getTitleFontSize({
   hasLead,
   language,
@@ -136,69 +153,44 @@ function getTitleFontSize({
 }: {
   hasLead: boolean;
   language: string;
-  title: string;
+  title: ShareCardTitle;
 }): number {
-  const longestWord = getLongestWordEms({ language, title });
-  const whole = getEmWidth(title);
-  const maxLines = hasLead ? MAX_LINES_UNDER_LEAD : MAX_LINES;
+  const room = TITLE_HEIGHT - (hasLead ? LEAD_HEIGHT : 0);
+  const halves = [title.lead, title.accent ?? ""].filter(Boolean);
+  let size = LARGEST_TITLE_SIZE;
 
-  const step = TITLE_STEPS.find(({ lines, size }) => {
-    const lineEms = TITLE_WIDTH / size;
-    const room = lines === 1 ? lineEms : lineEms * lines * WRAPPED_FILL;
+  while (
+    size > SMALLEST_TITLE_SIZE &&
+    halves.reduce((sum, text) => sum + getLines({ language, size, text }), 0) *
+      size *
+      TITLE_LINE_HEIGHT >
+      room
+  ) {
+    size -= TITLE_SIZE_STEP;
+  }
 
-    return longestWord <= lineEms && whole <= room;
-  });
-
-  return (
-    step?.size ??
-    Math.min(
-      SMALLEST_TITLE_SIZE,
-      Math.floor(TITLE_WIDTH / longestWord),
-      Math.floor((TITLE_WIDTH * maxLines * WRAPPED_FILL) / whole),
-    )
-  );
+  return size;
 }
 
-function SubjectChip({ subject }: { subject: CatalogSubjectChip }) {
-  return (
-    <span
-      style={{
-        alignSelf: "flex-start",
-        background: subject.tint,
-        borderRadius: 10,
-        color: subject.text,
-        fontSize: 28,
-        fontWeight: 500,
-        letterSpacing: "-0.01em",
-        padding: "6px 16px 8px",
-      }}
-    >
-      {subject.label}
-    </span>
-  );
-}
-
-export function ArtTile({
-  background = PAPER_COLORS.paper,
-  children,
-}: {
-  background?: string;
-  children: ReactNode;
-}) {
+/** A white card lying on the field, with rounded corners and the posters' tilt. */
+export function ArtTile({ children, tilt = 3 }: { children: ReactNode; tilt?: number }) {
   return (
     <div
       style={{
         alignItems: "center",
-        background,
-        border: `1.5px solid ${PAPER_COLORS.edge}`,
-        borderRadius: 44,
-        boxShadow: `0 24px 56px -16px ${PAPER_COLORS.shadow}`,
+        background: PAPER_COLORS.paper,
+        borderRadius: 56,
+        bottom: (SHARE_CARD_SIZE.height - TILE_SIZE) / 2,
+        boxShadow: "0 24px 60px rgba(0, 21, 85, 0.22)",
+        color: PAPER_COLORS.ink,
         display: "flex",
-        flexShrink: 0,
-        height: ART_SIZE,
+        height: TILE_SIZE,
         justifyContent: "center",
         overflow: "hidden",
-        width: ART_SIZE,
+        position: "absolute",
+        right: TILE_RIGHT,
+        transform: `rotate(${tilt}deg)`,
+        width: TILE_SIZE,
       }}
     >
       {children}
@@ -206,65 +198,134 @@ export function ArtTile({
   );
 }
 
-export function CoverImage({ src }: { src: string }) {
+/** A course's or a subject's picture on its card. */
+export function CoverTile({ src }: { src: string }) {
   return (
-    // oxlint-disable-next-line next/no-img-element -- ImageResponse renders plain img elements, not next/image.
-    <img alt="" src={src} style={{ height: "100%", objectFit: "cover", width: "100%" }} />
+    <ArtTile>
+      {/* oxlint-disable-next-line next/no-img-element -- ImageResponse renders plain img elements, not next/image. */}
+      <img alt="" src={src} style={{ height: "100%", objectFit: "cover", width: "100%" }} />
+    </ArtTile>
   );
 }
 
-function ShareCardLayout({ art, language, lead, title }: ShareCardText & { art: ReactNode }) {
+/** The ground every card stands on: its tone's field, with the posters' dots on a deep one. */
+export function ShareCardField({
+  children,
+  language,
+  tone,
+}: {
+  children: ReactNode;
+  language: string;
+  tone: ShareCardTone;
+}) {
+  const { field, ink } = SHARE_CARD_TONES[tone];
+  const deep = tone === "blue" || tone === "violet";
+
   return (
     <div
       style={{
-        background: PAPER_COLORS.ground,
-        color: PAPER_COLORS.ink,
+        backgroundImage: field,
+        color: ink,
         display: "flex",
         fontFamily: "Geist",
         height: "100%",
+        position: "relative",
         width: "100%",
         wordBreak: getOpenGraphWordBreak(language),
       }}
     >
+      {deep && (
+        <div
+          style={{
+            backgroundImage: "radial-gradient(circle at center, #ffffff 6%, transparent 7%)",
+            backgroundSize: "20px 20px",
+            height: "100%",
+            left: 0,
+            opacity: 0.16,
+            position: "absolute",
+            top: 0,
+            width: "100%",
+          }}
+        />
+      )}
+      {children}
+    </div>
+  );
+}
+
+export function TitleHalf({
+  centered = false,
+  color,
+  language,
+  text,
+}: {
+  centered?: boolean;
+  color?: string;
+  language: string;
+  text: string;
+}) {
+  return (
+    <div
+      style={{
+        color,
+        display: "flex",
+        flexWrap: "wrap",
+        // A balanced line is narrower than its box, which would put it off center.
+        ...(centered ? { justifyContent: "center", width: "100%" } : { textWrap: "balance" }),
+      }}
+    >
+      {getOpenGraphText({ language, text })}
+    </div>
+  );
+}
+
+function ShareCardLayout({ art, language, lead, title, tone }: ShareCardText & { art: ReactNode }) {
+  const { accent, muted } = SHARE_CARD_TONES[tone];
+
+  return (
+    <ShareCardField language={language} tone={tone}>
       <div
         style={{
           display: "flex",
           flexDirection: "column",
-          padding: `56px 0 56px ${CARD_INSET}px`,
+          padding: `56px 0 60px ${CARD_INSET}px`,
           width: CARD_INSET + TITLE_WIDTH,
         }}
       >
-        <OpenGraphLogo size={40} />
+        <OpenGraphLogo size={44} tone={tone} />
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
-          {lead && <div style={{ display: "flex", marginBottom: 22 }}>{lead}</div>}
+          {lead && (
+            <span
+              style={{
+                color: muted,
+                fontSize: 34,
+                fontWeight: 500,
+                letterSpacing: "-0.02em",
+                marginBottom: 20,
+              }}
+            >
+              {lead}
+            </span>
+          )}
 
           <div
             style={{
               display: "flex",
-              flexWrap: "wrap",
+              flexDirection: "column",
               fontSize: getTitleFontSize({ hasLead: Boolean(lead), language, title }),
-              fontWeight: getOpenGraphTitleWeight(title),
-              letterSpacing: "-0.04em",
-              lineHeight: 1.02,
-              textWrap: "balance",
+              fontWeight: getOpenGraphTitleWeight(`${title.lead}${title.accent ?? ""}`),
+              letterSpacing: "-0.05em",
+              lineHeight: TITLE_LINE_HEIGHT,
             }}
           >
-            {getOpenGraphText({ language, text: title })}
+            <TitleHalf language={language} text={title.lead} />
+            {title.accent && <TitleHalf color={accent} language={language} text={title.accent} />}
           </div>
         </div>
       </div>
 
-      <div
-        style={{
-          alignItems: "flex-end",
-          display: "flex",
-          flexShrink: 0,
-          padding: `0 ${CARD_INSET}px ${ART_BOTTOM_ON_TEXT_BASELINE}px ${ART_GAP}px`,
-        }}
-      >
-        {art}
-      </div>
-    </div>
+      {art}
+    </ShareCardField>
   );
 }

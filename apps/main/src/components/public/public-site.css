@@ -1,0 +1,1201 @@
+@import "../../app/theme.css";
+@import "@zoonk/ui/styles/posters.css";
+@import "@zoonk/ui/styles/site-frame.css";
+@import "./public-site.sources.css";
+
+/*
+ * The classes a public page can draw, and no other screen's, so its first paint doesn't wait for
+ * the app's sheet. `public-site.sources.css` lists the files to scan and is written before each
+ * build (`apps/main/site-sheet.ts`). They sit under the app's own classes (`app/base.css`).
+ */
+@layer site {
+  @tailwind utilities source(none);
+}
+
+/*
+ * What only Main's public pages have: the menus, a page's first screen and the home page's own pieces.
+ * The look and the frame they share with the blog are `posters.css` and `site-frame.css` in `@zoonk/ui`.
+ */
+
+/* ================= menus: laptop panels of small posters ================= */
+.st-panel {
+  position: fixed;
+  inset: 80px auto auto 50%;
+  translate: -50% 0;
+  width: min(1280px, 100vw - 2 * var(--st-margin));
+  max-height: calc(100dvh - 96px);
+  margin: 0;
+  padding: 28px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 32px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-pop);
+  text-align: left;
+
+  &::backdrop {
+    background: transparent;
+  }
+
+  @media (width < 64rem) {
+    display: none;
+  }
+}
+
+.st-panel:not(:popover-open) {
+  display: none;
+}
+
+.st-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+  gap: 12px;
+}
+
+.st-menu-groups {
+  & > section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & .st-tiles {
+    flex: 1;
+    grid-auto-rows: 1fr;
+  }
+
+  /* On a small laptop the narrow tiles keep the name and the picture. */
+  @media (width < 80rem) {
+    & .st-tile {
+      padding-inline: 10px;
+
+      & b {
+        font-size: 14px;
+        letter-spacing: -0.035em;
+      }
+
+      & span {
+        display: none;
+      }
+    }
+  }
+
+  display: grid;
+  grid-template-columns: 2fr 3fr 3fr;
+  gap: 24px;
+}
+
+.st-menu-title {
+  margin: 0 0 12px 4px;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 660;
+  letter-spacing: -0.035em;
+}
+
+/* A feature or a solution as a small poster: its name, and its picture standing at the foot. */
+.st-tile {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  min-height: 148px;
+  padding: 14px 14px 68px;
+  border-radius: 20px;
+  background: var(--st-field);
+  color: var(--st-ink);
+  outline: none;
+
+  & b {
+    display: block;
+    font-size: 15px;
+    line-height: 18px;
+    font-weight: 660;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  & span {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 17px;
+    color: var(--st-muted);
+    text-wrap: pretty;
+  }
+
+  & img {
+    position: absolute;
+    z-index: -1;
+    right: 4px;
+    bottom: -10px;
+    width: 76px;
+    height: auto;
+    transition: transform 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  &[data-wide] {
+    grid-column: span 2;
+  }
+
+  &[data-tall] {
+    min-height: 220px;
+
+    & b {
+      font-size: 18px;
+      line-height: 22px;
+    }
+
+    & span {
+      font-size: 14px;
+      line-height: 19px;
+    }
+
+    & img {
+      width: 104px;
+    }
+  }
+
+  &:hover img {
+    transform: translateY(-6px);
+  }
+
+  &[aria-current="page"],
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px var(--st-surface-ring, #fff),
+      0 0 0 4px #144af2;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & img {
+      transition: none;
+    }
+  }
+}
+
+.st-mfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: 20px;
+  padding: 0 4px;
+}
+
+.st-mfoot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.st-chip {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--st-fill);
+  color: var(--st-ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 560;
+  letter-spacing: -0.012em;
+  outline: none;
+
+  &:hover {
+    background: var(--st-fill2);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+.st-more {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  border-radius: 8px;
+  outline: none;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+    color: var(--st-accent);
+    stroke-width: 2.25;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+/* ================= menus: the phone's sheet ================= */
+.st-sheet {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--st-paper);
+  color: var(--st-ink);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+.st-sheet-top {
+  flex: none;
+  height: var(--st-header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.st-sheet-nav {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: 12px;
+}
+
+.st-acc {
+  border-bottom: 1px solid var(--st-line);
+}
+
+.st-acc-h {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  list-style: none;
+  cursor: pointer;
+  outline: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  & svg {
+    width: 18px;
+    height: 18px;
+    color: var(--st-muted);
+    stroke-width: 1.75;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--st-accent);
+    border-radius: 8px;
+  }
+}
+
+.st-acc[open] .st-acc-plus,
+.st-acc:not([open]) .st-acc-minus {
+  display: none;
+}
+
+.st-acc-b {
+  padding: 0 0 20px;
+
+  & .st-more {
+    font-size: 15px;
+    margin-top: 8px;
+  }
+}
+
+/* A page in the phone's menu: its small poster, its name and what it's for. */
+.st-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding-block: 4px;
+  outline: none;
+
+  & > i {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--st-field);
+
+    & img {
+      position: absolute;
+      left: 6px;
+      top: 7px;
+      width: 36px;
+      height: auto;
+    }
+  }
+
+  & b {
+    display: block;
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+
+  & span span {
+    display: block;
+    font-size: 14px;
+    line-height: 19px;
+    color: var(--st-muted);
+  }
+
+  &[aria-current="page"] b {
+    color: var(--st-accent);
+  }
+
+  &:focus-visible b {
+    text-decoration: underline;
+  }
+}
+
+.st-sheet-group {
+  margin: 16px 0 6px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--st-muted);
+}
+
+.st-sheet-alls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+.st-acc-link {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  outline: none;
+
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.st-sheet-foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  padding: 12px var(--st-margin) max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--st-line);
+}
+
+/* ================= tabs ================= */
+.st-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--st-fill);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--st-muted);
+
+  & > * {
+    display: flex;
+    align-items: center;
+    height: max(40px, var(--control-height));
+    padding: 0 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+    outline: none;
+  }
+
+  & > [aria-selected="true"],
+  & > [aria-current="true"] {
+    background: var(--st-surface);
+    color: var(--st-ink);
+    box-shadow:
+      0 0 0 1px var(--st-line),
+      0 1px 2px oklch(0.17 0.006 270 / 8%);
+  }
+
+  & > :focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+}
+
+/* ================= small pieces ================= */
+:where([data-signed-in]) .st-visitor-only,
+:where(html:not([data-signed-in])) .st-learner-only {
+  display: none;
+}
+
+.st-button-ghost {
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: inset 0 0 0 1px var(--st-line);
+}
+
+/* ================= the lesson tools a visitor can play with on the home page ================= */
+.st-play {
+  position: absolute;
+  z-index: 3;
+  left: calc(50% + (var(--at-x) - var(--scene-w) / 2) * var(--u));
+  top: calc(var(--at-y) * var(--u));
+  width: calc(var(--at-w) * var(--u));
+  overflow: hidden;
+  border-radius: calc(28 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  transform: rotate(calc(var(--at-r) * 1deg));
+
+  @media (width < 64rem) {
+    left: calc(50% + (var(--phone-x) - var(--scene-w) / 2) * var(--u));
+    top: calc(var(--phone-y) * var(--u));
+    width: calc(var(--phone-w) * var(--u));
+    border-radius: calc(22 * var(--u));
+    transform: rotate(calc(var(--phone-r) * 1deg));
+  }
+}
+
+.st-play-title {
+  padding: calc(20 * var(--u)) calc(24 * var(--u));
+  font-size: max(17px, calc(22 * var(--u)));
+  line-height: 1.25;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+}
+
+.st-play-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--st-fill);
+  touch-action: pan-y;
+  user-select: none;
+
+  & text {
+    font-size: 19px;
+    font-weight: 650;
+    fill: var(--st-ink);
+    stroke: var(--st-fill);
+    stroke-width: 5;
+    paint-order: stroke;
+  }
+
+  & .st-play-axis {
+    font-size: 14px;
+    font-weight: 450;
+    fill: var(--st-muted);
+    stroke: none;
+  }
+
+  & .st-play-value {
+    fill: var(--st-accent);
+  }
+}
+
+.st-play-grid {
+  fill: none;
+  stroke: var(--st-line);
+}
+
+.st-play-shape {
+  fill: color-mix(in oklch, var(--st-ink) 5%, transparent);
+  stroke: var(--st-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+[data-corner] {
+  --corner: #00857a;
+
+  &[data-corner="1"] {
+    --corner: #b035b5;
+  }
+
+  &[data-corner="2"] {
+    --corner: #b96a10;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    --corner: #4fd1c1;
+
+    &[data-corner="1"] {
+      --corner: #e58ae9;
+    }
+
+    &[data-corner="2"] {
+      --corner: #f0ad5a;
+    }
+  }
+
+  & text {
+    fill: var(--corner);
+  }
+}
+
+.st-play-arc {
+  fill: color-mix(in oklch, var(--corner) 16%, transparent);
+  stroke: var(--corner);
+  stroke-width: 2.5;
+}
+
+.st-play-corner {
+  fill: var(--st-ink);
+}
+
+/* What a finger holds: larger than the corner it moves. */
+.st-play-halo {
+  fill: color-mix(in oklch, var(--st-ink) 13%, transparent);
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    stroke: var(--st-accent);
+    stroke-width: 3;
+  }
+}
+
+.st-play-curve {
+  background: var(--st-fill);
+  padding-bottom: calc(26 * var(--u));
+}
+
+.st-play-area {
+  fill: #ccfcf1;
+
+  @media (prefers-color-scheme: dark) {
+    fill: #0b4a45;
+  }
+}
+
+.st-play-line {
+  fill: none;
+  stroke: #00857a;
+  stroke-width: 4;
+}
+
+.st-play-guide {
+  fill: none;
+  stroke: #00857a;
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+
+.st-play-spot {
+  fill: var(--st-accent);
+  stroke: var(--st-fill);
+  stroke-width: 3;
+}
+
+.st-play-range {
+  display: block;
+  width: 82%;
+  height: 44px;
+  margin: -6px 5% 0 auto;
+  accent-color: var(--st-ink);
+  cursor: grab;
+}
+
+.st-play-keys {
+  position: relative;
+  height: calc(300 * var(--u));
+  background: #fff;
+
+  @media (width < 64rem) {
+    height: calc(200 * var(--u));
+  }
+}
+
+.st-play-key {
+  position: absolute;
+  top: 0;
+  left: calc(var(--key) * 10%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 10%;
+  height: 100%;
+  padding-bottom: calc(16 * var(--u));
+  border: solid #dcdcd8;
+  border-width: 0 1px 1px;
+  background: #fff;
+  color: #fff;
+  outline: none;
+  touch-action: manipulation;
+
+  &[data-black] {
+    left: calc(var(--key) * 10% + 6.8%);
+    width: 6.4%;
+    height: 58%;
+    border: 0;
+    border-radius: 0 0 calc(9 * var(--u)) calc(9 * var(--u));
+    background: #15151a;
+  }
+
+  & span {
+    display: grid;
+    place-items: center;
+    width: calc(34 * var(--u));
+    height: calc(34 * var(--u));
+    border-radius: 50%;
+    font-size: calc(15 * var(--u));
+    font-weight: 650;
+    visibility: hidden;
+  }
+
+  &[aria-pressed="true"] span {
+    visibility: visible;
+    background: #0a59b8;
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 3px #144af2;
+  }
+
+  @media (width < 64rem) {
+    & span {
+      width: calc(26 * var(--u));
+      height: calc(26 * var(--u));
+      font-size: calc(12 * var(--u));
+    }
+  }
+}
+
+/* ================= a page's first screen ================= */
+.st-split {
+  min-height: calc(860 * var(--u) - var(--st-header));
+
+  & .st-bar {
+    width: min(calc(580 * var(--u)), 100%);
+  }
+
+  @media (width < 64rem) {
+    min-height: 0;
+
+    & > .st-words {
+      padding-top: calc(28 * var(--u));
+    }
+
+    & .st-bar {
+      width: 100%;
+    }
+  }
+}
+
+.st-start {
+  margin-top: calc(40 * var(--u));
+
+  & > .st-note {
+    margin-top: 16px;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 26px;
+  }
+}
+
+.st-center-hero {
+  z-index: 6;
+  min-height: calc(var(--hero-h, 0) * var(--u) - var(--st-header));
+  padding-top: calc(64 * var(--u));
+
+  @media (width < 64rem) {
+    min-height: calc(var(--hero-phone, 0) * var(--u) - var(--st-header));
+    padding-top: calc(28 * var(--u));
+  }
+}
+
+/* What lies around a first screen's words, behind them. */
+.st-behind {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Goals that fill the box at a press. */
+.st-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+
+  .st-center & {
+    justify-content: center;
+  }
+}
+
+.st-choice {
+  @apply hit-area;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: color-mix(in oklch, var(--st-ink) 9%, transparent);
+  color: var(--st-ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+
+  &:hover,
+  &[data-on] {
+    background: color-mix(in oklch, var(--st-ink) 18%, transparent);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--st-accent);
+  }
+
+  @media not (pointer: fine) {
+    min-height: 44px;
+    border-radius: 22px;
+  }
+}
+
+/* ================= the home page ================= */
+.st-home-plan {
+  min-height: calc(500 * var(--u));
+
+  & .st-headline {
+    --size: 72;
+  }
+
+  /* On a phone the plan's card comes first, still hanging from the goal box's field. */
+  @media (width < 64rem) {
+    display: flex;
+    flex-direction: column-reverse;
+
+    & > .st-scene {
+      width: 100vw;
+    }
+
+    & > .st-words {
+      width: 100%;
+      padding-block: 0 calc(16 * var(--u));
+    }
+
+    & .st-headline {
+      --size: 44;
+    }
+  }
+}
+
+.st-want {
+  display: block;
+  opacity: 0.66;
+}
+
+.st-rail-head {
+  padding-block: calc(80 * var(--u)) calc(28 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(56 * var(--u)) calc(18 * var(--u));
+  }
+}
+
+.st-rail-foot {
+  height: calc(90 * var(--u));
+}
+
+/* Real lessons a visitor can open now, as cards on the field. */
+.st-try {
+  padding-bottom: calc(150 * var(--u));
+
+  @media (width < 64rem) {
+    padding-bottom: calc(90 * var(--u));
+  }
+}
+
+.st-try-title {
+  font-size: calc(32 * var(--u));
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+
+  @media (width < 64rem) {
+    font-size: calc(26 * var(--u));
+  }
+}
+
+.st-try-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(16 * var(--u));
+  margin-top: calc(22 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+.st-try-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  outline: none;
+
+  & b {
+    display: block;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: 640;
+    letter-spacing: -0.025em;
+  }
+
+  & span span {
+    display: block;
+    font-size: 15px;
+    line-height: 20px;
+    color: var(--st-muted);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--st-accent);
+  }
+}
+
+.st-try-kind {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--st-accent);
+}
+
+/* A tool's box, drawn as the door to the tool. */
+.st-box-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(calc(580 * var(--u)), 100%);
+  margin-top: calc(36 * var(--u));
+  padding: 10px 10px 10px 24px;
+  border-radius: 24px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  outline: none;
+
+  & .st-button {
+    margin-inline-start: auto;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--st-accent);
+  }
+
+  @media (width < 64rem) {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin-top: 24px;
+    padding: 18px 10px 10px;
+  }
+}
+
+.st-box-link-words {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.025em;
+  color: var(--st-muted);
+
+  & b {
+    font-weight: 640;
+    color: var(--st-ink);
+  }
+
+  @media (width < 64rem) {
+    padding-inline: 10px;
+  }
+}
+
+/* An idea's headline shares its row with a scene, so it's a step smaller than a section's own. */
+h2.st-idea-title {
+  --size: 74;
+
+  @media (width < 64rem) {
+    --size: 44;
+  }
+}
+
+.st-idea-link {
+  margin-top: 24px;
+}
+
+/* ================= questions ================= */
+.st-faq {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  align-items: start;
+  column-gap: 24px;
+
+  & .st-faq-help {
+    margin-top: 16px;
+
+    & a {
+      color: var(--st-ink);
+    }
+  }
+
+  @media (width < 64rem) {
+    display: block;
+
+    & .st-qs {
+      margin-top: 32px;
+    }
+  }
+}
+
+.st-qs {
+  border-top: 2px solid var(--st-line);
+
+  & > details {
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid var(--st-line);
+
+    & > summary {
+      position: relative;
+      display: block;
+      padding: 26px 40px 26px 0;
+      border-radius: 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 640;
+      letter-spacing: -0.032em;
+      color: var(--st-ink);
+      box-shadow: none;
+
+      & > [data-slot="line-marker"],
+      & > :last-child:not(:first-child) {
+        display: none;
+      }
+
+      /* A plus that loses its upright when open. */
+      &::before,
+      &::after {
+        content: "";
+        position: absolute;
+        right: 3px;
+        top: 50%;
+        width: 16px;
+        height: 2.5px;
+        margin-top: -1.25px;
+        border-radius: 2px;
+        background: var(--st-accent);
+      }
+
+      &::after {
+        transform: rotate(90deg);
+      }
+
+      &:focus-visible {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+    }
+
+    &[open] > summary::after {
+      display: none;
+    }
+
+    & > div {
+      padding: 0 0 26px;
+    }
+
+    & > div p {
+      max-width: 38rem;
+      padding: 0;
+      font-size: 17px;
+      line-height: 26px;
+      color: var(--st-muted);
+      text-wrap: pretty;
+    }
+
+    & > div a {
+      color: var(--st-ink);
+    }
+
+    @media (width < 64rem) {
+      & > summary {
+        padding-block: 20px;
+        font-size: 19px;
+        line-height: 25px;
+      }
+
+      & > div p {
+        font-size: 16px;
+        line-height: 24px;
+      }
+    }
+  }
+}
+
+/* ================= pages opened from a link: a certificate, a map, a plan, and none at all ================= */
+.st-lost {
+  min-height: calc(760 * var(--u));
+}
+
+.st-lost-ways {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.st-certificate-top {
+  padding-top: calc(48 * var(--u));
+
+  @media (width < 64rem) {
+    padding-top: calc(16 * var(--u));
+  }
+}
+
+.st-certificate-back {
+  margin-bottom: 20px;
+  text-align: start;
+}
+
+.st-certificate {
+  position: relative;
+  padding-block: calc(56 * var(--u)) calc(150 * var(--u));
+
+  @media (width < 64rem) {
+    padding-block: calc(36 * var(--u)) calc(110 * var(--u));
+  }
+}
+
+.st-certificate-sheet {
+  position: relative;
+  z-index: 3;
+  width: min(calc(760 * var(--u)), 100% - 2 * var(--st-margin));
+  margin-inline: auto;
+  transform: rotate(-1.5deg);
+
+  @media (width < 64rem) {
+    width: min(calc(350 * var(--u)), 100% - 2 * var(--st-margin));
+  }
+}
+
+.st-certificate-cast {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  overflow: clip;
+}
+
+.st-certificate-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 64px;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+.st-shared-map {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: calc(64 * var(--u));
+  align-items: center;
+  padding-block: calc(32 * var(--u)) calc(140 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding-block: 12px calc(90 * var(--u));
+
+    & > .st-shared-map-words {
+      order: -1;
+    }
+  }
+}
+
+.st-shared-map-picture {
+  overflow: hidden;
+  padding: calc(14 * var(--u));
+  border-radius: calc(32 * var(--u));
+  background: #fff;
+  box-shadow: var(--st-lift);
+}
+
+.st-shared-map-more {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 64px;
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+
+.st-shared-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 64px;
+  align-items: start;
+  padding-block: calc(48 * var(--u)) calc(140 * var(--u));
+
+  @media (width < 64rem) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding-block: 16px calc(110 * var(--u));
+  }
+}
+
+.st-shared-plan-path {
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--st-surface);
+  box-shadow: var(--st-lift);
+}

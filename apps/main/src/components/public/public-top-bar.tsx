@@ -1,4 +1,5 @@
 import { Link } from "@/i18n/navigation";
+import { type Tone } from "@/lib/public/tones";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import { type ReactNode } from "react";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
@@ -17,7 +18,7 @@ export function PublicHomeLink() {
   );
 }
 
-/** The public site's logo, on the page's own paper. */
+/** The public site's logo, in its field's ink. */
 export function SiteHomeLink() {
   return (
     <Link aria-label={BRAND_NAME} className="st-logo" href="/">
@@ -35,13 +36,15 @@ export function PublicTopBar({
   actions,
   nav,
   start,
+  tone,
 }: {
   actions: ReactNode;
   nav?: ReactNode;
   start?: ReactNode;
+  tone?: Tone;
 }) {
   return (
-    <PublicTopBarSurface>
+    <PublicTopBarSurface tone={tone}>
       <div className="st-wrap st-top-row">
         <div className="flex min-w-0 items-center">{start ?? <SiteHomeLink />}</div>
         {nav}

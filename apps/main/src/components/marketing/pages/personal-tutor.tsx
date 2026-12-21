@@ -1,93 +1,131 @@
+import { type CastName } from "@/lib/public/cast";
+import { type Tone } from "@/lib/public/tones";
 import { getExtracted } from "next-intl/server";
-import { ExampleTabs } from "../example-tabs";
+import { type ReactNode } from "react";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Pair, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { ArtImage, Cast, Piece, Scene, back } from "../poster";
+import { Field, Headline, em } from "../poster-field";
+import { HeroGoal, SplitHero } from "../poster-hero";
+import { CenterIdea } from "./center-idea";
+import { Bubble } from "./drawings";
 import { getFreeQuestion } from "./shared-questions";
 
-/** The tutor at work under the box: the question the learner is on, and its answer about it. */
-async function TutorHero() {
+const strong = (chunks: ReactNode) => <b>{chunks}</b>;
+
+/** Zu and the start of a real chat, about the question in the pictures of a lesson on percent change. */
+async function ChatScene() {
   const t = await getExtracted("marketing");
 
   return (
-    <ExampleTabs
-      label={t("Examples")}
-      tabs={[
-        {
-          id: "why",
-          name: t({
-            description: "A tab that shows an example question a learner asks the tutor.",
-            message: "Why does it work?",
-          }),
-        },
-        {
-          id: "business",
-          name: t({
-            description:
-              "A tab that shows an example question a learner asks the tutor about their own case: their own small business.",
-            message: "What about my business?",
-          }),
-        },
-      ]}
+    <Scene height={860} phone={520}>
+      <Cast at={[120, -50, 560, 6]} name="zu-kind" phone={[120, -40, 280, 6]} />
+      <Bubble at={[20, 480, 310]} mine phone={[14, 180, 240]}>
+        {t({
+          description:
+            "A learner's question to the tutor, in a big chat bubble on the Personal tutor page: a percent change is divided by the starting number.",
+          message: "Why do we divide by where it started?",
+        })}
+      </Bubble>
+      <Bubble at={[120, 610, 380]} phone={[14, 290, 330]}>
+        {t.rich({
+          description:
+            "The tutor's answer about a percent change, in a big chat bubble. <strong> marks what matters.",
+          message: "Because the change is compared with <strong>where it started</strong>.",
+          values: { strong },
+        })}
+      </Bubble>
+      <Bubble at={[300, 740, 330]} phone={[140, 396, 240]}>
+        {t.rich({
+          description:
+            "The tutor works out a percent change with the lesson's numbers: a town grew by 10,000 people from 40,000. Write the numbers as the language does.",
+          message: "10,000 ÷ 40,000 = <strong>25%</strong>",
+          values: { strong },
+        })}
+      </Bubble>
+    </Scene>
+  );
+}
+
+/** Three chats on three subjects, each asking for the same thing said differently. */
+async function AnotherWaySection() {
+  const t = await getExtracted("marketing");
+
+  return (
+    <CenterIdea
+      headline={t.rich({
+        description:
+          "On the Personal tutor page: when an explanation didn't click, ask for a different one. <em> marks the part on its own line.",
+        message: "Didn’t click? <em>Ask it another way.</em>",
+        values: { em },
+      })}
+      lead={t("Ask for another example, a simpler explanation or the next step.")}
+      tone="sky"
     >
-      {[
-        <Stage
-          key="why"
-          notes={[
-            { at: 0.26, side: "left", text: t("It sees the question you’re on") },
-            { at: 0.6, side: "left", text: t("And the answer you picked") },
-            { at: 0.42, side: "right", text: t("It explains with the same numbers") },
-            { at: 0.86, side: "right", text: t("Then ask whatever comes next") },
-          ]}
-        >
-          <Pair>
-            {[
-              <Plate
-                alt={t(
-                  "A lesson’s question on percent change, a town growing from 40,000 to 50,000 people, with the learner’s answer picked.",
-                )}
-                key="question"
-                name="tutorHeroQuestion"
-              />,
-              <Plate
-                alt={t(
-                  "The tutor answering why a percent change divides by where it started, with the same town’s numbers.",
-                )}
-                key="why"
-                name="tutorHeroWhy"
-              />,
-            ]}
-          </Pair>
-        </Stage>,
-        <Stage
-          key="business"
-          notes={[
-            { at: 0.3, side: "left", text: t("It sees the lesson you’re on") },
-            { at: 0.5, side: "right", text: t("It answers about your own case") },
-            { at: 0.86, side: "right", text: t("Then ask whatever comes next") },
-          ]}
-        >
-          <Pair>
-            {[
-              <Plate
-                alt={t("A lesson’s screen on where a business’s first customers come from.")}
-                key="lesson"
-                name="tutorHeroLesson"
-              />,
-              <Plate
-                alt={t(
-                  "A learner who bakes cakes at home asks how to find first customers, and the tutor answers about their bakery.",
-                )}
-                key="customers"
-                name="tutorHeroCustomers"
-              />,
-            ]}
-          </Pair>
-        </Stage>,
-      ]}
-    </ExampleTabs>
+      <Scene height={640} phone={620} width={1440}>
+        <Piece
+          alt={t(
+            "A learner asks for another example, and the tutor gives one with a class of students.",
+          )}
+          at={[40, 130, 430, -8]}
+          name="tutorAnother"
+          phone={null}
+        />
+        <Piece
+          alt={t(
+            "A learner who bakes cakes at home asks how to find first customers, and the tutor answers about their bakery.",
+          )}
+          at={[495, 50, 450, 0]}
+          layer={4}
+          name="tutorCustomers"
+          phone={[20, 30, 320, -3]}
+        />
+        <Piece
+          alt={t(
+            "A learner asks for another example about light, and the tutor gives one with electrons.",
+          )}
+          at={[970, 130, 430, 8]}
+          name="tutorLight"
+          phone={[45, 320, 325, 3]}
+        />
+      </Scene>
+    </CenterIdea>
+  );
+}
+
+/** The four buddies a learner can pick, each a poster of their own. */
+async function BuddiesSection() {
+  const [t, tNames] = await Promise.all([getExtracted("marketing"), getExtracted("buddyNames")]);
+
+  const buddies: readonly { cast: CastName; name: string; tone: Tone }[] = [
+    { cast: "zu-happy", name: tNames("Zu"), tone: "mint" },
+    { cast: "noodle-cheer", name: tNames("Noodle"), tone: "peach" },
+    { cast: "beep-wow", name: tNames("Beep"), tone: "sky" },
+    { cast: "otto-happy", name: tNames("Otto"), tone: "violet" },
+  ];
+
+  return (
+    <Field tone="paper">
+      <div className="st-wrap st-room">
+        <Headline>
+          {t.rich({
+            description:
+              "On the Personal tutor page, over the four characters the tutor can be. <em> marks the part on its own line.",
+            message: "Pick who you <em>study with.</em>",
+            values: { em },
+          })}
+        </Headline>
+        <ul className="st-buddies">
+          {buddies.map(({ cast, name, tone }) => (
+            <li data-tone={tone} key={cast}>
+              <Headline as="p" size="poster">
+                {name}
+              </Headline>
+              <ArtImage art={{ cast }} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Field>
   );
 }
 
@@ -104,63 +142,75 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
     description: t(
       "Ask Zoonk’s personal tutor about the exercise you’re on, any time. It answers from your lesson and your plan, and remembers what helps you. Start free.",
     ),
-    example,
-    headline: t.rich({
-      description:
-        "The Personal tutor page's headline: in a lesson, you can ask about the exercise on screen. <em> marks the highlighted phrase.",
-      message: "Ask about the question <em>you’re on.</em>",
-      values: { em },
-    }),
-    hero: <TutorHero />,
-    ideas: [
-      {
-        headline: t("Didn’t click? Ask it another way."),
-        label: t({
-          description: "The word beside an idea's number: asking the tutor again, differently.",
-          message: "Another way",
-        }),
-        lead: t("Ask for another example, a simpler explanation or the next step."),
-        scene: (
-          <IdeaPlate
-            alt={t(
-              "A learner asks for another example, and the tutor gives one with a class of students.",
-            )}
-            name="tutorAnother"
-          />
-        ),
-      },
-      {
-        headline: t("It can change your plan, when you ask."),
-        label: t({
-          description: "The word beside an idea's number: the tutor and the learner's study plan.",
-          message: "Your plan",
-        }),
-        lead: t("Ask for more practice on something, and it offers the change for you to accept."),
-        scene: (
-          <IdeaPlate
-            alt={t(
-              "The tutor offering more practice on percentages, with buttons to change the plan or not now.",
-            )}
-            name="tutorPractice"
-          />
-        ),
-      },
-      {
-        headline: t("It remembers what helps you."),
-        label: t({
+    hero: (
+      <SplitHero
+        lead={t({
           description:
-            "The word beside an idea's number: what the tutor remembers about the learner.",
-          message: "Your memory",
+            "On the Personal tutor page. “The question you're on” is the exercise on the learner's screen.",
+          message: "Your personal tutor sees the question you’re on and the answer you picked.",
+        })}
+        scene={<ChatScene />}
+        title={t.rich({
+          description:
+            "The Personal tutor page's headline: a learner who gets stuck can ask for help. <em> marks the part on its own line.",
+          message: "Stuck? <em>Just ask.</em>",
+          values: { em },
+        })}
+        tone="mint"
+      >
+        <HeroGoal example={example} />
+      </SplitHero>
+    ),
+    ideas: [
+      { id: "another-way", section: <AnotherWaySection /> },
+      { id: "buddies", section: <BuddiesSection /> },
+      {
+        headline: t.rich({
+          description:
+            "On the Personal tutor page: what the tutor remembers about the learner. <em> marks the part on its own line.",
+          message: "It remembers <em>what helps you.</em>",
+          values: { em },
         }),
+        id: "memory",
         lead: t("See what it remembers about you, change any of it, or turn memory off."),
         scene: (
-          <IdeaPlate
-            alt={t(
-              "What the tutor remembers about a learner: their goals, how they learn best and what they like, with memory switched on.",
-            )}
-            name="tutorMemory"
-          />
+          <Scene height={960} phone={690}>
+            <Piece
+              alt={t(
+                "What the tutor remembers about a learner: their goals, how they learn best and what they like, with memory switched on.",
+              )}
+              at={[0, 100, 440, 3]}
+              name="memory"
+              phone={[14, 30, 312, 2]}
+            />
+            <Cast at={[430, 600, 270, 7]} layer={4} name="zu-proud" phone={[244, 540, 145, 7]} />
+          </Scene>
         ),
+        tone: "peach",
+      },
+      {
+        headline: t.rich({
+          description:
+            "On the Personal tutor page: the tutor can change the study plan when asked. <em> marks the part on its own line.",
+          message: "Ask, and your <em>plan changes.</em>",
+          values: { em },
+        }),
+        id: "plan",
+        lead: t("Ask for more practice on something, and it offers the change for you to accept."),
+        scene: (
+          <Scene height={780} phone={490}>
+            <Piece
+              alt={t(
+                "The tutor offering more practice on percentages, with buttons to change the plan or not now.",
+              )}
+              at={[20, 110, 450, -3]}
+              name="tutorPractice"
+              phone={[14, 30, 312, -2]}
+            />
+            <Cast at={[435, 490, 220, 8]} layer={4} name="zu-cheer" phone={[244, 350, 140, 8]} />
+          </Scene>
+        ),
+        tone: "blue",
       },
     ],
     mood: "think",
@@ -179,13 +229,13 @@ export async function getPersonalTutorPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["mistake-review", "short-lessons", "mind-maps"],
+    related: ["mistake-review", "short-lessons", "mind-maps", "study-plan"],
     statement: t.rich({
       description:
-        "The Personal tutor page's statement: the pain, then what we do. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+        "The Personal tutor page's problem, then what we do. <back> marks the first sentence, drawn lighter.",
       message:
-        "<b>Getting stuck is where most people stop.</b> A textbook can’t tell which line lost you, and at 11 pm there’s nobody to ask. <b>Now there is.</b>",
-      values: { b },
+        "<back>A textbook can’t tell which line lost you, and at 11 pm there’s nobody to ask.</back> Now there is.",
+      values: { back },
     }),
     title: t("Personal tutor: ask about the exercise you’re on | Zoonk"),
   };

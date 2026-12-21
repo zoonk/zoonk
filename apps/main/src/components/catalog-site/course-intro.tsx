@@ -1,76 +1,89 @@
-import { em } from "@/components/marketing/index-hero";
+import { Cast, Scene } from "@/components/marketing/poster";
+import { em } from "@/components/marketing/poster-field";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { parseCourseLandingPageContent } from "@zoonk/core/courses/course-landing-page";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
-import { CheckIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { CatalogMark } from "./catalog-mark";
+import { type CourseKind } from "./course-kind";
+import { PointsSection } from "./points-section";
 
 type Course = LibraryCourseRoute["course"];
 type Outline = LibraryCourseRoute["outline"];
 
 /**
- * The headline by the case the page makes: an exam's page says what the visitor gets ready for;
- * every other course stands on its title, with its mark. "Learn {course}" reads wrong for many titles
- * in several of the ten languages (Polish and French drop the verb in the app's own phrase), so no
- * page builds a sentence around a title.
+ * An exam's page says what the visitor gets ready for. Every other course stands on its title:
+ * "Learn {course}" reads wrong for many titles in several of the ten languages (Polish and French
+ * drop the verb in the app's own phrase), so no page builds a sentence around a title.
  */
-export async function CourseTitle({ course }: { course: Course }) {
+export async function ExamTitle({ name }: { name: string }) {
   const t = await getExtracted("marketing");
 
-  if (course.format === "exam") {
-    return t.rich({
-      description:
-        "The headline of an exam's course page. {exam} is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result. <em> marks the exam's name, drawn in the accent color.",
-      message: "Get ready for the <em>{exam}</em>",
-      values: { em, exam: course.title },
-    });
-  }
-
-  return (
-    <>
-      <CatalogMark className="st-cmark-title" course={course} />
-      {course.title}
-    </>
-  );
+  return t.rich({
+    description:
+      "The headline of an exam's course page. {exam} is the exam's name, such as “SAT” or “ENEM”. Say getting ready for it, never passing it: we don't promise a result. <em> marks the exam's name, drawn in the accent color.",
+    message: "Get ready for the <em>{exam}</em>",
+    values: { em, exam: name },
+  });
 }
 
-/** Who it's for and what they can do after it, as the course says them; nothing when it doesn't. */
-export async function CourseFit({ course }: { course: Course }) {
+/** What they can do after it and who it's for, as the course says them; nothing when it doesn't. */
+export async function CourseFit({ course, kind }: { course: Course; kind: CourseKind }) {
   const t = await getExtracted("marketing");
   const content = parseCourseLandingPageContent(course.landingPage);
 
-  if (!content || (content.audience.length === 0 && content.outcomes.length === 0)) {
+  if (!content) {
     return null;
   }
 
   return (
-    <section className="st-sec st-fit st-wrap st-grid">
-      {content.audience.length > 0 && (
-        <div className="st-fit-col">
-          <h2 className="st-fit-title st-trim">{t("Who it’s for")}</h2>
-          <ul className="st-fit-list">
-            {content.audience.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
+    <>
+      {content.outcomes.length > 0 && (
+        <PointsSection
+          id="outcomes-title"
+          points={content.outcomes}
+          scene={
+            <Scene height={600} phone={330}>
+              <Cast at={[150, 90, 400, 4]} name="zu-proud" phone={[95, 20, 210, 4]} />
+            </Scene>
+          }
+          title={t.rich({
+            description:
+              "On a course's page, over what the learner can do after it. <em> marks the part on its own line.",
+            message: "Where it <em>gets you.</em>",
+            values: { em },
+          })}
+          // A language's page has just been on the talking field.
+          tone={kind === "language" ? "sky" : "mint"}
+        />
       )}
 
-      {content.outcomes.length > 0 && (
-        <div className="st-fit-col" data-second={content.audience.length > 0 || undefined}>
-          <h2 className="st-fit-title st-trim">{t("Where it gets you")}</h2>
-          <ul className="st-fit-list">
-            {content.outcomes.map((item) => (
-              <li key={item}>
-                <CheckIcon aria-hidden="true" className="st-fit-check" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {content.audience.length > 0 && (
+        <PointsSection
+          flip
+          id="audience-title"
+          points={content.audience}
+          scene={
+            <Scene height={600} phone={300}>
+              <Cast at={[-30, 200, 230, -6]} name="beep-happy" phone={[20, 70, 130, -6]} />
+              <Cast at={[300, 210, 240, 7]} name="otto-happy" phone={[240, 80, 135, 7]} />
+              <Cast
+                at={[120, 90, 270, 0]}
+                layer={3}
+                name="noodle-happy"
+                phone={[115, 10, 160, 0]}
+              />
+            </Scene>
+          }
+          title={t.rich({
+            description:
+              "On a course's page, over the kinds of people the course is for. <em> marks the part on its own line.",
+            message: "Who <em>it’s for.</em>",
+            values: { em },
+          })}
+          tone="peach"
+        />
       )}
-    </section>
+    </>
   );
 }
 
@@ -85,7 +98,7 @@ export async function CourseFacts({ course, outline }: { course: Course; outline
   }
 
   return (
-    <p className="st-note st-chero-facts">
+    <p className="st-note st-cfacts">
       <FactSegments
         facts={[
           forProfessionals &&

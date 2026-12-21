@@ -29,7 +29,7 @@ function fillGoalField(field: HTMLTextAreaElement, words: string) {
 }
 
 /** The goal box's field in the form with `formId`, for an example drawn outside the form. */
-export function findGoalField(formId: string): HTMLTextAreaElement | null {
+function findGoalField(formId: string): HTMLTextAreaElement | null {
   return (
     document
       .querySelector(`#${formId}`)

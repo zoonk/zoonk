@@ -5,7 +5,8 @@ import { type CourseLevel } from "@zoonk/db/enums";
 import { StatusMark } from "@zoonk/learn/_components/status-mark";
 import { useExtracted } from "next-intl";
 import { useEffect, useRef } from "react";
-import { UNFOLD_EVENT } from "./outline-more";
+import { type CourseTone } from "./course-tone";
+import { openChapter } from "./outline-more";
 
 function useHereLabel(): string {
   const t = useExtracted();
@@ -24,27 +25,26 @@ export function OutlineChapterNumber({
   chapterId,
   courseId,
   number,
+  tone,
 }: {
   chapterId: string;
   courseId: string;
   number: string;
+  tone: CourseTone;
 }) {
   const isHere = useCourseGoal(courseId)?.courseChapterId === chapterId;
   const mark = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const chapter = mark.current?.closest("details");
+    const chapter = mark.current?.closest("[data-chapter]");
 
-    if (!isHere || !chapter) {
-      return;
+    if (isHere && chapter) {
+      openChapter(chapter);
     }
-
-    chapter.closest("[hidden]")?.dispatchEvent(new Event(UNFOLD_EVENT));
-    chapter.open = true;
   }, [isHere]);
 
   return (
-    <i className="st-och-num" ref={mark}>
+    <i className="st-chapter-number" data-tone={isHere ? undefined : tone} ref={mark}>
       {isHere ? <StatusMark status="next" /> : number}
     </i>
   );

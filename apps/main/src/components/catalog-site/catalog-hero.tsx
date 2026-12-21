@@ -1,17 +1,37 @@
+import { Field, Headline } from "@/components/marketing/poster-field";
 import { Link } from "@/i18n/navigation";
 import { type ComponentProps, type ReactNode } from "react";
+import { type CourseTone } from "./course-tone";
+import { TwoToneName } from "./two-tone-name";
 
 type LinkHref = ComponentProps<typeof Link>["href"];
 
-/** One step of the way back in the line over a headline; the last is where the visitor is. */
+/** One step of the way back in the line over a headline. */
 export type Crumb = { href?: LinkHref; label: string };
 
-/** The line over a catalog headline: where the page sits ("Courses / Science"), the way back in it. */
+/** Names land here in every length and language: the longer one is, or its longest word, the smaller it's set. */
+const NAME_FITS = [
+  { name: 24, step: "short", word: 11 },
+  { name: 44, step: "medium", word: 14 },
+  { name: 72, step: "long", word: 18 },
+] as const;
+
+/** The letters a sentence of ours adds around a name ("Get ready for the"). */
+const SENTENCE_LENGTH = 24;
+
+function getNameFit({ name, sentence }: { name: string; sentence: boolean }): string {
+  const longestWord = Math.max(...name.split(/\s+/u).map((word) => word.length));
+  const length = name.length + (sentence ? SENTENCE_LENGTH : 0);
+
+  return NAME_FITS.find((fit) => length <= fit.name && longestWord <= fit.word)?.step ?? "longest";
+}
+
+/** The line over a headline: where the page sits ("Courses / Science"), the way back in it. */
 function CatalogCrumbs({ crumbs, detail }: { crumbs: readonly Crumb[]; detail?: ReactNode }) {
   return (
-    <p className="st-eyebrow st-crumbs st-trim">
+    <p className="st-note st-crumbs">
       {crumbs.map((crumb) => (
-        <span className="st-crumb-step" key={crumb.label}>
+        <span key={crumb.label}>
           {crumb.href ? (
             <Link className="st-crumb" href={crumb.href}>
               {crumb.label}
@@ -21,50 +41,61 @@ function CatalogCrumbs({ crumbs, detail }: { crumbs: readonly Crumb[]; detail?: 
           )}
         </span>
       ))}
-      {detail && <span className="st-crumb-step">{detail}</span>}
+      {detail && <span>{detail}</span>}
     </p>
   );
 }
 
 /**
- * A catalog page's first screen: where it sits, its headline, one line under it, then the box and
- * the tree hanging from it (`children`). Centered on a laptop; on a phone every line starts at the
- * left margin, as a paragraph reads. `id` names the section by its headline.
+ * The first screen of a course, a chapter or a lesson: where it sits, its name at poster size, its
+ * line and its start (`children`), beside the course's art and a piece of it (`scene`).
  */
 export function CatalogHero({
   children,
   crumbs,
   detail,
   id,
-  large = false,
   lead,
-  name = false,
+  name,
+  notice,
+  scene,
   title,
+  tone,
 }: {
   children: ReactNode;
   crumbs: readonly Crumb[];
   detail?: ReactNode;
   id: string;
-  /** A short name (a course of up to a dozen letters) is drawn a size larger. */
-  large?: boolean;
   lead?: string | null;
-  /** The headline is a course's, chapter's or lesson's own name rather than a sentence of ours. */
-  name?: boolean;
-  title: ReactNode;
+  /** The course's, chapter's or lesson's own name, which sets the headline's size. */
+  name: string;
+  /** Over everything, such as the course in the visitor's language. */
+  notice?: ReactNode;
+  scene: ReactNode;
+  /** In place of the name alone, a sentence that holds it. */
+  title?: ReactNode;
+  tone: CourseTone;
 }) {
   return (
-    <section aria-labelledby={id} className="st-hero st-chero st-wrap">
-      <CatalogCrumbs crumbs={crumbs} detail={detail} />
-      <h1
-        className="st-display st-trim"
-        data-large={large || undefined}
-        data-name={name || undefined}
-        id={id}
-      >
-        {title}
-      </h1>
-      {lead && <p className="st-lead st-chero-lead st-trim">{lead}</p>}
-      {children}
-    </section>
+    <Field aria-labelledby={id} first tone={tone}>
+      <div className="st-wrap st-beside st-split">
+        <div className="st-words">
+          {notice}
+          <CatalogCrumbs crumbs={crumbs} detail={detail} />
+          <Headline
+            as="h1"
+            className="st-name"
+            data-fit={getNameFit({ name, sentence: Boolean(title) })}
+            id={id}
+            size="hero"
+          >
+            {title || <TwoToneName name={name} />}
+          </Headline>
+          {lead && <p className="st-lead">{lead}</p>}
+          {children}
+        </div>
+        {scene}
+      </div>
+    </Field>
   );
 }

@@ -1,8 +1,10 @@
 import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
+import { Field } from "@/components/marketing/poster-field";
+import { type Tone } from "@/lib/public/tones";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
-import { HERO_CLASS, PUBLIC_CONTAINER_CLASS } from "./landing-styles";
+import { PUBLIC_CONTAINER_CLASS } from "./landing-styles";
 import { PublicBand } from "./public-footer";
 import { PublicHeader } from "./public-header";
 import { PublicStartBar } from "./public-start-bar";
@@ -20,10 +22,11 @@ export function PublicPage({
   pathname,
   phoneStart,
   rootClassName,
+  tone,
 }: {
   children: ReactNode;
   className?: string;
-  /** The closing goal box on the ink band (`SiteClosing`), for a page that sells. */
+  /** The closing goal box on its own field (`SiteClosing`), for a page that sells. */
   closing?: ReactNode;
   hideStart?: boolean;
   menus?: boolean;
@@ -35,6 +38,8 @@ export function PublicPage({
    */
   phoneStart?: boolean;
   rootClassName?: string;
+  /** The color of the page's first field, which the header wears until the page scrolls. */
+  tone?: Tone;
 }) {
   // The bar's last button reaches into the gutter so its words end on the column's edge; clipping
   // keeps that from scrolling the page sideways, as the app's own frame does.
@@ -44,7 +49,13 @@ export function PublicPage({
       data-slot="public-page"
     >
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
-      <PublicHeader hideStart={hideStart} menus={menus} ownStart={ownStart} pathname={pathname} />
+      <PublicHeader
+        hideStart={hideStart}
+        menus={menus}
+        ownStart={ownStart}
+        pathname={pathname}
+        tone={tone}
+      />
       <main className={cn("flex-1", className)}>{children}</main>
       <PublicBand closing={closing} pathname={pathname} />
 
@@ -59,25 +70,25 @@ export function PublicPage({
 
 export function PublicPageSkeleton() {
   return (
-    <div aria-hidden="true" className="flex min-h-dvh flex-col" data-slot="public-page-skeleton">
+    <div aria-hidden="true" className="st flex min-h-dvh flex-col" data-slot="public-page-skeleton">
       <UsageDataNotice className={PUBLIC_CONTAINER_CLASS} />
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:h-[72px] sm:px-8">
-        <Skeleton className="h-7 w-24 rounded-lg" />
-        <Skeleton className="h-11 w-20 rounded-lg lg:h-10" />
-      </div>
-
-      <div className={HERO_CLASS}>
-        <div className="flex min-w-0 flex-col">
-          <Skeleton className="h-4 w-40" />
-          <Skeleton className="mt-4 h-10 w-full" />
-          <Skeleton className="mt-2 h-10 w-2/3" />
-          <Skeleton className="mt-6 h-5 w-full max-w-[600px]" />
-          <Skeleton className="mt-2 h-5 w-4/5 max-w-[480px]" />
-          <Skeleton className="mt-9 h-11 w-full rounded-lg sm:w-48" />
+      <Field className="flex-1" tone="sky">
+        <div className="st-wrap flex h-(--st-header) items-center justify-between">
+          <Skeleton className="size-8 rounded-lg" />
+          <Skeleton className="h-9 w-20 rounded-lg" />
         </div>
 
-        <Skeleton className="h-80 w-full rounded-xl lg:mt-3" />
-      </div>
+        <div className="st-wrap st-shared-plan">
+          <div className="flex min-w-0 flex-col">
+            <Skeleton className="h-6 w-32" />
+            <Skeleton className="mt-5 h-16 w-full" />
+            <Skeleton className="mt-3 h-16 w-2/3" />
+            <Skeleton className="mt-8 h-6 w-full max-w-[480px]" />
+            <Skeleton className="mt-9 h-13 w-full rounded-xl sm:w-48" />
+          </div>
+          <Skeleton className="h-96 w-full rounded-3xl" />
+        </div>
+      </Field>
     </div>
   );
 }

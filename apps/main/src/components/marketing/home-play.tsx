@@ -1,0 +1,55 @@
+import { getExtracted } from "next-intl/server";
+import { HomeLessons } from "./home-lessons";
+import { PlayableCurve } from "./playables/playable-curve";
+import { PlayablePiano } from "./playables/playable-piano";
+import { PlayableTriangle } from "./playables/playable-triangle";
+import { Cast, Play, Scene } from "./poster";
+import { Field, Headline, em } from "./poster-field";
+
+/** Lessons are something you do, so this section is too: three lesson tools that work. */
+export async function PlaySection() {
+  const t = await getExtracted("marketing");
+
+  return (
+    <Field tone="sky">
+      <div className="st-wrap st-room-top">
+        <Headline>
+          {t.rich({
+            description:
+              "The home page, over lesson tools the visitor can play with. <em> marks the part on its own line.",
+            message: "Learn <em>by doing.</em>",
+            values: { em },
+          })}
+        </Headline>
+        <p className="st-lead">
+          {t({
+            description:
+              "The home page, over a piano, a triangle and a curve that respond to the visitor. “Go on” invites them to try.",
+            message:
+              "Play a chord. Drag a corner. Every lesson gives you something to move, and so does this page. Go on.",
+          })}
+        </p>
+      </div>
+      <Scene height={760} phone={860} width={1440}>
+        <Cast at={[1040, -190, 250, 8]} name="zu-wow" phone={[240, -330, 140, 8]} />
+        <Play
+          at={[120, 60, 660, -2]}
+          phone={[16, 30, 420, -2]}
+          title={t({
+            description: "Over piano keys the visitor can press on the home page.",
+            message: "Turn C major into C minor.",
+          })}
+        >
+          <PlayablePiano />
+        </Play>
+        <Play at={[840, -20, 420, 4]} phone={[80, 300, 290, 4]}>
+          <PlayableTriangle />
+        </Play>
+        <Play at={[660, 400, 580, 1.5]} phone={[16, 590, 360, 1.5]}>
+          <PlayableCurve />
+        </Play>
+      </Scene>
+      <HomeLessons />
+    </Field>
+  );
+}

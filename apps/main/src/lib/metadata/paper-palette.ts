@@ -1,10 +1,9 @@
-import { type FeatureHue } from "@/lib/public/marketing-hues";
 import { type CourseCategory } from "@zoonk/utils/categories";
 
 /**
  * The light theme's tokens in `packages/ui/src/styles/globals.css`, in sRGB because Satori and Pango
  * read no `oklch()`: `edge` is `--border`, `hairline` is `--input` and `paper` is `--card`; only
- * `shadow` is the share pictures' own. Certificates and share cards are always light.
+ * `shadow` is the share pictures' own. Certificates and the white tiles on share cards are always light.
  */
 export const PAPER_COLORS = {
   edge: "rgba(0, 0, 0, 0.07)",
@@ -38,17 +37,4 @@ export const SUBJECT_COLORS: Record<CourseCategory, { text: string; tint: string
   science: { text: "#336466", tint: "rgba(103, 165, 166, 0.13)" },
   society: { text: "#54622f", tint: "rgba(143, 161, 96, 0.13)" },
   tech: { text: "#435a86", tint: "rgba(121, 152, 210, 0.13)" },
-};
-
-type MarkColors = { text: string; tint: string };
-
-/** Each feature hue (`marketing-hues`) with its tile at 15%. */
-export const HUE_COLORS: Record<FeatureHue, MarkColors> = {
-  brain: { text: "#9274e8", tint: "rgba(146, 116, 232, 0.15)" },
-  conversation: { text: "#37a69a", tint: "rgba(55, 166, 154, 0.15)" },
-  mindMap: { text: "#c95ad1", tint: "rgba(201, 90, 209, 0.15)" },
-  mock: { text: "#e27641", tint: "rgba(226, 118, 65, 0.15)" },
-  review: { text: "#d38d38", tint: "rgba(211, 141, 56, 0.15)" },
-  success: { text: PAPER_COLORS.success, tint: "rgba(75, 149, 229, 0.15)" },
-  warning: { text: "#c98a1e", tint: "rgba(224, 160, 50, 0.15)" },
 };

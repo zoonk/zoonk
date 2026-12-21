@@ -1,5 +1,4 @@
 import "server-only";
-import { getCategoryNames } from "@/lib/categories/category";
 import {
   type CourseWithOrg,
   LIST_COURSES_LIMIT,
@@ -9,17 +8,14 @@ import { type Subject, getSubject } from "@zoonk/learn/_components/subject-label
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { normalizeString } from "@zoonk/utils/string";
 
-/** What a course's card draws, with the words search matches already folded. */
+/** What a course's poster draws, with the words search matches already folded. */
 export type CourseCardData = {
   audience: "general" | "practitioner" | null;
   href: `/b/${string}/c/${string}`;
   id: string;
   imageUrl: string | null;
-  line: string | null;
   match: { line: string; title: string };
   subject: Subject;
-  /** Its subject's name, a word in the card's last row. */
-  subjectName: string | null;
   targetLanguage: string | null;
   title: string;
 };
@@ -63,27 +59,23 @@ export async function getCatalogCards({
   category?: CourseCategory;
   language: string;
 }): Promise<CourseCardData[]> {
-  const [names, courses] = await Promise.all([
-    getCategoryNames(),
-    listEveryCourse({ category, language }),
-  ]);
+  const courses = await listEveryCourse({ category, language });
 
   return courses.map((course) => {
     const forProfessionals = course.audience === "practitioner";
     const marked = forProfessionals || course.audienceTwin;
     const audience = forProfessionals ? "practitioner" : "general";
-    const line = course.promise ?? course.description;
-    const subject = getSubject(course.categories);
 
     return {
       audience: marked ? audience : null,
       href: `/b/${course.organization.slug}/c/${course.slug}` as const,
       id: course.id,
       imageUrl: course.imageUrl,
-      line,
-      match: { line: normalizeString(line ?? ""), title: normalizeString(course.title) },
-      subject,
-      subjectName: names[subject] ?? null,
+      match: {
+        line: normalizeString(course.promise ?? course.description ?? ""),
+        title: normalizeString(course.title),
+      },
+      subject: getSubject(course.categories),
       targetLanguage: course.targetLanguage,
       title: course.title,
     };

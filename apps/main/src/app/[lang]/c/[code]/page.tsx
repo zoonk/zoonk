@@ -1,6 +1,9 @@
+/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { CourseClosing } from "@/components/catalog-site/course-bar";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
+import { Cast, Scene } from "@/components/marketing/poster";
+import { Field } from "@/components/marketing/poster-field";
 import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
 import { PageStartPassed } from "@/components/public/page-start";
 import { PublicPage } from "@/components/public/public-page";
@@ -17,7 +20,6 @@ import { getPublicLibraryCourse } from "@zoonk/core/library/courses/get-library-
 import { SubscribeMainAction } from "@zoonk/learn/_components/subscribe-gate";
 import { CertificateGate, CertificateVerified } from "@zoonk/learn/certificates/certificate-page";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
-import { PageTop } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
@@ -118,7 +120,7 @@ function CertificateBody({ read }: { read: CertificateRead }) {
 
   if (read.locked) {
     return (
-      <section className="bg-ground flex flex-1 flex-col">
+      <Field className="flex flex-1 flex-col" first tone="sky">
         <CertificateClaimArrival destination={getCertificatePath(facts.code)} />
         <div className={CERTIFICATE_TOP_CLASS}>
           <CertificateGate facts={facts} href="/certificates" />
@@ -126,35 +128,49 @@ function CertificateBody({ read }: { read: CertificateRead }) {
         <BottomBar className={cn(PUBLIC_CONTAINER_CLASS, "lg:max-w-[1280px]")}>
           <SubscribeMainAction />
         </BottomBar>
-      </section>
+      </Field>
     );
   }
 
   return (
     <>
       {read.owner && <CertificateClaimArrival destination={getCertificatePath(facts.code)} />}
-      <CertificateView facts={facts} links={getLinks(facts)} owner={read.owner} />
+      <CertificateView
+        facts={facts}
+        figures={<CertificateFigures />}
+        links={getLinks(facts)}
+        owner={read.owner}
+      />
     </>
+  );
+}
+
+/** Zu, proud, and the Trickster it took beating, on either side of the sheet. */
+function CertificateFigures() {
+  return (
+    <Scene className="st-certificate-cast" height={640} phone={330} width={1440}>
+      <Cast at={[1010, 260, 340, 8]} layer={4} name="zu-proud" phone={[262, 226, 125, 8]} />
+      <Cast at={[60, 330, 320, -6]} layer={4} name="trickster-defeated" phone={null} />
+    </Scene>
   );
 }
 
 /** As tall as the screen, so the footer under it doesn't jump when the certificate arrives. */
 function CertificateSkeleton() {
   return (
-    <div aria-busy="true" className="bg-ground min-h-dvh">
-      <div className={CERTIFICATE_TOP_CLASS}>
-        <PageTop>
-          <CertificateVerified className="mb-2" />
-          <Skeleton className="h-10 w-full max-w-2xl" />
-          <Skeleton className="mt-1 h-10 w-2/3 max-w-xl" />
-          <Skeleton className="mt-2.5 h-5 w-80 max-w-full" />
-        </PageTop>
-        <div className="mt-8 grid items-start gap-7 min-[72rem]:grid-cols-[minmax(0,1fr)_320px] min-[72rem]:gap-12">
-          <Skeleton className="aspect-297/210 w-full rounded-lg" />
-          <Skeleton className="h-64 w-full rounded-lg" />
+    <Field aria-busy="true" className="min-h-dvh" first tone="sky">
+      <div className="st-wrap st-center st-certificate-top flex flex-col items-center">
+        <CertificateVerified className="mb-5" />
+        <Skeleton className="h-20 w-full max-w-3xl" />
+        <Skeleton className="mt-3 h-20 w-2/3 max-w-2xl" />
+        <Skeleton className="mt-6 h-6 w-80 max-w-full" />
+      </div>
+      <div className="st-certificate">
+        <div className="st-certificate-sheet">
+          <Skeleton className="aspect-297/210 w-full rounded-xl" />
         </div>
       </div>
-    </div>
+    </Field>
   );
 }
 
@@ -199,6 +215,7 @@ async function CertificateDocument({ params }: Props) {
       className="flex flex-col"
       closing={sells && <CertificateClosing facts={read?.facts} />}
       ownStart={sells}
+      tone="sky"
     >
       {sells && <PageStartPassed />}
       <MainLearnProvider>
@@ -214,7 +231,7 @@ export default function CertificatePage(props: Props) {
     <ClientMessagesProvider scope="learn">
       <Suspense
         fallback={
-          <PublicPage className="flex flex-col" ownStart>
+          <PublicPage className="flex flex-col" ownStart tone="sky">
             <CertificateSkeleton />
           </PublicPage>
         }
