@@ -459,7 +459,7 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
     return;
   }
 
-  const [byReader, answerKeys] = await Promise.all([
+  const [planned, answerKeys] = await Promise.all([
     stopAfter === "checks"
       ? []
       : forecastReads(
@@ -477,6 +477,23 @@ async function forecastResume(manifest: Manifest, needsForecast: boolean) {
       task: getTaskById(taskId),
     }),
   ]);
+
+  // A resume pays only for the packets each reader hasn't read yet.
+  const byReader = planned.map((item) => {
+    const read = new Set(
+      comparison.attempts
+        .filter(({ reader }) => reader.model === item.reader.model)
+        .map(({ packetId }) => packetId),
+    ).size;
+
+    const left = Math.max(0, item.packets - read);
+
+    return {
+      ...item,
+      estimatedUsd: item.packets === 0 ? 0 : (item.estimatedUsd * left) / item.packets,
+      packets: left,
+    };
+  });
 
   // Reads already started skip the command's own limit unless one is given; the shared budget
   // still weighs what's left to read.
