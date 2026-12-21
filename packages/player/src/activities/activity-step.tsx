@@ -17,18 +17,19 @@ import {
 } from "@zoonk/utils/localized-number";
 import { getUnitPosition } from "@zoonk/utils/math-answer";
 import { countDecimalPlaces } from "@zoonk/utils/rounded-answer";
-import { useEffect, useId, useState } from "react";
+import { Suspense, useEffect, useId, useState } from "react";
 import { InteractiveStepLayout } from "../components/step-layouts";
 import { LessonQuestion } from "../lesson/_components/lesson-step-text";
 import { useLessonPlayer } from "../lesson/lesson-player-context";
 import { PlayerInteractionContext, usePlayerInteractionState } from "../player-context";
 import { ActivityBadge } from "./_components/activity-badge";
+import { ActivityCanvasSkeleton } from "./_components/activity-canvas";
 import { ActivityCheckQuestion } from "./_components/activity-check-question";
 import { ActivityChoiceCheck } from "./_components/activity-choice-check";
 import { CanvasKeysContext, CanvasQuestionContext } from "./_utils/canvas-question";
 import { activityRenderers } from "./activity-registry";
 import { type ActivityStepProps } from "./activity-renderer";
-import { BrowserCanvas, CanvasBoundary } from "./browser-canvas";
+import { BrowserCanvas } from "./browser-canvas";
 
 function numericResult(isCorrect: boolean | null) {
   if (isCorrect === null) {
@@ -245,29 +246,27 @@ export function ActivityStep({
   const reveal = arrives && phase === "checked";
 
   const board = (
-    <CanvasBoundary>
-      <ActivityBoard
-        arrives={reveal}
-        isLocked={isLocked}
-        setCanvasAsks={setCanvasAsks}
-        setCanvasHasKeys={setCanvasHasKeys}
-      >
-        <BrowserCanvas
-          answer={canvasAnswer}
-          content={content}
-          expected={expected}
-          labelId={labelId}
-          onAnswerChange={changeCanvasAnswer}
-          phase={phase}
-        />
-      </ActivityBoard>
-    </CanvasBoundary>
+    <ActivityBoard
+      arrives={reveal}
+      isLocked={isLocked}
+      setCanvasAsks={setCanvasAsks}
+      setCanvasHasKeys={setCanvasHasKeys}
+    >
+      <BrowserCanvas
+        answer={canvasAnswer}
+        content={content}
+        expected={expected}
+        labelId={labelId}
+        onAnswerChange={changeCanvasAnswer}
+        phase={phase}
+      />
+    </ActivityBoard>
   );
 
   const separateCheck = check.kind !== "interaction" && !answersOnCanvas;
 
-  return (
-    <InteractiveStepLayout data-slot="activity-step">
+  function pages(canvas: React.ReactNode, turn?: React.ReactNode) {
+    return (
       <QuestionPages
         support={
           <>
@@ -281,28 +280,34 @@ export function ActivityStep({
 
             {picture}
 
-            {separateCheck && board}
+            {separateCheck && canvas}
             {recap}
           </>
         }
       >
-        {separateCheck
-          ? !canvasAsks && (
-              <QuestionKeys paused={canvasHasKeys}>
-                <ActivityCheckArea
-                  isCorrect={isCorrect}
-                  answer={answer}
-                  className="pt-2"
-                  content={content}
-                  maximumFractionDigits={maximumFractionDigits}
-                  onAnswerChange={changeFieldAnswer}
-                  phase={phase}
-                  places={places}
-                />
-              </QuestionKeys>
-            )
-          : board}
+        {separateCheck ? turn : canvas}
       </QuestionPages>
+    );
+  }
+
+  const turn = separateCheck && !canvasAsks && (
+    <QuestionKeys paused={canvasHasKeys}>
+      <ActivityCheckArea
+        isCorrect={isCorrect}
+        answer={answer}
+        className="pt-2"
+        content={content}
+        maximumFractionDigits={maximumFractionDigits}
+        onAnswerChange={changeFieldAnswer}
+        phase={phase}
+        places={places}
+      />
+    </QuestionKeys>
+  );
+
+  return (
+    <InteractiveStepLayout data-slot="activity-step">
+      <Suspense fallback={pages(<ActivityCanvasSkeleton />)}>{pages(board, turn)}</Suspense>
       {reveal && ["lineCrossing", "formulaModel"].includes(content.template) && (
         <RevealWhenShown keepWhole={CHART_PARTS} />
       )}
