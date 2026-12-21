@@ -139,7 +139,7 @@ function LessonRecap({
 }) {
   return (
     <TaskAsideContent
-      className={cn("without-aside:hidden flex flex-col gap-3", folded && "pointer-coarse:hidden")}
+      className={cn("without-aside:hidden flex flex-col gap-3", folded && "question-spread:hidden")}
       data-slot="lesson-recap"
     >
       <RecapBody mark={mark} step={step} />
@@ -197,7 +197,7 @@ export function LessonRecapRow() {
 
   return (
     <PlayerContentFrame
-      className="with-aside:not-pointer-coarse:hidden order-last px-0"
+      className="without-aside:block question-spread:block order-last hidden px-0"
       data-slot="lesson-recap-row"
     >
       <Disclosure
@@ -284,7 +284,7 @@ function ScreenAside({ step }: { step: PlayableLibraryStep }) {
       meta={<TutorConversationLink />}
       title={
         (recap && (
-          <span className={folded ? "pointer-coarse:hidden" : undefined}>{recapTitle}</span>
+          <span className={folded ? "question-spread:hidden" : undefined}>{recapTitle}</span>
         )) ||
         (showsOutline && t("Outline")) ||
         undefined
