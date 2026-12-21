@@ -6,7 +6,7 @@ import { type CertificateFacts } from "@zoonk/core/certificates/certificate-cont
 import { CertificateDetails } from "@zoonk/learn/certificates/certificate-details";
 import {
   useCertificateDate,
-  useCertificateRowName,
+  useCertificateName,
 } from "@zoonk/learn/certificates/certificate-labels";
 import {
   CertificateCovered,
@@ -48,7 +48,7 @@ function OwnerBack() {
 /** Who finished what: a learner who hasn't given their name yet leaves only what they finished. */
 function CertificateHeadline({ facts }: { facts: CertificateFacts }) {
   const t = useExtracted();
-  const { name: certificate } = useCertificateRowName()(facts);
+  const certificate = useCertificateName()(facts);
 
   return (
     <Headline as="h1" size="hero">
