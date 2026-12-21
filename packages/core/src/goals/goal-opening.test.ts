@@ -17,6 +17,8 @@ import { describe, expect, it } from "vitest";
 import { type GoalOpeningSkill } from "../library/curriculum/opening-graph";
 import { planLibraryFixture, unplannedGoalFixture } from "../plans/_test-utils/plan-library";
 import { createGoalPath } from "../plans/create-goal-plan";
+import { openingCourseFixture } from "./_test-utils/opening-course";
+import { resolveReadyOpening } from "./_utils/ready-opening";
 import {
   findOpeningStart,
   readSavedGoalOpening,
@@ -339,6 +341,32 @@ describe(readSavedGoalOpening, () => {
     await expect(
       readSavedGoalOpening(goal.id, { audience: "practitioner", country: null, ownerId: null }),
     ).resolves.toMatchObject({ lesson: { id: lesson.id } });
+  });
+
+  it("hands a practitioner course started from its page its first lesson before the learner opens it", async () => {
+    const [user, { chapters, course }] = await Promise.all([
+      userFixture(),
+      openingCourseFixture({
+        audience: "practitioner",
+        chapters: [{ level: "overview" }, { level: "beginner" }],
+        title: `Practitioner start ${crypto.randomUUID()}`,
+      }),
+    ]);
+
+    const goal = await goalFixture({
+      audience: "practitioner",
+      details: { courseStart: { chapterId: null }, level: "none" },
+      primaryCourseId: course.id,
+      title: course.title,
+      userId: user.id,
+    });
+
+    const opening = await resolveReadyOpening(prisma, { ...goal, hasMaterial: false });
+    await prisma.goal.update({ data: opening, where: { id: goal.id } });
+
+    await expect(
+      readSavedGoalOpening(goal.id, { audience: "practitioner", country: null, ownerId: null }),
+    ).resolves.toMatchObject({ lesson: { id: chapters[0]?.lessons[0]?.id } });
   });
 
   it("keeps a legacy opening without a country reading in its original country", async () => {
