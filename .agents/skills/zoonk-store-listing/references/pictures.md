@@ -32,14 +32,14 @@ Use [app footage](https://developer.apple.com/app-store/app-previews/) with the 
 
 Run `pnpm --filter main store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Open prewritten feedback without calling or sending prompts. Restore settings and stop the server afterward.
 
-- Algebra — `plan` reveal, `balance` both sides, `check` 3 kg, `tutor` explanation. Posters at 10.8 s on iPhone and 14.8 s on iPad.
+- Algebra — `plan` reveal, `balance` both sides, `check` 3 kg, `tutor` explanation. Posters at 14 s on iPhone and iPad.
 - Practice — `lesson` change C major to minor, `earth` label layers, `chem` build CO₂, `exam` local lesson check. Posters at 9 / 13 s.
 - Conversation — `speaking` two-minute rental task, `ended` call summary (iPad only), `feedback` correction, `reply` polite question. Posters at 9 / 6 s.
 - Play — `lesson`, `plan`, `earth`, `chem`, `exam`, `speaking`, `feedback`, `reply` (41.5 s, 1080 × 1920).
 
 Beside the recordings, extend `{"market":"en-US","device":"ipad","shots":{"lesson":["take.mp4",0.462,6.388]}}` with every shot for that device. Use in/out seconds or a hold like `["plan.png",0,1]`. Start iPad `check` after the keyboard closes. Check the [crops](../../../../scripts/marketing/store/preview/layout.mts) remove only blank space above feedback.
 
-With Main running, use `pnpm dev:queue pnpm --filter main store:preview <Main URL> <absolute JSON path> <new absolute folder>`. Use macOS FFmpeg with `aac_at` for Apple (H.264 High 4.0, 11 Mbps, 30 fps, stereo AAC 256 kbps, 48 kHz, under 500 MB). Watch muted and set posters after upload.
+With Main running, use `pnpm dev:queue pnpm --filter main store:preview <Main URL> <absolute JSON path> <new absolute folder>`. Use macOS FFmpeg with `aac_at` for Apple (H.264 High 4.0, 11 Mbps, 30 fps, stereo AAC 256 kbps, 48 kHz, under 500 MB). Watch muted and set posters after upload. App Store Connect keeps only whole seconds of a poster time, so pick a frame on a whole second.
 
 ## Sizes and counts
 
