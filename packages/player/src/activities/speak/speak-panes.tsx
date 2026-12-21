@@ -88,7 +88,7 @@ export function SpeechResult({
       <ActivityCanvas labelId={labelId}>
         <div className="flex flex-col gap-4">
           {take && <TakePlayer take={take} />}
-          <p className="text-lead font-medium wrap-anywhere">
+          <p className="text-foreground text-lg font-medium wrap-anywhere">
             {feedback && start >= 0 ? (
               <>
                 {transcript.slice(0, start)}

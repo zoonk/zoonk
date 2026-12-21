@@ -53,7 +53,7 @@ struct SpeakPractice: View {
             LessonSummaryIdeas(ideas: summary.ideas.map(\.text))
           }
         } else if let result {
-          Text("Your recording", tableName: "Player").typeStyle(.lessonText)
+          Text("Your recording", tableName: "Player").typeStyle(.question)
           VStack(alignment: .leading, spacing: 16) {
             playback
             Text(marked(result)).typeStyle(.reading).fontWeight(.medium)
