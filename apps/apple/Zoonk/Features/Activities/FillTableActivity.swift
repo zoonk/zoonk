@@ -117,7 +117,8 @@ private struct FillTableActivity: View {
     if let id = p.id {
       let used = pairs.values.contains(id)
       let label = Text(verbatim: p.text).fontWeight(.medium).padding(.horizontal, 4).frame(
-        maxWidth: .infinity, minHeight: 44)
+        maxWidth: .infinity, minHeight: 44
+      ).contentShape(.accessibility, .rect)
       if used || checked {
         label.foregroundStyle(used ? Color.secondary : .primary)
       } else {

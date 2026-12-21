@@ -63,6 +63,7 @@ export type PlayableSpokenAnswerStep = PlayableTeachingStepOf<"spokenAnswer"> & 
 /** `minTolerance` is the template's floor for a `numeric` answer, so apps grade as core does; `roundedAnswer` is that answer as every app writes it. */
 export type PlayableActivityStep = PlayableTeachingStepOf<"activity"> & {
   minTolerance: ActivityTolerance | null;
+  offersSolution: boolean;
   roundedAnswer: ActivityRoundedAnswer | null;
 };
 

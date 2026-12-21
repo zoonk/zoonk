@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import {
+  activityContentFixtures,
+  engineModeFixtures,
+} from "@zoonk/testing/fixtures/activity-contents";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import {
@@ -412,6 +415,27 @@ describe(getPlayableLibraryLesson, () => {
     expect(
       steps.map((step) => (step.kind === "activity" ? step.minTolerance : undefined)),
     ).toStrictEqual([{ kind: "relative", value: 0.1 }, null]);
+  });
+
+  it("offers a worked solution for a setup but keeps the private boards closed after the last hint", async () => {
+    const { scene, fillTable, categorize, sheet } = activityContentFixtures;
+
+    const { lesson } = await playableLessonFixture({
+      steps: [scene, fillTable, categorize, sheet, engineModeFixtures.formulaModel.repotting].map(
+        (content) => ({ content, kind: "activity" as const }),
+      ),
+    });
+
+    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const steps = result?.status === "ready" ? result.lesson.steps : [];
+
+    expect(steps.map((step) => step.kind === "activity" && step.offersSolution)).toStrictEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+    ]);
   });
 
   it("sends each numeric activity's answer as it's written, a scale guess with its picture's places, so every app writes it alike", async () => {

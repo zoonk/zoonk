@@ -53,6 +53,7 @@ const mapActivity = {
   id: "map",
   kind: "activity",
   minTolerance: null,
+  offersSolution: true,
   roundedAnswer: null,
 } satisfies PlayableLibraryStep;
 

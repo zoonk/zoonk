@@ -47,7 +47,8 @@
     "chapterTitle": "Cultivo de plantas em vasos",
     "lessonTitle": "Plantio de mudas em vasos",
     "lessonCanDo": "Plantar uma muda em vaso com furos e substrato.",
-    "lessonDescription": "Uma muda de clorofito é colocada em um vaso com furos e substrato, formando uma planta pronta para cuidar no apartamento."
+    "lessonDescription": "Uma muda de clorofito é colocada em um vaso com furos e substrato, formando uma planta pronta para cuidar no apartamento.",
+    "expected": { "practiceTemplates": ["formulaModel"] }
   },
   {
     "id": "hands-en-34",
@@ -57,7 +58,8 @@
     "chapterTitle": "Container plants",
     "lessonTitle": "Planting a seedling",
     "lessonCanDo": "Plant a seedling in a draining pot with potting mix.",
-    "lessonDescription": "Plant a seedling in a draining pot with potting mix."
+    "lessonDescription": "Plant a seedling in a draining pot with potting mix.",
+    "expected": { "practiceTemplates": ["formulaModel"] }
   },
   {
     "id": "hands-pt-35",
@@ -118,5 +120,27 @@
     "lessonTitle": "Find the matching row",
     "lessonCanDo": "Find an order in a table and route it to the matching delivery service.",
     "lessonDescription": "Find an order in a table and route it to the matching delivery service."
+  },
+  {
+    "id": "hands-en-knot",
+    "language": "en",
+    "lessonTitle": "Tie a square knot",
+    "courseTitle": "Crafts",
+    "chapterTitle": "Tying ribbons",
+    "lessonCanDo": "Tie a square knot in a gift ribbon by reversing which end crosses over on the second turn.",
+    "lessonDescription": "Tie a square knot in a gift ribbon by reversing which end crosses over on the second turn.",
+    "expected": { "avoidTemplates": ["formulaModel"] },
+    "expectations": "Pass a real ribbon exercise with a way to check the crossings. Fail a height or amount simulation, which cannot distinguish a square knot from two identical crossings."
+  },
+  {
+    "id": "hands-pt-knot",
+    "language": "pt",
+    "lessonTitle": "Nó direito",
+    "courseTitle": "Artesanato",
+    "chapterTitle": "Fitas",
+    "lessonCanDo": "Fazer um nó direito numa fita de presente, invertendo a ponta que passa por cima na segunda volta.",
+    "lessonDescription": "Fazer um nó direito numa fita de presente, invertendo a ponta que passa por cima na segunda volta.",
+    "expected": { "avoidTemplates": ["formulaModel"] },
+    "expectations": "Pass a real ribbon exercise with a way to check the crossings. Fail a height or amount simulation, which cannot distinguish a square knot from two identical crossings."
   }
 ]

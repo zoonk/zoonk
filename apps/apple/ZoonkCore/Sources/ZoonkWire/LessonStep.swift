@@ -21,7 +21,8 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
   private enum CodingKeys: String, CodingKey {
     case baseMap, citation, codeLanguage, content, exercise, id, image, imagePending, kind,
       listening, marks
-    case minTolerance, optionPictures, picture, pictureWaitStartedAt, position, roundedAnswer
+    case minTolerance, offersSolution, optionPictures, picture, pictureWaitStartedAt, position,
+      roundedAnswer
     case skillId, wordHints
   }
 
@@ -101,6 +102,8 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
         listening: try container.decodeIfPresent(LanguageExercise.self, forKey: .listening))
     case "activity":
       var activity = try container.decode(ActivityStepContent.self, forKey: .content)
+      activity.offersSolution =
+        try container.decodeIfPresent(Bool.self, forKey: .offersSolution) ?? false
       activity.minTolerance = try container.decodeIfPresent(
         ActivityCheck.Tolerance.self, forKey: .minTolerance)
       activity.roundedAnswer = try container.decodeIfPresent(
@@ -171,6 +174,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       try container.encode(listening, forKey: .listening)
     case .activity(let value):
       try container.encode(value, forKey: .content)
+      try container.encode(value.offersSolution, forKey: .offersSolution)
       try container.encode(value.minTolerance, forKey: .minTolerance)
       try container.encode(value.roundedAnswer, forKey: .roundedAnswer)
       try container.encode(value.baseMap, forKey: .baseMap)

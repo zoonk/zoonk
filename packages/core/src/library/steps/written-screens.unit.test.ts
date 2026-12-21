@@ -154,6 +154,9 @@ describe(toStepContent, () => {
   it("sends a two-way sort back for repair when a single card token sorts it", () => {
     expect(convertSort(["5,1 g A", "5,2 g B", "5,3 g C", "5,4 g D"], "pt").ok).toBe(true);
     expect(convertSort(["5,1 g A", "5,2 g B", "5,1 g C", "5,4 g D"], "pt").ok).toBe(false);
+    expect(convertSort(["não sai", "chega", "não entra", "volta"], "pt").ok).toBe(false);
+    expect(convertSort(["5 kg", "2 L", "3 kg", "1 L"], "en").ok).toBe(false);
+    expect(convertSort(["not cold", "warm", "not wet", "dry"], "en").ok).toBe(false);
     expect(convertSort(["Store A", "Moved B", "Stores C", "Sold D"], "en").ok).toBe(false);
   });
 

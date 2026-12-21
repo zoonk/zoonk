@@ -113,7 +113,7 @@ function nearest({ layouts, pieces }: Layout, submitted: Pairs) {
 
 function problem(layout: Layout | null) {
   if (!layout) {
-    return "Use unique cells and pieces, fill each column, and calculate at most one amount from distinct facts in a single unit with fixed rows.";
+    return "Use unique cells and pieces, fill each column, and calculate at most one nonnegative amount from distinct facts in a single unit with fixed rows.";
   }
 
   const { pieces, showsTotal, layouts } = layout;
@@ -208,7 +208,7 @@ export const fillTableTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Tap a gap then a piece. Give 2–3 columns and 1–3 rows keyed by column id. Give all headers unless placing them is the skill. Only spreadsheets have coordinates. Facts appear in source order, one chip per selectable fact, then extra labels below. Leave reference facts without chips. Supply at least two distinct choices per kind and two spare pieces when each placement has a different kind. Make reading order fail. Amounts are hundredths with a unit, dates ISO. Type only one new amount, a sum of distinct same-unit facts with fixed rows. Never print that result. Only allow any row order for interchangeable complete records.",
+      "Tap a gap then a piece. Give 2–3 columns and 1–3 rows keyed by column id. Give all headers unless placing them is the skill. Only spreadsheets have coordinates. Facts appear in source order, one chip per selectable fact, then extra labels below. Leave reference facts without chips. Supply at least two distinct choices per kind and two spare pieces when each placement has a different kind. Make reading order fail. Amounts are hundredths with a unit, dates ISO. Type only one new amount, a sum of distinct same-unit facts with fixed rows. The result must be zero or positive. For a shortfall, label the gap clearly and subtract the smaller amount from the larger. Never print that result. Only allow any row order for interchangeable complete records.",
     result:
       "Marks every editable cell against the closest valid arrangement. Explain the rule behind the entries, true for any attempt. Retry keeps correct cells.",
   },

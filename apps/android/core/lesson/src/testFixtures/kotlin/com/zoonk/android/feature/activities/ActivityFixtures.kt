@@ -129,6 +129,7 @@ object ActivityFixtures {
         return sentStep(id, "activity", if (check == null) written else JsonObject(written + ("check" to check))) {
             put("picture", entry(name)["picture"] ?: JsonNull)
             put("baseMap", entry(name)["baseMap"] ?: JsonNull)
+            put("offersSolution", entry(name).getValue("offersSolution"))
             if (check == null) {
                 put("roundedAnswer", entry(name)["roundedAnswer"] ?: JsonNull)
                 put("minTolerance", entry(name)["minTolerance"] ?: JsonNull)
@@ -140,7 +141,11 @@ object ActivityFixtures {
         json: JsonElement,
         id: String,
         codeLanguage: JsonObject? = null,
-    ): LessonStep = sentStep(id, "activity", json) { codeLanguage?.let { put("codeLanguage", it) } }
+    ): LessonStep =
+        sentStep(id, "activity", json) {
+            put("offersSolution", true)
+            codeLanguage?.let { put("codeLanguage", it) }
+        }
 
     /** The fixtures whose template an explanation can explore. */
     val exploreNames: Set<String> get() =

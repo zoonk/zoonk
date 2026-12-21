@@ -144,6 +144,7 @@ describe(showStepOptions, () => {
       kind: "activity",
       marks: null,
       minTolerance: null,
+      offersSolution: false,
       position: 0,
       roundedAnswer: null,
       skillId: null,

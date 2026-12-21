@@ -153,6 +153,7 @@ describe(lessonPlayerReducer, () => {
       }),
       kind: "activity" as const,
       minTolerance: null,
+      offersSolution: true,
       roundedAnswer: null,
     };
 
@@ -261,6 +262,7 @@ describe(lessonPlayerReducer, () => {
       content: activityContentSchema.parse(activityContentFixtures.sheet),
       kind: "activity" as const,
       minTolerance: null,
+      offersSolution: false,
       roundedAnswer: null,
     };
 

@@ -8,20 +8,21 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { findOpenedVersion, findPlayableLessonRow } from "../../lesson-player/_utils/lesson-rows";
 import { findLastLessonFinish } from "../../lesson-player/_utils/lesson-runs";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
-import { showLessonSteps, showStepOptions } from "../../lesson-player/_utils/shown-step-options";
-import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
-import { type LessonStepAnswer } from "../../lesson-player/contract";
-import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
+import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
+import {
+  assignScene,
+  lessonSeed,
+  showLessonSteps,
+  showStepOptions,
+} from "../../lesson-player/_utils/shown-step-options";
 import { isAnswerableStep } from "../../lesson-player/lesson-run";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
-import { getAnsweredShowing } from "../../mistakes/mistake-item";
+import { getAnsweredShowing, getMistakeShowing } from "../../mistakes/mistake-item";
 import { loadMistakeReplay } from "../../mistakes/mistake-replay";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
 import { type LessonScopeContextInput } from "../contract";
+import { findPrivateCheck, getAnswerContext } from "./library-answer-context";
 import { type QuestionLessonContext } from "./question-access";
-
-type SnapshotAnswer = NonNullable<LessonScopeContext["answer"]>;
 
 function toStepContext({
   step,
@@ -67,81 +68,6 @@ function getRequestedSteps({
   return requested.length === ids.length ? requested : null;
 }
 
-/** Model-graded answers must use the recorded verdict the learner actually saw. */
-async function getRecordedAnswer({
-  answer,
-  mistakeId,
-  step,
-  userId,
-}: {
-  mistakeId?: string;
-  answer: Extract<LessonStepAnswer, { kind: "spokenAnswer" | "typedAnswer" }>;
-  step: PlayableLibraryStep;
-  userId: string;
-}): Promise<SnapshotAnswer | null> {
-  const attempt = await prisma.attempt.findFirst({
-    orderBy: { answeredAt: "desc" },
-    select: { isCorrect: true },
-    where: {
-      userId,
-      ...(mistakeId
-        ? { answer: { equals: mistakeId, path: ["practiceMistakeId"] } }
-        : { ...NOT_MISTAKE_PRACTICE, stepId: step.id }),
-    },
-  });
-
-  if (!attempt) {
-    return null;
-  }
-
-  const correctAnswer =
-    (step.kind === "typedAnswer" && step.content.sampleAnswer) ||
-    (step.kind === "spokenAnswer" && step.content.targetText) ||
-    null;
-
-  return {
-    correctAnswer: attempt.isCorrect ? null : correctAnswer,
-    feedback: null,
-    isCorrect: attempt.isCorrect,
-    selectedAnswer: answer.text,
-  };
-}
-
-async function getAnswerContext({
-  answer,
-  language,
-  mistakeId,
-  step,
-  targetLanguage,
-  userId,
-}: {
-  answer: LessonStepAnswer;
-  mistakeId?: string;
-  language: string;
-  step: PlayableLibraryStep;
-  targetLanguage: string | null;
-  userId: string;
-}): Promise<SnapshotAnswer | null> {
-  if (answer.kind === "typedAnswer" || answer.kind === "spokenAnswer") {
-    return getRecordedAnswer({ answer, mistakeId, step, userId });
-  }
-
-  const graded = gradeStepAnswer({
-    answer: toStoredAnswer({ answer, language: targetLanguage, step }),
-    language,
-    step,
-  });
-
-  return graded?.answerText
-    ? {
-        correctAnswer: graded.correctAnswer,
-        feedback: graded.feedback,
-        isCorrect: graded.isCorrect,
-        selectedAnswer: graded.answerText,
-      }
-    : null;
-}
-
 function isTeachingStep(step: PlayableLibraryStep): boolean {
   return !isAnswerableStep(step) && !(step.kind === "hook" && step.content.variant === "guess");
 }
@@ -160,7 +86,10 @@ function getScreenSteps({
 }): Pick<LessonScopeContext, "lessonSteps" | "step"> {
   const numbered = steps.map((step, index) => ({
     active: step.id === activeStep.id,
-    context: toStepContext({ step, stepNumber: index + 1 }),
+    context: toStepContext({
+      step: step.id === activeStep.id ? activeStep : step,
+      stepNumber: index + 1,
+    }),
     teaching: isTeachingStep(step),
   }));
 
@@ -220,19 +149,27 @@ async function buildMistakeContext({
   }
 
   const practiced =
-    context.kind === "answer"
+    context.kind === "answer" || needsPrivateCheck(replay.lesson.step)
       ? await prisma.attempt.findFirst({
           orderBy: { answeredAt: "desc" },
-          select: { answer: true },
+          select: { answer: true, isCorrect: true },
           where: { answer: { equals: mistake.id, path: ["practiceMistakeId"] }, userId },
         })
       : null;
 
-  const step = showStepOptions({
-    lesson: replay.lesson,
-    seed: getAnsweredShowing({ answer: practiced?.answer, mistake }),
-    step: replay.lesson.step,
-  });
+  const seed = getAnsweredShowing({ answer: practiced?.answer, mistake });
+  const full = replay.lesson.step;
+
+  const step =
+    needsPrivateCheck(full) &&
+    practiced &&
+    (context.kind === "answer" || seed === getMistakeShowing(mistake))
+      ? assignScene({ language: replay.lesson.language, seed: `${seed}:${full.id}`, step: full })
+      : showStepOptions({
+          lesson: replay.lesson,
+          seed: context.kind === "answer" ? seed : getMistakeShowing(mistake),
+          step: full,
+        });
 
   const answer =
     context.kind === "answer"
@@ -240,6 +177,7 @@ async function buildMistakeContext({
           answer: context.answer,
           language: replay.lesson.language,
           mistakeId: mistake.id,
+          recorded: practiced,
           step,
           targetLanguage: replay.lesson.targetLanguage,
           userId,
@@ -305,13 +243,30 @@ export async function buildLibraryQuestionContextSnapshot({
     return { status: "invalidContext" as const };
   }
 
-  const activeStep = context.kind === "lesson" ? null : steps[0];
+  const shown = context.kind === "lesson" ? null : steps[0];
+
+  const full =
+    shown && needsPrivateCheck(shown) ? loaded.find((step) => step.id === shown.id) : null;
+
+  const recorded = full
+    ? await findPrivateCheck({ finishedAt, lessonId: lesson.id, stepId: full.id, userId })
+    : null;
+
+  const activeStep =
+    full && recorded
+      ? assignScene({
+          language: row.language,
+          seed: `${lessonSeed(userId, lesson.id, finishedAt)}:${full.id}`,
+          step: full,
+        })
+      : shown;
 
   const answer =
     context.kind === "answer" && activeStep
       ? await getAnswerContext({
           answer: context.answer,
           language: row.language,
+          recorded,
           step: activeStep,
           targetLanguage: row.targetLanguage,
           userId,

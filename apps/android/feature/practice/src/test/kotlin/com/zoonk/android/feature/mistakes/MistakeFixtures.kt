@@ -66,7 +66,7 @@ internal fun unplayableLessonEntry(mistakeId: String = UNPLAYABLE_MISTAKE): Json
         ApiJson.parseToJsonElement(
             """
             {"id":"6b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a5b","kind":"activity","position":2,"skillId":null,"citation":null,
-             "image":null,"imagePending":false,"marks":null,"picture":null,"baseMap":null,"minTolerance":null,"roundedAnswer":null,
+             "image":null,"imagePending":false,"marks":null,"picture":null,"baseMap":null,"minTolerance":null,"roundedAnswer":null,"offersSolution":true,
              "content":{"template":"futureCanvas","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
              "fields":{"cells":[1,2,3]}}}
             """.trimIndent(),

@@ -143,15 +143,19 @@ const codeLanguageSchema = codeLanguageDescriptorSchema
   .optional()
   .meta({ description: "The code runner or tracer's language and default file name, if present" });
 
+const activityMedia = { baseMap: baseMapSchema, codeLanguage: codeLanguageSchema };
+
 const activityStepSchema = teachingStepSchema("activity").extend({
-  baseMap: baseMapSchema,
-  codeLanguage: codeLanguageSchema,
+  ...activityMedia,
   minTolerance: toleranceSchema
     .nullable()
     .meta({
       description:
         "How far a `numeric` answer may always be from the right one on this template, when the check's own tolerance is tighter (a guess on a slider can't land closer than its steps): right within either. Null when the template has none",
     }),
+  offersSolution: z
+    .boolean()
+    .meta({ description: "Whether the learner can reveal a worked solution after the last hint" }),
   roundedAnswer: z
     .object({
       places: z
@@ -174,8 +178,7 @@ const activityStepSchema = teachingStepSchema("activity").extend({
 
 // A ref to the named union needs an allOf wrapper to be optional, which strict clients can't decode; its options stay refs.
 const explanationStepSchema = teachingStepSchema("explanation").extend({
-  baseMap: baseMapSchema,
-  codeLanguage: codeLanguageSchema,
+  ...activityMedia,
   exploreExpected: z.discriminatedUnion("kind", activityExpectedSchema.options).optional(),
 });
 

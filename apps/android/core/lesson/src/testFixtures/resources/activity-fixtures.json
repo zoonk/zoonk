@@ -54,6 +54,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": {
@@ -114,6 +115,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 3 },
     "missed": { "kind": "numeric", "value": 10 },
     "missedCheck": {
@@ -191,6 +193,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 0, "value": 3870 },
     "missed": { "kind": "numeric", "value": 11610 },
     "missedCheck": {
@@ -232,6 +235,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
+    "offersSolution": true,
     "roundedAnswer": { "places": 1, "value": 11.6 },
     "missed": { "kind": "numeric", "value": 35.7 },
     "missedCheck": {
@@ -282,6 +286,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 5 },
     "missed": { "kind": "numeric", "value": 16 },
     "missedCheck": {
@@ -356,6 +361,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "discount": "b", "tax": "a" } },
     "missedCheck": {
@@ -442,6 +448,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": { "correctAnswer": "24 ppm", "feedback": "That's the rise from 1960 to 1970." },
@@ -487,6 +494,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 0, "value": 95 },
     "missed": { "kind": "numeric", "value": 287 },
     "missedCheck": {
@@ -537,6 +545,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 180 },
     "missed": { "kind": "numeric", "value": 541 },
     "missedCheck": {
@@ -619,6 +628,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": {
@@ -664,6 +674,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 1, "value": 0.5 },
     "missed": { "kind": "numeric", "value": 2.5 },
     "missedCheck": {
@@ -729,6 +740,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": {
@@ -827,6 +839,7 @@
       "required": true
     },
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "kind": "assignment",
@@ -899,6 +912,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "curve": "supply", "direction": "right", "kind": "curveShift" },
     "missedCheck": {
@@ -932,6 +946,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "atoms": [
@@ -1035,6 +1050,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": ["split", "store", "calvin", "starch", "absorb"], "kind": "order" },
     "missedCheck": {
@@ -1095,6 +1111,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "kind": "assignment",
@@ -1363,6 +1380,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "frames": [
@@ -1413,6 +1431,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "revealed" },
     "missedCheck": {
@@ -1541,6 +1560,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "0": "a" } },
     "missedCheck": {
@@ -1617,6 +1637,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "4": "en", "5": "éis" } },
     "missedCheck": {
@@ -1675,6 +1696,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "pattern", "pattern": "1" },
     "missedCheck": {
@@ -1809,6 +1831,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "columns": ["name", "pop_millions"],
@@ -1871,6 +1894,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": ["e2", "r1"], "kind": "selection" },
     "missedCheck": {
@@ -1913,6 +1937,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "kind": "assignment",
@@ -1975,6 +2000,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "links", "links": [{ "from": "drought", "to": "dust" }] },
     "missedCheck": {
@@ -2018,6 +2044,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": [], "kind": "selection" },
     "missedCheck": {
@@ -2121,6 +2148,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o1" },
     "missedCheck": {
@@ -2170,6 +2198,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": ["b", "c"], "kind": "selection" },
     "missedCheck": {
@@ -2203,6 +2232,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "a": "b", "b": "c", "c": "a" } },
     "missedCheck": {
@@ -2252,6 +2282,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "ids": ["p2"], "kind": "selection" },
     "missedCheck": {
@@ -2307,6 +2338,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "kind": "timeline",
@@ -2373,6 +2405,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 2, "value": 0.12 },
     "missed": { "kind": "numeric", "value": 1.36 },
     "missedCheck": { "correctAnswer": "0.12", "feedback": "1.5 hours ÷ 12.5 hours = 0.12." },
@@ -2411,6 +2444,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "notes", "notes": ["D#", "G"] },
     "missedCheck": {
@@ -2463,6 +2497,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o1" },
     "missedCheck": {
@@ -2502,6 +2537,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": {
       "kind": "rhythm",
@@ -2567,6 +2603,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "0": "done", "1": "waiting", "2": "active" } },
     "missedCheck": {
@@ -2611,6 +2648,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 2, "value": 0.17 },
     "missed": { "kind": "numeric", "value": 1.5 },
     "missedCheck": {
@@ -2656,6 +2694,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "cells": ["pp", "Pp", "pp", "pp"], "kind": "grid" },
     "missedCheck": {
@@ -2699,6 +2738,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "cells": ["4", "4", "6", "3", "6", "9", "4", "8", "12"], "kind": "grid" },
     "missedCheck": {
@@ -2758,6 +2798,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "kind": "assignment",
@@ -2814,6 +2855,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "r1c0": "p1", "r1c1": "p6", "r1c2": "p3" } },
     "missedCheck": {
@@ -2886,6 +2928,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 0, "value": 252 },
     "missed": { "kind": "numeric", "value": 756 },
     "missedCheck": {
@@ -5665,6 +5708,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 0 },
     "missed": {
       "inputs": [
@@ -5761,6 +5805,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 1000 },
     "missed": { "kind": "numeric", "value": 3001 },
     "missedCheck": {
@@ -5870,6 +5915,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": 0, "value": 41 },
     "missed": { "kind": "numeric", "value": 123 },
     "missedCheck": {
@@ -5904,6 +5950,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 14 },
     "missed": { "kind": "numeric", "value": 43 },
     "missedCheck": {
@@ -5942,6 +5989,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 1200 },
     "missed": { "kind": "numeric", "value": 3601 },
     "missedCheck": { "correctAnswer": "R$1,200", "feedback": "Cost" },
@@ -5977,6 +6025,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": { "kind": "relative", "value": 0.1 },
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 1200000 },
     "missed": { "kind": "numeric", "value": 3600001 },
     "missedCheck": { "correctAnswer": "R$1,200,000", "feedback": "Cost" },
@@ -6012,6 +6061,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "notes", "notes": ["G"] },
     "missedCheck": { "correctAnswer": "C, G", "feedback": "The sound is C followed by G." },
@@ -6061,6 +6111,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o0" },
     "missedCheck": {
@@ -6097,6 +6148,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "notes", "notes": ["G", "B"] },
     "missedCheck": { "correctAnswer": null, "feedback": "G major is G, B and D." },
@@ -6156,6 +6208,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": { "places": null, "value": 250 },
     "missed": { "kind": "numeric", "value": 751 },
     "missedCheck": {
@@ -6234,6 +6287,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "pattern", "pattern": "1" },
     "missedCheck": {
@@ -6328,6 +6382,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "pattern", "pattern": "1" },
     "missedCheck": {
@@ -6397,6 +6452,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "choice", "optionId": "o1" },
     "missedCheck": {
@@ -6631,6 +6687,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "frames": [
@@ -7433,6 +7490,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "frames": [
@@ -7920,6 +7978,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "frames": [{ "marked": [], "none": true, "positions": "01", "rejected": [], "round": 0 }],
@@ -8405,6 +8464,7 @@
     "explore": null,
     "picture": null,
     "minTolerance": null,
+    "offersSolution": false,
     "roundedAnswer": null,
     "missed": {
       "frames": [
@@ -8472,6 +8532,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "revealed" },
     "missedCheck": {
@@ -8550,6 +8611,7 @@
     },
     "picture": null,
     "minTolerance": null,
+    "offersSolution": true,
     "roundedAnswer": null,
     "missed": { "kind": "assignment", "pairs": { "0": "b" } },
     "missedCheck": {

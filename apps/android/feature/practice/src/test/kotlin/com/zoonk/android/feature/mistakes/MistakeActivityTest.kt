@@ -41,7 +41,7 @@ class MistakeActivityTest {
                 )
             val entry = fixture("mistake-practice-lesson-entry")
             val lesson = entry.getValue("lesson").jsonObject
-            val step = lesson.getValue("step").jsonObject
+            val step = lesson.getValue("step").jsonObject + ("offersSolution" to JsonPrimitive(true))
             val original = JsonObject(step + mapOf("kind" to JsonPrimitive("activity"), "content" to PracticeFixtures.ohmsLaw))
             val read = practice(JsonObject(entry + ("lesson" to JsonObject(lesson + ("step" to original)))))
             val api = FakeMistakesApi(read)

@@ -5,6 +5,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
 import { type ActivityAnswer } from "./activity-answer-schema";
+import { getActivityAnswerRules } from "./activity-answers";
 import { activityContentSchema, getActivityTemplate } from "./activity-templates";
 import { validateActivity } from "./validate-activity";
 
@@ -32,9 +33,8 @@ function submit(input: unknown, answer: ActivityAnswer) {
       imagePending: false,
       kind: "activity",
       marks: null,
-      minTolerance: null,
+      ...getActivityAnswerRules(content),
       position: 0,
-      roundedAnswer: null,
       skillId: null,
     },
   });

@@ -16,7 +16,7 @@ class LessonLoadTest {
     fun anExplorationOrANewerCheckLeavesTheRestOfTheLessonPlayable() {
         val sheet =
             """
-            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity",
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":false,
              "content":{"template":"sheet","prompt":"Split","check":{"kind":"explore","explanation":"Total"},
              "practice":{"bridge":{"title":"Try","text":"Budget"},"hints":[{"text":"A"},{"text":"B"}]},
              "fields":{"rows":[{"id":"rent","label":"Rent","initial":20},
@@ -37,7 +37,7 @@ class LessonLoadTest {
         val placeholder =
             assertOpensWithPlaceholder(
                 """
-                {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity",
+                {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
                  "content":{"template":"futureCanvas","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
                  "fields":{"cells":[1,2,3]}}}
                 """.trimIndent(),
@@ -67,7 +67,7 @@ class LessonLoadTest {
             ApiJson
                 .decodeFromString<PlayableLibraryStep>(
                     """
-                    {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity",
+                    {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
                      "codeLanguage":{"fileName":"main.nl","name":"New Lang","runsOnDevice":false},
                      "content":{"template":"codeRunner","prompt":"Run","check":{"kind":"interaction","explanation":"Output"},
                      "fields":{"language":"new-lang","editableLines":[1],"expectedOutput":"1","mistakes":[],
@@ -85,7 +85,7 @@ class LessonLoadTest {
     fun aKnownKindWhoseContentHasAShapeTheAppCantReadOpensWithAPlaceholderNamingItsScreen() {
         val step =
             """
-            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity",
+            {"id":"$UNSUPPORTED_ID","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
              "content":{"template":"keyboardFretboard","prompt":"Play it","data":{"isExample":true},
              "check":{"kind":"interaction","explanation":"Play the chord"},
              "fields":{"instruments":["piano"],"target":{"kind":"chord","root":"C","quality":"major"}}}}
@@ -101,7 +101,7 @@ class LessonLoadTest {
     fun anInteractionWithAnUnknownChordQualityOpensAsAPlaceholder() {
         val step =
             """
-            {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity",
+            {"id":"00000000-0000-4000-8000-000000000002","position":1,"imagePending":false,"kind":"activity","offersSolution":true,
              "content":{"template":"keyboardFretboard","prompt":"unknown_default_open_api",
              "check":{"kind":"interaction","explanation":"Play the chord"},
              "fields":{"instruments":["piano"],"target":{"kind":"chord","root":"C","quality":"major"}}}}
