@@ -74,7 +74,7 @@
   "onboarding_example_exam": "ca460289ac6484d6555ca4f042d3751bf975de5020300fa30aa429ccfcf08e18",
   "onboarding_example_language": "7df4cba4c2bb4a85973a46673c58fd67936d652059eb748bdab05b7ec3599909",
   "onboarding_example_question": "acf6f88eedb35797137b5edc5e7ba0c181ed132abc96e0cf280753858e3821ff",
-  "onboarding_example_subject": "7b123126b78aa4cc3499fb850bdd31d2bbf0710f78f23556523e7d1bf4210e2b",
+  "onboarding_example_subject": "e5f4de229d2d2ea657998cbb2ceedff76f8f7e9e6e6145eb7ec1bb93bb21246f",
   "onboarding_examples": "0cc4750d2bdcb87f895ca5dcc7d1de9de45f38c0f5ddd5cd56e6d44a66b0c16f",
   "onboarding_explain_description": "4c0c3f3933c601b033d81cd8aec2ae9fcfe4939aeb9ead46f2aeae9dbffc7a5e",
   "onboarding_explain_it": "0920e3334fea11e7907fca14de34ad573cfc5ebc26addab4f5b7e929e2b33763",
@@ -797,7 +797,7 @@
     <string name="onboarding_example_exam">YKS’ye hazırlanmak</string>
     <!-- An example goal on the start page: a language for a reason. Outside English, the language is English: in Brazilian Portuguese “Falar inglês em uma entrevista de emprego”. -->
     <string name="onboarding_example_language">İş görüşmesi için İngilizce konuşmak</string>
-    <string name="onboarding_example_subject">Kuantum fiziğini anla</string>
+    <string name="onboarding_example_subject">Kuantum fiziğini anlamak</string>
     <!-- A question answered by a quick explanation, read in a few minutes. -->
     <string name="onboarding_example_question">Enflasyon nasıl işler?</string>
     <!-- Lesson 1's end, its title, then the buddy's line: on to the plan, or Personalize offered once. -->

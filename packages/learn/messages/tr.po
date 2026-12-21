@@ -9299,7 +9299,7 @@ msgstr "İş görüşmesi için İngilizce konuşmak"
 #: src/onboarding/entry/goal-examples.tsx
 msgctxt "Zqp_hg"
 msgid "Understand quantum physics"
-msgstr "Kuantum fiziğini anla"
+msgstr "Kuantum fiziğini anlamak"
 
 #. An example on the start page: one question, explained in a few minutes.
 #: src/onboarding/entry/goal-examples.tsx
