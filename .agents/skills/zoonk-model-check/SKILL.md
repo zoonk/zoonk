@@ -11,10 +11,10 @@ A model check answers one question per task: should the challenger (a new model,
 
 Start from `pnpm --filter evals eval:audit`, which lists the choices whose evidence falls short: a chain model never run on its task, a missing family, a code-checked rival as good as the default for less. A choice like that stays wrong until someone reruns it, so settle the code-checked leads in every round (they cost cents), and the others whenever the round touches their task, never with judge scores. On every task you check, the incumbent's whole chain is in the field: the default and each fallback, at the reasoning it runs with.
 
-A new model wins when it's no more than slightly worse ([choosing a model](../../../apps/evals/AGENTS.md#choosing-a-model)), so check it wherever it could be about as good, with no strength to show first. Judge its cost by what it spends per run on the task, never by its per-token price: a model at twice the price that writes half the tokens costs the same. `eval:run --saved` gives each model's cost per run; for a challenger with no runs yet, measure it on a few of the task's cases (`--limit 3`) before ruling a task out, unless its price is so far above the incumbent's that no token count could close the gap. Then:
+A maker's newer model replaces its older one when it's no more than slightly worse ([choosing a model](../../../apps/evals/AGENTS.md#choosing-a-model)), so check it wherever it could be about as good, with no strength to show first. Judge its cost by what it spends per run on the task, never by its per-token price: a model at twice the price that writes half the tokens costs the same. `eval:run --saved` gives each model's cost per run; for a challenger with no runs yet, measure it on a few of the task's cases (`--limit 3`) before ruling a task out, unless its price is so far above the incumbent's that no token count could close the gap. Then:
 
 - A newer version of a model in the task's chain, for less or up to about 10% more per run: always check it.
-- Another model that costs less or about the same per run and isn't much weaker: check it.
+- Another maker's model that costs less per run and isn't much weaker: check it.
 - Costs clearly more per run: check it only for a task whose priorities put quality first and where the incumbent has known weaknesses.
 - A task whose output code fully checks (classifiers, extractors) needs only its code checks, never a reader.
 

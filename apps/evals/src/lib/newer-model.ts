@@ -11,12 +11,24 @@ function releasedOn(model: string): string | undefined {
   return GATEWAY_PRICES.released[id];
 }
 
-/** Without both release dates, neither model counts as the newer one. */
+function makerOf(model: string): string | undefined {
+  return model.split("/")[0];
+}
+
+/**
+ * Only a maker's own later model is the newer one: another maker's is a different choice, which has
+ * to be better. Without both release dates, neither counts as newer.
+ */
 export function isNewerModel(model: string, rival: string): boolean {
   const released = releasedOn(model);
   const rivalReleased = releasedOn(rival);
 
-  return released !== undefined && rivalReleased !== undefined && released > rivalReleased;
+  return (
+    makerOf(model) === makerOf(rival) &&
+    released !== undefined &&
+    rivalReleased !== undefined &&
+    released > rivalReleased
+  );
 }
 
 /** `more` is what the newer model costs, waits or trails by beyond the older one's `base`. */
