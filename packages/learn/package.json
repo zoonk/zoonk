@@ -104,6 +104,7 @@
     "./_utils/narrow-unspaced": "./src/_utils/narrow-unspaced.ts",
     "./_utils/time-format": "./src/_utils/time-format.ts",
     "./_utils/use-activity-clock": "./src/_utils/use-activity-clock.ts",
+    "./_utils/use-answer-attempts": "./src/_utils/use-answer-attempts.ts",
     "./_utils/use-citation-label": "./src/_utils/use-citation-label.ts",
     "./_utils/use-format-number": "./src/_utils/use-format-number.ts",
     "./_utils/use-keep-focus": "./src/_utils/use-keep-focus.ts",

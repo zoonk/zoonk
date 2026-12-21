@@ -234,7 +234,7 @@ describe("Hands-on practice", () => {
       .toBeVisible();
   });
 
-  it("keeps the learner’s writing for revision, with an example when no personal feedback is available", async () => {
+  it("keeps the learner’s writing and retries a lost revision under one attempt", async () => {
     const content = activityContentFixtures.shortWriting;
     const lesson = buildLesson([activityStep({ content }), teachingStep("check")]);
     const adapters = buildAdapters(lesson);
@@ -245,6 +245,14 @@ describe("Hands-on practice", () => {
     await field.fill("Anyone free?");
 
     await expect.element(submit).toHaveAttribute("aria-disabled", "true");
+
+    const check = vi.mocked(adapters.checkStep);
+    const failed = page.getByText("We couldn’t check your answer this time. Try again.");
+    check.mockResolvedValueOnce({ status: "failed" });
+    await field.fill("Sam, are you there?");
+    await submit.click();
+
+    await expect.element(failed).toBeVisible();
 
     const first = "Sam, do you have a minute?";
     await field.fill(first);
@@ -267,7 +275,14 @@ describe("Hands-on practice", () => {
 
     const result = runAnswer({ stepId: "writing" }).result;
 
-    vi.mocked(adapters.checkStep).mockResolvedValueOnce({
+    check.mockResolvedValueOnce({ status: "failed" });
+    await submit.click();
+
+    await expect.element(failed).toBeVisible();
+
+    check.mockRejectedValueOnce(new Error("Lost reply"));
+
+    check.mockResolvedValueOnce({
       result: {
         ...result,
         checked: false,
@@ -280,11 +295,31 @@ describe("Hands-on practice", () => {
     await field.fill(revised);
     await submit.click();
 
+    await expect.element(failed).toBeVisible();
+    await expect.element(field).toHaveValue(revised);
+
+    await submit.click();
+
     await expect.element(page.getByText(feedback.quote)).toBeVisible();
     await expect.element(page.getByText(feedback.explanation)).toBeVisible();
     expect(page.getByText("Sam, could you send me the price list?").query()).toBeNull();
-    expect(adapters.checkStep).toHaveBeenCalledTimes(2);
     expect(page.getByLabelText("Answer feedback").query()).toBeNull();
+
+    await button("Try again").click();
+    await submit.click();
+
+    await expect.element(page.getByText(revised)).toBeVisible();
+
+    const [draft, saved, repeated, edited, resent, next] = check.mock.calls.map(
+      ([input]) => input.attemptId,
+    );
+
+    expect(check).toHaveBeenCalledTimes(6);
+    expect(saved).not.toBe(draft);
+    expect(repeated).not.toBe(saved);
+    expect(edited).not.toBe(repeated);
+    expect(resent).toBe(edited);
+    expect(next).not.toBe(resent);
   });
 
   it("keeps an unfinished revision separate from the submitted result across visits", async () => {

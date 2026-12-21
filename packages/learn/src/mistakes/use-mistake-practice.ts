@@ -5,6 +5,7 @@ import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { type Dispatch, useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { useQuestionClock } from "../_utils/use-activity-clock";
+import { useAnswerAttempts } from "../_utils/use-answer-attempts";
 import { type SpokenTakeRequests, useSpokenDisputes } from "../speech/spoken-dispute";
 import { type AnswerSender, getSentDurationMs } from "./drill/drill-types";
 import {
@@ -128,16 +129,6 @@ function usePracticeFinish({
   }, [state.phase]);
 }
 
-type Attempt = { answer: string; id: string; index: number };
-
-function practiceAttempt(previous: Attempt | null, index: number, answer: PracticeAnswer): Attempt {
-  const value = JSON.stringify(answer);
-
-  return previous?.index === index && previous.answer === value
-    ? previous
-    : { answer: value, id: crypto.randomUUID(), index };
-}
-
 function usePracticeRefresh({
   actions,
   dispatch,
@@ -211,13 +202,13 @@ export function useMistakePractice({
     step,
   });
 
-  const attempt = useRef<Attempt | null>(null);
+  const { clearAttempts, startAttempt } = useAnswerAttempts();
   const helped = useRef(Boolean(step?.entry.draft?.shown));
 
   const savePlace = practicePlace(actions, step, roundId);
 
   function replaceBatch(next: PracticeBatch) {
-    attempt.current = null;
+    clearAttempts();
     helped.current = false;
     staleRef.current = false;
     recording.reset();
@@ -239,8 +230,7 @@ export function useMistakePractice({
       return;
     }
 
-    const sent = practiceAttempt(attempt.current, state.index, answer);
-    attempt.current = sent;
+    const sent = startAttempt({ answer, key: state.index });
     await disputes.settled();
 
     const feedback = await actions
@@ -268,7 +258,7 @@ export function useMistakePractice({
       return;
     }
 
-    attempt.current = null;
+    sent.confirm();
     dispatch({ feedback, type: "answered" });
   };
 

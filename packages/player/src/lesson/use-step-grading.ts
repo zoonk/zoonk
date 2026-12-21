@@ -3,6 +3,7 @@
 import { MAX_ANSWER_DURATION_MS } from "@zoonk/core/learner/contract";
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
 import { CHECK_SLOW_MS } from "@zoonk/learn/_components/check-note";
+import { useAnswerAttempts } from "@zoonk/learn/_utils/use-answer-attempts";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { type Dispatch, useCallback, useRef } from "react";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
@@ -13,8 +14,6 @@ import { type LessonPlayerAdapters, type PlayableLibraryStep } from "./lesson-pl
 export type CheckContext = { answer: LessonStepAnswer; step: PlayableLibraryStep };
 
 type RecordContext = CheckContext & { attemptId: string; isCorrect: boolean };
-
-type PendingAttempt = { attemptId: string; text: string };
 
 /** @internal */
 export const CHECK_BOUNDS = {
@@ -41,7 +40,9 @@ type Grading = {
   state: LessonPlayerState;
 };
 
-function retryPractice({ adapters, dispatch, ensureRun, resendUnsaved, state }: Grading) {
+function usePracticeRetry({ adapters, dispatch, ensureRun, resendUnsaved, state }: Grading) {
+  const { startAttempt } = useAnswerAttempts();
+
   return async function submitRetry({ answer, step }: CheckContext) {
     const run = await ensureRun();
 
@@ -50,12 +51,14 @@ function retryPractice({ adapters, dispatch, ensureRun, resendUnsaved, state }: 
     }
 
     const { position } = state;
+    const retryRound = state.queue.indexOf(step.id) === position ? 0 : 1;
+    const attempt = startAttempt({ answer, key: `${retryRound}:${step.id}` });
 
     const outcome = await adapters.checkStep({
       answer,
-      attemptId: crypto.randomUUID(),
+      attemptId: attempt.id,
       durationMs: 0,
-      retryRound: state.queue.indexOf(step.id) === position ? 0 : 1,
+      retryRound,
       runId: run.runId,
       stepId: step.id,
       usedHelp: false,
@@ -65,6 +68,7 @@ function retryPractice({ adapters, dispatch, ensureRun, resendUnsaved, state }: 
       return false;
     }
 
+    attempt.confirm();
     const result = fromServerCheck({ answerText: null, result: outcome.result });
     dispatch({ answer, position, result, stepId: step.id, type: "practiceRetried" });
     return true;
@@ -73,7 +77,9 @@ function retryPractice({ adapters, dispatch, ensureRun, resendUnsaved, state }: 
 
 export function useStepGrading(options: Grading) {
   const { adapters, dispatch, ensureRun, hold, keepGrade, resendUnsaved, state } = options;
-  const pendingRef = useRef(new Map<string, PendingAttempt>());
+  const { startAttempt } = useAnswerAttempts();
+
+  const submitRetry = usePracticeRetry(options);
 
   const recordInBackground = useCallback(
     ({ answer, attemptId, isCorrect, step }: RecordContext) => {
@@ -100,11 +106,7 @@ export function useStepGrading(options: Grading) {
       dispatch({ stepId: step.id, type: "checkStarted" });
       const usedHelp = state.helped.includes(step.id);
       const answerText = localAnswerText ?? ("text" in answer ? answer.text : "");
-      const pending = pendingRef.current.get(step.id);
-
-      // Asked again after its reply was lost, the server replays the saved verdict for the same id.
-      const attemptId = pending?.text === answerText ? pending.attemptId : crypto.randomUUID();
-      pendingRef.current.set(step.id, { attemptId, text: answerText });
+      const attempt = startAttempt({ answer, key: step.id });
 
       const outcome = await boundedGrade(CHECK_BOUNDS.timeoutMs.typed, () =>
         keepGrade({
@@ -112,7 +114,7 @@ export function useStepGrading(options: Grading) {
             run
               ? adapters.checkStep({
                   answer,
-                  attemptId,
+                  attemptId: attempt.id,
                   durationMs,
                   runId: run.runId,
                   stepId: step.id,
@@ -125,7 +127,7 @@ export function useStepGrading(options: Grading) {
       );
 
       if (outcome?.status === "checked") {
-        pendingRef.current.delete(step.id);
+        attempt.confirm();
 
         dispatch({
           counts: outcome.result.checked,
@@ -140,7 +142,16 @@ export function useStepGrading(options: Grading) {
 
       dispatch({ stepId: step.id, type: "checkFailed" });
     },
-    [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.helped, state.stepStartedAt],
+    [
+      adapters,
+      dispatch,
+      ensureRun,
+      keepGrade,
+      resendUnsaved,
+      startAttempt,
+      state.helped,
+      state.stepStartedAt,
+    ],
   );
 
   // After a missed start, grade every later take on this step as heard.
@@ -224,10 +235,5 @@ export function useStepGrading(options: Grading) {
     [adapters, dispatch, ensureRun, keepGrade, resendUnsaved, state.phase, state.steps],
   );
 
-  return {
-    gradeOnServer,
-    recordInBackground,
-    submitRetry: retryPractice(options),
-    submitSpokenAnswer,
-  };
+  return { gradeOnServer, recordInBackground, submitRetry, submitSpokenAnswer };
 }
