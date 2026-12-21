@@ -512,8 +512,8 @@ private fun RunnerActions(
                 enabled = !run.pending && run.moves.canAdvance,
                 onClick = { if (last) onHandIn() else viewModel.go(run.position + 1) },
                 modifier = width,
-                // Enter goes on, but handing in stays a deliberate press, as on main.
-                trailingIcon = if (last) null else enterHint(),
+                // Enter goes on, but handing in stays a deliberate press, and in a written answer Enter is a new line, as on main.
+                trailingIcon = if (last || question?.essay == true) null else enterHint(),
             )
         }
     }
