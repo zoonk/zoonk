@@ -689,6 +689,6 @@
       "supportingObjects": []
     },
     "mainColor": "surface",
-    "roles": ["lines", "parts", "surface"]
+    "roles": ["accent", "lines", "parts", "surface"]
   }
 ]
