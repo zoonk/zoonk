@@ -1,0 +1,190 @@
+import "server-only";
+import { type TransactionClient, prisma } from "@zoonk/db";
+import { isUuid } from "@zoonk/utils/uuid";
+import { getSession } from "../../users/get-session";
+import { getBrandActor } from "../_utils/brand-actor";
+import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
+import { siteUrl } from "../sites/site-url";
+import { withTeamLocked } from "./lock-team";
+import { type BrandRole, holdsRole, readBrandRole } from "./roles";
+
+/** An invitation still open to `email`, on a page still up. */
+function findOpenInvitation(db: TransactionClient, { email, id }: { email: string; id: string }) {
+  return db.invitation.findFirst({
+    include: {
+      organization: {
+        select: { brandSite: { select: { color: true } }, logo: true, name: true, slug: true },
+      },
+      user: { select: { name: true } },
+    },
+    where: {
+      email: { equals: email, mode: "insensitive" },
+      expiresAt: { gt: new Date() },
+      id,
+      organization: { brandSite: { claimedAt: { not: null }, removedAt: null } },
+      status: "pending",
+    },
+  });
+}
+
+/** Only an address its owner proved can take an invitation sent to it. */
+async function getInvited() {
+  const session = await getSession();
+
+  if (!session || session.user.isAnonymous) {
+    return { status: "unauthorized" } as const;
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+
+  return user?.emailVerified && !user.banned && !session.session.impersonatedBy
+    ? ({ status: "ready", user } as const)
+    : ({ status: "notFound" } as const);
+}
+
+/**
+ * What an invitation offers the signed-in person. `notFound` covers one that expired, was replaced,
+ * or was sent to another address, so opening a link never says whose it was.
+ */
+export async function getTeamInvitation(
+  id: string,
+): Promise<
+  | { status: "notFound" | "unauthorized" }
+  | {
+      company: { color: string | null; logo: string | null; name: string };
+      email: string;
+      inviter: string;
+      role: BrandRole;
+      status: "ready";
+    }
+> {
+  const invited = await getInvited();
+
+  if (invited.status !== "ready") {
+    return invited;
+  }
+
+  const { email } = invited.user;
+  const invitation = isUuid(id) ? await findOpenInvitation(prisma, { email, id }) : null;
+  const role = readBrandRole(invitation?.role ?? "");
+
+  if (!invitation || !role) {
+    return { status: "notFound" };
+  }
+
+  const { brandSite, logo, name } = invitation.organization;
+
+  return {
+    company: { color: brandSite?.color ?? null, logo, name },
+    email,
+    inviter: invitation.user.name,
+    role,
+    status: "ready",
+  };
+}
+
+/** Joins the team an invitation offers. Someone already on it keeps the stronger of the two roles. */
+export async function joinTeam(
+  id: string,
+): Promise<{ status: "notFound" | "unauthorized" } | { returnTo: string; status: "joined" }> {
+  const invited = await getInvited();
+
+  if (invited.status !== "ready") {
+    return invited;
+  }
+
+  const { email, id: userId } = invited.user;
+  const open = isUuid(id) ? await findOpenInvitation(prisma, { email, id }) : null;
+
+  if (!open) {
+    return { status: "notFound" };
+  }
+
+  const { organizationId } = open;
+
+  return withTeamLocked(organizationId, async (tx) => {
+    const invitation = await findOpenInvitation(tx, { email, id });
+    const role = readBrandRole(invitation?.role ?? "");
+
+    if (!invitation || !role) {
+      return { status: "notFound" };
+    }
+
+    const organizationUser = { organizationId, userId };
+    const member = await tx.member.findUnique({ where: { organizationUser } });
+    const held = member && readBrandRole(member.role);
+
+    await tx.member.upsert({
+      create: { ...organizationUser, role },
+      update: { role: held && holdsRole(held, role) ? held : role },
+      where: { organizationUser },
+    });
+
+    await tx.invitation.update({ data: { status: "accepted" }, where: { id } });
+
+    return {
+      returnTo: siteUrl({ path: DASHBOARD_PATHS.home, slug: invitation.organization.slug }),
+      status: "joined",
+    };
+  });
+}
+
+/** The company's people and who's invited. Only an owner changes it, but anyone on it sees it. */
+export async function getTeam(organizationId?: string) {
+  const actor = await getBrandActor({ organizationId, role: "member" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const where = { organizationId: actor.organizationId };
+
+  const [members, invitations] = await Promise.all([
+    prisma.member.findMany({
+      include: { user: { select: { email: true, image: true, name: true } } },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      where,
+    }),
+    prisma.invitation.findMany({
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { email: true, expiresAt: true, id: true, role: true },
+      where: { ...where, expiresAt: { gt: new Date() }, status: "pending" },
+    }),
+  ]);
+
+  return {
+    canChange: holdsRole(actor.role, "owner"),
+    invitations: invitations.map(({ role, ...invitation }) => ({
+      ...invitation,
+      role: readBrandRole(role ?? "") ?? "member",
+    })),
+    members: members.flatMap(({ id, role, user, userId }) => {
+      const held = readBrandRole(role);
+      return held ? [{ ...user, id, isYou: userId === actor.userId, role: held }] : [];
+    }),
+    status: "ready" as const,
+  };
+}
+
+/** Takes back an invitation nobody accepted. It only takes access away, so it needs no passkey. */
+export async function cancelInvitation({
+  invitationId,
+  organizationId,
+}: {
+  invitationId: string;
+  organizationId?: string;
+}) {
+  const actor = await getBrandActor({ organizationId, role: "owner" });
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const { count } = isUuid(invitationId)
+    ? await prisma.invitation.deleteMany({
+        where: { id: invitationId, organizationId: actor.organizationId, status: "pending" },
+      })
+    : { count: 0 };
+
+  return { status: count > 0 ? ("canceled" as const) : ("notFound" as const) };
+}
