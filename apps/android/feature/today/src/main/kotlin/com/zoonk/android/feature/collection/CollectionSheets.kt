@@ -108,7 +108,7 @@ internal fun PairSheet(
                             busy = vm.isOpening,
                             size = ButtonSize.Large,
                         ) {
-                            Text(glassesAction(glasses, buddyName))
+                            Text(glassesAction(pair, buddyName))
                         }
                     }
                 }

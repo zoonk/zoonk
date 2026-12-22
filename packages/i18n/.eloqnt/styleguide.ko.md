@@ -41,6 +41,7 @@
 - “first lessons” (a topic's first, most important lessons): “초반 레슨”
 - “area” (a weighted part of an exam or a goal): “영역”
 - “Stage” (the plan’s numbered part, “Stage 2”: “2단계”) and a “step” in a process or a flow: “단계”, not “스텝”; a solution's steps: “풀이 과정”
+- “Beat” a stage of the plan, as in a game: “클리어하다” (“5개 단계 클리어”), never “완료하다”: a stage can end without being beaten
 - “section” (a part of a mock exam): “파트”, not “영역”
 - “material” (the learner's own files and notes): “자료”
 - “notice” (an exam's official notice): “공고”

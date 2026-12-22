@@ -17,11 +17,7 @@ async function setup() {
   const { goal, plan } = await unplannedGoalFixture({ timezone: "UTC", userId: user.id });
   const item = await itemFixture({ content: choiceItemContent(), skillId: skill.id });
 
-  const session = await studySessionFixture({
-    goalId: goal.id,
-    startedAt: new Date(),
-    userId: user.id,
-  });
+  const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
 
   const block = await studySessionBlockFixture({
     kind: "checkpoint",

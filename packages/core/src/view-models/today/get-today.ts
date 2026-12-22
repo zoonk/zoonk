@@ -6,7 +6,7 @@ import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getExamDocument } from "../../exams/exam-document";
 import { type ExamMomentView } from "../../exams/view/exam-view-contract";
-import { loadExamMoment } from "../../exams/view/load-exam-moment";
+import { loadTodayExam } from "../../exams/view/load-today-exam";
 import { loadGoalRebuild } from "../../goals/_utils/goal-country-views";
 import {
   getGoalContentLanguage,
@@ -117,18 +117,25 @@ async function loadLessonStatus(next: GoalNext): Promise<TodayFields["lessonStat
 }
 
 async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
-  const [allowance, exam, examChoice, sourceChange, practice, uploadRequest, rebuild] =
-    await Promise.all([
-      getAllowance(),
-      loadExamMoment({ goal, today }),
-      loadOpenExamChoice(goal),
-      loadSourceChange(goal.id),
-      hasPronunciationDue(goal),
-      toGoalUploadRequest(goal),
-      loadGoalRebuild(goal),
-    ]);
+  const [
+    allowance,
+    { exam, examOver },
+    examChoice,
+    sourceChange,
+    practice,
+    uploadRequest,
+    rebuild,
+  ] = await Promise.all([
+    getAllowance(),
+    loadTodayExam({ goal, today }),
+    loadOpenExamChoice(goal),
+    loadSourceChange(goal.id),
+    hasPronunciationDue(goal),
+    toGoalUploadRequest(goal),
+    loadGoalRebuild(goal),
+  ]);
 
-  return { allowance, exam, examChoice, practice, rebuild, sourceChange, uploadRequest };
+  return { allowance, exam, examChoice, examOver, practice, rebuild, sourceChange, uploadRequest };
 }
 
 async function readAdmittedToday({
@@ -172,6 +179,7 @@ async function readAdmittedToday({
       ...shown,
       dailyMissionsTomorrow,
       dayEndsAt: getNextMidnight({ localDate: today, timeZone: zone }).getTime(),
+      examOver: notices.examOver && next.status !== "finished",
       focusTest,
       goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },
       lessonStatus,

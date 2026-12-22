@@ -32,12 +32,7 @@ async function setup() {
   }
 
   const [session, item, questions] = await Promise.all([
-    studySessionFixture({
-      goalId: goal.id,
-      localDate: SESSION_TODAY,
-      startedAt: SESSION_NOW,
-      userId: user.id,
-    }),
+    studySessionFixture({ goalId: goal.id, localDate: SESSION_TODAY, userId: user.id }),
     planItemFixture({ kind: "boss", planId: plan.id }),
     Promise.all(
       Array.from({ length: MIN_FIGHT_QUESTIONS }, () =>

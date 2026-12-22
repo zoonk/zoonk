@@ -49,14 +49,17 @@ extension GlassesPair {
     BuddyGlasses(rawValue: rawValue) ?? .round
   }
 
-  /// A pair whose rule counts toward a number, drawn with a meter until it's earned.
-  var isCounted: Bool {
-    self == .catEye || self == .retro
-  }
-
   /// What the learner does to earn it, as the button that starts it: the feature's own verb.
-  func action(buddy: String) -> Text {
-    switch self {
+  func action(buddy: String, opens: CollectionOpens) -> Text {
+    // A language's stages have no fight: its lessons earn the pairs a fight earns elsewhere.
+    if case .CollectionOpensToday = opens, self != .catEye {
+      return Text(
+        "Continue your lessons", tableName: "Buddy",
+        comment:
+          "A button on the learner's collection that opens Today, where their next lesson is.")
+    }
+
+    return switch self {
     case .star, .aviator, .monocle:
       Text(
         "Beat the Trickster", tableName: "Buddy",

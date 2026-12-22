@@ -62,6 +62,7 @@
 - “the Trickster”: “der Trickser”
 - “Broken” / “Held” (shield): “Zerbrochen” / “Gehalten”
 - “Stage” (the plan’s numbered part, “Stage 2”): “Phase” (“Phase 2”)
+- “Beat” a stage of the plan, as in a game: “meistern” (“Meistere 5 Phasen”), never “abschließen”: a stage can end without being beaten
 - “Mock exam”, including speaking mocks: “Probeprüfung”, not “Probeklausur”, “Probetest”, or “Simulation”
 - A mock exam's “Not sure” (the button and the mark it leaves on an answer): “Unsicher”
 - “Fading” (needs review): “Nachlassend”

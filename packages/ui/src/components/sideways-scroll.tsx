@@ -1,6 +1,6 @@
 "use client";
 
-import { observeScrollBox } from "@zoonk/ui/lib/scroll-overflow";
+import { observeScrollBox, revealFocused } from "@zoonk/ui/lib/scroll-overflow";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
@@ -80,6 +80,7 @@ function SidewaysScroll({
         aria-label={label}
         className="scroll-fade-x overflow-x-auto overflow-y-hidden outline-none"
         data-slot="sideways-scroll"
+        onFocus={revealFocused}
         onKeyDown={scrollToEnd}
         ref={ref}
         role={role}

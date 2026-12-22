@@ -43,11 +43,7 @@ describe("test-out block scope across goals", () => {
       planItemFixture({ lessonId: broad.id, planId: other.id }),
     ]);
 
-    const day = await studySessionFixture({
-      goalId: otherGoal.id,
-      startedAt: NOW,
-      userId: user.id,
-    });
+    const day = await studySessionFixture({ goalId: otherGoal.id, userId: user.id });
 
     const block = await studySessionBlockFixture({
       lessonId: broad.id,

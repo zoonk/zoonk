@@ -1829,7 +1829,7 @@ msgstr "Zoonk: 목표를 알려 주고 학습 계획 받기"
 #: src/app/[lang]/(home)/page.tsx
 msgctxt "marketing.TfxkHB"
 msgid "Type a goal. <em>Get a study plan.</em>"
-msgstr "목표를 입력하세요. <em>학습 계획을 받아보세요.</em>"
+msgstr "목표를 입력하세요. <em>학습 계획을 받으세요.</em>"
 
 #. The home page's last question, over the goal box. <em> marks the part on its own line. Portuguese says “objetivo” for goal.
 #: src/app/[lang]/(home)/page.tsx
@@ -3545,7 +3545,7 @@ msgstr "다장조를 다단조로 바꿔 보세요."
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.qdUdzd"
 msgid "You bring the goal. <em>We plan the rest.</em>"
-msgstr "목표는 여러분이 정해요. <em>나머지는 저희가 계획해요.</em>"
+msgstr "목표만 정하세요. <em>나머지는 저희가 계획해요.</em>"
 
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.5QdwoP"
@@ -3606,7 +3606,7 @@ msgstr "몇 레슨마다 나타나는 도전 상대"
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
-msgstr "<em>트릭스터</em>를 이겨요"
+msgstr "<em>트릭스터를</em> 이겨요"
 
 #. The home page, over a mind map: any topic drawn on one page. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -3859,7 +3859,7 @@ msgstr "학교 및 대학"
 #: src/lib/metadata/page-opengraph-image.tsx
 msgctxt "marketing.bCZ8zl"
 msgid "Every goal starts with <em>one sentence.</em>"
-msgstr "모든 목표는 <em>한 문장</em>에서 시작돼요."
+msgstr "모든 목표는 <em>한 문장에서 시작돼요.</em>"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.wxncZC"
@@ -5307,8 +5307,8 @@ msgstr "번호가 붙은 단계로 이루어진 계획: 첫 단계는 완료되�
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing._yeOu6"
-msgid "Skip what <em>you already know.</em>"
+msgctxt "marketing.HhroAi"
+msgid "Skip what you <em>already know.</em>"
 msgstr "이미 아는 내용은 <em>건너뛰세요.</em>"
 
 #: src/components/marketing/pages/study-plan.tsx
@@ -5833,7 +5833,7 @@ msgstr "얼마나 걸리나요?"
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.jAlaQ5"
 msgid "Learn what you’re <em>curious about.</em>"
-msgstr "<em>궁금한 것</em>을 배워 보세요."
+msgstr "<em>궁금한 것을</em> 배워 보세요."
 
 #. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/any-subject.tsx
@@ -6106,7 +6106,7 @@ msgstr "Zoonk에 시험을 알려 주세요. 시험에 나오는 내용을 학�
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.zsmlej"
 msgid "Everything on your exam, <em>in order.</em>"
-msgstr "시험에 나오는 내용을 <em>순서대로 배워요.</em>"
+msgstr "시험 내용을 <em>순서대로 배워요.</em>"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.bsnpAI"

@@ -49,12 +49,7 @@ async function openedDuels() {
   ]);
 
   async function open({ localDate, startedAt }: { localDate: Date; startedAt: Date }) {
-    const session = await studySessionFixture({
-      goalId: goal.id,
-      localDate,
-      startedAt,
-      userId: user.id,
-    });
+    const session = await studySessionFixture({ goalId: goal.id, localDate, userId: user.id });
 
     const block = await studySessionBlockFixture({
       estimatedMinutes: 8,

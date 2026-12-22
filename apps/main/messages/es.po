@@ -3595,7 +3595,7 @@ msgstr "Las secciones y el cronómetro del examen real"
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.kukYjl"
 msgid "Try a timed <em>mock exam</em>"
-msgstr "Prueba un <em>simulacro de examen</em> con tiempo"
+msgstr "Simulacro de examen <em>a contrarreloj</em>"
 
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.XE5Dxa"
@@ -5031,7 +5031,7 @@ msgstr "Haz una pregunta o envía una foto de una página. Recibe una lección b
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.jMdBv5"
 msgid "A lesson you’ll <em>actually finish.</em>"
-msgstr "Una lección que <em>sí terminarás.</em>"
+msgstr "Lecciones que <em>sí terminarás.</em>"
 
 #. On the Ask a question page: each question gets a short lesson of its own. <em> marks the part on its own line.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -5307,8 +5307,8 @@ msgstr "Un plan dividido en fases numeradas: la primera completada, la segunda a
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing._yeOu6"
-msgid "Skip what <em>you already know.</em>"
+msgctxt "marketing.HhroAi"
+msgid "Skip what you <em>already know.</em>"
 msgstr "Sáltate lo que <em>ya sabes.</em>"
 
 #: src/components/marketing/pages/study-plan.tsx

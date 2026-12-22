@@ -583,7 +583,7 @@ msgstr "Essa é a variação no número de pessoas. A porcentagem compara essa v
 #: src/demo/demo-study-story.ts
 msgctxt "marketing.1gYFZs"
 msgid "A town grows from {from} to {to} people. By what percent did it grow?"
-msgstr "A população de uma cidade cresce de {from} para {to} pessoas. Qual foi o percentual de crescimento?"
+msgstr "A população de uma cidade passou de {from} para {to} habitantes. Qual foi o percentual de crescimento?"
 
 #. An example exam question on a public page, in a short lesson a visitor can try.
 #: src/demo/demo-exam-lesson.ts

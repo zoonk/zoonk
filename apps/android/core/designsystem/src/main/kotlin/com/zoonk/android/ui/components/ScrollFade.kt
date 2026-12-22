@@ -9,18 +9,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.requireDensity
+import androidx.compose.ui.node.requireLayoutCoordinates
+import androidx.compose.ui.platform.InspectorInfo
+import androidx.compose.ui.relocation.BringIntoViewModifierNode
+import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.designsystem.BuildConfig
+import kotlin.math.max
 import kotlin.math.min
 
 /**
@@ -34,11 +45,54 @@ fun Modifier.fadingHorizontalScroll(
     leftInset: () -> Float = { 0f },
 ): Modifier =
     horizontalFade(leftInset) { width ->
-        val fade = min(width * FADE_SHARE, FADE_WIDTH.toPx())
+        val fade = horizontalFadeWidth(width)
         val reveal = REVEAL.toPx()
         fade * min(1f, state.value / reveal) to fade * min(1f, (state.maxValue - state.value) / reveal)
     }.layoutScrollSign()
         .horizontalScroll(state)
+        .then(ClearOfFadeElement(state))
+
+private fun Density.horizontalFadeWidth(width: Float): Float = min(width * FADE_SHARE, FADE_WIDTH.toPx())
+
+private data class ClearOfFadeElement(
+    val state: ScrollState,
+) : ModifierNodeElement<ClearOfFadeNode>() {
+    override fun create() = ClearOfFadeNode(state)
+
+    override fun update(node: ClearOfFadeNode) {
+        node.state = state
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "clearOfFade"
+    }
+}
+
+/** Compose brings what the keyboard focused only to the scroller's edge, under the fade, so its bounds ask for the fade's room too. */
+private class ClearOfFadeNode(
+    var state: ScrollState,
+) : Modifier.Node(),
+    BringIntoViewModifierNode {
+    override suspend fun bringIntoView(
+        childCoordinates: LayoutCoordinates,
+        boundsProvider: () -> Rect?,
+    ) {
+        bringIntoView {
+            boundsProvider()?.let { bounds ->
+                val content = requireLayoutCoordinates()
+                val target = bounds.translate(content.localPositionOf(childCoordinates, Offset.Zero))
+                val room = state.viewportSize.toFloat()
+                val margin = min(requireDensity().horizontalFadeWidth(room), max(0f, (room - target.width) / 2))
+                Rect(
+                    left = max(0f, target.left - margin),
+                    top = target.top,
+                    right = min(content.size.width.toFloat(), target.right + margin),
+                    bottom = target.bottom,
+                )
+            }
+        }
+    }
+}
 
 val EditorScrollKey = SemanticsPropertyKey<() -> Int>("ZoonkEditorScroll")
 val FoldedPassageKey = SemanticsPropertyKey<Boolean>("ZoonkFoldedPassage")

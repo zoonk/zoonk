@@ -157,7 +157,6 @@ async function writeStudyDay(
       id: sessionId,
       localDate: scopeDay(scope, day),
       missions: { picks: [], version: 1 },
-      startedAt: first.startedAt,
       userId,
     },
   });

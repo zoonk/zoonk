@@ -13,7 +13,7 @@ Every post is a tiny lesson. Someone scrolling gives it a second, so it shows on
 
 **The clip** is silent and tells the product in one breath: a goal typed, a lesson from that goal answered, the plan that follows, zoonk.com. The typing and the answers are the real screens, captured while they're used. Cards spring in and Zu hops: a post is a celebration, unlike the app's own quiet motion.
 
-**Sizes:** 1080×1350 for Instagram and LinkedIn, 1600×900 for X and LinkedIn. The clip adds 1080×1920, its words inside a Reel's [safe box](../../zoonk-video/references/formats.md#instagram-reels-and-tiktok-916). The 4:5 reads larger in a feed, so use it where size matters most.
+**Sizes:** 1080×1350 for Instagram and LinkedIn, 1600×900 for X and LinkedIn. The clip adds 1080×1920, its words inside a Reel's [safe box](../../zoonk-video/references/formats.md#vertical-for-reels-tiktok-and-shorts). The 4:5 reads larger in a feed, so use it where size matters most.
 
 ## Making one
 

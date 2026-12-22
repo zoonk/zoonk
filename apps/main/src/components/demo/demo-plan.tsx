@@ -65,7 +65,6 @@ export function DemoPlan({
       value={{
         actions: DEMO_TODAY_ACTIONS,
         buddy: null,
-        examOver: false,
         notices: NO_TODAY_HOST_NOTICES,
         preparing: false,
         today,

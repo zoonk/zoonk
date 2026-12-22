@@ -210,7 +210,6 @@ async function writeDay(
   const reached = await stopAtUnwrittenLesson(scope, { blocks: day.blocks, session });
   const { order, progress: seedProgress } = orderOfStudy({ blocks: day.blocks, session: reached });
   const placed = placeBlocks(scope, { blocks: day.blocks, order, progress: seedProgress });
-  const startedAt = placed.length > 0 ? studyMoment(scope, 0) : null;
 
   const finished = placed.flatMap(({ block, completedAt, position, startedAt: blockStart }) =>
     completedAt && blockStart
@@ -233,7 +232,7 @@ async function writeDay(
   );
 
   await prisma.studySession.create({
-    data: { goalId, id, localDate: scopeDay(scope, 0), missions: day.missions, startedAt, userId },
+    data: { goalId, id, localDate: scopeDay(scope, 0), missions: day.missions, userId },
   });
 
   await Promise.all([

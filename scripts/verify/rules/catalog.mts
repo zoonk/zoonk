@@ -102,9 +102,9 @@ export type CatalogRuleId = (typeof CATALOG_RULES)[number]["id"];
 
 /** A rule fails the check on a platform once that platform's catalogs hold none of its matches. */
 export const SWITCHED_ON: Record<"web" | "apple" | "android", CatalogRuleId[]> = {
-  android: ["noDebtWords"],
-  apple: ["noDebtWords"],
-  web: ["subscribe", "planName", "noneOption", "noDebtWords"],
+  android: ["challenge", "noDebtWords"],
+  apple: ["challenge", "noDebtWords"],
+  web: ["subscribe", "planName", "noneOption", "challenge", "noDebtWords"],
 };
 
 function allowedHere(rule: CatalogRule, path: string, string: CatalogString) {

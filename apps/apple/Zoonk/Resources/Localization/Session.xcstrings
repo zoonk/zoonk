@@ -399,6 +399,15 @@
     "For asking your first question." : {
       "comment" : "What earned the glasses"
     },
+    "For beating 5 stages." : {
+      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+    },
+    "For beating your first stage." : {
+      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+    },
+    "For beating your plan’s last stage." : {
+      "comment" : "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+    },
     "For finishing 50 reviews." : {
       "comment" : "What earned the glasses"
     },
@@ -411,9 +420,6 @@
     "For finishing your first pronunciation practice." : {
       "comment" : "What earned the glasses"
     },
-    "For finishing your first Trickster fight." : {
-      "comment" : "What earned the glasses"
-    },
     "For finishing your first writing task." : {
       "comment" : "What earned the glasses"
     },
@@ -424,12 +430,6 @@
       "comment" : "What earned the glasses"
     },
     "For studying on 7 different days." : {
-      "comment" : "What earned the glasses"
-    },
-    "For winning your first challenge." : {
-      "comment" : "What earned the glasses"
-    },
-    "For winning your plan’s last challenge." : {
       "comment" : "What earned the glasses"
     },
     "Get it right and it returns in days, then weeks, then months. Miss it and it’s back sooner." : {

@@ -54,6 +54,12 @@ export const todayViewSchema = z.object({
       description:
         "One of the exam's choices the learner hasn't picked yet, such as ENEM's foreign language: the plan studies none of its options before. Null when every choice is picked or the exam has none",
     }),
+  examOver: z
+    .boolean()
+    .meta({
+      description:
+        "The exam's last day passed with something left on the path, and the learner hasn't chosen to keep studying (the `setFullCourse` plan change) or archived the goal",
+    }),
   focusTest: todayFocusTestSchema
     .nullable()
     .meta({

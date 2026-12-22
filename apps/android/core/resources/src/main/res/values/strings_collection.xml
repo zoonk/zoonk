@@ -35,6 +35,8 @@
 
     <!-- [label] Collection button that opens the Trickster's next fight. -->
     <string name="collection_do_aviator">Beat the Trickster</string>
+    <!-- A button on the learner's collection that opens Today, where their next lesson is. -->
+    <string name="collection_do_lessons">Continue your lessons</string>
     <string name="collection_do_cat_eye">Do today’s missions</string>
     <!-- [action] Opens today's review, where the learner reviews what they studied. -->
     <string name="collection_do_retro">Review</string>

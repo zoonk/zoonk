@@ -59,8 +59,17 @@
     "Baby" : {
       "comment" : "The buddy's first stage"
     },
+    "Beat 5 stages" : {
+      "comment" : "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+    },
     "Beat the Trickster" : {
       "comment" : "[label] Collection button that opens the Trickster's next fight."
+    },
+    "Beat your first stage" : {
+      "comment" : "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+    },
+    "Beat your plan’s last stage" : {
+      "comment" : "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
     },
     "Can I skip what I already know?" : {
       "comment" : "A question to the buddy, sent with one tap"
@@ -85,6 +94,9 @@
     },
     "Continue" : {
       "comment" : "Opens what the learner does next"
+    },
+    "Continue your lessons" : {
+      "comment" : "A button on the learner's collection that opens Today, where their next lesson is."
     },
     "Conversations" : {
       "comment" : "The list of the learner's separate conversations with their buddy, and the button that opens it."
@@ -117,9 +129,6 @@
     },
     "Finish your first pronunciation practice" : {
       "comment" : "How the shutter glasses are earned"
-    },
-    "Finish your first Trickster fight" : {
-      "comment" : "How the aviator glasses are earned"
     },
     "Finish your first writing task" : {
       "comment" : "How the half-moon glasses are earned"
@@ -236,12 +245,6 @@
     },
     "Why am I studying this?" : {
       "comment" : "A question to the buddy, sent with one tap"
-    },
-    "Win your first challenge" : {
-      "comment" : "How the star glasses are earned"
-    },
-    "Win your plan’s last challenge" : {
-      "comment" : "How the monocle is earned"
     },
     "Young" : {
       "comment" : "The buddy's second stage"

@@ -543,6 +543,9 @@
     "You finished your plan." : {
       "comment" : "On Today, under its title, once a goal's every lesson is done and nothing follows it"
     },
+    "Your exam is over." : {
+      "comment" : "Under Today's title once the exam's day passed, over the bar's two answers"
+    },
     "Your lessons" : {
       "comment" : "Opens the page of the lessons the learner finished or saved"
     },

@@ -17,10 +17,19 @@ describe(pickGoalTodayNotice, () => {
   });
 
   it("puts an exam in session ahead of a source change", () => {
-    expect(pickGoalTodayNotice({ ...empty, exam: { stage: "examDay" }, sourceChange: {} })).toBe(
-      "exam",
-    );
+    expect(
+      pickGoalTodayNotice({ ...empty, exam: { resultReported: false }, sourceChange: {} }),
+    ).toBe("exam");
   });
+
+  it.each(["rebuild", "sourceChange", "uploadRequest"] as const)(
+    "shows a %s once the exam's result is reported",
+    (kind) => {
+      expect(pickGoalTodayNotice({ ...empty, exam: { resultReported: true }, [kind]: {} })).toBe(
+        kind,
+      );
+    },
+  );
 
   it("offers practice before a focus test", () => {
     expect(pickGoalTodayNotice({ ...empty, focusTest: {}, practice: true })).toBe("practice");
