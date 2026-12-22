@@ -18,9 +18,9 @@ function wait() {
   });
 }
 
-/** Asks until the edit's new pictures and audio are ready and it's live. */
+/** Asks until the edit is live, its new pictures and audio included. */
 async function finish(answer: PublishAnswer, asksLeft = MAX_ASKS): Promise<PublishAnswer> {
-  if (answer.status !== "preparing" || asksLeft === 0) {
+  if ((answer.status !== "finishing" && answer.status !== "preparing") || asksLeft === 0) {
     return answer;
   }
 
@@ -54,12 +54,13 @@ export function usePublish() {
   function undo(target: Parameters<typeof undoChangeAction>[0]) {
     startTransition(async () => {
       const { data } = await safeAsync(() => undoChangeAction(target));
+      const answer = data && (await finish(data));
 
-      if (data?.status !== "published") {
+      if (answer?.status !== "published") {
         showErrorToast(
-          data?.status === "changed"
+          answer?.status === "changed"
             ? t("Someone changed it since, so it stays.")
-            : toWords(data?.status),
+            : toWords(answer?.status),
         );
       }
     });
