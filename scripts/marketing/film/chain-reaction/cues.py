@@ -62,16 +62,25 @@ def steady(source):
     return np.r_[middle[:lap] * fade + middle[-lap:] * (1 - fade), middle[lap:-lap]]
 
 
-def rolling(source, ball, start, end, center=None):
+def soften(sound, top):
+    """Takes the tinny edge off a recording made very close to the metal."""
+    pitches = np.fft.rfftfreq(len(sound), 1 / RATE)
+    return np.fft.irfft(np.fft.rfft(sound) / (1 + (pitches / top) ** 4), len(sound))
+
+
+def rolling(source, ball, start, end, center=None, bend=1.0, quiet=()):
     """The sound of a ball between two times: louder and higher as it speeds up."""
     t = np.arange(int((end - start) * RATE)) / RATE + start
     slow = np.arange(start - 0.01, end + 0.01, 0.004)
     path = ball(slow)
     speed = np.r_[0, np.linalg.norm(np.diff(path, axis=0), axis=1)] / 0.004
     speed = np.interp(t, slow, np.convolve(np.pad(speed, 6, "edge"), np.ones(13) / 13, "valid"))
-    pace = 0.75 + np.clip(speed, 0, 110) / 120
+    pace = 0.72 + bend * np.clip(speed, 0, 110) / 200
     where = np.cumsum(pace) % (len(source) - 2)
     sound = np.interp(where, np.arange(len(source)), source) * (np.clip(speed, 3, 110) / 40) ** 0.5
+    # It steps back while someone speaks.
+    if quiet:
+        sound *= 1 - 0.72 * physics.smooth((t - quiet[0]) / 0.25) * (1 - physics.smooth((t - quiet[1]) / 0.4))
     edge = int(0.02 * RATE)
     sound[-edge:] *= np.linspace(1, 0, edge)
     x = np.interp(t, slow, path[:, 0])
@@ -103,12 +112,13 @@ def main(audio):
     def made(beat, name, level, sound):
         add(beat + save(folder, name, *sound) / BEAT, f"fx/{name}", level)
 
-    rail, glass, tick = steady(load(folder / "roll.mp3")), steady(load(folder / "glass.mp3")), load(folder / "domino.mp3")
+    rail, glass = soften(steady(load(folder / "roll.mp3")), 2600), soften(steady(load(folder / "glass2.mp3")), 3800)
+    tick = soften(load(folder / "domino.mp3"), 4200)
 
     # Hits, where things touch.
     down = physics.PRESS * BEAT - 0.42
-    made(0, "run-weight", -17, rolling(rail, lambda t: np.column_stack([t * 0, t * 0, run.weight(t) * 4]), 0.0, down))
-    add(down / BEAT, "fx/stop", -8, -4)
+    made(0, "run-weight", -21, rolling(rail, lambda t: np.column_stack([t * 0, t * 0, run.weight(t) * 4]), 0.0, down))
+    add(down / BEAT, "fx/stop", -4, -9)
     add(physics.PRESS, "fx/tap", -5)
     add(physics.PRESS + 0.3, "app/mission", -9)
     # The cradle settles back, a breath before it lets the ball go.
@@ -132,13 +142,13 @@ def main(audio):
     made(physics.TOPPLE, "run-dominoes", -9, (left, right))
 
     made(run.two.start / BEAT, "run-second", -16, rolling(rail, run.ball_two, run.two.start, run.two.end))
-    made(run.funnel.enter / BEAT, "run-funnel", -13, rolling(glass, run.ball_two, run.funnel.enter, run.funnel.leave, 98.0))
+    made(run.funnel.enter / BEAT, "run-funnel", -15, rolling(glass, run.ball_two, run.funnel.enter, run.funnel.leave, 98.0, 0.25))
     add(run.funnel.leave / BEAT, "fx/drop", -12)
     made(run.three.start / BEAT, "run-third", -17, rolling(rail, run.ball_two, run.three.start, run.three.end))
     add(physics.PAN, "fx/pan", -6)
     add(physics.PAN + 0.62, "app/right", -14)
     add(physics.TRIP, "fx/latch", -10, 2)
-    made(run.four.start / BEAT, "run-fourth", -17, rolling(rail, run.ball_three, run.four.start, run.four.end))
+    made(run.four.start / BEAT, "run-fourth", -17, rolling(rail, run.ball_three, run.four.start, run.four.end, quiet=((physics.TALK + 0.4) * BEAT, (physics.TALK + 6.6) * BEAT)))
     for i, step in enumerate((0, 4, 7, 12, 14, 16, 19, 24)):
         sound = string(261.63 * 2 ** (step / 12))
         made(run.strike(i) / BEAT, f"string-{i}", -12, tuple(sound * s for s in side(np.array(run.keys[i]), 185.0)))
@@ -156,8 +166,10 @@ def main(audio):
     add(physics.OPEN, "fx/gate", -5)
     made(run.five.start / BEAT, "run-fifth", -20, rolling(rail, run.ball_three, run.five.start, run.five.end))
     add(physics.BELL, "fx/bell", -4)
-    # The bell swings back once more under the last chord.
-    add(physics.BELL + 12, "fx/bell", -9)
+    # The hammers' own chord, low, under the last of the band.
+    for i, step in enumerate((-12, 0, 7, 16)):
+        sound = string(261.63 * 2 ** (step / 12))
+        made(physics.BELL + 12 + i * 0.06, f"close-{i}", -13, (sound, sound))
 
     # The track's dry clicks slip in under the funnel, its strings after the last hammer, its band when the gate opens.
     spec = {

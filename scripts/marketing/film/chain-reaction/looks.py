@@ -279,7 +279,7 @@ def real(folder):
     cobalt.bump(cobalt.noise(cobalt.spot(0.09), 1.0, 2.0), 0.12, 0.006)
     black = Paint("black", folder).set(Base_Color=(0.004, 0.004, 0.005, 1), Specular_IOR_Level=0.5)
     black.rough(black.scale(black.picture(PRINTS, black.spot(13)), 0.03, 0.2, 0.3, 0.9))
-    ivory = Paint("ivory", folder).set(Base_Color=(0.76, 0.7, 0.59, 1), Subsurface_Weight=0.08, Subsurface_Scale=0.15, Coat_Weight=0.15)
+    ivory = Paint("ivory", folder).set(Base_Color=(0.6, 0.55, 0.46, 1), Subsurface_Weight=0.08, Subsurface_Scale=0.15, Coat_Weight=0.15)
     ivory.rough(ivory.scale(ivory.picture(SCUFFS, ivory.spot(9)), 0.28, 0.5, 0.2, 0.8))
     Paint("ink", folder).set(Base_Color=(0.012, 0.011, 0.01, 1), Roughness=0.55)
     cork = Paint("cork", folder).set(Roughness=0.85)

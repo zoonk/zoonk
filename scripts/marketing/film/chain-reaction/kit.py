@@ -169,10 +169,10 @@ def slab(width, height, radius, at=(0, 0)):
     return out
 
 
-def words(name, text, size, look, depth=0.02, font=None, **place):
-    """Letters printed or engraved on a part, facing the camera."""
+def words(name, text, size, look, depth=0.02, font=None, bold=0.0, **place):
+    """Letters printed or engraved on a part, facing the camera. `bold` thickens them, in centimeters."""
     curve = bpy.data.curves.new(name, "FONT")
-    curve.body, curve.size, curve.extrude = text, size, depth
+    curve.body, curve.size, curve.extrude, curve.offset = text, size, depth, bold
     curve.align_x, curve.align_y = "CENTER", "CENTER"
     if font:
         curve.font = font

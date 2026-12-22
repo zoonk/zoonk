@@ -181,7 +181,7 @@ def dominoes(run):
         one.location, one.rotation_euler = (spot[0], spot[1], P), (0, 0, yaw)
         key(one, "rotation_euler", angles[:, i], 1)
         # The year sits high on the back face, where the next one to lean leaves it showing.
-        words("year", YEARS[i], 0.82, "ink", 0.004, font, parent=one, at=(-physics.THICK - 0.004, 0, physics.TALL - 0.62), turn=(0, 0, -np.pi / 2))
+        words("year", YEARS[i], 0.92, "ink", 0.004, font, 0.022, parent=one, at=(-physics.THICK - 0.004, 0, physics.TALL - 0.62), turn=(0, 0, -np.pi / 2))
     last = line.spots[-1]
     face = 1.8 * np.tan(line.rest())
     box("last stop", (0.7, 2.4, 1.8), "cork", 0.1, at=(last[0] + face + 0.38, last[1], P + 0.9))
@@ -332,7 +332,7 @@ def piano(run):
             string = empty("string", at=(x + side, foot[1] + 3.86, 0))
             u = TIMES - run.strike(i)
             key(string, "location", x + side * 0 + side + np.where(u > 0, 0.05 * np.exp(-1.4 * np.maximum(u, 0)) * np.sign(np.sin(FRAMES * 2.2)), 0), 0)
-            rod("string wire", (0, 0, 8.6), (0, 0, 41), 0.055, "steel", 0, 10, parent=string)
+            rod("string wire", (0, 0, 8.6), (0, 0, 41), 0.095, "ball", 0, 12, parent=string)
             lathe("tuning pin", [(0, 0), (0.24, 0), (0.24, 1.5), (0, 1.5)], "steel", 20, axis="y", at=(x + side * 1.6, 12.0, 42 + side * 3))
     rail("music rail", run.four, every=16.5)
 
@@ -449,7 +449,7 @@ def lock(run, folder, cut):
     key(pull, "location", 0.35 * press, 2)
     rod("exam rod", (0, 0, z - 1.0), (0, 0, middle + 4.0), 0.16, "steel", parent=pull)
     rod("exam arm", (0, 0, middle + 4.0), (3.0, -1.2, middle + 4.6), 0.24, "cobalt", parent=pull)
-    px, pz = (across + 9.4, z + 5.8) if cut == "wide" else (across + 1.6, middle + 9.6)
+    px, pz = (across + 9.4, z + 5.8) if cut == "wide" else (across + 1.6, middle + 11.2)
     phone("exam phone", folder, [(physics.GATE - 1.2, "exam-0"), (physics.TICKS[-1] + 0.1, "exam-1")], at=(px, 8.5, pz), turn=(np.radians(-7), 0, np.radians(3)))
     stand("exam phone", px, 8.5, pz)
 

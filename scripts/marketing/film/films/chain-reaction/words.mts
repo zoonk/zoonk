@@ -20,6 +20,6 @@ export const WORDS = {
     history: "História",
     music: "Música",
     plain: "Aprenda de tudo,\num passo de cada vez.",
-    speak: "Falar inglês",
+    speak: "Conversação em inglês",
   },
 } as const satisfies Record<Lang, Record<string, string>>;
