@@ -1,8 +1,9 @@
 import "server-only";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
-import { type ImageGenerationQuality, buildImageProviderOptions } from "../../provider-options";
+import { type ImageGenerationQuality } from "../../provider-options";
 import { generateImageWithSafetyRetry } from "../_utils/generate-image-with-safety-retry";
+import { runImageChain } from "../_utils/run-image-chain";
 
 /** Low quality is enough: a speaking task's photo only needs a clear everyday scene. */
 const defaultModel = "openai/gpt-image-2.5-flare";
@@ -41,20 +42,21 @@ export async function drawExamSpeakingPhoto({
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
     generate: ({ promptTraining }) =>
-      generateImageWithSafetyRetry({
-        analytics,
-        buildPrompt,
-        input: scene,
-        maxImagesPerCall: 1,
+      runImageChain({
+        draw: (call) =>
+          generateImageWithSafetyRetry({
+            ...call,
+            analytics,
+            buildPrompt,
+            input: scene,
+            maxImagesPerCall: 1,
+            size: PHOTO_SIZE,
+          }),
         model,
-        providerOptions: buildImageProviderOptions({
-          model,
-          promptTraining,
-          quality,
-          size: PHOTO_SIZE,
-          useFallback,
-        }),
+        promptTraining,
+        quality,
         size: PHOTO_SIZE,
+        useFallback,
       }),
     promptVersion: PHOTO_PROMPT_VERSION,
     requestedModel: model,

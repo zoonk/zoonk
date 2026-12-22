@@ -2,7 +2,8 @@ import "server-only";
 import { generateImage } from "ai";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
-import { type ImageGenerationQuality, buildImageProviderOptions } from "../../provider-options";
+import { type ImageGenerationQuality } from "../../provider-options";
+import { runImageChain } from "../_utils/run-image-chain";
 import { type IconNeed } from "./icon-need";
 import stylePrompt from "./lesson-icon-style.prompt.md";
 
@@ -47,19 +48,14 @@ export async function generateLessonIconImage({
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
     generate: ({ promptTraining }) =>
-      generateImage({
-        maxImagesPerCall: 1,
+      runImageChain({
+        background: "transparent",
+        draw: (call) => generateImage({ ...call, maxImagesPerCall: 1, prompt, size: ICON_SIZE }),
         model,
-        prompt,
-        providerOptions: buildImageProviderOptions({
-          background: "transparent",
-          model,
-          promptTraining,
-          quality,
-          size: ICON_SIZE,
-          useFallback,
-        }),
+        promptTraining,
+        quality,
         size: ICON_SIZE,
+        useFallback,
       }),
     promptVersion: `icon-style-v${LESSON_ICON_STYLE_VERSION}`,
     requestedModel: model,

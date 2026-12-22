@@ -2,8 +2,9 @@ import "server-only";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
 import { type TaskProvenance } from "../../provenance/task-provenance";
-import { type ImageGenerationQuality, buildImageProviderOptions } from "../../provider-options";
+import { type ImageGenerationQuality } from "../../provider-options";
 import { generateImageWithSafetyRetry } from "../_utils/generate-image-with-safety-retry";
+import { runImageChain } from "../_utils/run-image-chain";
 import {
   MIND_MAP_IMAGE_TEMPLATE,
   MIND_MAP_STYLE_VERSION,
@@ -13,14 +14,14 @@ import {
 import { type MindMapStructure } from "./mind-map-schema";
 
 /**
- * Muse Image 2.0 lettered every word right on 24 of 24 maps in our ten languages, read by
- * production's check, in 5.4 s on average at $0.01 each (21 Dec 2026). GPT Image 2.5 Flare, the
- * default before, took 12 s at the same price and misspelled a word on 3 of 27. Two rounds of blind
- * readers split 10 to 7 for Muse with 9 ties, no serious fault held up on either side, and the owner
- * found them about the same (22 Dec 2026), so the faster one draws
- * (comparisons `mind-map-image/muse-image-2-0` and `muse-image-2-0-second-read`).
+ * Flare and Muse Image 2.0 tie: blind readers split 7 to 10 with 9 ties and the owner found them
+ * about the same (comparisons `mind-map-image/muse-image-2-0` and `muse-image-2-0-second-read`, 22
+ * Dec 2026). Both cost $0.01 a map. Muse drew in 5.4 s to Flare's 12 s and misspelled a word on 0 of
+ * 24 maps to Flare's 3 of 27. The owner kept Flare to use our OpenAI credits, with Muse behind it.
  */
-const defaultModel = "meta/muse-image-2.0";
+const defaultModel = "openai/gpt-image-2.5-flare";
+
+const fallbackModels = ["meta/muse-image-2.0", "microsoft/mai-image-2.7-flash"] as const;
 
 /** For OpenAI models only: Muse takes no quality. */
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";
@@ -57,20 +58,22 @@ export async function generateMindMapImage({
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
     generate: ({ promptTraining }) =>
-      generateImageWithSafetyRetry({
-        analytics,
-        buildPrompt: ({ input }) => buildMindMapImagePrompt(input),
-        input: content,
-        maxImagesPerCall: 1,
+      runImageChain({
+        draw: (call) =>
+          generateImageWithSafetyRetry({
+            ...call,
+            analytics,
+            buildPrompt: ({ input }) => buildMindMapImagePrompt(input),
+            input: content,
+            maxImagesPerCall: 1,
+            size: IMAGE_SIZE,
+          }),
+        fallbackModels,
         model,
-        providerOptions: buildImageProviderOptions({
-          model,
-          promptTraining,
-          quality,
-          size: IMAGE_SIZE,
-          useFallback,
-        }),
+        promptTraining,
+        quality,
         size: IMAGE_SIZE,
+        useFallback,
       }),
     libraryInput: true,
     promptVersion: `mind-map-style-v${MIND_MAP_STYLE_VERSION}`,

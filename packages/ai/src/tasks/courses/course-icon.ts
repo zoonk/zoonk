@@ -1,8 +1,9 @@
 import "server-only";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
-import { type ImageGenerationQuality, buildImageProviderOptions } from "../../provider-options";
+import { type ImageGenerationQuality } from "../../provider-options";
 import { generateImageWithSafetyRetry } from "../_utils/generate-image-with-safety-retry";
+import { runImageChain } from "../_utils/run-image-chain";
 import promptTemplate from "./course-icon.prompt.md";
 
 /** It scored 8.27 on the course-icon eval at about $0.007 an icon (27 Sep 2026). */
@@ -51,20 +52,21 @@ export async function generateCourseIcon({
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
     generate: ({ promptTraining }) =>
-      generateImageWithSafetyRetry({
-        analytics,
-        buildPrompt: buildCourseIconPrompt,
-        input,
-        maxImagesPerCall: 1,
+      runImageChain({
+        draw: (call) =>
+          generateImageWithSafetyRetry({
+            ...call,
+            analytics,
+            buildPrompt: buildCourseIconPrompt,
+            input,
+            maxImagesPerCall: 1,
+            size: ICON_SIZE,
+          }),
         model,
-        providerOptions: buildImageProviderOptions({
-          model,
-          promptTraining,
-          quality,
-          size: ICON_SIZE,
-          useFallback,
-        }),
+        promptTraining,
+        quality,
         size: ICON_SIZE,
+        useFallback,
       }),
     libraryInput: true,
     requestedModel: model,
