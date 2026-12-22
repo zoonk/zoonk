@@ -2,6 +2,7 @@ import {
   type LanguageConversationCompletionInput,
   type LanguageConversationView,
 } from "@zoonk/core/language/conversations/conversation-contract";
+import { MAX_SPOKEN_SECONDS } from "@zoonk/core/language/conversations/conversation-turn-limits";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type TranscriptTurn, toConversationTurns } from "./live-call-transcript";
 
@@ -76,7 +77,7 @@ export function toCallCompletion({
 
   return {
     connectionId,
-    spokenSeconds: Math.round(spokenMs / MS_PER_SECOND),
+    spokenSeconds: Math.min(MAX_SPOKEN_SECONDS, Math.round(spokenMs / MS_PER_SECOND)),
     turns: toConversationTurns(turns),
   };
 }

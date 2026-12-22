@@ -18,6 +18,7 @@ import { callEndingSchema } from "./_utils/call-ending";
 import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
 import { conversationTurnsSchema } from "./conversation-turn-contract";
+import { MAX_SPOKEN_SECONDS } from "./conversation-turn-limits";
 import { liveCallScriptSchema } from "./live-call-script-contract";
 
 const MAX_SDP_LENGTH = 100_000;
@@ -29,8 +30,6 @@ export const PRACTICE_CONVERSATION_MINUTES = [1, 2, 3, MAX_PRACTICE_MINUTES] as 
 const practiceMinutesSchema = z.union(
   PRACTICE_CONVERSATION_MINUTES.map((minutes) => z.literal(minutes)),
 );
-
-const MAX_SPOKEN_SECONDS = 1260;
 
 export const speakingMockExamSchema = z.enum(SPEAKING_MOCK_EXAMS).meta({ id: "SpeakingMockExam" });
 

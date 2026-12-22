@@ -119,7 +119,7 @@ export const languageConversationPaths = {
   "/language-conversations/{conversationId}/connections/{connectionId}/end": {
     post: {
       description:
-        "Settles the owned connection once its app has left the call: the learner keeps only the time it ran. Stop the microphone and playback, send `interaction.complete` on the call's `events` channel, close the peer, then call this. It answers at once even when the provider hasn't confirmed the end, which the next call or the deadline run then settles. No feedback or reward is written here. Repeating it is safe.",
+        "Settles the owned connection once its app has left the call: the learner keeps only the time it ran. The app closes its peer first, which is what lets the provider end the call; it sends the provider nothing. It answers at once even when the provider hasn't confirmed the end, which the next call or the deadline run then settles. No feedback or reward is written here. Repeating it is safe.",
       operationId: "endLanguageConversationConnection",
       requestParams: { path: languageConversationConnectionPathParamsSchema },
       responses: { "204": { description: "The call is over for its learner" }, ...readErrors },

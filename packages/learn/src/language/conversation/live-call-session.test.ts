@@ -1,5 +1,5 @@
 /* oxlint-disable max-classes-per-file, class-methods-use-this -- The browser's two connection objects, as one fake. */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { createLiveCallSession } from "./live-call-session";
 
 class FakeChannel extends EventTarget {
@@ -120,6 +120,18 @@ describe(createLiveCallSession, () => {
 
     expect(dropped.onLost).toHaveBeenCalledOnce();
     expect(ended.onLost).not.toHaveBeenCalled();
+  });
+
+  it("gives up on a call Google takes in but never connects", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const stream = installWebRtc();
+    const { onLost, session } = openSession();
+    vi.spyOn(FakeChannel.prototype, "emit").mockImplementationOnce(() => null);
+    await session.connect(stream);
+    vi.advanceTimersByTime(25_000);
+
+    expect(onLost).toHaveBeenCalledOnce();
   });
 
   it("says a call whose offer is refused was lost", async () => {

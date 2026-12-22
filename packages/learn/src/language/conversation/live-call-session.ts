@@ -60,11 +60,13 @@ export function createLiveCallSession({
   const channel = { current: peer.createDataChannel(EVENTS_CHANNEL) };
   const state = { closed: false };
   let grace: ReturnType<typeof setTimeout> | undefined;
+  let ringing: ReturnType<typeof setTimeout> | undefined;
 
   /** Closing the peer is what ends the call for Google: our server then settles it. */
   const close = () => {
     state.closed = true;
     clearTimeout(grace);
+    clearTimeout(ringing);
     starting.abort();
     audio.pause();
     audio.srcObject = null;
@@ -84,6 +86,10 @@ export function createLiveCallSession({
     for (const event of readEvents(message)) {
       if (state.closed) {
         return;
+      }
+
+      if (event.type === "connected") {
+        clearTimeout(ringing);
       }
 
       onEvent(event);
@@ -130,7 +136,7 @@ export function createLiveCallSession({
   });
 
   const connect = async (stream: MediaStream) => {
-    const signal = AbortSignal.any([starting.signal, AbortSignal.timeout(CONNECT_TIMEOUT_MS)]);
+    ringing = setTimeout(lose, CONNECT_TIMEOUT_MS);
 
     try {
       for (const track of stream.getAudioTracks()) {
@@ -144,7 +150,7 @@ export function createLiveCallSession({
         body: JSON.stringify({ sdp: peer.localDescription?.sdp, turns }),
         headers: { "Content-Type": "application/json" },
         method: "POST",
-        signal,
+        signal: starting.signal,
       });
 
       await peer.setRemoteDescription({ sdp: await readAnswer(response), type: "answer" });
