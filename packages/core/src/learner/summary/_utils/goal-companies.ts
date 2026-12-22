@@ -2,8 +2,7 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { findPauseEnd } from "../../../brands/billing/_utils/pause-end";
-import { siteTag } from "../../../brands/sites/get-site";
-import { getAllowanceCacheTag } from "../../../cache/tags";
+import { getAllowanceCacheTag, siteTag } from "../../../cache/tags";
 import { type LearnerSummaryCompany } from "../learner-summary-contract";
 
 /** The company of each goal started with one, by goal. Reads nothing for a learner without any. */

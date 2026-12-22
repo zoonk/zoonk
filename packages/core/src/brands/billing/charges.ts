@@ -45,14 +45,12 @@ function capToLimit({
 }
 
 type ChargeInput = {
-  goalId?: string | null;
   holdId: string;
   kind: BrandChargeKind;
   lessonId?: string | null;
   micros: number;
   occurredAt: Date;
   sourceKey: string;
-  userId?: string | null;
 };
 
 /**
@@ -62,7 +60,7 @@ type ChargeInput = {
  */
 export async function chargeHold(
   tx: TransactionClient,
-  { goalId, holdId, kind, lessonId, micros, occurredAt, sourceKey, userId }: ChargeInput,
+  { holdId, kind, lessonId, micros, occurredAt, sourceKey }: ChargeInput,
 ): Promise<void> {
   const { organizationId } = await tx.brandHold.findUniqueOrThrow({
     select: { organizationId: true },
@@ -91,14 +89,12 @@ export async function chargeHold(
     data: [
       {
         amountMicros,
-        goalId: goalId ?? hold.goalId,
         kind,
         lessonId: lessonId ?? hold.lessonId,
         occurredAt,
         organizationId,
         periodId: period.id,
         sourceKey,
-        userId: userId ?? hold.userId,
       },
     ],
     skipDuplicates: true,
@@ -135,7 +131,8 @@ export async function chargeHold(
 
 /**
  * One lesson a person finished for the first time ever, when a company admitted their start. A
- * repeat, a review and a second take cost nothing.
+ * repeat, a review and a second take cost nothing. The line is keyed by the hold, so it names nobody,
+ * and once a deleted account's hold names nobody either, a late retry finds nothing to charge.
  */
 export async function chargeFinishedLesson(
   tx: TransactionClient,
@@ -144,35 +141,25 @@ export async function chargeFinishedLesson(
     isReview,
     lessonId,
     run,
-  }: {
-    finishedAt: Date;
-    isReview: boolean;
-    lessonId: string;
-    run: Pick<LearningEvent, "goalId" | "userId">;
-  },
+  }: { finishedAt: Date; isReview: boolean; lessonId: string; run: Pick<LearningEvent, "userId"> },
 ): Promise<void> {
   if (isReview) {
     return;
   }
 
-  const { goalId, userId } = run;
-  const sourceKey = toFinishKey({ lessonId, userId });
-
   const hold = await tx.brandHold.findUnique({
     select: { id: true },
-    where: { workKey: toWorkKey("finish", sourceKey) },
+    where: { workKey: toWorkKey("finish", toFinishKey({ lessonId, userId: run.userId })) },
   });
 
   if (hold) {
     await chargeHold(tx, {
-      goalId,
       holdId: hold.id,
       kind: "lesson",
       lessonId,
       micros: FINISHED_LESSON_MICROS,
       occurredAt: finishedAt,
-      sourceKey,
-      userId,
+      sourceKey: hold.id,
     });
   }
 }

@@ -1,7 +1,6 @@
 import "server-only";
 import { cacheTag } from "next/cache";
-import { siteTag } from "../../brands/sites/get-site";
-import { getAllowanceCacheTag } from "../../cache/tags";
+import { getAllowanceCacheTag, siteTag } from "../../cache/tags";
 import {
   type ClaimSubject,
   type Sponsor,

@@ -4,8 +4,9 @@ import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_WEEK } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { siteTag } from "../../cache/tags";
 import { hasTxt } from "../pages/proofs";
-import { siteHostTag, siteTag } from "../sites/get-site";
+import { siteHostTag } from "../sites/get-site";
 import { findBrandSubscription } from "../sites/subscription";
 import { detach, inspectDomain } from "./vercel";
 

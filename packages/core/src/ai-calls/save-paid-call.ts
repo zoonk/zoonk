@@ -45,13 +45,11 @@ async function saveCall(
   }
 
   await chargeHold(tx, {
-    goalId: linked?.goalId,
     holdId,
     kind: "ai",
     micros,
     occurredAt: new Date(row.createdAt ?? Date.now()),
     sourceKey: row.runId,
-    userId: linked?.userId,
   });
 }
 
