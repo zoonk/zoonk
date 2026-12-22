@@ -49,6 +49,7 @@ async function subscribedCompany(days = LIVE_DAYS) {
     clientId: "dashboard",
     organizationId,
     role: "owner",
+    seesTeam: true,
     slug: organization.slug,
     userId: owner.id,
   } as const;
@@ -294,6 +295,7 @@ describe("a company's invoices", () => {
       clientId: "dashboard",
       organizationId,
       role: "owner",
+      seesTeam: true,
       slug: organization.slug,
       userId: owner.id,
     } as const;

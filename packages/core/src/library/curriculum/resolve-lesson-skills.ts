@@ -67,17 +67,13 @@ async function toSkillRow({
   }
 
   const created = await createSkill({
-    audience: scope.audience,
-    country: scope.country,
+    ...scope,
     description: skill.description,
     example: null,
     identityKey: resolution.identityKey,
-    language: scope.language,
     level: skill.level,
     name: skill.name,
-    ownerId: scope.ownerId,
     provenance,
-    targetLanguage: scope.targetLanguage,
   });
 
   return { created: true, id: created.skill.id };
@@ -109,6 +105,7 @@ export function planScopeSkills({
       name: skill.name,
       ownerId: scope.ownerId,
       targetLanguage: scope.targetLanguage,
+      teamId: scope.teamId,
     })),
     serviceTier,
   };

@@ -4,6 +4,7 @@ import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
 import { getScriptChoices } from "@zoonk/utils/reading-script";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { findNamedOpening } from "../../../brands/openings/find-named-opening";
 import { loadTargetCutoff } from "../../../exams/cutoffs/load-target-cutoff";
 import { findMeantExamDay, getKeptMonthStart } from "../../../exams/kept-month";
 import { toContentCountryView } from "../../../goals/_utils/content-country-view";
@@ -121,6 +122,15 @@ function getDraftDate(goal: UnderstoodGoal, exam: ReturnType<typeof toExamFacts>
   return goal.kind === "exam" ? (goal.targetDate ?? exam?.targetDate ?? undefined) : undefined;
 }
 
+/** Someone who names a job and who it's with gets that job's own plan, when the company lists it. */
+async function findJob({ goal, language }: { goal: UnderstoodGoal; language: string }) {
+  const { institution, kind, targetPosition } = goal;
+
+  return kind === "learn" && institution && targetPosition
+    ? findNamedOpening({ companyName: institution, jobTitle: targetPosition, language })
+    : null;
+}
+
 async function toGoalView({
   context,
   found,
@@ -161,7 +171,10 @@ async function toGoalView({
     targetScore: goal.targetScore,
   });
 
-  const cutoff = await loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId, language });
+  const [cutoff, job] = await Promise.all([
+    loadTargetCutoff({ details, examBlueprintId: exam?.blueprintId, language }),
+    findJob({ goal, language }),
+  ]);
 
   const { readingScript, regionChoices, scriptChoices, targetLanguage } = understoodLanguage({
     goal,
@@ -197,6 +210,7 @@ async function toGoalView({
       title: goal.title,
     },
     examDates: exam?.dates ?? [],
+    job,
     languageAim: getUnderstoodAim({ details, kind: goal.kind, targetLanguage }),
     ...getCardLanguageFocus({ details, goal }),
     regionChoices,

@@ -113,13 +113,13 @@ async function callTool(capability: BrandCapability, input: unknown, ctx: Server
 
 function registerTools(server: McpServer) {
   for (const capability of BRAND_CAPABILITIES) {
-    const { description, effect, input, name, output, title } = capability;
+    const { description, destructive, effect, input, name, output, title } = capability;
 
     server.registerTool(
       name,
       {
         annotations: {
-          destructiveHint: false,
+          destructiveHint: destructive,
           idempotentHint: effect === "read",
           openWorldHint: false,
           readOnlyHint: effect === "read",

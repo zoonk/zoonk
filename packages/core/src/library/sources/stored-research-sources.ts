@@ -149,6 +149,7 @@ export async function searchStoredResearchSources(
   return findRankedIds({
     document: SOURCE_DOCUMENT,
     filters: sql`s.language = ${search.language}
+      AND s.organization_id IS NULL
       AND s.visibility = 'public'
       AND s.kind = 'official'
       AND s.structure->>'topic' = ${request.topic}

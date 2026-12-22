@@ -13,14 +13,14 @@ import { getSkillCacheTag } from "../../cache/tags";
 import {
   type LibraryProvenance,
   createOrFindByIdentity,
-  toLibraryVisibility,
   toProvenanceData,
 } from "../_utils/library-rows";
 import { writePlanInputs } from "../_utils/plan-input-write";
 import { getContentCountryScope } from "../content-country";
+import { type PrivateTo, getPrivateReaderId, toPrivateColumns } from "../private-to";
 import { lockSkillPlanInputs } from "./_utils/skill-input-write";
 
-export type CreateSkillInput = {
+export type CreateSkillInput = PrivateTo & {
   audience?: ContentAudience | null;
   country?: string | null;
   identityKey: string;
@@ -30,7 +30,6 @@ export type CreateSkillInput = {
   description: string;
   example: string | null;
   level: CourseLevel | null;
-  ownerId: string | null;
   provenance: LibraryProvenance;
 };
 
@@ -39,7 +38,7 @@ export async function createSkill(
   input: CreateSkillInput,
   sourceId?: string,
 ): Promise<{ created: boolean; skill: Skill }> {
-  assertIdentityKeyScope({ key: input.identityKey, ownerId: input.ownerId });
+  assertIdentityKeyScope({ key: input.identityKey, ownerId: getPrivateReaderId(input) });
 
   const { created, row } = await createOrFindByIdentity({
     create: () =>
@@ -56,7 +55,7 @@ export async function createSkill(
           name: input.name,
           normalizedName: normalizeString(input.name),
           targetLanguage: input.targetLanguage,
-          ...toLibraryVisibility(input.ownerId),
+          ...toPrivateColumns(input),
           ...toProvenanceData(input.provenance),
         },
       }),

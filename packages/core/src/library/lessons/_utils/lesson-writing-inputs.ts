@@ -16,6 +16,7 @@ import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
 import { companyBank } from "../../items/question-bank";
 import { loadUsedSituations } from "../../items/used-situations";
+import { toPrivateTo } from "../../private-to";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
@@ -105,7 +106,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       loadChapterLessons({
         chapterId: getSiblingsChapterId(lesson),
         lessonId: lesson.id,
-        ownerId: lesson.ownerId,
+        readers: toPrivateTo(lesson),
       }),
       loadLessonExams({ ...goalsOf, language: lesson.language }),
       loadLessonShortAnswers({ ...goalsOf, language: lesson.language }),

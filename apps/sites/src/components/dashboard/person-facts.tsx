@@ -5,7 +5,7 @@ import { FactList } from "./fact-list";
 export function PersonFacts({ person }: { person: BrandPersonDetail }) {
   const t = useExtracted();
   const format = useFormatter();
-  const { email, joinedAt, lessons, username, wants } = person;
+  const { email, followsOnly, joinedAt, lessons, username, wants } = person;
 
   const facts = [
     { name: t("Email"), value: email },
@@ -18,7 +18,10 @@ export function PersonFacts({ person }: { person: BrandPersonDetail }) {
       value: wants,
     },
     lessons > 0 && { name: t("Lessons done"), value: format.number(lessons) },
-    { name: t("Since"), value: format.dateTime(new Date(joinedAt), { dateStyle: "medium" }) },
+    {
+      name: followsOnly ? t("Follows you since") : t("Since"),
+      value: format.dateTime(new Date(joinedAt), { dateStyle: "medium" }),
+    },
   ].filter((fact) => typeof fact === "object" && fact !== null);
 
   return <FactList facts={facts} />;

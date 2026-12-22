@@ -13,8 +13,8 @@ msgid "Which company?"
 msgstr ""
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "bvN7Ya"
-msgid "{tool} can read company data and suggest edits. Nothing changes without your approval."
+msgctxt "wdrFbL"
+msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
 msgstr ""
 
 #: src/app/auth/[locale]/connect/connect-form.tsx

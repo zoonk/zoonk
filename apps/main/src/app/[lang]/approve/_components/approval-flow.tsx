@@ -57,12 +57,15 @@ function StepTitle({ children }: { children: React.ReactNode }) {
  */
 export function ApprovalFlow({
   cancelHref,
+  cancelLabel,
   children,
   decide,
   hasPasskey,
   person,
 }: {
   cancelHref: string;
+  /** "Cancel" unless given. */
+  cancelLabel?: string;
   children: React.ReactNode;
   decide: (approval?: PasskeyAssertion) => Promise<ApprovalResult>;
   hasPasskey: boolean;
@@ -167,7 +170,7 @@ export function ApprovalFlow({
           {t("Confirm with passkey")}
         </Button>
         <PendingLink className={buttonVariants({ size: "lg", variant: "ghost" })} href={cancelHref}>
-          {t("Cancel")}
+          {cancelLabel ?? t("Cancel")}
         </PendingLink>
       </div>
     </>

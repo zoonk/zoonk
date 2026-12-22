@@ -29,6 +29,7 @@ async function pickFor(answerFormat: WritingPick["answerFormat"]): Promise<Writi
       ownerId: null,
       targetLanguage: null,
       usedSituations: [],
+      visibility: "public",
     },
     style: null,
   };

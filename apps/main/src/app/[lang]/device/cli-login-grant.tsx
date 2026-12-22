@@ -89,8 +89,8 @@ export function CompaniesGrant() {
           })}
           trailing={t({
             description:
-              "At the end of the Suggest edits row on the CLI login page: nothing changes until a person approves it.",
-            message: "you approve",
+              "At the end of the Suggest edits row on the CLI login page: nothing changes until someone on the company's team approves it.",
+            message: "your team approves",
           })}
         >
           <p className="text-muted-foreground">

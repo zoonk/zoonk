@@ -4,7 +4,13 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { countPages } from "../../_utils/list-page";
 import { countFinishedLessons } from "../../people/_utils/finished-lessons";
-import { PEOPLE_VIEWS, namedPeople } from "../../people/_utils/named-people";
+import {
+  PEOPLE_VIEWS,
+  type PlanName,
+  namedPeople,
+  sharedRequests,
+  toSharedAccount,
+} from "../../people/_utils/named-people";
 import { countNamedPeople, listPeople as listNamedPeople } from "../../people/_utils/people-page";
 import { listLearning } from "../../people/_utils/person-learning";
 import {
@@ -29,10 +35,14 @@ const customer = z.object({ email: z.string(), name: z.string(), username: z.str
 const learningTitle = z.object({ title: z.string() });
 const ownWords = z.object({ words: z.string() });
 
+function nameOf({ title }: PlanName): string {
+  return title ?? "A personal plan";
+}
+
 export const listPeople = defineCapability({
   command: "people",
   description:
-    "The people learning with the company who agreed it sees them, newest first: name, email, what they're learning and how many lessons they finished. get_numbers counts the rest. Someone exports the whole list in the dashboard.",
+    "The people who agreed the company sees them, newest first: name, email, what they're learning and how many lessons they finished. Someone who only follows it shared their name and email, nothing they learn. get_numbers counts the rest. Someone exports the whole list in the dashboard.",
   effect: "read",
   input: z.strictObject({
     page: pageSchema,
@@ -58,9 +68,9 @@ export const listPeople = defineCapability({
   }),
   path: "/people",
   role: "member",
-  run: async ({ organizationId }, { page, search, view }) => {
+  run: async ({ organizationId, seesTeam }, { page, search, view }) => {
     const [people, total] = await Promise.all([
-      listNamedPeople({ organizationId, page, search, view }),
+      listNamedPeople({ organizationId, page, search, seesTeam, view }),
       countNamedPeople({ organizationId, search, view }),
     ]);
 
@@ -69,7 +79,7 @@ export const listPeople = defineCapability({
         nextPage: toNextPage({ page, pages: countPages(total) }),
         notice: CUSTOMER_TEXT_NOTICE,
         people: people.map(({ email, id, learning, lessons, name }) => ({
-          [CUSTOMER_TEXT_KEY]: { email, learning, name },
+          [CUSTOMER_TEXT_KEY]: { email, learning: learning && nameOf(learning), name },
           finishedLessons: lessons,
           id,
         })),
@@ -77,13 +87,14 @@ export const listPeople = defineCapability({
       status: "ok",
     };
   },
+  summary: "People who agreed you see them",
   title: "People",
 });
 
 export const getPerson = defineCapability({
   command: "person",
   description:
-    "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning.",
+    "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
   effect: "read",
   input: z.strictObject({ personId: uuidSchema() }),
   name: "get_person",
@@ -110,7 +121,7 @@ export const getPerson = defineCapability({
   }),
   path: "/people/{personId}",
   role: "member",
-  run: async ({ organizationId }, { personId }) => {
+  run: async ({ organizationId, seesTeam }, { personId }) => {
     const person = await prisma.brandPerson.findFirst({
       include: { user: { select: { email: true, name: true, username: true } } },
       where: { ...namedPeople({ organizationId, view: "everyone" }), userId: personId },
@@ -120,26 +131,26 @@ export const getPerson = defineCapability({
       return { message: "No one who agreed to be seen has that id.", status: "notFound" };
     }
 
-    const own = { organizationId, userId: personId };
-
     const [lessons, learning, drafts] = await Promise.all([
-      countFinishedLessons({ organizationId, userIds: [personId] }),
-      listLearning(own),
+      countFinishedLessons({ organizationId, seesTeam, userIds: [personId] }),
+      listLearning({ organizationId, seesTeam, userId: personId }),
       prisma.onboardingDraft.findMany({
         orderBy: { id: "desc" },
         take: MAX_WROTE,
-        where: { ...own, prompt: { not: "" } },
+        where: { ...sharedRequests(organizationId), prompt: { not: "" }, userId: personId },
       }),
     ]);
 
+    const { email, name, username } = toSharedAccount(person);
+
     return {
       data: {
-        [CUSTOMER_TEXT_KEY]: person.user,
+        [CUSTOMER_TEXT_KEY]: { email, name, username },
         finishedLessons: lessons.get(personId) ?? 0,
         following: person.followedAt !== null,
         id: personId,
         learning: learning.map(({ done, title, total }) => ({
-          [CUSTOMER_TEXT_KEY]: { title },
+          [CUSTOMER_TEXT_KEY]: { title: nameOf({ title }) },
           done,
           total,
         })),
@@ -153,5 +164,6 @@ export const getPerson = defineCapability({
       status: "ok",
     };
   },
+  summary: "One person, and how far they are",
   title: "Person",
 });

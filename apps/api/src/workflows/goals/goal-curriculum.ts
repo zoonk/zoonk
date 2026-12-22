@@ -12,6 +12,7 @@ import {
   type AudienceOpening,
   type GoalOpeningSkill,
 } from "@zoonk/core/library/curriculum/opening-graph";
+import { isPrivateScope } from "@zoonk/core/library/private-to";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { startOnce } from "../_shared/run-token";
@@ -199,7 +200,7 @@ export async function buildCurriculum({
 
   // A narrow goal's sentences on why it needs each skill; a failed start leaves them to the sweep.
   if (buildsBoundedPath({ ...inputs.graphPrompt, hasMaterial: inputs.hasMaterial })) {
-    const generalGoal = scope.ownerId ? null : scope.generalGoal;
+    const generalGoal = isPrivateScope(scope) ? null : scope.generalGoal;
 
     // oxlint-disable-next-line zoonk/no-silent-catch -- The daily sweep writes the connections a failed start left owed.
     await Promise.allSettled([

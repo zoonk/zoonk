@@ -43,6 +43,7 @@ export const TASK_WAITS = {
   "explain-wrong-answer": "learner",
   "extract-exam-blueprint": "learner",
   "extract-question-formats": "learner",
+  "find-changed-lessons": "later",
   "find-choice-options": "soon",
   "find-course-weights": "soon",
   "find-data-table": "soon",
@@ -123,6 +124,8 @@ export const TASK_WAITS = {
   "question-generality": "learner",
   "quick-explanation": "learner",
   "read-data-table": "soon",
+  /** Read when a company's jobs page changes, with nobody waiting. */
+  "read-job-posting": "later",
   "read-product-pages": "learner",
   "read-subject-topics": "learner",
   "read-written-grading": "learner",

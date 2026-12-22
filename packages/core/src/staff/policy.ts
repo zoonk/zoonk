@@ -46,6 +46,7 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   BrandHold: ["workKey"],
   BrandOpening: ["sourceHash"],
   BrandProblem: ["identityKey"],
+  BrandSite: ["jobsHash"],
   Certificate: ["key", "code"],
   Chapter: ["identityKey"],
   ContentFix: ["requestKey"],

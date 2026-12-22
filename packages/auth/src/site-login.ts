@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { prisma } from "@zoonk/db";
+import { type TransactionClient, prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { getString } from "@zoonk/utils/json";
 import { isAPIError } from "better-auth/api";
@@ -10,6 +10,7 @@ import { SESSION_EXPIRES_IN_DAYS } from "./config";
 export const SITE_SESSION_SECONDS = 60 * 60 * 24 * SESSION_EXPIRES_IN_DAYS;
 const STATE_BYTES = 32;
 export const SITE_SCOPE = "site:learn";
+const SITE_CLIENT_PREFIX = "site-";
 
 export type SiteClient = {
   domainId: string;
@@ -47,7 +48,7 @@ function credentials(site: SiteClient) {
     ]),
   );
 
-  const clientId = `site-${id}`;
+  const clientId = `${SITE_CLIENT_PREFIX}${id}`;
   const clientSecret = createHmac("sha256", secret()).update(clientId).digest("base64url");
   return { clientId, clientSecret, redirect };
 }
@@ -196,6 +197,16 @@ export async function readSiteToken({ site, token }: { site: SiteClient; token: 
 export async function revokeSiteToken({ site, token }: { site: SiteClient; token: string }) {
   await prisma.oauthAccessToken.deleteMany({
     where: { clientId: credentials(site).clientId, token: digest(token) },
+  });
+}
+
+/** Logs one person out of a company's own address, on every device. */
+export async function endSiteLogins(
+  tx: TransactionClient,
+  { hostname, userId }: { hostname: string; userId: string },
+): Promise<void> {
+  await tx.oauthAccessToken.deleteMany({
+    where: { client: { clientId: { startsWith: SITE_CLIENT_PREFIX }, name: hostname }, userId },
   });
 }
 

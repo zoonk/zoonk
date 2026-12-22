@@ -102,7 +102,7 @@ async function mergeIntoPublicSource({
 function findPublicCopy(contentHash: string) {
   return prisma.source.findFirst({
     select: { id: true },
-    where: { contentHash, visibility: "public" },
+    where: { contentHash, organizationId: null, visibility: "public" },
   });
 }
 

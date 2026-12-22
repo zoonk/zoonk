@@ -15,6 +15,9 @@ enum AppRoute: Hashable, Identifiable {
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
+  /// The brands the learner follows, and more to follow.
+  case brands
+  case brand(slug: String)
   case certificates
   case certificate(code: String)
   case catalog
@@ -74,6 +77,8 @@ enum AppRoute: Hashable, Identifiable {
   case startGoal(goal: String? = nil, draftId: String? = nil)
   /// `tailor` opens every setup question still left, also once lesson 1 was started.
   case goalSetup(goalId: String, tailor: Bool = false)
+  /// What the learner brings to a company, answered with what it makes.
+  case ask(BrandAsk)
   case courseStart(courseId: String, chapterId: String? = nil)
   case explain(goalId: String)
   case planLink(planId: String)
@@ -106,7 +111,7 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .certificates, .certificate,
-      .catalog, .course, .search, .collection:
+      .catalog, .course, .search, .collection, .brands, .brand:
       .push
     default:
       .task

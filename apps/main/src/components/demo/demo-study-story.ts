@@ -85,6 +85,7 @@ export async function getUnderstoodStory(sample: SampleFile): Promise<DemoUnders
       cutoff: null,
       draft: { displayName: title, kind: "learn", language, prompt: goal, title },
       examDates: [],
+      job: null,
       languageAim: null,
       regionChoices: [],
       scriptChoices: [],

@@ -30,9 +30,9 @@ export const getNumbers = defineCapability({
   }),
   path: "/numbers",
   role: "member",
-  run: async ({ organizationId }) => {
+  run: async ({ organizationId, seesTeam }) => {
     const [weeks, views, unnamed] = await Promise.all([
-      countWeeklyFinishers({ now: new Date(), organizationId }),
+      countWeeklyFinishers({ now: new Date(), organizationId, seesTeam }),
       countViews(organizationId),
       countUnnamed(organizationId),
     ]);
@@ -50,6 +50,7 @@ export const getNumbers = defineCapability({
       status: "ok",
     };
   },
+  summary: "How many people learn, week by week",
   title: "Numbers",
 });
 
@@ -89,5 +90,6 @@ export const getBill = defineCapability({
       ? { data: { month: bill.month, plan: bill.plan.status }, status: "ok" }
       : { message: "The bill is for the company's owners.", status: "notFound" };
   },
+  summary: "This month's bill so far",
   title: "Bill",
 });

@@ -11,8 +11,9 @@ import {
 } from "../language/reading-script/_utils/learner-script";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { getBandRank } from "../learner/placement/placement-graph";
-import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { libraryRowsFor } from "../library/_utils/library-visibility";
 import { type CourseOutlineNeed } from "../library/curriculum/curriculum-scope";
+import { toCourseReaders } from "../library/private-to";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { findSkillOutlineNeed, readSkillCourses } from "./plan-outline-needs";
 import {
@@ -41,7 +42,7 @@ async function findSkillCourse({ goalId, skillId }: { goalId: string; skillId: s
   }
 
   return prisma.course.findUnique({
-    select: { id: true, userId: true, visibility: true },
+    select: { id: true, organizationId: true, userId: true, visibility: true },
     where: { id: courseId },
   });
 }
@@ -55,8 +56,6 @@ async function listSkillChapters({
   course: SkillCourse;
   skillId: string;
 }): Promise<SkillOutline["chapters"]> {
-  const ownerId = course.visibility === "private" ? course.userId : null;
-
   const chapters = await prisma.chapter.findMany({
     select: {
       courses: { select: { level: true, position: true }, where: { courseId: course.id } },
@@ -64,7 +63,7 @@ async function listSkillChapters({
       title: true,
     },
     where: {
-      ...libraryRowsVisibleTo(ownerId),
+      ...libraryRowsFor(toCourseReaders(course)),
       OR: [
         { goalSkills: { some: { skillId } } },
         { lessons: { some: { lesson: { skills: { some: { skillId } } } } } },

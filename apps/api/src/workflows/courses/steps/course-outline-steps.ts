@@ -84,7 +84,7 @@ export async function planOutlineBandStep({
     planSkillExtensions({
       courseId,
       extensions: band.extend ?? [],
-      ownerId: scope.ownerId,
+      readers: scope,
       withToolChapters: band.withToolChapters,
     }),
   ]);

@@ -33,6 +33,11 @@ function PriceCard() {
       message: "Everyone’s name, email, questions and progress",
     }),
     t({
+      description:
+        "On the prices card, what a company gets: it can run its page by asking its own AI, such as Claude or ChatGPT.",
+      message: "Your page, run from your own AI",
+    }),
+    t({
       description: "On the prices card, what a company gets: its page in the languages it picks.",
       message: "Any of {count} languages",
       values: { count: String(SUPPORTED_LOCALES.length) },

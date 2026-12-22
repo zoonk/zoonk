@@ -13,7 +13,11 @@ import {
   signInAs,
   signInWithPasskey,
 } from "../../_test-utils/brand-member";
+import { connectTool } from "../../_test-utils/brand-tool";
 import { approveBrandAction } from "../approvals/brand-action-approval";
+import { getPerson, listPeople as listNamed } from "../capabilities/reads/people";
+import { runBrandCapability } from "../capabilities/run-capability";
+import { stopSharingWithCompany } from "../following/company-sharing";
 import { getBrandHome } from "../numbers/get-brand-home";
 import { getBrandLanguages } from "../pages/get-brand-languages";
 import { getBrandProblem } from "../problems/get-brand-problem";
@@ -109,6 +113,26 @@ function unansweredProblem(organizationId: string, title: string) {
   });
 }
 
+/** Everyone in the company's file, as its owner downloads it once a passkey approved it. */
+async function readFile(organizationId: string) {
+  const owner = await prisma.member.findFirstOrThrow({
+    include: { user: true },
+    where: { organizationId, role: "owner" },
+  });
+
+  const key = await signInWithPasskey(owner.user);
+
+  const requestId = await openBrandAction({
+    action: { input: {}, kind: "exportPeople" },
+    organizationId,
+  });
+
+  const approved = await approveBrandAction(await signBrandAction({ key, requestId }));
+  const url = new URL("returnTo" in approved ? approved.returnTo : "");
+  const opened = await openPeopleFile({ file: url.searchParams.get("file") ?? "", organizationId });
+  return "people" in opened ? Array.fromAsync(opened.people) : [];
+}
+
 function readById(company: { organizationId: string }, ids: { person: string; problem: string }) {
   return Promise.all([
     getBrandProblem({ ...company, problemId: ids.problem }),
@@ -202,6 +226,95 @@ describe("what a company reads about its learners", () => {
     expect(unpaid).toContain('"status":"counted"');
     expect(unpaid).not.toContain(ana.user.email);
     expect(unpaid).not.toContain("Nobody pays me");
+  });
+
+  it("shows a follower's name and email, and nothing of what they learn", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+    const { goal, user } = await askerFixture({ agreed: false, company, words: "My own secret" });
+    const secrets = ["My own secret", goal.title, "ana_rides", "https://pictures.example/ana.png"];
+
+    await Promise.all([
+      finish({ goal, lessonId: company.answer.lessons[0]?.lesson.id }),
+      prisma.user.update({
+        data: { image: "https://pictures.example/ana.png", username: "ana_rides" },
+        where: { id: user.id },
+      }),
+      prisma.brandPerson.update({
+        data: { followAgreedAt: new Date(), followedAt: new Date() },
+        where: { organizationUser: { organizationId, userId: user.id } },
+      }),
+    ]);
+
+    await signInAs(company.owner);
+
+    const [list, person, jobs] = await Promise.all([
+      listBrandPeople({ organizationId }),
+      getBrandPerson({ organizationId, personId: user.id }),
+      listBrandPeople({ organizationId, view: "jobs" }),
+    ]);
+
+    expect(list).toMatchObject({
+      people: [{ email: user.email, image: null, learning: null, lessons: 0, name: user.name }],
+      unnamed: 0,
+    });
+
+    expect(person).toMatchObject({
+      person: { email: user.email, followsOnly: true, learning: [], lessons: 0, wants: null },
+    });
+
+    expect(jobs).toMatchObject({ people: [] });
+
+    const file = await readFile(organizationId);
+
+    expect(file).toMatchObject([
+      { email: user.email, follows: true, learning: null, lessons: 0, username: null },
+    ]);
+
+    const read = JSON.stringify([list, person, file]);
+
+    expect(secrets.filter((secret) => read.includes(secret))).toStrictEqual([]);
+
+    // Unfollowing takes the name back.
+    await prisma.brandPerson.update({
+      data: { followAgreedAt: null, followedAt: null },
+      where: { organizationUser: { organizationId, userId: user.id } },
+    });
+
+    await expect(getBrandPerson({ organizationId, personId: user.id })).resolves.toStrictEqual({
+      status: "notFound",
+    });
+  });
+
+  it("never names a plan about one person's own case, which can come from their file", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+    const { goal, user } = await askerFixture({ company, words: "Look at my invoice" });
+
+    const request = await prisma.onboardingDraft.findFirstOrThrow({ where: { userId: user.id } });
+
+    await prisma.goal.update({
+      data: {
+        brandProblemId: null,
+        displayName: "Collect the 940 from Rosa Lima",
+        onboardingDraftId: request.id,
+        title: "Collect the 940 from Rosa Lima",
+      },
+      where: { id: goal.id },
+    });
+
+    await signInAs(company.owner);
+
+    const read = JSON.stringify(
+      await Promise.all([
+        listBrandPeople({ organizationId }),
+        getBrandPerson({ organizationId, personId: user.id }),
+        readFile(organizationId),
+      ]),
+    );
+
+    expect(read).toContain('"learning":{"title":null}');
+    expect(read).not.toContain("Rosa Lima");
   });
 
   it("counts a lesson finished twice once, and shows how far a plan is", async () => {
@@ -310,5 +423,60 @@ describe("what a company reads about its learners", () => {
     await expect(openPeopleFile({ file, organizationId })).resolves.toStrictEqual({
       status: "notFound",
     });
+  });
+
+  it("stops naming someone everywhere once they stop sharing, an approved download included", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+    const problemId = company.problem.id;
+
+    const [ana, ben] = await Promise.all([
+      askerFixture({ company, words: "Nobody pays me" }),
+      askerFixture({ company, words: "Three weeks late" }),
+    ]);
+
+    const key = await signInWithPasskey(company.owner);
+
+    const requestId = await openBrandAction({
+      action: { input: {}, kind: "exportPeople" },
+      organizationId,
+    });
+
+    const approved = await approveBrandAction(await signBrandAction({ key, requestId }));
+    const url = new URL("returnTo" in approved ? approved.returnTo : "");
+    const file = url.searchParams.get("file") ?? "";
+
+    await signInAs(ana.user);
+    await stopSharingWithCompany({ brandId: organizationId });
+    await signInAs(company.owner);
+
+    const personId = ana.user.id;
+
+    const [people, person, problem, opened] = await Promise.all([
+      listBrandPeople({ organizationId }),
+      getBrandPerson({ organizationId, personId }),
+      getBrandProblem({ organizationId, problemId }),
+      openPeopleFile({ file, organizationId }),
+    ]);
+
+    const downloaded = "people" in opened ? await Array.fromAsync(opened.people) : [];
+
+    await connectTool({ organizationId, user: company.owner });
+
+    const [listed, told] = await Promise.all([
+      runBrandCapability({ capability: listNamed, input: {} }),
+      runBrandCapability({ capability: getPerson, input: { personId } }),
+    ]);
+
+    expect(person.status).toBe("notFound");
+    expect(told.status).toBe("notFound");
+    expect(downloaded.map(({ email }) => email)).toStrictEqual([ben.user.email]);
+    expect(people).toMatchObject({ counts: { everyone: 1 }, unnamed: 1 });
+
+    const shown = JSON.stringify([people, problem, listed]);
+
+    expect(shown).toContain(ben.user.email);
+    expect(shown).not.toContain(ana.user.email);
+    expect(shown).not.toContain("Nobody pays me");
   });
 });

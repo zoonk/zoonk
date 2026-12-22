@@ -10,6 +10,7 @@ export const ITEM_WRITING_SKILL_SELECT = {
   name: true,
   ownerId: true,
   targetLanguage: true,
+  visibility: true,
 } as const;
 
 export type ItemWritingSkill = Pick<Skill, keyof typeof ITEM_WRITING_SKILL_SELECT>;

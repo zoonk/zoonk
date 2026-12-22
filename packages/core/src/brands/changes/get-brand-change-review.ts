@@ -2,6 +2,7 @@ import "server-only";
 import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { withoutTeamOnly } from "../../content-fixes/_utils/team-only-batches";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
@@ -115,6 +116,12 @@ export async function getBrandChangeReview({
 
   if (actor.status !== "ready") {
     return actor;
+  }
+
+  const shown = await withoutTeamOnly([{ batchId }], actor);
+
+  if (shown.length === 0) {
+    return { status: "notFound" };
   }
 
   const parsed = fixes.map((fix) => ({

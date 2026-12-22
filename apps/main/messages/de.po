@@ -1626,6 +1626,11 @@ msgid "You keep it until {date}. After that, new lessons use each learner’s ow
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "KiHDv6"
+msgid "Keep subscription"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gVhMNv"
 msgid "Cancel your subscription?"
 msgstr ""
@@ -1651,8 +1656,8 @@ msgid "Next, you’ll add a record where you manage this domain."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "08pI-O"
-msgid "Use {domain} for your page?"
+msgctxt "9dsDn5"
+msgid "Use this domain for your page?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1661,18 +1666,23 @@ msgid "Links to it stop working. Your zoonk.app address stays."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8AnV-O"
-msgid "Stop using {domain}?"
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "g8v2rA"
-msgid "The file has names and emails. You can download it for an hour."
+msgctxt "x_aeEl"
+msgid "You can download the file for an hour."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8lCWlw"
-msgid "{count, plural, one {Download # person?} other {Download # people?}}"
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "sSu6hm"
+msgid "Download names and emails?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1723,6 +1733,26 @@ msgstr ""
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "zyBzQI"
 msgid "Limit your bill to {price} a month?"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "WAgf3P"
+msgid "Everything in them can then reach the companies that make those tools."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "gYn2xN"
+msgid "Let your AI tools see team-only courses and docs?"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "nLtY2J"
+msgid "It applies to every tool right away."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "xTLGjp"
+msgid "Keep team-only courses and docs away from your AI tools?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1848,9 +1878,10 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
 
+#. In the list of what a company sees about someone: what they asked for help with on its page.
 #: src/app/[lang]/continue/page.tsx
-msgctxt "HdN0nR"
-msgid "Your questions here"
+msgctxt "t84KFp"
+msgid "What you ask {brand} for"
 msgstr ""
 
 #: src/app/[lang]/continue/page.tsx
@@ -1872,6 +1903,13 @@ msgstr ""
 msgctxt "AWJfgX"
 msgid "{brand} can email you. Adults only."
 msgstr ""
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/app/[lang]/continue/page.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "Datenschutz"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "acrOoz"
@@ -2000,12 +2038,11 @@ msgctxt "deviceLogin.Yq_rew"
 msgid "Suggest edits"
 msgstr ""
 
-#. At the end of the Suggest edits row on the CLI login page: nothing changes until a person approves it.
-#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
+#. At the end of the Suggest edits row on the CLI login page: nothing changes until someone on the company's team approves it.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.Ygnj_F"
-msgid "you approve"
-msgstr "die du genehmigst"
+msgctxt "deviceLogin.CyZoUv"
+msgid "your team approves"
+msgstr ""
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.a9xRdM"
@@ -2028,6 +2065,12 @@ msgstr "Die CLI liest als {email} Produktivdaten wie Konten, Pläne und Antworte
 msgctxt "deviceLogin.deulsC"
 msgid "Propose content fixes"
 msgstr "Inhaltskorrekturen vorschlagen"
+
+#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "deviceLogin.Ygnj_F"
+msgid "you approve"
+msgstr "die du genehmigst"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.IpYj6L"
@@ -2398,6 +2441,21 @@ msgstr ""
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
 msgstr ""
+
+#: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "Ich möchte"
+
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Meinen Plan erstellen"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3947,13 +4005,6 @@ msgstr "Tools"
 msgctxt "marketing.iES0bT"
 msgid "See prices"
 msgstr "Preise ansehen"
-
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "Ich möchte"
 
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.rbrahO"
@@ -6721,11 +6772,6 @@ msgctxt "publicFrame.y1Z3or"
 msgid "Language"
 msgstr "Sprache"
 
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Meinen Plan erstellen"
-
 #: src/components/public/legal-company-number.tsx
 msgctxt "JEU0mM"
 msgid "Brazilian company number (CNPJ):"
@@ -6784,12 +6830,6 @@ msgstr "© {year} Zoonk"
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Fußzeile"
-
-#. [policy-link] A public footer link to Zoonk’s privacy policy.
-#: src/components/public/public-footer.tsx
-msgctxt "cXBJ7U"
-msgid "Privacy"
-msgstr "Datenschutz"
 
 #: src/components/public/public-footer.tsx
 msgctxt "xkr-zo"
