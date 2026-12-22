@@ -1,5 +1,6 @@
 import "server-only";
 import { chunk } from "@zoonk/utils/chunk";
+import { getMainLanguage } from "./_utils/main-language";
 import { type DocumentToRead, type ReadingOutcome } from "./document-reading";
 import { readGithubFolder } from "./read-github-folder";
 import { readSite } from "./read-site";
@@ -10,13 +11,15 @@ const PAGES_PER_SAVE = 25;
 async function readFolder({
   documentId,
   known,
+  language,
   url,
 }: {
   documentId: string;
   known: readonly string[];
+  language: string;
   url: string;
 }): Promise<ReadingOutcome> {
-  const folder = await readGithubFolder(url);
+  const folder = await readGithubFolder({ language, url });
 
   if (folder.status !== "read") {
     return { problem: folder.status, status: "failed" };
@@ -33,7 +36,7 @@ async function readFolder({
 
 /** Internal workflow bridge: reads and saves every page of an address. Safe to run again. */
 export async function readDocumentAddress({
-  document: { known, origin, url },
+  document: { known, organizationId, origin, url },
   documentId,
 }: {
   document: DocumentToRead;
@@ -43,11 +46,14 @@ export async function readDocumentAddress({
     return { problem: "notFound", status: "failed" };
   }
 
+  const language = await getMainLanguage(organizationId);
+
   return origin === "github"
-    ? readFolder({ documentId, known, url })
+    ? readFolder({ documentId, known, language, url })
     : readSite({
         address: url,
         known,
+        language,
         savePages: (pages) => saveDocumentPages({ documentId, pages }),
       });
 }

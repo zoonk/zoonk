@@ -90,6 +90,14 @@ function readTitleField(fields: readonly string[]): string | null {
   return (isQuoted ? value.slice(1, -1).trim() : value) || null;
 }
 
+/** Docs tools end a heading with a link to itself, named "#" or a character nobody sees. */
+function toTitle(heading: string): string {
+  return heading
+    .replaceAll(/[\u200B\u2060\uFEFF]/gu, "")
+    .replace(/\s[#¶]$/u, "")
+    .trim();
+}
+
 function readHeading(text: string): string | null {
   const line = text.split("\n").find((candidate) => candidate.startsWith("#"));
   return line?.replace(/^#+/u, "").trim() || null;
@@ -139,7 +147,7 @@ async function readHtml(document: FetchedDocument): Promise<PageRead> {
     contentType: HTML,
   });
 
-  const name = heading.topHeading || heading.title || nameFromUrl(document.url);
+  const name = toTitle(heading.topHeading || heading.title) || nameFromUrl(document.url);
   const page = toTextPage({ mimeType: HTML, name, text: text ?? "", url: document.url });
 
   return page

@@ -9,6 +9,7 @@ import { fetch } from "undici";
 import { publicAgentFor } from "../../library/sources/_utils/public-url";
 import { type GithubFolder, toGithubFolder } from "./_utils/document-address";
 import { type DocumentPage, toTextPage } from "./_utils/document-page";
+import { withoutTranslations } from "./_utils/translations";
 import { MAX_DOCUMENT_PAGES } from "./contract";
 
 const DEADLINE_MS = 240_000;
@@ -107,7 +108,14 @@ async function readArchive({
  * which GitHub's API limits per hour for everyone on our addresses doesn't count, and it's read as
  * it arrives, so a big one never sits in memory.
  */
-export async function readGithubFolder(url: string): Promise<FolderReading> {
+export async function readGithubFolder({
+  language,
+  url,
+}: {
+  /** The company's own: a page's translations are left out. */
+  language: string;
+  url: string;
+}): Promise<FolderReading> {
   const folder = toGithubFolder(url);
 
   if (!folder) {
@@ -146,5 +154,11 @@ export async function readGithubFolder(url: string): Promise<FolderReading> {
     throw error;
   }
 
-  return data.pages.length > 0 ? { ...data, status: "read" } : { status: "empty" };
+  const addresses = data.pages.map((page) => page.url);
+  const base = toFileUrl({ file: folder.path, folder });
+  const kept = new Set(withoutTranslations({ addresses, among: addresses, base, language }));
+  const pages = data.pages.filter((page) => kept.has(page.url));
+  const found = data.found - (data.pages.length - pages.length);
+
+  return pages.length > 0 ? { found, pages, status: "read" } : { status: "empty" };
 }

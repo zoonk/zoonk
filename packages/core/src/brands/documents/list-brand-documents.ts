@@ -139,7 +139,7 @@ export async function getBrandDocument({
   const page = toListPage(asked);
   const ofDocument = { brandDocuments: { some: { documentId } } };
 
-  const [rows, lessons] = await Promise.all([
+  const [rows, total, lessons] = await Promise.all([
     prisma.source.findMany({
       orderBy: [{ title: "asc" }, { id: "asc" }],
       select: { id: true, title: true, url: true },
@@ -147,6 +147,7 @@ export async function getBrandDocument({
       take: LIST_PAGE_SIZE,
       where: ofDocument,
     }),
+    prisma.source.count({ where: ofDocument }),
     prisma.lesson.count({
       where: {
         contentStatus: "completed",
@@ -158,10 +159,11 @@ export async function getBrandDocument({
   ]);
 
   return {
-    document: toSummary(row),
+    // Counted with the rows, since more may have been read since the document was.
+    document: toSummary({ ...row, _count: { sources: total } }),
     lessons,
     page,
-    pages: countPages(row._count.sources),
+    pages: countPages(total),
     rows,
     status: "ready",
     subscribed: reader.subscribed,

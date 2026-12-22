@@ -2,6 +2,7 @@ import "server-only";
 import { type DocumentPage, type PageProblem, readDocumentPage } from "./_utils/document-page";
 import { isAllowed } from "./_utils/robots";
 import { isLinkedPageOf, isPageOf, toAddressKey } from "./_utils/site-addresses";
+import { withoutTranslations } from "./_utils/translations";
 import { MAX_DOCUMENT_PAGES } from "./contract";
 import { type ReadingOutcome } from "./document-reading";
 import { listSitePages } from "./list-site-pages";
@@ -38,18 +39,22 @@ function toOutcome({ gone, problems, read }: Results, addresses: number): Readin
 export async function readSite({
   address,
   known,
+  language,
   now = Date.now,
   savePages,
 }: {
   address: string;
   known: readonly string[];
+  /** The company's own: a page's translations are left out. */
+  language: string;
   now?: () => number;
   savePages: (pages: DocumentPage[]) => Promise<unknown>;
 }): Promise<ReadingOutcome> {
   const endsAt = now() + READING_MS;
   const { base, rules, urls } = await listSitePages(address);
   const seen = new Set<string>();
-  const queue: string[] = [];
+  const asked: string[] = [];
+  let waiting: string[] = [];
 
   const results: Results = {
     gone: known.filter((url) => !isPageOf({ base, url })),
@@ -58,23 +63,29 @@ export async function readSite({
   };
 
   const enqueue = (found: readonly string[]) => {
-    for (const url of found) {
+    const added = found.filter((url) => {
       const key = toAddressKey(url);
+      const isNew = !seen.has(key) && seen.size < MAX_ADDRESSES;
 
-      if (!seen.has(key) && queue.length < MAX_ADDRESSES) {
+      if (isNew) {
         seen.add(key);
-        queue.push(url);
       }
+
+      return isNew;
+    });
+
+    if (added.length > 0) {
+      const all = [...waiting, ...added];
+      waiting = withoutTranslations({ addresses: all, among: [...asked, ...all], base, language });
     }
   };
 
   enqueue([...urls, ...known.filter((url) => isPageOf({ base, url }))]);
 
-  let next = 0;
-
-  while (next < queue.length && results.read < MAX_DOCUMENT_PAGES && now() < endsAt) {
-    const batch = queue.slice(next, next + PAGES_AT_ONCE);
-    next += batch.length;
+  while (waiting.length > 0 && results.read < MAX_DOCUMENT_PAGES && now() < endsAt) {
+    const batch = waiting.slice(0, PAGES_AT_ONCE);
+    waiting = waiting.slice(PAGES_AT_ONCE);
+    asked.push(...batch);
 
     // oxlint-disable-next-line no-await-in-loop -- A few pages at a time, so we never crowd a site.
     const reads = await Promise.all(batch.map((url) => readDocumentPage({ base, url })));
@@ -105,5 +116,5 @@ export async function readSite({
     }
   }
 
-  return toOutcome(results, queue.length);
+  return toOutcome(results, asked.length + waiting.length);
 }
