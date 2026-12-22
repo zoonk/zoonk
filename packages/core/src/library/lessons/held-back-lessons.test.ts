@@ -21,7 +21,7 @@ import { claimLibraryGeneration } from "../claims/generation-claim";
 import { temperatureSpec, writtenTemperatureLesson } from "../quality/_test-utils/written-lessons";
 
 const SOL = "openai/gpt-6-sol";
-const OPUS = "anthropic/claude-opus-5.5";
+const OPUS = "anthropic/claude-opus-5.6";
 
 function taskResult<T>(data: T, model: string) {
   return {

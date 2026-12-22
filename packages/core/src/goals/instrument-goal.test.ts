@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { onboardingDraftFixture } from "@zoonk/testing/fixtures/onboarding-drafts";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -9,6 +10,7 @@ import {
 } from "../library/instruments/publish-instrument-course";
 import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import { getPathOnboarding } from "../view-models/onboarding/get-onboarding";
+import { getUnfinishedOnboardingDraft } from "../view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   instrumentDraft,
   listPathLessons,
@@ -106,11 +108,16 @@ describe("a goal to play an instrument", () => {
 
   it("opens the goal a learner already has when they type the instrument again", async () => {
     const { goal, user } = await startInstrumentGoal();
+    const card = await onboardingDraftFixture({ prompt: "play guitar", userId: user.id });
 
-    const again = await createPathGoals({ goals: [instrumentDraft("guitar")], timeZone: "UTC" });
+    const again = await createPathGoals({
+      goals: [{ ...instrumentDraft("guitar"), details: { onboardingId: card.id } }],
+      timeZone: "UTC",
+    });
 
     expect(again).toMatchObject({ goals: [{ id: goal.id }], status: "created" });
     await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(1);
+    await expect(getUnfinishedOnboardingDraft()).resolves.toBeNull();
   });
 
   it("starts the instrument's course from a card whose app sends back only the details", async () => {

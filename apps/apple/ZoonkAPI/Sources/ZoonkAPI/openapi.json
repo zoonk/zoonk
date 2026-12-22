@@ -30623,6 +30623,12 @@
             "type": "string",
             "description": "The learner's IANA timezone"
           },
+          "language": {
+            "description": "The language the learner studies in, for a plan to play an instrument, whose lessons come in every language. Any other plan keeps the shared plan's language",
+            "type": "string",
+            "maxLength": 10,
+            "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
+          },
           "targetDate": {
             "description": "The day the exam takes place",
             "type": "string",

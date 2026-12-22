@@ -925,7 +925,10 @@ struct OnboardingAPI: Sendable {
     let output = try await clients.perform(token: token) { client in
       try await client.createGoalFromPlanLink(
         path: .init(planId: id),
-        body: .json(.init(value1: .init(timeZone: TimeZone.current.identifier, title: title))))
+        body: .json(
+          .init(
+            value1: .init(
+              timeZone: TimeZone.current.identifier, language: Self.language, title: title))))
     }
 
     switch output {

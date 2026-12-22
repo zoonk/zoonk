@@ -1,42 +1,73 @@
 "use client";
 
+import { useKeepVisitorFrame } from "@/components/learner/learner-seed-provider";
 import {
   CourseStartBlockedAction,
   CourseStartFailureNote,
 } from "@/components/public/course-start-failure";
 import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { useRouter } from "@/i18n/navigation";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
+import { type PlanLinkStart } from "@/lib/goals/start-plan-link-goal";
+import { type GuestSession, ensureGuestSession } from "@/lib/guest/ensure-guest-session";
+import { LOCALE_FIELD, getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { answerHere, openingAsGuest } from "@/lib/session/tap-answer";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
 import { useActionState, useRef } from "react";
 import { PLAN_LINK_ACTIONS_CLASS, PlanLinkStartBar } from "./plan-link-start-bar";
-import { type StartPlanState } from "./start-plan-action";
+
+type StartAction = (formData: FormData) => Promise<PlanLinkStart>;
+
+async function startAsLearner({
+  action,
+  formData,
+  signIn,
+}: {
+  action: StartAction;
+  formData: FormData;
+  signIn: Promise<GuestSession>;
+}): Promise<PlanLinkStart> {
+  const guest = await signIn;
+
+  if (guest.status !== "ready") {
+    return { status: "failed" };
+  }
+
+  const result = await action(formData);
+  return result.status === "limitReached" ? received(result) : result;
+}
 
 /**
- * `note` says what starting gives, until a limit's own words take its place. A start that would be
- * refused again (the goal limit, a guest's one goal) also gives its button to the limit's way on.
+ * A visitor becomes a guest first, then everyone gets their own goal from the plan at once: what it's
+ * about is already known, so the next screen is the first question that shapes it. `note` says what
+ * starting gives, until a limit's own words take its place. A start that would be refused again (the
+ * goal limit, a guest's one goal) also gives its button to the limit's way on.
  */
-export function StartPlanForm({
-  action,
-  note,
-}: {
-  action: (state: StartPlanState, formData: FormData) => Promise<StartPlanState>;
-  note: string;
-}) {
+export function StartPlanForm({ action, note }: { action: StartAction; note?: string }) {
   const t = useExtracted();
   const form = useRef<HTMLFormElement>(null);
 
   const router = useRouter();
+  const locale = useAppLocale();
+  const keepVisitor = useKeepVisitorFrame();
+  const playMissionDone = usePlayMissionDone();
 
   const [state, formAction, isPending] = useActionState(
-    async (previous: StartPlanState, formData: FormData) => {
+    async (previous: PlanLinkStart | null, formData: FormData) => {
+      formData.set(LOCALE_FIELD, locale);
       formData.set("timeZone", getLocalTimeZone());
 
-      const { data } = await safeAsync(() => answerHere(action(previous, formData), openingHere()));
+      keepVisitor();
+      const signIn = ensureGuestSession();
+
+      const { data } = await safeAsync(() =>
+        answerHere(startAsLearner({ action, formData, signIn }), openingAsGuest(signIn)),
+      );
 
       const answered = data ?? "failed";
 
@@ -44,21 +75,22 @@ export function StartPlanForm({
         return previous;
       }
 
-      const result: StartPlanState =
-        answered === "failed" ? { failure: { status: "failed" } } : answered.answer;
+      const result: PlanLinkStart = answered === "failed" ? { status: "failed" } : answered.answer;
 
-      if (result && "started" in result) {
-        router.push("/plan");
+      if (result.status === "started") {
+        const { goalId, isNew, onboardingMissions } = result;
+
+        playMissionDone(onboardingMissions, () =>
+          router.push(isNew ? getGoalSetupHref(goalId) : "/plan"),
+        );
       }
 
-      return result && "failure" in result && result.failure.status === "limitReached"
-        ? { failure: received(result.failure) }
-        : result;
+      return result;
     },
     null,
   );
 
-  const failure = useLiveLimit(state && "failure" in state ? state.failure : null);
+  const failure = useLiveLimit(state && state.status !== "started" ? state : null);
   const blocked = isStartBlocked(failure);
 
   return (
@@ -93,7 +125,7 @@ export function StartPlanForm({
           {t("That didn’t work. Try again in a moment.")}
         </p>
       )}
-      {failure?.status !== "limitReached" && (
+      {note && failure?.status !== "limitReached" && (
         <p className="text-muted-foreground text-compact sm:text-sm">{note}</p>
       )}
     </form>

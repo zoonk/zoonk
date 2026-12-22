@@ -18,6 +18,9 @@ final class SampleQueue: @unchecked Sendable {
     samples.deallocate()
   }
 
+  /// How many samples were written so far.
+  var count: Int { written.load(ordering: .acquiring) }
+
   /// How many samples were written before these, or nil when they don't fit.
   func write(_ source: UnsafeBufferPointer<Float>) -> Int? {
     let start = written.load(ordering: .relaxed)
@@ -34,9 +37,9 @@ final class SampleQueue: @unchecked Sendable {
     return start
   }
 
-  func readAll() -> [Float] {
+  /// The samples not read yet, up to the one at `end` in the order written.
+  func read(upTo end: Int) -> [Float] {
     let start = read.load(ordering: .relaxed)
-    let end = written.load(ordering: .acquiring)
     let result = (start..<end).map { samples[$0 % Self.capacity] }
     read.store(end, ordering: .releasing)
     return result

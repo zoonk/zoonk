@@ -14,6 +14,7 @@
     "./evaluate/evaluation-timeout": "./src/evaluate/evaluation-timeout.ts",
     "./gateway": "./src/gateway.ts",
     "./local-spend/local-budget": "./src/local-spend/local-budget.ts",
+    "./local-spend/local-gateway": "./src/local-spend/local-gateway.ts",
     "./local-spend/local-tier": "./src/local-spend/local-tier.ts",
     "./pricing/call-cost": "./src/pricing/call-cost.ts",
     "./pricing/gateway-prices": "./src/pricing/gateway-prices.ts",

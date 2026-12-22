@@ -307,7 +307,15 @@ async function savedArtifact({
   };
 }
 
-export async function source(taskId: RegisteredTask["id"], spec: string): Promise<Source> {
+/**
+ * A bare model id takes its saved outputs for the compared runs (`runIds`), as long as one version of
+ * the task made them all: each case renders its own system prompt, so that alone never differs.
+ */
+export async function source(
+  taskId: RegisteredTask["id"],
+  spec: string,
+  runIds?: ReadonlySet<string>,
+): Promise<Source> {
   if (spec.startsWith("sealed:")) {
     return sealedSource(taskId, spec);
   }
@@ -333,7 +341,9 @@ export async function source(taskId: RegisteredTask["id"], spec: string): Promis
   }
 
   const outputs = saved.flatMap((entry) => {
-    if (!entry.generation?.sourceHash || !entry.caseInputHash) {
+    const compared = suffix || !runIds || runIds.has(entry.testCaseId);
+
+    if (!compared || !entry.generation?.sourceHash || !entry.caseInputHash) {
       return [];
     }
 
@@ -358,10 +368,10 @@ export async function source(taskId: RegisteredTask["id"], spec: string): Promis
 
   const variants = new Map(outputs.map(({ key, variant }) => [key, variant]));
 
-  const prefixes = suffix?.split("+") ?? [""];
+  const prefixes = suffix?.split("+") ?? [];
 
-  const matches = [...variants].filter(([key]) =>
-    prefixes.some((prefix) => key.startsWith(prefix)),
+  const matches = [...variants].filter(
+    ([key]) => !suffix || prefixes.some((prefix) => key.startsWith(prefix)),
   );
 
   if (

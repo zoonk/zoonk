@@ -58,11 +58,12 @@ export async function loadWordedLinkedPlan(planId: string, userId: string) {
 
 /**
  * Internal, for the request that made the goal and the preparation it owes. A goal whose plan is
- * already laid out keeps it, and one whose source is gone is left for its run to write a plan.
+ * already laid out keeps it, and one whose source is gone or in another language is left for its
+ * run to write a plan.
  */
 export async function copyLinkedPlan(goalId: string): Promise<void> {
   const plan = await prisma.plan.findFirst({
-    select: { goal: { select: { sourcePlanId: true, userId: true } } },
+    select: { goal: { select: { language: true, sourcePlanId: true, userId: true } } },
     where: { goal: { sourcePlanId: { not: null } }, goalId, inputsKey: null },
   });
 
@@ -70,7 +71,7 @@ export async function copyLinkedPlan(goalId: string): Promise<void> {
     ? await loadWordedLinkedPlan(plan.goal.sourcePlanId, plan.goal.userId)
     : null;
 
-  if (source) {
+  if (source && source.goal.language === plan?.goal.language) {
     await createGoalPath({
       fromPlanLink: { audience: source.goal.audience },
       goalId,

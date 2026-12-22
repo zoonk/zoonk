@@ -28,12 +28,14 @@ import basePrompt from "./language-sentence-orders.prompt.md";
  * about 550 tokens a call, but a fallback must name its level. On those 11 lessons, medium reasoned
  * about 530 tokens, passed 208 of 222 and kept no wrong order at $22.87 per 1k and 16 s p50; high
  * reasoned about 19k tokens and passed 207 of 215 at $393 and 205 s p50. Low (8 lessons x 2 runs)
- * skipped reasoning and kept "in the morning I only drink tea" in one run, so Carbon backs Terra up
- * at medium.
+ * skipped reasoning and kept "in the morning I only drink tea" in one run, so Carbon backed Terra up
+ * at medium. Gemini Helium at medium (21 Dec 2026, the same 11 lessons x 2 runs) found every right
+ * order in 16 of 22 runs to Carbon's 25 of 33 and kept no wrong one either, at $14.47 per 1k and
+ * 9.6 s p50, so it replaced Carbon. At low it missed twice as many.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const defaultReasoning: Reasoning = "low";
-const fallbackModels = [{ model: "google/gemini-4-carbon", reasoning: "medium" }] as const;
+const fallbackModels = [{ model: "google/gemini-helium", reasoning: "medium" }] as const;
 
 const orders = z.array(z.string());
 

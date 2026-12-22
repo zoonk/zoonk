@@ -6,8 +6,18 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import systemPrompt from "./image-prompt-safety-rewrite.prompt.md";
 
+/**
+ * On 4 cases (21 Dec 2026), DeepSeek V4.1 Flash 1214 kept each picture's subject and dropped every
+ * protected or unsafe detail at $0.33 per 1k rewrites and 1.4 s, against $1.11 and 11 s for DeepSeek
+ * V4 Flash, whose rewrite of one thumbnail lost everything but its topic. Luna costs $0.16.
+ */
 const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["deepseek/deepseek-v4-flash", "google/gemini-3.5-flash-lite"] as const;
+
+const fallbackModels = [
+  "deepseek/deepseek-v4.1-flash-1214",
+  "google/gemini-3.5-flash-lite",
+] as const;
+
 const MAX_ERROR_CONTEXT_LENGTH = 1200;
 
 const schema = z.object({ input: z.string().min(1) }).strict();

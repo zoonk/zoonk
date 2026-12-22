@@ -1,8 +1,9 @@
 import "server-only";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runImageTaskGeneration } from "../../provenance/run-image-generation";
-import { type ImageGenerationQuality, buildImageProviderOptions } from "../../provider-options";
+import { type ImageGenerationQuality } from "../../provider-options";
 import { generateImageWithSafetyRetry } from "../_utils/generate-image-with-safety-retry";
+import { runImageChain } from "../_utils/run-image-chain";
 import { type ImageScene } from "./image-scene-schema";
 import {
   IMAGE_SIZES,
@@ -18,7 +19,9 @@ import {
 
 /**
  * Low quality is enough for flat scenes, and medium costs several times more. It scored 8.56 on
- * the lesson-image eval against gpt-image-2's 8.04 (26 Sep 2026).
+ * the lesson-image eval against gpt-image-2's 8.04 (26 Sep 2026). Muse Image 2.0 draws in 5 s
+ * against 10 s at the same price, but blind readers preferred Flare 20 to 6 with 5 ties (comparison
+ * `lesson-image/muse-image-2-0`, 21 Dec 2026).
  */
 const defaultModel = "openai/gpt-image-2.5-flare";
 const DEFAULT_QUALITY: ImageGenerationQuality = "low";
@@ -56,14 +59,22 @@ export async function generateLessonImage({
   const { provenance, result } = await runImageTaskGeneration({
     analytics,
     generate: ({ promptTraining }) =>
-      generateImageWithSafetyRetry({
-        analytics,
-        buildPrompt: ({ input }) => buildLessonImagePrompt({ canvas, palette, sceneInput: input }),
-        input: sceneInput,
-        maxImagesPerCall: 1,
+      runImageChain({
+        draw: (call) =>
+          generateImageWithSafetyRetry({
+            ...call,
+            analytics,
+            buildPrompt: ({ input }) =>
+              buildLessonImagePrompt({ canvas, palette, sceneInput: input }),
+            input: sceneInput,
+            maxImagesPerCall: 1,
+            size,
+          }),
         model,
-        providerOptions: buildImageProviderOptions({ promptTraining, quality, size, useFallback }),
+        promptTraining,
+        quality,
         size,
+        useFallback,
       }),
     libraryInput: true,
     promptVersion: `style-v${IMAGE_STYLE_VERSION}`,
