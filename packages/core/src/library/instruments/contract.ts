@@ -153,6 +153,8 @@ export type LessonWords = {
 /** Everything a path says in one language. Lessons are written per family: they name no instrument, note, string or fret. */
 export type MethodWords = {
   chapters: Readonly<Record<MethodChapter, { description: string; title: string }>>;
+  /** What a whole path gets someone, whatever they play or sing. */
+  course: string;
   /** `aliases` are what people type for it besides its name, such as "violão" for a guitar. */
   instruments: Readonly<Record<InstrumentId, { aliases: readonly string[]; name: string }>>;
   /** By the lesson's key. */

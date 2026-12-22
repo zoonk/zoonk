@@ -25,6 +25,7 @@ export const fr: LanguageWords = {
       title: "Chansons entières",
     },
   },
+  course: "De tes premières notes à des morceaux entiers, quelques minutes à la fois",
   families: {
     bowed: {
       lessons: {

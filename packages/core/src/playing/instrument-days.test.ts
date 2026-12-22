@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { mockSession } from "../_test-utils/mock-session";
 import { listPathLessons, startInstrumentGoal } from "../goals/_test-utils/instrument-goal";
+import { startTestOut } from "../learner/test-out/start-test-out";
 import { partSkillKey } from "../library/instruments/play-contract";
+import { getGoalPath } from "../plans/get-goal-plan";
+import { addAreaPracticeBlock } from "../sessions/add-area-practice-block";
 import { getStudyBlock } from "../sessions/get-study-block";
 import { readNext, startedStop } from "../stops/_test-utils/play-stop";
 import {
@@ -129,6 +132,30 @@ describe("an instrument from day to day", () => {
     await expect(readProgress(userId)).resolves.toMatchObject({ mistakes: 0 });
   });
 
+  it("plays a chapter's lessons again as a set, on a tap of its Practice", async () => {
+    const { goalId } = await startLearner();
+    await playLessons({ goalId, heard: [1, 0.2] });
+    const [first] = await listPathLessons(goalId);
+
+    const practice = await addAreaPracticeBlock({
+      goalId,
+      input: { areaId: first?.chapterId ?? "" },
+    });
+
+    if (practice.status !== "ready") {
+      throw new Error(`Expected a practice, got ${practice.status}`);
+    }
+
+    const set = { blockId: practice.block.id, sessionId: practice.sessionId };
+    const fields = await findPlaySet(set.blockId);
+
+    expect(new Set(fields.parts.map((part) => partSkillKey(part.key))).size).toBe(2);
+
+    await expect(finishSet({ ...set, played: playedAll(fields) })).resolves.toMatchObject({
+      status: "ready",
+    });
+  });
+
   it("finishes a set played along with no microphone, and brings it back soonest", async () => {
     const { goalId, userId } = await startLearner();
     await playLessons({ goalId, heard: [1, 1, 1, 1] });
@@ -145,6 +172,30 @@ describe("an instrument from day to day", () => {
 
     expect(skills.some((skill) => skill.lapses > 0)).toBe(true);
     await expect(readProgress(userId)).resolves.toMatchObject({ mistakes: 0 });
+  });
+});
+
+describe("what no written question or picture can do for an instrument", () => {
+  it("offers no test or next level, and draws no map of a finished block", async () => {
+    const { goalId, userId } = await startLearner();
+    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    const practice = await startNextSet({ goalId, kind: "practice" });
+    await finishSet({ ...practice, played: playedAll(practice.fields) });
+
+    const path = await getGoalPath(goalId);
+
+    expect(path).toMatchObject({ plan: { course: { nextLevel: null }, placementTest: null } });
+
+    const items = await listPathLessons(goalId);
+    const chapterId = items.find((item) => item.status === "todo")?.chapterId ?? "";
+
+    await expect(startTestOut({ goalId, scope: { chapterId } })).resolves.toStrictEqual({
+      status: "nothingToSkip",
+    });
+
+    await expect(
+      prisma.followUp.count({ where: { kind: "makeChapterMindMap", userId } }),
+    ).resolves.toBe(0);
   });
 });
 

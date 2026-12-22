@@ -22,6 +22,7 @@ export const pl: LanguageWords = {
       title: "Całe piosenki",
     },
   },
+  course: "Od pierwszych dźwięków do całych utworów, po kilka minut",
   families: {
     bowed: {
       lessons: {

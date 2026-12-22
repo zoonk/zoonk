@@ -10,6 +10,7 @@ export const ko: LanguageWords = {
     twoThings: { description: "더 많은 노래를 여는 새 움직임", title: "한 걸음 더" },
     wholePiece: { description: "첫 음부터 끝 음까지, 들려줄 준비", title: "한 곡 전체" },
   },
+  course: "첫 음부터 곡 전체까지, 한 번에 몇 분씩",
   families: {
     bowed: {
       lessons: {

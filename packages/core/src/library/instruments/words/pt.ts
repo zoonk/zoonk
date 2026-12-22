@@ -19,6 +19,7 @@ export const pt: LanguageWords = {
       title: "Músicas inteiras",
     },
   },
+  course: "Das primeiras notas a músicas inteiras, alguns minutos por vez",
   families: {
     bowed: {
       lessons: {

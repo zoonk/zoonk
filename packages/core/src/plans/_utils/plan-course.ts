@@ -50,6 +50,7 @@ export async function loadPlanCourse({
         courseChapters: { select: { chapterId: true, level: true } },
         format: true,
         id: true,
+        instrument: true,
         isPublished: true,
         organization: { select: { slug: true } },
         productId: true,
@@ -70,17 +71,18 @@ export async function loadPlanCourse({
   const isPrivate = course.visibility === "private";
   const placements = course.courseChapters;
 
-  const levels = isPrivate
-    ? []
-    : LEVEL_ORDER.map((level) => {
-        const inLevel = placements.filter((placement) => placement.level === level);
+  const levels =
+    isPrivate || course.instrument
+      ? []
+      : LEVEL_ORDER.map((level) => {
+          const inLevel = placements.filter((placement) => placement.level === level);
 
-        return {
-          chapterCount: inLevel.length,
-          inPlan: inLevel.some((placement) => chapterIds.has(placement.chapterId)),
-          level,
-        };
-      });
+          return {
+            chapterCount: inLevel.length,
+            inPlan: inLevel.some((placement) => chapterIds.has(placement.chapterId)),
+            level,
+          };
+        });
 
   const view: PlanCourseView = {
     brandSlug: isPrivate ? null : (course.organization?.slug ?? null),

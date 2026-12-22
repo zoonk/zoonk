@@ -55,8 +55,14 @@ async function saveCourse(
   tx: TransactionClient,
   { content, instrument, language, organizationId }: CourseInput & { organizationId: string },
 ) {
-  const { title, version } = content;
-  const written = { ...named(title), ...toProvenanceData(provenanceOf({ instrument, version })) };
+  const { description, title, version } = content;
+
+  const written = {
+    ...named(title),
+    ...toProvenanceData(provenanceOf({ instrument, version })),
+    description,
+  };
+
   const where = { instrumentLanguage: { instrument, language } };
 
   if (await tx.course.findUnique({ select: { id: true }, where })) {

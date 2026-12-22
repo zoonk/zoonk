@@ -22,6 +22,7 @@ export const it: LanguageWords = {
       title: "Canzoni intere",
     },
   },
+  course: "Dalle tue prime note a brani interi, pochi minuti alla volta",
   families: {
     bowed: {
       lessons: {

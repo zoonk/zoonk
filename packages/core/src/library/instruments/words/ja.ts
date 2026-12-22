@@ -10,6 +10,7 @@ export const ja: LanguageWords = {
     twoThings: { description: "弾ける曲が増える新しい動き", title: "もう一歩先へ" },
     wholePiece: { description: "最初の音から最後まで、聴いてもらえる曲に", title: "一曲まるごと" },
   },
+  course: "はじめての音から1曲まるごとまで、1回数分ずつ",
   families: {
     bowed: {
       lessons: {

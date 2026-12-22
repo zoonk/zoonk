@@ -110,6 +110,25 @@ async function pickStopParts({
   return [...pickEach(before.slice(0, PARTS_BEFORE_TUNE)), ...(tune ? [tune] : [])];
 }
 
+/** More practice on what these skills taught, among the ones already played. Null before any was. */
+export async function buildPlayPractice({
+  goal: { language, userId },
+  instrument,
+  skillIds,
+}: Pick<PlayDay, "goal"> & {
+  instrument: InstrumentId;
+  skillIds: readonly string[];
+}): Promise<BuiltPlaySet | null> {
+  const skills = await loadPlaySkills({ instrument, language, skillIds, userId });
+  const played = skills.filter(({ last, parts }) => parts.some((part) => last.has(part.key)));
+
+  return buildPlaySet({
+    instrument,
+    language,
+    picked: pickEach(leastHeardFirst(played).slice(0, PRACTICE_PARTS)),
+  });
+}
+
 /** An instrument's blocks and stages end in a set to play, never in questions. */
 export function isPlayStop({ facts, stop }: { facts: PathFacts; stop: PathStop }): boolean {
   return stop.item.kind !== "lesson" && getPlanInstrument(facts) !== null;

@@ -89,7 +89,7 @@ function ChaptersTab({ hrefs, library, subject }: IndexTabProps) {
   const t = useExtracted();
   const { index } = splitChapters(library.page.chapters);
   // The map a finished chapter gets is claimed like any other, so it waits while the maps are used up.
-  const stopped = useShownStop(library) !== null;
+  const getsNone = useShownStop(library) !== null || library.page.chapters.length === 0;
 
   const groups = groupBySubject(index).map((group) => ({
     ...group,
@@ -102,7 +102,7 @@ function ChaptersTab({ hrefs, library, subject }: IndexTabProps) {
   if (index.length === 0) {
     return (
       <EmptyTab>
-        {stopped
+        {getsNone
           ? t("No chapter maps yet.")
           : t("No chapter maps yet. Every chapter you finish gets one.")}
       </EmptyTab>

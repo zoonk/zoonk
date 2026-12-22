@@ -16,6 +16,7 @@ export const en: LanguageWords = {
     twoThings: { description: "New moves that open up more songs", title: "Reaching further" },
     wholePiece: { description: "From first note to last, ready to share", title: "Whole songs" },
   },
+  course: "From your first notes to whole songs, a few minutes at a time",
   families: {
     bowed: {
       lessons: {

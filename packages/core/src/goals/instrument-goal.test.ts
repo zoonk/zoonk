@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { searchCourses } from "../courses/search-courses";
 import {
   publishInstrumentCourse,
   updateInstrumentCourses,
@@ -130,6 +131,14 @@ describe("a goal to play an instrument", () => {
     });
 
     expect(new Set(courses.map((course) => course.familyId)).size).toBe(1);
+  });
+
+  it("lists a course it publishes where people look for one", async () => {
+    await publishInstrumentCourse({ instrument: "oboe", language: "fr" });
+
+    await expect(
+      searchCourses({ filterByLanguage: true, language: "fr", query: "hautbois" }),
+    ).resolves.toMatchObject([{ instrument: "oboe" }]);
   });
 
   it("brings a corrected lesson to a course as a new version, and leaves the rest alone", async () => {

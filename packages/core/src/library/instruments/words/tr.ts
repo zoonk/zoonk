@@ -16,6 +16,7 @@ export const tr: LanguageWords = {
     },
     wholePiece: { description: "İlk notadan sonuncuya, paylaşmaya hazır", title: "Bütün şarkılar" },
   },
+  course: "İlk notalarından baştan sona şarkılara, her seferinde birkaç dakika",
   families: {
     bowed: {
       lessons: {

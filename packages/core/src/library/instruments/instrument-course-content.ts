@@ -31,6 +31,7 @@ export type InstrumentChapter = {
 
 export type InstrumentCourseContent = {
   chapters: InstrumentChapter[];
+  description: string;
   title: string;
   version: string;
 };
@@ -141,6 +142,7 @@ export function buildInstrumentCourse({
     lessons: lessons.map((lesson) => toLesson({ instrument, lesson, words })),
   }));
 
-  const content = { chapters, title: words.instruments[instrument].name };
+  const { name } = words.instruments[instrument];
+  const content = { chapters, description: words.course, title: name };
   return { ...content, version: versionOf(content) };
 }

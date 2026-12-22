@@ -19,6 +19,7 @@ export const de: LanguageWords = {
       title: "Ganze Lieder",
     },
   },
+  course: "Von deinen ersten Tönen bis zu ganzen Stücken, immer nur ein paar Minuten",
   families: {
     bowed: {
       lessons: {
