@@ -1,6 +1,7 @@
 "use client";
 
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
 import { useLiveWords } from "../../_components/comes-back-words";
 import { GateWords, SubscribeGate, SubscribeMainLink } from "../../_components/subscribe-gate";
@@ -25,10 +26,15 @@ function usePlusLimitWords(
 function PlanLink({ className }: { className: string }) {
   const t = useExtracted();
   const routes = useLearnRoutes();
+  const words = t("See plan");
 
-  return (
+  return routes.allGoals ? (
+    <DocumentLink className={className} href={routes.allGoals}>
+      {words}
+    </DocumentLink>
+  ) : (
     <LearnLink className={className} href={routes.journey}>
-      {t("See plan")}
+      {words}
     </LearnLink>
   );
 }

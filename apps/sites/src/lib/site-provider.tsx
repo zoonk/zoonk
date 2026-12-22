@@ -24,6 +24,7 @@ function toLearnerSite({
   }
 
   return {
+    allGoalsHref: `${SITE_URL}/plan`,
     company,
     homeHref: "/",
     logo: CompanyLogo,
