@@ -1,4 +1,3 @@
-import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
 import { LineMarker } from "@zoonk/ui/components/line-marker";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -7,22 +6,11 @@ import { type ReactNode } from "react";
 export const DISCLOSURE_ANSWER_CLASS =
   "text-muted-foreground max-w-column text-reading leading-relaxed sm:text-base";
 
-export const DISCLOSURE_LINK_CLASS = "text-foreground hit-area relative font-medium soft-link";
-
-/** Where "Ask us" and "Write to us" lead on a public page: Help's form, never an email address. */
-export function renderHelpLink(chunks: ReactNode) {
-  return (
-    <Link className={DISCLOSURE_LINK_CLASS} href="/support">
-      {chunks}
-    </Link>
-  );
-}
-
 /**
  * A native `<details>`, so what it holds stays in the HTML for search engines and works before scripts.
  * Its question sits on a whole-pixel line, so stacked rows keep whole-pixel hairlines.
  */
-export function PublicDisclosure({
+export function Disclosure({
   aside,
   children,
   className,

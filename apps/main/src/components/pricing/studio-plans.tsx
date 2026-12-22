@@ -1,11 +1,12 @@
-/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
-import { Cast, Scene } from "@/components/marketing/poster";
+import { Cast } from "@/components/marketing/poster-art";
 import { CheckItem } from "@/components/public/check-mark";
 import { PageStartMark } from "@/components/public/page-start";
 import { Variant, VariantSwitch, VariantSwitchOption } from "@/components/public/variant-switch";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
+/* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
+import { Scene } from "@zoonk/ui/components/poster";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type PriceInfo, formatPrice } from "@zoonk/utils/currency";
 import { getExtracted } from "next-intl/server";

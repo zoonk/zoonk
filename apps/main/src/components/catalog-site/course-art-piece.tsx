@@ -1,5 +1,5 @@
-import { type Placed, placeStyle } from "@/components/marketing/poster";
 import { type Subject } from "@zoonk/learn/_components/subject-label";
+import { type Placed, placeStyle } from "@zoonk/ui/components/poster";
 import { CourseArt } from "./course-art";
 
 /** A course's picture lying in a first screen's scene. */

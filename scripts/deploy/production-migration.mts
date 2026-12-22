@@ -16,7 +16,7 @@ const servedDeploymentSchema = z.object({
  */
 export async function prepareProductionMigration(): Promise<void> {
   const projects = await Promise.all(
-    PROJECTS.map(async (project) => {
+    PROJECTS.filter(({ database }) => database).map(async (project) => {
       if (project.app !== "sites") {
         return project;
       }
