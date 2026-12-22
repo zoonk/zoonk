@@ -289,7 +289,12 @@ function problems(builds: StoreBuilds, current: string) {
 
   const open = contractChanges({ current, released: git("show", `${release}:${contract}`) })
     .filter((change) => calls(words, change))
-    .map((change) => ({ asked: question(change), change, operation: operation(change) }))
+    .map((change) => ({
+      // Common words can spell the address of an operation no app calls, so someone looks.
+      asked: question(change) ?? (callsByName(words, change) ? null : "operation changed"),
+      change,
+      operation: operation(change),
+    }))
     .filter(
       ({ asked, operation: name }) =>
         !handled.some((entry) => entry.change === asked && entry.operations.includes(name)),
