@@ -2,41 +2,41 @@
 /**
  * Captures the phone screens this film lays on the table, in both languages, and measures the circle
  * each one opens on. Each is taken on a screen as short as the part each cut shows, so what matters
- * fills it, down to the app's own bottom bar. The goal box is the home page's, typed in and never
- * sent. With the studio running:
+ * fills it, down to the app's own bottom bar. With the studio running:
  *
  *   node film/films/full-circle/screens.mts <base url> <assets folder>
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { type Browser, type Page, chromium } from "@playwright/test";
-import { type Lang, PIECE_SCALE, openPhone } from "../../../social/pieces.mts";
+import { type Lang, openPhone } from "../../../social/pieces.mts";
+import { loadCapture } from "../../../still-capture.mts";
 import { pick } from "../../../store/capture-demos.mts";
+import { settle } from "../../../store/capture-scenes.mts";
 
 const WORKERS = 4;
 const WIDTH = 360;
-const SITE = "https://www.zoonk.com";
-const GOAL_SCROLL = { tall: 0, wide: 30 } as const;
 
 /** How much of each screen the film shows, from its top, on the wide and the vertical cut. */
 const SHOWN = { tall: 520, wide: 404 } as const;
-const GOAL_SHOWN = { tall: 426, wide: 398 } as const;
 const EARTH_SHOWN = { tall: 360, wide: 360 } as const;
 const CALL_SHOWN = { tall: 520, wide: 520 } as const;
 const CHORD_SHOWN = { tall: 430, wide: 430 } as const;
 const KEYS_TOP = 132;
 const EXAM_SHOWN = { tall: 572, wide: 404 } as const;
 const SETTLE_MS = 500;
+const KEY_MS = 150;
 const VERDICT_MS = 1200;
 /** A close-up reaches this many radii each way from the circle, with this many pixels in each one. */
 const REACH = 2.5;
 const RADIUS_PIXELS = 820;
 
-const LOCALE = { en: "en-US", pt: "pt-BR" } as const;
 const GOAL = { en: "speak Spanish", pt: "passar no Enem" } as const;
-/** The goal is captured half typed too, in this many steps. */
-const KEYSTROKES = 4;
-const TYPED = Array.from({ length: KEYSTROKES + 1 }, (_, step) => step / KEYSTROKES);
+const BUILD = { en: "Build my plan", pt: "Montar meu plano" } as const;
+/** The goal box alone on a small phone, sharp enough to fill a 4K frame, with room for its corners. */
+const GOAL_PHONE = { height: 260, scale: 9, top: 30, width: 280 };
+/** Pictures of the goal being typed, a letter or so apart. */
+const KEYSTROKES = 14;
 const PLAN = { en: "languagePlan", pt: "pt-BR" } as const;
 const CALL = { en: "store#call.en-US", pt: "store#call" } as const;
 
@@ -217,41 +217,63 @@ async function capture(browser: Browser, { cut, lang, screen }: Job) {
   }
 }
 
-/** The home page's goal box as the goal is typed. It's only typed: nothing is sent. */
-async function captureGoal(browser: Browser, lang: Lang, cut: Cut) {
+/** The classes of a page's main button, so the box's own can be drawn like it. */
+async function buttonClasses(browser: Browser, lang: Lang) {
+  const { page } = await openPhone({
+    base: studio,
+    browser,
+    lang,
+    view: `store#ready.${PLAN[lang]}`,
+  });
+
+  const classes = await page.locator("button:visible").last().getAttribute("class");
+  await page.close();
+  return classes ?? "";
+}
+
+/** The app's goal box as the goal is typed, with its button in it, as the Plan page draws it. */
+async function captureGoal(browser: Browser, lang: Lang) {
+  const classes = await buttonClasses(browser, lang);
+
   const page = await browser.newPage({
     colorScheme: "light",
-    deviceScaleFactor: PIECE_SCALE,
+    deviceScaleFactor: GOAL_PHONE.scale,
     hasTouch: true,
     isMobile: true,
-    locale: LOCALE[lang],
     reducedMotion: "reduce",
-    viewport: { height: GOAL_SHOWN[cut], width: WIDTH },
+    viewport: { height: GOAL_PHONE.height, width: GOAL_PHONE.width },
   });
 
   try {
-    await page.goto(lang === "pt" ? `${SITE}/pt` : SITE);
-    const field = page.locator("[data-slot=goal-field] textarea").first();
-    await field.waitFor();
+    const screenshot = await loadCapture(page, `${studio}/${lang}/demo/store#goal.${PLAN[lang]}`);
+    await settle(page);
 
-    // On a phone the site sets the words a few pixels in from "I want to" above them. Drawn in line.
-    await field.evaluate((words) => {
-      const box = words.closest("[data-slot=goal-field]");
-      const label = box?.querySelector("label");
-      const column = words.parentElement;
-
-      if (label && column) {
-        const inset = words.getBoundingClientRect().x - label.getBoundingClientRect().x;
-        column.style.translate = `${-inset}px`;
-      }
+    // The cursor stays on, where it would blink.
+    await page.addStyleTag({
+      content: `body { padding-top: ${GOAL_PHONE.top}px } textarea { caret-animation: manual }`,
     });
 
-    for (const [step, share] of TYPED.entries()) {
+    // The studio shows the box without its button, which gets the box's own classes here.
+    await page.evaluate(
+      ({ look, words }) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = look;
+        button.classList.remove("w-full", "flex-1", "grow");
+        button.classList.add("shrink-0", "grow-0", "basis-auto", "rounded-md", "px-4");
+        button.textContent = words;
+        document.querySelector("[data-slot=goal-field]")?.lastElementChild?.append(button);
+      },
+      { look: classes, words: BUILD[lang] },
+    );
+
+    const field = page.locator("[data-slot=goal-field] textarea").first();
+
+    for (let key = 0; key <= KEYSTROKES; key += 1) {
       const goal = GOAL[lang];
-      await field.fill(goal.slice(0, Math.round(goal.length * share)));
-      await page.evaluate((top) => window.scrollTo(0, top), GOAL_SCROLL[cut]);
-      await page.waitForTimeout(SETTLE_MS);
-      await page.screenshot({ path: join(out, lang, `goal-${step}-${cut}.png`) });
+      await field.fill(goal.slice(0, Math.round((goal.length * key) / KEYSTROKES)));
+      await page.waitForTimeout(KEY_MS);
+      await screenshot({ caret: "initial", path: join(out, lang, `goal-${key}.png`) });
     }
   } finally {
     await page.close();
@@ -269,7 +291,7 @@ await Promise.all(langs.map((lang) => mkdir(join(out, lang), { recursive: true }
 const browser = await chromium.launch();
 
 try {
-  await Promise.all(langs.flatMap((lang) => cuts.map((cut) => captureGoal(browser, lang, cut))));
+  await Promise.all(langs.map((lang) => captureGoal(browser, lang)));
 
   await Promise.all(
     Array.from({ length: WORKERS }, async () => {

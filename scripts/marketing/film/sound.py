@@ -199,8 +199,10 @@ def main(lang, folder, out):
     ).stderr
     seen = json.loads(probe[probe.rindex("{") : probe.rindex("}") + 1])
     level = min(-14 - float(seen["input_i"]), 24)
-    # One gain and a limiter: no level that moves by itself.
-    limit = f"volume={level}dB,aresample=192000,alimiter=limit={gain(-1.7):.4f}:attack=2:release=60:level=disabled"
+    # One gain and a limiter: no level that moves by itself. A film whose finished files still peak over
+    # -1 dBTP, since encoding adds a little, asks for a lower `ceiling`.
+    ceiling = gain(SPEC.get("ceiling", -1.7))
+    limit = f"volume={level}dB,aresample=192000,alimiter=limit={ceiling:.4f}:attack=2:release=60:level=disabled"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", limit, "-ar", str(RATE), "-c:a", "pcm_s16le", out], check=True)
     raw.unlink()
 

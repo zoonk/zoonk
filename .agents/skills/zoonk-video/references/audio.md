@@ -24,4 +24,4 @@ There is no narrator. The music sets the grid, a few voices belong to people on 
 
 ## Levels
 
-One gain and a limiter to −14 LUFS and −1.5 dBTP. Music steps back under a voice (`duck`). When a mix sounds harsh, lower the biggest hits before the music: a quieter band only pushes the hits into the limiter.
+One gain and a limiter to −14 LUFS and −1.5 dBTP. Encoding adds to the peaks, so meter the finished `.mp4` too (`ffmpeg -i <file> -af ebur128=peak=true -f null -`). When it peaks over −1 dBTP, lower `ceiling` in the film's `sound.json` (−1.7 dB by default) by as much, and mix again. Music steps back under a voice (`duck`). When a mix sounds harsh, lower the biggest hits before the music: a quieter band only pushes the hits into the limiter.

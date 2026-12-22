@@ -9,6 +9,10 @@ import { say, seconds, shade } from "./scene.mts";
 
 const marks: Record<string, Mark> = circles;
 
+/** The goal box is one capture for both cuts, since it fills the phone the same way in each. */
+const fileOf = (screen: string, cut: Cut) =>
+  screen.startsWith("goal-") ? screen : `${screen}-${cut}`;
+
 /** Where the phone's screen comes to rest, and how large. */
 type Rest = { scale: number; x?: number; y?: number };
 
@@ -84,7 +88,7 @@ export const app = ({
             : [],
           rest: x === undefined || y === undefined ? undefined : { x, y },
           scale,
-          screen: `${shown}-${cut}`,
+          screen: fileOf(shown, cut),
         }),
         ...say(now, word, { at: wordAt, foot: wordFoot }),
       ],

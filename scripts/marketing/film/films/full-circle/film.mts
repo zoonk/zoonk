@@ -39,20 +39,18 @@ const sentence: Shot[] = [
   }),
 ];
 
+/** The goal box after each key, about a letter a frame. */
+const typed = Array.from({ length: 15 }, (_, key) => [key * 0.1, `goal-${key}`] as const);
+
 const how: Shot[] = [
   app({
     beats: 3,
     name: "goal",
-    rest: { tall: { scale: 2.85, x: 27, y: 690 }, wide: { scale: 2.5, x: 930, y: 86 } },
-    screens: [
-      [0, "goal-0"],
-      [0.25, "goal-1"],
-      [0.5, "goal-2"],
-      [0.75, "goal-3"],
-      [1, "goal-4"],
-    ],
+    rest: { tall: { scale: 2.85, x: 27, y: 1000 }, wide: { scale: 2.95, x: 826, y: 280 } },
+    screens: typed,
     table: "rust",
     word: "goal",
+    wordFoot: 960,
   }),
   app({
     beats: 3,
