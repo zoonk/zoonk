@@ -286,17 +286,17 @@ describe("a part that keeps time", () => {
     expect(set.played().parts[0]).toMatchObject({ heard: 0, helped: 0, switched: false });
   });
 
-  it("counts a sound it couldn't name as played, and one it could name as another as not", () => {
+  it("counts a note struck again while it rings, and not someone talking", () => {
     const set = openSet({ fields });
+    const target = 59;
     set.wait(firstBeat - SECOND);
 
     set.hear("start");
+    set.wait(beatMs / 2, target);
+    set.wait(beatMs / 2);
+    set.wait(2 * beatMs, target + 1);
 
-    expect(set.read().marks[0]).toStrictEqual([]);
-
-    set.wait(beatMs);
-
-    expect(set.read().marks[0]?.[0]).toBe("heard");
+    expect(set.read().marks[0]?.slice(0, 2)).toStrictEqual(["heard", "missed"]);
   });
 
   it("starts the part over after a pause", () => {

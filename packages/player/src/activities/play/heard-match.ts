@@ -25,3 +25,24 @@ export function targetOf(
     ? { kind: "note", midi: step.midi + (transpose ?? 0) }
     : { kind: "chord", pitchClasses: step.pitchClasses };
 }
+
+const OCTAVE = 12;
+const WITHIN = 0.5;
+
+/** Whether a steady pitch is a single note's, in any octave. */
+export function isPitchOf({
+  midi,
+  step,
+  transpose,
+}: {
+  midi: number;
+  step: PlayScoreStep | undefined;
+  transpose: number | null;
+}): boolean {
+  if (step?.kind !== "note") {
+    return false;
+  }
+
+  const distance = Math.abs(midi - step.midi - (transpose ?? 0));
+  return Math.abs(distance - OCTAVE * Math.round(distance / OCTAVE)) <= WITHIN;
+}

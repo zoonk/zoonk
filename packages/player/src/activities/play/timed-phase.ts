@@ -2,7 +2,7 @@ import {
   type PlayScorePart,
   type PlayScoreStep,
 } from "@zoonk/core/library/instruments/play-score-contract";
-import { isMatch, targetOf } from "./heard-match";
+import { isMatch, isPitchOf, targetOf } from "./heard-match";
 import { type PlayContext, type PlayPhase, RING_MS } from "./play-context";
 import { partSequence, stepMidis } from "./play-sequence";
 import { type PlayTimeline, createTimeline, stepAt } from "./play-timeline";
@@ -52,7 +52,6 @@ export function createTimedPhase({
   const steps = partSequence(part);
   const since = context.now();
   const timeline = createTimeline({ earlyMs: limits.earlyMs, from, now: since, part });
-  const contrary = new Set<number>();
   const heard = new Set<number>();
   const started = new Set<number>();
   const openAt = (at: number) => stepAt({ from, now: at, times: timeline.opens });
@@ -69,10 +68,6 @@ export function createTimedPhase({
     context.soundUntil(Math.min(lastClick + RING_MS, (timeline.starts[from] ?? since) - OPEN_MS));
   }
 
-  /** Something started in its moment and nothing said it was another sound: doubt counts as played. */
-  const isHeard = (index: number) =>
-    heard.has(index) || (started.has(index) && !contrary.has(index));
-
   function markOf(index: number): PlayMark {
     if (steps[index]?.kind === "rest") {
       return "rest";
@@ -82,7 +77,7 @@ export function createTimedPhase({
       return "along";
     }
 
-    return isHeard(index) ? "heard" : "missed";
+    return heard.has(index) ? "heard" : "missed";
   }
 
   /** Up to the last step whose moment is over, or that was already heard. */
@@ -93,13 +88,20 @@ export function createTimedPhase({
   }
 
   return {
-    hear({ at, events }) {
+    hear({ at, events, midi }) {
+      const now = openAt(at);
+
       for (const event of events) {
         if (event.kind === "start") {
           started.add(openAt(event.at));
-        } else {
-          (isMatch(event, limits) ? heard : contrary).add(openAt(at));
+        } else if (isMatch(event, limits)) {
+          heard.add(now);
         }
+      }
+
+      // The listener won't name a note struck again while it still rings, so its start and pitch say it.
+      if (midi !== null && started.has(now) && isPitchOf({ midi, step: steps[now], transpose })) {
+        heard.add(now);
       }
     },
 
