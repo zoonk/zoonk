@@ -109,7 +109,10 @@ fun ContinueToBrandSheet(
                     SeenRow(name, detail = username.takeIf { it != name }) { AccountAvatar(user, markWidth) }
                     ListDivider()
                 }
-                SeenRow(user.email) { SeenIcon(R.drawable.ic_mail) }
+                // The company sees the picture too, so without a name to sit beside, it goes with the email.
+                SeenRow(user.email) {
+                    if (name == null && user.image != null) AccountAvatar(user, markWidth) else SeenIcon(R.drawable.ic_mail)
+                }
                 ListDivider()
                 SeenRow(stringResource(R.string.brands_sees_asks, company.name)) { SeenIcon(R.drawable.ic_chat_bubble) }
                 ListDivider()

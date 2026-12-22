@@ -48,6 +48,8 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
   const [name] = user.name.trim().split(" ");
   const shown = { image: user.image, name: name ? user.name : user.email };
   const username = user.username && `@${user.username}`;
+  // The company sees the picture too, so without a name to sit beside, it goes with the email.
+  const onlyPicture = !name && !username && user.image;
 
   const rows = [
     {
@@ -55,7 +57,7 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
       label: name ? user.name : username,
       mark: <PersonAvatar person={shown} />,
     },
-    { label: user.email, mark: <MailIcon /> },
+    { label: user.email, mark: onlyPicture ? <PersonAvatar person={shown} /> : <MailIcon /> },
     {
       label: t({
         description:
