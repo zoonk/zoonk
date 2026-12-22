@@ -1865,7 +1865,10 @@ export function readAlignment({
       });
   }
 
-  /** A declared clamp and a scrollable ancestor give content a deliberate way to continue. */
+  /**
+   * A declared clamp and a scrollable ancestor give content a deliberate way to continue, and an
+   * instrument set's strip moves by itself as the learner plays.
+   */
   function allowsOverflow(element: Element): boolean {
     if (
       element.matches("[data-slot=learn-bottom-navigation] a > span") &&
@@ -1878,7 +1881,7 @@ export function readAlignment({
 
     return (
       element.matches(
-        "input,textarea,select,[data-slot=horizontal-scroll],[data-slot=sideways-scroll]",
+        "input,textarea,select,[data-slot=horizontal-scroll],[data-slot=sideways-scroll],[data-slot=play-track]",
       ) ||
       [style.overflowX, style.overflowY].some((overflow) =>
         ["auto", "scroll"].includes(overflow),
