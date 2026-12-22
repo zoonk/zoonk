@@ -11,8 +11,20 @@ import { API_URL, MAIN_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { isLearnerOperation } from "./lib/learner-api";
+import { PATH_HEADER } from "./lib/path-header";
 
 const localize = createMiddleware({ ...routing, alternateLinks: false, localeCookie: false });
+
+/** `/en/…` stays as it's written, so a reader who picked English isn't sent to their browser's language. */
+const localizeExplicit = createMiddleware({
+  ...routing,
+  alternateLinks: false,
+  localeCookie: false,
+  localePrefix: "always",
+});
+
+const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
+
 const PERMANENT = 308;
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -155,7 +167,12 @@ function routeSite({
     return NextResponse.next({ request: { headers } });
   }
 
-  const localized = localize(new NextRequest(request.url, { headers }));
+  headers.set(PATH_HEADER, pathname + request.nextUrl.search);
+
+  const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
+  const localized = (explicit ? localizeExplicit : localize)(
+    new NextRequest(request.url, { headers }),
+  );
 
   if (localized.headers.has("location")) {
     return localized;

@@ -1,32 +1,47 @@
 "use client";
 
+import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import {
   type LearnerSite,
   LearnerSiteProvider,
+  type SiteCompany,
 } from "@zoonk/learner-web/components/learn/learner-site";
-import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
-import { BRAND_NAME } from "@zoonk/utils/brand";
+import { preloadLessonPlayer } from "@zoonk/learner-web/explain/lesson-player-code";
+import { preloadToday } from "@zoonk/learner-web/today/today-client-code";
+import { useMemo } from "react";
 
 const ACCOUNT_SITE = "https://www.zoonk.com";
 
-const nothingToPreload = () => null;
+function toLearnerSite(company: SiteCompany): LearnerSite {
+  const { color, logo, name } = company;
 
-const SITE: LearnerSite = {
-  homeHref: "/",
-  logo: ZoonkLogo,
-  name: BRAND_NAME,
-  // The account covers every site, so its own pages stay on zoonk.com.
-  places: {
-    certificates: `${ACCOUNT_SITE}/certificates`,
-    profile: `${ACCOUNT_SITE}/profile`,
-    stats: `${ACCOUNT_SITE}/stats`,
-    support: `${ACCOUNT_SITE}/support`,
-  },
-  preloadLessonPlayer: nothingToPreload,
-  preloadToday: nothingToPreload,
-  privacyHref: `${ACCOUNT_SITE}/privacy`,
-};
+  return {
+    company,
+    homeHref: "/",
+    logo: function CompanyLogo({ className }) {
+      return <CompanyMark className={className} color={color} logo={logo} name={name} />;
+    },
+    name,
+    // The account covers every site, so its own pages stay on zoonk.com.
+    places: {
+      certificates: `${ACCOUNT_SITE}/certificates`,
+      profile: `${ACCOUNT_SITE}/profile`,
+      stats: `${ACCOUNT_SITE}/stats`,
+      support: `${ACCOUNT_SITE}/support`,
+    },
+    preloadLessonPlayer,
+    preloadToday,
+    privacyHref: `${ACCOUNT_SITE}/privacy`,
+  };
+}
 
-export function SiteProvider({ children }: { children: React.ReactNode }) {
-  return <LearnerSiteProvider site={SITE}>{children}</LearnerSiteProvider>;
+export function SiteProvider({
+  children,
+  company,
+}: {
+  children: React.ReactNode;
+  company: SiteCompany;
+}) {
+  const site = useMemo(() => toLearnerSite(company), [company]);
+  return <LearnerSiteProvider site={site}>{children}</LearnerSiteProvider>;
 }

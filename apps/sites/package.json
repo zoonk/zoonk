@@ -28,12 +28,14 @@
     "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
+    "botid": "1.5.16",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "next-intl": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "server-only": "catalog:"
+    "server-only": "catalog:",
+    "translation-resilience": "catalog:"
   },
   "devDependencies": {
     "@eloqnt/format-po": "0.1.3",

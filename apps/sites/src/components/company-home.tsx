@@ -1,0 +1,92 @@
+import { readSitePage } from "@/lib/site";
+import { type LiveSite } from "@zoonk/core/brands/sites/get-site";
+import { type ExploreActivityContent } from "@zoonk/core/library/activities/activity-templates";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { ProductMark } from "@zoonk/learn/company/company-mark";
+import { ProblemStart } from "@zoonk/learner-web/company/problem-start";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { ActivityExplore } from "@zoonk/player/activities/activity-explore";
+import { getExtracted } from "next-intl/server";
+import { NewsList } from "./news-list";
+import { SitePageFrame } from "./site-page";
+import { StarterList } from "./starter-list";
+
+const PIECE_TITLE_ID = "company-piece-title";
+const HOME_NEWS = 3;
+const HOME_PRODUCTS = 6;
+
+/** One real piece to play with before anyone signs up. A page without one goes on to what follows. */
+function Piece({ activity, title }: { activity: ExploreActivityContent; title: string }) {
+  return (
+    <section
+      aria-labelledby={PIECE_TITLE_ID}
+      className="ring-border bg-card flex flex-col gap-5 rounded-2xl p-5 ring-1 ring-inset sm:p-7"
+    >
+      <h2 className="text-lg font-semibold tracking-tight text-balance" id={PIECE_TITLE_ID}>
+        {title}
+      </h2>
+      <ActivityExplore content={activity} labelId={PIECE_TITLE_ID} />
+    </section>
+  );
+}
+
+/**
+ * Every company's page opens on its own question, and nothing else asks for attention: the box, one
+ * thing to play with, then what the company makes and what people learn to do with it.
+ */
+export async function CompanyHome({ site }: { site: LiveSite }) {
+  const [t, { news, page, products }] = await Promise.all([getExtracted(), readSitePage(site)]);
+
+  return (
+    <SitePageFrame site={site}>
+      <main className="mx-auto flex w-full max-w-[45rem] flex-1 flex-col gap-10 px-(--page-gutter) pt-12 pb-10 sm:gap-14 sm:pt-20">
+        <div className="flex flex-col gap-8 sm:gap-10">
+          <h1 className="text-headline text-center text-balance wrap-anywhere">
+            {page?.question ?? site.name}
+          </h1>
+          <ProblemStart companySlug={site.slug} example={page?.example ? `${page.example}…` : ""} />
+        </div>
+
+        {page?.piece && <Piece {...page.piece} />}
+
+        {products.length > 0 && site.claimed && (
+          <nav aria-label={t("Products")}>
+            <ul className="grid grid-cols-3 gap-x-4 gap-y-8 sm:grid-cols-6">
+              {products.slice(0, HOME_PRODUCTS).map((product) => (
+                <li key={product.id}>
+                  <Link
+                    className="focus-visible:ring-ring/50 press flex flex-col items-center gap-2.5 rounded-xl text-center text-sm font-medium outline-none focus-visible:ring-[3px]"
+                    href={`/products/${product.slug}`}
+                  >
+                    <ProductMark className="size-12" image={product.imageUrl} name={product.name} />
+                    <span className="max-w-full text-balance wrap-anywhere">{product.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {page && page.starters.length > 0 && (
+          <PageSection>
+            <PageSectionTitle className="text-base">
+              {t({
+                description:
+                  "Title over a list of things people learn to do with what a company makes, each starting with a verb, like “Ship your first app”.",
+                message: "Learn to",
+              })}
+            </PageSectionTitle>
+            <StarterList companySlug={site.slug} starters={page.starters} />
+          </PageSection>
+        )}
+
+        {news.length > 0 && site.claimed && (
+          <PageSection>
+            <PageSectionTitle className="text-base">{t("What’s new")}</PageSectionTitle>
+            <NewsList news={news.slice(0, HOME_NEWS)} />
+          </PageSection>
+        )}
+      </main>
+    </SitePageFrame>
+  );
+}
