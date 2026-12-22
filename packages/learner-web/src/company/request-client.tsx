@@ -14,6 +14,7 @@ import {
   useGoalLimitError,
   useStartError,
 } from "@zoonk/learn/onboarding/goal-errors";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
@@ -198,7 +199,8 @@ export function RequestClient({
   const [request, setRequest] = useState(initialRequest);
   const [error, setError] = useState<GoalError | null>(null);
   const [changing, setChanging] = useState(false);
-  const [busy, startTransition] = useTransition();
+  const [asking, startTransition] = useTransition();
+  const { leave, leaving } = useLeavePage();
   const title = useRequestTitle(request);
 
   const read = async () => {
@@ -251,7 +253,7 @@ export function RequestClient({
       if (outcome.status === "consentNeeded") {
         const { companySlug: slug } = outcome;
         const next = `/ask/${request.id}`;
-        globalThis.location.assign(getConsentPath({ companySlug: slug, locale, next }));
+        leave(getConsentPath({ companySlug: slug, locale, next }));
         return;
       }
 
@@ -285,7 +287,7 @@ export function RequestClient({
 
   const actions = !error?.needsAccount && request.status !== "reading" && (
     <RequestActions
-      busy={busy}
+      busy={asking || leaving}
       onChange={() => setChanging(true)}
       onRetry={() =>
         startTransition(async () => {

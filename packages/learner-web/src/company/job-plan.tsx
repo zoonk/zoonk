@@ -12,6 +12,7 @@ import { GateWords } from "@zoonk/learn/_components/subscribe-gate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import { type GoalError, useGoalLimitError } from "@zoonk/learn/onboarding/goal-errors";
+import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -35,7 +36,8 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
   const locale = useAppLocale();
   const limitError = useGoalLimitError();
   const [stop, setStop] = useState<Stop | null>(null);
-  const [busy, startTransition] = useTransition();
+  const [asking, startTransition] = useTransition();
+  const { leave, leaving } = useLeavePage();
 
   const start = () =>
     startTransition(async () => {
@@ -60,7 +62,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
           return;
         case "consentNeeded": {
           const next = `/b/${companySlug}/jobs/${jobSlug}`;
-          globalThis.location.assign(getConsentPath({ companySlug, locale, next }));
+          leave(getConsentPath({ companySlug, locale, next }));
           return;
         }
         case "closed":
@@ -85,7 +87,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
       }
     });
 
-  return { busy, start, stop };
+  return { busy: asking || leaving, start, stop };
 }
 
 /** The bar's main action: prepare, or the one thing that has to come first. */
