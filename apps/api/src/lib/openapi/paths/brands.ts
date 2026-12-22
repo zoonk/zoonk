@@ -12,6 +12,7 @@ import {
   brandOpeningPathParamsSchema,
   followedBrandListSchema,
   openingPlanInputSchema,
+  sharedCompanyListSchema,
 } from "../schemas/brands";
 import { brandPathParamsSchema } from "../schemas/paths";
 import {
@@ -134,6 +135,18 @@ export const brandPaths = {
       summary: "Get what's new from followed brands",
     },
   },
+  "/me/brands/sharing": {
+    get: {
+      description:
+        "Companies the person agreed to share their details with, on a company's site or by following it. A company that stopped paying is included, since it sees them again once it pays. Not available on a company's site.",
+      operationId: "listSharedCompanies",
+      responses: {
+        "200": jsonResponse(sharedCompanyListSchema, "The companies"),
+        ...authenticatedErrors,
+      },
+      summary: "List companies the person shares with",
+    },
+  },
   "/me/brands/{brandId}/follow": {
     delete: {
       description:
@@ -177,6 +190,16 @@ export const brandPaths = {
       requestParams: { path: brandIdPathParamsSchema },
       responses: { "204": { description: "Recorded" }, ...authenticatedResourceErrors },
       summary: "Mark a brand's news as opened",
+    },
+  },
+  "/me/brands/{brandId}/sharing": {
+    delete: {
+      description:
+        "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
+      operationId: "stopSharingWithCompany",
+      requestParams: { path: brandIdPathParamsSchema },
+      responses: { "204": { description: "No longer shared" }, ...authenticatedErrors },
+      summary: "Stop sharing with a company",
     },
   },
 };

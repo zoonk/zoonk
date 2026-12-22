@@ -35,6 +35,8 @@ model BrandSite {
   paysJobPrep        Boolean          @default(false) @map("pays_job_prep")
   /// The whole monthly bill, the subscription included. Null when the company set no limit.
   monthlyLimitMicros BigInt?          @map("monthly_limit_micros")
+  /// The company lets its team's AI tools read and suggest changes to what only its team sees.
+  toolsSeeTeam       Boolean          @default(false) @map("tools_see_team")
   /// The company's jobs page, which openings are read from.
   jobsUrl            String?          @map("jobs_url")
   /// The jobs page as it was last read, so an unchanged one is never read by a model again.

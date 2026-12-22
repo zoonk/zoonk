@@ -60,7 +60,6 @@ export function ProfileFollow({
       brand={brand}
       className={className}
       isFollowing={follow?.following}
-      key={follow ? "read" : "unread"}
       needsAgreement={follow?.needsAgreement}
     />
   );

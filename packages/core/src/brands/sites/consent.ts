@@ -22,7 +22,7 @@ export async function getSiteConsent(hostname: string) {
 
   const [user, person] = await Promise.all([
     prisma.user.findFirst({
-      select: { email: true, id: true, name: true, username: true },
+      select: { email: true, id: true, image: true, name: true, username: true },
       where: { OR: [{ banned: false }, { banned: null }], id: userId },
     }),
     prisma.brandPerson.findUnique({ where: { organizationUser: { organizationId, userId } } }),

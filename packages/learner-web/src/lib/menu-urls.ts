@@ -13,6 +13,7 @@ export const MENU_URLS = {
   exam: "/exam",
   home: "/",
   howYouLearn: "/settings/how-you-learn",
+  jobs: "/jobs",
   journey: "/plan",
   lessons: "/lessons",
   level: "/level",

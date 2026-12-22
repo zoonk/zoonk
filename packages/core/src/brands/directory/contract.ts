@@ -115,3 +115,10 @@ export const followBrandInputSchema = z
   })
   .strict()
   .meta({ id: "FollowBrandInput" });
+
+export const sharedCompanySchema = brandSummarySchema
+  .pick({ color: true, id: true, name: true })
+  .extend({ logo: z.string().nullable() })
+  .meta({ description: "A company the person shares their details with", id: "SharedCompany" });
+
+export type SharedCompany = z.infer<typeof sharedCompanySchema>;

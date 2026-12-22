@@ -1736,6 +1736,26 @@ msgid "Limit your bill to {price} a month?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "WAgf3P"
+msgid "Everything in them can then reach the companies that make those tools."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "gYn2xN"
+msgid "Let your AI tools see team-only courses and docs?"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "nLtY2J"
+msgid "It applies to every tool right away."
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "xTLGjp"
+msgid "Keep team-only courses and docs away from your AI tools?"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "DRHK_M"
 msgid "{price} a month, as before."
 msgstr ""
@@ -1858,9 +1878,10 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Página não encontrada"
 
+#. In the list of what a company sees about someone: what they asked for help with on its page.
 #: src/app/[lang]/continue/page.tsx
-msgctxt "HdN0nR"
-msgid "Your questions here"
+msgctxt "t84KFp"
+msgid "What you ask {brand} for"
 msgstr ""
 
 #: src/app/[lang]/continue/page.tsx
@@ -1882,6 +1903,13 @@ msgstr ""
 msgctxt "AWJfgX"
 msgid "{brand} can email you. Adults only."
 msgstr ""
+
+#. [policy-link] A public footer link to Zoonk’s privacy policy.
+#: src/app/[lang]/continue/page.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr "Privacidade"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "acrOoz"
@@ -2010,12 +2038,11 @@ msgctxt "deviceLogin.Yq_rew"
 msgid "Suggest edits"
 msgstr ""
 
-#. At the end of the Suggest edits row on the CLI login page: nothing changes until a person approves it.
-#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
+#. At the end of the Suggest edits row on the CLI login page: nothing changes until someone on the company's team approves it.
 #: src/app/[lang]/device/cli-login-grant.tsx
-msgctxt "deviceLogin.Ygnj_F"
-msgid "you approve"
-msgstr "que você aprova"
+msgctxt "deviceLogin.CyZoUv"
+msgid "your team approves"
+msgstr ""
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.a9xRdM"
@@ -2038,6 +2065,12 @@ msgstr "A CLI acessa dados de produção com a conta {email}, como contas, plano
 msgctxt "deviceLogin.deulsC"
 msgid "Propose content fixes"
 msgstr "Sugerir correções de conteúdo"
+
+#. At the end of the Propose content fixes row on the CLI login page: each fix waits for a person's approval.
+#: src/app/[lang]/device/cli-login-grant.tsx
+msgctxt "deviceLogin.Ygnj_F"
+msgid "you approve"
+msgstr "que você aprova"
 
 #: src/app/[lang]/device/cli-login-grant.tsx
 msgctxt "deviceLogin.IpYj6L"
@@ -6797,12 +6830,6 @@ msgstr "© {year} Zoonk"
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Rodapé"
-
-#. [policy-link] A public footer link to Zoonk’s privacy policy.
-#: src/components/public/public-footer.tsx
-msgctxt "cXBJ7U"
-msgid "Privacy"
-msgstr "Privacidade"
 
 #: src/components/public/public-footer.tsx
 msgctxt "xkr-zo"

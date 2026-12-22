@@ -56,6 +56,11 @@ export async function getBrandStaticParams(lang: string) {
   );
 }
 
+/** Jobs come and go daily, so each page is written on its first request. */
+export function getOpeningStaticParams() {
+  return [{ brandSlug: UNLISTED_ROUTE.brandSlug, openingSlug: UNLISTED_ROUTE.courseSlug }];
+}
+
 /** No card is drawn at build: one placeholder makes Next keep each course's card from its first request. */
 export function getCourseShareCardStaticParams() {
   return [{ brandSlug: UNLISTED_ROUTE.brandSlug, courseSlug: UNLISTED_ROUTE.courseSlug }];

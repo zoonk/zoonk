@@ -14,9 +14,6 @@ export function isBrandScope(scope: string): scope is BrandScope {
 /** The customer CLI's public client. Staff's is another one, so neither login ever holds both. */
 export const BRANDS_CLI_CLIENT_ID = "zoonk-brands-cli";
 
-/** Cursor identifies itself with a fixed client instead of a metadata document. */
-export const CURSOR_CLIENT_ID = "zoonk-cursor";
-
 /** Where every AI tool reaches a company's page. Directories treat another address as another server. */
 export const MCP_URL = new URL("/mcp", API_URL).toString();
 

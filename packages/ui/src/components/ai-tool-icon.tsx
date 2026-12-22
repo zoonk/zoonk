@@ -22,9 +22,14 @@ const HOSTS: Record<string, AIToolKind> = {
   "x.ai": "grok",
 };
 
-/** A tool's name is only what it says about itself, so its mark comes from the site it answers from. */
+/**
+ * A tool's name is only what it says about itself, so its mark comes from its sites, and only when
+ * all of them are that tool's.
+ */
 export function findAIToolKind(hosts: readonly string[]): AIToolKind | null {
-  return hosts.map((host) => HOSTS[host]).find((kind) => kind !== undefined) ?? null;
+  const kinds = new Set(hosts.map((host) => HOSTS[host] ?? null));
+  const [kind = null] = kinds;
+  return kinds.size === 1 ? kind : null;
 }
 
 export function AIToolIcon({ className, kind }: { className?: string; kind: AIToolKind | null }) {

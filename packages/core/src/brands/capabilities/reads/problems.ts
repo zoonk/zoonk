@@ -63,6 +63,7 @@ export const listProblems = defineCapability({
     const { nextPage, rows } = toPage(found, page);
     return { data: { nextPage, problems: rows }, status: "ok" };
   },
+  summary: "What customers struggle with, most common first",
   title: "Problems",
 });
 
@@ -138,5 +139,6 @@ export const getProblem = defineCapability({
       status: "ok",
     };
   },
+  summary: "One problem, and what people wrote about it",
   title: "Problem",
 });

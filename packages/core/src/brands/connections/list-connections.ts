@@ -3,8 +3,11 @@ import { BRANDS_CLI_CLIENT_ID } from "@zoonk/auth/brand-access-contract";
 import { prisma } from "@zoonk/db";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { holdsRole } from "../team/roles";
+import { readToolAddresses } from "./_utils/tool-address";
 
 export type BrandConnection = {
+  /** The site that published it; null when that isn't known. */
+  address: string | null;
   /** This person may end it: it's their own, or a tool's in the company they manage. */
   canEnd: boolean;
   clientId: string;
@@ -22,7 +25,13 @@ export type BrandConnection = {
 export async function listBrandConnections({
   organizationId,
 }: { organizationId?: string } = {}): Promise<
-  BrandRefusal | { connections: BrandConnection[]; status: "ready" }
+  | BrandRefusal
+  | {
+      connections: BrandConnection[];
+      status: "ready";
+      /** Whether they see what only the team does; null for anyone who can't change that. */
+      toolsSeeTeam: boolean | null;
+    }
 > {
   const actor = await getBrandActor({ organizationId, role: "member" });
 
@@ -32,17 +41,20 @@ export async function listBrandConnections({
 
   const company = actor.organizationId;
 
-  const tokens = await prisma.oauthRefreshToken.findMany({
-    distinct: ["clientId", "userId"],
-    include: { client: { select: { name: true } }, user: { select: { name: true } } },
-    orderBy: { createdAt: "desc" },
-    where: {
-      OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
-      expiresAt: { gt: new Date() },
-      revoked: null,
-      user: { members: { some: { organizationId: company } } },
-    },
-  });
+  const [site, tokens] = await Promise.all([
+    prisma.brandSite.findUniqueOrThrow({ where: { organizationId: company } }),
+    prisma.oauthRefreshToken.findMany({
+      distinct: ["clientId", "userId"],
+      include: { client: { select: { name: true, uri: true } }, user: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+      where: {
+        OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
+        expiresAt: { gt: new Date() },
+        revoked: null,
+        user: { members: { some: { organizationId: company } } },
+      },
+    }),
+  ]);
 
   return {
     connections: tokens.map(({ client, clientId, createdAt, user, userId }) => {
@@ -50,6 +62,7 @@ export async function listBrandConnections({
       const isOwn = userId === actor.userId;
 
       return {
+        address: readToolAddresses({ clientId, uri: client.uri })[0] ?? null,
         canEnd: isOwn || (kind === "tool" && holdsRole(actor.role, "admin")),
         clientId,
         kind,
@@ -59,5 +72,6 @@ export async function listBrandConnections({
       };
     }),
     status: "ready",
+    toolsSeeTeam: actor.role === "owner" ? site.toolsSeeTeam : null,
   };
 }

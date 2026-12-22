@@ -1,5 +1,6 @@
 import { type BrandPersonWhereInput, prisma } from "@zoonk/db";
 import { LIST_PAGE_SIZE, getPageOffset } from "../../_utils/list-page";
+import { goalsSeenBy } from "../../_utils/team-only";
 import { countFinishedLessons } from "./finished-lessons";
 import {
   PEOPLE_VIEWS,
@@ -68,8 +69,9 @@ export async function listPeople({
   organizationId,
   page,
   search,
+  seesTeam = true,
   view,
-}: Search & { page: number }): Promise<ListedPerson[]> {
+}: Search & { page: number; seesTeam?: boolean }): Promise<ListedPerson[]> {
   const rows = await prisma.brandPerson.findMany({
     include: {
       user: {
@@ -79,7 +81,7 @@ export async function listPeople({
             orderBy: { updatedAt: "desc" },
             select: PLAN_NAME_SELECT,
             take: 1,
-            where: sharedGoals(organizationId),
+            where: { ...sharedGoals(organizationId), ...goalsSeenBy({ seesTeam }) },
           },
           image: true,
           name: true,
@@ -98,6 +100,7 @@ export async function listPeople({
 
   const lessons = await countFinishedLessons({
     organizationId,
+    seesTeam,
     userIds: rows.map((row) => row.userId),
   });
 
