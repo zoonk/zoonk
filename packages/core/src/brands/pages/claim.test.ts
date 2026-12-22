@@ -1,0 +1,256 @@
+import { randomUUID } from "node:crypto";
+import { resolveTxt } from "node:dns/promises";
+import { prisma } from "@zoonk/db";
+import { sendEmail } from "@zoonk/mailer";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { Response as PageResponse, fetch } from "undici";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { beginBrandClaim, finishBrandClaim } from "./claim";
+import { checkBrandPreview } from "./preview";
+import { checkWebProof, eligibleAddress } from "./proofs";
+import { requestBrandPage } from "./request-page";
+
+vi.mock("node:dns/promises", () => ({ resolveTxt: vi.fn() }));
+
+const html = (body: string) => new PageResponse(body, { headers: { "content-type": "text/html" } });
+
+async function setup() {
+  const slug = `elm${randomUUID().replaceAll("-", "")}`;
+  const domain = `${slug}.com`;
+
+  const [one, two] = await Promise.all([
+    requestBrandPage({ locale: "en", website: domain }),
+    requestBrandPage({ locale: "pt", website: `https://www.${domain}/help` }),
+  ]);
+
+  expect(two).toStrictEqual(one);
+
+  if (one.status !== "accepted" || !one.job || !one.previewKey) {
+    throw new Error("Missing page");
+  }
+
+  const { organizationId } = one.job;
+  await prisma.brandSite.update({ data: { state: "ready" }, where: { organizationId } });
+  return { domain, organizationId, previewKey: one.previewKey, slug };
+}
+
+async function startEmail(
+  page: Awaited<ReturnType<typeof setup>>,
+  user: Awaited<ReturnType<typeof userFixture>>,
+) {
+  await signInAs(user);
+
+  const input = {
+    email: `ana@${page.domain}`,
+    method: "email" as const,
+    organizationId: page.organizationId,
+    slug: page.slug,
+  };
+
+  const result = await beginBrandClaim(input);
+
+  if (result.status !== "sent") {
+    throw new Error(result.status);
+  }
+
+  const token = vi.mocked(sendEmail).mock.calls.at(-1)?.[0].textBody?.match(/\d{6}/u)?.[0];
+
+  if (!token) {
+    throw new Error("No verification code");
+  }
+
+  return { ...input, id: result.id, token };
+}
+
+describe("Page claims", () => {
+  beforeEach(() => {
+    vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
+  });
+
+  it("limits a code to one person, site, address, name, method and attempt", async () => {
+    const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
+    const code = await startEmail(page, owner);
+    await signInAs(other);
+
+    await expect(finishBrandClaim(code)).resolves.not.toMatchObject({ status: "claimed" });
+
+    await signInAs(owner);
+
+    for (const change of [
+      { email: `ben@${page.domain}` },
+      { organizationId: randomUUID() },
+      { slug: "elsewhere" },
+      { method: "file" as const },
+    ]) {
+      // oxlint-disable-next-line no-await-in-loop -- Each replay uses the same outstanding challenge.
+      await expect(finishBrandClaim({ ...code, ...change })).resolves.not.toMatchObject({
+        status: "claimed",
+      });
+    }
+
+    await expect(finishBrandClaim({ ...code, token: "wrong" })).resolves.toMatchObject({
+      status: "refused",
+    });
+
+    await expect(finishBrandClaim(code)).resolves.toMatchObject({ status: "refused" });
+
+    const fresh = await startEmail(page, owner);
+    await prisma.verification.update({ data: { expiresAt: new Date(0) }, where: { id: fresh.id } });
+
+    await expect(finishBrandClaim(fresh)).resolves.toMatchObject({ status: "expired" });
+  });
+
+  it("settles two claimants once, invalidates the private link and lets DNS replace a provisional owner", async () => {
+    const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
+    const { organizationId, slug } = page;
+
+    await expect(checkBrandPreview(page)).resolves.toBe(true);
+
+    const a = await startEmail(page, owner);
+    const b = await startEmail(page, other);
+    await signInAs(owner);
+    const first = finishBrandClaim(a);
+    await signInAs(other);
+    const results = await Promise.all([first, finishBrandClaim(b)]);
+
+    expect(results.filter((result) => result.status === "claimed")).toHaveLength(1);
+    await expect(checkBrandPreview(page)).resolves.toBe(false);
+    await expect(prisma.member.count({ where: { organizationId } })).resolves.toBe(1);
+
+    const challenger = results[0].status === "claimed" ? other : owner;
+    await signInAs(challenger);
+    const input = { method: "dns" as const, organizationId, slug };
+    const proof = await beginBrandClaim(input);
+
+    if (proof.status !== "proof") {
+      throw new Error(proof.status);
+    }
+
+    vi.mocked(resolveTxt)
+      .mockResolvedValueOnce([["zoonk-verification=old"]])
+      .mockResolvedValue([[proof.record.value]]);
+
+    await expect(
+      finishBrandClaim({ ...input, id: proof.id, token: proof.token }),
+    ).resolves.toMatchObject({ status: "pending" });
+
+    await expect(
+      finishBrandClaim({ ...input, id: proof.id, token: proof.token }),
+    ).resolves.toMatchObject({ status: "claimed" });
+
+    await expect(prisma.member.findMany({ where: { organizationId } })).resolves.toMatchObject([
+      { role: "owner", userId: challenger.id },
+    ]);
+  });
+
+  it("blocks reserved and visually similar names and gives a released name no access to the previous site", async () => {
+    const [original, second, owner, other] = await Promise.all([
+      setup(),
+      setup(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    await signInAs(other);
+    const claim = { method: "dns" as const, organizationId: second.organizationId };
+
+    await expect(beginBrandClaim({ ...claim, slug: "admin" })).resolves.toMatchObject({
+      status: "reserved",
+    });
+
+    await expect(beginBrandClaim({ ...claim, slug: original.slug })).resolves.toMatchObject({
+      status: "taken",
+    });
+
+    await expect(
+      beginBrandClaim({ ...claim, slug: original.slug.replace("elm", "elrn") }),
+    ).resolves.toMatchObject({ status: "lookalike" });
+
+    const moved = await startEmail({ ...original, slug: `new${original.slug}` }, owner);
+
+    await expect(finishBrandClaim(moved)).resolves.toMatchObject({ status: "claimed" });
+
+    const reused = await startEmail({ ...second, slug: original.slug }, other);
+
+    await expect(finishBrandClaim(reused)).resolves.toMatchObject({ status: "claimed" });
+    await expect(checkBrandPreview(original)).resolves.toBe(false);
+
+    await expect(
+      prisma.member.findFirst({
+        where: { organizationId: original.organizationId, userId: other.id },
+      }),
+    ).resolves.toBeNull();
+  });
+
+  it("does not transfer an established team to a new holder of an expired domain", async () => {
+    const [original, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
+    const code = await startEmail(original, owner);
+    await finishBrandClaim(code);
+    const { organizationId, slug } = original;
+
+    await prisma.subscription.create({
+      data: { plan: "brand", referenceId: organizationId, status: "active" },
+    });
+
+    await signInAs(other);
+    const claim = { method: "dns" as const, organizationId, slug };
+    const proof = await beginBrandClaim(claim);
+
+    if (proof.status !== "proof") {
+      throw new Error(proof.status);
+    }
+
+    vi.mocked(resolveTxt).mockResolvedValue([[proof.record.value]]);
+
+    await expect(
+      finishBrandClaim({ ...claim, id: proof.id, token: proof.token }),
+    ).resolves.toMatchObject({ status: "disputed" });
+
+    await expect(prisma.member.findMany({ where: { organizationId } })).resolves.toMatchObject([
+      { userId: owner.id },
+    ]);
+  });
+
+  it("keeps shared inboxes, schools, public mail, lookalikes and another tenant out", () => {
+    for (const email of [
+      "support",
+      "Support+case",
+      "catch-all",
+      "help.desk",
+      "sales",
+      "info",
+      "billing",
+      "feedback",
+      "no-reply",
+    ]) {
+      expect(eligibleAddress({ domain: "elmpond.com", email: `${email}@elmpond.com` })).toBe(false);
+    }
+
+    for (const domain of ["gmail.com", "campus.edu", "school.ac.uk"]) {
+      expect(eligibleAddress({ domain, email: `ana@${domain}` })).toBe(false);
+    }
+
+    expect(eligibleAddress({ domain: "elmpond.com", email: "ana@elrnpond.com" })).toBe(false);
+    expect(eligibleAddress({ domain: "elmpond.com", email: "ana@notes.elmpond.com" })).toBe(false);
+    expect(eligibleAddress({ domain: "a.github.io", email: "ana@b.github.io" })).toBe(false);
+  });
+
+  it("accepts a tag only in the head and refuses a file redirected to another domain", async () => {
+    const input = { domain: "elmpond.com", method: "tag", token: "test-token" };
+    const tag = '<meta name="zoonk-verification" content="test-token">';
+
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(html(`<body>${tag}</body>`))
+      .mockResolvedValueOnce(html(`<head>${tag}</head>`))
+      .mockResolvedValueOnce(
+        new PageResponse("", { headers: { location: "https://other.com/" }, status: 302 }),
+      )
+      .mockResolvedValueOnce(new PageResponse("zoonk-verification=test-token"));
+
+    await expect(checkWebProof(input)).resolves.toBe(false);
+    await expect(checkWebProof(input)).resolves.toBe(true);
+    await expect(checkWebProof({ ...input, method: "file" })).rejects.toThrow("redirect");
+    await expect(checkWebProof({ ...input, method: "file" })).resolves.toBe(true);
+  });
+});

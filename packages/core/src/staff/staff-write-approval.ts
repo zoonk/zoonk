@@ -15,6 +15,8 @@ export type StaffWrite = {
     | "changePlan"
     | "eraseMemoryFact"
     | "freshnessCommand"
+    | "makeBrandPages"
+    | "removeBrandPage"
     | "mergeSkill"
     | "redraftSetAsideLesson"
     | "regenerateLessons"
