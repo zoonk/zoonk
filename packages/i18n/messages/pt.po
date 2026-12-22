@@ -230,10 +230,6 @@ msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "Ir para o capítulo"
 
-msgctxt "2YkR0O"
-msgid "{arg1}%% to {arg2}%%"
-msgstr "{arg1}%% a {arg2}%%"
-
 #. What the buddy wears: heart glasses
 msgctxt "2bwvfr"
 msgid "Heart glasses"
@@ -864,11 +860,6 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "As aulas voltaram para o seu plano."
 
-#. Under a next step toward an exam, such as "Take your first mock exam". %1$s is a share, such as "75%".
-msgctxt "CU9X6J"
-msgid "Needed to go past {arg1} preparation"
-msgstr "Necessário para passar de {arg1} de preparo"
-
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "Nos seus simulados: {arg1} de {arg2} respostas certas quando você tinha certeza, {arg3} de {arg4} quando estava em dúvida."
@@ -1321,10 +1312,6 @@ msgstr "Um colega de estudos com IA para quando você precisar de ajuda"
 msgctxt "LRIm8Q"
 msgid "Use as evidence"
 msgstr "Usar como evidência"
-
-msgctxt "LVdGjs"
-msgid "Band {arg1} to {arg2}"
-msgstr "Pontuação de {arg1} a {arg2}"
 
 #. The week's questions as a large number with its word, such as “106 questions”.
 msgctxt "LcGVaq"

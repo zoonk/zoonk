@@ -230,10 +230,6 @@ msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "Zum Kapitel"
 
-msgctxt "2YkR0O"
-msgid "{arg1}%% to {arg2}%%"
-msgstr "{arg1} %% bis {arg2} %%"
-
 #. What the buddy wears: heart glasses
 msgctxt "2bwvfr"
 msgid "Heart glasses"
@@ -864,11 +860,6 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "Die Lektionen sind wieder in deinem Plan."
 
-#. Under a next step toward an exam, such as "Take your first mock exam". %1$s is a share, such as "75%".
-msgctxt "CU9X6J"
-msgid "Needed to go past {arg1} preparation"
-msgstr "Erforderlich, um über {arg1} Vorbereitung zu kommen"
-
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "In deinen Probeprüfungen: {arg1} von {arg2} richtig, wenn du sicher warst, {arg3} von {arg4} richtig, wenn du unsicher warst."
@@ -1321,10 +1312,6 @@ msgstr "Ein KI-Lernbuddy, der dir hilft, wenn du nicht weiterkommst"
 msgctxt "LRIm8Q"
 msgid "Use as evidence"
 msgstr "Als Beleg verwenden"
-
-msgctxt "LVdGjs"
-msgid "Band {arg1} to {arg2}"
-msgstr "Bandwert {arg1} bis {arg2}"
 
 #. The week's questions as a large number with its word, such as “106 questions”.
 msgctxt "LcGVaq"
