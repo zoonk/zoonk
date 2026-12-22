@@ -1,0 +1,29 @@
+import { prisma } from "@zoonk/db";
+
+/** How many different lessons each person finished with the company. */
+export async function countFinishedLessons({
+  organizationId,
+  userIds,
+}: {
+  organizationId: string;
+  userIds: readonly string[];
+}): Promise<Map<string, number>> {
+  if (userIds.length === 0) {
+    return new Map();
+  }
+
+  const rows = await prisma.$queryRaw<{ lessons: number; userId: string }[]>`
+    SELECT
+      goal.user_id AS "userId",
+      count(DISTINCT event.content_ids->>'lessonId')::int AS lessons
+    FROM goals goal
+    JOIN learning_events event ON event.user_id = goal.user_id AND event.goal_id = goal.id
+    WHERE goal.organization_id = ${organizationId}::uuid
+      AND goal.user_id = ANY(${userIds}::uuid[])
+      AND event.kind = 'lesson'
+      AND event.ended_at IS NOT NULL
+    GROUP BY 1
+  `;
+
+  return new Map(rows.map(({ lessons, userId }) => [userId, lessons]));
+}

@@ -5,12 +5,16 @@ import { type BrandActionRefusal } from "../approvals/define-brand-action";
 import { holdsRole, readBrandRole } from "./roles";
 
 /** Changes to a company that depend on what it has now run one at a time. */
+export async function lockTeam(tx: TransactionClient, organizationId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+}
+
 export function withTeamLocked<Result>(
   organizationId: string,
   run: (tx: TransactionClient) => Promise<Result>,
 ): Promise<Result> {
   return prisma.$transaction(async (tx) => {
-    await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${organizationId}::uuid FOR NO KEY UPDATE`;
+    await lockTeam(tx, organizationId);
     return run(tx);
   });
 }

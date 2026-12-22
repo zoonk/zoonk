@@ -9,6 +9,9 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const LOGIN_SECONDS = 600;
 
+/** A team opens its dashboard as itself, so nobody asks it what the company may see about it. */
+const DASHBOARD = /^(?:\/[a-z]{2})?\/dashboard(?:[/?]|$)/u;
+
 export async function GET(request: NextRequest, { params }: RouteContext<"/[host]/[lang]/login">) {
   const [site, { lang }] = await Promise.all([getSignInSite(), params]);
 
@@ -21,7 +24,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
 
   if (!site.custom) {
     const target =
-      site.subscribed && next !== "/dashboard"
+      site.subscribed && !DASHBOARD.test(next)
         ? `/api/site-login?next=${encodeURIComponent(next)}`
         : next;
 
