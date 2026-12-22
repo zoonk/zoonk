@@ -32,7 +32,7 @@ Buy the least evidence that settles the task; add more only when it's unclear:
 
 - **Merge the base branch first:** outputs from before a merge that changes cases or prompts no longer pair.
 - **One draft a case, on about six cases in English and Portuguese** (`--runs 1`, `--case`), for both sides on today's prompt.
-- **Free checks before paid ones.** Code checks and answer keys come before readers, and a side they rule out needs no reader. Open a surprising score's outputs: a skipped search's empty list can pass.
+- **Free checks first.** Code checks and answer keys come before readers, and a side they rule out needs no reader. Open a surprising score's outputs: a skipped search's empty list can pass.
 - **One decision per shared list.** Tasks that take their models from one list switch together, so compare the most demanding one and run only code checks on the rest.
 - **Readers that pass their controls the first time.** On long outputs the default readers fail theirs; Claude Sonnet on its seat is free and GPT-6.1 Terra costs cents.
 - **A backup for outages only** needs valid outputs, right keys and no reader calling it clearly worse.
