@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@zoonk/auth": "workspace:*",
+    "@zoonk/brand-prices": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
     "@zoonk/learn": "workspace:*",

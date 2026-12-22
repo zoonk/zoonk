@@ -1,0 +1,134 @@
+import {
+  ManagePlan,
+  SubscribeBar,
+  UpdatePaymentBar,
+} from "@/components/dashboard/billing/billing-actions";
+import { InvoiceList } from "@/components/dashboard/billing/invoice-list";
+import { LimitSetting } from "@/components/dashboard/billing/limit-setting";
+import { MonthLines, MonthTotal } from "@/components/dashboard/billing/month-bill";
+import { PaymentFailed } from "@/components/dashboard/billing/payment-failed";
+import { PlanPrices } from "@/components/dashboard/billing/plan-prices";
+import { PublicAddress } from "@/components/dashboard/billing/public-address";
+import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
+import { SettingsPage } from "@/components/dashboard/settings/settings-page";
+import { readyOrMissing } from "@/lib/dashboard-answer";
+import { getCompanyBill } from "@zoonk/core/brands/billing/get-company-bill";
+import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { getExtracted, getFormatter } from "next-intl/server";
+import { Suspense } from "react";
+
+type Bill = Extract<Awaited<ReturnType<typeof getCompanyBill>>, { status: "ready" }>;
+
+async function NotSubscribed() {
+  const t = await getExtracted();
+
+  return (
+    <SettingsPage bar={<SubscribeBar />} title={t("Make every lesson free")}>
+      <PlanPrices />
+    </SettingsPage>
+  );
+}
+
+async function Canceled() {
+  const [t, { company }] = await Promise.all([
+    getExtracted(),
+    getBrandDashboard().then(readyOrMissing),
+  ]);
+
+  return (
+    <SettingsPage bar={<SubscribeBar />} className="gap-9" title={t("Subscription canceled")}>
+      <PublicAddress address={`${company.slug}.zoonk.app`} />
+      <Suspense fallback={null}>
+        <InvoiceList />
+      </Suspense>
+      <PageSection>
+        <PageSectionTitle>{t("If you subscribe again")}</PageSectionTitle>
+        <PlanPrices />
+      </PageSection>
+    </SettingsPage>
+  );
+}
+
+async function PastDue({ month, sponsorEndsAt }: Pick<Bill, "month"> & { sponsorEndsAt: string }) {
+  const t = await getExtracted();
+
+  return (
+    <SettingsPage bar={<UpdatePaymentBar />} className="gap-9" title={t("Billing")}>
+      <PaymentFailed sponsorEndsAt={sponsorEndsAt} />
+      {month && (
+        <>
+          <MonthTotal month={month} />
+          <MonthLines month={month} />
+        </>
+      )}
+      <Suspense fallback={null}>
+        <InvoiceList />
+      </Suspense>
+    </SettingsPage>
+  );
+}
+
+async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
+  const [t, format] = await Promise.all([getExtracted(), getFormatter()]);
+  const endsAt = plan.status === "canceling" ? new Date(plan.endsAt) : null;
+
+  return (
+    <SettingsPage bar={endsAt && <SubscribeBar />} className="gap-9" title={t("Billing")}>
+      {endsAt && (
+        <p className="text-sm">
+          {t("Your subscription ends on {date}. Then new lessons use each learner’s own plan.", {
+            date: format.dateTime(endsAt, { dateStyle: "medium" }),
+          })}
+        </p>
+      )}
+      {month && (
+        <>
+          <MonthTotal month={month} />
+          <MonthLines month={month} />
+          <LimitSetting key={month.limitCents} limitCents={month.limitCents} />
+        </>
+      )}
+      <ManagePlan canCancel={!endsAt} />
+      <Suspense fallback={null}>
+        <InvoiceList />
+      </Suspense>
+    </SettingsPage>
+  );
+}
+
+async function Billing() {
+  const { month, plan } = readyOrMissing(await getCompanyBill());
+
+  if (plan.status === "none") {
+    return <NotSubscribed />;
+  }
+
+  if (plan.status === "canceled") {
+    return <Canceled />;
+  }
+
+  return plan.status === "pastDue" ? (
+    <PastDue month={month} sponsorEndsAt={plan.sponsorEndsAt} />
+  ) : (
+    <Subscribed month={month} plan={plan} />
+  );
+}
+
+async function BillingSkeleton() {
+  const t = await getExtracted();
+
+  return (
+    <SettingsPage title={t("Billing")}>
+      <RowsSkeleton />
+    </SettingsPage>
+  );
+}
+
+export default function BillingPage() {
+  return (
+    <Suspense fallback={<BillingSkeleton />}>
+      <Billing />
+    </Suspense>
+  );
+}

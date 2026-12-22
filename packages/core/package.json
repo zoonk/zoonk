@@ -66,6 +66,7 @@
     "./brands/pages/explorer-activity": "./src/brands/pages/explorer-activity.ts",
     "./brands/pages/first-open": "./src/brands/pages/first-open.ts",
     "./brands/pages/generation": "./src/brands/pages/generation.ts",
+    "./brands/pages/get-brand-languages": "./src/brands/pages/get-brand-languages.ts",
     "./brands/pages/manage": "./src/brands/pages/manage.ts",
     "./brands/pages/preview": "./src/brands/pages/preview.ts",
     "./brands/pages/read-brand-icon": "./src/brands/pages/read-brand-icon.ts",

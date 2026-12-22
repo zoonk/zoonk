@@ -1,4 +1,5 @@
 import "server-only";
+import { brandPriceMessages } from "@zoonk/brand-prices/messages";
 import { learnMessages } from "@zoonk/learn/messages";
 import { mergeMessages } from "@zoonk/learner-web/i18n/merge-messages";
 import { learnerWebMessages } from "@zoonk/learner-web/messages";
@@ -18,12 +19,13 @@ async function siteMessages(locale: string): Promise<Messages> {
 }
 
 export async function getAllMessages(locale: string) {
-  const [player, learn, learnerWeb, site] = await Promise.all([
+  const [player, learn, learnerWeb, prices, site] = await Promise.all([
     playerMessages(locale),
     learnMessages(locale),
     learnerWebMessages(locale),
+    brandPriceMessages(locale),
     siteMessages(locale),
   ]);
 
-  return mergeMessages(player, learn, learnerWeb, site);
+  return mergeMessages(player, learn, learnerWeb, prices, site);
 }

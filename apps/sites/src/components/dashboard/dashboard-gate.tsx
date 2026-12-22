@@ -40,7 +40,7 @@ export async function DashboardGate({
             <h1>
               {loggedOut
                 ? t("Log in to manage {company}", { company: company.name })
-                : t("Only {company}’s team can open this page", { company: company.name })}
+                : t("Only the team of {company} can open this page", { company: company.name })}
             </h1>
           </EmptyTitle>
           {!loggedOut && (

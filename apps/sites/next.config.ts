@@ -16,6 +16,11 @@ const nextConfig: NextConfig = {
   // Every company's site is its own origin, and local ones are `<name>.localhost`.
   allowedDevOrigins: ["*.localhost"],
   cacheLife: appCatalogCacheLife,
+  experimental: {
+    ...learner.nextConfig.experimental,
+    // A month of support tickets is one file. Vercel takes no larger request.
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
   pageExtensions: ["ts", "tsx"],
 };
 
