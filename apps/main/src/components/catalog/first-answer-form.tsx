@@ -1,6 +1,6 @@
 "use client";
 
-import { ORIGIN_PARAM } from "@/lib/public/public-hrefs";
+import { ORIGIN_PARAM } from "@/lib/lessons/lesson-origin";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";

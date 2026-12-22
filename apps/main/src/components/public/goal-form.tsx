@@ -1,8 +1,8 @@
 "use client";
 
 import { fillField } from "@/lib/fill-field";
+import { GOAL_PARAM, getGoalStartHref } from "@/lib/goals/goal-start-hrefs";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
-import { GOAL_PARAM, getGoalStartHref } from "@/lib/public/public-hrefs";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { MAX_GOAL_PROMPT_LENGTH } from "@zoonk/core/goals/goal-input-limits";
 import { carryPastedMaterial } from "@zoonk/learn/onboarding/entry/carried-material";

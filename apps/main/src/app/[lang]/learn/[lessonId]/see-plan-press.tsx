@@ -2,7 +2,7 @@
 
 import { markPlanRevealedAction } from "@/app/[lang]/(app)/(onboarding)/start/plan-reveal-action";
 import { getRevealHref } from "@/lib/goals/goal-opens-href";
-import { getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";

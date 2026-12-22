@@ -1,5 +1,5 @@
 import { LoginBarLink } from "@/components/login-bar-link";
-import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
+import { GOAL_PARAM, PLAN_PARAM } from "@/lib/goals/goal-start-hrefs";
 import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";

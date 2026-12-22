@@ -1,4 +1,4 @@
-import { getReadyLessonHref } from "@/lib/public/public-hrefs";
+import { getReadyLessonHref } from "@/lib/lessons/lesson-origin";
 import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { type ReadyLesson } from "@zoonk/core/catalog/ready-lesson-contract";
 import { Link } from "@zoonk/learner-web/i18n/navigation";

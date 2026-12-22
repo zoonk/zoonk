@@ -4,11 +4,11 @@ import { LESSON_FEEDBACK_SLOTS } from "@/components/feedback/lesson-feedback-slo
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
+import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorCards } from "@/lib/learn/use-tutor-cards";
 import { takeStudyNavigation } from "@/lib/lessons/wait-for-user-activation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
-import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";

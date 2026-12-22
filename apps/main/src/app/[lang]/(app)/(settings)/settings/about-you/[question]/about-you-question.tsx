@@ -1,7 +1,7 @@
 "use client";
 
 import { getPageLanguage } from "@/i18n/page-language";
-import { ORIGIN_PARAM, TODAY_PATH } from "@/lib/public/public-hrefs";
+import { ORIGIN_PARAM, TODAY_PATH } from "@/lib/lessons/lesson-origin";
 import {
   type ProfileAnswerInput,
   type ProfileQuestionView,

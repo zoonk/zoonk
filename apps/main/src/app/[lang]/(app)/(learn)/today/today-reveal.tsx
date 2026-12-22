@@ -3,7 +3,7 @@
 import { WEB_ONBOARDING_ACTIONS } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-client-actions";
 import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
-import { getGoalLessonHref } from "@/lib/public/public-hrefs";
+import { getGoalLessonHref } from "@/lib/lessons/lesson-origin";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";

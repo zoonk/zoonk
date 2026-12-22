@@ -1,7 +1,7 @@
 import { NoSessionNote } from "@/components/public/no-account-note";
 import { DISCLOSURE_ANSWER_CLASS } from "@/components/public/public-disclosure";
 import { StartLink, getSecondaryStartControlClassName } from "@/components/public/public-start";
-import { withOrigin } from "@/lib/public/public-hrefs";
+import { withOrigin } from "@/lib/lessons/lesson-origin";
 import { type PublicLibraryLesson } from "@zoonk/core/library/lessons/get-public-library-lesson";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { QuestionTitle } from "@zoonk/learn/_components/question-title";

@@ -2,7 +2,7 @@
 
 import { CourseStartFailureNote } from "@/components/public/course-start-failure";
 import { useCourseStart } from "@/components/public/use-course-start";
-import { getGoalStartHref } from "@/lib/public/public-hrefs";
+import { getGoalStartHref } from "@/lib/goals/goal-start-hrefs";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { Link } from "@zoonk/learner-web/i18n/navigation";

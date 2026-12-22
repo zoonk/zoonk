@@ -1,7 +1,7 @@
 "use client";
 
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
-import { withOrigin } from "@/lib/public/public-hrefs";
+import { withOrigin } from "@/lib/lessons/lesson-origin";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 import { getLessonWritingHref } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";

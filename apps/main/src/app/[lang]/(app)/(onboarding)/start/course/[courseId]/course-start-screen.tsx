@@ -8,8 +8,8 @@ import {
 import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { hasAccount } from "@/components/public/no-account-note";
 import { type CourseStartFailure, useCourseStart } from "@/components/public/use-course-start";
+import { CHAPTER_PARAM, LOCALE_FIELD } from "@/lib/goals/goal-start-hrefs";
 import { readHeldGoals } from "@/lib/goals/held-goals";
-import { CHAPTER_PARAM, LOCALE_FIELD } from "@/lib/public/public-hrefs";
 import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useGoalLimitGateWords } from "@zoonk/learn/onboarding/goal-errors";

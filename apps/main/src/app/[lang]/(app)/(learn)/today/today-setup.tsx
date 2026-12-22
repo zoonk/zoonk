@@ -1,5 +1,5 @@
+import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { getSession } from "@zoonk/core/users/get-session";

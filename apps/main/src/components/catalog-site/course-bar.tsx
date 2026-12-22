@@ -2,7 +2,7 @@ import { CourseContinueLink, CourseGoalSwitch } from "@/components/catalog/cours
 import { Field, Headline } from "@/components/marketing/poster-field";
 import { PageStartDestination, PageStartMark } from "@/components/public/page-start";
 import { StartFreeNote } from "@/components/public/start-free-note";
-import { getCourseStartHref } from "@/lib/public/public-hrefs";
+import { getCourseStartHref } from "@/lib/goals/goal-start-hrefs";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";

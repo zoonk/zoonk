@@ -6,7 +6,7 @@ import {
 } from "@/app/[lang]/(app)/(onboarding)/start/course-start-actions";
 import { useOnboardingNavigation } from "@/app/[lang]/(app)/(onboarding)/start/use-onboarding-navigation";
 import { useKeepVisitorFrame } from "@/components/learner/learner-seed-provider";
-import { getCourseStartHref } from "@/lib/public/public-hrefs";
+import { getCourseStartHref } from "@/lib/goals/goal-start-hrefs";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";

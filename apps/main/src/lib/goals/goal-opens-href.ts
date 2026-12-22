@@ -1,4 +1,5 @@
-import { getGoalLessonHref, getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
+import { getGoalLessonHref } from "@/lib/lessons/lesson-origin";
 import { type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
 
 /** Every setup question still left, in the address so a refresh keeps it. */

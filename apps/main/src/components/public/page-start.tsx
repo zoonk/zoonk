@@ -1,6 +1,6 @@
 "use client";
 
-import { type getCourseStartHref } from "@/lib/public/public-hrefs";
+import { type getCourseStartHref } from "@/lib/goals/goal-start-hrefs";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";

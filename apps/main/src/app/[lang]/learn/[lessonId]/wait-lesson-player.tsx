@@ -2,13 +2,9 @@
 
 import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
+import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import {
-  type GoalPlace,
-  getGoalLessonHref,
-  getGoalPlaceHref,
-  getGoalSetupHref,
-} from "@/lib/public/public-hrefs";
+import { type GoalPlace, getGoalLessonHref, getGoalPlaceHref } from "@/lib/lessons/lesson-origin";
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";

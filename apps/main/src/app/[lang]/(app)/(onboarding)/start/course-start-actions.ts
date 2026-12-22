@@ -2,8 +2,8 @@
 
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { getGoalOpensHref } from "@/lib/goals/goal-opens-href";
+import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "@/lib/goals/goal-start-hrefs";
 import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
-import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "@/lib/public/public-hrefs";
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";

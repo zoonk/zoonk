@@ -1,5 +1,5 @@
 import "server-only";
-import { type LessonOrigin } from "@/lib/public/public-hrefs";
+import { type LessonOrigin } from "@/lib/lessons/lesson-origin";
 import {
   NO_READY_LESSONS,
   readFirstLessonReadyLessons,

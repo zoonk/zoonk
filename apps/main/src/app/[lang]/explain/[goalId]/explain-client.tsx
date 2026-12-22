@@ -1,7 +1,7 @@
 "use client";
 
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { getCourseStartHref, getGoalStartHref } from "@/lib/public/public-hrefs";
+import { getCourseStartHref, getGoalStartHref } from "@/lib/goals/goal-start-hrefs";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { type ExplanationView } from "@zoonk/core/view-models/explain/explanation-contract";
 import { type ExplainEnding } from "@zoonk/learn/explain/explain-ending";

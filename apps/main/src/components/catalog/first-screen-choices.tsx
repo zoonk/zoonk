@@ -1,4 +1,4 @@
-import { FIRST_ANSWER_PARAM } from "@/lib/public/public-hrefs";
+import { FIRST_ANSWER_PARAM } from "@/lib/lessons/lesson-origin";
 import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/_components/answer-option";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { useSpokenText } from "@zoonk/learn/rich-text/use-spoken-text";

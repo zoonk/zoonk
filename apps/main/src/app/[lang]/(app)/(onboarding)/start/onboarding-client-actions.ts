@@ -10,7 +10,7 @@ import {
   readUploadStatus,
 } from "@/lib/goals/goal-uploads";
 import { saveOnboardingBuddy } from "@/lib/goals/save-onboarding-buddy";
-import { getGoalLessonHref } from "@/lib/public/public-hrefs";
+import { getGoalLessonHref } from "@/lib/lessons/lesson-origin";
 import {
   type ConfirmedCard,
   type CreateGoalsOutcome,

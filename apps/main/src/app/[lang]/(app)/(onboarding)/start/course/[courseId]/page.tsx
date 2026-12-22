@@ -6,7 +6,7 @@ import {
   CHAPTER_PARAM,
   COURSE_START_ERROR_PARAM,
   getCourseStartHref,
-} from "@/lib/public/public-hrefs";
+} from "@/lib/goals/goal-start-hrefs";
 import {
   COURSE_LIST_CACHE_TAG,
   getAllowanceCacheTag,

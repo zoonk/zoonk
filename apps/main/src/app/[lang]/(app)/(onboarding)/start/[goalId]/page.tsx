@@ -5,8 +5,8 @@ import {
   TAILOR_PARAM,
   getTailorHref,
 } from "@/lib/goals/goal-opens-href";
+import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import {
   getGoalsCacheTag,

@@ -1,6 +1,6 @@
 "use client";
 
-import { getReadyLessonHref } from "@/lib/public/public-hrefs";
+import { getReadyLessonHref } from "@/lib/lessons/lesson-origin";
 import { readReadyLessonsAction } from "@/lib/ready-lessons/ready-lessons-action";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";

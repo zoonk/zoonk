@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getGoalLessonHref, readLessonOrigin } from "./public-hrefs";
+import { getGoalLessonHref, readLessonOrigin } from "./lesson-origin";
 
 describe(readLessonOrigin, () => {
   it("reads a course's, a chapter's or a lesson's path, with the place on it", () => {

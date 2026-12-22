@@ -1,6 +1,6 @@
 "use client";
 
-import { getLessonAgainHref } from "@/lib/public/public-hrefs";
+import { getLessonAgainHref } from "@/lib/lessons/lesson-origin";
 import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
 import {

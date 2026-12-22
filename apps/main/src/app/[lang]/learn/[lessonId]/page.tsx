@@ -6,7 +6,7 @@ import {
   type LessonOrigin,
   ORIGIN_PARAM,
   readLessonOrigin,
-} from "@/lib/public/public-hrefs";
+} from "@/lib/lessons/lesson-origin";
 import { readLessonOpening } from "@/lib/session/lesson-opening";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";

@@ -3,8 +3,9 @@
 import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { ReadyLessons } from "@/components/learn/ready-lessons";
+import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import { getGoalLessonHref, getGoalSetupHref } from "@/lib/public/public-hrefs";
+import { getGoalLessonHref } from "@/lib/lessons/lesson-origin";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { TodayPreparing } from "@zoonk/learn/today/today-preparing";

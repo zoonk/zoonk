@@ -1,7 +1,7 @@
 "use client";
 
 import { getGoalOpensHref, getTailorHref } from "@/lib/goals/goal-opens-href";
-import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
+import { GOAL_PARAM, PLAN_PARAM } from "@/lib/goals/goal-start-hrefs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
   type ConfirmedCard,
