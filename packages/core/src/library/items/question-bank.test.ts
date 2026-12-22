@@ -13,7 +13,8 @@ import { loadPlacementItems } from "../../learner/placement/_utils/placement-ban
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import { loadPracticeItems } from "../../sessions/_utils/load-practice";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
-import { type QuestionBank, getQuestionOwner, loadQuestionBank } from "./question-bank";
+import { loadQuestionBank } from "./load-question-bank";
+import { type QuestionBank, getQuestionOwner } from "./question-bank";
 
 const NOW = new Date("2026-12-10T12:00:00Z");
 const TIME_ZONE = "UTC";

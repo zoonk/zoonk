@@ -76,6 +76,11 @@ export function getContentOwner(
   };
 }
 
+/** Rows of the organizations whose team the viewer is on. */
+export function teamRowsVisibleTo(viewerId: string) {
+  return { organization: { members: { some: { userId: viewerId } } } };
+}
+
 const COMPANY_COURSE = { organization: { slug: { not: AI_ORG_SLUG } } } as const;
 
 /** `getContentOrganizationId` of a chapter `c`, compared for equality. */

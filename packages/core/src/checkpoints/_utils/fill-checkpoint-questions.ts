@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type StudySessionBlock, type TransactionClient, prisma } from "@zoonk/db";
 import { loadListeningSkillIds } from "../../exams/listening/listening-skills";
-import { loadQuestionBank } from "../../library/items/question-bank";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { isCallCheckpoint, readBlockPayload } from "../../sessions/block-payload";
 import { getCheckpointMinutes } from "../checkpoint-minutes";
 import { FIGHT_QUESTIONS, MIN_FIGHT_QUESTIONS, getPassMark } from "../checkpoint-rules";

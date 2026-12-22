@@ -3,12 +3,8 @@ import { type Skill, prisma } from "@zoonk/db";
 import { parsePlanGraph } from "../../plans/path/plan-state";
 import { type ContentOwner } from "../_utils/content-organization";
 import { ITEM_WRITING_SKILL_SELECT, type ItemWritingSkill } from "./item-writing-skill";
-import {
-  type QuestionBank,
-  getBankFilter,
-  getQuestionOwner,
-  loadQuestionBank,
-} from "./question-bank";
+import { loadQuestionBank } from "./load-question-bank";
+import { type QuestionBank, getBankFilter, getQuestionOwner } from "./question-bank";
 import { loadUsedSituations } from "./used-situations";
 
 export const FIELD_ITEMS_PER_SKILL = 4;

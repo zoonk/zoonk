@@ -9,11 +9,8 @@ import {
   getContentOwner,
 } from "../../library/_utils/content-organization";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
-import {
-  type QuestionBank,
-  getQuestionOwner,
-  loadQuestionBank,
-} from "../../library/items/question-bank";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
+import { type QuestionBank, getQuestionOwner } from "../../library/items/question-bank";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import {
   SECOND_TAKE_KEY_WHERE,

@@ -1,6 +1,7 @@
 import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
 import { getSession } from "../../users/get-session";
+import { teamRowsVisibleTo } from "./content-organization";
 
 type VisibleRow = {
   organizationId: string | null;
@@ -56,10 +57,6 @@ export async function loadRowsViewer({
 async function getViewerId(): Promise<string | null> {
   const session = await getSession();
   return session?.user.id ?? null;
-}
-
-export function teamRowsVisibleTo(viewerId: string) {
-  return { organization: { members: { some: { userId: viewerId } } } };
 }
 
 /** Rows only one learner can own, such as an exam read from their uploads. */

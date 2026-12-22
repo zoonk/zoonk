@@ -27,7 +27,7 @@ import { getItemMarking } from "../exams/scoring/mock-points";
 import { getPickOutcome } from "../exams/scoring/partial-credit";
 import { loadGoalPlan } from "../learner/_utils/goal-skill-graph";
 import { loadSkillHistory } from "../learner/_utils/skill-answer-history";
-import { loadQuestionBank } from "../library/items/question-bank";
+import { loadQuestionBank } from "../library/items/load-question-bank";
 import { inferMistakeCause } from "../mistakes/mistake-cause";
 import { type MistakeSnapshot } from "../mistakes/mistake-snapshot";
 import { getStudyAnswerEvidence } from "../sessions/_utils/record-study-answer";

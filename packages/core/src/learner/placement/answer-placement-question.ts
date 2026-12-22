@@ -7,7 +7,7 @@ import { getGoalsCacheTag } from "../../cache/tags";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getAskedItemFilter } from "../../library/items/item-field";
 import { ITEM_IMAGE_INCLUDE } from "../../library/items/item-image";
-import { loadQuestionBank } from "../../library/items/question-bank";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { createLearnerAttempt } from "../_utils/create-learner-attempt";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";

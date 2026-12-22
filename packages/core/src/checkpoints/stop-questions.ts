@@ -5,7 +5,7 @@ import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsageFor } from "../entitlements/claim-usage";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
-import { loadQuestionBank } from "../library/items/question-bank";
+import { loadQuestionBank } from "../library/items/load-question-bank";
 import { openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import { type PathItem } from "../plans/path/path-item";
 import { type PlanGraph, type PlanSettings } from "../plans/path/plan-state";

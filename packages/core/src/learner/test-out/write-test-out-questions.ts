@@ -12,7 +12,7 @@ import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import { levelTestOutLevelSchema } from "../../language/level-test/level-test-contract";
-import { loadQuestionBank } from "../../library/items/question-bank";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { toListeningContent } from "../../library/listening/listening-content";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";

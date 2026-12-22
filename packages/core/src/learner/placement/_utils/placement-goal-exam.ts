@@ -9,7 +9,7 @@ import {
   readLearnerExamContent,
   toLearnerExamGoal,
 } from "../../../library/exams/words/learner-exam";
-import { loadQuestionBank } from "../../../library/items/question-bank";
+import { loadQuestionBank } from "../../../library/items/load-question-bank";
 import { getAreaShares } from "../../../plans/_utils/exam-subject-shares";
 import {
   type PlanGraph,

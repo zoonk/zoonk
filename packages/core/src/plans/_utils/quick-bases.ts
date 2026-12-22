@@ -1,5 +1,5 @@
 import "server-only";
-import { loadQuestionBank } from "../../library/items/question-bank";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import {
   type QuickLessonRef,
   ensureQuickLessons,

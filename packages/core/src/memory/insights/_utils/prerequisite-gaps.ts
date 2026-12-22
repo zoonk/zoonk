@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
-import { type QuestionBank, loadQuestionBank } from "../../../library/items/question-bank";
+import { loadQuestionBank } from "../../../library/items/load-question-bank";
+import { type QuestionBank } from "../../../library/items/question-bank";
 import { loadSkillLessons } from "../../../plans/_utils/planner-lessons";
 import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { type PlannerLesson } from "../../../plans/path/plan-units";

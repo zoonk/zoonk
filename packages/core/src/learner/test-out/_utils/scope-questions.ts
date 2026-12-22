@@ -1,6 +1,6 @@
 import "server-only";
 import { type Goal, type TransactionClient } from "@zoonk/db";
-import { loadQuestionBank } from "../../../library/items/question-bank";
+import { loadQuestionBank } from "../../../library/items/load-question-bank";
 import { getAnswerTimeZone } from "../../_utils/owned-goal";
 import { type TestOutScope } from "../test-out-contract";
 import { pickTestOutSkills } from "../test-out-rules";

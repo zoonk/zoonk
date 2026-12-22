@@ -31,11 +31,8 @@ import {
   ITEM_WRITING_SKILL_SELECT,
   type ItemWritingSkill,
 } from "../library/items/item-writing-skill";
-import {
-  type QuestionBank,
-  getQuestionOwner,
-  loadQuestionBank,
-} from "../library/items/question-bank";
+import { loadQuestionBank } from "../library/items/load-question-bank";
+import { type QuestionBank, getQuestionOwner } from "../library/items/question-bank";
 import { loadUsedSituations } from "../library/items/used-situations";
 import { loadSkillPrerequisites } from "../library/skills/skill-prerequisites";
 import { parsePlanGraph, parsePlanSettings } from "../plans/path/plan-state";

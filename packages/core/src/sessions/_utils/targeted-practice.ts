@@ -11,7 +11,7 @@ import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
-import { loadQuestionBank } from "../../library/items/question-bank";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { LEARN_KINDS } from "../../plans/path/plan-item-rules";
 import { parsePlanGraph, parsePlanSettings } from "../../plans/path/plan-state";

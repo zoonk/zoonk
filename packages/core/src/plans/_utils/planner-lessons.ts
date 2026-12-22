@@ -14,11 +14,8 @@ import {
   mergePlannerLessons,
 } from "../../library/curriculum/chapter-taught-lessons";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
-import {
-  type QuestionBank,
-  getBankLessonFilter,
-  readQuestionBank,
-} from "../../library/items/question-bank";
+import { readQuestionBank } from "../../library/items/load-question-bank";
+import { type QuestionBank, getBankLessonFilter } from "../../library/items/question-bank";
 import { QUICK_LESSON_KEY_WHERE } from "../../library/quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
 import { type PlanGraph } from "../path/plan-state";

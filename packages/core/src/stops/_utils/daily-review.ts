@@ -5,7 +5,7 @@ import { type GoalPlan, loadGoalPlan } from "../../learner/_utils/goal-skill-gra
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
 import { getGoalField } from "../../library/items/item-field";
-import { loadQuestionBank } from "../../library/items/question-bank";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
 import { OWN_WORDS_KEY } from "../../sessions/_utils/word-board";

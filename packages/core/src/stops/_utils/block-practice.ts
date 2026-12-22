@@ -7,7 +7,7 @@ import { isNetScored } from "../../exams/scoring/mock-scoring";
 import { getPracticePicks } from "../../library/exams/practice-picks";
 import { practicesShortAnswers } from "../../library/exams/short-answers";
 import { getGoalField } from "../../library/items/item-field";
-import { loadQuestionBank } from "../../library/items/question-bank";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { getSkillAreaShares } from "../../plans/_utils/exam-subject-shares";
 import { type PathItem } from "../../plans/path/path-items";
 import { readPracticeAmount } from "../../plans/path/study-choices";
