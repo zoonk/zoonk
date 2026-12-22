@@ -23,7 +23,7 @@ import { PLAY_WORK_KEY, type PlayStep, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
 import { type PlayWork, newPlayWork, toPlayedSet } from "./play-work";
 import { PlayedStrips } from "./played-strips";
-import { usePlaySet } from "./use-play-set";
+import { type PlaySet, usePlaySet } from "./use-play-set";
 import { useSetWords } from "./use-set-words";
 
 const playedKey = (stepId: string) => `zoonk:played:${stepId}`;
@@ -58,6 +58,72 @@ function useSendPlayed(stepId: string) {
   };
 }
 
+/** What was played, shown from the set's last sound: a set that couldn't be saved waits here to be sent again. */
+function PlayedView({ content, score, set, stepId }: PlayStep & { set: PlaySet }) {
+  const t = useExtracted();
+  const words = useSetWords(score);
+  const labelId = useId();
+  const { actions, screen, state } = useLessonPlayer();
+  const isSaved = screen.practice?.view === "debrief";
+  const hasFailed = !isSaved && state.checkFailed;
+
+  const work =
+    set.snapshot.stage === "done"
+      ? set.snapshot
+      : readPlayWork({ [PLAY_WORK_KEY]: tabStorage.get(playedKey(stepId)) ?? "" });
+
+  const answer = state.answers[stepId];
+
+  const listened =
+    answer?.kind === "activity" && answer.answer.kind === "played"
+      ? answer.answer.listened
+      : work?.listened;
+
+  return (
+    <>
+      <div className="flex flex-1 flex-col" data-slot="lesson-screen">
+        <InteractiveStepLayout>
+          <LessonQuestion id={labelId}>
+            {listened ? words.whatWasPlayed : words.playedAlong}
+          </LessonQuestion>
+          <PlayedStrips marks={work?.marks ?? []} score={score} />
+          {content.check.kind === "explore" && <LessonBody>{content.check.explanation}</LessonBody>}
+        </InteractiveStepLayout>
+      </div>
+
+      <TaskActionBar note={hasFailed && t("Something went wrong. Try again.")}>
+        <LessonStepActions
+          backEnabled={isSaved && screen.canGoBack}
+          onBack={actions.goBack}
+          secondary={
+            <QuestionSecondAction
+              disabled={!isSaved}
+              onClick={() => {
+                actions.tryAgain();
+                void set.start({ again: true });
+              }}
+            >
+              {t({
+                description: "[replay] Button that plays the finished set once more.",
+                id: "playSetAgain",
+                message: "Again",
+              })}
+            </QuestionSecondAction>
+          }
+        >
+          <EnterButton
+            busy={!isSaved && !hasFailed}
+            id={LESSON_PRIMARY_ID}
+            onClick={isSaved ? actions.continue : actions.check}
+          >
+            <TaskActionLabel>{hasFailed ? t("Try again") : t("Continue")}</TaskActionLabel>
+          </EnterButton>
+        </LessonStepActions>
+      </TaskActionBar>
+    </>
+  );
+}
+
 /** A lesson's set: the bridge, the playing, and what was played. */
 export function PlayScreen({ content, score, stepId }: PlayStep) {
   const t = useExtracted();
@@ -79,53 +145,8 @@ export function PlayScreen({ content, score, stepId }: PlayStep) {
     work: savedWork(state, stepId) ?? newPlayWork(score),
   });
 
-  if (view === "debrief") {
-    const work = readPlayWork({ [PLAY_WORK_KEY]: tabStorage.get(playedKey(stepId)) ?? "" });
-    const answer = state.answers[stepId];
-
-    const listened =
-      answer?.kind === "activity" && answer.answer.kind === "played" && answer.answer.listened;
-
-    return (
-      <>
-        <div className="flex flex-1 flex-col" data-slot="lesson-screen">
-          <InteractiveStepLayout>
-            <LessonQuestion id={labelId}>
-              {listened ? words.whatWasPlayed : words.playedAlong}
-            </LessonQuestion>
-            <PlayedStrips marks={work?.marks ?? []} score={score} />
-            {content.check.kind === "explore" && (
-              <LessonBody>{content.check.explanation}</LessonBody>
-            )}
-          </InteractiveStepLayout>
-        </div>
-
-        <TaskActionBar>
-          <LessonStepActions
-            backEnabled={screen.canGoBack}
-            onBack={actions.goBack}
-            secondary={
-              <QuestionSecondAction
-                onClick={() => {
-                  actions.tryAgain();
-                  void set.start({ again: true });
-                }}
-              >
-                {t({
-                  description: "[replay] Button that plays the finished set once more.",
-                  id: "playSetAgain",
-                  message: "Again",
-                })}
-              </QuestionSecondAction>
-            }
-          >
-            <EnterButton id={LESSON_PRIMARY_ID} onClick={actions.continue}>
-              <TaskActionLabel>{t("Continue")}</TaskActionLabel>
-            </EnterButton>
-          </LessonStepActions>
-        </TaskActionBar>
-      </>
-    );
+  if (view === "debrief" || set.snapshot.stage === "done") {
+    return <PlayedView content={content} score={score} set={set} stepId={stepId} />;
   }
 
   if (view !== "bridge" || !content.practice) {

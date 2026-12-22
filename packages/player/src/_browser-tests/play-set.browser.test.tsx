@@ -1,7 +1,7 @@
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep } from "../preview/preview-steps";
@@ -37,11 +37,10 @@ const oneNote = {
   },
 };
 
-function openSet() {
-  return renderLessonPlayer({
-    children: <LessonPlayerShell />,
-    lesson: buildLesson([activityStep({ content: oneNote })]),
-  });
+const lesson = buildLesson([activityStep({ content: oneNote })]);
+
+function openSet(adapters = buildAdapters(lesson)) {
+  return renderLessonPlayer({ adapters, children: <LessonPlayerShell />, lesson });
 }
 
 /** A silent microphone, so nothing here depends on the machine's own. */
@@ -148,5 +147,28 @@ describe("a set on a real instrument", () => {
       .toBeVisible();
 
     await expect.element(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  });
+
+  it("keeps a finished set that couldn't be saved, and sends it again", async () => {
+    vi.spyOn(navigator.mediaDevices, "getUserMedia").mockRejectedValue(
+      new DOMException("Refused", "NotAllowedError"),
+    );
+
+    const adapters = buildAdapters(lesson);
+    const { checkStep } = adapters;
+    const send = vi.fn(checkStep).mockRejectedValueOnce(new Error("offline"));
+    openSet({ ...adapters, checkStep: send });
+    await press("Start");
+
+    await expect
+      .element(page.getByRole("button", { exact: true, name: "Try again" }), { timeout: 10_000 })
+      .toBeVisible();
+
+    await press("Try again");
+
+    await expect.element(page.getByRole("button", { exact: true, name: "Again" })).toBeEnabled();
+
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.lastCall?.[0].answer).toStrictEqual(send.mock.calls[0]?.[0].answer);
   });
 });
