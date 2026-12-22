@@ -29,7 +29,7 @@ export type TicketInput = {
   useFallback?: boolean;
   analytics?: AiGenerationContext;
 };
-export function usableGroups({
+function usableGroups({
   data,
   existing,
   tickets,

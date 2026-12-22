@@ -14,7 +14,6 @@ const defaultModel = "openai/gpt-6-luna";
 const fallbackModels = ["google/gemini-3.5-flash-lite"] as const;
 
 const DECISION_MODEL = "perplexity/pplx-decider-v1.3";
-const FALLBACK_DECISION_MODEL = "typesafe-ai/jev-1.16.0";
 
 const EXPLORER_VERDICTS = ["fits", "unrelated", "advice", "inconsistent"] as const;
 
@@ -105,7 +104,11 @@ export async function classifyBrandExplorer({
   return { data: result.output, provenance, systemPrompt, usage: result.usage, userPrompt };
 }
 
-/** Whether the piece belongs on this company's page. Anything but `fits` leaves it out. */
+/**
+ * Whether the piece belongs on this company's page. Anything but `fits` leaves it out, and so does a
+ * judge that can't answer: the page is complete without a piece, and the other models we tried
+ * passed wrong ones.
+ */
 export async function judgeBrandExplorer({
   analytics,
   company,
@@ -116,7 +119,6 @@ export async function judgeBrandExplorer({
 >): Promise<BrandExplorerVerdict> {
   const { choice } = await classify({
     analytics,
-    fallbackModel: FALLBACK_DECISION_MODEL,
     input: toInput({ company, explorer }),
     instructions: systemPrompt,
     // Public web pages and our own words about them.

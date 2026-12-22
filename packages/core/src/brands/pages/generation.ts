@@ -174,6 +174,14 @@ export async function publishWords(input: Save) {
   const saved = await prisma.$transaction(async (tx) => {
     await lockBrandProducts(tx, organizationId);
 
+    const key = { language, organizationId };
+    const written = await tx.brandPage.findUnique({ where: { organizationLanguage: key } });
+
+    // The step can run again after its words committed, and its piece and logo still follow.
+    if (written) {
+      return written.runId === provenance.runId && !written.editedAt ? written.id : null;
+    }
+
     const row = await tx.brandSite.findUnique({
       where: {
         organizationId,
@@ -187,8 +195,6 @@ export async function publishWords(input: Save) {
     if (!row) {
       return null;
     }
-
-    const key = { language, organizationId };
 
     const source = await tx.source.upsert({
       create: {
@@ -213,21 +219,15 @@ export async function publishWords(input: Save) {
 
     const productLines = await saveProducts(tx, input, source.id);
 
-    const stored = await tx.brandPage.upsert({
-      create: {
+    const stored = await tx.brandPage.create({
+      data: {
         ...key,
         ...provenance,
         example: page.problems[0] ?? "",
         productLines,
         question: page.question,
       },
-      update: {},
-      where: { organizationLanguage: key },
     });
-
-    if (stored.runId !== provenance.runId || stored.editedAt) {
-      return null;
-    }
 
     await tx.brandProblem.createMany({
       data: page.problems.map((title, starterPosition) => ({
@@ -280,13 +280,15 @@ export async function checkPiece({
   explorer,
   company,
   organizationId,
+  runId,
 }: {
   pageId: string;
   explorer: BrandExplorer;
   company: string;
   organizationId: string;
+  runId: string;
 }) {
-  if ((await judgeBrandExplorer({ company, explorer })) !== "fits") {
+  if ((await judgeBrandExplorer({ analytics: { traceId: runId }, company, explorer })) !== "fits") {
     return;
   }
 
@@ -316,11 +318,11 @@ export async function saveIdentity({ site, organizationId, runId }: Reading) {
 
   await prisma.brandSite.updateMany({
     data: { color },
-    where: { claimedAt: null, organizationId, removedAt: null, runId },
+    where: { color: null, organizationId, removedAt: null, runId },
   });
 
   if (icon && new URL(icon.url).protocol === "https:") {
-    await copyBrandLogo({ iconUrl: icon.url, organizationId });
+    await copyBrandLogo({ iconUrl: icon.url, organizationId, pageRunId: runId });
   }
 
   revalidateCourseContent([siteTag(organizationId)]);

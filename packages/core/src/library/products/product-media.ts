@@ -30,13 +30,18 @@ async function copyImage({ fileName, url }: { fileName: string; url: string }): 
   return uploaded.data;
 }
 
-/** Internal workflow bridge for research. Keeps a logo the brand already has. */
+/**
+ * Internal workflow bridge for research. Keeps a logo the brand already has. Research leaves a
+ * claimed company alone, but `pageRunId`, the run writing its page, gives it its first logo.
+ */
 export async function copyBrandLogo({
   iconUrl,
   organizationId,
+  pageRunId,
 }: {
   iconUrl: string;
   organizationId: string;
+  pageRunId?: string;
 }): Promise<void> {
   const brand = await prisma.organization.findUnique({
     select: { logo: true },
@@ -52,7 +57,11 @@ export async function copyBrandLogo({
   await prisma.organization.updateMany({
     data: { logo },
     where: {
-      OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
+      OR: [
+        { brandSite: null },
+        { brandSite: { claimedAt: null, removedAt: null } },
+        ...(pageRunId ? [{ brandSite: { removedAt: null, runId: pageRunId } }] : []),
+      ],
       id: organizationId,
       logo: null,
     },

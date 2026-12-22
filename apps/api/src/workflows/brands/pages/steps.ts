@@ -9,30 +9,31 @@ import {
   writePage,
   writePiece,
 } from "@zoonk/core/brands/pages/generation";
+import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 
 export async function assessPageStep(input: Parameters<typeof assessPage>[0]) {
   "use step";
-  return assessPage(input);
+  return collectCourseContentTags(() => assessPage(input));
 }
 export async function beginPageStep(input: Parameters<typeof beginPage>[0]) {
   "use step";
-  return beginPage(input);
+  return collectCourseContentTags(() => beginPage(input));
 }
 export async function checkPieceStep(input: Parameters<typeof checkPiece>[0]) {
   "use step";
-  return checkPiece(input);
+  return collectCourseContentTags(() => checkPiece(input));
 }
 export async function closePageStep(input: Parameters<typeof closePage>[0]) {
   "use step";
-  return closePage(input);
+  return collectCourseContentTags(() => closePage(input));
 }
 export async function publishWordsStep(input: Parameters<typeof publishWords>[0]) {
   "use step";
-  return publishWords(input);
+  return collectCourseContentTags(() => publishWords(input));
 }
 export async function saveIdentityStep(input: Parameters<typeof saveIdentity>[0]) {
   "use step";
-  return saveIdentity(input);
+  return collectCourseContentTags(() => saveIdentity(input));
 }
 export async function searchPageStep(input: Parameters<typeof searchPage>[0]) {
   "use step";
