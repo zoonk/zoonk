@@ -101,7 +101,7 @@ runs:
       with:
         workflow: apple.yml
         path: apps/apple/DerivedData/Make
-        # Swift's build can leave out a data file added on top of a restored build, so new data builds clean.
+        # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
         name: ${{ runner.os }}-${{ runner.arch }}-apple-${{ inputs.build }}-build-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/Zoonk.xcodeproj/**/Package.resolved', 'apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
         fingerprint: ${{ steps.xcode.outputs.tree }}
 
