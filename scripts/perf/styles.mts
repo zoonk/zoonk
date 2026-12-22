@@ -1,6 +1,7 @@
 import { dirname, join, sep } from "node:path";
 import { AtRule, type ChildNode, type Declaration, type Node, Rule, parse } from "postcss";
 
+// Staff and development apps, which scan whole packages.
 const LARGE_APP_CSS_BYTES = 75_000;
 // Main's app pages block on the base and the app's utilities as two files, which costs about
 // 2,300 bytes over one sheet: 73,435 on the heaviest (Subscription) when this was set, with the
@@ -12,7 +13,9 @@ const MAIN_APP_CSS_BYTES = 77_500;
 // against 83,763 with the app's whole sheet. It grows with the code public pages import and no
 // longer with every screen of the app, so 8% of room is for the site's own growth.
 const PUBLIC_PAGE_CSS_BYTES = 60_000;
-const DEFAULT_CSS_BYTES = 40_000;
+// The blog and the sign-in pages scan only the kit files they import (20,804 and 16,926 bytes when
+// this was set). Scanning the whole kit again costs either one more than this.
+const DEFAULT_CSS_BYTES = 30_000;
 const FONT_BYTES = 32_000;
 const RULE_PREVIEW = 60;
 const SHOWN_PROBLEMS = 10;
@@ -65,7 +68,7 @@ function cssLimit({ app, html, where }: { app: string; html?: string; where: str
     return publicPage ? PUBLIC_PAGE_CSS_BYTES : MAIN_APP_CSS_BYTES;
   }
 
-  return ["admin", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;
+  return ["admin", "mailbox", "playground"].includes(app) ? LARGE_APP_CSS_BYTES : DEFAULT_CSS_BYTES;
 }
 
 export function budgetProblems({
