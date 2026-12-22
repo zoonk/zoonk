@@ -9,7 +9,7 @@ type InputOTPProps = React.ComponentProps<typeof OTPInput> & { containerClassNam
 function InputOTP({ className, containerClassName, ...props }: InputOTPProps) {
   return (
     <OTPInput
-      className={cn("disabled:cursor-not-allowed", className)}
+      className={cn("forced-color-adjust-none disabled:cursor-not-allowed", className)}
       containerClassName={cn(
         "cn-input-otp flex w-full items-center gap-3 has-disabled:opacity-50",
         containerClassName,
