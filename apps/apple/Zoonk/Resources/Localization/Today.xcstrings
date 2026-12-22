@@ -8724,6 +8724,65 @@
         }
       }
     },
+    "Your exam is over. Keep studying, or archive this goal?" : {
+      "comment" : "Under Today's title once the exam's day passed, over the bar's two answers",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Prüfung ist vorbei. Weiterlernen oder dieses Ziel archivieren?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu examen terminó. ¿Seguir estudiando o archivar este objetivo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton examen est terminé. Continuer à étudier ou archiver cet objectif ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo esame è finito. Continui a studiare o archivi questo obiettivo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試験は終わりました。学習を続けますか、それともこの目標をアーカイブしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시험이 끝났어요. 계속 공부할까요, 이 목표를 보관할까요?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egzamin już za tobą. Uczyć się dalej czy zarchiwizować ten cel?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua prova acabou. Quer continuar estudando ou arquivar este objetivo?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınavın bitti. Çalışmaya devam mı edeyim, yoksa bu hedefi arşivleyeyim mi?"
+          }
+        }
+      }
+    },
     "Your lessons" : {
       "comment" : "Opens the page of the lessons the learner finished or saved",
       "localizations" : {
