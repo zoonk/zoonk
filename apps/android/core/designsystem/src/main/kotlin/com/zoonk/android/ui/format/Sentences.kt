@@ -1,5 +1,7 @@
 package com.zoonk.android.ui.format
 
+import java.util.Locale
+
 /** Japanese and Chinese never put a space between sentences: their full-width stops carry their own spacing. */
 private val FULL_WIDTH_STOPS = setOf('。', '！', '？')
 
@@ -25,3 +27,6 @@ fun String.fillSlot(
     val after = if (text.lastOrNull() in SENTENCE_STOPS && rest.firstOrNull() in SENTENCE_STOPS) rest.drop(1) else rest
     return substring(0, at) + text + after
 }
+
+/** Words a learner typed to finish "I want to", standing alone as a label: they start with a capital. */
+fun String.labelCased(locale: Locale): String = trim().replaceFirstChar { it.titlecase(locale) }

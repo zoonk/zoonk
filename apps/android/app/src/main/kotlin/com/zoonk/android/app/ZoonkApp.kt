@@ -848,7 +848,7 @@ private val AppRoute.isOutsideTabs: Boolean
 
 /**
  * Mock exam, Exam, Speaking and Your lessons are listed only for a goal that has them. Mind maps is every learner's, who can
- * make maps of their own. Your lessons stays while it's [shown]: removing the last lesson there takes it away once the
+ * make maps of their own, and so is Brands. Your lessons stays while it's [shown]: removing the last lesson there takes it away once the
  * learner leaves.
  */
 private fun StudyPlace.isListed(
@@ -859,7 +859,7 @@ private fun StudyPlace.isListed(
         StudyPlace.Lessons -> places?.lessons == true || shown == this
         StudyPlace.MockExam, StudyPlace.Exam -> places?.exam == true
         StudyPlace.Speaking -> places?.speaking == true
-        StudyPlace.Mistakes, StudyPlace.MindMaps -> true
+        StudyPlace.Mistakes, StudyPlace.MindMaps, StudyPlace.Brands -> true
     }
 
 private fun PlaceIcon.drawable(selected: Boolean) = if (selected) selectedIcon else icon

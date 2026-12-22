@@ -2,6 +2,7 @@ package com.zoonk.android.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,13 +66,17 @@ fun SheetRow(
     ) { content() }
 }
 
-/** Main's `DetailsDrawer`: a sheet under its [title], over the page; [footer] stays under what scrolls. */
+/**
+ * Main's `DetailsDrawer`: a sheet under its [title], over the page; [footer] stays under what scrolls. [mark] stands over
+ * the title, as a company's does when it asks something.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TitledSheet(
     title: String,
     onDismiss: () -> Unit,
     footer: (@Composable () -> Unit)? = null,
+    mark: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberExpandedBottomSheetState()) {
@@ -81,6 +86,7 @@ fun TitledSheet(
             Modifier.padding(bottom = 24.dp).navigationBarsPadding().imePadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            mark?.let { Box(Modifier.padding(horizontal = SHEET_MARGIN)) { it() } }
             WholeWordsText(title, MaterialTheme.zoonkType.sheetTitle, Modifier.padding(horizontal = SHEET_MARGIN).semantics { heading() })
             Column(
                 Modifier
