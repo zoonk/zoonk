@@ -7,6 +7,8 @@ import { formatIsoDate } from "@zoonk/utils/date-format";
 import { getExtracted } from "next-intl/server";
 
 type Words = {
+  /** The way out, where "Cancel" would read as the action itself. */
+  stay?: string;
   /** Who or what it's about, under the question. */
   subject?: string;
   /** What follows from it, when the question doesn't say it all. */
@@ -46,6 +48,7 @@ async function getWordsByKind(): Promise<WordsByKind> {
           today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
         }),
       }),
+      stay: t("Keep subscription"),
       title: t("Cancel your subscription?"),
     }),
     changeMemberRole: ({ email, name, role }) => ({
@@ -59,17 +62,18 @@ async function getWordsByKind(): Promise<WordsByKind> {
     }),
     connectDomain: ({ hostname }) => ({
       after: t("Next, you’ll add a record where you manage this domain."),
-      title: t("Use {domain} for your page?", { domain: hostname }),
+      subject: hostname,
+      title: t("Use this domain for your page?"),
     }),
     disconnectDomain: ({ hostname }) => ({
       after: t("Links to it stop working. Your zoonk.app address stays."),
-      title: t("Stop using {domain}?", { domain: hostname }),
+      subject: hostname,
+      title: t("Stop using this domain?"),
     }),
     exportPeople: ({ people }) => ({
-      after: t("The file has names and emails. You can download it for an hour."),
-      title: t("{count, plural, one {Download # person?} other {Download # people?}}", {
-        count: people,
-      }),
+      after: t("You can download the file for an hour."),
+      subject: t("{count, plural, one {# person} other {# people}}", { count: people }),
+      title: t("Download names and emails?"),
     }),
     inviteMember: ({ email, role }) => ({
       after: roles[role],
