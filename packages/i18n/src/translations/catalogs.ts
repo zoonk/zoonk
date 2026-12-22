@@ -57,6 +57,7 @@ const PACKAGE_ROOTS: Record<PackageName, string> = {
   "learner-web": "packages/learner-web",
   main: "apps/main",
   player: "packages/player",
+  sites: "apps/sites",
 };
 
 const TARGET_LOCALES = SUPPORTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);

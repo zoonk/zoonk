@@ -6,6 +6,7 @@ export const PACKAGES = [
   "learner-web",
   "learn",
   "player",
+  "sites",
   "api",
   "apple",
   "android",
@@ -13,7 +14,14 @@ export const PACKAGES = [
 
 export type PackageName = (typeof PACKAGES)[number];
 
-const WEB_PACKAGES = new Set<PackageName>(["main", "learner-web", "learn", "player", "api"]);
+const WEB_PACKAGES = new Set<PackageName>([
+  "main",
+  "learner-web",
+  "learn",
+  "player",
+  "sites",
+  "api",
+]);
 
 type CatalogMessage = {
   id: string;
