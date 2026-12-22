@@ -12,8 +12,8 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it, vi } from "vitest";
 import { storeBlobUploads } from "../../_test-utils/blob-uploads";
 import { voicedClip } from "../../audio/_test-utils/clip-voice";
-import { signInProposer } from "../../staff/content-fixes/_test-utils/content-fix-steps";
-import { proposeContentFix } from "../../staff/content-fixes/propose-content-fix";
+import { signInProposer } from "../../content-fixes/_test-utils/content-fix-steps";
+import { proposeContentFix } from "../../content-fixes/propose-content-fix";
 import { readLessonActivitiesJob, startLessonActivitiesJob } from "../../staff/lesson-activities";
 import {
   claimNextLessonActivity,

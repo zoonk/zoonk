@@ -1,0 +1,120 @@
+import { type StepKind } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { describe, expect, it } from "vitest";
+import {
+  censoLiteracyTable,
+  regionLiteracyChart,
+} from "../../library/quality/_test-utils/data-tables";
+import { drawWrittenVisual } from "../../library/quality/_utils/drawn-visuals";
+import { type Json, toJson } from "../_utils/resolved-change";
+import { redrawTableReads, screenContentProblem } from "./screen-content";
+
+const tables = [censoLiteracyTable()];
+const visual = drawWrittenVisual({ tables, visual: regionLiteracyChart() }).visual;
+
+const credit = "Fonte: IBGE";
+
+const creditedChart = {
+  ...visual,
+  drawnFrom: null,
+  source: null,
+  sourceUrl: null,
+  title: "IBGE: annual survey",
+};
+
+function explanation(chart: unknown): Json {
+  return toJson({
+    text: "Most adults read, but how many depends on the region.",
+    title: "Literacy",
+    visual: chart,
+  });
+}
+
+describe(screenContentProblem, () => {
+  it.each([
+    ["screen text", "explanation", { text: `Regional literacy rates vary.\n\n${credit}` }],
+    ["a chart title", "explanation", explanation(creditedChart)],
+    [
+      "activity fields",
+      "activity",
+      {
+        ...activityContentFixtures.chartReader,
+        data: { isExample: true },
+        fields: { ...activityContentFixtures.chartReader.fields, yLabel: credit },
+      },
+    ],
+  ] satisfies [string, StepKind, unknown][])(
+    "refuses a visible credit in %s",
+    (_place, kind, value) => {
+      expect(screenContentProblem({ content: toJson(value), kind, tables })).toStrictEqual(
+        expect.stringContaining("credits a source"),
+      );
+    },
+  );
+
+  it("refuses a replacement chart that names a source without its table", () => {
+    const cited = { ...visual, drawnFrom: null };
+
+    expect(
+      screenContentProblem({ content: explanation(cited), kind: "explanation", tables }),
+    ).toContain("isn't drawn from a `DATA` table");
+  });
+
+  it("checks a drawn chart against its table, unless the screen keeps it as it was", () => {
+    const content = explanation(visual);
+
+    const edited = explanation({
+      ...visual,
+      series: [{ name: "Literacy", values: [90, 85.79, 96.55] }],
+    });
+
+    expect(screenContentProblem({ content, kind: "explanation", tables })).toBeNull();
+
+    expect(
+      screenContentProblem({ before: content, content, kind: "explanation", tables: [] }),
+    ).toBeNull();
+
+    expect(
+      screenContentProblem({ before: content, content: edited, kind: "explanation", tables }),
+    ).toContain("differ from what table");
+  });
+});
+
+describe(redrawTableReads, () => {
+  const page = "00000000-0000-4000-8000-000000000000";
+  const later = "99999999-9999-4999-8999-999999999999";
+  const table = censoLiteracyTable();
+  const chart = explanation(visual);
+
+  const olderVisual = {
+    ...visual,
+    drawnFrom: { observations: [], sourceHash: "old", table: table.id },
+  };
+
+  it("keeps a cited screen's citation once it first draws from a table", () => {
+    expect(
+      redrawTableReads({ after: chart, before: null, citedSourceId: page, reads: [], tables }),
+    ).toStrictEqual([
+      { contentHash: null, sourceId: page },
+      { contentHash: table.sourceHash, sourceId: table.sourceId },
+    ]);
+  });
+
+  it("reads a table at any version when two visuals draw different versions", () => {
+    expect(
+      redrawTableReads({
+        after: { explore: { data: visual }, visual: olderVisual },
+        before: explanation(olderVisual),
+        citedSourceId: null,
+        reads: [
+          { contentHash: "old", sourceId: table.sourceId },
+          { contentHash: "x", sourceId: later },
+        ],
+        tables,
+      }),
+    ).toStrictEqual([
+      { contentHash: null, sourceId: table.sourceId },
+      { contentHash: "x", sourceId: later },
+    ]);
+  });
+});
