@@ -499,6 +499,12 @@ msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "チャレンジ"
 
+#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
+#: src/company/lessons-back.tsx
+msgctxt "i5kB6Z"
+msgid "Lessons from {company} are back on {date}"
+msgstr ""
+
 #: src/company/problem-start.tsx
 msgctxt "ojy0Aw"
 msgid "Your photo"

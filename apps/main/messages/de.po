@@ -1626,6 +1626,11 @@ msgid "You keep it until {date}. After that, new lessons use each learner’s ow
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "KiHDv6"
+msgid "Keep subscription"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "gVhMNv"
 msgid "Cancel your subscription?"
 msgstr ""
@@ -1651,8 +1656,8 @@ msgid "Next, you’ll add a record where you manage this domain."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "08pI-O"
-msgid "Use {domain} for your page?"
+msgctxt "9dsDn5"
+msgid "Use this domain for your page?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -1661,18 +1666,23 @@ msgid "Links to it stop working. Your zoonk.app address stays."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8AnV-O"
-msgid "Stop using {domain}?"
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "g8v2rA"
-msgid "The file has names and emails. You can download it for an hour."
+msgctxt "x_aeEl"
+msgid "You can download the file for an hour."
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
-msgctxt "8lCWlw"
-msgid "{count, plural, one {Download # person?} other {Download # people?}}"
+msgctxt "wvpAzz"
+msgid "{count, plural, one {# person} other {# people}}"
+msgstr ""
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "sSu6hm"
+msgid "Download names and emails?"
 msgstr ""
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
@@ -2398,6 +2408,21 @@ msgstr ""
 msgctxt "mk4aIR"
 msgid "Make something? <em>Teach people to use it.</em>"
 msgstr ""
+
+#: src/components/brands/company-box.tsx
+#: src/components/brands/company-scene.tsx
+#: src/components/marketing/marketing-sheet.tsx
+#: src/components/marketing/poster-art.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.lnZvgd"
+msgid "I want to"
+msgstr "Ich möchte"
+
+#: src/components/brands/company-box.tsx
+#: src/components/public/goal-form.tsx
+msgctxt "publicGoal.UTU-oM"
+msgid "Build my plan"
+msgstr "Meinen Plan erstellen"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3947,13 +3972,6 @@ msgstr "Tools"
 msgctxt "marketing.iES0bT"
 msgid "See prices"
 msgstr "Preise ansehen"
-
-#: src/components/marketing/marketing-sheet.tsx
-#: src/components/marketing/poster-art.tsx
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.lnZvgd"
-msgid "I want to"
-msgstr "Ich möchte"
 
 #: src/components/marketing/marketing-sheet.tsx
 msgctxt "marketing.rbrahO"
@@ -6720,11 +6738,6 @@ msgstr "Der Bezahlvorgang konnte nicht gestartet werden. Kontaktiere uns unter h
 msgctxt "publicFrame.y1Z3or"
 msgid "Language"
 msgstr "Sprache"
-
-#: src/components/public/goal-form.tsx
-msgctxt "publicGoal.UTU-oM"
-msgid "Build my plan"
-msgstr "Meinen Plan erstellen"
 
 #: src/components/public/legal-company-number.tsx
 msgctxt "JEU0mM"

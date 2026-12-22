@@ -31,6 +31,8 @@ export type PlanRoots = {
 };
 
 export type FixContext = {
+  /** Who approved it, whom the work it leads to is owed to. Absent while an undo is prepared. */
+  deciderId?: string;
   fixId: string;
   media: ReadonlyMap<string, ProducedContentFixMedia>;
   now: Date;

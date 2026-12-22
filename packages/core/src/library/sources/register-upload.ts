@@ -13,7 +13,7 @@ import { type OnboardingMissionsView } from "../../onboarding-missions/onboardin
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
 import { getLearnerSession } from "../../users/get-session";
-import { libraryRowsVisibleTo } from "../_utils/library-visibility";
+import { ownedRowsVisibleTo } from "../_utils/library-visibility";
 import { documentStructure } from "./_utils/page-readings";
 import { getUploadClaimId, isOwnUploadPathname } from "./create-upload-token";
 import { type GuestMaterialBound, findGuestMaterialBound } from "./guest-material-bounds";
@@ -61,8 +61,9 @@ function findStoredCopy({
     where: {
       ...(content.parsed.visualPages
         ? { kind: "upload", ownerId: userId, visibility: "private" }
-        : libraryRowsVisibleTo(userId)),
+        : ownedRowsVisibleTo(userId)),
       contentHash: content.hash,
+      organizationId: null,
     },
   });
 }

@@ -5,6 +5,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { siteTag } from "../../cache/tags";
+import { type ReleaseNews, listReleaseNews } from "../../library/products/release-news";
 import { ANSWERED_PROBLEM } from "../problems/_utils/answered-problem";
 
 type Place = { language: string; organizationId: string };
@@ -16,24 +17,14 @@ const PRODUCTS_LIMIT = 100;
 const PROBLEMS_LIMIT = 500;
 const USES_LIMIT = 50;
 
-/** A release still ahead, or one no page dates, isn't news yet. */
-function releasedBy(now: Date) {
-  return { releasedAt: { lte: now, not: null } };
-}
-
-const RELEASE_SELECT = { id: true, name: true, releasedAt: true, releasedMonthOnly: true } as const;
-
-function toRelease({
-  releasedAt,
-  ...release
-}: {
-  id: string;
-  name: string;
-  releasedAt: Date | null;
-  releasedMonthOnly: boolean;
-}) {
-  const isThisYear = releasedAt?.getUTCFullYear() === new Date().getUTCFullYear();
-  return releasedAt ? [{ ...release, isThisYear, releasedOn: releasedAt.toISOString() }] : [];
+function toRelease({ id, name, releasedAt, releasedMonthOnly }: ReleaseNews) {
+  return {
+    id,
+    isThisYear: releasedAt.getUTCFullYear() === new Date().getUTCFullYear(),
+    name,
+    releasedMonthOnly,
+    releasedOn: releasedAt.toISOString(),
+  };
 }
 
 /** What a company offers, in its page's order, each with the line its page says in this language. */
@@ -115,31 +106,33 @@ export async function getSiteProduct({
       id: true,
       imageUrl: true,
       name: true,
-      releases: {
-        orderBy: { releasedAt: "desc" },
-        select: RELEASE_SELECT,
-        take: NEWS_LIMIT,
-        where: releasedBy(new Date()),
-      },
       slug: true,
     },
     where: { archivedAt: null, organizationSlug: { organizationId, slug: productSlug } },
   });
 
-  return (
-    product && {
-      id: product.id,
-      imageUrl: product.imageUrl,
-      name: product.name,
-      releases: product.releases.flatMap((release) => toRelease(release)),
-      slug: product.slug,
-      uses: product.brandProblems.map(({ problem }) => ({
-        id: problem.id,
-        lessons: countLessons(problem.course),
-        title: problem.title,
-      })),
-    }
-  );
+  if (!product) {
+    return null;
+  }
+
+  const releases = await listReleaseNews({
+    now: new Date(),
+    product: { id: product.id },
+    take: NEWS_LIMIT,
+  });
+
+  return {
+    id: product.id,
+    imageUrl: product.imageUrl,
+    name: product.name,
+    releases: releases.map((release) => toRelease(release)),
+    slug: product.slug,
+    uses: product.brandProblems.map(({ problem }) => ({
+      id: problem.id,
+      lessons: countLessons(problem.course),
+      title: problem.title,
+    })),
+  };
 }
 
 /** Everything people have asked a company that it can teach. */
@@ -162,16 +155,16 @@ export async function listSiteNews({ organizationId }: Pick<Place, "organization
   cacheLife("catalog");
   cacheTag(siteTag(organizationId));
 
-  const releases = await prisma.productRelease.findMany({
-    orderBy: [{ releasedAt: "desc" }, { id: "desc" }],
-    select: { ...RELEASE_SELECT, product: { select: { imageUrl: true, name: true, slug: true } } },
+  const releases = await listReleaseNews({
+    now: new Date(),
+    product: { organizationId },
     take: NEWS_LIMIT,
-    where: { ...releasedBy(new Date()), product: { archivedAt: null, organizationId } },
   });
 
-  return releases.flatMap(({ product, ...release }) =>
-    toRelease(release).map((dated) => ({ ...dated, product })),
-  );
+  return releases.map((release) => {
+    const { imageUrl, name, slug } = release.product;
+    return { ...toRelease(release), product: { imageUrl, name, slug } };
+  });
 }
 
 export type SiteProductPage = NonNullable<Awaited<ReturnType<typeof getSiteProduct>>>;

@@ -137,8 +137,9 @@ type IdentityEntry = {
 function isSearched(entry: IdentityEntry): boolean {
   const { request } = entry;
   const isNewLesson = request.kind === "lesson" && request.newSkills === true;
+  const isTeamSkill = request.kind === "skill" && Boolean(request.teamId);
 
-  return !entry.exactId && !request.ownerId && !isNewLesson;
+  return !entry.exactId && !request.ownerId && !isNewLesson && !isTeamSkill;
 }
 
 function resolveUnsearched(entry: IdentityEntry): LibraryIdentityResolution {

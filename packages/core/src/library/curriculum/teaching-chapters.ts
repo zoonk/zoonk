@@ -3,9 +3,10 @@ import { findMixedAreaChapters } from "@zoonk/ai/tasks/curriculum/_utils/outline
 import { type CourseLevel, prisma } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getCourseCurriculumCacheTag } from "../../cache/tags";
-import { libraryRowsVisibleTo } from "../_utils/library-visibility";
+import { libraryRowsFor } from "../_utils/library-visibility";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { needsTool } from "../chapters/chapter-tools";
+import { type PrivateTo } from "../private-to";
 import { type CurriculumScope } from "./curriculum-scope";
 
 type BandChapter = { chapterId: string; lessons: string[]; skillIds: string[]; title: string };
@@ -16,15 +17,15 @@ type ChapterSkills = { chapterId: string; skillIds: readonly string[] };
 export async function loadBandChapters({
   courseId,
   level,
-  ownerId,
+  readers,
   withToolChapters,
 }: {
   courseId: string;
   level: CourseLevel;
-  ownerId: string | null;
+  readers: PrivateTo;
   withToolChapters: boolean;
 }): Promise<BandChapter[]> {
-  const visible = libraryRowsVisibleTo(ownerId);
+  const visible = libraryRowsFor(readers);
 
   const placements = await prisma.courseChapter.findMany({
     orderBy: { position: "asc" },

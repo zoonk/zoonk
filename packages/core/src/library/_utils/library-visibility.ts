@@ -1,6 +1,7 @@
 import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
 import { getLearnerSession } from "../../users/get-session";
+import { type PrivateTo } from "../private-to";
 import { teamRowsVisibleTo } from "./content-organization";
 
 type VisibleRow = {
@@ -71,6 +72,17 @@ export function libraryRowsVisibleTo(viewerId: string | null) {
         ],
       }
     : { visibility: "public" as const };
+}
+
+/** The rows content written for these readers may be built from: everyone's and their own. */
+export function libraryRowsFor({ ownerId, teamId }: PrivateTo) {
+  const shared = { visibility: "public" as const };
+
+  if (ownerId) {
+    return { OR: [shared, { ownerId }] };
+  }
+
+  return teamId ? { OR: [shared, { organizationId: teamId, ownerId: null }] } : shared;
 }
 
 export async function canViewLibraryRow(row: VisibleRow): Promise<boolean> {

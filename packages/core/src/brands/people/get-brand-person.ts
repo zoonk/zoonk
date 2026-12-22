@@ -4,13 +4,15 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
 import { countFinishedLessons } from "./_utils/finished-lessons";
-import { namedPeople } from "./_utils/named-people";
+import { namedPeople, sharedRequests, toSharedAccount } from "./_utils/named-people";
 import { type PersonLearning, listLearning } from "./_utils/person-learning";
 
 export type { PersonLearning } from "./_utils/person-learning";
 
 export type BrandPersonDetail = {
   email: string;
+  /** They only follow the company, so it sees nothing they learn. */
+  followsOnly: boolean;
   id: string;
   image: string | null;
   joinedAt: string;
@@ -23,7 +25,7 @@ export type BrandPersonDetail = {
 };
 
 /**
- * One person who accepted what the company sees. Anyone else, another company's people included, is
+ * One person who accepted what the company sees; a follower's name and email are all of it. Anyone else, another company's people included, is
  * answered like someone who doesn't exist.
  */
 export async function getBrandPerson({
@@ -52,29 +54,32 @@ export async function getBrandPerson({
         })
       : null;
 
-  if (!row?.consentedAt) {
+  const since = row && (row.consentedAt ?? row.followAgreedAt);
+
+  if (!row || !since) {
     return { status: "notFound" };
   }
 
-  const own = { organizationId: reader.organizationId, userId: row.userId };
+  const { organizationId: company, userId } = row;
 
   const [asked, learning, lessons] = await Promise.all([
     prisma.onboardingDraft.findFirst({
       orderBy: { createdAt: "desc" },
       select: { prompt: true },
-      where: { ...own, prompt: { not: "" } },
+      where: { ...sharedRequests(company), prompt: { not: "" }, userId },
     }),
-    listLearning(own),
-    countFinishedLessons({ organizationId: own.organizationId, userIds: [own.userId] }),
+    listLearning({ organizationId: company, userId }),
+    countFinishedLessons({ organizationId: company, userIds: [userId] }),
   ]);
 
   return {
     person: {
-      ...row.user,
-      id: row.userId,
-      joinedAt: row.consentedAt.toISOString(),
+      ...toSharedAccount(row),
+      followsOnly: row.consentedAt === null,
+      id: userId,
+      joinedAt: since.toISOString(),
       learning,
-      lessons: lessons.get(row.userId) ?? 0,
+      lessons: lessons.get(userId) ?? 0,
       wants: asked?.prompt ?? null,
     },
     status: "ready",

@@ -30,7 +30,6 @@ function useStep({
   return useActionState(async (): Promise<string | null> => {
     onPress();
 
-    // oxlint-disable-next-line zoonk/no-silent-catch -- The bar says it failed; the server reports its own errors.
     const result = await untilNavigation(run()).catch(() => failed);
     return result === LEFT ? null : result;
   }, null);

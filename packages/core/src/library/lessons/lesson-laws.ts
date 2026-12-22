@@ -1,5 +1,5 @@
 import "server-only";
-import { type SourceGetPayload, type TransactionClient, prisma } from "@zoonk/db";
+import { type Lesson, type SourceGetPayload, type TransactionClient, prisma } from "@zoonk/db";
 import { SOURCED_PLAN_KEY } from "../curriculum/save-lesson-specs";
 import { scheduleFreshnessChecks } from "../exams/freshness-checks";
 import { isSecondTakeIdentityKey } from "../second-takes/second-take-identity";
@@ -20,7 +20,7 @@ export type LessonLawsPrompt = {
   skills: string[];
 };
 
-export type LessonLawsInput = { ownerId: string | null; prompt: LessonLawsPrompt };
+export type LessonLawsInput = Pick<Lesson, "ownerId" | "visibility"> & { prompt: LessonLawsPrompt };
 
 /** `articles` and `searchTerms` are in the document's language; a guideline names no articles. */
 export type FoundLessonSource = { articles: string[]; searchTerms: string[]; sourceId: string };
@@ -70,6 +70,7 @@ export async function loadLessonLawsInput(lessonId: string): Promise<LessonLawsI
   return {
     ownerId: lesson.ownerId,
     prompt: { ...prompt, chapterTitle: prompt.chapterTitle ?? lesson.title },
+    visibility: lesson.visibility,
   };
 }
 

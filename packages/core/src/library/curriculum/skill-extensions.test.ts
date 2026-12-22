@@ -376,7 +376,7 @@ describe("skill extensions", () => {
         planSkillExtensions({
           courseId: course.id,
           extensions: [{ lessons, skill: ref }],
-          ownerId: null,
+          readers: { ownerId: null },
         }),
       ),
     );
@@ -429,7 +429,7 @@ describe("skill extensions", () => {
       planSkillExtensions({
         courseId: course.id,
         extensions: [{ afterChapterId: chapter.id, lessons: 12, skill: ref }],
-        ownerId: null,
+        readers: { ownerId: null },
       }),
     ).resolves.toStrictEqual([]);
   });
@@ -451,7 +451,7 @@ describe("skill extensions", () => {
       planSkillExtensions({
         courseId: course.id,
         extensions: [{ afterChapterId: chapter.id, lessons: 5, skill: ref }],
-        ownerId: null,
+        readers: { ownerId: null },
         withToolChapters: false,
       }),
     ).resolves.toMatchObject([
@@ -480,7 +480,7 @@ describe("skill extensions", () => {
       planSkillExtensions({
         courseId: course.id,
         extensions: [{ afterChapterId: chapter.id, lessons: 5, skill: ref }],
-        ownerId: null,
+        readers: { ownerId: null },
       }),
     ).resolves.toMatchObject([
       { afterChapterId: chapter.id, chapters: [{ title: chapter.title }], lessons: 5 },
@@ -504,7 +504,7 @@ describe("skill extensions", () => {
       planSkillExtensions({
         courseId: course.id,
         extensions: [{ lessons: 5, skill: ref }],
-        ownerId: null,
+        readers: { ownerId: null },
       }),
     ).resolves.toMatchObject([
       {

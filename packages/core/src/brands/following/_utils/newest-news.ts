@@ -1,84 +1,100 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
+import {
+  findReleaseLessons,
+  listReleaseNews,
+  toReleaseTitle,
+} from "../../../library/products/release-news";
 import { type BrandNews } from "../../directory/contract";
 import { getProductCourseWhere } from "../../directory/list-brands";
 
+type Asked = { language: string; now: Date; organizationIds: string[] };
+
+/** The map keeps the last of each, and releases come newest first. */
+function firstOfEach<Row>(rows: readonly Row[], key: (row: Row) => string | null) {
+  return new Map(rows.toReversed().map((row) => [key(row), row]));
+}
+
+/** Each brand's newest release, by what it teaches when a course already does. */
+async function findNewestReleases({ language, now, organizationIds }: Asked) {
+  const releases = await listReleaseNews({
+    newestOfEach: true,
+    now,
+    product: { organizationId: { in: organizationIds } },
+  });
+
+  const newest = firstOfEach(releases, (release) => release.product.organizationId);
+  const releaseIds = [...newest.values()].map(({ id }) => id);
+
+  const [lessons, courses] = await Promise.all([
+    findReleaseLessons({ language, releaseIds }),
+    prisma.course.findMany({
+      select: { id: true, productReleaseId: true, slug: true },
+      where: { AND: [getProductCourseWhere(language), { productReleaseId: { in: releaseIds } }] },
+    }),
+  ]);
+
+  const teaching = new Map(courses.map((course) => [course.productReleaseId, course]));
+
+  return new Map(
+    [...newest].map(([organizationId, release]): [string | null, BrandNews] => {
+      const lesson = lessons.get(release.id);
+      const course = teaching.get(release.id);
+
+      return [
+        organizationId,
+        {
+          courseId: lesson?.courseId ?? course?.id ?? null,
+          courseSlug: lesson?.courseSlug ?? course?.slug ?? null,
+          publishedAt: release.releasedAt.toISOString(),
+          title: lesson?.title ?? toReleaseTitle(release),
+        },
+      ];
+    }),
+  );
+}
+
+async function findNewestCourses({ language, organizationIds }: Asked) {
+  const courses = await prisma.course.findMany({
+    distinct: ["organizationId"],
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { createdAt: true, id: true, organizationId: true, slug: true, title: true },
+    where: { AND: [getProductCourseWhere(language), { organizationId: { in: organizationIds } }] },
+  });
+
+  return new Map(
+    courses.map((course): [string | null, BrandNews] => [
+      course.organizationId,
+      {
+        courseId: course.id,
+        courseSlug: course.slug,
+        publishedAt: course.createdAt.toISOString(),
+        title: course.title,
+      },
+    ]),
+  );
+}
+
 /** Each brand's newest course or release that's already out, by its organization. */
-export async function findNewestNews({
-  language,
-  now,
-  organizationIds,
-}: {
-  language: string;
-  now: Date;
-  organizationIds: string[];
-}): Promise<Map<string, BrandNews>> {
-  if (organizationIds.length === 0) {
+export async function findNewestNews(asked: Asked): Promise<Map<string, BrandNews>> {
+  if (asked.organizationIds.length === 0) {
     return new Map();
   }
 
   const [courses, releases] = await Promise.all([
-    prisma.course.findMany({
-      distinct: ["organizationId"],
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      select: { createdAt: true, id: true, organizationId: true, slug: true, title: true },
-      where: {
-        AND: [getProductCourseWhere(language), { organizationId: { in: organizationIds } }],
-      },
-    }),
-    prisma.productRelease.findMany({
-      orderBy: [{ releasedAt: "asc" }, { id: "asc" }],
-      select: {
-        courses: {
-          select: { id: true, slug: true },
-          take: 1,
-          where: getProductCourseWhere(language),
-        },
-        name: true,
-        product: { select: { organizationId: true } },
-        releasedAt: true,
-      },
-      where: { product: { organizationId: { in: organizationIds } }, releasedAt: { lte: now } },
-    }),
+    findNewestCourses(asked),
+    findNewestReleases(asked),
   ]);
 
-  const byRelease = new Map(releases.map((release) => [release.product.organizationId, release]));
-  const byCourse = new Map(courses.map((course) => [course.organizationId, course]));
-
   return new Map(
-    organizationIds.flatMap((id): [string, BrandNews][] => {
-      const course = byCourse.get(id);
-      const release = byRelease.get(id);
+    asked.organizationIds.flatMap((id): [string, BrandNews][] => {
+      const course = courses.get(id);
+      const release = releases.get(id);
 
-      if (release?.releasedAt && (!course || release.releasedAt > course.createdAt)) {
-        const teaching = release.courses[0];
+      const newest =
+        release && (!course || release.publishedAt > course.publishedAt) ? release : course;
 
-        return [
-          [
-            id,
-            {
-              courseId: teaching?.id ?? null,
-              courseSlug: teaching?.slug ?? null,
-              publishedAt: release.releasedAt.toISOString(),
-              title: release.name,
-            },
-          ],
-        ];
-      }
-
-      return course
-        ? [
-            [
-              id,
-              {
-                courseId: course.id,
-                courseSlug: course.slug,
-                publishedAt: course.createdAt.toISOString(),
-                title: course.title,
-              },
-            ],
-          ]
-        : [];
+      return newest ? [[id, newest]] : [];
     }),
   );
 }

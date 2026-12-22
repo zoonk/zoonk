@@ -22,6 +22,7 @@ import { getMissingQuestions, isPlanQuestion } from "../../view-models/onboardin
 import { getContentCountryScope } from "../content-country";
 import { type CandidateExam, toGoalCandidateExams } from "../exams/candidate-exams";
 import { readLearnerExamStructure } from "../exams/words/learner-exam";
+import { type CourseReaders, toCourseReaders } from "../private-to";
 import { type GoalProduct, toGoalProduct } from "../products/goal-product";
 import { loadGoalMaterial } from "../sources/goal-material";
 import {
@@ -206,7 +207,7 @@ export function getReferenceSyllabusNeed(
 }
 
 function toSourceCourse(
-  course: Pick<Course, "format" | "id" | "title" | "userId"> | null,
+  course: (Pick<Course, "format" | "id" | "title"> & CourseReaders) | null,
   scope: Pick<Goal, "audience" | "contentCountry">,
 ) {
   return (
@@ -215,8 +216,8 @@ function toSourceCourse(
       country: scope.contentCountry,
       format: course.format,
       id: course.id,
-      ownerId: course.userId,
       title: course.title,
+      ...toCourseReaders(course),
     }
   );
 }
