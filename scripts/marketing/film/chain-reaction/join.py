@@ -1,4 +1,9 @@
-"""Adds each language's screens to the machine, as light: python join.py <machine> <screens> <out> [first:last]"""
+"""Adds one language's screens to the machine, as light.
+
+python join.py <machine folder> <screens folder> <out folder> [0:816 or 0,204]
+
+Every frame asked for has to be in both folders, and it's the whole film by default. Nothing is written otherwise.
+"""
 
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -6,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+import run as physics
 
 # Screen white, a touch under paper white, so a phone sits in the room's light.
 WHITE = 0.93
@@ -28,9 +35,11 @@ def join(names):
 
 if __name__ == "__main__":
     machine, screens, out = map(Path, sys.argv[1:4])
+    names = [f"{frame:05d}.png" for frame in physics.listed(*sys.argv[4:5])]
+    missing = [str(folder / name) for folder in (machine, screens) for name in names if not (folder / name).exists()]
+    if missing:
+        sys.exit(f"{len(missing)} frames are missing, so nothing was joined: {', '.join(missing[:6])}")
     out.mkdir(parents=True, exist_ok=True)
-    first, last = (int(n) for n in (sys.argv[4] if len(sys.argv) > 4 else "0:99999").split(":"))
-    files = [f for f in sorted(machine.glob("*.png")) if first <= int(f.stem) < last and (screens / f.name).exists()]
     with ProcessPoolExecutor(8) as pool:
-        list(pool.map(join, [(f, screens / f.name, out / f.name) for f in files], chunksize=8))
-    print(len(files), "frames")
+        list(pool.map(join, [(machine / name, screens / name, out / name) for name in names], chunksize=8))
+    print(len(names), "frames")

@@ -23,8 +23,6 @@ def pane(name, center, turn, size, gap, clear=False):
 
     A `clear` one has a single sheet of glass in its upper half, so a plain patch of sun lands on the wall.
     """
-    look = bpy.data.materials.get("window") or bpy.data.materials.new("window")
-    look.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.1, 0.08, 0.06, 1)
     across, up = size
     holder = kit.empty(name, at=center, turn=turn)
     for x in np.arange(-across / 2, across / 2 + 1, gap[0]):

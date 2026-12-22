@@ -33,13 +33,43 @@ Each machine is a subject and each phone shows the app doing the same thing at t
 
 ## Making one
 
-`scripts/marketing/film/chain-reaction/` builds and renders the machine in Blender with no scene file: `run.py` works out where every part is from equations, `machines.py` builds the parts, `shots.py` stages the camera and focus for each shape, `light.py` and `looks.py` hold the sun and the materials, and `cues.py` takes the sound's times from the run. Time decides the slopes: say when the ball has to arrive and the rail follows.
+`scripts/marketing/film/chain-reaction/` builds and renders the machine in Blender with no scene file. `run.py` works out where every part is from equations, `machines.py` builds the parts, `shots.py` stages the camera, the focus and the cover for each shape, `light.py` and `looks.py` hold the sun and the materials, and `sounds.py` shapes a recording by a part's motion. Time decides the slopes: say when the ball has to arrive and the rail follows. `films/chain-reaction/` has this film's words, screens and `cues.py`, which writes its score from the run.
 
-1. **Block it in grey** (`build.py --look grey`): the whole run renders in two minutes. Settle time and framing here.
-2. **Look at stills** (`--look final --frames 0,204 --size 960 --samples 24`): under a second each.
-3. **Render two passes** with `--resume`, so a long one can stop and go on: `final` for the machine with its screens dark, and `screens` for the phones alone, once per language. `join.py` adds one to the other as light, which keeps white white and lets one machine serve every language.
-4. **Lay words and sound over it** as `films/chain-reaction/`, which draws the joined frames as one picture. After changing a capture or a time, render that screen's whole stretch again, or its words change in the middle of a shot.
+Blender comes with its own Python. `join.py`, `cues.py` and `sound.py` need one with `numpy`, `scipy` and `pillow`. Put what `textures.json` lists in `<work>/textures`: each ambientCG set unzipped into a folder of its name (2K JPG), and the Poly Haven files beside them (4K). All are CC0 and stay outside the repository.
 
-Textures and the room's light are CC0 and stay outside the repository, listed in `textures.json`.
+```sh
+film=$PWD/scripts/marketing/film work=<folder outside the repo>
+machine() { blender --background --factory-startup --python $film/chain-reaction/build.py -- --assets $work/assets "$@"; }
+
+# 1. The phones' screens, with the studio running, then the whole run in grey: two minutes. Settle time and framing here.
+node $film/films/chain-reaction/screens.mts http://localhost:5199 $work/assets
+machine --cut wide --out $work/grey/wide
+
+# 2. A few stills, under a second each. Look at every machine, in both shapes.
+machine --look final --textures $work/textures --cut wide --frames 24,204,350 --samples 24 --out $work/stills/wide
+
+# 3. The frames, for each cut (tall is --size 1920): the machine once with its screens dark, then the screens per language.
+machine --look final --textures $work/textures --cut wide --size 3200 --resume --out $work/frames/wide/machine
+machine --look screens --lang en --cut wide --size 3200 --resume --out $work/frames/wide/en
+
+# 4. Both as one picture, in the folder the film reads: <assets>/<language>/<cut>.
+python $film/chain-reaction/join.py $work/frames/wide/machine $work/frames/wide/en $work/assets/en/wide
+
+# 5. The cover of each cut, one picture for every language.
+machine --cover --look final --textures $work/textures --cut wide --size 3840 --samples 256 --out $work/assets
+
+# 6. The sound: the clips, then the score and the clips made from the run, then the mix.
+pnpm --filter studio film:sound chain-reaction $work/audio
+python $film/films/chain-reaction/cues.py $work/audio
+python $film/sound.py chain-reaction en $work/audio $work/mix-en.wav
+
+# 7. The film.
+pnpm --filter studio film:render --film chain-reaction --lang en --cut wide --assets $work/assets --audio $work/mix-en.wav --out $work/en-wide.mp4
+```
+
+- `join.py` adds the screens as light, which keeps white white and lets one machine serve every language. It stops when either folder lacks a frame.
+- `--resume` lets a long render stop and go on. It keeps what's in the folder, so after changing a capture, a time or the scene, render that whole stretch again without it (`--frames 508:616`) and join it again. Half a stretch changes its words in the middle of a shot.
+- Before the long render, look at every 48th frame at full quality (`--every 48`, into a folder of its own).
+- Generated clips are never the same twice, so start from the film's own `sound/` folder when there is one.
 
 Reference: Honda, "The Cog".

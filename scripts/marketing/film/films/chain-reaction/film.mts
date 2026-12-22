@@ -159,14 +159,17 @@ const shots: Shot[] = SHOTS.map(([title, beats], index) => {
   };
 });
 
-/** The thumbnail and the vertical cover: the ball on the first dominoes, and the title. */
+/**
+ * The thumbnail and the vertical cover: the ball on the first dominoes, and the title. No phone is in
+ * it, so both languages share one picture, beside their folders.
+ */
 const cover: Shot = {
   beats: 1,
   draw: ({ asset, height, lang, pick, width }) => ({
     layers: [
       {
         height,
-        html: `<img src="${asset(pick("cover-wide", "cover-tall"))}" style="width:100%;height:100%;object-fit:cover">`,
+        html: `<img src="${asset(pick("../cover-wide", "../cover-tall"))}" style="width:100%;height:100%;object-fit:cover">`,
         id: "picture",
         width,
         x: 0,

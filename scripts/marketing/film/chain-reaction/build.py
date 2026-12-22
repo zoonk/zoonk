@@ -1,7 +1,11 @@
-"""Builds the machine and renders frames of it.
+"""Builds the machine and renders frames of it, named by number, into a folder.
 
 Blender --background --factory-startup --python build.py -- --assets <folder> --out <folder> [--cut wide] [--lang en]
-  [--look grey|final|screens] [--frames 0:864] [--every 1] [--resume] [--cover] [--size 960] [--save <file.blend>]
+  [--look grey|final|screens] [--textures <folder>] [--frames 0:816] [--every 1] [--resume] [--size 960] [--samples 128]
+  [--save <file.blend>]
+
+`final` needs `--textures`. `--cover` renders the cover instead, as `cover-<cut>.png`. `--resume` keeps every frame
+already in the folder, so leave it out to render a stretch again.
 """
 
 import argparse
@@ -32,7 +36,12 @@ def options():
     for name in ("resume", "cover"):
         parser.add_argument(f"--{name}", action="store_true")
     parser.add_argument("--exposure", type=float, default=0.34)
-    return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    chosen = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    if not chosen.assets or not chosen.out:
+        parser.error("--assets and --out are needed")
+    if chosen.look == "final" and not chosen.textures:
+        parser.error("--look final needs --textures: the folder with what textures.json lists")
+    return chosen
 
 
 def camera(run, cut, cover):
@@ -98,18 +107,19 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=chosen.save)
     out = Path(chosen.out)
     out.mkdir(parents=True, exist_ok=True)
-    # A range such as 0:240, or single frames such as 0,204.
-    wanted = str(round(shots.COVER[chosen.cut][0] * physics.BEAT * physics.FPS)) if chosen.cover else chosen.frames or f"0:{scene.frame_end + 1}"
-    frames = [int(n) for n in wanted.split(",")] if ":" not in wanted else range(*(int(n) for n in wanted.split(":")), chosen.every)
+    frames = physics.listed(chosen.frames, chosen.every)
+    if chosen.cover:
+        frames = [round(shots.COVER[chosen.cut][0] * physics.BEAT * physics.FPS)]
     for frame in frames:
         # A long render picks up where it stopped.
-        done = out / f"{frame:05d}.png"
+        name = f"cover-{chosen.cut}" if chosen.cover else f"{frame:05d}"
+        done = out / f"{name}.png"
         if chosen.resume and done.exists() and done.stat().st_size > 0:
             continue
         began = time.time()
         scene.frame_set(frame)
         # Written under another name first, so a render that's stopped never leaves half a frame behind.
-        half = out / f"half-{frame:05d}.png"
+        half = out / f"half-{name}.png"
         render.filepath = str(half.with_suffix(""))
         bpy.ops.render.render(write_still=True)
         half.replace(done)

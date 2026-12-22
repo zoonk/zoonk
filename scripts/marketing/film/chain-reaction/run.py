@@ -26,6 +26,14 @@ T = np.arange(0, LENGTH + STEP, STEP)
 PLINTH = 33.0
 
 
+def listed(frames=None, every=1):
+    """Frame numbers from a range such as `0:240` or a list such as `0,204`. The whole film by default."""
+    if frames and ":" not in frames:
+        return [int(n) for n in frames.split(",")]
+    first, last = (int(n) for n in frames.split(":")) if frames else (0, int(LENGTH * FPS))
+    return list(range(first, last, every))
+
+
 def smooth(u):
     u = np.clip(u, 0, 1)
     return u * u * (3 - 2 * u)
