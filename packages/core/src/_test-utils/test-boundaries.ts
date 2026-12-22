@@ -20,7 +20,8 @@ export const nextServer = { after: vi.fn() };
 
 export const nextHeaders = { cookies: vi.fn(), headers: vi.fn() };
 
-export const session = { getSession: vi.fn() };
+const getSession = vi.fn();
+export const session = { getLearnerSession: getSession, getMemberSession: vi.fn(), getSession };
 
 export const dateContext = { getRequestProgressDateContext: vi.fn() };
 
