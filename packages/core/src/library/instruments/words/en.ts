@@ -290,7 +290,7 @@ export const en: LanguageWords = {
         twinkle: { canDo: "Sing Twinkle, Twinkle, Little Star" },
         "twinkle-in-time": { canDo: "Sing the same tune slow, then faster" },
         "two-per-beat": {
-          body: { text: "It keeps quick notes clear and easy.", title: "Sing “la”" },
+          body: { text: "It keeps quick notes clear and easy.", title: "Sing “la-la-la”" },
         },
       },
       prompt: "Sing what you see.",

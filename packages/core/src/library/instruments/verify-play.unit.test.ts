@@ -46,43 +46,34 @@ function messages(issues: readonly { message: string }[]): string {
 }
 
 describe(scorePlay, () => {
-  it("puts each instrument's hands where its teachers do", () => {
-    expect(position("guitar", "C5")).toStrictEqual({
-      midi: 60,
-      position: {
-        kind: "frets",
-        strings: [null, null, null, null, { finger: 1, fret: 1, midi: 60 }, null],
-      },
-    });
-
-    expect(position("violin", "E5")).toMatchObject({
-      position: { finger: null, fret: 0, string: 3 },
-    });
-
-    expect(position("violin", "C#5")).toMatchObject({
-      position: { finger: 2, fret: 4, string: 2 },
-    });
-
-    expect(position("piano", "E4")).toMatchObject({
-      position: { keys: [{ finger: 3, hand: "right", midi: 64 }] },
-    });
-
-    expect(position("piano", "E3")).toMatchObject({
-      position: { keys: [{ finger: 3, hand: "left", midi: 52 }] },
-    });
-
-    expect(position("trumpet", "D4")).toMatchObject({
-      midi: 60,
-      position: { partial: 3, pressed: [1, 3] },
-    });
-
-    expect(position("trombone", "C4")).toMatchObject({ position: { partial: 5, position: 3 } });
-
-    expect(position("flute", "B4")).toMatchObject({
-      position: { closed: ["thumb", "left1", "e-flat"] },
-    });
-
-    expect(position("voice", "G4")).toMatchObject({ position: { degree: 5, semitones: -5 } });
+  /** Published positions, never worked out from the rows: a wrong tuning or transposition shows here alone. */
+  it.each<[PlayFields["instrument"], string, number, object]>([
+    ["accordion", "E4", 64, { keys: [{ finger: 3, hand: "right" }] }],
+    ["altoSax", "G4", 58, { closed: ["left1", "left2", "left3"] }],
+    ["bassGuitar", "C3", 36, { strings: [null, { finger: 3, fret: 3 }, null, null] }],
+    ["bassoon", "C3", 48, { closed: ["whisper", "left1", "left2", "left3"] }],
+    ["cello", "F#3", 54, { finger: 3, fret: 4, string: 2 }],
+    ["clarinet", "C4", 58, { closed: ["thumb", "left1", "left2", "left3"] }],
+    ["doubleBass", "F#3", 42, { finger: 4, fret: 4, string: 2 }],
+    ["flute", "B4", 71, { closed: ["thumb", "left1", "e-flat"] }],
+    ["frenchHorn", "A4", 62, { partial: 8, pressed: [1, 2] }],
+    ["guitar", "C5", 60, { strings: [null, null, null, null, { finger: 1, fret: 1 }, null] }],
+    ["mandolin", "C5", 72, { strings: [null, null, { finger: 2, fret: 3 }, null] }],
+    ["oboe", "C5", 72, { closed: ["left1", "right1"] }],
+    ["piano", "E3", 52, { keys: [{ finger: 3, hand: "left" }] }],
+    ["piano", "G3", 55, { keys: [{ finger: 4, hand: "left" }] }],
+    ["piccolo", "G4", 79, { closed: ["thumb", "left1", "left2", "left3", "e-flat"] }],
+    ["sopranoSax", "B4", 69, { closed: ["left1"] }],
+    ["tenorSax", "C5", 58, { closed: ["left2"] }],
+    ["trombone", "C3", 48, { partial: 3, position: 6 }],
+    ["trumpet", "D4", 60, { partial: 3, pressed: [1, 3] }],
+    ["tuba", "C2", 36, { partial: 3, pressed: [1, 3] }],
+    ["ukulele", "G4", 67, { strings: [null, null, { finger: 3, fret: 3 }, null] }],
+    ["viola", "C5", 72, { finger: 2, fret: 3, string: 3 }],
+    ["violin", "C#5", 73, { finger: 2, fret: 4, string: 2 }],
+    ["voice", "G4", 67, { degree: 5, semitones: -5 }],
+  ])("puts the hands on the %s where its teachers do", (instrument, note, midi, hands) => {
+    expect(position(instrument, note)).toMatchObject({ midi, position: hands });
   });
 
   it("writes notation in the key, with bars, beams and only the accidentals it needs", () => {

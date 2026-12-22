@@ -169,6 +169,21 @@ describe(methodOf, () => {
     expect(uneven).toStrictEqual([]);
   });
 
+  it.each(paths)("keeps each tune in one key within a set for the $id", ({ lessons }) => {
+    const clashes = lessons.flatMap(({ key, play }) => {
+      const byTune = Map.groupBy(
+        play.filter((part) => part.tune),
+        (part) => part.tune,
+      );
+
+      return [...byTune]
+        .filter(([, parts]) => new Set(parts.map((part) => part.tonality)).size > 1)
+        .map(([tune]) => `${key} changes the key of ${String(tune)}`);
+    });
+
+    expect(clashes).toStrictEqual([]);
+  });
+
   it("never gives two notes of a woodwind one fingering, unless they are octaves apart", () => {
     const problems = instruments.flatMap((instrument) => {
       if (instrument.family !== "woodwind") {
