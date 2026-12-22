@@ -80,7 +80,6 @@ struct TodayGoalView: View {
     }
     .onChange(of: view.week.today) {
       shownNotice = settledNotice
-      countNotice()
     }
     .onChange(of: settledNotice) {
       if shownNotice == nil {
