@@ -75867,6 +75867,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -75970,6 +75982,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -76160,6 +76184,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -76305,6 +76341,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -76408,6 +76456,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -76598,6 +76658,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -92214,6 +92286,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -92317,6 +92401,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -92507,6 +92603,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -97228,6 +97336,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -97331,6 +97451,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -97521,6 +97653,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -97945,6 +98089,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -98048,6 +98204,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -98238,6 +98406,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -98453,6 +98633,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -98556,6 +98748,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -98746,6 +98950,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -99487,6 +99703,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -99590,6 +99818,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -99780,6 +100020,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -100163,6 +100415,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -100266,6 +100530,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -100456,6 +100732,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -107844,6 +108132,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -107947,6 +108247,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [
@@ -108137,6 +108449,18 @@
                 "$ref": "#/components/schemas/VisualDrawnFrom"
               }
             ]
+          },
+          "fileId": {
+            "description": "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+            "nullable": true,
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "fileName": {
+            "description": "That file's name, sent only to the person whose file it is and never stored with the lesson",
+            "nullable": true,
+            "type": "string"
           }
         },
         "required": [

@@ -30,6 +30,7 @@ import { getLearnerSession } from "../users/get-session";
 import { withLessonMarks } from "./_utils/lesson-marks";
 import { playableStepInclude } from "./_utils/lesson-rows";
 import { loadPlayableSteps } from "./_utils/load-playable-steps";
+import { withOwnFileNames } from "./_utils/own-file-names";
 import { showLessonSteps } from "./_utils/shown-step-options";
 import { isDeferrablePractice } from "./_utils/unchecked-answers";
 import { type PlayableLibraryLesson } from "./playable-lesson";
@@ -315,10 +316,13 @@ export async function getPlayableLibraryLesson({
     ...(deferredPractice &&
       steps.some((step) => step.id === deferredPractice.stepId) && { deferredPractice }),
     ...lesson,
-    steps: showLessonSteps({
-      finishedAt,
-      lesson: { ...lesson, visibility: cached.access.visibility },
-      steps,
+    steps: await withOwnFileNames({
+      steps: showLessonSteps({
+        finishedAt,
+        lesson: { ...lesson, visibility: cached.access.visibility },
+        steps,
+        userId,
+      }),
       userId,
     }),
   };

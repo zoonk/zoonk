@@ -124,7 +124,11 @@ export async function readRequest(draftId: string): Promise<RequestReading | nul
   const carriesDetails = hasPersonalDetails({
     companyText: [companyText, ...products.map(({ line, name }) => `${name} ${line}`)].join("\n"),
     names: [draft.user.name],
-    personText: [prompt, files?.whole ?? "", files?.name ?? ""].join("\n"),
+    personText: [
+      prompt,
+      files?.whole ?? "",
+      ...(files?.files ?? []).map((file) => file.title),
+    ].join("\n"),
     shared: [title, summary, ...searchTerms, ...helping.map((product) => product.line)],
   });
 
