@@ -144,6 +144,21 @@ msgctxt "D3idYv"
 msgid "Settings"
 msgstr ""
 
+#. Opens the company's own public page.
+#: src/app/[host]/[lang]/dashboard/settings/page/page.tsx
+#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/settings/settings-list.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/settings/page/piece/page.tsx
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "FOD1bb"
+msgid "Something to play with"
+msgstr ""
+
 #. The people who manage a company's page.
 #: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
 #: src/components/dashboard/settings/settings-list.tsx
@@ -387,6 +402,18 @@ msgctxt "fsRH-J"
 msgid "{count, plural, one {# person or ticket} other {# people and tickets}}"
 msgstr ""
 
+#: src/components/dashboard/billing/bill-alert.tsx
+#: src/components/dashboard/billing/payment-failed.tsx
+msgctxt "qV-TFm"
+msgid "Payment failed"
+msgstr ""
+
+#: src/components/dashboard/billing/bill-alert.tsx
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "-Loj2j"
+msgid "Monthly limit reached"
+msgstr ""
+
 #: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
@@ -437,6 +464,21 @@ msgctxt "6dqYnF"
 msgid "Invoices"
 msgstr ""
 
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "-lyJvI"
+msgid "Changes waiting for new pictures or audio"
+msgstr ""
+
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "JJj93y"
+msgid "Lessons waiting to be rewritten"
+msgstr ""
+
+#: src/components/dashboard/billing/limit-reached.tsx
+msgctxt "AONaFt"
+msgid "New lessons use each learner’s own plan until you raise it or a new month starts."
+msgstr ""
+
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "1wzpjw"
 msgid "Monthly limit"
@@ -445,6 +487,11 @@ msgstr ""
 #: src/components/dashboard/billing/limit-setting.tsx
 msgctxt "cqctCW"
 msgid "Monthly limit in US dollars"
+msgstr ""
+
+#: src/components/dashboard/billing/limit-setting.tsx
+msgctxt "96H0Q6"
+msgid "Raise limit"
 msgstr ""
 
 #: src/components/dashboard/billing/limit-setting.tsx
@@ -470,16 +517,6 @@ msgstr ""
 #: src/components/dashboard/billing/month-bill.tsx
 msgctxt "pkoD_j"
 msgid "of {limit} since {date}"
-msgstr ""
-
-#: src/components/dashboard/billing/month-bill.tsx
-msgctxt "mRp-Zk"
-msgid "New lessons use each learner’s own plan until the limit goes up or a new month starts."
-msgstr ""
-
-#: src/components/dashboard/billing/payment-failed.tsx
-msgctxt "qV-TFm"
-msgid "Payment failed"
 msgstr ""
 
 #: src/components/dashboard/billing/payment-failed.tsx
@@ -566,13 +603,6 @@ msgstr ""
 #: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
-msgstr ""
-
-#. Opens the company's own public page.
-#: src/components/dashboard/dashboard-pages.ts
-#: src/components/dashboard/settings/settings-list.tsx
-msgctxt "Tgo-3c"
-msgid "Your page"
 msgstr ""
 
 #: src/components/dashboard/export-people.tsx
@@ -820,6 +850,11 @@ msgid "Add this where you manage {domain}"
 msgstr ""
 
 #: src/components/dashboard/settings/own-domain.tsx
+msgctxt "09S4d7"
+msgid "We couldn’t load the other records. Come back in a few minutes."
+msgstr ""
+
+#: src/components/dashboard/settings/own-domain.tsx
 msgctxt "SzUdRd"
 msgid "Disconnect {hostname}"
 msgstr ""
@@ -837,7 +872,9 @@ msgid "Type"
 msgstr ""
 
 #. A DNS record's name.
+#. A company's name.
 #: src/components/dashboard/settings/record-card.tsx
+#: src/components/dashboard/your-page/page-form.tsx
 msgctxt "HAlOn1"
 msgid "Name"
 msgstr ""
@@ -907,6 +944,7 @@ msgid "Cancel the invitation to {email}"
 msgstr ""
 
 #: src/components/dashboard/settings/team-list.tsx
+#: src/components/site-palette.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr ""
@@ -1066,6 +1104,175 @@ msgctxt "smm-K1"
 msgid "People who finished a lesson, by week"
 msgstr ""
 
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "XjGbuY"
+msgid "Black"
+msgstr ""
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "k2tJ9k"
+msgid "Blue"
+msgstr ""
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "1W4okO"
+msgid "Green"
+msgstr ""
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "n3m1xt"
+msgid "Orange"
+msgstr ""
+
+#. A color.
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "KIm2E5"
+msgid "Pink"
+msgstr ""
+
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "uMhpKe"
+msgid "Color"
+msgstr ""
+
+#: src/components/dashboard/your-page/color-field.tsx
+msgctxt "iMM4hm"
+msgid "Another color"
+msgstr ""
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "gnPmty"
+msgid "That picture is over 4 MB. Choose a smaller one."
+msgstr ""
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "iWjB4g"
+msgid "That picture is too small to look sharp. Choose a larger one."
+msgstr ""
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "G2pojt"
+msgid "We couldn’t open that picture. Try a PNG or JPEG."
+msgstr ""
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "P3mLup"
+msgid "Change logo"
+msgstr ""
+
+#: src/components/dashboard/your-page/logo-field.tsx
+msgctxt "pkHKHk"
+msgid "Add logo"
+msgstr ""
+
+#. Takes a company's logo off its page.
+#. Takes a small piece off a company's page.
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "G_yZLu"
+msgid "Remove"
+msgstr ""
+
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/page-arriving.tsx
+msgctxt "LIVM_k"
+msgid "Your question"
+msgstr ""
+
+#: src/components/dashboard/your-page/page-form.tsx
+msgctxt "j0Wbhq"
+msgid "Example answer"
+msgstr ""
+
+#. Puts an edit live on a company's page.
+#: src/components/dashboard/your-page/page-form.tsx
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr ""
+
+#: src/components/dashboard/your-page/page-languages.tsx
+#: src/components/site-language.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "Uso--K"
+msgid "Leave out prices, percentages and other numbers. They read as a promise."
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "RrvNmU"
+msgid "Fill in every line."
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "3-5uYj"
+msgid "Two lines say the same. Make each one different."
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "6XbqSw"
+msgid "Make a bar grow or shrink more, so people see it change."
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "7NYahF"
+msgid "Choice {number}"
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "prHElG"
+msgid "What it says then"
+msgstr ""
+
+#. The heading of a small interactive piece.
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "9a9-ww"
+msgid "Title"
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "Sf6p8M"
+msgid "What people change"
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "8y67LY"
+msgid "Small heading"
+msgstr ""
+
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "GUqHWA"
+msgid "Bar {number}"
+msgstr ""
+
+#. The one bar of a small drawing.
+#: src/components/dashboard/your-page/piece-form.tsx
+msgctxt "SHryPO"
+msgid "Bar"
+msgstr ""
+
+#: src/components/dashboard/your-page/use-publish-page.ts
+msgctxt "wdDqLU"
+msgid "Someone changed it since, so it stays."
+msgstr ""
+
+#: src/components/dashboard/your-page/use-publish-page.ts
+msgctxt "133esS"
+msgid "Your page is updated"
+msgstr ""
+
+#: src/components/dashboard/your-page/use-publish-page.ts
+msgctxt "JkS37H"
+msgid "Undo"
+msgstr ""
+
 #. Example in the box where someone tells us in one sentence what their company does, after “We”.
 #: src/components/describe-page.tsx
 msgctxt "hZJZSj"
@@ -1091,11 +1298,6 @@ msgstr ""
 #: src/components/describe-page.tsx
 msgctxt "VgIr19"
 msgid "We couldn’t make your page. Try again."
-msgstr ""
-
-#: src/components/page-arriving.tsx
-msgctxt "LIVM_k"
-msgid "Your question"
 msgstr ""
 
 #: src/components/page-arriving.tsx
@@ -1133,11 +1335,6 @@ msgstr ""
 #: src/components/site-footer.tsx
 msgctxt "xkr-zo"
 msgid "Terms"
-msgstr ""
-
-#: src/components/site-language.tsx
-msgctxt "y1Z3or"
-msgid "Language"
 msgstr ""
 
 #: src/components/site-menu.tsx
@@ -1189,11 +1386,6 @@ msgstr ""
 #: src/components/site-palette.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
-msgstr ""
-
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
 msgstr ""
 
 #: src/components/site-palette.tsx
