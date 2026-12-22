@@ -20,7 +20,10 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
   const next = getSafeAppRelativePath(request.nextUrl.searchParams.get("next")) ?? "/today";
 
   if (!site.custom) {
-    const target = site.subscribed ? `/api/site-login?next=${encodeURIComponent(next)}` : next;
+    const target =
+      site.subscribed && next !== "/dashboard"
+        ? `/api/site-login?next=${encodeURIComponent(next)}`
+        : next;
 
     return startOneTimeTokenLogin({
       callbackPath: `/auth/callback?next=${encodeURIComponent(target)}`,
