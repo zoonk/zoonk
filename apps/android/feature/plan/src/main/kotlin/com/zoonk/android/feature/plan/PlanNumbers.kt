@@ -11,6 +11,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -27,6 +28,7 @@ import com.zoonk.android.feature.language.SkillLevelsCard
 import com.zoonk.android.feature.speaking.SpeakingMockCard
 import com.zoonk.android.feature.speaking.SpeakingPracticeRow
 import com.zoonk.android.ui.components.DetailRow
+import com.zoonk.android.ui.components.KindDot
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
@@ -161,8 +163,8 @@ private fun EstimatedScoreBlock(
     }
     if (score == null) {
         if (mocks.kind == PreparationComponentsMocks.Kind.MOCK_EXAMS && mocks.taken > 0) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                KindMark(LearnKind.Mock)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                KindDot(LearnKind.Mock)
                 MetaLine(stringResource(R.string.plan_estimate_waits))
             }
         }
@@ -208,25 +210,30 @@ internal fun scoreRange(
     scale: EstimatedScore.Scale?,
 ): String {
     val locale = currentLocale()
-    val single = start == end
     // Whole-number scales read as their score reports print them: "1170", never "1,170".
     val grouping = scale == EstimatedScore.Scale.PERCENT || scale == EstimatedScore.Scale.TOEFL
     val low = formatNumber(start, locale, grouping = grouping)
     val high = formatNumber(end, locale, grouping = grouping)
     return when (scale) {
         EstimatedScore.Scale.PERCENT -> {
-            if (single) stringResource(R.string.plan_score_percent, low) else stringResource(R.string.plan_score_percent_range, low, high)
+            joined(stringResource(R.string.plan_score_percent, low), stringResource(R.string.plan_score_percent, high))
         }
 
         EstimatedScore.Scale.TOEFL -> {
-            if (single) stringResource(R.string.plan_score_band, low) else stringResource(R.string.plan_score_band_range, low, high)
+            stringResource(R.string.plan_score_band, joined(low, high))
         }
 
         else -> {
-            if (single) low else stringResource(R.string.plan_score_range, low, high)
+            joined(low, high)
         }
     }
 }
+
+@Composable
+private fun joined(
+    low: String,
+    high: String,
+): String = if (low == high) low else stringResource(R.string.plan_score_range, low, high)
 
 /** A part with nothing to show yet has no row. */
 @Composable

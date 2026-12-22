@@ -153,10 +153,8 @@
         <item quantity="other">Based on %d reviews of every topic</item>
     </plurals>
     <string name="plan_score_percent">%1$s%%</string>
-    <string name="plan_score_percent_range">%1$s%% to %2$s%%</string>
     <string name="plan_score_band">Band %1$s</string>
-    <string name="plan_score_band_range">Band %1$s to %2$s</string>
-    <string name="plan_score_range">%1$s to %2$s</string>
+    <string name="plan_score_range">%1$s–%2$s</string>
     <string name="plan_lessons_studied">Lessons studied</string>
     <string name="plan_lessons_known">Lessons you already knew</string>
     <string name="plan_topics_studied">Topics studied</string>

@@ -225,10 +225,6 @@ msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "Üniteye git"
 
-msgctxt "2YkR0O"
-msgid "{arg1}%% to {arg2}%%"
-msgstr "%%{arg1} ile %%{arg2} arası"
-
 #. What the buddy wears: heart glasses
 msgctxt "2bwvfr"
 msgid "Heart glasses"
@@ -1315,10 +1311,6 @@ msgstr "Takıldığın her an yanında olan yapay zekâ destekli bir ders arkada
 msgctxt "LRIm8Q"
 msgid "Use as evidence"
 msgstr "Kanıt olarak kullan"
-
-msgctxt "LVdGjs"
-msgid "Band {arg1} to {arg2}"
-msgstr "{arg1} ile {arg2} puan arası"
 
 #. The week's questions as a large number with its word, such as “106 questions”.
 msgctxt "LcGVaq"

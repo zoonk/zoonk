@@ -225,10 +225,6 @@ msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "챕터로 가기"
 
-msgctxt "2YkR0O"
-msgid "{arg1}%% to {arg2}%%"
-msgstr "{arg1}%%~{arg2}%%"
-
 #. What the buddy wears: heart glasses
 msgctxt "2bwvfr"
 msgid "Heart glasses"
@@ -1315,10 +1311,6 @@ msgstr "막힐 때마다 도와주는 AI 공부 짝꿍"
 msgctxt "LRIm8Q"
 msgid "Use as evidence"
 msgstr "근거로 사용하기"
-
-msgctxt "LVdGjs"
-msgid "Band {arg1} to {arg2}"
-msgstr "밴드 {arg1}~{arg2}"
 
 #. The week's questions as a large number with its word, such as “106 questions”.
 msgctxt "LcGVaq"

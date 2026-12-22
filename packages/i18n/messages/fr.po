@@ -225,10 +225,6 @@ msgctxt "2Vj2p8"
 msgid "Go to the chapter"
 msgstr "Aller au chapitre"
 
-msgctxt "2YkR0O"
-msgid "{arg1}%% to {arg2}%%"
-msgstr "{arg1} %% à {arg2} %%"
-
 #. What the buddy wears: heart glasses
 msgctxt "2bwvfr"
 msgid "Heart glasses"
@@ -1315,10 +1311,6 @@ msgstr "Un binôme d’étude IA quand tu bloques"
 msgctxt "LRIm8Q"
 msgid "Use as evidence"
 msgstr "Utiliser comme preuve"
-
-msgctxt "LVdGjs"
-msgid "Band {arg1} to {arg2}"
-msgstr "Score {arg1} à {arg2}"
 
 #. The week's questions as a large number with its word, such as “106 questions”.
 msgctxt "LcGVaq"
