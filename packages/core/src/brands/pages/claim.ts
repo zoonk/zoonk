@@ -153,7 +153,7 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
     const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
 
     await tx.brandSite.update({
-      data: { state: needsPage ? "reading" : "ready" },
+      data: { state: needsPage ? "reading" : fresh.state },
       where: { organizationId },
     });
 

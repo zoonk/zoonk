@@ -2,6 +2,7 @@ import "server-only";
 import { setMonthlyLimit } from "../billing/set-monthly-limit";
 import { cancelCompanyPlan, subscribeCompany } from "../billing/subscribe-company";
 import { connectDomain, disconnectDomain } from "../domains/actions";
+import { exportPeople } from "../people/export-people";
 import { changeMemberRole } from "../team/change-member-role";
 import { inviteMember } from "../team/invite-member";
 import { removeMember } from "../team/remove-member";
@@ -15,6 +16,7 @@ export const BRAND_ACTIONS = {
   changeMemberRole,
   connectDomain,
   disconnectDomain,
+  exportPeople,
   inviteMember,
   removeMember,
   setMonthlyLimit,

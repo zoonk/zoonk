@@ -11,6 +11,7 @@ import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
 import { useParams } from "next/navigation";
 import { createContext, use, useMemo } from "react";
 import { LearnerTutorScope, type TutorViewer } from "../components/learn/learner-ask-tutor";
+import { useLearnerSite } from "../components/learn/learner-site";
 import { SiteTitle } from "../components/learn/site-title";
 import { useRouter } from "../i18n/navigation";
 import { useWriteNow } from "../lib/essays/use-write-now";
@@ -78,6 +79,7 @@ function ChosenSubject({
   tutor,
 }: SharedProps & { subject: Subject }) {
   const router = useRouter();
+  const { places } = useLearnerSite();
   const writeNow = useWriteNow();
   const hear = useHearMissions();
   const outlineActions = useTopicOutlineActions(goalId);
@@ -115,9 +117,10 @@ function ChosenSubject({
             chapter: (chapterId) =>
               `/content/chapters/${chapterId}?from=${encodeURIComponent(subject.key)}`,
             essay: (blockId) => `/essay/${encodeURIComponent(blockId)}`,
-            mindMaps: hasMindMaps
-              ? (key) => buildSubjectMindMapsHref({ page: "/mind-maps", subject: key })
-              : undefined,
+            mindMaps:
+              hasMindMaps && places.mindMaps
+                ? (key) => buildSubjectMindMapsHref({ page: "/mind-maps", subject: key })
+                : undefined,
           }}
           subject={subject}
           syllabus={syllabus}

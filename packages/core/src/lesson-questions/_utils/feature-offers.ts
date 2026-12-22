@@ -106,9 +106,9 @@ export async function offerEssay(goal: Goal): Promise<TutorToolResult> {
 }
 
 export async function offerMistakes(goal: Goal): Promise<TutorToolResult> {
-  const skillIds = await loadNotebookSkillIds({ goalId: goal.id, userId: goal.userId });
+  const skillIds = await loadNotebookSkillIds({ goal });
 
-  const mistakes = await loadPracticeMistakes({ skillIds, userId: goal.userId });
+  const mistakes = await loadPracticeMistakes({ goal, skillIds });
 
   return mistakes.length > 0
     ? { offer: { goalId: goal.id, kind: "mistakes" }, status: "offered" }

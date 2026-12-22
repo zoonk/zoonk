@@ -5,6 +5,7 @@ import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { getBuildCatalogs } from "@zoonk/i18n/build-catalogs";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
+import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -97,10 +98,7 @@ export function createLearnerNextConfig({
     headers: getPublicAppSecurityHeaders,
     images: {
       minimumCacheTTL: 60 * 60 * 24 * CACHE_IMAGE_DAYS,
-      remotePatterns: [
-        new URL("https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/**"),
-        new URL("https://mvrkldmanjesbxos.public.blob.vercel-storage.com/**"),
-      ],
+      remotePatterns: PUBLIC_IMAGE_HOSTS.map((host) => new URL(`https://${host}/**`)),
     },
     logging: { browserToTerminal: true },
     partialPrefetching: true,

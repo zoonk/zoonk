@@ -15,6 +15,24 @@ async function listSponsoredGoalIds(
   return rows.map(({ targetId }) => targetId);
 }
 
+/** A goal a company paid to start takes none of the learner's own places, paused or not. */
+export async function isSponsoredGoal({
+  db = prisma,
+  goalId,
+  userId,
+}: {
+  db?: TransactionClient;
+  goalId: string;
+  userId: string;
+}): Promise<boolean> {
+  const start = await db.usageRecord.findUnique({
+    select: { sponsorOrganizationId: true },
+    where: { userUsageTarget: { kind: "goal", targetId: goalId, userId } },
+  });
+
+  return Boolean(start?.sponsorOrganizationId);
+}
+
 export async function countActiveGoals({
   db = prisma,
   exceptGoalId,

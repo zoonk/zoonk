@@ -16,6 +16,14 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { LEARN_TABS, type LearnTab } from "./learn-tabs";
+import {
+  PENDING_NAVIGATION_CLASS,
+  TAB_BAR_ITEM_CLASS,
+  TabBar,
+  TabBarIcon,
+  TabBarSlot,
+  TabBarTitle,
+} from "./tab-bar";
 
 export type { LearnTab } from "./learn-tabs";
 
@@ -135,40 +143,10 @@ function TabIcon({
   );
 }
 
-function NavigationRoot({ ...props }: React.ComponentProps<"nav">) {
-  const t = useExtracted();
-  const locale = useAppLocale();
-  return <nav aria-label={t("Learning tabs")} lang={locale} {...props} />;
-}
-
-/**
- * A tapped tab whose page is still on its way (its link marked `data-link-pending`, or `data-held`
- * when tapped before the page hydrates) takes the mark at once.
- */
-const TAB_ITEM_CLASS =
-  "focus-visible:ring-ring/50 text-muted-foreground hover:bg-foreground/5 hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground has-data-link-pending:bg-muted has-data-link-pending:text-foreground data-held:bg-muted data-held:text-foreground picked:forced-fill press font-medium outline-none focus-visible:ring-[3px]";
-
-/**
- * Every item shares the bar's rows (room above, icon, title, room below), so the icons stay on one
- * row when a title wraps and each item's fill keeps its content in the middle.
- */
-const BOTTOM_TAB_ITEM_CLASS = cn(
-  TAB_ITEM_CLASS,
-  "text-2xs row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid content-center justify-items-center rounded-xl px-1 @max-xs/tabs:px-0",
-);
-
-const BOTTOM_TAB_ICON_CLASS = "row-start-2 flex h-6 items-center justify-center";
-
-const BOTTOM_TAB_TITLE_CLASS =
-  "row-start-3 mt-0.5 max-w-full text-center text-balance wrap-anywhere hyphens-auto [hyphenate-limit-chars:5_2_2] @max-xs/tabs:leading-none";
-
 const SIDE_TAB_ITEM_CLASS = cn(
   SIDEBAR_ITEM_CLASS,
   "has-data-link-pending:bg-muted has-data-link-pending:text-foreground data-held:bg-muted data-held:text-foreground",
 );
-
-const PENDING_NAVIGATION_CLASS =
-  "[&:has([data-link-pending])_[aria-current=page]]:bg-transparent! [&:has([data-link-pending])_[aria-current=page]]:text-muted-foreground! [&:has(a[data-held])_[aria-current=page]:not([data-held])]:bg-transparent! [&:has(a[data-held])_[aria-current=page]:not([data-held])]:text-muted-foreground!";
 
 function SideTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & { tab: LearnTab }) {
   const routes = useLearnRoutes();
@@ -195,8 +173,16 @@ function SideTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & { t
 
 /** Place it inside `Sidebar`. */
 export function LearnSideNavigation(props: LearnNavigationProps) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+
   return (
-    <NavigationRoot className={PENDING_NAVIGATION_CLASS} data-slot="learn-side-navigation">
+    <nav
+      aria-label={t("Learning tabs")}
+      className={PENDING_NAVIGATION_CLASS}
+      data-slot="learn-side-navigation"
+      lang={locale}
+    >
       <ul className="flex flex-col gap-0.5">
         {LEARN_TABS.map((tab) => (
           <li key={tab}>
@@ -204,7 +190,7 @@ export function LearnSideNavigation(props: LearnNavigationProps) {
           </li>
         ))}
       </ul>
-    </NavigationRoot>
+    </nav>
   );
 }
 
@@ -215,21 +201,21 @@ function TabBarSearch({ onSearch }: { onSearch: () => void }) {
     <button
       aria-haspopup="dialog"
       aria-keyshortcuts={shortcutKeys("search")}
-      className={BOTTOM_TAB_ITEM_CLASS}
+      className={TAB_BAR_ITEM_CLASS}
       onClick={onSearch}
       type="button"
     >
-      <span className={BOTTOM_TAB_ICON_CLASS}>
+      <TabBarIcon>
         <BusyIcon>
           <SearchIcon aria-hidden="true" className="size-5" />
         </BusyIcon>
-      </span>
-      <span className={BOTTOM_TAB_TITLE_CLASS} data-slot="tab-title">
+      </TabBarIcon>
+      <TabBarTitle>
         {t({
           description: "The search item at the end of the phone's tab bar, after the tabs.",
           message: "Search",
         })}
-      </span>
+      </TabBarTitle>
     </button>
   );
 }
@@ -241,54 +227,45 @@ function BottomTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & {
   return (
     <LearnLink
       aria-current={tab === activeTab ? "page" : undefined}
-      className={BOTTOM_TAB_ITEM_CLASS}
+      className={TAB_BAR_ITEM_CLASS}
       href={routes[tab]}
     >
-      <span className={BOTTOM_TAB_ICON_CLASS}>
+      <TabBarIcon>
         <TabIcon buddy={buddy} missions={missions} size="md" tab={tab} />
-      </span>
-      <span
+      </TabBarIcon>
+      <TabBarTitle
         className={cn(
-          BOTTOM_TAB_TITLE_CLASS,
           customName &&
             "truncate text-nowrap @max-xs/tabs:line-clamp-2 @max-xs/tabs:max-h-[2lh] @max-xs/tabs:overflow-hidden @max-xs/tabs:text-wrap @max-xs/tabs:wrap-anywhere @max-xs/tabs:hyphens-none",
         )}
         data-custom={customName || undefined}
-        data-slot="tab-title"
       >
         <TabTitle buddy={buddy} pendingClassName="mx-auto w-10" tab={tab} />
-      </span>
+      </TabBarTitle>
       {tab === "buddy" && missions && <MissionsLabel missions={missions} />}
     </LearnLink>
   );
 }
 
-const BOTTOM_TAB_SLOT_CLASS = "row-span-4 grid min-w-0 grid-cols-1 grid-rows-subgrid";
-
-/** Place it after LearnShellMain so toasts rise above the bar. */
 export function LearnBottomNavigation({
   onSearch,
   ...props
-}: LearnNavigationProps & { onSearch: () => void }) {
+}: LearnNavigationProps & { onSearch?: () => void }) {
+  const t = useExtracted();
+  const locale = useAppLocale();
+
   return (
-    <NavigationRoot
-      className={cn(
-        "bg-background @container/tabs sticky bottom-0 z-30 border-t pb-[env(safe-area-inset-bottom)] lg:hidden",
-        PENDING_NAVIGATION_CLASS,
-      )}
-      data-bottom-bar=""
-      data-slot="learn-bottom-navigation"
-    >
-      <ul className="mx-auto grid h-16 grid-flow-col grid-cols-4 grid-rows-[1fr_auto_auto_1fr] px-1 sm:max-w-3xl">
-        {LEARN_TABS.map((tab) => (
-          <li className={BOTTOM_TAB_SLOT_CLASS} key={tab}>
-            <BottomTab {...props} tab={tab} />
-          </li>
-        ))}
-        <li className={BOTTOM_TAB_SLOT_CLASS}>
+    <TabBar aria-label={t("Learning tabs")} lang={locale}>
+      {LEARN_TABS.map((tab) => (
+        <TabBarSlot key={tab}>
+          <BottomTab {...props} tab={tab} />
+        </TabBarSlot>
+      ))}
+      {onSearch && (
+        <TabBarSlot>
           <TabBarSearch onSearch={onSearch} />
-        </li>
-      </ul>
-    </NavigationRoot>
+        </TabBarSlot>
+      )}
+    </TabBar>
   );
 }

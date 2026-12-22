@@ -1,5 +1,5 @@
 import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** A brand nobody claimed keeps quiet letters, so it never looks like the company's own mark. */

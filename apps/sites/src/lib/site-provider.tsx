@@ -3,26 +3,42 @@
 import {
   type LearnerSite,
   LearnerSiteProvider,
+  type SiteCompany,
 } from "@zoonk/learner-web/components/learn/learner-site";
-import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
-import { BRAND_NAME } from "@zoonk/utils/brand";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { SITE_URL } from "@zoonk/utils/url";
+import { useMemo } from "react";
 
-const ACCOUNT_SITE = "https://www.zoonk.com";
+function toLearnerSite(company: SiteCompany): LearnerSite {
+  const { color, logo, name } = company;
 
-const SITE: LearnerSite = {
-  homeHref: "/",
-  logo: ZoonkLogo,
-  name: BRAND_NAME,
-  // The account covers every site, so its own pages stay on zoonk.com.
-  places: {
-    certificates: `${ACCOUNT_SITE}/certificates`,
-    profile: `${ACCOUNT_SITE}/profile`,
-    stats: `${ACCOUNT_SITE}/stats`,
-    support: `${ACCOUNT_SITE}/support`,
-  },
-  privacyHref: `${ACCOUNT_SITE}/privacy`,
-};
+  function CompanyLogo({ className }: { className?: string }) {
+    return <CompanyMark className={className} color={color} logo={logo} name={name} />;
+  }
 
-export function SiteProvider({ children }: { children: React.ReactNode }) {
-  return <LearnerSiteProvider site={SITE}>{children}</LearnerSiteProvider>;
+  return {
+    company,
+    homeHref: "/",
+    logo: CompanyLogo,
+    name,
+    // The account covers every site, so its own pages stay on zoonk.com.
+    places: {
+      certificates: `${SITE_URL}/certificates`,
+      profile: `${SITE_URL}/profile`,
+      stats: `${SITE_URL}/stats`,
+      support: `${SITE_URL}/support`,
+    },
+    privacyHref: `${SITE_URL}/privacy`,
+  };
+}
+
+export function SiteProvider({
+  children,
+  company,
+}: {
+  children: React.ReactNode;
+  company: SiteCompany;
+}) {
+  const site = useMemo(() => toLearnerSite(company), [company]);
+  return <LearnerSiteProvider site={site}>{children}</LearnerSiteProvider>;
 }

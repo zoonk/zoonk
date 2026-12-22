@@ -1,5 +1,5 @@
 import "server-only";
-import { prisma } from "@zoonk/db";
+import { type Goal, prisma } from "@zoonk/db";
 import { isListedGoal } from "../goals/_utils/current-goal";
 import {
   type GoalPlan,
@@ -20,19 +20,23 @@ function listPlannedSkillIds(plan: GoalPlan): string[] {
  * too and has no other notebook to show in. GETs read it through `readNotebookSkillIds`.
  */
 export async function loadNotebookSkillIds({
-  goalId,
+  goal,
   readPlan = (id) => loadGoalPlan(id),
   sharedLibrary = false,
-  userId,
 }: {
-  goalId: string;
+  goal: Pick<Goal, "id" | "organizationId" | "userId">;
   readPlan?: (goalId: string) => Promise<GoalPlan>;
   /** GETs read the Library's rows for the other goals from shared caches. */
   sharedLibrary?: boolean;
-  userId: string;
 }): Promise<string[]> {
+  const { id: goalId, organizationId, userId } = goal;
   const plan = await readPlan(goalId);
   const own = getMistakeSkillIds(plan.skills);
+
+  // What a learner missed outside every plan waits in Zoonk's own goals, never in a company's.
+  if (organizationId) {
+    return own;
+  }
 
   const outside = await prisma.mistake.groupBy({
     by: ["skillId"],
@@ -48,7 +52,7 @@ export async function loadNotebookSkillIds({
     where: { id: { not: goalId }, userId },
   });
 
-  const others = goals.filter((goal) => isListedGoal(goal)).map((goal) => goal.id);
+  const others = goals.filter((other) => isListedGoal(other)).map((other) => other.id);
 
   // A subject taken out of a plan leaves its path, and its mistakes stay hidden until it's back.
   const [planned, graphs] = await Promise.all([
