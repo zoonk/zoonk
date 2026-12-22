@@ -1,8 +1,8 @@
-import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
-import { logRefusedInput } from "@/lib/refused-input";
 import { answerMistakePractice } from "@zoonk/core/mistakes/answer-mistake-practice";
 import { mistakePracticeAnswerInputSchema } from "@zoonk/core/mistakes/contract";
 import { type MistakePracticeFeedback } from "@zoonk/learn/mistakes/mistake-practice-run";
+import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const mistakeIdSchema = uuidSchema();

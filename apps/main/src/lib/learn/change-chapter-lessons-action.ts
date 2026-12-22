@@ -1,8 +1,8 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { changeChapterLessons } from "@zoonk/core/plans/change-chapter-lessons";
 import { changeChapterLessonsSchema } from "@zoonk/core/plans/chapter-lessons-contract";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const inputSchema = changeChapterLessonsSchema.extend({ goalId: uuidSchema() });

@@ -1,9 +1,9 @@
 "use client";
 
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { usePathname } from "@/i18n/navigation";
 import { getNotFoundSearchWord } from "@/lib/not-found-search-word";
 import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { searchInCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";

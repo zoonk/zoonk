@@ -1,9 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
-import { readMockWriting } from "@/lib/mocks/read-mock-writing";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import {
@@ -11,6 +7,10 @@ import {
   type MockChooserStatus,
   getMockOptionKey,
 } from "@zoonk/learn/mock/mock-chooser";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { MOCK_ENTRY_HREFS } from "@zoonk/learner-web/lib/mocks/mock-entry-hrefs";
+import { readMockWriting } from "@zoonk/learner-web/lib/mocks/read-mock-writing";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
 import { startAnytimeMockAction } from "./mock-start-actions";

@@ -1,16 +1,18 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { storyScreens } from "@zoonk/learn/session/story/load-story-screens";
+import { storyUpNext } from "@zoonk/learner-web/components/session/lazy-story-up-next";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { type LessonPlayerProviderProps } from "@zoonk/player/lesson/lesson-player-provider";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo } from "react";
-import { storyUpNext } from "./lazy-story-up-next";
 
 type LessonPlayerSlots = NonNullable<LessonPlayerProviderProps["slots"]>;
 
-const MainStoryHost = dynamic(() => import("./main-story-host").then((mod) => mod.MainStoryHost));
+const MainStoryHost = dynamic(() =>
+  import("@zoonk/learner-web/components/session/main-story-host").then((mod) => mod.MainStoryHost),
+);
 
 const SessionLessonMoment = dynamic(() =>
   import("./lesson-story").then((mod) => mod.SessionLessonMoment),
@@ -35,7 +37,7 @@ export function useLessonStorySlots({
   useEffect(() => {
     function warmEnding() {
       void import("./lesson-story").catch(() => null);
-      void import("./main-story-host").catch(() => null);
+      void import("@zoonk/learner-web/components/session/main-story-host").catch(() => null);
       void storyScreens.load();
       void storyUpNext.load();
 

@@ -1,8 +1,8 @@
 import { GoalExampleLink, GoalForm } from "@/components/public/goal-form";
 import { StartFreeNote } from "@/components/public/start-free-note";
-import { getAppLocale } from "@/i18n/locale";
-import { getPathname } from "@/i18n/navigation";
 import { type Tone } from "@/lib/public/tones";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";

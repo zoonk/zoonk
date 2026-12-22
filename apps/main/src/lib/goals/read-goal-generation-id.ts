@@ -1,6 +1,6 @@
 "use client";
 
-import { getFromBrowser } from "@/lib/api/browser-api";
+import { getFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { getString } from "@zoonk/utils/json";
 
 /**

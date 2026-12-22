@@ -1,10 +1,10 @@
 "use client";
 
-import { useSignUpHref } from "@/components/learn/use-sign-up-href";
-import { Link } from "@/i18n/navigation";
 import { type LessonFit } from "@zoonk/core/view-models/onboarding/get-lesson-fit";
 import { GuestLessonFit, GuestSignUpLink } from "@zoonk/learn/onboarding/guest-lesson-ending";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
+import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, type ReactNode, useMemo } from "react";
 import { GuestPlanStart } from "./guest-plan-start";

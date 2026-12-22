@@ -1,9 +1,9 @@
-import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
 import { type CastName } from "@/lib/public/cast";
 import { getPieceShots } from "@/lib/public/piece-shots";
 import { type PieceName } from "@/lib/public/pieces";
 import { type Art, type PropName, type Tone, getArtSrc } from "@/lib/public/tones";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";

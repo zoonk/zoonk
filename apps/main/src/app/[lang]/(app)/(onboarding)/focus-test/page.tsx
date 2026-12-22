@@ -1,10 +1,10 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
 import { JourneyPageBar } from "@/components/learn/journey-page-bar";
-import { redirect } from "@/i18n/navigation";
 import { TEST_GOAL_PARAM, getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";

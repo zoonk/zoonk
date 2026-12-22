@@ -1,8 +1,8 @@
-import { getAppLocale } from "@/i18n/locale";
 import {
   type ExampleMindMapId,
   getExampleMindMap,
 } from "@/lib/public/examples/mind-maps/example-mind-maps";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import Image from "next/image";
 import { type Placed, placeStyle } from "./poster";
 

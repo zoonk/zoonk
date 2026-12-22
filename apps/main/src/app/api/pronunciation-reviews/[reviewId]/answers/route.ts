@@ -1,8 +1,8 @@
-import { appPostRoute } from "@/lib/http/app-post-route";
-import { logRefusedInput } from "@/lib/refused-input";
 import { answerPronunciationReview } from "@zoonk/core/language/pronunciation/answer-pronunciation-review";
 import { pronunciationAnswerFieldsSchema } from "@zoonk/core/language/pronunciation/pronunciation-contract";
 import { type PronunciationAnswerOutcome } from "@zoonk/learn/language/pronunciation/pronunciation-review-screen";
+import { appPostRoute } from "@zoonk/learner-web/lib/http/app-post-route";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 function readField(form: FormData, name: string) {
   const value = form.get(name);

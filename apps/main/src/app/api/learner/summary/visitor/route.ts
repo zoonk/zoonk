@@ -1,4 +1,4 @@
-import { type LearnerSummaryResponse } from "@/lib/learner/learner-summary-response";
+import { type LearnerSummaryResponse } from "@zoonk/learner-web/lib/learner/learner-summary-response";
 import { NextResponse } from "next/server";
 
 /**

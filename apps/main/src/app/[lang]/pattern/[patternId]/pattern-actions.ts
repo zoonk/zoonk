@@ -1,10 +1,10 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { dismissMistakePattern } from "@zoonk/core/language/patterns/dismiss-mistake-pattern";
 import { mistakePatternPracticeInputSchema } from "@zoonk/core/language/patterns/pattern-contract";
 import { practiceMistakePattern } from "@zoonk/core/language/patterns/practice-mistake-pattern";
 import { type PatternPracticeResult } from "@zoonk/learn/language/pattern/language-pattern-screen";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 

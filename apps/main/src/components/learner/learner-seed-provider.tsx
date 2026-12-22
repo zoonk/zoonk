@@ -3,9 +3,12 @@
 import {
   type LearnerSummarySeedValue,
   type LearnerSummaryState,
-} from "@/lib/learner/learner-snapshot";
-import { getLearnerSummaryState, mergeLearnerSummarySeed } from "@/lib/learner/learner-store";
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
+} from "@zoonk/learner-web/lib/learner/learner-snapshot";
+import {
+  getLearnerSummaryState,
+  mergeLearnerSummarySeed,
+} from "@zoonk/learner-web/lib/learner/learner-store";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createContext, use, useLayoutEffect, useOptimistic } from "react";

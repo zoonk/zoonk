@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { getLessonWritingHref } from "@/lib/lessons/lesson-writing-href";
-import { askToWriteLesson } from "@/lib/lessons/lesson-writing-request";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { MistakesNotebook } from "@zoonk/learn/mistakes/mistakes-notebook";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getLessonWritingHref } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
+import { askToWriteLesson } from "@zoonk/learner-web/lib/lessons/lesson-writing-request";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { type ComponentProps, startTransition } from "react";
 import { resolveMistakeLessonAction } from "./mistake-actions";
 

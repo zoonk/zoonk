@@ -1,6 +1,6 @@
 "use client";
 
-import { type AppRoute, Link, usePathname } from "@/i18n/navigation";
+import { type AppRoute, Link, usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { TAB_CLASS, TAB_LIST_CLASS } from "@zoonk/ui/components/tab-class";
 import { cn } from "@zoonk/ui/lib/utils";
 

@@ -1,7 +1,7 @@
 import { SectionPage } from "@/components/learn/section-page";
-import { LearnerClock } from "@/components/learner/learner-clock";
 import { LearnerSummarySeed } from "@/components/learner/learner-summary-seed";
-import { getMenu } from "@/lib/menu";
+import { LearnerClock } from "@zoonk/learner-web/components/learner/learner-clock";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { FollowUs } from "./_components/follow-us";

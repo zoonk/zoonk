@@ -1,9 +1,9 @@
 "use client";
 
 import { getPlacementTestActions } from "@/app/[lang]/(app)/(onboarding)/start/placement-test-client-actions";
-import { useRouter } from "@/i18n/navigation";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { PlacementTestFlow } from "@zoonk/learn/placement-test/placement-test-flow";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 
 type FlowProps = React.ComponentProps<typeof PlacementTestFlow>;
 

@@ -1,11 +1,9 @@
 "use server";
 
-import { postAsLearner } from "@/lib/api/learner-api";
 import { isBotGuest } from "@/lib/bot/is-bot-guest";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { readRevealedPlan } from "@/lib/goals/revealed-plan";
 import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
-import { logRefusedInput } from "@/lib/refused-input";
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { updatePathGoal } from "@zoonk/core/goals/update-path-goal";
 import { instrumentWaitlistJoinSchema } from "@zoonk/core/instrument-waitlist/instrument-waitlist-contract";
@@ -33,6 +31,8 @@ import {
   type WaitlistOutcome,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { type PlacementFinishOutcome } from "@zoonk/learn/placement-test/placement-test-actions";
+import { postAsLearner } from "@zoonk/learner-web/lib/api/learner-api";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { isUuid } from "@zoonk/utils/uuid";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";

@@ -1,19 +1,19 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
-import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
-import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { requestQuestionWriting } from "@/lib/questions/question-writing";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { useResetWhenDone } from "@/lib/use-reset-when-done";
-import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import {
   type ChallengeDestination,
   type ChallengeView,
 } from "@zoonk/core/checkpoints/challenge-contract";
 import { type HelpLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { type ChallengeActions, ChallengeScreen } from "@zoonk/learn/challenge/challenge-screen";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { useReadAgainAfterWrites } from "@zoonk/learner-web/lib/http/use-read-again-after-writes";
+import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
+import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useEffect, useEffectEvent, useMemo, useState, useTransition } from "react";
 import { startChallengeAction } from "./challenge-actions";

@@ -1,10 +1,10 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { addAreaPracticeBlock } from "@zoonk/core/sessions/add-area-practice-block";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { areaPracticeInputSchema } from "@zoonk/core/sessions/contract";
 import { type AreaPracticeOutcome } from "@zoonk/learn/chapter/chapter-screen";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 

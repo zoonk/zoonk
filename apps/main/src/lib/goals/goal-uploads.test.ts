@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { attachGoalFile } from "./goal-uploads";
 
-vi.mock("../workflow/auth-headers", () => ({
+vi.mock("@zoonk/learner-web/lib/workflow/auth-headers", () => ({
   getWorkflowAuthHeaders: async () => ({}),
   readBrowserSession: async () => ({ data: { user: { id: "learner", isAnonymous: false } } }),
 }));

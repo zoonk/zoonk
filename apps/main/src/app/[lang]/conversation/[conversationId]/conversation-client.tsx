@@ -1,9 +1,7 @@
 "use client";
 
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { useRouter } from "@/i18n/navigation";
 import { type CallOrigin, callHref } from "@/lib/language/call-href";
-import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
@@ -12,6 +10,8 @@ import {
   ConversationScreen,
   type TappedCallAudio,
 } from "@zoonk/learn/language/conversation/conversation-screen";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { readLearnerSummaryAgain } from "@zoonk/learner-web/lib/learner/learner-store";
 import { AskCallTutorButton } from "@zoonk/player/questions/ask-call-tutor-button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";

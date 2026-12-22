@@ -1,9 +1,9 @@
 "use client";
 
-import { postFromBrowser } from "@/lib/api/browser-api";
-import { readLearnerSummaryAgain } from "@/lib/learner/learner-store";
 import { type SaveLessonInput, type SavedLessonState } from "@zoonk/core/saved-lessons/contract";
 import { type SaveLesson } from "@zoonk/learn/saved-lessons/use-lesson-saves";
+import { postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { readLearnerSummaryAgain } from "@zoonk/learner-web/lib/learner/learner-store";
 import { safeAsync } from "@zoonk/utils/error";
 
 /**

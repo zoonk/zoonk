@@ -1,10 +1,10 @@
 "use client";
 
-import { getFromBrowser } from "@/lib/api/browser-api";
 import {
   type CompletedLesson,
   type CompletedLessonFilter,
 } from "@zoonk/core/completed-lessons/contract";
+import { getFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { safeAsync } from "@zoonk/utils/error";
 import { useEffect, useMemo, useState } from "react";
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { BLOG_LINK, getMenu } from "@/lib/menu";
 import { useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
+import { BLOG_LINK, getMenu } from "@zoonk/learner-web/lib/menu";
 import { useExtracted } from "next-intl";
 import { createChapterPaletteItem, createCoursePaletteItem } from "./command-palette-catalog-items";
 import {

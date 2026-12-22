@@ -1,9 +1,9 @@
 "use client";
 
-import { postFromBrowser } from "@/lib/api/browser-api";
-import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { type SpeechClip } from "@zoonk/core/audio/speech-clip-contract";
 import { type SpeechClipOutcome } from "@zoonk/learn/speech/speech-player-provider";
+import { postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { readRefusedLimit } from "@zoonk/learner-web/lib/api/refused-limit";
 import { toWebOwnFileUrl } from "@zoonk/utils/user-blobs";
 
 const FAILED: SpeechClipOutcome = { limit: null, status: "failed" };

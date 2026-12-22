@@ -1,13 +1,13 @@
-import { AuthGateScreen } from "@/components/auth-gate";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { TaskNotFound } from "@/components/learn/task-not-found";
 import { StoryHostView } from "@/components/session/story-host-view";
-import { getTutorAsker } from "@/lib/learn/tutor-viewer";
 import { callSourceSchema } from "@zoonk/core/language/conversations/call-page-contract";
 import { getCallPage } from "@zoonk/core/language/conversations/get-call-page";
 import { getLanguageConversation } from "@zoonk/core/language/conversations/get-language-conversation";
 import { getSession } from "@zoonk/core/users/get-session";
 import { TaskSkeleton } from "@zoonk/learn/_components/task-layout";
+import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { getTutorAsker } from "@zoonk/learner-web/lib/learn/tutor-viewer";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

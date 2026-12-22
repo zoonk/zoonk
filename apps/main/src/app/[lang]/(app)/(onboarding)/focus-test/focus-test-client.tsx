@@ -1,13 +1,13 @@
 "use client";
 
-import { answerPlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus-test-client-actions";
-import { useRouter } from "@/i18n/navigation";
 import { getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
-import { WorkflowRunFollower } from "@/lib/workflow/workflow-run-follower";
 import { FocusTestFlow } from "@zoonk/learn/focus-test/focus-test-flow";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { WorkflowRunFollower } from "@zoonk/learner-web/lib/workflow/workflow-run-follower";
+import { answerPlanChangeAction } from "@zoonk/learner-web/plan/journey-actions";
 
 export function FocusTestClient({
   backHref,

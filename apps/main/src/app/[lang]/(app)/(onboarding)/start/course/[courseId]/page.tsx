@@ -1,7 +1,6 @@
 import { LoginBarLink } from "@/components/login-bar-link";
 import { isStartBlocked } from "@/components/public/course-start-remedy";
 import { type CourseStartFailure } from "@/components/public/use-course-start";
-import { redirect } from "@/i18n/navigation";
 import { getGoalLimit } from "@/lib/goals/goal-limit-reason";
 import {
   CHAPTER_PARAM,
@@ -28,6 +27,7 @@ import {
   OnboardingHeading,
   OnboardingPage,
 } from "@zoonk/learn/onboarding/onboarding-frame";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { isUuid } from "@zoonk/utils/uuid";

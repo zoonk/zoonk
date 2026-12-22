@@ -1,5 +1,5 @@
-import { getAppLocale } from "@/i18n/locale";
-import { getPathname } from "@/i18n/navigation";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { type MDXComponents } from "mdx/types";
 import { type ComponentProps } from "react";
 

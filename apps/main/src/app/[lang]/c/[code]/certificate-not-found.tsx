@@ -1,9 +1,9 @@
-import { getNotFoundWords } from "@/components/learn/not-found-words";
 /* oxlint-disable no-magic-numbers -- Where a poster's pieces lie, in the design's pixels. */
 import { Cast, Scene } from "@/components/marketing/poster";
 import { Field, Headline } from "@/components/marketing/poster-field";
-import { getAppLocale } from "@/i18n/locale";
-import { getPathname } from "@/i18n/navigation";
+import { getNotFoundWords } from "@zoonk/learner-web/components/learn/not-found-words";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { getExtracted } from "next-intl/server";
 
 /** Non-breaking hyphens keep the example code on one line. */

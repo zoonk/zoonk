@@ -1,7 +1,10 @@
 "use client";
 
-import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner-store";
-import { answerHere, stayingHere } from "@/lib/session/tap-answer";
+import {
+  getLearnerGeneration,
+  mergeLearnerSummary,
+} from "@zoonk/learner-web/lib/learner/learner-store";
+import { answerHere, stayingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { pauseGoalAction } from "./pause-goal-action";
 
 /** Resolves to whether the goal paused while the learner stayed; the frame then has one goal fewer. */

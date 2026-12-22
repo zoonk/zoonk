@@ -1,15 +1,15 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
+import { type EssayDraft, type EssayView } from "@zoonk/core/exams/essays/essay-contract";
+import { type WritingActions, WritingScreen } from "@zoonk/learn/writing/writing-screen";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   saveWritingDraftFromBrowser,
   startWritingFromBrowser,
-} from "@/lib/essays/writing-requests";
-import { postToApp } from "@/lib/http/post-to-app";
-import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
-import { useTellStory } from "@/lib/session/use-tell-story";
-import { type EssayDraft, type EssayView } from "@zoonk/core/exams/essays/essay-contract";
-import { type WritingActions, WritingScreen } from "@zoonk/learn/writing/writing-screen";
+} from "@zoonk/learner-web/lib/essays/writing-requests";
+import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
+import { finishStudyBlockAction } from "@zoonk/learner-web/lib/session/study-session-actions";
+import { useTellStory } from "@zoonk/learner-web/lib/session/use-tell-story";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useRef } from "react";
 

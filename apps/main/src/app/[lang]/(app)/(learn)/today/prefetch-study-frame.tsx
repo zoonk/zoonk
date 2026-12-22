@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { getSessionHref } from "@/lib/session/use-study-navigation";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getSessionHref } from "@zoonk/learner-web/lib/session/use-study-navigation";
 import { useEffect } from "react";
 
 /** Give the next stop a head start while Today hydrates, before the other tabs fill the connection. */

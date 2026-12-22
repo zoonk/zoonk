@@ -1,6 +1,4 @@
-import { AuthGate } from "@/components/auth-gate";
 import { LoginBarLink } from "@/components/login-bar-link";
-import { redirect } from "@/i18n/navigation";
 import {
   OVERVIEW_PARAM,
   REVEAL_PARAM,
@@ -30,6 +28,8 @@ import {
   OnboardingTitle,
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StepsSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { AuthGate } from "@zoonk/learner-web/components/auth-gate";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";

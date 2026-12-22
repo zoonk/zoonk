@@ -1,6 +1,9 @@
 "use client";
 
-import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner-store";
+import {
+  getLearnerGeneration,
+  mergeLearnerSummary,
+} from "@zoonk/learner-web/lib/learner/learner-store";
 import { switchGoalAction } from "./switch-goal-action";
 
 /**

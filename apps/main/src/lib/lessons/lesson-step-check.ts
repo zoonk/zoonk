@@ -1,6 +1,6 @@
-import { postToApp } from "@/lib/http/post-to-app";
 import { type LessonStepAnswer } from "@zoonk/core/lesson-player/contract";
 import { sketchPhotoAttempt } from "@zoonk/core/library/activities/sketch-contract";
+import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
 import { type LessonCheckOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 

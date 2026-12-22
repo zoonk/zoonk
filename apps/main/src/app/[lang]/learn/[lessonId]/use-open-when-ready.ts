@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { usePoll } from "@zoonk/learn/_utils/use-poll";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 
 const OPEN_RETRY_MS = 2000;
 /** Main's read can trail the API's for a moment; past this, Start tries again rather than refreshing forever. */

@@ -1,13 +1,13 @@
 "use client";
 
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { usePathname } from "@/i18n/navigation";
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { getActiveGoalLimit } from "@zoonk/core/entitlements/limits";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { Suspense } from "react";

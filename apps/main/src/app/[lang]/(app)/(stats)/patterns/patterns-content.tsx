@@ -1,11 +1,11 @@
 import { loadOptionalData } from "@/data/_utils/load-optional-data";
-import { getMenu } from "@/lib/menu";
 import {
   type ScorePatternsData,
   getCurrentUserScorePatterns,
 } from "@zoonk/core/progress/get-score-patterns";
 import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { CrownIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";

@@ -1,4 +1,3 @@
-import { AuthGate } from "@/components/auth-gate";
 import { CertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
 import { listCurrentUserCertificates } from "@zoonk/core/certificates/list-certificates";
 import {
@@ -13,6 +12,7 @@ import {
   CertificatesHeader,
   CertificatesScreen,
 } from "@zoonk/learn/certificates/certificates-screen";
+import { AuthGate } from "@zoonk/learner-web/components/auth-gate";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getCertificateLinks } from "@zoonk/utils/certificate-links";

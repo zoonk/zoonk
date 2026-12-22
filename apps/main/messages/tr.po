@@ -12,7 +12,6 @@ msgstr ""
 #: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
 #: src/app/[lang]/device/page.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/auth-gate.tsx
 #: src/components/login-bar-link.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-visitor-actions.tsx
@@ -23,7 +22,6 @@ msgstr "Giriş yap"
 
 #: src/app/[lang]/(app)/(catalog)/_components/account-dropdown-item.tsx
 #: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/components/auth-gate.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/public/course-start-failure.tsx
 msgctxt "d82w2J"
@@ -218,7 +216,6 @@ msgstr "Yeni bir hedefe başla"
 #: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 #: src/app/[lang]/session/page.tsx
-#: src/components/learn/not-found-words.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Bugün"
@@ -632,7 +629,6 @@ msgstr "Süresi gerçek sınavla aynı olan deneme sınavı"
 #: src/app/[lang]/(app)/(learn)/plan/plan-goal-start.tsx
 #: src/app/[lang]/learn/[lessonId]/guest-plan-start.tsx
 #: src/app/[lang]/share-card/route.tsx
-#: src/components/auth-gate.tsx
 #: src/components/pricing/free-plan.tsx
 #: src/components/pricing/studio-plans.tsx
 #: src/components/public/public-header.tsx
@@ -1985,7 +1981,6 @@ msgid "Conversation"
 msgstr "Sohbet"
 
 #: src/app/[lang]/challenge/[planItemId]/page.tsx
-#: src/app/[lang]/checkpoint/[blockId]/checkpoint-view.tsx
 msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Meydan okuma"
@@ -2511,34 +2506,6 @@ msgstr "Oturumunu açamadık."
 msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "Sayfa bulunamadı"
-
-#. Under the title, for a guest: what they had before keeps going once they create an account.
-#: src/components/auth-gate.tsx
-msgctxt "df7Wr-"
-msgid "Your plan and progress come with you."
-msgstr "Planın ve ilerlemen hesabına aktarılır."
-
-#: src/components/auth-gate.tsx
-msgctxt "xhBZ5m"
-msgid "Create an account to use this page"
-msgstr "Bu sayfayı kullanmak için hesap oluştur"
-
-#. Under "You've been logged out". Their plan is still saved; logging in shows it again.
-#: src/components/auth-gate.tsx
-msgctxt "e3Tyso"
-msgid "Log in to get back to your plan."
-msgstr "Planına dönmek için giriş yap."
-
-#. Title on a page that needs an account, once the learner is logged out of Zoonk. Not about a study session, which the app also calls a session.
-#: src/components/auth-gate.tsx
-msgctxt "_bnFyB"
-msgid "You’ve been logged out"
-msgstr "Oturumun kapandı"
-
-#: src/components/auth-gate.tsx
-msgctxt "acWSVG"
-msgid "Log in to continue"
-msgstr "Devam etmek için giriş yap"
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -3356,21 +3323,6 @@ msgstr "Tekrar dene"
 msgctxt "iFsDVR"
 msgid "Loading"
 msgstr "Yüklüyoruz"
-
-#: src/components/learn/not-found-words.tsx
-msgctxt "EdX_cR"
-msgid "The link may be old or mistyped."
-msgstr "Bağlantı eski veya yanlış yazılmış olabilir."
-
-#: src/components/learn/not-found-words.tsx
-msgctxt "mShMz9"
-msgid "Go to the home page"
-msgstr "Ana sayfaya git"
-
-#: src/components/learn/not-found-words.tsx
-msgctxt "d12dsY"
-msgid "This page isn’t here"
-msgstr "Bu sayfa bulunamadı"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -7268,17 +7220,6 @@ msgstr "Başlangıç"
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "Orta seviye"
-
-#. A short notice after the learner skipped a lesson, beside an Undo button.
-#: src/lib/session/use-stop-taps.ts
-msgctxt "e25CXp"
-msgid "Lesson skipped"
-msgstr "Ders atlandı"
-
-#: src/lib/session/use-stop-taps.ts
-msgctxt "JkS37H"
-msgid "Undo"
-msgstr "Geri al"
 
 #. The learner opened a test to skip lessons, but their plan already skips all of them.
 #: src/lib/test-out/use-start-test-out.ts

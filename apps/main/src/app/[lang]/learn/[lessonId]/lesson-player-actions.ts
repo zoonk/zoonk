@@ -1,14 +1,14 @@
 "use server";
 
-import { getAppLocale } from "@/i18n/locale";
-import { redirect } from "@/i18n/navigation";
-import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
-import { logRefusedInput } from "@/lib/refused-input";
 import { completeLibraryLesson } from "@zoonk/core/lesson-player/complete-library-lesson";
 import { libraryLessonCompletionInputSchema } from "@zoonk/core/lesson-player/completion-input-contract";
 import { getLessonPictures } from "@zoonk/core/lesson-player/get-lesson-pictures";
 import { getPlayableLibraryLesson } from "@zoonk/core/lesson-player/get-playable-library-lesson";
 import { type LessonPicture } from "@zoonk/core/lesson-player/playable-lesson";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { type LessonCompletionOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";

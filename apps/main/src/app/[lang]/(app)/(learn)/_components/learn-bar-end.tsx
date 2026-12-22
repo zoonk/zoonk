@@ -4,10 +4,10 @@ import { PendingAccountAvatar } from "@/app/[lang]/(app)/(catalog)/_components/u
 import { UserAvatarMenu } from "@/app/[lang]/(app)/(catalog)/_components/user-avatar-menu";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { VisitorLook } from "@/components/learner/visitor-look";
-import { Link } from "@/i18n/navigation";
 import { useBeltLabel } from "@/lib/belt-label";
-import { getMenu } from "@/lib/menu";
 import { LearnLevelLink, PendingLevel } from "@zoonk/learn/shell/level-link";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { Suspense } from "react";
 

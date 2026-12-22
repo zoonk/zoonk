@@ -3,32 +3,17 @@ import {
   retryGoalRebuildAction,
   setGoalStatusAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
-import {
-  changePlanAction,
-  chooseExamOptionAction,
-  decidePlanChangeAction,
-} from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { getFocusTestActions } from "@/app/[lang]/(app)/(onboarding)/start/focus-test-client-actions";
 import { UploadRequestClient } from "@/components/learn/upload-request-client";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { getCourseHref } from "@/data/courses/course-href";
-import { useRouter } from "@/i18n/navigation";
 import { updateFocusTestAction } from "@/lib/focus-test/focus-test-controls";
 import { getPlanFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
-import { getMenu } from "@/lib/menu";
-import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { getTodayQuestionHref } from "@/lib/profile/today-question";
 import { getLessonAgainHref } from "@/lib/public/public-hrefs";
-import { readLessonReadiness } from "@/lib/session/read-lesson-readiness";
-import { answerMemoryInsightAction } from "@/lib/session/study-session-actions";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { useAcceptNextLevel } from "@/lib/session/use-accept-next-level";
 import { useMissionLinks } from "@/lib/session/use-mission-links";
-import { useStopTaps } from "@/lib/session/use-stop-taps";
-import { getSessionHref } from "@/lib/session/use-study-navigation";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
@@ -44,6 +29,21 @@ import {
 } from "@zoonk/learn/session/set-stops";
 import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
 import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
+import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { MOCK_ENTRY_HREFS } from "@zoonk/learner-web/lib/mocks/mock-entry-hrefs";
+import { readLessonReadiness } from "@zoonk/learner-web/lib/session/read-lesson-readiness";
+import { answerMemoryInsightAction } from "@zoonk/learner-web/lib/session/study-session-actions";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
+import { useAcceptNextLevel } from "@zoonk/learner-web/lib/session/use-accept-next-level";
+import { useStopTaps } from "@zoonk/learner-web/lib/session/use-stop-taps";
+import { getSessionHref } from "@zoonk/learner-web/lib/session/use-study-navigation";
+import {
+  changePlanAction,
+  chooseExamOptionAction,
+  decidePlanChangeAction,
+} from "@zoonk/learner-web/plan/journey-actions";
 import { currentVisit } from "@zoonk/utils/page-visit";
 import { useCallback, useState } from "react";
 import { type TodayScreenData } from "./today-view";

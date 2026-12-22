@@ -1,6 +1,6 @@
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { SESSION_GOAL_PARAM } from "./session-goal-param";
-import { SESSION_STOP_PARAM } from "./session-stop-param";
+import { SESSION_GOAL_PARAM } from "@zoonk/learner-web/lib/session/session-goal-param";
+import { SESSION_STOP_PARAM } from "@zoonk/learner-web/lib/session/session-stop-param";
 
 type ShownStop = Pick<GoalStop, "key" | "lessonId">;
 

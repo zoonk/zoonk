@@ -1,18 +1,18 @@
 "use server";
 
-import { redirect } from "@/i18n/navigation";
-import { postAsLearner } from "@/lib/api/learner-api";
-import { loginHref } from "@/lib/auth/login-href";
 import { toGoalStartFailure } from "@/lib/goals/goal-limit-reason";
 import { getGoalOpensHref } from "@/lib/goals/goal-opens-href";
 import { sentOnboardingMissionsSchema } from "@/lib/onboarding-missions/sent-onboarding-missions";
 import { CHAPTER_PARAM, LOCALE_FIELD, getCourseStartHref } from "@/lib/public/public-hrefs";
-import { logRefusedInput } from "@/lib/refused-input";
 import { coursePathStartInputSchema } from "@zoonk/core/goals/course-start-contract";
 import { findCoursePathStart } from "@zoonk/core/goals/start-course-goal";
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
 import { type GoalLimit, type GoalOpens } from "@zoonk/learn/onboarding/onboarding-actions";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { postAsLearner } from "@zoonk/learner-web/lib/api/learner-api";
+import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { parseFormField } from "@zoonk/utils/form";
 import { DEFAULT_LOCALE, type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";

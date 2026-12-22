@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import createPoCodec from "@eloqnt/format-po";
 import compile from "@eloqnt/icu-minify/compile";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { createFormatter, createTranslator } from "next-intl";
 import { type GetRequestConfigParams, type RequestConfig } from "next-intl/server";
 import { lang } from "next/root-params";
 import { describe, expect, it, vi } from "vitest";
-import { getPathname } from "./navigation";
 import requestConfig from "./request";
 
 // The server entry point requires React's server condition; its config wrapper only returns this callback.

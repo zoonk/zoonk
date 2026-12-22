@@ -1,7 +1,7 @@
 "use client";
 
-import { readGoalRebuild } from "@/lib/goals/read-goal-rebuild";
 import { usePoll } from "@zoonk/learn/_utils/use-poll";
+import { readGoalRebuild } from "@zoonk/learner-web/lib/goals/read-goal-rebuild";
 
 const REBUILD_POLL_MS = 10_000;
 

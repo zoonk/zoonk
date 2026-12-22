@@ -1,10 +1,10 @@
-import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
-import { logRefusedInput } from "@/lib/refused-input";
 import { lessonPlaceInputSchema } from "@zoonk/core/lesson-player/lesson-place-contract";
 import {
   type LessonPlaceOutcome,
   updateLessonPlace,
 } from "@zoonk/core/lesson-player/update-lesson-place";
+import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 export const POST = appPostRoute<{ lessonId: string }>(
   "lessonPlaceRoute",

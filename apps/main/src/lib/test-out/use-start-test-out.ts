@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import { type TestOutScope } from "@zoonk/core/learner/test-out/test-out-contract";
 import { type TestOutStart } from "@zoonk/learn/chapter/chapter-screen";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { useExtracted } from "next-intl";
 import { useCallback } from "react";

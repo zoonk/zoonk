@@ -1,11 +1,19 @@
 import { type Kinds, type Shape, comparable, shapeOf } from "./messages.ts";
 
 /** Every package with translation catalogs, in the order a recommended fix prefers. */
-export const PACKAGES = ["main", "learn", "player", "api", "apple", "android"] as const;
+export const PACKAGES = [
+  "main",
+  "learner-web",
+  "learn",
+  "player",
+  "api",
+  "apple",
+  "android",
+] as const;
 
 export type PackageName = (typeof PACKAGES)[number];
 
-const WEB_PACKAGES = new Set<PackageName>(["main", "learn", "player", "api"]);
+const WEB_PACKAGES = new Set<PackageName>(["main", "learner-web", "learn", "player", "api"]);
 
 type CatalogMessage = {
   id: string;

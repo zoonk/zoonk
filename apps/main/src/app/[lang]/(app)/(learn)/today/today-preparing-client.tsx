@@ -3,13 +3,13 @@
 import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
 import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
 import { ReadyLessons } from "@/components/learn/ready-lessons";
-import { useRouter } from "@/i18n/navigation";
 import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
 import { getGoalLessonHref, getGoalSetupHref } from "@/lib/public/public-hrefs";
-import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { TodayPreparing } from "@zoonk/learn/today/today-preparing";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
 import { type ComponentProps, useState } from "react";
 
 /**

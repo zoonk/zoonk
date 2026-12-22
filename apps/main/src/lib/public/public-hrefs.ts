@@ -1,4 +1,4 @@
-import { getPathname } from "@/i18n/navigation";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 

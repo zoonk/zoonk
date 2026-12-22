@@ -1,12 +1,12 @@
 "use client";
 
 import { markPlanRevealedAction } from "@/app/[lang]/(app)/(onboarding)/start/plan-reveal-action";
-import { useRouter } from "@/i18n/navigation";
 import { getRevealHref } from "@/lib/goals/goal-opens-href";
 import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { type LibraryLessonCompletion } from "@zoonk/core/lesson-player/contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useTransition } from "react";

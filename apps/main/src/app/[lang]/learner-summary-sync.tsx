@@ -1,6 +1,6 @@
 "use client";
 
-import { ensureLearnerSummary } from "@/lib/learner/learner-store";
+import { ensureLearnerSummary } from "@zoonk/learner-web/lib/learner/learner-store";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 

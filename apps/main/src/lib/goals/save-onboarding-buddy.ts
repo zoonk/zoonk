@@ -1,7 +1,7 @@
 "use client";
 
+import { sendFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { type BuddyKind } from "@zoonk/utils/buddy";
-import { sendFromBrowser } from "../api/browser-api";
 
 /**
  * A first goal's buddy, saved from the browser before the goal is made: a Server Action would read

@@ -1,6 +1,5 @@
 "use client";
 
-import { getPathname, useRouter } from "@/i18n/navigation";
 import { getGoalOpensHref, getTailorHref } from "@/lib/goals/goal-opens-href";
 import { GOAL_PARAM, PLAN_PARAM } from "@/lib/public/public-hrefs";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
@@ -8,6 +7,7 @@ import {
   type ConfirmedCard,
   type OnboardingNavigation,
 } from "@zoonk/learn/onboarding/onboarding-actions";
+import { getPathname, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { renameEntry } from "./renamed-entries";
 import { DRAFT_PARAM, REVIEW_PARAM, START_AGAIN_PARAM } from "./start-params";
 

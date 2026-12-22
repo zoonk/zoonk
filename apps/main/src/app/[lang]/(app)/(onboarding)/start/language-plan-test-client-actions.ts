@@ -1,5 +1,5 @@
-import { decidePlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
 import { type LanguagePlanTestActions } from "@zoonk/learn/language/level-test/level-test-flow";
+import { decidePlanChangeAction } from "@zoonk/learner-web/plan/journey-actions";
 import {
   finishLevelTestAttemptAction,
   getLevelTestAttemptAction,

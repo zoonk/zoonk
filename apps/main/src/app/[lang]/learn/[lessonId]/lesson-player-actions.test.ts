@@ -13,7 +13,7 @@ import { completeLibraryLessonAction } from "./lesson-player-actions";
 const viewer = vi.hoisted(() => ({ user: { id: "" } }));
 
 vi.mock("@zoonk/core/users/get-session", () => ({ getSession: async () => viewer }));
-vi.mock("@/i18n/locale", () => ({ getAppLocale: async () => "pt" }));
+vi.mock("@zoonk/learner-web/i18n/locale", () => ({ getAppLocale: async () => "pt" }));
 
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<object>()),

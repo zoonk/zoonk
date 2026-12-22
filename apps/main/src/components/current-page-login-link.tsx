@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
-import { getLoginPath } from "@/lib/auth/login-href";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { DocumentLink, PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useSearchParams } from "next/navigation";
 import { type ComponentProps, type ComponentType, Suspense } from "react";

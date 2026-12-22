@@ -3,10 +3,6 @@
 import { Field, Headline } from "@/components/marketing/poster-field";
 import { PageStartMark } from "@/components/public/page-start";
 import { MapMaker } from "@/components/tools/lazy-tool-boxes";
-import { usePathname } from "@/i18n/navigation";
-import { getFromBrowser, postFromBrowser, sendFromBrowser } from "@/lib/api/browser-api";
-import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
-import { getSessionHint } from "@/lib/learner/session-hint";
 import {
   type MindMapImage,
   type MindMapOutline as Outline,
@@ -19,6 +15,14 @@ import {
   MindMapPictureButton,
   MindMapViewer,
 } from "@zoonk/learn/mind-maps/mind-map-viewer";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import {
+  getFromBrowser,
+  postFromBrowser,
+  sendFromBrowser,
+} from "@zoonk/learner-web/lib/api/browser-api";
+import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
+import { getSessionHint } from "@zoonk/learner-web/lib/learner/session-hint";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";

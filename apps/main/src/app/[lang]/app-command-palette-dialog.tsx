@@ -7,13 +7,13 @@ import {
 } from "@/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups";
 import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
 import { InheritedLearnMessages } from "@/i18n/learn-messages/learn-messages";
-import { hasSessionHint } from "@/lib/learner/session-hint";
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { useListedPlaces } from "@/lib/saved-lessons/saved-lessons-place";
 import {
   type LearnerSummary,
   type LearnerSummaryPlaces,
 } from "@zoonk/core/learner/summary/learner-summary-contract";
+import { hasSessionHint } from "@zoonk/learner-web/lib/learner/session-hint";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { Suspense } from "react";
 
 function toLearnerPalette(summary: LearnerSummary, places: LearnerSummaryPlaces): LearnerPalette {

@@ -1,8 +1,8 @@
 "use client";
 
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
-import { useGoToStudyDestination } from "@/lib/session/use-study-navigation";
 import { type AreaPracticeOutcome } from "@zoonk/learn/chapter/chapter-screen";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
+import { useGoToStudyDestination } from "@zoonk/learner-web/lib/session/use-study-navigation";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { practiceAreaAction } from "./practice-area-action";
 

@@ -1,8 +1,8 @@
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { ReadyLessons } from "@/components/learn/ready-lessons";
-import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { type LessonRequest } from "@zoonk/learner-web/lib/lessons/use-lesson-writing";
 import { LazyLessonWaiting } from "./lazy-lesson-states";
 
 type LessonOutline = { description: string; id: string; title: string };

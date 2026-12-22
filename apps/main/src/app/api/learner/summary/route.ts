@@ -1,5 +1,5 @@
-import { type LearnerSummaryResponse } from "@/lib/learner/learner-summary-response";
-import { readLearnerSummary } from "@/lib/learner/read-learner-summary";
+import { type LearnerSummaryResponse } from "@zoonk/learner-web/lib/learner/learner-summary-response";
+import { readLearnerSummary } from "@zoonk/learner-web/lib/learner/read-learner-summary";
 import { NextResponse } from "next/server";
 
 /** Never writes the session hint: only the auth responses that set or delete the session cookie do. */

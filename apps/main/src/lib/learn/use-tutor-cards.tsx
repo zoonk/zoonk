@@ -4,16 +4,10 @@ import {
   applyGoalContentCountryAction,
   applyGoalCountryAction,
 } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
-import { applyHomeCountryAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { getCourseHref } from "@/data/courses/course-href";
-import { useRouter } from "@/i18n/navigation";
 import { getChooseFocusHref } from "@/lib/focus-test/focus-test-href";
 import { useSendGoal } from "@/lib/goals/use-send-goal";
 import { callHref } from "@/lib/language/call-href";
-import { getLearnerGeneration, mergeLearnerSummary } from "@/lib/learner/learner-store";
-import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import {
@@ -21,6 +15,15 @@ import {
   type TutorCards,
   getTutorCards,
 } from "@zoonk/learn/conversation/tutor-cards";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import {
+  getLearnerGeneration,
+  mergeLearnerSummary,
+} from "@zoonk/learner-web/lib/learner/learner-store";
+import { MOCK_ENTRY_HREFS } from "@zoonk/learner-web/lib/mocks/mock-entry-hrefs";
+import { applyHomeCountryAction } from "@zoonk/learner-web/settings/appearance-actions";
 import { useMemo } from "react";
 import { useTutorAppLinks } from "./use-tutor-app-links";
 import { useTutorPlanDecision } from "./use-tutor-plan-decision";

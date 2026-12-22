@@ -2,9 +2,9 @@ import { MainFeedbackProvider } from "@/components/feedback/main-feedback-provid
 import { MainLearnerSite } from "@/components/learn/main-learner-site";
 import { MainSpeechProvider } from "@/components/speech/main-speech-provider";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
-import { routing } from "@/i18n/routing";
 import { RefreshStalePages } from "@/lib/http/refresh-stale-pages";
 import { getShareCardImage } from "@/lib/metadata/share-card-image";
+import { routing } from "@zoonk/learner-web/i18n/routing";
 import {
   HeldPressScript,
   KeepTypingScript,

@@ -1,10 +1,10 @@
-import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
-import { logRefusedInput } from "@/lib/refused-input";
 import {
   type EssayDraft,
   essaySubmissionInputSchema,
 } from "@zoonk/core/exams/essays/essay-contract";
 import { submitEssay } from "@zoonk/core/exams/essays/submit-essay";
+import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 /** A route, not a Server Action: grading takes seconds, and an action would hold up the screen's other requests. */
 export const POST = appPostRoute<{ blockId: string }>(

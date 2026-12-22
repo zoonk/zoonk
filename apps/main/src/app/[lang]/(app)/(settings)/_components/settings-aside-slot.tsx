@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 
 /**

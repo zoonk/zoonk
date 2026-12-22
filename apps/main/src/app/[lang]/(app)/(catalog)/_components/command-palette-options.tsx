@@ -1,8 +1,8 @@
 "use client";
 
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
-import { Link } from "@/i18n/navigation";
 import { BuddyArt } from "@zoonk/learn/buddies/buddy-art";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import {
   CommandCollection,
   CommandGroup,

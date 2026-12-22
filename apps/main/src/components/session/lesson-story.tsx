@@ -1,10 +1,10 @@
 "use client";
 
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
-import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { LessonMoment } from "@zoonk/learn/session/lesson-moment";
 import { LevelCheckOfferCard } from "@zoonk/learn/session/level-check-offer";
+import { useContinueStudy } from "@zoonk/learner-web/lib/session/use-study-navigation";
 import { type LessonPlayerProviderProps } from "@zoonk/player/lesson/lesson-player-provider";
 import { useState } from "react";
 

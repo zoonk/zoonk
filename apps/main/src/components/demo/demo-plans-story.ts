@@ -1,6 +1,6 @@
 import "server-only";
-import { getAppLocale } from "@/i18n/locale";
 import { type ExampleLessons } from "@/lib/public/examples/example-set";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { getExampleTargetLanguage } from "./demo-certificate-story";
 import { getAnythingPlans, getSchoolPlans } from "./demo-plans-more-story";

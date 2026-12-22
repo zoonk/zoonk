@@ -2,14 +2,14 @@
 
 import { WEB_ONBOARDING_ACTIONS } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-client-actions";
 import { ReadyLessons } from "@/components/learn/ready-lessons";
-import { useRouter } from "@/i18n/navigation";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { getGoalLessonHref } from "@/lib/public/public-hrefs";
-import { useOpenStop } from "@/lib/session/use-stop-taps";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded, OnboardingFrame } from "@zoonk/learn/onboarding/onboarding-frame";
 import { PlanReveal } from "@zoonk/learn/onboarding/steps/plan-reveal";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useOpenStop } from "@zoonk/learner-web/lib/session/use-stop-taps";
 
 type PlanRevealProps = React.ComponentProps<typeof PlanReveal>;
 

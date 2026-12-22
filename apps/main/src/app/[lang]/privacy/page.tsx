@@ -1,6 +1,6 @@
 import { LegalCompanyNumber } from "@/components/public/legal-company-number";
 import { LegalDocument } from "@/components/public/legal-document";
-import { getAppLocale } from "@/i18n/locale";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type MDXModule } from "mdx/types";
 import { type Metadata } from "next";

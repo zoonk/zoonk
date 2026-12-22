@@ -1,8 +1,8 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { examResultInputSchema } from "@zoonk/core/exams/results/exam-result-contract";
 import { reportExamResult } from "@zoonk/core/exams/results/report-exam-result";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { revalidatePath } from "next/cache";

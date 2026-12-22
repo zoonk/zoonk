@@ -1,9 +1,9 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { type ChallengeDestination } from "@zoonk/core/checkpoints/challenge-contract";
 import { startChallenge } from "@zoonk/core/checkpoints/start-challenge";
 import { studyBlockStartInputSchema } from "@zoonk/core/sessions/contract";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 
 const planItemIdSchema = uuidSchema();

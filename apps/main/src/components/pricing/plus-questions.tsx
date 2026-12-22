@@ -7,8 +7,8 @@ import {
   renderHelpLink,
 } from "@/components/public/public-disclosure";
 import { QuestionsHeading } from "@/components/public/questions-heading";
-import { LegalLink } from "@/i18n/navigation";
 import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
+import { LegalLink } from "@zoonk/learner-web/i18n/navigation";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";

@@ -2,8 +2,8 @@
 
 import { Headline } from "@/components/marketing/poster-field";
 import { GoalForm } from "@/components/public/goal-form";
-import { Link } from "@/i18n/navigation";
 import { AudienceName } from "@zoonk/learn/_components/audience-mark";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Input } from "@zoonk/ui/components/input";
 import { normalizeString } from "@zoonk/utils/string";
 import { SearchIcon } from "lucide-react";

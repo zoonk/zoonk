@@ -1,6 +1,5 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
 import { TaskClose } from "@zoonk/learn/_components/task-close";
 import {
   TaskHeader,
@@ -16,6 +15,7 @@ import {
   getTaskAsideRootProps,
 } from "@zoonk/learn/_components/task-layout";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 

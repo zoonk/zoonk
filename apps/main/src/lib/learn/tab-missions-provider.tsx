@@ -1,9 +1,9 @@
 "use client";
 
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
 import { type LearnerSummaryDay } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { type LearnTabMissions } from "@zoonk/learn/shell/learn-navigation";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { createContext, use, useCallback, useEffect, useMemo, useState } from "react";
 import {
   type TabMissionsReport,

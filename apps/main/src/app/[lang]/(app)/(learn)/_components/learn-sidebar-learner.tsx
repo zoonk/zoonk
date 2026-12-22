@@ -8,15 +8,15 @@ import { UserDropdownMenu } from "@/app/[lang]/(app)/(catalog)/_components/user-
 import { useStatsPages } from "@/app/[lang]/(app)/(stats)/_components/stats-pages";
 import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { VisitorLook } from "@/components/learner/visitor-look";
-import { usePathname } from "@/i18n/navigation";
 import { useBeltLabel } from "@/lib/belt-label";
-import { getMenu } from "@/lib/menu";
 import { useListedPlaces } from "@/lib/saved-lessons/saved-lessons-place";
 import {
   type LearnerSummary,
   type LearnerSummaryPlaces,
 } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BeltLevel } from "@zoonk/learn/shell/level-link";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { Belt } from "@zoonk/ui/components/belt";
 import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";

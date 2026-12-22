@@ -1,9 +1,9 @@
 "use client";
 
-import { useReadAgainAfterWrites } from "@/lib/http/use-read-again-after-writes";
 import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { type MindMapTab, buildMindMapsHref } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { type SavedMapTarget } from "@zoonk/learn/mind-maps/use-mind-map-saves";
+import { useReadAgainAfterWrites } from "@zoonk/learner-web/lib/http/use-read-again-after-writes";
 import { type DeckSlide, type LessonMindMap } from "@zoonk/player/mind-maps/mind-map-deck";
 import { MindMapReader } from "@zoonk/player/mind-maps/mind-map-reader";
 import { useRouter } from "next/navigation";

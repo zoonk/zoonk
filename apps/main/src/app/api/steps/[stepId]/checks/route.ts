@@ -1,10 +1,10 @@
-import { postAsLearner } from "@/lib/api/learner-api";
-import { appPostRoute, readJsonBody } from "@/lib/http/app-post-route";
-import { logRefusedInput } from "@/lib/refused-input";
 import {
   lessonStepCheckInputSchema,
   lessonStepCheckResultSchema,
 } from "@zoonk/core/lesson-player/contract";
+import { postAsLearner } from "@zoonk/learner-web/lib/api/learner-api";
+import { appPostRoute, readJsonBody } from "@zoonk/learner-web/lib/http/app-post-route";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { type LessonCheckOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";

@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
+import { type RewriteAnswer, WritingAnswerScreen } from "@zoonk/learn/writing/writing-answer";
+import { type UnsentEdit, keepDraftText } from "@zoonk/learn/writing/writing-draft-choice";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   saveWritingDraftFromBrowser,
   startWritingFromBrowser,
-} from "@/lib/essays/writing-requests";
-import { type RewriteAnswer, WritingAnswerScreen } from "@zoonk/learn/writing/writing-answer";
-import { type UnsentEdit, keepDraftText } from "@zoonk/learn/writing/writing-draft-choice";
+} from "@zoonk/learner-web/lib/essays/writing-requests";
 
 type Answer = React.ComponentProps<typeof WritingAnswerScreen>["answer"];
 

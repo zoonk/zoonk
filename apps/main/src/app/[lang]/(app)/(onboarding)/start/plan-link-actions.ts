@@ -1,9 +1,9 @@
 "use server";
 
 import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
-import { logRefusedInput } from "@/lib/refused-input";
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readFirstLessonAction } from "./first-lesson-action";
 

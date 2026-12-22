@@ -1,6 +1,5 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import {
   onboardingMissionSkipsInputSchema,
   onboardingSkipKeySchema,
@@ -9,6 +8,7 @@ import {
   restoreOnboardingMissionSkip,
   skipOnboardingMissions,
 } from "@zoonk/core/onboarding-missions/skip-onboarding-missions";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 /** Skips missions or steps; false when it wasn't saved. */
 export async function skipOnboardingMissionsAction(keys: unknown): Promise<boolean> {

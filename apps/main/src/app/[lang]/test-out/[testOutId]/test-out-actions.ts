@@ -1,11 +1,11 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { answerTestOut } from "@zoonk/core/learner/test-out/answer-test-out";
 import { finishTestOut } from "@zoonk/core/learner/test-out/finish-test-out";
 import { testOutAnswerInputSchema } from "@zoonk/core/learner/test-out/test-out-contract";
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { type TestOutOutcome } from "@zoonk/learn/questions/test-out-run";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 
 type Sitting = { goalId: string; testOutId: string };
 

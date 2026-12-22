@@ -1,5 +1,5 @@
-import { getNotFoundWords } from "@/components/learn/not-found-words";
 import { Page } from "@zoonk/learn/_components/page";
+import { getNotFoundWords } from "@zoonk/learner-web/components/learn/not-found-words";
 import { NotFoundBuddy, NotFoundSearch } from "./not-found-search";
 
 /** Inside the app, with its bars: the learner's buddy puzzled, and a search for what they were after. */

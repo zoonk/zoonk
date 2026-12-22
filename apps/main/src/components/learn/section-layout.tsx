@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "@/i18n/navigation";
 import { LearnSectionBar } from "@zoonk/learn/shell/learn-bar";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { cn } from "@zoonk/ui/lib/utils";
 
 export type SectionLink = { href: string; title: string };

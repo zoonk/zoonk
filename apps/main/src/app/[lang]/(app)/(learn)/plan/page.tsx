@@ -1,6 +1,5 @@
 import { setReadingScriptAction } from "@/lib/language/reading-script-action";
 import { skipAlphabetAction } from "@/lib/language/skip-alphabet-action";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getReadAt } from "@/lib/learn/read-at";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getActiveGoalSettings } from "@zoonk/core/goals/get-active-goal-settings";
@@ -15,6 +14,8 @@ import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllab
 import { hasSubjectPages } from "@zoonk/core/view-models/syllabus/subject-pages";
 import { getPlanTopics } from "@zoonk/learn/journey/preparation/study-counts";
 import { toSyllabusSection } from "@zoonk/learn/syllabus/syllabus-section-view";
+import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { continueNextLevelAction } from "@zoonk/learner-web/plan/journey-actions";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -25,7 +26,6 @@ import {
   setGoalContentCountryAction,
   setGoalCountryAction,
 } from "../_components/goal-status-action";
-import { continueNextLevelAction } from "./journey-actions";
 import { JourneyClient, JourneyFocusClient } from "./journey-client";
 import { JourneyWithoutPlan, getGoalStatus, getShownPlan } from "./journey-without-plan";
 import { PlanNoGoal } from "./plan-no-goal";

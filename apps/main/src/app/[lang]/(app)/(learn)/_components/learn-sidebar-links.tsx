@@ -1,8 +1,8 @@
 "use client";
 
-import { Link, usePathname } from "@/i18n/navigation";
-import { getMenu } from "@/lib/menu";
 import { useContentFeedback } from "@zoonk/learn/feedback/content-feedback-provider";
+import { Link, usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { BarSearch, SidebarSearch, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";

@@ -1,6 +1,6 @@
 import { DemoPlan } from "@/components/demo/demo-plan";
-import { getAppLocale } from "@/i18n/locale";
 import { LearnerClockProvider } from "@zoonk/learn/_utils/learner-clock";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { DemoCall } from "../../../../demo/demo-call";
 import { DemoCertificatePage } from "../../../../demo/demo-certificate";

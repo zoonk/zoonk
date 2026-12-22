@@ -1,27 +1,9 @@
-import { AuthGateScreen } from "@/components/auth-gate";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { ReadyLessons } from "@/components/learn/ready-lessons";
 import { StoryHostView } from "@/components/session/story-host-view";
-import { redirect } from "@/i18n/navigation";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
-import { getQuestionTutorViewer } from "@/lib/learn/tutor-viewer";
-import { getStudyTimeZone } from "@/lib/learner/learner-clock";
-import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
-import { readLessonWritingRequest } from "@/lib/lessons/lesson-writing-href";
 import {
   NO_READY_LESSONS,
   readFirstLessonReadyLessons,
 } from "@/lib/ready-lessons/read-ready-lessons";
-import { LESSON_LIMIT_PARAM, readLessonLimitParam } from "@/lib/session/lesson-limit-param";
-import { SESSION_BLOCK_PARAM, readSessionBlockParam } from "@/lib/session/session-block-param";
-import { SESSION_GOAL_PARAM, readSessionGoalParam } from "@/lib/session/session-goal-param";
-import {
-  SESSION_STOP_PARAM,
-  SESSION_STORY_PARAM,
-  SESSION_WRITING_PARAM,
-  readSessionStopParam,
-  readStopWaitParam,
-} from "@/lib/session/session-stop-param";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
@@ -33,6 +15,33 @@ import { readMindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { canStartStop, findSetStop, getNextStops, getUpNext } from "@zoonk/learn/session/set-stops";
+import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { getQuestionTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
+import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
+import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
+import { readLessonWritingRequest } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
+import {
+  LESSON_LIMIT_PARAM,
+  readLessonLimitParam,
+} from "@zoonk/learner-web/lib/session/lesson-limit-param";
+import {
+  SESSION_BLOCK_PARAM,
+  readSessionBlockParam,
+} from "@zoonk/learner-web/lib/session/session-block-param";
+import {
+  SESSION_GOAL_PARAM,
+  readSessionGoalParam,
+} from "@zoonk/learner-web/lib/session/session-goal-param";
+import {
+  SESSION_STOP_PARAM,
+  SESSION_STORY_PARAM,
+  SESSION_WRITING_PARAM,
+  readSessionStopParam,
+  readStopWaitParam,
+} from "@zoonk/learner-web/lib/session/session-stop-param";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";

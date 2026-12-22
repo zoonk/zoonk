@@ -1,17 +1,17 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
 import { type PlanActions } from "@zoonk/learn/journey/journey-screen";
 import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
-import { currentVisit } from "@zoonk/utils/page-visit";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import {
   addBackToPlanAction,
   changePlanAction,
   chooseExamOptionAction,
   decidePlanAction,
   previewPlanChangeAction,
-} from "./journey-actions";
+} from "@zoonk/learner-web/plan/journey-actions";
+import { currentVisit } from "@zoonk/utils/page-visit";
 
 export function usePlanActions(goalId: string): PlanActions {
   const router = useRouter();

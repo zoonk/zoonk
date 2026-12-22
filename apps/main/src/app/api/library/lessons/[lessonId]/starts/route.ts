@@ -1,9 +1,9 @@
-import { isSameOriginRequest } from "@/lib/http/is-same-origin-request";
-import { logRefusedInput } from "@/lib/refused-input";
 import { stopLessonOpeningSchema } from "@/lib/session/lesson-opening";
 import { startStopLesson } from "@/lib/session/start-stop-lesson";
 import { libraryLessonStartInputSchema } from "@zoonk/core/lesson-player/contract";
 import { startLibraryLesson } from "@zoonk/core/lesson-player/start-library-lesson";
+import { isSameOriginRequest } from "@zoonk/learner-web/lib/http/is-same-origin-request";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { reportFailure } from "@zoonk/utils/logger";

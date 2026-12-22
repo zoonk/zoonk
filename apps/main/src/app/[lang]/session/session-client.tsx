@@ -1,17 +1,7 @@
 "use client";
 
 import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
-import { GoalUpNext } from "@/components/session/goal-up-next";
-import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
-import { redirect, useRouter } from "@/i18n/navigation";
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
-import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { useLessonPlayerHref } from "@/lib/lessons/use-lesson-player-href";
-import { type ShownStop } from "@/lib/session/read-stop-skip";
-import { forgetHandedStory, readHandedStory } from "@/lib/session/story-handoff";
-import { sendStudyAnswer } from "@/lib/session/study-answer-request";
-import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
-import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
@@ -20,6 +10,16 @@ import { QuestionBlock } from "@zoonk/learn/session/question-block/question-bloc
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { GoalStory } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
+import { GoalUpNext } from "@zoonk/learner-web/components/session/goal-up-next";
+import { TaskStudyBlockSkip } from "@zoonk/learner-web/components/session/task-study-block-skip";
+import { redirect, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { type LearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { type ShownStop } from "@zoonk/learner-web/lib/session/read-stop-skip";
+import { forgetHandedStory, readHandedStory } from "@zoonk/learner-web/lib/session/story-handoff";
+import { sendStudyAnswer } from "@zoonk/learner-web/lib/session/study-answer-request";
+import { finishStudyBlockAction } from "@zoonk/learner-web/lib/session/study-session-actions";
+import { useContinueStudy } from "@zoonk/learner-web/lib/session/use-study-navigation";
 import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";

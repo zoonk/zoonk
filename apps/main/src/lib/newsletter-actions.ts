@@ -1,12 +1,12 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import {
   newsletterSignupSchema,
   newsletterUpdateSchema,
 } from "@zoonk/core/newsletter/newsletter-contract";
 import { setNewsletter } from "@zoonk/core/newsletter/set-newsletter";
 import { subscribeEmailToNewsletter } from "@zoonk/core/newsletter/subscribe-email-to-newsletter";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { isBot } from "@zoonk/utils/bot";
 import { logWarning } from "@zoonk/utils/logger";
 import { checkBotId } from "botid/server";

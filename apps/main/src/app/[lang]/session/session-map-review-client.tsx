@@ -1,14 +1,14 @@
 "use client";
 
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
-import { type LearnerBuddy } from "@/lib/learn/learner-buddy";
 import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
-import { finishStudyBlockAction } from "@/lib/session/study-session-actions";
-import { answerHere, stayingHere } from "@/lib/session/tap-answer";
-import { useContinueStudy } from "@/lib/session/use-study-navigation";
 import { type MindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { type SavedMapTarget } from "@zoonk/learn/mind-maps/use-mind-map-saves";
 import { type StudyBlock } from "@zoonk/learn/session/session-types";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { type LearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { finishStudyBlockAction } from "@zoonk/learner-web/lib/session/study-session-actions";
+import { answerHere, stayingHere } from "@zoonk/learner-web/lib/session/tap-answer";
+import { useContinueStudy } from "@zoonk/learner-web/lib/session/use-study-navigation";
 import { MapReview } from "@zoonk/player/mind-maps/map-review";
 import { type DeckSlide, type LessonMindMap } from "@zoonk/player/mind-maps/mind-map-deck";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";

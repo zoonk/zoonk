@@ -1,7 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
-import { answerHere, openingHere } from "@/lib/session/tap-answer";
 import {
   NoticeCard,
   NoticeCardActions,
@@ -9,6 +7,8 @@ import {
   NoticeCardTitle,
 } from "@zoonk/learn/_components/notice-card";
 import { useGoalSwitchTransition } from "@zoonk/learn/shell/goal-switcher";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { Button } from "@zoonk/ui/components/button";
 import { safeAsync } from "@zoonk/utils/error";
 import { ArrowRightLeftIcon, BellIcon } from "lucide-react";

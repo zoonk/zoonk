@@ -1,8 +1,6 @@
 "use client";
 
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
-import { usePathname } from "@/i18n/navigation";
-import { getLoginPath } from "@/lib/auth/login-href";
 import { usePageAsksForAccount } from "@zoonk/learn/_components/account-ask";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
@@ -11,6 +9,8 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";

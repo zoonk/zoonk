@@ -1,24 +1,24 @@
 "use client";
 
 import { LESSON_FEEDBACK_SLOTS } from "@/components/feedback/lesson-feedback-slots";
-import { LearningLink } from "@/components/learn/learning-link";
 import { type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { useSignUpHref } from "@/components/learn/use-sign-up-href";
 import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
-import { redirect, useRouter } from "@/i18n/navigation";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
 import { useTutorConfig } from "@/lib/learn/tutor-config";
 import { useTutorCards } from "@/lib/learn/use-tutor-cards";
-import { STUDY_SESSION_PARAM } from "@/lib/lessons/lesson-player-params";
 import { takeStudyNavigation } from "@/lib/lessons/wait-for-user-activation";
 import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
 import { getGoalSetupHref } from "@/lib/public/public-hrefs";
 import { type LessonOpening } from "@/lib/session/lesson-opening";
-import { SESSION_BLOCK_PARAM } from "@/lib/session/session-block-param";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
+import { LearningLink } from "@zoonk/learner-web/components/learn/learning-link";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { redirect, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
+import { SESSION_BLOCK_PARAM } from "@zoonk/learner-web/lib/session/session-block-param";
 import { useLessonPlayerConfig } from "@zoonk/player/lesson/lesson-player-context";
 import {
   LessonPlayerProvider,

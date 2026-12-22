@@ -1,4 +1,4 @@
-import { getPathname } from "@/i18n/navigation";
+import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,

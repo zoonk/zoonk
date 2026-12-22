@@ -1,11 +1,11 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
-import { type LearnerSummaryState } from "@/lib/learner/learner-snapshot";
-import { useLearnerSummary } from "@/lib/learner/use-learner-summary";
-import { getMenu } from "@/lib/menu";
 import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { SendFeedbackItem } from "@zoonk/learn/feedback/report-problem-item";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { type LearnerSummaryState } from "@zoonk/learner-web/lib/learner/learner-snapshot";
+import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
+import { getMenu } from "@zoonk/learner-web/lib/menu";
 import {
   DropdownMenuContent,
   DropdownMenuItem,

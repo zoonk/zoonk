@@ -1,6 +1,5 @@
 import { NotFoundPage } from "@/components/errors/not-found-page";
 import { PageNotFound } from "@/components/public/not-found-message";
-import { getAppLocale } from "@/i18n/locale";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import {
   PROFILE_QUESTIONS,
@@ -8,6 +7,7 @@ import {
   isProfileQuestion,
 } from "@zoonk/core/profile/questions/profile-question-rules";
 import { Page } from "@zoonk/learn/_components/page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

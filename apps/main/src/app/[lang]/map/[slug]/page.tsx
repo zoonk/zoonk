@@ -1,4 +1,3 @@
-import { MainLearnProvider } from "@/components/learn/main-learn-provider";
 import { Field } from "@/components/marketing/poster-field";
 import { NotFoundField } from "@/components/public/public-not-found";
 import { PublicPage } from "@/components/public/public-page";
@@ -6,6 +5,7 @@ import { PublicMapView } from "@/components/tools/public-map-view";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPublicMindMap } from "@zoonk/core/mind-maps/public-mind-maps";
+import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

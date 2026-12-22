@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "@/i18n/navigation";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import {
@@ -9,6 +8,7 @@ import {
 } from "@zoonk/learn/onboarding/entry/attempt-clock";
 import { handOffGoal, sendGoal } from "@zoonk/learn/onboarding/entry/understanding-start";
 import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { safeAsync } from "@zoonk/utils/error";
 
 /** Loaded on the first tap, so the page doesn't ship the account and actions code to visitors who only read. */

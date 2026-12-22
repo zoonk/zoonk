@@ -1,8 +1,8 @@
 "use client";
 
-import { getFromBrowser, postFromBrowser } from "@/lib/api/browser-api";
-import { readRefusedLimit } from "@/lib/api/refused-limit";
 import { activityHintSchema } from "@zoonk/core/library/activities/hints/activity-hint-contract";
+import { getFromBrowser, postFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { readRefusedLimit } from "@zoonk/learner-web/lib/api/refused-limit";
 import {
   type AnswerExplanationOutcome,
   type ExampleLine,

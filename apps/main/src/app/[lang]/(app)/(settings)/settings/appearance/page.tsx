@@ -1,5 +1,4 @@
 import { SectionPageHeader } from "@/components/learn/section-page";
-import { getLearnerBuddy } from "@/lib/learn/learner-buddy";
 import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import {
   Page,
@@ -11,6 +10,7 @@ import {
   LIST_DETAIL_GRID_CLASS,
   SIDE_DETAIL_PANE_CLASS,
 } from "@zoonk/learn/_components/side-detail";
+import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";

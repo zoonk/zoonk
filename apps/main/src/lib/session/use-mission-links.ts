@@ -1,11 +1,8 @@
 "use client";
 
 import { switchGoal } from "@/app/[lang]/(app)/(learn)/_components/switch-goal";
-import { useRouter } from "@/i18n/navigation";
 import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
 import { getTailorHref } from "@/lib/goals/goal-opens-href";
-import { noteAppWrite } from "@/lib/http/app-write-ledger";
-import { MOCK_ENTRY_HREFS } from "@/lib/mocks/mock-entry-hrefs";
 import {
   restoreOnboardingMissionAction,
   skipOnboardingMissionsAction,
@@ -16,11 +13,14 @@ import {
 } from "@/lib/placement-test/level-check-href";
 import { type StepOpens } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import { type MissionLinks, type MissionStop } from "@zoonk/learn/missions/mission-links";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { MOCK_ENTRY_HREFS } from "@zoonk/learner-web/lib/mocks/mock-entry-hrefs";
+import { openBlockStopAction } from "@zoonk/learner-web/lib/session/study-session-actions";
+import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
+import { useGoToStudyDestination } from "@zoonk/learner-web/lib/session/use-study-navigation";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useCallback, useMemo } from "react";
-import { openBlockStopAction } from "./study-session-actions";
-import { answerHere, openingHere } from "./tap-answer";
-import { useGoToStudyDestination } from "./use-study-navigation";
 
 /**
  * Opens the stop that holds a block, from a link in a buddy's answer. Resolves like

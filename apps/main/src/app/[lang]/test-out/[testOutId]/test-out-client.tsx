@@ -1,10 +1,7 @@
 "use client";
 
-import { decidePlanChangeAction } from "@/app/[lang]/(app)/(learn)/plan/journey-actions";
-import { useRouter } from "@/i18n/navigation";
 import { TEST_OUT_RUN_PARAM } from "@/lib/test-out/test-out-params";
 import { type TestOutOpening, openTestOutFromBrowser } from "@/lib/test-out/test-out-writing";
-import { useWorkflowRun } from "@/lib/workflow/use-workflow-run";
 import { type TestOutScope } from "@zoonk/core/learner/test-out/test-out-contract";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { type GenerationFailure, type GenerationRun } from "@zoonk/learn/generation/generation-run";
@@ -14,6 +11,9 @@ import {
   TestOutRun,
   type TestOutTest,
 } from "@zoonk/learn/questions/test-out-run";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
+import { decidePlanChangeAction } from "@zoonk/learner-web/plan/journey-actions";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useState, useTransition } from "react";

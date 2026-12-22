@@ -1,4 +1,4 @@
-import { type LessonRequest } from "@/lib/lessons/use-lesson-writing";
+import { type LessonRequest } from "@zoonk/learner-web/lib/lessons/use-lesson-writing";
 import { describe, expect, it } from "vitest";
 import { getAskedRunId, getNextStopLesson } from "./next-stop-lesson";
 

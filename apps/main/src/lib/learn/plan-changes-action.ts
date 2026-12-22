@@ -1,8 +1,8 @@
 "use server";
 
-import { logRefusedInput } from "@/lib/refused-input";
 import { getPlanChangedSince } from "@zoonk/core/plans/get-plan-changed-since";
 import { type PlanWatch, planWatchSchema } from "@zoonk/core/plans/plan-changed-since-contract";
+import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 

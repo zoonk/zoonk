@@ -10,9 +10,9 @@ import {
   PublicDisclosure,
 } from "@/components/public/public-disclosure";
 import { PublicQuestions } from "@/components/public/public-questions";
-import { getAppLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
 import { faqJsonLd } from "@/lib/public/structured-data";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSentenceSpace } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";

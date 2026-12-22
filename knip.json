@@ -99,6 +99,10 @@
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx}!", "!**/_test-utils/**!"]
     },
+    "packages/learner-web": {
+      "entry": [".eloqnt/config.ts"],
+      "project": ["src/**/*.{ts,tsx}!", "!**/_test-utils/**!"]
+    },
     "packages/player": {
       "entry": [".eloqnt/config.ts"],
       "project": ["src/**/*.{ts,tsx,css}!", "!**/_test-utils/**!"]

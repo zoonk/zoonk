@@ -1,10 +1,10 @@
 "use client";
 
 import { CurrentPageLoginLink } from "@/components/current-page-login-link";
-import { useRouter } from "@/i18n/navigation";
-import { ensureGuestSession } from "@/lib/guest/ensure-guest-session";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { LogInIcon } from "lucide-react";

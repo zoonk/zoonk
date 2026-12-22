@@ -7,8 +7,13 @@ const mocks = vi.hoisted(() => ({
   send: vi.fn<typeof fetch>(),
 }));
 
-vi.mock("@/lib/guest/ensure-guest-session", () => ({ ensureGuestSession: mocks.guest }));
-vi.mock("@/lib/session/tap-answer", () => ({ stayingHere: () => async () => mocks.here }));
+vi.mock("@zoonk/learner-web/lib/guest/ensure-guest-session", () => ({
+  ensureGuestSession: mocks.guest,
+}));
+
+vi.mock("@zoonk/learner-web/lib/session/tap-answer", () => ({
+  stayingHere: () => async () => mocks.here,
+}));
 
 const LESSON = "766616a9-d57d-40b3-891f-067742f5837e";
 

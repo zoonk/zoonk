@@ -1,7 +1,7 @@
+import { SESSION_GOAL_PARAM } from "@zoonk/learner-web/lib/session/session-goal-param";
+import { SESSION_STOP_PARAM } from "@zoonk/learner-web/lib/session/session-stop-param";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
-import { SESSION_GOAL_PARAM } from "./session-goal-param";
-import { SESSION_STOP_PARAM } from "./session-stop-param";
 
 /** A lesson opened as a stop of a goal's path: its page starts the stop as it loads. */
 export const stopLessonOpeningSchema = z.object({
