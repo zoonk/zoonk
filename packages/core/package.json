@@ -44,6 +44,7 @@
     "./brands/pages/brand-page-policy": "./src/brands/pages/brand-page-policy.ts",
     "./brands/pages/claim": "./src/brands/pages/claim.ts",
     "./brands/pages/explorer-activity": "./src/brands/pages/explorer-activity.ts",
+    "./brands/pages/first-open": "./src/brands/pages/first-open.ts",
     "./brands/pages/generation": "./src/brands/pages/generation.ts",
     "./brands/pages/manage": "./src/brands/pages/manage.ts",
     "./brands/pages/preview": "./src/brands/pages/preview.ts",
