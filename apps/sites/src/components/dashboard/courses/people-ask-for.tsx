@@ -9,10 +9,12 @@ import {
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { countAsks } from "../asked-count";
+import { useRoughNumber } from "../rough-count";
 
 /** Problems no course answers yet, the most asked first. */
 export function PeopleAskFor({ problems }: { problems: ProblemSummary[] }) {
   const t = useExtracted();
+  const toNumber = useRoughNumber();
 
   return problems.length > 0 ? (
     <PageSection>
@@ -23,7 +25,7 @@ export function PeopleAskFor({ problems }: { problems: ProblemSummary[] }) {
             <ListRowContent>
               <ListRowTitle lang={problem.language}>{problem.title}</ListRowTitle>
             </ListRowContent>
-            <ListRowTrailing>{countAsks(problem)}</ListRowTrailing>
+            <ListRowTrailing>{toNumber(countAsks(problem))}</ListRowTrailing>
           </ListRowLink>
         ))}
       </ListGroup>

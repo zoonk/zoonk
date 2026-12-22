@@ -1,5 +1,6 @@
 import { prisma } from "@zoonk/db";
 import { LIST_PAGE_SIZE, countPages, getPageOffset } from "../../_utils/list-page";
+import { problemRoots } from "./merged-problems";
 
 export type ProblemWords = {
   askedAt: string;
@@ -19,7 +20,8 @@ type WordsRow = {
 };
 
 /**
- * The latest words of each person who agreed that the company reads them. Someone who picked the
+ * The latest words of each person who agreed that the company reads them, those who brought a
+ * problem merged into this one included. Someone who picked the
  * problem from the page's suggestions wrote nothing.
  */
 export async function listWords({
@@ -45,7 +47,9 @@ export async function listWords({
       JOIN brand_people person
         ON person.user_id = draft.user_id AND person.organization_id = draft.organization_id
       JOIN users account ON account.id = draft.user_id
-      WHERE draft.brand_problem_id = ${problemId}::uuid
+      WHERE draft.brand_problem_id IN (
+          SELECT id FROM (${problemRoots(organizationId)}) root WHERE root_id = ${problemId}::uuid
+        )
         AND draft.organization_id = ${organizationId}::uuid
         AND person.consented_at IS NOT NULL
         AND draft.prompt NOT IN ('', problem.title)

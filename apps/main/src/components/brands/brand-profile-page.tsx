@@ -76,7 +76,7 @@ async function BrandJobs({ brandSlug }: { brandSlug: string }) {
   }
 
   return (
-    <Field tone="paper">
+    <Field id="jobs" tone="paper">
       <div className="st-wrap st-room">
         <Headline>{t("Jobs")}</Headline>
         <ul className="st-brand-courses">

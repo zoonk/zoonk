@@ -6,7 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
 import { siteTag } from "../../cache/tags";
 import { type ReleaseNews, listReleaseNews } from "../../library/products/release-news";
-import { ANSWERED_PROBLEM } from "../problems/_utils/answered-problem";
+import { LISTED_PROBLEM } from "../problems/_utils/answered-problem";
 
 type Place = { language: string; organizationId: string };
 
@@ -101,7 +101,7 @@ export async function getSiteProduct({
         orderBy: [{ position: "asc" }, { problem: { createdAt: "asc" } }],
         select: { problem: { select: ANSWER_SELECT } },
         take: USES_LIMIT,
-        where: { problem: { ...ANSWERED_PROBLEM, language, organizationId } },
+        where: { problem: { ...LISTED_PROBLEM, language, organizationId } },
       },
       id: true,
       imageUrl: true,
@@ -145,7 +145,7 @@ async function listSiteProblems({ language, organizationId }: Place) {
     orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
     select: { id: true, title: true },
     take: PROBLEMS_LIMIT,
-    where: { ...ANSWERED_PROBLEM, language, organizationId },
+    where: { ...LISTED_PROBLEM, language, organizationId },
   });
 }
 

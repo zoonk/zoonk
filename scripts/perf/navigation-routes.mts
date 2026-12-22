@@ -67,8 +67,11 @@ export async function getNavigationRoutes(appDirectory: string): Promise<string[
   return [...new Set(pages.map(({ file }) => urlPattern(dirname(file))))].toSorted();
 }
 
-/** The route groups that hold catalog pages: the brand's inside the app frame, the rest on the public site. */
-const CATALOG_GROUPS = new Set(["(catalog)", "(courses)"]);
+/**
+ * The folders that hold catalog pages: the brand's inside the app frame, the rest on the public site,
+ * and a company's jobs, which have a frame of their own.
+ */
+const CATALOG_FOLDERS = new Set(["(catalog)", "(courses)", "jobs"]);
 
 export function getCatalogPlaceholderMatcher(appDirectory: string) {
   const app = resolve(appDirectory);
@@ -76,7 +79,7 @@ export function getCatalogPlaceholderMatcher(appDirectory: string) {
 
   const catalog = new Set(
     globSync("**/page.{ts,tsx,js,jsx,mdx}", { cwd: app })
-      .filter((file) => file.split(sep).some((part) => CATALOG_GROUPS.has(part)))
+      .filter((file) => file.split(sep).some((part) => CATALOG_FOLDERS.has(part)))
       .map((file) => urlPattern(dirname(file))),
   );
 

@@ -14,6 +14,7 @@ import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { DashboardChildPage } from "../dashboard-page";
+import { ExportLessons } from "./export-lessons";
 import { OrderDrawer } from "./order-drawer";
 import { OutlineState } from "./outline-state";
 import { PartMenu } from "./part-menu";
@@ -109,16 +110,23 @@ export function CourseScreen({
   return (
     <DashboardChildPage
       actions={
-        canEdit && (
-          <PartMenu
-            label={t("Change “{title}”", { title })}
-            onArchive={() => archive({ id, model: "Course" })}
-            onOrder={
-              chapters.length > 1 ? () => setEditing({ chapterId: null, kind: "order" }) : undefined
-            }
-            onRename={() => setEditing({ id, kind: "rename", model: "Course", title })}
-          />
-        )
+        <>
+          {chapters.some((chapter) => chapter.lessons.some((lesson) => lesson.isWritten)) && (
+            <ExportLessons courseId={id} />
+          )}
+          {canEdit && (
+            <PartMenu
+              label={t("Change “{title}”", { title })}
+              onArchive={() => archive({ id, model: "Course" })}
+              onOrder={
+                chapters.length > 1
+                  ? () => setEditing({ chapterId: null, kind: "order" })
+                  : undefined
+              }
+              onRename={() => setEditing({ id, kind: "rename", model: "Course", title })}
+            />
+          )}
+        </>
       }
       back={{ href: "/dashboard/courses", label: t("Courses") }}
       className="gap-10"
