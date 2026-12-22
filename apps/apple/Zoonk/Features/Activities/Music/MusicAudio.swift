@@ -20,6 +20,16 @@ struct MusicSound: Hashable, Sendable {
 
 enum MusicInstrument: Sendable {
   case piano, guitar
+  /// A bow, a breath or a voice: the note sounds evenly for as long as it lasts.
+  case held
+
+  fileprivate var voice: MusicRenderer.VoiceKind {
+    switch self {
+    case .piano: .piano
+    case .guitar: .guitar
+    case .held: .held
+    }
+  }
 }
 
 /// main's clicks: `accent` for a bar's first beat, `beat` for the rest, `hit` for a rhythm's notes.
@@ -66,7 +76,7 @@ final class MusicAudio {
     renderer.schedule(
       sounds.map { sound in
         MusicRenderer.Event(
-          heardAt: first + sound.at, voice: instrument == .piano ? .piano : .guitar,
+          heardAt: first + sound.at, voice: instrument.voice,
           midi: sound.midi, duration: sound.duration ?? duration, click: .beat)
       })
     watchForIdle()
@@ -129,7 +139,10 @@ final class MusicAudio {
     do {
       let session = AVAudioSession.sharedInstance()
 
-      if session.category != .playback || session.mode != .default {
+      // `InstrumentMicrophone`'s: playback alone would take the microphone away.
+      let isListening = session.mode == .measurement
+
+      if !isListening, session.category != .playback || session.mode != .default {
         try session.setCategory(.playback, mode: .default)
       }
 
@@ -252,7 +265,7 @@ private enum MusicAudioError: Error {
 /// front, so rendering allocates nothing.
 final class MusicRenderer: @unchecked Sendable {
   enum VoiceKind: UInt8 {
-    case piano, guitar, click
+    case piano, guitar, held, click
   }
 
   struct Event: Sendable {
@@ -300,6 +313,9 @@ final class MusicRenderer: @unchecked Sendable {
   /// through its repeats) before any of it sounds.
   private static let pendingCapacity = 4096
   private static let pianoPartials: [Double] = [1, 0.45, 0.25, 0.14, 0.08, 0.05]
+  private static let heldPartials: [Double] = [1, 0.6, 0.4, 0.25, 0.15, 0.1]
+  /// Under this a phone's speaker loses a note's lowest partials, so the ones above it carry it.
+  private static let speakerFloor = 220.0
 
   private let sampleRate: Double
   private let inbox = OSAllocatedUnfairLock(initialState: Inbox())
@@ -483,6 +499,11 @@ final class MusicRenderer: @unchecked Sendable {
       voice.length = Int(min(event.duration, Self.longestNote) * sampleRate)
       voice.releaseFrames = Int(0.25 * sampleRate)
       startString(&voice, slot: slot)
+    case .held:
+      voice.gain = 0.16
+      voice.length = Int(min(event.duration, Self.longestNote) * sampleRate)
+      voice.releaseFrames = Int(0.12 * sampleRate)
+      startHeld(slot, frequency: voice.frequency)
     case .click:
       voice.click = event.click
       voice.length = Int(MusicRenderer.clickSeconds * sampleRate)
@@ -496,21 +517,38 @@ final class MusicRenderer: @unchecked Sendable {
   /// fading sooner, and lower notes ringing longer.
   private func startPiano(_ slot: Int, frequency: Double) {
     let ring = min(max(2.4 * (261.6 / frequency).squareRoot(), 0.5), 4)
-    let state = partialState + slot * Self.partials * 6
 
     for partial in 0..<Self.partials {
       let number = Double(partial + 1)
-      let partialFrequency = frequency * number * (1 + 0.0004 * number * number).squareRoot()
-      let isAudible = partialFrequency < sampleRate / 2
-      let turn = 2 * Double.pi * partialFrequency / sampleRate
       let decay = (1 + 0.8 * Double(partial)) / ring
+      startPartial(
+        partial, of: slot,
+        frequency: frequency * number * (1 + 0.0004 * number * number).squareRoot(),
+        amplitude: Self.pianoPartials[partial], loss: exp(-decay / sampleRate))
+    }
+  }
 
-      state[partial * 6] = isAudible ? Self.pianoPartials[partial] : 0
-      state[partial * 6 + 1] = exp(-decay / sampleRate)
-      state[partial * 6 + 2] = 1
-      state[partial * 6 + 3] = 0
-      state[partial * 6 + 4] = cos(turn)
-      state[partial * 6 + 5] = sin(turn)
+  private func startPartial(
+    _ partial: Int, of slot: Int, frequency: Double, amplitude: Double, loss: Double
+  ) {
+    let state = partialState + (slot * Self.partials + partial) * 6
+    let turn = 2 * Double.pi * frequency / sampleRate
+
+    state[0] = frequency < sampleRate / 2 ? amplitude : 0
+    state[1] = loss
+    state[2] = 1
+    state[3] = 0
+    state[4] = cos(turn)
+    state[5] = sin(turn)
+  }
+
+  /// A note that never fades: a few whole partials at one level.
+  private func startHeld(_ slot: Int, frequency: Double) {
+    for partial in 0..<Self.partials {
+      let own = frequency * Double(partial + 1)
+      let lift = own < Self.speakerFloor ? 1 : min(max(1, Self.speakerFloor / frequency), 4)
+      startPartial(
+        partial, of: slot, frequency: own, amplitude: Self.heldPartials[partial] * lift, loss: 1)
     }
   }
 
@@ -559,7 +597,7 @@ final class MusicRenderer: @unchecked Sendable {
       var sample: Double
 
       switch voice.kind {
-      case .piano:
+      case .piano, .held:
         sample = 0
 
         for partial in 0..<Self.partials {
@@ -572,7 +610,8 @@ final class MusicRenderer: @unchecked Sendable {
           state[base + 3] = re * state[base + 5] + im * state[base + 4]
         }
 
-        let attack = min(Double(voice.age) / (0.003 * sampleRate), 1)
+        let swell = voice.kind == .held ? 0.05 : 0.003
+        let attack = min(Double(voice.age) / (swell * sampleRate), 1)
         sample *= attack
 
         if state[0] < 0.0005 {

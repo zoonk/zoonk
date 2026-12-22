@@ -100,6 +100,9 @@ private final class Worker: @unchecked Sendable {
       listen()
       apply(&listener)
       self.question = question
+      // So the pitch of the app's own note isn't read as the learner's once it listens again.
+      let reading = listener.reading
+      self.reading.withLock { $0 = reading }
     }
   }
 

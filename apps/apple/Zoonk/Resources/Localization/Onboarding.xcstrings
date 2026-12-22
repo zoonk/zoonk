@@ -23710,6 +23710,30 @@
           }
         }
       }
+    },
+    "A little" : {
+      "comment" : "[played-level] An answer to “Have you played before?”, about an instrument or singing."
+    },
+    "Have you played before?" : {
+      "comment" : "Onboarding question, about the instrument the learner wants to play"
+    },
+    "Have you sung before?" : {
+      "comment" : "Onboarding question, for a learner who wants to sing"
+    },
+    "I play whole songs" : {
+      "comment" : "[played-level] An answer to “Have you played before?”."
+    },
+    "I sing whole songs" : {
+      "comment" : "[played-level] An answer to “Have you sung before?”."
+    },
+    "Instrument" : {
+      "comment" : "Row with the instrument a goal teaches to play"
+    },
+    "Instruments" : {
+      "comment" : "VoiceOver: names a group of buttons, each an instrument the learner can start."
+    },
+    "Never" : {
+      "comment" : "[played-level] An answer to “Have you played before?”, about an instrument or singing."
     }
   },
   "version" : "1.0"
