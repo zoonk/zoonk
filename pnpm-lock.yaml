@@ -1611,6 +1611,9 @@ importers:
       '@zoonk/db':
         specifier: workspace:*
         version: link:../db
+      '@zoonk/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@zoonk/learn':
         specifier: workspace:*
         version: link:../learn
@@ -1651,9 +1654,6 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
-      '@zoonk/i18n':
-        specifier: workspace:*
-        version: link:../i18n
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig

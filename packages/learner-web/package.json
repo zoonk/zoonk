@@ -81,6 +81,7 @@
     "./lib/workflow/workflow-run-follower": "./src/lib/workflow/workflow-run-follower.tsx",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
+    "./next-config": "./next-config.ts",
     "./plan/journey-actions": "./src/plan/journey-actions.ts",
     "./settings/appearance-actions": "./src/settings/appearance-actions.ts"
   },
@@ -96,6 +97,7 @@
     "@zoonk/auth": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
+    "@zoonk/i18n": "workspace:*",
     "@zoonk/learn": "workspace:*",
     "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",
@@ -108,7 +110,6 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "@zoonk/i18n": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:"

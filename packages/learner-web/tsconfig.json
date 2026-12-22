@@ -4,5 +4,5 @@
   "extends": "@zoonk/tsconfig/base.json",
   // First, since the bare declaration Next.js ships would otherwise win and type `lang` as `any`.
   "files": ["src/i18n/root-params.d.ts", "../tsconfig/markdown.d.ts"],
-  "include": ["src"]
+  "include": ["src", "next-config.ts"]
 }
