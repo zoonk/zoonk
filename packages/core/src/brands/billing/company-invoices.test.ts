@@ -1,6 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { prisma } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { asAnotherRequest } from "@zoonk/testing/one-connection-per-transaction";
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getBillPeriod, setAiPrice } from "../../_test-utils/company-learner";
@@ -430,7 +431,7 @@ describe("a company's invoices", () => {
       const older = await retrieve(id);
       fake.client.subscriptions.retrieve = retrieve;
       fake.set("subscriptions", id, { cancel_at_period_end: true });
-      newer.push(saveCompanySubscription(id));
+      newer.push(asAnotherRequest(() => saveCompanySubscription(id)));
       await Promise.race([newer[0], sleep(200)]);
       return older;
     };
