@@ -1,4 +1,3 @@
-/* oxlint-disable no-magic-numbers -- A film is staged in pixels, beats and light. */
 /** Where the big things stand in each shape. */
 import { type Cut, type Moment } from "../../stage.mts";
 import { STARS } from "./map.mts";
