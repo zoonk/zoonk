@@ -67,8 +67,8 @@ export async function beginBrandClaim(input: Claim) {
 
 /**
  * Someone alone on a page they claimed with an address loses it to whoever runs the website. A page
- * with a team, a plan or learners holds other people's data, and a domain can change hands, so
- * staff look at those.
+ * with a team, a plan or learners holds other people's data, a domain can change hands, and one that
+ * already went to someone else may just have been given back, so staff look at those.
  */
 async function isFreeToTake(tx: TransactionClient, organizationId: string) {
   const [members, ...held] = await Promise.all([
@@ -78,6 +78,7 @@ async function isFreeToTake(tx: TransactionClient, organizationId: string) {
     tx.brandDocument.count({ where: { organizationId } }),
     tx.invitation.count({ where: { organizationId } }),
     tx.brandProblem.count({ where: { organizationId, ticketCount: { gt: 0 } } }),
+    tx.brandHandover.count({ where: { organizationId } }),
   ]);
 
   return members <= 1 && held.every((count) => count === 0);
