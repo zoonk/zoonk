@@ -6,7 +6,10 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { Response as PageResponse, fetch } from "undici";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
+import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
+import { getSession } from "../../users/get-session";
 import { beginBrandClaim, finishBrandClaim } from "./claim";
+import { listClaimDisputes, settleClaimDispute } from "./claim-disputes";
 import { checkBrandPreview } from "./preview";
 import { checkWebProof, eligibleAddress } from "./proofs";
 import { requestBrandPage } from "./request-page";
@@ -54,7 +57,7 @@ async function startEmail(
     throw new Error(result.status);
   }
 
-  const token = vi.mocked(sendEmail).mock.calls.at(-1)?.[0].textBody?.match(/\d{6}/u)?.[0];
+  const token = vi.mocked(sendEmail).mock.calls.at(-1)?.[0].subject.match(/\d{6}/u)?.[0];
 
   if (!token) {
     throw new Error("No verification code");
@@ -63,12 +66,43 @@ async function startEmail(
   return { ...input, id: result.id, token };
 }
 
+/** What the mocked request answers while `user` is signed in. */
+async function sessionOf(user: User) {
+  await signInAs(user);
+  return getSession();
+}
+
+type User = Awaited<ReturnType<typeof userFixture>>;
+
+/** `user` proves the website with the record they were given, and returns what the claim answered. */
+async function proveWebsite(page: { organizationId: string; slug: string }, user: User) {
+  await signInAs(user);
+
+  const input = { method: "dns" as const, organizationId: page.organizationId, slug: page.slug };
+
+  const proof = await beginBrandClaim(input);
+
+  if (proof.status !== "proof") {
+    throw new Error(proof.status);
+  }
+
+  vi.mocked(resolveTxt).mockResolvedValue([[proof.record.value]]);
+  return finishBrandClaim({ ...input, id: proof.id, token: proof.token });
+}
+
+function ownersOf(organizationId: string) {
+  return prisma.member.findMany({
+    select: { role: true, userId: true },
+    where: { organizationId },
+  });
+}
+
 describe("Page claims", () => {
   beforeEach(() => {
     vi.mocked(sendEmail).mockResolvedValue({ data: new Response(), error: null });
   });
 
-  it("limits a code to one person, site, address, name, method and attempt", async () => {
+  it("limits a code to one person, site, address, method and attempt", async () => {
     const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
     const code = await startEmail(page, owner);
     await signInAs(other);
@@ -80,7 +114,6 @@ describe("Page claims", () => {
     for (const change of [
       { email: `ben@${page.domain}` },
       { organizationId: randomUUID() },
-      { slug: "elsewhere" },
       { method: "file" as const },
     ]) {
       // oxlint-disable-next-line no-await-in-loop -- Each replay uses the same outstanding challenge.
@@ -93,7 +126,7 @@ describe("Page claims", () => {
       status: "refused",
     });
 
-    await expect(finishBrandClaim(code)).resolves.toMatchObject({ status: "refused" });
+    await expect(finishBrandClaim(code)).resolves.toMatchObject({ status: "expired" });
 
     const fresh = await startEmail(page, owner);
     await prisma.verification.update({ data: { expiresAt: new Date(0) }, where: { id: fresh.id } });
@@ -109,10 +142,10 @@ describe("Page claims", () => {
 
     const a = await startEmail(page, owner);
     const b = await startEmail(page, other);
-    await signInAs(owner);
-    const first = finishBrandClaim(a);
-    await signInAs(other);
-    const results = await Promise.all([first, finishBrandClaim(b)]);
+    const first = await sessionOf(owner);
+    const second = await sessionOf(other);
+    vi.mocked(getSession).mockResolvedValueOnce(first).mockResolvedValueOnce(second);
+    const results = await Promise.all([finishBrandClaim(a), finishBrandClaim(b)]);
 
     expect(results.filter((result) => result.status === "claimed")).toHaveLength(1);
     await expect(checkBrandPreview(page)).resolves.toBe(false);
@@ -183,33 +216,99 @@ describe("Page claims", () => {
     ).resolves.toBeNull();
   });
 
-  it("does not transfer an established team to a new holder of an expired domain", async () => {
-    const [original, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
-    const code = await startEmail(original, owner);
-    await finishBrandClaim(code);
-    const { organizationId, slug } = original;
+  it("leaves a page two people proved to staff, and gives it whole to the one they pick", async () => {
+    const [page, owner, other] = await Promise.all([setup(), userFixture(), userFixture()]);
+    const { organizationId } = page;
 
-    await prisma.subscription.create({
-      data: { plan: "brand", referenceId: organizationId, status: "active" },
+    await expect(proveWebsite(page, owner)).resolves.toMatchObject({ status: "claimed" });
+    await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
+    await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
+
+    await prisma.invitation.create({
+      data: {
+        email: "teammate@zoonk.test",
+        expiresAt: new Date("2099-01-01"),
+        inviterId: owner.id,
+        organizationId,
+      },
     });
 
-    await signInAs(other);
-    const claim = { method: "dns" as const, organizationId, slug };
-    const proof = await beginBrandClaim(claim);
+    await expect(listClaimDisputes()).resolves.toMatchObject({ status: "forbidden" });
 
-    if (proof.status !== "proof") {
-      throw new Error(proof.status);
+    const { key } = await signInStaffWithPasskey();
+    const waiting = await listClaimDisputes();
+
+    const [dispute, ...more] =
+      waiting.status === "ready"
+        ? waiting.disputes.filter((row) => row.company.id === organizationId)
+        : [];
+
+    expect(more).toStrictEqual([]);
+
+    expect(dispute).toMatchObject({
+      company: { claimProof: "dns", members: [{ user: { id: owner.id } }] },
+      proof: "dns",
+      user: { id: other.id },
+    });
+
+    await expect(ownersOf(organizationId)).resolves.toMatchObject([{ userId: owner.id }]);
+
+    const settle = () =>
+      withApproval(key, (approval) =>
+        settleClaimDispute({ approval, disputeId: dispute?.id ?? "", outcome: "granted" }),
+      );
+
+    await expect(settle()).resolves.toStrictEqual({ status: "settled" });
+    await expect(settle()).resolves.toStrictEqual({ status: "notFound" });
+
+    await expect(ownersOf(organizationId)).resolves.toStrictEqual([
+      { role: "owner", userId: other.id },
+    ]);
+
+    await expect(prisma.invitation.count({ where: { organizationId } })).resolves.toBe(0);
+
+    const told = vi.mocked(sendEmail).mock.calls.map(([email]) => email.to);
+
+    expect(told).toStrictEqual(expect.arrayContaining([owner.email, other.email]));
+  });
+
+  it("keeps an established team when someone else proves the website or its owner does", async () => {
+    const [page, owner, other, teammate] = await Promise.all([
+      setup(),
+      userFixture(),
+      userFixture(),
+      userFixture(),
+    ]);
+
+    const { organizationId } = page;
+    await finishBrandClaim(await startEmail(page, owner));
+
+    await prisma.member.create({ data: { organizationId, role: "member", userId: teammate.id } });
+
+    await expect(proveWebsite(page, other)).resolves.toStrictEqual({ status: "disputed" });
+    await expect(proveWebsite(page, owner)).resolves.toMatchObject({ status: "claimed" });
+
+    await expect(ownersOf(organizationId)).resolves.toHaveLength(2);
+
+    await expect(prisma.brandSite.findUnique({ where: { organizationId } })).resolves.toMatchObject(
+      { claimProof: "dns" },
+    );
+  });
+
+  it("sends an address only so many codes, however many accounts ask", async () => {
+    const [page, ...users] = await Promise.all([
+      setup(),
+      ...Array.from({ length: 6 }, () => userFixture()),
+    ]);
+
+    const last = users.pop();
+
+    for (const user of users) {
+      // oxlint-disable-next-line no-await-in-loop -- Each account asks after the one before.
+      await startEmail(page, user);
     }
 
-    vi.mocked(resolveTxt).mockResolvedValue([[proof.record.value]]);
-
-    await expect(
-      finishBrandClaim({ ...claim, id: proof.id, token: proof.token }),
-    ).resolves.toMatchObject({ status: "disputed" });
-
-    await expect(prisma.member.findMany({ where: { organizationId } })).resolves.toMatchObject([
-      { userId: owner.id },
-    ]);
+    await expect(last && startEmail(page, last)).rejects.toThrow("limited");
   });
 
   it("keeps shared inboxes, schools, public mail, lookalikes and another tenant out", () => {

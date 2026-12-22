@@ -95,6 +95,8 @@ model User {
   proposedContentFixes  ContentFix[]              @relation("ContentFixProposer")
   decidedContentFixes   ContentFix[]              @relation("ContentFixDecider")
   brandPeople           BrandPerson[]
+  brandClaims           BrandClaimDispute[]       @relation("brandClaims")
+  settledBrandClaims    BrandClaimDispute[]       @relation("settledBrandClaims")
 
   @@unique([email])
   @@unique([username])
@@ -223,6 +225,7 @@ model Organization {
   onboardingDrafts OnboardingDraft[]
   brandSite        BrandSite?
   brandDomain      BrandDomain?
+  brandClaims      BrandClaimDispute[]
   brandPages       BrandPage[]
   brandPeople      BrandPerson[]
   brandProblems    BrandProblem[]
