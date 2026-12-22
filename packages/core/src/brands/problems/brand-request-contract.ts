@@ -83,8 +83,8 @@ export const brandRequestViewSchema = z
         description:
           "The plan's name and its lessons' titles, in order. Null until they're named, and when there's nothing to plan",
       }),
-    fileKinds: z
-      .array(z.enum(["document", "photo", "table"]))
+    files: z
+      .array(z.object({ id: z.uuid(), kind: z.enum(["document", "photo", "table"]) }))
       .meta({ description: "What each file sent is, in the order they were sent" }),
     fileLine: z
       .string()

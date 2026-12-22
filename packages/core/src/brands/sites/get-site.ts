@@ -29,8 +29,16 @@ async function lookup(hostname: string) {
     select: {
       brandDomain: { select: { hostname: true, id: true, verifiedAt: true } },
       brandSite: {
-        select: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
+        select: {
+          claimedAt: true,
+          color: true,
+          languages: true,
+          removedAt: true,
+          siteKind: true,
+          state: true,
+        },
       },
+      domain: true,
       id: true,
       logo: true,
       name: true,
@@ -70,7 +78,11 @@ async function activeSite(hostname: string, row: SiteRow | null) {
         }
       : null;
 
+  const ownDomain = subscription && row.brandDomain?.verifiedAt ? row.brandDomain.hostname : null;
+
   return {
+    /** The address search engines and shared links use: its own domain, once it has one. */
+    canonicalHost: ownDomain ?? `${row.slug}.zoonk.app`,
     claimed: Boolean(row.brandSite.claimedAt),
     client,
     color: row.brandSite.color,
@@ -81,12 +93,18 @@ async function activeSite(hostname: string, row: SiteRow | null) {
     name: row.name,
     organizationId: row.id,
     slug: row.slug,
+    /** The website was read, while the page is still being written from it. */
+    siteRead: Boolean(row.brandSite.siteKind),
     state: row.brandSite.state,
     subscribed: Boolean(subscription),
+    /** The company's own website, such as `acme.com`. */
+    website: row.domain,
   };
 }
 
 type Site = Awaited<ReturnType<typeof activeSite>>;
+
+export type LiveSite = NonNullable<Site>;
 
 async function visible(site: Site, request?: Headers) {
   if (!site || site.claimed) {
@@ -173,5 +191,11 @@ export async function getSitePage({
     where: { language, organizationId, starterPosition: { not: null } },
   });
 
-  return { ...words, activity: piece?.ok ? piece.content : null, starters };
+  return {
+    ...words,
+    /** The thing to play with, or null for a page without one. */
+    piece:
+      written.success && piece?.ok ? { activity: piece.content, title: written.data.title } : null,
+    starters,
+  };
 }
