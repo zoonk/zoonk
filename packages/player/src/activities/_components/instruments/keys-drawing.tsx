@@ -16,7 +16,7 @@ const OCTAVE = 12;
 const MIDDLE_C = 60;
 /** C and F start the two groups of keys a learner can find by looking. */
 const LANDMARKS = new Set([0, semitones("P4")]);
-const MARK_FROM_END = 26;
+const MARK_FROM_END = 32;
 const LARGEST_MARK = 19;
 const DOT = 4;
 
