@@ -2783,6 +2783,17 @@ msgctxt "marketing.aDevoA"
 msgid "Say it out loud <em>before you need it.</em>"
 msgstr "미리 소리 내어 <em>말해 보세요.</em>"
 
+#. On the page of a course that teaches an instrument or singing, over how its lessons hear what the learner plays. <em> marks the part on its own line.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.l4_M18"
+msgid "The lessons <em>hear you.</em>"
+msgstr "레슨이 <em>듣고 있어요.</em>"
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.OClHD3"
+msgid "Play or sing the note on the screen, and the next one comes up."
+msgstr "화면에 나온 음을 연주하거나 노래하면 다음 음이 나와요."
+
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ldg8sV"
 msgid "A few quick questions"

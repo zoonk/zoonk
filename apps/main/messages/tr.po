@@ -2783,6 +2783,17 @@ msgctxt "marketing.aDevoA"
 msgid "Say it out loud <em>before you need it.</em>"
 msgstr "İhtiyacın olmadan önce <em>sesli söyle.</em>"
 
+#. On the page of a course that teaches an instrument or singing, over how its lessons hear what the learner plays. <em> marks the part on its own line.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.l4_M18"
+msgid "The lessons <em>hear you.</em>"
+msgstr "Dersler <em>seni dinliyor.</em>"
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.OClHD3"
+msgid "Play or sing the note on the screen, and the next one comes up."
+msgstr "Ekrandaki notayı çal ya da söyle, sıradaki gelsin."
+
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ldg8sV"
 msgid "A few quick questions"

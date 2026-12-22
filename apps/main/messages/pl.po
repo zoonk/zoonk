@@ -2783,6 +2783,17 @@ msgctxt "marketing.aDevoA"
 msgid "Say it out loud <em>before you need it.</em>"
 msgstr "Powiedz to na głos <em>zanim się przyda.</em>"
 
+#. On the page of a course that teaches an instrument or singing, over how its lessons hear what the learner plays. <em> marks the part on its own line.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.l4_M18"
+msgid "The lessons <em>hear you.</em>"
+msgstr "Lekcje <em>cię słuchają.</em>"
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.OClHD3"
+msgid "Play or sing the note on the screen, and the next one comes up."
+msgstr "Zagraj lub zaśpiewaj dźwięk, który widzisz na ekranie, a pojawi się następny."
+
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ldg8sV"
 msgid "A few quick questions"

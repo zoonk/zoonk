@@ -66,6 +66,35 @@ async function LanguageTalk() {
   );
 }
 
+/** What an instrument's course has beyond its lessons' words: it hears what's played. */
+async function InstrumentListening() {
+  const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
+
+  return (
+    <IdeaSection
+      flip={false}
+      idea={{
+        headline: t.rich({
+          description:
+            "On the page of a course that teaches an instrument or singing, over how its lessons hear what the learner plays. <em> marks the part on its own line.",
+          message: "The lessons <em>hear you.</em>",
+          values: { em },
+        }),
+        id: "listening",
+        lead: t("Play or sing the note on the screen, and the next one comes up."),
+        link: { name: names["hands-on-practice"].name, slug: "hands-on-practice" },
+        scene: (
+          <Scene height={680} phone={340}>
+            <Prop at={[270, 60, 320, 8]} name="music" phone={[200, 0, 170, 8]} />
+            <Cast at={[20, 270, 320, -6]} layer={3} name="zu-cheer" phone={[25, 105, 175, -6]} />
+          </Scene>
+        ),
+        tone: "sky",
+      }}
+    />
+  );
+}
+
 /** A course whose lessons don't exist yet: what happens after the press, one poster a step. */
 async function NewCourseSteps() {
   const t = await getExtracted("marketing");
@@ -111,7 +140,7 @@ export function CourseKindSection({ kind }: { kind: CourseKind }) {
   const sections = {
     course: null,
     exam: <ExamMock />,
-    instrument: null,
+    instrument: <InstrumentListening />,
     language: <LanguageTalk />,
     new: <NewCourseSteps />,
   } satisfies Record<CourseKind, React.ReactNode>;
