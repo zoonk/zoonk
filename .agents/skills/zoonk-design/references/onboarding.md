@@ -21,7 +21,7 @@ The flow from a goal typed to a first lesson and a plan: where a goal is typed, 
 
 ## Questions
 
-- The approved question screen, one reason per question in the buddy's voice (20px under the title), level first; no goal name over the title. Optional questions have Skip and a dash for each one counted (none for one); required ones, an exam's country included, have Back only: no dashes, ⋯ or Skip. A single choice that makes up the whole exam is the screen's question.
+- The question screen, one reason per question in the buddy's voice (20px under the title), level first; no goal name over the title. Optional ones have Skip and a dash for each one counted (none for one); required ones, an exam's country included, have Back only: no dashes, ⋯ or Skip. A single choice that makes up the whole exam is the screen's question.
 - **A language's level test** is Personalize's last offer, a screen of its own: "Already know some {language}?", the minutes large, "{language} level test · Up to N questions", Skip and Start test. Lesson 1 is never a card beside it.
 - **About you** comes after them behind its intro: its true count for the learner's language (`aboutYouQuestions`) drawn large, the topics left (work and studies, what you enjoy, what helps you learn), "Later, in Settings" and "Answer now". "Later" skips them for good from setup; Settings keeps them. Never for a language goal, never on Today.
 
