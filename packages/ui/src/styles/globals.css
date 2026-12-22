@@ -577,6 +577,7 @@
     :focus-visible:not(
       [tabindex="-1"]:not([class*="focus-visible:"]),
       [data-slot="input-group-control"],
+      [data-slot="input-otp"],
       [data-slot="command-input"],
       [class*="focus-within:ring-ring"] *
     ),
