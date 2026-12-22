@@ -58,7 +58,6 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.guide.GuideActions
 import com.zoonk.android.feature.onboarding.guide.GuideChoice
-import com.zoonk.android.feature.onboarding.guide.GuideDashes
 import com.zoonk.android.feature.onboarding.guide.GuideOverview
 import com.zoonk.android.feature.onboarding.guide.guideWhy
 import com.zoonk.android.feature.onboarding.start.text
@@ -267,16 +266,9 @@ fun GoalSetupScreen(
                     ProvideTextStyle(MaterialTheme.typography.titleSmall) { TestTitle(testing) }
                 }
 
-                vm.tailor -> {
-                    view
-                        ?.let { setupProgress(vm.flow) }
-                        ?.let { StepDots(it.total, it.answered) }
-                }
-
-                (frame == SetupFrame.Optional || frame == SetupFrame.AboutYou) && step != PathOnboardingStep.PLAN &&
-                    view?.guide?.firstGoal == true -> {
-                    val progress = setupProgress(vm.flow)
-                    GuideDashes(progress?.let { it.answered.toFloat() / it.total.coerceAtLeast(1) } ?: 0f)
+                // The overview asks nothing yet, and a required question has nothing to skip.
+                view != null && (frame == SetupFrame.Optional || frame == SetupFrame.AboutYou) -> {
+                    vm.progress(view)?.let { StepDots(it.total, it.answered) }
                 }
             }
         },
