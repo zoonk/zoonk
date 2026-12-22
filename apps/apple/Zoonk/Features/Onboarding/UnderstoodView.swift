@@ -1121,7 +1121,7 @@ struct OutcomeHeader: View {
 
   let systemImage: String
   let title: Text
-  let description: Text
+  var description: Text?
 
   var body: some View {
     Section {
@@ -1135,7 +1135,7 @@ struct OutcomeHeader: View {
         title
           .typeStyle(.pageTitle)
           .accessibilityAddTraits(.isHeader)
-        description
+        description?
           .foregroundStyle(.mutedForeground)
       }
     }
@@ -1192,6 +1192,18 @@ private struct InstrumentOutcome: View {
   let onPick: (InstrumentChoice) -> Void
   let onStartMusicianship: () -> Void
 
+  private var needsAccount: Bool { error?.needsAccount == true }
+
+  /// What Start opens, right over it: the instruments above are the other choice.
+  private var basics: BarNote {
+    BarNote(
+      LocalizedStringResource(
+        "You can start with the basics of music today: reading notes, rhythm and training your ear.",
+        table: "Onboarding",
+        comment: "What a learner can start when we can’t teach their instrument yet"),
+      tone: .status, reports: nil)
+  }
+
   var body: some View {
     ZoonkList {
       LearnerBubble(words: goal)
@@ -1203,11 +1215,7 @@ private struct InstrumentOutcome: View {
           "We can’t teach \(instrument) yet", tableName: "Onboarding",
           comment:
             "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'drums'"
-        ),
-        description: Text(
-          "You can start with the basics of music today: reading notes, rhythm and training your ear.",
-          tableName: "Onboarding",
-          comment: "What a learner can start when we can’t teach their instrument yet"))
+        ))
 
       if !choices.isEmpty {
         InstrumentPicks(choices: choices, pick: onPick)
@@ -1219,8 +1227,8 @@ private struct InstrumentOutcome: View {
         GoalErrorSection(error: error)
       }
     }
-    .bottomBar {
-      if error?.needsAccount != true {
+    .bottomBar(note: needsAccount ? nil : basics) {
+      if !needsAccount {
         StepButtons(
           continueLabel: Text(
             "Start", tableName: "Onboarding", comment: "[start-button] Starts a musicianship goal"),
