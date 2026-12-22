@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useOptimistic, useRef, useState, useTransition } from "react";
+import { getPlayStep } from "../activities/play/play-progress";
 import { focusLessonAfterTurn } from "./_utils/lesson-focus";
 import { isNumberAnswer } from "./_utils/number-answer";
 import { LessonMapSheet } from "./controls/lesson-map-sheet";
@@ -170,11 +171,14 @@ export function LessonScreenMenu() {
   return (
     <>
       <TaskHeaderMenu onOpenChange={mapSheet.onMenuOpenChange}>
-        <DropdownMenuGroup>
-          <AiNote />
-        </DropdownMenuGroup>
-
-        <DropdownMenuSeparator />
+        {!getPlayStep(screen) && (
+          <>
+            <DropdownMenuGroup>
+              <AiNote />
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+          </>
+        )}
         <SoundsItem />
         <LatinLettersItem />
         {option}

@@ -308,6 +308,7 @@
     "./session/story/story-host": "./src/session/story/story-host.tsx",
     "./session/story/story-next-level": "./src/session/story/story-next-level.tsx",
     "./session/study-block-skip-menu": "./src/session/study-block-skip-menu.tsx",
+    "./session/use-block-copy": "./src/session/use-block-copy.ts",
     "./session/up-next": "./src/session/up-next.tsx",
     "./session/use-lesson-readiness": "./src/session/use-lesson-readiness.ts",
     "./session/use-session-action": "./src/session/use-session-action.ts",
