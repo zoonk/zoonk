@@ -8,6 +8,9 @@ export const seconds = (beat: number) => (beat * 60) / BPM;
 
 type Place = { at?: number; foot?: number };
 
+/** The shade a cloth takes in its own red, and the one everything else takes. */
+const SHADES = { cloth: "60 0 10", plain: "14 10 14" };
+
 const SIZE = 132;
 
 const linesOf = (now: Moment, word: Word) => {
@@ -24,7 +27,11 @@ const spot = (now: Moment, count: number, foot: number) => ({
 const waits = (now: Moment, at: number) => now.beat < at - 1e-6;
 
 /** A little shade on a busy table, so the words over it stay easy to read. Goes under the phone. */
-export function shade(now: Moment, word: Word, { at = 0, foot = 650 }: Place = {}): Layer[] {
+export function shade(
+  now: Moment,
+  word: Word,
+  { at = 0, foot = 650, on = "plain" }: Place & { on?: keyof typeof SHADES } = {},
+): Layer[] {
   const count = linesOf(now, word).length;
   const { x, y } = spot(now, count, foot);
 
@@ -33,7 +40,7 @@ export function shade(now: Moment, word: Word, { at = 0, foot = 650 }: Place = {
     : [
         {
           height: count * SIZE + 420,
-          html: `<div style="width:100%;height:100%;background:radial-gradient(closest-side,rgb(60 0 10/.52),rgb(60 0 10/.44) 45%,rgb(60 0 10/.16) 75%,transparent)"></div>`,
+          html: `<div style="width:100%;height:100%;background:radial-gradient(closest-side,rgb(${SHADES[on]}/.52),rgb(${SHADES[on]}/.44) 45%,rgb(${SHADES[on]}/.16) 75%,transparent)"></div>`,
           id: `shade-${word}`,
           width: 1240,
           x: x - 330,

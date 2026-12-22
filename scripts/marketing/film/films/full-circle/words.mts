@@ -7,7 +7,7 @@ import { type Lang } from "../../stage.mts";
 export const WORDS = {
   en: {
     address: "zoonk.com",
-    anything: "Learn/anything.",
+    anything: "Learn\nanything.",
     ask: "What do you want to learn?",
     chord: "to the chord\nbehind it.",
     coin: "From/a coin",
@@ -27,7 +27,7 @@ export const WORDS = {
   },
   pt: {
     address: "zoonk.com",
-    anything: "Aprenda/de tudo.",
+    anything: "Aprenda\nde tudo.",
     ask: "O que você quer aprender?",
     chord: "aos acordes\nda música.",
     coin: "De uma/moeda",
@@ -39,7 +39,7 @@ export const WORDS = {
     learn: "aprender",
     phone: "frente.",
     plan: "O Zoonk monta\nseu plano.",
-    price: "a perguntar\nquanto custa\nem inglês.",
+    price: "a perguntar\no preço\nem inglês.",
     record: "De um/disco",
     right: "está",
     slice: "De uma/fatia",

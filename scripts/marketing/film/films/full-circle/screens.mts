@@ -234,6 +234,18 @@ async function captureGoal(browser: Browser, lang: Lang, cut: Cut) {
     const field = page.locator("[data-slot=goal-field] textarea").first();
     await field.waitFor();
 
+    // On a phone the site sets the words a few pixels in from "I want to" above them. Drawn in line.
+    await field.evaluate((words) => {
+      const box = words.closest("[data-slot=goal-field]");
+      const label = box?.querySelector("label");
+      const column = words.parentElement;
+
+      if (label && column) {
+        const inset = words.getBoundingClientRect().x - label.getBoundingClientRect().x;
+        column.style.translate = `${-inset}px`;
+      }
+    });
+
     for (const [step, share] of TYPED.entries()) {
       const goal = GOAL[lang];
       await field.fill(goal.slice(0, Math.round(goal.length * share)));

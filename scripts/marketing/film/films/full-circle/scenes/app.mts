@@ -64,7 +64,10 @@ export const app = ({
     return {
       layers: [
         photo(now, table),
-        ...(table === "gingham" ? shade(now, word, { at: wordAt, foot: wordFoot }) : []),
+        ...windowLight(now, seconds(now.beat), { open: true, strength: 0.85 }),
+        ...(table === "gingham"
+          ? shade(now, word, { at: wordAt, foot: wordFoot, on: "cloth" })
+          : []),
         phone(now, {
           blank: arrive.flatMap(([top, bottom, at]) =>
             now.beat < at ? [[top, bottom] as const] : [],
@@ -83,7 +86,6 @@ export const app = ({
           scale,
           screen: `${shown}-${cut}`,
         }),
-        ...windowLight(now, seconds(now.beat), { open: true, strength: 0.85 }),
         ...say(now, word, { at: wordAt, foot: wordFoot }),
       ],
     };

@@ -108,10 +108,10 @@ export const ending: Shot = {
     return {
       layers: [
         photo(now, "stone"),
+        ...windowLight(now, seconds(now.beat), { open: true }),
         ...ring(now, "orange", SECOND),
         ...ring(now, "latte", FIRST),
         ...LETTERS.flatMap((one) => letter(now, one)),
-        ...windowLight(now, seconds(now.beat), { open: true }),
         ...under(now, {
           at: 3,
           id: "ask",

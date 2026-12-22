@@ -5,7 +5,7 @@
 import { type Film, type Shot } from "../../stage.mts";
 import { app } from "./scenes/app.mts";
 import { ending } from "./scenes/ending.mts";
-import { object, quarter, run } from "./scenes/objects.mts";
+import { cover, object, quarter, run } from "./scenes/objects.mts";
 import { BPM } from "./scenes/scene.mts";
 
 /* oxlint-disable no-magic-numbers -- A film is staged in pixels, degrees and beats. */
@@ -133,4 +133,5 @@ export const film: Film = {
   fps: 24,
   paper: false,
   shots: [...sentence, ...how, ...pairs, run, ending],
+  stills: [cover],
 };

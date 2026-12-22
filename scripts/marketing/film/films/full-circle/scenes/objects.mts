@@ -136,10 +136,25 @@ export const quarter: Shot = {
       y: y + now.pick(130, 560) + 24 * (1 - share),
     };
 
-    return { layers: [...see(now, "pizza"), label, ...shade(now, "slice"), ...say(now, "slice")] };
+    return {
+      layers: [
+        ...see(now, "pizza"),
+        label,
+        ...shade(now, "slice", { on: "cloth" }),
+        ...say(now, "slice"),
+      ],
+    };
   },
   name: "pizza",
 };
+
+/** Pictures with detail under the words, which need a little shade to be read. */
+const BUSY = new Set<SubjectName>(["clock", "eye", "window", "wheelbook"]);
+
+const caption = (now: Moment, name: SubjectName, word: Word) => [
+  ...(BUSY.has(name) ? shade(now, word) : []),
+  ...say(now, word),
+];
 
 /** An object for a few beats, with its part of the sentence. */
 export const object = (
@@ -149,7 +164,7 @@ export const object = (
   shot: string = name,
 ): Shot => ({
   beats,
-  draw: (now) => ({ layers: [...see(now, name), ...(word ? say(now, word) : [])] }),
+  draw: (now) => ({ layers: [...see(now, name), ...(word ? caption(now, name, word) : [])] }),
   name: shot,
 });
 
@@ -182,7 +197,35 @@ export const run: Shot = {
     const name = RUN[index] ?? "eye";
     const beat = now.beat - startOf(index);
 
-    return { layers: [...see({ ...now, beat }, name), ...say(now, "anything")] };
+    return { layers: [...see({ ...now, beat }, name), ...caption(now, name, "anything")] };
   },
   name: "run",
+};
+
+/** The picture people see before they press play. */
+export const cover: Shot = {
+  beats: 1,
+  draw: (now) => {
+    const zoom = now.pick(1.32, 1.2);
+    const { x, y } = center(now);
+
+    return {
+      layers: [
+        ...see({ ...now, beat: 2 }, "eye").map((layer) => ({
+          ...layer,
+          origin: `${x - layer.x}px ${y - layer.y}px`,
+          scale: zoom,
+          x: layer.x + now.pick(300, 0),
+          y: layer.y + now.pick(20, 160),
+        })),
+        ...shade(now, "anything"),
+        ...say(now, "anything", { foot: 690 }).map((layer) => ({
+          ...layer,
+          origin: "0 100%",
+          scale: 1.45,
+        })),
+      ],
+    };
+  },
+  name: "cover",
 };

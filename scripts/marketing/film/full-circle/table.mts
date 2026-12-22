@@ -83,9 +83,10 @@ export function disc(now: Moment, name: string, { id, reach, scale, shift, turn 
 }
 
 /**
- * Late sun through a tall window: one slanted band of light over the table and whatever lies on it,
- * with the shade of a glazing bar across. It creeps along. With `open`, the light covers the side a
- * screen lies on, so nothing dark crosses what has to be read.
+ * Late sun through a tall window: a soft slanted band of light over the table, creeping along, with
+ * the shade of a glazing bar low on the right of the object. Words go where neither shade reaches.
+ * With `open` there's no bar, only the shaded corner: it's for a table with a phone or the name on
+ * it, and goes under them, so nothing dark crosses what has to be read.
  */
 export function windowLight(
   now: Moment,
@@ -103,13 +104,13 @@ export function windowLight(
   };
 
   const panes = open
-    ? now.pick(pane(-0.12, 0.17) + pane(0.195, 1.4), pane(-0.38, 2.2))
-    : now.pick(pane(-0.1, 0.27) + pane(0.295, 0.8), pane(-0.45, 0.2) + pane(0.26, 1.05));
+    ? now.pick(pane(-0.12, 1.4), pane(-0.38, 2.2))
+    : now.pick(pane(-0.12, 0.66) + pane(0.69, 1.05), pane(-0.45, 0.52) + pane(0.58, 1.4));
 
   return [
     {
       height,
-      html: `<svg width="${width}" height="${height}" style="display:block"><defs><filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${now.pick(17, 17)}"/></filter><mask id="panes"><rect x="-200" y="-200" width="${width + 400}" height="${height + 400}" fill="#fff"/><path d="${panes}" fill="#000" filter="url(#soft)"/></mask></defs><rect width="${width}" height="${height}" fill="#1a1020" opacity="${0.4 * strength}" mask="url(#panes)"/></svg>`,
+      html: `<svg width="${width}" height="${height}" style="display:block"><defs><filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="30"/></filter><mask id="panes"><rect x="-200" y="-200" width="${width + 400}" height="${height + 400}" fill="#fff"/><path d="${panes}" fill="#000" filter="url(#soft)"/></mask></defs><rect width="${width}" height="${height}" fill="#1a1020" opacity="${0.34 * strength}" mask="url(#panes)"/></svg>`,
       id: "window-light",
       width,
       x: 0,
