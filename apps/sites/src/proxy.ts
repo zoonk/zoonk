@@ -12,9 +12,30 @@ import { API_URL, MAIN_URL } from "@zoonk/utils/url";
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { isLearnerOperation } from "./lib/learner-api";
+import { PATH_HEADER } from "./lib/path-header";
 
 const localize = createMiddleware({ ...routing, alternateLinks: false, localeCookie: false });
+
+/** `/en/…` stays as it's written, so a reader who picked English isn't sent to their browser's language. */
+const localizeExplicit = createMiddleware({
+  ...routing,
+  alternateLinks: false,
+  localeCookie: false,
+  localePrefix: "always",
+});
+
+/** Each company has its own, so the files Next.js would write for the whole app don't fit. */
+const CRAWLER_ROUTES = new Map([
+  ["/robots.txt", "/api/robots"],
+  ["/sitemap.xml", "/api/sitemap"],
+]);
+
+const DEFAULT_PREFIX = `/${routing.defaultLocale}`;
+
 const PERMANENT = 308;
+
+/** The page reads whose site it is from the request, never from its path. */
+const SITE_SEGMENT = "site";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 function missing() {
@@ -176,7 +197,19 @@ function routeSite({
     return NextResponse.next({ request: { headers } });
   }
 
-  const localized = localize(new NextRequest(request.url, { headers }));
+  const crawlerRoute = CRAWLER_ROUTES.get(pathname);
+
+  if (crawlerRoute) {
+    return NextResponse.rewrite(new URL(crawlerRoute, request.url), { request: { headers } });
+  }
+
+  headers.set(PATH_HEADER, pathname + request.nextUrl.search);
+
+  const explicit = pathname === DEFAULT_PREFIX || pathname.startsWith(`${DEFAULT_PREFIX}/`);
+
+  const localized = (explicit ? localizeExplicit : localize)(
+    new NextRequest(request.url, { headers }),
+  );
 
   if (localized.headers.has("location")) {
     return localized;
@@ -190,11 +223,9 @@ function routeSite({
   }
 
   headers.set(LOCALE_HEADER, locale);
-  // Only a built root parameter prefetches the learner's private reads.
-  const segment =
-    url.pathname === `/${locale}` || url.pathname === `/${locale}/` ? hostname : "site";
-
-  url.pathname = `/${segment}${url.pathname}`;
+  // One built root parameter for every company: another would have no prefetched private reads, and
+  // going from its page to the rest of the site would draw the whole document again.
+  url.pathname = `/${SITE_SEGMENT}${url.pathname}`;
   return NextResponse.rewrite(url, { request: { headers } });
 }
 

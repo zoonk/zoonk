@@ -3,12 +3,12 @@ import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { DashboardGate } from "@/components/dashboard/dashboard-gate";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
-import { LearnerProvider } from "@zoonk/learner-web/components/learn/learner-provider";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import "@/app/learner.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();
@@ -45,10 +45,8 @@ async function TeamDashboard({ children }: { children: React.ReactNode }) {
 
 export default function DashboardLayout({ children }: LayoutProps<"/[host]/[lang]/dashboard">) {
   return (
-    <LearnerProvider>
-      <Suspense fallback={<DashboardFrame>{null}</DashboardFrame>}>
-        <TeamDashboard>{children}</TeamDashboard>
-      </Suspense>
-    </LearnerProvider>
+    <Suspense fallback={<DashboardFrame>{null}</DashboardFrame>}>
+      <TeamDashboard>{children}</TeamDashboard>
+    </Suspense>
   );
 }

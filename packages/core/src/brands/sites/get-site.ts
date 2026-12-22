@@ -36,8 +36,16 @@ async function lookup(hostname: string) {
     select: {
       brandDomain: { select: { hostname: true, id: true, verifiedAt: true } },
       brandSite: {
-        select: { claimedAt: true, color: true, languages: true, removedAt: true, state: true },
+        select: {
+          claimedAt: true,
+          color: true,
+          languages: true,
+          removedAt: true,
+          siteKind: true,
+          state: true,
+        },
       },
+      domain: true,
       id: true,
       logo: true,
       name: true,
@@ -77,7 +85,11 @@ async function activeSite(hostname: string, row: SiteRow | null) {
         }
       : null;
 
+  const ownDomain = subscription && row.brandDomain?.verifiedAt ? row.brandDomain.hostname : null;
+
   return {
+    /** The address search engines and shared links use: its own domain, once it has one. */
+    canonicalHost: ownDomain ?? `${row.slug}.zoonk.app`,
     claimed: Boolean(row.brandSite.claimedAt),
     client,
     color: row.brandSite.color,
@@ -87,13 +99,19 @@ async function activeSite(hostname: string, row: SiteRow | null) {
     logo: row.logo,
     name: row.name,
     organizationId: row.id,
+    /** The website was read, while the page is still being written from it. */
+    siteRead: Boolean(row.brandSite.siteKind),
     slug: row.slug,
     state: row.brandSite.state,
     subscribed: Boolean(subscription),
+    /** The company's own website, such as `acme.com`. */
+    website: row.domain,
   };
 }
 
 type Site = Awaited<ReturnType<typeof activeSite>>;
+
+export type LiveSite = NonNullable<Site>;
 
 async function visible(site: Site, request?: Headers) {
   if (!site || site.claimed) {
@@ -157,7 +175,7 @@ export async function getSitePage({
   cacheTag(siteTag(organizationId));
 
   const page = await prisma.brandPage.findUnique({
-    select: { example: true, explorer: true, productLines: true, question: true },
+    select: { createdAt: true, example: true, explorer: true, productLines: true, question: true },
     where: {
       organization: {
         brandSite: { languages: { has: language }, removedAt: null, state: "ready" },
@@ -170,7 +188,7 @@ export async function getSitePage({
     return null;
   }
 
-  const { explorer, ...words } = page;
+  const { createdAt, explorer, ...words } = page;
   const written = brandExplorerSchema.safeParse(explorer);
   const piece = written.success ? buildExplorerActivity(written.data) : null;
 
@@ -180,5 +198,12 @@ export async function getSitePage({
     where: { ...ANSWERED_PROBLEM, language, organizationId, starterPosition: { not: null } },
   });
 
-  return { ...words, activity: piece?.ok ? piece.content : null, starters };
+  return {
+    ...words,
+    /** The thing to play with, or null for a page without one. */
+    piece:
+      written.success && piece?.ok ? { activity: piece.content, title: written.data.title } : null,
+    starters,
+    writtenAt: createdAt.toISOString(),
+  };
 }

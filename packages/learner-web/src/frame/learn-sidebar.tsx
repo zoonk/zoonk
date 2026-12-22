@@ -11,6 +11,7 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { LogInIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { CurrentPageLoginLink } from "../components/current-page-login-link";
+import { CompanyDashboardLink } from "./company-links";
 import { LearnGoalMenu } from "./learn-goal-menu";
 import { LearnerSections, SidebarAccount } from "./learn-sidebar-learner";
 import { LearnSidebarFeedback, LearnSidebarSearch } from "./learn-sidebar-links";
@@ -61,6 +62,7 @@ export async function LearnAppSidebar({
 
       <SidebarFooter>
         {visitorStart}
+        <CompanyDashboardLink />
         <LearnSidebarFeedback />
         <SidebarAccount visitor={<VisitorAccount />} />
       </SidebarFooter>

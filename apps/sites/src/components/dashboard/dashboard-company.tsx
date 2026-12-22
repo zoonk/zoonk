@@ -1,7 +1,7 @@
 "use client";
 
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { useDashboard } from "./dashboard-context";
 

@@ -4,6 +4,7 @@
 @source "../";
 @source "../../../../packages/learn/src";
 @source "../../../../packages/player/src";
+@source "../../../../packages/review/src";
 @source "../../../../packages/ui/src";
 
 /* A row is its name, then facts about it: the facts are muted, and the numbers compared down a column keep the text color. In the base layer, so a cell's own color (a tint, a date to act on) wins. */

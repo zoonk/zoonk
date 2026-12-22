@@ -1,8 +1,11 @@
 import { COOKIE_OPTIONS, STATE_COOKIE } from "@/lib/site-login";
 import { siteLoginState } from "@zoonk/auth/site-login";
-import { startOneTimeTokenLogin } from "@zoonk/core/auth/ott-login-route";
+import { readLoginError, startOneTimeTokenLogin } from "@zoonk/core/auth/ott-login-route";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { getSignInSite } from "@zoonk/core/brands/sites/sign-in";
+import { SAVE_PLAN_PARAM } from "@zoonk/core/brands/sites/sign-in-company";
+import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
+import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type NextRequest, NextResponse } from "next/server";
@@ -22,6 +25,11 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
   const locale = getSupportedLocaleFromLanguage(lang);
   const next = getSafeAppRelativePath(request.nextUrl.searchParams.get("next")) ?? "/today";
 
+  const error = readLoginError(request.nextUrl.searchParams);
+  const learner = await getLearnerSession();
+  // Someone who already has a plan here signs up to keep it.
+  const saves = Boolean(learner?.user.isAnonymous && (await getActiveGoalId()));
+
   if (!site.custom) {
     const target =
       site.subscribed && !DASHBOARD.test(next)
@@ -29,8 +37,8 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
         : next;
 
     return startOneTimeTokenLogin({
-      callbackPath: `/auth/callback?next=${encodeURIComponent(target)}`,
-      expired: request.nextUrl.searchParams.has("error"),
+      callbackPath: `/auth/callback?next=${encodeURIComponent(target)}${saves ? `&${SAVE_PLAN_PARAM}=1` : ""}`,
+      error,
       locale,
       request,
     });
@@ -44,9 +52,18 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
     host: site.hostname,
     locale,
     state,
+    ...(saves && { [SAVE_PLAN_PARAM]: "1" }),
   }).toString();
 
-  const response = NextResponse.redirect(destination);
+  // Zoonk's login says what went wrong and waits, where going straight on would fail again unseen.
+  const login = new URL(`/${locale}/login`, MAIN_URL);
+
+  login.search = new URLSearchParams({
+    error: request.nextUrl.searchParams.get("error") ?? "",
+    next: destination.pathname + destination.search,
+  }).toString();
+
+  const response = NextResponse.redirect(error ? login : destination);
 
   response.cookies.set(STATE_COOKIE, JSON.stringify({ next, state, verifier }), {
     ...COOKIE_OPTIONS,

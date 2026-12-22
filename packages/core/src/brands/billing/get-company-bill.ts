@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
@@ -98,7 +99,7 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
 export async function getCompanyBill({ organizationId }: { organizationId?: string } = {}): Promise<
   BrandRefusal | { month: CompanyMonth | null; plan: CompanyPlanStatus; status: "ready" }
 > {
-  const actor = await getBrandActor({ organizationId, role: "owner" });
+  const actor = await getBrandActor({ organizationId, role: "owner", toolScope: BRAND_READ_SCOPE });
 
   if (actor.status !== "ready") {
     return actor;

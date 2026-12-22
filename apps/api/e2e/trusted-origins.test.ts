@@ -1,7 +1,8 @@
 import { request } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
+import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { createAuthenticatedApiContext } from "./helpers/auth";
-import { cleanupVerifications, disconnectDb, getOTPForEmail } from "./helpers/db";
+import { cleanupVerifications, disconnectDb } from "./helpers/db";
 import { E2E_MAIN_APP_URL } from "./main-app-url";
 
 const TEST_EMAIL = `e2e-trusted-${Date.now()}@zoonk.test`;

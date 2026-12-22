@@ -199,6 +199,13 @@ describe("Company boundaries", () => {
 
     await expect(getLearnerSession()).resolves.toMatchObject({ site: { organizationId } });
 
+    account.mockResolvedValue({ session: { id: randomUUID() }, user: { ...owner, banned: true } });
+
+    await expect(getLearnerSession()).resolves.toBeNull();
+    await expect(getMemberSession()).resolves.toBeNull();
+
+    account.mockResolvedValue({ session: { id: randomUUID() }, user: owner });
+
     await prisma.member.deleteMany({ where: { organizationId, userId } });
 
     await expect(getMemberSession()).resolves.toBeNull();

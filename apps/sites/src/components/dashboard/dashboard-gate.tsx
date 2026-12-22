@@ -1,7 +1,7 @@
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import {
   Empty,
   EmptyContent,
@@ -40,7 +40,7 @@ export async function DashboardGate({
             <h1>
               {loggedOut
                 ? t("Log in to manage {company}", { company: company.name })
-                : t("Only {company}’s team can open this page", { company: company.name })}
+                : t("Only the team of {company} can open this page", { company: company.name })}
             </h1>
           </EmptyTitle>
           {!loggedOut && (
