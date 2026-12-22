@@ -38,6 +38,11 @@ export async function getReviewWords(): Promise<ReviewWords> {
         description: "Where a document comes from, such as a website.",
         message: "From",
       }),
+      paysJobPrep: t({
+        description:
+          "Over who pays when someone makes a plan to get ready for one of the company's jobs.",
+        message: "Preparing for your jobs",
+      }),
       place: t({ description: "Where a job is, such as a city.", message: "Place" }),
       product: t("Product"),
       question: t("Question"),
@@ -69,6 +74,10 @@ export async function getReviewWords(): Promise<ReviewWords> {
       audience: { public: t("Everyone"), team: t("Only your team") },
       language: LOCALE_LABELS,
       origin: { github: "GitHub", site: t("Website") },
+      paysJobPrep: {
+        false: t("People use their own subscription"),
+        true: t("Your company pays for everyone"),
+      },
       status: { closed: t("Closed"), open: t("Open") },
       topic: { culture: t("How you work"), product: t("Help with your products") },
     },

@@ -1,6 +1,6 @@
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite } from "@/lib/site";
-import { getBrandOpening } from "@zoonk/core/brands/openings/get-openings";
+import { getBrandOpening, listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { JobClient } from "@zoonk/learner-web/company/job-client";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -30,11 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 async function Job({ params }: Pick<Props, "params">) {
   const [{ job, site }, locale] = await Promise.all([readJob(params), getAppLocale()]);
+  const open = await listBrandOpenings(site.slug);
 
   return job ? (
     <JobClient
       companySlug={site.slug}
       job={job}
+      jobsHref={open?.length ? "/jobs" : null}
       upgradeHref={getMainPageUrl({ locale, path: "/subscription" })}
     />
   ) : (
