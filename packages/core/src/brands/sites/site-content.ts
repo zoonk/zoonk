@@ -4,7 +4,7 @@ import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { z } from "zod";
-import { ANSWERED_PROBLEM } from "../problems/_utils/answered-problem";
+import { LISTED_PROBLEM } from "../problems/_utils/answered-problem";
 import { siteTag } from "./get-site";
 
 type Place = { language: string; organizationId: string };
@@ -110,7 +110,7 @@ export async function getSiteProduct({
         orderBy: [{ position: "asc" }, { problem: { createdAt: "asc" } }],
         select: { problem: { select: ANSWER_SELECT } },
         take: USES_LIMIT,
-        where: { problem: { ...ANSWERED_PROBLEM, language, organizationId } },
+        where: { problem: { ...LISTED_PROBLEM, language, organizationId } },
       },
       id: true,
       imageUrl: true,
@@ -152,7 +152,7 @@ async function listSiteProblems({ language, organizationId }: Place) {
     orderBy: [{ starterPosition: { nulls: "last", sort: "asc" } }, { createdAt: "asc" }],
     select: { id: true, title: true },
     take: PROBLEMS_LIMIT,
-    where: { ...ANSWERED_PROBLEM, language, organizationId },
+    where: { ...LISTED_PROBLEM, language, organizationId },
   });
 }
 

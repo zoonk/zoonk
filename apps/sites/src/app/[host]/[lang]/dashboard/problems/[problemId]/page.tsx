@@ -1,6 +1,8 @@
 import { countAsks } from "@/components/dashboard/asked-count";
 import { WriteCourseBar } from "@/components/dashboard/courses/write-course-button";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
+import { MergeProblem } from "@/components/dashboard/merge/merge-problem";
+import { MergedProblems } from "@/components/dashboard/merge/merged-problems";
 import { ProblemCourse } from "@/components/dashboard/problem-course";
 import { ProblemReadout } from "@/components/dashboard/problem-readout";
 import { ProblemWordsList } from "@/components/dashboard/problem-words";
@@ -8,6 +10,7 @@ import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing, toPageNumber } from "@/lib/dashboard-answer";
 import { getBrandProblem } from "@zoonk/core/brands/problems/get-brand-problem";
+import { listMergeTargets } from "@zoonk/core/brands/problems/list-merge-targets";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -17,23 +20,28 @@ type Props = PageProps<"/[host]/[lang]/dashboard/problems/[problemId]">;
 async function Problem({ params, searchParams }: Props) {
   const [{ problemId }, query] = await Promise.all([params, searchParams]);
 
-  const [t, answer, { person }] = await Promise.all([
+  const [t, answer, { targets }, { person }] = await Promise.all([
     getExtracted(),
     getBrandProblem({ page: toPageNumber(query.page), problemId }).then(readyOrMissing),
+    listMergeTargets({ problemId }).then(readyOrMissing),
     getBrandDashboard().then(readyOrMissing),
   ]);
 
   const { page, pages, problem, subscribed, words } = answer;
 
+  const isOwn = problem.mergedInto === null;
+
   return (
     <DashboardChildPage
+      actions={subscribed && isOwn && <MergeProblem problemId={problem.id} targets={targets} />}
       back={{ href: "/dashboard/problems", label: t("Problems") }}
-      bar={subscribed && !problem.course && <WriteCourseBar problemId={problem.id} />}
+      bar={subscribed && isOwn && !problem.course && <WriteCourseBar problemId={problem.id} />}
       measure="column"
       title={problem.title}
     >
       {countAsks(problem) > 0 && <ProblemReadout problem={problem} />}
       {problem.course && <ProblemCourse course={problem.course} />}
+      <MergedProblems canEdit={subscribed} problem={problem} />
       {subscribed ? (
         <ProblemWordsList page={page} pages={pages} problemId={problem.id} words={words} />
       ) : (

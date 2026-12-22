@@ -28,11 +28,13 @@ export function readChangedWords(
 export type ChangeKind =
   | "archived"
   | "created"
+  | "merged"
   | "order"
   | "release"
   | "removed"
   | "restored"
-  | "rewrite";
+  | "rewrite"
+  | "separated";
 
 /** What happened to the thing itself, for a change that says nothing in words. */
 export function readChangeKind(
@@ -44,6 +46,12 @@ export function readChangeKind(
 
   if (presence) {
     return presence.change;
+  }
+
+  const merge = items.find((item) => item.kind === "merge");
+
+  if (merge) {
+    return merge.into === null ? "separated" : "merged";
   }
 
   if (items.some((item) => item.kind === "release")) {

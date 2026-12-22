@@ -46,6 +46,8 @@ export type ReviewItem =
     }
   /** The lesson's map of ideas, or the words and sentences it teaches. */
   | { hasUnseen: boolean; kind: "lesson"; lines: ReviewLine[]; of: "ideas" | "words" }
+  /** Two problems said in other words and counted as one; `into` is null when they part again. */
+  | { into: string | null; kind: "merge"; was: string | null }
   | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
   /** The course starts teaching a release, with the chapter it adds about what's new. */
   | { chapter: { title: string; topics: string[] } | null; kind: "release"; name: string }

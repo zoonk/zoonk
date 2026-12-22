@@ -14,6 +14,7 @@ export type ReviewWords = {
   drawingFailed: string;
   ideas: string;
   lists: Record<ListOf, string>;
+  merges: { into: string; out: string };
   moved: string;
   newChapter: string;
   noLongerRight: string;

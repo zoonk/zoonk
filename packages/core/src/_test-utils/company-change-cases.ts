@@ -58,6 +58,11 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
       question: "Who still owes you money?",
     },
   }),
+  "BrandProblem set": ({ otherProblem, problem }) => ({
+    id: otherProblem.id,
+    model: "BrandProblem",
+    set: { mergedIntoId: problem.id },
+  }),
   "BrandSite set": ({ site }) => ({
     id: site.id,
     model: "BrandSite",

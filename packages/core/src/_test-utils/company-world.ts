@@ -34,7 +34,7 @@ export async function companyWorld() {
     title: "Getting paid faster",
   });
 
-  const [document, opening, extra, bankItem, asset, steps] = await Promise.all([
+  const [document, opening, otherProblem, extra, bankItem, asset, steps] = await Promise.all([
     prisma.brandDocument.create({
       data: { organizationId, origin: "site", title: "Help center", url: "https://help.example" },
     }),
@@ -44,6 +44,16 @@ export async function companyWorld() {
         organizationId,
         slug: `support-${randomUUID()}`,
         title: "Support specialist",
+      },
+    }),
+    prisma.brandProblem.create({
+      data: {
+        answerable: false,
+        identityKey: randomUUID(),
+        language: site.problem.language,
+        organizationId,
+        summary: "Customers pay weeks late.",
+        title: "Customers never pay on time",
       },
     }),
     companyCourseFixture({ lessons: 1, organizationId, title: "Late payments" }),
@@ -101,6 +111,7 @@ export async function companyWorld() {
     otherChapterId: chapter.id,
     otherChapterLessonId,
     otherLessonId: second.lesson.id,
+    otherProblem,
     screens: { check, explanation, hook, worked },
     stepIds: steps.map((step) => step.id),
   };
@@ -110,76 +121,83 @@ export type CompanyWorld = Awaited<ReturnType<typeof companyWorld>>;
 
 /** What people can see of a company's content, without ids or dates, to compare before and after. */
 export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "organizationId">) {
-  const [organization, courses, products, documents, openings, items] = await Promise.all([
-    prisma.organization.findUniqueOrThrow({
-      select: {
-        brandPages: {
-          orderBy: { language: "asc" },
-          select: { example: true, productLines: true, question: true },
+  const [organization, courses, products, documents, openings, items, problems] = await Promise.all(
+    [
+      prisma.organization.findUniqueOrThrow({
+        select: {
+          brandPages: {
+            orderBy: { language: "asc" },
+            select: { example: true, productLines: true, question: true },
+          },
+          brandSite: { select: { color: true, languages: true } },
+          name: true,
         },
-        brandSite: { select: { color: true, languages: true } },
-        name: true,
-      },
-      where: { id: organizationId },
-    }),
-    prisma.course.findMany({
-      orderBy: { title: "asc" },
-      select: {
-        courseChapters: {
-          orderBy: { position: "asc" },
-          select: {
-            chapter: {
-              select: {
-                lessons: {
-                  orderBy: { position: "asc" },
-                  select: {
-                    lesson: {
-                      select: {
-                        _count: { select: { skills: true } },
-                        steps: {
-                          orderBy: { position: "asc" },
-                          select: {
-                            answerExplanations: { select: { explanation: true } },
-                            content: true,
-                            mediaAssetId: true,
+        where: { id: organizationId },
+      }),
+      prisma.course.findMany({
+        orderBy: { title: "asc" },
+        select: {
+          courseChapters: {
+            orderBy: { position: "asc" },
+            select: {
+              chapter: {
+                select: {
+                  lessons: {
+                    orderBy: { position: "asc" },
+                    select: {
+                      lesson: {
+                        select: {
+                          _count: { select: { skills: true } },
+                          steps: {
+                            orderBy: { position: "asc" },
+                            select: {
+                              answerExplanations: { select: { explanation: true } },
+                              content: true,
+                              mediaAssetId: true,
+                            },
+                            where: CURRENT_STEPS,
                           },
-                          where: CURRENT_STEPS,
+                          title: true,
                         },
-                        title: true,
                       },
                     },
                   },
+                  title: true,
                 },
-                title: true,
               },
             },
           },
+          title: true,
         },
-        title: true,
-      },
-      where: { archivedAt: null, isPublished: true, organizationId },
-    }),
-    prisma.product.findMany({
-      orderBy: { name: "asc" },
-      select: { description: true, name: true },
-      where: { archivedAt: null, organizationId },
-    }),
-    prisma.brandDocument.findMany({
-      orderBy: { title: "asc" },
-      select: { title: true },
-      where: { archivedAt: null, organizationId },
-    }),
-    prisma.brandOpening.findMany({
-      orderBy: { title: "asc" },
-      select: { title: true },
-      where: { organizationId, status: "open" },
-    }),
-    prisma.item.findMany({
-      orderBy: { id: "asc" },
-      select: { content: true },
-      where: { organizationId, retiredAt: null },
-    }),
-  ]);
+        where: { archivedAt: null, isPublished: true, organizationId },
+      }),
+      prisma.product.findMany({
+        orderBy: { name: "asc" },
+        select: { description: true, name: true },
+        where: { archivedAt: null, organizationId },
+      }),
+      prisma.brandDocument.findMany({
+        orderBy: { title: "asc" },
+        select: { title: true },
+        where: { archivedAt: null, organizationId },
+      }),
+      prisma.brandOpening.findMany({
+        orderBy: { title: "asc" },
+        select: { title: true },
+        where: { organizationId, status: "open" },
+      }),
+      prisma.item.findMany({
+        orderBy: { id: "asc" },
+        select: { content: true },
+        where: { organizationId, retiredAt: null },
+      }),
+      prisma.brandProblem.findMany({
+        orderBy: { title: "asc" },
+        select: { mergedInto: { select: { title: true } }, title: true },
+        where: { organizationId },
+      }),
+    ],
+  );
 
-  return { courses, documents, items, openings, organization, products };
+  return { courses, documents, items, openings, organization, problems, products };
 }

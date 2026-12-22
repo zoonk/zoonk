@@ -19,6 +19,7 @@ const MODEL_LABELS: Record<StoredChange["model"], string> = {
   BrandDocument: "Document",
   BrandOpening: "Job opening",
   BrandPage: "Brand page",
+  BrandProblem: "Problem",
   BrandSite: "Brand page settings",
   Chapter: "Chapter",
   ChapterMindMap: "Chapter mind map",

@@ -170,6 +170,13 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       ];
     }
 
+    if (field.field === "mergedIntoId") {
+      const nameOf = (id: unknown) =>
+        typeof id === "string" ? (names.titles.get(id) ?? "") : null;
+
+      return [{ into: nameOf(field.after), kind: "merge", was: nameOf(field.before) }];
+    }
+
     return field.field === "productLines"
       ? productLineItems(field.before, field.after, names)
       : toFieldItem(field.field, field.before, field.after);

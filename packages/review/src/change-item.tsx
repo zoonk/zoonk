@@ -207,6 +207,12 @@ export function ChangeItem({ item, words }: { item: ReviewItem; words: ReviewWor
       return <ReleaseMove item={item} words={words} />;
     case "rewrite":
       return <Rewrite item={item} words={words} />;
+    case "merge":
+      return (
+        <Labeled label={item.into === null ? words.merges.out : words.merges.into}>
+          <p className="wrap-anywhere">{item.into ?? item.was}</p>
+        </Labeled>
+      );
     case "presence":
       return <Note icon={PRESENCE_ICONS[item.change]}>{words.presence[item.change]}</Note>;
     case "screen":

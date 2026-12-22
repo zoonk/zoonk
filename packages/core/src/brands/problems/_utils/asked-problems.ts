@@ -1,4 +1,5 @@
 import { type Sql, prisma, sql } from "@zoonk/db";
+import { problemRoots } from "./merged-problems";
 
 export type AskedProblem = {
   hasLesson: boolean;
@@ -17,7 +18,8 @@ export type ProblemSummary = Omit<AskedProblem, "hasLesson" | "isWriting">;
 
 /**
  * A company's problems with how often each was asked, the most asked first. One nobody asked yet,
- * such as a suggestion nobody picked, isn't there. `since` counts only the people who asked from then on.
+ * such as a suggestion nobody picked, isn't there. Problems merged into another count under it, each
+ * person once. `since` counts only the people who asked from then on.
  */
 export function askedProblems(organizationId: string, since?: Date): Sql {
   const asked = sql`organization_id = ${organizationId}::uuid ${since ? sql`AND created_at >= ${since}` : sql``}`;
@@ -27,24 +29,30 @@ export function askedProblems(organizationId: string, since?: Date): Sql {
       problem.id,
       problem.language,
       problem.title,
-      problem.ticket_count AS tickets,
-      count(DISTINCT asking.user_id)::int AS people,
-      EXISTS (
+      sum(part.ticket_count)::int AS tickets,
+      COALESCE(asking.people, 0) AS people,
+      bool_or(EXISTS (
         SELECT 1 FROM course_chapters placed
         JOIN chapter_lessons taught ON taught.chapter_id = placed.chapter_id
-        WHERE placed.course_id = problem.course_id
-      ) AS "hasLesson",
-      COALESCE(answer.outline_status IN ('pending', 'running'), false) AS "isWriting"
-    FROM brand_problems problem
-    LEFT JOIN courses answer ON answer.id = problem.course_id
+        WHERE placed.course_id = part.course_id
+      )) AS "hasLesson",
+      COALESCE(bool_or(answer.outline_status IN ('pending', 'running')), false) AS "isWriting"
+    FROM (${problemRoots(organizationId)}) root
+    JOIN brand_problems problem ON problem.id = root.root_id
+    JOIN brand_problems part ON part.id = root.id
+    LEFT JOIN courses answer ON answer.id = part.course_id
     LEFT JOIN (
-      SELECT brand_problem_id, user_id FROM goals WHERE ${asked}
-      UNION
-      SELECT brand_problem_id, user_id FROM onboarding_drafts WHERE ${asked}
-    ) asking ON asking.brand_problem_id = problem.id
-    WHERE problem.organization_id = ${organizationId}::uuid
-    GROUP BY problem.id, answer.id
-    HAVING problem.ticket_count > 0 OR count(asking.user_id) > 0
+      SELECT root.root_id, count(DISTINCT asked.user_id)::int AS people
+      FROM (
+        SELECT brand_problem_id, user_id FROM goals WHERE ${asked}
+        UNION
+        SELECT brand_problem_id, user_id FROM onboarding_drafts WHERE ${asked}
+      ) asked
+      JOIN (${problemRoots(organizationId)}) root ON root.id = asked.brand_problem_id
+      GROUP BY root.root_id
+    ) asking ON asking.root_id = problem.id
+    GROUP BY problem.id, asking.people
+    HAVING sum(part.ticket_count) > 0 OR asking.people > 0
   `;
 }
 

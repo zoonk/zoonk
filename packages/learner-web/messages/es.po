@@ -139,6 +139,16 @@ msgctxt "7NFfmz"
 msgid "Products"
 msgstr ""
 
+#: src/brands/review-words.ts
+msgctxt "ynVq6x"
+msgid "Counted together with"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "Kfl71f"
+msgid "No longer counted together with"
+msgstr ""
+
 #. Beside an item whose place in a list changes.
 #: src/brands/review-words.ts
 msgctxt "tJD2B0"
