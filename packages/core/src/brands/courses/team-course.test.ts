@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { approveOnZoonk, signInAs } from "../../_test-utils/brand-member";
 import { loadLessonSpecInputs } from "../../library/curriculum/lesson-spec-inputs";
 import { loadLessonDocuments } from "../../library/lessons/_utils/lesson-sources";
+import { getPathLink } from "../../plans/get-plan-link";
 import { SECRET, readHistory, studied, teamCourse } from "./_test-utils/team-course";
 import { startTeamCourse } from "./start-team-course";
 
@@ -80,6 +81,12 @@ describe(startTeamCourse, () => {
       goal: "goal" in started ? started.goal : null,
       status: "existing",
     });
+
+    const { id: planId } = await prisma.plan.findFirstOrThrow({
+      where: { goal: { organizationId } },
+    });
+
+    await expect(getPathLink(planId)).resolves.toStrictEqual({ status: "notFound" });
   });
 
   it("is gone the moment someone leaves, for them alone", async () => {

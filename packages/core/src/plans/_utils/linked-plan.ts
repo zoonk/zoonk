@@ -1,10 +1,14 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { TEAM_COURSE } from "../../brands/team/_utils/end-team-study";
 import { toLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { type PlanGraph } from "../path/plan-state";
 import { type PathLinkOutline } from "../plan-link-contract";
 
-/** Never the owner's own answers: a link shows only these fields. */
+/**
+ * Never the owner's own answers: a link shows only these fields. A plan of a team's course has no
+ * link: that it exists is the team's business too.
+ */
 export async function loadLinkedPlan({
   db = prisma,
   planId,
@@ -38,7 +42,7 @@ export async function loadLinkedPlan({
       },
       graph: true,
     },
-    where: { id: planId },
+    where: { NOT: { goal: { primaryCourse: TEAM_COURSE } }, id: planId },
   });
 }
 
