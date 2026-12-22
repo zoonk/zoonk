@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- eloqnt-fingerprints-v1
+{
+  "activities_play_again": "396b3441cd66b2a09bbb4ced94b2921ffee10b2dcf1bf3762efe9d1b4c5285dd",
+  "activities_play_along": "ca24002f9392c98747a5dfab3b8d91cea34291cf49f5b5df84357386a9d2badb",
+  "activities_play_continue": "0e3eba90b0dbabc54f65547e2fca9b9e6b723a3e7fb68ef57ec027abda3cffa1",
+  "activities_play_half_hole": "0233d1bf1bab16456447513d47670bbe898504a335971f7f8b66bda0904170a7",
+  "activities_play_hear": "f64a557b0c2b29ce57ebadd4c8cabb6fb7927474f39e607de9880627f5f31681",
+  "activities_play_heard": "97cb826cdee1f2885492e89a205cc56775017f6e16b9870b9587ef67a7956abf",
+  "activities_play_hum": "584fd160d0fd6eab3c567fb5ad1edb0ffe3d0c95b5f25c83f5e50c7f95270442",
+  "activities_play_keep_in_sight": "5509c1030160026fd31c2cbdc8d355ef62f5f90ba6db4723a9aafa38ce3c9813",
+  "activities_play_key_left": "11417e02713f1ef03cd5c7961c0afcba3428b4b255d30f5abbf473d1ed95a371",
+  "activities_play_key_right": "979cf9de16bd5ffb3e4bbb39f906540d6205b9d1a6626bec10943b72735e4796",
+  "activities_play_left_hand": "371dae9b59b8820238e0f33eb8ed48fc669cfee0ed86ed05d6ca4a178a8a0ad9",
+  "activities_play_left_handed": "721d1cd44a55d232f2e3476330bdd83f681033ddfba580da0e75809307ec853a",
+  "activities_play_left_index": "2e6215d26f61a69c923f8a5a0f9b3b7d480d804b92de900d59e8f51cf760c0af",
+  "activities_play_left_little": "3a14d3f3473d26e760484c50f7e1abbf46ff605c32d74de44a4446f6644455c8",
+  "activities_play_left_middle": "531946bc72264c8a7446aad45ad2755b4a16e0fa9ae120ccfb650f0a326bd505",
+  "activities_play_left_ring": "7059940c3bc0e94f19ab59754bb4eabd926e2db515c4c1d5564500670351d24e",
+  "activities_play_left_thumb": "1e1a3eb1da124337a666147e057e834dc23293f38219f7bd9c396c5f8160d4d1",
+  "activities_play_microphone_off": "72f475ddcf8a6c71eaf776fa023c29a5b469ebf4bf138cc8972ec2b8375b398b",
+  "activities_play_no_valves": "9a7443c5cbaeb30adb0f0d803b655162fa56c41db7006ee7586324d28d0b06bf",
+  "activities_play_pause": "3df41be05615fca20f7aa11d4f1fd92af93541b2c44a6cc19c6d3ad1decdeb88",
+  "activities_play_paused": "f298e783ae61d8fbd575008508e651911cfaf09cd2f60ce51479423943263a72",
+  "activities_play_played": "4a5a865cbe70a822d18764d28637220ffaf6b050bfcbff67748aa056fd85a210",
+  "activities_play_played_along": "9088f4e2fe252a4281d87102969b1bafabd64711fd72631aa7adff5a9f7d2f43",
+  "activities_play_right_hand": "dd0d8e9a3825c430ba0890031fc38bff35f4e4f6480de63b01bedfd4c4467e26",
+  "activities_play_right_index": "9915010f9d807f6888740ac6a4021a2a30f5323c5997e4b90aa58be01cb78ad3",
+  "activities_play_right_little": "7b271083019dc797a47d5e56c3a4a6f3e98b077a98efd1bdcae2133f4e901167",
+  "activities_play_right_middle": "b24990a2bd86f5949c7e1c6937cc0a47a59bcc7d868e57bbd810087e7f145d34",
+  "activities_play_right_ring": "15934088853fb085b1d93e496b87b7318868fdd94fef69351fffed84dea20b44",
+  "activities_play_right_thumb": "a2221d3a90ea84db7c09d2506d9fad3b8d3b42e71c7154a8e8ad5e91f69d6b37",
+  "activities_play_sing_along": "79860bab9b1ebf10ac285ad16c3ba9da131790c7cd4e3b5c9265862795cc6a61",
+  "activities_play_skip": "84391015cef7526c4a9fa6bd0dcdf0bdd542f14fa63f3f3ad28480c36494e7c9",
+  "activities_play_slide": "2badd680af242b5c95b1b526e683fd881702b39e86b1e77a93356481a6bbb94e",
+  "activities_play_start": "55a467c2a7677cc9c2dc77b4b99f19194b85df5156ce744ba9ade0f351612cf9",
+  "activities_play_string_finger": "18e1a34a0a5812d76ca7071e7cbf1e5f4111bf7f92cbd6ce2f2f4a40d41aa95d",
+  "activities_play_string_fret": "1f120f971edb07d75999512cf551b1dc41f396881a46ac27c9b9c30212648ba8",
+  "activities_play_string_open": "8acfe5f80867e64295da19f632ce9de3f3268dad6951343c471faab514881414",
+  "activities_play_sung": "b0a81be7b16854f725c76ed43b929e4a3b44b9a98a6efbf7bf32e860b9647cdb",
+  "activities_play_sung_along": "e04038ffadc93a74a970efe7feed8a6bb4b73fe934d348cd41f0bf0c11ac1c39",
+  "activities_play_tune": "172936e27ac130b88bf8db1379ae6da1d3397d701a07c488de986b6fb76dc70b",
+  "activities_play_tune_each": "3fecc1a6f74e7bc7351138d91beb5af40dd53a41e5f5f8aabc21a1a9b9e70e27",
+  "activities_play_tune_string": "c172743a6e17d54561ffe8dd2f136d8b21ed0324c95dee9bd788625c837f4266",
+  "activities_play_valves": "0c8ce33fd264652b06d8313ac7e69a6df85e8a12afd9467596e1a42f751d87cc"
+}
+-->
+<resources>
+    <string name="activities_play_along">Jouer en même temps</string>
+    <string name="activities_play_sing_along">Chanter en même temps</string>
+    <string name="activities_play_left_handed">Pour gaucher</string>
+    <string name="activities_play_tune">Accorder</string>
+    <string name="activities_play_tune_each">Accorde chaque corde</string>
+    <string name="activities_play_tune_string">Accorde la corde %1$s</string>
+    <string name="activities_play_skip">Sauter</string>
+    <string name="activities_play_pause">Pause</string>
+    <!-- [playing] Said when a set played on an instrument stops for a while. -->
+    <string name="activities_play_paused">En pause</string>
+    <string name="activities_play_continue">Continuer</string>
+    <!-- [start-button] Button that starts a learning activity. -->
+    <string name="activities_play_start">Commencer</string>
+    <string name="activities_play_again">À refaire</string>
+    <string name="activities_play_microphone_off">Micro désactivé</string>
+    <string name="activities_play_hum">Fredonne une note facile pour toi</string>
+    <string name="activities_play_hear">Écouter</string>
+    <string name="activities_play_keep_in_sight">Garde l’écran bien en vue</string>
+    <string name="activities_play_played">Ce que tu as joué</string>
+    <string name="activities_play_played_along">Tu as joué en même temps</string>
+    <string name="activities_play_sung">Ce que tu as chanté</string>
+    <string name="activities_play_sung_along">Tu as chanté en même temps</string>
+    <string name="activities_play_heard">%1$s sons entendus sur %2$s</string>
+    <string name="activities_play_left_hand">Main gauche</string>
+    <string name="activities_play_right_hand">Main droite</string>
+    <string name="activities_play_string_open">Corde %1$s, à vide</string>
+    <string name="activities_play_string_fret">Corde %1$s, case %2$s, doigt %3$s</string>
+    <string name="activities_play_string_finger">Corde %1$s, doigt %2$s</string>
+    <string name="activities_play_key_left">%1$s, main gauche, doigt %2$s</string>
+    <string name="activities_play_key_right">%1$s, main droite, doigt %2$s</string>
+    <string name="activities_play_no_valves">Aucun piston</string>
+    <plurals name="activities_play_valves">
+        <item quantity="one">Piston %1$s</item>
+        <item quantity="many">Pistons %1$s</item>
+        <item quantity="other">Pistons %1$s</item>
+    </plurals>
+    <string name="activities_play_slide">Coulisse en position %1$s</string>
+    <string name="activities_play_half_hole">Index gauche sur la moitié du trou</string>
+    <string name="activities_play_left_thumb">Pouce gauche</string>
+    <string name="activities_play_left_index">Index gauche</string>
+    <string name="activities_play_left_middle">Majeur gauche</string>
+    <string name="activities_play_left_ring">Annulaire gauche</string>
+    <string name="activities_play_left_little">Auriculaire gauche</string>
+    <string name="activities_play_right_thumb">Pouce droit</string>
+    <string name="activities_play_right_index">Index droit</string>
+    <string name="activities_play_right_middle">Majeur droit</string>
+    <string name="activities_play_right_ring">Annulaire droit</string>
+    <string name="activities_play_right_little">Auriculaire droit</string>
+</resources>

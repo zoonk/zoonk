@@ -493,9 +493,12 @@
     <string name="onboarding_instruments">Instruments</string>
     <string name="onboarding_level_played_title">Have you played before?</string>
     <string name="onboarding_level_sung_title">Have you sung before?</string>
-    <!-- Answers to “Have you played before?” and “Have you sung before?” -->
+    <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->
     <string name="onboarding_level_played_never">Never</string>
+    <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->
     <string name="onboarding_level_played_little">A little</string>
+    <!-- [played-level] An answer to “Have you played before?”. -->
     <string name="onboarding_level_played_songs">I play whole songs</string>
+    <!-- [played-level] An answer to “Have you sung before?”. -->
     <string name="onboarding_level_sung_songs">I sing whole songs</string>
 </resources>

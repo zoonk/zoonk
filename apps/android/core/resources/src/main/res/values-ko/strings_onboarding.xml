@@ -108,6 +108,7 @@
   "onboarding_guide_why_wait": "c836ab45728b7bc84021f72974880558465c3e4d78df669582c54cb86d095deb",
   "onboarding_instrument_description": "ac3f0293b7e89532c130360e8abe8c71b9608637df7ffdfc66bf8bdd46b3279e",
   "onboarding_instrument_title": "e423e57fbddbca94184aea6e8a6ece5c28d2e9a311917463ee30700ced83be23",
+  "onboarding_instruments": "83850c4cd2ca99de2cfaac34a7a04db3811443d190daa658df74db225cde9886",
   "onboarding_intent_exam": "ac1fbcc9011a925f73ce826a4ef367ce0ef8400298695cd4b84939f1043f75a7",
   "onboarding_intent_exam_description": "bd59e72d5b050eadb56aff23cf73e1101c12d8b5e97c0d549dfd8fdf69db76f9",
   "onboarding_intent_label": "007aa9bc7434963c395b9c490d29725bd70c1628e76f6bb0f37ac39717471192",
@@ -142,6 +143,12 @@
   "onboarding_level_offer_start": "5014f9535654fc13f5cfff8488d8e87bf273612cf3f906ff906673061e98b359",
   "onboarding_level_offer_title": "3345a9f812b0a99f83db88fd5298091a27a3d71fc1533103312ce02f3eebe146",
   "onboarding_level_offer_why": "1c66e92625fd1f096757799522d59e200cf79e873b1aefc6901c75129fdf9781",
+  "onboarding_level_played_little": "0dc81f4d78d6801d224fdf0b61c2155d8ac501a2a9b756fd8a9bdaf29f7b07c4",
+  "onboarding_level_played_never": "3dc2ccf112ef4f97b4110a3437dfa555372eb5f2e3f417f820340ea1afc5de83",
+  "onboarding_level_played_songs": "5b3f58f5d4bde7c9b0ac0a44d3d36e821e5fe145ecf8c759dc49694e7840e0a9",
+  "onboarding_level_played_title": "440329bc75600048f74298879b2fa0fda372d4cd78b989f51c3f4abd7c2b84ac",
+  "onboarding_level_sung_songs": "22cc0c3a48d20a49716859d11a17dabf97acd8d5f4461e815b945469b639286a",
+  "onboarding_level_sung_title": "57d5c26f53959c5d582e74bdd09a7a1f497b2ce1a9fe41490aa72396ae2bd73d",
   "onboarding_level_test": "cd7bfae2a157ff33ac2fbeded1fd508853da7f5caaad77af91bc728d3aaebaa1",
   "onboarding_level_test_description": "ba0952c84942d88e43bd8bb1cce9e66ccb5dbbd1c3dc3cf42697c239225da675",
   "onboarding_level_title": "9ee10dbbf17c45ec692ff1223d3c87cfc1ffbc5fdbf92611cadeb46dcfb2beb9",
@@ -249,6 +256,7 @@
   "onboarding_row_exam_dates": "29bf79bf15fb27fabbe13489ef97eb0f2eae4996f2048d657b1dfc7a750c1225",
   "onboarding_row_for": "38c3d091c1684f9945d62cf8e16bf350e5716cc073630315a9728eb54288f806",
   "onboarding_row_goal": "2474023990fdda11804f68b03017d0847fa467014ee9dde8d7e6337880ecc7bc",
+  "onboarding_row_instrument": "5229f567e8298b23374e642ddabe489a15815edc31d11f5a08b9ff9734345221",
   "onboarding_row_language": "512b5272e75610d8915068bfb61d0c5fef10b4a7aa25cb34fb8ecdfd6832c4d3",
   "onboarding_row_last_cutoff": "13f2a4cd34b515418f2462e3f0d570c124323d6a5ea4b5460b5b8dfaa8df93ee",
   "onboarding_row_lessons": "9033a2dcec5f2e38605730d05264b29d36e6839644f911b1895ddb21eb4c8ad9",
@@ -792,4 +800,16 @@
     <string name="onboarding_lesson_one_done">레슨 1 완료</string>
     <string name="onboarding_lesson_one_why_plan">첫 레슨 다음에 무엇이 있는지 볼게요.</string>
     <string name="onboarding_lesson_one_why_personalize">앞으로의 레슨을 조정할 수 있도록 이미 알고 있는 내용을 알려 주세요.</string>
+    <string name="onboarding_row_instrument">악기</string>
+    <string name="onboarding_instruments">악기</string>
+    <string name="onboarding_level_played_title">연주해 본 적이 있나요?</string>
+    <string name="onboarding_level_sung_title">노래를 배워 본 적이 있나요?</string>
+    <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->
+    <string name="onboarding_level_played_never">한 번도 없어요</string>
+    <!-- [played-level] An answer to “Have you played before?”, about an instrument or singing. -->
+    <string name="onboarding_level_played_little">조금</string>
+    <!-- [played-level] An answer to “Have you played before?”. -->
+    <string name="onboarding_level_played_songs">한 곡을 끝까지 연주해요</string>
+    <!-- [played-level] An answer to “Have you sung before?”. -->
+    <string name="onboarding_level_sung_songs">한 곡을 끝까지 불러요</string>
 </resources>
