@@ -1,9 +1,8 @@
-import { CENTS, TUNER } from "./listening-constants";
+import { CENTS } from "./listening-constants";
 
 export type StringReading = {
   /** Below zero is flat, above is sharp. */
   cents: number;
-  isInTune: boolean;
   stringIndex: number;
 };
 
@@ -23,11 +22,5 @@ export function readString({
     return null;
   }
 
-  const cents = Math.round(nearest.distance * CENTS);
-
-  return {
-    cents,
-    isInTune: Math.abs(cents) <= TUNER.inTuneCents,
-    stringIndex: nearest.stringIndex,
-  };
+  return { cents: Math.round(nearest.distance * CENTS), stringIndex: nearest.stringIndex };
 }

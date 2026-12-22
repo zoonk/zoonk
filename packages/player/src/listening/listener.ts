@@ -8,9 +8,7 @@ import { createPitchDetector } from "./pitch-detector";
 
 export type ListenTarget =
   | { kind: "chord"; pitchClasses: readonly number[] }
-  | { kind: "note"; midi: number }
-  /** Only when each sound starts: claps, taps, drums, strums. */
-  | { kind: "rhythm" };
+  | { kind: "note"; midi: number };
 
 /** `at` and `heardAt` count seconds of microphone input, so they don't drift with the page's clock. */
 export type ListenerEvent =
@@ -32,7 +30,7 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
   let heard = 0;
   let isPaused = false;
   let lastStart = 0;
-  let level: InputLevel = { db: LEVEL.silenceDb, isClipped: false, isPlaying: false, riseDb: 0 };
+  let level: InputLevel = { db: LEVEL.silenceDb, isPlaying: false, riseDb: 0 };
   let target: ListenTarget | null = null;
 
   const latest = (count: number) => history.subarray(history.length - count);
@@ -45,7 +43,7 @@ export function createListener({ sampleRate }: { sampleRate: number }) {
   function readNote(now: number): ListenerEvent[] {
     const isReading = (heard / FRAME.hop) % PITCH.hopsPerReading === 0;
 
-    if (!isReading || target?.kind === "chord" || target?.kind === "rhythm") {
+    if (!isReading || target?.kind === "chord") {
       return [];
     }
 

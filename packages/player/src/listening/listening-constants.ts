@@ -13,9 +13,6 @@ export const FRAME = {
 } as const;
 
 export const LEVEL = {
-  /** Share of a second's samples at full scale before the input counts as clipped. */
-  clippedShare: 0.002,
-  clippedValue: 0.985,
   loudestFallDbPerSecond: 1,
   /** Sounds this far above the room are played on purpose; a fan or a road isn't. */
   overRoomDb: 5,
@@ -84,5 +81,3 @@ export const CHORD = {
   /** Strings of one slow strum start this close together. */
   strumGapSeconds: 0.18,
 } as const;
-
-export const TUNER = { inTuneCents: 8 } as const;

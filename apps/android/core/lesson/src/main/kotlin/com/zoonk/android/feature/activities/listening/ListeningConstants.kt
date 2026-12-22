@@ -17,8 +17,6 @@ internal object Frame {
 }
 
 internal object Level {
-    const val CLIPPED_SHARE = 0.002
-    const val CLIPPED_VALUE = 0.985
     const val LOUDEST_FALL_DB_PER_SECOND = 1.0
     const val OVER_ROOM_DB = 5.0
     const val QUIET_DB = -62.0
@@ -81,5 +79,3 @@ internal object ChordLimit {
     const val SOUNDING_ABOVE = 0.5
     const val STRUM_GAP_SECONDS = 0.18
 }
-
-internal const val IN_TUNE_CENTS = 8

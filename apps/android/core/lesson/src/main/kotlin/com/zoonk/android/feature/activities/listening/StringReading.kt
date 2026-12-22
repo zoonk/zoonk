@@ -7,9 +7,7 @@ data class StringReading(
     /** Below zero is flat, above is sharp. */
     val cents: Int,
     val stringIndex: Int,
-) {
-    val isInTune: Boolean get() = abs(cents) <= IN_TUNE_CENTS
-}
+)
 
 /** Which string a steady pitch belongs to, and how far off it is. */
 fun readString(

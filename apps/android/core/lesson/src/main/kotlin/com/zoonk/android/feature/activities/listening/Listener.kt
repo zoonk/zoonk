@@ -8,9 +8,6 @@ sealed interface ListenTarget {
     data class Note(
         val midi: Int,
     ) : ListenTarget
-
-    /** Only when each sound starts: claps, taps, drums, strums. */
-    data object Rhythm : ListenTarget
 }
 
 /** [at] and heardAt count seconds of microphone input, so they don't drift with another clock. */
@@ -133,7 +130,7 @@ class Listener(
     private fun readNote(now: Double): ListenerEvent? {
         val isReading = heard / Frame.HOP % PitchLimit.HOPS_PER_READING == 0L
         val current = target
-        if (!isReading || current is ListenTarget.Chord || current is ListenTarget.Rhythm) return null
+        if (!isReading || current is ListenTarget.Chord) return null
 
         val pitch = if (level.isPlaying) pitches.read(latest(Frame.PITCH_WINDOW)) else null
         val asked = (current as? ListenTarget.Note)?.midi.takeUnless { isPaused }

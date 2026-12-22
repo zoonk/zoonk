@@ -42,7 +42,7 @@ class ListenerTest {
 
     @Test
     fun eachStrumIsTimed() {
-        val starts = answers("guitar-g-then-d", ListenTarget.Rhythm).map { it.at }
+        val starts = answers("guitar-g-then-d", ListenTarget.Note(A3)).filterIsInstance<ListenerEvent.Start>().map { it.at }
 
         assertEquals(expected.strumSeconds.size, starts.size)
         expected.strumSeconds.zip(starts).forEach { (strum, start) -> assertEquals(strum, start, expected.withinSeconds) }

@@ -51,8 +51,8 @@ describe("listening to an instrument", () => {
   });
 
   it("times each strum", () => {
-    const answers = answersTo({ sound: "guitar-g-then-d", target: { kind: "rhythm" } });
-    const starts = answers.map((event) => event.at);
+    const answers = answersTo({ sound: "guitar-g-then-d", target: { kind: "note", midi: A3 } });
+    const starts = answers.filter((event) => event.kind === "start").map((event) => event.at);
 
     expect(starts).toHaveLength(expected.strumSeconds.length);
 

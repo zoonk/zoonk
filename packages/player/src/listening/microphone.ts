@@ -28,12 +28,7 @@ const INSTRUMENT_AUDIO = {
   noiseSuppression: false,
 } satisfies MediaTrackConstraints;
 
-export type Microphone = {
-  context: AudioContext;
-  /** The device's own name for its microphone. */
-  label: string;
-  stop: () => void;
-};
+export type Microphone = { context: AudioContext; stop: () => void };
 
 async function connect({
   context,
@@ -95,7 +90,7 @@ export async function openMicrophone({
       throw error;
     }
 
-    return { context, label: track?.label ?? "", stop };
+    return { context, stop };
   } catch (error) {
     if (context.state !== "closed") {
       void context.close();

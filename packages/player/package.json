@@ -11,8 +11,6 @@
     "./lesson/lesson-player-types": "./src/lesson/lesson-player-types.ts",
     "./lesson/lesson-practice-step": "./src/lesson/lesson-practice-step.tsx",
     "./lesson/say-it-step": "./src/lesson/say-it-step.tsx",
-    "./listening/test-page/sounds-page": "./src/listening/test-page/sounds-page.tsx",
-    "./listening/test-page/test-page": "./src/listening/test-page/test-page.tsx",
     "./messages": "./src/messages.ts",
     "./messages/*.po": "./messages/*.po",
     "./mind-maps/map-review": "./src/mind-maps/map-review.tsx",
