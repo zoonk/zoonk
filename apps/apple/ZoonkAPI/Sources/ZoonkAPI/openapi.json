@@ -39033,6 +39033,12 @@
               "wrongPenalty"
             ]
           },
+          "sessionsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Local days the learner finished something for this goal"
+          },
           "speaking": {
             "nullable": true,
             "description": "DELE, DELF or DALF, Goethe-Zertifikat and Cambridge English goals: the exam's speaking paper, each task started with POST /v1/language-conversations (kind examSpeaking) and run as a live call with the AI as examiner or partner. The tasks are returned whatever the learner's plan; `access` says whether they can start one, as tasks come with Plus. Null for other exams",
@@ -39113,6 +39119,7 @@
           "result",
           "runningMocks",
           "scoring",
+          "sessionsDone",
           "speaking",
           "speakingMock",
           "speakingMockPaused",
@@ -66809,12 +66816,6 @@
               }
             ]
           },
-          "daysStudied": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Local days the learner finished something for this goal"
-          },
           "examName": {
             "type": "string"
           },
@@ -66822,6 +66823,16 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "resultReported": {
+            "type": "boolean",
+            "description": "Always false: the card is null once a result is reported"
+          },
+          "sessionsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Local days the learner finished something for this goal"
           },
           "stage": {
             "type": "string",
@@ -66847,9 +66858,10 @@
         "required": [
           "checklist",
           "day",
-          "daysStudied",
           "examName",
           "mocksTaken",
+          "resultReported",
+          "sessionsDone",
           "stage",
           "timeZone",
           "tools"

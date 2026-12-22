@@ -82,7 +82,7 @@ fun examMomentWords(moment: ExamMoment): AnnotatedString? =
 /** "12 days of study and 3 mock exams done.", saying only what was done: a zero would read as a shortfall the night before. */
 @Composable
 private fun workLine(moment: ExamMoment): String? {
-    val days = moment.daysStudied.toInt()
+    val days = moment.sessionsDone.toInt()
     val mocks = moment.mocksTaken.toInt()
     return when {
         days > 0 && mocks > 0 -> {

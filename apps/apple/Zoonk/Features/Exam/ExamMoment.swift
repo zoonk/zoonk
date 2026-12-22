@@ -10,7 +10,7 @@ struct ExamMoment: Hashable, OmittableAPIContent, Sendable {
 
   var checklist: [ExamView.ChecklistItem]
   var day: ExamView.Day?
-  var daysStudied: Int
+  var sessionsDone: Int
   var examName: String
   var mocksTaken: Int
   var stage: Stage
@@ -150,9 +150,9 @@ extension ExamMoment {
   /// Today's list shows today's work, so the day before and exam day say only what was done.
   private var work: String? {
     let parts = [
-      daysStudied > 0
+      sessionsDone > 0
         ? String(
-          localized: "\(daysStudied) days of study", table: "Exam",
+          localized: "\(sessionsDone) days of study", table: "Exam",
           locale: .appLanguage, comment: "Days the learner studied before the exam, in \"… done.\"")
         : nil,
       mocksTaken > 0

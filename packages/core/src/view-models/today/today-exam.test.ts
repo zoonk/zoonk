@@ -134,6 +134,6 @@ describe("Today around the exam", () => {
     const { next } = await readToday(goal.id);
     await startedStop({ goalId: goal.id, stopKey: expectStudy(next).nextKey ?? "" });
 
-    await expect(readToday(goal.id)).resolves.toMatchObject({ exam: { daysStudied: 2 } });
+    await expect(readToday(goal.id)).resolves.toMatchObject({ exam: { sessionsDone: 2 } });
   });
 });

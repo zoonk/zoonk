@@ -76,7 +76,7 @@ export async function loadTodayExam({
 
   const over = stage === "afterExam";
 
-  const [mocksTaken, daysStudied, result, plan] = await Promise.all([
+  const [mocksTaken, sessionsDone, result, plan] = await Promise.all([
     readFinishedMockCount(goal.userId, goal.id),
     readStudyDayCount(goal.userId, goal.id),
     over
@@ -101,9 +101,10 @@ export async function loadTodayExam({
         days: calendar.stageDays.length > 0 ? calendar.stageDays : calendar.days,
         today,
       }),
-      daysStudied,
       examName: getExamName({ blueprint, goal }),
       mocksTaken,
+      resultReported: false,
+      sessionsDone,
       stage,
       timeZone: calendar.timeZone,
       tools: hasChecklist ? listExamTools(structure) : [],

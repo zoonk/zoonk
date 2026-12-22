@@ -13,7 +13,7 @@ import { useExamDayText } from "./exam-labels";
 /** Says only what was done: a zero would read as a shortfall the night before. */
 function useWorkLine(moment: ExamMomentView): string | null {
   const t = useExtracted();
-  const days = moment.daysStudied;
+  const days = moment.sessionsDone;
   const mocks = moment.mocksTaken;
 
   if (days > 0 && mocks > 0) {

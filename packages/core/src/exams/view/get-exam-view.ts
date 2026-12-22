@@ -9,6 +9,7 @@ import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
 import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
+import { readStudyDayCount } from "../../learner/facts/study-days";
 import { type ExamStructure } from "../../library/exams/blueprint-contract";
 import { getPassMarks } from "../../library/exams/pass-marks";
 import { readLearnerExamBlueprint } from "../../library/exams/read-exam-blueprint";
@@ -220,6 +221,7 @@ export async function getExamView({
     cutoff,
     noticeDates,
     speaking,
+    sessionsDone,
   ] = await Promise.all([
     loadMap({ blueprint, goalId, plan, structure, userId }),
     loadExamHistory({ goalId, nameOf }),
@@ -244,6 +246,7 @@ export async function getExamView({
       access: includesMockExams ? "open" : "plusRequired",
       goal: { ...goal, examBlueprint: blueprint },
     }),
+    readStudyDayCount(userId, goalId),
   ]);
 
   return {
@@ -284,6 +287,7 @@ export async function getExamView({
         stated: isScoringStated(structure),
         wrongPenalty: getWrongPenalty(structure),
       },
+      sessionsDone,
       speaking,
       speakingMock: getSpeakingMockExam(goal),
       speakingMockPaused: getSpeakingMockExam(goal) !== null && !isLiveCallAvailable(),

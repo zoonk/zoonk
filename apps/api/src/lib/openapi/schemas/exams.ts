@@ -70,12 +70,16 @@ export const examMomentSchema = z
   .object({
     checklist: examDayChecklistSchema,
     day: examDaySchema.nullable(),
-    daysStudied: z
+    examName: z.string(),
+    mocksTaken: z.int().min(0),
+    resultReported: z
+      .boolean()
+      .meta({ description: "Always false: the card is null once a result is reported" }),
+    sessionsDone: z
+      .number()
       .int()
       .min(0)
       .meta({ description: "Local days the learner finished something for this goal" }),
-    examName: z.string(),
-    mocksTaken: z.int().min(0),
     stage: z.enum(EXAM_STAGES).extract(["dayBefore", "examDay", "afterExam"]),
     timeZone: z.string().nullable(),
     tools: z
@@ -198,6 +202,11 @@ export const examViewResponseSchema = z
           "The mocks the learner started and hasn't finished: the one taken any time first (GET /v1/goals/{goalId}/mocks `running` continues it), then the plan's, which can run beside it, each with what's answered, the time left and its own sitting. Empty when none is running; one whose time ran out while the learner was away isn't",
       }),
     scoring: examScoringSchema,
+    sessionsDone: z
+      .number()
+      .int()
+      .min(0)
+      .meta({ description: "Local days the learner finished something for this goal" }),
     speaking: speakingPaperViewSchema
       .nullable()
       .meta({

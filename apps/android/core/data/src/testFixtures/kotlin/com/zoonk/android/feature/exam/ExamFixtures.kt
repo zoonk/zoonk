@@ -36,7 +36,7 @@ fun exam(extra: String): ExamView {
                  "mocks":[],"mocksRequirePlus":false,"namedMonth":false,"noSitting":null,"noticeDay":null,
                  "passMarks":null,"progress":null,"result":null,"runningMocks":[],
                  "scoring":{"method":"irt","note":null,"noticeScale":null,"rule":"irt","scale":null,"stated":true,"wrongPenalty":0},
-                 "speaking":null,"speakingMock":null,"speakingMockPaused":false,"stage":"preparing",
+                 "sessionsDone":12,"speaking":null,"speakingMock":null,"speakingMockPaused":false,"stage":"preparing",
                  "targetScore":null,"timeZone":"America/Sao_Paulo","tools":[]}
                 """.trimIndent(),
             ).jsonObject
