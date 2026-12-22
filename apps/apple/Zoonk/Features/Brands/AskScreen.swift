@@ -241,7 +241,7 @@ struct AskScreen: View {
   }
 
   private var note: BarNote? {
-    work.outcome.map { BarNote($0.message, reports: $0.isFailure ? .change : nil) }
+    work.outcome?.companyNote
   }
 
   private func title(of request: BrandRequest) -> LocalizedStringResource {

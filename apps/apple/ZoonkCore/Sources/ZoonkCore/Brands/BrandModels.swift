@@ -16,10 +16,13 @@ public struct Brand: Equatable, Hashable, Identifiable, Sendable {
   public let line: String?
   public let logoURL: URL?
   public let color: BrandColor?
+  /// The website the company proved is its own, shown wherever a person decides to trust it, since
+  /// a company writes its own name. Nil for a brand Zoonk wrote about, which proved nothing.
+  public let domain: String?
 
   public init(
     id: String, slug: String, name: String, kind: Kind, line: String? = nil, logoURL: URL? = nil,
-    color: BrandColor? = nil
+    color: BrandColor? = nil, domain: String? = nil
   ) {
     self.id = id
     self.slug = slug
@@ -28,6 +31,7 @@ public struct Brand: Equatable, Hashable, Identifiable, Sendable {
     self.line = line
     self.logoURL = logoURL
     self.color = color
+    self.domain = domain
   }
 
   /// What stands in for a logo it doesn't have, as main's `CompanyMark` draws it.

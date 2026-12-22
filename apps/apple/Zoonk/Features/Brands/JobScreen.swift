@@ -138,9 +138,11 @@ struct JobUnderstood: View {
                 .typeStyle(.reading.weight(.medium))
                 .foregroundStyle(Color(.foreground))
 
-              Text(verbatim: named.domain)
-                .typeStyle(.meta)
-                .foregroundStyle(.mutedForeground)
+              if let domain = named.company.domain {
+                Text(verbatim: domain)
+                  .typeStyle(.meta)
+                  .foregroundStyle(.mutedForeground)
+              }
             }
           }
         }

@@ -133,12 +133,19 @@ struct FollowButton: View {
         Text("Follow", tableName: "Brands", comment: "The button that follows a brand.")
       }
     } message: {
-      Text(
-        "\(brand.name) sees your name and email. Adults only.", tableName: "Brands",
-        comment:
-          "Asked once, before someone first follows a company: what the company will see about them."
-      )
+      if let domain = brand.domain {
+        Text("\(Text(verbatim: domain))\n\(agreement)")
+      } else {
+        agreement
+      }
     }
+  }
+
+  private var agreement: Text {
+    Text(
+      "\(brand.name) sees your name and email. Adults only.", tableName: "Brands",
+      comment:
+        "Asked once, before someone first follows a company: what the company will see about them.")
   }
 
   private var isAsking: Binding<Bool> {

@@ -68,6 +68,15 @@ struct FactRow: View {
   }
 }
 
+extension GoalError {
+  /// What a company's bar says. An account the person doesn't have yet is their next step, which the
+  /// button beside it takes, so it isn't drawn as a failure.
+  var companyNote: BarNote {
+    BarNote(
+      message, tone: needsAccount ? .status : .failure, reports: isFailure ? .change : nil)
+  }
+}
+
 /// A company's page, a job of its or a request to it didn't load.
 struct BrandPageFailure: View {
   let retry: () async -> Void

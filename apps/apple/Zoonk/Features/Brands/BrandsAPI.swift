@@ -171,6 +171,7 @@ struct BrandsAPI: BrandsAPIClient {
 /// What every answer about a brand says of it.
 private protocol BrandFields {
   var color: String? { get }
+  var domain: String? { get }
   var id: String { get }
   var kind: Components.Schemas.BrandKind { get }
   var line: String? { get }
@@ -190,7 +191,7 @@ extension Brand {
       id: fields.id, slug: fields.slug, name: fields.name,
       kind: fields.kind == .zoonk ? .zoonk : .company, line: fields.line,
       logoURL: fields.logo.flatMap(URL.init(string:)),
-      color: fields.color.flatMap(BrandColor.init(hex:)))
+      color: fields.color.flatMap(BrandColor.init(hex:)), domain: fields.domain)
   }
 }
 
@@ -220,8 +221,6 @@ extension BrandJob {
 /// The open job someone named in their goal, with the company it's at.
 struct NamedJob {
   let company: Brand
-  /// The website the company proved is its own, shown because a company writes its own name.
-  let domain: String
   let job: BrandJob
 
   init(_ named: Components.Schemas.NamedOpening) {
@@ -229,8 +228,7 @@ struct NamedJob {
     self.company = Brand(
       id: company.slug, slug: company.slug, name: company.name, kind: .company,
       logoURL: company.logo.flatMap(URL.init(string:)),
-      color: company.color.flatMap(BrandColor.init(hex:)))
-    domain = company.domain
+      color: company.color.flatMap(BrandColor.init(hex:)), domain: company.domain)
     job = BrandJob(named.opening)
   }
 }

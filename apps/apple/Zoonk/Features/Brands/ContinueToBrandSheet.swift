@@ -20,7 +20,7 @@ struct ContinueToBrandSheet: View {
       Section {
         VStack(alignment: .leading, spacing: 24) {
           CompanyMark(company, size: 56)
-          PageHeader(title)
+          PageHeader(title, supporting: company.domain.map { Text(verbatim: $0) })
         }
         .listRowSeparator(.hidden)
         .listBlock()
@@ -29,12 +29,14 @@ struct ContinueToBrandSheet: View {
 
       if let user = session.account?.user {
         Section {
-          ListRow(Text(verbatim: user.preferredName)) {
-            AccountAvatar(user: user, size: markWidth)
-              .accessibilityHidden(true)
-          } trailing: {
-            if let username = user.username {
-              Text(verbatim: "@\(username)")
+          if let name {
+            ListRow(Text(verbatim: name)) {
+              AccountAvatar(user: user, size: markWidth)
+                .accessibilityHidden(true)
+            } trailing: {
+              if let username = user.username {
+                Text(verbatim: "@\(username)")
+              }
             }
           }
 
@@ -73,7 +75,7 @@ struct ContinueToBrandSheet: View {
         .listRowSeparator(.hidden)
       }
     }
-    .bottomBar(note: error.map { BarNote($0.message, reports: $0.isFailure ? .change : nil) }) {
+    .bottomBar(note: error?.companyNote) {
       Button {
         dismiss()
       } label: {
@@ -96,13 +98,23 @@ struct ContinueToBrandSheet: View {
       .frame(width: markWidth)
   }
 
+  /// Nil for someone who signed up with an emailed code and hasn't said it yet.
+  private var name: String? {
+    let name = session.account?.user.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return name.isEmpty ? nil : name
+  }
+
   private var title: LocalizedStringResource {
-    let user = session.account?.user
-    let name = user?.preferredName ?? ""
-    let first = name.split(separator: " ").first.map(String.init) ?? name
+    guard let first = name?.split(separator: " ").first else {
+      return LocalizedStringResource(
+        "Continue to \(company.name)", table: "Brands",
+        comment:
+          "Asked once, before someone who hasn't said their name first learns with a company. The value is the company's name."
+      )
+    }
 
     return LocalizedStringResource(
-      "Continue to \(company.name) as \(first)", table: "Brands",
+      "Continue to \(company.name) as \(String(first))", table: "Brands",
       comment:
         "Asked once, before someone first learns with a company. The first value is the company's name, the second the person's first name."
     )
