@@ -315,6 +315,17 @@ final class PlaySessionTests: XCTestCase {
 
   /// A lesson left on one platform opens on the other, and the web refuses a draft with a field
   /// missing.
+  func testAFinishedSetOpensOnItsResult() throws {
+    let score = try score("onTheBeat")
+    var work = PlayWork(score)
+    work.listened = true
+    work.marks = score.parts.map { $0.sequence.map { _ in .heard } }
+    let session = PlaySession(score: score, work: work, speaker: Speaker(), now: { 0 })
+
+    XCTAssertEqual(session.stage, .done)
+    XCTAssertEqual(session.work, work)
+  }
+
   func testTheWebReadsAnUnfinishedSet() throws {
     let work = PlayWork(try score("guitar"))
     let json =

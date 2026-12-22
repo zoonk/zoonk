@@ -89,6 +89,7 @@ public final class PlaySession {
     self.onTuned = onTuned
     step = 0
     rewind()
+    if work.isPlayedOut(score) { stage = .done }
   }
 
   public var part: PlayScore.Part { score.parts[work.part] }

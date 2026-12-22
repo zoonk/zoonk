@@ -30,8 +30,11 @@ struct PlayBlock: View {
     self.finish = finish
     self.onFinished = onFinished
     let kept = PlayBlockDraft(blockID: detail.block.id).work.flatMap { $0.fits(score) ? $0 : nil }
-    _set = State(initialValue: PlaySet(score: score, work: kept))
-    _shown = State(initialValue: kept?.hasStarted == true ? .set : .bridge)
+    let set = PlaySet(score: score, work: kept)
+    _set = State(initialValue: set)
+    _shown = State(
+      initialValue: set.session.stage == .done
+        ? .result : kept?.hasStarted == true ? .set : .bridge)
   }
 
   var body: some View {

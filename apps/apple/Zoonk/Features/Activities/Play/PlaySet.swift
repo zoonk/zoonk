@@ -38,10 +38,11 @@ final class PlaySet {
   }
 
   /// Takes newer work that came after the set was opened, unless the learner already started.
-  func restore(_ work: PlayWork?) {
+  func restore(_ work: PlayWork?) -> Bool {
     guard session.stage == .idle, !isOpening, let work, work.fits(score), work != session.work
-    else { return }
+    else { return false }
     session = Self.session(score, work, sound)
+    return true
   }
 
   private static func session(_ score: PlayScore, _ work: PlayWork?, _ sound: InstrumentSound)

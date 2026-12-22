@@ -41,6 +41,11 @@ public struct PlayWork: Codable, Hashable, Sendable {
 
   public var hasStarted: Bool { listened || isAlong }
 
+  /// The set was played to its end, whether or not its answer was sent.
+  public func isPlayedOut(_ score: PlayScore) -> Bool {
+    zip(marks, score.parts).allSatisfy { $0.count == $1.sequence.count }
+  }
+
   public func played(_ score: PlayScore) -> PlayedSet {
     PlayedSet(
       listened: listened,
