@@ -3,7 +3,7 @@ import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { prisma } from "@zoonk/db";
 import { listGoalIds, listTaughtIds, personaAccount } from "./persona-account";
 import { type Account, CURRENT, ELSEWHERE, PERSONAL, siteAccount, siteToken } from "./site-account";
-import { fill, routes } from "./site-pages";
+import { fillRoute, siteRoutes } from "./site-routes";
 import { expect, test } from "./test";
 
 for (const custom of [false, true]) {
@@ -59,10 +59,10 @@ for (const custom of [false, true]) {
       expect(secrets.filter((secret) => (headers + body).includes(secret))).toStrictEqual([]);
     });
 
-    routes.forEach((route) => {
+    siteRoutes.forEach((route) => {
       test(`scopes /${route}`, async ({ baseURL, page, request, visitSite }) => {
         const origin = await visitSite({ cookie, host });
-        const path = fill(route, account.ids);
+        const path = fillRoute(route, account.ids);
 
         // Everything the server sends, a screen the page then leaves included.
         const sent = await request.get(`${baseURL}/${path}`, {
@@ -127,13 +127,13 @@ for (const { persona, state } of [
 
     const failures: string[] = [];
 
-    for (const route of routes) {
+    for (const route of siteRoutes) {
       // oxlint-disable-next-line eslint/no-await-in-loop -- One page after another.
       const page = await context.newPage();
       page.on("pageerror", (error) => failures.push(`${route} ${error.message}`));
 
       // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
-      await page.goto(`${origin}/${fill(route, ids)}`);
+      await page.goto(`${origin}/${fillRoute(route, ids)}`);
 
       // oxlint-disable-next-line eslint/no-await-in-loop -- As above.
       if (await page.getByText("This page didn’t load").count()) {

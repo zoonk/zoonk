@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-/** Every page of a company's site, so a new one is covered the day it's added. */
-export const routes = readdirSync(join(process.cwd(), "src/app/[host]/[lang]"), {
+/** Every page of the company sites' app, as `today` or `dashboard/jobs/[jobId]`. */
+export const siteRoutes = readdirSync(join(process.cwd(), "src/app/[host]/[lang]"), {
   encoding: "utf8",
   recursive: true,
 })
@@ -15,7 +15,8 @@ export const routes = readdirSync(join(process.cwd(), "src/app/[host]/[lang]"), 
       .join("/"),
   );
 
-export function fill(route: string, ids: Record<string, string | undefined>) {
+/** An id nobody has stands for one the walk has no record for. */
+export function fillRoute(route: string, ids: Record<string, string | undefined>) {
   return route.replaceAll(
     /\[(?<key>[^/]+?)\]/gu,
     (_match, key: string) => ids[key] ?? randomUUID(),

@@ -86,10 +86,10 @@ function countProblems({
 }) {
   const counts = new Map<string, { count: number; title: string }>();
 
-  for (const { existing, question, tickets: places } of groups) {
+  for (const { existing, tickets: places, title } of groups) {
     const known = existing === null ? null : problems[existing];
     const asked = places.flatMap((place) => tickets[place] ?? []);
-    const identityKey = known?.identityKey ?? getProblemIdentityKey(question);
+    const identityKey = known?.identityKey ?? getProblemIdentityKey(title);
 
     const isPrivate =
       !known &&
@@ -97,12 +97,12 @@ function countProblems({
         companyText: "",
         names: asked.flatMap((ticket) => ticket.names),
         personText: asked.map((ticket) => ticket.text).join("\n"),
-        shared: [question],
+        shared: [title],
       });
 
     if (identityKey && !isPrivate) {
       const before = counts.get(identityKey)?.count ?? 0;
-      counts.set(identityKey, { count: before + asked.length, title: known?.title ?? question });
+      counts.set(identityKey, { count: before + asked.length, title: known?.title ?? title });
     }
   }
 

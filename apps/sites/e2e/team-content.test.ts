@@ -2,7 +2,7 @@ import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
 import { type Call, callAll, describeCalls } from "./call-api";
 import { type Ids, type Operation, getPathNames, operations } from "./operations";
 import { siteAccount, siteToken } from "./site-account";
-import { fill, routes } from "./site-pages";
+import { fillRoute, siteRoutes } from "./site-routes";
 import { PLANTED, teamCourse } from "./team-course";
 import { expect, test } from "./test";
 
@@ -48,8 +48,11 @@ test("a company's own customer reads nothing its team keeps to itself", async ({
     { cookie: "", host: account.subdomain, origin: site },
   ];
 
-  const pages = routes.map((route) =>
-    fill(route, Object.fromEntries(Object.entries(ids).map(([name, [first]]) => [name, first]))),
+  const pages = siteRoutes.map((route) =>
+    fillRoute(
+      route,
+      Object.fromEntries(Object.entries(ids).map(([name, [first]]) => [name, first])),
+    ),
   );
 
   const findPages = async ({ cookie, host }: { cookie: string; host: string }) => {

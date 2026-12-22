@@ -14,7 +14,7 @@ export function ExportPeople({ file }: { file?: string }) {
   if (file) {
     return (
       <a
-        className={buttonVariants({ size: "bar" })}
+        className={buttonVariants()}
         download
         href={`/api/dashboard/people?${new URLSearchParams({ file })}`}
       >
@@ -28,7 +28,6 @@ export function ExportPeople({ file }: { file?: string }) {
     <Button
       busy={pending}
       onClick={() => ask(() => requestProtectedAction({ input: {}, kind: "exportPeople" }))}
-      size="bar"
       variant="outline"
     >
       {t("Export")}

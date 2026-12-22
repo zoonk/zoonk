@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { authorizeSite } from "@zoonk/auth/site-login";
 import { prisma } from "@zoonk/db";
+import { createAccount } from "./site-account";
 import { expect, test } from "./test";
 import { subscribeCompany, visitedCompany } from "./visited-company";
 
@@ -96,7 +98,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
 
   await page.getByRole("link", { name: "Make it yours" }).click();
 
-  await expect(page.getByLabel("Your page’s address")).toHaveValue(company.slug);
+  await expect(page.getByRole("radio", { name: company.host })).toBeChecked();
 });
 
 test("a claimed page is found at the company's own address, in the languages it offers", async ({
@@ -144,4 +146,67 @@ test("a claimed page is found at the company's own address, in the languages it 
   await page.waitForURL(`**/en/products/${company.product.slug}`);
 
   await expect(page.getByRole("heading", { name: company.product.name })).toBeVisible();
+});
+
+test("a plan someone built before signing up is the paying company's, not one of their own", async ({
+  page,
+}) => {
+  const { name, organizationId } = await visitedCompany({ name: "Birch Lamps" });
+  const hostname = `learn-${randomUUID()}.example`;
+  const verifiedAt = new Date();
+
+  const [subscription, domain, { cookies, userId }] = await Promise.all([
+    subscribeCompany(organizationId),
+    prisma.brandDomain.create({
+      data: { challenge: randomUUID(), hostname, organizationId, verifiedAt },
+    }),
+    createAccount(),
+  ]);
+
+  await page.goto(`https://${hostname}`);
+  await page.getByRole("textbox", { name: "I want to" }).fill("get paid sooner by my customers");
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.waitForURL("**/ask/*");
+
+  await expect(page.getByRole("heading", { name: "Here’s what we understood" })).toBeVisible({
+    timeout: RUN_TIMEOUT_MS,
+  });
+
+  await page.getByRole("button", { name: "Build my plan" }).click();
+  await page.waitForURL("**/today");
+
+  // This suite has no zoonk.com, so the test signs up and agrees there, then sends them back.
+  const asked = page.waitForRequest((request) => request.url().includes("/api/site-login?"));
+  await page.evaluate(() => globalThis.location.assign("/login"));
+  const login = await asked;
+  const { searchParams } = new URL(login.url());
+
+  await prisma.brandPerson.create({ data: { consentedAt: new Date(), organizationId, userId } });
+
+  const state = searchParams.get("state") ?? "";
+
+  const code = await authorizeSite({
+    challenge: searchParams.get("challenge") ?? "",
+    headers: new Headers({ cookie: cookies }),
+    site: {
+      domainId: domain.id,
+      hostname,
+      organizationId,
+      subscriptionId: subscription.id,
+      verifiedAt,
+    },
+    state,
+  });
+
+  const callback = new URLSearchParams({ code: code ?? "", state });
+  await page.goto(`https://${hostname}/auth/callback?${callback.toString()}`);
+  await page.waitForURL("**/today");
+
+  await expect(page.getByRole("link", { name }).first()).toBeVisible();
+
+  const goal = await prisma.goal.findFirstOrThrow({ where: { organizationId, userId } });
+
+  await expect(
+    prisma.usageRecord.findFirst({ where: { kind: "goal", targetId: goal.id, userId } }),
+  ).resolves.toMatchObject({ sponsorOrganizationId: organizationId });
 });

@@ -134,6 +134,7 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
         params.spec.screens.some((screen) => isPlannedActivity(screen)),
       practiceOnly: Boolean(only),
       practitioner: Boolean(params.practitioner),
+      readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       shortWriting: params.spec.screens.some(
         (screen) => screen.activityTemplate === SHORT_WRITING_TEMPLATE,

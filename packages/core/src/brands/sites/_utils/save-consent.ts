@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getFollowedBrandsCacheTag } from "../../../cache/tags";
+import { sponsorHeldGoals } from "../../../entitlements/sponsor-held-goals";
 
 /**
  * Saves that someone accepted what a company sees about them. Only a yes given to Zoonk counts, so
@@ -12,13 +13,17 @@ export async function saveConsent(organizationUser: {
   userId: string;
 }): Promise<void> {
   const consentedAt = new Date();
+  const { userId } = organizationUser;
 
-  await prisma.brandPerson.upsert({
-    create: { ...organizationUser, consentedAt },
-    update: { consentedAt },
-    where: { organizationUser },
+  await prisma.$transaction(async (tx) => {
+    await tx.brandPerson.upsert({
+      create: { ...organizationUser, consentedAt },
+      update: { consentedAt },
+      where: { organizationUser },
+    });
+
+    await sponsorHeldGoals(tx, userId);
   });
 
-  const { userId } = organizationUser;
   revalidateCacheTags([getAllowanceCacheTag(userId), getFollowedBrandsCacheTag(userId)]);
 }

@@ -4,6 +4,7 @@ import { MS_PER_DAY, MS_PER_HOUR } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { signInStaffWithPasskey, withApproval } from "../../_test-utils/staff-approval";
 import { claimGuestSpend } from "../../entitlements/_utils/guest-spend-budget";
+import { countOnceToday } from "../_utils/daily-count";
 import { listBrandPages } from "./manage";
 import { requestBrandPage, requestProspectPages } from "./request-page";
 import { listOwedBrandPages } from "./resume-page";
@@ -14,6 +15,9 @@ vi.mock("./start-pages", () => ({ startPages: vi.fn() }));
 vi.mock("../../entitlements/_utils/guest-spend-budget", () => ({
   claimGuestSpend: vi.fn(async () => true),
 }));
+
+// Every file's pages share the day's real count, so only its answer is played here.
+vi.mock("../_utils/daily-count", () => ({ countOnceToday: vi.fn(async () => true) }));
 
 const newDomain = () => `moss${randomUUID()}.com`;
 
@@ -29,7 +33,7 @@ async function lastTouched(organizationId: string, ago: number) {
 }
 
 describe("Asking for company pages", () => {
-  it("makes fifty prospects' pages with one passkey, once each, outside the guests' budget", async () => {
+  it("makes fifty prospects' pages with one passkey, once each", async () => {
     const domains = Array.from({ length: 48 }, newDomain);
     const websites = [...domains, `https://www.${domains[0]}/about`, "http://127.0.0.1"];
 
@@ -56,7 +60,6 @@ describe("Asking for company pages", () => {
     );
 
     expect(startPages).toHaveBeenCalledOnce();
-    expect(claimGuestSpend).not.toHaveBeenCalled();
 
     await expect(
       listBrandPages({ limit: 5, offset: 0, search: domains[0] }),
@@ -66,17 +69,24 @@ describe("Asking for company pages", () => {
     });
   });
 
-  it("makes nothing once guests spent the day's budget, and keeps a refused site refused", async () => {
-    const [domain, scam] = [newDomain(), newDomain()];
-    vi.mocked(claimGuestSpend).mockResolvedValueOnce(false);
+  it("stops at its own daily ceiling, which guests learning on zoonk.com never pay for, and keeps a refused site refused", async () => {
+    const [late, scam] = [newDomain(), newDomain()];
+    vi.mocked(countOnceToday).mockResolvedValueOnce(false);
 
-    await expect(requestBrandPage({ locale: "en", website: domain })).resolves.toStrictEqual({
+    await expect(requestBrandPage({ locale: "en", website: late })).resolves.toStrictEqual({
       status: "limited",
     });
 
-    await expect(prisma.organization.count({ where: { domain } })).resolves.toBe(0);
+    await expect(prisma.organization.count({ where: { domain: late } })).resolves.toBe(0);
 
     await requestBrandPage({ locale: "en", website: scam });
+
+    expect(countOnceToday).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ key: "brand-pages" }),
+    );
+
+    expect(claimGuestSpend).not.toHaveBeenCalled();
 
     await prisma.brandSite.update({
       data: { siteKind: "deceptive", state: "refused" },

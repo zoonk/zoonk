@@ -28,7 +28,14 @@ export async function LoginScreen({
   searchParams,
 }: {
   /** The company whose site sent the person, with how its own screen starts. */
-  company?: { logo: ReactNode; name: string; notice: ReactNode; title: string };
+  company?: {
+    /** The website it proved is its own, since it writes its name itself. */
+    domain: string | null;
+    logo: ReactNode;
+    name: string;
+    notice: ReactNode;
+    title: string;
+  };
   expired: boolean;
   searchParams: Promise<{ redirectTo?: string | string[] }>;
 }) {
@@ -41,6 +48,12 @@ export async function LoginScreen({
 
       <Login>
         <AuthHeader>
+          {company && (
+            <AuthDescription className="mb-2 wrap-anywhere">
+              <span className="text-foreground font-medium">{company.name}</span>
+              {company.domain && <span className="block">{company.domain}</span>}
+            </AuthDescription>
+          )}
           <AuthTitle>{company?.title ?? t("Log in or create an account")}</AuthTitle>
           {company?.notice}
 

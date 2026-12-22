@@ -111,7 +111,14 @@ internal fun PlotVisual(
             }
         }
 
-        visual.source?.let { DataNote(it, url = visual.sourceUrl) }
+        if (visual.source != null || visual.fileId != null) {
+            DataNote(
+                visual.source,
+                url = visual.sourceUrl,
+                fileId = visual.fileId,
+                fileName = visual.fileName,
+            )
+        }
     }
 }
 

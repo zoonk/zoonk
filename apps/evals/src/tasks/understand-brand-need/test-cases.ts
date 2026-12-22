@@ -64,7 +64,7 @@ export const TEST_CASES = [
   toCase({
     at: "booking",
     id: "en-booking-known-wider",
-    known: ["I want to start coaching clients online", "I want people to show up to my calls"],
+    known: ["Start coaching clients online", "Get people to show up to my calls"],
     outcome: "helps",
     products: ["P1"],
     sameAs: "",
@@ -73,7 +73,7 @@ export const TEST_CASES = [
   toCase({
     at: "bikes",
     id: "en-bikes-known-wider",
-    known: ["I want to build my own bike from parts", "I want to feel safe riding at night"],
+    known: ["Build my own bike from parts", "Feel safe riding at night"],
     outcome: "helps",
     products: ["P2"],
     sameAs: "",

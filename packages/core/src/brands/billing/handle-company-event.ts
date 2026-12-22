@@ -2,8 +2,10 @@ import "server-only";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { toDate } from "@zoonk/auth/stripe/stop-web-plus";
 import { prisma } from "@zoonk/db";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
+import { MICROS_PER_CENT } from "./_utils/bill-amounts";
 import { COMPANY_PLAN } from "./_utils/company-plan";
 import { billPeriod, listPeriodsToBill } from "./bill-period";
 import { readCompanyId, saveCompanySubscription } from "./save-company-subscription";
@@ -33,9 +35,7 @@ export async function syncCompanySubscription(subscriptionId: string): Promise<v
   const found = await saveCompanySubscription(subscriptionId);
 
   const saved =
-    found && (await endRemovedCompany(found))
-      ? await saveCompanySubscription(subscriptionId)
-      : found;
+    found && (await endLostPlan(found)) ? await saveCompanySubscription(subscriptionId) : found;
 
   if (!saved) {
     return;
@@ -71,10 +71,11 @@ const LIVE_STATUSES = new Set<Stripe.Subscription.Status>([
 type CompanySubscription = { organizationId: string; subscription: Stripe.Subscription };
 
 /**
- * A page that was taken down has no dashboard to cancel from, so its plan ends at once. A checkout
- * or a renewal paid after that bought nothing, so its money goes back.
+ * Whoever lost their page, because it was taken down or went to someone else, has no dashboard to
+ * cancel from, so their plan ends at once. A checkout or a renewal paid after that bought nothing,
+ * so its money goes back.
  */
-async function endRemovedCompany({
+async function endLostPlan({
   organizationId,
   subscription,
 }: CompanySubscription): Promise<boolean> {
@@ -82,16 +83,18 @@ async function endRemovedCompany({
     return false;
   }
 
-  const site = await prisma.brandSite.findUnique({
-    select: { removedAt: true },
-    where: { organizationId },
+  const company = await prisma.organization.findUniqueOrThrow({
+    select: { brandSite: { select: { removedAt: true } }, hiddenFrom: true },
+    where: { id: organizationId },
   });
 
-  if (!site?.removedAt) {
+  const lostAt = company.hiddenFrom?.createdAt ?? company.brandSite?.removedAt;
+
+  if (!lostAt) {
     return false;
   }
 
-  await refundLatest({ paidAfter: site.removedAt, reason: "requested_by_customer", subscription });
+  await refundLatest({ paidAfter: lostAt, reason: "requested_by_customer", subscription });
   await stripeClient.subscriptions.cancel(subscription.id, { prorate: false });
   return true;
 }
@@ -123,7 +126,7 @@ async function endSecondSubscription({
   });
 
   const [first] = data
-    .filter((entry) => LIVE_STATUSES.has(entry.status) && readCompanyId(entry) === organizationId)
+    .filter((entry) => LIVE_STATUSES.has(entry.status) && readCompanyId(entry) !== null)
     .toSorted((a, b) => a.created - b.created || a.id.localeCompare(b.id));
 
   if (!first || first.id === subscription.id) {
@@ -194,11 +197,37 @@ export async function handleCompanyEvent(event: Stripe.Event): Promise<void> {
   }
 }
 
-/** Every company that ever went to Stripe, one whose checkout we never heard of included. */
+/** A checkout left open can be paid for a day. */
+const LATE_CHECKOUT_MS = 2 * MS_PER_DAY;
+
+/**
+ * Every company that ever went to Stripe, one whose checkout we never heard of included. Whoever
+ * lost their page is here only until their plan ended and its last bill went out.
+ */
 export async function listBilledCompanies(): Promise<string[]> {
+  const running = await prisma.subscription.findMany({
+    select: { referenceId: true },
+    where: { endedAt: null, plan: COMPANY_PLAN.name, provider: "stripe" },
+  });
+
   const companies = await prisma.organization.findMany({
     select: { id: true },
-    where: { brandSite: { isNot: null }, stripeCustomerId: { not: null } },
+    where: {
+      OR: [
+        { brandSite: { isNot: null } },
+        { id: { in: running.map((plan) => plan.referenceId) } },
+        { hiddenFrom: { createdAt: { gt: new Date(Date.now() - LATE_CHECKOUT_MS) } } },
+        {
+          brandPeriods: {
+            some: {
+              charges: { some: { amountMicros: { gte: MICROS_PER_CENT } } },
+              stripeInvoiceId: null,
+            },
+          },
+        },
+      ],
+      stripeCustomerId: { not: null },
+    },
   });
 
   return companies.map(({ id }) => id);
@@ -221,7 +250,7 @@ export async function reconcileCompanyBill(organizationId: string): Promise<void
   });
 
   const own = data
-    .filter((subscription) => readCompanyId(subscription) === organizationId)
+    .filter((subscription) => readCompanyId(subscription) !== null)
     .toSorted((a, b) => b.created - a.created);
 
   const current = own.filter((subscription, index) => index === 0 || !subscription.ended_at);
@@ -236,14 +265,14 @@ export async function reconcileCompanyBill(organizationId: string): Promise<void
 }
 
 /**
- * For staff who just took a page down: the page is already closed, so when Stripe doesn't answer,
- * the hourly run ends the plan.
+ * For a company that just lost its page: that's already done, so when Stripe doesn't answer, the
+ * hourly run ends the plan.
  */
-export async function endPlanOfRemovedPage(organizationId: string): Promise<void> {
+export async function endPlanOfLostPage(organizationId: string): Promise<void> {
   const { error } = await safeAsync(() => reconcileCompanyBill(organizationId));
 
   if (error) {
-    reportFailure("A page was taken down and its plan hasn't ended yet", {
+    reportFailure("A company lost its page and its plan hasn't ended yet", {
       error,
       key: organizationId,
     });

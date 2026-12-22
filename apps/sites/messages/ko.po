@@ -79,6 +79,7 @@ msgid "Older changes"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/changes/page.tsx
+#: src/app/[host]/[lang]/dashboard/not-found.tsx
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
@@ -474,6 +475,12 @@ msgctxt "2WLaH7"
 msgid "Your page’s address"
 msgstr ""
 
+#. Under the address a company's page will have, such as acme.zoonk.app. Opens an email to us.
+#: src/components/claim-form.tsx
+msgctxt "tEOsXk"
+msgid "Ask for another"
+msgstr ""
+
 #: src/components/claim-form.tsx
 msgctxt "7x025i"
 msgid "Your work email"
@@ -556,6 +563,18 @@ msgstr ""
 #: src/components/claim-words.ts
 msgctxt "aw3guc"
 msgid "This address can’t be used. Try another."
+msgstr ""
+
+#. When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.
+#: src/components/claim-words.ts
+msgctxt "zBHSD3"
+msgid "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it."
+msgstr ""
+
+#. When too many codes were emailed to people at a company today, so only its website can show whose it is.
+#: src/components/claim-words.ts
+msgctxt "GNaJ4y"
+msgid "We’ve sent too many codes to {website} today. Show it’s yours one of these ways."
 msgstr ""
 
 #: src/components/claim-words.ts
@@ -653,17 +672,6 @@ msgstr ""
 #: src/components/dashboard/billing/limit-reached.tsx
 msgctxt "-Loj2j"
 msgid "Monthly limit reached"
-msgstr ""
-
-#: src/components/dashboard/billing/billing-actions.tsx
-#: src/components/dashboard/changes/change-decision.tsx
-#: src/components/dashboard/courses/study-course-bar.tsx
-#: src/components/dashboard/courses/use-write-course.ts
-#: src/components/dashboard/lesson-editor/ask-for-change.tsx
-#: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/use-protected-action.ts
-msgctxt "IlMuZH"
-msgid "That didn’t work. Try again."
 msgstr ""
 
 #: src/components/dashboard/billing/billing-actions.tsx
@@ -773,6 +781,16 @@ msgstr ""
 #: src/components/dashboard/billing/public-address.tsx
 msgctxt "Vqc1Ov"
 msgid "Still open. Learners use their own plans."
+msgstr ""
+
+#: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/study-course-bar.tsx
+#: src/components/dashboard/courses/use-write-course.ts
+#: src/components/dashboard/lesson-editor/ask-for-change.tsx
+#: src/components/dashboard/settings/disconnect-tool.tsx
+#: src/components/dashboard/use-protected-action.ts
+msgctxt "IlMuZH"
+msgid "That didn’t work. Try again."
 msgstr ""
 
 #. Agrees to publish a proposed change.

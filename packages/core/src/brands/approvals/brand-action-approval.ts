@@ -151,7 +151,10 @@ export async function approveBrandAction({
     return { ...result, returnTo };
   }
 
-  await moveRequest(claimed, { returnTo: result.returnTo, status: "done" });
+  await moveRequest(claimed, {
+    returnTo: result.opensOnce ? undefined : result.returnTo,
+    status: "done",
+  });
 
   logInfo(
     JSON.stringify({

@@ -203,6 +203,11 @@ msgid "Course"
 msgstr "Course"
 
 #: src/brands/review-words.ts
+msgctxt "CxkobO"
+msgid "What customers already know"
+msgstr "What customers already know"
+
+#: src/brands/review-words.ts
 msgctxt "Q8Qw5B"
 msgid "Description"
 msgstr "Description"

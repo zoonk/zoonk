@@ -14,12 +14,13 @@ export async function saveProducts(tx: TransactionClient, input: Save, sourceId:
   if (!translation) {
     const missing = [...names.entries()].filter(([key]) => !byName.has(key));
 
-    const data = missing.map(([normalizedName, { name, line }]) => {
+    const data = missing.map(([normalizedName, { customersKnow, name, line }]) => {
       const slug = pickAvailableSlug({ base: toSlug(name) || normalizedName, taken });
       taken.push(slug);
 
       return {
         ...provenance,
+        customersKnow: [page.customersKnow, customersKnow].filter(Boolean).join(" ") || null,
         description: line,
         name,
         normalizedName,

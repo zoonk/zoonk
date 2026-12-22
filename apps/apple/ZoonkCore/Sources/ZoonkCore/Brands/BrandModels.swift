@@ -162,3 +162,45 @@ public struct BrandProfile: Equatable, Sendable {
     self.courses = courses
   }
 }
+
+/// One of a company's jobs, as its list shows it.
+public struct BrandJobSummary: Equatable, Identifiable, Sendable {
+  public let id: String
+  public let slug: String
+  public let title: String
+  /// Where the job is, as the company writes it.
+  public let place: String?
+
+  public init(id: String, slug: String, title: String, place: String?) {
+    self.id = id
+    self.slug = slug
+    self.title = title
+    self.place = place
+  }
+}
+
+public struct BrandJob: Equatable, Sendable {
+  public let slug: String
+  public let title: String
+  public let place: String?
+  public let team: String?
+  /// The company's own page to apply on.
+  public let applyURL: URL?
+  /// What the posting asks for; empty until it's been read in the app's language.
+  public let asks: [String]
+  /// False once the company closed it: the plans people started from it stay.
+  public let isOpen: Bool
+
+  public init(
+    slug: String, title: String, place: String?, team: String?, applyURL: URL?, asks: [String],
+    isOpen: Bool
+  ) {
+    self.slug = slug
+    self.title = title
+    self.place = place
+    self.team = team
+    self.applyURL = applyURL
+    self.asks = asks
+    self.isOpen = isOpen
+  }
+}

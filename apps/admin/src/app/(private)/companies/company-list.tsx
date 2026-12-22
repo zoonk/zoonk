@@ -15,9 +15,9 @@ import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { type StaffBrandPage } from "@zoonk/core/brands/pages/manage";
 import { TableCell } from "@zoonk/ui/components/table";
+import { CompanyMenu } from "./company-menu";
 import { CopyLinkButton } from "./copy-link-button";
 import { RefreshWhileMaking } from "./refresh-while-making";
-import { TakeDownButton } from "./take-down-button";
 
 const COLUMNS: AdminTableColumn[] = [
   { label: "Website", twoLines: true },
@@ -100,9 +100,15 @@ function CompanyRow({ page, timeZone }: { page: StaffBrandPage; timeZone: string
         <PageState page={page} timeZone={timeZone} />
       </TableCell>
       <TableCell className="text-right">
-        <div className="flex justify-end gap-2 max-md:justify-start">
+        <div className="flex justify-end gap-2 max-md:justify-start md:pe-2">
           {link && <CopyLinkButton link={link} website={website} />}
-          {!removedAt && <TakeDownButton organizationId={organizationId} website={website} />}
+          {!removedAt && (
+            <CompanyMenu
+              organizationId={organizationId}
+              slug={organization.slug}
+              website={website}
+            />
+          )}
         </div>
       </TableCell>
     </AdminTableRow>

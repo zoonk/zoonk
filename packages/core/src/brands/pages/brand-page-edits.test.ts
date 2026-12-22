@@ -40,10 +40,12 @@ describe("a company's page as its team edits it", () => {
       page: { question: "Who owes you money?" },
     });
 
-    await undoBrandChanges({
-      input: { batchId: "batchId" in published ? published.batchId : randomUUID() },
-      organizationId,
-    });
+    await expect(
+      undoBrandChanges({
+        input: { batchId: "batchId" in published ? published.batchId : randomUUID() },
+        organizationId,
+      }),
+    ).resolves.toMatchObject({ fixes: [{ status: "applied" }], status: "published" });
 
     await expect(getBrandPage({ language: "en", organizationId })).resolves.toMatchObject({
       page: { question: "What's slowing down your invoices?" },

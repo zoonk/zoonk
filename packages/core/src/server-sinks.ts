@@ -35,12 +35,15 @@ export function registerServerSinks(): void {
   });
 
   registerGuestLinkSink(async () => {
-    const [{ settleOnboardingMissions }, { recordPlannedGoalLessons }] = await Promise.all([
-      import("./onboarding-missions/settle-onboarding-missions"),
-      import("./follow-ups/owe-goal-lessons"),
-    ]);
+    const [{ sponsorHeldGoals }, { settleOnboardingMissions }, { recordPlannedGoalLessons }] =
+      await Promise.all([
+        import("./entitlements/sponsor-held-goals"),
+        import("./onboarding-missions/settle-onboarding-missions"),
+        import("./follow-ups/owe-goal-lessons"),
+      ]);
 
     return async (tx, { goalIds, userId }) => {
+      await sponsorHeldGoals(tx, userId);
       await settleOnboardingMissions(tx, { userId });
       return recordPlannedGoalLessons(tx, { goalIds, userId });
     };

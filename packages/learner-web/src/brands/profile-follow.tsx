@@ -21,7 +21,7 @@ export function ProfileFollow({
   brand,
   className,
 }: {
-  brand: Pick<BrandSummary, "color" | "id" | "logo" | "name">;
+  brand: Pick<BrandSummary, "color" | "domain" | "id" | "logo" | "name">;
   className?: string;
 }) {
   const t = useExtracted();

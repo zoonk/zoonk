@@ -108,6 +108,10 @@ For each lesson give `practiceFit` in the language of the plan. In `action` name
 - `intermediate` and `advanced`: precise terms and notation after the intuition, still in short, clear sentences.
 
 With `EXAMS`, the level says how deep into the subject the lesson goes, and its words follow the exams' candidates (see "Exam preparation").{{#practitioner}} In a course written for practitioners, the level says how deep into the topic the lesson goes, never how plain its words are: the field's standard terms are used at every level (see "Screen plan").{{/practitioner}}
+{{#readersKnow}}
+
+`READERS_KNOW` says what everyone who takes this lesson already has and can do, since they use the product it's about. It's a fact about them, and it's where the lesson starts, whatever `LEVEL` says: the level is about the idea that's new to them. Plan no hook, explanation, guess, check or picture on something it covers, use its words without explaining them, and take the cases from the work or the use it describes. When the lesson's title or a skill sounds like something they already do, plan what still goes wrong for a person like that: the case that looks right and isn't, the choice they'd get wrong the first time. For people who sew, a lesson on "Cut the pattern pieces" is about the direction of the fabric's grain on a tricky fabric, never about what a pattern is. A shorter lesson is right when little is new.
+{{/readersKnow}}
 
 {{#product}}
 # A product lesson

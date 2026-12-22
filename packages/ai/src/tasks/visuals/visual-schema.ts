@@ -1,4 +1,5 @@
 import { aimForCharacters } from "@zoonk/utils/character-target";
+import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
 /**
@@ -166,6 +167,21 @@ const drawnSource = {
     .meta({
       description:
         "The confirmed table and its cells the values were copied from, one list of cell ids per series in the order of its values or points; null or absent for example data",
+    }),
+  fileId: uuidSchema()
+    .nullable()
+    .optional()
+    .meta({
+      description:
+        "The learner's own file the values were copied from, so they're real and theirs; null or absent for any other data",
+    }),
+  fileName: z
+    .string()
+    .nullable()
+    .optional()
+    .meta({
+      description:
+        "That file's name, sent only to the person whose file it is and never stored with the lesson",
     }),
 };
 

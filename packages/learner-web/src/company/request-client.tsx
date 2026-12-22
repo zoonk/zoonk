@@ -30,7 +30,7 @@ import { findSentRequest } from "./sent-request";
 /** A request opened from its address, before anything of it is known. */
 const UNREAD_REQUEST: BrandRequestView = {
   answer: null,
-  company: { color: null, logo: null, name: "", slug: "" },
+  company: { color: null, domain: null, logo: null, name: "", slug: "" },
   fileLine: null,
   files: [],
   generationId: null,
