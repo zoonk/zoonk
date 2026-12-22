@@ -53,6 +53,8 @@ const PACKAGE_ROOTS: Record<PackageName, string> = {
   android: "apps/android",
   api: "apps/api",
   apple: "apps/apple",
+  "brand-prices": "packages/brand-prices",
+  brands: "apps/brands",
   learn: "packages/learn",
   "learner-web": "packages/learner-web",
   main: "apps/main",

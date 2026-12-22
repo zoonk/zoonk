@@ -1,6 +1,5 @@
 "use client";
 
-import { SiteLogo } from "@/components/public/site-logo";
 import {
   type LearnerSite,
   LearnerSiteProvider,
@@ -8,6 +7,7 @@ import {
 import { preloadLessonPlayer } from "@zoonk/learner-web/explain/lesson-player-code";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
 import { preloadToday } from "@zoonk/learner-web/today/today-client-code";
+import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import dynamic from "next/dynamic";
 

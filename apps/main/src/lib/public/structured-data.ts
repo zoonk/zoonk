@@ -1,4 +1,4 @@
-import { type JsonLdObject } from "@/components/public/json-ld";
+import { type JsonLdObject } from "@zoonk/ui/components/json-ld";
 import { SITE_URL } from "@zoonk/utils/url";
 
 const SCHEMA_CONTEXT = "https://schema.org";
@@ -97,17 +97,3 @@ export const HOME_JSON_LD: JsonLdObject[] = [
     url: `${SITE_URL}/`,
   },
 ];
-
-export function faqJsonLd(
-  questions: readonly { answer: string; question: string }[],
-): JsonLdObject {
-  return {
-    "@context": SCHEMA_CONTEXT,
-    "@type": "FAQPage",
-    mainEntity: questions.map((item) => ({
-      "@type": "Question",
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-      name: item.question,
-    })),
-  };
-}

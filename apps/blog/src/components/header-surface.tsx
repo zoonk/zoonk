@@ -1,11 +1,11 @@
 "use client";
 
 import { type Tone } from "@/lib/posts";
-import { useScrolled } from "@zoonk/ui/hooks/use-scrolled";
+import { SiteTop } from "@zoonk/ui/components/site-top";
 import { usePathname } from "next/navigation";
 import { type ReactNode } from "react";
 
-/** Sticky: at rest it wears its post's color (`tones`, by path), and paper once the page scrolls. */
+/** The site's header, which at rest wears its post's color (`tones`, by path). */
 export function HeaderSurface({
   children,
   tones,
@@ -13,16 +13,5 @@ export function HeaderSurface({
   children: ReactNode;
   tones: Readonly<Record<string, Tone>>;
 }) {
-  const scrolled = useScrolled();
-  const pathname = usePathname();
-
-  return (
-    <header
-      className="st-top"
-      data-scrolled={scrolled || undefined}
-      data-tone={tones[pathname] ?? "paper"}
-    >
-      {children}
-    </header>
-  );
+  return <SiteTop tone={tones[usePathname()]}>{children}</SiteTop>;
 }

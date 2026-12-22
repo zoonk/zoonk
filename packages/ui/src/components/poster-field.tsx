@@ -1,6 +1,12 @@
-import { type Tone } from "@/lib/public/tones";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, type ReactNode } from "react";
+
+/**
+ * A color field, each with one job: `blue` for goals, plans and exams, `mint` for talking (the tutor,
+ * languages), `violet` for a challenge and for work, `peach` for exploring (maps, courses), `sky` for
+ * doing (lessons, review), and `paper` between them.
+ */
+export type Tone = "blue" | "mint" | "paper" | "peach" | "sky" | "violet";
 
 /**
  * A section of the public site: a color field the width of the page. It slides over the one before

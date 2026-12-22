@@ -13,6 +13,7 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_BRANDS", "brands-project");
   vi.stubEnv("GH_TOKEN", "test-github-token");
   vi.stubEnv("GITHUB_REPOSITORY", "zoonk/zoonk");
   vi.stubEnv("GITHUB_REPOSITORY_ID", "924786497");
@@ -187,7 +188,9 @@ describe(deploy, () => {
 
     expect(submissions).toHaveLength(PROJECTS.length);
 
-    for (const call of submissions) {
+    const withDatabase = submissions.filter((call) => call.body.project !== "brands-project");
+
+    for (const call of withDatabase) {
       expect(call.body.env).toMatchObject({
         DATABASE_URL: "postgresql://pr-database?sslmode=verify-full&channel_binding=require",
         DATABASE_URL_UNPOOLED: "postgresql://pr-database-direct?sslmode=require",
@@ -227,6 +230,7 @@ describe(deploy, () => {
     ).toStrictEqual({
       "/v2/deployments/dpl-admin-project/aliases": "zoonk-admin-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-api-project/aliases": "zoonk-api-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
     });
@@ -355,7 +359,7 @@ describe("preview course cache access", () => {
 
     await deploy("preview");
 
-    const [api, main, admin, sites] = PROJECTS.map(
+    const [api, main, admin, brands, sites] = PROJECTS.map(
       (project) => submissions.get(project.id)?.body.env,
     );
 
@@ -373,6 +377,17 @@ describe("preview course cache access", () => {
     expect(sites).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(main).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(admin).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
+
+    const shared = z.object({ BRAND_PAGES_SECRET: z.string().regex(/^[a-f0-9]{64}$/u) }).parse(api);
+
+    expect(shared.BRAND_PAGES_SECRET).not.toBe(secret.APP_CACHE_SECRET);
+    expect(main).not.toHaveProperty("BRAND_PAGES_SECRET");
+
+    expect(brands).toStrictEqual({
+      BRAND_PAGES_SECRET: shared.BRAND_PAGES_SECRET,
+      NEXT_PUBLIC_API_URL: "https://zoonk-api-pr-42-zoonk.vercel.app",
+      NEXT_PUBLIC_APP_DOMAIN: "",
+    });
 
     await deploy("preview");
 
