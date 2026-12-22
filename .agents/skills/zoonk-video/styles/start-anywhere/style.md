@@ -4,30 +4,34 @@
 
 ## Idea
 
-"What is a variable?" is one red dot. Pull back and it's one of thousands, a sky of everything you could learn. Then a red line runs through it, from that dot to black holes: your plan. Dive back in and the dot is a real lesson.
+"OK, but what is a variable?" is one red dot. Pull back and the page it's written on is one star in a sky of everything you could learn. A red line runs through that sky to a black hole: your plan. Dive back and the dot opens into a real lesson. Then other stars light up, each another place to start, and the whole sky falls into the full stop of "Start anywhere."
 
 ## Look
 
-- An old star atlas: ivory paper, dark blue ink, thin rings and rays, and a single red for the learner's path. Nothing else is ever red.
-- The turn is night: the same map inverted, cream stars on deep blue.
-- Geist in sentence case, small on the map and large for the three lines that matter.
+- An old star atlas: ivory paper, dark blue ink, thin rings and a dial for a rim. Between the pages is night: cream stars on deep blue, with constellations that turn out to be things people learn.
+- **Red is the learner, and nothing else is ever red.** The dot is the question, the typing cursor, the fingertip in every lesson and the last full stop.
+- The app fills a round window as large as the frame allows: 800 px of radius on the wide cut, and on the vertical one a horizon that runs off three sides. Its pieces are shown at two and a half to three times their size.
+- Geist in sentence case. A constellation's name is at least 36 px on the vertical cut.
 
 ## Motion and sound
 
-- One camera: out, across, back in. It starts slowly, speeds up through thousands of points and stops dead on the last word.
-- The path draws itself one stop per beat, each stop a note higher than the last.
-- Music that only grows: one held note at the dot, a full orchestra at the sky, then silence and the first note again.
+- One camera that never cuts, at 60 frames a second and 120 BPM. It leaves slowly, rushes, and stops dead on a beat.
+- The path lights one stop a beat, each a note higher. A lesson's right answer sweeps the window's rim in red.
+- A held violin note, a crescendo that lands with the whole sky, a full orchestra to the black hole, then marimba and plucked strings for the lessons. The last chord brings the first note back.
 
 ## Covers
 
-The map holds everything, so the path decides the film: a course (variables to black holes), an exam (its subjects as constellations), a language (hello to a conversation). Neighbors on the map must be true neighbors, since people pause and check.
+A course (a variable to black holes), a language (a taxi) and an exam (a curve the learner drags). Between them the camera goes back to the sky, and the next star lights up with its name before the dive. Without that look at the sky, viewers took the change of subject for a mistake.
 
 ## Watch out
 
-- It creates awe more than fun, and the app stays small. Give the lesson inside the dot a full third of the film, worked by a finger, not shown as a still.
-- Any number or duration on screen is checked in the code first.
-- Labels under 24 px vanish on a phone: fewer and larger on the vertical cut.
+- The question is read in the first second, so it fills the frame and its neighbors appear around it while it's still there.
+- Neighbors on the map are true neighbors, and every label is something Zoonk teaches: "Music theory", never "Guitar". People pause and check.
+- An exam lesson has to be on that exam. The SAT has compound growth and no physics, while the Enem has both.
+- Three slow taps beat seven quick ones, and an answer that isn't seen being given looks like a skipped step.
+- Show only what there's time to read: "Correct!" without its explanation.
+- Near stars smear into dashes when the camera flies sideways. A streak tapers to a point, and the faster it goes, the thinner and dimmer it is.
 
 ## Making one
 
-Browser stage on one canvas. Points come from a seeded random cloud, thicker in the middle, joined to neighbors closer than a set distance, and the camera is one scale and offset over them. The lesson shows through a round clip.
+`scripts/marketing/film/start-anywhere/` has the sky (`sky.mts`), the camera (`camera.mts`: places to be at on a beat, and the flight between them), the constellations (`figures.mts`) and the window (`lens.mts`). `films/start-anywhere/` has this film's map, path and lessons, with every moment in `beats.mts`. Everything on the map is one SVG a frame, so any frame can be drawn alone. Stars are seeded, as many at each distance as at the next, and each floats above or below the map, which gives the pull-back its depth.
