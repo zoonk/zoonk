@@ -21,6 +21,15 @@ class UpdatePosterLayoutTest {
         }
     }
 
+    @Test
+    fun aWindowsFirstEmptyFrameStillHasRoomForText() {
+        for (window in listOf(Size.Zero, Size(40f, 1032f), Size(1376f, 0f))) {
+            val layout =
+                UpdatePosterLayout(window, Rect.Zero, null, UpdatePosterTitle(titles[0]), 1f, Size(59f, 98f), { it.length * 0.58f }, 7.5f)
+            assertTrue("$window: ${layout.titleSize}, ${layout.buttonTextSize}", layout.titleSize > 0 && layout.buttonTextSize > 0)
+        }
+    }
+
     private fun check(
         width: Float,
         height: Float,

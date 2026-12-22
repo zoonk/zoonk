@@ -102,7 +102,7 @@ internal fun UpdateScreen(
         val titleWidth = { text: String -> measurer.widthAtOne(text, titleStyle, density) }
         val layout =
             UpdatePosterLayout(
-                size = Size(maxWidth.value, maxHeight.value),
+                measured = Size(maxWidth.value, maxHeight.value),
                 insets = insets,
                 fold = fold?.let { it.start.value..it.end.value },
                 title = title,

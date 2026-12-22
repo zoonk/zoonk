@@ -87,7 +87,7 @@ private fun String.unbrokenWords(): List<String> =
  * shrinks before the buddy loses its room. The same numbers as the Apple app's `UpdatePosterLayout`.
  */
 internal class UpdatePosterLayout(
-    size: Size,
+    measured: Size,
     insets: Rect,
     /** Where an unfolded book's fold starts and ends. */
     fold: ClosedFloatingPointRange<Float>?,
@@ -105,6 +105,8 @@ internal class UpdatePosterLayout(
     val buttonTextSize: Float
 
     init {
+        // A window that opens or resizes measures nothing for a frame.
+        val size = Size(maxOf(measured.width, 160f), maxOf(measured.height, 160f))
         val windowWidth = size.width + insets.left + insets.right
         val windowHeight = size.height + insets.top + insets.bottom
         val isLarge = minOf(windowWidth, windowHeight) >= 600
