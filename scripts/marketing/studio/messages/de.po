@@ -712,7 +712,7 @@ msgstr "Dur- und Mollakkorde"
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.eaGQHG"
 msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "Wenn du E zu Es absenkst, wird aus C-Dur C-Moll. C und G bleiben gleich."
+msgstr "Wenn du E zu Es absenkst, wird aus C-Dur c-Moll. C und G bleiben gleich."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.awXWId"
@@ -732,12 +732,12 @@ msgstr "Wähle eine markierte Taste aus, um den Ton anzuheben."
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.7foncv"
 msgid "Change one note to turn C major into C minor."
-msgstr "Ändere einen Ton, um aus C-Dur C-Moll zu machen."
+msgstr "Ändere einen Ton, um aus C-Dur c-Moll zu machen."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.ugI4-c"
 msgid "In D major, lower F sharp to F to get D minor."
-msgstr "Senke in D-Dur Fis zu F ab, um D-Moll zu erhalten."
+msgstr "Senke in D-Dur Fis zu F ab, um d-Moll zu erhalten."
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"
@@ -872,6 +872,55 @@ msgstr "Ein Oval über einem Rechteck, rechts ein gebogener Henkel."
 msgctxt "marketing.YHVzrN"
 msgid "Both ends of the handle touch the mug."
 msgstr "Beide Enden des Henkels berühren die Tasse."
+
+#. The subject of a lesson on writing stories.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OdZ_n1"
+msgid "Creative writing"
+msgstr "Kreatives Schreiben"
+
+#. The last sentence of a story opening a learner wrote: a lighthouse keeper sees a light at sea. It leaves the reader with a question.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iI9Urq"
+msgid "Someone out there was signaling my name."
+msgstr "Jemand da draußen gab mit Lichtzeichen meinen Namen durch."
+
+#. A story's first lines, written by a learner in a lesson. The placeholder is their last sentence.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iy2wLo"
+msgid "I had climbed down for more oil when the window turned white. {ending}"
+msgstr "Ich war hinuntergestiegen, um mehr Öl zu holen, als das Fenster weiß aufleuchtete. {ending}"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.NVsePt"
+msgid "A lighthouse keeper sees a light out at sea, where no ship should be. Make a reader want the next line."
+msgstr "Ein Leuchtturmwärter sieht draußen auf dem Meer ein Licht, wo kein Schiff sein dürfte. Weck die Lust auf die nächste Zeile."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.j5yfY0"
+msgid "Who is signaling, and how do they know the name? The reader has to read on."
+msgstr "Wer gibt da Lichtzeichen, und woher kennt die Person den Namen? Man muss weiterlesen."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.HDNtEO"
+msgid "Start in the middle of the action, not with the weather."
+msgstr "Steig mitten ins Geschehen ein, nicht mit dem Wetter."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.DPxPtK"
+msgid "Write the first lines of the story."
+msgstr "Schreib die ersten Zeilen der Geschichte."
+
+#. Over the box where a learner writes how a story begins.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.eyuaha"
+msgid "Your opening"
+msgstr "Dein Anfang"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.QA0kYY"
+msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
+msgstr "Das Licht blinkte zweimal. Seit elf Jahren hatte ich kein Schiff gesehen."
 
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"

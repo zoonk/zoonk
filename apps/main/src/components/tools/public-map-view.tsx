@@ -1,5 +1,6 @@
 "use client";
 
+import { Field, Headline } from "@/components/marketing/poster-field";
 import { PageStartMark } from "@/components/public/page-start";
 import { MapMaker } from "@/components/tools/lazy-tool-boxes";
 import { usePathname } from "@/i18n/navigation";
@@ -196,61 +197,67 @@ export function PublicMapView({
   const [viewing, setViewing] = useState(false);
 
   return (
-    <div
-      className="grid gap-6 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-12"
-      data-slot="public-map"
-    >
-      <h1 className="text-headline long-words text-balance lg:col-span-5 lg:col-start-8 lg:row-start-1">
-        {title}
-      </h1>
+    <div data-slot="public-map">
+      <Field first tone="peach">
+        <div className="st-wrap st-shared-map">
+          <div className="st-shared-map-picture st-card">
+            {/* A visitor's phone shows the start pinned at its foot once the map has scrolled away. */}
+            <PageStartMark />
+            {image ? (
+              <MindMapPictureButton
+                image={image}
+                onOpen={() => setViewing(true)}
+                priority
+                title={title}
+              />
+            ) : (
+              outline === null && <Skeleton className="aspect-square w-full rounded-xl" />
+            )}
 
-      <div className="min-w-0 lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        {/* A visitor's phone shows the start pinned at its foot once the map has scrolled away. */}
-        <PageStartMark />
-        {image ? (
-          <MindMapPictureButton
-            image={image}
-            onOpen={() => setViewing(true)}
-            priority
-            title={title}
-          />
-        ) : (
-          outline === null && <Skeleton className="aspect-square w-full rounded-xl" />
-        )}
+            {!image && outline && <MindMapOutline outline={outline} />}
+          </div>
 
-        {!image && outline && <MindMapOutline outline={outline} />}
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-6 lg:col-span-5 lg:col-start-8 lg:row-start-2">
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-          {image && (
-            <MindMapDownloadLink
-              className={ACTION_CLASS}
-              image={image}
-              label={t({
-                description: "A button that downloads a mind map's picture as a PNG file.",
-                message: "Download as PNG",
-              })}
-              title={title}
-            />
-          )}
-          <ShareButton className={save ? undefined : "col-span-2 sm:col-auto"} />
-          {save && <SaveMap save={save} />}
+          <div className="st-shared-map-words">
+            <Headline as="h1" className="long-words" size="small">
+              {title}
+            </Headline>
+            <div className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              {image && (
+                <MindMapDownloadLink
+                  className={ACTION_CLASS}
+                  image={image}
+                  label={t({
+                    description: "A button that downloads a mind map's picture as a PNG file.",
+                    message: "Download as PNG",
+                  })}
+                  title={title}
+                />
+              )}
+              <ShareButton className={save ? undefined : "col-span-2 sm:col-auto"} />
+              {save && <SaveMap save={save} />}
+            </div>
+          </div>
         </div>
+      </Field>
 
-        {image && outline && <MindMapOutline outline={outline} />}
+      <Field tone="paper">
+        <div className="st-wrap st-room st-shared-map-more">
+          {image && outline && <MindMapOutline outline={outline} />}
 
-        <section aria-labelledby="make-your-own" className="flex flex-col gap-4 border-t pt-8">
-          <h2 className="text-section" id="make-your-own">
-            {t({
-              description:
-                "A section under a mind map anyone can open: the box to make a map of one's own.",
-              message: "Make your own",
-            })}
-          </h2>
-          <MapMaker />
-        </section>
-      </div>
+          <section aria-labelledby="make-your-own">
+            <Headline id="make-your-own" size="small">
+              {t({
+                description:
+                  "A section under a mind map anyone can open: the box to make a map of one's own.",
+                message: "Make your own",
+              })}
+            </Headline>
+            <div className="mt-6">
+              <MapMaker />
+            </div>
+          </section>
+        </div>
+      </Field>
 
       {image && (
         <MindMapViewer

@@ -1,12 +1,11 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { UNFOLD_EVENT } from "./outline-more";
+import { openChapter } from "./outline-more";
 
-function findLinkedChapter(): HTMLDetailsElement | null {
+function findLinkedChapter(): Element | null {
   const id = decodeURIComponent(globalThis.location.hash.slice(1));
-  const target = id ? document.querySelector(`#${CSS.escape(id)}`) : null;
-  return target instanceof HTMLDetailsElement ? target : null;
+  return id ? document.querySelector(`#${CSS.escape(id)}[data-chapter]`) : null;
 }
 
 /**
@@ -24,8 +23,7 @@ export function OutlineArrival() {
         return;
       }
 
-      chapter.closest("[hidden]")?.dispatchEvent(new Event(UNFOLD_EVENT));
-      chapter.open = true;
+      openChapter(chapter);
       chapter.scrollIntoView({ block: "start" });
     };
 

@@ -11,7 +11,6 @@ const OCTAVE = 12;
 const LETTERS = "CDEFGAB";
 const MIDI_OCTAVE_OFFSET = 1;
 const DEFAULT_OCTAVE = 4;
-const MAX_ACCIDENTAL = 2;
 
 const SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"] as const;
 
@@ -19,7 +18,7 @@ const ROOT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", 
 
 const LETTERS_PER_THIRD = 2;
 
-const ACCIDENTALS: Record<number, string> = { [-2]: "bb", [-1]: "b", 0: "", 1: "#", 2: "##" };
+const ACCIDENTALS: Record<number, string> = { 0: "", 1: "#", 11: "b" };
 
 function mod(value: number, by: number): number {
   return ((value % by) + by) % by;
@@ -50,6 +49,14 @@ export function pitchClassName(pitch: number): string {
   return ROOT_NAMES[mod(pitch, OCTAVE)] ?? "C";
 }
 
+/** The pitch written on `letter` (0 for C up to 6 for B), or by its plain name when that would take a double sharp or flat. */
+export function spellOnLetter(pitch: number, letter: number): string {
+  const name = LETTERS.charAt(mod(letter, LETTERS.length));
+  const accidental = ACCIDENTALS[mod(pitch - (pitchClass(name) ?? 0), OCTAVE)];
+
+  return accidental === undefined ? pitchClassName(pitch) : `${name}${accidental}`;
+}
+
 function spellAbove({
   distance,
   letterSteps,
@@ -59,13 +66,10 @@ function spellAbove({
   letterSteps: number;
   root: string;
 }): string {
-  const rootPitch = pitchClass(root) ?? 0;
-  const letterIndex = mod(LETTERS.indexOf(root.charAt(0)) + letterSteps, LETTERS.length);
-  const letter = LETTERS.charAt(letterIndex);
-  const natural = pitchClass(letter) ?? 0;
-  const offset = mod(rootPitch + distance - natural + MAX_ACCIDENTAL, OCTAVE) - MAX_ACCIDENTAL;
-
-  return `${letter}${ACCIDENTALS[offset] ?? ""}`;
+  return spellOnLetter(
+    (pitchClass(root) ?? 0) + distance,
+    LETTERS.indexOf(root.charAt(0)) + letterSteps,
+  );
 }
 
 function rootName(note: string): string {

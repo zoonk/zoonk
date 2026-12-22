@@ -1,0 +1,126 @@
+/**
+ * The product pieces the public site lays on its posters: each is a real product screen captured
+ * once at a phone's width, in every language, light and dark, then drawn at any size (`Piece`).
+ * The capture script reads this list too, so it imports nothing.
+ *
+ * `part` keeps only the elements it names, `through` keeps the screen down to that element, and
+ * `cut` ends it at its last whole line above that height. `height` is a screen taller than a phone's,
+ * for a chat that scrolls on one.
+ *
+ * @lintignore Knip's production run doesn't see the capture script that reads this.
+ */
+export type ScreenPieceSpec = {
+  cut?: number;
+  height?: number;
+  part?: string;
+  screen: string;
+  through?: string;
+};
+
+const CERTIFICATE = "[data-slot=certificate-drawing]";
+const LESSON_STAGE = "[data-slot=lesson-stage]";
+/** A result (a lesson finished, a challenge won): its picture, title and numbers, without the bar. */
+const RESULT = "[data-slot=stage-object] > *, [data-slot=stage-title], [data-slot=stage-readouts]";
+/** A result or a list whose button sits at the screen's foot ends with its last line above it. */
+const ABOVE_BUTTON = 640;
+
+const stage = (screen: string) => ({ screen, through: LESSON_STAGE });
+const plan = (screen: string) => ({ screen });
+
+/**
+ * Screens from the studio's demo pages (`/demo/<screen>`).
+ * @lintignore
+ */
+export const SCREEN_PIECES = {
+  callFeedback: { cut: ABOVE_BUTTON, screen: "call-feedback" },
+  callIntro: { cut: ABOVE_BUTTON, screen: "call" },
+  callTask: { cut: ABOVE_BUTTON, screen: "call-speaking-task" },
+  certificateCourse: { part: CERTIFICATE, screen: "certificate-course" },
+  certificateLanguage: { part: CERTIFICATE, screen: "certificate-language" },
+  certificatePhysics: { part: CERTIFICATE, screen: "certificate-physics" },
+  duel: { screen: "duel", through: "[data-slot=checkpoint-question]" },
+  duelWon: { part: RESULT, screen: "duel-won" },
+  lessonBudget: stage("lesson-budget"),
+  lessonChart: stage("lesson-chart"),
+  lessonCustomers: stage("lesson-customers"),
+  lessonDialogue: stage("lesson-dialogue"),
+  lessonLight: stage("lesson-light"),
+  lessonMap: stage("lesson-map"),
+  lessonMistake: stage("mistake"),
+  lessonReview: stage("review-question"),
+  lessonRods: stage("lesson-rods"),
+  lessonSketch: stage("lesson-sketch"),
+  lessonSpeech: { screen: "lesson-speech", through: "[data-slot=interactive-step-layout]" },
+  lessonSql: stage("lesson-sql"),
+  lessonStory: stage("lesson-story"),
+  lessonTry: stage("lesson-try"),
+  lessonWorked: stage("lesson-worked"),
+  level: { cut: ABOVE_BUTTON, screen: "level-result" },
+  mapLibrary: { cut: ABOVE_BUTTON, screen: "mind-maps-page" },
+  memory: { screen: "tutor-memory" },
+  mockResult: { screen: "mock-result" },
+  mockReview: { screen: "mock-review" },
+  notebook: { screen: "notebook", through: "[data-slot=mistake-entry]" },
+  planBusiness: plan("plan-grow-your-business"),
+  planCall: plan("plan-call"),
+  planCareer: plan("plan-career-change"),
+  planEssay: plan("plan-essay"),
+  planExam: plan("plan-exam-0"),
+  planLanguage: plan("plan-language-learning"),
+  planMaterial: plan("plan-material"),
+  planMistakes: plan("plan-mistakes"),
+  planMock: plan("plan-mock"),
+  planPath: plan("plan-path"),
+  planPhysics: plan("plan-learn-anything"),
+  planSchool: plan("plan-school-and-college"),
+  reminders: { screen: "reminders" },
+  testOut: { cut: ABOVE_BUTTON, screen: "test-out" },
+  tutorAnother: { screen: "tutor-another" },
+  tutorCustomers: { screen: "tutor-customers" },
+  tutorLight: { screen: "tutor-light" },
+  tutorPractice: { screen: "tutor-practice" },
+  tutorSchool: { screen: "tutor-school" },
+  tutorWay: { height: 960, screen: "tutor-way" },
+  understoodBiology: { screen: "understood-biology" },
+  understoodMarketing: { screen: "understood-marketing" },
+  understoodNotes: { screen: "understood-notes" },
+  understoodSchool: { screen: "understood-school" },
+  writingResult: {
+    screen: "writing-result",
+    through: "[data-slot=writing-result] > [data-slot=step-card]",
+  },
+  writingStructure: { screen: "writing-structure" },
+  writingTarget: { screen: "writing-target" },
+} as const satisfies Record<string, ScreenPieceSpec>;
+
+/**
+ * Lessons, calls and tests mid-answer, from the stores' scenes (`/demo/store#<scene>`).
+ * @lintignore
+ */
+export const SCENE_PIECES = {
+  call: "call",
+  earth: "earth",
+  mock: "mock",
+  piano: "lesson",
+  ready: "ready.languagePlan",
+  tutorMolecule: "tutor",
+} as const satisfies Record<string, string>;
+
+/**
+ * Lesson tools with no words in them, the same picture in every language.
+ * @lintignore
+ */
+export const TOOL_PIECES = {
+  balance: "balance",
+  curve: "curve",
+  keys: "keys",
+  molecule: "moleculeBuilder",
+  notation: "notationPlayer",
+  triangle: "geometryBoard",
+  unitCircle: "unitCircle",
+} as const satisfies Record<string, string>;
+
+type ScreenPieceName = keyof typeof SCREEN_PIECES;
+type ScenePieceName = keyof typeof SCENE_PIECES;
+type ToolPieceName = keyof typeof TOOL_PIECES;
+export type PieceName = ScreenPieceName | ScenePieceName | ToolPieceName;

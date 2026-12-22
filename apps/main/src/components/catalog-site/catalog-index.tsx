@@ -1,67 +1,108 @@
-import { Cell } from "@/components/marketing/feature-cells";
-import { em } from "@/components/marketing/index-hero";
+import { IdeaSection } from "@/components/marketing/idea-section";
 import { getFeatureNames } from "@/components/marketing/marketing-names";
-import { MapPicture, Plate, Statement } from "@/components/marketing/site-pieces";
-import { GoalForm } from "@/components/public/goal-form";
+import { Cast, Piece, Prop, Scene } from "@/components/marketing/poster";
+import { Field, Headline, em } from "@/components/marketing/poster-field";
+import { CenterHero, HeroGoal, SplitHero } from "@/components/marketing/poster-hero";
 import { JsonLd } from "@/components/public/json-ld";
 import { PublicPage } from "@/components/public/public-page";
 import { SiteClosing } from "@/components/public/site-closing";
-import { StartFreeNote } from "@/components/public/start-free-note";
 import { getAppLocale } from "@/i18n/locale";
 import { Link, getPathname } from "@/i18n/navigation";
 import { getCategories, getCategoryTitles } from "@/lib/categories/category";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
-import { getFeatureHref } from "@/lib/public/marketing-pages";
 import { breadcrumbJsonLd, itemListJsonLd } from "@/lib/public/structured-data";
 import { countCatalogCourses } from "@zoonk/core/courses/count-catalog-courses";
 import { type CourseCategory } from "@zoonk/utils/categories";
 import { getExtracted } from "next-intl/server";
-import { type ReactNode } from "react";
-import { type CourseCardData, getCatalogCards } from "./catalog-courses";
-import { CatalogHero, type Crumb } from "./catalog-hero";
+import { getCatalogCards } from "./catalog-courses";
 import { CatalogList } from "./catalog-list";
-import { CatalogTree, type CatalogTreeNode } from "./catalog-tree";
+import { CourseArt } from "./course-art";
 import { getSubjectGoal } from "./subject-goals";
+import { TwoToneName } from "./two-tone-name";
 import "@/components/public/public-site.css";
-import "@/components/public/public-site-solutions.css";
 import "@/components/public/public-catalog.css";
 
-const GOAL_FORM_ID = "catalog-goal";
+/** Explore's first screen: course objects lying around the goal box. */
+async function ExploreHero({ example }: { example: string }) {
+  const t = await getExtracted();
 
-const bold = (chunks: ReactNode) => <b>{chunks}</b>;
-const GOAL_NOTE_ID = "catalog-goal-note";
-const TREE_NODES = 6;
-
-/**
- * The tree's courses: on Explore the first course of each of the six biggest subjects, so the tree
- * shows the catalog's range; on a subject page its first six.
- */
-function pickTreeCourses({
-  cards,
-  category,
-  counts,
-}: {
-  cards: readonly CourseCardData[];
-  category?: CourseCategory;
-  counts: Readonly<Record<string, number>>;
-}): CourseCardData[] {
-  if (category) {
-    return cards.slice(0, TREE_NODES);
-  }
-
-  const subjects = Object.entries(counts)
-    .toSorted(([, one], [, other]) => other - one)
-    .map(([subject]) => subject);
-
-  return subjects
-    .map((subject) => cards.find((card) => card.subject === subject))
-    .filter((card) => card !== undefined)
-    .slice(0, TREE_NODES);
+  return (
+    <CenterHero
+      behind={
+        <Scene height={860} phone={270} width={1440}>
+          <Prop
+            eager
+            at={[-40, 210, 170, -12]}
+            name="american-sign-language"
+            phone={[-6, 164, 96, -12]}
+          />
+          <Prop eager at={[1270, 200, 190, 10]} name="biology" phone={null} />
+          <Prop eager at={[110, 500, 170, -10]} name="music" phone={[4, 20, 88, -10]} />
+          <Prop eager at={[290, 590, 220, 6]} name="photography" phone={[118, 92, 124, 6]} />
+          <Prop
+            eager
+            at={[545, 650, 170, -6]}
+            name="software-engineering"
+            phone={[252, 12, 104, -6]}
+          />
+          <Prop eager at={[755, 655, 180, 8]} name="law" phone={null} />
+          <Prop
+            eager
+            at={[960, 590, 190, -5]}
+            name="pour-over-coffee"
+            phone={[282, 156, 104, -5]}
+          />
+          <Prop eager at={[1180, 620, 170, 8]} name="metallurgy" phone={null} />
+        </Scene>
+      }
+      foot={300}
+      height={860}
+      title={t.rich({
+        description:
+          "Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.",
+        message: "A course for anything <em>you want to learn.</em>",
+        values: { em },
+      })}
+      tone="peach"
+    >
+      <HeroGoal example={example} />
+    </CenterHero>
+  );
 }
 
-/** The subjects beside the list, each with its count; the open one has the cobalt node. */
-async function SubjectRail({
+/** A subject's first screen: its name and its box, beside the subject's own object. */
+function SubjectHero({
+  category,
+  example,
+  title,
+}: {
+  category: CourseCategory;
+  example: string;
+  title: string;
+}) {
+  return (
+    <SplitHero
+      scene={
+        <div className="st-subject">
+          <CourseArt
+            course={{ imageUrl: null, targetLanguage: null }}
+            eager
+            sizes="(width < 64rem) 80vw, 560px"
+            subject={category}
+          />
+        </div>
+      }
+      title={<TwoToneName name={title} />}
+      tone="peach"
+    >
+      <HeroGoal example={example} />
+    </SplitHero>
+  );
+}
+
+/** The subjects over the list, each with its count. */
+async function SubjectFilter({
   category,
   counts,
   total,
@@ -81,21 +122,21 @@ async function SubjectRail({
     .toSorted((one, other) => one.label.localeCompare(other.label, locale));
 
   return (
-    <nav aria-label={t("Course categories")} className="st-rail">
-      <Link aria-current={category ? undefined : "page"} className="st-rail-row" href="/courses">
-        <span>{t("All courses")}</span>
-        <span className="st-rail-count">{total}</span>
+    <nav aria-label={t("Course categories")} className="st-subjects max-lg:scroll-fade-x">
+      <Link aria-current={category ? undefined : "page"} className="st-chip" href="/courses">
+        {t("All courses")}
+        <span>{total}</span>
       </Link>
 
       {subjects.map((subject) => (
         <Link
           aria-current={subject.key === category ? "page" : undefined}
-          className="st-rail-row"
+          className="st-chip"
           href={`/courses/${subject.key}`}
           key={subject.key}
         >
-          <span>{subject.label}</span>
-          <span className="st-rail-count">{counts[subject.key] ?? 0}</span>
+          {subject.label}
+          <span>{counts[subject.key] ?? 0}</span>
         </Link>
       ))}
     </nav>
@@ -108,8 +149,8 @@ async function NoCourses() {
 
   return (
     <div className="st-nomatch">
-      <h3 className="st-nomatch-title st-trim">{t("No courses here yet")}</h3>
-      <p className="st-lead st-nomatch-lead st-trim">
+      <h3 className="st-nomatch-title">{t("No courses here yet")}</h3>
+      <p className="st-lead">
         {t({
           description:
             "Under “No courses here yet” on a list of courses with nothing in it. “The box above” is the goal box at the top of the same page, where the visitor types what they want to learn and presses “Build my plan”.",
@@ -120,76 +161,52 @@ async function NoCourses() {
   );
 }
 
-/**
- * What every course has, each a link to its feature. On Explore each shows a real screen from a
- * different course; a subject's page shows none, since those courses are about other subjects.
- */
-async function EveryCourse({ pictured }: { pictured: boolean }) {
-  const [t, names] = await Promise.all([getExtracted(), getFeatureNames()]);
+/** What no list can show: a plan starts where the learner is. */
+async function StartAfterSection() {
+  const [t, names] = await Promise.all([getExtracted("marketing"), getFeatureNames()]);
 
   return (
-    <section aria-labelledby="every-course" className="st-sec st-wrap">
-      <h2 className="st-h2 st-trim" id="every-course">
-        {t("In every course")}
-      </h2>
-
-      <div className="st-cells st-every">
-        <Cell
-          href={getFeatureHref("short-lessons")}
-          name={names["short-lessons"].name}
-          span="third"
-          what={names["short-lessons"].line}
-        >
-          {pictured && (
-            <Plate
-              alt={t("A question explained step by step, as a short lesson.")}
-              name="featuresWorked"
+    <IdeaSection
+      flip={false}
+      idea={{
+        headline: t.rich({
+          description:
+            "On the list of courses: a plan starts after what the learner already knows. <em> marks the part on its own line.",
+          message: "Start after <em>what you know.</em>",
+          values: { em },
+        }),
+        id: "start-after",
+        lead: t(
+          "Most courses start everyone at lesson one. Your plan skips what you already know.",
+        ),
+        link: { name: names["skip-what-you-know"].name, slug: "skip-what-you-know" },
+        scene: (
+          <Scene height={680} phone={420}>
+            <Piece
+              alt={t("A passed test, with the lessons the plan now skips.")}
+              at={[110, 120, 430, 4]}
+              name="testOut"
+              phone={[36, 30, 330, 3]}
             />
-          )}
-        </Cell>
-        <Cell
-          href={getFeatureHref("personal-tutor")}
-          name={names["personal-tutor"].name}
-          span="third"
-          what={names["personal-tutor"].line}
-        >
-          {pictured && (
-            <Plate
-              alt={t("The personal tutor answering a question about the exercise on screen.")}
-              name="featuresTutor"
-            />
-          )}
-        </Cell>
-        <Cell
-          href={getFeatureHref("mind-maps")}
-          name={names["mind-maps"].name}
-          span="third"
-          what={names["mind-maps"].line}
-        >
-          {pictured && (
-            <div className="st-plate st-plate-map">
-              <MapPicture
-                alt={t("A mind map of how small an atom is, a whole lesson on one page.")}
-                id="atom"
-              />
-            </div>
-          )}
-        </Cell>
-      </div>
-    </section>
+            <Cast at={[-50, 330, 270, -8]} layer={4} name="zu-cheer" phone={[-4, 240, 150, -8]} />
+          </Scene>
+        ),
+        tone: "sky",
+      }}
+    />
   );
 }
 
 /**
- * Explore courses and each subject's page: the goal box with real courses hanging from it, then the
- * catalog as examples of what a plan can be, the pain in one statement, what every course has, and
- * the box again.
+ * Explore courses and each subject's page: the goal box, the catalog as examples of what a plan can
+ * be, where a plan starts, and the box again for what isn't on the list.
  */
 export async function CatalogIndexPage({ category }: { category?: CourseCategory }) {
   const locale = await getAppLocale();
 
-  const [t, cards, counts, titles, goals, subjectGoal, categories] = await Promise.all([
+  const [t, tMarketing, cards, counts, titles, goals, subjectGoal, categories] = await Promise.all([
     getExtracted(),
+    getExtracted("marketing"),
     getCatalogCards({ category, language: locale }),
     countCatalogCourses({ language: locale }),
     getCategoryTitles(),
@@ -206,29 +223,27 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
     ? categories.find((subject) => subject.key === category)?.label
     : undefined;
 
-  const treeCourses = pickTreeCourses({ cards, category, counts: courseCounts });
   const href = category ? (`/courses/${category}` as const) : "/courses";
   const url = getLocalizedUrl({ href, language: locale });
   const coursesUrl = getLocalizedUrl({ href: "/courses", language: locale });
 
-  const crumbs: Crumb[] =
-    category && subjectLabel
-      ? [{ href: "/courses", label: t("Courses") }, { label: subjectLabel }]
-      : [{ label: t("Courses") }];
-
-  const nodes: CatalogTreeNode[] = treeCourses.map((card) => ({
-    href: card.href,
-    id: card.id,
-    kind: category ? undefined : (card.subjectName ?? undefined),
-    words: card.title,
-  }));
-
   return (
     <PublicPage
-      closing={<SiteClosing example={subjectGoal ?? goals["learn-anything"]} mood="think" />}
+      closing={
+        <SiteClosing
+          example={subjectGoal ?? goals["learn-anything"]}
+          mood="think"
+          title={tMarketing.rich({
+            description:
+              "Under a list of example courses, over the box where a visitor types what they want to learn: a subject missing from the list works too. <em> marks the part on its own line.",
+            message: "Not on the list? <em>Type it.</em>",
+            values: { em },
+          })}
+        />
+      }
       ownStart
       pathname={href}
-      rootClassName="[&:lang(ja)]:[word-break:auto-phrase]"
+      tone="peach"
     >
       <JsonLd
         items={[
@@ -251,92 +266,32 @@ export async function CatalogIndexPage({ category }: { category?: CourseCategory
         ]}
       />
 
-      <CatalogHero
-        crumbs={crumbs}
-        id="catalog-title"
-        lead={
-          category
-            ? null
-            : t(
-                "The courses below are examples. Say what you want to learn and we build a plan for it, starting from what you already know.",
-              )
-        }
-        title={
-          category
-            ? titles[category]
-            : t.rich({
-                description:
-                  "Explore courses' headline. <em> marks the one highlighted word, drawn in the accent color.",
-                message: "A course for <em>anything</em> you want to learn.",
-                values: { em },
-              })
-        }
-      >
-        <GoalForm
-          action={getPathname({ href: "/start", locale })}
-          example={subjectGoal ?? goals["language-learning"]}
-          id={GOAL_FORM_ID}
-          noteId={GOAL_NOTE_ID}
+      {category ? (
+        <SubjectHero
+          category={category}
+          example={subjectGoal ?? goals["learn-anything"]}
+          title={titles[category] ?? ""}
         />
+      ) : (
+        <ExploreHero example={goals["language-learning"]} />
+      )}
 
-        {nodes.length > 1 ? (
-          <CatalogTree
-            active={0}
-            label={t("Example courses")}
-            nodes={nodes}
-            note={<StartFreeNote />}
-            noteId={GOAL_NOTE_ID}
-          />
-        ) : (
-          <p className="st-note st-chero-note" id={GOAL_NOTE_ID}>
-            <StartFreeNote />
-          </p>
-        )}
-      </CatalogHero>
-
-      <section aria-labelledby="catalog-courses" className="st-sec st-wrap">
-        {cards.length > 0 ? (
+      <Field aria-labelledby="catalog-courses" tone="paper">
+        <div className="st-wrap st-room">
           <CatalogList
             courses={cards}
+            empty={<NoCourses />}
             example={subjectGoal ?? goals["learn-anything"]}
-            goalAction={getPathname({ href: "/start", locale })}
-            goalFormId={GOAL_FORM_ID}
-            heading={
-              <h2 className="st-h2 st-trim" id="catalog-courses">
-                {t("Example courses")}
-              </h2>
+            filter={
+              <SubjectFilter category={category} counts={courseCounts} total={counts.total} />
             }
-            rail={<SubjectRail category={category} counts={courseCounts} total={counts.total} />}
-            showSubject={!category}
+            goalAction={getPathname({ href: "/start", locale })}
+            heading={<Headline id="catalog-courses">{t("Example courses")}</Headline>}
           />
-        ) : (
-          <>
-            <div className="st-cathead">
-              <h2 className="st-h2 st-trim" id="catalog-courses">
-                {t("Example courses")}
-              </h2>
-            </div>
-            <div className="st-cat">
-              <SubjectRail category={category} counts={courseCounts} total={counts.total} />
-              <div className="st-list">
-                <NoCourses />
-              </div>
-            </div>
-          </>
-        )}
-      </section>
+        </div>
+      </Field>
 
-      <Statement>
-        {t.rich({
-          description:
-            "A two-tone statement: <b> marks the sentences drawn in full ink, the rest is lighter. Keep the first <b> as its own sentence.",
-          message:
-            "<b>Most courses start everyone at lesson one.</b> You sit through what you already know to reach the part you came for. <b>Your plan skips it.</b>",
-          values: { b: bold },
-        })}
-      </Statement>
-
-      <EveryCourse pictured={!category} />
+      <StartAfterSection />
     </PublicPage>
   );
 }

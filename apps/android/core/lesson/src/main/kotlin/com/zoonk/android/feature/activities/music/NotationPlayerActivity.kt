@@ -90,7 +90,7 @@ private fun NotationPlayerActivity(props: ActivityProps) {
                 stringResource(
                     R.string.activities_music_bar_notes,
                     index + 1,
-                    notes.joinToString(", ") { labels.spoken(MusicNotes.pitchClassName(it)) },
+                    notes.joinToString(", ") { labels.spoken(it.name) },
                 )
             }.joinSentences()
 

@@ -402,7 +402,7 @@ private struct GuitarOnlyBoard: View {
 
     GuitarFretboard(
       firstFret: firstFret, voicing: voicing, markOf: { markOf(string: $0, state: state) },
-      nameOf: { MusicLabels.display(spell($0)) },
+      spell: spell,
       onChange: { change(string: $0, fret: $1) }, isLocked: state.isChecked,
       isMelody: fields.isMelody
     )
@@ -727,8 +727,7 @@ private struct GuitarMirror: View {
         if let voicing {
           GuitarFretboard(
             firstFret: KeyboardFretboard.fretWindowStart(voicing), voicing: voicing,
-            markOf: { _ in isChecked ? .correct : .new },
-            nameOf: { MusicLabels.display(spell($0)) })
+            markOf: { _ in isChecked ? .correct : .new }, spell: spell)
         } else {
           Text(
             "These notes don’t fit in one hand shape on the guitar.", tableName: "ActivitiesMusic"

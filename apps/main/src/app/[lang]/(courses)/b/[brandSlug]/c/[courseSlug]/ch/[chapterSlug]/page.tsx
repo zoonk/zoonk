@@ -94,5 +94,5 @@ export default async function ChapterPage({ params }: Props) {
     return permanentRedirect({ href: route.href, locale });
   }
 
-  return <LibraryChapterPage locale={locale} params={routeParams} route={route} />;
+  return <LibraryChapterPage params={routeParams} route={route} />;
 }

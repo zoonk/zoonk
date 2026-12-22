@@ -873,6 +873,55 @@ msgctxt "marketing.YHVzrN"
 msgid "Both ends of the handle touch the mug."
 msgstr "Kulpun iki ucu da kupaya değiyor."
 
+#. The subject of a lesson on writing stories.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OdZ_n1"
+msgid "Creative writing"
+msgstr "Yaratıcı yazarlık"
+
+#. The last sentence of a story opening a learner wrote: a lighthouse keeper sees a light at sea. It leaves the reader with a question.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iI9Urq"
+msgid "Someone out there was signaling my name."
+msgstr "Birileri dışarıda adımı kullanarak işaret veriyordu."
+
+#. A story's first lines, written by a learner in a lesson. The placeholder is their last sentence.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iy2wLo"
+msgid "I had climbed down for more oil when the window turned white. {ending}"
+msgstr "Daha fazla yağ almak için aşağı inmiştim ki pencere bembeyaz oldu. {ending}"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.NVsePt"
+msgid "A lighthouse keeper sees a light out at sea, where no ship should be. Make a reader want the next line."
+msgstr "Bir deniz feneri bekçisi, denizde hiçbir geminin olmaması gereken bir yerde bir ışık görür. Okurun sonraki satırı merak etmesini sağla."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.j5yfY0"
+msgid "Who is signaling, and how do they know the name? The reader has to read on."
+msgstr "Kim işaret veriyor, adımı nereden biliyor? Okur devamını okumalı."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.HDNtEO"
+msgid "Start in the middle of the action, not with the weather."
+msgstr "Havadan sudan söz ederek değil, olayın tam ortasından başla."
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.DPxPtK"
+msgid "Write the first lines of the story."
+msgstr "Hikâyenin ilk satırlarını yaz."
+
+#. Over the box where a learner writes how a story begins.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.eyuaha"
+msgid "Your opening"
+msgstr "Hikâyeye girişin"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.QA0kYY"
+msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
+msgstr "Işık iki kez yanıp söndü. On bir yıldır hiç gemi görmemiştim."
+
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"
 msgid "Set the discount so the bike costs {price}."

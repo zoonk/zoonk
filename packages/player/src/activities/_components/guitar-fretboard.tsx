@@ -195,11 +195,18 @@ function StringRow({
 export function GuitarFretboard(props: FretboardProps) {
   const t = useExtracted();
   const name = useId();
-  const { firstFret, label, onChange, stringNames } = props;
+  const { firstFret, label, onChange, positionLabel, stringLabel, stringNames, voicing } = props;
+
+  const shape = voicing.map((fret, stringIndex) =>
+    [
+      stringLabel(stringIndex),
+      positionLabel(fret, fret === null ? null : stringNoteMidi(stringIndex, fret)),
+    ].join(", "),
+  );
 
   const board = (
     <div
-      aria-hidden={onChange ? undefined : true}
+      {...(!onChange && { "aria-label": shape.join("; "), role: "img" })}
       className="grid w-full min-w-max items-center select-none"
       data-slot="guitar-fretboard"
       style={gridColumns(Boolean(onChange), props.isMelody)}

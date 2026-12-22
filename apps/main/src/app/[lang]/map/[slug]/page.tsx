@@ -1,13 +1,12 @@
 import { MainLearnProvider } from "@/components/learn/main-learn-provider";
-import { PUBLIC_CONTAINER_CLASS } from "@/components/public/landing-styles";
-import { NotFoundMessage } from "@/components/public/not-found-message";
+import { Field } from "@/components/marketing/poster-field";
+import { NotFoundField } from "@/components/public/public-not-found";
 import { PublicPage } from "@/components/public/public-page";
 import { PublicMapView } from "@/components/tools/public-map-view";
 import { ClientMessagesProvider } from "@/i18n/client-messages-provider";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getPublicMindMap } from "@zoonk/core/mind-maps/public-mind-maps";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense, cache } from "react";
@@ -62,7 +61,7 @@ async function PublicMapBody({ params }: Props) {
   const map = await readMap(slug);
 
   if (!map) {
-    return <NotFoundMessage underHeader />;
+    return <NotFoundField tone="peach" />;
   }
 
   return (
@@ -77,26 +76,26 @@ async function PublicMapBody({ params }: Props) {
 
 function PublicMapSkeleton() {
   return (
-    <div aria-busy="true" className="grid gap-10 lg:grid-cols-12 lg:gap-x-12">
-      <Skeleton className="aspect-square w-full rounded-xl lg:col-span-7" />
-      <div className="flex flex-col gap-4 lg:col-span-5">
-        <Skeleton className="h-10 w-3/4 rounded-md" />
-        <Skeleton className="h-11 w-full rounded-lg" />
+    <Field aria-busy="true" first tone="peach">
+      <div className="st-wrap st-shared-map">
+        <Skeleton className="st-shared-map-picture aspect-square" />
+        <div className="st-shared-map-words">
+          <Skeleton className="h-14 w-3/4 rounded-xl" />
+          <Skeleton className="mt-8 h-11 w-full rounded-lg" />
+        </div>
       </div>
-    </div>
+    </Field>
   );
 }
 
 export default function PublicMapPage(props: Props) {
   return (
-    <PublicPage phoneStart>
+    <PublicPage phoneStart tone="peach">
       <ClientMessagesProvider scope="learn">
         <MainLearnProvider>
-          <div className={cn(PUBLIC_CONTAINER_CLASS, "pt-4 pb-20 sm:pt-8 lg:pt-12")}>
-            <Suspense fallback={<PublicMapSkeleton />}>
-              <PublicMapBody {...props} />
-            </Suspense>
-          </div>
+          <Suspense fallback={<PublicMapSkeleton />}>
+            <PublicMapBody {...props} />
+          </Suspense>
         </MainLearnProvider>
       </ClientMessagesProvider>
     </PublicPage>

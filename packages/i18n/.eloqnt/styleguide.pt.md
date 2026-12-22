@@ -13,7 +13,7 @@
 
 - “lesson”: “aula”, not “lição”
 - “study plan”: “plano de estudos”, including in the feature name and in “planos de estudos”
-- “personal tutor”: “tutor particular”, not “tutor pessoal”, as the feature is named
+- “tutor”: “professor”, never “tutor”, which sounds like a legal guardian in Brazil; “personal tutor”: “professor particular”; “AI tutor”: “professor com IA”, never “professor de IA”, who teaches AI
 - “bookmark” (the icon that saves a lesson or a map): “ícone de salvar”, not “marcador”
 - “exam”: “prova”
 - the placement test, whatever the English calls it (“test”, “level test”, “placement”): “teste”, never “prova”, which is the exam
@@ -51,6 +51,7 @@
 - “card”: “cartão”, not “carta”
 - “badge”: “insígnia”; the Trickster's “trap”: “pegadinha”
 - “musicianship”: “formação musical”
+- Chord names, as chord charts are read aloud: “{note} dominant seventh”: “{note} com sétima”, not “com sétima dominante”; “{note} major seventh”: “{note} com sétima maior”
 - “email”: “e-mail”
 - “hello@zoonk.com”: “contato@zoonk.com”
 - “Send feedback” (to Zoonk): “Enviar feedback”, not “Enviar comentários”

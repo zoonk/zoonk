@@ -1,59 +1,110 @@
 @reference "../../app/theme.css";
 
 /*
- * The catalog in the public site's frame: Explore courses, each subject, and the public course,
- * chapter and lesson pages. Scoped to the frame's root (`.st`) like `public-site.css`, whose tokens,
- * grid and pieces it builds on. Laptop from 64rem, the phone's one column under it.
+ * The public catalog's own pieces: Explore courses, each subject, and the course, chapter and lesson
+ * pages. The fields, headlines, posters and tokens they lie on are `public-site.css`'s.
  */
 
 /* ================= a course's picture ================= */
-.st .st-cmark {
-  --mark: 48px;
-  position: relative;
-  flex: none;
+/*
+ * Objects are drawn on opaque white. On a light field the white multiplies away and the object lies
+ * on the color, so nothing between it and the field may be a stacking context (a hover moves the
+ * picture, never what holds it). A deep or a dark field keeps the white, as a tile.
+ */
+.st .st-art {
   display: block;
-  width: var(--mark);
-  height: var(--mark);
-  overflow: hidden;
-  /* An icon is drawn on white: on a dark page it reads as a tile with soft corners. */
-  border-radius: 22%;
+  aspect-ratio: 1;
+  mix-blend-mode: multiply;
+  filter: none;
+  pointer-events: none;
 
-  /* The stored icons carry a white margin: the mark shows their middle 80%. */
   & img {
-    position: absolute;
-    left: -12.5%;
-    top: -12.5%;
-    width: 125%;
-    height: 125%;
+    display: block;
+    width: 100%;
+    height: 100%;
     max-width: none;
+    object-fit: contain;
+    /* The stored white is a shade under it, which would draw the picture's square on the field. */
+    filter: brightness(1.01);
+  }
+
+  :is([data-tone="blue"], [data-tone="violet"]) &:not([data-flag]) {
+    mix-blend-mode: normal;
+    overflow: hidden;
+    border-radius: 22%;
+    background: #fff;
+    box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) #0015552e;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:not([data-flag]) {
+      mix-blend-mode: normal;
+      overflow: hidden;
+      border-radius: 22%;
+      background: #fff;
+      box-shadow: 0 calc(16 * var(--u)) calc(44 * var(--u)) #00000080;
+    }
   }
 
   &[data-flag] {
-    overflow: visible;
+    aspect-ratio: 4 / 3;
+    mix-blend-mode: normal;
 
     & img {
-      left: 8.3%;
-      top: 50%;
-      width: 83.4%;
-      height: auto;
-      transform: translateY(-50%);
+      border-radius: 14% / 18.6%;
+      object-fit: cover;
+      filter: none;
+      box-shadow:
+        0 0 0 1px #0c1c5714,
+        0 calc(16 * var(--u)) calc(44 * var(--u)) #0015552e;
     }
   }
 }
 
-/* Beside a headline the mark follows the type, centered on the capitals. */
-.st .st-cmark-title {
-  --mark: 0.93em;
-  display: inline-block;
-  margin-right: 0.16em;
-  vertical-align: -0.1em;
+/* A flag is shorter than an object: it lies in the middle of the object's place. */
+.st .st-figure.st-art[data-flag] {
+  margin-top: calc(var(--w) / 8 * var(--u));
 }
 
-/* ================= the line over a headline: where the page sits ================= */
+/* ================= first screens ================= */
+/* The course in the visitor's language, over everything. */
+.st-edition {
+  display: flex;
+  gap: 12px;
+  max-width: 34rem;
+  min-height: 44px;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 560;
+  outline: none;
+
+  &:hover {
+    background: var(--st-fill);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px var(--st-accent);
+  }
+}
+
+/* The way back over a name, one line of plain steps. */
 .st-crumbs {
+  display: flex;
   flex-wrap: wrap;
-  justify-content: var(--st-align-flex);
-  row-gap: 2px;
+  gap: 2px 8px;
+  margin-bottom: calc(18 * var(--u));
+
+  /* The slash between steps is drawn, not read. */
+  & > span + span::before {
+    content: "/" / "";
+    margin-right: 8px;
+    opacity: 0.6;
+  }
 }
 
 .st-crumb {
@@ -67,384 +118,549 @@
   }
 }
 
-/* The slash between steps is drawn, not read. */
-.st-crumb-step + .st-crumb-step::before {
-  content: "/" / "";
-  margin-right: 8px;
-  color: var(--st-faint);
-  font-weight: 400;
-}
-
-/* ================= first screen ================= */
-.st-chero {
-  /* A name in any language: Japanese keeps its line-start rules strict, and a long word breaks before it leaves the column. */
-  & .st-display[data-name] {
-    overflow-wrap: break-word;
-    line-break: strict;
+/* Names come in every length: the longer one is, the smaller it's set, so it keeps to a few lines. */
+.st-headline.st-name {
+  &[data-fit="medium"] {
+    --size: 78;
   }
 
-  /*
-   * A course's, chapter's or lesson's own name has no highlighted words to keep together, and names
-   * of every length and language land here: its lines are balanced, so none ends on one word alone.
-   */
-  @media (width >= 64rem) {
-    & .st-display[data-name] {
-      text-wrap: balance;
-    }
-
-    & .st-display[data-large] {
-      font-size: clamp(76px, 7.778vw, 112px);
-    }
+  &[data-fit="long"] {
+    --size: 62;
   }
 
-  & .st-chero-lead {
-    max-width: 640px;
-    margin: 40px auto 0;
-  }
-
-  & .st-chero-facts {
-    margin-top: 24px;
-  }
-
-  & .st-chero-note {
-    margin-top: 24px;
+  &[data-fit="longest"] {
+    --size: 48;
   }
 
   @media (width < 64rem) {
-    & .st-chero-lead {
+    &[data-fit="medium"] {
+      --size: 44;
+    }
+
+    &[data-fit="long"] {
+      --size: 38;
+    }
+
+    &[data-fit="longest"] {
+      --size: 32;
+    }
+  }
+}
+
+.st-cfacts {
+  margin-top: 12px;
+}
+
+/* The course's start: a lone button at poster size, white on the deep fields. */
+.st-cstart {
+  position: relative;
+  margin-top: calc(36 * var(--u));
+
+  & > div {
+    align-items: flex-start;
+  }
+
+  & .st-cstart-go {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60px;
+    height: auto;
+    padding: 12px 28px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--st-go);
+    color: var(--st-go-ink);
+    box-shadow: 0 calc(12 * var(--u)) calc(32 * var(--u)) #00103d2e;
+    font-size: 19px;
+    line-height: 26px;
+    font-weight: 620;
+    letter-spacing: -0.022em;
+    text-align: center;
+    white-space: normal;
+    outline: none;
+
+    &:hover {
+      background: color-mix(in oklch, var(--st-go) 88%, var(--st-go-ink));
+    }
+
+    &:focus-visible {
+      box-shadow:
+        0 0 0 3px var(--st-solid),
+        0 0 0 6px var(--st-accent);
+    }
+  }
+
+  :is([data-tone="blue"], [data-tone="violet"]) & {
+    --st-go: #fff;
+    --st-go-ink: #10121e;
+  }
+
+  @media (width < 64rem) {
+    margin-top: 26px;
+  }
+}
+
+.st-cstart-note {
+  margin-top: 16px;
+}
+
+/* A subject's object, as big as the words beside it. */
+.st-subject {
+  display: grid;
+  place-items: center;
+
+  & .st-art {
+    width: calc(520 * var(--u));
+    rotate: 6deg;
+  }
+
+  @media (width < 64rem) {
+    padding-block: calc(12 * var(--u)) calc(56 * var(--u));
+
+    & .st-art {
+      width: calc(260 * var(--u));
+    }
+  }
+}
+
+/* A lesson that opens with a question: it works here, so it lies straight, with the course behind. */
+.st-asking {
+  position: relative;
+  padding-block: calc(170 * var(--u)) calc(110 * var(--u));
+  padding-left: calc(40 * var(--u));
+
+  & > .st-art {
+    position: absolute;
+    top: calc(-6 * var(--u));
+    right: calc(-10 * var(--u));
+    width: calc(230 * var(--u));
+    rotate: 8deg;
+  }
+
+  @media (width < 64rem) {
+    padding-block: calc(110 * var(--u)) calc(80 * var(--u));
+    padding-left: 0;
+
+    & > .st-art {
+      top: calc(4 * var(--u));
+      right: calc(4 * var(--u));
+      width: calc(130 * var(--u));
+    }
+  }
+}
+
+.st-ask {
+  position: relative;
+  padding: 28px 32px 32px;
+  border-radius: 28px;
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+
+  & [data-slot="question-title"] {
+    margin-bottom: 24px;
+    font-size: 26px;
+    line-height: 33px;
+    letter-spacing: -0.03em;
+    font-weight: 640;
+    text-wrap: pretty;
+  }
+
+  @media (width < 64rem) {
+    padding: 20px;
+    border-radius: 24px;
+
+    & [data-slot="question-title"] {
+      font-size: 21px;
+      line-height: 28px;
+    }
+  }
+}
+
+.st-opening :is(p, li, h2, h3) {
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.st-opening > * + * {
+  margin-top: 0.5em;
+}
+
+/* ================= a lesson as it opens, drawn as a card at any size ================= */
+.st-lesson {
+  /* One pixel of the card at the width a phone shows it. */
+  --c: calc(var(--w) / 360 * var(--u));
+  display: block;
+  padding: calc(22 * var(--c)) calc(22 * var(--c)) calc(24 * var(--c));
+  color: var(--st-ink);
+  font-size: calc(18 * var(--c));
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+  text-align: start;
+  overflow-wrap: anywhere;
+  outline: none;
+
+  &:is(a):focus-visible {
+    box-shadow:
+      0 0 0 3px var(--st-paper),
+      0 0 0 6px var(--st-accent);
+  }
+}
+
+.st-lesson-standing {
+  top: auto;
+  bottom: calc(var(--y) * var(--u));
+}
+
+.st-lesson-name {
+  display: block;
+  overflow: hidden;
+  margin-bottom: calc(18 * var(--c));
+  padding-bottom: calc(14 * var(--c));
+  border-bottom: calc(3 * var(--c)) solid var(--st-line);
+  font-size: calc(14 * var(--c));
+  font-weight: 560;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-lesson-ask {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(21 * var(--c));
+  line-height: 1.25;
+  font-weight: 640;
+  letter-spacing: -0.03em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+.st-lesson-options {
+  display: grid;
+  gap: calc(9 * var(--c));
+  margin-top: calc(16 * var(--c));
+
+  & li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(12 * var(--c));
+    min-height: calc(50 * var(--c));
+    padding: calc(10 * var(--c)) calc(14 * var(--c));
+    border: 1px solid var(--st-line);
+    border-radius: calc(14 * var(--c));
+    font-size: calc(16 * var(--c));
+    line-height: 1.3;
+
+    &::after {
+      content: "";
+      flex: none;
+      width: calc(17 * var(--c));
+      height: calc(17 * var(--c));
+      border: 1px solid var(--st-faint);
+      border-radius: 50%;
+    }
+
+    & > span {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+  }
+}
+
+.st-lesson-words {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: calc(21 * var(--c));
+  line-height: 1.38;
+  font-weight: 520;
+  letter-spacing: -0.025em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+  line-clamp: 9;
+
+  & :is(p, li, h2, h3) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+}
+
+/* ================= lessons side by side ================= */
+.st-lessons .st-poster {
+  @media (width < 64rem) {
+    height: calc(470 * var(--u));
+
+    & > .st-scene {
+      --scene-w: 310;
+    }
+  }
+}
+
+.st-lessons .st-poster {
+  /* Moving the scene would lift the course's art off the color it's blended into. */
+  &:hover > .st-scene {
+    transform: none;
+  }
+
+  & > .st-scene > * {
+    transition: translate 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover > .st-scene > * {
+      translate: 0 calc(-8 * var(--u));
+    }
+  }
+}
+
+.st-lessons-more {
+  padding-bottom: calc(48 * var(--u));
+
+  .st-words > & {
+    padding: calc(28 * var(--u)) 0 0;
+  }
+}
+
+.st-lessons-one {
+  padding-block: calc(72 * var(--u)) calc(120 * var(--u));
+
+  & > .st-words {
+    padding-block: 0;
+  }
+
+  & .st-poster {
+    margin-inline: auto;
+  }
+
+  @media (width < 64rem) {
+    & > .st-lessons {
       margin-top: 28px;
     }
   }
 }
 
-.st-edition {
-  display: flex;
-  justify-content: var(--st-align-flex);
-  padding-top: 24px;
-  text-align: left;
-
-  & > a {
-    margin-bottom: 0;
-  }
+/* Behind its card, a lesson's number. */
+.st-lesson-number {
+  position: absolute;
+  z-index: 1;
+  right: calc(20 * var(--u));
+  bottom: calc(-34 * var(--u));
+  color: var(--st-accent);
+  font-size: calc(230 * var(--u));
+  font-weight: 760;
+  line-height: 1;
+  letter-spacing: -0.08em;
 }
 
-/* ================= the box holding a course ================= */
-.st-cbar {
-  & .st-bar-say {
-    align-items: center;
-    gap: 16px;
-  }
+/* ================= the course's own lines, one per row ================= */
+.st-points {
+  margin-block: calc(32 * var(--u)) calc(40 * var(--u));
 
-  & .st-cmark {
-    --mark: 40px;
-  }
-
-  & .st-bar-label {
-    flex: 1 1 auto;
-    min-width: 0;
-    white-space: normal;
-    text-wrap: balance;
-  }
-}
-
-.st-cbar-go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  outline: none;
-
-  &:focus-visible {
-    box-shadow:
-      0 0 0 2px var(--st-paper),
-      0 0 0 4px var(--st-accent);
-  }
-
-  & .st-cbar-chevron {
-    width: 20px;
-    height: 20px;
-    stroke-width: 1.75;
-    opacity: 0.72;
-  }
-}
-
-@container (width <= 640px) {
-  .st-cbar .st-bar-say {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .st-cbar .st-cmark {
-    --mark: 32px;
-  }
-}
-
-/* ================= who it's for, where it gets you ================= */
-.st-fit {
-  align-items: start;
-}
-
-.st-fit-col {
-  grid-column: 1 / span 5;
-
-  &[data-second] {
-    grid-column: 8 / span 5;
-  }
-
-  @media (width < 64rem) {
-    &[data-second] {
-      margin-top: 64px;
-    }
-  }
-}
-
-.st-fit-title {
-  font-size: 40px;
-  line-height: 44px;
-  letter-spacing: -0.038em;
-  font-weight: 600;
-
-  @media (width < 64rem) {
-    font-size: 28px;
-    line-height: 32px;
-  }
-}
-
-.st-fit-list {
-  margin-top: 40px;
-  border-top: 1px solid var(--st-line);
-
-  & li {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 15px 0;
-    border-bottom: 1px solid var(--st-line);
-    font-size: 17px;
-    line-height: 24px;
-    font-weight: 500;
-    letter-spacing: -0.012em;
+  & > li {
+    padding-block: calc(17 * var(--u));
+    border-top: 1px solid var(--st-line);
+    font-size: clamp(1.125rem, calc(22 * var(--u)), 1.5rem);
+    line-height: 1.32;
+    font-weight: 600;
+    letter-spacing: -0.026em;
     text-wrap: pretty;
   }
 
   @media (width < 64rem) {
-    margin-top: 28px;
-  }
-}
+    margin-block: 24px 0;
 
-.st-fit-check {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 4px;
-  color: var(--st-muted);
-  stroke-width: 1.75;
-}
-
-/* ================= a section's head: its word beside its facts ================= */
-.st-ohead {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  align-items: last baseline;
-
-  & .st-h2 {
-    grid-column: 1 / span 7;
-  }
-
-  & .st-ohead-facts {
-    grid-column: 8 / span 5;
-    text-align: start;
-  }
-
-  @media (width < 64rem) {
-    display: block;
-
-    & .st-ohead-facts {
-      margin-top: 20px;
-      font-size: 17px;
-      line-height: 26px;
+    & > li {
+      padding-block: 14px;
     }
   }
 }
 
-.st-odesc {
-  max-width: 792px;
-  margin-top: 48px;
+/* ================= a course nobody has written yet: what happens after the press ================= */
+.st-newsteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+  margin-top: calc(40 * var(--u));
+
+  & > .st-poster {
+    --poster-h: 440;
+    --room: 190;
+    --room-phone: 115;
+    width: auto;
+  }
 
   @media (width < 64rem) {
-    margin-top: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 24px;
+
+    & > .st-poster {
+      --poster-h: 290;
+    }
   }
 }
 
 /* ================= the outline: every chapter and lesson ================= */
+.st-whole {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  align-items: start;
+  column-gap: 24px;
+
+  & .st-note {
+    margin-top: 14px;
+  }
+
+  @media (width < 64rem) {
+    display: block;
+
+    & > :last-child {
+      margin-top: 28px;
+    }
+  }
+}
+
+.st-whole-words {
+  @media (width >= 64rem) {
+    position: sticky;
+    top: calc(var(--st-header) + 32px);
+    padding-right: calc(40 * var(--u));
+  }
+}
+
+.st-whole-lead {
+  margin: 0 0 calc(32 * var(--u));
+}
+
+.st-whole-more {
+  margin-top: 28px;
+}
+
+.st-ideas {
+  padding-block: calc(120 * var(--u)) calc(80 * var(--u));
+
+  & .st-points {
+    @media (width >= 64rem) {
+      margin-top: 0;
+    }
+  }
+
+  @media (width < 64rem) {
+    padding-block: calc(72 * var(--u)) calc(48 * var(--u));
+  }
+}
+
 .st-outline {
-  margin-top: 64px;
-
-  @media (width < 64rem) {
-    margin-top: 40px;
-    border-bottom: 1px solid var(--st-line);
-  }
+  border-bottom: 1px solid var(--st-line);
 }
 
-.st-ogroup + .st-ogroup {
-  margin-top: 64px;
-
-  @media (width < 64rem) {
-    margin-top: 0;
-  }
-}
-
-.st-ogroup-head {
+.st-outline-group {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 24px;
-  margin-bottom: 40px;
-  padding-top: 24px;
-  border-top: 1px solid var(--st-line);
+  gap: 4px 24px;
+  padding-block: 36px 16px;
 
   & b {
-    font-size: 20px;
-    line-height: 24px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 680;
+    letter-spacing: -0.035em;
   }
 
   & > span {
     font-size: 15px;
-    line-height: 24px;
+    line-height: 22px;
     color: var(--st-muted);
-    text-align: right;
   }
 
-  @media (width < 64rem) {
-    display: block;
-    margin: 0;
-    padding: 32px 0 12px;
-    border-top: 0;
-
-    & > span {
-      display: block;
-      margin-top: 2px;
-      text-align: left;
-    }
+  .st-outline > :first-child > & {
+    padding-top: 0;
   }
 }
 
-.st-ogrid {
+.st-chapter {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 24px;
-  row-gap: 64px;
-
-  @media (width < 64rem) {
-    display: block;
-  }
-}
-
-.st-outline[data-columns="4"] .st-ogrid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.st-och {
-  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 18px;
+  padding-block: 14px;
+  border-top: 1px solid var(--st-line);
   /* A link to a chapter lands with its name below the sticky header. */
   scroll-margin-top: calc(var(--st-header) + 16px);
 
-  & summary {
-    list-style: none;
+  /* Its count opens it from the row's end; the lessons unfold under the name. */
+  & > details {
+    grid-column: 2 / -1;
 
-    &::-webkit-details-marker {
-      display: none;
+    & > summary {
+      @apply hit-area;
+      position: absolute;
+      top: 14px;
+      right: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 44px;
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--st-muted);
+      list-style: none;
+      cursor: pointer;
+      outline: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      & svg {
+        width: 16px;
+        height: 16px;
+        color: var(--st-accent);
+        stroke-width: 2.25;
+      }
+
+      &:hover {
+        color: var(--st-ink);
+      }
+
+      &:focus-visible {
+        box-shadow: 0 0 0 2px var(--st-accent);
+      }
+    }
+
+    &[open] > summary svg {
+      rotate: 180deg;
     }
   }
-}
 
-.st-och-head,
-.st-och-top {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  border-radius: 8px;
-  outline: none;
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-och-num {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  font: 400 13px/16px var(--font-mono);
-  font-style: normal;
-  color: var(--st-muted);
-
-  &::after {
-    content: "";
-    width: 24px;
-    height: 1px;
-    margin-left: 12px;
-    background: var(--st-line2);
-  }
-}
-
-.st-och-heading {
-  min-width: 0;
-  font: inherit;
-  text-wrap: balance;
-}
-
-.st-och-title {
-  min-width: 0;
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  border-radius: 6px;
-  outline: none;
-
-  &:is(a) {
-    @apply hit-area hover:soft-link;
-    position: relative;
+  & ol {
+    padding-block: 2px 10px;
   }
 
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-och-count,
-.st-och-plus,
-.st-och-minus,
-.st-och-go {
-  display: none;
-}
-
-.st-och-lessons {
-  margin-top: 20px;
-
-  & li {
-    font-size: 15px;
-    line-height: 28px;
-    letter-spacing: -0.005em;
+  & li a {
+    display: block;
+    padding-block: 6px;
+    border-radius: 6px;
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.01em;
     color: var(--st-muted);
-
-    /* Under a finger the lessons are 44px apart, each one's reach ending where the next begins. */
-    @media not (pointer: fine) {
-      padding-block: 8px;
-    }
-  }
-
-  & a {
-    @apply hit-area hover:soft-link;
-    position: relative;
     overflow-wrap: anywhere;
-    border-radius: 4px;
     outline: none;
 
     &:hover {
@@ -455,192 +671,104 @@
       color: var(--st-ink);
       box-shadow: 0 0 0 2px var(--st-accent);
     }
+
+    @media not (pointer: fine) {
+      padding-block: 11px;
+    }
   }
 }
 
-/* On a laptop every chapter shows its lessons, whether or not its row is open, under a head of its own. */
-@media (width >= 64rem) {
-  .st-och::details-content {
-    content-visibility: visible;
-    display: block;
+.st-chapter-number {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--st-field);
+  color: #0e1632;
+  font-size: 17px;
+  font-style: normal;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+
+  &:is([data-tone="blue"], [data-tone="violet"]) {
+    color: #fff;
   }
 
-  .st-och-head {
-    display: none;
-  }
-}
-
-/* Four chapters to a group (an exam's sections): the name under its number. */
-.st-outline[data-columns="4"] .st-och-top {
-  @media (width >= 64rem) {
-    flex-direction: column;
-    gap: 14px;
-  }
-}
-
-/* A long group's folded chapters join the grid once shown. */
-.st-omore {
-  display: contents;
-
-  &[hidden] {
-    display: none;
+  @media (prefers-color-scheme: dark) {
+    color: #fff;
   }
 }
 
-.st-omore-go {
-  @apply hit-area;
-  position: relative;
-  grid-column: 1 / -1;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-  border-radius: 8px;
+.st-chapter-name {
+  min-width: 0;
+  padding-right: 130px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
   outline: none;
 
-  & svg {
-    width: 16px;
-    height: 16px;
-    color: var(--st-accent);
+  .st-chapter:is(li) > & {
+    padding-right: 0;
   }
 
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
+  &:is(a),
+  & a {
+    @apply hit-area hover:soft-link;
+    position: relative;
+    border-radius: 6px;
+    outline: none;
 
-@media (width < 64rem) {
-  .st-och {
-    border-top: 1px solid var(--st-line);
-  }
-
-  .st-ogroup:first-child .st-och:first-child {
-    border-top-color: var(--st-line);
-  }
-
-  .st-och-head {
-    align-items: center;
-    gap: 10px;
-    min-height: 56px;
-    padding: 8px 0;
-    cursor: pointer;
-  }
-
-  .st-och-top {
-    display: none;
-  }
-
-  .st-och-num::after {
-    width: 12px;
-    margin-left: 10px;
-  }
-
-  .st-och-heading {
-    flex: 1;
-  }
-
-  /* A press on the row opens it; the chapter's page is the open row's last line. */
-  .st-och-title {
-    font-size: 17px;
-  }
-
-  .st-och-count {
-    display: block;
-    font: 400 12px/16px var(--font-mono);
-    color: var(--st-muted);
-  }
-
-  .st-och-plus,
-  .st-och-minus {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    color: var(--st-muted);
-  }
-
-  .st-och:not([open]) .st-och-plus,
-  .st-och[open] .st-och-minus {
-    display: block;
-  }
-
-  .st-och-body {
-    padding-inline-start: 48px;
-  }
-
-  .st-och-lessons {
-    margin: 0;
-
-    & li {
-      padding: 4px 0;
-      line-height: 22px;
-
-      @media not (pointer: fine) {
-        padding-block: 11px;
-      }
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--st-accent);
     }
-  }
-
-  .st-och-go {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    margin: 4px 0 8px;
-    font-size: 15px;
-    font-weight: 500;
-
-    & svg {
-      width: 16px;
-      height: 16px;
-      color: var(--st-accent);
-    }
-  }
-
-  .st-omore-go {
-    min-height: 56px;
-    width: 100%;
-    border-top: 1px solid var(--st-line);
-  }
-}
-
-/* ================= Explore courses: the catalog ================= */
-.st-cathead {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  align-items: end;
-
-  & .st-h2 {
-    grid-column: 1 / span 7;
   }
 
   @media (width < 64rem) {
-    display: block;
+    padding-right: 104px;
+    font-size: 18px;
+    line-height: 24px;
   }
+}
+
+.st-chapter-count {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--st-muted);
+}
+
+.st-outline-more {
+  margin-block: 24px;
+}
+
+/* ================= Explore courses: the grid ================= */
+.st-cathead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
 }
 
 .st-find {
-  grid-column: 9 / span 4;
   display: flex;
   align-items: center;
   gap: 12px;
+  width: min(100%, 360px);
   height: 56px;
-  padding: 0 16px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px var(--st-line2);
+  padding: 0 18px;
+  border-radius: 18px;
+  background: var(--st-fill);
 
   &:has(input:focus-visible) {
-    box-shadow:
-      inset 0 0 0 1px var(--st-line2),
-      0 0 0 3px color-mix(in oklch, var(--st-accent) 28%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--st-accent) 40%, transparent);
   }
 
   @media (width < 64rem) {
-    height: 52px;
-    margin-top: 28px;
+    width: 100%;
   }
 }
 
@@ -661,14 +789,13 @@
   background: transparent;
   box-shadow: none;
   color: var(--st-ink);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 24px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   outline: none;
-  caret-color: var(--st-accent);
 
   &::placeholder {
-    color: var(--st-faint);
+    color: var(--st-muted);
   }
 
   &:focus-visible {
@@ -676,336 +803,155 @@
   }
 }
 
-.st-cat {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: 24px;
-  align-items: start;
-  margin-top: 64px;
-
-  @media (width < 64rem) {
-    display: block;
-    margin-top: 32px;
-  }
-}
-
-/* The subjects, on the page's hairline, which runs in the margin as on Solutions. */
-.st-rail {
-  position: relative;
-  grid-column: 1 / span 2;
+.st-subjects {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 12px;
-
-  &::before {
-    content: "";
-    position: absolute;
-    left: -32px;
-    top: 24px;
-    bottom: 12px;
-    width: 1px;
-    background: var(--st-line2);
-  }
-
-  @media (width < 64rem) {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-    column-gap: 20px;
-    row-gap: 0;
-    padding-top: 0;
-
-    &::before {
-      display: none;
-    }
-  }
-}
-
-.st-rail-row {
-  overflow-wrap: anywhere;
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  /* Rows 16px apart: under a finger each grows to 28px, so their 44px reaches meet and don't overlap. */
-  min-height: max(24px, var(--control-height) - 16px);
-  font-size: 16px;
-  line-height: 24px;
-  letter-spacing: -0.01em;
-  color: var(--st-muted);
-  border-radius: 6px;
-  outline: none;
+  margin-top: 28px;
 
-  &::before {
-    content: "";
-    position: absolute;
-    left: -35px;
-    top: calc(50% - 3.5px);
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--st-paper);
-    box-shadow: inset 0 0 0 1px var(--st-line2);
-  }
+  & > .st-chip {
+    gap: 7px;
 
-  &:hover {
-    color: var(--st-ink);
-  }
-
-  &:focus-visible {
-    color: var(--st-ink);
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-
-  @media (width >= 64rem) {
-    &::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 0;
-      width: 100%;
-      height: var(--control-height);
-      translate: 0 -50%;
-    }
-  }
-
-  &[aria-current="page"] {
-    color: var(--st-ink);
-    font-weight: 600;
-
-    &::before {
-      background: var(--st-accent);
-      box-shadow: none;
-    }
-  }
-
-  @media (width < 64rem) {
-    min-height: 44px;
-    border-top: 1px solid var(--st-line);
-
-    &::before {
-      display: none;
+    & > span {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      color: var(--st-muted);
     }
 
     &[aria-current="page"] {
-      justify-content: flex-start;
+      background: var(--st-go);
+      color: var(--st-go-ink);
 
-      &::after {
-        content: "";
+      & > span {
+        color: inherit;
+        opacity: 0.7;
+      }
+    }
+  }
+
+  /* A phone scrolls them on one line, the open one first. */
+  @media (width < 64rem) {
+    flex-wrap: nowrap;
+    margin-inline: calc(50% - 50vw);
+    padding: 4px calc(50vw - 50%);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    & > .st-chip {
+      flex: none;
+
+      &[aria-current="page"] {
         order: -1;
-        flex: none;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--st-accent);
-        margin-right: 2px;
-      }
-
-      & .st-rail-count {
-        margin-left: auto;
       }
     }
   }
 }
 
-.st-rail-count {
-  flex: none;
-  font: 400 12px/16px var(--font-mono);
-  color: var(--st-muted);
-}
-
-.st-list {
-  grid-column: 4 / span 9;
-  min-width: 0;
-
-  @media (width < 64rem) {
-    margin-top: 40px;
-  }
-}
-
-.st-cards {
+.st-courses {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 24px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(20 * var(--u));
+  margin-top: 36px;
 
-  @media (width < 64rem) {
-    display: block;
-    border-top: 1px solid var(--st-line);
-  }
-}
-
-/* A hairline over each row but the first, across the gutters. */
-.st-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: 32px 0;
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -24px;
-    right: 0;
-    height: 1px;
-    background: var(--st-line);
-  }
-
-  &:nth-child(3n + 1)::before {
-    left: 0;
-  }
-
-  &:nth-child(-n + 3) {
-    padding-top: 0;
-
-    &::before {
-      display: none;
-    }
-  }
-
-  &[data-hidden="all"] {
+  & > li[data-hidden="all"] {
     display: none;
   }
 
   @media (width < 64rem) {
-    padding: 24px 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(12 * var(--u));
+    margin-top: 28px;
 
-    &:nth-child(-n + 3) {
-      padding-top: 24px;
-    }
-
-    &::before,
-    &:nth-child(3n + 1)::before,
-    &:nth-child(-n + 3)::before {
-      display: block;
-      left: 0;
-    }
-
-    &:first-child::before {
-      display: none;
-    }
-
-    &[data-hidden="phone"] {
+    & > li[data-hidden="phone"] {
       display: none;
     }
   }
 }
 
-.st-card-link {
-  border-radius: 8px;
-  outline: none;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-
-  &:focus-visible::after {
-    border-radius: 12px;
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-card-head {
+.st-cposter {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 48px;
-}
+  flex-direction: column;
+  width: auto;
+  height: calc(360 * var(--u));
 
-.st-card-title {
-  min-width: 0;
-  font-size: 20px;
-  line-height: 24px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
+  & > .st-poster-words {
+    padding: calc(24 * var(--u)) calc(22 * var(--u)) 0;
+  }
 
-.st-card:hover .st-card-title {
-  text-decoration: underline;
-  text-decoration-color: var(--st-line2);
-  text-underline-offset: 4px;
-}
+  & .st-headline {
+    --size: 28;
+    line-height: 1.06;
+    letter-spacing: -0.045em;
 
-.st-card-line {
-  display: -webkit-box;
-  margin-top: 16px;
-  overflow: hidden;
-  font-size: 15px;
-  line-height: 22px;
-  color: var(--st-muted);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
+    &[data-long] {
+      --size: 24;
+    }
+  }
 
-.st-card-meta {
-  margin-top: auto;
-  padding-top: 16px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--st-muted);
+  & > .st-art {
+    width: calc(216 * var(--u));
+    margin: auto auto calc(16 * var(--u));
+    transition: translate 300ms cubic-bezier(0.2, 0.8, 0.3, 1);
+
+    &[data-flag] {
+      width: calc(176 * var(--u));
+      margin-bottom: calc(52 * var(--u));
+      rotate: -5deg;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover > .st-art {
+      translate: 0 calc(-8 * var(--u));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > .st-art {
+      transition: none;
+    }
+  }
 
   @media (width < 64rem) {
-    padding-top: 14px;
+    height: calc(250 * var(--u));
+    border-radius: calc(28 * var(--u));
+
+    & > .st-poster-words {
+      padding: calc(18 * var(--u)) calc(16 * var(--u)) 0;
+    }
+
+    & .st-headline {
+      --size: 21;
+
+      &[data-long] {
+        --size: 18;
+      }
+    }
+
+    & > .st-art {
+      width: calc(148 * var(--u));
+      margin-bottom: calc(10 * var(--u));
+
+      &[data-flag] {
+        width: calc(118 * var(--u));
+        margin-bottom: calc(34 * var(--u));
+      }
+    }
   }
 }
 
 .st-listend {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  min-height: 57px;
-  padding-top: 32px;
-  border-top: 1px solid var(--st-line);
-
-  @media (width < 64rem) {
-    padding-top: 24px;
-  }
+  gap: 14px;
+  margin-top: 40px;
 }
 
-.st-listmore,
-.st-anyline-go {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  margin: -10px 0;
-  color: var(--st-ink);
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
-  border-radius: 8px;
-  outline: none;
-  cursor: pointer;
-
-  & svg {
-    width: 16px;
-    height: 16px;
-    color: var(--st-accent);
-    stroke-width: 1.75;
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.st-listmore[data-laptop-done] {
+.st-listend > [data-laptop-done] {
   @media (width >= 64rem) {
-    visibility: hidden;
+    display: none;
   }
-}
-
-.st-listcount {
-  font: 400 12px/16px var(--font-mono);
-  color: var(--st-muted);
 }
 
 .st-only-phone {
@@ -1022,411 +968,42 @@
   }
 }
 
-.st-anyline {
-  margin-top: 32px;
-  font-size: 16px;
-  line-height: 24px;
-  color: var(--st-muted);
-}
-
 /* Nothing matches, or a subject has no course yet: the goal box answers. */
 .st-nomatch {
-  padding-top: 12px;
+  padding-top: 40px;
+
+  & .st-bar {
+    margin-top: 32px;
+  }
 }
 
 .st-nomatch-title {
-  font-size: 40px;
-  line-height: 44px;
-  letter-spacing: -0.038em;
-  font-weight: 600;
+  font-size: clamp(28px, calc(40 * var(--u)), 48px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  font-weight: 700;
   text-wrap: balance;
-
-  @media (width < 64rem) {
-    font-size: 28px;
-    line-height: 32px;
-  }
 }
 
-.st-nomatch-lead {
-  max-width: 560px;
-  margin-top: 28px;
-}
+/* ================= the last screen: Zu on the course's start ================= */
+.st-cclose-bar {
+  width: fit-content;
+  max-width: 100%;
 
-.st-nomatch-bar {
-  max-width: 588px;
-  margin-top: 40px;
-}
-
-.st-every {
-  margin-top: 64px;
-
-  @media (width < 64rem) {
+  & .st-cstart {
     margin-top: 0;
-  }
-}
 
-/* ================= a chapter: what it teaches, beside its first lesson ================= */
-.st-after {
-  align-items: start;
-
-  & > .st-after-text {
-    grid-column: 1 / span 5;
-  }
-
-  & > .st-plate {
-    grid-column: 8 / span 5;
-  }
-
-  @media (width < 64rem) {
-    & > .st-plate {
-      margin-top: 48px;
-    }
-  }
-}
-
-/* A course's plan as a new learner's Today lists it: the product's own screen, read-only. */
-.st-today {
-  padding: 24px 24px 0;
-  text-align: left;
-
-  @media (width < 64rem) {
-    padding: 16px 16px 0;
-  }
-}
-
-/* A scene with nothing of the course to picture: its rows take the picture's side, level with the lead's end. */
-.st-chapter > .st-scene.st-scene-rows {
-  align-self: end;
-
-  & .st-links {
-    margin-top: 0;
-  }
-
-  @media (width < 64rem) {
-    align-self: stretch;
-    margin-top: 32px;
-  }
-}
-
-/* Words in a course's box under a headline that already names the course. */
-.st-cbar .st-cbar-words {
-  font-weight: 400;
-}
-
-.st-opening {
-  padding: 24px;
-  text-align: left;
-
-  @media (width < 64rem) {
-    padding: 20px;
-  }
-}
-
-.st-opening-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--st-line);
-
-  & h3 {
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: 600;
-  }
-}
-
-.st-opening-time {
-  flex: none;
-  font: 400 12px/20px var(--font-mono);
-  color: var(--st-muted);
-}
-
-.st-opening .st-opening-text {
-  display: block;
-  margin-top: 20px;
-}
-
-.st-opening .st-opening-words {
-  font-size: 19px;
-  line-height: 28px;
-  letter-spacing: -0.015em;
-}
-
-.st-opening .st-opening-go {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 24px;
-
-  & .st-bar-go {
-    height: 48px;
-    padding: 0 16px 0 20px;
-    font-size: 16px;
-  }
-}
-
-.st-opening .st-opening-question {
-  margin-top: 8px;
-}
-
-/* ================= a lesson: its opening is the box ================= */
-.st-ask {
-  margin-top: 56px;
-  padding: 28px 12px 28px 32px;
-  border-radius: 24px;
-  background: var(--st-surface);
-  color: var(--st-ink);
-  box-shadow: var(--st-bar);
-  text-align: left;
-
-  &[data-kind="choice"] {
-    padding: 28px 32px;
-  }
-
-  & .st-opening-text {
-    display: flex;
-    align-items: center;
-    gap: 40px;
-  }
-
-  & .st-opening-words {
-    flex: 1;
-    min-width: 0;
-    font-size: 32px;
-    line-height: 44px;
-    letter-spacing: -0.032em;
-    text-wrap: pretty;
-  }
-
-  & .st-opening-go {
-    flex: none;
-    margin-left: auto;
-  }
-
-  @media (width < 64rem) {
-    margin-top: 32px;
-    padding: 20px 12px 12px;
-    border-radius: 20px;
-
-    &[data-kind="choice"] {
-      padding: 20px;
-    }
-
-    & .st-opening-text {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 8px;
-    }
-
-    & .st-opening-words {
-      padding: 0 8px 16px;
-      font-size: 21px;
+    & .st-cstart-go {
+      min-height: 76px;
+      padding: 16px 44px;
+      border-radius: 20px;
+      font-size: 24px;
       line-height: 30px;
-      letter-spacing: -0.022em;
-    }
-
-    & .st-opening-go {
-      margin-left: 0;
-    }
-
-    & .st-opening-go .st-bar-go {
-      width: 100%;
-      height: 56px;
-    }
-  }
-}
-
-.st-opening-words :is(p, li, h2, h3) {
-  font-size: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-}
-
-.st-opening-words > * + * {
-  margin-top: 0.5em;
-}
-
-/* ================= what a lesson teaches ================= */
-.st-ideas {
-  align-items: start;
-
-  & > .st-h2 {
-    grid-column: 1 / span 5;
-  }
-}
-
-.st-ideas-list {
-  grid-column: 7 / span 6;
-  border-top: 1px solid var(--st-line);
-
-  & li {
-    display: flex;
-    gap: 24px;
-    padding: 24px 0;
-    border-bottom: 1px solid var(--st-line);
-  }
-
-  & i {
-    flex: none;
-    width: 16px;
-    font: 400 13px/26px var(--font-mono);
-    font-style: normal;
-    color: var(--st-muted);
-  }
-
-  & p {
-    font-size: 17px;
-    line-height: 26px;
-    letter-spacing: -0.012em;
-    text-wrap: pretty;
-  }
-
-  @media (width < 64rem) {
-    margin-top: 32px;
-
-    & li {
-      gap: 16px;
-      padding: 20px 0;
-    }
-
-    & p {
-      font-size: 16px;
-      line-height: 24px;
-    }
-  }
-}
-
-/* ================= where a chapter sits in its course ================= */
-.st-nexts {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: 24px;
-  margin-top: 32px;
-
-  @media (width < 64rem) {
-    display: block;
-    margin-top: 8px;
-  }
-}
-
-.st-next {
-  min-width: 0;
-
-  & .st-next-title {
-    overflow-wrap: anywhere;
-    display: block;
-    width: fit-content;
-    margin-top: 14px;
-    font-size: 18px;
-    line-height: 24px;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-    border-radius: 6px;
-    outline: none;
-  }
-
-  & a.st-next-title {
-    @apply hit-area hover:soft-link;
-    position: relative;
-  }
-
-  & a.st-next-title:focus-visible {
-    box-shadow: 0 0 0 2px var(--st-accent);
-  }
-
-  &[data-here] .st-next-title {
-    font-weight: 600;
-  }
-
-  & .st-next-what {
-    display: block;
-    margin-top: 8px;
-    font-size: 15px;
-    line-height: 22px;
-    color: var(--st-muted);
-  }
-
-  @media (width < 64rem) {
-    padding: 20px 0;
-    border-bottom: 1px solid var(--st-line);
-  }
-}
-
-.st-place-all {
-  margin-top: 48px;
-
-  @media (width < 64rem) {
-    margin-top: 28px;
-  }
-}
-
-/* ================= the course a lesson belongs to ================= */
-.st-whole {
-  align-items: start;
-
-  & > .st-whole-text {
-    grid-column: 1 / span 7;
-
-    & .st-h2 {
-      margin-top: 36px;
-    }
-
-    & .st-lead {
-      margin-top: 36px;
     }
   }
 
-  @media (width < 64rem) {
-    & > .st-whole-text .st-h2,
-    & > .st-whole-text .st-lead {
-      margin-top: 28px;
-    }
-  }
-}
-
-.st-whole-go {
-  margin-top: 32px;
-}
-
-/* ================= the way in: "All courses" beside "All solutions" ================= */
-.st-mfoot {
-  gap: 32px;
-}
-
-.st-sheet-alls {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 24px;
-}
-
-/*
- * A course's closing line can be long ("Keep going with" and the course's name): it wraps before
- * the room Zu stands in. A learner's own line, "Your plan follows this course", is a step smaller so
- * it keeps one line there.
- */
-.st-cclose-title {
-  max-width: 1000px;
-  margin-inline: auto;
-
-  & .st-cclose-plan {
-    font-size: 0.75em;
-  }
-}
-
-/* A lesson that opens with a question: the question is the box's words, its answers rows under it. */
-.st-ask[data-kind="choice"] [data-slot="question-title"] {
-  margin-bottom: 24px;
-  font-size: 28px;
-  line-height: 36px;
-  letter-spacing: -0.028em;
-  font-weight: 500;
-  text-wrap: pretty;
-
-  @media (width < 64rem) {
-    font-size: 21px;
-    line-height: 30px;
-    letter-spacing: -0.022em;
+  & .st-zu {
+    right: 50%;
+    translate: 50% 0;
   }
 }

@@ -42,6 +42,7 @@
 - “examiner” / “another candidate” (the AI's roles in a speaking exam): “prüfende Person” / “andere teilnehmende Person”
 - Speaking criteria “Fluency” / “Accuracy” / “Interaction”: “Redefluss” / “Korrektheit” / “Interaktion”
 - “musicianship”: “musikalische Grundlagen”
+- Musical notes and chords: “C, D, E, F, G, A, H” with “Cis”, “Es”, “B” (B flat); a minor chord’s root is lowercase: “C-Dur”, “c-Moll”, “d-Moll”
 - “You've reached today's study time”: “Deine Lernzeit für heute ist aufgebraucht”, in every line that starts with it
 - “Keep Plus” (turns a stopped renewal back on): “Plus behalten”
 

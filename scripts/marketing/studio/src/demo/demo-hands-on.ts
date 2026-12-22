@@ -237,3 +237,73 @@ export async function getSketchLesson(): Promise<DemoLessonStory> {
     tutor: { deeper: point, example: explanation, simpler: prompt },
   };
 }
+
+export async function getStoryLesson(): Promise<DemoLessonStory> {
+  const t = await getExtracted("marketing");
+
+  const title = t({
+    description: "The subject of a lesson on writing stories.",
+    message: "Creative writing",
+  });
+
+  const quote = t({
+    description:
+      "The last sentence of a story opening a learner wrote: a lighthouse keeper sees a light at sea. It leaves the reader with a question.",
+    message: "Someone out there was signaling my name.",
+  });
+
+  const text = t({
+    description:
+      "A story's first lines, written by a learner in a lesson. The placeholder is their last sentence.",
+    message: "I had climbed down for more oil when the window turned white. {ending}",
+    values: { ending: quote },
+  });
+
+  const situation = t(
+    "A lighthouse keeper sees a light out at sea, where no ship should be. Make a reader want the next line.",
+  );
+
+  const explanation = t(
+    "Who is signaling, and how do they know the name? The reader has to read on.",
+  );
+
+  const hint = t("Start in the middle of the action, not with the weather.");
+  const prompt = t("Write the first lines of the story.");
+
+  return {
+    steps: [
+      {
+        content: {
+          check: { explanation, kind: "explore" },
+          fields: {
+            parts: [
+              {
+                id: "opening",
+                label: t({
+                  description: "Over the box where a learner writes how a story begins.",
+                  message: "Your opening",
+                }),
+                sample: t("The light blinked twice. I hadn’t seen a ship in eleven years."),
+              },
+            ],
+            situation,
+          },
+          practice: {
+            bridge: { text: situation, title },
+            hints: [{ text: hint }, { text: explanation }],
+          },
+          prompt,
+          template: "shortWriting",
+        },
+        kind: "activity",
+        readings: {
+          feedback: { explanation, kind: "strength", quote },
+          kind: "shortWriting",
+          parts: [{ id: "opening", text }],
+        },
+      },
+    ],
+    title,
+    tutor: { deeper: explanation, example: quote, simpler: hint },
+  };
+}

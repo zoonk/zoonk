@@ -25,6 +25,8 @@ describe("spelling", () => {
     expect(spellChord("Bb", "dominant7")).toStrictEqual(["Bb", "D", "F", "Ab"]);
     expect(spellChord("C", "augmented")).toStrictEqual(["C", "E", "G#"]);
     expect(spellChord("B", "diminished")).toStrictEqual(["B", "D", "F"]);
+    expect(spellChord("F#", "augmented")).toStrictEqual(["F#", "A#", "D"]);
+    expect(spellChord("Eb", "diminished")).toStrictEqual(["Eb", "Gb", "A"]);
   });
 
   it("names the chord a set of pitch classes forms", () => {

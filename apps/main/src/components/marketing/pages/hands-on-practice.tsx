@@ -1,56 +1,21 @@
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { getFeatureNames } from "../marketing-names";
+import { back } from "../poster";
+import { em } from "../poster-field";
+import { CenterHero, HeroGoal } from "../poster-hero";
+import { getCallIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
+import { InstrumentScene, OtherTools, SimulationsSection } from "./hands-on-tools";
 import { getFreeQuestion } from "./shared-questions";
 
-export async function getDrawingIdea() {
-  const t = await getExtracted("marketing");
-
-  return {
-    headline: t("Draw a mug in three shapes."),
-    label: t({
-      description: "The subject of a lesson on drawing by hand.",
-      message: "Freehand drawing",
-    }),
-    lead: t(
-      "Sketch on the screen or take a photo of your drawing. Compare it with the example and see where the handle meets the mug.",
-    ),
-    scene: (
-      <IdeaPlate
-        name="practiceSketch"
-        alt={t("A hand-drawn mug beside the lesson’s rectangle, oval and curved handle.")}
-      />
-    ),
-  };
-}
-
-export async function getExperimentIdea() {
-  const t = await getExtracted("marketing");
-
-  return {
-    headline: t("Which rod attracts the paper?"),
-    label: t("Physics"),
-    lead: t(
-      "The fan moves the paper too. Turn it off, bring the rods closer and compare the two strips.",
-    ),
-    scene: (
-      <IdeaPlate
-        alt={t("An experiment with the fan off and two rods held close to strips of paper.")}
-        name="practiceRods"
-      />
-    ),
-  };
-}
-
 export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
-  const [t, freeQuestion, experiment, drawing] = await Promise.all([
+  const [t, freeQuestion, names, speech, writing, calls] = await Promise.all([
     getExtracted("marketing"),
     getFreeQuestion(),
-    getExperimentIdea(),
-    getDrawingIdea(),
+    getFeatureNames(),
+    getSpeechIdea(),
+    getWritingIdea(),
+    getCallIdea(),
   ]);
 
   return {
@@ -59,44 +24,48 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       message: "practice public speaking",
     }),
     description: t(
-      "Run a physics experiment, find a country on a map or practice public speaking. Get hints and feedback on your work right in the lesson.",
+      "Play the piano, practice public speaking, write a story, run an experiment or have a conversation. Every tool is part of your Zoonk lessons. Start free.",
     ),
-    example: t({
-      description: "Example goal after “I want to”.",
-      message: "learn the geography of South America",
-    }),
-    headline: t.rich({
-      description:
-        "Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.",
-      message: "Try it <em>yourself.</em>",
-      values: { em },
-    }),
     hero: (
-      <>
-        <i aria-hidden="true" className="st-drop" />
-        <Stage solo>
-          <Plate alt={t("Brazil selected on a map of the Americas.")} name="practiceMap" />
-        </Stage>
-      </>
+      <CenterHero
+        lead={t({
+          description:
+            "Under the Hands-on practice page's headline “Try it yourself”, over a piano the visitor can play.",
+          message: "Play a chord, run an experiment or give a speech, right in the lesson.",
+        })}
+        scene={<InstrumentScene />}
+        title={t.rich({
+          description:
+            "Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.",
+          message: "Try it <em>yourself.</em>",
+          values: { em },
+        })}
+        tone="sky"
+      >
+        <HeroGoal
+          example={t({
+            description: "Example goal after “I want to”.",
+            message: "learn to play the piano",
+          })}
+        />
+      </CenterHero>
     ),
     ideas: [
-      drawing,
-      experiment,
+      { ...speech, id: "speech", tone: "mint" },
       {
-        headline: t("Try your request out loud."),
-        label: t("Public speaking"),
-        lead: t(
-          "Record what you’d say to your team. See which words made it clear how someone could help.",
-        ),
-        scene: (
-          <IdeaPlate
-            alt={t(
-              "A recorded request with the last question underlined and its effect explained.",
-            )}
-            name="practiceSpeech"
-          />
-        ),
+        ...writing,
+        id: "writing",
+        link: { name: names["writing-feedback"].name, slug: "writing-feedback" },
+        tone: "peach",
       },
+      { id: "simulations", section: <SimulationsSection /> },
+      {
+        ...calls,
+        id: "calls",
+        link: { name: names["conversation-practice"].name, slug: "conversation-practice" },
+        tone: "blue",
+      },
+      { id: "tools", section: <OtherTools /> },
     ],
     mood: "wow",
     questions: [
@@ -109,20 +78,20 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       },
       {
         answer: t(
-          "It depends on the lesson. You might run code, play a chord on a keyboard or mark the words that support an argument.",
+          "The lesson picks the tool that fits what you’re learning: a piano for chords, a map for geography, a code editor for programming.",
         ),
-        id: "subjects",
-        question: t("What else can I practice?"),
+        id: "which-tool",
+        question: t("Which tools will I use?"),
       },
       freeQuestion,
     ],
-    related: ["short-lessons", "personal-tutor", "writing-feedback"],
+    related: ["short-lessons", "conversation-practice", "personal-tutor", "writing-feedback"],
     statement: t.rich({
       description:
-        "The first and last sentences are in full ink, with the middle sentence lighter.",
+        "The Hands-on practice page's problem, then what lessons do. <back> marks the first sentence, drawn lighter.",
       message:
-        "<b>Could you find Brazil without the labels?</b> We show you what to look for along the coast. <b>Then you find it on the map.</b>",
-      values: { b },
+        "<back>You don’t learn the piano by reading about it.</back> So your lesson hands you one.",
+      values: { back },
     }),
     title: t("Hands-on practice in your lessons | Zoonk"),
   };

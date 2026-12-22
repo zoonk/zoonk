@@ -5,7 +5,7 @@ import {
 } from "@zoonk/utils/content-place";
 import { getContentCurrency } from "@zoonk/utils/countries";
 import { type SupportedLocale, getContentLocale } from "@zoonk/utils/locale";
-import { COUNTRY_PACKS, type CountryPack, getRegister } from "./country-packs";
+import { COUNTRY_PACKS, type CountryPack, MUSIC_NAMES, getRegister } from "./country-packs";
 import { getPromptVarietyName } from "./prompt-language";
 
 const SAMPLE_NUMBER = 1234.56;
@@ -168,6 +168,7 @@ export function formatLocalContext({
     ...lines,
     ...readersLines,
     ...writingLines,
+    `- Notes and chords in text about music, unless it teaches chord symbols: ${MUSIC_NAMES[locale]}`,
     ...registerLines,
     BRANDS_LINE,
   ].join("\n");

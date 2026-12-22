@@ -1,10 +1,20 @@
 "use client";
 
-import { ChevronDownIcon } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 
 /** The browser's event for revealing hidden content to reach what's sought; the outline's arrival sends it too. */
-export const UNFOLD_EVENT = "beforematch";
+const UNFOLD_EVENT = "beforematch";
+
+/** Shows a chapter's lessons, unfolding the group it's in. */
+export function openChapter(chapter: Element) {
+  chapter.closest("[hidden]")?.dispatchEvent(new Event(UNFOLD_EVENT));
+
+  const lessons = chapter.querySelector("details");
+
+  if (lessons) {
+    lessons.open = true;
+  }
+}
 
 /**
  * A very long group's first chapters, with the rest folded behind one button. The folded chapters
@@ -41,13 +51,16 @@ export function OutlineMore({
   return (
     <>
       {first}
-      <div className="st-omore" hidden={!open} ref={folded}>
+      <div hidden={!open} ref={folded}>
         {children}
       </div>
       {!open && (
-        <button className="st-omore-go" onClick={() => setOpen(true)} type="button">
+        <button
+          className="st-button st-button-ghost st-outline-more"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
           {label}
-          <ChevronDownIcon aria-hidden="true" />
         </button>
       )}
     </>

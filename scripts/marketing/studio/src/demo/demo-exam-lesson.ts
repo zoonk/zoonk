@@ -13,13 +13,16 @@ export type DemoQuestion = {
   question: string;
 };
 
+/** A practice that opens on its result, with what the learner made. */
+export type DemoReadings = Extract<ActivityReadings, { kind: "shortWriting" | "sketch" | "speak" }>;
+
 /** A lesson screen of the real player, written as the lesson's content: a question or a page. */
 export type DemoStep =
   | {
       kind: "activity";
       content: { [field: string]: unknown; template: string };
       optionPictures?: Record<string, PlayableStepImage>;
-      readings?: Extract<ActivityReadings, { kind: "sketch" | "speak" }>;
+      readings?: DemoReadings;
     }
   | { kind: "check"; question: DemoQuestion }
   | { kind: "explanation"; content: object }

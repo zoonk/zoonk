@@ -27,7 +27,7 @@ export const ja: StoreSample = {
     title: "移動に使う英語",
   },
   music: {
-    explanation: "Eを半音下げてE♭に。CとGはそのままです。",
+    explanation: "ミを半音下げてミ♭に。ドとソはそのままです。",
     prompt: "1音変えてCマイナーにしよう。",
     title: "メジャーとマイナー",
   },

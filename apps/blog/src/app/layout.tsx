@@ -1,10 +1,7 @@
-import { START } from "@/components/cta";
-import { Logo } from "@/components/logo";
-import { SocialLinks } from "@/components/social-links";
-import { subscribeToNewsletterAction } from "@/lib/newsletter-action";
+import { Closing } from "@/components/closing";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { Analytics } from "@vercel/analytics/next";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { EmailSignupForm } from "@zoonk/ui/components/email-signup-form";
 import { HeldPressScript, KeepTypingScript } from "@zoonk/ui/components/head-scripts";
 import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
 import { FONT_VARIABLES } from "@zoonk/ui/fonts";
@@ -32,34 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </head>
       )}
       <body className="font-sans antialiased">
-        <div className="mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-8 sm:px-6">
-          <header className="mb-10 flex items-center justify-between">
-            <Logo />
-
-            <a href={START.href} className={buttonVariants({ size: "bar" })}>
-              {START.label}
-            </a>
-          </header>
-
-          <main className="grow">{children}</main>
-
-          <footer className="border-border text-muted-foreground mt-16 border-t pt-6">
-            {newsletter && (
-              <div className="text-foreground mb-6" id="newsletter">
-                <EmailSignupForm
-                  action={subscribeToNewsletterAction}
-                  description="Emails about new features, product updates and offers."
-                  done="Thanks! Your email is in."
-                  failed="Couldn’t add your email. Try again."
-                  inputId="newsletter-email"
-                  label="News and offers"
-                  placeholder="Email"
-                  submit="Get updates"
-                />
-              </div>
-            )}
-            <SocialLinks />
-          </footer>
+        <div className="st flex min-h-dvh flex-col overflow-x-clip">
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <Closing />
+          <SiteFooter newsletter={newsletter} />
         </div>
 
         {newsletter && <HeldPressCommit />}

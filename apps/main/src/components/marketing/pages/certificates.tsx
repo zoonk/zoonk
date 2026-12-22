@@ -1,10 +1,9 @@
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { getExtracted } from "next-intl/server";
 import { type FeaturePageContent } from "../feature-page";
-import { IdeaPlate, Stage } from "../feature-stage";
-import { b } from "../feature-words";
-import { em } from "../index-hero";
-import { Plate } from "../site-pieces";
+import { Cast, Piece, Scene, back } from "../poster";
+import { em } from "../poster-field";
+import { CenterHero, HeroGoal } from "../poster-hero";
 import { getFreeQuestion } from "./shared-questions";
 
 export async function getCertificatesPage(): Promise<FeaturePageContent> {
@@ -19,46 +18,65 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
     description: t(
       "Finish a course or a language level on Zoonk and earn a certificate with your name, to share with a link or add to LinkedIn. Start free.",
     ),
-    example: goals["career-change"],
-    headline: t.rich({
-      description:
-        "The Certificates page's headline: a certificate for every course the learner finishes. <em> marks the highlighted phrase.",
-      message: "Proof for <em>each course you finish.</em>",
-      values: { em },
-    }),
     hero: (
-      <>
-        <i aria-hidden="true" className="st-drop" />
-        <Stage
-          notes={[
-            { at: 0.52, side: "left", text: t("Your name") },
-            { at: 0.6, side: "right", text: t("The course you finished, and its level") },
-          ]}
-          solo
-        >
-          <Plate
-            alt={t("A beginner SQL certificate with the learner’s name and completion date.")}
-            name="certificateCourse"
-          />
-        </Stage>
-      </>
+      <CenterHero
+        lead={t("A certificate with your name, to share with a link or add to LinkedIn.")}
+        scene={
+          <Scene height={600} phone={430} width={1440}>
+            <Cast eager at={[80, 190, 330, -6]} name="noodle-cheer" phone={[0, 268, 136, -6]} />
+            <Piece
+              eager
+              alt={t("A beginner SQL certificate with the learner’s name and completion date.")}
+              at={[370, 50, 700, -3]}
+              layer={3}
+              name="certificateCourse"
+              phone={[20, 34, 350, -3]}
+            />
+            <Cast
+              eager
+              at={[960, 170, 370, 7]}
+              layer={4}
+              name="zu-proud"
+              phone={[225, 200, 165, 7]}
+            />
+          </Scene>
+        }
+        title={t.rich({
+          description:
+            "The Certificates page's headline: finish a course, then show its certificate. <em> marks the part on its own line.",
+          message: "Finish it. <em>Show it.</em>",
+          values: { em },
+        })}
+        tone="sky"
+      >
+        <HeroGoal example={goals["career-change"]} />
+      </CenterHero>
     ),
     ideas: [
       {
-        headline: t("For each language level, too."),
-        label: t({
-          description: "The word beside an idea's number: certificates for a language level.",
-          message: "Languages",
+        headline: t.rich({
+          description:
+            "On the Certificates page: a certificate for each language level too. <em> marks the part on its own line.",
+          message: "One for each <em>language level.</em>",
+          values: { em },
         }),
+        id: "languages",
         lead: t(
           "Finish a level of a language and get its certificate, with what you can do at that level.",
         ),
         scene: (
-          <IdeaPlate
-            alt={t("A B1 language certificate with examples of what the learner can do.")}
-            name="certificateLanguage"
-          />
+          <Scene height={760} phone={420}>
+            <Piece
+              alt={t("A B1 language certificate with examples of what the learner can do.")}
+              at={[20, 160, 600, 4]}
+              layer={3}
+              name="certificateLanguage"
+              phone={[20, 40, 350, 3]}
+            />
+            <Cast at={[-30, 440, 280, -6]} layer={4} name="otto-cheer" phone={[10, 230, 150, -6]} />
+          </Scene>
         ),
+        tone: "mint",
       },
     ],
     mood: "proud",
@@ -77,13 +95,13 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
       },
       freeQuestion,
     ],
-    related: ["challenges", "study-plan", "skip-what-you-know"],
+    related: ["challenges", "study-plan", "skip-what-you-know", "short-lessons"],
     statement: t.rich({
       description:
-        "The Certificates page's statement: the pain, then what a certificate does. <b> marks the two sentences drawn in full ink; the middle one is lighter.",
+        "The Certificates page's problem, then what a certificate does. <back> marks the first sentence, drawn lighter.",
       message:
-        "<b>Finishing a course should count for something.</b> Weeks of work, and nothing to show anyone. <b>Now there’s a page with your name on it.</b>",
-      values: { b },
+        "<back>Weeks of work, and nothing to show anyone.</back> Now there’s a page with your name on it.",
+      values: { back },
     }),
     title: t("Certificates for each course and level you finish | Zoonk"),
   };

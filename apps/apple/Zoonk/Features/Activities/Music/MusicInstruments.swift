@@ -301,7 +301,8 @@ struct GuitarFretboard: View {
   let firstFret: Int
   let voicing: GuitarVoicing
   var markOf: (Int) -> NoteMarkKind = { _ in .new }
-  let nameOf: (Int) -> String
+  /// Names a pitch the way the board writes it, for its mark and for VoiceOver.
+  let spell: (Int) -> String
   /// Picking a fret (or nil to mute) for a string; without it the fretboard only shows.
   var onChange: ((Int, Int?) -> Void)?
   /// A checked neck keeps its pickers' room, as played, but takes no more picks.
@@ -320,7 +321,7 @@ struct GuitarFretboard: View {
     VStack(spacing: 0) {
       ForEach(Guitar.tuning.indices.reversed(), id: \.self) { string in
         HStack(spacing: 0) {
-          Text(MusicLabels.display(MusicLabels.stringNames[string]))
+          Text(MusicLabels.stringNames[string])
             .typeStyle(.meta.weight(.medium))
             .foregroundStyle(.mutedForeground)
             .frame(width: nameWidth)
@@ -329,12 +330,17 @@ struct GuitarFretboard: View {
           if let onChange {
             picker(string: string, onChange: onChange)
           } else {
-            openOrMuted(voicing[string])
-              .frame(width: leadingWidth)
+            HStack(spacing: 0) {
+              openOrMuted(voicing[string])
+                .frame(width: leadingWidth)
 
-            ForEach(frets, id: \.self) { fret in
-              fretCell(string: string, fret: fret, height: rowHeight * 0.75)
+              ForEach(frets, id: \.self) { fret in
+                fretCell(string: string, fret: fret, height: rowHeight * 0.75)
+              }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(MusicLabels.string(string))
+            .accessibilityValue(position(string: string, fret: voicing[string]))
           }
         }
         // Every cell takes the row's height, so frets and the nut run unbroken down the neck.
@@ -354,7 +360,11 @@ struct GuitarFretboard: View {
       .padding(.top, 4)
       .accessibilityHidden(true)
     }
-    .accessibilityHidden(onChange == nil)
+  }
+
+  private func position(string: Int, fret: Int?) -> String {
+    MusicLabels.position(
+      fret: fret, note: fret.map { spell(Guitar.noteMidi(string: string, fret: $0)) })
   }
 
   private func openOrMuted(_ fret: Int?) -> some View {
@@ -390,9 +400,7 @@ struct GuitarFretboard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(MusicLabels.string(string))
-        .accessibilityValue(
-          MusicLabels.position(fret: fret, midi: Guitar.noteMidi(string: string, fret: fret))
-        )
+        .accessibilityValue(position(string: string, fret: fret))
         .disabled(isLocked)
       }
     } else {
@@ -450,10 +458,7 @@ struct GuitarFretboard: View {
     .disabled(isLocked)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(MusicLabels.string(string))
-    .accessibilityValue(
-      MusicLabels.position(
-        fret: current, midi: current.map { Guitar.noteMidi(string: string, fret: $0) })
-    )
+    .accessibilityValue(position(string: string, fret: current))
     .accessibilityAdjustableAction { direction in
       guard !isLocked else {
         return
@@ -477,7 +482,9 @@ struct GuitarFretboard: View {
       // Every string holds a mark's room, so a row is as tall with a note on it as without, at
       // every text size.
       if voicing[string] == fret, fret > 0 {
-        NoteMark(kind: markOf(string), label: nameOf(Guitar.noteMidi(string: string, fret: fret)))
+        NoteMark(
+          kind: markOf(string),
+          label: MusicLabels.display(spell(Guitar.noteMidi(string: string, fret: fret))))
       } else {
         NoteMark(kind: .new, label: "").hidden()
       }

@@ -1,5 +1,6 @@
 "use client";
 import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
+import { CAST, getCastName } from "@/lib/public/cast";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
 import { GoalBox } from "@zoonk/learn/onboarding/entry/goal-box";
@@ -46,6 +47,8 @@ function Field({ words }: { words: string }) {
 /** A post's Zu is one size in every mood; a store picture's belt also sets how grown the buddy is. */
 const POST_MOODS = ["cheer", "happy", "kind", "sleepy", "think", "wow"] as const;
 
+const COVER_BUDDIES = ["beep", "noodle", "otto"] as const;
+
 function Artwork() {
   return (
     <>
@@ -58,9 +61,23 @@ function Artwork() {
       <div data-art="happy">
         <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="green" expression="happy" />
       </div>
+      {CAST.map((pose) => (
+        <div data-art={`site-${getCastName(pose)}`} key={getCastName(pose)}>
+          {pose.kind === "trickster" ? (
+            <TricksterFigure expression={pose.expression} />
+          ) : (
+            <BuddyFigure {...pose} energy={0.8} studiedToday />
+          )}
+        </div>
+      ))}
       {POST_MOODS.map((mood) => (
         <div data-art={`zu-${mood}`} key={mood}>
           <BuddyFigure kind="zu" energy={0.8} studiedToday beltColor="blue" expression={mood} />
+        </div>
+      ))}
+      {COVER_BUDDIES.map((kind) => (
+        <div data-art={`${kind}-happy`} key={kind}>
+          <BuddyFigure kind={kind} energy={0.8} studiedToday beltColor="blue" expression="happy" />
         </div>
       ))}
       <div data-art="trickster-sly">

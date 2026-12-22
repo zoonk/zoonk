@@ -712,7 +712,7 @@ msgstr "メジャーコードとマイナーコード"
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.eaGQHG"
 msgid "Lowering E to E flat changes C major to C minor. C and G stay the same."
-msgstr "EをE♭に下げると、CメジャーがCマイナーに変わります。CとGはそのままです。"
+msgstr "ミをミ♭に下げると、CメジャーがCマイナーに変わります。ドとソはそのままです。"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.awXWId"
@@ -737,7 +737,7 @@ msgstr "音を1つ変えて、CメジャーをCマイナーにしましょう。
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.ugI4-c"
 msgid "In D major, lower F sharp to F to get D minor."
-msgstr "DメジャーのF♯をFに下げると、Dマイナーになります。"
+msgstr "Dメジャーのファ♯をファに下げると、Dマイナーになります。"
 
 #: src/demo/demo-hands-on.ts
 msgctxt "marketing.vMX_Si"
@@ -872,6 +872,55 @@ msgstr "長方形の上に楕円形があり、右側に曲線の取っ手が付
 msgctxt "marketing.YHVzrN"
 msgid "Both ends of the handle touch the mug."
 msgstr "取っ手の両端がマグカップに付いています。"
+
+#. The subject of a lesson on writing stories.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.OdZ_n1"
+msgid "Creative writing"
+msgstr "創作"
+
+#. The last sentence of a story opening a learner wrote: a lighthouse keeper sees a light at sea. It leaves the reader with a question.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iI9Urq"
+msgid "Someone out there was signaling my name."
+msgstr "どこかにいる誰かが、私の名前を知らせる合図を送っていた。"
+
+#. A story's first lines, written by a learner in a lesson. The placeholder is their last sentence.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.iy2wLo"
+msgid "I had climbed down for more oil when the window turned white. {ending}"
+msgstr "油を取りに下へ降りたとき、窓が白く染まった。{ending}"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.NVsePt"
+msgid "A lighthouse keeper sees a light out at sea, where no ship should be. Make a reader want the next line."
+msgstr "船などいるはずのない沖に、灯台守が光を見つけます。続きを読むのが待ち遠しくなる文章にしましょう。"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.j5yfY0"
+msgid "Who is signaling, and how do they know the name? The reader has to read on."
+msgstr "誰が合図を送っているのでしょう？どうして名前を知っているのでしょう？続きを読むしかありません。"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.HDNtEO"
+msgid "Start in the middle of the action, not with the weather."
+msgstr "天気の描写からではなく、いきなり物語の渦中から始めましょう。"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.DPxPtK"
+msgid "Write the first lines of the story."
+msgstr "物語の冒頭を書いてください。"
+
+#. Over the box where a learner writes how a story begins.
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.eyuaha"
+msgid "Your opening"
+msgstr "物語の書き出し"
+
+#: src/demo/demo-hands-on.ts
+msgctxt "marketing.QA0kYY"
+msgid "The light blinked twice. I hadn’t seen a ship in eleven years."
+msgstr "光が二度またたいた。船を見るのは、十一年ぶりだった。"
 
 #: src/demo/demo-lesson-practice.ts
 msgctxt "marketing.qHPEq3"

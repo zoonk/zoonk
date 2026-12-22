@@ -1,86 +1,56 @@
 import { CourseContinueLink, CourseGoalSwitch } from "@/components/catalog/course-progress";
+import { Field, Headline } from "@/components/marketing/poster-field";
 import { PageStartDestination, PageStartMark } from "@/components/public/page-start";
 import { StartFreeNote } from "@/components/public/start-free-note";
 import { Link } from "@/i18n/navigation";
 import { getCourseStartHref } from "@/lib/public/public-hrefs";
 import { DEFAULT_BUDDY } from "@zoonk/core/profile/default-buddy";
 import { type BuddyExpression } from "@zoonk/ui/components/buddy";
-import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
-import { CatalogMark } from "./catalog-mark";
+import { type ReactNode } from "react";
 import { ClosingBuddy } from "./closing-buddy";
-
-export type BarCourse = {
-  id: string;
-  imageUrl: string | null;
-  targetLanguage: string | null;
-  title: string;
-};
-
-const GO_ICON = <ChevronRightIcon aria-hidden="true" className="st-cbar-chevron" />;
+import { type CourseTone } from "./course-tone";
 
 /**
- * The box of a course's pages, holding the course itself: its mark and its name (or, under a headline
- * that already names it, `words` that say more about it) and "Start course", which opens the
- * course's start (a few questions, then the plan) exactly as the catalog always
- * has. Opening that page creates nothing, so a crawler or a prefetch spends nothing; `nofollow` keeps
+ * A course's start: "Start course" opens the course's start (a few questions, then the plan).
+ * Opening that page creates nothing, so a crawler or a prefetch spends nothing; `nofollow` keeps
  * crawlers on the indexed pages. A learner whose plan follows the course gets "Continue your plan".
  * `chapterId` starts the plan from that chapter.
  */
-export async function CourseBar({
+export async function CourseStart({
   chapterId,
-  course,
+  courseId,
   floating = true,
-  words,
 }: {
   chapterId?: string | null;
-  course: BarCourse;
-  /** The phone's floating start goes where this bar goes; only the page's first bar tells it. */
+  courseId: string;
+  /** The phone's floating start goes where this one goes; only the page's first start tells it. */
   floating?: boolean;
-  words?: string;
 }) {
   const t = await getExtracted();
-  const href = getCourseStartHref({ chapterId, courseId: course.id });
+  const href = getCourseStartHref({ chapterId, courseId });
 
   return (
-    <div className="st-bar st-cbar">
+    <div className="st-cstart">
       <PageStartMark />
       {floating && <PageStartDestination href={href} label={t("Start course")} />}
 
-      <div className="st-bar-form">
-        <p className="st-bar-say">
-          {words ? (
-            <span className="st-bar-label st-cbar-words">{words}</span>
-          ) : (
-            <>
-              <CatalogMark course={course} />
-              <span className="st-bar-label">{course.title}</span>
-            </>
-          )}
-        </p>
-
-        <CourseGoalSwitch
-          continueLink={
-            <CourseContinueLink className="st-bar-go st-cbar-go" courseId={course.id}>
-              {GO_ICON}
-            </CourseContinueLink>
-          }
-          courseId={course.id}
-          startLinks={
-            <Link className="st-bar-go st-cbar-go" href={href} prefetch={false} rel="nofollow">
-              {t("Start course")}
-              {GO_ICON}
-            </Link>
-          }
-        />
-      </div>
+      <CourseGoalSwitch
+        continueLink={<CourseContinueLink className="st-cstart-go" courseId={courseId} />}
+        courseId={courseId}
+        startLinks={
+          <Link className="st-cstart-go" href={href} prefetch={false} rel="nofollow">
+            {t("Start course")}
+          </Link>
+        }
+      />
     </div>
   );
 }
 
 /**
- * A course page's last screen, on the ink band: its question, Zu, and the course's box again with
- * the way to the prices. For a learner whose plan follows the course, the question says so instead.
+ * A course page's last screen, on the course's color: its question, then Zu on the course's start,
+ * with the way to the prices. For a learner whose plan follows the course, the question says so.
  */
 export async function CourseClosing({
   chapterId,
@@ -88,36 +58,38 @@ export async function CourseClosing({
   floating = false,
   mood = "happy",
   question,
+  tone = "blue",
 }: {
   chapterId?: string | null;
-  course: BarCourse;
+  course: { id: string };
   /** The page's only start, so the header's and the phone's copies open the course too. */
   floating?: boolean;
   mood?: BuddyExpression;
-  question: string;
+  question: ReactNode;
+  tone?: CourseTone;
 }) {
   const t = await getExtracted();
 
   return (
-    <section aria-labelledby="closing-title" className="st-close st-wrap">
-      <h2 className="st-display st-cclose-title st-trim" id="closing-title">
-        <CourseGoalSwitch
-          continueLink={
-            <span className="st-cclose-plan">{t("Your plan follows this course")}</span>
-          }
-          courseId={course.id}
-          startLinks={question}
-        />
-      </h2>
+    <Field aria-labelledby="closing-title" tone={tone}>
+      <div className="st-wrap st-close" data-slot="poster-words">
+        <Headline className="st-cclose-title" id="closing-title" size="wide">
+          <CourseGoalSwitch
+            continueLink={t("Your plan follows this course")}
+            courseId={course.id}
+            startLinks={question}
+          />
+        </Headline>
 
-      <div className="st-close-bar">
-        <ClosingBuddy kind={DEFAULT_BUDDY.kind} mood={mood} />
-        <CourseBar chapterId={chapterId} course={course} floating={floating} />
-      </div>
+        <div className="st-close-bar st-cclose-bar">
+          <ClosingBuddy kind={DEFAULT_BUDDY.kind} mood={mood} />
+          <CourseStart chapterId={chapterId} courseId={course.id} floating={floating} />
+        </div>
 
-      <div className="st-note st-cclose-note">
-        <StartFreeNote pricing />
+        <p className="st-note">
+          <StartFreeNote pricing />
+        </p>
       </div>
-    </section>
+    </Field>
   );
 }

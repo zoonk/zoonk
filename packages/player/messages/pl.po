@@ -319,7 +319,7 @@ msgstr "{note} zmniejszony"
 #: src/activities/_utils/use-music-labels.ts
 msgctxt "6tNS1C"
 msgid "{note} dominant seventh"
-msgstr "{note} septymowy dominantowy"
+msgstr "{note}-dur z septymą małą"
 
 #: src/activities/_utils/use-music-labels.ts
 msgctxt "tUEc4T"
@@ -329,17 +329,17 @@ msgstr "{note}-dur"
 #: src/activities/_utils/use-music-labels.ts
 msgctxt "SMG8sG"
 msgid "{note} major seventh"
-msgstr "{note} durowy z septymą wielką"
+msgstr "{note}-dur z septymą wielką"
 
 #: src/activities/_utils/use-music-labels.ts
 msgctxt "bWi9nd"
 msgid "{note} minor"
-msgstr "{note} molowy"
+msgstr "{note}-moll"
 
 #: src/activities/_utils/use-music-labels.ts
 msgctxt "21DLs1"
 msgid "{note} minor seventh"
-msgstr "{note} molowy z septymą małą"
+msgstr "{note}-moll z septymą małą"
 
 #: src/activities/area-model/area-model-activity.tsx
 msgctxt "hL2YKx"

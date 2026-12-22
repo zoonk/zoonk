@@ -13,7 +13,7 @@ import { type Capture } from "../verify/alignment-capture.mts";
 import { readAlignment, webCapture } from "../verify/alignment-probe.mts";
 import { WEB_TABLE } from "../verify/alignment-table.mts";
 import { evaluateFile } from "../verify/alignment.mts";
-import { openPage, waitForQuiet } from "../verify/browser.mts";
+import { openScreen, waitForQuiet } from "../verify/browser.mts";
 import { screenshot } from "../verify/screenshot.mts";
 import { type Scheme, VIEWPORTS, type ViewportName } from "../verify/viewports.mts";
 import { type Side, fileName, pathShotName } from "./media.mts";
@@ -111,13 +111,12 @@ async function captureScreen({
   video,
   viewport,
 }: Scene & { folder: string; scheme: Scheme; viewport: ViewportName }): Promise<Screen> {
-  const { context, page, traffic } = await openPage({
+  const { context, page, traffic } = await openScreen({
     actions: new Map(),
     baseUrl,
     browser,
     scheme,
     storageState,
-    throttle: false,
     viewport,
   });
 

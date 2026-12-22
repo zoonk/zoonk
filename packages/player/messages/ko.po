@@ -1352,7 +1352,7 @@ msgstr "피아노 건반"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
 msgctxt "FWhw7d"
 msgid "A piano keyboard from C to B. Pressed: {notes}."
-msgstr "C부터 B까지의 피아노 건반이에요. 누른 음: {notes}."
+msgstr "도부터 시까지의 피아노 건반. 눌린 음: {notes}."
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-explain.tsx
 msgctxt "Mvul-E"

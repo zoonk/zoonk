@@ -23,7 +23,12 @@ import { activityStep, contentStep } from "@zoonk/player/preview/preview-steps";
 import { getExampleTutorConnection } from "@zoonk/player/questions/example-tutor";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { useMemo } from "react";
-import { type DemoLessonStory, type DemoQuestion, type DemoStep } from "./demo-exam-lesson";
+import {
+  type DemoLessonStory,
+  type DemoQuestion,
+  type DemoReadings,
+  type DemoStep,
+} from "./demo-exam-lesson";
 import { DEMO_BUDDY } from "./demo-tutor";
 import { type DemoLessonTutor } from "./demo-tutor-story";
 
@@ -88,6 +93,26 @@ function toStep(step: DemoStep, position: number): PlayableLibraryStep {
   return { ...buildStep(step, demoStepId(position), position), position };
 }
 
+/** What the learner did on a practice that opens on its result. */
+function practiceAnswer(readings: DemoReadings): LessonRunAnswers[number]["answer"] {
+  switch (readings.kind) {
+    case "shortWriting":
+      return {
+        answer: {
+          kind: "assignment",
+          pairs: Object.fromEntries(readings.parts.map(({ id, text }) => [id, text])),
+        },
+        kind: "activity",
+      };
+    case "sketch":
+      return { answer: { kind: "sketch", strokes: readings.strokes }, kind: "activity" };
+    case "speak":
+      return null;
+    default:
+      throw new Error("Unknown practice");
+  }
+}
+
 function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined {
   if (step?.kind !== "activity" || !step.readings) {
     return;
@@ -97,10 +122,7 @@ function savedPractice(step: DemoStep | undefined): LessonRunAnswers | undefined
 
   return [
     {
-      answer:
-        readings.kind === "sketch"
-          ? { answer: { kind: "sketch", strokes: readings.strokes }, kind: "activity" }
-          : null,
+      answer: practiceAnswer(readings),
       answeredAt: "2026-11-18T18:30:00.000Z",
       isCorrect: false,
       result: {

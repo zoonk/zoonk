@@ -5,10 +5,12 @@ import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
 import {
   type MarketingSection,
-  type MenuGroup,
+  type MenuItem,
   getMenuGroups,
   getMenuSolutions,
+  getMenuTools,
 } from "./marketing-menu-data";
+import { ArtImage } from "./poster";
 import { SiteSheet } from "./site-sheet";
 
 function SheetHead({ children }: { children: ReactNode }) {
@@ -21,13 +23,7 @@ function SheetHead({ children }: { children: ReactNode }) {
   );
 }
 
-function SheetAll({
-  children,
-  href,
-}: {
-  children: ReactNode;
-  href: "/courses" | "/features" | "/solutions";
-}) {
+function SheetAll({ children, href }: { children: ReactNode; href: "/features" | "/solutions" }) {
   return (
     <Link className="st-more" href={href}>
       {children}
@@ -36,20 +32,25 @@ function SheetAll({
   );
 }
 
-function SheetGroup({ group }: { group: MenuGroup }) {
+function SheetRow({ item, lead }: { item: MenuItem; lead?: string }) {
   return (
-    <div>
-      <p className="st-mcol-title">{group.title}</p>
-      {group.rows.map((row) => (
-        <Link aria-current={row.current ? "page" : undefined} href={row.href} key={row.href}>
-          {row.name}
-        </Link>
-      ))}
-    </div>
+    <Link
+      aria-current={item.current ? "page" : undefined}
+      className="st-sheet-row"
+      href={item.href}
+    >
+      <i data-tone={item.look.tone}>
+        <ArtImage art={item.look.art} />
+      </i>
+      <span>
+        <b>{item.name}</b>
+        <span>{lead ? `${lead} ${item.line}` : item.line}</span>
+      </span>
+    </Link>
   );
 }
 
-/** The six solutions on the rail, each with the sentence its page starts from. */
+/** The six solutions, each with the sentence its page starts from. */
 async function SheetSolutions({ current }: { current?: MarketingSlug }) {
   const [t, tGoal, solutions] = await Promise.all([
     getExtracted("marketing"),
@@ -57,37 +58,34 @@ async function SheetSolutions({ current }: { current?: MarketingSlug }) {
     getMenuSolutions(current),
   ]);
 
+  const lead = tGoal("I want to");
+
   return (
-    <div className="st-acc-b" data-rail>
+    <div className="st-acc-b">
       {solutions.map((item) => (
-        <Link
-          aria-current={item.current ? "page" : undefined}
-          className="st-rail-item"
-          href={item.href}
-          key={item.slug}
-        >
-          <b>{item.name}</b>
-          <span>
-            <i>{tGoal("I want to")}</i> {item.goal}
-          </span>
-        </Link>
+        <SheetRow item={item} key={item.href} lead={lead} />
       ))}
-      <div className="st-sheet-alls">
-        <SheetAll href="/solutions">{t("All solutions")}</SheetAll>
-        <SheetAll href="/courses">{t("All courses")}</SheetAll>
-      </div>
+      <SheetAll href="/solutions">{t("All solutions")}</SheetAll>
     </div>
   );
 }
 
-/** The four groups in two columns, every feature by name. */
 async function SheetFeatures({ current }: { current?: MarketingSlug }) {
-  const [t, groups] = await Promise.all([getExtracted("marketing"), getMenuGroups(current)]);
+  const [t, groups, tools] = await Promise.all([
+    getExtracted("marketing"),
+    getMenuGroups(current),
+    getMenuTools(current),
+  ]);
 
   return (
-    <div className="st-acc-b" data-groups>
-      {groups.map((group) => (
-        <SheetGroup group={group} key={group.id} />
+    <div className="st-acc-b">
+      {[...groups, tools].map((group) => (
+        <div key={group.id}>
+          <p className="st-sheet-group">{group.title}</p>
+          {group.rows.map((row) => (
+            <SheetRow item={row} key={row.name} />
+          ))}
+        </div>
       ))}
       <SheetAll href="/features">{t("All features")}</SheetAll>
     </div>
@@ -95,7 +93,7 @@ async function SheetFeatures({ current }: { current?: MarketingSlug }) {
 }
 
 /**
- * The phone's sheet: Solutions, Features and Pricing as big rows, one list open at a time, and
+ * The phone's sheet: Solutions, Features, Courses and Pricing as big rows, one list open at a time, and
  * the two ways in pinned at the foot for a visitor.
  */
 export async function MarketingSheet({
@@ -124,6 +122,12 @@ export async function MarketingSheet({
           <SheetHead>{t("Features")}</SheetHead>
           <SheetFeatures current={current} />
         </details>
+
+        <div className="st-acc">
+          <Link className="st-acc-link" href="/courses">
+            {t("Courses")}
+          </Link>
+        </div>
 
         <div className="st-acc">
           <Link className="st-acc-link" href="/pricing">

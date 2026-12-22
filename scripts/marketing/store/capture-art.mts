@@ -4,7 +4,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type Browser, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { loadCapture } from "../still-capture.mts";
+import { type Theme, loadCapture } from "../still-capture.mts";
 import { settle } from "./capture-scenes.mts";
 
 /** Each crop from its drawing's top left corner, so text the player adds or drops above it moves nothing. */
@@ -40,15 +40,17 @@ export async function captureArt({
   base,
   browser,
   out,
+  theme = "light",
 }: {
   base: string;
   browser: Browser;
   out: string;
+  theme?: Theme;
 }) {
   await mkdir(out, { recursive: true });
 
   const page = await browser.newPage({
-    colorScheme: "light",
+    colorScheme: theme,
     deviceScaleFactor: 5,
     hasTouch: true,
     isMobile: true,
@@ -105,14 +107,16 @@ export async function captureMotion({
   base,
   browser,
   out,
+  theme = "light",
 }: {
   base: string;
   browser: Browser;
   out: string;
+  theme?: Theme;
   wide?: boolean;
 }) {
   const page = await browser.newPage({
-    colorScheme: "light",
+    colorScheme: theme,
     deviceScaleFactor: 5,
     hasTouch: true,
     isMobile: true,

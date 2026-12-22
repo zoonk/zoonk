@@ -1352,7 +1352,7 @@ msgstr "ピアノの鍵盤"
 #: src/activities/keyboard-fretboard/keyboard-fretboard-activity.tsx
 msgctxt "FWhw7d"
 msgid "A piano keyboard from C to B. Pressed: {notes}."
-msgstr "CからBまでのピアノの鍵盤です。押している鍵盤：{notes}。"
+msgstr "ドからシまでのピアノ鍵盤です。押されている音：{notes}。"
 
 #: src/activities/keyboard-fretboard/keyboard-fretboard-explain.tsx
 msgctxt "Mvul-E"
