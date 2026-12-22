@@ -15,6 +15,9 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
 
   await expect(page.getByRole("heading", { level: 1, name: company.question })).toBeVisible();
 
+  // The connection drops just as the reading is done: the answer still comes, with nothing to press.
+  await page.route("**/v1/brand-requests/*", (route) => route.abort(), { times: 1 });
+
   await page.getByRole("textbox", { name: "I want to" }).fill("get paid sooner by my customers");
   await page.getByRole("button", { name: "Build my plan" }).click();
 
