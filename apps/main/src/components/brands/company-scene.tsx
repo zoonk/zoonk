@@ -16,7 +16,7 @@ export async function CompanyScene({ brand, question }: { brand: BrandProfile; q
       <div
         aria-hidden="true"
         className="st-piece st-company"
-        style={placeStyle({ at: [160, 60, 372, 4], phone: [70, 0, 250, 4] })}
+        style={placeStyle({ at: [190, 60, 372, 4], phone: [96, 0, 250, 4] })}
       >
         <div className="st-company-top">
           <BrandMark brand={brand} className="st-company-mark" />
@@ -47,7 +47,7 @@ export async function CompanyScene({ brand, question }: { brand: BrandProfile; q
       <div
         aria-hidden="true"
         className="st-figure st-company-tile"
-        style={placeStyle({ at: [20, 520, 172, -8], layer: 3, phone: [16, 250, 104, -8] })}
+        style={placeStyle({ at: [20, 500, 146, -8], layer: 3, phone: [8, 236, 74, -8] })}
       >
         <BrandMark brand={brand} className="size-full" />
       </div>
