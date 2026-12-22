@@ -25,6 +25,7 @@ describe(readScreen, () => {
     const after = { fields: { max: 5, showsGrid: true }, question: "How many days?" };
 
     expect(readScreen({ after, before }).hasUnseen).toBe(true);
+    expect(readScreen({ after, before: null }).hasUnseen).toBe(true);
     expect(readScreen({ after: { ...before, question: "When?" }, before }).hasUnseen).toBe(false);
   });
 });

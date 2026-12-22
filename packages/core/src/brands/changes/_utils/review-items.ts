@@ -50,6 +50,8 @@ export type ReviewItem =
       /** Where it was, when it moves among the screens that stay. */
       was: number | null;
     }
+  /** The lesson's map of ideas, or the words and sentences it teaches. */
+  | { hasUnseen: boolean; kind: "lesson"; lines: ReviewLine[]; of: "ideas" | "words" }
   | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
   | {
       description: string | null;
@@ -170,6 +172,8 @@ function extrasOf({ marks, optionPictures, sourceId, sourcePage }: SnapshotScree
   return { marks, optionPictures, sourceId, sourcePage };
 }
 
+const NO_EXTRAS = { marks: null, optionPictures: [], sourceId: null, sourcePage: null };
+
 /** Each kept screen's old position, when its place among the kept ones isn't the one it had. */
 function findMoved(kept: readonly SnapshotScreen[]): Map<string, number> {
   const before = kept.toSorted((left, right) => left.position - right.position);
@@ -179,6 +183,29 @@ function findMoved(kept: readonly SnapshotScreen[]): Map<string, number> {
       before[index]?.id === screen.id ? [] : [[screen.id, screen.position + 1] as const],
     ),
   );
+}
+
+function byId(rows: readonly { id: string }[]) {
+  return Object.fromEntries(rows.map(({ id, ...row }) => [id, row]));
+}
+
+/** What a lesson keeps beside its screens, told whenever any of it changes. */
+function lessonPartItems({ after, before }: ScreensChange): ReviewItem[] {
+  const parts = [
+    { after: after.summary, before: before.summary, of: "ideas" as const },
+    { after: byId(after.words), before: byId(before.words), of: "words" as const },
+    { after: byId(after.sentences), before: byId(before.sentences), of: "words" as const },
+  ];
+
+  return parts.flatMap(({ of, ...part }) => {
+    if (isDeepStrictEqual(part.after, part.before)) {
+      return [];
+    }
+
+    const { hasUnseen, lines } = readScreen(part);
+    const changed = lines.filter((line) => changesLine(line));
+    return [{ hasUnseen: hasUnseen || changed.length === 0, kind: "lesson", lines: changed, of }];
+  });
 }
 
 function lessonScreenItems(change: ScreensChange, names: ReviewNames): ReviewItem[] {
@@ -208,7 +235,8 @@ function lessonScreenItems(change: ScreensChange, names: ReviewNames): ReviewIte
       was: from ? (moved.get(from.id) ?? null) : null,
     });
 
-    const changesExtras = from !== null && !isDeepStrictEqual(extrasOf(from), extrasOf(screen));
+    const extras = from ? extrasOf(from) : NO_EXTRAS;
+    const changesExtras = !isDeepStrictEqual(extras, extrasOf(screen));
 
     const stays =
       from !== null &&
@@ -222,6 +250,7 @@ function lessonScreenItems(change: ScreensChange, names: ReviewNames): ReviewIte
 
   return [
     ...shown,
+    ...lessonPartItems(change),
     ...change.before.screens
       .filter((screen) => !keptIds.has(screen.id))
       .map((screen) =>

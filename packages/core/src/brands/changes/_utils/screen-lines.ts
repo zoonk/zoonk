@@ -37,6 +37,9 @@ const READING_ORDER = [
   "distractors",
 ];
 
+/** How a new screen is put together, which its words and place already tell. */
+const STRUCTURE: ReadonlySet<string> = new Set(["id", "kind", "position", "variant"]);
+
 const READ_KEYS: ReadonlySet<string> = new Set(READING_ORDER);
 const ANSWER_LISTS: ReadonlySet<string> = new Set(["acceptedAnswers", "answers"]);
 
@@ -126,7 +129,10 @@ function toLine({ after, before, parents, path }: Leaf): ReviewLine | null {
   const [was, is] = [textOf(before), textOf(after)];
   const key = path.findLast((part) => !/^\d+$/u.test(part)) ?? "";
 
-  if ((was === null && is === null) || key === "id" || (!READ_KEYS.has(key) && was === is)) {
+  const isAdded = parents.before === undefined || parents.before === null;
+  const isHidden = key === "id" || (isAdded && STRUCTURE.has(key));
+
+  if ((was === null && is === null) || isHidden || (!READ_KEYS.has(key) && was === is)) {
     return null;
   }
 
@@ -143,8 +149,11 @@ function toLine({ after, before, parents, path }: Leaf): ReviewLine | null {
 const KEYED_TEXT: Partial<Record<string, string>> = { isCorrect: "text", isTrue: "statement" };
 
 /** A changed value no line tells: anything but text, except a right answer beside its own words. */
-function isUnseen(leaf: Leaf): boolean {
-  if (isDeepStrictEqual(leaf.before ?? null, leaf.after ?? null) || toLine(leaf)) {
+function isUnseen(leaf: Leaf, isAdded: boolean): boolean {
+  const key = leaf.path.findLast((part) => !/^\d+$/u.test(part)) ?? "";
+  const isStructure = isAdded && STRUCTURE.has(key);
+
+  if (isStructure || isDeepStrictEqual(leaf.before ?? null, leaf.after ?? null) || toLine(leaf)) {
     return false;
   }
 
@@ -167,8 +176,8 @@ export function readScreen({ after, before }: { after: unknown; before: unknown 
   const leaves = toLeaves({ after, before, parents: { after, before }, path: [] });
 
   return {
-    // A screen added or removed whole has nothing to compare with.
-    hasUnseen: after !== null && before !== null && leaves.some((leaf) => isUnseen(leaf)),
+    // What a removed screen held no longer matters.
+    hasUnseen: after !== null && leaves.some((leaf) => isUnseen(leaf, before === null)),
     lines: leaves.flatMap((leaf) => toLine(leaf) ?? []),
   };
 }
