@@ -212,8 +212,6 @@ filter:
     - getUsernameAvailability
     - getWritingAttempt
     - gradeMockEssays
-    - joinInstrumentWaitlist
-    - leaveInstrumentWaitlist
     - listCalls
     - listCertificates
     - listBuddyConversations
@@ -230,7 +228,6 @@ filter:
     - listCurrentUserMistakes
     - listGoalMindMaps
     - listGoals
-    - listInstrumentWaitlist
     - listMocks
     - listOwnMindMaps
     - listPronunciationReviews

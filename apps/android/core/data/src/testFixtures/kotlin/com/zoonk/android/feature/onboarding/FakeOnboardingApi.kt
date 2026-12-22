@@ -358,12 +358,6 @@ class FakeOnboardingApi : OnboardingApi {
         return GoalStart(goal = goalCreated().goals.single(), onboardingMissions = null)
     }
 
-    override suspend fun joinWaitlist(
-        session: AuthenticatedSession,
-        instrument: String,
-        language: String,
-    ) = Unit
-
     var setup: (String) -> PathOnboarding = { throw ApiException(ApiError.NotFound) }
     val answers = mutableListOf<Pair<String, PathOnboardingAnswerInput>>()
     var reply: (String, PathOnboardingAnswerInput) -> PathOnboarding = { goalId, _ -> setup(goalId) }

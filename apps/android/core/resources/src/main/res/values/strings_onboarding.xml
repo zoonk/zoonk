@@ -127,14 +127,11 @@
     <string name="onboarding_declined_description">Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?</string>
     <string name="onboarding_try_another_goal">New goal</string>
     <string name="onboarding_learn_title">What do you want to learn?</string>
-    <!-- %1$s is an instrument's name, such as "guitar". -->
+    <!-- %1$s is an instrument's name, such as "drums". -->
     <string name="onboarding_instrument_title">We can’t teach %1$s yet</string>
     <string name="onboarding_instrument_description">You can start with the basics of music today: reading notes, rhythm and training your ear.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Start</string>
-    <string name="onboarding_join_waitlist">Join waitlist</string>
-    <string name="onboarding_waitlist_joined">You’re on the list. We’ll let you know when lessons for playing are ready.</string>
-    <string name="onboarding_waitlist_sign_in">Create an account so we can let you know.</string>
     <!-- Title of the goal that teaches musicianship for an instrument. %1$s is the instrument. -->
     <string name="onboarding_musicianship_title">Musicianship for %1$s</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->

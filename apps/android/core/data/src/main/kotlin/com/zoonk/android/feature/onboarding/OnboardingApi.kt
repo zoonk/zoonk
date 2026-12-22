@@ -18,7 +18,6 @@ import com.zoonk.api.models.GoalCreateResponse
 import com.zoonk.api.models.GoalGenerationRun
 import com.zoonk.api.models.GoalStart
 import com.zoonk.api.models.GoalUnderstandingInput
-import com.zoonk.api.models.JoinInstrumentWaitlistRequest
 import com.zoonk.api.models.LanguageLevelTest
 import com.zoonk.api.models.LanguageLevelTestAnswerInput
 import com.zoonk.api.models.LanguageLevelTestGeneration
@@ -134,12 +133,6 @@ interface OnboardingApi {
         planId: String,
         input: PlanLinkStartInput,
     ): GoalStart
-
-    suspend fun joinWaitlist(
-        session: AuthenticatedSession,
-        instrument: String,
-        language: String,
-    )
 
     /** [tailor] returns every step still ahead, also once lesson 1 was started. */
     suspend fun onboarding(
@@ -343,14 +336,6 @@ class LiveOnboardingApi(
         planId: String,
         input: PlanLinkStartInput,
     ) = perform { api.clients(session).plans.createGoalFromPlanLink(UUID.fromString(planId), input) }
-
-    override suspend fun joinWaitlist(
-        session: AuthenticatedSession,
-        instrument: String,
-        language: String,
-    ) {
-        perform { api.clients(session).onboarding.joinInstrumentWaitlist(JoinInstrumentWaitlistRequest(instrument, language)) }
-    }
 
     override suspend fun onboarding(
         session: AuthenticatedSession,

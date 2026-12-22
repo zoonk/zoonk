@@ -58,7 +58,6 @@ const NOT_FIXED: Record<string, string> = {
   GoalSource: ONE_LEARNERS,
   GoalUnderstanding: ONE_LEARNERS,
   GuestSpendDay: SIGN_IN,
-  InstrumentWaitlistEntry: ONE_LEARNERS,
   Invitation: SIGN_IN,
   "Item: a private skill's question": "Private content is one learner's.",
   LanguageConversation: ONE_LEARNERS,

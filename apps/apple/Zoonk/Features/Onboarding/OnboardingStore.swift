@@ -271,12 +271,6 @@ final class OnboardingStore {
     )
   }
 
-  func joinInstrumentWaitlist(instrument: String) async throws -> WaitlistOutcome {
-    try await cache.onboardingWrite { [api] identity in
-      try await api.joinInstrumentWaitlist(instrument: instrument, token: identity.bearerToken)
-    }
-  }
-
   /// `tailor`: every setup step still ahead, also once lesson 1 was started.
   func onboarding(goalID: String, tailor: Bool = false) -> Resource<GoalOnboarding> {
     let key = tailor ? "\(goalID)?tailor" : goalID

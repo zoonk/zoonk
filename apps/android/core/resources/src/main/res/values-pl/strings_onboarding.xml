@@ -117,7 +117,6 @@
   "onboarding_intent_title": "8ef64a92432b6e67c485c5c26069877b6d413676699c39ae90dfe568c028a32e",
   "onboarding_intent_understand": "81f7ce32a160c610289a1d0ab18fad62471da3489ac8f728760422757fb26f0f",
   "onboarding_intent_understand_description": "133f84eed02a38ae2f93de63aef4ac5b23ecc95c55d0037d63924d96061df46a",
-  "onboarding_join_waitlist": "ab415f782f54eabfd9cadad409918bd55b93322328e9fab2f5009d9afc5ffb1e",
   "onboarding_language_test_audio_on_its_way": "a5345e48fa76196f8916e6dd43117deb823827f65a07ab328cead469224eadfe",
   "onboarding_language_test_cant_listen": "2cbdb1a94bac592b472a558966e45a8a61433ebb49138187e0be41e0e76ab35f",
   "onboarding_language_test_did_not_understand": "4a3a4bf825e0f9ab08d94e50f273be6d89d802d81ecd83fe11351550b8cdf724",
@@ -321,8 +320,6 @@
   "onboarding_variety_note": "4771ebeb357de79239dc82bafa3c137db5ce594b9eb1712257c7de985136fd99",
   "onboarding_variety_title": "746c473c184fa5b7d614ace03d631ab6e04bc2ad8d0b303ddc04f14404a3ba7b",
   "onboarding_visitor_title": "eea6f3b5c3a887fca281f58d993b287f4e2f936bc17be57021039395a2e1eb94",
-  "onboarding_waitlist_joined": "791af225846f7ecece3334230178b4df045e6911cc9959ca179ae8aca36ad35a",
-  "onboarding_waitlist_sign_in": "c75cc8fd64955bd94be1ae5110e7a031728e50c0c8709b07be8d1cf8b427f21c",
   "onboarding_what_you_wrote": "0af93cd40af17d4c908032d9bd2a10edd9f65830557a482af0e38f62b6e82ca3",
   "onboarding_why_country_exam": "a34d4b69d01df80e674619dbdf03a5c8d95d4a26e9a9abe2b61a24526f218bcc",
   "onboarding_why_exam_choice": "7161000a3962b2a3eaeeb13ec1c309513804b1d79316fd6e89fd92743d9bd057",
@@ -457,14 +454,11 @@
     <string name="onboarding_declined_description">Zoonk nie uczy hazardu, sposobów oszukiwania ani niczego, co mogłoby zaszkodzić tobie lub innym. Czy jest coś innego, czego chcesz się nauczyć?</string>
     <string name="onboarding_try_another_goal">Nowy cel</string>
     <string name="onboarding_learn_title">Czego chcesz się nauczyć?</string>
-    <!-- %1$s is an instrument's name, such as "guitar". -->
+    <!-- %1$s is an instrument's name, such as "drums". -->
     <string name="onboarding_instrument_title">Tego jeszcze nie uczymy: %1$s</string>
     <string name="onboarding_instrument_description">Już dziś możesz zacząć od podstaw muzyki: czytania nut, rytmu i ćwiczenia słuchu.</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">Zacznij</string>
-    <string name="onboarding_join_waitlist">Dołącz do listy oczekujących</string>
-    <string name="onboarding_waitlist_joined">Jesteś na liście. Damy ci znać, gdy lekcje gry będą gotowe.</string>
-    <string name="onboarding_waitlist_sign_in">Załóż konto, żebyśmy mogli dać ci znać.</string>
     <!-- Title of the goal that teaches musicianship for an instrument. %1$s is the instrument. -->
     <string name="onboarding_musicianship_title">Podstawy muzyki: %1$s</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->

@@ -144,7 +144,7 @@ export const goalUnderstandingViewSchema = z
         .string()
         .meta({
           description:
-            "One Zoonk doesn't teach, in the learner's words. Playing it joins the waitlist; musicianship is offered as a learn goal",
+            "One Zoonk doesn't teach, in the learner's words. The basics of music can be created as a learn goal instead",
         }),
       instrumentChoices: z
         .array(instrumentChoiceSchema)

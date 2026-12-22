@@ -125,8 +125,8 @@ export const accountDataExportSchema = z
       description: "The learner's own sentences about how they learn, removed ones included",
     }),
     start: z
-      .object({ drafts: rowsSchema, instrumentWaitlist: rowsSchema, sources: rowsSchema })
-      .meta({ description: "Goals typed before a plan, added sources and instrument waitlists" }),
+      .object({ drafts: rowsSchema, sources: rowsSchema })
+      .meta({ description: "Goals typed before a plan and added sources" }),
     study: z
       .object({ examResults: rowsSchema, mockExams: rowsSchema, sessions: rowsSchema })
       .meta({ description: "Study sessions with their blocks, mock exams and exam results" }),

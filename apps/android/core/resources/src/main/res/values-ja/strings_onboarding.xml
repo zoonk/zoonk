@@ -117,7 +117,6 @@
   "onboarding_intent_title": "93e0fb80ce6eb84e64d76d1048b4bfb8a784fc3a2a8e9a98ecd144f87839ba18",
   "onboarding_intent_understand": "8dcaa3c6a1b79d261620943e216eef4b6f7961968f01572117b9dbdd9e04a1ae",
   "onboarding_intent_understand_description": "ed33b1913227f26e1cd1478c34a9d7bab8190815777d4e226802b846f68d5e2d",
-  "onboarding_join_waitlist": "427d4bcc193d9062760081e6eb3d31ada31ce547cb31ee0d665a3fc967944ac6",
   "onboarding_language_test_audio_on_its_way": "0a432ae39eb16473b1c13a0dd76d56cf8a4eabf339f8a2b0fbe0c82ba7f9d73a",
   "onboarding_language_test_cant_listen": "621011c29d39239fd12574572161b3bcd31ba2fefdf9fcf74c19010674d70aa1",
   "onboarding_language_test_did_not_understand": "c9396b63f8d8b9e7e951bb2b81b0bbef07b0f19f025184bd036d36a84a855ab8",
@@ -321,8 +320,6 @@
   "onboarding_variety_note": "10044efefbe7bf3a5faf0a062a90940f8cdca8910c5f9c293bb50726501eca19",
   "onboarding_variety_title": "79742f4c2daa7761299a32044058dccab6e6e69d287374003e10998530820b0c",
   "onboarding_visitor_title": "1041d60162523c9637f6dc8fd750f29dea5aeb0af4383bc4d29118663169b05c",
-  "onboarding_waitlist_joined": "fc50e36ee7b18bb569041c3aa9ff2faa24126084ed1c357a947fca554e0a01b1",
-  "onboarding_waitlist_sign_in": "6dcacf3124ae10d2ef121b7514e24e827f0390ad8b88a17a6dc75ccf87562de9",
   "onboarding_what_you_wrote": "127c9898fabd74953f59e504d37489d0d5675013410f01582e1281fc76018edd",
   "onboarding_why_country_exam": "13d2a55ccf056bafa3613bb34c0d06a6f7f5e4eb7fc9d6dd7ca61485263d6e20",
   "onboarding_why_exam_choice": "a265b98d4fe9a30fc068638c7d037853fa9c03832d3d46f2e763197932ed5f38",
@@ -454,14 +451,11 @@
     <string name="onboarding_declined_description">Zoonkでは、自分やほかの人を傷つけるおそれのある内容、ギャンブル、不正をする方法は教えていません。ほかに学びたいことはありますか？</string>
     <string name="onboarding_try_another_goal">新しい目標</string>
     <string name="onboarding_learn_title">何を学びたいですか？</string>
-    <!-- %1$s is an instrument's name, such as "guitar". -->
+    <!-- %1$s is an instrument's name, such as "drums". -->
     <string name="onboarding_instrument_title">まだ%1$sは教えられません</string>
     <string name="onboarding_instrument_description">今日から、音符の読み方やリズム、音感を鍛える練習など、音楽の基礎を学べます。</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->
     <string name="onboarding_start_musicianship">始める</string>
-    <string name="onboarding_join_waitlist">待機リストに登録</string>
-    <string name="onboarding_waitlist_joined">登録が完了しました。演奏レッスンの準備ができたらお知らせします。</string>
-    <string name="onboarding_waitlist_sign_in">お知らせを受け取るには、アカウントを作成してください。</string>
     <!-- Title of the goal that teaches musicianship for an instrument. %1$s is the instrument. -->
     <string name="onboarding_musicianship_title">%1$sのための音楽の基礎</string>
     <!-- The subject of a musicianship goal, mid-sentence. -->
