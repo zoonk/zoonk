@@ -68,18 +68,40 @@ export function WeekGain({ of, state }: { of: "minutes" | "questions"; state: We
   );
 }
 
-export function WeekQuestions({ state }: { state: WeeklyRecapState }) {
+/** The week's questions, or that they and the list under the days didn't load, with the way to retry. */
+export function WeekQuestions({
+  onRetry,
+  state,
+}: {
+  onRetry: () => void;
+  state: WeeklyRecapState;
+}) {
+  const t = useExtracted();
   const questionCount = useQuestionCount();
 
-  if (state.status === "loading") {
+  if (state.recap) {
+    return <BigQuantity>{questionCount(state.recap.week.questions)}</BigQuantity>;
+  }
+
+  if (state.status === "failed") {
     return (
-      <Skeleton as="span" className="text-readout w-32">
-        {"\u00A0"}
-      </Skeleton>
+      <span
+        className="text-muted-foreground flex flex-wrap items-center gap-x-1 text-sm"
+        role="alert"
+      >
+        {t("Couldn’t load the list.")}
+        <Button onClick={onRetry} type="button" variant="link">
+          {t("Try again")}
+        </Button>
+      </span>
     );
   }
 
-  return state.recap && <BigQuantity>{questionCount(state.recap.week.questions)}</BigQuantity>;
+  return (
+    <Skeleton as="span" className="text-readout w-32">
+      {"\u00A0"}
+    </Skeleton>
+  );
 }
 
 /** Rows beside one that opens a page keep its chevron's room, so their values end with its. */
@@ -204,22 +226,13 @@ function AddedRows({ recap }: { recap: WeekSummary }) {
 }
 
 /** What the week added: stages, topics, reviews, fixes, wins and the topic that grew the most. */
-export function WeekAdded({ onRetry, state }: { onRetry: () => void; state: WeeklyRecapState }) {
-  const t = useExtracted();
-
+export function WeekAdded({ state }: { state: WeeklyRecapState }) {
   if (state.recap) {
     return <AddedRows recap={state.recap} />;
   }
 
   if (state.status === "failed") {
-    return (
-      <p className="text-muted-foreground flex flex-wrap items-center gap-x-1 text-sm" role="alert">
-        {t("Couldn’t load the list.")}
-        <Button onClick={onRetry} type="button" variant="link">
-          {t("Try again")}
-        </Button>
-      </p>
-    );
+    return null;
   }
 
   return (

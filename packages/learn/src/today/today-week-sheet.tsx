@@ -85,14 +85,14 @@ export function TodayWeekSheet() {
             <WeekGain of="minutes" state={state} />
           </p>
           <p className="flex flex-col gap-1">
-            <WeekQuestions state={state} />
+            <WeekQuestions onRetry={retry} state={state} />
             <WeekGain of="questions" state={state} />
           </p>
         </div>
       )}
 
       <WeekDayColumns />
-      {begun && <WeekAdded onRetry={retry} state={state} />}
+      {begun && <WeekAdded state={state} />}
     </div>
   );
 }

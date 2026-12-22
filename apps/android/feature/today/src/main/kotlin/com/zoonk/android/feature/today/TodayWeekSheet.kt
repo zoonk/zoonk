@@ -98,22 +98,22 @@ internal fun TodayWeek(
 ) {
     val recap = state.value
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        WeekReadouts(week, recap, failed = state is LoadState.Failed)
+        val failed = state is LoadState.Failed
+        WeekReadouts(week, recap, onRetry.takeIf { failed })
         WeekColumns(week)
         when {
             recap != null -> WeekAdded(recap, onCollection)
-            state is LoadState.Failed -> WeekAddedFailed(onRetry)
-            else -> WeekAddedLoading()
+            !failed -> WeekAddedLoading()
         }
     }
 }
 
-/** The week's time and questions large, a gain over the week before under one of them. */
+/** The week's time and questions large, a gain over the week before under one of them; [onRetry] when they didn't load. */
 @Composable
 private fun WeekReadouts(
     week: StudyWeek,
     recap: WeeklyRecap?,
-    failed: Boolean,
+    onRetry: (() -> Unit)?,
 ) {
     val locale = currentLocale()
     val moreMinutes = recap?.comparison?.minutes?.toInt() ?: 0
@@ -132,7 +132,9 @@ private fun WeekReadouts(
             if (recap != null) {
                 val asked = recap.week.questions.toInt()
                 Readout(pluralStringResource(R.plurals.recap_questions_count, asked, formatNumber(asked.toDouble(), locale)))
-            } else if (!failed) {
+            } else if (onRetry != null) {
+                WeekAddedFailed(onRetry)
+            } else {
                 Skeleton(Modifier.width(128.dp).height(44.dp))
             }
             if (moreMinutes <= 0 && moreQuestions > 0) {

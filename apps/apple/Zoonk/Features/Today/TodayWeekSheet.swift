@@ -21,7 +21,7 @@ struct TodayWeekSheet: View {
         let recap = store.weeklyRecap(goalID: goalID, day: week.today)
 
         Section {
-          readouts(recap.value, failed: hasFailed(recap))
+          readouts(recap)
             .listRowSeparator(.hidden)
             .loads(recap, refreshable: false)
           WeekColumns(week: week)
@@ -42,8 +42,10 @@ struct TodayWeekSheet: View {
 
   /// The week's time and questions large; under one, how much it grew over the week before: the
   /// time, or the questions when only they grew.
-  private func readouts(_ recap: WeeklyRecap?, failed: Bool) -> some View {
-    FlowLayout(spacing: 40, alignment: .top, rowSpacing: 16) {
+  private func readouts(_ resource: Resource<WeeklyRecap>) -> some View {
+    let recap = resource.value
+
+    return FlowLayout(spacing: 40, alignment: .top, rowSpacing: 16) {
       VStack(alignment: .leading, spacing: 4) {
         BigQuantity(studyDuration(minutes: wholeMinutes(seconds)))
 
@@ -64,7 +66,9 @@ struct TodayWeekSheet: View {
               localized: "\(recap.week.questions) questions", table: "Session",
               comment:
                 "[practice-count] The number of practice or challenge questions outside an exam."))
-        } else if !failed {
+        } else if case .failed = resource.state {
+          failure { await resource.refresh() }
+        } else {
           RoundedRectangle(cornerRadius: 12)
             .fill(Color.muted)
             .frame(width: 128, height: 40)
@@ -84,8 +88,23 @@ struct TodayWeekSheet: View {
     .layoutBlock(.readout)
   }
 
-  private func hasFailed(_ recap: Resource<WeeklyRecap>) -> Bool {
-    if case .failed = recap.state { true } else { false }
+  private func failure(retry: @escaping () async -> Void) -> some View {
+    AccessibilityStack(spacing: 12, stackedSpacing: 8) {
+      Text(
+        "Couldn’t load the list.", tableName: "Session",
+        comment: "What the week added up to didn't load; its days still show"
+      )
+      .typeStyle(.note)
+      .foregroundStyle(.mutedForeground)
+
+      Button {
+        Task { await retry() }
+      } label: {
+        Text("Try again", tableName: "Session", comment: "Loads what the week added up to again")
+      }
+      .buttonStyle(.outline)
+      .controlSize(.small)
+    }
   }
 
   @ViewBuilder
@@ -101,25 +120,7 @@ struct TodayWeekSheet: View {
         .redacted(reason: .placeholder)
         .accessibilityHidden(true)
       }
-    case .failed:
-      HStack {
-        Text(
-          "Couldn’t load the list.", tableName: "Session",
-          comment: "What the week added up to didn't load; its days still show"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-        Button {
-          Task { await recap.refresh() }
-        } label: {
-          Text("Try again", tableName: "Session", comment: "Loads what the week added up to again")
-        }
-        .buttonStyle(.outline)
-        .controlSize(.small)
-      }
-    case .empty:
+    case .failed, .empty:
       EmptyView()
     }
   }
