@@ -7,6 +7,7 @@ import { getFollowedBrandsCacheTag } from "../../cache/tags";
 import { getLearnerSession } from "../../users/get-session";
 import { getProductCourseWhere } from "../directory/list-brands";
 import { findBrandSubscription } from "../sites/subscription";
+import { lockTeam } from "../team/lock-team";
 
 export type FollowBrandResult = {
   status: "agreementNeeded" | "notFound" | "ready" | "unauthorized";
@@ -157,12 +158,20 @@ export async function unfollowBrand({ brandId }: { brandId: string }): Promise<F
     return tie;
   }
 
-  await prisma.brandPerson.updateMany({
-    data: { followAgreedAt: null, followedAt: null, newsSeenAt: null },
-    where: tie.organizationUser,
+  const { userId } = tie.organizationUser;
+  const data = { followAgreedAt: null, followedAt: null, newsSeenAt: null };
+
+  await prisma.$transaction(async (tx) => {
+    await lockTeam(tx, brandId);
+    await tx.brandPerson.updateMany({ data, where: tie.organizationUser });
+
+    await tx.brandHandoverAgreement.updateMany({
+      data,
+      where: { handover: { organizationId: brandId }, userId },
+    });
   });
 
-  revalidateCacheTags([getFollowedBrandsCacheTag(tie.organizationUser.userId)]);
+  revalidateCacheTags([getFollowedBrandsCacheTag(userId)]);
   return { status: "ready" };
 }
 
