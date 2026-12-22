@@ -94,12 +94,12 @@ def phone(name, folder, shows, **place):
         bpy.context.scene.collection.objects.link(pane)
         pane.parent, pane.location = body, (0, -0.47 - i * 0.004, 0)
         pane["screen"] = True
-        # A phone sleeps until the ball gets to it.
-        if beat:
-            pane.hide_render = True
-            pane.keyframe_insert("hide_render", frame=0)
-            pane.hide_render = False
-            pane.keyframe_insert("hide_render", frame=round(beat * physics.BEAT * physics.FPS))
+        # A phone sleeps until the ball gets to it, and each picture goes as the next one comes, so none shows through.
+        come = round(beat * physics.BEAT * physics.FPS)
+        gone = [round(later * physics.BEAT * physics.FPS) for later, _ in shows[i + 1 : i + 2]]
+        for hidden, frame in ((come > 0, 0), (False, come), *((True, frame) for frame in gone)):
+            pane.hide_render = hidden
+            pane.keyframe_insert("hide_render", frame=frame)
     return body
 
 
@@ -281,7 +281,7 @@ def balance(run, folder, cut):
     lathe("trip post", [(0, 0), (1.3, 0), (1.3, 0.4), (0.36, 0.5), (0.36, hinge[2] + 0.4), (0, hinge[2] + 0.4)], "brass", 48, at=(hinge[0], hinge[1] + 1.0, 0))
     # Wide, the phone stands beside the scale. Tall, it stands over it.
     px, pz, face = (x - 19.0, height + 2.2, 4) if cut == "wide" else (x + 0.5, height + 11.2, -12)
-    phone("algebra phone", folder, [(physics.PAN - 1.7, "balance-0"), (physics.PAN + 0.62, "balance-1")], at=(px, 8.5, pz), turn=(np.radians(-7), 0, np.radians(face)))
+    phone("algebra phone", folder, [(physics.PAN - 1.7, "balance-0"), (physics.PAN + 1.6, "balance-1")], at=(px, 8.5, pz), turn=(np.radians(-7), 0, np.radians(face)))
     stand("algebra phone", px, 8.5, pz)
 
 
@@ -331,7 +331,7 @@ def piano(run):
         for side in (-0.28, 0.28):
             string = empty("string", at=(x + side, foot[1] + 3.86, 0))
             u = TIMES - run.strike(i)
-            key(string, "location", x + side * 0 + side + np.where(u > 0, 0.05 * np.exp(-1.4 * np.maximum(u, 0)) * np.sign(np.sin(FRAMES * 2.2)), 0), 0)
+            key(string, "location", x + side * 0 + side + np.where(u > 0, 0.17 * np.exp(-3.2 * np.maximum(u, 0)) * np.sign(np.sin(FRAMES * 2.2)), 0), 0)
             rod("string wire", (0, 0, 8.6), (0, 0, 41), 0.095, "ball", 0, 12, parent=string)
             lathe("tuning pin", [(0, 0), (0.24, 0), (0.24, 1.5), (0, 1.5)], "steel", 20, axis="y", at=(x + side * 1.6, 12.0, 42 + side * 3))
     rail("music rail", run.four, every=16.5)

@@ -69,7 +69,7 @@ function name(now: Moment, beat: number): Layer[] {
   const opacity = Math.min(come, 1 - clamp((beat - shown.to) * 2));
   const size = pick(104, 116);
   // Tall: on the wall over the machine, under the app's own tabs.
-  const y = pick(890, 290);
+  const y = pick(866, 290);
 
   return [
     shade(now, opacity),
@@ -87,7 +87,7 @@ function name(now: Moment, beat: number): Layer[] {
 
 const TITLE = 56.5;
 const PLAIN = 58.75;
-const ADDRESS = 61;
+const ADDRESS = 60.25;
 
 /** White words on the wall, line by line. */
 const text = (size: number, weight: number, body: string) =>
@@ -120,8 +120,8 @@ function close(now: Moment, beat: number): Layer[] {
     {
       height,
       html: `<div style="width:100%;height:${height}px;background:${pick(
-        "radial-gradient(90% 62% at 72% 0%, rgb(24 13 4 / .66), rgb(24 13 4 / .42) 50%, transparent)",
-        "linear-gradient(rgb(24 13 4 / .6) 18%, rgb(24 13 4 / .4) 36%, transparent 56%)",
+        "radial-gradient(100% 66% at 66% 0%, rgb(24 13 4 / .74), rgb(24 13 4 / .52) 52%, transparent)",
+        "linear-gradient(rgb(24 13 4 / .64) 18%, rgb(24 13 4 / .54) 38%, transparent 58%)",
       )}"></div>`,
       id: "close",
       opacity: shown,

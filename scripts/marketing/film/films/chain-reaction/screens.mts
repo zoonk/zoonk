@@ -18,6 +18,8 @@ const VERDICT_MS = 1200;
 const TIMEOUT_MS = 10_000;
 /** A phone's whole screen, on the narrow side so its words are large. */
 const PHONE = { height: 591, width: 280 };
+/** For a question whose answer needs more room, or the screen scrolls its first line away. */
+const ROOMY = { height: 663, width: 314 };
 
 const PLAN = { en: "languagePlan", pt: "pt-BR" } as const;
 const CALL = { en: "store#call.en-US", pt: "store#call" } as const;
@@ -138,7 +140,7 @@ async function capture(browser: Browser, lang: Lang, screen: Screen) {
     hasTouch: true,
     isMobile: true,
     reducedMotion: "reduce",
-    viewport: PHONE,
+    viewport: lang === "pt" && screen.name.startsWith("exam") ? ROOMY : PHONE,
   });
 
   page.setDefaultTimeout(TIMEOUT_MS);

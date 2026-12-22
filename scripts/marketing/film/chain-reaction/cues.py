@@ -117,7 +117,7 @@ def main(audio):
     def made(beat, name, level, sound):
         add(beat + save(folder, name, *sound) / BEAT, f"fx/{name}", level)
 
-    rail = soften(steady(load(folder / "roll.mp3")), 2600)
+    rail = soften(steady(load(folder / "roll.mp3")), 1700)
     # The ball in the funnel is the same steel on something hard, with glass answering under it.
     raw, bowl = steady(load(folder / "roll.mp3")), steady(load(folder / "glass4.mp3"), 0.3, 3.8)
     size = min(len(raw), len(bowl))
@@ -155,7 +155,7 @@ def main(audio):
         clack = clack[: len(left) - at]
         left[at : at + len(clack)] += clack
         right[at : at + len(clack)] += clack
-    made(physics.TOPPLE, "run-dominoes", -9, (left, right))
+    made(physics.TOPPLE, "run-dominoes", -12, (left, right))
 
     made(run.two.start / BEAT, "run-second", -16, rolling(rail, run.ball_two, run.two.start, run.two.end))
     circling = rolling(glass, run.ball_two, run.funnel.enter, run.funnel.leave, 98.0, 0.6)
@@ -166,7 +166,7 @@ def main(audio):
     add(run.funnel.leave / BEAT, "fx/drop", -12)
     made(run.three.start / BEAT, "run-third", -17, rolling(rail, run.ball_two, run.three.start, run.three.end))
     add(physics.PAN, "fx/pan", -6)
-    add(physics.PAN + 0.8, "app/right", -19)
+    add(physics.PAN + 1.6, "app/right", -17)
     add(physics.TRIP, "fx/latch", -10, 2)
     made(run.four.start / BEAT, "run-fourth", -17, rolling(rail, run.ball_three, run.four.start, run.four.end, quiet=((physics.TALK + 0.4) * BEAT, (physics.TALK + 6.6) * BEAT)))
     for i, step in enumerate((0, 4, 7, 12, 14, 16, 19, 24)):
