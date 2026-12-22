@@ -1,6 +1,7 @@
 import { LANGUAGE_FOCUSES } from "@zoonk/utils/language-focus";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { namedOpeningSchema } from "../../brands/openings/contract";
 import { targetCutoffSchema } from "../../exams/cutoffs/target-cutoff-contract";
 import { goalContentCountrySchema, suggestedCountriesSchema } from "../../goals/country-contract";
 import { GOAL_BREADTHS } from "../../goals/goal-breadth";
@@ -86,6 +87,13 @@ const understoodGoalSchema = z
       .meta({
         description:
           "The exam's dates for the named year (or the next ones): from its stored notice, or estimated from its usual timing",
+      }),
+    job: namedOpeningSchema
+      .nullable()
+      .default(null)
+      .meta({
+        description:
+          "Learn goals only: the open job the words name (“support engineer at Acme”), when the company has a page here. Offer POST /brands/{brandSlug}/openings/{openingSlug}/goals with the company's and the opening's slugs instead of POST /goals. Null otherwise",
       }),
     languageAim: languageAimViewSchema
       .nullable()

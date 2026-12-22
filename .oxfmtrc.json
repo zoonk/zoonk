@@ -50,6 +50,7 @@
     "apps/apple/ZoonkAPI/Sources/ZoonkAPI/openapi.json",
     "apps/android/api/code-languages.json",
     "apps/brands/public/docs/openapi.json",
+    "apps/brands/public/docs/tools.md",
     "apps/cli/src/brand-commands.json",
     "apps/android/api/openapi.json",
     "packages/core/src/profile/questions/profile-native-fixtures.json",

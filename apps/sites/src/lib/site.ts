@@ -1,4 +1,5 @@
 import "server-only";
+import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { type LiveSite, getRequestSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
 import { listSiteNews, listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
@@ -52,13 +53,14 @@ export async function readSitePage(site: LiveSite) {
   const language = await getAppLocale();
   const place = { language, organizationId: site.organizationId };
 
-  const [page, products, news] = await Promise.all([
+  const [page, products, news, jobs] = await Promise.all([
     getSitePage(place),
     listSiteProducts(place),
     listSiteNews(place),
+    listBrandOpenings(site.slug),
   ]);
 
-  return { news, page, products };
+  return { jobs: jobs ?? [], news, page, products };
 }
 
 /** Only a picture we store: another address would make a visitor, or the share card, ask it. */

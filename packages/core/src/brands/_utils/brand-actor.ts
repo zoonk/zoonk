@@ -15,6 +15,11 @@ export type BrandActor = {
   clientId: string;
   organizationId: string;
   role: BrandRole;
+  /**
+   * They may see what only the company's team does. A person always does; their AI tools only once an
+   * owner allows it. Anything a tool can reach leaves the rest out, as if it didn't exist.
+   */
+  seesTeam: boolean;
   slug: string;
   userId: string;
 };
@@ -122,7 +127,10 @@ async function toActor(caller: BrandRefusal | Caller, role: BrandRole): Promise<
   }
 
   const member = await prisma.member.findFirst({
-    select: { organization: { select: { slug: true } }, role: true },
+    select: {
+      organization: { select: { brandSite: { select: { toolsSeeTeam: true } }, slug: true } },
+      role: true,
+    },
     where: {
       organization: {
         brandSite: { claimedAt: { not: null }, removedAt: null },
@@ -139,9 +147,13 @@ async function toActor(caller: BrandRefusal | Caller, role: BrandRole): Promise<
     return { status: "notFound" };
   }
 
-  return holdsRole(held, role)
-    ? { ...caller, role: held, slug: member.organization.slug, status: "ready" }
-    : { status: "forbidden" };
+  if (!holdsRole(held, role)) {
+    return { status: "forbidden" };
+  }
+
+  const { brandSite, slug } = member.organization;
+  const seesTeam = caller.clientId === DASHBOARD_CLIENT || brandSite?.toolsSeeTeam === true;
+  return { ...caller, role: held, seesTeam, slug, status: "ready" };
 }
 
 /**

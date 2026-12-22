@@ -6,6 +6,8 @@ import { StartFreeNote } from "@/components/public/start-free-note";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { breadcrumbJsonLd } from "@/lib/public/structured-data";
 import { type BrandProfile } from "@zoonk/core/brands/directory/contract";
+import { type BrandOpeningSummary } from "@zoonk/core/brands/openings/contract";
+import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { ProfileFollow } from "@zoonk/learner-web/brands/profile-follow";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
@@ -45,6 +47,42 @@ async function BrandCourses({ brand }: { brand: BrandProfile }) {
                 {course.title}
                 <ChevronRightIcon aria-hidden="true" />
               </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Field>
+  );
+}
+
+function JobLink({ brandSlug, job }: { brandSlug: string; job: BrandOpeningSummary }) {
+  return (
+    <Link href={`/b/${brandSlug}/jobs/${job.slug}`}>
+      <span>
+        {job.title}
+        {job.place && <small>{job.place}</small>}
+      </span>
+      <ChevronRightIcon aria-hidden="true" />
+    </Link>
+  );
+}
+
+/** The company's open jobs, each with a plan to get ready for it. */
+async function BrandJobs({ brandSlug }: { brandSlug: string }) {
+  const [t, jobs] = await Promise.all([getExtracted(), listBrandOpenings(brandSlug)]);
+
+  if (!jobs?.length) {
+    return null;
+  }
+
+  return (
+    <Field tone="paper">
+      <div className="st-wrap st-room">
+        <Headline>{t("Jobs")}</Headline>
+        <ul className="st-brand-courses">
+          {jobs.map((job) => (
+            <li key={job.id}>
+              <JobLink brandSlug={brandSlug} job={job} />
             </li>
           ))}
         </ul>
@@ -192,6 +230,7 @@ export async function BrandProfilePage({ brand }: { brand: BrandProfile }) {
       />
       {isCompany ? <CompanyHero brand={brand} /> : <ZoonkBrandHero brand={brand} />}
       {brand.courses.length > 0 && <BrandCourses brand={brand} />}
+      {isCompany && <BrandJobs brandSlug={brand.slug} />}
       {brand.url && (
         <Field tone="paper">
           <p className="st-wrap st-center st-room">

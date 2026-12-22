@@ -28,7 +28,7 @@ export async function coverBandSkills({
       : await loadBandChapters({
           courseId,
           level: plan.level,
-          ownerId: null,
+          readers: scope,
           withToolChapters: !plan.withoutTools,
         });
 

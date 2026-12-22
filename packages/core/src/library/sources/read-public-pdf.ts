@@ -37,6 +37,7 @@ export async function readPublicText({
     where: {
       contentHash,
       mimeType: PDF_CONTENT_TYPE,
+      organizationId: null,
       readState: readScan ? "read" : { in: ["read", "failed"] },
       visibility: "public",
     },

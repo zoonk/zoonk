@@ -22,6 +22,7 @@ function readStoredPhoto({ bytes, contentType }: { bytes: Uint8Array; contentTyp
       blobUrl: url,
       indices: [0],
       mimeType: contentType,
+      organizationId: null,
       ownerId: "learner",
       updatedAt: new Date(),
     },

@@ -3,12 +3,16 @@ import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-
 import { prisma, sql } from "@zoonk/db";
 import { buildSkillIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { contentIdentityKey, getContentCountryScope } from "../../content-country";
+import { getPrivateReaderId, toPrivateTo } from "../../private-to";
 import { findSurvivingSkill } from "../../skills/_utils/find-surviving-skill";
 import { listChaptersCourses } from "../_utils/candidate-courses";
-import { isInRequestScope } from "../_utils/exact-match-scope";
 import { type IdentityKindSearch, type SkillIdentityRequest } from "../_utils/identity-requests";
 import { SKILL_DOCUMENT } from "../_utils/search-documents";
 import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
+
+function getSkillReaderId({ ownerId = null, teamId }: SkillIdentityRequest): string | null {
+  return getPrivateReaderId({ ownerId, teamId });
+}
 
 async function findExactSkill({
   identityKey,
@@ -30,7 +34,7 @@ async function findExactSkill({
 
   if (
     !survivor ||
-    !isInRequestScope({ ownerId: request.ownerId, row: survivor.skill }) ||
+    getPrivateReaderId(toPrivateTo(survivor.skill)) !== getSkillReaderId(request) ||
     survivor.skill.audience !== (request.audience ?? null) ||
     survivor.skill.country !== getContentCountryScope(request)
   ) {
@@ -100,7 +104,7 @@ export function getSkillIdentitySearch(request: SkillIdentityRequest): IdentityK
       country: getContentCountryScope(request),
       key: buildSkillIdentityKey(request),
     }),
-    ownerId: request.ownerId,
+    ownerId: getSkillReaderId(request),
   });
 
   return {

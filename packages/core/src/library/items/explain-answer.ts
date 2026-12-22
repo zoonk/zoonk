@@ -65,7 +65,10 @@ export async function explainAnswer({
     kind: "assist",
     run: () =>
       explainWrongAnswer({
-        analytics: { contentScope: "shared", distinctId: session.user.id },
+        analytics: {
+          contentScope: context.isPrivate ? "personal" : "shared",
+          distinctId: session.user.id,
+        },
         answer,
         correctAnswer: context.sampleAnswer,
         country: context.country,

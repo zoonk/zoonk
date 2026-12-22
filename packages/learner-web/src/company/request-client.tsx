@@ -10,30 +10,18 @@ import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait
 import { GoalErrorAlert, GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
 import { safeAsync } from "@zoonk/utils/error";
-import { type SupportedLocale } from "@zoonk/utils/locale";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
-import { getPathname, usePathname, useRouter } from "../i18n/navigation";
+import { usePathname, useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { CompanyHomeLink } from "./company-home-link";
 import { readCompanyRequest, retryCompanyRequest, startCompanyPlan } from "./company-request";
+import { getConsentPath } from "./consent-path";
 import { ProblemStart } from "./problem-start";
 import { RequestActions } from "./request-actions";
 import { findSentRequest } from "./sent-request";
-
-type ConsentQuery = { host: string; next: string };
-
-/** Only zoonk.com asks here; a company's own site asks before anything else, so it has no such page. */
-function getConsentPath({ locale, ...query }: ConsentQuery & { locale: SupportedLocale }): string {
-  const page: { pathname: string; query: Record<string, string> } = {
-    pathname: "/continue",
-    query: { ...query, main: "1" },
-  };
-
-  return getPathname({ href: page, locale });
-}
 
 /** A request opened from its address, before anything of it is known. */
 const UNREAD_REQUEST: BrandRequestView = {
@@ -219,8 +207,9 @@ export function RequestClient({
       }
 
       if (outcome.status === "consentNeeded") {
-        const host = `${outcome.companySlug}.zoonk.app`;
-        globalThis.location.assign(getConsentPath({ host, locale, next: `/ask/${request.id}` }));
+        const { companySlug: slug } = outcome;
+        const next = `/ask/${request.id}`;
+        globalThis.location.assign(getConsentPath({ companySlug: slug, locale, next }));
         return;
       }
 

@@ -1,7 +1,8 @@
-import { z } from "zod";
+import { type z } from "zod";
+import { readInputFields } from "./input-fields";
 
 function readValue(type: unknown, value: string): unknown {
-  if (type === "integer" || type === "number") {
+  if (type === "integer") {
     return value.trim() === "" ? value : Number(value);
   }
 
@@ -10,12 +11,9 @@ function readValue(type: unknown, value: string): unknown {
 
 /** A query holds only text, so each value is read as the type its input asks for. */
 export function readQuery(input: z.ZodObject, query: URLSearchParams): Record<string, unknown> {
-  const { properties = {} } = z.toJSONSchema(input, { io: "input" });
+  const types = new Map(readInputFields(input).map(({ name, schema }) => [name, schema.type]));
 
   return Object.fromEntries(
-    [...query].map(([name, value]) => {
-      const property = properties[name];
-      return [name, readValue(typeof property === "object" && property.type, value)];
-    }),
+    [...query].map(([name, value]) => [name, readValue(types.get(name), value)]),
   );
 }

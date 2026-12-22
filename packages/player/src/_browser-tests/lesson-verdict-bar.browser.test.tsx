@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { atViewport } from "../_test-utils/browser-viewport";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { verdict, verdictRisen } from "../_test-utils/verdict-band";
 import { type LessonPlayerAdapters } from "../lesson/lesson-player-types";
 import { buildLesson } from "../preview/preview-lesson";
 import { languageStep, teachingStep } from "../preview/preview-steps";
@@ -10,14 +11,8 @@ const WRITTEN = "The cloud maps where it's most likely to be.";
 const SAMPLE = `Because we can't pin down where the electron is. ${WRITTEN}`;
 const WHY = "You named the effect but not what causes it.";
 
-function verdict() {
-  return page.getByRole("region", { name: "Answer feedback" });
-}
-
-/** While the verdict rises, the bar scrolls the screen by what it grows, moving any row a test placed. */
-async function verdictRisen() {
-  const band = verdict().element().closest("[data-slot=bottom-bar-band]");
-  await Promise.all(band?.getAnimations().map((rise) => rise.finished) ?? []);
+function answerLine() {
+  return verdict().element().querySelector("[data-slot=verdict-answer]");
 }
 
 function mainAction(name: RegExp) {
@@ -101,7 +96,6 @@ describe("a check's verdict in the bottom bar", () => {
       await mainAction(/^Check/u).click();
 
       const right = "Where the electron is most likely to be found";
-      const answer = () => verdict().element().querySelector("[data-slot=verdict-answer]");
       const scroller = page.getByRole("main", { name: "Lesson content" }).element();
 
       await expect.element(verdict()).toMatchTextContent(/Not quite/u);
@@ -111,7 +105,7 @@ describe("a check's verdict in the bottom bar", () => {
       scroller.scrollTo({ top: scroller.scrollHeight });
 
       await expect.element(verdict().getByText(right, { exact: true })).toBeInViewport();
-      await expect.poll(() => answer()?.classList.contains("sr-only")).toBe(false);
+      await expect.poll(() => answerLine()?.classList.contains("sr-only")).toBe(false);
 
       const row = page.getByRole("radio", { name: right }).element();
       const bar = verdict().element().closest("[data-slot=bottom-bar]")!;
@@ -120,13 +114,13 @@ describe("a check's verdict in the bottom bar", () => {
         top: row.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 40,
       });
 
-      await expect.poll(() => answer()?.classList.contains("sr-only")).toBe(true);
+      await expect.poll(() => answerLine()?.classList.contains("sr-only")).toBe(true);
 
       scroller.scrollBy({
         top: row.getBoundingClientRect().top - bar.getBoundingClientRect().top - 4,
       });
 
-      await expect.poll(() => answer()?.classList.contains("sr-only")).toBe(false);
+      await expect.poll(() => answerLine()?.classList.contains("sr-only")).toBe(false);
     });
   });
 

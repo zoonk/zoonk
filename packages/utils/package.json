@@ -26,6 +26,7 @@
     "./chunk": "./src/chunk.ts",
     "./clamp": "./src/clamp.ts",
     "./code-fence": "./src/code-fence.ts",
+    "./company-ai-tools": "./src/company-ai-tools.ts",
     "./content-place": "./src/content-place.ts",
     "./contribution-calendar": "./src/contribution-calendar.ts",
     "./cookies": "./src/cookies.ts",

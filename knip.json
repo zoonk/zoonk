@@ -55,6 +55,7 @@
       "entry": [".eloqnt/config.ts", "e2e/fake-api.mts"],
       "project": ["src/**/*.{ts,tsx,mdx}!", "e2e/**/*.{ts,mts}"]
     },
+    "apps/cli": { "entry": ["src/company/main.ts"] },
     "apps/evals": { "entry": ["scripts/*.{ts,mts}!"] },
     "apps/mailbox": { "project": ["src/**/*.{ts,tsx,css}!", "!src/server/**!"] },
     "apps/main": {

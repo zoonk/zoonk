@@ -43,7 +43,7 @@ async function HomeContent() {
   return (
     <div className="max-w-column flex flex-col gap-10">
       <BillAlert />
-      {topProblem && <TopProblem problem={topProblem} />}
+      {topProblem && <TopProblem canWrite={subscribed} problem={topProblem} />}
       <WaitingRow />
       <WeeklyFinishers weeks={weeks} />
       {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}

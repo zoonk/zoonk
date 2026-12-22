@@ -1,15 +1,15 @@
 import { type ContentAudience } from "@zoonk/db/enums";
 import { normalizeString } from "@zoonk/utils/string";
 import { getContentCountryScope } from "../content-country";
+import { type PrivateTo, getPrivateReaderId } from "../private-to";
 import { type CurriculumScope, getGraphCourseScope } from "./curriculum-scope";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
 /** A course the goal's plan teaches in, with the names of the skills it teaches there. */
-export type PlanCourse = {
+export type PlanCourse = PrivateTo & {
   audience: ContentAudience | null;
   country: string | null;
   id: string;
-  ownerId: string | null;
   skills: string[];
   title: string;
 };
@@ -20,9 +20,9 @@ export function listScopePlanCourses({
   scope,
 }: {
   planCourses: readonly PlanCourse[];
-  scope: Pick<CurriculumScope, "ownerId">;
+  scope: PrivateTo;
 }): PlanCourse[] {
-  return planCourses.filter((planned) => planned.ownerId === scope.ownerId);
+  return planCourses.filter((planned) => getPrivateReaderId(planned) === getPrivateReaderId(scope));
 }
 
 /**
