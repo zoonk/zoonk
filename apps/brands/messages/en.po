@@ -84,6 +84,60 @@ msgctxt "bill.YtUcA-"
 msgid "A month"
 msgstr "A month"
 
+#. In a drawn chat, what a company's founder types to their own AI, such as Claude. The company is a made-up bike shop.
+#: src/components/home-ai-idea.tsx
+msgctxt "-k0v4I"
+msgid "Add our new return policy to the course. And what did customers struggle with this week?"
+msgstr "Add our new return policy to the course. And what did customers struggle with this week?"
+
+#. In the drawn chat, the AI's answer about what customers struggled with.
+#: src/components/home-ai-idea.tsx
+msgctxt "fSsc0P"
+msgid "47 people asked how to fit a rack. No lesson covers it yet."
+msgstr "47 people asked how to fit a rack. No lesson covers it yet."
+
+#. In the drawn chat, the AI says it suggested the change. Below it is the change.
+#: src/components/home-ai-idea.tsx
+msgctxt "sNwogq"
+msgid "The policy is ready for you to read:"
+msgstr "The policy is ready for you to read:"
+
+#. In the drawn chat, a lesson's line before the change, crossed out.
+#: src/components/home-ai-idea.tsx
+msgctxt "c-dPsG"
+msgid "Return any part within 30 days."
+msgstr "Return any part within 30 days."
+
+#. In the drawn chat, the same line after the change.
+#: src/components/home-ai-idea.tsx
+msgctxt "Lbf9F3"
+msgid "Return any part within 60 days, with the receipt."
+msgstr "Return any part within 60 days, with the receipt."
+
+#. On the drawn chat's button, which publishes the change.
+#: src/components/home-ai-idea.tsx
+msgctxt "WCaf5C"
+msgid "Approve"
+msgstr "Approve"
+
+#. On the companies' site: a company runs its page by asking its own AI, such as Claude or ChatGPT, and approves what it suggests. <em> marks the part on its own line.
+#: src/components/home-ai-idea.tsx
+msgctxt "gzS-nk"
+msgid "Ask your own AI. <em>You approve it.</em>"
+msgstr "Ask your own AI. <em>You approve it.</em>"
+
+#. Under “Ask your own AI. You approve it.”
+#: src/components/home-ai-idea.tsx
+msgctxt "VGNWi-"
+msgid "Run your page from Claude, ChatGPT, Grok or Cursor. They read and suggest, and nothing changes until you say so."
+msgstr "Run your page from Claude, ChatGPT, Grok or Cursor. They read and suggest, and nothing changes until you say so."
+
+#. Leads to the guide on connecting a company's page to Claude, ChatGPT and others.
+#: src/components/home-ai-idea.tsx
+msgctxt "Cn2YuA"
+msgid "How to connect yours"
+msgstr "How to connect yours"
+
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
 msgctxt "F1lAnQ"
@@ -348,6 +402,12 @@ msgctxt "wk1Xtk"
 msgid "Everyone’s name, email, questions and progress"
 msgstr "Everyone’s name, email, questions and progress"
 
+#. On the prices card, what a company gets: it can run its page by asking its own AI, such as Claude or ChatGPT.
+#: src/components/prices.tsx
+msgctxt "487ZOn"
+msgid "Your page, run from your own AI"
+msgstr "Your page, run from your own AI"
+
 #. On the prices card, what a company gets: its page in the languages it picks.
 #: src/components/prices.tsx
 msgctxt "YqQdf_"
@@ -381,6 +441,12 @@ msgstr "© {year} Zoonk"
 msgctxt "Vge-RX"
 msgid "Footer"
 msgstr "Footer"
+
+#. A footer link to the guide on running a company's page from its own AI.
+#: src/components/site-footer.tsx
+msgctxt "_6_sPX"
+msgid "Docs"
+msgstr "Docs"
 
 #. [policy-link] A public footer link to Zoonk’s privacy policy.
 #: src/components/site-footer.tsx
