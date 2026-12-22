@@ -2,8 +2,8 @@ import "server-only";
 import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { readGoalStops } from "../learner/facts/goal-next";
-import { readOwnedGoal } from "../learner/facts/owned-goal";
-import { getSession } from "../users/get-session";
+import { readAdmittedGoal } from "../learner/facts/owned-goal";
+import { getLearnerSession } from "../users/get-session";
 import { type OnboardingMissionsView } from "./onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "./onboarding-missions-view";
 
@@ -14,9 +14,10 @@ export type OnboardingMissionsResult =
 /** Internal: `userId` comes from the session. The projection with the learner's current goal. */
 export async function readOnboardingMissions(
   userId: string,
+  organizationId?: string,
 ): Promise<OnboardingMissionsView | null> {
-  const goalId = await findActiveGoalId(userId);
-  const current = goalId ? await readOwnedGoal(userId, goalId) : null;
+  const goalId = await findActiveGoalId(userId, undefined, undefined, organizationId);
+  const current = goalId ? await readAdmittedGoal(userId, goalId) : null;
   const active = current?.status === "active" ? current : null;
 
   const stops = active
@@ -28,11 +29,14 @@ export async function readOnboardingMissions(
 
 /** The signed-in learner's onboarding missions, guests included; null when they have none. */
 export async function getOnboardingMissions(): Promise<OnboardingMissionsResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
   }
 
-  return { onboardingMissions: await readOnboardingMissions(session.user.id), status: "ready" };
+  return {
+    onboardingMissions: await readOnboardingMissions(session.user.id, session.site?.organizationId),
+    status: "ready",
+  };
 }

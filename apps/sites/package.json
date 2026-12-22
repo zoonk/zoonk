@@ -10,7 +10,11 @@
     "dev:direct": "next dev -p 3203",
     "start": "node ../../scripts/dev/run-service.mts sites start:app",
     "start:app": "next start",
-    "typecheck": "node ../../scripts/dev/typegen.mts sites && tsrs --noEmit"
+    "typecheck": "node ../../scripts/dev/typegen.mts sites && tsrs --noEmit",
+    "test": "vitest run",
+    "build:e2e": "node ../../scripts/e2e/prepare-catalogs.mts sites && node ../../scripts/run-test-env.mts e2e --quiet-on-success next build",
+    "build:e2e:clear": "node ../../scripts/dev/build-output.mts .next-e2e",
+    "e2e": "node ../../scripts/run-test-env.mts e2e playwright test"
   },
   "dependencies": {
     "@zoonk/auth": "workspace:*",
@@ -33,8 +37,11 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@zoonk/e2e": "workspace:*",
+    "@zoonk/testing": "workspace:*",
     "@zoonk/tsconfig": "workspace:*",
     "raw-loader": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

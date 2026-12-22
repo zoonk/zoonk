@@ -11,7 +11,7 @@ import {
   completeRequestStep,
   failRequestStep,
   findRequestAnswerStep,
-  openSolvedProblemStep,
+  linkHelpingProductsStep,
   readLatestProblemStep,
   readRequestStep,
   recordRequestRunStep,
@@ -53,7 +53,7 @@ async function findProblem({
     });
 
     if (resolution.kind === "existing") {
-      await openSolvedProblemStep({ problemId: resolution.id, reading });
+      await linkHelpingProductsStep({ problemId: resolution.id, reading });
       return resolution.id;
     }
 

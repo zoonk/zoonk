@@ -2,11 +2,8 @@ import { AdminSectionEmpty } from "@/components/admin-section";
 import { screenKindLabel } from "@/components/screen-words";
 import { type ContentFixDetail } from "@/data/content-fixes/get-content-fix";
 import { formatMinutes } from "@/lib/format-duration";
-import { type ContentFixEffect } from "@zoonk/core/staff/content-fixes/contract";
-import {
-  examGraphEffect,
-  languageGraphEffect,
-} from "@zoonk/core/staff/content-fixes/graph-effects";
+import { type ContentFixEffect } from "@zoonk/core/content-fixes/contract";
+import { examGraphEffect, languageGraphEffect } from "@zoonk/core/content-fixes/graph-effects";
 import { TriangleAlertIcon } from "lucide-react";
 import { readMapIdeas } from "./content-fix-map";
 import { readScreenRows } from "./screen-list";

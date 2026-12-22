@@ -5,7 +5,7 @@ import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getLearningProfileCacheTag } from "../cache/tags";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findLearningProfileView } from "./_utils/learning-profile-view";
 import { DEFAULT_BUDDY } from "./default-buddy";
 import {
@@ -120,7 +120,7 @@ export async function updateLearningProfile(
   input: LearningProfileUpdateInput,
   language = "en",
 ): Promise<LearningProfileUpdateResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -135,6 +135,48 @@ export async function updateLearningProfile(
   }
 
   const userId = session.user.id;
+
+  if (session.site) {
+    if (
+      input.activeGoalId === undefined ||
+      Object.keys(input).some((key) => key !== "activeGoalId")
+    ) {
+      return { status: "unauthorized" };
+    }
+
+    const { organizationId } = session.site;
+    const currentGoalId = input.activeGoalId;
+
+    const selected = await writeLearnerChange({ userId }, async (tx) => {
+      if (
+        currentGoalId &&
+        !(await tx.goal.findFirst({
+          select: { id: true },
+          where: { id: currentGoalId, organizationId, status: { not: "archived" }, userId },
+        }))
+      ) {
+        return unchanged(false);
+      }
+
+      const organizationUser = { organizationId, userId };
+
+      await tx.brandPerson.upsert({
+        create: { ...organizationUser, currentGoalId },
+        update: { currentGoalId },
+        where: { organizationUser },
+      });
+
+      return true;
+    });
+
+    if (!selected) {
+      return { status: "goalNotFound" };
+    }
+
+    revalidateCacheTags([getLearningProfileCacheTag(userId)]);
+    const profile = await findLearningProfileView({ language, userId });
+    return { profile: { ...profile, activeGoalId: currentGoalId }, status: "updated" };
+  }
 
   const invalidField = await findInvalidField({ input, userId });
 

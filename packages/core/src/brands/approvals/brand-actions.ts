@@ -1,0 +1,34 @@
+import "server-only";
+import { connectDomain, disconnectDomain } from "../domains/actions";
+import { changeMemberRole } from "../team/change-member-role";
+import { inviteMember } from "../team/invite-member";
+import { removeMember } from "../team/remove-member";
+
+/**
+ * Every action that needs a passkey. A new one goes here, and the approval page won't compile until
+ * it has words for it.
+ */
+export const BRAND_ACTIONS = {
+  changeMemberRole,
+  connectDomain,
+  disconnectDomain,
+  inviteMember,
+  removeMember,
+} as const;
+
+export type BrandActionKind = keyof typeof BRAND_ACTIONS;
+
+type Bound<Kind extends BrandActionKind> = NonNullable<
+  ReturnType<(typeof BRAND_ACTIONS)[Kind]["bind"]>
+>;
+
+export type BrandActionInput = {
+  [Kind in BrandActionKind]: { input: Bound<Kind>["input"]; kind: Kind };
+}[BrandActionKind];
+
+export type BrandActionReview = {
+  [Kind in BrandActionKind]: {
+    details: Extract<Awaited<ReturnType<Bound<Kind>["read"]>>, { details: unknown }>["details"];
+    kind: Kind;
+  };
+}[BrandActionKind];

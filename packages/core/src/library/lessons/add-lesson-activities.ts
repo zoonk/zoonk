@@ -5,7 +5,7 @@ import {
 } from "@zoonk/ai/tasks/lesson-spec/lesson-activity-plan";
 import { type LessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { prisma } from "@zoonk/db";
-import { type ScreenList } from "../../staff/content-fixes/handlers/lesson-screens/schema";
+import { type ScreenList } from "../../content-fixes/handlers/lesson-screens/schema";
 import {
   type LanguageDraftState,
   checkLanguageDraft,

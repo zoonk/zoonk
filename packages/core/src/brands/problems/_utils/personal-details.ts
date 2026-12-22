@@ -1,13 +1,18 @@
 import { normalizeString } from "@zoonk/utils/string";
 
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/u;
-const NUMBER = /\d(?:[\d.,\u00A0\u202F' ]*\d)?/gu;
+const GROUPED_NUMBER = /\d{1,3}(?:[.,\u00A0\u202F' ]\d{3})+(?!\d)/gu;
+const DIGITS = /\d+/gu;
 const MIN_TELLING_DIGITS = 3;
 const MIN_NAME_LENGTH = 3;
 
-/** Every number a text writes, by its digits alone, however it groups them. */
+/**
+ * Every number a text writes, by its digits alone: as it groups them ("12,600") and each run apart,
+ * so "48213, 3 days" still holds 48213.
+ */
 function listNumbers(text: string): string[] {
-  return (text.match(NUMBER) ?? []).map((number) => number.replaceAll(/\D/gu, ""));
+  const grouped = (text.match(GROUPED_NUMBER) ?? []).map((number) => number.replaceAll(/\D/gu, ""));
+  return [...grouped, ...(text.match(DIGITS) ?? [])];
 }
 
 function listWords(text: string): Set<string> {

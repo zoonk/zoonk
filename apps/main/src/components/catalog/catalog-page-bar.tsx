@@ -1,5 +1,5 @@
-import { VisitorBarLinks } from "@/components/login-bar-link";
 import { NoAccountNote } from "@/components/public/no-account-note";
+import { VisitorBarLinks } from "@/components/public/visitor-bar-links";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 

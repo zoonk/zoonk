@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../../../../../../packages/core/src/_test-utils/mock-session";
 import { GET as getExplanation } from "./route";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 // Vitest has no next-intl request. Include the selected locale in each label.
 vi.mock("next-intl/server", () => ({

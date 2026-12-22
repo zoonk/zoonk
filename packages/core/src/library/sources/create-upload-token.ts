@@ -8,7 +8,7 @@ import { getSourceUploadFolder, isFileInFolder } from "@zoonk/utils/user-blobs";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { releaseUpload, reserveUpload } from "../../entitlements/upload-usage";
 import { reserveSketchPhoto } from "../../lesson-player/_utils/sketch-upload";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { type SketchUpload, sketchPhotoSchema } from "../activities/sketch-contract";
 import { GUEST_MAX_UPLOAD_BYTES } from "./guest-material-bounds";
 import {
@@ -66,7 +66,7 @@ export async function createSourceUploadToken({
   sketch?: SketchUpload;
   pathname: string;
 }): Promise<SourceUploadToken> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

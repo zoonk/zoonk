@@ -16,9 +16,9 @@ describe("owned goal request facts", () => {
     const [owner, other] = await Promise.all([userFixture(), userFixture()]);
     const goal = await goalFixture({ userId: owner.id });
 
-    await expect(readOwnedGoal(owner.id, goal.id)).resolves.toStrictEqual(goal);
-    await expect(readOwnedGoal(other.id, goal.id)).resolves.toBeNull();
-    await expect(readOwnedGoal(owner.id, randomUUID())).resolves.toBeNull();
+    await expect(readOwnedGoal({ site: null, user: owner }, goal.id)).resolves.toStrictEqual(goal);
+    await expect(readOwnedGoal({ site: null, user: other }, goal.id)).resolves.toBeNull();
+    await expect(readOwnedGoal({ site: null, user: owner }, randomUUID())).resolves.toBeNull();
 
     mockSession(owner.id);
 

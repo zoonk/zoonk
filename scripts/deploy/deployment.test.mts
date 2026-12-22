@@ -10,6 +10,7 @@ beforeEach(() => {
   vi.stubEnv("VERCEL_TOKEN", "test-vercel-token");
   vi.stubEnv("VERCEL_ORG_ID", "test-team");
   vi.stubEnv("VERCEL_PROJECT_ID_API", "api-project");
+  vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites-project");
   vi.stubEnv("VERCEL_PROJECT_ID_MAIN", "main-project");
   vi.stubEnv("VERCEL_PROJECT_ID_ADMIN", "admin-project");
   vi.stubEnv("GH_TOKEN", "test-github-token");
@@ -84,7 +85,7 @@ describe(deploy, () => {
 
     await deploy("production");
 
-    expect(submissions).toHaveLength(3);
+    expect(submissions).toHaveLength(PROJECTS.length);
 
     expect(submissions.map((call) => call.body.project)).toStrictEqual(
       PROJECTS.map((project) => project.id),
@@ -108,7 +109,7 @@ describe(deploy, () => {
     }
   });
 
-  it("puts every production app live together, once all three builds are ready", async () => {
+  it("puts every production app live together, once all builds are ready", async () => {
     const events: string[] = [];
     const ready = new Set<string>();
 
@@ -184,7 +185,7 @@ describe(deploy, () => {
 
     await deploy("preview");
 
-    expect(submissions).toHaveLength(3);
+    expect(submissions).toHaveLength(PROJECTS.length);
 
     for (const call of submissions) {
       expect(call.body.env).toMatchObject({
@@ -227,6 +228,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-admin-project/aliases": "zoonk-admin-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-api-project/aliases": "zoonk-api-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
     });
   });
 
@@ -309,7 +311,7 @@ describe(deploy, () => {
       });
 
       await expect(deploy("production")).rejects.toThrow("1 production deployment(s) failed");
-      expect(completed).toHaveLength(3);
+      expect(completed).toHaveLength(PROJECTS.length);
       expect(promoted).toHaveLength(0);
     },
   );
@@ -328,6 +330,10 @@ describe("preview course cache access", () => {
 
       if (call.url.pathname === "/v2/teams/test-team") {
         return { slug: "zoonk" };
+      }
+
+      if (call.url.pathname === "/v9/projects/sites-project") {
+        return { protectionBypass: { "sites-bypass": { scope: "automation-bypass" } } };
       }
 
       if (call.url.pathname === "/v9/projects/main-project") {
@@ -349,7 +355,10 @@ describe("preview course cache access", () => {
 
     await deploy("preview");
 
-    const [api, main, admin] = PROJECTS.map((project) => submissions.get(project.id)?.body.env);
+    const [api, main, admin, sites] = PROJECTS.map(
+      (project) => submissions.get(project.id)?.body.env,
+    );
+
     const secret = z.object({ APP_CACHE_SECRET: z.string().regex(/^[a-f0-9]{64}$/u) }).parse(api);
 
     expect(api).toHaveProperty("NEWSLETTER_SIGNUP_SECRET", "run-secret");
@@ -358,6 +367,10 @@ describe("preview course cache access", () => {
     expect(api).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(admin).toHaveProperty("MAIN_CACHE_BYPASS_SECRET", "main-automation-bypass");
     expect(main).not.toHaveProperty("MAIN_CACHE_BYPASS_SECRET");
+    expect(main).toHaveProperty("SITES_CACHE_BYPASS_SECRET", "sites-bypass");
+    expect(api).toHaveProperty("SITES_APP_URL", "https://zoonk-sites-pr-42-zoonk.vercel.app");
+    expect(sites).not.toHaveProperty("SITES_CACHE_BYPASS_SECRET");
+    expect(sites).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(main).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
     expect(admin).toHaveProperty("APP_CACHE_SECRET", secret.APP_CACHE_SECRET);
 

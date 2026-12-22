@@ -15,9 +15,9 @@ export type Asked = {
 };
 
 async function readProblem(id: string, db: TransactionClient): Promise<Asked | null> {
-  const problem = await db.brandProblem.findUnique({
+  const problem = await db.brandProblem.findFirst({
     include: { products: { orderBy: { position: "asc" } } },
-    where: { id },
+    where: { id, organization: { brandSite: { removedAt: null } } },
   });
 
   if (!problem?.answerable) {
@@ -41,7 +41,10 @@ async function readProblem(id: string, db: TransactionClient): Promise<Asked | n
 
 /** A need only this person has: its course is private and theirs. */
 async function readPersonalRequest(id: string, db: TransactionClient): Promise<Asked | null> {
-  const draft = await db.onboardingDraft.findUnique({ where: { id } });
+  const draft = await db.onboardingDraft.findFirst({
+    where: { id, organization: { brandSite: { removedAt: null } } },
+  });
+
   const understood = readBrandUnderstanding(draft?.understanding);
 
   return draft?.organizationId && understood?.status === "helps" && understood.isPersonal
@@ -56,7 +59,10 @@ async function readPersonalRequest(id: string, db: TransactionClient): Promise<A
     : null;
 }
 
-/** What a course answers, in the words everyone who needs it shares; null when nothing asks it. */
+/**
+ * What a course answers, in the words everyone who needs it shares; null when nothing
+ * asks it, or its company's page was taken down, so nothing new is written for it.
+ */
 export function readAsked(
   target: AnswerTarget,
   db: TransactionClient = prisma,

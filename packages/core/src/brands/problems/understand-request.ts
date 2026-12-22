@@ -46,9 +46,9 @@ export async function recordRequestRun({
  * words: one that still carries a detail of theirs is kept as theirs alone.
  */
 export async function readRequest(draftId: string): Promise<RequestReading | null> {
-  const draft = await prisma.onboardingDraft.findUnique({
+  const draft = await prisma.onboardingDraft.findFirst({
     include: { organization: { select: { name: true } }, user: { select: { name: true } } },
-    where: { id: draftId },
+    where: { id: draftId, organization: { brandSite: { removedAt: null } } },
   });
 
   if (!draft?.organizationId || !draft.organization) {
@@ -167,8 +167,11 @@ function toProblemProducts({ products }: Pick<RequestReading, "products">) {
   return products.map(({ line, productId }, position) => ({ line, position, productId }));
 }
 
-/** A problem nothing solved is solved once the company offers something that does. */
-export async function openSolvedProblem({
+/**
+ * A problem no one had read with the company's products, such as a page's suggestion or one from its
+ * tickets, or that nothing solved until now, gets what helps with it from this reading.
+ */
+export async function linkHelpingProducts({
   problemId,
   reading,
 }: {
@@ -182,7 +185,7 @@ export async function openSolvedProblem({
   await prisma.$transaction(async (tx) => {
     const { count } = await tx.brandProblem.updateMany({
       data: { answerable: true },
-      where: { answerable: false, id: problemId },
+      where: { OR: [{ answerable: false }, { products: { none: {} } }], id: problemId },
     });
 
     if (count > 0) {

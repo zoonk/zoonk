@@ -11,6 +11,8 @@ export default createBaseConfig({
     APPLE_IAP_KEY_ID: "",
     APPLE_IAP_PRIVATE_KEY: "",
     APPLE_IAP_XCODE_BUNDLE_ID: "com.zoonk.dev",
+    BRAND_PAGES_SECRET: "e2e-brand-pages",
     MAIN_APP_URL: E2E_MAIN_APP_URL,
+    SITES_APP_URL: "https://sites.zoonk.app",
   },
 });

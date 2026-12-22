@@ -1,6 +1,5 @@
 "use client";
 
-import { pauseGoal } from "@/app/[lang]/(app)/(learn)/_components/pause-goal";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
@@ -8,6 +7,7 @@ import { type GoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSlots, type SlotGoal } from "@zoonk/learn/shell/goal-slots";
 import { useMakeRoom } from "@zoonk/learn/shell/make-room";
 import { MakeRoomSheet } from "@zoonk/learn/shell/make-room-sheet";
+import { pauseGoal } from "@zoonk/learner-web/frame/pause-goal";
 import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
 import { useId, useTransition } from "react";

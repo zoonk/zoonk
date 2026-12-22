@@ -4,7 +4,7 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import {
   type EntitlementViewer,
-  getEntitlementViewerFor,
+  getEntitlementViewer,
 } from "../../entitlements/_utils/entitlement-viewer";
 import { findReachedUsageLimit } from "../../entitlements/_utils/reached-usage-limit";
 import { claimAssistInWrite } from "../../entitlements/claim-usage";
@@ -56,26 +56,32 @@ async function dropReplaced(
   }
 }
 
-/** A suggested problem is known already, so nothing is read and nothing is claimed. */
-async function startFromProblem({
-  data,
+function findSuggestedProblem({
+  data: { language, organizationId },
   problemId,
-  replacing,
 }: {
   data: RequestData;
   problemId: string;
-  replacing?: string;
-}): Promise<OnboardingDraft | null> {
-  const { language, organizationId, userId } = data;
-
-  const problem = await prisma.brandProblem.findFirst({
+}) {
+  return prisma.brandProblem.findFirst({
     include: { products: { orderBy: { position: "asc" } } },
     where: { answerable: true, id: problemId, language, organizationId },
   });
+}
 
-  if (!problem) {
-    return null;
-  }
+type SuggestedProblem = NonNullable<Awaited<ReturnType<typeof findSuggestedProblem>>>;
+
+/** What helps with it is known already, so nothing is read and nothing is claimed. */
+async function startFromProblem({
+  data,
+  problem,
+  replacing,
+}: {
+  data: RequestData;
+  problem: SuggestedProblem;
+  replacing?: string;
+}): Promise<OnboardingDraft> {
+  const { organizationId, userId } = data;
 
   const understanding: BrandUnderstanding = {
     fileLine: null,
@@ -170,7 +176,7 @@ async function startWithWords({
     return { sourceIds: uploads.unresolved, status: "materialUnavailable" };
   }
 
-  const viewer = await getEntitlementViewerFor(userId);
+  const viewer = await getEntitlementViewer();
 
   if (!viewer) {
     return { status: "unauthorized" };
@@ -233,8 +239,16 @@ export async function startBrandRequest({
   const data = toRequestData({ input, session, site });
   const { problemId, replacing } = input;
 
-  if (!problemId) {
-    const result = await startWithWords({ data, replacing, session });
+  const problem = problemId ? await findSuggestedProblem({ data, problemId }) : null;
+
+  if (problemId && !problem) {
+    return { status: "notFound" };
+  }
+
+  // The first person to pick a new page's suggestion has it read as if they had typed it.
+  if (!problem || problem.products.length === 0) {
+    const asked = problem ? { ...data, prompt: problem.title, sourceIds: [] } : data;
+    const result = await startWithWords({ data: asked, replacing, session });
 
     if (result.status === "reading") {
       const { id } = session.user;
@@ -244,9 +258,6 @@ export async function startBrandRequest({
     return result;
   }
 
-  const draft = await startFromProblem({ data, problemId, replacing });
-
-  return draft
-    ? { request: await toBrandRequestView(draft), status: "read" }
-    : { status: "notFound" };
+  const draft = await startFromProblem({ data, problem, replacing });
+  return { request: await toBrandRequestView(draft), status: "read" };
 }

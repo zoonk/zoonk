@@ -66641,22 +66641,37 @@
             ],
             "additionalProperties": false
           },
-          "fileKinds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "document",
-                "photo",
-                "table"
-              ]
-            },
-            "description": "What each file sent is, in the order they were sent"
-          },
           "fileLine": {
             "nullable": true,
             "description": "The one thing in the person's files that matters most for the need, with only numbers the files have. Null without one",
             "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "document",
+                    "photo",
+                    "table"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The files sent, in their order. Their ids go back in `sourceIds` with a corrected request"
           },
           "generationId": {
             "nullable": true,
@@ -66694,6 +66709,10 @@
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
+                "imageUrl": {
+                  "nullable": true,
+                  "type": "string"
+                },
                 "line": {
                   "type": "string"
                 },
@@ -66703,6 +66722,7 @@
               },
               "required": [
                 "id",
+                "imageUrl",
                 "line",
                 "name"
               ],
@@ -66729,8 +66749,8 @@
         },
         "required": [
           "answer",
-          "fileKinds",
           "fileLine",
+          "files",
           "generationId",
           "goalId",
           "id",

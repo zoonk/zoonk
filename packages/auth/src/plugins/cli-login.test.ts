@@ -183,6 +183,15 @@ async function dpopProof(): Promise<string> {
 }
 
 describe("CLI login", () => {
+  it("does not grant site access to a staff client", async () => {
+    const response = await cliPost("/device/code", {
+      client_id: CLI_CLIENT_ID,
+      scope: "site:learn",
+    });
+
+    expect(response.status).toBe(400);
+  });
+
   it("keeps the CLI waiting until someone signed in approves", async () => {
     const { device_code: deviceCode } = await requestDeviceCode();
 

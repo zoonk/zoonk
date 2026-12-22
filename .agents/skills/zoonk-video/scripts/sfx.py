@@ -40,8 +40,8 @@ def repo_root():
 
 
 def app_sound(name):
-    """One of the app's own sounds, read from apps/main/public/sounds (`pnpm sounds` renders them)."""
-    path = repo_root() / "apps/main/public/sounds" / f"{name}.wav"
+    """One of the app's own sounds, read from packages/ui/src/sounds (`pnpm sounds` renders them)."""
+    path = repo_root() / "packages/ui/src/sounds" / f"{name}.wav"
     with wave.open(str(path)) as file:
         rate = file.getframerate()
         data = np.frombuffer(file.readframes(file.getnframes()), np.int16).astype(np.float32) / 32768

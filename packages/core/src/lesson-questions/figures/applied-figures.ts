@@ -1,6 +1,6 @@
 import "server-only";
 import { type TransactionClient, prisma } from "@zoonk/db";
-import { readActiveGoal } from "../../learner/facts/learning-profile";
+import { readAdmittedActiveGoal } from "../../learner/facts/learning-profile";
 import { readOpenedLessonGoal } from "../../learner/facts/lesson-progress-runs";
 import { type AppliedFigure } from "../teaching-change-contract";
 import { isDrawnForm } from "./figure-template";
@@ -30,7 +30,7 @@ export async function appliedFigures({
   }
 
   const opened = await readOpenedLessonGoal(userId, lessonId);
-  const active = opened ? null : await readActiveGoal(userId);
+  const active = opened ? null : await readAdmittedActiveGoal(userId);
   const goalId = opened ?? active?.id;
 
   const change = goalId && (await preferredForm(prisma, goalId, userId));

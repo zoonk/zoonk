@@ -52,6 +52,27 @@ export async function moveActiveGoalAway({
     return 0;
   }
 
+  const person = await tx.brandPerson.findFirst({
+    select: { organizationId: true },
+    where: { currentGoalId: goalId, userId },
+  });
+
+  if (person) {
+    const { organizationId } = person;
+    const currentGoalId = await fallbackGoalId(tx, userId, organizationId);
+
+    if (currentGoalId === goalId) {
+      return 0;
+    }
+
+    const result = await tx.brandPerson.updateMany({
+      data: { currentGoalId },
+      where: { currentGoalId: goalId, organizationId, userId },
+    });
+
+    return result.count;
+  }
+
   const activeGoalId = await fallbackGoalId(tx, userId);
 
   if (activeGoalId === goalId) {

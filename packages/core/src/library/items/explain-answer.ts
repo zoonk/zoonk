@@ -3,7 +3,7 @@ import { explainWrongAnswer } from "@zoonk/ai/tasks/grading/explain-wrong-answer
 import { matchTypedAnswer, normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { runMetered } from "../../entitlements/run-metered";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { getOpenAnswerContext } from "./_utils/open-answer-context";
 import {
   type AnswerExplanationTarget,
@@ -28,7 +28,7 @@ export async function explainAnswer({
   answer: string;
   target: AnswerExplanationTarget;
 }): Promise<ExplainAnswerResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };

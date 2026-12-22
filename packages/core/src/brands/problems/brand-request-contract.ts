@@ -83,15 +83,18 @@ export const brandRequestViewSchema = z
         description:
           "The plan's name and its lessons' titles, in order. Null until they're named, and when there's nothing to plan",
       }),
-    fileKinds: z
-      .array(z.enum(["document", "photo", "table"]))
-      .meta({ description: "What each file sent is, in the order they were sent" }),
     fileLine: z
       .string()
       .nullable()
       .meta({
         description:
           "The one thing in the person's files that matters most for the need, with only numbers the files have. Null without one",
+      }),
+    files: z
+      .array(z.object({ id: uuidSchema(), kind: z.enum(["document", "photo", "table"]) }))
+      .meta({
+        description:
+          "The files sent, in their order. Their ids go back in `sourceIds` with a corrected request",
       }),
     generationId: z
       .string()
@@ -112,7 +115,14 @@ export const brandRequestViewSchema = z
       .nullable()
       .meta({ description: "What the person wants to get done, in general words" }),
     products: z
-      .array(z.object({ id: uuidSchema(), line: z.string(), name: z.string() }))
+      .array(
+        z.object({
+          id: uuidSchema(),
+          imageUrl: z.string().nullable(),
+          line: z.string(),
+          name: z.string(),
+        }),
+      )
       .meta({ description: "What the company offers that helps, the most helpful first" }),
     status: z
       .enum(["beyond", "failed", "helps", "reading", "unclear", "unsafe"])

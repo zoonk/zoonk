@@ -1,9 +1,20 @@
 import "server-only";
+import { SITE_REQUEST_HEADERS } from "@zoonk/core/brands/sites/request";
 import { getApiDeploymentHeaders } from "@zoonk/utils/api-deployment";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { reportFailure } from "@zoonk/utils/logger";
 import { API_URL } from "@zoonk/utils/url";
 import { headers } from "next/headers";
+
+/** On a company's site, the proxy's signed word on whose site it is, which the API scopes the learner by. */
+function siteOf(request: Headers): Record<string, string> {
+  return Object.fromEntries(
+    SITE_REQUEST_HEADERS.flatMap((name) => {
+      const value = request.get(name);
+      return value === null ? [] : [[name, value]];
+    }),
+  );
+}
 
 const API_ORIGIN = new URL(API_URL).origin;
 
@@ -32,6 +43,7 @@ export async function postAsLearner({
       body: body === undefined ? undefined : JSON.stringify(body),
       headers: {
         ...(await getApiDeploymentHeaders()),
+        ...siteOf(requestHeaders),
         // What the API writes for the learner, such as profile statements, is in this language.
         ...(locale && { "Accept-Language": locale }),
         "Content-Type": "application/json",
@@ -49,7 +61,7 @@ export async function postAsLearner({
       ? { json, ok: true, status: response.status }
       : { json, ok: false, status: response.status };
   } catch (error) {
-    reportFailure("Main couldn't reach the API for a learner", { error });
+    reportFailure("Couldn't reach the API for a learner", { error });
     return { json: null, ok: false, status: null };
   }
 }

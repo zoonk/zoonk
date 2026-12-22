@@ -1,4 +1,4 @@
-import { FIXABLE_MODELS } from "./content-fixes/handlers/registry";
+import { FIXABLE_MODELS } from "../content-fixes/handlers/registry";
 import { staffCredentialPolicy } from "./policy";
 import { getEnumValues, readableFields, readableModels } from "./registry";
 

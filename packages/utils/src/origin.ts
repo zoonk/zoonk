@@ -71,7 +71,7 @@ export function buildAuthLoginUrl({
   return authUrl.toString();
 }
 
-const ZOONK_DOMAINS = ["zoonk.com", "zoonk.dev"];
+const ZOONK_DOMAINS = ["zoonk.com", "zoonk.dev", "zoonk.app"];
 
 const LOCAL_DEVELOPMENT_HOSTS = ["localhost:*", "*.localhost", "*.localhost:*"];
 

@@ -2,7 +2,7 @@ import { findRequestAnswer } from "@zoonk/core/brands/problems/get-brand-request
 import {
   completeRequest,
   failRequest,
-  openSolvedProblem,
+  linkHelpingProducts,
   readLatestProblem,
   readRequest,
   recordRequestRun,
@@ -40,9 +40,9 @@ export async function saveProblemStep(input: Parameters<typeof saveProblem>[0]) 
   return saveProblem(input);
 }
 
-export async function openSolvedProblemStep(input: Parameters<typeof openSolvedProblem>[0]) {
+export async function linkHelpingProductsStep(input: Parameters<typeof linkHelpingProducts>[0]) {
   "use step";
-  await openSolvedProblem(input);
+  await linkHelpingProducts(input);
 }
 
 export async function completeRequestStep(input: Parameters<typeof completeRequest>[0]) {

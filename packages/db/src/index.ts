@@ -31,6 +31,8 @@ export type {
   Session,
   AnswerExplanation,
   Attempt,
+  BrandDomain,
+  BrandPage,
   BrandSite,
   Certificate,
   Chapter,

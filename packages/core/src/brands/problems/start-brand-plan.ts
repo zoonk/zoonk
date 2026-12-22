@@ -6,11 +6,11 @@ import {
   getGoalsCacheTag,
   getLearningProfileCacheTag,
 } from "../../cache/tags";
-import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
+import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { type RefusedUsage, isRefusedUsage } from "../../entitlements/contract";
 import { createGoal } from "../../goals/_utils/create-goal-records";
+import { setActiveGoal } from "../../goals/_utils/set-active-goal";
 import { getLearnerSession } from "../../users/get-session";
-import { setCurrentCompanyGoal } from "../people/current-company-goal";
 import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { findOwnedRequest, getAnswerTarget } from "./_utils/request-view";
 import { type AnswerCourse, ensureAnswerCourse } from "./answer-course";
@@ -89,7 +89,7 @@ export async function startBrandPlan({
 
   const { organizationId } = draft;
   const userId = session.user.id;
-  const viewer = await getEntitlementViewerFor(userId);
+  const viewer = await getEntitlementViewer();
 
   if (!viewer) {
     return { status: "unauthorized" };
@@ -117,7 +117,7 @@ export async function startBrandPlan({
 
   if (decision.status === "existing") {
     await prisma.$transaction((tx) =>
-      setCurrentCompanyGoal(tx, { goalId: decision.goalId, organizationId, userId }),
+      setActiveGoal(tx, { activeGoalId: decision.goalId, organizationId, userId }),
     );
 
     revalidateCacheTags([getGoalsCacheTag(userId)]);

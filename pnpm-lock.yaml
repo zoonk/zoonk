@@ -887,9 +887,6 @@ importers:
       '@vercel/analytics':
         specifier: 'catalog:'
         version: 2.0.1(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@vercel/blob':
-        specifier: 3.0.0
-        version: 3.0.0
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -917,9 +914,6 @@ importers:
       botid:
         specifier: 1.5.16
         version: 1.5.16(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      eventsource-parser:
-        specifier: 'catalog:'
-        version: 4.1.3
       lucide-react:
         specifier: 'catalog:'
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
@@ -1121,6 +1115,12 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
+      '@zoonk/e2e':
+        specifier: workspace:*
+        version: link:../../packages/e2e
+      '@zoonk/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig
@@ -1130,6 +1130,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@napi-rs/canvas@1.2.1)(@noble/hashes@2.5.1))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
 
   packages/ai:
     dependencies:
@@ -1300,12 +1303,18 @@ importers:
       acorn:
         specifier: 8.19.2
         version: 8.19.2
+      csv-parse:
+        specifier: 7.0.3
+        version: 7.0.3
       d3-geo:
         specifier: 3.1.2
         version: 3.1.2
       fflate:
         specifier: 0.8.4
         version: 0.8.4
+      free-email-domains:
+        specifier: 1.16.43
+        version: 1.16.43
       jose:
         specifier: 'catalog:'
         version: 6.3.1
@@ -1602,6 +1611,9 @@ importers:
 
   packages/learner-web:
     dependencies:
+      '@vercel/blob':
+        specifier: 3.0.0
+        version: 3.0.0
       '@zoonk/auth':
         specifier: workspace:*
         version: link:../auth
@@ -1611,6 +1623,9 @@ importers:
       '@zoonk/db':
         specifier: workspace:*
         version: link:../db
+      '@zoonk/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@zoonk/learn':
         specifier: workspace:*
         version: link:../learn
@@ -1623,6 +1638,9 @@ importers:
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils
+      botid:
+        specifier: 1.5.16
+        version: 1.5.16(next@16.5.3(@opentelemetry/api@1.10.0)(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       eventsource-parser:
         specifier: 'catalog:'
         version: 4.1.3
@@ -1651,9 +1669,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
-      '@zoonk/i18n':
+      '@zoonk/testing':
         specifier: workspace:*
-        version: link:../i18n
+        version: link:../testing
       '@zoonk/tsconfig':
         specifier: workspace:*
         version: link:../tsconfig
@@ -6480,6 +6498,9 @@ packages:
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
+  csv-parse@7.0.3:
+    resolution: {integrity: sha512-YFd3QM/yo17vH91L1IOZuvl09zM0zEEtdfTcOCKWcMdM++MNaQSyp09slXyFCLaPXvHstQFx/xC8myiFHSMUvw==}
+
   cytoscape-cose-bilkent@4.1.0:
     resolution: {integrity: sha512-wgQlVIUJF13Quxiv5e1gstZ08rnZj2XaLHGoFMYXz7SkNfCDOOteKBE6SYRfA9WxxI/iBc3ajfDoc6hb/MRAHQ==}
     peerDependencies:
@@ -7028,6 +7049,10 @@ packages:
     resolution: {integrity: sha512-jGtjZLVw6OXvfwqxrxYBc+x+CxmOcMT/KjZagmkrYCQTEtQxJPablRqZPFSNq75drNsHsadjb1djIsE9KE705w==}
     engines: {node: ^20.12.0 || >=22}
     hasBin: true
+
+  free-email-domains@1.16.43:
+    resolution: {integrity: sha512-U75NyLHXFe2YFzdkd5YPdbJ1N+Nt+M5qGHswavNu6IGVHHulzjp6DrSv/gw2/q2G88tEeJQvM6V653XIPjIXwQ==}
+    engines: {node: '>= 18'}
 
   fs-extra@11.4.1:
     resolution: {integrity: sha512-KYAb4c9BJQI6QqGKthV68OHe0badztdXJWKo0WtBA9IuCFPTKvE5ZdUBglP833aMjhaSPNO4A5j/EkzZtGlKjA==}
@@ -13286,6 +13311,8 @@ snapshots:
 
   csstype@3.2.4: {}
 
+  csv-parse@7.0.3: {}
+
   cytoscape-cose-bilkent@4.1.0(cytoscape@3.35.1):
     dependencies:
       cose-base: 1.0.3
@@ -13920,6 +13947,8 @@ snapshots:
       zod: 4.6.7
     transitivePeerDependencies:
       - '@clack/prompts'
+
+  free-email-domains@1.16.43: {}
 
   fs-extra@11.4.1:
     dependencies:

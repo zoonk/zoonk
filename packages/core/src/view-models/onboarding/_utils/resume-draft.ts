@@ -11,16 +11,20 @@ const RECENT_DRAFTS = 5;
  * The learner's newest draft still waiting for an answer, offered back only while no goal is newer
  * than it or came from it: a newer goal supersedes an abandoned draft, even after archival.
  */
-export async function findResumeDraft(userId: string): Promise<ResumeDraft | null> {
+export async function findResumeDraft(
+  userId: string,
+  organizationId?: string,
+): Promise<ResumeDraft | null> {
   const drafts = await prisma.$queryRaw<
     { id: string; prompt: string; status: string; understanding: unknown }[]
   >`
     SELECT d.id, d.prompt, d.status, d.understanding
     FROM onboarding_drafts d
-    WHERE d.user_id = ${userId}::uuid AND d.organization_id IS NULL
+    WHERE d.user_id = ${userId}::uuid
+      AND d.organization_id IS NOT DISTINCT FROM ${organizationId ?? null}::uuid
       AND NOT EXISTS (
         SELECT 1 FROM goals g
-        WHERE g.user_id = d.user_id
+        WHERE g.user_id = d.user_id AND g.organization_id IS NOT DISTINCT FROM d.organization_id
           AND (g.created_at >= d.updated_at OR g.details->>'onboardingId' = d.id::text)
       )
     ORDER BY d.created_at DESC

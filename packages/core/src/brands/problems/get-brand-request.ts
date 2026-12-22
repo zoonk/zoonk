@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../../cache/tags";
-import { getEntitlementViewerFor } from "../../entitlements/_utils/entitlement-viewer";
+import { getEntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimAssistInWrite } from "../../entitlements/claim-usage";
 import { type RefusedUsage, type UsageDecision } from "../../entitlements/contract";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
@@ -52,7 +52,7 @@ export async function retryBrandRequest({
   }
 
   const draft = await findOwnedRequest({ requestId, session });
-  const viewer = draft && (await getEntitlementViewerFor(session.user.id));
+  const viewer = draft && (await getEntitlementViewer());
 
   if (!draft || !viewer) {
     return { status: "notFound" };

@@ -42,7 +42,8 @@ function resolveLinks({ base, nodes }: { base: string; nodes: OfficeContentNode[
   }
 }
 
-async function readPageLinks(document: FetchedDocument): Promise<PageReading> {
+/** A fetched page as text with where each link leads. */
+export async function readPageLinks(document: FetchedDocument): Promise<PageReading> {
   if (document.contentType !== "text/html") {
     return { contentType: document.contentType, kind: "file", url: document.url };
   }

@@ -1,6 +1,5 @@
 import { type Goal, type TransactionClient } from "@zoonk/db";
 import "server-only";
-import { setCurrentCompanyGoal } from "../../brands/people/current-company-goal";
 import { type EntitlementViewer } from "../../entitlements/_utils/entitlement-viewer";
 import { claimBundleInWrite, openUsageLedgerInWrite } from "../../entitlements/bundle-claims";
 import { type UsageDecision } from "../../entitlements/contract";
@@ -25,6 +24,7 @@ import { saveMetadataInTransaction } from "./goal-metadata";
 import { findActiveGoalId } from "./goal-view";
 import { newPathSettings } from "./new-plan-settings";
 import { resolveReadyOpening } from "./ready-opening";
+import { setActiveGoal } from "./set-active-goal";
 import { startStudyGoal } from "./start-study-goal";
 
 export type CourseGoalOrigin = {
@@ -190,15 +190,27 @@ export async function insertGoalRecords(
 
 async function pauseGoal(
   tx: TransactionClient,
-  { goalId, userId }: { goalId: string; userId: string },
-): Promise<void> {
+  {
+    goalId,
+    organizationId,
+    userId,
+  }: { goalId: string; organizationId: string | null; userId: string },
+): Promise<boolean> {
   const goal = await tx.goal.findFirst({
-    where: { id: goalId, kind: { not: "explain" }, status: "active", userId },
+    where: {
+      id: goalId,
+      kind: { not: "explain" },
+      organizationId: organizationId ?? undefined,
+      status: "active",
+      userId,
+    },
   });
 
   if (goal) {
     await saveMetadataInTransaction(tx, { goal, input: { status: "paused" }, userId });
   }
+
+  return Boolean(goal);
 }
 
 /** What resolves is linked: material that no longer names one of the learner's uploads is left out. */
@@ -209,25 +221,6 @@ async function linkMaterial(
   const uploads = await findOwnSources({ db: tx, origin: "upload", sourceIds, userId });
 
   await linkGoalSources(tx, { goalId, origin: "upload", sourceIds: uploads.resolved, userId });
-}
-
-/** One started with a company becomes the current one there, and never at zoonk.com. */
-async function openNewGoal(
-  tx: TransactionClient,
-  {
-    goalId,
-    isExplanation,
-    organizationId,
-    userId,
-  }: { goalId: string; isExplanation: boolean; organizationId: string | null; userId: string },
-): Promise<void> {
-  if (organizationId) {
-    await setCurrentCompanyGoal(tx, { goalId, organizationId, userId });
-    return;
-  }
-
-  const current = isExplanation ? await findActiveGoalId(userId, undefined, tx) : null;
-  await setActiveGoal(tx, { activeGoalId: current ?? goalId, userId });
 }
 
 type CreateGoalResult =
@@ -259,7 +252,13 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
 
         if (copy) {
           const result = { goalId: copy.id, status: "existing" } as const;
-          const opened = await setActiveGoal(transaction, { activeGoalId: copy.id, userId });
+
+          const opened = await setActiveGoal(transaction, {
+            activeGoalId: copy.id,
+            organizationId,
+            userId,
+          });
+
           return opened ? result : unchanged(result);
         }
       }
@@ -273,14 +272,23 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
         }
       }
 
-      const found = await findCardGoal(transaction, { card: record.card, draft, userId });
+      const found = await findCardGoal(transaction, {
+        card: record.card,
+        draft,
+        organizationId,
+        userId,
+      });
 
       if (found.status !== "new") {
         return unchanged(found);
       }
 
-      if (pauseGoalId) {
-        await pauseGoal(transaction, { goalId: pauseGoalId, userId });
+      if (
+        pauseGoalId &&
+        !(await pauseGoal(transaction, { goalId: pauseGoalId, organizationId, userId })) &&
+        organizationId
+      ) {
+        return unchanged({ status: "invalidReference" });
       }
 
       const claims = [
@@ -318,29 +326,14 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
       await startStudyGoal(transaction, { goalId: id, input, kind: draft.kind, userId });
 
       if (record.select) {
-        await openNewGoal(transaction, { goalId: id, isExplanation, organizationId, userId });
+        const activeGoalId = isExplanation
+          ? ((await findActiveGoalId(userId, undefined, transaction, organizationId)) ?? id)
+          : id;
+
+        await setActiveGoal(transaction, { activeGoalId, organizationId, userId });
       }
 
       return decision;
     },
   );
-}
-
-export async function setActiveGoal(
-  tx: TransactionClient,
-  { activeGoalId, userId }: { activeGoalId: string; userId: string },
-): Promise<boolean> {
-  const current = await tx.userLearningProfile.findUnique({ where: { userId } });
-
-  if (current?.activeGoalId === activeGoalId) {
-    return false;
-  }
-
-  await tx.userLearningProfile.upsert({
-    create: { activeGoalId, userId },
-    update: { activeGoalId },
-    where: { userId },
-  });
-
-  return true;
 }

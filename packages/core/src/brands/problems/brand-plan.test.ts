@@ -40,7 +40,12 @@ import { getBrandRequest } from "./get-brand-request";
 import { toProblemRequest } from "./problem-request";
 import { startBrandPlan } from "./start-brand-plan";
 import { startBrandRequest } from "./start-brand-request";
-import { readLatestProblem, readRequest, saveProblem } from "./understand-request";
+import {
+  linkHelpingProducts,
+  readLatestProblem,
+  readRequest,
+  saveProblem,
+} from "./understand-request";
 
 const SALES = "Hour,Visitors\n8 am,900\n9 am,48213\n10 am,8200\n";
 
@@ -308,6 +313,66 @@ describe("a problem brought to a company", () => {
     ).resolves.toMatchObject({ answerable: false, courseId: null });
 
     await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "nothingToPlan" });
+  });
+
+  it("is read once when the page suggested it, then known to everyone who picks it", async () => {
+    const [brand, first, second] = await Promise.all([company(), userFixture(), userFixture()]);
+    const key = { language: "en", organizationId: brand.organizationId };
+    const title = "Get paid on time";
+
+    const suggested = await prisma.brandProblem.create({
+      data: { ...key, answerable: true, identityKey: title.toLowerCase(), summary: title, title },
+    });
+
+    const pick = (user: { id: string }) => {
+      mockVisitor({ organizationId: brand.organizationId, user });
+      const input = { language: "en", problemId: suggested.id };
+      return startBrandRequest({ brandSlug: brand.slug, input });
+    };
+
+    mockNeed();
+    const picked = await pick(first);
+
+    if (!("request" in picked)) {
+      throw new Error(`The suggestion wasn't picked: ${picked.status}`);
+    }
+
+    const reading = await readRequest(picked.request.id);
+
+    if (!reading) {
+      throw new Error("The request is missing.");
+    }
+
+    expect(picked.status).toBe("reading");
+
+    await linkHelpingProducts({ problemId: suggested.id, reading });
+
+    await expect(pick(second)).resolves.toMatchObject({
+      request: { products: [{ id: brand.product.id, imageUrl: null }], status: "helps" },
+      status: "read",
+    });
+  });
+
+  it("keeps its files for whoever corrects it, and stops once the page is taken down", async () => {
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    const sourceId = await tableOf(user.id);
+    mockNeed();
+    const requestId = await ask({ ...brand, sourceIds: [sourceId], user });
+    const problemId = await readRequestInSteps(requestId);
+
+    await expect(getBrandRequest({ requestId })).resolves.toMatchObject({
+      request: { files: [{ id: sourceId, kind: "table" }] },
+    });
+
+    await prisma.brandSite.update({
+      data: { removedAt: new Date() },
+      where: { organizationId: brand.organizationId },
+    });
+
+    await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({ status: "notFound" });
+    await expect(readRequest(requestId)).resolves.toBeNull();
+
+    await expect(ensureAnswerCourse({ id: problemId ?? "", kind: "problem" })).resolves.toBeNull();
   });
 
   it("can't be brought to a page that's private or taken down", async () => {

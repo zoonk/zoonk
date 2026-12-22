@@ -38,6 +38,32 @@ describe("course cache notifications", () => {
     vi.useRealTimers();
   });
 
+  it("notifies both public caches with only their own bypass", async () => {
+    vi.stubEnv("ZOONK_APP", "api");
+    vi.stubEnv("APP_CACHE_SECRET", "test-secret");
+    vi.stubEnv("SITES_APP_URL", "https://sites.zoonk.app");
+    vi.stubEnv("SITES_CACHE_BYPASS_SECRET", "sites-only");
+    vi.stubEnv("MAIN_CACHE_BYPASS_SECRET", "main-only");
+    const send = vi.fn().mockResolvedValue(new Response(null));
+    vi.stubGlobal("fetch", send);
+
+    await notifyCourseContent(["site:abc"]);
+
+    expect(send).toHaveBeenCalledWith(
+      expect.any(URL),
+      expect.objectContaining({
+        headers: expect.objectContaining({ "x-vercel-protection-bypass": "main-only" }),
+      }),
+    );
+
+    expect(send).toHaveBeenCalledWith(
+      new URL("https://sites.zoonk.app/api/cache/tags"),
+      expect.objectContaining({
+        headers: expect.objectContaining({ "x-vercel-protection-bypass": "sites-only" }),
+      }),
+    );
+  });
+
   it("tells Main about a direct API outline write once the response is sent", async () => {
     vi.stubEnv("ZOONK_APP", "api");
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");

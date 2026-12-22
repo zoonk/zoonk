@@ -1,4 +1,4 @@
-import { CurrentPageLoginLink } from "@/components/current-page-login-link";
+import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page-login-link";
 import { getExtracted } from "next-intl/server";
 import { FloatingStartLink, ShownWhenStartAway } from "./page-start";
 

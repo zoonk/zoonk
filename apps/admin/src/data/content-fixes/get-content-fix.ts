@@ -5,8 +5,8 @@ import {
   type StoredChange,
   contentFixChangesSchema,
   readContentFixEffects,
-} from "@zoonk/core/staff/content-fixes/contract";
-import { readContentFixMedia } from "@zoonk/core/staff/content-fixes/media-schema";
+} from "@zoonk/core/content-fixes/contract";
+import { readContentFixMedia } from "@zoonk/core/content-fixes/media-schema";
 import { prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";

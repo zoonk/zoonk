@@ -5,19 +5,6 @@ import { type ReactNode } from "react";
 import { PublicTopBarSurface } from "./public-top-bar-surface";
 import { SiteLogo } from "./site-logo";
 
-/** Named by the brand it shows, so screen readers and voice control call it what the page calls it. */
-export function PublicHomeLink() {
-  return (
-    <Link
-      aria-label={BRAND_NAME}
-      className="focus-visible:ring-ring/50 -m-2.5 flex items-center rounded-xl p-2.5 outline-none focus-visible:ring-[3px]"
-      href="/"
-    >
-      <SiteLogo className="size-6" />
-    </Link>
-  );
-}
-
 /** The public site's logo, in its field's ink. */
 export function SiteHomeLink() {
   return (

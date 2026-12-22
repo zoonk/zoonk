@@ -1,6 +1,7 @@
 import "server-only";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { findOwnSources } from "../../../library/sources/own-sources";
 import { CSV_CONTENT_TYPE } from "../../../library/sources/source-limits";
 import { type LearnerSession } from "../../../users/get-session";
 import { readAnswerCourse } from "../answer-course";
@@ -21,6 +22,7 @@ type Draft = Pick<
   | "sourceIds"
   | "status"
   | "understanding"
+  | "userId"
 >;
 
 /** What the plan of an understood request answers; null when there's nothing to plan. */
@@ -40,7 +42,10 @@ export function getAnswerTarget({
     : { id: draft.id, kind: "request" };
 }
 
-/** The person's own request; one of another company's site, or another person's, reads as missing. */
+/**
+ * The person's own request. One of another company's site, another person's, or on a page that was
+ * taken down since, reads as missing, so nothing more is written for that company.
+ */
 export async function findOwnedRequest({
   requestId,
   session,
@@ -55,6 +60,7 @@ export async function findOwnedRequest({
   const draft = await prisma.onboardingDraft.findFirst({
     where: {
       id: requestId,
+      organization: { brandSite: { removedAt: null } },
       organizationId: session.site?.organizationId ?? { not: null },
       userId: session.user.id,
     },
@@ -63,7 +69,7 @@ export async function findOwnedRequest({
   return draft?.organizationId ? { ...draft, organizationId: draft.organizationId } : null;
 }
 
-function toFileKind(mimeType: string | null): BrandRequestView["fileKinds"][number] {
+function toFileKind(mimeType: string | null): BrandRequestView["files"][number]["kind"] {
   if (mimeType?.startsWith("image/")) {
     return "photo";
   }
@@ -71,14 +77,24 @@ function toFileKind(mimeType: string | null): BrandRequestView["fileKinds"][numb
   return mimeType === CSV_CONTENT_TYPE ? "table" : "document";
 }
 
-async function loadFileKinds(sourceIds: readonly string[]) {
+/** One the person removed since is left out, so sending the rest again never fails on it. */
+async function loadFiles({
+  sourceIds,
+  userId,
+}: Pick<OnboardingDraft, "sourceIds" | "userId">): Promise<BrandRequestView["files"]> {
+  const uploads = await findOwnSources({ origin: "upload", sourceIds, userId });
+
   const sources = await prisma.source.findMany({
     select: { id: true, mimeType: true },
-    where: { id: { in: [...sourceIds] } },
+    where: { id: { in: uploads.resolved } },
   });
 
   const kinds = new Map(sources.map(({ id, mimeType }) => [id, toFileKind(mimeType)]));
-  return sourceIds.flatMap((id) => kinds.get(id) ?? []);
+
+  return uploads.resolved.flatMap((id) => {
+    const kind = kinds.get(id);
+    return kind ? [{ id, kind }] : [];
+  });
 }
 
 async function loadAnswer(target: AnswerTarget | null): Promise<BrandRequestView["answer"]> {
@@ -121,9 +137,9 @@ export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView
   const understanding = readBrandUnderstanding(draft.understanding);
   const helping = understanding?.status === "helps" ? understanding.products : [];
 
-  const [products, goal, fileKinds, answer] = await Promise.all([
+  const [products, goal, files, answer] = await Promise.all([
     prisma.product.findMany({
-      select: { id: true, name: true },
+      select: { id: true, imageUrl: true, name: true },
       where: { id: { in: helping.map((product) => product.productId) } },
     }),
     prisma.goal.findFirst({
@@ -131,25 +147,25 @@ export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView
       select: { id: true },
       where: { onboardingDraftId: draft.id, status: { not: "archived" } },
     }),
-    loadFileKinds(draft.sourceIds),
+    loadFiles(draft),
     loadAnswer(getAnswerTarget({ draft, understanding })),
   ]);
 
-  const names = new Map(products.map(({ id, name }) => [id, name]));
+  const offered = new Map(products.map((product) => [product.id, product]));
   const asked = understanding && "need" in understanding ? understanding : null;
 
   return {
     answer,
-    fileKinds,
     fileLine: asked?.fileLine ?? null,
+    files,
     generationId: draft.runId,
     goalId: goal?.id ?? null,
     id: draft.id,
     language: draft.language,
     need: asked?.need.title ?? null,
     products: helping.flatMap(({ line, productId }) => {
-      const name = names.get(productId);
-      return name ? [{ id: productId, line, name }] : [];
+      const product = offered.get(productId);
+      return product ? [{ ...product, line }] : [];
     }),
     status: toStatus({ draft, understanding }),
     words: draft.prompt,

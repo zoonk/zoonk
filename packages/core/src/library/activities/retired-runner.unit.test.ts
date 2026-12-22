@@ -1,7 +1,7 @@
 import { sandboxCodeRunnerFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it, vi } from "vitest";
-import { toJson } from "../../staff/content-fixes/_utils/resolved-change";
-import { screenContentProblem } from "../../staff/content-fixes/handlers/screen-content";
+import { toJson } from "../../content-fixes/_utils/resolved-change";
+import { screenContentProblem } from "../../content-fixes/handlers/screen-content";
 import { unmetCodeLanguages } from "../lessons/_utils/code-language-demand";
 import { parseStepContent } from "../steps/contract/step-contract";
 import { checkActivityAnswer } from "./activity-answers";

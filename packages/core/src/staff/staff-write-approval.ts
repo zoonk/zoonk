@@ -2,10 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { storeSingleUseValue, takeSingleUseValue } from "@zoonk/auth/passkeys/single-use-values";
-import {
-  type StaffSessionRefusal,
-  getStaffSessionUser,
-} from "./content-fixes/_utils/staff-session";
+import { type StaffSessionRefusal, getStaffSessionUser } from "./_utils/staff-session";
 import { type StaffWriteHold } from "./staff-write-hold";
 
 /**
@@ -18,6 +15,8 @@ export type StaffWrite = {
     | "changePlan"
     | "eraseMemoryFact"
     | "freshnessCommand"
+    | "makeBrandPages"
+    | "removeBrandPage"
     | "mergeSkill"
     | "redraftSetAsideLesson"
     | "regenerateLessons"

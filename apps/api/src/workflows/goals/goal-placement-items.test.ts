@@ -44,7 +44,7 @@ import { preparePlacementItems } from "./placement-items";
 import { placementItemsWorkflow } from "./placement-items-workflow";
 import { pickPlacementBatchesStep, writePlacementBatchStep } from "./steps/placement-items-steps";
 
-vi.mock("@zoonk/core/users/get-session", () => ({ getSession: vi.fn() }));
+vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 
 const CITATION = { passage: "Conforme o edital.", sourceId: "notice" };
 

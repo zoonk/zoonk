@@ -23,6 +23,7 @@ export async function findOpenBrandSite({
       brandSite: {
         OR: [{ claimedAt: { not: null } }, ...(previewKey ? [{ previewKey }] : [])],
         removedAt: null,
+        state: "ready",
       },
       slug: brandSlug,
     },

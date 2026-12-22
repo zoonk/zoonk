@@ -11,6 +11,9 @@ describe(hasPersonalDetails, () => {
   it.each([
     ["Handle 12,600 visits at once"],
     ["Find order 48213"],
+    ["Track 48213, 3 days late"],
+    ["Follow up on 48213. 2 weeks is too long"],
+    ["Refund order #48213-B"],
     ["Help Marisol keep a store open"],
     ["Write to me@quill.example"],
   ])("keeps %s from being shared", (text) => {
