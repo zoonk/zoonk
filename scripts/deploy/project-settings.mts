@@ -59,6 +59,7 @@ const sharedSchema = z.object({
   data: z.array(
     z.object({
       applyToAllCustomEnvironments: z.boolean().nullish(),
+      customEnvironmentIds: z.array(z.string()).nullish(),
       key: z.string(),
       target: targetSchema,
     }),
@@ -104,7 +105,11 @@ async function findMissing(project: Project, target: Target): Promise<string[]> 
           .map(({ key }) => key)
       : [
           ...own.filter((item) => staging && item.customEnvironmentIds?.includes(staging)),
-          ...shared.filter((item) => item.applyToAllCustomEnvironments),
+          ...shared.filter(
+            (item) =>
+              item.applyToAllCustomEnvironments ||
+              (staging && item.customEnvironmentIds?.includes(staging)),
+          ),
         ].map(({ key }) => key),
   );
 
