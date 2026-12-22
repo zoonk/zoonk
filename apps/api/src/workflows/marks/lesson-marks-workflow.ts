@@ -93,7 +93,11 @@ export async function lessonMarksWorkflow({
 
   const claims =
     newNames.length > 0
-      ? await claimLessonIconsStep({ needs: newNames, runId: workflowRunId })
+      ? await claimLessonIconsStep({
+          needs: newNames,
+          readers: tagged.readers,
+          runId: workflowRunId,
+        })
       : [];
 
   const drawn = await Promise.all(
