@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_play_again": "8706184caf9f672d41b736aac12210620f57e8cc39f6f13445ef483c4ec1530e",
-  "activities_play_along": "0fb9ce52ed7beb005baae5e396af20f98dda950cfccda2ce1bc131963e38e8d0",
   "activities_play_continue": "31d251955ef97e2e2d155028523163502481279471736c9373f6a27c62d78131",
   "activities_play_half_hole": "4533ece5aec61c6dd99f56e5a432cb1176dfe9edd00015a00d0942e30e0e3cff",
   "activities_play_hear": "7d23fcd4c8ef6045821ad78f6e5b20559ac971ebdf3be6771240681074469b3a",
@@ -19,7 +18,10 @@
   "activities_play_left_ring": "ad168c3d4915eb9f92db8d35d8c8f71d1533b907e5aad3a8c0b9e98d2841369c",
   "activities_play_left_thumb": "b8cb1062a2b2dddd6647a9e23519b7446cb3e2729fe8de8f089e414f68b65d80",
   "activities_play_listens_here": "e5a134d9e506ed3882fae9e7be23ec348090abeda72783dcb9ea2a60cbd8d388",
+  "activities_play_loosen_string": "a55ee77e9d327d8e66f9adff2adf63e06a35033dbf2c9bcb1cafa429565b40ba",
   "activities_play_microphone_off": "1c64e72667fe1fed5949ac585c4896b56e107149dda2f7c86c06baea03d3ad72",
+  "activities_play_no_fingers": "b9bdd5a9ea1ddd542b52ea5a1f9169ec7f65ed2309b0dd2b928ee67cbe51cc0c",
+  "activities_play_no_microphone": "7264824b1c73a9c2963b3818e62c7a57051301bb3ea05d3742ee9f52143180cd",
   "activities_play_no_valves": "26f9d08b793d60d3dc5674e57c31f691fe257f309833b43b8326f98dd9cf93b9",
   "activities_play_pause": "8d9dd5bc913103c89b3f3fd64313cbfc6a00c1dedc210e3cd05c6b52affbd763",
   "activities_play_paused": "51e9498f46d4d87c04e5c8b5e9429918e7e7e51a3d97d73959689d574ddc5f2a",
@@ -31,7 +33,6 @@
   "activities_play_right_middle": "03b717594967171a369bbac708209ebfbfa7c6feddb3b88437738f48976e46a4",
   "activities_play_right_ring": "581227a404243f53b9288dcb7fcb470e9665a0a3fc9267e0e5f5a07204ed6af2",
   "activities_play_right_thumb": "e8d80f5c087db01414382d145a7a7280c60acedf1d40ea8eb9ebbc161fdf406f",
-  "activities_play_sing_along": "0c112bcd445b9557b938738a4d0a0602ee35747d72ac8bd9dbdc255cdb46754f",
   "activities_play_skip": "6d31fb08c6d6354c25951a33e1a051c31312ae5f92f2650cc483c8f7a44a9188",
   "activities_play_slide": "4f65ef7edf11e73c4dba3a63242cab009f7cc269e449a8937fac9a036fe148bc",
   "activities_play_start": "82b30ec17c02d5e47ab3b8df7dc09dab8ba1f5655a1246232a8d803a01ef8c31",
@@ -40,6 +41,7 @@
   "activities_play_string_open": "9c713dec6479f867533ef8f94d8913b43ea2ddd6664156687c877e34fb09d2d0",
   "activities_play_sung": "fc2264eeeaebb67c1ca1f486fb831707b66393063881565a0a56b2a416571bd9",
   "activities_play_sung_along": "cd7a536687f572f0c2534eb61463dc88ec3c4ea0eb6ca9976c0a0dac033aee99",
+  "activities_play_tighten_string": "50334d37880216b33a4c70c12648f87dd831c70975f2a0c460453294d405a9ae",
   "activities_play_tune": "99ef9c667e70634a8a9333828f9cf73477373f183a41f46469295045ae68bc99",
   "activities_play_tune_each": "b520ad387e931ce161d972255ae1b2215b95949d132df90c3928699d5ef88024",
   "activities_play_tune_string": "1507643850d7467f47ffac48bb17fdbbabe8c5459320695a0623bd86fcf6651e",
@@ -49,8 +51,11 @@
 }
 -->
 <resources>
-    <string name="activities_play_along">一緒に演奏する</string>
-    <string name="activities_play_sing_along">一緒に歌う</string>
+    <string name="activities_play_no_microphone">マイクなし</string>
+    <!-- The title while a string sounds too low: turn its peg to make it tighter. -->
+    <string name="activities_play_tighten_string">弦を締める</string>
+    <!-- The title while a string sounds too high: turn its peg to make it looser. -->
+    <string name="activities_play_loosen_string">弦をゆるめる</string>
     <string name="activities_play_left_handed">左利き用</string>
     <string name="activities_play_tune">チューニングする</string>
     <string name="activities_play_tune_each">弦を1本ずつチューニング</string>
@@ -85,6 +90,8 @@
     <string name="activities_play_string_finger">%1$s弦、%2$sの指</string>
     <string name="activities_play_key_left">%1$s、左手、%2$sの指</string>
     <string name="activities_play_key_right">%1$s、右手、%2$sの指</string>
+    <!-- Said by a screen reader: a clarinet note played with every hole open. -->
+    <string name="activities_play_no_fingers">指で押さえない</string>
     <string name="activities_play_no_valves">ピストンを押さない</string>
     <plurals name="activities_play_valves">
         <item quantity="other">ピストン%1$s</item>

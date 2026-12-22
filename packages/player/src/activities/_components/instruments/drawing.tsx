@@ -9,8 +9,9 @@ const HINT_ROOM = 14;
 export const DARK_INK_CLASS =
   "[--background:var(--color-white)] [--foreground:var(--color-neutral-950)]";
 
-/** What help lights up, under the place to play. */
-export const HINT_CLASS = "fill-warning motion-safe:animate-pulse";
+/** What help lights up, under the place to play. More contrast outlines it, so the marks on it stay dark on light. */
+export const HINT_CLASS =
+  "fill-warning contrast-more:fill-amber-300 contrast-more:stroke-amber-800 contrast-more:stroke-3 motion-safe:animate-pulse";
 
 /** As wide as its column, or as tall as the room left in it. */
 export function InstrumentDrawing({

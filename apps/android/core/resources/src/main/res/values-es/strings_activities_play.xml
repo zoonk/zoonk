@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_play_again": "6ac0f0e5b0c93df4d61b489afff932818784d0f87751fbf3c8082b7583b5967a",
-  "activities_play_along": "2a2b831f0da1f7934abc789cf32a16cee14c90b96f8373db808a44fed8959ae2",
   "activities_play_continue": "dc87188e2c0e24eb0c62e2973c08b4d20cf34d68923fddeb6a091b6c4c65f2ff",
   "activities_play_half_hole": "96f83e6f248459ad31a50a2fe208cbdc82b2c398c295544243c8afa135d31288",
   "activities_play_hear": "6e275a579d471591499f674cc73fce088c9e65b11c8303cadff9916d4de3811a",
@@ -19,7 +18,10 @@
   "activities_play_left_ring": "c7793e1ef3ec001095c0fd0da3526890c0853291539ed4746c0c971925397ff6",
   "activities_play_left_thumb": "0b5c90b311b42d9f49c67123696461a6a722fb678c57bff79f698b32facc5e16",
   "activities_play_listens_here": "4f3850d84e445162be557504e2504f5c233bdb0a2ffb0487c637918db3e6b010",
+  "activities_play_loosen_string": "14db42033ce88e3a53728a00ab2b6d91a07b554e0618770f9455a545d055f9b7",
   "activities_play_microphone_off": "a9f2b679a0074fba2702e5659c2595893c5e4f2cbe55478d12a0bb9df3045f8f",
+  "activities_play_no_fingers": "92614c53875077bc2b7b0e7dc3c4fd10118c0139d9d993b9fe9291bec92ec55e",
+  "activities_play_no_microphone": "d0892925c0a989038566059e7a55ae78347b89080c6e8faed80e3bedcd7c0567",
   "activities_play_no_valves": "b7a049ef589a0aafc1376d3eb3c687b1b87e1f5a3fc6f53345e62c4bc40a740c",
   "activities_play_pause": "8c76db2308d9e16cdabace15fe1da0f9fc3ff80640adb7b726c58d64074d0288",
   "activities_play_paused": "3540cd23508dee96b6bc3705d6f8374bdd1bdf5a6a19222e22a2dddd0d5fdc83",
@@ -31,7 +33,6 @@
   "activities_play_right_middle": "2a8b065062a155f05c6a1e38102986a35f6c21244288fa677038ef9abfbb954b",
   "activities_play_right_ring": "ed9f7c776d81f2116048c0cc0af413d9535aa4f6d72752e904d8a1ba97301c3f",
   "activities_play_right_thumb": "c0097a1b81d718a4bd1ba0c4ce692822c7a95cd8e996d7c70aa0387e60b76e41",
-  "activities_play_sing_along": "767cee9b3254e610d1d31b2ed1b2b2764c7004be48c2906650e0d26f1dab7064",
   "activities_play_skip": "ebe4766d63f9cb8ab988017e9b2945449e643d05a0aa7b2dc25325977e101c0d",
   "activities_play_slide": "30ba2572b9765c69a440a9471c574b2a22700bec377d9f9029f98ab7041be3b2",
   "activities_play_start": "6942ec8c47c7e7ce5715b2b1b163e887d19b5dc030509fdbfba835b29c131c29",
@@ -40,6 +41,7 @@
   "activities_play_string_open": "c9f91ffeacab11fce981fc46a7627c9e253bde3e49243f57b1239b903a6630f1",
   "activities_play_sung": "0be4af6ffcec697793e891845ef330f40fc3bdc53e5d9e58e96d07d69ee257c7",
   "activities_play_sung_along": "25845915852de882364f58037e55eb9d9d85d9d9715e34c3247a8a046bafd3c6",
+  "activities_play_tighten_string": "355068363695a47d8483871e18d49c2dfa4913082884362b7baf89750687cd60",
   "activities_play_tune": "0b0c541021889a5dbd4ca82e808ab6d54068f5755ac1e04d78ad50cf0a6e625b",
   "activities_play_tune_each": "874d3ffe20ffdfd13cef8412647cffb91ba5e421f0dd7df365802aeab914a6c0",
   "activities_play_tune_string": "98a7e1ced529ab33b9f9f30f008ae81f39c4c66a5547d527239c6cf20100e15f",
@@ -49,8 +51,11 @@
 }
 -->
 <resources>
-    <string name="activities_play_along">Tocar a la vez</string>
-    <string name="activities_play_sing_along">Cantar a la vez</string>
+    <string name="activities_play_no_microphone">Sin micrófono</string>
+    <!-- The title while a string sounds too low: turn its peg to make it tighter. -->
+    <string name="activities_play_tighten_string">Tensa la cuerda</string>
+    <!-- The title while a string sounds too high: turn its peg to make it looser. -->
+    <string name="activities_play_loosen_string">Afloja la cuerda</string>
     <string name="activities_play_left_handed">Para zurdos</string>
     <string name="activities_play_tune">Afinar</string>
     <string name="activities_play_tune_each">Afina cada cuerda</string>
@@ -85,6 +90,8 @@
     <string name="activities_play_string_finger">Cuerda %1$s, dedo %2$s</string>
     <string name="activities_play_key_left">%1$s, mano izquierda, dedo %2$s</string>
     <string name="activities_play_key_right">%1$s, mano derecha, dedo %2$s</string>
+    <!-- Said by a screen reader: a clarinet note played with every hole open. -->
+    <string name="activities_play_no_fingers">Ningún dedo</string>
     <string name="activities_play_no_valves">Ningún pistón</string>
     <plurals name="activities_play_valves">
         <item quantity="one">Pistón %1$s</item>

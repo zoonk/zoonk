@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenuItem
@@ -82,11 +83,7 @@ fun PlayBar(
     if (!snapshot.stage.isRunning) {
         TaskActionBar {
             TaskActions { main ->
-                if (!isAlong) {
-                    OutlinedButton(onClick = model::playAlong, enabled = !model.isOpening) {
-                        Text(stringResource(model.set.says.along))
-                    }
-                }
+                if (!isAlong) NoMicrophoneButton(onClick = model::playAlong, enabled = !model.isOpening)
                 Button(
                     onClick = { if (isAlong) model.start(along = true) else start() },
                     modifier = main,
@@ -117,6 +114,17 @@ fun PlayBar(
     }
 }
 
+/** Starts or goes on with a set that isn't listened to: the app plays and the learner joins in. */
+@Composable
+fun NoMicrophoneButton(
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) = OutlinedButton(
+    onClick = onClick,
+    enabled = enabled,
+    leadingIcon = { Icon(painterResource(R.drawable.ic_mic_off), contentDescription = null) },
+) { Text(stringResource(R.string.activities_play_no_microphone)) }
+
 /** Wider than any bar, which caps it: the sound holds the bar's start and Pause its end. */
 private val WHOLE_BAR = 4000.dp
 
@@ -125,16 +133,9 @@ private fun RowScope.SoundState(
     model: PlaySetModel,
     snapshot: PlaySnapshot,
 ) {
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-
-    if (snapshot.work.isAlong && model.isMicrophoneOff) {
-        Icon(painterResource(R.drawable.ic_mic_off), contentDescription = null, tint = quiet)
-        Text(
-            stringResource(R.string.activities_play_microphone_off),
-            Modifier.weight(1f),
-            color = quiet,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+    if (snapshot.isAlongToTheEnd) {
+        Icon(painterResource(R.drawable.ic_mic_off), contentDescription = stringResource(R.string.activities_play_microphone_off))
+        Spacer(Modifier.weight(1f))
         return
     }
 
@@ -159,11 +160,11 @@ fun PlayMenuItems(
     close: () -> Unit,
 ) {
     val snapshot = model.snapshot
-    val isAlong = snapshot.work.isAlong
+    val hasNoMicrophone = snapshot.isAlongToTheEnd
 
-    SwitchItem(model.set.says.along, R.drawable.ic_mic_off, isAlong) {
+    SwitchItem(R.string.activities_play_no_microphone, R.drawable.ic_mic_off, hasNoMicrophone) {
         close()
-        if (isAlong) start() else model.playAlong()
+        if (hasNoMicrophone) start() else model.playAlong()
     }
 
     if (model.set.strings == null) return
@@ -171,7 +172,7 @@ fun PlayMenuItems(
     val leftHanded = LocalLeftHanded.current
     SwitchItem(R.string.activities_play_left_handed, R.drawable.ic_flip, leftHanded.isOn) { leftHanded.change(!leftHanded.isOn) }
 
-    if (!isAlong && snapshot.stage == PlayStage.Playing) {
+    if (!snapshot.work.isAlong && snapshot.stage == PlayStage.Playing) {
         DropdownMenuItem(
             text = { Text(stringResource(R.string.activities_play_tune)) },
             onClick = {

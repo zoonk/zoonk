@@ -46,7 +46,7 @@ private class KeyWindow(
 internal fun KeysDrawing(
     position: Position.Keys,
     positions: List<Position.Keys>,
-    hint: Int?,
+    light: HintLight?,
     nameOf: (Int) -> String,
     modifier: Modifier = Modifier,
 ) {
@@ -57,12 +57,23 @@ internal fun KeysDrawing(
 
     InstrumentCanvas(DRAWING_WIDTH, HEIGHT, modifier) {
         val corner = CornerRadius(6f)
+        val lit = position.keys.map { it.midi }.filter { light?.isOn(it) == true }
+
+        fun lightKey(
+            midi: Int,
+            topLeft: Offset,
+            size: Size,
+            corner: CornerRadius,
+        ) {
+            if (light != null && midi in lit) drawRoundRect(colors.hint, topLeft, size, corner, alpha = light.alpha)
+        }
 
         window.whites.forEachIndexed { index, midi ->
             val topLeft = Offset(index * window.width, 1f)
             val size = Size(window.width, WHITE_HEIGHT)
             drawRoundRect(piano.white, topLeft, size, corner)
             drawRoundRect(piano.whiteBorder, topLeft, size, corner, style = Stroke(1.5f))
+            lightKey(midi, topLeft, size, corner)
 
             if (midi % OCTAVE == 0 && position.keys.none { it.midi == midi }) {
                 label(nameOf(midi), Offset(window.xOf(midi), WHITE_HEIGHT - MARK_FROM_END), 14f, piano.label)
@@ -74,8 +85,11 @@ internal fun KeysDrawing(
 
         window.blacks.forEach { midi ->
             val topLeft = Offset(window.xOf(midi) - blackWidth / 2, 1f)
-            drawRoundRect(piano.black, topLeft, Size(blackWidth, BLACK_HEIGHT), CornerRadius(4f))
-            piano.blackBorder?.let { drawRoundRect(it, topLeft, Size(blackWidth, BLACK_HEIGHT), CornerRadius(4f), style = Stroke(1.5f)) }
+            val size = Size(blackWidth, BLACK_HEIGHT)
+            val blackCorner = CornerRadius(4f)
+            drawRoundRect(piano.black, topLeft, size, blackCorner)
+            piano.blackBorder?.let { drawRoundRect(it, topLeft, size, blackCorner, style = Stroke(1.5f)) }
+            lightKey(midi, topLeft, size, blackCorner)
         }
 
         // The key keeps its own shade in the dark, so the mark on it takes the key's opposite.
@@ -85,9 +99,7 @@ internal fun KeysDrawing(
                 number = key.finger,
                 center = Offset(window.xOf(key.midi), (if (isBlack) BLACK_HEIGHT else WHITE_HEIGHT) - MARK_FROM_END),
                 radius = min(InstrumentScope.MARK_RADIUS, (if (isBlack) blackWidth else window.width) / 2 - 2),
-                isHinted = key.midi == hint,
-                ink = if (isBlack) piano.white else piano.black,
-                ground = if (isBlack) piano.black else piano.white,
+                mark = if (isBlack) MarkInk(piano.white, piano.black) else MarkInk(piano.black, piano.white),
             )
         }
 

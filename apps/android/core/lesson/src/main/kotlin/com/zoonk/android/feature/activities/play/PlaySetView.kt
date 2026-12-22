@@ -1,18 +1,11 @@
 package com.zoonk.android.feature.activities.play
 
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -22,7 +15,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.play.drawing.InstrumentPosition
-import com.zoonk.android.ui.theme.ZoonkMotion
 
 /** The set under way, hands-free: the tuner, the hum that sets a singer's key, or the step to play. */
 @Composable
@@ -60,37 +52,25 @@ internal fun StepView(
     val positions = remember(part) { part.steps.filterIsInstance<PlayStep.Sounded>().map { it.position } }
 
     if (set.drawing == PlaySet.Drawing.Voice) {
-        PlayStageLayout(words.name(step)) { SungTrack(part, snapshot, words, pitch, it.fillMaxSize()) }
+        PlayStageLayout(words.name(step), snapshot.timeline) { SungTrack(part, snapshot, words, pitch, it.fillMaxSize()) }
         return
     }
 
     PlayStageLayout(
         name = words.name(step),
+        timeline = snapshot.timeline,
         isBeside = set.drawing is PlaySet.Drawing.Holes,
         strip = { isTight -> PartTrack(part, set, snapshot, words, isTight) },
     ) { room ->
         InstrumentPosition(
             drawing = set.drawing,
             position = step.position,
-            modifier = room.pulsing(snapshot.hint != null),
+            modifier = room,
             positions = positions,
-            hint = snapshot.hint?.midi,
+            hint = snapshot.hint,
             isFlipped = isLeftHanded,
         )
     }
-}
-
-/** Help draws the eye to the hands' place without a word. */
-@Composable
-private fun Modifier.pulsing(isOn: Boolean): Modifier {
-    if (!isOn) return this
-    val pulse by rememberInfiniteTransition(label = "hint").animateFloat(
-        initialValue = 0.5f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(ZoonkMotion.FILL_MILLIS, easing = ZoonkMotion.EaseSwing), RepeatMode.Reverse),
-        label = "hint",
-    )
-    return graphicsLayer { alpha = pulse }
 }
 
 /** Says each step to a learner who can't look at the screen. */

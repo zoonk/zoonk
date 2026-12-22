@@ -87,7 +87,7 @@ class PlayPracticeTest {
         val step = shortSet()
         harness.play(listOf(step, summaryStep("end"))) { checkFailures = 1 }
 
-        harness.tap(appString(R.string.activities_play_along))
+        harness.tap(appString(R.string.activities_play_no_microphone))
         rule.waitUntil(
             WAIT_MILLIS,
         ) { rule.onAllNodesWithText(appString(R.string.player_practice_error)).fetchSemanticsNodes().isNotEmpty() }
@@ -124,7 +124,7 @@ class PlayPracticeTest {
     @Test
     fun againStartsTheSetOverOnceForALearnerWhoRefusesTheMicrophone() {
         harness.play(listOf(shortSet(), summaryStep("end")))
-        harness.tap(appString(R.string.activities_play_along))
+        harness.tap(appString(R.string.activities_play_no_microphone))
         val again = hasText(appString(R.string.activities_play_again)) and isEnabled()
         rule.waitUntil(WAIT_MILLIS) { rule.onAllNodes(again).fetchSemanticsNodes().isNotEmpty() }
 

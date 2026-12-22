@@ -3,6 +3,7 @@ package com.zoonk.android.feature.activities.play
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.withInfiniteAnimationFrameNanos
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
@@ -108,10 +109,10 @@ internal fun Track(
     snapshot: PlaySnapshot,
     layoutOf: (room: Float) -> TrackLayout,
     modifier: Modifier = Modifier,
-    /** Counts in over written music, whose clef sits where the count would run. */
-    countsOver: Boolean = false,
     /** Drawn under the strip, which moves over it. */
     ground: DrawScope.() -> Unit = {},
+    /** Drawn over the strip and the line that marks now. */
+    front: (DrawScope.(TrackScope) -> Unit)? = null,
     content: @Composable TrackScope.() -> Unit,
 ) {
     val ink = MaterialTheme.colorScheme.onSurface
@@ -139,16 +140,14 @@ internal fun Track(
                     TrackScope(layout, room) { if (beat == null) resting else lineAt(room) - layout.placeOf(beat(), lead) }
                 }
 
-            if (timeline != null && beat != null) {
-                val still = animationsOff()
-                Box(
-                    Modifier.fillMaxSize().drawBehind {
-                        nowLine(ink, lineAt(room), pulse = if (still) 0.0 else 1 - (beat() - floor(beat())))
-                        countIn(ink, scope, timeline, lead, if (countsOver) COUNT_TOP.toPx() else size.height / 2)
-                    },
-                )
-            }
             Box(Modifier.fillMaxSize().alpha(if (snapshot.stage == PlayStage.Paused) PAUSED_ALPHA else 1f)) { scope.content() }
+            if (beat != null) {
+                val still = animationsOff()
+                Canvas(Modifier.fillMaxSize()) {
+                    nowLine(ink, lineAt(room), pulse = if (still) 0.0 else 1 - (beat() - floor(beat())))
+                }
+            }
+            if (front != null) Canvas(Modifier.fillMaxSize()) { front(scope) }
         }
     }
 }
@@ -183,20 +182,6 @@ private fun DrawScope.nowLine(
     drawRoundRect(ink, Offset(x - width / 2, 0f), Size(width, size.height), CornerRadius(width / 2))
 }
 
-private fun DrawScope.countIn(
-    ink: Color,
-    scope: TrackScope,
-    timeline: PlayTimeline,
-    lead: Float,
-    y: Float,
-) {
-    val start = scope.layout.xs[timeline.from]
-    timeline.clicks.forEach { click ->
-        val x = start + ((click - timeline.firstAt) / timeline.beatMs * lead).toFloat() + scope.offset
-        if (x > -lead && x < size.width + lead) drawCircle(ink, COUNT_RADIUS.toPx(), Offset(x, y))
-    }
-}
-
 private const val LINE_SHARE = 0.28f
 private const val PAUSED_ALPHA = 0.5f
 private const val PULSE = 0.6f
@@ -204,5 +189,3 @@ private const val MS = 1000.0
 private const val NANOS_PER_MS = 1e6
 private val LEAD = 64.dp
 private val LINE_WIDTH = 4.dp
-private val COUNT_RADIUS = 8.dp
-private val COUNT_TOP = 12.dp
