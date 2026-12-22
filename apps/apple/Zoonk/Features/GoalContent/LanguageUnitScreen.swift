@@ -12,7 +12,7 @@ struct LanguageUnit: Decodable, Equatable, Sendable {
     let paused: Bool
   }
 
-  struct Mistake: Decodable, Equatable, Identifiable, Sendable {
+  struct Mistake: OmittableAPIContent, Equatable, Identifiable, Sendable {
     enum Skill: String, Decodable, Sendable {
       case listening, speaking, words, writing
     }

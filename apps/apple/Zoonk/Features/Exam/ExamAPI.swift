@@ -146,7 +146,8 @@ struct ExamAPI {
 
         let status: MockWriting.Status =
           switch writing.status {
-          case .unrecognized: throw APIError.unavailable
+          // Follow the run it names; without one, ask again.
+          case .unrecognized: writing.generationId == nil ? .starting : .writing
           case .writing: .writing
           case .starting: .starting
           case .none: .none
@@ -189,8 +190,8 @@ struct ExamAPI {
       }
 
       switch started.status {
-      case .unrecognized: throw APIError.unavailable
-      case .started, .running:
+      // A sitting it names is open, whatever a newer status calls it.
+      case .unrecognized, .started, .running:
         guard let id = started.id else { throw APIError.unavailable }
         return .started(id: id)
       case .preparing:

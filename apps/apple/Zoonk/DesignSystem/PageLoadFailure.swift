@@ -2,8 +2,11 @@ import SwiftUI
 
 /// Main's `PageErrorMessage`: a page that didn't load says what didn't, and "Try again" is the
 /// screen's main action, in the bottom bar. Inside a screen whose own main action stays (`inBar:
-/// false`), Try again is outlined under the words instead.
+/// false`), Try again is outlined under the words instead. A page that needs a newer version of the
+/// app says so and leads to the update, since trying again can't help.
 struct PageLoadFailure<Label: View, Line: View>: View {
+  @Environment(\.needsLatestApp) private var needsLatestApp
+
   @ViewBuilder let label: Label
   @ViewBuilder let line: Line
   var inBar = true
@@ -21,12 +24,24 @@ struct PageLoadFailure<Label: View, Line: View>: View {
 
   var body: some View {
     let message = StateMessage {
-      label
+      if needsLatestApp {
+        SwiftUI.Label {
+          Text(
+            "Update the app to see this", tableName: "DesignSystem",
+            comment:
+              "Title shown instead of a page the installed version of the app can't show, above a button that opens its store page."
+          )
+        } icon: {
+          Image(systemName: "arrow.down.app")
+        }
+      } else {
+        label
+      }
     } description: {
-      line
+      if !needsLatestApp { line }
     } actions: {
       if !inBar {
-        retryButton
+        way
           .buttonStyle(.outline)
       }
     }
@@ -34,7 +49,7 @@ struct PageLoadFailure<Label: View, Line: View>: View {
 
     if inBar {
       message.bottomBar {
-        retryButton
+        way
           .buttonStyle(.mainAction)
       }
     } else {
@@ -42,11 +57,17 @@ struct PageLoadFailure<Label: View, Line: View>: View {
     }
   }
 
-  private var retryButton: some View {
-    Button {
-      Task { await retry() }
-    } label: {
-      Text("Try again", tableName: "DesignSystem", comment: "Loads a page that didn't load again")
+  @ViewBuilder private var way: some View {
+    if needsLatestApp {
+      UpdateAppButton { title, isBusy, open in
+        BusyButton(isBusy: isBusy, action: open) { Text(title) }
+      }
+    } else {
+      Button {
+        Task { await retry() }
+      } label: {
+        Text("Try again", tableName: "DesignSystem", comment: "Loads a page that didn't load again")
+      }
     }
   }
 }

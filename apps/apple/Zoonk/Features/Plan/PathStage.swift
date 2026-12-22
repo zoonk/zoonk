@@ -47,7 +47,7 @@ struct PathStage: Decodable, Hashable, Sendable {
 }
 
 /// Core's `PathStageEnd`: what ends a stage, as it stands.
-struct PathStageEnd: Decodable, Hashable, Sendable {
+struct PathStageEnd: OmittableAPIContent, Hashable, Sendable {
   enum Kind: String, Decodable, Sendable {
     case call
     case practice

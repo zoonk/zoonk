@@ -642,7 +642,7 @@ final class TutorConversation {
       .signedOut
     case .notFound:
       .gone
-    case .network, .unavailable, nil:
+    case .network, .unavailable, .updateNeeded, nil:
       .failed
     }
   }

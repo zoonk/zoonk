@@ -333,7 +333,7 @@ struct NetCalibration: Hashable, Decodable, Sendable {
     var right: Int
   }
 
-  enum Advice: String, Decodable, Sendable {
+  enum Advice: String, OmittableAPIContent, Sendable {
     case blankUnsure
     case keepAnswering
   }
@@ -435,7 +435,7 @@ struct MockScoreNotes: Hashable, Decodable, Sendable {
   var total: Total?
 }
 
-struct MockLeftOut: Hashable, Decodable, Sendable {
+struct MockLeftOut: Hashable, OmittableAPIContent, Sendable {
   enum Part: String, Decodable, Sendable {
     case choice
     case listening
@@ -577,7 +577,7 @@ struct MockView: Hashable, Decodable, Sendable {
   }
 
   struct Mistake: Hashable, Decodable, Sendable {
-    enum Cause: String, Decodable, Sendable {
+    enum Cause: String, OmittableAPIContent, Sendable {
       case gap
       case misread
       case trap
@@ -727,7 +727,7 @@ struct MockOption: Hashable, OmittableAPIContent, Sendable, Identifiable {
   }
 }
 
-struct ExamMockSummary: Hashable, Decodable, Sendable, Identifiable {
+struct ExamMockSummary: Hashable, OmittableAPIContent, Sendable, Identifiable {
   var blockId: String?
   var correct: Double
   var examQuestions: Int?

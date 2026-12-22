@@ -193,7 +193,7 @@ struct PracticeCitation: Hashable, Sendable, Decodable {
   let url: String?
 }
 
-struct PracticeDrill: Hashable, Sendable, Decodable {
+struct PracticeDrill: Hashable, OmittableAPIContent, Sendable {
   enum Kind: String, Decodable, Sendable {
     case noGuessing, readCarefully, reteach, retry, spotTheTrap
   }

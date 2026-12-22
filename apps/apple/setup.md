@@ -86,6 +86,12 @@ The generator only builds the operations listed under `filter` in `ZoonkAPI/Sour
 
 The standalone `ZoonkAPIGenerator` package runs `swift-openapi-generator` and then spreads its three largest files over a fixed set of smaller ones (`GenerateSplitSources`). The generated API is the same. The compiler holds a whole file in memory at once, so smaller files compile in parallel within the memory CI's runner has, and a declaration's file depends only on its name, so a contract change recompiles only the files it touches instead of the whole client. Raise the splitter's file counts if those files grow large again. Once swift-openapi-generator can split its own output directly ([SOAR-0017](https://github.com/apple/swift-openapi-generator/pull/973)), use that and delete `GenerateSplitSources`.
 
+### New values
+
+The web ships many times between two store builds, so the API can send a value this build doesn't know. A list's row that carries one is skipped and an optional detail is left out: mark the type `OmittableAPIContent` ([`APIEnumDecoding.swift`](Zoonk/App/APIEnumDecoding.swift)). Without a mark, the whole read fails as `APIError.updateNeeded` and its page says to update the app, so leave it unmarked only where dropping the value would mislead or lose work (a grade, a status, what a tap does).
+
+`UnknownValueTests` puts a new value in every field the app reads and fails for one nobody decided about. Add it to `unknown-values.json` once the app leaves it out, which tells the store check to stop asking, or say why it must keep asking in `unknown-values-asked.json`. `TEST_RUNNER_ZOONK_UNKNOWN_VALUES_REPORT=<file>` writes what each field becomes.
+
 ## StoreKit testing
 
 The shared `Zoonk` scheme activates `Zoonk/Resources/StoreKit/Subscriptions.storekit` when the app runs from Xcode. This test-only file contains the Plus monthly and yearly products and is excluded from the app bundle. The `pnpm iphone` and `pnpm ipad` launchers install the built app directly and therefore do not attach the scheme's StoreKit configuration; use Xcode Run when local product data is required. To see the store with those products without Xcode, write its pictures: `TEST_RUNNER_ZOONK_SHOTS=<folder> make -C apps/apple test ONLY_TESTING=ZoonkTests/SubscriptionStoreShots` (add `TEST_DESTINATION='platform=iOS Simulator,id=<udid>'` for an iPad or iPhone Duo).

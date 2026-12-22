@@ -81,7 +81,7 @@ struct TutorAskedQuestion: Equatable, Sendable {
   var onboardingMissions: OnboardingMissions? = nil
 }
 
-struct TutorMemoryChange: Decodable, Equatable, Sendable {
+struct TutorMemoryChange: OmittableAPIContent, Equatable, Sendable {
   enum Action: String, Decodable, Sendable {
     case added
     case removed

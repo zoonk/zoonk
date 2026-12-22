@@ -51,7 +51,7 @@ struct FocusTest: Decodable, Equatable, Sendable {
   }
 
   struct Sitting: Decodable, Equatable, Sendable {
-    enum Hint: String, Decodable, Sendable {
+    enum Hint: String, OmittableAPIContent, Sendable {
       case manyUnknown
     }
 

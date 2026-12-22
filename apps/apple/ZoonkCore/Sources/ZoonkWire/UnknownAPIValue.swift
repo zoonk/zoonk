@@ -1,3 +1,4 @@
+/// The API sent a value this version doesn't know, in a type that has no fallback for one.
 public struct UnsupportedAPIEnum: Error {
   public init() {}
 }
@@ -16,12 +17,9 @@ extension RawRepresentable where Self: Decodable, RawValue == String {
       self = unsupported
     } else if let value = Self(rawValue: raw) ?? Self(rawValue: fallback) {
       self = value
-    } else if raw == fallback || raw == unionFallback {
-      // The generated response was recoded into an app model that only displays known values.
-      throw UnsupportedAPIEnum()
     } else {
-      throw DecodingError.dataCorruptedError(
-        in: container, debugDescription: "Unrecognized value for \(Self.self).")
+      // The value itself, or what the generated client made of it before an app's model read it.
+      throw UnsupportedAPIEnum()
     }
   }
 }
