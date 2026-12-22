@@ -231,7 +231,7 @@ async function findStartedGoal(
 
   const goals = courseStart ? await getCourseGoalIds(tx, userId) : null;
   const goalId = courseStart && goals?.get(courseStart.courseId);
-  return goalId ? { goalId, opens: Boolean(card && select) } : null;
+  return goalId ? { goalId, opens: Boolean((card ?? sourcePlanId) && select) } : null;
 }
 
 /**

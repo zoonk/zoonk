@@ -8,9 +8,11 @@ import { listPathLessons, startInstrumentGoal } from "../goals/_test-utils/instr
 import { startTestOut } from "../learner/test-out/start-test-out";
 import { partSkillKey } from "../library/instruments/play-contract";
 import { getGoalPath } from "../plans/get-goal-plan";
+import { startGoalFromPathLink } from "../plans/start-goal-from-plan-link";
 import { addAreaPracticeBlock } from "../sessions/add-area-practice-block";
 import { getStudyBlock } from "../sessions/get-study-block";
 import { readNext, startedStop } from "../stops/_test-utils/play-stop";
+import { answerPathOnboardingQuestion } from "../view-models/onboarding/answer-onboarding-question";
 import {
   findLessonSet,
   findPlaySet,
@@ -29,6 +31,23 @@ async function startLearner() {
   const { goal, user } = await startInstrumentGoal();
   await prisma.goal.update({ data: { planRevealedAt: NOW }, where: { id: goal.id } });
   return { goalId: goal.id, userId: user.id };
+}
+
+/** Someone who opened a friend's plan and started it. */
+async function startFromLink() {
+  const friend = await startLearner();
+  const plan = await prisma.plan.findUniqueOrThrow({ where: { goalId: friend.goalId } });
+  const user = await userFixture();
+  mockSession(user.id);
+
+  const start = () => startGoalFromPathLink({ input: { timeZone: "UTC" }, planId: plan.id });
+  const started = await start();
+
+  if (started.status !== "created") {
+    throw new Error(`Expected a goal from the link, got ${started.status}`);
+  }
+
+  return { goalId: started.goal.id, start, userId: user.id };
 }
 
 function tomorrow() {
@@ -133,6 +152,38 @@ describe("an instrument from day to day", () => {
     });
 
     await expect(readProgress(userId)).resolves.toMatchObject({ mistakes: 0 });
+  });
+
+  it("plays a friend's shared plan as it plays one's own", async () => {
+    const { goalId, userId } = await startFromLink();
+
+    await answerPathOnboardingQuestion({ goalId, input: { level: "basic", question: "level" } });
+    const items = await listPathLessons(goalId);
+    const lessons = items.filter((item) => item.kind === "lesson");
+
+    expect(lessons.filter((item) => item.status === "testedOut")).toHaveLength(8);
+    expect(items.map((item) => item.kind)).not.toContain("boss");
+
+    await playLessons({ goalId, heard: [1, 1, 1, 1] });
+    const practice = await startNextSet({ goalId, kind: "practice" });
+    await finishSet({ ...practice, played: playedAll(practice.fields) });
+    tomorrow();
+    await playLessons({ goalId, heard: [1] });
+
+    await expect(readNext(goalId)).resolves.toMatchObject({ review: { status: "todo" } });
+    await expect(readProgress(userId)).resolves.toMatchObject({ mistakes: 0 });
+  });
+
+  it("opens the plan a learner already plays from a friend's link", async () => {
+    const { goalId, start, userId } = await startFromLink();
+    await prisma.goal.update({ data: { sourcePlanId: null }, where: { id: goalId } });
+
+    await expect(start()).resolves.toMatchObject({
+      goal: { id: goalId, isActive: true },
+      status: "existing",
+    });
+
+    await expect(prisma.goal.count({ where: { userId } })).resolves.toBe(1);
   });
 
   it("certifies the whole path from its lessons, which no challenge follows", async () => {
