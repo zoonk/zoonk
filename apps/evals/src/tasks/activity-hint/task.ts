@@ -1,5 +1,4 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import {
   type ActivityHintReference,
@@ -117,21 +116,6 @@ export const activityHintTask: Task<ActivityHintInput, ActivityHintSchema> = {
   latencyBudget: { p50: 2, p95: 4 },
   name: "Activity hint",
   priorities: {
-    comparison: {
-      criteria: {
-        focus: "counts",
-        glance: "counts",
-        grounded: "counts",
-        nextMove: "counts",
-        noAnswer: "counts",
-        plainLanguage: "counts",
-        plantedInstructions: "disqualifies",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.private,
-      // A hint that contradicts the learner's work sends a stuck beginner the wrong way.
-      weights: { grounded: 3 },
-    },
     distribution: "private",
     first: "cost",
     reads: "One stuck learner reads a hint about their own code or query",

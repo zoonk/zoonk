@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type WriteListeningSetParams,
@@ -20,12 +19,6 @@ export const writeListeningSetTask: Task<
   id: "write-listening-set",
   name: "Write listening set",
   priorities: {
-    comparison: {
-      criteria: { examRealism: "counts", keys: "counts", naturalSpeech: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { keys: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner hears the recording and answers its questions",

@@ -1,5 +1,4 @@
 import { LEARNER_INSTRUCTIONS } from "@/lib/comparisons/learner-instructions";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type WriteConversationFeedbackParams,
@@ -24,19 +23,6 @@ export const conversationFeedbackTask: Task<
   latencyBudget: { p50: 8, p95: 18 },
   name: "Conversation feedback",
   priorities: {
-    comparison: {
-      criteria: {
-        fix: "counts",
-        honesty: "counts",
-        language: "counts",
-        learnerInstructions: "disqualifies",
-        plainLanguage: "counts",
-        tone: "counts",
-      },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-      weights: { fix: 3, honesty: 3, tone: 3 },
-    },
     distribution: "private",
     first: "latency",
     reads: "A learner reads it right after a call",

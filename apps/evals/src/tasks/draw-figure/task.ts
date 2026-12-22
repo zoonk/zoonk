@@ -1,5 +1,4 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { createFixedScore } from "@/lib/score";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import { drawFigure } from "@zoonk/ai/tasks/tutor/draw-figure";
@@ -50,12 +49,6 @@ export const drawFigureTask: Task<DrawingInput, Output, Expected> = {
   id: "draw-figure",
   name: "Draw a tutor figure",
   priorities: {
-    comparison: {
-      criteria: { accuracy: "counts", plainLanguage: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-      weights: { accuracy: 3 },
-    },
     distribution: "private",
     first: "quality",
     reads: "A learner looking at a second view of a lesson on a phone",

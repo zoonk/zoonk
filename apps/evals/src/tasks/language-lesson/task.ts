@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type LanguageLessonContent,
@@ -19,19 +18,6 @@ export const languageLessonTask: Task<LanguageLessonParams, LanguageLessonConten
   id: "language-lesson",
   name: "Language lesson",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        pairAwareness: "counts",
-        plainLanguage: "counts",
-        practiceDesign: "counts",
-        situationAndLevel: "counts",
-        style: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads and practices the lesson",

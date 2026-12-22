@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import {
   type PlacementItemsParams,
@@ -22,17 +21,6 @@ export const placementItemsTask: Task<
   id: "placement-items",
   name: "Placement items",
   priorities: {
-    comparison: {
-      criteria: {
-        correctness: "counts",
-        misconceptionsAndFeedback: "counts",
-        realism: "counts",
-        skillFit: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { correctness: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner answers placement questions",

@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import {
   type WriteLessonDraftParams,
@@ -25,18 +24,6 @@ export const lessonWriterTask: Task<
   id: "lesson-writer",
   name: "Lesson writer",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        checks: "counts",
-        clarity: "counts",
-        fitAndApplication: "counts",
-        teacher: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads the lesson",

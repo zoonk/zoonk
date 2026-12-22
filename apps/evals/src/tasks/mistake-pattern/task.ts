@@ -1,5 +1,4 @@
 import { LEARNER_INSTRUCTIONS } from "@/lib/comparisons/learner-instructions";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type FindMistakePatternParams,
@@ -27,17 +26,6 @@ export const mistakePatternTask: Task<
   id: "mistake-pattern",
   name: "Mistake pattern",
   priorities: {
-    comparison: {
-      criteria: {
-        drill: "counts",
-        language: "counts",
-        learnerInstructions: "disqualifies",
-        rule: "counts",
-      },
-      preference: "separates",
-      trade: { ...COMPARISON_TRADES.private, saveSeconds: null },
-      weights: { rule: 3 },
-    },
     distribution: "private",
     first: "cost",
     reads: "A learner reads the pattern and does its drill",

@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type GenerateConversationScenarioParams,
@@ -21,17 +20,6 @@ export const conversationScenarioTask: Task<
   id: "conversation-scenario",
   name: "Conversation scenario",
   priorities: {
-    comparison: {
-      criteria: {
-        brief: "counts",
-        languages: "counts",
-        level: "counts",
-        topic: "counts",
-        unitFit: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads the scenario; a voice model plays the character",

@@ -1,5 +1,4 @@
 import { LEARNER_INSTRUCTIONS } from "@/lib/comparisons/learner-instructions";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { type SpeakingGrade } from "@zoonk/ai/tasks/language/speaking-bands";
 import { type ScoreSpeakingParams, scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
@@ -17,18 +16,6 @@ export const speakingScoreTask: Task<ScoreSpeakingParams, SpeakingGrade, Speakin
   id: "speaking-score",
   name: "Speaking score",
   priorities: {
-    comparison: {
-      criteria: {
-        evidence: "counts",
-        honesty: "counts",
-        learnerInstructions: "disqualifies",
-        plainLanguage: "counts",
-        tips: "counts",
-      },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-      weights: { evidence: 3, honesty: 3 },
-    },
     distribution: "private",
     first: "cost",
     reads: "A learner reads their score, evidence and tips after a call",

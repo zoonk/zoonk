@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { getBaseTestCaseId } from "@/lib/test-case-runs";
 import { type Task } from "@/lib/types";
 import {
@@ -20,11 +19,6 @@ export const examSpeakingCardTask: Task<GenerateExamSpeakingCardParams, ExamSpea
   id: "exam-speaking-card",
   name: "Exam speaking card",
   priorities: {
-    comparison: {
-      criteria: { examFit: "counts", languages: "counts", material: "counts", script: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-    },
     distribution: "private",
     first: "quality",
     reads: "A learner reads the speaking task card",

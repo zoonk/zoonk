@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { type LessonSpecParams, generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { LESSON_SPEC_CRITERIA } from "./criteria";
@@ -24,16 +23,6 @@ export const lessonSpecTask: Task<
   id: "lesson-spec",
   name: "Lesson spec",
   priorities: {
-    comparison: {
-      criteria: {
-        activitiesAndVisuals: "counts",
-        levelAndScope: "counts",
-        oneIdea: "counts",
-        screenPlan: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-    },
     distribution: "shared",
     first: "quality",
     reads: "The lesson writer reads the plan",

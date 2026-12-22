@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type GenerateLevelTestConfirmationsParams,
@@ -21,12 +20,6 @@ export const levelTestConfirmationsTask: Task<
   id: "level-test-confirmations",
   name: "Level test confirmations",
   priorities: {
-    comparison: {
-      criteria: { answers: "counts", calibration: "counts", language: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { answers: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Learners who are close to skipping a level",

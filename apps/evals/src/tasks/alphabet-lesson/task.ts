@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type AlphabetLessonContent,
@@ -19,17 +18,6 @@ export const alphabetLessonTask: Task<GenerateAlphabetLessonParams, AlphabetLess
   id: "alphabet-lesson",
   name: "Alphabet lesson",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        language: "counts",
-        pedagogy: "counts",
-        plainLanguage: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads the letters, sounds and intro",

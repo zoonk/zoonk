@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { generateLanguageSentenceOrders } from "@zoonk/ai/tasks/language/language-sentence-orders";
 import {
@@ -46,12 +45,6 @@ export const languageSentenceOrdersTask: Task<
   id: "language-sentence-orders",
   name: "Language sentence orders",
   priorities: {
-    comparison: {
-      criteria: { precision: "counts", recall: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-      weights: { precision: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Code accepts these orders as right answers in an exercise",

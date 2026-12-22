@@ -1,5 +1,4 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type WritingFeedbackInput,
@@ -54,17 +53,6 @@ export const writingFeedbackTask: Task<WritingFeedbackInput> = {
   latencyBudget: { p50: 2, p95: 4 },
   name: "Writing feedback",
   priorities: {
-    comparison: {
-      criteria: {
-        correction: "counts",
-        grounded: "counts",
-        plainLanguage: "counts",
-        revision: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.private,
-      weights: { correction: 3, grounded: 3 },
-    },
     distribution: "private",
     first: "quality",
     reads: "The learner sees a passage of their answer and one teaching point.",

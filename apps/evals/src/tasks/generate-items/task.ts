@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { type GenerateItemsParams, type generateItems } from "@zoonk/ai/tasks/items/generate-items";
 import { GENERATE_ITEMS_CRITERIA } from "./criteria";
@@ -19,17 +18,6 @@ export const generateItemsTask: Task<
   id: "generate-items",
   name: "Generate items",
   priorities: {
-    comparison: {
-      criteria: {
-        correctness: "counts",
-        misconceptionsAndFeedback: "counts",
-        realism: "counts",
-        skillFit: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { correctness: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner answers the questions and reads their feedback",

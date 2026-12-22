@@ -1,5 +1,4 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { isAboveBand } from "@/lib/course-levels";
 import { type Task, type TaskCodeChecks, type TaskScorer } from "@/lib/types";
 import {
@@ -107,11 +106,6 @@ export const goalOpeningTask: Task<GoalOpeningParams, GoalOpeningOutput, GoalOpe
   id: "goal-opening",
   name: "Goal opening",
   priorities: {
-    comparison: {
-      criteria: { course: "counts", firstChapter: "counts", firstSkill: "counts" },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-    },
     distribution: "shared",
     first: "latency",
     reads: "A learner starts their first lesson from the opening it picks",

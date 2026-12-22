@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { type GenerateConversationScenarioSchema } from "@zoonk/ai/tasks/language/conversation-scenario";
 import {
@@ -21,17 +20,6 @@ export const speakingMockScenarioTask: Task<
   id: "speaking-mock-scenario",
   name: "Speaking mock scenario",
   priorities: {
-    comparison: {
-      criteria: {
-        brief: "counts",
-        examFit: "counts",
-        languages: "counts",
-        level: "counts",
-        objectives: "counts",
-      },
-      preference: "separates",
-      trade: { ...COMPARISON_TRADES.private, saveSeconds: null },
-    },
     distribution: "private",
     first: "cost",
     reads: "A learner reads the mock; a voice model plays the examiner",

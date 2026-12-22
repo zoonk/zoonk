@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import { type LessonMarksParams, tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
@@ -27,17 +26,6 @@ export const lessonMarksTask: Task<MarksCaseInput, LessonMarksEvalOutput> = {
   id: "lesson-marks",
   name: "Lesson marks",
   priorities: {
-    comparison: {
-      criteria: {
-        about: "counts",
-        icons: "counts",
-        ideas: "counts",
-        marks: "counts",
-        plainLanguage: "counts",
-      },
-      preference: "separates",
-      trade: COMPARISON_TRADES.shared,
-    },
     distribution: "shared",
     first: "cost",
     reads: "A learner sees the about lines, marks and icons on the lesson",

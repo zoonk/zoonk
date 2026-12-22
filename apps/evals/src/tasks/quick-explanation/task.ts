@@ -1,6 +1,5 @@
 import { answerKeyEvidence } from "@/lib/answer-key-evidence";
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task, type TaskCodeChecks } from "@/lib/types";
 import {
   type QuickExplanation,
@@ -47,19 +46,6 @@ export const quickExplanationTask: Task<
   latencyBudget: QUICK_EXPLANATION_LATENCY_BUDGET,
   name: "Quick explanation",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        check: "counts",
-        clarity: "counts",
-        ending: "counts",
-        everydayWords: "counts",
-        practicalExample: "counts",
-      },
-      preference: "separates",
-      trade: COMPARISON_TRADES.core,
-      weights: { accuracy: 3 },
-    },
     distribution: "shared",
     first: "latency",
     reads: "A learner reads the explanation",

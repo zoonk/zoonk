@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { TASK_WAITS } from "@zoonk/ai/task-waits";
 import {
@@ -34,12 +33,6 @@ export const writeWritingPromptTask: Task<WriteWritingPromptInput, WritingPrompt
   id: "write-writing-prompt",
   name: "Write writing prompt",
   priorities: {
-    comparison: {
-      criteria: { fit: "counts", key: "counts", realism: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { key: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Learners answer the question and grading uses the private key",

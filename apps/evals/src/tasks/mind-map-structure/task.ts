@@ -1,5 +1,4 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { DEFAULT_REASONING } from "@/lib/models";
 import { type Criterion, type Task, type TaskCodeChecks } from "@/lib/types";
 import { type MindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-schema";
@@ -65,17 +64,6 @@ export const mindMapStructureTask: Task<MindMapStructureInput, MindMapStructure>
   id: "mind-map-structure",
   name: "Mind map structure",
   priorities: {
-    comparison: {
-      criteria: {
-        branches: "counts",
-        faithful: "counts",
-        plainLanguage: "counts",
-        readable: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { faithful: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "Every learner who opens the chapter's mind map reads it, drawn and as text",

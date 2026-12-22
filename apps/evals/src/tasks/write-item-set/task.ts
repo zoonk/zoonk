@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import { type WriteItemSetParams, type WrittenItemSet } from "@zoonk/ai/tasks/items/write-item-set";
 import { WRITE_ITEM_SET_CRITERIA } from "./criteria";
@@ -15,12 +14,6 @@ export const writeItemSetTask: Task<OptionalCountry<WriteItemSetParams>, Written
   id: "write-item-set",
   name: "Write item set",
   priorities: {
-    comparison: {
-      criteria: { examRealism: "counts", keys: "counts", stimulus: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { keys: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner practices the items",

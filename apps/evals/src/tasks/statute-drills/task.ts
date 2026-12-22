@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type StatuteDrillParams,
@@ -20,17 +19,6 @@ export const statuteDrillsTask: Task<
   id: "statute-drills",
   name: "Statute drills",
   priorities: {
-    comparison: {
-      criteria: {
-        boardTraps: "counts",
-        coverage: "counts",
-        legalAccuracy: "counts",
-        styleAndLanguage: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { legalAccuracy: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner practices law drills",

@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { generateSkillGraph } from "@zoonk/ai/tasks/curriculum/skill-graph";
 import { SKILL_GRAPH_CRITERIA } from "./criteria";
@@ -46,18 +45,6 @@ export const skillGraphTask: Task<SkillGraphCase, SkillGraphOutput> = {
   id: "skill-graph",
   name: "Skill graph",
   priorities: {
-    comparison: {
-      criteria: {
-        aiEraSkills: "counts",
-        coverage: "counts",
-        goalFit: "counts",
-        granularity: "counts",
-        noFiller: "counts",
-        orderAndPrerequisites: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner sees their plan's skills as they're named",

@@ -1,5 +1,4 @@
 import { scoreWithCodeChecks } from "@/lib/code-checked-score";
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import { type GoalConnectionsInput } from "@zoonk/ai/tasks/curriculum/goal-connections";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
@@ -20,17 +19,6 @@ export const goalConnectionsTask: Task<GoalConnectionsInput, GoalConnectionsEval
   id: "goal-connections",
   name: "Goal connections",
   priorities: {
-    comparison: {
-      criteria: {
-        accuracy: "counts",
-        phoneLine: "counts",
-        plainLanguage: "counts",
-        settles: "counts",
-      },
-      preference: "separates",
-      trade: COMPARISON_TRADES.private,
-      weights: { accuracy: 3 },
-    },
     distribution: "private",
     first: "cost",
     reads:

@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   type ExtractPastQuestionsParams,
@@ -20,12 +19,6 @@ export const pastQuestionsTask: Task<
   id: "past-questions",
   name: "Past questions",
   priorities: {
-    comparison: {
-      criteria: { citation: "counts", feedback: "counts", keys: "counts", selection: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { keys: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner practices real past-paper questions",

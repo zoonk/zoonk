@@ -6,7 +6,7 @@ import { runInOrder } from "../concurrency";
 import { checkImageEdges } from "../image-edges";
 import { type KeySolve, solveAnswerKeys } from "../key-check";
 import { type CodeCheckResult, type RegisteredTask } from "../types";
-import { uncheckedAnswerKeys } from "./decision";
+import { uncheckedAnswerKeys } from "./evidence";
 import { hash } from "./identity";
 import { lessonBlockingProblems } from "./lesson-save-check";
 import { type Comparison, type Manifest, checkSchema } from "./schemas";

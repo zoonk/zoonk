@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type Task } from "@/lib/types";
 import {
   checkLevelTestQuestions,
@@ -54,12 +53,6 @@ export const levelTestBankTask: Task<LevelTestBankEvalInput, { questions: LevelT
   id: "level-test-bank",
   name: "Level test bank",
   priorities: {
-    comparison: {
-      criteria: { answers: "counts", calibration: "counts", language: "counts" },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.shared,
-      weights: { answers: 3 },
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner takes the placement test",

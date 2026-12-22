@@ -1,4 +1,3 @@
-import { COMPARISON_TRADES } from "@/lib/comparisons/trade-defaults";
 import { type OptionalCountry, type Task } from "@/lib/types";
 import {
   type CourseOutlineParams,
@@ -23,18 +22,6 @@ export const courseOutlineTask: Task<
   id: "course-outline",
   name: "Course outline",
   priorities: {
-    comparison: {
-      criteria: {
-        aiEraSkills: "counts",
-        coverage: "counts",
-        granularity: "counts",
-        levelFit: "counts",
-        noFiller: "counts",
-        order: "counts",
-      },
-      preference: "canBlock",
-      trade: COMPARISON_TRADES.core,
-    },
     distribution: "shared",
     first: "quality",
     reads: "A learner reads the chapters; lesson writers build on them",
