@@ -83,7 +83,7 @@ internal fun KeysDrawing(
             val isBlack = MusicNotes.isBlackKey(key.midi)
             finger(
                 number = key.finger,
-                center = Offset(window.xOf(key.midi), (if (isBlack) BLACK_HEIGHT else WHITE_HEIGHT) - MARK_FROM_END - 4),
+                center = Offset(window.xOf(key.midi), (if (isBlack) BLACK_HEIGHT else WHITE_HEIGHT) - MARK_FROM_END),
                 radius = min(InstrumentScope.MARK_RADIUS, (if (isBlack) blackWidth else window.width) / 2 - 2),
                 isHinted = key.midi == hint,
                 ink = if (isBlack) piano.white else piano.black,
@@ -109,5 +109,5 @@ private const val HEIGHT = 226f
 private const val WHITE_HEIGHT = 190f
 private const val BLACK_HEIGHT = 112f
 private const val BLACK_SHARE = 0.62f
-private const val MARK_FROM_END = 26f
+private const val MARK_FROM_END = 32f
 private const val MIDDLE_C = 60
