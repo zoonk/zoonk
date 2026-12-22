@@ -41,3 +41,9 @@ msgstr ""
 msgctxt "brandPrices.wYsv4Z"
 msgid "Monthly"
 msgstr ""
+
+#. Beside a company's monthly price in large type: “$49 a month”.
+#: src/price-lines.ts
+msgctxt "brandPrices.FJKno2"
+msgid "a month"
+msgstr ""

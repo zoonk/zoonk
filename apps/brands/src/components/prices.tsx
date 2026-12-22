@@ -45,7 +45,7 @@ function PriceCard() {
         <span className="st-price-amount">
           <b>{month.price}</b>
         </span>
-        <span className="st-price-per">{month.name}</span>
+        <span className="st-price-per">{month.per}</span>
       </p>
       <dl className="brands-lines">
         {[lesson, ai].map((line) => (

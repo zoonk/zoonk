@@ -134,3 +134,10 @@
     border-top: 0;
   }
 }
+
+/* Words after a scene start past its edge, and take that room back from the page's empty margin. */
+@media (width >= 64rem) {
+  .st-beside[data-flip] > .st-words {
+    margin-right: calc(-50 * var(--u));
+  }
+}

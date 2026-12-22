@@ -5,7 +5,12 @@ import { BRAND_PRICES } from "./amounts";
 type PriceLine = { name: string; note?: string; price: string };
 
 /** What a company pays, in the words every screen with a price uses. */
-export function useBrandPriceLines(locale: string): Record<"ai" | "lesson" | "month", PriceLine> {
+export function useBrandPriceLines(locale: string): {
+  ai: PriceLine;
+  lesson: PriceLine;
+  /** `per` follows the amount in large type, where `name` would lead a list. */
+  month: PriceLine & { per: string };
+} {
   const t = useExtracted("brandPrices");
   const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
 
@@ -44,6 +49,10 @@ export function useBrandPriceLines(locale: string): Record<"ai" | "lesson" | "mo
       name: t({
         description: "On a company's prices: what its page costs each month.",
         message: "Monthly",
+      }),
+      per: t({
+        description: "Beside a company's monthly price in large type: “$49 a month”.",
+        message: "a month",
       }),
       price: price(BRAND_PRICES.month),
     },
