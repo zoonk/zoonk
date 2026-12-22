@@ -39,11 +39,19 @@ async function page(): Promise<Save> {
     language: "pt",
     organizationId,
     page: {
+      customersKnow: "They speak on a podcast.",
       example: "gravar uma entrevista à distância",
       lessons: [],
       name: "Fern",
       problems: ["Gravar um podcast"],
-      products: [{ line: "Grave seu podcast.", name: "Fern Studio", uses: ["Gravar"] }],
+      products: [
+        {
+          customersKnow: "They have a microphone.",
+          line: "Grave seu podcast.",
+          name: "Fern Studio",
+          uses: ["Gravar"],
+        },
+      ],
       question: "O que você quer gravar?",
     },
     provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId },
@@ -96,13 +104,23 @@ describe("Making a company page", () => {
     const translated = {
       ...first,
       ...next,
-      page: { ...first.page, question: "What would you like to record?" },
+      page: {
+        ...first.page,
+        products: first.page.products.map((product) => ({
+          ...product,
+          customersKnow: "They run a studio.",
+        })),
+        question: "What would you like to record?",
+      },
       translation: true,
     };
 
     await publishWords(translated);
 
-    await expect(prisma.product.count({ where: { organizationId } })).resolves.toBe(1);
+    // One fact a product, whatever language its page is written in next.
+    await expect(prisma.product.findMany({ where: { organizationId } })).resolves.toMatchObject([
+      { customersKnow: "They speak on a podcast. They have a microphone." },
+    ]);
 
     await prisma.brandPage.updateMany({
       data: { editedAt: new Date(), question: "Edited" },

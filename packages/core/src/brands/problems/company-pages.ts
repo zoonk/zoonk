@@ -8,6 +8,7 @@ import {
 } from "../../library/sources/material-pages";
 import { type DocumentUse } from "../documents/contract";
 import { type CourseReading, loadCompanySources } from "./_utils/company-sources";
+import { readBrandUnderstanding } from "./_utils/read-understanding";
 import { getAnswerChapterKey } from "./answer-chapter";
 import { type AnswerTarget } from "./brand-request-contract";
 
@@ -175,7 +176,7 @@ export async function findAnsweringCompany(courseId: string): Promise<CourseRead
 
   // A plan that's one person's alone has no problem; its goal still names the company.
   const goal = await prisma.goal.findFirst({
-    select: { organizationId: true },
+    select: { onboardingDraft: { select: { understanding: true } }, organizationId: true },
     where: {
       organizationId: { not: null },
       primaryCourse: { visibility: "private" },
@@ -183,7 +184,15 @@ export async function findAnsweringCompany(courseId: string): Promise<CourseRead
     },
   });
 
+  const understood = readBrandUnderstanding(goal?.onboardingDraft?.understanding);
+  const products = understood?.status === "helps" ? understood.products : [];
+
   return goal?.organizationId
-    ? { courseId, organizationId: goal.organizationId, productIds: [], uses: ["product"] }
+    ? {
+        courseId,
+        organizationId: goal.organizationId,
+        productIds: products.map((product) => product.productId),
+        uses: ["product"],
+      }
     : null;
 }

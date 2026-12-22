@@ -18,8 +18,8 @@ describe("Ticket imports", () => {
     group.mockResolvedValue({
       data: {
         groups: [
-          { existing: 0, question: problem.title, tickets: [0, 1] },
-          { existing: null, question: "How do I export?", tickets: [2] },
+          { existing: 0, tickets: [0, 1], title: problem.title },
+          { existing: null, tickets: [2], title: "Export my invoices" },
         ],
       },
       provenance: { generatedAt: new Date(), model: "test", promptVersion: "one", runId: "run" },
@@ -67,8 +67,8 @@ describe("Ticket imports", () => {
     group.mockRejectedValueOnce(new Error("Model unavailable")).mockResolvedValue({
       data: {
         groups: [
-          { existing: null, question: "Why is Maria's invoice late?", tickets: [0] },
-          { existing: null, question: "How do I export?", tickets: [1] },
+          { existing: null, tickets: [0], title: "Find Maria's late invoice" },
+          { existing: null, tickets: [1], title: "Export my invoices" },
         ],
       },
       provenance,
@@ -86,7 +86,7 @@ describe("Ticket imports", () => {
     });
 
     await expect(send()).resolves.toMatchObject({
-      grouped: [{ count: 1, title: "How do I export?" }],
+      grouped: [{ count: 1, title: "Export my invoices" }],
       status: "imported",
     });
 

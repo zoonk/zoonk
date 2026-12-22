@@ -9,7 +9,7 @@ export const TEST_CASES = [
     },
     id: "en-match-before-creating",
     userInput: {
-      existing: ["How do I connect my microphone?"],
+      existing: ["Connect my microphone"],
       language: "en",
       tickets: [
         "Can I use an external mic?",
@@ -24,7 +24,7 @@ export const TEST_CASES = [
     id: "pt-paraphrases",
     language: "pt",
     userInput: {
-      existing: ["Como mudar a senha?", "Como trocar meu e-mail?"],
+      existing: ["Mudar a senha", "Trocar meu e-mail"],
       language: "pt",
       tickets: [
         "Quero alterar meu email",
@@ -56,7 +56,7 @@ export const TEST_CASES = [
     },
     id: "en-different-needs",
     userInput: {
-      existing: ["How do I download a receipt?"],
+      existing: ["Download a receipt"],
       language: "en",
       tickets: [
         "Find a receipt to download",
@@ -97,7 +97,7 @@ export const TEST_CASES = [
     id: "de-nouns-and-politeness",
     language: "de",
     userInput: {
-      existing: ["Wie setze ich mein Passwort zurück?"],
+      existing: ["Mein Passwort zurücksetzen"],
       language: "de",
       tickets: [
         "Rechnung für März fehlt",

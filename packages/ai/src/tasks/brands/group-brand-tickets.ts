@@ -8,6 +8,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, buildProviderOptions, taskServiceTier } from "../../provider-options";
 import { failFilteredAnswer, failUnfinishedAnswer } from "../_utils/filtered-answer";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { fillBoxLabel } from "./company-box-label";
 import promptTemplate from "./group-brand-tickets.prompt.md";
 
 const defaultModel = "anthropic/claude-haiku-5.5";
@@ -16,7 +17,7 @@ const fallbackModels = ["openai/gpt-6-luna"] as const;
 
 export const ticketGroupsSchema = z.object({
   groups: z.array(
-    z.object({ existing: z.int().nullable(), question: z.string(), tickets: z.array(z.int()) }),
+    z.object({ existing: z.int().nullable(), tickets: z.array(z.int()), title: z.string() }),
   ),
 });
 export type TicketGroups = z.infer<typeof ticketGroupsSchema>;
@@ -38,7 +39,7 @@ function usableGroups({
   const groups = [];
 
   for (const group of data.groups) {
-    const title = group.existing === null ? toPlainLine(group.question) : existing[group.existing];
+    const title = group.existing === null ? toPlainLine(group.title) : existing[group.existing];
 
     if (title && !/[@#]|\d{4}|https?:|www\./iu.test(title)) {
       const indices = [...new Set(group.tickets)].filter(
@@ -50,7 +51,7 @@ function usableGroups({
       }
 
       if (indices.length > 0) {
-        groups.push({ existing: group.existing, question: title, tickets: indices });
+        groups.push({ existing: group.existing, tickets: indices, title });
       }
     }
   }
@@ -67,10 +68,13 @@ export async function groupBrandTickets({
   reasoning = defaultReasoning,
   useFallback = true,
 }: TicketInput) {
-  const systemPrompt = fillPromptLanguages({
-    learnerLanguage: language,
-    targetLanguage: language,
-    template: promptTemplate,
+  const systemPrompt = fillBoxLabel({
+    language,
+    prompt: fillPromptLanguages({
+      learnerLanguage: language,
+      targetLanguage: language,
+      template: promptTemplate,
+    }),
   });
 
   const userPrompt = formatUntrustedInput({

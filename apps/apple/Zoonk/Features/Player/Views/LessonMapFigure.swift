@@ -52,10 +52,12 @@ struct LessonMapFigure: View {
         LessonMapClassList(model: model)
       }
 
-      if map.source != nil
+      if map.source != nil || map.fileId != nil
         || map.classes.contains(where: { $0.regions.contains { $0.value != nil } })
       {
-        DataNote(source: map.source, url: map.sourceUrl.flatMap(URL.init(string:)))
+        DataNote(
+          source: map.source, url: map.sourceUrl.flatMap(URL.init(string:)),
+          fileId: map.fileId, fileName: map.fileName)
       }
     }
     .onChange(of: map) {

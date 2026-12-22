@@ -8,6 +8,7 @@ jewelry and small cups. Fires to cone 6.
 $1,290 The Wren`;
 
 const WREN = {
+  customersKnow: "",
   line: "A small kiln for a table.",
   name: "The Wren",
   quote: "A tabletop kiln for test tiles, jewelry and small cups",
@@ -18,6 +19,7 @@ function keep(words: Partial<Parameters<typeof keepBrandPageClaims>[0]["words"]>
   return keepBrandPageClaims({
     pages: PAGES,
     words: {
+      customersKnow: "",
       example: "",
       lessons: [],
       name: "Ember",
@@ -32,7 +34,7 @@ function keep(words: Partial<Parameters<typeof keepBrandPageClaims>[0]["words"]>
 describe(keepBrandPageClaims, () => {
   it("keeps a product whose name and quote are on the site, across line breaks", () => {
     expect(keep({ products: [WREN] }).page.products).toStrictEqual([
-      { line: WREN.line, name: WREN.name, uses: WREN.uses },
+      { customersKnow: "", line: WREN.line, name: WREN.name, uses: WREN.uses },
     ]);
   });
 

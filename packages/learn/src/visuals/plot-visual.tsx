@@ -224,7 +224,14 @@ export function PlotVisualView({ className, visual }: { className?: string; visu
 
       <PlotKey entries={layout.key} />
 
-      {visual.source && <DataNote source={visual.source} url={visual.sourceUrl} />}
+      {(visual.source || visual.fileId) && (
+        <DataNote
+          fileId={visual.fileId}
+          fileName={visual.fileName}
+          source={visual.source}
+          url={visual.sourceUrl}
+        />
+      )}
     </ChartFigure>
   );
 }
