@@ -7,21 +7,24 @@ import { loadMistakeReplays } from "../mistake-replay";
 import { loadNotebookSkillIds } from "../notebook-skills";
 import { narrowToSkill } from "./mistake-scope";
 import { mockMistakeWhere } from "./mock-practice";
-import { openVisibleMistakeWhere } from "./visible-mistake";
+import { mistakesOf, openVisibleMistakeWhere } from "./visible-mistake";
 
 export async function loadPracticeEntries({
   mistakeIds,
   includeAllFormats,
   mockId,
+  owner,
   skillIds,
-  userId,
 }: {
   mistakeIds?: string[];
   includeAllFormats?: boolean;
   mockId?: string;
+  /** The goal the run is about, or the learner alone when it covers every goal. */
+  owner: { organizationId?: string | null; userId: string };
   skillIds: string[] | null;
-  userId: string;
 }) {
+  const { userId } = owner;
+
   if (mistakeIds?.length === 0) {
     return [];
   }
@@ -31,9 +34,8 @@ export async function loadPracticeEntries({
     where: {
       ...openVisibleMistakeWhere,
       ...(mistakeIds && { id: { in: mistakeIds } }),
-      ...(mockId && (await mockMistakeWhere({ mockId, userId }))),
+      ...(mockId ? await mockMistakeWhere({ mockId, userId }) : mistakesOf(owner)),
       ...(skillIds && { skillId: { in: skillIds } }),
-      userId,
     },
   });
 
@@ -67,11 +69,17 @@ export async function hasPracticeRemaining({
   }
 
   const skillIds = narrowToSkill({
-    scopeSkillIds: goal && !mockId ? await loadNotebookSkillIds({ goalId: goal.id, userId }) : null,
+    scopeSkillIds: goal && !mockId ? await loadNotebookSkillIds({ goal }) : null,
     skillId,
   });
 
-  const entries = await loadPracticeEntries({ includeAllFormats, mockId, skillIds, userId });
+  const entries = await loadPracticeEntries({
+    includeAllFormats,
+    mockId,
+    owner: goal ?? { userId },
+    skillIds,
+  });
+
   const localDate = getDateInTimeZone({ date: new Date(), timeZone });
 
   return listReadyMistakes({ localDate, mistakes: entries, timeZone }).length > 0;

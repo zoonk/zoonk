@@ -306,6 +306,7 @@ export function JourneyClient({
           goalId,
           goalKind: props.goal.kind,
           lessons,
+          mindMaps: places.mindMaps ?? null,
         })}
         openAdjust={arrival === "adjust"}
         openFocus={arrival === "choose"}

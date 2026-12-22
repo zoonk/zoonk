@@ -3,7 +3,7 @@ import { after } from "next/server";
 import { type AnalyticsEvent } from "../analytics/events";
 import { trackSystemEvent } from "../analytics/server";
 import { trackLearnerEvents } from "../analytics/track-learner-event";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findContentProvenance } from "./_utils/content-provenance";
 import { saveFeedbackMessage } from "./_utils/save-feedback-message";
 import { type FeedbackContext, type FeedbackMessageInput } from "./contract";
@@ -30,7 +30,7 @@ async function getStoredContext({
 
 /** Anyone may submit; email failures are logged after storage and do not fail a saved message. */
 export async function submitFeedback({ context = {}, email, message }: FeedbackMessageInput) {
-  const session = await getSession();
+  const session = await getLearnerSession();
   const userId = session?.user.id ?? null;
 
   const feedback = await saveFeedbackMessage({

@@ -24,7 +24,8 @@ import { saveProducts } from "./save-products";
 
 export type PageRun = PageJob & { runId: string };
 type Reading = PageRun & { site: BrandSite };
-const sourceKey = (id: string) => `brand-site:${id}`;
+/** Names the text a company's page was written from. */
+export const sourceKey = (id: string) => `brand-site:${id}`;
 
 export async function beginPage(run: PageRun) {
   const { organizationId, language, runId } = run;
@@ -86,6 +87,27 @@ export async function beginPage(run: PageRun) {
     return null;
   }
 
+  // What the company's team told us stands in for a site we couldn't read.
+  const described = row.claimedAt
+    ? await prisma.source.findFirst({ where: { identityKey: sourceKey(organizationId) } })
+    : null;
+
+  if (described?.extractedText) {
+    return {
+      domain,
+      language,
+      site: {
+        domain,
+        iconUrl: null,
+        pages: described.extractedText,
+        siteName: null,
+        themeColor: null,
+        url: `https://${domain}/`,
+      },
+      translation: false,
+    };
+  }
+
   const read = await readBrandSite(`https://${domain}/`);
 
   if (read.status !== "unreachable" && read.site.domain !== domain) {
@@ -143,6 +165,13 @@ export async function assessPage(input: Reading) {
     return null;
   }
 
+  // The page's wait shows the site as read from here.
+  await prisma.brandSite.updateMany({
+    data: { siteKind: kind },
+    where: { organizationId, removedAt: null, runId, state: "reading" },
+  });
+
+  revalidateCourseContent(sitePageTags(organizationId));
   return { kind, language: target };
 }
 

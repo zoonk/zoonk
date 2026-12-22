@@ -6,7 +6,7 @@ import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
 import { toProvenanceData } from "../../library/_utils/library-rows";
 import { getProblemIdentityKey } from "../../library/identity/kinds/problem-identity";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
-import { holdCompanyWork } from "../billing/hold-company-work";
+import { holdBoundedCompanyWork } from "../billing/hold-company-work";
 import { settleHold } from "../billing/holds";
 import { hasPersonalDetails } from "../problems/_utils/personal-details";
 import { withTeamLocked } from "../team/lock-team";
@@ -142,7 +142,7 @@ export async function importBrandTickets({
   const { importId, language, problems } = admission;
   const { organizationId } = actor;
 
-  const holdId = await holdCompanyWork({
+  const holdId = await holdBoundedCompanyWork({
     costMicros: IMPORT_MICROS,
     id: `tickets:${randomUUID()}`,
     organizationId,

@@ -56,5 +56,5 @@ export async function holdLessonWriting({
     }),
   );
 
-  return held?.ids[0] ?? null;
+  return held?.status === "held" ? (held.ids[0] ?? null) : null;
 }

@@ -1,5 +1,5 @@
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";

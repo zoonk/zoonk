@@ -1,5 +1,6 @@
 import "server-only";
 import { type MistakePracticeRound, prisma } from "@zoonk/db";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { toCheckResult } from "../../lesson-player/_utils/check-results";
 import { gradeLessonAnswer } from "../../lesson-player/_utils/grade-lesson-answer";
@@ -9,6 +10,7 @@ import { lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { type MistakePracticeAnswerInput } from "../contract";
 import { loadMistakeReplays } from "../mistake-replay";
+import { getPracticeAnswerScope } from "./practice-answer-scope";
 import { readPracticeFeedback } from "./practice-feedback";
 import { practiceScopeKey, roundPlace, roundSteps } from "./practice-round";
 import { readFixedMistakeIds } from "./practice-runs";
@@ -75,16 +77,22 @@ export async function practiceReturn(round: MistakePracticeRound | null) {
 
 export async function retryNotebookPractice({
   input,
+  learner,
   mistakeId,
-  userId,
 }: {
   input: Extract<MistakePracticeAnswerInput, { stepId: string }>;
+  learner: LearnerScope;
   mistakeId: string;
-  userId: string;
 }) {
+  const { userId } = learner;
   const roundId = input.run?.roundId;
 
   if (!roundId || !input.run || !("kind" in input.answer) || input.answer.kind !== "activity") {
+    return null;
+  }
+
+  // The run on a company's site is one of its goals', so another goal's run isn't found there.
+  if (!(await getPracticeAnswerScope({ ...input.run, learner, mistakeId }))) {
     return null;
   }
 

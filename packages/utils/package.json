@@ -83,6 +83,7 @@
     "./process": "./src/process.ts",
     "./program-output": "./src/program-output.ts",
     "./prompt-version": "./src/prompt-version.ts",
+    "./public-image-hosts": "./src/public-image-hosts.ts",
     "./reading-script": "./src/reading-script.ts",
     "./release": "./src/release.ts",
     "./rounded-answer": "./src/rounded-answer.ts",
@@ -107,7 +108,8 @@
     "./user-blobs": "./src/user-blobs.ts",
     "./uuid": "./src/uuid.ts",
     "./uuid-schema": "./src/uuid-schema.ts",
-    "./waves": "./src/waves.ts"
+    "./waves": "./src/waves.ts",
+    "./web-url": "./src/web-url.ts"
   },
   "scripts": {
     "test": "vitest run",

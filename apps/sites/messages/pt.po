@@ -6,6 +6,42 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
+#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
+#: src/components/company-home.tsx
+msgctxt "m_7Y4k"
+msgid "What’s new"
+msgstr ""
+
+#. Opens the newest thing a company released, from its list of what's new.
+#: src/app/[host]/[lang]/(app)/(company)/news/page.tsx
+msgctxt "dHYx3w"
+msgid "Try the newest"
+msgstr ""
+
+#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
+#: src/app/[host]/[lang]/(app)/(company)/products/page.tsx
+#: src/components/company-home.tsx
+#: src/components/site-palette.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr ""
+
+#: src/app/[host]/[lang]/(app)/(company)/products/[productSlug]/page.tsx
+#: src/components/company-home.tsx
+#: src/components/dashboard/page-preview.tsx
+#: src/components/site-palette.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr ""
+
+#. Title of the page where someone takes over the page we made for their company.
+#: src/app/[host]/[lang]/claim/page.tsx
+#: src/components/claim-client.tsx
+msgctxt "GGuGR8"
+msgid "Make this page yours"
+msgstr ""
+
 #: src/app/[host]/[lang]/dashboard/layout.tsx
 #: src/components/dashboard/dashboard-navigation.tsx
 msgctxt "hzSNj4"
@@ -103,6 +139,7 @@ msgstr ""
 #: src/app/[host]/[lang]/dashboard/settings/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/settings/settings-page.tsx
+#: src/components/site-palette.tsx
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr ""
@@ -124,9 +161,212 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tentar de novo"
 
+#. The line under a company's page in search results and link previews. {company} is its name, like “Halden Bikes”.
 #: src/app/[host]/[lang]/page.tsx
-msgctxt "_aBLH2"
-msgid "Get started"
+msgctxt "eh54Fj"
+msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
+msgstr ""
+
+#. On a page we made for a company from its website, which opens only from its private link.
+#: src/components/claim-banner.tsx
+msgctxt "LBBI_l"
+msgid "Only people with this link can see this page"
+msgstr ""
+
+#. The button that starts taking over the page we made for your company.
+#: src/components/claim-banner.tsx
+msgctxt "RBKgNO"
+msgid "Make it yours"
+msgstr ""
+
+#: src/components/claim-client.tsx
+msgctxt "5UeJRL"
+msgid "Code from the email"
+msgstr ""
+
+#: src/components/claim-client.tsx
+#: src/components/claim-form.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr ""
+
+#. Title when a second person proves a company's page is theirs, and it already has people or content. We decide by hand.
+#: src/components/claim-client.tsx
+msgctxt "gnCB4t"
+msgid "Someone else already runs this page"
+msgstr ""
+
+#. Under “Someone else already runs this page”, after a second person proved that it's theirs.
+#: src/components/claim-client.tsx
+msgctxt "IG22au"
+msgid "We’re checking whose it is. We’ll email you."
+msgstr ""
+
+#. Title over the boxes for a code. {email} is where we sent it.
+#: src/components/claim-client.tsx
+msgctxt "zTpKYz"
+msgid "Enter the code we sent to {email}"
+msgstr ""
+
+#: src/components/claim-client.tsx
+msgctxt "ChATeO"
+msgid "Change email"
+msgstr ""
+
+#. Asks us to look on the person's website or domain now.
+#. Looks for the DNS records a company added.
+#: src/components/claim-client.tsx
+#: src/components/dashboard/settings/own-domain.tsx
+msgctxt "bXsKZ1"
+msgid "Check now"
+msgstr ""
+
+#: src/components/claim-client.tsx
+msgctxt "cxIoLP"
+msgid "Use another way"
+msgstr ""
+
+#. Over the three ways to show that a website is yours: a DNS record, a tag or a file.
+#: src/components/claim-form.tsx
+msgctxt "0dhCfN"
+msgid "How to show it’s yours"
+msgstr ""
+
+#: src/components/claim-form.tsx
+msgctxt "2WLaH7"
+msgid "Your page’s address"
+msgstr ""
+
+#: src/components/claim-form.tsx
+msgctxt "7x025i"
+msgid "Your work email"
+msgstr ""
+
+#: src/components/claim-form.tsx
+msgctxt "gLcdCG"
+msgid "Send me a code"
+msgstr ""
+
+#: src/components/claim-form.tsx
+msgctxt "vnsx4G"
+msgid "I don’t have that email"
+msgstr ""
+
+#: src/components/claim-form.tsx
+msgctxt "egcNcv"
+msgid "Use my work email"
+msgstr ""
+
+#: src/components/claim-proof.tsx
+#: src/components/dashboard/copy-button.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr ""
+
+#: src/components/claim-proof.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr ""
+
+#. Where a DNS TXT record goes: its name.
+#: src/components/claim-proof.tsx
+msgctxt "_JoN7T"
+msgid "TXT record name"
+msgstr ""
+
+#. The address a file must be put at.
+#: src/components/claim-proof.tsx
+msgctxt "HCjwSu"
+msgid "Put a file at"
+msgstr ""
+
+#. The web page whose code a line goes in.
+#: src/components/claim-proof.tsx
+msgctxt "wFmAFC"
+msgid "Page"
+msgstr ""
+
+#. What a DNS TXT record holds.
+#: src/components/claim-proof.tsx
+msgctxt "IK2ktL"
+msgid "TXT record value"
+msgstr ""
+
+#. What a file must say, and nothing else.
+#: src/components/claim-proof.tsx
+msgctxt "VwKIQb"
+msgid "With this text"
+msgstr ""
+
+#. The line of code that goes in a web page's head, the part before its body.
+#: src/components/claim-proof.tsx
+msgctxt "YjylCy"
+msgid "Line for its head"
+msgstr ""
+
+#. Another company already has this address, or one that looks the same.
+#: src/components/claim-words.ts
+msgctxt "YLPLDz"
+msgid "Someone else has this address. Try another."
+msgstr ""
+
+#: src/components/claim-words.ts
+msgctxt "aw3guc"
+msgid "This address can’t be used. Try another."
+msgstr ""
+
+#: src/components/claim-words.ts
+msgctxt "zc4far"
+msgid "Too many tries. Try again in a while."
+msgstr ""
+
+#: src/components/claim-words.ts
+msgctxt "-6jRxa"
+msgid "That took too long. Start again."
+msgstr ""
+
+#. After someone says they've put our text on their website or domain, and we don't find it.
+#: src/components/claim-words.ts
+msgctxt "C-qYl4"
+msgid "We can’t see it yet. It can take a few minutes."
+msgstr ""
+
+#. When someone types an address many people read, such as info@, to prove they're from a company.
+#: src/components/claim-words.ts
+msgctxt "U6OzjX"
+msgid "Use your own email at the company, or another way."
+msgstr ""
+
+#. When a company's page is already run by someone, so an email isn't enough to take it over.
+#: src/components/claim-words.ts
+msgctxt "2ZkVQp"
+msgid "Someone already runs this page. Use your website to show it’s yours."
+msgstr ""
+
+#. When the code someone typed isn't the one we emailed them.
+#: src/components/claim-words.ts
+msgctxt "60gbuH"
+msgid "That code didn’t work. Send a new one."
+msgstr ""
+
+#: src/components/claim-words.ts
+msgctxt "_8e0dn"
+msgid "Something went wrong. Try again in a moment."
+msgstr ""
+
+#: src/components/claim-words.ts
+msgctxt "JtiPvI"
+msgid "Add a DNS record"
+msgstr ""
+
+#: src/components/claim-words.ts
+msgctxt "Zc9xq9"
+msgid "Upload a file"
+msgstr ""
+
+#: src/components/claim-words.ts
+msgctxt "h3gBkU"
+msgid "Add a tag to your home page"
 msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
@@ -253,11 +493,6 @@ msgid "Still open. Learners use their own plans."
 msgstr ""
 
 #: src/components/dashboard/copy-button.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr ""
-
-#: src/components/dashboard/copy-button.tsx
 msgctxt "Hkv-rQ"
 msgid "Copy {what}"
 msgstr ""
@@ -328,6 +563,7 @@ msgid "Ask an owner to invite you, or use the account they invited."
 msgstr ""
 
 #: src/components/dashboard/dashboard-gate.tsx
+#: src/components/site-menu.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr ""
@@ -439,11 +675,7 @@ msgid "Add tickets"
 msgstr ""
 
 #: src/components/dashboard/page-preview.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr ""
-
-#: src/components/dashboard/page-preview.tsx
+#: src/components/describe-page.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
 msgstr ""
@@ -454,6 +686,7 @@ msgid "Build my plan"
 msgstr ""
 
 #: src/components/dashboard/people-list.tsx
+#: src/components/starter-list.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr ""
@@ -584,12 +817,6 @@ msgstr ""
 #: src/components/dashboard/settings/own-domain.tsx
 msgctxt "_ia19C"
 msgid "Add this where you manage {domain}"
-msgstr ""
-
-#. Looks for the DNS records a company added.
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "bXsKZ1"
-msgid "Check now"
 msgstr ""
 
 #: src/components/dashboard/settings/own-domain.tsx
@@ -837,4 +1064,200 @@ msgstr ""
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "smm-K1"
 msgid "People who finished a lesson, by week"
+msgstr ""
+
+#. Example in the box where someone tells us in one sentence what their company does, after “We”.
+#: src/components/describe-page.tsx
+msgctxt "hZJZSj"
+msgid "fix bikes and rent them by the day…"
+msgstr ""
+
+#. Starts the sentence someone writes about what their company does, as in “We fix bikes”.
+#: src/components/describe-page.tsx
+msgctxt "p02wWl"
+msgid "We"
+msgstr ""
+
+#: src/components/describe-page.tsx
+msgctxt "Em5YyP"
+msgid "Make my page"
+msgstr ""
+
+#: src/components/describe-page.tsx
+msgctxt "eugH83"
+msgid "We’ve made all the pages we can today. Try again tomorrow."
+msgstr ""
+
+#: src/components/describe-page.tsx
+msgctxt "VgIr19"
+msgid "We couldn’t make your page. Try again."
+msgstr ""
+
+#: src/components/page-arriving.tsx
+msgctxt "LIVM_k"
+msgid "Your question"
+msgstr ""
+
+#: src/components/page-arriving.tsx
+msgctxt "exNObQ"
+msgid "Your first course"
+msgstr ""
+
+#: src/components/page-arriving.tsx
+msgctxt "sGPi0j"
+msgid "Making your page"
+msgstr ""
+
+#. The Zoonk logo at the foot of a company's page: Zoonk runs it.
+#: src/components/site-footer.tsx
+msgctxt "l3_6NX"
+msgid "Made with Zoonk"
+msgstr ""
+
+#. At the foot of a page we made for a company that hasn't claimed it. {company} is its name.
+#: src/components/site-footer.tsx
+msgctxt "iZAJSH"
+msgid "Made by Zoonk, not by {company}."
+msgstr ""
+
+#: src/components/site-footer.tsx
+msgctxt "1wg50N"
+msgid "Remove this page"
+msgstr ""
+
+#: src/components/site-footer.tsx
+msgctxt "cXBJ7U"
+msgid "Privacy"
+msgstr ""
+
+#: src/components/site-footer.tsx
+msgctxt "xkr-zo"
+msgid "Terms"
+msgstr ""
+
+#: src/components/site-language.tsx
+msgctxt "y1Z3or"
+msgid "Language"
+msgstr ""
+
+#: src/components/site-menu.tsx
+#: src/components/site-palette.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr ""
+
+#: src/components/site-menu.tsx
+msgctxt "tKMlOc"
+msgid "Menu"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "CxfKLC"
+msgid "Pages"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "iqLF8D"
+msgid "Lessons"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "f27UAy"
+msgid "We couldn’t send that. Try again."
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "60v8Pt"
+msgid "Search or ask"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "z5av6z"
+msgid "Go to a page, run an action or ask a question."
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "BSij1a"
+msgid "close"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "3ATcmQ"
+msgid "move"
+msgstr ""
+
+#: src/components/site-palette.tsx
+msgctxt "-9qP4Y"
+msgid "open"
+msgstr ""
+
+#. Title over the box where a company says what it does, because we couldn't read its website.
+#: src/components/unclaimed-state.tsx
+msgctxt "g8wvwI"
+msgid "What does {company} do?"
+msgstr ""
+
+#. Title of a company's page that has nothing on it yet. {company} is its name.
+#: src/components/unclaimed-state.tsx
+msgctxt "CrJaZl"
+msgid "{company} is getting its page ready"
+msgstr ""
+
+#: src/components/unclaimed-state.tsx
+msgctxt "P4dsoJ"
+msgid "Try another website"
+msgstr ""
+
+#: src/components/unclaimed-state.tsx
+msgctxt "-1SkLj"
+msgid "Show it’s yours"
+msgstr ""
+
+#. Title when we couldn't read a company's website to make its page. {website} is like “acme.com”.
+#: src/components/unclaimed-state.tsx
+msgctxt "t3-uxb"
+msgid "We couldn’t read {website}"
+msgstr ""
+
+#. Under “We couldn’t read acme.com”: once someone shows the website is theirs, a sentence or a file is enough to make the page.
+#: src/components/unclaimed-state.tsx
+msgctxt "CSSlZ0"
+msgid "Once it’s yours, one sentence or a file is enough to make the page."
+msgstr ""
+
+#. Title for a website, such as a government's or a person's own, whose page we make only once whoever runs it says so. {website} is like “acme.com”.
+#: src/components/unclaimed-state.tsx
+msgctxt "NMpRRu"
+msgid "Only the owner of {website} can make its page"
+msgstr ""
+
+#. Title when we don't make pages for this kind of website. {website} is like “acme.com”.
+#: src/components/unclaimed-state.tsx
+msgctxt "vClYib"
+msgid "We can’t make a page for {website}"
 msgstr ""

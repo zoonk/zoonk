@@ -1,7 +1,7 @@
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import {
   Empty,
   EmptyContent,

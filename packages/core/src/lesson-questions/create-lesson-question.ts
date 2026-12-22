@@ -11,6 +11,7 @@ import {
 } from "../entitlements/_utils/entitlement-viewer";
 import { type UsageDecision } from "../entitlements/contract";
 import { getLearnerTimeZone } from "../learner/_utils/goal-time-zone";
+import { type LearnerScope } from "../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { grantGlasses } from "../milestones/grant-glasses";
 import { settleActivityOnboardingMissions } from "../onboarding-missions/activity-onboarding-missions";
@@ -20,6 +21,7 @@ import { loadMissionMoment } from "../sessions/missions/mission-moment";
 import { settleLearnerMissions } from "../sessions/missions/settle-learner-missions";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { admitQuestion } from "./_utils/admit-question";
+import { type AskedQuestion, type WordSuggestion, toAskedQuestion } from "./_utils/asked-question";
 import { toDatabaseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
 import { ensureTutorThread } from "./_utils/ensure-tutor-thread";
 import { mistakeQuestionWhere } from "./_utils/mistake-scope";
@@ -30,30 +32,16 @@ import {
   markItemTurnAnswered,
   toLessonQuestionResource,
 } from "./_utils/question-resource";
+import { questionsOf } from "./_utils/questions-of";
 import { getLessonQuestionRequestFingerprint } from "./_utils/request-fingerprint";
 import { lockLessonQuestionThread } from "./_utils/thread-lock";
 import { toTutorClaimSubject } from "./_utils/tutor-claim-subject";
 import { buildTutorContextSnapshot } from "./_utils/tutor-context-snapshot";
 import { getTutorAskedEvent } from "./_utils/tutor-events";
-import {
-  type TutorSubject,
-  findTutorSubject,
-  findTutorThread,
-  getSubjectThreadColumn,
-} from "./_utils/tutor-subject";
+import { type TutorSubject, findTutorSubject } from "./_utils/tutor-subject";
+import { findTutorThread, getSubjectThreadColumn } from "./_utils/tutor-thread";
 import { blockingQuestionWhere } from "./answer-status";
-import {
-  type CreateLessonQuestionInput,
-  type LessonScreenSuggestion,
-  type TutorTarget,
-} from "./contract";
-
-type WordSuggestion = (input: {
-  language: string;
-  suggestion: LessonScreenSuggestion;
-}) => Promise<string>;
-
-type AskedQuestion = { question: string; suggestion: LessonScreenSuggestion | null };
+import { type CreateLessonQuestionInput, type TutorTarget } from "./contract";
 
 async function settleAskedQuestion({
   questionId,
@@ -124,17 +112,21 @@ async function getCreateLessonQuestionOutcome({
 }
 
 function findExistingLessonQuestion({
+  learner,
   requestId,
   subject,
-  userId,
 }: {
+  learner: LearnerScope;
   requestId: string;
   subject: TutorSubject;
-  userId: string;
 }) {
   return prisma.lessonQuestion.findFirst({
     ...lessonQuestionResourceQuery,
-    where: { requestId, thread: { ...getSubjectThreadColumn(subject), userId } },
+    where: {
+      ...questionsOf(learner),
+      requestId,
+      thread: { ...getSubjectThreadColumn(subject), userId: learner.userId },
+    },
   });
 }
 
@@ -178,6 +170,10 @@ async function persistLessonQuestion({
     });
 
     if (existingQuestion) {
+      if (viewer.organizationId && existingQuestion.goalId !== goalId) {
+        return unchanged({ status: "conflict" });
+      }
+
       return unchanged(
         await getCreateLessonQuestionOutcome({ question: existingQuestion, requestFingerprint }),
       );
@@ -247,26 +243,6 @@ async function persistLessonQuestion({
   });
 }
 
-/** Ignore client text for recognized suggestions so private learner words can never enter a shared answer. */
-async function toAskedQuestion({
-  input,
-  language,
-  wordSuggestion,
-}: {
-  input: CreateLessonQuestionInput;
-  language: string;
-  wordSuggestion?: WordSuggestion;
-}): Promise<AskedQuestion> {
-  if (!input.suggestion || !wordSuggestion) {
-    return { question: input.question, suggestion: null };
-  }
-
-  return {
-    question: await wordSuggestion({ language, suggestion: input.suggestion }),
-    suggestion: input.suggestion,
-  };
-}
-
 /** Requires a learner session and current subject access; builds all content-bearing context on the server. */
 export async function createLessonQuestion({
   input,
@@ -285,7 +261,7 @@ export async function createLessonQuestion({
   }
 
   const { userId } = viewer;
-  const access = await findTutorSubject({ target, userId });
+  const access = await findTutorSubject({ learner: viewer, target });
 
   if (access.status !== "ready") {
     return access;
@@ -302,7 +278,7 @@ export async function createLessonQuestion({
 
   const existingQuestion =
     !knownThread || knownThread.thread
-      ? await findExistingLessonQuestion({ requestId: input.requestId, subject, userId })
+      ? await findExistingLessonQuestion({ learner: viewer, requestId: input.requestId, subject })
       : null;
 
   if (existingQuestion) {
@@ -317,10 +293,10 @@ export async function createLessonQuestion({
   }
 
   // Save the offered day before a question can complete one of its missions.
-  await saveDayBeforeActivity({ userId });
+  await saveDayBeforeActivity({ organizationId: viewer.organizationId, userId });
 
   const [context, asked] = await Promise.all([
-    buildTutorContextSnapshot({ context: input.context, subject, userId }),
+    buildTutorContextSnapshot({ context: input.context, learner: viewer, subject }),
     toAskedQuestion({ input, language: subject.language, wordSuggestion }),
   ]);
 

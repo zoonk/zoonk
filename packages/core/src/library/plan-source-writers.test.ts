@@ -31,6 +31,8 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-authenticator";
+import { companyChange } from "../_test-utils/company-change-cases";
+import { companyWorld } from "../_test-utils/company-world";
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor } from "../_test-utils/staff-approval";
@@ -161,6 +163,19 @@ type Registration =
     };
 
 const REGISTRY: Record<string, Registration[]> = {
+  "brands/problems/answer-course.ts": [
+    {
+      verdict: "covered",
+      why: "a new course's only chapter, named before its lessons are placed, which mark",
+      writes: ["chapter.create", "chapter.update"],
+    },
+    {
+      fields: ["outlineRunId", "outlineStatus"],
+      verdict: "excluded",
+      why: "generation claims",
+      writes: ["chapter.updateMany"],
+    },
+  ],
   "content-fixes/_utils/apply-content-fix.ts": [
     {
       fields: ["updatedAt"],
@@ -175,6 +190,33 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "excluded",
       why: "a word or sentence fix owes word orders again",
       writes: ["lesson.updateMany"],
+    },
+  ],
+  "content-fixes/handlers/company-content-archive.ts": [
+    {
+      verdict: "marks",
+      why: "an archived lesson teaches nothing until it's restored",
+      writes: ["lessonSkill.createMany", "lessonSkill.deleteMany"],
+    },
+  ],
+  "content-fixes/handlers/company-outline-rows.ts": [
+    {
+      verdict: "covered",
+      why: "new rows, whose course or chapter company-outline.ts marks before writing them",
+      writes: [
+        "chapter.createMany",
+        "courseChapter.createMany",
+        "lesson.createMany",
+        "lessonSkill.createMany",
+        "skill.createMany",
+      ],
+    },
+  ],
+  "content-fixes/handlers/company-outline.ts": [
+    {
+      verdict: "marks",
+      why: "a lesson added to a chapter people are in",
+      writes: ["chapterLesson.create"],
     },
   ],
   "content-fixes/handlers/exam-facts.ts": [
@@ -2330,6 +2372,43 @@ async function structureFixCase(
   };
 }
 
+async function companyFixCase(
+  operation: "Chapter archive" | "Lesson archive" | "Lesson create",
+  { restores = false }: { restores?: boolean } = {},
+): Promise<WriterCase> {
+  const world = await companyWorld();
+  const skillId = world.answer.lessons[1]?.skillId ?? "";
+
+  const resolved = await prepareProposedChange(prisma, companyChange(operation, world), {
+    kind: "company",
+    organizationId: world.organizationId,
+  });
+
+  if (!resolved.ok) {
+    throw new Error(resolved.problem);
+  }
+
+  const { unit } = resolved;
+  const changes = contentFixChangesSchema.parse([resolved.stored]);
+
+  if (restores) {
+    await writeFix({ changes, unit });
+  }
+
+  return {
+    expectWritten: async () => {},
+    plan: await learnerPlan({ plan: { sourceSkillIds: [skillId] } }),
+    root: skillRoot(skillId),
+    write: () =>
+      writeFix({
+        changes: restores
+          ? contentFixChangesSchema.parse(changes.map((change) => ({ ...change, op: "restore" })))
+          : changes,
+        unit,
+      }),
+  };
+}
+
 async function graphFixCase(): Promise<WriterCase> {
   const blueprint = await examBlueprintFixture();
   const skill = await skillFixture({ language: blueprint.language });
@@ -2376,6 +2455,15 @@ async function graphFixCase(): Promise<WriterCase> {
 }
 
 const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = {
+  "content-fixes/handlers/company-content-archive.ts": {
+    "archive a chapter": () => companyFixCase("Chapter archive"),
+    "archive a lesson": () => companyFixCase("Lesson archive"),
+    "restore a chapter": () => companyFixCase("Chapter archive", { restores: true }),
+    "restore a lesson": () => companyFixCase("Lesson archive", { restores: true }),
+  },
+  "content-fixes/handlers/company-outline.ts": {
+    "add a lesson": () => companyFixCase("Lesson create"),
+  },
   "content-fixes/handlers/exam-facts.ts": { blueprintSet: () => sharedFixCase("ExamBlueprint") },
   "content-fixes/handlers/item-content.ts": {
     "replace item": () => itemContentCase("replace"),

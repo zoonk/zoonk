@@ -55,6 +55,8 @@ export type LessonContentInput = {
   remedial?: boolean;
   /** Set by a staff approval to write a set-aside lesson again: the run releases it first. */
   releaseSetAside?: boolean;
+  /** What a company set aside to have its own lesson written again. */
+  upkeepHoldId?: string;
   wait?: CallWait;
 };
 

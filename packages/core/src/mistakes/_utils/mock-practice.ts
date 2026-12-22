@@ -2,12 +2,24 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { getString } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
+import { type LearnerScope } from "../../learner/_utils/learner-scope";
 
-export function findPracticeMock({ mockId, userId }: { mockId: string; userId: string }) {
+export function findPracticeMock({
+  learner: { organizationId, userId },
+  mockId,
+}: {
+  learner: LearnerScope;
+  mockId: string;
+}) {
   return isUuid(mockId)
     ? prisma.mockExam.findFirst({
         select: { goal: true },
-        where: { id: mockId, status: "finished", userId },
+        where: {
+          ...(organizationId && { goal: { organizationId } }),
+          id: mockId,
+          status: "finished",
+          userId,
+        },
       })
     : null;
 }
