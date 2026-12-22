@@ -4,6 +4,7 @@ import {
   UpdatePaymentBar,
 } from "@/components/dashboard/billing/billing-actions";
 import { InvoiceList } from "@/components/dashboard/billing/invoice-list";
+import { LimitReached } from "@/components/dashboard/billing/limit-reached";
 import { LimitSetting } from "@/components/dashboard/billing/limit-setting";
 import { MonthLines, MonthTotal } from "@/components/dashboard/billing/month-bill";
 import { PaymentFailed } from "@/components/dashboard/billing/payment-failed";
@@ -85,8 +86,17 @@ async function Subscribed({ month, plan }: Pick<Bill, "month" | "plan">) {
       {month && (
         <>
           <MonthTotal month={month} />
+          {month.limitReached && (
+            <LimitReached
+              key={`full-${month.limitCents}`}
+              limitCents={month.limitCents}
+              waiting={month.waiting}
+            />
+          )}
           <MonthLines month={month} />
-          <LimitSetting key={month.limitCents} limitCents={month.limitCents} />
+          {!month.limitReached && (
+            <LimitSetting key={month.limitCents} limitCents={month.limitCents} />
+          )}
         </>
       )}
       <ManagePlan canCancel={!endsAt} />

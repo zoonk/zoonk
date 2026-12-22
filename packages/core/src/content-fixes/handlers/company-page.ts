@@ -2,6 +2,7 @@ import { DbNull, type TransactionClient, sql } from "@zoonk/db";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { z } from "zod";
 import { buildExplorerActivity } from "../../brands/pages/explorer-activity";
+import { pageExplorerSchema } from "../../brands/pages/page-explorer-schema";
 import { PAGE_LIMITS } from "../../brands/pages/page-limits";
 import { type Json, toJson } from "../_utils/resolved-change";
 import { idSchema } from "./fix-handler";
@@ -10,16 +11,6 @@ import { sharedRowHandler } from "./shared-row";
 const MAX_PRODUCTS = 50;
 
 const line = z.string().trim().min(1).max(PAGE_LIMITS.line);
-const label = z.string().trim().min(1).max(PAGE_LIMITS.label);
-
-const explorerSchema = z.strictObject({
-  bars: z.array(z.strictObject({ label, levels: z.array(z.number()) })),
-  control: z.strictObject({ label, stops: z.array(label) }),
-  says: z.array(line),
-  start: z.int(),
-  subject: label,
-  title: line,
-});
 
 const productLinesSchema = z
   .array(z.strictObject({ line, productId: idSchema }))
@@ -30,7 +21,7 @@ const productLinesSchema = z
 
 const pageFields = {
   example: line.meta({ description: "What someone might type, in their words" }),
-  explorer: explorerSchema.nullable(),
+  explorer: pageExplorerSchema.nullable(),
   productLines: productLinesSchema,
   question: z.string().trim().min(1).max(PAGE_LIMITS.question),
 };

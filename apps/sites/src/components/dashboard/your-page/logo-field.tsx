@@ -2,8 +2,8 @@
 
 import { changeLogoAction } from "@/lib/dashboard/page-actions";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
 import { Button } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { FileButton } from "@zoonk/ui/components/file-button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";

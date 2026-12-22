@@ -7,6 +7,7 @@ import { type SupportedLocale, isValidLocale } from "@zoonk/utils/locale";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { isDashboardPath } from "./dashboard-path";
 import { PATH_HEADER } from "./path-header";
 
 /** The languages a company's site is read in, its main one first. */
@@ -36,6 +37,11 @@ export async function keepToSiteLanguages(site: LiveSite): Promise<void> {
 
   const request = await headers();
   const path = request.get(PATH_HEADER) ?? "/";
+
+  if (isDashboardPath(path)) {
+    return;
+  }
+
   const [, first = "", ...rest] = path.split("/");
   const unprefixed = isValidLocale(first.split("?")[0] ?? "") ? `/${rest.join("/")}` : path;
   redirect({ forcePrefix: true, href: unprefixed, locale: main });

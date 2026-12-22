@@ -182,11 +182,11 @@ export function PieceForm({
         <h2 className="text-lg font-semibold tracking-tight text-balance" id={titleId}>
           {piece.title}
         </h2>
-        {drawn.ok ? (
+        {drawn.status === "drawn" ? (
           <ActivityExplore content={drawn.content} labelId={titleId} />
         ) : (
           <p className="bg-muted rounded-xl px-5 py-14 text-center text-sm text-balance">
-            {mistakeWords[drawn.mistake]}
+            {mistakeWords["mistake" in drawn ? drawn.mistake : "other"]}
           </p>
         )}
       </section>
@@ -195,7 +195,7 @@ export function PieceForm({
         onSubmit={(event) => {
           event.preventDefault();
 
-          if (isChanged && drawn.ok) {
+          if (isChanged && drawn.status === "drawn") {
             publish({ explorer: piece, language }, () => setDraft(null));
           }
         }}
@@ -240,7 +240,12 @@ export function PieceForm({
           <StopFields key={stop} onChange={setDraft} piece={piece} stop={stop} />
         ))}
         <div className="flex justify-between gap-3">
-          <Button busy={publishing} disabled={!isChanged || !drawn.ok} size="lg" type="submit">
+          <Button
+            busy={publishing}
+            disabled={!isChanged || drawn.status !== "drawn"}
+            size="lg"
+            type="submit"
+          >
             {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
           </Button>
           <Button

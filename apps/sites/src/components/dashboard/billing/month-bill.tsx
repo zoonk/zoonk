@@ -67,13 +67,6 @@ export function MonthTotal({ month }: { month: CompanyMonth }) {
           />
         </Meter>
       )}
-      {limitReached && (
-        <p className="pt-2 text-sm">
-          {t(
-            "New lessons use each learner’s own plan until the limit goes up or a new month starts.",
-          )}
-        </p>
-      )}
     </div>
   );
 }

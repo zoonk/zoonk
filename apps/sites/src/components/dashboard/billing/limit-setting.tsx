@@ -5,15 +5,23 @@ import { Button } from "@zoonk/ui/components/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
 import { Switch } from "@zoonk/ui/components/switch";
 import { useExtracted } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useProtectedAction } from "../use-protected-action";
 
 const CENTS = 100;
 const DOLLAR = "$";
 
 /** Off until the company wants one. Any amount works, and the whole bill counts toward it. */
-export function LimitSetting({ limitCents }: { limitCents: number | null }) {
+export function LimitSetting({
+  isReached = false,
+  limitCents,
+}: {
+  /** Raising it is what the page is for now, so its button shows before anything changed. */
+  isReached?: boolean;
+  limitCents: number | null;
+}) {
   const t = useExtracted();
+  const input = useRef<HTMLInputElement>(null);
   const labelId = useId();
   const saved = limitCents === null ? "" : String(limitCents / CENTS);
   const [on, setOn] = useState(limitCents !== null);
@@ -34,6 +42,8 @@ export function LimitSetting({ limitCents }: { limitCents: number | null }) {
           ask(() =>
             requestProtectedAction({ input: { limitCents: next }, kind: "setMonthlyLimit" }),
           );
+        } else {
+          input.current?.select();
         }
       }}
     >
@@ -50,6 +60,7 @@ export function LimitSetting({ limitCents }: { limitCents: number | null }) {
                 inputMode="decimal"
                 min="1"
                 onChange={(event) => setAmount(event.target.value)}
+                ref={input}
                 step="any"
                 type="number"
                 value={amount}
@@ -59,9 +70,14 @@ export function LimitSetting({ limitCents }: { limitCents: number | null }) {
           <Switch aria-labelledby={labelId} checked={on} onCheckedChange={setOn} />
         </span>
       </div>
-      {changed && (
-        <Button busy={pending} className="self-end" type="submit" variant="outline">
-          {t("Save limit")}
+      {(changed || isReached) && (
+        <Button
+          busy={pending}
+          className="self-end"
+          type="submit"
+          variant={isReached ? "default" : "outline"}
+        >
+          {isReached && on ? t("Raise limit") : t("Save limit")}
         </Button>
       )}
     </form>

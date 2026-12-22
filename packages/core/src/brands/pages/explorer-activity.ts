@@ -1,11 +1,9 @@
 import { type BrandExplorer } from "@zoonk/ai/tasks/brands/write-brand-explorer";
 import { type ExploreActivityContent } from "../../library/activities/activity-templates";
 import { validateExploreActivity } from "../../library/activities/validate-activity";
-import { MAX_BAR_LABEL } from "./page-limits";
+import { MAX_BARS, MAX_BAR_LABEL, MAX_STOPS } from "./page-limits";
 
 const MIN_STOPS = 3;
-const MAX_STOPS = 4;
-const MAX_BARS = 2;
 /** A bar whose length barely moves shows nothing on a phone. */
 const MIN_VISIBLE_CHANGE = 15;
 
