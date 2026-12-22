@@ -240,6 +240,8 @@
   flex: 1 1 14rem;
   min-width: 0;
   display: grid;
+  /* The room for the caret isn't the field: a press there goes to the label under it. */
+  pointer-events: none;
 
   & [data-slot="goal-example"],
   & :is(input, textarea) {
@@ -264,6 +266,7 @@
     padding-block: var(--st-field-pad);
     color: var(--st-ink);
     caret-color: var(--st-accent);
+    pointer-events: auto;
   }
 
   &::before {
