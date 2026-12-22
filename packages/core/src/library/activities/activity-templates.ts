@@ -34,6 +34,7 @@ import {
   stepSolverTemplate,
 } from "./templates/numbers-algebra";
 import { patternTesterTemplate } from "./templates/pattern-tester";
+import { playTemplate } from "./templates/play";
 import { chartReaderTemplate, distributionExplorerTemplate } from "./templates/probability-data";
 import { randomSimulationTemplate } from "./templates/random-simulation";
 import {
@@ -92,6 +93,7 @@ export const activityTemplates = [
   sketchTemplate,
   speakTemplate,
   boardTemplate,
+  playTemplate,
 ] as const;
 
 export type ActivityTemplate = (typeof activityTemplates)[number];

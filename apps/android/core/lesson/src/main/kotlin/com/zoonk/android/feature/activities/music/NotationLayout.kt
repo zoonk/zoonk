@@ -18,6 +18,10 @@ data class NotationElementId(
 internal class NotationDrawing(
     val items: List<Item>,
     val height: Float,
+    /** The middle of each note and rest across the drawing. */
+    val centers: Map<NotationElementId, Float>,
+    /** Where the last line drawn ends. */
+    val end: Float,
 ) {
     enum class TextKind { ChordSymbol, TabFret, TupletNumber, EndingNumber }
 
@@ -84,15 +88,16 @@ internal class NotationDrawing(
     companion object {
         /**
          * [space] is a staff space, [tabSpace] the space between tab lines (null draws no tab), and [textHeight] a line of the
-         * texts' font, so a line of music leaves room for its chord symbols at any text size.
+         * texts' font, so a line of music leaves room for its chord symbols at any text size. With no [width] the tune runs on
+         * one line at its own spacing.
          */
         fun of(
             tune: AbcTune,
-            width: Float,
+            width: Float?,
             space: Float,
             tabSpace: Float?,
             textHeight: Float,
-        ): NotationDrawing = NotationLayout(tune, width, space, tabSpace, textHeight).draw()
+        ): NotationDrawing = NotationLayout(tune, width ?: Float.POSITIVE_INFINITY, space, tabSpace, textHeight).draw()
     }
 }
 
@@ -110,10 +115,30 @@ private class NotationLayout(
     private val scale = space / MusicGlyph.STAFF_SPACE
     private val stemWidth = max(space * 0.12f, 1f)
     private val lineWidth = max(space * 0.1f, 0.75f)
-    private val preferredBars = if (width < WIDE_STAFF) 2 else 4
+    private val centers = mutableMapOf<NotationElementId, Float>()
+    private var end = 0f
+    private val preferredBars =
+        when {
+            width.isInfinite() -> Int.MAX_VALUE
+            width < WIDE_STAFF -> 2
+            else -> 4
+        }
 
-    /** The bottom line of the staff: E4 on a treble staff, G2 on a bass staff. */
-    private val bottomStep = if (tune.clef == AbcTune.Clef.Treble) 30 else 18
+    /** The bottom line of the staff: E4 on a treble staff, F3 on an alto one, G2 on a bass one. */
+    private val bottomStep =
+        when (tune.clef) {
+            AbcTune.Clef.Treble -> 30
+            AbcTune.Clef.Alto -> 24
+            AbcTune.Clef.Bass -> 18
+        }
+
+    /** How far a key signature sits from where it does on a treble staff. */
+    private val signatureOffset =
+        when (tune.clef) {
+            AbcTune.Clef.Treble -> 0
+            AbcTune.Clef.Alto -> -1
+            AbcTune.Clef.Bass -> -2
+        }
 
     private val tabTop = space * 7.5f
 
@@ -146,7 +171,7 @@ private class NotationLayout(
             top += maxY - minY + space * LINE_GAP
         }
 
-        return NotationDrawing(items.toList(), max(top - space * LINE_GAP, 0f))
+        return NotationDrawing(items.toList(), max(top - space * LINE_GAP, 0f), centers, end)
     }
 
     private fun breakLines(): List<List<Int>> {
@@ -227,6 +252,7 @@ private class NotationLayout(
 
         for (bar in bars) x = drawBar(bar, x, stretch, startsLine = bar == bars.first())
 
+        end = x
         drawPendingTies(x - space * 0.3f)
         alignChordSymbols(start)
         drawStaff(x)
@@ -275,10 +301,10 @@ private class NotationLayout(
     ) = add(NotationDrawing.Mark.Glyph(glyph, x, y, scale), element)
 
     private fun drawHeader(isFirst: Boolean): Float {
-        if (tune.clef == AbcTune.Clef.Treble) {
-            glyph(MusicGlyph.TrebleClef, space * 0.5f, y(2))
-        } else {
-            glyph(MusicGlyph.BassClef, space * 0.5f, y(6))
+        when (tune.clef) {
+            AbcTune.Clef.Treble -> glyph(MusicGlyph.TrebleClef, space * 0.5f, y(2))
+            AbcTune.Clef.Alto -> glyph(MusicGlyph.AltoClef, space * 0.5f, y(4))
+            AbcTune.Clef.Bass -> glyph(MusicGlyph.BassClef, space * 0.5f, y(6))
         }
 
         val x = drawKeySignature(space * 3.4f)
@@ -286,11 +312,10 @@ private class NotationLayout(
     }
 
     private fun drawKeySignature(start: Float): Float {
-        val offset = if (tune.clef == AbcTune.Clef.Treble) 0 else -2
         var x = start
 
         for (index in 0 until abs(fifths)) {
-            val position = (if (fifths > 0) SHARP_POSITIONS else FLAT_POSITIONS)[index] + offset
+            val position = (if (fifths > 0) SHARP_POSITIONS else FLAT_POSITIONS)[index] + signatureOffset
             glyph(if (fifths > 0) MusicGlyph.Sharp else MusicGlyph.Flat, x, y(position))
             x += space * 1.05f
         }
@@ -326,11 +351,10 @@ private class NotationLayout(
         to: Int,
         start: Float,
     ): Float {
-        val offset = if (tune.clef == AbcTune.Clef.Treble) 0 else -2
         var x = start
 
         for (index in cancelled(from, to)) {
-            glyph(MusicGlyph.Natural, x, y((if (from > 0) SHARP_POSITIONS else FLAT_POSITIONS)[index] + offset))
+            glyph(MusicGlyph.Natural, x, y((if (from > 0) SHARP_POSITIONS else FLAT_POSITIONS)[index] + signatureOffset))
             x += space * 1.05f
         }
 
@@ -505,6 +529,7 @@ private class NotationLayout(
         }
 
         placed.forEachIndexed { index, item ->
+            centers[item.id] = item.x + (if (item.element.isRest) space else item.headWidth) / 2
             if (item.element.isRest) drawRest(item) else drawNote(item, beamUp[index])
 
             item.element.chordSymbol?.let { symbol ->

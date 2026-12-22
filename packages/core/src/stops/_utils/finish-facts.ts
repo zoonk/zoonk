@@ -11,11 +11,13 @@ import {
   listPathStages,
   toPathStage,
 } from "../../plans/path/path-stages";
+import { listPlayedLessons } from "../../playing/_utils/list-played-lessons";
 import { type StoryFacts } from "../../sessions/story-facts";
 import { type StopKind } from "../goal-next-contract";
 import { loadBlockTitle } from "./block-title";
 import { type BlockPlace, findBlockPlace, findCurrentBlock, listBlockItems } from "./current-block";
 import { type PathFacts, loadPathFacts } from "./path-facts";
+import { getPlanInstrument } from "./plan-instrument";
 import { listSecondTakesOwed } from "./returning-lesson";
 import { settleHiddenPractices } from "./study-choice-writes";
 
@@ -188,6 +190,11 @@ export async function owePreparation(
 async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Promise<void> {
   await owePreparation(tx, { facts, goal, now });
 
+  // Nobody writes a lesson another way or finds a pattern in what a device heard.
+  if (getPlanInstrument(facts)) {
+    return;
+  }
+
   const secondTakes = await listSecondTakesOwed({ client: tx, facts, now, userId: goal.userId });
 
   await oweFollowUps({ db: tx, followUps: secondTakes, userId: goal.userId });
@@ -228,6 +235,38 @@ async function toEndBeats({
   };
 }
 
+/**
+ * What closes a block plays its lessons' sets again, so with none of them played it's passed over
+ * too. Whether it was.
+ */
+async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promise<boolean> {
+  const { closer } = place.block;
+  const replayed = closer?.key === place.stage.end?.key ? place.stage.items : place.block.lessons;
+
+  const due =
+    getPlanInstrument(facts) !== null &&
+    item.kind === "lesson" &&
+    closer?.status === "todo" &&
+    place.block.lessons.every((row) => row.status !== "todo") &&
+    !facts.active.some(({ payload }) => payload.planItemId === closer.id);
+
+  if (!due || !closer.id) {
+    return false;
+  }
+
+  const played = await listPlayedLessons(tx, {
+    lessonIds: replayed.flatMap((row) => row.lessonId ?? []),
+    userId: goal.userId,
+  });
+
+  if (played.size > 0) {
+    return false;
+  }
+
+  await tx.planItem.update({ data: { status: "skipped" }, where: { id: closer.id } });
+  return true;
+}
+
 async function loadEnded(
   tx: TransactionClient,
   { itemId, now }: Pick<FinishedStop, "itemId" | "now">,
@@ -254,7 +293,12 @@ export async function settleFinishedStop(
   tx: TransactionClient,
   { duel = false, itemId, now, outcome, wasTodo }: FinishedStop & { duel?: boolean },
 ): Promise<FinishFacts> {
-  const ended = await loadEnded(tx, { itemId, now });
+  const finished = await loadEnded(tx, { itemId, now });
+
+  const ended =
+    finished && (await passOverUnplayed(finished))
+      ? await loadEnded(tx, { itemId, now })
+      : finished;
 
   if (!ended) {
     return NOTHING_FINISHED;

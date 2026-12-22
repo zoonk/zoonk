@@ -6,6 +6,7 @@ import {
   loadListeningSkillIds,
 } from "../../../exams/listening/listening-skills";
 import { type LearnerExamBlueprint } from "../../../library/exams/words/learner-exam";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
 import { unique } from "../../_utils/goal-plan-projection";
 import {
   type GoalPlanItem,
@@ -18,6 +19,8 @@ import { loadWritingSkillIds } from "../../writing-skills";
 /** Excludes listening-only skills because a text test cannot justify skipping their lessons. */
 export type TestOutPlan = {
   items: (GoalPlanItem & { lessonId?: string | null })[];
+  /** Its lessons are played on an instrument, which no written question can test. */
+  playsInstrument?: boolean;
   skills: Pick<GoalSkillNode, "areaId" | "id">[];
   writtenSkillIds?: ReadonlySet<string>;
 };
@@ -67,6 +70,7 @@ async function loadTestOutItems(
       ),
       status: item.status,
     })),
+    playsInstrument: parsePlanGraph(loaded.plan.graph).courseOutline?.instrument !== undefined,
     skills: loaded.entries.map((entry) => ({ areaId: entry.areaId, id: entry.skillId })),
   };
 }
@@ -101,6 +105,7 @@ export async function loadTestOutPlan(
 
   return {
     items: plan.items,
+    playsInstrument: plan.playsInstrument,
     skills: plan.skills.filter((skill) => !listening.has(skill.id)),
     writtenSkillIds,
   };

@@ -124,6 +124,13 @@ data class MeterPart(
     sealed interface Fill {
         data object Track : Fill
 
+        /** Nothing drawn: only the part's room. */
+        data object Space : Fill
+
+        data class Outline(
+            val color: Color,
+        ) : Fill
+
         /** [share] (0 to 1) of it is done: the session's current block. */
         data class Place(
             val share: Float = 0f,
@@ -154,18 +161,19 @@ fun MeterParts(
     height: Dp = METER_HEIGHT,
     gap: Dp = GAP,
     minimumWidth: Dp = MINIMUM,
+    radius: Dp = height / 2,
     contentDescription: String? = null,
     part: (@Composable (index: Int) -> Unit)? = null,
 ) {
     val bar = modifier.fillMaxWidth().height(height)
 
     if (part == null) {
-        PartsCanvas(parts, gap, minimumWidth, bar.meterSemantics(contentDescription))
+        PartsCanvas(parts, gap, minimumWidth, radius, bar.meterSemantics(contentDescription))
         return
     }
 
     Box(bar.semantics { contentDescription?.let { this.contentDescription = it } }) {
-        PartsCanvas(parts, gap, minimumWidth, Modifier.matchParentSize())
+        PartsCanvas(parts, gap, minimumWidth, radius, Modifier.matchParentSize())
         Layout(content = { parts.indices.forEach { part(it) } }, modifier = Modifier.matchParentSize()) { measurables, constraints ->
             val spans = partSpans(parts, constraints.maxWidth.toFloat(), gap.toPx(), minimumWidth.toPx())
             val placeables =
@@ -190,6 +198,7 @@ private fun PartsCanvas(
     parts: List<MeterPart>,
     gap: Dp,
     minimumWidth: Dp,
+    radius: Dp,
     modifier: Modifier,
 ) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -199,7 +208,7 @@ private fun PartsCanvas(
 
     Canvas(modifier) {
         val ring = 1.5.dp.toPx()
-        val radius = CornerRadius(size.height / 2)
+        val corner = CornerRadius(radius.toPx())
         val spans = partSpans(parts, size.width, gap.toPx(), minimumWidth.toPx())
 
         parts.forEachIndexed { index, part ->
@@ -209,36 +218,49 @@ private fun PartsCanvas(
 
             when (val fill = part.fill) {
                 MeterPart.Fill.Track -> {
-                    drawRoundRect(track, Offset(left, 0f), partSize, radius)
+                    drawRoundRect(track, Offset(left, 0f), partSize, corner)
+                }
+
+                MeterPart.Fill.Space -> {}
+
+                is MeterPart.Fill.Outline -> {
+                    val line = 2.dp.toPx()
+                    drawRoundRect(
+                        color = fill.color,
+                        topLeft = Offset(left + line / 2, line / 2),
+                        size = Size(width - line, size.height - line),
+                        cornerRadius = corner,
+                        style = Stroke(line),
+                    )
                 }
 
                 is MeterPart.Fill.Place -> {
                     val done = width * fill.share.coerceIn(0f, 1f)
                     if (done > 0f) {
                         val doneLeft = if (rtl) left + width - done else left
-                        drawRoundRect(place, Offset(doneLeft, 0f), Size(done, size.height), radius)
+                        drawRoundRect(place, Offset(doneLeft, 0f), Size(done, size.height), corner)
                     }
                     drawRoundRect(
                         color = place,
                         topLeft = Offset(left + ring / 2, ring / 2),
                         size = Size(width - ring, size.height - ring),
-                        cornerRadius = radius,
+                        cornerRadius = corner,
                         style = Stroke(ring),
                     )
                 }
 
                 is MeterPart.Fill.Solid -> {
                     val filled = width * fill.share.coerceIn(0f, 1f)
-                    if (filled < width) drawRoundRect(track, Offset(left, 0f), partSize, radius)
+                    if (filled < width) drawRoundRect(track, Offset(left, 0f), partSize, corner)
                     if (filled > 0f) {
                         val filledLeft = if (rtl) left + width - filled else left
-                        drawRoundRect(fill.color, Offset(filledLeft, 0f), Size(filled, size.height), radius)
+                        drawRoundRect(fill.color, Offset(filledLeft, 0f), Size(filled, size.height), corner)
                     }
                 }
             }
 
             if (part.hatched) {
-                val shape = Path().apply { addRoundRect(RoundRect(Rect(Offset(left, 0f), partSize), radius)) }
+                val shape = Path().apply { addRoundRect(RoundRect(Rect(Offset(left, 0f), partSize), corner)) }
                 val line = 1.5.dp.toPx()
                 val step = 4.dp.toPx()
                 clipPath(shape) {
@@ -260,24 +282,30 @@ private data class PartSpan(
     val width: Float,
 )
 
-/** Each part's span from the bar's start: at least [minimum] wide, sharing the rest by weight. */
+/** Each part's span from the bar's start, by weight. One that would be under [minimum] gets it, and the wider ones make room. */
 private fun partSpans(
     parts: List<MeterPart>,
     barWidth: Float,
     gap: Float,
     minimum: Float,
 ): List<PartSpan> {
-    val totalWeight = parts.sumOf { it.weight.coerceAtLeast(0f).toDouble() }.toFloat()
     val count = parts.size.coerceAtLeast(1)
     val partGap = minOf(gap, barWidth / (count * 2))
-    val available = barWidth - (parts.size - 1).coerceAtLeast(0) * partGap
+    val available = barWidth - (count - 1) * partGap
     val partMinimum = minOf(minimum, available / count)
-    val shared = (available - parts.size * partMinimum).coerceAtLeast(0f)
-    var start = 0f
+    val weights = parts.map { it.weight.coerceAtLeast(0f) }
+    var wide = weights
+    var unit = 0f
 
-    return parts.map { part ->
-        val share = if (totalWeight > 0) part.weight.coerceAtLeast(0f) / totalWeight else 0f
-        val width = partMinimum + shared * share
+    do {
+        val before = wide.size
+        unit = (available - (count - before) * partMinimum) / wide.sum()
+        wide = wide.filter { it * unit >= partMinimum }
+    } while (wide.isNotEmpty() && wide.size < before)
+
+    var start = 0f
+    return weights.map { weight ->
+        val width = if (wide.isEmpty()) partMinimum else maxOf(partMinimum, weight * unit)
         PartSpan(start, width).also { start += width + partGap }
     }
 }

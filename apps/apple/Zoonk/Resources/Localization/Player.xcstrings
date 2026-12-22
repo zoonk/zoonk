@@ -219,7 +219,7 @@
     "Add photo" : {},
     "Adding photo…" : {},
     "Again" : {
-      "comment" : "Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
+      "comment" : "[missed-question] Chip over a lesson question the learner missed earlier, now asked again at the lesson's end."
     },
     "Almost there" : {
       "comment" : "[answer-verdict] Verdict on an answer that is almost right."

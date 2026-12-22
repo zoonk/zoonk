@@ -236,6 +236,30 @@ public enum MusicNotes {
     return isMinor && namesNotesInWords.contains(String(languageCode.prefix(2)))
       ? name.lowercased() : name
   }
+
+  /// "Em", as songbooks print it: a chord's symbol goes by letter even where its name is "mi menor".
+  public static func chordSymbol(root: String, quality: ChordQuality, languageCode: String)
+    -> String
+  {
+    let suffix =
+      switch quality {
+      case .augmented: "aug"
+      case .diminished: "dim"
+      case .dominant7: "7"
+      case .major: ""
+      case .major7: "maj7"
+      case .minor: "m"
+      case .minor7: "m7"
+      }
+    return nameNote(root, language: String(languageCode.prefix(2)), syllables: nil) + suffix
+  }
+
+  /// What a singer sings: syllables in every language, since the key is the singer's own.
+  public static func sungName(_ note: String, languageCode: String) -> String {
+    let language = String(languageCode.prefix(2))
+    let syllable = displayName(note, languageCode: solfege[language] == nil ? "it" : language)
+    return language == "en" ? syllable.replacingOccurrences(of: "Si", with: "Ti") : syllable
+  }
 }
 
 /// A chord's quality, in core's order (`CHORD_QUALITIES`), which decides the name a set of notes

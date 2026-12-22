@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  pitchClassName,
+  spellOnLetter,
+} from "@zoonk/core/library/activities/templates/_utils/music";
 import { useMeasuredWidth } from "@zoonk/ui/hooks/use-measured-width";
 import {
   type NoteTimingEvent,
@@ -9,7 +13,6 @@ import {
   type renderAbc,
 } from "abcjs";
 import { useLayoutEffect, useRef, useState } from "react";
-import { pitchClassName, spellOnLetter } from "../_utils/music-notes";
 import { type SoundEvent } from "../_utils/sound-events";
 import { notationEngine } from "./notation-engine";
 import { notationToDraw } from "./notation-text";

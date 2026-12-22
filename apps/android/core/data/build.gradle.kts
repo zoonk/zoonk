@@ -99,6 +99,7 @@ val rootDir = isolated.rootProject.projectDirectory
 val nativeProfileFixtures = rootDir.file("../../packages/core/src/profile/questions/profile-native-fixtures.json").asFile
 val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json").asFile
 val todayFixtures = rootDir.file("../../packages/core/fixtures/today.json").asFile
+val playSets = rootDir.file("../../packages/core/fixtures/play-sets.json").asFile
 val codeRunEvents = rootDir.file("../../packages/core/src/library/activities/programs/code-run-events.json").asFile
 val apiContract = rootDir.file("../api/contract/openapi.json").asFile
 
@@ -107,5 +108,6 @@ tasks.withType<Test>().configureEach {
     fixturePath("zoonk.codeRunEvents", codeRunEvents)
     fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
     fixturePath("zoonk.todayFixtures", todayFixtures)
+    fixturePath("zoonk.playSets", playSets)
     fixturePath("zoonk.apiContract", apiContract)
 }

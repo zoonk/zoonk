@@ -1,5 +1,6 @@
 "use client";
 
+import { LeftHandedProvider } from "../activities/play/left-handed";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { type LessonPlayerAdapters, type PlayableLibraryLesson } from "./lesson-player-types";
 import { AppliedFiguresProvider } from "./steps/applied-figures";
@@ -12,6 +13,7 @@ export function LessonPlayerServices({
   children,
   lesson,
   adapters,
+  leftHanded,
   stepId,
   onPicturesLost,
   steps,
@@ -19,6 +21,7 @@ export function LessonPlayerServices({
 }: Omit<PicturesProps, "getLessonPictures"> & {
   lesson: PlayableLibraryLesson;
   adapters: LessonPlayerAdapters;
+  leftHanded?: boolean;
   stepId?: string;
   tutor?: LessonTutorConfig;
 }) {
@@ -35,7 +38,9 @@ export function LessonPlayerServices({
           onPicturesLost={onPicturesLost}
           steps={steps}
         >
-          {children}
+          <LeftHandedProvider leftHanded={leftHanded} saveLeftHanded={adapters.saveLeftHanded}>
+            {children}
+          </LeftHandedProvider>
         </LessonPicturesProvider>
       </LessonTutor>
     </AppliedFiguresProvider>

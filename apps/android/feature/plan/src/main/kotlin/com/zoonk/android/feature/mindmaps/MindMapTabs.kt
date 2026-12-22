@@ -116,7 +116,7 @@ internal fun LazyListScope.chaptersTab(
         item(key = "chapters-empty", contentType = "empty") {
             // A finished chapter's map is claimed like any other, so it waits while the offer is stopped.
             val stopped = mindMaps.createOffer.let { it.stop != null && it.startable == 0L }
-            TabEmpty(if (stopped) R.string.mindmaps_empty_stopped else R.string.mindmaps_empty)
+            TabEmpty(if (stopped || mindMaps.chapters.isEmpty()) R.string.mindmaps_empty_stopped else R.string.mindmaps_empty)
         }
     }
 

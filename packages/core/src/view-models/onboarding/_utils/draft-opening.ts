@@ -1,9 +1,13 @@
 import "server-only";
 import { type OnboardingDraft, prisma } from "@zoonk/db";
+import { getContentLocale } from "@zoonk/utils/locale";
 import { getCountryDetails } from "../../../goals/_utils/goal-content-country";
 import { findOpening } from "../../../goals/find-opening";
+import { NO_PLACEMENT } from "../../../goals/instrument-level";
 import { readLearningProfile } from "../../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../../learner/facts/profile-questions";
+import { buildInstrumentCourse } from "../../../library/instruments/instrument-course-content";
+import { type InstrumentId } from "../../../library/instruments/play-contract";
 import { findLearningProfileView } from "../../../profile/_utils/learning-profile-view";
 import { getStateProfileSteps } from "../../../profile/questions/_utils/profile-question-state";
 import { type DraftOpening } from "../draft-opening-contract";
@@ -37,15 +41,41 @@ function toCreatedDetails({
   };
 }
 
+/**
+ * An instrument's lesson 1 is ready before anyone starts it: confirming the card writes a course
+ * nobody has started in this language yet, so only its row can be missing here.
+ */
+async function readInstrumentStart({
+  instrument,
+  language,
+}: Pick<UnderstoodGoalView["draft"], "language"> & { instrument: InstrumentId }) {
+  const locale = getContentLocale(language);
+  const content = locale && buildInstrumentCourse({ instrument, language: locale });
+
+  const course =
+    locale &&
+    (await prisma.course.findUnique({
+      select: { id: true },
+      where: { instrumentLanguage: { instrument, language: locale } },
+    }));
+
+  return {
+    courseId: course?.id ?? null,
+    firstLesson: content?.chapters[0]?.lessons[0]?.title ?? null,
+  };
+}
+
 async function readDraftGuide({
   details,
   draft,
   found,
+  instrumentLesson,
   userId,
 }: {
   details: Record<string, unknown>;
   draft: UnderstoodGoalView["draft"];
   found: Awaited<ReturnType<typeof findOpening>>;
+  instrumentLesson: string | null;
   userId: string;
 }): Promise<OnboardingGuide> {
   const [profile, profileState, earlierGoals] = await Promise.all([
@@ -60,15 +90,17 @@ async function readDraftGuide({
   const steps = getPathOnboardingSteps({
     goal,
     profile: { hasBuddy: profile.buddy.picked, hasEarlierGoals: earlierGoals > 0 },
-    profileSteps: getStateProfileSteps({
-      goal: { ...created, details: draft.details ?? {}, language: draft.language },
-      state: profileState,
-    }),
+    profileSteps: draft.instrument
+      ? []
+      : getStateProfileSteps({
+          goal: { ...created, details: draft.details ?? {}, language: draft.language },
+          state: profileState,
+        }),
   });
 
   const required = steps.filter((step) => isRequiredStep({ goal, step }));
   const counts = countGuideQuestions({ required, steps });
-  const ready = found?.ready === true;
+  const ready = found?.ready === true || instrumentLesson !== null;
 
   return toOnboardingGuide({
     ...counts,
@@ -77,7 +109,7 @@ async function readDraftGuide({
     lesson: {
       preparationMinutes: ready ? null : getPreparationMinutes(draft),
       state: ready ? "ready" : "writing",
-      title: found?.lesson.title ?? null,
+      title: found?.lesson.title ?? instrumentLesson,
     },
     personalized: counts.planQuestions + counts.aboutYouQuestions === 0,
     planRevealed: false,
@@ -108,7 +140,15 @@ export async function readDraftOpening({
   }
 
   const { draft } = goal;
-  const details = toCreatedDetails(goal);
+
+  const start = draft.instrument
+    ? await readInstrumentStart({ instrument: draft.instrument, language: draft.language })
+    : null;
+
+  const details = {
+    ...toCreatedDetails(goal),
+    ...(start && { courseStart: { chapterId: null }, ...NO_PLACEMENT }),
+  };
 
   const found = await findOpening({
     audience: null,
@@ -117,14 +157,20 @@ export async function readDraftOpening({
     hasMaterial: sourceIds.length > 0,
     kind: draft.kind,
     language: draft.language,
-    primaryCourseId: null,
+    primaryCourseId: start?.courseId ?? null,
     productId: null,
     targetLanguage: draft.targetLanguage ?? null,
     title: draft.title,
     userId,
   });
 
-  const guide = await readDraftGuide({ details, draft, found, userId });
+  const guide = await readDraftGuide({
+    details,
+    draft,
+    found,
+    instrumentLesson: start?.firstLesson ?? null,
+    userId,
+  });
 
   if (!found?.ready) {
     return { guide, opening: null };

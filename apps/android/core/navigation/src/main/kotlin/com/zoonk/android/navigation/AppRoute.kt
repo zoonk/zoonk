@@ -191,8 +191,9 @@ sealed interface AppRoute : NavKey {
 
     /**
      * [tailor] asks every setup question still ahead, also once lesson 1 was started. [personalize] opens on the questions:
-     * the learner chose Personalize on the overview before the goal was made, so it isn't shown again. [reveal] shows the
-     * plan's reveal though the plan already counts as seen, as lesson 1's "See plan" leads.
+     * the learner chose Personalize on the overview before the goal was made, or started a shared plan, whose lessons they
+     * already saw, so the overview isn't shown. [reveal] shows the plan's reveal though the plan already counts as seen, as
+     * lesson 1's "See plan" leads.
      */
     @Serializable
     data class GoalSetup(

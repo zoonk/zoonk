@@ -5,7 +5,7 @@ import { type ActivityExpected } from "../library/activities/activity-expected-a
 import { type ActivityReadings } from "../library/activities/activity-readings";
 import { getActivityTemplate } from "../library/activities/activity-templates";
 import { matchActivityCredit } from "../library/activities/match-attempts";
-import { displayNoteName } from "../library/activities/templates/_utils/music";
+import { displayNoteName } from "../library/activities/templates/_utils/note-names";
 import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { fillBlankSentence } from "../player/contracts/check-answer";

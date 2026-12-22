@@ -110,7 +110,7 @@ struct RecordCue: View {
   }
 }
 
-private struct LevelBars: View {
+struct LevelBars: View {
   let levels: [Double]
   let color: Color
 

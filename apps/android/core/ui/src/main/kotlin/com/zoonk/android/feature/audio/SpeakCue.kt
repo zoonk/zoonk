@@ -1,11 +1,9 @@
 package com.zoonk.android.feature.audio
 
-import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -15,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -25,7 +22,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -35,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.reservesRoom
+import com.zoonk.android.ui.theme.animationsOff
 
 @Composable
 fun SpeakCue(
@@ -115,7 +112,7 @@ private fun CueTrack(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CueLabel(label, labelColor, weight = weight)
-        Track(trackColor, still, levels)
+        LevelTrack(trackColor, levels, Modifier.weight(1f), still)
     }
 }
 
@@ -130,13 +127,15 @@ private fun CueLabel(
     Text(text, modifier = modifier, color = color, fontWeight = weight, style = MaterialTheme.typography.bodyMedium)
 }
 
+/** Main's `LevelTrack`: how loud the microphone hears, newest last, each level from 0 to 1. */
 @Composable
-private fun RowScope.Track(
+fun LevelTrack(
     color: Color,
-    still: Boolean,
     levels: () -> List<Float>,
+    modifier: Modifier = Modifier,
+    still: Boolean = animationsOff(),
 ) {
-    Canvas(Modifier.weight(1f).height(TRACK_HEIGHT)) {
+    Canvas(modifier.height(TRACK_HEIGHT)) {
         val bar = BAR_WIDTH.toPx()
         val step = bar + BAR_GAP.toPx()
         val count = ((size.width + BAR_GAP.toPx()) / step).toInt()
@@ -164,12 +163,6 @@ private fun LiveTap(startedAt: Long?) {
         tapped = startedAt
         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
     }
-}
-
-@Composable
-private fun animationsOff(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return remember(resolver) { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
 }
 
 private val TRACK_HEIGHT = 24.dp

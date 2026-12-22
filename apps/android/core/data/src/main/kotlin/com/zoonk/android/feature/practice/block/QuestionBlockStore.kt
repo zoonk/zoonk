@@ -5,6 +5,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.DraftHandle
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.ShownFailure
@@ -18,15 +19,16 @@ import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.CheckpointQuestionsInnerAnswered
 import com.zoonk.api.models.LessonStepAnswer
 import com.zoonk.api.models.LessonStepCheckResult
+import com.zoonk.api.models.PlayedSet
 import com.zoonk.api.models.QuestionAnswer
 import com.zoonk.api.models.SayItListeningInput
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
 import com.zoonk.api.models.StudyBlockCompletion
+import com.zoonk.api.models.StudyBlockCompletionInput
 import com.zoonk.api.models.StudyBlockDetail
 import com.zoonk.api.models.StudyBlockSayItAnswered
-import com.zoonk.api.models.StudySessionTimeZone
 import java.util.UUID
 
 data class BlockKey(
@@ -49,7 +51,7 @@ interface QuestionBlockApi {
     suspend fun finish(
         session: AuthenticatedSession,
         key: BlockKey,
-        timeZone: String,
+        input: StudyBlockCompletionInput,
     ): StudyBlockCompletion
 
     /** The block's say-it said out loud: graded once for the block, so a repeat gets the saved grade. */
@@ -88,13 +90,8 @@ class LiveQuestionBlockApi(
     override suspend fun finish(
         session: AuthenticatedSession,
         key: BlockKey,
-        timeZone: String,
-    ) = perform {
-        api
-            .streamingClients(session)
-            .studySessions
-            .createStudyBlockCompletion(key.sessionId, key.blockId, StudySessionTimeZone(timeZone))
-    }
+        input: StudyBlockCompletionInput,
+    ) = perform { api.streamingClients(session).studySessions.createStudyBlockCompletion(key.sessionId, key.blockId, input) }
 
     override suspend fun speakSayIt(
         session: AuthenticatedSession,
@@ -220,8 +217,18 @@ class QuestionBlockStore(
         }
     }
 
-    suspend fun finish(key: BlockKey): MutationResult<StudyBlockCompletion> =
-        cache.save { cache.mutate(invalidating = FINISHED) { session -> api.finish(session, key, timeZone()) } }
+    /** [place] is what the device kept of a set on an instrument while it was open, and [played] what it heard. */
+    suspend fun finish(
+        key: BlockKey,
+        place: DraftHandle<*>? = null,
+        played: PlayedSet? = null,
+    ): MutationResult<StudyBlockCompletion> =
+        cache.save {
+            val input = StudyBlockCompletionInput(played = played, timeZone = timeZone())
+            val result = cache.mutate(invalidating = FINISHED) { session -> api.finish(session, key, input) }
+            if (result is MutationResult.Done) place?.remove()
+            result
+        }
 
     private companion object {
         val ANSWERED = setOf(DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSession)

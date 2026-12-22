@@ -68,10 +68,8 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
           where: { id: goalId, planRevealedAt: null, userId: owned.userId },
         });
 
-        const built =
-          goal?.plan &&
-          !goal.plan.buildFailedAt &&
-          parsePlanGraph(goal.plan.graph).skills.length > 0;
+        const graph = parsePlanGraph(goal?.plan?.graph);
+        const built = goal?.plan && !goal.plan.buildFailedAt && graph.skills.length > 0;
 
         if (!goal || !built) {
           return unchanged([]);
@@ -80,11 +78,14 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
         await tx.goal.update({ data: { planRevealedAt: new Date() }, where: { id: goalId } });
 
         // Every onboarding answer is in by the reveal: what they say about the learner is remembered.
-        await oweFollowUps({
-          db: tx,
-          followUps: [{ input: { goalId }, kind: "rememberOnboarding" }],
-          userId: owned.userId,
-        });
+        // An instrument's goal asks only how much they play, which its plan already holds.
+        if (!graph.courseOutline?.instrument) {
+          await oweFollowUps({
+            db: tx,
+            followUps: [{ input: { goalId }, kind: "rememberOnboarding" }],
+            userId: owned.userId,
+          });
+        }
 
         if (
           !goal.audienceChoice &&

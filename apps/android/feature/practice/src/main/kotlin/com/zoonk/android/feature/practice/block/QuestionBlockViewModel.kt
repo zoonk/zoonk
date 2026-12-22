@@ -110,7 +110,7 @@ data class SayItState(
  * run lives here; the block's questions stay the store's.
  */
 class QuestionBlockViewModel(
-    private val key: BlockKey,
+    internal val key: BlockKey,
     private val store: QuestionBlockStore,
     choices: TodayChoices,
     private val sessions: SessionSource,

@@ -4,19 +4,22 @@ import { getFeatureNames } from "../marketing-names";
 import { back } from "../poster";
 import { em } from "../poster-field";
 import { CenterHero, HeroGoal } from "../poster-hero";
-import { getCallIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
+import { getCallIdea, getInstrumentIdea, getSpeechIdea, getWritingIdea } from "./hands-on-ideas";
 import { InstrumentScene, OtherTools, SimulationsSection } from "./hands-on-tools";
-import { getFreeQuestion } from "./shared-questions";
+import { getFreeQuestion, getListeningQuestion } from "./shared-questions";
 
 export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
-  const [t, freeQuestion, names, speech, writing, calls] = await Promise.all([
-    getExtracted("marketing"),
-    getFreeQuestion(),
-    getFeatureNames(),
-    getSpeechIdea(),
-    getWritingIdea(),
-    getCallIdea(),
-  ]);
+  const [t, freeQuestion, listeningQuestion, names, instrument, speech, writing, calls] =
+    await Promise.all([
+      getExtracted("marketing"),
+      getFreeQuestion(),
+      getListeningQuestion(),
+      getFeatureNames(),
+      getInstrumentIdea(),
+      getSpeechIdea(),
+      getWritingIdea(),
+      getCallIdea(),
+    ]);
 
   return {
     closing: t({
@@ -24,7 +27,7 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       message: "practice public speaking",
     }),
     description: t(
-      "Play the piano, practice public speaking, write a story, run an experiment or have a conversation. Every tool is part of your Zoonk lessons. Start free.",
+      "Play your own guitar or piano and the lesson listens. Practice public speaking, write a story, run an experiment or have a conversation. Start free.",
     ),
     hero: (
       <CenterHero
@@ -51,6 +54,7 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       </CenterHero>
     ),
     ideas: [
+      { ...instrument, id: "instrument", tone: "sky" },
       { ...speech, id: "speech", tone: "mint" },
       {
         ...writing,
@@ -83,6 +87,14 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
         id: "which-tool",
         question: t("Which tools will I use?"),
       },
+      {
+        answer: t(
+          "Guitar, bass, ukulele, mandolin, piano, accordion, violin, viola, cello, double bass, flute, piccolo, clarinet, oboe, bassoon, sax, trumpet, trombone, French horn and tuba. You can learn to sing, too.",
+        ),
+        id: "instruments",
+        question: t("Which instruments can I learn?"),
+      },
+      listeningQuestion,
       freeQuestion,
     ],
     related: ["short-lessons", "conversation-practice", "personal-tutor", "writing-feedback"],
@@ -90,7 +102,7 @@ export async function getHandsOnPracticePage(): Promise<FeaturePageContent> {
       description:
         "The Hands-on practice page's problem, then what lessons do. <back> marks the first sentence, drawn lighter.",
       message:
-        "<back>You don’t learn the piano by reading about it.</back> So your lesson hands you one.",
+        "<back>You don’t learn the piano by reading about it.</back> So in your lessons, you play.",
       values: { back },
     }),
     title: t("Hands-on practice in your lessons | Zoonk"),

@@ -5,6 +5,7 @@ import { type GoalPlan, loadGoalPlan } from "../../learner/_utils/goal-skill-gra
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
 import { getGoalField } from "../../library/items/item-field";
+import { type BuiltPlaySet } from "../../playing/build-play-set";
 import { loadClaimCapsules } from "../../sessions/_utils/claim-capsules";
 import { getReviewHorizon, loadReviewCapsules } from "../../sessions/_utils/load-review-capsules";
 import { OWN_WORDS_KEY } from "../../sessions/_utils/word-board";
@@ -13,15 +14,20 @@ import { type BlockCapsule, type BlockPayload, toBlockPayload } from "../../sess
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
 import { loadQuestionFacts } from "./block-practice";
 import { loadWordBoard } from "./load-word-board";
+import { type PathFacts } from "./path-facts";
+import { getPlanInstrument } from "./plan-instrument";
+import { buildPlayReview, toPlayPayload } from "./play-sets";
 
 /** A day's Review, as its block holds it once started. */
 export type DailyReview = {
   capsules: BlockCapsule[];
-  questions: number;
+  /** An instrument's Review is a set to play, which asks no questions. */
+  play?: BuiltPlaySet;
+  questions: number | null;
   wordBoard?: BlockPayload["wordBoard"];
 };
 
-type ReviewDay = Parameters<typeof loadQuestionFacts>[0];
+type ReviewDay = Omit<Parameters<typeof loadQuestionFacts>[0], "facts"> & { facts: PathFacts };
 
 /** What decides which of the goal's questions a Review may ask. */
 type ReviewAudience = Pick<
@@ -146,14 +152,25 @@ async function chooseReview(
  * left where it was, for the notebook or a later day.
  */
 export async function buildDailyReview(day: ReviewSources): Promise<DailyReview | null> {
+  const instrument = getPlanInstrument(day.facts);
+
+  if (instrument) {
+    const play = await buildPlayReview({ ...day, instrument });
+    return play && { capsules: [], play, questions: null };
+  }
+
   return chooseReview(day, await loadReviewInputs(day));
 }
 
-export function getReviewMinutes(questions: number): number {
-  return toMinutes(questions * MINUTES_PER_REVIEW);
+export function getReviewMinutes({ play, questions }: DailyReview): number {
+  return play?.minutes ?? toMinutes((questions ?? 0) * MINUTES_PER_REVIEW);
 }
 
 export function toReviewPayload(review: DailyReview): BlockPayload {
+  if (review.play) {
+    return { ...toPlayPayload(review.play), daily: true };
+  }
+
   return toBlockPayload({
     capsules: review.capsules,
     daily: true,

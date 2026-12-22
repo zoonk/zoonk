@@ -50,6 +50,7 @@ import com.zoonk.android.feature.onboarding.GoalLimitReason
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.goalLimitGateWords
 import com.zoonk.android.feature.onboarding.goalStartLimit
+import com.zoonk.android.feature.onboarding.levelTitle
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.setup.LevelChoiceList
 import com.zoonk.android.feature.onboarding.setup.SETUP_COLUMN_WIDTH
@@ -79,6 +80,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CourseChapter
+import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
 
@@ -242,13 +244,19 @@ private fun CourseStartForm(
     val remedy = { to: AppRoute -> navigator.open(to) }
 
     SetupColumn {
-        CourseStartHeading(course.title, chapter?.title, languageNote, gate = limit?.takeIf { blocked })
+        CourseStartHeading(course.title, chapter?.title, languageNote, gate = limit?.takeIf { blocked }, course.instrument)
 
         if (!blocked) {
             if (chapter != null) {
                 PlanPreview(planned)
             } else {
-                LevelChoiceList(vm.level, course.quickTestMinutes.toInt(), onChange = vm::pick, readOnly = vm.isStarting)
+                LevelChoiceList(
+                    vm.level,
+                    course.quickTestMinutes.toInt(),
+                    onChange = vm::pick,
+                    readOnly = vm.isStarting,
+                    instrument = course.instrument,
+                )
             }
         }
 
@@ -315,6 +323,7 @@ private fun CourseStartHeading(
     chapter: String?,
     languageNote: String?,
     gate: GoalLimitReason?,
+    instrument: InstrumentChoice?,
 ) {
     when {
         // A start that stops says why in its heading, with the course as its subject (main's `StartHeading`).
@@ -330,7 +339,7 @@ private fun CourseStartHeading(
         }
 
         else -> {
-            StepHeading(stringResource(R.string.onboarding_level_title), languageNote, subject = course)
+            StepHeading(stringResource(instrument.levelTitle), languageNote, subject = course)
         }
     }
 }

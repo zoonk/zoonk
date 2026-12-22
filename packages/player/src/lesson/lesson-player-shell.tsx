@@ -8,6 +8,9 @@ import { PendingMoment } from "@zoonk/learn/session/pending-moment";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { Activity, Suspense, lazy, useEffect, useRef, useState } from "react";
+import { ActivityCanvasSkeleton } from "../activities/_components/activity-canvas";
+import { playScreen } from "../activities/play/load-play-screen";
+import { type PlayStep, getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
@@ -79,12 +82,18 @@ function useStoryHeader(): boolean {
   );
 }
 
+function PlayedLessonScreen(props: PlayStep) {
+  const { PlayScreen } = playScreen.useRequiredModule();
+  return <PlayScreen {...props} />;
+}
+
 function LessonContent() {
   const t = useExtracted();
   const { played, screen, state } = useLessonPlayer();
   const turn = useScreenTurn(state);
   const shown = screen.step && getScreenRef(state, screen.step.id);
   const kept = useKeptScreens(played, shown);
+  const playing = getPlayStep(screen);
 
   if (state.run.status === "refused") {
     return <LessonAccessScreen refusal={state.run.refusal} />;
@@ -101,6 +110,14 @@ function LessonContent() {
   if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
     return (
       <SpeakScreen key={screen.step.id} stepId={screen.step.id} content={screen.step.content} />
+    );
+  }
+
+  if (playing) {
+    return (
+      <Suspense fallback={<ActivityCanvasSkeleton />}>
+        <PlayedLessonScreen key={shown?.key} {...playing} />
+      </Suspense>
     );
   }
 
@@ -252,7 +269,7 @@ function useDotPaper(): boolean {
 function LessonPlayerFrame() {
   const t = useExtracted();
   const { adapters, slots } = useLessonPlayerConfig();
-  const { actions, state } = useLessonPlayer();
+  const { actions, screen, state } = useLessonPlayer();
   const dotPaper = useDotPaper();
   // The lesson's saves last as long as the lesson, past its end's own header, so a save that fails
   // after the bookmark is gone still says so.
@@ -262,8 +279,13 @@ function LessonPlayerFrame() {
   const mainRef = useRef<HTMLElement>(null);
   const hostDrawsEnd = state.phase === "completed" && Boolean(slots.completion);
 
+  // Both hands are on the instrument, so nothing sits beside the set.
+  const isPlaying = getPlayStep(screen) !== null && screen.practice?.view === "exercise";
+
   const asideRoot =
-    state.run.status === "refused" || hostDrawsEnd ? undefined : getTaskAsideRootProps();
+    state.run.status === "refused" || hostDrawsEnd || isPlaying
+      ? undefined
+      : getTaskAsideRootProps();
 
   const turns = useScreenTurns();
 

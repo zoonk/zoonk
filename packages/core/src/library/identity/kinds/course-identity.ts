@@ -26,6 +26,7 @@ export async function findCourseByTitle(
         : { organization: { slug: AI_ORG_SLUG }, visibility: "public" }),
       audience: request.audience ?? null,
       country: getContentCountryScope(request),
+      instrument: null,
       language: request.language,
       normalizedTitle: normalizeString(request.title),
       targetLanguage: request.targetLanguage,
@@ -58,6 +59,7 @@ async function findCourseCandidateIds({
       AND c.country IS NOT DISTINCT FROM ${getContentCountryScope(request)}
       AND c.language = ${request.language}
       AND c.visibility = 'public'
+      AND c.instrument IS NULL
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}`,
     search,
   });

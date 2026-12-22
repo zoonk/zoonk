@@ -53,8 +53,10 @@ function getEstimateOutcome(block: BlockViewInput): { outcome: BlockOutcome; que
 
   const checkpoint = payload.checkpoint ? { ...payload.checkpoint, passed: true } : null;
 
+  const played = payload.play?.parts.length ?? 0;
+
   return {
-    outcome: { ...EMPTY_OUTCOME, capsulesOpened: payload.capsules.length, checkpoint },
+    outcome: { ...EMPTY_OUTCOME, capsulesOpened: payload.capsules.length + played, checkpoint },
     questions,
   };
 }

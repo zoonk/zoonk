@@ -24,6 +24,7 @@ import {
 } from "@/lib/session/session-stop-param";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
+import { getLearningProfile } from "@zoonk/core/profile/get-learning-profile";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
 import { getStudyBlockStory } from "@zoonk/core/sessions/get-study-block-story";
 import { getGoalNext } from "@zoonk/core/stops/get-goal-next";
@@ -183,15 +184,18 @@ async function BlockView({
     ? (getNextStops(next).find(({ blockId }) => blockId === block.id) ?? null)
     : null;
 
+  const [profile, tutor] = await Promise.all([getLearningProfile(), getQuestionTutorViewer()]);
+
   return (
     <SessionMain>
       <DrawnMath content={detail}>
         <SessionBlockClient
           detail={detail}
+          leftHanded={profile?.leftHanded ?? false}
           offer={stop?.canSkip ? { goalId, stop } : null}
           sessionId={sessionId}
           stop={stop}
-          tutor={await getQuestionTutorViewer()}
+          tutor={tutor}
         />
       </DrawnMath>
     </SessionMain>

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { countryCodeSchema } from "../../goals/country-contract";
 import { goalDraftSchema, targetRegionSchema } from "../../goals/goal-contract";
 import { readingScriptSchema } from "../../language/reading-script/reading-script-contract";
+import { instrumentIdSchema } from "../../library/instruments/play-contract";
 import { MAX_ONBOARDING_ANSWER_LENGTH } from "./onboarding-limits";
 
 const ONBOARDING_DRAFT_TEXT_FIELDS = [
@@ -73,6 +74,16 @@ const goalEditOptions = [
       value: targetRegionSchema
         .nullable()
         .meta({ description: "One of the goal's `regionChoices`, or null for none" }),
+    })
+    .strict(),
+  z
+    .object({
+      field: z.literal("instrument"),
+      goal: draftGoalSchema,
+      value: instrumentIdSchema.meta({
+        description:
+          "One of the goal's `instrumentChoices`. The goal takes its name too. Refused for a goal without them",
+      }),
     })
     .strict(),
   z

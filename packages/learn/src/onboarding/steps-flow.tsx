@@ -94,7 +94,7 @@ function StepsFrame({
       onboardingId={getString(view.goal.details, "onboardingId") ?? undefined}
       step={current}
     >
-      <OnboardingRailProvider rail={<PlanReceipt goal={view.goal} />}>
+      <OnboardingRailProvider rail={<PlanReceipt goal={view.goal} instrument={view.instrument} />}>
         <OnboardingAnnouncer>
           <OnboardingFrame {...frame}>{children}</OnboardingFrame>
         </OnboardingAnnouncer>
@@ -190,6 +190,12 @@ export function StepsFlow({
   // One goal has one name: the one the choice, Today and the Plan show.
   const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
+  const asksProfile = isProfileQuestion(state.current);
+
+  const canSkipAll =
+    asksProfile &&
+    shown.view.steps.some((step) => step !== state.current && isProfileQuestion(step));
+
   const pressGuard = usePressGuard(state.current);
   const backLabel = useStepLabel({ step: state.history.at(-1), view: state.view });
 
@@ -220,11 +226,11 @@ export function StepsFlow({
           // A required question has Back only: nothing to put off, nothing to skip.
           end: !required && (
             <StepsBarEnd
-              canSkipAll={profile.progress?.canSkipAll ?? false}
+              canSkipAll={canSkipAll}
               disabled={pending}
               finishLater={queue.leaveControl("menu", restart.pending)}
               onSkipProfile={(forever) => void answer({ forever, question: "skipProfile" })}
-              profile={isProfileQuestion(state.current)}
+              profile={asksProfile}
               onStartOver={restart.startOver}
             />
           ),

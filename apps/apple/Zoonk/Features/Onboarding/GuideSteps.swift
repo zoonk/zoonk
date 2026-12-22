@@ -350,30 +350,3 @@ enum OnboardingCopy {
       comment: "Skips personalizing for now and waits while the first lesson is written")
   }
 }
-
-/// Main's `MissionDashes`: the first mission's four steps at the top of a Personalize question,
-/// the second filling as its questions are answered.
-struct MissionDashes: View {
-  /// How far Personalize is, 0 to 1.
-  let share: Double
-
-  var body: some View {
-    MeterParts(
-      parts: [
-        .init(fill: .color(.success)),
-        .init(fill: .share(max(0.08, min(1, share)))),
-        .init(fill: .track),
-        .init(fill: .track),
-      ],
-      height: 4, gap: 6
-    )
-    .frame(width: 200, height: 4)
-    .accessibilityElement()
-    .accessibilityLabel(
-      Text(
-        "Personalize, step 2 of 4", tableName: "Onboarding",
-        comment: "Where a question sits among the first mission's four steps")
-    )
-    .accessibilityValue(Text(share, format: .percent.precision(.fractionLength(0))))
-  }
-}

@@ -315,9 +315,6 @@
     "Create a free account to start another goal" : {
       "comment" : "Title when a guest with a goal opens the start flow"
     },
-    "Create an account so we can let you know." : {
-      "comment" : "A guest or visitor tried to join the waitlist"
-    },
     "Create an account to add your own material." : {
       "comment" : "Only accounts add material"
     },
@@ -501,9 +498,6 @@
     "It may still be working." : {
       "comment" : "Under 'Connection lost': the app stopped getting updates on something being prepared, which may still be getting ready."
     },
-    "Join waitlist" : {
-      "comment" : "Joins the waitlist for lessons that teach playing an instrument"
-    },
     "Language" : {
       "comment" : "[language-label] Row with the language a goal learns"
     },
@@ -665,9 +659,6 @@
     },
     "Personalize" : {
       "comment" : "[personalize] The button that asks the optional questions shaping the plan. Verb."
-    },
-    "Personalize, step 2 of 4" : {
-      "comment" : "Where a question sits among the first mission's four steps"
     },
     "personalizeStep" : {
       "comment" : "[mission-step] The step of the first mission that asks the optional questions shaping the plan.",
@@ -1152,7 +1143,7 @@
       "comment" : "A file of a kind that can't be read"
     },
     "We can’t teach %@ yet" : {
-      "comment" : "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'guitar'"
+      "comment" : "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'drums'"
     },
     "We couldn’t add that. Try again in a moment." : {
       "comment" : "Adding material failed"
@@ -1295,7 +1286,7 @@
       "comment" : "A step of the wait while placement's questions are written"
     },
     "You can start with the basics of music today: reading notes, rhythm and training your ear." : {
-      "comment" : "Why playing an instrument is a waitlist for now"
+      "comment" : "What a learner can start when we can’t teach their instrument yet"
     },
     "you said" : {
       "comment" : "Marks a level row as the learner's own words"
@@ -1314,9 +1305,6 @@
     },
     "You’re asking quickly. Try again in a few minutes." : {
       "comment" : "Material questions are asked too quickly"
-    },
-    "You’re on the list. We’ll let you know when lessons for playing are ready." : {
-      "comment" : "After joining the instrument waitlist"
     },
     "You’re starting goals quickly. Try again in a few minutes." : {
       "comment" : "The learner is starting goals too quickly"
@@ -1398,6 +1386,30 @@
     },
     "Zoonk doesn’t teach anything that could hurt you or others, gambling or ways to cheat. Is there something else you’d like to learn?" : {
       "comment" : "Why a goal is declined"
+    },
+    "A little" : {
+      "comment" : "[played-level] An answer to “Have you played before?”, about an instrument or singing."
+    },
+    "Have you played before?" : {
+      "comment" : "Onboarding question, about the instrument the learner wants to play"
+    },
+    "Have you sung before?" : {
+      "comment" : "Onboarding question, for a learner who wants to sing"
+    },
+    "I play whole songs" : {
+      "comment" : "[played-level] An answer to “Have you played before?”."
+    },
+    "I sing whole songs" : {
+      "comment" : "[played-level] An answer to “Have you sung before?”."
+    },
+    "Instrument" : {
+      "comment" : "Row with the instrument a goal teaches to play"
+    },
+    "Instruments" : {
+      "comment" : "VoiceOver: names a group of buttons, each an instrument the learner can start."
+    },
+    "Never" : {
+      "comment" : "[played-level] An answer to “Have you played before?”, about an instrument or singing."
     }
   },
   "version" : "1.0"

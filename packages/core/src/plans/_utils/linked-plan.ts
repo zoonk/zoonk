@@ -26,6 +26,7 @@ export async function loadLinkedPlan({
               description: true,
               format: true,
               id: true,
+              instrument: true,
               isPublished: true,
               title: true,
               visibility: true,
@@ -82,6 +83,7 @@ export async function keepPublicGraph(graph: PlanGraph): Promise<PlanGraph> {
     .map((skill) => ({ ...skill, round: Math.max(0, kept.length - 1) }));
 
   return {
+    ...(graph.courseOutline?.instrument && { courseOutline: graph.courseOutline }),
     ...(extraSkills?.length && { extraSkills }),
     // A sentence on why a skill is needed answers the owner's question, not the recipient's.
     skills: skills.map((skill) => ({

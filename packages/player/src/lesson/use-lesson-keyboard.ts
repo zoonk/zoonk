@@ -1,11 +1,15 @@
 "use client";
 
+import { type ActivityTemplateId } from "@zoonk/core/library/activities/activity-templates";
 import { useEnterKey, useHeldEnterOnce, useShortcut } from "@zoonk/ui/hooks/use-keyboard";
 import { useTutorBuddy } from "../questions/tutor-buddy";
 import { useLessonPrimary, useRunPrimary } from "./lesson-action-bar";
 import { useLessonPlayer } from "./lesson-player-context";
 import { useLessonInteraction } from "./lesson-player-interaction";
 import { useScreenTurns } from "./use-screen-turns";
+
+/** Their screens bind Enter to their own bar. */
+const OWN_ENTER_TEMPLATES = new Set<ActivityTemplateId>(["play", "speak"]);
 
 export function useLessonKeyboard() {
   const { state, screen } = useLessonPlayer();
@@ -17,7 +21,7 @@ export function useLessonKeyboard() {
 
   useEnterKey(() => {
     if (
-      (screen.step?.kind === "activity" && screen.step.content.template === "speak") ||
+      (screen.step?.kind === "activity" && OWN_ENTER_TEMPLATES.has(screen.step.content.template)) ||
       isPaused ||
       state.phase === "completed"
     ) {

@@ -5,12 +5,10 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { ListRowContent, ListRowDescription, ListRowTitle } from "../_components/list-group";
-import { StepDots } from "../_components/step-dots";
 import { TASK_MAIN_ACTION_CLASS } from "../_components/task-layout";
 import { CHOICE_GROUP_CLASS } from "./choice-styles";
 import { GoalEntrySubmit } from "./entry/goal-entry-submit";
 import { SendingGoal } from "./entry/understanding-wait";
-import { BAR_MIDDLE_CLASS } from "./onboarding-bar";
 import {
   OnboardingActions,
   OnboardingColumn,
@@ -174,16 +172,7 @@ export function StepsSkeleton() {
   return (
     <OnboardingRailProvider rail={<RailSkeleton />}>
       <OnboardingFrame
-        bar={{
-          backDisabled: true,
-          end: <StartOverMenuSkeleton />,
-          middle: (
-            <div aria-hidden="true" className={BAR_MIDDLE_CLASS}>
-              <StepDots className={BAR_MIDDLE_CLASS} current={-1} total={5} />
-            </div>
-          ),
-          onBack: () => null,
-        }}
+        bar={{ backDisabled: true, end: <StartOverMenuSkeleton />, onBack: () => null }}
       >
         <OnboardingColumn aria-busy="true" bar={<StepActionSkeleton />}>
           <LevelSkeleton />

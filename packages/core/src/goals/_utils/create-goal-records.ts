@@ -6,6 +6,7 @@ import { type UsageDecision } from "../../entitlements/contract";
 import { saveDraftReadingScript } from "../../language/reading-script/set-reading-script";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCountryExamId } from "../../library/exams/exam-country";
+import { type InstrumentId } from "../../library/instruments/play-contract";
 import { linkGoalSources } from "../../library/sources/link-goal-sources";
 import { findOwnSources } from "../../library/sources/own-sources";
 import { fromIsoDate } from "../../plans/path/plan-date";
@@ -15,6 +16,7 @@ import { type GoalCreateInput, type GoalDraft, withoutCoreDetails } from "../goa
 import { getNewTargetLanguage, resolveNewGoalExamName } from "../goal-exam-name";
 import { resolveNewGoalLanguageFocus } from "../goal-language-focus";
 import { oweGoalPreparation } from "../goal-preparation";
+import { NO_PLACEMENT } from "../instrument-level";
 import { findAutomatedTestPlanId } from "./automated-test-plan";
 import { type CardPlace, findCardGoal } from "./card-goal";
 import { getCourseGoalIds } from "./find-course-goal";
@@ -31,6 +33,7 @@ export type CourseGoalOrigin = {
   country: string | null;
   details: CourseStart;
   courseId: string;
+  instrument?: InstrumentId;
   sourceCourseId?: string;
 };
 
@@ -83,6 +86,12 @@ export async function insertGoalWithPlan(tx: TransactionClient, goal: GoalInsert
   await oweGoalPreparation(tx, { goalId: goal.id, userId: goal.userId });
 }
 
+function toCourseStartDetails(courseStart: CourseGoalOrigin | undefined) {
+  return (
+    courseStart && { courseStart: courseStart.details, ...(courseStart.instrument && NO_PLACEMENT) }
+  );
+}
+
 /** Owes no preparation, for a seeded goal, which is written as already prepared. */
 export async function insertGoalRecords(
   tx: TransactionClient,
@@ -130,7 +139,7 @@ export async function insertGoalRecords(
       ...(breadth && { breadth }),
       ...exam,
       ...(await resolveNewGoalLanguageFocus(reading)),
-      ...(courseStart && { courseStart: courseStart.details }),
+      ...toCourseStartDetails(courseStart),
     },
     kind: draft.kind,
     language: draft.language,
@@ -202,6 +211,43 @@ type CreateGoalResult =
   | { status: "invalidReference" };
 
 /**
+ * The learner's goal on the shared plan or course this one would start. `opens`: it becomes the
+ * goal they study, as it does when they type an instrument they're already learning.
+ */
+async function findStartedGoal(
+  tx: TransactionClient,
+  { card, courseStart, select, sourcePlanId, userId }: NewGoalRecord,
+): Promise<{ goalId: string; opens: boolean } | null> {
+  if (sourcePlanId) {
+    const copy = await tx.goal.findFirst({
+      select: { id: true },
+      where: { sourcePlanId, status: "active", userId },
+    });
+
+    if (copy) {
+      return { goalId: copy.id, opens: true };
+    }
+  }
+
+  const goals = courseStart ? await getCourseGoalIds(tx, userId) : null;
+  const goalId = courseStart && goals?.get(courseStart.courseId);
+  return goalId ? { goalId, opens: Boolean((card ?? sourcePlanId) && select) } : null;
+}
+
+/** A card that opened a goal older than itself has no goal of its own to say it was answered. */
+async function settleOpenedCard(
+  tx: TransactionClient,
+  { draftId }: CardPlace,
+  userId: string,
+): Promise<boolean> {
+  const { count } = await tx.onboardingDraft.deleteMany({
+    where: { goals: { none: {} }, id: draftId, userId },
+  });
+
+  return count > 0;
+}
+
+/**
  * Claims the goal in its own write, under the learner lock, so the claim's active-goal count is
  * the one the insert sees and a refused start charges nothing and leaves the goal it would have
  * paused active. The same lock makes the card lookup and the insert one step, so a card confirmed
@@ -217,26 +263,17 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
   return writeLearnerChange<CreateGoalResult>(
     { ...(pauseGoalId && { goalIds: [pauseGoalId], planInputs: true }), userId },
     async (transaction) => {
-      if (record.sourcePlanId) {
-        const copy = await transaction.goal.findFirst({
-          select: { id: true },
-          where: { sourcePlanId: record.sourcePlanId, status: "active", userId },
-        });
+      const started = await findStartedGoal(transaction, record);
 
-        if (copy) {
-          const result = { goalId: copy.id, status: "existing" } as const;
-          const opened = await setActiveGoal(transaction, { activeGoalId: copy.id, userId });
-          return opened ? result : unchanged(result);
-        }
-      }
+      if (started) {
+        const result = { goalId: started.goalId, status: "existing" } as const;
 
-      if (record.courseStart) {
-        const goals = await getCourseGoalIds(transaction, userId);
-        const existing = goals.get(record.courseStart.courseId);
+        const opened =
+          started.opens &&
+          (await setActiveGoal(transaction, { activeGoalId: started.goalId, userId }));
 
-        if (existing) {
-          return unchanged({ goalId: existing, status: "existing" });
-        }
+        const settled = record.card && (await settleOpenedCard(transaction, record.card, userId));
+        return opened || settled ? result : unchanged(result);
       }
 
       const found = await findCardGoal(transaction, { card: record.card, draft, userId });

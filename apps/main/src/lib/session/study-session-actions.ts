@@ -3,6 +3,7 @@
 import { logRefusedInput } from "@/lib/refused-input";
 import { readBlockStop } from "@/lib/session/read-stop-skip";
 import { startStopAction } from "@/lib/session/stop-actions";
+import { playedSetSchema } from "@zoonk/core/library/instruments/play-contract";
 import { type StudyBlockOpening } from "@zoonk/core/sessions/block-opening-contract";
 import { serializeStudyBlockCompletion } from "@zoonk/core/sessions/completion-contract";
 import { finishStudyBlock } from "@zoonk/core/sessions/finish-study-block";
@@ -21,7 +22,9 @@ const blockInputSchema = z.object({
 
 const blockStopInputSchema = blockInputSchema.omit({ sessionId: true });
 
-type BlockInput = z.infer<typeof blockInputSchema>;
+const finishInputSchema = blockInputSchema.extend({ played: playedSetSchema.optional() });
+
+type FinishInput = z.infer<typeof finishInputSchema>;
 
 /**
  * Opens the stop that holds a block a buddy answer links, as a tap on that stop does. Null once no
@@ -58,18 +61,18 @@ export async function openBlockStopAction(input: {
   return started?.status === "started" ? started.opening : null;
 }
 
-export async function finishStudyBlockAction(input: BlockInput): Promise<StudyFinishOutcome> {
-  const parsed = blockInputSchema.safeParse(input);
+export async function finishStudyBlockAction(input: FinishInput): Promise<StudyFinishOutcome> {
+  const parsed = finishInputSchema.safeParse(input);
 
   if (!parsed.success) {
     await logRefusedInput("finishStudyBlockAction", parsed.error);
     return { status: "failed" };
   }
 
-  const { blockId, sessionId, timeZone } = parsed.data;
+  const { blockId, played, sessionId, timeZone } = parsed.data;
 
   const { data: result, error } = await safeAsync(() =>
-    finishStudyBlock({ blockId, input: { timeZone }, sessionId }),
+    finishStudyBlock({ blockId, input: { played, timeZone }, sessionId }),
   );
 
   if (error) {

@@ -1,6 +1,7 @@
 import {
   getAiLessonsQuestion,
   getFreeQuestion,
+  getListeningQuestion,
   getMockScoreQuestion,
 } from "@/components/marketing/pages/shared-questions";
 import { JsonLd } from "@/components/public/json-ld";
@@ -75,6 +76,14 @@ async function getQuestions({ kind }: { kind: CourseKind }): Promise<Question[]>
         id: "speaking",
         question: t("Can I practice speaking first?"),
       },
+      length,
+    ];
+  }
+
+  if (kind === "instrument") {
+    return [
+      { ...beginning, answer: t("No. Say how much you already know, and your plan starts there.") },
+      await getListeningQuestion(),
       length,
     ];
   }

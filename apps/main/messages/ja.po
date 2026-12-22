@@ -773,11 +773,6 @@ msgid "Your plan starts at this chapter and follows the course from there."
 msgstr "学習計画はこの章から始まり、そこからコースに沿って進みます。"
 
 #: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
-msgctxt "8s-b4U"
-msgid "How much do you already know?"
-msgstr "どのくらい知っていますか？"
-
-#: src/app/[lang]/(app)/(onboarding)/start/course/[courseId]/course-start-screen.tsx
 msgctxt "Vkso7b"
 msgid "Your plan follows this course."
 msgstr "学習計画はこのコースに沿って進みます。"
@@ -2728,6 +2723,11 @@ msgid "Can I practice speaking first?"
 msgstr "先にスピーキングの練習ができますか？"
 
 #: src/components/catalog-site/course-questions.tsx
+msgctxt "marketing.xnCP6m"
+msgid "No. Say how much you already know, and your plan starts there."
+msgstr "いいえ。どのくらいできるかを答えると、そこから学習計画が始まります。"
+
+#: src/components/catalog-site/course-questions.tsx
 #: src/components/public/start-free-note.tsx
 msgctxt "iES0bT"
 msgid "See prices"
@@ -2752,6 +2752,22 @@ msgstr "時間を計って模試に挑戦し、科目ごとの結果と復習す
 msgctxt "marketing.aDevoA"
 msgid "Say it out loud <em>before you need it.</em>"
 msgstr "必要になる前に<em>声に出して練習。</em>"
+
+#. On the page of a course that teaches an instrument or singing, over how its lessons hear what the learner plays. <em> marks the part on its own line.
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.l4_M18"
+msgid "The lessons <em>hear you.</em>"
+msgstr "レッスンが<em>音を聞き取る。</em>"
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.t-5RaP"
+msgid "Sing the note on the screen, and the next one comes up."
+msgstr "画面の音を歌うと、次の音が表示されます。"
+
+#: src/components/catalog-site/course-scenes.tsx
+msgctxt "marketing.CdpHKV"
+msgid "Play the note on your own instrument, and the next one comes up."
+msgstr "自分の楽器で画面の音を演奏すると、次の音が表示されます。"
 
 #: src/components/catalog-site/course-scenes.tsx
 msgctxt "marketing.Ldg8sV"
@@ -4249,6 +4265,22 @@ msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "本番前に、声に出して会話練習 | Zoonk"
 
+#. On the Hands-on practice page, over a lesson that hears the learner's own guitar through the microphone. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.iXVXA8"
+msgid "Pick up your guitar. <em>The lesson hears you.</em>"
+msgstr "ギターを弾くと、<em>レッスンが聞き取る。</em>"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.1iV6BZ"
+msgid "Play the note on the screen, and the next one comes up. It works with a piano, a violin, a trumpet or your voice too."
+msgstr "画面の音を弾くと、次の音が表示されます。ピアノ、バイオリン、トランペット、歌でも同じように練習できます。"
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.2F6gp1"
+msgid "A tune in a guitar lesson: the notes already played are checked off, and the next one shows where your finger goes."
+msgstr "ギターのレッスンの1曲。弾き終えた音にはチェックが付き、次の音は指で押さえる場所が示されています。"
+
 #. Over a lesson where the learner records a short speech and gets feedback on it. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
 msgctxt "marketing._rbT-7"
@@ -4345,9 +4377,9 @@ msgid "practice public speaking"
 msgstr "人前で話す練習"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.WbYviH"
-msgid "Play the piano, practice public speaking, write a story, run an experiment or have a conversation. Every tool is part of your Zoonk lessons. Start free."
-msgstr "ピアノを弾く、人前で話す練習をする、物語を書く、実験する、会話する。どのツールもZoonkのレッスンで使えます。無料で始めましょう。"
+msgctxt "marketing.BDzQtj"
+msgid "Play your own guitar or piano and the lesson listens. Practice public speaking, write a story, run an experiment or have a conversation. Start free."
+msgstr "自分のギターやピアノを弾くと、レッスンが聞き取ります。人前で話す練習をする、物語を書く、実験する、会話することもできます。無料で始めましょう。"
 
 #. Under the Hands-on practice page's headline “Try it yourself”, over a piano the visitor can play.
 #: src/components/marketing/pages/hands-on-practice.tsx
@@ -4387,10 +4419,20 @@ msgctxt "marketing.NjHH3o"
 msgid "Which tools will I use?"
 msgstr "どんなツールを使いますか？"
 
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.33kUsr"
+msgid "Guitar, bass, ukulele, mandolin, piano, accordion, violin, viola, cello, double bass, flute, piccolo, clarinet, oboe, bassoon, sax, trumpet, trombone, French horn and tuba. You can learn to sing, too."
+msgstr "ギター、ベース、ウクレレ、マンドリン、ピアノ、アコーディオン、バイオリン、ヴィオラ、チェロ、コントラバス、フルート、ピッコロ、クラリネット、オーボエ、ファゴット、サックス、トランペット、トロンボーン、ホルン、チューバです。歌も学べます。"
+
+#: src/components/marketing/pages/hands-on-practice.tsx
+msgctxt "marketing.Upq1zR"
+msgid "Which instruments can I learn?"
+msgstr "どの楽器を学べますか？"
+
 #. The Hands-on practice page's problem, then what lessons do. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.nvlNe5"
-msgid "<back>You don’t learn the piano by reading about it.</back> So your lesson hands you one."
+msgctxt "marketing.QzuMVs"
+msgid "<back>You don’t learn the piano by reading about it.</back> So in your lessons, you play."
 msgstr "<back>ピアノは、説明を読むだけでは弾けるようになりません。</back>だからレッスンで実際に弾いてみます。"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
@@ -4979,6 +5021,16 @@ msgstr "レッスンは最新のAIモデルで作成し、公開前に自動チ�
 msgctxt "marketing.RcBICI"
 msgid "Can I trust lessons made by AI?"
 msgstr "AIが作成したレッスンを信頼できますか？"
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.JEprto"
+msgid "It listens on your device while you play and shows what it heard. Nothing is recorded."
+msgstr "演奏中の音をお使いの端末で聞き取り、聞こえた音を表示します。録音はしません。"
+
+#: src/components/marketing/pages/shared-questions.ts
+msgctxt "marketing.9KJT-e"
+msgid "How does it know what I’m playing?"
+msgstr "何を弾いているか、どうやってわかるのですか？"
 
 #: src/components/marketing/pages/shared-questions.ts
 msgctxt "marketing.lRYtB0"
@@ -5809,9 +5861,9 @@ msgid "So, what’s <em>yours?</em>"
 msgstr "では、<em>どんな目標？</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.nOWBrh"
-msgid "Try music, physics, history, public speaking or a subject of your own. You can play a chord in one lesson and run an experiment in another."
-msgstr "音楽、物理、歴史、人前で話すことなど、好きな科目を試してみましょう。あるレッスンでは和音を弾き、別のレッスンでは実験ができます。"
+msgctxt "marketing.RrXV8n"
+msgid "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and run an experiment in another."
+msgstr "音楽、物理、歴史、人前で話すことなど、好きな科目を試してみましょう。あるレッスンでは自分のギターを弾き、別のレッスンでは実験ができます。"
 
 #: src/components/marketing/solutions/any-subject.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx

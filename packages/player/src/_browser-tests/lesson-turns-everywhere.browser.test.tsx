@@ -50,6 +50,9 @@ function nextFrame() {
 }
 
 async function swipeBack() {
+  // Some screens load their code as they open.
+  await expect.poll(() => textOnScreen().length, { timeout: 5000 }).toBeGreaterThan(0);
+
   for (const text of textOnScreen()) {
     swipeRightFrom(text);
     // oxlint-disable-next-line no-await-in-loop -- The screen turns before the next try.

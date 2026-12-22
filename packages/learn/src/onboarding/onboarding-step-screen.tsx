@@ -120,6 +120,7 @@ function QuestionStepScreen({
         <LevelStep
           {...props}
           initialLevel={startLevel(start)}
+          instrument={view.instrument}
           testMinutes={view.quickTestMinutes}
         />
       );

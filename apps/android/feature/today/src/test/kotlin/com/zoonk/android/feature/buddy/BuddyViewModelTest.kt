@@ -321,7 +321,7 @@ class BuddyViewModelTest {
 
     private companion object {
         const val PROFILE =
-            """{"activeGoalId":null,"availableGlasses":["round"],"homeCountry":null,"homeCountryName":null,"suggested":[],"buddy":{"glasses":"star","kind":"noodle","name":"Nox","picked":true},"shareUsageData":null,"soundsEnabled":true}"""
+            """{"activeGoalId":null,"availableGlasses":["round"],"homeCountry":null,"homeCountryName":null,"leftHanded":false,"suggested":[],"buddy":{"glasses":"star","kind":"noodle","name":"Nox","picked":true},"shareUsageData":null,"soundsEnabled":true}"""
         const val GOAL = "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
         const val OTHER_GOAL = "6a0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"
         const val EARLIER = "7b0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00"

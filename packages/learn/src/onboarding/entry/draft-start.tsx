@@ -73,7 +73,8 @@ export function DraftStart({
   const [buddyFailures, setBuddyFailures] = useState(0);
   const [pressed, setPressed] = useState<GoalStart | null>(null);
   const { cardError, plusLimit } = useCardLimit({ draft: card, error, goalLimit, hasAccount });
-  const goal = card.goals[0]?.draft;
+  const [understood] = card.goals;
+  const goal = understood?.draft;
   const { guide } = draft;
   const blocked = Boolean(plusLimit) || Boolean(cardError?.needsAccount);
 
@@ -122,6 +123,7 @@ export function DraftStart({
     <GoalOverview
       bar={overviewBar({ cardError, plusLimit, signUpHref })}
       guide={guide}
+      instrument={understood?.instrumentChoices.find(({ id }) => id === goal.instrument)}
       kind={goal.kind}
       onPress={start}
       pressed={isCreating && pressed !== "overview" ? pressed : null}

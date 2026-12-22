@@ -59,6 +59,13 @@ export const learningProfileUpdateSchema = z
         description:
           "Where the learner lives. It starts as the country they signed in from and they can change it; null clears it, and the next sign-in fills it again. Used for new goals and personal examples, never for prices; existing plans keep their content country.",
       }),
+    leftHanded: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          "The learner holds instruments the other way around, so drawings of a neck are mirrored",
+      }),
     shareUsageData: z
       .boolean()
       .optional()
@@ -81,6 +88,7 @@ export type LearningProfileView = {
   activeGoalId: string | null;
   availableGlasses: BuddyGlasses[];
   buddy: ResolvedBuddy;
+  leftHanded: boolean;
   /** Null until the learner chooses. */
   shareUsageData: boolean | null;
   soundsEnabled: boolean;

@@ -75,6 +75,8 @@ export type LessonPlayerState = {
   helped: string[];
   lessonId: string;
   localPlace?: LessonPlace;
+  /** More edits follow `localPlace` in a row, so the server can get the latest a little later. */
+  placeWaits?: boolean;
   resumedPlace?: LessonPlace;
   /**
    * The first miss on a question the learner fixes themselves, while its verdict shows: its tiles
@@ -178,8 +180,9 @@ export type LessonPlayerAction =
       answer: LessonPlayerAnswer | null;
       shown: number;
       edit?: { key: string; value: string };
+      waits?: boolean;
     }
-  | { type: "practiceEdited"; stepId: string; key: string; value: string }
+  | { type: "practiceEdited"; stepId: string; key: string; value: string; waits?: boolean }
   | { type: "continue" }
   | { type: "engaged" }
   | { type: "explainFirst" }

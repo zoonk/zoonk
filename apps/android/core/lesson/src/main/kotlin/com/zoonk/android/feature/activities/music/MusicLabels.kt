@@ -51,7 +51,17 @@ class MusicLabels internal constructor(
             MusicNotes.displayChordRoot(root, quality, language),
         )
 
-    val stringNames: List<String> get() = OPEN_STRINGS.map { MusicNotes.displayStringName(it, language) }
+    fun chordSymbol(
+        root: String,
+        quality: ChordQuality,
+    ): String = MusicNotes.chordSymbol(root, quality, language)
+
+    fun sung(note: String): String = MusicNotes.sungName(note, language)
+
+    /** What an open string is called, on the screen and read aloud. */
+    fun stringName(note: String): String = MusicNotes.displayStringName(note, language)
+
+    val stringNames: List<String> get() = OPEN_STRINGS.map(::stringName)
 
     fun string(index: Int): String =
         when (index) {

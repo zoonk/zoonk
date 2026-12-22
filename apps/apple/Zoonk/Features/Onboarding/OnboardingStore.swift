@@ -250,10 +250,25 @@ final class OnboardingStore {
     )
   }
 
-  func joinInstrumentWaitlist(instrument: String) async throws -> WaitlistOutcome {
-    try await cache.onboardingWrite { [api] identity in
-      try await api.joinInstrumentWaitlist(instrument: instrument, token: identity.bearerToken)
-    }
+  /// A goal to play one we teach, picked where the learner asked for one we don't.
+  func createInstrument(draft: OnboardingDraft, instrument: InstrumentChoice) async throws
+    -> CreatedGoals
+  {
+    try await create(
+      from: draft.id,
+      .init(
+        goals: [
+          try Self.goalDraft([
+            "details": ["onboardingId": draft.id, "subject": instrument.name],
+            "instrument": instrument.id.rawValue,
+            "kind": "learn",
+            "language": OnboardingAPI.language,
+            "prompt": draft.prompt,
+            "title": instrument.name,
+          ])
+        ],
+        timeZone: TimeZone.current.identifier)
+    )
   }
 
   /// `tailor`: every setup step still ahead, also once lesson 1 was started.

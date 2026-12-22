@@ -6,14 +6,14 @@ import { describe, expect, it } from "vitest";
 import { checkActivityAnswer } from "../activity-answers";
 import { activityContentSchema, getActivityTemplate } from "../activity-templates";
 import { validateActivity } from "../validate-activity";
+import { estimateDeviceDelay, rhythmTapOffsets, rhythmTapTimes } from "./_utils/music";
 import {
   displayChordRoot,
+  displayChordSymbol,
   displayNoteName,
   displayStringName,
-  estimateDeviceDelay,
-  rhythmTapOffsets,
-  rhythmTapTimes,
-} from "./_utils/music";
+  displaySungName,
+} from "./_utils/note-names";
 
 const fixtures = activityContentFixtures;
 
@@ -217,5 +217,20 @@ describe("note and chord names", () => {
     expect(displayChordRoot({ locale: "ja", quality: "minor", root: "Eb" })).toBe("E♭");
     expect(displayStringName("A", "ko")).toBe("A");
     expect(displayStringName("A", "pt")).toBe("Lá");
+  });
+
+  it("writes a chord's symbol by letter and a sung note by syllable, wherever the learner lives", () => {
+    expect(
+      ["en", "pt", "ja", "de", "pl"].map((locale) =>
+        displayChordSymbol({ locale, quality: "minor", root: "B" }),
+      ),
+    ).toStrictEqual(["Bm", "Bm", "Bm", "Hm", "Hm"]);
+
+    expect(["en", "de", "pt", "ko"].map((locale) => displaySungName("B4", locale))).toStrictEqual([
+      "Ti",
+      "Si",
+      "Si",
+      "시",
+    ]);
   });
 });

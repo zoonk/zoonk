@@ -137,4 +137,16 @@ class MusicNotesTest {
         assertEquals("Lá", MusicNotes.displayStringName("A", "pt"))
         assertEquals("H", MusicNotes.displayStringName("B", "de"))
     }
+
+    @Test
+    fun chordSymbolsGoByLetterAndSungNotesBySyllableInEveryLanguage() {
+        assertEquals(
+            listOf("Bm", "Bm", "Bm", "Hm", "Hm"),
+            listOf("en", "pt", "ja", "de", "pl").map { MusicNotes.chordSymbol("B", ChordQuality.Minor, it) },
+        )
+        assertEquals(
+            listOf("Ti", "Si", "Si", "시"),
+            listOf("en", "de", "pt", "ko").map { MusicNotes.sungName("B4", it) },
+        )
+    }
 }

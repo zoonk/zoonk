@@ -403,14 +403,32 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     let expanded = screens.enumerated().flatMap { index, segment -> [TaskSegment] in
       let id = queue[index]
       guard steps[id]?.practice != nil, queue.firstIndex(of: id) == index else { return [segment] }
+      let exercise = exerciseSegments(id, segment)
       switch segment {
-      case .ahead: return [.ahead, .ahead, .ahead]
+      case .ahead: return [.ahead] + exercise + [.ahead]
       case .current:
-        return practiceView == .bridge ? [.current, .ahead, .ahead] : [.done, .current, .ahead]
-      default: return [.done, segment, index == position && phase == .feedback ? .current : .done]
+        return practiceView == .bridge
+          ? [.current] + exercise.map { _ in .ahead } + [.ahead] : [.done] + exercise + [.ahead]
+      default:
+        return [.done] + exercise
+          + [index == position && phase == .feedback ? .current : .done]
       }
     }
     return endsWithMap ? expanded + [mapSegment] : expanded
+  }
+
+  /// A practice's exercise is one segment, and a set played on an instrument one for each of its
+  /// parts.
+  private func exerciseSegments(_ id: String, _ segment: TaskSegment) -> [TaskSegment] {
+    guard case .activity(let content) = steps[id]?.content, let score = content.score else {
+      return [segment]
+    }
+
+    guard segment == .current else { return score.parts.map { _ in segment } }
+    let kept = drafts[id]?.work[PlayWork.draftKey].flatMap {
+      try? JSONDecoder().decode(PlayWork.self, from: Data($0.utf8))
+    }
+    return .parts(score.parts.count, current: kept?.part ?? 0)
   }
 
   /// A retry or a quick check starts its screen over, so only a first copy keeps the run's answer.
@@ -948,13 +966,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     carriedStepIds = Set(runAnswers.filter { $0.answeredAt < startedAt }.map(\.stepId))
     skipSteps(optionalStepIds)
 
-    // The server records nothing on a screen after its right answer, so a held answer behind one
-    // never counts.
-    let answers = held.reduce(runAnswers) { all, answer in
-      all.contains { $0.stepId == answer.stepId && $0.isCorrect } ? all : all + [answer]
-    }
-
-    let known = answers.filter { steps[$0.stepId] != nil }
+    let known = runAnswers.adding(held: held).filter { steps[$0.stepId] != nil }
 
     if keepsScreen {
       fillUntouched(from: known, workedStepIds: workedStepIds)
@@ -1709,6 +1721,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 extension LessonStep {
   public var practice: ActivityStepContent.Practice? {
     if case .activity(let content) = content { content.practice } else { nil }
+  }
+
+  /// A set played on an instrument, which no AI wrote.
+  public var isPlaySet: Bool {
+    if case .activity(let content) = content { content.score != nil } else { false }
   }
 
   public func isRequiredPictureDrawing(openedAt: Date, now: Date = .now) -> Bool {

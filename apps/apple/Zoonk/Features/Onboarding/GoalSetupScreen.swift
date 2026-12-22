@@ -125,53 +125,49 @@ private let stepScreens: Set<Components.Schemas.PathOnboardingStep> = [
   .read, .activities, .conditions, .learningSupport,
 ]
 
-/// Where the learner is among the goal's setup questions.
+/// Main's `getSetupProgress`: where the learner is among the questions of the count they were told,
+/// a dash each: as many as the goal's card or About you's intro said.
 struct SetupProgress: Equatable {
-  let step: Int
+  typealias Step = Components.Schemas.PathOnboardingStep
+
+  private enum Group { case aboutYou, goal }
+
+  /// From 0.
+  let current: Int
   let total: Int
 
-  /// Main's `getProfileProgress`: while another question about the learner is still ahead.
-  static func showsSkipAll(
-    current: Components.Schemas.PathOnboardingStep, steps: [Components.Schemas.PathOnboardingStep]
-  ) -> Bool {
-    current.profileQuestion != nil
-      && steps.contains { $0.profileQuestion != nil && $0 != current }
+  /// Main's `guideQuestionGroup`. A language's level test opens on its offer, which its card counts;
+  /// the plan, the buddy and any other test have no dash.
+  private static func group(of step: Step, isLanguage: Bool) -> Group? {
+    switch step {
+    case .placement: isLanguage ? .goal : nil
+    case .buddy, .plan, .unrecognized: nil
+    default: step.profileQuestion == nil ? .goal : .aboutYou
+    }
   }
-}
 
-extension SetupProgress {
-  /// Placement is optional, so it never counts: the total can't jump when a beginner skips it. The
-  /// plan the questions lead to is the last dash.
-  private static let questions = stepScreens.subtracting([.placement]).union([.plan])
-
-  /// Nil on a screen that isn't one of the questions, placement included. The About you screens
-  /// count as one, so the count keeps its scale, and show it too: one count for the whole setup. A
-  /// question an answer adds gets its dash once it's ahead.
-  init?(
-    current: Components.Schemas.PathOnboardingStep,
-    history: [Components.Schemas.PathOnboardingStep],
-    steps: [Components.Schemas.PathOnboardingStep]
-  ) {
-    func counting(_ step: Components.Schemas.PathOnboardingStep) -> Components.Schemas
-      .PathOnboardingStep?
-    {
-      let counted = step.profileQuestion == nil ? step : .work
-      return Self.questions.contains(counted) ? counted : nil
-    }
-
-    guard let current = counting(current) else {
-      return nil
-    }
+  /// Nil on a screen that isn't one of the questions, and for a single question. A question an
+  /// answer adds gets its dash once it's ahead.
+  init?(current: Step, answered: [Step], steps: [Step], isLanguage: Bool) {
+    func group(_ step: Step) -> Group? { Self.group(of: step, isLanguage: isLanguage) }
+    guard let own = group(current) else { return nil }
 
     // Each question counts once, where the learner meets it: an earlier one opened again from a
     // later screen keeps its place, and the screen it was opened from is still ahead.
-    let ahead = steps.compactMap(counting)
-    let behind = history.compactMap(counting).filter { $0 == current || !ahead.contains($0) }
+    let ahead = steps.filter { group($0) == own }
+    let behind = answered.filter { group($0) == own && ($0 == current || !ahead.contains($0)) }
 
-    var seen = Set<Components.Schemas.PathOnboardingStep>()
+    var seen = Set<Step>()
     let order = (behind + [current] + ahead).filter { seen.insert($0).inserted }
-    guard let index = order.firstIndex(of: current) else { return nil }
-    self.init(step: index + 1, total: order.count)
+    guard order.count > 1, let index = order.firstIndex(of: current) else { return nil }
+    self.current = index
+    total = order.count
+  }
+
+  /// While another question about the learner is still ahead.
+  static func showsSkipAll(current: Step, steps: [Step]) -> Bool {
+    current.profileQuestion != nil
+      && steps.contains { $0.profileQuestion != nil && $0 != current }
   }
 }
 
@@ -234,7 +230,8 @@ private struct GoalSteps: View {
         SetupReply(try await store.answer(answer, goalID: goalID, tailor: tailor))
       })
     planFacts = PlanFact.all(
-      of: view.goal, today: GoalDate.today(now: .now, timeZone: view.goal.timezone))
+      of: view.goal, played: PlayedLevel(view.instrument?.value1),
+      today: GoalDate.today(now: .now, timeZone: view.goal.timezone))
   }
 
   private var step: Components.Schemas.PathOnboardingStep {
@@ -316,10 +313,6 @@ private struct GoalSteps: View {
     flow.answers.stepsAhead(view.steps)
   }
 
-  private var progress: SetupProgress? {
-    SetupProgress(current: step, history: flow.answers.history, steps: stepsAhead)
-  }
-
   var body: some View {
     GenerationFollower(
       generationID: view.generationId, kind: .curriculum, announces: false,
@@ -353,10 +346,11 @@ private struct GoalSteps: View {
       && view.guide.state(.personalize) == .current
   }
 
-  /// Main's: the About you questions open behind their intro, the first time they come up.
+  /// Main's: the About you questions open behind their intro, which a learner who answered or skipped
+  /// one already knows.
   private var showsAboutYouIntro: Bool {
     step.profileQuestion != nil && !answersAboutYou && view.guide.aboutYouQuestions > 0
-      && !flow.answers.history.contains { $0.profileQuestion != nil }
+      && !view.profile.questions.contains { $0.status != nil }
   }
 
   /// Answered, a step leaves `required`, and Back still opens it as it was asked: an exam's country
@@ -366,13 +360,13 @@ private struct GoalSteps: View {
       || (step == .contentCountry && view.goal.kind == .exam)
   }
 
-  /// The four dashes over a Personalize question: how far its questions are.
-  private var personalizeShare: Double? {
-    guard step != .buddy, step != .plan, !isRequired(step), let progress else {
-      return nil
-    }
-
-    return Double(progress.step - 1) / Double(max(progress.total - 1, 1))
+  /// A dash for each question the learner was told about, once they chose Personalize. One the goal
+  /// can't be planned without has none.
+  private var progress: SetupProgress? {
+    guard tailor || personalizes, !isRequired(step) else { return nil }
+    return SetupProgress(
+      current: step, answered: flow.answers.answeredThisVisit, steps: stepsAhead,
+      isLanguage: view.goal.kind == .language)
   }
 
   /// Lesson 1 first: the questions wait, and setup goes on to lesson 1, or plays it when it's
@@ -410,7 +404,8 @@ private struct GoalSteps: View {
         .onboardingColumn()
       } else if showsOverview {
         GoalOverview(
-          name: view.goal.displayName, kind: GoalOverview.Kind(view.goal.kind.rawValue),
+          name: view.goal.displayName, instrument: view.instrument?.value1,
+          kind: GoalOverview.Kind(view.goal.kind.rawValue),
           guide: view.guide, busy: flow.answers.isWaiting ? overviewPress : nil,
           isDisabled: flow.answers.isWaiting, onPress: pressOverview)
       } else {
@@ -466,7 +461,7 @@ private struct GoalSteps: View {
     // The dashes or a test question's title take the title's place; without either, none shows.
     .toolbar(
       removing: testTop == nil
-        ? (personalizeShare == nil || showsOverview ? .title : nil)
+        ? (progress == nil ? .title : nil)
         : testTop?.question == nil ? .title : nil
     )
     // A required question has Back only; the ⋯ menu sits over the questions that are optional.
@@ -496,9 +491,9 @@ private struct GoalSteps: View {
         }
       }
 
-      if testTop == nil, !showsOverview, let personalizeShare {
+      if testTop == nil, let progress {
         ToolbarItem(placement: .principal) {
-          MissionDashes(share: personalizeShare)
+          StepDots(current: progress.current, total: progress.total)
         }
       }
 

@@ -70,7 +70,8 @@ jobs:
         with:
           workflow: apple.yml
           path: apps/apple/ZoonkCore/.build
-          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}
+          # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
+          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.xcode.outputs.version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
           fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
 
       - name: Check Swift formatting
@@ -103,7 +104,8 @@ jobs:
         with:
           workflow: apple.yml
           path: apps/apple/ZoonkCore/.build
-          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.last.outputs.xcode-version }}
+          # A build on top of another can leave out a new data file (swiftlang/swift-build#2119), so new data builds clean.
+          name: ${{ runner.os }}-${{ runner.arch }}-apple-zoonkcore-${{ steps.last.outputs.xcode-version }}-${{ hashFiles('apps/apple/ZoonkCore/Package.swift', 'apps/apple/ZoonkCore/Sources/**/*.json') }}
           fingerprint: ${{ hashFiles('apps/apple/ZoonkCore/**') }}
 
       - name: Check Swift formatting

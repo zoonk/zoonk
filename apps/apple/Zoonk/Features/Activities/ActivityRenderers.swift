@@ -20,6 +20,7 @@ extension ActivityRendererRegistry {
       .markText,
       .matchPairs,
       .notationPlayer,
+      .play,
       .processOrder,
       .rhythmTapper,
       .scene,

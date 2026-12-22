@@ -6,6 +6,7 @@ import { usePreloadMath } from "@zoonk/learn/rich-text/use-preload-math";
 import { type Recording } from "@zoonk/learn/speech/use-voice-recorder";
 import { type ScriptChoice } from "@zoonk/utils/reading-script";
 import { useEffectEvent, useLayoutEffect, useMemo, useReducer, useState } from "react";
+import { useSavedSwitch } from "../_utils/use-saved-switch";
 import { useDeferredPractice } from "../activities/speak/use-practice";
 import { type PlayerLinkComponent } from "../player-context";
 import { showAttemptInView } from "./_utils/lesson-attempts";
@@ -35,7 +36,6 @@ import { useAbandonTracking } from "./use-abandon-tracking";
 import { useExampleLines } from "./use-example-lines";
 import { useFirstSceneClock } from "./use-first-scene-clock";
 import { useLessonPlayerActions } from "./use-lesson-player-actions";
-import { useLessonSounds } from "./use-lesson-sounds";
 import { usePageLifecycle } from "./use-page-lifecycle";
 import { usePracticeReplay } from "./use-practice-replay";
 import { usePreloadActivityCanvases } from "./use-preload-activity-canvases";
@@ -132,6 +132,7 @@ export type LessonPlayerProviderProps = {
   /** Only a hook reveals `firstAnswer` immediately; graded screens still require Check. */
   firstAnswer?: LessonPlayerAnswer | string | null;
   goalId?: string | null;
+  leftHanded?: boolean;
   lesson: LessonPlayerLessonInput;
   linkComponent: PlayerLinkComponent;
   /** Screens the learner's progress needs no answer to, such as a turn they moved past unchecked. */
@@ -163,6 +164,7 @@ export function LessonPlayerProvider({
   children,
   firstAnswer = null,
   goalId = null,
+  leftHanded,
   lesson,
   linkComponent,
   optionalStepIds = NO_STEP_IDS,
@@ -261,10 +263,7 @@ export function LessonPlayerProvider({
     onOpen();
   }, []);
 
-  const { savingSounds, setSoundsEnabled, sounds } = useLessonSounds({
-    saveSounds: adapters.saveSounds,
-    soundsEnabled,
-  });
+  const sounds = useSavedSwitch({ initial: soundsEnabled, save: adapters.saveSounds });
 
   const practiceTakes = useMemo(() => new Map<string, Recording & { id: string }>(), []);
 
@@ -282,10 +281,10 @@ export function LessonPlayerProvider({
       practiceTakes,
       routes,
       saved,
-      savingSounds,
-      setSoundsEnabled,
+      savingSounds: sounds.isSaving,
+      setSoundsEnabled: sounds.change,
       slots,
-      soundsEnabled: sounds,
+      soundsEnabled: sounds.isOn,
       track,
     }),
     [
@@ -299,10 +298,10 @@ export function LessonPlayerProvider({
       practiceTakes,
       saved,
       routes,
-      savingSounds,
-      setSoundsEnabled,
       slots,
-      sounds,
+      sounds.change,
+      sounds.isOn,
+      sounds.isSaving,
       track,
     ],
   );
@@ -320,6 +319,7 @@ export function LessonPlayerProvider({
         <LessonPlayerServices
           lesson={lesson}
           adapters={adapters}
+          leftHanded={leftHanded}
           stepId={screen.step?.id}
           onPicturesLost={actions.skipSteps}
           steps={pictureSteps}

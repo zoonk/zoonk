@@ -4,6 +4,7 @@ import { examChoiceViewSchema } from "../../exams/choices/exam-choice-contract";
 import { noSittingSchema } from "../../exams/notice-date-schemas";
 import { countryChoiceSchema, suggestedCountriesSchema } from "../../goals/country-contract";
 import { pathGoalSchema } from "../../goals/goal-view-schema";
+import { instrumentChoiceSchema } from "../../goals/instrument-choice-contract";
 import {
   languageAimViewSchema,
   languageReasonViewSchema,
@@ -155,6 +156,12 @@ export const onboardingViewSchema = z
     goal: pathGoalSchema,
     goalIds: z.array(uuidSchema()).meta({ description: "Goals created in the same onboarding" }),
     guide: onboardingGuideSchema,
+    instrument: instrumentChoiceSchema
+      .nullable()
+      .meta({
+        description:
+          "The instrument the goal teaches to play; null for other goals. Its `level` question asks how much the learner plays already and takes `none`, `basic` (a little) or `intermediate` (whole songs), with no test",
+      }),
     languageAim: languageAimViewSchema
       .extend({
         reasons: z

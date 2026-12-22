@@ -138,13 +138,13 @@ struct CourseStartScreen: View {
     } else {
       StepHeader(
         subject: course?.course.title,
-        title: Text(
-          "How much do you already know?", tableName: "Onboarding", comment: "Onboarding question"
-        ),
+        title: Text(PlayedLevel(course?.course.instrument).question),
         description: languageNote)
 
       ChoiceRows(
-        choices: LevelChoices.all(testMinutes: course?.course.quickTestMinutes, locale: locale),
+        choices: LevelChoices.all(
+          testMinutes: course?.course.quickTestMinutes, locale: locale,
+          played: PlayedLevel(course?.course.instrument)),
         picked: level
       ) { level = $0 }
     }

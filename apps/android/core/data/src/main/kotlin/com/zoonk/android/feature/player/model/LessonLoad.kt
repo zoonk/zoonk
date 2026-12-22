@@ -227,6 +227,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                             roundedAnswer,
                             minTolerance,
                             codeLanguage,
+                            score,
                         ),
                     image = image,
                     imagePending = imagePending,
@@ -263,7 +264,10 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                 teaching(
                     id.toString(),
                     skillId?.toString(),
-                    StepContent.Explanation(content, content.explore?.let { exploredActivity(it, exploreExpected, baseMap, codeLanguage) }),
+                    StepContent.Explanation(
+                        content,
+                        content.explore?.let { exploredActivity(it, exploreExpected, baseMap, codeLanguage)?.copy(score = score) },
+                    ),
                     image,
                     imagePending,
                     pictureWaitStartedAt,

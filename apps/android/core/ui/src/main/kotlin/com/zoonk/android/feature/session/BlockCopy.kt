@@ -53,9 +53,6 @@ private val StudyBlock.alreadyFixed: Boolean
             status != StudyBlock.Status.SKIPPED &&
             questions == 0L
 
-private val StudyBlock.hasCapsules: Boolean
-    get() = kind == StudyBlock.Kind.REVIEW && capsules.isNotEmpty()
-
 /** A block's name, as its own screen heads it. */
 @Composable
 fun blockTitle(block: StudyBlock): String {
@@ -71,10 +68,6 @@ fun blockTitle(block: StudyBlock): String {
                 checkpoint.rematch -> stringResource(R.string.session_block_rematch)
                 else -> stringResource(R.string.checkpoint_trickster)
             }
-        }
-
-        block.kind == StudyBlock.Kind.REVIEW && !block.hasCapsules -> {
-            stringResource(R.string.session_block_what_you_know)
         }
 
         block.kind == StudyBlock.Kind.REVIEW -> {

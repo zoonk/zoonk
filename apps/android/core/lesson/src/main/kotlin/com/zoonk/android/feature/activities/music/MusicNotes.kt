@@ -183,6 +183,33 @@ object MusicNotes {
 
         return if (isMinor && languageCode.take(2) in namesNotesInWords) name.lowercase() else name
     }
+
+    /** "Em", as songbooks print it: a chord's symbol goes by letter even where its name is "mi menor". */
+    fun chordSymbol(
+        root: String,
+        quality: ChordQuality,
+        languageCode: String,
+    ): String =
+        nameNote(root, languageCode.take(2), null) +
+            when (quality) {
+                ChordQuality.Augmented -> "aug"
+                ChordQuality.Diminished -> "dim"
+                ChordQuality.Dominant7 -> "7"
+                ChordQuality.Major -> ""
+                ChordQuality.Major7 -> "maj7"
+                ChordQuality.Minor -> "m"
+                ChordQuality.Minor7 -> "m7"
+            }
+
+    /** What a singer sings: syllables in every language, since the key is the singer's own. */
+    fun sungName(
+        note: String,
+        languageCode: String,
+    ): String {
+        val language = languageCode.take(2)
+        val syllable = displayName(note, if (language in solfege) language else "it")
+        return if (language == "en") syllable.replace("Si", "Ti") else syllable
+    }
 }
 
 /** In core's order (`CHORD_QUALITIES`), which decides the name a set of notes gets first; each with its tones' semitones above the root. */

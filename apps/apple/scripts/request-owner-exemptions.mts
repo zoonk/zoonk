@@ -9,8 +9,6 @@ export const REQUEST_STATES: Record<string, string> = {
     "The start task owns a draft's failed read, until it's read again or the task closes.",
   "Features/Onboarding/GoalStartScreen.swift: GoalStartFlow":
     "The submission error returns from the draft to the entry with the learner's words. A new send clears it, late replies check cancellation, and closing the whole start task discards the flow; internal Back is not a new submission.",
-  "Features/Onboarding/UnderstoodView.swift: InstrumentOutcome":
-    "A step of the start task: closing the task or going on discards it, and no tab keeps it.",
   "Features/Onboarding/UnderstoodView.swift: RowEditor":
     "A lazy row of the start task's card, which scrolling takes off screen while its save goes on; closing the editor or the task discards it.",
   "Features/Onboarding/UnderstoodView.swift: UnderstoodRowView":

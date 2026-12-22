@@ -3,6 +3,7 @@ import { type AppliedFigure } from "../lesson-questions/teaching-change-contract
 import { type ActivityRoundedAnswer } from "../library/activities/activity-answers";
 import { type ActivityExpected } from "../library/activities/activity-expected-answer";
 import { type ActivityTolerance } from "../library/activities/activity-schemas";
+import { type PlayScore } from "../library/instruments/play-score-contract";
 import { type LessonMap } from "../library/lessons/lesson-map";
 import { type StepMarks } from "../library/marks/step-marks-contract";
 import { type MaterialCitation } from "../library/sources/material-question-contract";
@@ -65,11 +66,13 @@ export type PlayableActivityStep = PlayableTeachingStepOf<"activity"> & {
   minTolerance: ActivityTolerance | null;
   offersSolution: boolean;
   roundedAnswer: ActivityRoundedAnswer | null;
+  score?: PlayScore;
 };
 
 /** `exploreExpected` is set only when its explore's template checks just the end state: that solved end state, drawn as main draws it. */
 export type PlayableExplanationStep = PlayableTeachingStepOf<"explanation"> & {
   exploreExpected?: ActivityExpected;
+  score?: PlayScore;
 };
 
 type OtherTeachingStepKind = Exclude<TeachingStepKind, "activity" | "explanation" | "spokenAnswer">;
