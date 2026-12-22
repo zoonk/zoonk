@@ -22,8 +22,8 @@ export function getCourseRouteWhere({
 /** Courses for new people to find. A company's leave with its page; whoever has a plan keeps theirs. */
 export function getOpenCourseWhere(where: Prisma.CourseWhereInput = {}): Prisma.CourseWhereInput {
   return getPublishedCourseWhere({
-    ...where,
-    NOT: { organization: { brandSite: { removedAt: { not: null } } } },
+    // Nested, so a condition added on top never replaces it.
+    AND: [where, { NOT: { organization: { brandSite: { removedAt: { not: null } } } } }],
   });
 }
 

@@ -390,6 +390,57 @@ describe("a problem brought to a company", () => {
     ).resolves.toMatchObject({ consentedAt: null, currentGoalId: goalId });
   });
 
+  it("started at zoonk.com, waits for the company's notice and becomes the person's current goal", async () => {
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    const { organizationId } = brand;
+
+    await prisma.subscription.create({
+      data: { plan: "brand", provider: "stripe", referenceId: organizationId, status: "active" },
+    });
+
+    mockNeed();
+    const requestId = await ask({ ...brand, user });
+    await readRequestInSteps(requestId);
+    mockVisitor({ user });
+
+    await expect(startBrandPlan({ requestId })).resolves.toStrictEqual({
+      brandSlug: brand.slug,
+      status: "consentNeeded",
+    });
+
+    await expect(prisma.goal.count({ where: { userId: user.id } })).resolves.toBe(0);
+
+    await prisma.brandPerson.create({
+      data: { consentedAt: new Date(), organizationId, userId: user.id },
+    });
+
+    const plan = await startBrandPlan({ requestId });
+    const profile = await prisma.userLearningProfile.findUnique({ where: { userId: user.id } });
+
+    expect(plan).toMatchObject({ goal: { id: profile?.activeGoalId }, status: "created" });
+  });
+
+  it("asks a guest for nothing, since they have no name or email to share", async () => {
+    const [brand, user] = await Promise.all([company(), userFixture()]);
+    const guest = { id: user.id, isAnonymous: true };
+
+    await prisma.subscription.create({
+      data: {
+        plan: "brand",
+        provider: "stripe",
+        referenceId: brand.organizationId,
+        status: "active",
+      },
+    });
+
+    mockNeed();
+    const requestId = await ask({ ...brand, user: guest });
+    await readRequestInSteps(requestId);
+    mockVisitor({ user: guest });
+
+    await expect(startBrandPlan({ requestId })).resolves.toMatchObject({ status: "created" });
+  });
+
   it("stays the person's alone when its words still carry their numbers", async () => {
     const [brand, user] = await Promise.all([company(), userFixture()]);
     mockNeed({ title: "Handle 48,213 visitors" });

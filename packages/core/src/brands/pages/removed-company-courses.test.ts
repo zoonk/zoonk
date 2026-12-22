@@ -19,10 +19,11 @@ vi.mock("../../staff/staff-write-approval", () => ({
 
 /** Everywhere someone new could meet a course, by title. */
 async function findEverywhere({ language, title }: { language: string; title: string }) {
-  const [list, count, search, ready] = await Promise.all([
+  const [list, count, search, partial, ready] = await Promise.all([
     listCourses({ language }),
     countCatalogCourses({ language }),
     searchCatalog({ language, query: title }),
+    searchCatalog({ language, query: title.slice(0, -1) }),
     listReadyLessons({ language }),
   ]);
 
@@ -30,6 +31,7 @@ async function findEverywhere({ language, title }: { language: string; title: st
     chapters: search.chapters.map(({ courseTitle }) => courseTitle),
     count: count.total,
     list: list.map((course) => course.title),
+    partial: partial.courses.map((course) => course.title),
     ready: ready.status === "ready" ? ready.lessons.map(({ course }) => course.title) : [],
     search: search.courses.map((course) => course.title),
   };
@@ -70,6 +72,7 @@ describe("a company's courses once its page is taken down", () => {
       chapters: [title],
       count: 1,
       list: [title],
+      partial: [title],
       ready: [title],
       search: [title],
     });
@@ -80,6 +83,7 @@ describe("a company's courses once its page is taken down", () => {
       chapters: [],
       count: 0,
       list: [],
+      partial: [],
       ready: [],
       search: [],
     });

@@ -17,6 +17,7 @@ type Draft = Pick<
   | "brandProblemId"
   | "id"
   | "language"
+  | "organizationId"
   | "prompt"
   | "runId"
   | "sourceIds"
@@ -133,11 +134,20 @@ function toStatus({
   return draft.status === "failed" ? "failed" : "reading";
 }
 
+async function loadCompany(organizationId: string | null): Promise<BrandRequestView["company"]> {
+  const { brandSite, ...company } = await prisma.organization.findUniqueOrThrow({
+    select: { brandSite: { select: { color: true } }, logo: true, name: true, slug: true },
+    where: { id: organizationId ?? undefined },
+  });
+
+  return { ...company, color: brandSite?.color ?? null };
+}
+
 export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView> {
   const understanding = readBrandUnderstanding(draft.understanding);
   const helping = understanding?.status === "helps" ? understanding.products : [];
 
-  const [products, goal, files, answer] = await Promise.all([
+  const [products, goal, files, answer, company] = await Promise.all([
     prisma.product.findMany({
       select: { id: true, imageUrl: true, name: true },
       where: { archivedAt: null, id: { in: helping.map((product) => product.productId) } },
@@ -149,6 +159,7 @@ export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView
     }),
     loadFiles(draft),
     loadAnswer(getAnswerTarget({ draft, understanding })),
+    loadCompany(draft.organizationId),
   ]);
 
   const offered = new Map(products.map((product) => [product.id, product]));
@@ -156,6 +167,7 @@ export async function toBrandRequestView(draft: Draft): Promise<BrandRequestView
 
   return {
     answer,
+    company,
     fileLine: asked?.fileLine ?? null,
     files,
     generationId: draft.runId,
