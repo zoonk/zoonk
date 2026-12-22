@@ -55,8 +55,18 @@ class LessonScenarioTest(
 
         scenario.list("moves").forEachIndexed { index, item ->
             val move = item.jsonObject
-            val from = move.getValue("from").jsonPrimitive.content.toInt()
-            val shown = expected[from] + written.list("moves")[index].jsonObject.getValue("after").jsonObject
+            val from =
+                move
+                    .getValue("from")
+                    .jsonPrimitive.content
+                    .toInt()
+            val shown =
+                expected[from] +
+                    written
+                        .list("moves")[index]
+                        .jsonObject
+                        .getValue("after")
+                        .jsonObject
             val next = states[from]?.play(move.getValue("action").jsonObject)
             val restarts = written.list("moves")[index].jsonObject["restarted"]
             if (next != null && restarts != null) {
@@ -97,27 +107,48 @@ class LessonScenarioTest(
         val stepIds = action["stepIds"]?.ids().orEmpty()
         return when (val type = action.text("type")) {
             "checkConfirmed" -> LessonAction.CheckConfirmed(stepId, action.text("attemptId")!!, action.flag("savedMistake"))
+
             "checkFailed" -> LessonAction.CheckFailed(stepId)
+
             "checkResolved" -> LessonAction.CheckResolved(stepId, action.getValue("result").jsonObject.toResult(), action.flag("counts"))
+
             "checkStarted" -> LessonAction.CheckStarted(stepId)
+
             "completionFailed" -> LessonAction.CompletionFailed
+
             "completionRetried" -> LessonAction.CompletionRetried
+
             "continue" -> LessonAction.Continue
+
             "explainFirst" -> LessonAction.ExplainFirst
+
             "knowThis" -> LessonAction.KnowThis
+
             "navigate" -> if (action.text("direction") == "prev") LessonAction.GoBack else LessonAction.Continue
+
             "runResynced" -> action.toResync()
+
             "runStarted" -> action.toStart()
+
             "selectAnswer" -> LessonAction.SelectAnswer(stepId, action["answer"]?.toAnswer())
+
             "skipRestored" -> LessonAction.RestoreSkill
+
             "skipSpeaking" -> LessonAction.SkipSkill(state.speakingLeftOut(stepIds), opening)
+
             "skipSteps" -> LessonAction.SkipSteps(stepIds)
+
             "skipWriting" -> if (stepId.isEmpty()) LessonAction.SkipSkill(DaySkill.Writing, opening) else LessonAction.DontKnow(stepId)
+
             "takeDisputed" -> LessonAction.TakeDisputed(stepId)
+
             "tryAgain" -> LessonAction.TryAgain
+
             "unsentPlaced" -> return Played.Resumed(action.answers("answers"))
+
             // The view model opens the lesson again in the other script, with its answers as the server writes them.
             "stepsRewritten" -> return Played.Elsewhere
+
             else -> error("The replay doesn't know $type")
         }.let(Played::Action)
     }
@@ -143,7 +174,13 @@ class LessonScenarioTest(
             answers = answers("answers"),
             hyperdrive =
                 getValue("hyperdrive").jsonObject.let {
-                    HyperdriveStart(it.getValue("knownStepIds").ids().toSet(), it.getValue("streak").jsonPrimitive.content.toInt())
+                    HyperdriveStart(
+                        it.getValue("knownStepIds").ids().toSet(),
+                        it
+                            .getValue("streak")
+                            .jsonPrimitive.content
+                            .toInt(),
+                    )
                 },
             startedAt = Instant.parse(text("startedAt")!!),
             optionalStepIds = this["optionalStepIds"]?.ids().orEmpty(),

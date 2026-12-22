@@ -4,7 +4,7 @@ How to look at the Android app's screens and measure their layout on the JVM, wi
 
 ## Picture a screen
 
-`pnpm android:capture` opens pages of the real app on the JVM, signed in as a seeded learner, against this checkout's running API, as `pnpm pr:capture` does on the web. A screen needs no code: name main's path and what to tap.
+`pnpm android:capture` opens pages of the real app on the JVM, signed in as a seeded learner, against this checkout's running API, as `pnpm pr:capture` does on the web. A screen needs no code: name main's path and what to tap. The path is one the app links to, and a tab without one, such as Search, is a tap from Today.
 
 ```sh
 ZOONK_NO_AI_SPEND=1 pnpm start main api     # once, in another terminal
@@ -13,7 +13,7 @@ pnpm android:capture /today "/plan > Adjust plan" --email <learner>@zoonk.test -
 ```
 
 - **Sizes:** `--looks phone,tablet` by default; also `book` (an open foldable, its fold published), `tablet-portrait`, `large-text` (200%), `dark-phone` and `dark-tablet`. Check every window size, dark and large text before opening an emulator.
-- **Taps:** each text after `>` is tapped, scrolled to first, and drawn once the screen holds still. `Your answer=a cloud` types into the field that says "Your answer". A text nothing says fails with what the screen does say.
+- **Taps:** each text after `>` is tapped, scrolled to first, and drawn once the screen holds still. `Your answer=a cloud` types into the field that says "Your answer". A path the app doesn't open fails, and so does a text nothing says, with what the screen does say.
 - **A state no learner has** (a failure, a limit, an empty list): `--answers <file>`, whose default export answers the requests it names and leaves the rest to the API.
 - **A translated screen:** `--locale de` or `pt-rBR`.
 - **A shared piece or an activity's board:** the gallery and `ActivityScreenshots`, which draw every one from fixtures: `./gradlew :app:testDebugUnitTest --tests '*GalleryScreenshots*' --rerun -Pzoonk.shots=<folder>`, `:feature:player:testDebugUnitTest --tests '*ActivityScreenshots*'` for the boards.

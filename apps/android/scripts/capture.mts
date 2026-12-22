@@ -114,7 +114,7 @@ async function signIn(apiUrl: string, email: string): Promise<string> {
   return session.token;
 }
 
-/** Java doesn't resolve the local API's `.localhost` name, so the app calls this address, which passes each request on. */
+/** Debug builds send every `localhost` name to the emulator's address for this machine, so the app calls this one, which passes each request on. */
 async function serveApi(apiUrl: string, answer: Answer | null) {
   const pass = (request: IncomingMessage, response: ServerResponse) => {
     const method = request.method ?? "GET";
@@ -149,12 +149,12 @@ async function serveApi(apiUrl: string, answer: Answer | null) {
 
   const server = createServer(pass);
 
-  server.listen(0, "localhost");
+  server.listen(0, "127.0.0.1");
   await once(server, "listening");
 
   function address() {
     const bound = server.address();
-    return `http://localhost:${bound !== null && typeof bound === "object" ? bound.port : 0}`;
+    return `http://127.0.0.1:${bound !== null && typeof bound === "object" ? bound.port : 0}`;
   }
 
   return { close: () => server.close(), url: address() };

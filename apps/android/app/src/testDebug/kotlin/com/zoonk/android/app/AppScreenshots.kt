@@ -26,6 +26,7 @@ import androidx.window.testing.layout.TestWindowLayoutInfo
 import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import com.zoonk.android.MainActivity
 import com.zoonk.android.data.SignInResult
+import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.ui.testing.captureScreenRender
 import com.zoonk.android.ui.testing.setWindowQualifiers
 import com.zoonk.android.ui.testing.tapForRender
@@ -79,13 +80,14 @@ class AppScreenshots(
     @get:Rule(order = 1)
     val compose: ComposeTestRule = createEmptyComposeRule()
 
+    private val app get() = (RuntimeEnvironment.getApplication() as ZoonkApplication).container
+
     private val folder = System.getProperty("zoonk.shots").orEmpty()
 
     @Test
     fun draws() {
         setWindowQualifiers(screen.qualifiers)
         RuntimeEnvironment.setFontScale(screen.fontScale)
-        val app = (RuntimeEnvironment.getApplication() as ZoonkApplication).container
         requested["token"]?.jsonPrimitive?.contentOrNull?.let { token ->
             var signedIn: SignInResult? = null
             app.scope.launch { signedIn = app.sessions.signIn { token } }
@@ -93,7 +95,9 @@ class AppScreenshots(
             check(signedIn == SignInResult.SignedIn) { "The local API refused the learner: $signedIn" }
         }
 
-        val link = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.zoonk.com${screen.path}"))
+        val url = "https://www.zoonk.com${screen.path}"
+        checkNotNull(AppLink.parse(url)) { "The app opens no page at ${screen.path}: name one of main's paths" }
+        val link = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         val activity = Robolectric.buildActivity(MainActivity::class.java, link).setup().get()
 
         if (screen.isBook) {
@@ -103,12 +107,12 @@ class AppScreenshots(
         }
 
         settle()
-        write("${screen.name}-${screen.look}")
+        write("${screen.name}-${screen.look}", taps = 0)
 
         screen.taps.forEachIndexed { index, tap ->
             act(tap)
             settle()
-            write("${screen.name}-${index + 1}-${screen.look}")
+            write("${screen.name}-${index + 1}-${screen.look}", taps = index + 1)
         }
     }
 
@@ -161,12 +165,21 @@ class AppScreenshots(
     }
 
     private fun isLoading() =
+        app.api.http.dispatcher
+            .runningCallsCount() > 0 || showsProgress()
+
+    private fun showsProgress() =
         compose
             .onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, ProgressBarRangeInfo.Indeterminate))
             .fetchSemanticsNodes()
             .isNotEmpty()
 
-    private fun texts() = compose.onAllNodes(isRoot()).fetchSemanticsNodes().flatMap { it.withChildren() }.flatMap { it.words() }
+    private fun texts() =
+        compose
+            .onAllNodes(isRoot())
+            .fetchSemanticsNodes()
+            .flatMap { it.withChildren() }
+            .flatMap { it.words() }
 
     private fun wait(
         what: String,
@@ -186,9 +199,13 @@ class AppScreenshots(
         compose.waitForIdle()
     }
 
-    private fun write(name: String) {
+    private fun write(
+        name: String,
+        taps: Int,
+    ) {
         val file = File(folder, "$name.png")
-        writeRender(file, compose.captureScreenRender(showsFailure = true).asAndroidBitmap())
+        val scenario = (listOf(screen.path) + screen.taps.take(taps)).joinToString(" > ")
+        writeRender(file, compose.captureScreenRender(scenario, showsFailure = true).asAndroidBitmap())
         println("Screenshot ${file.path}")
     }
 
@@ -229,6 +246,7 @@ class AppScreenshots(
 private fun SemanticsNode.withChildren(): List<SemanticsNode> = listOf(this) + children.flatMap { it.withChildren() }
 
 private fun SemanticsNode.words(): List<String> =
-    config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+    config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+        config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
 
 private fun SemanticsNode.places(): List<String> = withChildren().map { "${it.words()} ${it.boundsInRoot}" }
