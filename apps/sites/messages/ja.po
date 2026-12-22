@@ -649,6 +649,12 @@ msgctxt "0OqCZG"
 msgid "New order"
 msgstr ""
 
+#. A new version of a company's product.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "cto4CV"
+msgid "New release"
+msgstr ""
+
 #. Taken out of something.
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "KGzfLt"
@@ -659,6 +665,12 @@ msgstr ""
 #: src/components/dashboard/changes/change-list.tsx
 msgctxt "1PgX-Y"
 msgid "Brought back"
+msgstr ""
+
+#. A lesson that is written again.
+#: src/components/dashboard/changes/change-list.tsx
+msgctxt "AxgRz5"
+msgid "New version"
 msgstr ""
 
 #: src/components/dashboard/changes/change-list.tsx

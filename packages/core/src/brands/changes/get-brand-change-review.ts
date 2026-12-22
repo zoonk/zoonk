@@ -11,6 +11,7 @@ import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
+import { canGoBack } from "./_utils/can-undo";
 import { createdTitle } from "./_utils/created-title";
 import { type ReviewItem } from "./_utils/review-item";
 import { toReviewItems } from "./_utils/review-items";
@@ -35,6 +36,8 @@ export type ReviewedChange = {
 export type BrandChangeReview = {
   /** Someone who can approve reads this. */
   canApprove: boolean;
+  /** Everything in it is live and can go back to what it was; a lesson written again can't. */
+  canUndo: boolean;
   changes: ReviewedChange[];
   company: { color: string | null; logo: string | null; name: string };
   /** What writing its lessons again is expected to add to the bill; 0 when it writes none. */
@@ -146,6 +149,9 @@ export async function getBrandChangeReview({
 
   return {
     canApprove: holdsRole(actor.role, "admin"),
+    canUndo:
+      parsed.every((fix) => fix.status === "applied" && canGoBack(fix.changes)) &&
+      fixes.some((fix) => fix.revertedBy.length === 0),
     changes: parsed.map((fix) => ({
       id: fix.id,
       items: fix.changes.flatMap((change) => toReviewItems(change, names)),

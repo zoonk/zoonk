@@ -33,8 +33,10 @@ async function RowWords({ change }: { change: BrandChangeRow }) {
     archived: t({ description: "Taken away from learners.", message: "Archived" }),
     created: t({ description: "Something new was made.", message: "Added" }),
     order: t("New order"),
+    release: t({ description: "A new version of a company's product.", message: "New release" }),
     removed: t({ description: "Taken out of something.", message: "Removed" }),
     restored: t({ description: "Brought back after it was archived.", message: "Brought back" }),
+    rewrite: t({ description: "A lesson that is written again.", message: "New version" }),
   };
 
   const things =
@@ -136,7 +138,7 @@ export async function PastChanges({
           return change.batchId ? (
             <ListRowLinkWithAction
               action={
-                canUndo && !change.undone && change.statuses.includes("applied") ? (
+                canUndo && change.canUndo ? (
                   <UndoChange target={{ batchId: change.batchId }} />
                 ) : null
               }
