@@ -308,14 +308,12 @@ async function saveGoals({
     return { refused: results.refused, status: "refused" };
   }
 
-  if (results.created.length > 0) {
-    revalidateCacheTags([
-      getAllowanceCacheTag(userId),
-      getGoalsCacheTag(userId),
-      getLearningProfileCacheTag(userId),
-      ...(input.pauseGoalId ? [getLearnerModelCacheTag(userId)] : []),
-    ]);
-  }
+  revalidateCacheTags([
+    getAllowanceCacheTag(userId),
+    getGoalsCacheTag(userId),
+    getLearningProfileCacheTag(userId),
+    ...(input.pauseGoalId ? [getLearnerModelCacheTag(userId)] : []),
+  ]);
 
   const activeGoalId = await findActiveGoalId(userId);
 

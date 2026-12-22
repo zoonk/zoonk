@@ -234,6 +234,19 @@ async function findStartedGoal(
   return goalId ? { goalId, opens: Boolean((card ?? sourcePlanId) && select) } : null;
 }
 
+/** A card that opened a goal older than itself has no goal of its own to say it was answered. */
+async function settleOpenedCard(
+  tx: TransactionClient,
+  { draftId }: CardPlace,
+  userId: string,
+): Promise<boolean> {
+  const { count } = await tx.onboardingDraft.deleteMany({
+    where: { goals: { none: {} }, id: draftId, userId },
+  });
+
+  return count > 0;
+}
+
 /**
  * Claims the goal in its own write, under the learner lock, so the claim's active-goal count is
  * the one the insert sees and a refused start charges nothing and leaves the goal it would have
@@ -259,7 +272,8 @@ export async function createGoal(record: NewGoalRecord): Promise<CreateGoalResul
           started.opens &&
           (await setActiveGoal(transaction, { activeGoalId: started.goalId, userId }));
 
-        return opened ? result : unchanged(result);
+        const settled = record.card && (await settleOpenedCard(transaction, record.card, userId));
+        return opened || settled ? result : unchanged(result);
       }
 
       const found = await findCardGoal(transaction, { card: record.card, draft, userId });
