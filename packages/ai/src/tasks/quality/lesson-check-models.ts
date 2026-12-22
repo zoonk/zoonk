@@ -26,7 +26,8 @@ const WRITTEN_REVIEWERS = [
  * Luna writes alphabet lessons; Sonnet 5.5 blocked all 20 planted mistakes in the review eval (9 Oct
  * 2026). Gemini 4 Hydrogen tied it (6 of 6 caught, no clean holds) on 18 Nov 2026 at $25.75/1k
  * against $15.22/1k, with a 39 s p95 against 8 s. Sonnet 5.6 caught all 12 planted runs and passed
- * all 6 clean ones (21 Dec 2026, 3 lessons x 6 runs) at $16.28/1k, so the newer one reviews now.
+ * all 6 clean ones (21 Dec 2026, 3 lessons x 6 runs); side by side it ties Sonnet 5.5 on every run at
+ * $18.36/1k against $16.61, so the newer one reviews now.
  */
 const ALPHABET_REVIEWERS = [
   "anthropic/claude-sonnet-5.6",
@@ -46,9 +47,11 @@ const ALPHABET_REVIEWERS = [
  * 34 clean runs, not over a respelling ($37, 20 s p95); Flash caught 13 of 15 respellings ($20). Luna,
  * Terra and Sol blocked 9 to 12 of 12 clean runs over respelling conventions (11 Nov 2026), and
  * GPT-6.3 Astra caught all 60 slips but blocked 28 of 34 clean runs at $36/1k to Opus's $39/1k
- * (11 Dec 2026), so no OpenAI model reviews these lessons.
+ * (11 Dec 2026), so no OpenAI model reviews these lessons. Side by side on 30 cases at medium (22 Dec
+ * 2026), Opus 5.6 and 5.5 each judged 28 right: 5.6 caught all 20 bad lessons and held 2 clean ones,
+ * 5.5 caught 19 and held 1, at $44 against $46 per 1k and 15 s p95 against 19 s.
  */
-const LANGUAGE_REVIEWERS = ["anthropic/claude-opus-5.5", "google/gemini-3.8-flash"] as const;
+const LANGUAGE_REVIEWERS = ["anthropic/claude-opus-5.6", "google/gemini-3.8-flash"] as const;
 
 const REVIEWERS = {
   alphabet: ALPHABET_REVIEWERS,

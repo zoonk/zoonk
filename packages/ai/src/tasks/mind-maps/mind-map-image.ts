@@ -16,7 +16,8 @@ import { type MindMapStructure } from "./mind-map-schema";
  * Muse Image 2.0 lettered every word right on 24 of 24 maps in our ten languages, read by
  * production's check, in 5.4 s on average at $0.01 each (21 Dec 2026). GPT Image 2.5 Flare, the
  * default before, took 12 s at the same price and misspelled a word on 3 of 27. Two rounds of blind
- * readers split 10 to 7 for Muse with 9 ties and no serious fault held up on either side
+ * readers split 10 to 7 for Muse with 9 ties, no serious fault held up on either side, and the owner
+ * found them about the same (22 Dec 2026), so the faster one draws
  * (comparisons `mind-map-image/muse-image-2-0` and `muse-image-2-0-second-read`).
  */
 const defaultModel = "meta/muse-image-2.0";
