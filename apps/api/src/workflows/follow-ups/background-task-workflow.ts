@@ -32,6 +32,7 @@ export type BackgroundTask = Exclude<
       | "answerResearchUpload"
       | "checkSpeechClip"
       | "checkUploadVisibility"
+      | "readBrandDocument"
       | "readUpload"
       | "makeChapterMindMap"
       | "makeMindMap"

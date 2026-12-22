@@ -43,7 +43,7 @@ export async function listRemovedPictures(now = new Date()): Promise<RemovedPict
     orderBy: { pictureRemovedAt: "asc" },
     select: {
       id: true,
-      lesson: { select: { id: true, owner: { select: { isAnonymous: true } }, ownerId: true } },
+      lesson: { select: { id: true, owner: { select: { isAnonymous: true } }, visibility: true } },
     },
     take: SCREENS_PER_SWEEP,
     where: owesRedraw(now),
@@ -52,7 +52,7 @@ export async function listRemovedPictures(now = new Date()): Promise<RemovedPict
   const lessons = new Map<string, RemovedPictures>();
 
   steps.forEach(({ id, lesson }) => {
-    const contentScope = getImageScope({ owner: lesson.owner, ownerId: lesson.ownerId });
+    const contentScope = getImageScope(lesson);
     const listed = lessons.get(lesson.id);
 
     if (listed) {

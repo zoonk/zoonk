@@ -286,6 +286,7 @@ describe(toPlanCourseScope, () => {
   const course = {
     id: "course",
     language: "en",
+    organizationId: null,
     targetLanguage: null,
     userId: null,
     visibility: "public" as const,

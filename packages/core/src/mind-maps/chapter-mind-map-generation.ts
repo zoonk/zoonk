@@ -1,6 +1,7 @@
 import "server-only";
 import { generateMindMapStructure } from "@zoonk/ai/tasks/mind-maps/mind-map-structure";
 import { prisma } from "@zoonk/db";
+import { getPrivateReaderId, toPrivateTo } from "../library/private-to";
 import { loadMindMapSource } from "./_utils/load-mind-map-source";
 import {
   type DrawingRows,
@@ -28,7 +29,7 @@ export type {
 
 async function findMindMap(chapterId: string) {
   return prisma.chapterMindMap.findUnique({
-    include: { chapter: { select: { ownerId: true, visibility: true } } },
+    include: { chapter: { select: { organizationId: true, ownerId: true, visibility: true } } },
     where: { chapterId },
   });
 }
@@ -87,7 +88,7 @@ export async function writeChapterMindMapStructure({
   }
 
   const { data, provenance } = await generateMindMapStructure({
-    analytics: toDrawingContext({ analytics, libraryOnly: !map.chapter.ownerId }),
+    analytics: toDrawingContext({ analytics, libraryOnly: map.chapter.visibility === "public" }),
     chapter: source,
   });
 
@@ -113,7 +114,7 @@ function chapterRows(chapterId: string): DrawingRows {
         return null;
       }
 
-      const ownerId = map.chapter.visibility === "private" ? map.chapter.ownerId : null;
+      const ownerId = getPrivateReaderId(toPrivateTo(map.chapter));
 
       return {
         ...map,

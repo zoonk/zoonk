@@ -49,6 +49,7 @@ export async function createKeyedLessons({
         ownerId: scope.ownerId,
         provenance,
         targetLanguage: scope.targetLanguage,
+        teamId: scope.teamId,
       });
 
       return [name, skill.id] as const;
