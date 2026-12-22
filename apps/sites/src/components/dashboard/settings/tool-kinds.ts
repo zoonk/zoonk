@@ -2,8 +2,8 @@ import { type BrandConnection } from "@zoonk/core/brands/connections/list-connec
 import { type AIToolKind, findAIToolKind } from "@zoonk/ui/components/ai-tool-icon";
 
 export function getConnectionKind({
-  addresses,
+  address,
   kind,
-}: Pick<BrandConnection, "addresses" | "kind">): AIToolKind | null {
-  return kind === "cli" ? "commandLine" : findAIToolKind(addresses);
+}: Pick<BrandConnection, "address" | "kind">): AIToolKind | null {
+  return kind === "cli" ? "commandLine" : findAIToolKind(address ? [address] : []);
 }

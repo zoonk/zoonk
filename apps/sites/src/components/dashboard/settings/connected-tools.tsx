@@ -32,16 +32,25 @@ export async function ConnectedTools({ connections }: { connections: BrandConnec
         })}
       </PageSectionTitle>
       <ListGroup>
-        {connections.map(({ addresses, canEnd, clientId, kind, lastUsedAt, name, person }) => (
+        {connections.map(({ address, canEnd, clientId, kind, lastUsedAt, name, person }) => (
           <ListRow className="items-center" key={`${clientId} ${person.id}`}>
             <ListRowLeading>
-              <AIToolIcon className="size-5" kind={getConnectionKind({ addresses, kind })} />
+              <AIToolIcon className="size-5" kind={getConnectionKind({ address, kind })} />
             </ListRowLeading>
             <ListRowContent>
               <ListRowTitle className="wrap-anywhere">
                 {kind === "cli" ? t("Command line") : name}
               </ListRowTitle>
-              <ListRowDescription>{`${person.name} · ${toLastUse(lastUsedAt)}`}</ListRowDescription>
+              <ListRowDescription className="wrap-anywhere">
+                {[
+                  // Only a tool we don't know needs its site beside a name it gave itself.
+                  !getConnectionKind({ address, kind }) && address,
+                  person.name,
+                  toLastUse(lastUsedAt),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </ListRowDescription>
             </ListRowContent>
             {canEnd && <DisconnectTool clientId={clientId} name={name} userId={person.id} />}
           </ListRow>

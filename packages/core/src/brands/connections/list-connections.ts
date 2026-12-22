@@ -6,8 +6,8 @@ import { holdsRole } from "../team/roles";
 import { readToolAddresses } from "./_utils/tool-address";
 
 export type BrandConnection = {
-  /** The sites it really answers from. */
-  addresses: string[];
+  /** The site that published it; null when that isn't known. */
+  address: string | null;
   /** This person may end it: it's their own, or a tool's in the company they manage. */
   canEnd: boolean;
   clientId: string;
@@ -37,10 +37,7 @@ export async function listBrandConnections({
 
   const tokens = await prisma.oauthRefreshToken.findMany({
     distinct: ["clientId", "userId"],
-    include: {
-      client: { select: { name: true, redirectUris: true, uri: true } },
-      user: { select: { name: true } },
-    },
+    include: { client: { select: { name: true, uri: true } }, user: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
     where: {
       OR: [{ referenceId: company }, { clientId: BRANDS_CLI_CLIENT_ID }],
@@ -56,11 +53,7 @@ export async function listBrandConnections({
       const isOwn = userId === actor.userId;
 
       return {
-        addresses: readToolAddresses({
-          clientId,
-          redirectUri: client.redirectUris[0] ?? "",
-          uri: client.uri,
-        }),
+        address: readToolAddresses({ clientId, uri: client.uri })[0] ?? null,
         canEnd: isOwn || (kind === "tool" && holdsRole(actor.role, "admin")),
         clientId,
         kind,
