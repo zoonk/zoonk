@@ -6,6 +6,7 @@ import { followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
 import {
   type FollowBrandResult,
   followBrand,
+  getBrandFollow,
   unfollowBrand,
 } from "@zoonk/core/brands/following/follow-brand";
 import { NextResponse } from "next/server";
@@ -24,6 +25,15 @@ function toResponse({ status }: FollowBrandResult, following: boolean) {
   return status === "ready" ? NextResponse.json({ following }) : accessError(status);
 }
 
+async function getFollow(_request: Request, context: Context) {
+  const { brandId } = await readPathParams(context, brandIdPathParamsSchema);
+  const result = await getBrandFollow({ brandId });
+
+  return result.status === "ready"
+    ? NextResponse.json({ following: result.following, needsAgreement: result.needsAgreement })
+    : accessError(result.status);
+}
+
 async function follow(request: Request, context: Context) {
   const [{ brandId }, { agreed }] = await Promise.all([
     readPathParams(context, brandIdPathParamsSchema),
@@ -38,5 +48,6 @@ async function unfollow(_request: Request, context: Context) {
   return toResponse(await unfollowBrand({ brandId }), false);
 }
 
+export const GET = withApiErrorBoundary("/v1/me/brands/[brandId]/follow", getFollow);
 export const PUT = withApiErrorBoundary("/v1/me/brands/[brandId]/follow", follow);
 export const DELETE = withApiErrorBoundary("/v1/me/brands/[brandId]/follow", unfollow);

@@ -25425,6 +25425,88 @@
           }
         }
       },
+      "get": {
+        "description": "Whether the person follows this brand.",
+        "operationId": "getBrandFollow",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a brand follow",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's follow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollowState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "description": "Follows a brand. A company that subscribes sees the name and email of an account that follows it, so without `agreed` the first follow answers 409 and saves nothing. Guests share neither and never need it.",
         "operationId": "followBrand",
@@ -67602,6 +67684,23 @@
         },
         "required": [
           "following"
+        ],
+        "additionalProperties": false
+      },
+      "BrandFollowState": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          },
+          "needsAgreement": {
+            "type": "boolean",
+            "description": "Following shares the person's name and email with the company, which they haven't accepted yet. Following then needs `agreed`"
+          }
+        },
+        "required": [
+          "following",
+          "needsAgreement"
         ],
         "additionalProperties": false
       },

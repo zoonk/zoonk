@@ -69,3 +69,14 @@ export const brandNewsItemSchema = z
   .meta({ id: "FollowedBrandNews" });
 
 export const brandFollowSchema = z.object({ following: z.boolean() }).meta({ id: "BrandFollow" });
+
+export const brandFollowStateSchema = brandFollowSchema
+  .extend({
+    needsAgreement: z
+      .boolean()
+      .meta({
+        description:
+          "Following shares the person's name and email with the company, which they haven't accepted yet. Following then needs `agreed`",
+      }),
+  })
+  .meta({ id: "BrandFollowState" });

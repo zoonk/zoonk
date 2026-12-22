@@ -1,6 +1,7 @@
 import { brandProfileSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
 import {
   brandFollowSchema,
+  brandFollowStateSchema,
   brandIdPathParamsSchema,
   brandLanguageQuerySchema,
   brandListQuerySchema,
@@ -85,6 +86,16 @@ export const brandPaths = {
         ...authenticatedResourceErrors,
       },
       summary: "Unfollow a brand",
+    },
+    get: {
+      description: "Whether the person follows this brand.",
+      operationId: "getBrandFollow",
+      requestParams: { path: brandIdPathParamsSchema },
+      responses: {
+        "200": jsonResponse(brandFollowStateSchema, "The person's follow"),
+        ...authenticatedResourceErrors,
+      },
+      summary: "Get a brand follow",
     },
     put: {
       description:

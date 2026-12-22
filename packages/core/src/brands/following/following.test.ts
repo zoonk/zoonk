@@ -12,7 +12,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { getLearnerSession } from "../../users/get-session";
-import { followBrand, markBrandNewsSeen, unfollowBrand } from "./follow-brand";
+import { followBrand, getBrandFollow, markBrandNewsSeen, unfollowBrand } from "./follow-brand";
 import { getTodayBrandNews, listFollowedBrands } from "./list-followed-brands";
 
 const language = "en";
@@ -87,6 +87,12 @@ describe(followBrand, () => {
     const [user, company] = await Promise.all([signIn(), subscribedCompany()]);
     const tie = { brandId: company.id, userId: user.id };
 
+    await expect(getBrandFollow({ brandId: company.id })).resolves.toStrictEqual({
+      following: false,
+      needsAgreement: true,
+      status: "ready",
+    });
+
     await expect(followBrand({ brandId: company.id })).resolves.toStrictEqual({
       status: "agreementNeeded",
     });
@@ -101,6 +107,12 @@ describe(followBrand, () => {
       consentedAt: null,
       followAgreedAt: expect.any(Date),
       followedAt: expect.any(Date),
+    });
+
+    await expect(getBrandFollow({ brandId: company.id })).resolves.toStrictEqual({
+      following: true,
+      needsAgreement: false,
+      status: "ready",
     });
 
     await unfollowBrand({ brandId: company.id });

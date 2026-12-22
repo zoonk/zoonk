@@ -31,6 +31,19 @@ async function readTie(brandId: string) {
   };
 }
 
+/** Following shares a name and an email with a company that subscribes, once the person accepts. */
+function needsAgreement({
+  isGuest,
+  person,
+  subscription,
+}: {
+  isGuest: boolean;
+  person: { consentedAt: Date | null; followAgreedAt: Date | null } | null;
+  subscription: { id: string } | null;
+}): boolean {
+  return Boolean(subscription) && !isGuest && !person?.consentedAt && !person?.followAgreedAt;
+}
+
 /** Any brand with a public page. */
 function findPublicBrand(id: string) {
   return prisma.organization.findFirst({
@@ -50,6 +63,33 @@ function findPublicBrand(id: string) {
       slug: { not: AI_ORG_SLUG },
     },
   });
+}
+
+export type BrandFollow =
+  | { following: boolean; needsAgreement: boolean; status: "ready" }
+  | { status: "notFound" | "unauthorized" };
+
+/** What a page about one brand needs to draw its Follow button. */
+export async function getBrandFollow({ brandId }: { brandId: string }): Promise<BrandFollow> {
+  const tie = await readTie(brandId);
+
+  if (tie.status !== "ready") {
+    return tie;
+  }
+
+  const [brand, subscription, person] = await Promise.all([
+    findPublicBrand(brandId),
+    findBrandSubscription({ organizationId: brandId }),
+    prisma.brandPerson.findUnique({ where: { organizationUser: tie.organizationUser } }),
+  ]);
+
+  return brand
+    ? {
+        following: Boolean(person?.followedAt),
+        needsAgreement: needsAgreement({ isGuest: tie.isGuest, person, subscription }),
+        status: "ready",
+      }
+    : { status: "notFound" };
 }
 
 /**
@@ -83,7 +123,7 @@ export async function followBrand({
 
   const shares = Boolean(subscription) && !isGuest;
 
-  if (shares && !agreed && !person?.consentedAt && !person?.followAgreedAt) {
+  if (!agreed && needsAgreement({ isGuest, person, subscription })) {
     return { status: "agreementNeeded" };
   }
 
