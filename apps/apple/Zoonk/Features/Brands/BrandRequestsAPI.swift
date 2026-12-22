@@ -115,7 +115,8 @@ extension BrandRequest {
       company: Brand(
         id: request.company.slug, slug: request.company.slug, name: request.company.name,
         kind: .company, logoURL: request.company.logo.flatMap(URL.init(string:)),
-        color: request.company.color.flatMap(BrandColor.init(hex:))),
+        color: request.company.color.flatMap(BrandColor.init(hex:)),
+        domain: request.company.domain),
       status: Status(request.status), words: request.words, need: request.need,
       fileLine: request.fileLine,
       files: request.files.map { File(id: $0.id, isPhoto: $0.kind == .photo) },

@@ -46,11 +46,13 @@ struct PlanToolbar: ViewModifier {
       }
     }
 
-    ShareLink(item: shareURL) {
-      Label {
-        Text("Share the plan", tableName: "Plan", comment: "Shares a link to the plan")
-      } icon: {
-        Image(systemName: "square.and.arrow.up")
+    if context.plan.shareable != false {
+      ShareLink(item: shareURL) {
+        Label {
+          Text("Share the plan", tableName: "Plan", comment: "Shares a link to the plan")
+        } icon: {
+          Image(systemName: "square.and.arrow.up")
+        }
       }
     }
 

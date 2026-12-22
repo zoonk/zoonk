@@ -138,6 +138,9 @@
     },
     "Where" : {
       "comment" : "Over the place a job is in."
+    },
+    "Continue to %@" : {
+      "comment" : "Asked once, before someone who hasn't said their name first learns with a company. The value is the company's name."
     }
   },
   "version" : "1.0"

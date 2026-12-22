@@ -378,6 +378,9 @@ struct GoalPlan: Decodable, Equatable, Sendable {
   let planId: String
   let productCourses: [ProductCourse]?
   let ready: Bool
+  /// False when the plan has no link, such as one from a course a company keeps for its team. Nil
+  /// from an API whose every plan has one.
+  let shareable: Bool?
   /// What the learner skipped and what a test found known, each row with Add back.
   let skipped: Skipped
   /// The whole plan in order.
