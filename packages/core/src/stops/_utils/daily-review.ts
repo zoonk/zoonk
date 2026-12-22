@@ -21,9 +21,9 @@ import { buildPlayReview, toPlayPayload } from "./play-sets";
 /** A day's Review, as its block holds it once started. */
 export type DailyReview = {
   capsules: BlockCapsule[];
-  /** An instrument's Review is a set to play in place of questions; `questions` counts its parts. */
+  /** An instrument's Review is a set to play, which asks no questions. */
   play?: BuiltPlaySet;
-  questions: number;
+  questions: number | null;
   wordBoard?: BlockPayload["wordBoard"];
 };
 
@@ -156,14 +156,14 @@ export async function buildDailyReview(day: ReviewSources): Promise<DailyReview 
 
   if (instrument) {
     const play = await buildPlayReview({ ...day, instrument });
-    return play && { capsules: [], play, questions: play.fields.parts.length };
+    return play && { capsules: [], play, questions: null };
   }
 
   return chooseReview(day, await loadReviewInputs(day));
 }
 
 export function getReviewMinutes({ play, questions }: DailyReview): number {
-  return play?.minutes ?? toMinutes(questions * MINUTES_PER_REVIEW);
+  return play?.minutes ?? toMinutes((questions ?? 0) * MINUTES_PER_REVIEW);
 }
 
 export function toReviewPayload(review: DailyReview): BlockPayload {

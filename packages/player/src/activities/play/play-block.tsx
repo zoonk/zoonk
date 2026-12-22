@@ -33,17 +33,19 @@ import {
 import { SessionStory } from "@zoonk/learn/session/story/session-story";
 import { getBlockStoryBeats } from "@zoonk/learn/session/story/story-beats";
 import { TaskStudyBlockSkipMenu } from "@zoonk/learn/session/study-block-skip-menu";
+import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { keep, readKept } from "../../_utils/kept-on-device";
 import { CanvasBoundary } from "../browser-canvas";
+import { LeftHandedProvider, type LeftHandedSetting, useLeftHanded } from "./left-handed";
 import { PlayBridgePicture } from "./play-bridge";
 import { PLAY_WORK_KEY, partSegments, readPlayWork } from "./play-progress";
 import { PlaySetView } from "./play-set-view";
 import { type PlayWork, newPlayWork, toPlayedSet } from "./play-work";
 import { PlayedStrips } from "./played-strips";
-import { useLeftHanded } from "./use-left-handed";
 import { type PlaySet, usePlaySet } from "./use-play-set";
+import { useSetWords } from "./use-set-words";
 
 const PERCENT = 100;
 
@@ -101,7 +103,8 @@ function BridgeView({
   score: PlayScore;
 }) {
   const t = useExtracted();
-  const [isFlipped] = useLeftHanded();
+  const words = useSetWords(score);
+  const { isOn: isFlipped } = useLeftHanded();
 
   return (
     <>
@@ -113,7 +116,7 @@ function BridgeView({
         <TaskActions
           secondary={
             <QuestionSecondAction onClick={() => onStart({ along: true })}>
-              {t("Play along")}
+              {words.along}
             </QuestionSecondAction>
           }
         >
@@ -147,13 +150,12 @@ function ResultView({
   work: PlayWork;
 }) {
   const t = useExtracted();
+  const words = useSetWords(score);
 
   return (
     <>
       <TaskBody>
-        <h1 className="text-title">
-          {work.listened ? t("What you played") : t("You played along")}
-        </h1>
+        <h1 className="text-title">{work.listened ? words.whatWasPlayed : words.playedAlong}</h1>
         <PlayedStrips marks={work.marks} score={score} />
       </TaskBody>
       <TaskActionBar note={failed && t("Something went wrong. Try again.")}>
@@ -233,7 +235,8 @@ function BlockSet({
   }
 
   return (
-    <>
+    // The stage sizes what it shows from its own height, which the page's minimum height doesn't set.
+    <div className={cn("flex flex-col", view === "set" ? "h-dvh" : "flex-1")}>
       <PlayBlockHeader exitHref={exitHref} score={score} set={set} title={title} view={view} />
       {view === "bridge" && <BridgeView onStart={start} score={score} />}
       {view === "set" && <PlaySetView score={score} set={set} />}
@@ -247,12 +250,18 @@ function BlockSet({
           work={work}
         />
       )}
-    </>
+    </div>
   );
 }
 
 /** An instrument course's practice, Review or stage end: one set, then what it earned. */
-export function PlayBlock({ buddy, continueSession, ...props }: Props) {
+export function PlayBlock({
+  buddy,
+  continueSession,
+  leftHanded,
+  saveLeftHanded,
+  ...props
+}: Props & LeftHandedSetting) {
   const [moment, setMoment] = useState<StudyMomentView | null>(null);
 
   if (moment) {
@@ -272,7 +281,9 @@ export function PlayBlock({ buddy, continueSession, ...props }: Props) {
       <div className="flex flex-1 flex-col" data-slot="play-block">
         {/* An unfinished set is kept on the device, which the server can't read. */}
         <CanvasBoundary fallback={<TaskBody />}>
-          <BlockSet {...props} onFinished={setMoment} />
+          <LeftHandedProvider leftHanded={leftHanded} saveLeftHanded={saveLeftHanded}>
+            <BlockSet {...props} onFinished={setMoment} />
+          </LeftHandedProvider>
         </CanvasBoundary>
       </div>
     </QuestionOptionProvider>

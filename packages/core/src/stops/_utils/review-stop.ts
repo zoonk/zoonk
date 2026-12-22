@@ -119,7 +119,7 @@ export async function loadReviewStop({
     }
 
     const payload = readBlockPayload(block);
-    const questions = payload.play?.fields.parts.length ?? getBlockItemIds(payload).length;
+    const questions = payload.play ? null : getBlockItemIds(payload).length;
     const status = block.status === "completed" ? "done" : "active";
 
     // Only a Review that's under way stays beside a long task, so the learner can go on with it.

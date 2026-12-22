@@ -5287,6 +5287,7 @@ msgstr "무엇을 가장 많이 연습할까요"
 
 #: src/language-aim/language-focus.tsx
 #: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/instrument-picker.tsx
 #: src/onboarding/understood/purpose-picker.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
@@ -9380,6 +9381,11 @@ msgid "Create an account so we can let you know."
 msgstr "소식을 받으려면 계정을 만드세요."
 
 #: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "M-fPW2"
+msgid "Instruments"
+msgstr "악기"
+
+#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "iZKwrf"
 msgid "Join waitlist"
 msgstr "대기자 명단 등록하기"
@@ -9658,7 +9664,7 @@ msgid "Getting started"
 msgstr "시작하기"
 
 #: src/onboarding/onboarding-skeletons.tsx
-#: src/onboarding/steps/question-steps.tsx
+#: src/onboarding/steps/level-choices.tsx
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "이미 어느 정도 알고 있나요?"
@@ -9901,6 +9907,40 @@ msgstr "각 항목은 서로 다른 시험이에요. 계획을 세우려면 어�
 msgctxt "K8LmJV"
 msgid "Decide later"
 msgstr "나중에 정하기"
+
+#. [played-level] An answer to “Have you played before?”, about an instrument or singing.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "fzIBIL"
+msgid "A little"
+msgstr "조금"
+
+#. [played-level] An answer to “Have you sung before?”.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "8gQtVB"
+msgid "I sing whole songs"
+msgstr "한 곡을 끝까지 불러요"
+
+#. [played-level] An answer to “Have you played before?”.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "8vCcBd"
+msgid "I play whole songs"
+msgstr "한 곡을 끝까지 연주해요"
+
+#. [played-level] An answer to “Have you played before?”, about an instrument or singing.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "du1laW"
+msgid "Never"
+msgstr "한 번도 없어요"
+
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "6uH5qr"
+msgid "Have you sung before?"
+msgstr "노래를 배워 본 적이 있나요?"
+
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "SVjfhe"
+msgid "Have you played before?"
+msgstr "연주해 본 적이 있나요?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"
@@ -10159,6 +10199,11 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "잘 아는 과목"
 
+#: src/onboarding/understood/instrument-picker.tsx
+msgctxt "wduJme"
+msgid "Instrument"
+msgstr "악기"
+
 #: src/onboarding/understood/purpose-picker.tsx
 msgctxt "SNyNNm"
 msgid "I want a quick look at the big ideas"
@@ -10363,6 +10408,11 @@ msgctxt "lbfh2z"
 msgid "Exam country"
 msgstr "시험 국가"
 
+#: src/onboarding/understood/use-target-row.ts
+msgctxt "GQ5B1n"
+msgid "Target score"
+msgstr "목표 점수"
+
 #. [language-label] Label for the language the learner wants to study.
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "y1Z3or"
@@ -10373,11 +10423,6 @@ msgstr "언어"
 msgctxt "A3FR2N"
 msgid "You speak"
 msgstr "사용 언어"
-
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "GQ5B1n"
-msgid "Target score"
-msgstr "목표 점수"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "onDfe_"

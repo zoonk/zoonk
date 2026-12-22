@@ -53,19 +53,19 @@ export function createPlaySession({
   }
 
   function pause() {
-    const isTimed = !context.read().isAlong && context.part()?.pace === "beat";
-    const kept = isTimed ? [] : context.marks();
     stop();
     deafen();
-    context.setMarks(kept);
-    context.set({ stage: "paused", step: kept.length });
+    context.rewind();
+    context.set({ stage: "paused" });
   }
 
   function finishPart() {
     const next = context.read().part + 1;
 
     if (next < score.parts.length) {
-      context.set({ part: next, step: 0 });
+      const { isAlong, listensNext } = context.read();
+      passedInRow = 0;
+      context.set({ isAlong: isAlong && !listensNext, listensNext: false, part: next, step: 0 });
       goOn();
     } else {
       deafen();
@@ -104,7 +104,7 @@ export function createPlaySession({
 
   function playAlong() {
     deafen();
-    context.set({ isAlong: true });
+    context.set({ isAlong: true, listensNext: false });
     goOn();
   }
 
@@ -114,10 +114,10 @@ export function createPlaySession({
     context.setMarks([...context.marks(), outcome]);
 
     if (passedInRow >= score.limits.help.switchAfterPassed) {
-      playAlong();
-    } else {
-      goOn();
+      context.set({ isAlong: true, listensNext: true });
     }
+
+    goOn();
   }
 
   function finishTuning() {
@@ -150,7 +150,7 @@ export function createPlaySession({
       const at = now();
       const placed = clock.place({ events, now: at, seconds });
 
-      if (isListening && !context.read().isSounding) {
+      if (isListening && !context.read().isSounding && !context.read().isAlong) {
         phase?.hear?.({ at, events: placed, midi });
       }
     },
@@ -168,7 +168,8 @@ export function createPlaySession({
       clock = createMicClock();
       passedInRow = 0;
       const { listened, transpose } = context.read();
-      context.set({ isAlong: !isListening, listened: listened || isListening });
+      context.set({ isAlong: !isListening, listened: listened || isListening, listensNext: false });
+      context.rewind();
 
       if (isListening && tunes && strings) {
         tune();

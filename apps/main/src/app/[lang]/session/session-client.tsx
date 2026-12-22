@@ -1,5 +1,6 @@
 "use client";
 
+import { setLeftHandedAction } from "@/app/[lang]/(app)/(settings)/settings/appearance/actions";
 import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
 import { GoalUpNext } from "@/components/session/goal-up-next";
 import { TaskStudyBlockSkip } from "@/components/session/task-study-block-skip";
@@ -32,12 +33,14 @@ import { SESSION_EXIT_HREF } from "./session-exit";
 
 export function SessionBlockClient({
   detail,
+  leftHanded,
   offer,
   sessionId,
   stop,
   tutor,
 }: {
   detail: StudyBlockDetail;
+  leftHanded: boolean;
   offer: ShownStop | null;
   sessionId: string;
   /** The stop these questions are; null for questions outside what the goal has next. */
@@ -67,6 +70,8 @@ export function SessionBlockClient({
           exitHref={SESSION_EXIT_HREF}
           finish={finish}
           key={detail.block.id}
+          leftHanded={leftHanded}
+          saveLeftHanded={setLeftHandedAction}
           score={detail.play.score}
           title={stop ? stopTitle(stop) : blockTitle(detail.block)}
         />

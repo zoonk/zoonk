@@ -46,7 +46,7 @@ function nearestOctave(midi: number, target: number): number {
 export function SungTrack({
   part,
   readPitch,
-  snapshot: { isAlong, isSounding, marks, part: index, stage, step, timeline, transpose },
+  snapshot,
   width,
 }: {
   part: PlayScorePart;
@@ -54,6 +54,7 @@ export function SungTrack({
   snapshot: PlaySnapshot;
   width: number;
 }) {
+  const { isAlong, isSounding, stage, step, timeline, transpose } = snapshot;
   const nameOf = useStepName(part);
   const dot = useRef<HTMLSpanElement>(null);
   const steps = useMemo(() => partSequence(part), [part]);
@@ -71,7 +72,7 @@ export function SungTrack({
   const topOf = (midi: number) => Math.max(0, Math.min(1, (highest - midi) / span)) * 100;
   const current = steps[step];
   const target = current?.kind === "note" ? current.midi : lowest;
-  const states = stepStates({ count: steps.length, marks: marks[index] ?? [], timeline });
+  const states = stepStates({ snapshot, steps });
 
   const isListening = stage === "playing" && !isAlong && !isSounding;
 

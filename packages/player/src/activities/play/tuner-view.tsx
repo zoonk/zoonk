@@ -3,6 +3,7 @@
 import { type PlayDrawing } from "@zoonk/core/library/instruments/play-position-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDownIcon, ArrowUpIcon, CheckIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
 import { useNoteNames } from "../_utils/use-music-labels";
 import { PlayStageBody, PlayStageFrame } from "./play-stage";
 import { StepName } from "./step-name";
@@ -18,12 +19,42 @@ function placeOf(cents: number): number {
 const DIRECTION_CLASS = "size-[min(36cqi,30cqb,16rem)]";
 const DIRECTION_STROKE = 2.5;
 
-/** Which way the sound must go: higher, lower, or nowhere. */
-function Direction({ cents, toleranceCents }: Pick<TuningView, "cents" | "toleranceCents">) {
-  if (cents === null) {
-    return null;
-  }
+const STRINGS_BOX = 100;
+const STRING_WIDTH = { current: 9, other: 3 };
 
+/** The strings as they lie on the neck, the one to pluck standing out. */
+function StringToPluck({ count, current }: { count: number; current: number }) {
+  const gap = STRINGS_BOX / count;
+
+  return (
+    <svg
+      aria-hidden="true"
+      className={DIRECTION_CLASS}
+      viewBox={`0 0 ${STRINGS_BOX} ${STRINGS_BOX}`}
+    >
+      {Array.from({ length: count }, (_, string) => {
+        const y = STRINGS_BOX - gap * (string + 1 / 2);
+        const isCurrent = string === current;
+
+        return (
+          <line
+            className={isCurrent ? "stroke-foreground" : "stroke-foreground/25"}
+            key={string}
+            strokeLinecap="round"
+            strokeWidth={isCurrent ? STRING_WIDTH.current : STRING_WIDTH.other}
+            x1={STRING_WIDTH.current}
+            x2={STRINGS_BOX - STRING_WIDTH.current}
+            y1={y}
+            y2={y}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Which way the sound must go: higher, lower, or nowhere. */
+function Direction({ cents, toleranceCents }: { cents: number; toleranceCents: number }) {
   if (Math.abs(cents) <= toleranceCents) {
     return (
       <CheckIcon
@@ -46,6 +77,7 @@ export function TunerView({
   strings: Extract<PlayDrawing, { strings: unknown }>["strings"];
   tuning: TuningView;
 }) {
+  const t = useExtracted();
   const { display } = useNoteNames();
   const { cents, current, toleranceCents, tuned } = tuning;
   const string = strings[current];
@@ -53,10 +85,15 @@ export function TunerView({
 
   return (
     <PlayStageFrame>
+      <p className="text-title text-center">{t("Tune each string")}</p>
       <PlayStageBody className="flex-row">
         <StepName className="flex-1" name={string ? display(string.written) : ""} />
         <span className="flex flex-1 justify-center">
-          <Direction cents={cents} toleranceCents={toleranceCents} />
+          {cents === null ? (
+            <StringToPluck count={strings.length} current={current} />
+          ) : (
+            <Direction cents={cents} toleranceCents={toleranceCents} />
+          )}
         </span>
       </PlayStageBody>
 

@@ -165,6 +165,111 @@ msgctxt "dgQ_kd"
 msgid "Don’t play this string"
 msgstr "Nie graj na tej strunie"
 
+#: src/activities/_components/instruments/keys-drawing.tsx
+msgctxt "WcPjQX"
+msgid "Left hand"
+msgstr "Lewa ręka"
+
+#: src/activities/_components/instruments/keys-drawing.tsx
+msgctxt "R6c8VF"
+msgid "Right hand"
+msgstr "Prawa ręka"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "8rVUNQ"
+msgid "String {string}, open"
+msgstr "Struna {string}, pusta"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "Kx5Lrp"
+msgid "String {string}, fret {fret}, finger {finger}"
+msgstr "Struna {string}, próg {fret}, palec {finger}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "51NB-e"
+msgid "String {string}, finger {finger}"
+msgstr "Struna {string}, palec {finger}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "FKAA6u"
+msgid "Left index finger over half the hole"
+msgstr "Lewy palec wskazujący na połowie otworu"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "ftrLsS"
+msgid "Left index finger"
+msgstr "Lewy palec wskazujący"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "upbVsR"
+msgid "Right index finger"
+msgstr "Prawy palec wskazujący"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "oBUV_I"
+msgid "Left little finger"
+msgstr "Lewy mały palec"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "_VpuWY"
+msgid "Right little finger"
+msgstr "Prawy mały palec"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "gDLBqZ"
+msgid "Left middle finger"
+msgstr "Lewy palec środkowy"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "y3boKk"
+msgid "Right middle finger"
+msgstr "Prawy palec środkowy"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "bf9lEX"
+msgid "Left ring finger"
+msgstr "Lewy palec serdeczny"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "haQlL9"
+msgid "Right ring finger"
+msgstr "Prawy palec serdeczny"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "dcgCNf"
+msgid "Left thumb"
+msgstr "Lewy kciuk"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "mmaxQy"
+msgid "Right thumb"
+msgstr "Prawy kciuk"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "K6xawa"
+msgid "{note}, left hand, finger {finger}"
+msgstr "{note}, lewa ręka, palec {finger}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "6CL7wu"
+msgid "{note}, right hand, finger {finger}"
+msgstr "{note}, prawa ręka, palec {finger}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "YgGMLF"
+msgid "No valves"
+msgstr "Bez wentyli"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "V6UpKg"
+msgid "{count, plural, one {Valve {valves}} other {Valves {valves}}}"
+msgstr "{count, plural, one {Wentyl {valves}} few {Wentyle {valves}} many {Wentyle {valves}} other {Wentyle {valves}}}"
+
+#: src/activities/_components/instruments/use-position-words.ts
+msgctxt "Ap5DRc"
+msgid "Slide position {position}"
+msgstr "Suwak w pozycji {position}"
+
 #: src/activities/_sandbox/hint-surface.tsx
 msgctxt "_FQ6v7"
 msgid "We couldn’t get a hint. Try again in a moment."
@@ -2361,6 +2466,147 @@ msgctxt "w8hCjj"
 msgid "{passing, plural, =0 {# of {total} pass} one {# of {total} pass} other {# of {total} pass}}"
 msgstr "{passing, plural, =0 {# z {total} przechodzi test} few {# z {total} przechodzą test} other {# z {total} przechodzi test}}"
 
+#: src/activities/play/hum-view.tsx
+msgctxt "ay_2pd"
+msgid "Hum a note that feels easy"
+msgstr "Zanuć dźwięk, który przychodzi ci łatwo"
+
+#. [playing] Said when a set played on an instrument stops for a while.
+#: src/activities/play/play-announcer.tsx
+msgctxt "playPaused"
+msgid "Paused"
+msgstr "Wstrzymano"
+
+#: src/activities/play/play-announcer.tsx
+msgctxt "uX4e1k"
+msgid "Tune the {note} string"
+msgstr "Nastrój strunę {note}"
+
+#: src/activities/play/play-bar.tsx
+msgctxt "pqGtuR"
+msgid "Microphone is off"
+msgstr "Mikrofon wyłączony"
+
+#: src/activities/play/play-bar.tsx
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
+#: src/activities/sketch/reopen-sketch.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/completion/lesson-completion-moment.tsx
+#: src/lesson/lesson-player-shell.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Kontynuuj"
+
+#: src/activities/play/play-bar.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Pomiń"
+
+#: src/activities/play/play-bar.tsx
+#: src/components/prompt-audio-button.tsx
+msgctxt "tFFMkF"
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+#: src/activities/play/play-block.tsx
+msgctxt "NDV5Mq"
+msgid "Options"
+msgstr "Opcje"
+
+#: src/activities/play/play-block.tsx
+msgctxt "lo5qKo"
+msgid "Keep the screen where you can see it"
+msgstr "Postaw ekran tak, żeby był dobrze widoczny"
+
+#. [start-button] Button that starts a learning activity.
+#. [start-button] Begins an activity, lesson, goal, or other learning flow.
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/access/lesson-access-screen.tsx
+msgctxt "mOFG3K"
+msgid "Start"
+msgstr "Zacznij"
+
+#: src/activities/play/play-block.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/questions/lesson-question-errors.tsx
+msgctxt "3kJE8G"
+msgid "Something went wrong. Try again."
+msgstr "Coś poszło nie tak. Spróbuj ponownie."
+
+#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
+#: src/activities/play/play-block.tsx
+#: src/activities/play/play-screen.tsx
+#: src/lesson/lesson-notice.tsx
+msgctxt "dPDzyl"
+msgid "Again"
+msgstr "Jeszcze raz"
+
+#: src/activities/play/play-explore.tsx
+msgctxt "f6zKAc"
+msgid "Hear it"
+msgstr "Posłuchaj"
+
+#: src/activities/play/play-menu.tsx
+msgctxt "zGnFfg"
+msgid "Left-handed"
+msgstr "Dla leworęcznych"
+
+#: src/activities/play/play-menu.tsx
+msgctxt "S0Re_V"
+msgid "Tune"
+msgstr "Nastrój"
+
+#: src/activities/play/play-screen.tsx
+#: src/activities/speak/speak-activity.tsx
+#: src/lesson/steps/activity-step-view.tsx
+msgctxt "m3JTpF"
+msgid "In practice"
+msgstr "W praktyce"
+
+#: src/activities/play/played-strips.tsx
+msgctxt "eGtmR0"
+msgid "{heard, number} of {played, number} heard"
+msgstr "Usłyszano {heard, number} z {played, number}"
+
+#: src/activities/play/tuner-view.tsx
+msgctxt "GbnjxT"
+msgid "Tune each string"
+msgstr "Nastrój każdą strunę"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "KeGQZN"
+msgid "Sing along"
+msgstr "Śpiewaj razem"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "foYM0H"
+msgid "Play along"
+msgstr "Graj razem"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "a-zd_y"
+msgid "You sang along"
+msgstr "Udało ci się zaśpiewać razem"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "Piq_Y9"
+msgid "You played along"
+msgstr "Udało ci się zagrać razem"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "BBs1bh"
+msgid "What you sang"
+msgstr "Oto twój śpiew"
+
+#: src/activities/play/use-set-words.ts
+msgctxt "nbBFlf"
+msgid "What you played"
+msgstr "Oto twoja gra"
+
 #: src/activities/process-order/process-order-activity.tsx
 msgctxt "YPgZJh"
 msgid "Steps, in your order"
@@ -2533,15 +2779,6 @@ msgstr "Ustaw dźwięk"
 msgctxt "Nl2YDQ"
 msgid "Start the beat"
 msgstr "Włącz rytm"
-
-#: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
-#: src/activities/sketch/reopen-sketch.tsx
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/completion/lesson-completion-moment.tsx
-#: src/lesson/lesson-player-shell.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Kontynuuj"
 
 #: src/activities/rhythm-tapper/rhythm-delay-calibration.tsx
 msgctxt "WYzHAI"
@@ -2777,12 +3014,6 @@ msgid "Two sources to compare: {first} and {second}."
 msgstr "Dwa źródła do porównania: {first} i {second}."
 
 #: src/activities/speak/speak-activity.tsx
-#: src/lesson/steps/activity-step-view.tsx
-msgctxt "m3JTpF"
-msgid "In practice"
-msgstr "W praktyce"
-
-#: src/activities/speak/speak-activity.tsx
 msgctxt "cw1IEM"
 msgid "Microphone unavailable"
 msgstr "Mikrofon niedostępny"
@@ -2798,14 +3029,6 @@ msgctxt "rbrahO"
 msgid "Close"
 msgstr "Zamknij"
 
-#. [start-button] Button that starts a learning activity.
-#. [start-button] Begins an activity, lesson, goal, or other learning flow.
-#: src/activities/speak/speak-activity.tsx
-#: src/lesson/access/lesson-access-screen.tsx
-msgctxt "mOFG3K"
-msgid "Start"
-msgstr "Zacznij"
-
 #: src/activities/speak/speak-activity.tsx
 msgctxt "rnf3Ss"
 msgid "Record again"
@@ -2815,12 +3038,6 @@ msgstr "Nagraj ponownie"
 msgctxt "7Y6Yvq"
 msgid "Record"
 msgstr "Nagraj"
-
-#: src/activities/speak/speak-activity.tsx
-#: src/questions/lesson-question-errors.tsx
-msgctxt "3kJE8G"
-msgid "Something went wrong. Try again."
-msgstr "Coś poszło nie tak. Spróbuj ponownie."
 
 #: src/activities/speak/speak-panes.tsx
 msgctxt "7hx5EO"
@@ -3208,11 +3425,6 @@ msgstr "Wstrzymaj odtwarzanie wymowy"
 msgctxt "lYWSeP"
 msgid "Play pronunciation"
 msgstr "Odtwórz wymowę"
-
-#: src/components/prompt-audio-button.tsx
-msgctxt "tFFMkF"
-msgid "Pause"
-msgstr "Wstrzymaj"
 
 #. [play-audio] Button that plays a recording.
 #: src/components/prompt-audio-button.tsx
@@ -3641,12 +3853,6 @@ msgstr "Nie udało się zapisać odpowiedzi."
 msgctxt "LnHBcu"
 msgid "Quick check · {current} of {total}"
 msgstr "Szybki test · {current} z {total}"
-
-#. Chip over a lesson question the learner missed earlier, now asked again at the lesson's end.
-#: src/lesson/lesson-notice.tsx
-msgctxt "dPDzyl"
-msgid "Again"
-msgstr "Jeszcze raz"
 
 #: src/lesson/lesson-notice.tsx
 msgctxt "Oyoc_w"

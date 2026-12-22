@@ -5287,6 +5287,7 @@ msgstr "Que pratiquer en priorité"
 
 #: src/language-aim/language-focus.tsx
 #: src/onboarding/understood/edit-material.tsx
+#: src/onboarding/understood/instrument-picker.tsx
 #: src/onboarding/understood/purpose-picker.tsx
 #: src/onboarding/understood/understood-aim-picker.tsx
 #: src/onboarding/understood/understood-country-picker.tsx
@@ -9380,6 +9381,11 @@ msgid "Create an account so we can let you know."
 msgstr "Crée un compte pour que nous puissions te prévenir."
 
 #: src/onboarding/entry/goal-outcomes.tsx
+msgctxt "M-fPW2"
+msgid "Instruments"
+msgstr "Instruments"
+
+#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "iZKwrf"
 msgid "Join waitlist"
 msgstr "Rejoindre la liste d’attente"
@@ -9658,7 +9664,7 @@ msgid "Getting started"
 msgstr "Premiers pas"
 
 #: src/onboarding/onboarding-skeletons.tsx
-#: src/onboarding/steps/question-steps.tsx
+#: src/onboarding/steps/level-choices.tsx
 msgctxt "8s-b4U"
 msgid "How much do you already know?"
 msgstr "À quel point connais-tu déjà le sujet ?"
@@ -9901,6 +9907,40 @@ msgstr "Chaque option correspond à un examen différent. J’ai besoin de savoi
 msgctxt "K8LmJV"
 msgid "Decide later"
 msgstr "Décider plus tard"
+
+#. [played-level] An answer to “Have you played before?”, about an instrument or singing.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "fzIBIL"
+msgid "A little"
+msgstr "Un peu"
+
+#. [played-level] An answer to “Have you sung before?”.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "8gQtVB"
+msgid "I sing whole songs"
+msgstr "Je chante des chansons entières"
+
+#. [played-level] An answer to “Have you played before?”.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "8vCcBd"
+msgid "I play whole songs"
+msgstr "Je joue des morceaux entiers"
+
+#. [played-level] An answer to “Have you played before?”, about an instrument or singing.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "du1laW"
+msgid "Never"
+msgstr "Jamais"
+
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "6uH5qr"
+msgid "Have you sung before?"
+msgstr "As-tu déjà chanté ?"
+
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "SVjfhe"
+msgid "Have you played before?"
+msgstr "As-tu déjà joué ?"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "BY-vT3"
@@ -10159,6 +10199,11 @@ msgctxt "65ILOx"
 msgid "Subjects you know well"
 msgstr "Matières que tu connais bien"
 
+#: src/onboarding/understood/instrument-picker.tsx
+msgctxt "wduJme"
+msgid "Instrument"
+msgstr "Instrument"
+
 #: src/onboarding/understood/purpose-picker.tsx
 msgctxt "SNyNNm"
 msgid "I want a quick look at the big ideas"
@@ -10363,6 +10408,11 @@ msgctxt "lbfh2z"
 msgid "Exam country"
 msgstr "Pays de l’examen"
 
+#: src/onboarding/understood/use-target-row.ts
+msgctxt "GQ5B1n"
+msgid "Target score"
+msgstr "Score visé"
+
 #. [language-label] Label for the language the learner wants to study.
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "y1Z3or"
@@ -10373,11 +10423,6 @@ msgstr "Langue"
 msgctxt "A3FR2N"
 msgid "You speak"
 msgstr "Tu parles"
-
-#: src/onboarding/understood/use-understood-rows.ts
-msgctxt "GQ5B1n"
-msgid "Target score"
-msgstr "Score visé"
 
 #: src/onboarding/understood/use-understood-rows.ts
 msgctxt "onDfe_"

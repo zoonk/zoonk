@@ -5,7 +5,7 @@ import {
   type PlayScorePart,
 } from "@zoonk/core/library/instruments/play-score-contract";
 import { useExtracted } from "next-intl";
-import { partSequence } from "./play-sequence";
+import { isSounded, partSequence } from "./play-sequence";
 import { type PlayMark } from "./play-work";
 import { StepChip } from "./step-chip";
 import { useStepName } from "./use-step-name";
@@ -17,13 +17,19 @@ function PlayedStrip({ marks, part }: { marks: readonly PlayMark[]; part: PlaySc
   const nameOf = useStepName(part);
   const steps = partSequence(part);
   const shortest = Math.min(...steps.map((step) => step.beats));
-  const played = steps.filter((step) => step.kind !== "rest").length;
+  const played = steps.filter((step) => isSounded(step)).length;
   const heard = marks.filter((mark) => mark === "heard").length;
+  // Play along listens to nothing, and a set opened again elsewhere no longer knows each note.
+  const wasHeard = marks.some((mark) => mark !== "along" && mark !== "rest");
 
   return (
     <section className="flex flex-col gap-2">
       {part.title && <h3 className="text-base font-medium">{part.title}</h3>}
-      <p className="sr-only">{t("{heard, number} of {played, number} heard", { heard, played })}</p>
+      {wasHeard && (
+        <p className="sr-only">
+          {t("{heard, number} of {played, number} heard", { heard, played })}
+        </p>
+      )}
       <div aria-hidden="true" className="flex flex-wrap gap-1.5" dir="ltr">
         {steps.map((step, index) =>
           step.kind === "rest" ? null : (

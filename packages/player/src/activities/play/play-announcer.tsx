@@ -48,7 +48,11 @@ export function PlayAnnouncer({ score, snapshot }: { score: PlayScore; snapshot:
 
   function words(): string {
     if (stage === "paused") {
-      return t("Paused");
+      return t({
+        description: "[playing] Said when a set played on an instrument stops for a while.",
+        id: "playPaused",
+        message: "Paused",
+      });
     }
 
     if (tuning && "strings" in drawing) {

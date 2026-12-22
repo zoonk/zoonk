@@ -85,7 +85,7 @@ function useStaff(part: PlayScorePart, scale: number) {
 
 export function StaffTrack({
   part,
-  snapshot: { marks, part: index, stage, step, timeline },
+  snapshot,
   width,
 }: {
   part: PlayScorePart;
@@ -102,7 +102,7 @@ export function StaffTrack({
     [drawn, steps],
   );
 
-  const states = stepStates({ count: steps.length, marks: marks[index] ?? [], timeline });
+  const states = stepStates({ snapshot, steps });
 
   useLayoutEffect(() => {
     drawn.notes.forEach(({ element }, place) => {
@@ -118,10 +118,10 @@ export function StaffTrack({
       <Track
         className="h-full"
         countsOver
-        isPaused={stage === "paused"}
+        isPaused={snapshot.stage === "paused"}
         layout={layout}
-        step={step}
-        timeline={timeline}
+        step={snapshot.step}
+        timeline={snapshot.timeline}
         width={width}
       >
         <TrackMarks states={states} xs={layout.xs} />
