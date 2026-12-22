@@ -91,7 +91,7 @@
   "conversation_goals_met": "a6ae761c5e0b80cd888b513a12256f8e6412c2b56c2bae9bf05a7b71649a6e2b",
   "conversation_help": "67e357e586c1ac46e4bd38e414794d6b975b92e19dbfabeb96783c05ef6b5f40",
   "conversation_ielts_mock": "cdea5ef41c807d54716c0c871e49918db5b6db185b09d839282ed4a3371a0793",
-  "conversation_in_progress": "2fceea69c0d6e938e2d57e293e4d24b92ea0dbe9a0e8cb4cca5a6a28cf59796e",
+  "conversation_in_progress": "c997eee9211b19058eb15aae26a2f9d8b13e4297c5e16157609e3a5200dda290",
   "conversation_in_progress_title": "0211dc2416ae935f8e4abb0f3ee63457a719c3d6ffd69ed2cc8c6cfd65f6e771",
   "conversation_intro_meta": "10caa70b9389d84a9d334f493c636c3ded0bfa0b31cde5360dea849fcb0e0df8",
   "conversation_keep_talking": "69e2296bc8937e6743b8526d6e1559155a7e0e35ce39dd0118f2734a3676c02e",
@@ -152,10 +152,7 @@
   "conversation_start": "0c0ce7004e44605391bf3491599502ed0752d45f1e5254d530068e6bb4f4c011",
   "conversation_start_failed": "a9ca91d77c6fc95f7e5eb6b6074a206df3477afc71ec283d336a10c935b33f3c",
   "conversation_start_preparing": "4886c7eb21efc24ca3fa3fa398443c4aa54943382e58367863debd2233591a15",
-  "conversation_still_closing": "27de0396ef3cfd4767817efdd588bc4179bf5798d08cf037a3cdd2a11265fcb2",
-  "conversation_take_over": "92ade70060e077050d5c81cc0c32574b98235874b8abf8700625474a4a651e1f",
   "conversation_take_your_time": "90be5ab34a633d501f509236445f5e536d633480dd2c54ac8d0e3751b1ba7549",
-  "conversation_taken_over": "0233f0cf67d5f777b1e65464a8f06b5f624a5b9d267ef16bc006aba4005ed86a",
   "conversation_talking": "227fda9f983f90d331ec1f32abff8e9f6f5a9f58b29255e7645cd4e8938c673f",
   "conversation_tip": "21f4592127e2325f8248f7edc812f3bf97657913435981a30cd9bff30e965a77",
   "conversation_toefl_mock": "286044fea36a4187ed8f1690d62c8bd9c66e030142ad1177d25818b3d321e7f8",
@@ -250,7 +247,6 @@
     <string name="conversation_no_calls_today">今日はこれ以上会話できません</string>
     <string name="conversation_calls_need_account">会話には無料アカウントが必要です</string>
     <string name="conversation_ended_title">この会話は終了しました</string>
-    <string name="conversation_taken_over">別の会話を始めたため、この会話は終了しました。</string>
     <string name="conversation_ended">新しい会話を始めて、練習を続けましょう。</string>
     <string name="conversation_paused_title">会話機能を一時停止しています</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
@@ -258,9 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">現在、どなたも利用できません。しばらくしてからもう一度お試しください。</string>
     <string name="conversation_in_progress_title">別の会話が進行中です</string>
-    <string name="conversation_in_progress">その会話練習は別のデバイスかブラウザで開いています。こちらを始めると、フィードバックなしで終了します。</string>
-    <!-- Starts this call on this device and ends it in the other tab or device. -->
-    <string name="conversation_take_over">ここで始める</string>
+    <string name="conversation_in_progress">別のタブまたは別の端末で開いています。先にそちらを終了してください。</string>
     <string name="conversation_dropped_title">会話の接続が切れました</string>
     <string name="conversation_dropped">もう一度会話練習をするか、会話を終了して話した内容へのフィードバックを確認してください。</string>
     <string name="conversation_end_call">会話を終了する</string>
@@ -272,7 +266,6 @@
     <string name="conversation_writing_feedback_slow">引き続きフィードバックを作成しています。通常より時間がかかっています。</string>
     <string name="conversation_rating">試験の評価基準に沿ってスピーキングを評価しています。通常30秒ほどかかります。</string>
     <string name="conversation_rating_slow">引き続きスピーキングを評価しています。通常より時間がかかっています。</string>
-    <string name="conversation_still_closing">会話の終了処理を進めています。少し待ってからもう一度お試しください。</string>
     <string name="conversation_save_failed">会話を保存できませんでした。</string>
     <string name="conversation_brain_power">脳力</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.

@@ -1,11 +1,8 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { conversationRefusalError } from "@/lib/language-errors";
-import {
-  languageConversationConnectionPathParamsSchema,
-  liveCallEndResponseSchema,
-} from "@/lib/openapi/schemas/language";
+import { languageConversationConnectionPathParamsSchema } from "@/lib/openapi/schemas/language";
 import { readPathParams } from "@/lib/request-input";
-import { endLanguageConversationConnection } from "@zoonk/core/language/conversations/end-language-conversation-connection";
+import { endGptLiveCall } from "@zoonk/core/language/conversations/gpt-live/gpt-live-calls";
 import { NextResponse } from "next/server";
 
 async function endConnection(
@@ -14,15 +11,13 @@ async function endConnection(
 ) {
   const path = await readPathParams(context, languageConversationConnectionPathParamsSchema);
 
-  const result = await endLanguageConversationConnection(path);
+  const result = await endGptLiveCall(path);
 
   if (result.status !== "closed") {
     return conversationRefusalError({ status: result.status });
   }
 
-  return NextResponse.json(liveCallEndResponseSchema.parse(result), {
-    headers: { "Cache-Control": "no-store" },
-  });
+  return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
 }
 
 export const POST = withApiErrorBoundary(

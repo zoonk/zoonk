@@ -91,7 +91,7 @@
   "conversation_goals_met": "11250c7d8c317b6623b78ddbf96a99fd1514a7dc53c40223c7f0c749608e5250",
   "conversation_help": "eb9397bb87699ceb88d1c1f8bda10ee1f4251fade067add1d40188493949ae02",
   "conversation_ielts_mock": "08195d97e6337b5f370528810c287495a22de82d6df41bbb35c340cf5284aafc",
-  "conversation_in_progress": "7f393c874b22dcd5799c45125203c5eb5366f01c7ac4dcf8458b37e1f523744a",
+  "conversation_in_progress": "f74504b74e4dd7c1fdb2637cc57b22e369ddcc6d55f4408bee84b5e4bfeb33f1",
   "conversation_in_progress_title": "3496cfac54cd8026413459ea0285a44d3ef168712b16f1b7ab96396c9bf54154",
   "conversation_intro_meta": "95e9489932f979152763af56a3cbeb20fa38e6ccfa0efcbf8fd4699afb0201dd",
   "conversation_keep_talking": "87da8fa039e257b0975d222946b7d3fa0a18f0dcc5adea26503b18f211eb7f44",
@@ -152,10 +152,7 @@
   "conversation_start": "dd87c755fa37b3f32e0ad2f58ed34c4b9be283f2e0e8d4b6e760f4013c2f5a0d",
   "conversation_start_failed": "45f482a5cf516d6918a1d3ae089b0dca23e1634f30c3eca3763af7c41530c4bb",
   "conversation_start_preparing": "8c34b819d3486590feeef3eb821d9b8050f313e474d909b4f55872bcb2495ac2",
-  "conversation_still_closing": "3b183f66e0d83eee886b4a97f86a63c7d060bb4d568f199126ffe293bf1eb756",
-  "conversation_take_over": "6667b943367ebbe372bcae7b0202eee096a0a1d27e4861fe9ad67329febdfda6",
   "conversation_take_your_time": "5adc53a3d92030a23f8cc5f9ca21b959b23eeef85c4d39be78abb5d578981a29",
-  "conversation_taken_over": "734c5a12da82818024bc85b30903c18a67910b5feccd77a55b7e7f0eb76c54b6",
   "conversation_talking": "5b37131d1b5db2f0119c5ad22811ef826efec5420c99e21617911b8cba1f53fe",
   "conversation_tip": "19d9694ab48fedce3a120921402493e27249c451224137f79351b4302db51a6a",
   "conversation_toefl_mock": "5a4fa72eaee01c35f100ed0e7b550600c94c452fa4d648b05504c43c444b63e9",
@@ -250,7 +247,6 @@
     <string name="conversation_no_calls_today">Nessun’altra conversazione oggi</string>
     <string name="conversation_calls_need_account">Per le conversazioni serve un account gratuito</string>
     <string name="conversation_ended_title">Questa conversazione è terminata</string>
-    <string name="conversation_taken_over">Si è conclusa quando hai iniziato un’altra conversazione.</string>
     <string name="conversation_ended">Inizia una nuova conversazione per continuare a esercitarti.</string>
     <string name="conversation_paused_title">Le conversazioni sono in pausa</string>
     <!-- [status] On a row whose calls can't start right now because calls are paused. -->
@@ -258,9 +254,7 @@
     <!-- Under the title "Calls are paused": the pause applies to every learner, not only this one. -->
     <string name="conversation_paused">Al momento è così per tutti. Riprova più tardi.</string>
     <string name="conversation_in_progress_title">Hai un’altra conversazione in corso</string>
-    <string name="conversation_in_progress">Quella conversazione è attiva su un altro dispositivo o nel browser. Se ne inizi un’altra, terminerà senza salvare i commenti.</string>
-    <!-- Starts this call on this device and ends it in the other tab or device. -->
-    <string name="conversation_take_over">Inizia qui</string>
+    <string name="conversation_in_progress">È aperta in un’altra scheda o su un altro dispositivo. Prima chiudila lì.</string>
     <string name="conversation_dropped_title">La conversazione si è interrotta</string>
     <string name="conversation_dropped">Riprendi la conversazione oppure terminala per ricevere commenti su quello che hai detto.</string>
     <string name="conversation_end_call">Termina la conversazione</string>
@@ -272,7 +266,6 @@
     <string name="conversation_writing_feedback_slow">Stiamo ancora preparando i commenti. Ci vuole più tempo del solito.</string>
     <string name="conversation_rating">Stiamo valutando la tua prova orale in base ai criteri dell’esame. Di solito ci vuole circa mezzo minuto.</string>
     <string name="conversation_rating_slow">Stiamo ancora valutando la tua prova orale. Ci vuole più tempo del solito.</string>
-    <string name="conversation_still_closing">Stiamo ancora chiudendo la conversazione. Riprova tra poco.</string>
     <string name="conversation_save_failed">Non siamo riusciti a salvare la conversazione.</string>
     <string name="conversation_brain_power">Potenza Mentale</string>
     <!-- A week's live voice call in the language being learned, a lesson with no pass mark.

@@ -1,2 +1,3 @@
 export const MAX_CONVERSATION_TURNS = 300;
 export const MAX_CONVERSATION_TURN_LENGTH = 2000;
+export const MAX_SPOKEN_SECONDS = 1260;

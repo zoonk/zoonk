@@ -1,5 +1,4 @@
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import {
@@ -14,6 +13,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { getChallenge } from "../../checkpoints/get-challenge";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { startStudyBlock } from "../../sessions/start-study-block";
+import { startedLiveCalls } from "./_test-utils/started-live-calls";
 import { writeTestCall } from "./_test-utils/write-test-call";
 import { listLanguageCallWritings } from "./prepare-language-calls";
 import {
@@ -152,7 +152,7 @@ describe("language checkpoint calls", () => {
     });
 
     expect(readBlockPayload(paused).timing).toMatchObject({ activeAt: null, elapsedMs: 20_000 });
-    expect(createLiveCallSession).toHaveBeenCalledOnce();
+    expect(startedLiveCalls()).toHaveLength(1);
   });
 
   it("keeps a phase call the learner started open after Plus lapses, and locks one not started", async () => {

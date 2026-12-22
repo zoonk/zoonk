@@ -51,7 +51,7 @@ filter:
     - completeGoalPlacement
     - completeLanguageConversation
     - completePronunciationRound
-    - connectLanguageConversation
+    - connectConversationCall
     - continueGoalAtNextLevel
     - createAppleSession
     - createAppleSubscription
@@ -116,7 +116,7 @@ filter:
     - dismissGoalUploadRequest
     - dismissMistakePattern
     - disputeSpokenTake
-    - endLanguageConversationConnection
+    - endConversationCall
     - endMockBreak
     - exportCurrentUserData
     - finishLanguageLevelTest
@@ -246,7 +246,7 @@ filter:
     - prepareGoalNext
     - previewPlanChange
     - recordMockPlay
-    - redeemLanguageConversationSdp
+    - answerConversationCall
     - releaseConfirmedSetup
     - reportExamResult
     - requestCurrentUserStepExampleLine

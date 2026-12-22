@@ -202,14 +202,14 @@ describe("speaking mocks", () => {
       });
 
     await expect(check(TURNS.slice(0, 2))).resolves.toMatchObject({
-      check: { objectivesMet: ["Listen and Repeat"], progress: { channel: "thinking" } },
+      check: { objectivesMet: ["Listen and Repeat"] },
       status: "ready",
     });
 
     vi.mocked(checkConversationObjectives).mockRejectedValueOnce(new Error("model down"));
 
     await expect(check(TURNS)).resolves.toStrictEqual({
-      check: { goodbye: false, objectivesMet: ["Listen and Repeat"], progress: null },
+      check: { goodbye: false, objectivesMet: ["Listen and Repeat"] },
       status: "ready",
     });
 

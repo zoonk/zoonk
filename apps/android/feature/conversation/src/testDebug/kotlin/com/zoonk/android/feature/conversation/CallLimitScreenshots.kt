@@ -254,9 +254,10 @@ class CallLimitScreenshots {
     @Composable
     private fun Problem(limit: Limit.Reached) =
         CallProblem(
-            CallProblemKind.Failed(LiveCallFailure.Limit, limit),
+            LiveCallFailure.Limit,
+            limit,
             title = "Order at the café",
-            actions = CallProblemActions({}, {}, {}, {}, {}),
+            actions = CallProblemActions({}, {}, {}, {}),
         )
 
     @Composable
@@ -266,7 +267,7 @@ class CallLimitScreenshots {
             limit,
             characterName = "Lucía",
             title = "Order at the café",
-            actions = DroppedCallActions({}, {}, {}, {}, {}, {}),
+            actions = DroppedCallActions({}, {}, {}, {}, {}),
         )
 
     private fun write(

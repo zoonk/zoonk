@@ -7077,9 +7077,388 @@
         }
       }
     },
+    "/language-conversations/{conversationId}/calls": {
+      "post": {
+        "description": "Reserves one live-call connection after fresh authorization and Plus checks. Holds the learner's call time and its cost, and starts the run that settles the call after deadlineAt (the reservation plus the talk time held and a short wrap-up for the goodbye, which never counts against the learner's call time) before returning. No provider session or credential is created here. POST the app's SDP offer to sessionUrl within a minute; the server owns the model, instructions and voice. `talkSeconds` is the talk time left when the server answered: start ending the call that long after the answer arrives, with the cues and timing in `script`. `seconds` is when the app must hang up, counted the same way: the provider lets only the app on a call end it, and a call still held keeps counting and blocks the next one. Whatever the learner's earlier calls left open is settled first. One call of the same conversation may still be held, as the provider does for most of a minute after a drop, so calling back never waits; a call held in another conversation answers CALL_IN_PROGRESS. A call starts at its full length while any of the learner's call time today and this month, their daily AI budget and their monthly call budget is left; all of it counts, so the next call is refused once one is used up. Connecting again a call that already connected keeps what's left of its talk time (`continuesCall`), each connection with its own wrap-up, even when no call time or budget is left; once that talk time is over, a checkpoint has ended and other calls start over under the limits. The daily connection cap also applies.",
+        "operationId": "connectConversationCall",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Reserve a live conversation connection",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "How to connect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageConversationSetup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The checkpoint call, exam speaking task or practice length past the free plan's requires Plus, including after lapse. Error code: PLUS_REQUIRED. No reservation or provider session is created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The call ended or its checkpoint block is finished (BLOCK_FINISHED). CALL_IN_PROGRESS names the conversation of the call still held; PREVIOUS_CONNECTION_CLOSING asks for a retry once the previous connections ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Call time or dollar budget is exhausted (CONVERSATION_LIMIT_REACHED with details.period), or the day's connections are used (CONNECTION_LIMIT_REACHED with details.period day).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Calls are paused (CALLS_PAUSED) or the deadline run or provider creation failed (CALL_RETRYABLE; retry after Retry-After). No usable SDP is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/language-conversations/{conversationId}/calls/{connectionId}/end": {
+      "post": {
+        "description": "Settles the owned connection once its app has left the call: the learner keeps only the time it ran. The app closes its peer first, which is what lets the provider end the call; it sends the provider nothing. It answers at once even when the provider hasn't confirmed the end, which the next call or the deadline run then settles. No feedback or reward is written here. Repeating it is safe.",
+        "operationId": "endConversationCall",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "End a live conversation connection",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          },
+          {
+            "in": "path",
+            "name": "connectionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Reserved live-call connection ID"
+            },
+            "required": true,
+            "description": "Reserved live-call connection ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The call is over for its learner"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/language-conversations/{conversationId}/calls/{connectionId}/sdp": {
+      "post": {
+        "description": "Redeems the owned reservation once, within a minute of reserving it, for a server-created WebRTC session with a live voice model. The server picks the model and tries the next one with the same offer when the first can't start the call, so the answer can take 25 s; `protocol` says which one took it, and any call can get either. Rechecks Plus and that calls aren't paused. A reservation past its minute, or one a newer start ended, returns CONNECTION_EXPIRED. The server owns the session's configuration; `turns`, the call so far, is read only when the connection continues the call. An offer without the lines of a WebRTC audio offer is refused (400) before any provider work. When no model can start it (CALL_RETRYABLE), the reservation ends: reserve again. A start that's no longer wanted (the call was ended, replaced or completed meanwhile) gets no answer. Apply the returned SDP answer to the peer. The SDP offer needs an `events` data channel. The call's events come on it with `gpt-live`, and with `gemini-live` on the channel the provider then opens with the same label: listen to both, and send on the latest. Audio uses WebRTC media tracks, and disabling the track mutes the learner. No provider key or token is returned.",
+        "operationId": "answerConversationCall",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Exchange a live conversation SDP offer",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          },
+          {
+            "in": "path",
+            "name": "connectionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Reserved live-call connection ID"
+            },
+            "required": true,
+            "description": "Reserved live-call connection ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveCallSdpInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The WebRTC SDP answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveCallSdpResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Subscription required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The call ended or its originating connection was replaced (CONVERSATION_ENDED; current connection is unaffected), another call is in progress, perhaps on another device (CALL_IN_PROGRESS with its conversationId and connectionId; the app on it ends it), a connection is still ending or its review is in progress (PREVIOUS_CONNECTION_CLOSING; retry after Retry-After), or this reservation expired/already redeemed (CONNECTION_EXPIRED / CONNECTION_USED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Calls are paused (CALLS_PAUSED) or the deadline run or provider creation failed (CALL_RETRYABLE; retry after Retry-After). No usable SDP is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/language-conversations/{conversationId}/completions": {
       "post": {
-        "description": "Requires the originating connectionId. A durable run claims the call's review, so it takes no new connections, hangs that connection up, then finishes the call with its transcript and time spoken. Feedback is kept before settlement so a retry never grades it again. A failed review still completes the call with null feedback. A run that fails anyway returns CALL_RETRYABLE (503): send the same completion again. The response also says what the call did to the day's missions (`missionMoment`, null when it completed none). Repeating it returns the same result. A takeover cannot award feedback to the old call (CALL_TAKEN_OVER). Completion from a superseded connection returns CONVERSATION_ENDED and cannot end the current connection or write feedback.",
+        "description": "Requires the originating connectionId. A durable run claims the call's review, so it takes no new connections, settles that connection, then finishes the call with its transcript and time spoken. Feedback is kept before settlement so a retry never grades it again. A failed review still completes the call with null feedback. A run that fails anyway returns CALL_RETRYABLE (503): send the same completion again. The response also says what the call did to the day's missions (`missionMoment`, null when it completed none). Repeating it returns the same result. Completion from a superseded connection returns CONVERSATION_ENDED and cannot end the current connection or write feedback.",
         "operationId": "completeLanguageConversation",
         "security": [
           {
@@ -7159,7 +7538,7 @@
             }
           },
           "409": {
-            "description": "The call ended or its originating connection was replaced (CONVERSATION_ENDED; current connection is unaffected), was taken over (CALL_TAKEN_OVER; no feedback or reward), another call is in progress (CALL_IN_PROGRESS with its conversationId and connectionId; reserve with takeover: true to end it), a connection is still ending or its review is in progress (PREVIOUS_CONNECTION_CLOSING; retry after Retry-After), or this reservation expired/already redeemed (CONNECTION_EXPIRED / CONNECTION_USED).",
+            "description": "The call ended or its originating connection was replaced (CONVERSATION_ENDED; current connection is unaffected), another call is in progress, perhaps on another device (CALL_IN_PROGRESS with its conversationId and connectionId; the app on it ends it), a connection is still ending or its review is in progress (PREVIOUS_CONNECTION_CLOSING; retry after Retry-After), or this reservation expired/already redeemed (CONNECTION_EXPIRED / CONNECTION_USED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7203,7 +7582,7 @@
     },
     "/language-conversations/{conversationId}/connections": {
       "post": {
-        "description": "Reserves one live-call connection after fresh authorization and Plus checks. Holds the learner's call time and its cost, and starts the run that hangs the call up at deadlineAt (the reservation plus the talk time held and a short wrap-up for the goodbye, which never counts against the learner's call time) before returning. No provider session or credential is created here. POST the browser's SDP offer to sessionUrl within a minute; its server owns the model, instructions, voice and event permissions. `talkSeconds` is the talk time left when the server answered: start ending the call that long after the answer arrives, with the cues and timing in `script`. `seconds` is when the server hangs up, counted the same way. The learner's open connection ends first: a reservation always, a live connection of the same call as a reconnect (charged up to that moment), and another call's only with takeover. A session still being created answers PREVIOUS_CONNECTION_CLOSING; a hangup OpenAI doesn't confirm still ends the old connection. A call starts at its full length while any of the learner's call time today and this month, their daily AI budget and their monthly call budget is left; all of it counts, so the next call is refused once one is used up. Connecting again a call that already connected keeps what's left of its talk time (`continuesCall`), each connection with its own wrap-up, even when no call time or budget is left; once that talk time is over, a checkpoint has ended and other calls start over under the limits. The daily connection cap also applies.",
+        "description": "As connectConversationCall, on GPT-Live. Only for the first store apps (v2.13.0), which can't speak to Gemini Live: every newer client uses `calls`. `takeover` ends the learner's GPT-Live call in another conversation first.",
         "operationId": "connectLanguageConversation",
         "security": [
           {
@@ -7213,7 +7592,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Reserve a live conversation connection",
+        "summary": "Reserve a GPT-Live connection",
         "tags": [
           "Language"
         ],
@@ -7236,7 +7615,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LanguageConversationConnectInput"
+                "$ref": "#/components/schemas/GptLiveConnectInput"
               }
             }
           }
@@ -7247,279 +7626,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LanguageConversationSetup"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The checkpoint call, exam speaking task or practice length past the free plan's requires Plus, including after lapse. Error code: PLUS_REQUIRED. No reservation or provider session is created.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The call ended or its checkpoint block is finished (BLOCK_FINISHED). CALL_IN_PROGRESS returns the existing call IDs; PREVIOUS_CONNECTION_CLOSING asks for a retry once the previous connection ended.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Call time or dollar budget is exhausted (CONVERSATION_LIMIT_REACHED with details.period), or the day's connections are used (CONNECTION_LIMIT_REACHED with details.period day).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Calls are paused (CALLS_PAUSED) or the deadline run or provider creation failed (CALL_RETRYABLE; retry after Retry-After). No usable SDP is returned.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/language-conversations/{conversationId}/connections/{connectionId}/end": {
-      "post": {
-        "description": "Hangs up the owned connection's session and settles the call at that moment: the learner keeps only the time it ran. Stop microphone and playback immediately; the peer closes once the session ends. No feedback or reward is written here. Repeating it is safe. A hangup OpenAI doesn't confirm still ends the call. A session still being created returns PREVIOUS_CONNECTION_CLOSING: ask again; the deadline run also ends it.",
-        "operationId": "endLanguageConversationConnection",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "End a live conversation connection",
-        "tags": [
-          "Language"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "conversationId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Live conversation ID"
-            },
-            "required": true,
-            "description": "Live conversation ID"
-          },
-          {
-            "in": "path",
-            "name": "connectionId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Reserved live-call connection ID"
-            },
-            "required": true,
-            "description": "Reserved live-call connection ID"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Provider connection closed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LiveCallEndResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Authentication required",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Resource not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The call ended or its originating connection was replaced (CONVERSATION_ENDED; current connection is unaffected), was taken over (CALL_TAKEN_OVER; no feedback or reward), another call is in progress (CALL_IN_PROGRESS with its conversationId and connectionId; reserve with takeover: true to end it), a connection is still ending or its review is in progress (PREVIOUS_CONNECTION_CLOSING; retry after Retry-After), or this reservation expired/already redeemed (CONNECTION_EXPIRED / CONNECTION_USED).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "The request is valid but cannot be applied to the resource",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/language-conversations/{conversationId}/connections/{connectionId}/sdp": {
-      "post": {
-        "description": "Redeems the owned reservation once, within a minute of reserving it, for a server-created GPT-Live WebRTC session. Rechecks Plus and that calls aren't paused. A reservation past its minute, or one a newer start ended, returns CONNECTION_EXPIRED. The server owns the session's configuration: of sessionConfig it reads only `providerOptions.zoonk.turns`, the call so far, when the connection continues the call. An offer without the lines of a WebRTC audio offer is refused (400) before any provider work. When creation fails (CALL_RETRYABLE), the reservation ends: reserve again. A session that's no longer wanted when it exists (the call was ended, replaced or completed meanwhile) is hung up at once. Apply the returned SDP answer to the peer; do not send session.start. Audio uses WebRTC media tracks; the call's end shows as the data channel closing. No provider key or token is returned.",
-        "operationId": "redeemLanguageConversationSdp",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {
-            "cookieAuth": []
-          }
-        ],
-        "summary": "Exchange a live conversation SDP offer",
-        "tags": [
-          "Language"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "conversationId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Live conversation ID"
-            },
-            "required": true,
-            "description": "Live conversation ID"
-          },
-          {
-            "in": "path",
-            "name": "connectionId",
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "Reserved live-call connection ID"
-            },
-            "required": true,
-            "description": "Reserved live-call connection ID"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LiveCallSdpInput"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The WebRTC SDP answer and session ID",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LiveCallSdpResponse"
+                  "$ref": "#/components/schemas/GptLiveSetup"
                 }
               }
             }
@@ -7565,7 +7672,279 @@
             }
           },
           "409": {
-            "description": "The call ended or its originating connection was replaced (CONVERSATION_ENDED; current connection is unaffected), was taken over (CALL_TAKEN_OVER; no feedback or reward), another call is in progress (CALL_IN_PROGRESS with its conversationId and connectionId; reserve with takeover: true to end it), a connection is still ending or its review is in progress (PREVIOUS_CONNECTION_CLOSING; retry after Retry-After), or this reservation expired/already redeemed (CONNECTION_EXPIRED / CONNECTION_USED).",
+            "description": "The call ended or its originating connection was replaced (CONVERSATION_ENDED; current connection is unaffected), another call is in progress, perhaps on another device (CALL_IN_PROGRESS with its conversationId and connectionId; the app on it ends it), a connection is still ending or its review is in progress (PREVIOUS_CONNECTION_CLOSING; retry after Retry-After), or this reservation expired/already redeemed (CONNECTION_EXPIRED / CONNECTION_USED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Calls are paused (CALLS_PAUSED) or the deadline run or provider creation failed (CALL_RETRYABLE; retry after Retry-After). No usable SDP is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/language-conversations/{conversationId}/connections/{connectionId}/end": {
+      "post": {
+        "description": "As endConversationCall, on GPT-Live, which the server hangs up. Only for the first store apps (v2.13.0), which can't speak to Gemini Live: every newer client uses `calls`.",
+        "operationId": "endLanguageConversationConnection",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "End a GPT-Live connection",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          },
+          {
+            "in": "path",
+            "name": "connectionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Reserved live-call connection ID"
+            },
+            "required": true,
+            "description": "Reserved live-call connection ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The connection is over",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GptLiveEndResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The call ended or its originating connection was replaced (CONVERSATION_ENDED; current connection is unaffected), another call is in progress, perhaps on another device (CALL_IN_PROGRESS with its conversationId and connectionId; the app on it ends it), a connection is still ending or its review is in progress (PREVIOUS_CONNECTION_CLOSING; retry after Retry-After), or this reservation expired/already redeemed (CONNECTION_EXPIRED / CONNECTION_USED).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The request is valid but cannot be applied to the resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/language-conversations/{conversationId}/connections/{connectionId}/sdp": {
+      "post": {
+        "description": "As answerConversationCall, on GPT-Live. Only for the first store apps (v2.13.0), which can't speak to Gemini Live: every newer client uses `calls`.",
+        "operationId": "redeemLanguageConversationSdp",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Exchange a GPT-Live SDP offer",
+        "tags": [
+          "Language"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversationId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Live conversation ID"
+            },
+            "required": true,
+            "description": "Live conversation ID"
+          },
+          {
+            "in": "path",
+            "name": "connectionId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Reserved live-call connection ID"
+            },
+            "required": true,
+            "description": "Reserved live-call connection ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GptLiveSdpInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The WebRTC SDP answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GptLiveSdpResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Subscription required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The call ended or its originating connection was replaced (CONVERSATION_ENDED; current connection is unaffected), another call is in progress, perhaps on another device (CALL_IN_PROGRESS with its conversationId and connectionId; the app on it ends it), a connection is still ending or its review is in progress (PREVIOUS_CONNECTION_CLOSING; retry after Retry-After), or this reservation expired/already redeemed (CONNECTION_EXPIRED / CONNECTION_USED).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7609,7 +7988,7 @@
     },
     "/language-conversations/{conversationId}/objective-checks": {
       "post": {
-        "description": "Checks the latest exchange for a mutual goodbye on a live connection. Speaking mocks also return parts achieved and a progress cue. Exam tasks skip the check. Each request takes the transcript so far. Repeated turns and requests beyond the call budget do not run another check.",
+        "description": "Checks the latest exchange for a mutual goodbye on a live connection. Speaking mocks also return the parts achieved. Exam tasks skip the check. Each request takes the transcript so far. Repeated turns and requests beyond the call budget do not run another check.",
         "operationId": "checkLanguageConversationObjectives",
         "security": [
           {
@@ -28141,6 +28520,50 @@
         ],
         "type": "object"
       },
+      "LiveCallSdpInput": {
+        "type": "object",
+        "properties": {
+          "sdp": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100000,
+            "description": "The browser's WebRTC SDP offer, with an audio section"
+          },
+          "turns": {
+            "description": "The call so far, when the connection continues it (`continuesCall`): the character carries on from it. Ignored otherwise",
+            "maxItems": 300,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LanguageConversationTurn"
+            }
+          }
+        },
+        "required": [
+          "sdp"
+        ],
+        "additionalProperties": false
+      },
+      "LanguageConversationTurn": {
+        "type": "object",
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "character"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "speaker",
+          "text"
+        ]
+      },
       "LanguageConversationCompletionInput": {
         "type": "object",
         "properties": {
@@ -28175,28 +28598,7 @@
         ],
         "additionalProperties": false
       },
-      "LanguageConversationTurn": {
-        "type": "object",
-        "properties": {
-          "speaker": {
-            "type": "string",
-            "enum": [
-              "learner",
-              "character"
-            ]
-          },
-          "text": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2000
-          }
-        },
-        "required": [
-          "speaker",
-          "text"
-        ]
-      },
-      "LanguageConversationConnectInput": {
+      "GptLiveConnectInput": {
         "type": "object",
         "properties": {
           "takeover": {
@@ -28206,7 +28608,7 @@
         },
         "additionalProperties": false
       },
-      "LiveCallSdpInput": {
+      "GptLiveSdpInput": {
         "type": "object",
         "properties": {
           "sdp": {
@@ -28216,7 +28618,7 @@
             "description": "The browser's WebRTC SDP offer, with an audio section"
           },
           "sessionConfig": {
-            "description": "Everything else in it is ignored: the server owns the configuration",
+            "description": "Only the call so far is read: the server owns the configuration",
             "type": "object",
             "properties": {
               "providerOptions": {
@@ -28226,12 +28628,12 @@
                     "type": "object",
                     "properties": {
                       "turns": {
-                        "description": "The call so far, when the connection continues it (`continuesCall`): the character carries on from it. Ignored otherwise",
                         "maxItems": 300,
                         "type": "array",
                         "items": {
                           "$ref": "#/components/schemas/LanguageConversationTurn"
-                        }
+                        },
+                        "description": "What was said so far, in order, as the voice model transcribed it"
                       }
                     }
                   }
@@ -44760,6 +45162,179 @@
         ],
         "description": "The points the range's bands give on the task's line, of the line's most"
       },
+      "LanguageConversationSetup": {
+        "type": "object",
+        "properties": {
+          "connectionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "continuesCall": {
+            "type": "boolean",
+            "description": "True when this connection continues the call's talk window after a drop: the call so far still stands, and its turns go with the SDP offer. False when it opens a new call"
+          },
+          "deadlineAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+            "description": "When the call must be over"
+          },
+          "script": {
+            "$ref": "#/components/schemas/LiveCallScript"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How long until the app must hang up, from when the answer arrived, whatever the device's clock says: the hard stop"
+          },
+          "sessionUrl": {
+            "type": "string"
+          },
+          "talkSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "The talk time left when the server answered: start ending the call this long after the answer arrived. `seconds` adds the wrap-up for the goodbye"
+          }
+        },
+        "required": [
+          "connectionId",
+          "continuesCall",
+          "deadlineAt",
+          "script",
+          "seconds",
+          "sessionUrl",
+          "talkSeconds"
+        ]
+      },
+      "LiveCallScript": {
+        "type": "object",
+        "properties": {
+          "cues": {
+            "$ref": "#/components/schemas/LiveCallCues"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/LiveCallTiming"
+          }
+        },
+        "required": [
+          "cues",
+          "timing"
+        ],
+        "description": "What the app tells the live session during the call, and when"
+      },
+      "LiveCallCues": {
+        "type": "object",
+        "properties": {
+          "checkIn": {
+            "type": "string"
+          },
+          "goodbye": {
+            "type": "string"
+          },
+          "opening": {
+            "type": "string"
+          },
+          "typedReply": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkIn",
+          "goodbye",
+          "opening",
+          "typedReply"
+        ],
+        "description": "Text the app sends as the learner's input, which the character answers aloud. `opening` once the session starts. `goodbye` ends the call at its talk time, after a long silence or once every part of an exam is done, and once more when the learner spoke before the character said it. `checkIn` once in a silence episode. `typedReply` sends a typed reply as itself followed by the reply as a JSON string literal (`typedReply + JSON.stringify(reply)`)"
+      },
+      "LiveCallTiming": {
+        "type": "object",
+        "properties": {
+          "answerWaitMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway. Once the learner spoke since then and was answered, wait `goodbyeQuietMs` instead"
+          },
+          "characterQuietMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "The character counts as talking until this long after its last transcript"
+          },
+          "checkInMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How far into a silence episode `cues.checkIn` is sent"
+          },
+          "goodbyeQuietMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Hang up once the goodbye was said and nothing (character transcript, learner speech or typing) happened for this long, or once no words (a character or learner transcript, typing or a sent reply) came for twice `answerWaitMs`, so a noisy microphone can't hold the call open"
+          },
+          "goodbyeRetryMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Send the goodbye once more when no character transcript arrived and nothing happened for this long after the learner gave up the floor"
+          },
+          "quietGoodbyeMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How far into a silence episode the call ends with `cues.goodbye`"
+          },
+          "quietHintMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How far into a silence episode it counts as the learner taking their time, not as a drop"
+          }
+        },
+        "required": [
+          "answerWaitMs",
+          "characterQuietMs",
+          "checkInMs",
+          "goodbyeQuietMs",
+          "goodbyeRetryMs",
+          "quietGoodbyeMs",
+          "quietHintMs"
+        ]
+      },
+      "LiveCallSdpResponse": {
+        "type": "object",
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "gemini-live",
+              "gpt-live",
+              "__unknown_api_value__"
+            ],
+            "description": "What the model that took the call speaks on its `events` data channel. Any call can get either, so an app reads both"
+          },
+          "sdp": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "protocol",
+          "sdp"
+        ]
+      },
       "CompletedLanguageConversation": {
         "type": "object",
         "properties": {
@@ -45377,7 +45952,7 @@
           "studied"
         ]
       },
-      "LanguageConversationSetup": {
+      "GptLiveSetup": {
         "type": "object",
         "properties": {
           "connectionId": {
@@ -45393,17 +45968,17 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
-            "description": "When the server hangs the call up"
+            "description": "When the call must be over"
           },
           "script": {
-            "$ref": "#/components/schemas/LiveCallScript"
+            "$ref": "#/components/schemas/GptLiveScript"
           },
           "seconds": {
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "How long until the server hangs up, from when its answer arrived, whatever the device's clock says: the hard stop"
+            "description": "How long until the app must hang up, from when the answer arrived, whatever the device's clock says: the hard stop"
           },
           "sessionUrl": {
             "type": "string"
@@ -45430,46 +46005,38 @@
           "voice"
         ]
       },
-      "LiveCallScript": {
+      "GptLiveScript": {
         "type": "object",
         "properties": {
           "cues": {
-            "$ref": "#/components/schemas/LiveCallCues"
+            "$ref": "#/components/schemas/GptLiveCues"
           },
           "timing": {
-            "$ref": "#/components/schemas/LiveCallTiming"
+            "$ref": "#/components/schemas/GptLiveTiming"
           }
         },
         "required": [
           "cues",
           "timing"
-        ],
-        "description": "What the app tells the live session during the call, and when"
+        ]
       },
-      "LiveCallCues": {
+      "GptLiveCues": {
         "type": "object",
         "properties": {
           "checkIn": {
-            "$ref": "#/components/schemas/LiveCallCue"
+            "$ref": "#/components/schemas/GptLiveCue"
           },
           "goodbye": {
-            "$ref": "#/components/schemas/LiveCallCue"
-          },
-          "goodbyeDone": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LiveCallCue"
-              }
-            ]
+            "$ref": "#/components/schemas/GptLiveCue"
           },
           "noBackend": {
-            "$ref": "#/components/schemas/LiveCallCue"
+            "$ref": "#/components/schemas/GptLiveCue"
           },
           "opening": {
-            "$ref": "#/components/schemas/LiveCallCue"
+            "$ref": "#/components/schemas/GptLiveCue"
           },
           "typedReply": {
-            "$ref": "#/components/schemas/LiveCallCue"
+            "$ref": "#/components/schemas/GptLiveCue"
           }
         },
         "required": [
@@ -45478,10 +46045,9 @@
           "noBackend",
           "opening",
           "typedReply"
-        ],
-        "description": "`opening` once the session starts, and once more when no character transcript arrives within `timing.openingRetryMs`. `goodbye` ends the call at its talk time or after a long silence, `goodbyeDone` once every part of a speaking mock is done. `checkIn` once in a silence episode. `noBackend` answers every delegation, with its delegation id. `typedReply` sends a typed reply as its `text` followed by the reply as a JSON string literal (`text + JSON.stringify(reply)`)"
+        ]
       },
-      "LiveCallCue": {
+      "GptLiveCue": {
         "type": "object",
         "properties": {
           "channel": {
@@ -45492,7 +46058,7 @@
               "thinking",
               "__unknown_api_value__"
             ],
-            "description": "The live session's context channel to append `text` on: `commentary` is said aloud, `thinking` and `instructions` steer without being spoken"
+            "description": "The live session's context channel to append `text` on"
           },
           "text": {
             "type": "string"
@@ -45503,7 +46069,7 @@
           "text"
         ]
       },
-      "LiveCallTiming": {
+      "GptLiveTiming": {
         "type": "object",
         "properties": {
           "answerWaitMs": {
@@ -45511,7 +46077,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway"
+            "description": "Once the ending is armed and the character stopped, how long to wait for the learner before sending the goodbye anyway. Once the learner spoke since then and was answered, wait `goodbyeQuietMs` instead"
           },
           "characterQuietMs": {
             "type": "integer",
@@ -45532,7 +46098,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "Hang up once the goodbye was said and nothing (character transcript, learner speech or typing) happened for this long, or once no words (a character or learner transcript, typing or a sent reply) came for `answerWaitMs`, so a noisy microphone can't hold the call open"
+            "description": "Hang up once the goodbye was said and nothing (character transcript, learner speech or typing) happened for this long, or once no words (a character or learner transcript, typing or a sent reply) came for twice `answerWaitMs`, so a noisy microphone can't hold the call open"
           },
           "goodbyeRetryMs": {
             "type": "integer",
@@ -45540,13 +46106,6 @@
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
             "description": "Send the goodbye once more when no character transcript arrived and nothing happened for this long after the learner gave up the floor"
-          },
-          "openingRetryMs": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "Send `cues.opening` once more when the character stays silent this long"
           },
           "quietGoodbyeMs": {
             "type": "integer",
@@ -45561,6 +46120,12 @@
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
             "description": "How far into a silence episode it counts as the learner taking their time, not as a drop"
+          },
+          "openingRetryMs": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -45569,17 +46134,17 @@
           "checkInMs",
           "goodbyeQuietMs",
           "goodbyeRetryMs",
-          "openingRetryMs",
           "quietGoodbyeMs",
-          "quietHintMs"
+          "quietHintMs",
+          "openingRetryMs"
         ]
       },
-      "LiveCallEndResponse": {
+      "GptLiveEndResponse": {
         "type": "object",
         "properties": {
           "endReason": {
             "nullable": true,
-            "description": "Why the connection ended: `deadline` when the server had already hung it up at the call's deadline, which closes the call's channel without `session.closed`",
+            "description": "`deadline` when the server had already hung up at the deadline",
             "type": "string",
             "enum": [
               "learner",
@@ -45605,7 +46170,7 @@
           "status"
         ]
       },
-      "LiveCallSdpResponse": {
+      "GptLiveSdpResponse": {
         "type": "object",
         "properties": {
           "sdp": {
@@ -45633,15 +46198,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "progress": {
-            "description": "Exam calls only. Tell the examiner what the learner achieved, and once every objective is met to ask nothing new. Send it once the learner speaks or sends a typed reply, never into their silence, which the character would answer aloud, and drop it when the goodbye cue goes. Null when this check found nothing new or a goodbye",
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LiveCallCue"
-              }
-            ]
           }
         },
         "required": [

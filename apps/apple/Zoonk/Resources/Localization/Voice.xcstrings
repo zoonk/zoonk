@@ -4863,64 +4863,6 @@
         }
       }
     },
-    "It ended when you started another call." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es wurde beendet, als du ein anderes Gespräch gestartet hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminó cuando iniciaste otra llamada."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cet appel s’est terminé quand tu en as commencé un autre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si è conclusa quando hai iniziato un’altra conversazione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "別の会話を始めたため、この会話は終了しました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "다른 대화를 시작해서 이 대화가 끝났어요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończyła się po rozpoczęciu kolejnej rozmowy."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ela terminou quando você começou outra conversa."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Başka bir sohbet başlattığında sona erdi."
-          }
-        }
-      }
-    },
     "It’s the same for everyone right now. Try again later." : {
       "comment" : "Under the title \"Calls are paused\": the pause applies to every learner, not only this one.",
       "localizations" : {
@@ -8740,65 +8682,6 @@
         }
       }
     },
-    "Start here" : {
-      "comment" : "Starts this call on this device and ends it in the other tab or device.",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hier starten"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar aquí"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Commencer ici"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inizia qui"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここで始める"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "여기서 시작하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zacznij tutaj"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Começar aqui"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buradan başla"
-          }
-        }
-      }
-    },
     "Start preparing" : {
       "localizations" : {
         "de" : {
@@ -9502,60 +9385,60 @@
         }
       }
     },
-    "That call is open in another tab or on another device. Starting this one ends it without feedback." : {
+    "It’s open in another tab or on another device. End it there first." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das andere Gespräch ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Wenn du hier ein Gespräch startest, endet das andere ohne Rückmeldung."
+            "value" : "Es ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Beende es zuerst dort."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esa llamada está abierta en otra pestaña o en otro dispositivo. Si inicias esta, la otra terminará sin darte comentarios."
+            "value" : "Está abierta en otra pestaña o en otro dispositivo. Primero termínala ahí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cet appel est ouvert dans un autre onglet ou sur un autre appareil. En démarrer un autre y met fin sans que tu reçoives de retour."
+            "value" : "Il est ouvert dans un autre onglet ou sur un autre appareil. Termine-le d’abord là-bas."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hai già una conversazione aperta in un’altra scheda o su un altro dispositivo. Se avvii questa, quella aperta si chiuderà senza commenti."
+            "value" : "È aperta in un’altra scheda o su un altro dispositivo. Prima chiudila lì."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "その会話は別のタブまたは別の端末で開いています。こちらを始めると、フィードバックなしで終了します。"
+            "value" : "別のタブまたは別の端末で開いています。先にそちらを終了してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 탭이나 기기에서 해당 대화가 열려 있어요. 이 대화를 시작하면 피드백 없이 기존 대화가 종료돼요."
+            "value" : "다른 탭이나 기기에서 열려 있어요. 먼저 거기서 대화를 끝내 주세요."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta rozmowa jest otwarta w innej karcie lub na innym urządzeniu. Rozpoczęcie tej rozmowy zakończy tamtą bez informacji zwrotnej."
+            "value" : "Jest otwarta w innej karcie lub na innym urządzeniu. Najpierw zakończ ją tam."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Essa conversa está aberta em outra aba ou em outro dispositivo. Se você começar esta, a outra termina sem feedback."
+            "value" : "Ela está aberta em outra aba ou em outro dispositivo. Encerre por lá primeiro."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sohbet başka bir sekmede veya cihazda açık. Bunu başlatırsan önceki sohbet, geri bildirim verilmeden sona erer."
+            "value" : "Başka bir sekmede veya cihazda açık. Önce sohbeti orada bitir."
           }
         }
       }
@@ -9789,64 +9672,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sohbet bağlantısı kesildi"
-          }
-        }
-      }
-    },
-    "The call is still closing. Try again in a moment." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Gespräch wird noch beendet. Versuch es gleich noch einmal."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La llamada aún se está cerrando. Inténtalo de nuevo en un momento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’appel est toujours en cours de clôture. Réessaie dans un instant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stiamo ancora chiudendo la conversazione. Riprova tra poco."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "会話の終了処理を進めています。少し待ってからもう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아직 대화를 마무리하고 있어요. 잠시 후 다시 시도해 보세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nadal kończymy rozmowę. Spróbuj ponownie za chwilę."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A conversa ainda está sendo encerrada. Tente de novo em instantes."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sohbeti hâlâ kapatıyoruz. Birazdan tekrar dene."
           }
         }
       }

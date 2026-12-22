@@ -216,7 +216,7 @@ private fun Conversation(
             model.permission,
             intro,
             onBlocked = model::cancel,
-        ) { microphone, takeover -> model.start(conversation, microphone, takeover) }
+        ) { microphone -> model.start(conversation, microphone) }
     val onSubscribe = { exits.open(AppRoute.Subscription) }
     LifecycleResumeEffect(model, startWith) {
         if (startWith != null && result == null && !conversation.locked && (expected == null || expected == intro)) {
@@ -368,8 +368,7 @@ private fun Conversation(
     val problemActions =
         CallProblemActions(
             onClose = exits::close,
-            onRetry = { launcher.start(false) },
-            onTakeover = { launcher.start(true) },
+            onRetry = launcher.start,
             onCreateAccount = { exits.open(AppRoute.Login) },
             onSubscribe = onSubscribe,
         )
@@ -388,7 +387,6 @@ private fun Conversation(
                 DroppedCallActions(
                     onEnd = call::hangUp,
                     onRetry = problemActions.onRetry,
-                    onTakeover = problemActions.onTakeover,
                     onTypeInstead = launcher.typeInstead,
                     onCreateAccount = problemActions.onCreateAccount,
                     onSubscribe = onSubscribe,
@@ -424,13 +422,12 @@ private fun Conversation(
             }
         }
 
-        save == CallSave.Ended || save == CallSave.TakenOver -> {
-            val kind = if (save == CallSave.TakenOver) CallProblemKind.TakenOver else CallProblemKind.SaveEnded
-            CallProblem(kind, title, problemActions)
+        save == CallSave.Ended -> {
+            CallProblem(LiveCallFailure.Ended, limit = null, title, problemActions)
         }
 
         callState.phase == LiveCallPhase.Failed && save == null -> {
-            CallProblem(CallProblemKind.Failed(callState.failure ?: LiveCallFailure.Connect, callState.limit), title, problemActions)
+            CallProblem(callState.failure ?: LiveCallFailure.Connect, callState.limit, title, problemActions)
         }
 
         // One screen from the call to its save, so the transcript keeps its place when the call ends.
@@ -527,26 +524,23 @@ private val LanguageConversation.grades: Boolean
 internal class CallLauncher(
     val micBlocked: Boolean,
     val canAskAgain: Boolean,
-    val start: (takeover: Boolean) -> Unit,
+    val start: () -> Unit,
     val typeInstead: () -> Unit,
 )
 
 internal class CallPermission {
     private var asked: LanguageConversationIntro? = null
     private var previewId: UUID? = null
-    private var takeover = false
     private var granted by mutableStateOf(false)
     var denied by mutableStateOf(false)
         private set
 
     fun ask(
         intro: LanguageConversationIntro,
-        takeover: Boolean,
         previewId: UUID?,
     ) {
         denied = false
         this.previewId = previewId
-        this.takeover = takeover
         asked = intro
     }
 
@@ -556,26 +550,25 @@ internal class CallPermission {
         denied = !allowed
     }
 
+    /** Whether the learner allowed it for this very call, once. */
     fun take(
         intro: LanguageConversationIntro,
         previewId: UUID?,
-    ): Boolean? {
-        if (!granted) return null
-        val answer = takeover.takeIf { asked == intro && this.previewId == previewId }
+    ): Boolean {
+        if (!granted) return false
+        val same = asked == intro && this.previewId == previewId
         clear()
-        return answer
+        return same
     }
 
     fun clear() {
         asked = null
         previewId = null
-        takeover = false
         denied = false
         granted = false
     }
 
     val ready get() = granted
-    val takeOver get() = takeover
 }
 
 @Composable
@@ -584,7 +577,7 @@ internal fun rememberCallLauncher(
     intro: LanguageConversationIntro,
     previewId: UUID? = null,
     onBlocked: () -> Unit = {},
-    start: (microphone: Boolean, takeover: Boolean) -> Unit,
+    start: (microphone: Boolean) -> Unit,
 ): CallLauncher {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -597,7 +590,7 @@ internal fun rememberCallLauncher(
             if (request.denied) currentOnBlocked()
         }
     LifecycleResumeEffect(request.ready, intro) {
-        request.take(intro, previewId)?.let { currentStart(true, it) }
+        if (request.take(intro, previewId)) currentStart(true)
         if (allowed()) request.clear()
         onPauseOrDispose {}
     }
@@ -606,18 +599,17 @@ internal fun rememberCallLauncher(
         canAskAgain =
             request.denied && activity != null &&
                 ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.RECORD_AUDIO),
-        start = { asked ->
+        start = {
             if (allowed()) {
-                currentStart(true, asked)
+                currentStart(true)
             } else {
-                request.ask(intro, asked, previewId)
+                request.ask(intro, previewId)
                 permission.launch(Manifest.permission.RECORD_AUDIO)
             }
         },
         typeInstead = {
-            val takeover = request.takeOver
             request.clear()
-            currentStart(false, takeover)
+            currentStart(false)
         },
     )
 }

@@ -30,3 +30,13 @@ export const SPEAKING_EXAM_VARIETIES: Readonly<Record<SpeakingExam | SpeakingMoc
   ielts: "US English",
   toefl: "US English",
 };
+
+/** The country whose accent the examiner has, the variety's own, whatever the learner is learning. */
+export const SPEAKING_EXAM_REGIONS: Readonly<Record<SpeakingExam | SpeakingMockExam, string>> = {
+  cambridge: "GB",
+  dele: "ES",
+  delf: "FR",
+  goethe: "DE",
+  ielts: "US",
+  toefl: "US",
+};
