@@ -35,21 +35,30 @@ export type CourseGoalOrigin = {
   sourceCourseId?: string;
 };
 
-function toCardColumns({
+/** What the goal started from: a card, what someone asked a company, or the goal it replaces. */
+function toOriginColumns({
   card,
+  companyRequest,
   replacesGoal,
 }: {
   card?: CardPlace;
+  companyRequest?: CompanyRequest;
   replacesGoal?: Pick<Goal, "onboardingDraftId">;
 }) {
   return {
-    onboardingDraftId: card?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
+    brandProblemId: companyRequest?.problemId ?? null,
+    onboardingDraftId:
+      card?.draftId ?? companyRequest?.draftId ?? replacesGoal?.onboardingDraftId ?? null,
     onboardingPlace: card?.place ?? null,
   };
 }
 
+/** A goal started from what a person asked on a company's page. */
+type CompanyRequest = { draftId: string; problemId: string | null };
+
 type GoalRecord = {
   card?: CardPlace;
+  companyRequest?: CompanyRequest;
   courseStart?: CourseGoalOrigin;
   draft: GoalDraft;
   examName?: string;
@@ -91,6 +100,7 @@ export async function insertGoalRecords(
   tx: TransactionClient,
   {
     card,
+    companyRequest,
     courseStart,
     draft,
     examName,
@@ -157,7 +167,7 @@ export async function insertGoalRecords(
       examBlueprintId,
       id,
       organizationId,
-      ...toCardColumns({ card, replacesGoal }),
+      ...toOriginColumns({ card, companyRequest, replacesGoal }),
       planRevealedAt: planShown ? new Date() : null,
       prompt: draft.prompt,
       replacesGoalId,

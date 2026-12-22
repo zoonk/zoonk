@@ -38,6 +38,18 @@ export const goalBuddyConversationPathParamsSchema = goalPathParamsSchema
   })
   .meta({ id: "GoalBuddyConversationPathParams" });
 
+export const brandPathParamsSchema = z
+  .object({
+    brandSlug: z.string().min(1).meta({ description: "The company's name in its address" }),
+  })
+  .meta({ id: "BrandPathParams" });
+
+export const brandRequestPathParamsSchema = z
+  .object({
+    requestId: uuidSchema().meta({ description: "What a person brought to a company's page" }),
+  })
+  .meta({ id: "BrandRequestPathParams" });
+
 export const goalUnderstandingPathParamsSchema = z
   .object({
     understandingId: uuidSchema().meta({

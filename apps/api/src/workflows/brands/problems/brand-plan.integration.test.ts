@@ -1,0 +1,195 @@
+import { answerBrandProblem } from "@zoonk/ai/tasks/brands/answer-brand-problem";
+import { understandBrandNeed } from "@zoonk/ai/tasks/brands/understand-brand-need";
+import { writeFirstStopPractice } from "@zoonk/ai/tasks/brands/write-first-stop-practice";
+import { generateQuickExplanation } from "@zoonk/ai/tasks/explain/quick-explanation";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
+import { generateSearchTerms } from "@zoonk/ai/tasks/identity/library-search-terms";
+import { ensureAnswerCourse } from "@zoonk/core/brands/problems/answer-course";
+import { prisma } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { getRun, start } from "workflow/api";
+import { taskResult } from "../../_test-utils/recorded-outputs";
+import { goalContentWorkflow } from "../../goals/goal-content-workflow";
+import { startBrandRequestRun } from "./start-brand-request-run";
+
+vi.mock("@zoonk/ai/tasks/brands/answer-brand-problem", () => ({ answerBrandProblem: vi.fn() }));
+vi.mock("@zoonk/ai/tasks/brands/understand-brand-need", () => ({ understandBrandNeed: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/brands/write-first-stop-practice", () => ({
+  writeFirstStopPractice: vi.fn(),
+}));
+
+vi.mock("@zoonk/ai/tasks/explain/quick-explanation", () => ({ generateQuickExplanation: vi.fn() }));
+
+vi.mock("@zoonk/ai/tasks/identity/library-identity-decision", () => ({
+  decideLibraryIdentity: vi.fn(),
+}));
+
+vi.mock("@zoonk/ai/tasks/identity/library-search-terms", () => ({ generateSearchTerms: vi.fn() }));
+
+const CHECK = {
+  options: [
+    { feedback: "Yes.", isCorrect: true, text: "The due date" },
+    { feedback: "No.", isCorrect: false, text: "The logo" },
+  ],
+  question: "What gets you paid?",
+};
+
+async function bringProblem(organizationId: string) {
+  const user = await userFixture();
+
+  const request = await prisma.onboardingDraft.create({
+    data: {
+      language: "en",
+      organizationId,
+      prompt: "Nobody pays me",
+      timeZone: "UTC",
+      userId: user.id,
+    },
+  });
+
+  return { request, user };
+}
+
+/** What starting a plan saves, without the session its own test covers. */
+async function startPlan({ request, user }: Awaited<ReturnType<typeof bringProblem>>) {
+  const { brandProblemId, organizationId } = await prisma.onboardingDraft.findUniqueOrThrow({
+    where: { id: request.id },
+  });
+
+  const course = await ensureAnswerCourse({ id: brandProblemId ?? "", kind: "problem" });
+  const { chapterId = "", courseId } = course ?? {};
+
+  const goal = await goalFixture({
+    brandProblemId,
+    details: { courseStart: { chapterId, endChapterId: chapterId } },
+    onboardingDraftId: request.id,
+    organizationId,
+    planRevealedAt: null,
+    primaryCourseId: courseId,
+    userId: user.id,
+  });
+
+  await planFixture({ goalId: goal.id, graph: { skills: [] } });
+  const run = await start(goalContentWorkflow, [{ goalId: goal.id }]);
+  return { goalId: goal.id, run };
+}
+
+function listPlanTitles(goalId: string) {
+  return prisma.planItem
+    .findMany({
+      orderBy: { position: "asc" },
+      select: { titleSnapshot: true },
+      where: { kind: "lesson", plan: { goalId } },
+    })
+    .then((items) => items.map((item) => item.titleSnapshot));
+}
+
+describe("a company's plan", () => {
+  beforeEach(() => {
+    vi.mocked(understandBrandNeed)
+      .mockReset()
+      .mockResolvedValue(
+        taskResult({
+          fileLine: "",
+          isPersonal: false,
+          outcome: "helps",
+          products: [{ key: "P1", line: "Reminds customers for you" }],
+          searchTerms: [],
+          summary: "Customers pay late because nobody reminds them.",
+          title: "Get every invoice paid",
+        }),
+      );
+
+    vi.mocked(answerBrandProblem)
+      .mockReset()
+      .mockImplementation(async () =>
+        taskResult({
+          description: "Send reminders that work.",
+          lessons: ["Pick a due date", "Write a reminder", "Send it on time", "See who paid"].map(
+            (title) => ({
+              canDo: title,
+              description: `${title}.`,
+              estimatedMinutes: 3,
+              skills: [`${title} ${crypto.randomUUID()}`],
+              title,
+            }),
+          ),
+          objectives: ["Get paid"],
+          skillKeys: [],
+          title: "Paid on time",
+          tools: [],
+        }),
+      );
+
+    vi.mocked(generateQuickExplanation)
+      .mockReset()
+      .mockResolvedValue(
+        taskResult({
+          check: CHECK,
+          description: "Why nobody pays.",
+          goFurther: { overviewCourse: "", relatedQuestions: [] },
+          recap: ["One", "Two", "Three"],
+          screens: [
+            { image: null, text: "Nobody reminds them.", title: "Your late payers" },
+            { image: null, text: "So they forget.", title: "Why they forget" },
+          ],
+          title: "Your late payers",
+        }),
+      );
+
+    vi.mocked(writeFirstStopPractice)
+      .mockReset()
+      .mockResolvedValue(taskResult({ questions: [CHECK], title: "Spot a late payer" }));
+
+    vi.mocked(decideLibraryIdentity).mockReset().mockResolvedValue({ match: null, verdicts: [] });
+
+    vi.mocked(generateSearchTerms)
+      .mockReset()
+      .mockImplementation(async ({ subjects }) =>
+        taskResult({ subjects: subjects.map(() => ({ terms: [] })) }),
+      );
+  });
+
+  it("names its lessons once however many bring the problem at once, and opens on the person", async () => {
+    const { organization } = await brandSiteFixture();
+
+    const people = await Promise.all([
+      bringProblem(organization.id),
+      bringProblem(organization.id),
+    ]);
+
+    await Promise.all(
+      people.map(async ({ request }) => getRun(await startBrandRequestRun(request.id)).returnValue),
+    );
+
+    const [first] = people;
+    const { goalId, run } = await startPlan(first);
+
+    try {
+      const lessons = ["Pick a due date", "Write a reminder", "Send it on time", "See who paid"];
+
+      await vi.waitFor(
+        async () => {
+          await expect(listPlanTitles(goalId)).resolves.toStrictEqual([
+            "Your late payers",
+            ...lessons,
+          ]);
+        },
+        { interval: 250, timeout: 20_000 },
+      );
+    } finally {
+      await run.cancel();
+    }
+
+    const problems = await prisma.brandProblem.findMany({
+      where: { organizationId: organization.id, title: "Get every invoice paid" },
+    });
+
+    expect(problems).toHaveLength(1);
+    expect(answerBrandProblem).toHaveBeenCalledOnce();
+  });
+});

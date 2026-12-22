@@ -1,6 +1,6 @@
 import "server-only";
 import { type LibraryVisibility, prisma } from "@zoonk/db";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { teamRowsVisibleTo } from "./content-organization";
 
 type VisibleRow = {
@@ -54,11 +54,6 @@ export async function loadRowsViewer({
   return { id: viewerId, memberOf: new Set(members.map((member) => member.organizationId)) };
 }
 
-async function getViewerId(): Promise<string | null> {
-  const session = await getSession();
-  return session?.user.id ?? null;
-}
-
 /** Rows only one learner can own, such as an exam read from their uploads. */
 export function ownedRowsVisibleTo(viewerId: string | null) {
   return viewerId
@@ -95,6 +90,19 @@ export async function filterVisibleLibraryRows<T extends VisibleRow>(
     return [...rows];
   }
 
-  const viewer = await loadRowsViewer({ rows, viewerId: await getViewerId() });
+  const session = await getLearnerSession();
+  const organizationId = session?.site?.organizationId;
+  const viewer = await loadRowsViewer({ rows, viewerId: session?.user.id ?? null });
+
+  if (organizationId) {
+    return rows.filter(
+      (row) =>
+        (row.visibility === "public" ||
+          row.organizationId === organizationId ||
+          (!row.organizationId && row.ownerId === viewer.id)) &&
+        isVisibleTo({ row, viewer }),
+    );
+  }
+
   return rows.filter((row) => isVisibleTo({ row, viewer }));
 }

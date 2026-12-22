@@ -17,7 +17,9 @@ export const PPTX_CONTENT_TYPE =
 
 export const PDF_CONTENT_TYPE = "application/pdf";
 
-export const TEXT_CONTENT_TYPES = ["text/plain", "text/markdown"] as const;
+export const CSV_CONTENT_TYPE = "text/csv";
+
+export const TEXT_CONTENT_TYPES = ["text/plain", "text/markdown", CSV_CONTENT_TYPE] as const;
 
 export const IMAGE_CONTENT_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 

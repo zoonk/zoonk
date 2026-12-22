@@ -64,7 +64,12 @@ export async function findUnreadReleasesPage(
       },
       unreadableReleasesHash: true,
     },
-    where: { id: productId },
+    where: {
+      id: productId,
+      organization: {
+        OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
+      },
+    },
   });
 
   const source = product?.releasesSource;
@@ -134,7 +139,12 @@ export async function recordUnreadableReleasesPage({
 }: Pick<UnreadReleasesPage, "contentHash" | "productId">): Promise<void> {
   await prisma.product.updateMany({
     data: { unreadableReleasesHash: contentHash },
-    where: { id: productId },
+    where: {
+      id: productId,
+      organization: {
+        OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
+      },
+    },
   });
 }
 
@@ -180,7 +190,12 @@ export async function findNewestReleaseSearch(
       releasesSource: { select: { language: true } },
       websiteSource: { select: { language: true } },
     },
-    where: { id: productId },
+    where: {
+      id: productId,
+      organization: {
+        OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
+      },
+    },
   });
 
   const releases = product?.releases ?? [];
@@ -200,6 +215,13 @@ export async function findNewestReleaseSearch(
 export async function recordReleasePageSearched(releaseId: string): Promise<void> {
   await prisma.productRelease.updateMany({
     data: { pageSearchedAt: new Date() },
-    where: { id: releaseId },
+    where: {
+      id: releaseId,
+      product: {
+        organization: {
+          OR: [{ brandSite: null }, { brandSite: { claimedAt: null, removedAt: null } }],
+        },
+      },
+    },
   });
 }

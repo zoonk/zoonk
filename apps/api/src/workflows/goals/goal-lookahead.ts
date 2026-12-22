@@ -134,10 +134,12 @@ export type LikelyLessons = { firstLesson: Promise<unknown>; started: string[] }
 export async function startLikelyLessons({
   context,
   inputs,
+  opened,
   reportedLessonId,
 }: {
   context: { analytics: ContentAnalytics };
   inputs: GoalCurriculumInputs;
+  opened?: Promise<unknown>;
   reportedLessonId: string | null;
 }): Promise<LikelyLessons> {
   const goalId = inputs.goal.id;
@@ -157,7 +159,7 @@ export async function startLikelyLessons({
     writer,
   });
 
-  const firstLesson = reportPlanLesson({ goalId, reportedLessonId, writing: opening[0] });
+  const firstLesson = reportPlanLesson({ goalId, opened, reportedLessonId, writing: opening[0] });
 
   const [current, following] = await Promise.all([
     writeLessons({ goalId, lessonIds: preparation.lessonIds.filter((id) => id !== first), writer }),

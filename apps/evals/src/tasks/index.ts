@@ -61,6 +61,7 @@ import { goalTutorTask } from "./goal-tutor/task";
 import { gradeEssayTask } from "./grade-essay/task";
 import { gradeReplyTask } from "./grade-reply/task";
 import { gradeTypedAnswerTask } from "./grade-typed-answer/task";
+import { groupBrandTicketsTask } from "./group-brand-tickets/task";
 import { iconMatchTask } from "./icon-match/task";
 import { imageCheckTask } from "./image-check/task";
 import { imageChoiceTask } from "./image-choice/task";
@@ -151,6 +152,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       brandPageKindTask,
       brandSiteKindTask,
       checkBrandExplorerTask,
+      groupBrandTicketsTask,
       writeBrandExplorerTask,
       writeBrandPageTask,
       changingFactsTask,

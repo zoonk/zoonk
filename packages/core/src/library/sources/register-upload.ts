@@ -7,11 +7,12 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { type RefusedUsage } from "../../entitlements/contract";
 import { claimUploadRead, releaseUpload } from "../../entitlements/upload-usage";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { type OnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { trackFinishedMissions } from "../../onboarding-missions/settle-onboarding-missions";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { documentStructure } from "./_utils/page-readings";
 import { getUploadClaimId, isOwnUploadPathname } from "./create-upload-token";
@@ -336,7 +337,7 @@ async function registerOwnUpload({
 }
 
 export async function registerSourceUpload(input: SourceUploadInput): Promise<SourceUploadResult> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -344,6 +345,12 @@ export async function registerSourceUpload(input: SourceUploadInput): Promise<So
 
   const userId = session.user.id;
   const guest = session.user.isAnonymous === true;
+
+  const owned = session.site && input.goalId ? await findOwnedGoal(input.goalId) : null;
+
+  if (owned && owned.status !== "ready") {
+    return { status: "notFound" };
+  }
 
   const { finished, result } = await trackFinishedMissions(() =>
     registerOwnUpload({ guest, input, userId }),

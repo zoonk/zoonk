@@ -2,10 +2,11 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { canViewLibraryRow } from "../../library/_utils/library-visibility";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 
 export type ViewerLesson =
   | {
+      organizationId?: string;
       isGuest: boolean;
       lesson: { id: string; identityKey: string; title: string };
       status: "ready";
@@ -16,7 +17,7 @@ export type ViewerLesson =
 
 /** Requires a learner or guest session; private lessons are visible only to their owner or team. */
 export async function findViewerLesson(lessonId: string): Promise<ViewerLesson> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -43,6 +44,7 @@ export async function findViewerLesson(lessonId: string): Promise<ViewerLesson> 
   }
 
   return {
+    ...(session.site && { organizationId: session.site.organizationId }),
     isGuest: session.user.isAnonymous === true,
     lesson: { id: lesson.id, identityKey: lesson.identityKey, title: lesson.title },
     status: "ready",
