@@ -5,6 +5,7 @@
   "answer_tag_correct": "64f9d75800e72dc02df3fc0a747acac6b20dc8026b66e9b499711db79d6254ba",
   "answer_tag_your_answer": "5fb162b668b6b79bf950d6abfd25117233a69e151e9f2ebaec4ae488a5543a8c",
   "answer_tag_your_guess": "f3e4feb8ce0a141b7a8d3bdd7b58f3deb9d246621d345990f204c595dc7be34a",
+  "app_update_headline": "ebd94a72e64824befd58f55a30a7af6e3c5f941a283c0405b89c84656a015c61",
   "belt_black": "1fbfa072a8ff14a4da68038567404a53b4b6ee2a2bbd2900f38bd670d2bd9ed3",
   "belt_blue": "ce7b252d0050dcc3b512406735c4c70b36f190348b13a4d35d43f703a82d6b69",
   "belt_brown": "850541eab27bccc8448447431c823650c591f272c635e0176cefbffda55be666",
@@ -144,6 +145,8 @@
     <string name="answer_tag_your_answer">Sua resposta</string>
     <!-- [option-tag] Tags the learner's pick when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">Seu palpite</string>
+    <!-- Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in &lt;em&gt; takes a second color and a line of its own. -->
+    <string name="app_update_headline">Atualize o Zoonk. &lt;em&gt;Continue aprendendo.&lt;/em&gt;</string>
     <string name="load_failed_title">Esta página não carregou</string>
     <string name="load_failed_description">Confira sua conexão e tente de novo.</string>
     <string name="load_failed_try_again">Tentar de novo</string>
@@ -228,5 +231,4 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">Não restam caracteres</string>
-    <!-- The one button on the screen that replaces the app when this version stopped being supported: it opens Zoonk's page in Google Play. "Zoonk" is the app's name. -->
 </resources>

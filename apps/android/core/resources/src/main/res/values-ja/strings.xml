@@ -5,6 +5,7 @@
   "answer_tag_correct": "ec77020557bc0462e384ac51df0f726fd468a575baa6b02ac7f1378349ed7b28",
   "answer_tag_your_answer": "0b5ea24f0d766c54eba8465498c79dbb43481621beae29523aa2a7cb0b4ced56",
   "answer_tag_your_guess": "a295206d6cdedf4e96252799182e96d3d38ec200a05a76ff639037c3a5be11fa",
+  "app_update_headline": "dec6a84f0f6a4011af922474f09dd699adb8b4de3eef81e47e97070bfc36e77a",
   "belt_black": "31f2f55b233bcf50e8f533fc15922f40c84203bb36b69ca6c30a1b2728f6ba59",
   "belt_blue": "0d3b9c5a45ec1da697e7858415e785617cfe76866d68bcea51a88792e5375e9a",
   "belt_brown": "abe3238d1a001524fc6895e62e675ee3e53b436f4210e1bef190d5b191b5596b",
@@ -144,6 +145,8 @@
     <string name="answer_tag_your_answer">答え</string>
     <!-- [option-tag] Tags the learner's pick when it counts as neither right nor wrong. -->
     <string name="answer_tag_your_guess">予想</string>
+    <!-- Headline of the full screen shown when the installed version no longer works, over a button that says Update. It tells the learner to update the app so they can go on studying. The part in &lt;em&gt; takes a second color and a line of its own. -->
+    <string name="app_update_headline">Zoonkを更新して、&lt;em&gt;学びを続けましょう。&lt;/em&gt;</string>
     <string name="load_failed_title">このページを読み込めませんでした</string>
     <string name="load_failed_description">インターネット接続を確認して、もう一度試してください。</string>
     <string name="load_failed_try_again">もう一度試す</string>
@@ -224,5 +227,4 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">文字は残っていません</string>
-    <!-- The one button on the screen that replaces the app when this version stopped being supported: it opens Zoonk's page in Google Play. "Zoonk" is the app's name. -->
 </resources>
