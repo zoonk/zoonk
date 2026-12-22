@@ -6,6 +6,7 @@ import { type PlaySnapshot } from "./play-context";
 import { partSequence, stepBeats } from "./play-sequence";
 import { StepChip } from "./step-chip";
 import { stepStates } from "./step-state";
+import { readTextScale } from "./text-scale";
 import { Track } from "./track";
 import { useStepName } from "./use-step-name";
 
@@ -17,7 +18,12 @@ const GAP = 6;
 function beatWidth({ beats, width }: { beats: readonly number[]; width: number }): number {
   const shortest = Math.min(...beats);
   const total = beats.reduce((sum, beat) => sum + beat, 0);
-  return Math.max(NARROWEST / shortest, Math.min(WIDEST / shortest, width / total));
+  const scale = readTextScale();
+
+  return Math.max(
+    (NARROWEST * scale) / shortest,
+    Math.min((WIDEST * scale) / shortest, width / total),
+  );
 }
 
 export function BlockTrack({

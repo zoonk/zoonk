@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { type PlaySnapshot } from "./play-context";
 import { partSequence, stepBeats } from "./play-sequence";
 import { type StepState, stepStates } from "./step-state";
+import { readTextScale } from "./text-scale";
 import { Track, lineAt, restingOffset } from "./track";
 import { useStepName } from "./use-step-name";
 
@@ -59,7 +60,7 @@ export function SungTrack({
 
   const layout = useMemo(() => {
     const beats = stepBeats(steps);
-    const unit = SHORTEST / Math.min(1, ...steps.map((item) => item.beats));
+    const unit = (SHORTEST * readTextScale()) / Math.min(1, ...steps.map((item) => item.beats));
     return { beats, xs: beats.map((beat) => beat * unit) };
   }, [steps]);
 

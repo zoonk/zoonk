@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { type PlaySnapshot } from "./play-context";
 import { partSequence, stepBeats } from "./play-sequence";
 import { type StepState, stepStates } from "./step-state";
+import { readTextScale } from "./text-scale";
 import { Track } from "./track";
 import { TrackMarks } from "./track-marks";
 
@@ -41,7 +42,7 @@ export function TabTrack({
 
   const layout = useMemo(() => {
     const beats = stepBeats(steps);
-    const unit = SHORTEST / Math.min(1, ...steps.map((item) => item.beats));
+    const unit = (SHORTEST * readTextScale()) / Math.min(1, ...steps.map((item) => item.beats));
     return { beats, xs: beats.map((beat) => beat * unit) };
   }, [steps]);
 
