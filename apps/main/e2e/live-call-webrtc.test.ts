@@ -9,26 +9,37 @@ import { openAs } from "./study-flow";
 
 const ANSWER_TIMEOUT_MS = 8000;
 
-type NativePeer = { audio: AudioContext; events: RTCDataChannel; pc: RTCPeerConnection };
+type NativePeer = { audio: AudioContext; events: RTCDataChannel | null; pc: RTCPeerConnection };
 
 async function readOffer({ page, sdp }: { page: Page; sdp: string | null }) {
   const response = await page.request.get(`${process.env.LIVE_CALL_TEST_PROVIDER_URL}/sessions`);
-  const sessions = (await response.json()) as { id: string; sdp: string | null }[];
+
+  const sessions = (await response.json()) as {
+    gptLive: boolean;
+    id: string;
+    sdp: string | null;
+  }[];
+
   return sessions.find((session) => session.sdp !== null && session.sdp === sdp);
 }
 
-/** Google's side of the call, in a real browser: a voice, and an `events` channel it opens itself. */
+/**
+ * The model's side of the call, in a real browser: a voice and the call's events, on a channel Google
+ * opens itself and GPT-Live takes from the app.
+ */
 function answerOffer({
+  gptLive,
   offer,
   openingLine,
   peer,
 }: {
+  gptLive: boolean;
   offer: string;
   openingLine: string;
   peer: Page;
 }): Promise<JSHandle<NativePeer>> {
   return peer.evaluateHandle(
-    async ({ line, sdp, timeoutMs }) => {
+    async ({ gpt, line, sdp, timeoutMs }) => {
       const pc = new RTCPeerConnection();
       const audio = new AudioContext();
       const voice = audio.createOscillator();
@@ -41,26 +52,56 @@ function answerOffer({
         pc.addTrack(track, output.stream);
       }
 
-      await pc.setRemoteDescription({ sdp, type: "offer" });
-      const events = pc.createDataChannel("events");
-      const send = (event: object) => events.send(JSON.stringify(event));
+      const native = { audio, events: null as RTCDataChannel | null, pc };
+      const send = (event: object) => native.events?.send(JSON.stringify(event));
 
-      events.addEventListener("open", () => send({ event_type: "interaction.connected" }));
-
-      events.addEventListener("message", ({ data }: MessageEvent<string>) => {
-        if (data.includes("opening line")) {
-          send({ event_type: "interaction.status_update", status: "in_progress" });
-
-          send({
-            events: [
-              { event_type: "output.transcript.start", source: "model", transcript_id: "one" },
-              { event_type: "output.transcript.delta", text: line, transcript_id: "one" },
-            ],
-          });
-
-          send({ event_type: "interaction.status_update", status: "idle" });
+      const speak = () => {
+        if (gpt) {
+          const said = { delta: line, end_ms: 1000, start_ms: 0 };
+          send({ ...said, type: "session.output_transcript.delta" });
+          return;
         }
-      });
+
+        send({ event_type: "interaction.status_update", status: "in_progress" });
+
+        send({
+          events: [
+            { event_type: "output.transcript.start", source: "model", transcript_id: "one" },
+            { event_type: "output.transcript.delta", text: line, transcript_id: "one" },
+          ],
+        });
+
+        send({ event_type: "interaction.status_update", status: "idle" });
+      };
+
+      const start = () =>
+        send(gpt ? { type: "session.started" } : { event_type: "interaction.connected" });
+
+      const listen = (events: RTCDataChannel) => {
+        native.events = events;
+
+        events.addEventListener("message", ({ data }: MessageEvent<string>) => {
+          if (data.includes("opening line")) {
+            speak();
+          }
+        });
+
+        if (events.readyState === "open") {
+          start();
+        } else {
+          events.addEventListener("open", start);
+        }
+      };
+
+      if (gpt) {
+        pc.addEventListener("datachannel", ({ channel }) => listen(channel));
+      }
+
+      await pc.setRemoteDescription({ sdp, type: "offer" });
+
+      if (!gpt) {
+        listen(pc.createDataChannel("events"));
+      }
 
       await pc.setLocalDescription();
 
@@ -78,9 +119,9 @@ function answerOffer({
         check();
       });
 
-      return { audio, events, pc };
+      return native;
     },
-    { line: openingLine, sdp: offer, timeoutMs: ANSWER_TIMEOUT_MS },
+    { gpt: gptLive, line: openingLine, sdp: offer, timeoutMs: ANSWER_TIMEOUT_MS },
   );
 }
 
@@ -143,6 +184,7 @@ test("a real WebRTC call carries sound both ways and hears the character, and En
   const session = await readOffer({ page, sdp });
 
   const native = await answerOffer({
+    gptLive: session?.gptLive ?? false,
     offer: sdp ?? "",
     openingLine: RENTING_SCENARIO.openingLine,
     peer,
@@ -164,7 +206,7 @@ test("a real WebRTC call carries sound both ways and hears the character, and En
   await page.getByRole("button", { exact: true, name: "End" }).click();
 
   // Only the app can end a call: one that kept its connection would go on being billed.
-  await expect.poll(() => native.evaluate(({ events }) => events.readyState)).toBe("closed");
+  await expect.poll(() => native.evaluate(({ events }) => events?.readyState)).toBe("closed");
   await expect(page.getByRole("heading", { name: "Call ended" })).toBeVisible();
 
   await Promise.all([peerContext.close(), page.context().close()]);

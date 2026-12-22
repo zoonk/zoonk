@@ -20,6 +20,7 @@ type Standing = (typeof STANDINGS)[number];
 type Session = {
   /** A real browser's offer, held until the test's own peer answers it. */
   answer: ServerResponse | null;
+  gptLive: boolean;
   id: string;
   sdp: string | null;
   standing: Standing;
@@ -66,7 +67,16 @@ function createSession({
   sessions: Sessions;
 }) {
   const id = `live_e2e_${randomUUID()}`;
-  sessions.set(id, { answer: null, id, sdp: null, standing: "ended", turns: body.turns });
+
+  sessions.set(id, {
+    answer: null,
+    gptLive: false,
+    id,
+    sdp: null,
+    standing: "ended",
+    turns: body.turns,
+  });
+
   json(response, { sessionId: id });
 }
 
@@ -81,6 +91,7 @@ function connectSession({
   sdp: string;
   session: Session;
 }) {
+  session.gptLive = gptLive;
   session.sdp = sdp;
 
   if (!sdp.includes("e2e-browser-peer")) {
@@ -168,7 +179,7 @@ async function handle({
   if (request.method === "GET" && path === "/sessions") {
     json(
       response,
-      [...sessions.values()].map(({ id, sdp }) => ({ id, sdp })),
+      [...sessions.values()].map(({ gptLive, id, sdp }) => ({ gptLive, id, sdp })),
     );
 
     return;

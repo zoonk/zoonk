@@ -269,7 +269,7 @@ describe("live calls", () => {
     expect(lastCreation()?.pace).toBe(call.pace);
   });
 
-  it("gives an examiner the exam's own accent, not the country the learner studies for", async () => {
+  it("gives a character the accent of the country the learner studies for, and an examiner the exam's own", async () => {
     const { conversation } = await learner({ kind: "examSpeaking", plus: true });
 
     await prisma.languageConversation.update({
@@ -280,6 +280,17 @@ describe("live calls", () => {
     await live(conversation.id);
 
     expect(lastCreation()?.voice.language).toBe("es-ES");
+
+    const practice = await learner();
+
+    await prisma.languageConversation.update({
+      data: { targetRegion: "GB" },
+      where: { id: practice.conversation.id },
+    });
+
+    await live(practice.conversation.id);
+
+    expect(lastCreation()?.voice.language).toBe("en-GB");
   });
 
   it("[1] refuses a free learner a practice length that comes with Plus, without a session", async () => {
