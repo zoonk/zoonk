@@ -179,7 +179,17 @@ async function deployApp({
     query: { forceNew: "1", withCache: "1" },
   });
 
-  const deployment = z.object({ id: z.string() }).parse(response);
+  const deployment = z.object({ id: z.string(), target: z.string().nullish() }).parse(response);
+
+  // Vercel makes a project's first deployment its production one, whatever was asked for, and puts
+  // it on the project's domains as soon as it's built.
+  if (target !== "production" && deployment.target === "production") {
+    await vercel({ method: "PATCH", path: `/v12/deployments/${deployment.id}/cancel` });
+
+    throw new Error(
+      `Vercel made this ${target} of ${project.app} a production deployment, so it was canceled before it could go live. A project's first deployment is always production: release ${project.app} once, then try again.`,
+    );
+  }
 
   await waitForDeployment({
     app: project.app,

@@ -235,6 +235,37 @@ describe(deploy, () => {
     });
   });
 
+  it("cancels a preview that Vercel made production, before it can go live", async () => {
+    const canceled: string[] = [];
+
+    intercept((call) => {
+      const { pathname } = call.url;
+
+      if (call.method === "POST" && pathname === "/v13/deployments") {
+        const id = String(call.body.project);
+        return { id, target: id === "brands-project" ? "production" : null };
+      }
+
+      if (call.method === "PATCH" && pathname.endsWith("/cancel")) {
+        canceled.push(pathname);
+        return {};
+      }
+
+      if (pathname.startsWith("/v2/teams/")) {
+        return { slug: "zoonk" };
+      }
+
+      if (pathname.startsWith("/repos/")) {
+        return { state: "open" };
+      }
+
+      return { aliasAssigned: true, readyState: "READY", url: "preview.vercel.app" };
+    });
+
+    await expect(deploy("preview")).rejects.toThrow("1 preview deployment(s) failed");
+    expect(canceled).toStrictEqual(["/v12/deployments/brands-project/cancel"]);
+  });
+
   it("deploys no preview when the team's address suffix can't be read", async () => {
     const submissions: Call[] = [];
 
