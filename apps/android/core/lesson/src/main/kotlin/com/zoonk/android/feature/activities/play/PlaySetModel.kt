@@ -53,10 +53,6 @@ class PlaySetModel(
     var isOpening by mutableStateOf(false)
         private set
 
-    /** The learner asked to be heard and the device wouldn't listen, so the app plays along. */
-    var isMicrophoneOff by mutableStateOf(false)
-        private set
-
     /** The pitch heard now, for a singer to see where their voice is. */
     var pitch by mutableStateOf<Double?>(null)
         private set
@@ -71,10 +67,7 @@ class PlaySetModel(
     init {
         listening.onHeard = ::heard
         listening.onEnded = ::pause
-        listening.onUnavailable = {
-            isMicrophoneOff = true
-            begin(ear = null)
-        }
+        listening.onUnavailable = { begin(ear = null) }
         music.onInterruption = ::pause
     }
 
@@ -97,7 +90,6 @@ class PlaySetModel(
         again: Boolean = false,
     ) {
         listening.close()
-        isMicrophoneOff = false
         if (again) startOver()
 
         if (along) {

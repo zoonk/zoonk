@@ -1,7 +1,5 @@
 package com.zoonk.android.feature.activities.play
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -35,28 +33,30 @@ internal fun SungTrack(
     val layoutOf =
         remember(part, shortest) { { _: Float -> TrackLayout.even(part, shortest / min(1.0, part.steps.minOf { it.beats }).toFloat()) } }
 
-    Track(snapshot, layoutOf, modifier) {
-        val chip = with(density) { CHIP.toDp() }
+    val isListening = snapshot.stage == PlayStage.Playing && !snapshot.work.isAlong && !snapshot.isSounding
+    val asked = part.sequence.soundedFrom(snapshot.step)?.takeIf { isListening }
 
-        Chips(part, states, words) { index ->
-            val share = staff.shareOf((part.sequence[index] as PlayStep.Note).midi.toDouble())
-            Modifier.centeredAt(share).height(chip)
-        }
-
-        val asked = part.sequence.soundedFrom(snapshot.step) ?: return@Track
-        val target = (part.sequence[asked] as PlayStep.Note).midi
-        val isListening = snapshot.stage == PlayStage.Playing && !snapshot.work.isAlong && !snapshot.isSounding
-
-        if (isListening) {
-            Canvas(Modifier.fillMaxSize()) {
-                val sung = pitch() ?: return@Canvas
-                val x = if (snapshot.timeline == null) offset + layout.xs[asked] + shortest / 2 else lineAt(size.width)
-                val own = nearestOctave(sung - (snapshot.work.transpose ?: 0), target)
+    Track(
+        snapshot,
+        layoutOf,
+        modifier,
+        front = { track ->
+            val sung = pitch()
+            if (asked != null && sung != null) {
+                val x = if (snapshot.timeline == null) track.offset + track.layout.xs[asked] + shortest / 2 else lineAt(size.width)
+                val own = nearestOctave(sung - (snapshot.work.transpose ?: 0), (part.sequence[asked] as PlayStep.Note).midi)
                 val edge = DOT.toPx() / 2 + 4.dp.toPx()
                 val center = Offset(x, (staff.shareOf(own) * size.height).coerceIn(edge, size.height - edge))
                 drawCircle(ground, edge, center)
                 drawCircle(ink, DOT.toPx() / 2, center)
             }
+        },
+    ) {
+        val chip = with(density) { CHIP.toDp() }
+
+        Chips(part, states, words, isHinted = snapshot.hint != null) { index ->
+            val share = staff.shareOf((part.sequence[index] as PlayStep.Note).midi.toDouble())
+            Modifier.centeredAt(share).height(chip)
         }
     }
 }

@@ -224,7 +224,7 @@ private fun PartsCanvas(
                 MeterPart.Fill.Space -> {}
 
                 is MeterPart.Fill.Outline -> {
-                    val line = 1.dp.toPx()
+                    val line = 2.dp.toPx()
                     drawRoundRect(
                         color = fill.color,
                         topLeft = Offset(left + line / 2, line / 2),

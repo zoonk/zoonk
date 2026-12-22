@@ -117,8 +117,7 @@ class PlaySetModelTest {
 
         model.start()
 
-        assertTrue(model.isMicrophoneOff)
-        assertTrue(model.snapshot.work.isAlong)
+        assertTrue(model.snapshot.isAlongToTheEnd)
         assertFalse(model.snapshot.work.listened)
         assertEquals(PlayStage.Playing, model.snapshot.stage)
         model.pause()

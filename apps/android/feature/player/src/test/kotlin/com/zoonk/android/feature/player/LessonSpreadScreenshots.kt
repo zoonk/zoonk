@@ -135,7 +135,7 @@ class LessonSpreadScreenshots {
     @Config(qualifiers = BOOK)
     fun bookPlaySet() =
         capture("book-play-set", PlaySets.step("onTheBeat")) {
-            tap(appString(R.string.activities_play_along))
+            tap(appString(R.string.activities_play_no_microphone))
         }
 
     @Test

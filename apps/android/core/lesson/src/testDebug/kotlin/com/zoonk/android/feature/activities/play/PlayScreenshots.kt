@@ -23,6 +23,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.PlayDrawingHolesHolesInner
 import com.zoonk.api.models.PlayMark
 import com.zoonk.api.models.PlayScore
 import kotlinx.serialization.json.JsonArray
@@ -133,15 +134,37 @@ class PlayScreenshots {
     private fun tuner(
         cents: Int?,
         tuned: Int,
+        direction: TuningDirection? = null,
     ): @Composable () -> Unit =
         {
             val set = PlaySets.named("guitar")
             TunerView(
                 set.strings.orEmpty(),
-                TuningView(cents, tuned, direction = null, 8.0, List(6) { it < tuned }),
+                TuningView(cents, tuned, direction, 8.0, List(set.strings.orEmpty().size) { it < tuned }),
                 rememberPlayWords(set),
             )
         }
+
+    /** F on a guitar, one finger across six strings, with one sound of its barre missing. */
+    private fun barre(guitar: PlaySet): @Composable () -> Unit {
+        val frets = listOf(1 to 1, 3 to 3, 3 to 4, 2 to 2, 1 to 1, 1 to 1)
+        val midis = listOf(41, 48, 53, 57, 60, 65)
+        val presses = frets.zip(midis) { (fret, finger), midi -> Position.Press(fret, finger, midi) }
+        val chord = (guitar.parts[2].steps.first() as PlayStep.Chord).copy(position = Position.Neck(presses), midis = midis)
+        val part = guitar.parts[2].copy(steps = listOf(chord))
+        return waiting(guitar.copy(parts = listOf(part)), heard = 0, hint = PlayHint(60))
+    }
+
+    /** A woodwind's hint with only [closed], over a first hole that can be half open. */
+    private fun windHint(closed: (List<PlayDrawingHolesHolesInner>) -> List<String>): @Composable () -> Unit {
+        val flute = PlaySets.named("flute")
+        val holes = (flute.drawing as PlaySet.Drawing.Holes).holes
+        val half = holes.first().copy(id = "half", shape = PlayDrawingHolesHolesInner.Shape.HALF)
+        val step = (flute.parts[0].steps.first() as PlayStep.Note).copy(position = Position.Holes(closed(holes)))
+        val part = flute.parts[0].copy(steps = listOf(step))
+        val set = flute.copy(drawing = PlaySet.Drawing.Holes(holes + half), parts = listOf(part))
+        return waiting(set, heard = 0, hint = PlayHint(null))
+    }
 
     private fun leftHanded(set: PlaySet): @Composable () -> Unit =
         {
@@ -151,11 +174,12 @@ class PlayScreenshots {
 
     private fun result(
         set: PlaySet,
+        listened: Boolean = true,
         mark: (part: Int, index: Int) -> PlayMark,
     ): @Composable () -> Unit =
         {
             val marks = set.parts.mapIndexed { part, own -> own.sequence.indices.map { mark(part, it) } }
-            PlayedStrips(set, PlayWork(listened = true, marks = marks).toPlayedSet(set), Modifier.padding(16.dp))
+            PlayedStrips(set, PlayWork(listened = listened, marks = marks).toPlayedSet(set), Modifier.padding(16.dp))
         }
 
     private fun new(set: PlaySet): @Composable () -> Unit = { Box(Modifier.padding(16.dp)) { NewThing(set) } }
@@ -168,20 +192,24 @@ class PlayScreenshots {
                 "guitar-chord-help",
                 waiting(guitar, part = 2, heard = 0, hint = PlayHint((guitar.parts[2].steps.first() as PlayStep.Chord).midis[3])),
             )
+            PlaySets.names.forEach { name -> put("hint-$name", waiting(PlaySets.named(name), heard = 0, hint = PlayHint(null))) }
             put("guitar-left", leftHanded(guitar))
+            put("hint-barre", barre(guitar))
+            put("hint-no-fingers", windHint { emptyList() })
+            put("hint-half-hole", windHint { holes -> listOf("half") + holes.takeLast(2).map { it.id } })
             put("guitar-beat", timed(PlaySets.named("onTheBeat"), 0, beat = 3.7))
             put("guitar-count-in", timed(PlaySets.named("onTheBeat"), 0, beat = -1.5))
+            put("trumpet-count-in", timed(PlaySets.named("trumpet"), 0, beat = -1.5))
             put("trombone-beat", timed(PlaySets.named("trombone"), 0, beat = 1.2))
             put("tuner-wait", tuner(null, 1))
-            put("tuner-low", tuner(-34, 1))
+            put("tuner-low", tuner(-34, 1, TuningDirection.Higher))
+            put("tuner-high", tuner(34, 1, TuningDirection.Lower))
             put("tuner-right", tuner(3, 2))
             put("hum") { HumView { 0.6f } }
             put(
                 "result",
                 result(guitar) { part, index ->
-                    if (part ==
-                        1
-                    ) {
+                    if (part == 1) {
                         PlayMark.ALONG
                     } else if (index % 5 == 3) {
                         PlayMark.HELPED
@@ -190,6 +218,7 @@ class PlayScreenshots {
                     }
                 },
             )
+            put("result-along", result(guitar, listened = false) { _, _ -> PlayMark.ALONG })
             lesson("piano", 14)?.let {
                 put(
                     "result-most-lines",
@@ -237,6 +266,14 @@ class PlayScreenshots {
     fun phoneDark() = capture("dark", FEW, dark = true)
 
     @Test
+    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
+    fun phoneWithMoreContrast() = capture("contrast", FEW, moreContrast = true)
+
+    @Test
+    @Config(qualifiers = "w411dp-h891dp-night-xxhdpi")
+    fun phoneDarkWithMoreContrast() = capture("dark-contrast", FEW, dark = true, moreContrast = true)
+
+    @Test
     @Config(qualifiers = "w320dp-h640dp-xhdpi")
     fun smallPhone() = capture("small", FEW)
 
@@ -259,11 +296,12 @@ class PlayScreenshots {
         size: String,
         names: Collection<String>,
         dark: Boolean = false,
+        moreContrast: Boolean = false,
     ) {
         var shown by mutableStateOf(names.first())
 
         compose.setContent {
-            ZoonkTheme(darkTheme = dark) {
+            ZoonkTheme(darkTheme = dark, moreContrast = moreContrast) {
                 Surface(Modifier.fillMaxSize().testTag("shot"), color = MaterialTheme.colorScheme.background) {
                     // A task's bars take about this much of the window.
                     Box(Modifier.padding(top = if (size == "side") 72.dp else 88.dp, bottom = if (size == "side") 72.dp else 84.dp)) {
@@ -292,6 +330,15 @@ class PlayScreenshots {
                 "fixture-voice",
                 "guitar-beat",
                 "guitar-chord-help",
+                "hint-guitar",
+                "hint-trumpet",
+                "hint-flute",
+                "hint-piano",
+                "hint-voice",
+                "hint-no-fingers",
+                "hint-half-hole",
+                "guitar-count-in",
+                "trumpet-count-in",
                 "tuner-low",
                 "tuner-wait",
                 "result",

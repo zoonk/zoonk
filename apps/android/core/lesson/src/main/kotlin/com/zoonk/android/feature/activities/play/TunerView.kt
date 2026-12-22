@@ -1,5 +1,7 @@
 package com.zoonk.android.feature.activities.play
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -24,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,15 +41,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import com.zoonk.android.R
+import com.zoonk.android.feature.activities.play.drawing.InstrumentCanvas
+import com.zoonk.android.feature.activities.play.drawing.stringWidths
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.ZoonkMotion
 
-/** One string at a time: which way its sound must go, and how near it is. */
+/** One string at a time: which way to turn its peg, and how near it is. */
 @Composable
 internal fun TunerView(
     strings: List<OpenString>,
@@ -58,21 +64,22 @@ internal fun TunerView(
             val margin = pageMargin()
             val frame = Modifier.widthIn(max = WIDEST).fillMaxSize().padding(horizontal = margin, vertical = 16.dp)
             val gap = min(maxHeight * 0.04f, 32.dp)
+            val mark = min(min(maxWidth * 0.44f, maxHeight * 0.4f), 320.dp)
 
             // A phone on its side has no height for all of it, one above the other.
             if (maxHeight < SHORT && maxWidth > maxHeight) {
                 Row(frame, horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AskedString(strings, tuning, words, Modifier.weight(1f).fillMaxHeight())
+                    AskedString(strings, tuning, words, mark, Modifier.weight(1f).fillMaxHeight())
                     Column(Modifier.weight(1f), Arrangement.spacedBy(gap), Alignment.CenterHorizontally) {
-                        TunerTitle()
+                        TunerTitle(tuning.turn)
                         Needle(tuning)
                         Strings(strings, tuning, words)
                     }
                 }
             } else {
                 Column(frame, Arrangement.spacedBy(gap), Alignment.CenterHorizontally) {
-                    TunerTitle()
-                    AskedString(strings, tuning, words, Modifier.weight(1f).fillMaxWidth())
+                    TunerTitle(tuning.turn)
+                    AskedString(strings, tuning, words, mark, Modifier.weight(1f).fillMaxWidth())
                     Needle(tuning)
                     Strings(strings, tuning, words)
                 }
@@ -82,81 +89,103 @@ internal fun TunerView(
 }
 
 @Composable
-private fun TunerTitle() =
+private fun TunerTitle(turn: Turn?) =
     Text(
-        stringResource(R.string.activities_play_tune_each),
+        stringResource(turn?.words ?: R.string.activities_play_tune_each),
         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
         textAlign = TextAlign.Center,
     )
 
-/** The string's name, beside which one to pluck and, once it sounds, which way it must go. */
+/** The string's name, beside which one to pluck and, once it settles, which way to turn its peg. */
 @Composable
 private fun AskedString(
     strings: List<OpenString>,
     tuning: TuningView,
     words: PlayWords,
+    /** As wide as the mark beside the name is, where there's room. */
+    mark: Dp,
     modifier: Modifier,
 ) = BoxWithConstraints(modifier) {
-    val side = min(maxWidth * 0.36f, maxHeight * 0.8f)
+    val side = min(mark, min(maxWidth / 2, maxHeight))
+    val turn = tuning.turn
     val nameHeight = min(maxHeight * 0.8f, NAME)
-    val nameWidth = maxWidth / 2
+    val nameWidth = maxWidth / 2 - 24.dp
 
     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             StepName(words.string(strings[tuning.current]), nameHeight, nameWidth)
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            if (tuning.cents == null) {
-                StringToPluck(strings.size, tuning.current, Modifier.size(side))
+            if (turn == null) {
+                StringToPluck(strings, tuning.current, words, Modifier.size(side))
             } else {
-                Direction(tuning, tuning.cents, Modifier.size(side))
+                val tint = if (turn == Turn.Done) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
+                Icon(painterResource(turn.icon), contentDescription = null, modifier = Modifier.size(side), tint = tint)
             }
         }
     }
 }
 
-/** The strings as they lie on the neck, the one to pluck standing out. */
+/** The strings as they lie on the neck, with an open ring on the one to pluck. */
 @Composable
 private fun StringToPluck(
-    count: Int,
+    strings: List<OpenString>,
     current: Int,
+    words: PlayWords,
     modifier: Modifier,
 ) {
-    val ink = MaterialTheme.colorScheme.onSurface
+    val widths = remember(strings) { stringWidths(strings) }
 
-    Canvas(modifier) {
-        val gap = size.height / count
-        val thick = size.height * 0.09f
+    InstrumentCanvas(STRINGS_BOX, STRINGS_BOX, modifier) {
+        val gap = STRINGS_BOX / strings.size
 
-        repeat(count) { string ->
-            val y = size.height - gap * (string + 0.5f)
-            val isCurrent = string == current
+        strings.forEachIndexed { index, string ->
+            val y = STRINGS_BOX - gap * (index + 0.5f)
+            val isCurrent = index == current
+
+            label(
+                words.string(string),
+                Offset(LETTER_X, y),
+                LETTER_SIZE,
+                if (isCurrent) colors.ink else colors.quiet,
+                if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
+            )
+            if (isCurrent) {
+                drawCircle(
+                    colors.ink,
+                    RING_RADIUS,
+                    Offset(STRING_START - RING_RADIUS - RING_WIDTH, y),
+                    style = Stroke(RING_WIDTH),
+                )
+            }
             drawLine(
-                color = if (isCurrent) ink else ink.copy(alpha = 0.25f),
-                start = Offset(thick, y),
-                end = Offset(size.width - thick, y),
-                strokeWidth = if (isCurrent) thick else thick / 3,
-                cap = StrokeCap.Round,
+                if (isCurrent) colors.ink else colors.ink.copy(alpha = 0.25f),
+                Offset(STRING_START, y),
+                Offset(STRING_END, y),
+                widths[index],
             )
         }
     }
 }
 
-/** Which way the sound must go: higher, lower, or nowhere. */
-@Composable
-private fun Direction(
-    tuning: TuningView,
-    cents: Int,
-    modifier: Modifier,
+/** What to do with the peg, once the string has settled enough to say. */
+private enum class Turn(
+    @param:StringRes val words: Int,
+    @param:DrawableRes val icon: Int,
 ) {
-    val (icon, tint) =
-        when {
-            tuning.isInTune -> R.drawable.ic_check to MaterialTheme.colorScheme.onTertiaryContainer
-            cents < 0 -> R.drawable.ic_arrow_upward to MaterialTheme.colorScheme.onSurface
-            else -> R.drawable.ic_arrow_downward to MaterialTheme.colorScheme.onSurface
-        }
-    Icon(painterResource(icon), contentDescription = null, modifier = modifier, tint = tint)
+    Tighten(R.string.activities_play_tighten_string, R.drawable.ic_arrow_upward),
+    Loosen(R.string.activities_play_loosen_string, R.drawable.ic_arrow_downward),
+    Done(R.string.activities_play_tune_each, R.drawable.ic_check),
 }
+
+private val TuningView.turn: Turn?
+    get() =
+        when {
+            isInTune -> Turn.Done
+            direction == TuningDirection.Higher -> Turn.Tighten
+            direction == TuningDirection.Lower -> Turn.Loosen
+            else -> null
+        }
 
 @Composable
 private fun Needle(tuning: TuningView) {
@@ -264,6 +293,13 @@ internal fun HumView(share: () -> Float) {
 }
 
 private const val WIDEST_CENTS = 120f
+private const val STRINGS_BOX = 160f
+private const val STRING_START = 58f
+private const val STRING_END = 156f
+private const val LETTER_SIZE = 18f
+private const val LETTER_X = 16f
+private const val RING_RADIUS = 8f
+private const val RING_WIDTH = 4f
 private val WIDEST = 896.dp
 private val SHORT = 360.dp
 private val NAME = 240.dp

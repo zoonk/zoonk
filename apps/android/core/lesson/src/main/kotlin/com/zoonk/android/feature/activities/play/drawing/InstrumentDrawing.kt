@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.zoonk.android.feature.activities.music.MusicLabels
 import com.zoonk.android.feature.activities.music.MusicNotes
 import com.zoonk.android.feature.activities.music.rememberMusicLabels
+import com.zoonk.android.feature.activities.play.PlayHint
 import com.zoonk.android.feature.activities.play.PlaySet
 import com.zoonk.android.feature.activities.play.Position
 import com.zoonk.android.ui.theme.Geist
@@ -36,6 +37,18 @@ internal class DrawingInk(
     val ground: Color,
     val quiet: Color,
     val hint: Color,
+    /** On a place help lights up. */
+    val lit: MarkInk,
+) {
+    val mark = MarkInk(ink, ground)
+
+    fun markOn(isLit: Boolean): MarkInk = if (isLit) lit else mark
+}
+
+/** A mark's own color, and what's written on it. */
+internal class MarkInk(
+    val ink: Color,
+    val ground: Color,
 )
 
 /**
@@ -49,40 +62,48 @@ internal fun InstrumentPosition(
     modifier: Modifier = Modifier,
     /** Everything the part plays, so the drawing stays still while the hands move. */
     positions: List<Position> = listOf(position),
-    /** The sound help points at. */
-    hint: Int? = null,
+    /** Set once help lights up the place to play. */
+    hint: PlayHint? = null,
     /** For a learner who holds the neck in the right hand. */
     isFlipped: Boolean = false,
 ) {
     val labels = rememberMusicLabels()
+    val light = rememberHintLight(hint)
 
     when {
         drawing is PlaySet.Drawing.Neck && position is Position.Neck -> {
-            NeckDrawing(drawing, position, positions.filterIsInstance<Position.Neck>(), labels, hint, isFlipped, modifier)
+            NeckDrawing(drawing, position, positions.filterIsInstance<Position.Neck>(), labels, light, isFlipped, modifier)
         }
 
         position is Position.Keys -> {
             KeysDrawing(
                 position,
                 positions.filterIsInstance<Position.Keys>(),
-                hint,
+                light,
                 { labels.display(MusicNotes.midiToNote(it)) },
                 modifier,
             )
         }
 
         drawing is PlaySet.Drawing.Valves && position is Position.Valves -> {
-            ValvesDrawing(drawing.count, position, modifier)
+            ValvesDrawing(drawing.count, position, light, modifier)
         }
 
         drawing is PlaySet.Drawing.Slide && position is Position.Slide -> {
-            SlideDrawing(drawing.positions, position, modifier)
+            SlideDrawing(drawing.positions, position, light, modifier)
         }
 
         drawing is PlaySet.Drawing.Holes && position is Position.Holes -> {
-            HolesDrawing(drawing.holes, position, modifier)
+            HolesDrawing(drawing.holes, position, light, modifier)
         }
     }
+}
+
+/** Dark on help's light in the dark too, except where more contrast makes the light itself dark. */
+@Composable
+internal fun litInk(): MarkInk {
+    val dark = MaterialTheme.colorScheme.onPrimaryFixed
+    return if (MaterialTheme.zoonk.warning.luminance() < DARK_LIGHT) MarkInk(Color.White, dark) else MarkInk(dark, Color.White)
 }
 
 /** A canvas in the drawing's own units, as large as its room allows. */
@@ -100,6 +121,7 @@ internal fun InstrumentCanvas(
             ground = MaterialTheme.colorScheme.surface,
             quiet = MaterialTheme.colorScheme.onSurfaceVariant,
             hint = MaterialTheme.zoonk.warning,
+            lit = litInk(),
         )
 
     Canvas(modifier.aspectRatio(width / height).clearAndSetSemantics {}) {
@@ -144,20 +166,11 @@ internal class InstrumentScope(
         number: Int?,
         center: Offset,
         radius: Float = MARK_RADIUS,
-        isHinted: Boolean = false,
-        ink: Color = colors.ink,
-        ground: Color = colors.ground,
+        mark: MarkInk = colors.mark,
     ) {
-        drawCircle(ink, radius, center)
-        number?.let { label("$it", center, NUMBER_SIZE, ground, FontWeight.SemiBold) }
-        if (isHinted) hintRing(center, radius)
+        drawCircle(mark.ink, radius, center)
+        number?.let { label("$it", center, NUMBER_SIZE, mark.ground, FontWeight.SemiBold) }
     }
-
-    /** Rings what help points at. */
-    fun hintRing(
-        center: Offset,
-        radius: Float,
-    ) = drawCircle(colors.hint, radius + HINT_GAP, center, style = Stroke(HINT_WIDTH))
 
     companion object {
         const val MARK_RADIUS = 19f
@@ -165,10 +178,10 @@ internal class InstrumentScope(
         const val AT_START = 0f
         const val CENTERED = 0.5f
         const val AT_END = 1f
-        private const val HINT_GAP = 6f
-        private const val HINT_WIDTH = 5f
     }
 }
+
+private const val DARK_LIGHT = 0.2f
 
 internal fun stringLabels(
     drawing: PlaySet.Drawing.Neck,

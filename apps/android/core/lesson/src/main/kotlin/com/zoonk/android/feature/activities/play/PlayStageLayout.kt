@@ -41,6 +41,8 @@ import com.zoonk.android.ui.scaffold.spreadFold
 @Composable
 internal fun PlayStageLayout(
     name: String,
+    /** Set while the part keeps time, which starts on a count. */
+    timeline: PlayTimeline?,
     modifier: Modifier = Modifier,
     isBeside: Boolean = false,
     /** Told whether the room is tight, to keep written music low. */
@@ -54,6 +56,7 @@ internal fun PlayStageLayout(
         val margin = pageMargin()
         val height = maxHeight - STAGE_PADDING * 2
         val gap = (height * GAP_SHARE).coerceIn(12.dp, 32.dp)
+        val nameGap = (height * NAME_GAP_SHARE).coerceIn(16.dp, 48.dp)
         val isTight = maxHeight < TIGHT_STAGE
         val isShort = maxHeight < SHORT_STAGE && maxWidth > maxHeight
 
@@ -64,7 +67,7 @@ internal fun PlayStageLayout(
             Row(Modifier.fillMaxSize()) {
                 Column(page.width(half - margin * 2), verticalArrangement = Arrangement.spacedBy(gap)) {
                     BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        StepName(name, min(height * SIDE_NAME_SHARE, maxHeight), maxWidth)
+                        CountedName(name, timeline, min(height * SIDE_NAME_SHARE, maxHeight), maxWidth)
                     }
                     strip?.invoke(isTight)
                 }
@@ -82,16 +85,23 @@ internal fun PlayStageLayout(
         ) {
             if (isBeside) {
                 Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { StepName(name, height * NAME_SHARE, width / 2) }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        CountedName(
+                            name,
+                            timeline,
+                            height * NAME_SHARE,
+                            width / 2,
+                        )
+                    }
                     Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { drawing(Modifier) }
                 }
             } else {
                 Column(
                     Modifier.weight(1f).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
+                    verticalArrangement = Arrangement.spacedBy(nameGap, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    StepName(name, height * NAME_SHARE, width)
+                    CountedName(name, timeline, height * NAME_SHARE, width)
                     drawing(Modifier.weight(1f, fill = false))
                 }
             }
@@ -123,6 +133,9 @@ internal fun StepName(
 /** A letter's width in this face, for a long name to fit its line. */
 private const val LETTER_WIDTH = 0.68f
 private const val GAP_SHARE = 0.04f
+
+/** The count's lights sit in it. */
+private const val NAME_GAP_SHARE = 0.05f
 private const val NAME_SHARE = 0.2f
 private const val SIDE_NAME_SHARE = 0.38f
 private val LARGEST_NAME = 176.dp

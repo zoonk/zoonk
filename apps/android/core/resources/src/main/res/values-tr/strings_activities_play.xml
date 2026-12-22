@@ -2,7 +2,6 @@
 <!-- eloqnt-fingerprints-v1
 {
   "activities_play_again": "36262002bfcf7d1b782a8739017b931990e15eb89ddb6edc804a81df7dec3e09",
-  "activities_play_along": "1bfbf94e42cedf82be905f5bbb7f7ead0ff64c0d764f9c4c0d588fd29feaa623",
   "activities_play_continue": "0ffc2b4e92bfc46009734b87a81a65128cc4c998391f03822b9672b24d5f500a",
   "activities_play_half_hole": "85da4f537cf12d8616c00436d073e766ce0ae8e4ff963875b2b93ede50ebc48e",
   "activities_play_hear": "58e6fb445a547d25be8d58b219c51b7fe046279f532681c50720d32d6544e4a6",
@@ -19,7 +18,10 @@
   "activities_play_left_ring": "098353966b08243fc8152e0d349dfc4e9f25dfea38c1d2894f3dc37f23641727",
   "activities_play_left_thumb": "1863dfe60fc1e9c80771358f0c7f74e904132731d040353f7ff6db11167f4bf3",
   "activities_play_listens_here": "3e0a9e8ab258f14a57f7494c0688538a83323b21d9930d0eaf497290e0905cda",
+  "activities_play_loosen_string": "2230ffcaf7f4d2e3229476797b52e58912fde487bafe5a3e724bb267350bfb3b",
   "activities_play_microphone_off": "a381ec67a43893ed3cf231798005a255f7dc7cba17059ce3244a807963f31841",
+  "activities_play_no_fingers": "6e139d84cfa444dcb0d5bd9c499ee60791622246ef09e655db11fb41b2aa4f9f",
+  "activities_play_no_microphone": "e5a1c96b1ab6eb99193126d6525b2fb1d1743c5976e865115806ce0327eff397",
   "activities_play_no_valves": "e4e3668a5360555eaee7087f6eaeb08f95ba43832133788567152de38b78d52c",
   "activities_play_pause": "891d43ac0f6b082f8503a9535737d5f9af3f08710c47f59bd28a6469d69a0dfd",
   "activities_play_paused": "63f2148ac83361e7dad259dca4733f529a5557615ad7bebddb1918aef4b943df",
@@ -31,7 +33,6 @@
   "activities_play_right_middle": "c8dbbc8d9595ed6daa8f0c5fe36d6ddc0074100ece4aa3101fe642ad900d7259",
   "activities_play_right_ring": "29844b73ef34bcd4770af011307ebe6980585ac6d9725284855b53898e3ad3ea",
   "activities_play_right_thumb": "d3688900991d8af460fdefb38133aa89cb4f39a5a642f3658f40452309696183",
-  "activities_play_sing_along": "ed783103f542fb1fe8685a26508981987dfae3b5a4e23eb3a4905aa93324a2db",
   "activities_play_skip": "29fc1f4c8e033841be0bbb3acea1c3efa8643ec5517f06af864bad5431605128",
   "activities_play_slide": "87e0a40aedba836886bb47295fa80d12fb70607cd82562f08ee6c640a0187345",
   "activities_play_start": "bfef9388d58efee5cf489dd973e2c8415dfa7975b96e446dc8d952a715fd5f0f",
@@ -40,6 +41,7 @@
   "activities_play_string_open": "b11a2c582264a8717a11f921c106a19f63517b6f1178fd4300c66e2ef10c8bd7",
   "activities_play_sung": "fd14554138e66d6d381230c8022e527233defff68509e7e4b69a8263ad4f27dc",
   "activities_play_sung_along": "471d120120cf041b6246ee78d6699276ae5b975502b1750d0d2ab4f075b9c130",
+  "activities_play_tighten_string": "55f1a272a86df1ba7bb1491c4091ab93f738f5dc9aa1541ad3145b8d30611f4f",
   "activities_play_tune": "d455dc542d576ac1d1271c3fb2a374bbb5e2cec65c9e913705f89cfdf7649016",
   "activities_play_tune_each": "bb435ab2f807deab5af65672f5e24d5161070d4585cb98282ded3822968599b5",
   "activities_play_tune_string": "ba63ab57b41c4097d5bf7c36a480b083ad99e0fc01afbdfb4c3d5bd8b053b555",
@@ -49,8 +51,11 @@
 }
 -->
 <resources>
-    <string name="activities_play_along">Birlikte çal</string>
-    <string name="activities_play_sing_along">Birlikte söyle</string>
+    <string name="activities_play_no_microphone">Mikrofonsuz</string>
+    <!-- The title while a string sounds too low: turn its peg to make it tighter. -->
+    <string name="activities_play_tighten_string">Teli ger</string>
+    <!-- The title while a string sounds too high: turn its peg to make it looser. -->
+    <string name="activities_play_loosen_string">Teli gevşet</string>
     <string name="activities_play_left_handed">Solak</string>
     <string name="activities_play_tune">Akort et</string>
     <string name="activities_play_tune_each">Her teli akort et</string>
@@ -85,6 +90,8 @@
     <string name="activities_play_string_finger">%1$s. tel, %2$s. parmak</string>
     <string name="activities_play_key_left">%1$s, sol el, %2$s. parmak</string>
     <string name="activities_play_key_right">%1$s, sağ el, %2$s. parmak</string>
+    <!-- Said by a screen reader: a clarinet note played with every hole open. -->
+    <string name="activities_play_no_fingers">Parmak yok</string>
     <string name="activities_play_no_valves">Pistonlara basma</string>
     <plurals name="activities_play_valves">
         <item quantity="one">Piston %1$s</item>

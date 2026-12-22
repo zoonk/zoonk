@@ -22,6 +22,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.feature.activities.play.LocalLeftHanded
 import com.zoonk.android.feature.activities.play.MicrophoneNote
+import com.zoonk.android.feature.activities.play.NoMicrophoneButton
 import com.zoonk.android.feature.activities.play.PlayBar
 import com.zoonk.android.feature.activities.play.PlayBridgePages
 import com.zoonk.android.feature.activities.play.PlayFrame
@@ -177,7 +178,7 @@ private fun PlayBlockSet(
                 else -> {
                     TaskActionBar {
                         TaskActions { main ->
-                            OutlinedButton(onClick = { model.start(along = true) }) { Text(stringResource(set.says.along)) }
+                            NoMicrophoneButton(onClick = { model.start(along = true) })
                             Button(onClick = start, modifier = main, trailingIcon = enterHint()) {
                                 Text(stringResource(R.string.activities_play_start))
                             }
