@@ -1,8 +1,6 @@
-Prépare le bac ou le brevet avec un plan de révision adapté à ton objectif.
+Par où commencer tes révisions du bac de maths ? Indique l’épreuve que tu prépares et Zoonk te propose un plan de travail.
 
-• Révise à partir d’une photo de tes notes de cours
-• Entraîne-toi dans des leçons courtes et demande un indice si tu bloques
-• Demande à ton tuteur IA de t’expliquer une erreur et refais l’exercice lors des révisions
+Essaie un exercice de probabilités. Si tu hésites entre deux formules, demande au tuteur IA pourquoi l’une convient mieux que l’autre. Retrouve tes erreurs au fil des révisions.
 
 ZOONK PLUS
 Commence gratuitement, sans créer de compte. Avec Zoonk Plus, tu as accès à tout ton plan d’étude, sans limite mensuelle de leçons. Tu peux aussi passer des examens blancs et faire plus d’appels pour pratiquer la conversation. Tu reçois un certificat pour chaque cours et chaque niveau que tu termines.

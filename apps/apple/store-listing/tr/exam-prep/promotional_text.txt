@@ -1,1 +1,1 @@
-YKS için bir çalışma planı oluştur. Kısa derslerle TYT ve AYT’ye hazırlan. Takıldığında ipucu al, çözümü inceleyip nerede hata yaptığını gör.
+YKS’ye nereden hazırlanmaya başlayacağını bilmiyor musun? Çalışma planını oluştur, bir TYT sorusu çöz ve takıldığın adımı yapay zekâ öğretmenine sor.

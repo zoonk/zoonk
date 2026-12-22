@@ -1,1 +1,1 @@
-révision,examen,blanc,tuteur,cours,langues,oral,concours,collège,physique,chimie,lycée,dessin
+révision,examen,blanc,tuteur,cours,langues,oral,concours,collège,physique,chimie,lycée
