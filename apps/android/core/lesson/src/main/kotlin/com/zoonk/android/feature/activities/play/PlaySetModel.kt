@@ -92,6 +92,11 @@ class PlaySetModel(
         if (snapshot.stage == PlayStage.Idle && !isOpening && work != snapshot.toKeep) session = open(work)
     }
 
+    /** Forgets the set played to its end, for a screen that shows the new one while the learner is asked for the microphone. */
+    fun startOver() {
+        session = open(PlayWork.start(set))
+    }
+
     /** From the tap that starts the set or goes on with it, once the learner was asked for the microphone. */
     fun start(
         along: Boolean = false,
@@ -99,7 +104,7 @@ class PlaySetModel(
     ) {
         listening.close()
         isMicrophoneOff = false
-        if (again) session = open(PlayWork.start(set))
+        if (again) startOver()
 
         if (along) {
             begin(ear = null)
