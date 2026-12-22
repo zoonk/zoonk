@@ -65,8 +65,8 @@ fun drillLine(drill: Drill): String? =
 @Composable
 fun DrillIdeas(
     drill: Drill,
-    count: Int,
     modifier: Modifier = Modifier,
+    count: Int = 0,
 ) {
     val lesson = drill.lesson ?: return
     val idea = lesson.ideas.singleOrNull()
