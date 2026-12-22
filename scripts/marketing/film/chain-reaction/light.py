@@ -13,17 +13,26 @@ import shots
 SUN = (-50, 34)
 # A shutter of 108 degrees: the ball streaks and the machines stay sharp.
 SHUTTER = 0.3
+# The window whose sun lands behind the funnel.
+BOWL = 2
+BACK, RIM = 5.0, 4.5
 
 
-def pane(name, center, turn, size, gap):
-    """A window's frame and bars between the sun and the table, only there to throw a shadow."""
+def pane(name, center, turn, size, gap, clear=False):
+    """A window's frame and bars between the sun and the table, only there to throw a shadow.
+
+    A `clear` one has a single sheet of glass in its upper half, so a plain patch of sun lands on the wall.
+    """
     look = bpy.data.materials.get("window") or bpy.data.materials.new("window")
     look.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.1, 0.08, 0.06, 1)
     across, up = size
     holder = kit.empty(name, at=center, turn=turn)
     for x in np.arange(-across / 2, across / 2 + 1, gap[0]):
-        kit.box("bar", (gap[2], 3, up), "floor", 0, parent=holder, at=(x, 0, 0))
+        tall = up / 2 + 12 if clear else up
+        kit.box("bar", (gap[2], 3, tall), "floor", 0, parent=holder, at=(x, 0, (tall - up) / 2))
     for z in np.arange(-up / 2, up / 2 + 1, gap[1]):
+        if clear and up / 2 > z > 12:
+            continue
         kit.box("bar", (across, 3, gap[2]), "floor", 0, parent=holder, at=(0, 0, z))
     for thing in holder.children:
         thing.visible_camera = False
@@ -99,16 +108,17 @@ def up(scene, chosen):
     sun.rotation_euler = way.to_track_quat("Z", "Y").to_euler()
     # Windows all along the room, so light and shade cross every machine.
     face = (0, 0, around)
-    for i in range(9):
+    for i in range(-3, 9):
         spot = Vector((-90 + i * 74, 0, 34)) + way * 330
-        pane("window", spot, face, (52, 128), (17.4, 32, 3.4))
+        pane("window", spot, face, (52, 128), (17.4, 32, 3.4), i == BOWL)
         side = Vector((np.cos(around), np.sin(around), 0))
         # The wall between two windows, and the one over them, which keeps the sun off the top of the back wall.
-        for size, at in (((15, 6, 260), side * 32), ((64, 6, 400), Vector((0, 0, 263)))):
+        pier = ((15, 6, 144), side * 32 - Vector((0, 0, 60))) if i == BOWL - 1 else ((15, 6, 260), side * 32)
+        for size, at in (pier, ((64, 6, 400), Vector((0, 0, 263)))):
             wall = kit.box("window wall", size, "floor", 0, at=spot + at, turn=face)
             wall.visible_camera = wall.visible_glossy = wall.visible_diffuse = False
     # Tall panes of plain light that only reflections see, so glass and brass get the long highlights a window gives.
-    for x, y, z, wide in ((44, -64, 96, 22), (128, -84, 96, 12), (250, -90, 90, 18)):
+    for x, y, z, wide in ((250, -90, 90, 18),):
         glow = bpy.data.lights.new("glow", "AREA")
         glow.shape, glow.size, glow.size_y = "RECTANGLE", wide, 60
         glow.energy, glow.color = 6.0 * np.pi * wide * 60, (0.9, 0.96, 1.0)
@@ -117,7 +127,21 @@ def up(scene, chosen):
         thing.location = (x, y, z)
         thing.rotation_euler = (Vector((x, y, z)) - Vector((x + 14, 2, 20))).to_track_quat("Z", "Y").to_euler()
         thing.visible_diffuse = thing.visible_camera = thing.visible_transmission = False
-    for x in (20, 190, 400):
+    # Sun from behind and over the funnel, off a high window we never see. One light warms the table under the glass.
+    # The other is a thin strip that only reflections see: it draws the bowl's rim and curve, and tops the ball.
+    for name, deep, bright in (("back", 11, BACK), ("rim", 2.2, RIM)):
+        back = bpy.data.lights.new(name, "AREA")
+        back.shape, back.size, back.size_y = "ELLIPSE", 74, deep
+        back.energy, back.color, back.spread = bright * np.pi * 74 * deep, (1.0, 0.9, 0.76), np.radians(76)
+        thing = bpy.data.objects.new(name, back)
+        scene.collection.objects.link(thing)
+        # Two lights in one place hide each other.
+        spot = Vector((106, 45, 78) if name == "back" else (106, 42, 76))
+        thing.location = spot
+        thing.rotation_euler = (spot - Vector((103, 6, 14))).to_track_quat("Z", "Y").to_euler()
+        thing.visible_camera = False
+        thing.visible_diffuse, thing.visible_glossy = name == "back", name == "rim"
+    for x in (-60, 190, 400):
         leaves(Vector((x, 0, 52)) + way * 420, face, 130)
 
     engine(scene, chosen.samples)

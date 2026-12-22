@@ -36,7 +36,7 @@ const shade = ({ height, pick, width }: Moment, opacity: number): Layer => ({
   height,
   html: `<div style="width:100%;height:${height}px;background:${pick(
     "radial-gradient(58% 62% at 6% 100%, rgb(24 13 4 / .5), rgb(24 13 4 / .22) 50%, transparent)",
-    "linear-gradient(rgb(24 13 4 / .46) 12%, rgb(24 13 4 / .3) 22%, transparent 42%)",
+    "linear-gradient(rgb(24 13 4 / .5) 9%, rgb(24 13 4 / .36) 19%, transparent 28%)",
   )}"></div>`,
   id: "shade",
   opacity,
@@ -45,16 +45,22 @@ const shade = ({ height, pick, width }: Moment, opacity: number): Layer => ({
   y: 0,
 });
 
-type Word = { from: number; to: number; word: keyof (typeof WORDS)["en"] };
+type Word = {
+  from: number;
+  /** Wide, right at the bottom, so the ball never rolls behind it. */
+  low?: boolean;
+  to: number;
+  word: keyof (typeof WORDS)["en"];
+};
 
 /** One word per machine, there while the ball is. */
 const NAMES: readonly Word[] = [
   { from: 8.25, to: 12.5, word: "history" },
-  { from: 13.5, to: 20, word: "gravity" },
+  { from: 13.5, low: true, to: 20, word: "gravity" },
   { from: 21, to: 27, word: "algebra" },
   { from: 28, to: 33.25, word: "music" },
-  { from: 35.75, to: 42.5, word: "speak" },
-  { from: 43.75, to: 46.5, word: "exam" },
+  { from: 35.75, low: true, to: 42.5, word: "speak" },
+  { from: 43.75, low: true, to: 46.5, word: "exam" },
 ];
 
 function name(now: Moment, beat: number): Layer[] {
@@ -67,14 +73,14 @@ function name(now: Moment, beat: number): Layer[] {
   const { lang, pick } = now;
   const come = ease((beat - shown.from) * 2);
   const opacity = Math.min(come, 1 - clamp((beat - shown.to) * 2));
-  const size = pick(104, 116);
+  const size = pick(130, 145);
   // Tall: on the wall over the machine, under the app's own tabs.
-  const y = pick(866, 290);
+  const y = pick(shown.low ? 916 : 850, 280);
 
   return [
     shade(now, opacity),
     {
-      fit: pick(1000, 820),
+      fit: pick(1080, 840),
       html: `<div style="font-size:${size}px;font-weight:700;letter-spacing:-.045em;line-height:1;color:#fff;white-space:nowrap;width:max-content;text-shadow:0 2px 24px rgb(30 18 6 / .45)">${WORDS[lang][shown.word]}</div>`,
       id: "name",
       opacity,
@@ -91,11 +97,11 @@ const ADDRESS = 60.25;
 
 /** White words on the wall, line by line. */
 const text = (size: number, weight: number, body: string) =>
-  `<div style="font-size:${size}px;font-weight:${weight};letter-spacing:-.045em;line-height:1.02;color:#fff;width:max-content;white-space:nowrap;text-shadow:0 2px 30px rgb(30 18 6 / .5)">${body.replaceAll("\n", "<br>")}</div>`;
+  `<div style="font-size:${size}px;font-weight:${weight};letter-spacing:-.045em;line-height:1.02;color:#fff;width:max-content;white-space:nowrap;text-shadow:0 2px 14px rgb(30 18 6 / .45),0 0 70px rgb(30 18 6 / .55)">${body.replaceAll("\n", "<br>")}</div>`;
 
 /** The close: the title on the shaded wall over the table, what the app does, and where. */
 function close(now: Moment, beat: number): Layer[] {
-  const { height, lang, pick, width } = now;
+  const { lang, pick } = now;
   const words = WORDS[lang];
   const shown = ease((beat - TITLE) / 1.6);
 
@@ -117,25 +123,13 @@ function close(now: Moment, beat: number): Layer[] {
   };
 
   return [
-    {
-      height,
-      html: `<div style="width:100%;height:${height}px;background:${pick(
-        "radial-gradient(100% 66% at 66% 0%, rgb(24 13 4 / .74), rgb(24 13 4 / .52) 52%, transparent)",
-        "linear-gradient(rgb(24 13 4 / .64) 18%, rgb(24 13 4 / .54) 38%, transparent 58%)",
-      )}"></div>`,
-      id: "close",
-      opacity: shown,
-      width,
-      x: 0,
-      y: 0,
-    },
-    ...line("title", TITLE, text(pick(108, 120), 700, lay(words.end)), pick(64, 285)),
-    ...line("plain", PLAIN, text(pick(72, 74), 560, lay(words.plain)), pick(190, 560)),
+    ...line("title", TITLE, text(pick(110, 116), 700, lay(words.end)), pick(64, 275)),
+    ...line("plain", PLAIN, text(pick(74, 72), 600, lay(words.plain)), pick(192, 532)),
     ...line(
       "address",
       ADDRESS,
-      `<div style="display:flex;gap:16px;align-items:center;width:max-content;font-size:${pick(58, 62)}px;font-weight:700;letter-spacing:-.045em;color:#fff;text-shadow:0 2px 30px rgb(30 18 6 / .5)"><img src="data:image/svg+xml;base64,${icon}" style="width:66px;filter:invert(1)">zoonk.com</div>`,
-      pick(292, 750),
+      `<div style="display:flex;gap:16px;align-items:center;width:max-content;font-size:${pick(58, 62)}px;font-weight:700;letter-spacing:-.045em;color:#fff;text-shadow:0 2px 14px rgb(30 18 6 / .45),0 0 70px rgb(30 18 6 / .55)"><img src="data:image/svg+xml;base64,${icon}" style="width:66px;filter:invert(1)">zoonk.com</div>`,
+      pick(296, 704),
     ),
   ];
 }

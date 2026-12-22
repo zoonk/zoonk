@@ -38,6 +38,8 @@ def screens_off():
         glass = look.node_tree.nodes.new("ShaderNodeBsdfPrincipled")
         glass.inputs["Base Color"].default_value = (0.002, 0.002, 0.002, 1)
         glass.inputs["Roughness"].default_value = 0.06
+        # Coated, as a phone's glass is, so sunlight in it never washes the app out.
+        glass.inputs["Specular IOR Level"].default_value = 0.14
         look.node_tree.links.new(glass.outputs[0], out.inputs[0])
 
 
@@ -241,15 +243,15 @@ def glass(folder):
     # The longer the way through the glass, the more green stays behind.
     tint = p.add("Mix", data_type="RGBA")
     p.link(p.math("POWER", facing.outputs["Facing"], 4.0), tint.inputs[0])
-    tint.inputs[6].default_value, tint.inputs[7].default_value = (0.985, 0.992, 0.988, 1), (0.42, 0.52, 0.47, 1)
+    tint.inputs[6].default_value, tint.inputs[7].default_value = (0.99, 0.995, 0.992, 1), (0.66, 0.76, 0.71, 1)
     p.link(tint.outputs[2], clear.inputs[0])
     prints = p.picture(PRINTS, p.spot(16))
     p.link(p.scale(prints, 0.012, 0.09, 0.35, 0.95), shine.inputs["Roughness"])
     fresnel = p.add("Fresnel")
-    fresnel.inputs[0].default_value = 1.62
+    fresnel.inputs[0].default_value = 1.5
     ray = p.add("LightPath")
     # Fingers leave a little more shine than the glass itself. A shadow ray only meets the tint.
-    much = p.math("MULTIPLY", p.math("ADD", fresnel.outputs[0], p.scale(prints, 0.0, 0.03, 0.4, 0.95)), p.math("SUBTRACT", 1, ray.outputs["Is Shadow Ray"]))
+    much = p.math("MULTIPLY", p.math("ADD", fresnel.outputs[0], p.scale(prints, 0.0, 0.012, 0.4, 0.95)), p.math("SUBTRACT", 1, ray.outputs["Is Shadow Ray"]))
     # Only the side a ray comes in by shines.
     much = p.math("MULTIPLY", much, p.math("SUBTRACT", 1, p.add("NewGeometry").outputs["Backfacing"]))
     p.link(much, mix.inputs[0])

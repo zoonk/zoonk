@@ -65,7 +65,9 @@ def steady(source, begin=3.0, end=6.2):
 def soften(sound, top):
     """Takes the tinny edge off a recording made very close to the metal."""
     pitches = np.fft.rfftfreq(len(sound), 1 / RATE)
-    return np.fft.irfft(np.fft.rfft(sound) / (1 + (pitches / top) ** 4), len(sound))
+    # And eases 3 to 6 kHz, where steel on steel turns shrill.
+    dip = 1 - 0.68 * np.exp(-((np.log2(np.maximum(pitches, 1) / 4200) / 0.75) ** 2))
+    return np.fft.irfft(np.fft.rfft(sound) * dip / (1 + (pitches / top) ** 4), len(sound))
 
 
 def rolling(source, ball, start, end, center=None, bend=1.0, quiet=()):
@@ -121,7 +123,7 @@ def main(audio):
     # The ball in the funnel is the same steel on something hard, with glass answering under it.
     raw, bowl = steady(load(folder / "roll.mp3")), steady(load(folder / "glass4.mp3"), 0.3, 3.8)
     size = min(len(raw), len(bowl))
-    glass = soften(raw[:size] / np.abs(raw).std() + 0.7 * bowl[:size] / np.abs(bowl).std(), 4200)
+    glass = soften(raw[:size] / np.abs(raw).std() + 0.7 * bowl[:size] / np.abs(bowl).std(), 2800)
     tick = soften(load(folder / "domino.mp3"), 4200)
 
     # Hits, where things touch.

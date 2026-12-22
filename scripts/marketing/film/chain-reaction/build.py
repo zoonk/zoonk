@@ -1,7 +1,7 @@
 """Builds the machine and renders frames of it.
 
 Blender --background --factory-startup --python build.py -- --assets <folder> --out <folder> [--cut wide] [--lang en]
-  [--look grey|final|screens] [--frames 0:864] [--every 1] [--size 960] [--save <file.blend>]
+  [--look grey|final|screens] [--frames 0:864] [--every 1] [--resume] [--size 960] [--save <file.blend>]
 """
 
 import argparse
@@ -29,6 +29,7 @@ def options():
         parser.add_argument(f"--{name}", default=value)
     for name, value in (("every", 1), ("size", 960), ("samples", 128), ("room", 0)):
         parser.add_argument(f"--{name}", type=int, default=value)
+    parser.add_argument("--resume", action="store_true")
     parser.add_argument("--exposure", type=float, default=0.34)
     return parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 
@@ -99,6 +100,10 @@ def main():
     wanted = chosen.frames or f"0:{scene.frame_end + 1}"
     frames = [int(n) for n in wanted.split(",")] if ":" not in wanted else range(*(int(n) for n in wanted.split(":")), chosen.every)
     for frame in frames:
+        # A long render picks up where it stopped.
+        done = out / f"{frame:05d}.png"
+        if chosen.resume and done.exists() and done.stat().st_size > 0:
+            continue
         began = time.time()
         scene.frame_set(frame)
         render.filepath = str(out / f"{frame:05d}")

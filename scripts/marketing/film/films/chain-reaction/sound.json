@@ -22,7 +22,7 @@
     ["press", 5.001, "fx/run-first", -12],
     ["history", 0.0, "fx/run-dominoes", -12],
     ["history", 4.213, "fx/run-second", -16],
-    ["gravity", 0.17, "fx/run-funnel", -14],
+    ["gravity", 0.172, "fx/run-funnel", -14],
     ["gravity", 6.74, "fx/drop", -12],
     ["gravity", 7.261, "fx/run-third", -17],
     ["algebra", 1.0, "fx/pan", -6],

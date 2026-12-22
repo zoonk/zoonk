@@ -212,19 +212,15 @@ def funnel(run):
     sweep("elbow", bend, 1.75, "glass", 48, 1.5)
     lathe("collar", [(1.55, 0), (2.15, 0), (2.15, 1.3), (1.55, 1.3)], "cobalt", 96, 0.08, True, at=(x, y, low - 0.75))
     lathe("mouth", [(1.55, 0), (2.05, 0), (2.05, 0.8), (1.55, 0.8)], "brass", 96, 0.08, True, axis="x", at=(x + size - 0.5, y, low - size))
-    # A clamp on one post holds the funnel by its neck, and a block steadies its rim where the rail comes in.
-    hold = low + 2.2
+    # Two brackets off the case hold it, by the neck and by the rim, so nothing stands behind the glass.
+    hold, wall = low + 2.2, 81.0
     lathe("neck clamp", [(1.78, 0), (2.5, 0), (2.5, 1.5), (1.78, 1.5)], "brass", 96, 0.1, True, at=(x, y, hold))
-    post = (x - 1.5, y + 9.5)
-    rod("clamp arm", (x - 0.35, y + 2.3, hold + 0.75), (post[0], post[1] + 1.4, hold + 0.75), 0.42, "brass")
-    box("clamp block", (2.0, 2.0, 2.4), "brass", 0.2, at=(post[0], post[1], hold + 0.75))
-    lathe("clamp screw", [(0, 0), (0.55, 0), (0.55, 0.7), (0, 0.7)], "steel", 6, 0.05, axis="x", at=(post[0] + 1.0, post[1], hold + 0.75))
-    lathe("funnel post", [(0, 0), (3.6, 0), (3.6, 0.8), (0.65, 1.0), (0.65, hold + 5), (0, hold + 5)], "brass", 64, 0.12, at=(post[0], post[1], 0))
-    q = np.radians(122)
+    rod("neck arm", (wall, y, hold + 0.75), (x - 2.3, y, hold + 0.75), 0.42, "brass")
+    lathe("neck plate", [(0, 0), (2.0, 0), (2.0, 0.6), (0, 0.8)], "brass", 64, 0.1, axis="x", at=(wall - 0.5, y, hold + 0.75))
+    q = np.radians(124)
     grip = np.array([x + (edge[0] + 0.9) * np.cos(q), y + (edge[0] + 0.9) * np.sin(q)])
     box("rim block", (2.2, 1.7, 2.8), "cobalt", 0.18, at=(grip[0], grip[1], edge[1] - 1.0), turn=(0, 0, q + np.pi / 2))
-    rod("rim post", (grip[0], grip[1], 0.4), (grip[0], grip[1], edge[1] - 2.2), 0.45, "brass")
-    lathe("rim foot", [(0, 0), (1.7, 0), (1.7, 0.5), (0, 0.6)], "brass", 48, at=(grip[0], grip[1], 0))
+    rod("rim arm", (wall, grip[1], edge[1] - 2.0), (grip[0], grip[1], edge[1] - 2.0), 0.34, "brass")
     rail("third rail", run.three, 0.3, every=16)
 
 
@@ -537,11 +533,9 @@ def beyond(run):
     coil(16, 15.5, 3.6, 3, 21, 3.5, P)
     tube(27, 17.5, 17, 1.4, P)
     box("case block", (6, 3.4, 9), "cobalt", 0.2, at=(41, 18, P + 4.5), turn=(0, 0, 0.3))
-    # Behind the funnel and the scale.
-    tube(88, 33, 40)
+    # Behind the scale. Behind the funnel there is only lit wall, so the glass and the ball are all there is to see.
     flask(scale - 5, 33, 5.2, 21)
     coil(scale + 7, 34, 5.0, 4, 34, 4)
-    tube(scale - 28, 31, 30, 1.5)
     # Between the piano and the tape.
     wheels(keys + 38, 27, 6.6, 3.6, 12)
     tube(keys + 57, 33, 38)
