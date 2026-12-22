@@ -154,7 +154,7 @@ async function CompanyHero({ brand }: { brand: BrandProfile }) {
       }
       tone="violet"
     >
-      <BrandGoal subject={brand.name} />
+      {brand.example ? <HeroGoal example={brand.example} /> : <BrandGoal subject={brand.name} />}
     </SplitHero>
   );
 }
