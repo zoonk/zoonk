@@ -520,11 +520,6 @@ class OnboardingStore(
             Unit
         }
 
-    suspend fun joinWaitlist(
-        instrument: String,
-        language: String,
-    ) = write(setOf(DataDomain.InstrumentWaitlist)) { api.joinWaitlist(it, instrument, language) }
-
     /**
      * With a [goalId], the upload is that goal's source; without one, onboarding attaches it before the goal exists. A
      * pasted text's [title] names it wherever it shows again.

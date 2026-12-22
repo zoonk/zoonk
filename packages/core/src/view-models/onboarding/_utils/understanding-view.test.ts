@@ -204,7 +204,7 @@ describe(toUnderstandingView, () => {
     });
   });
 
-  it("keeps the waitlist for an instrument it doesn't teach, with the ones it does", async () => {
+  it("names an instrument it doesn't teach, with the ones it does", async () => {
     const { view } = await instrumentView("bagpipes");
 
     expect(view).toMatchObject({ instrument: "bagpipes", status: "instrument" });

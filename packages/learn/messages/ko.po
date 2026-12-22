@@ -269,7 +269,6 @@ msgstr "학습한 것"
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
 #: src/mind-maps/own-map-parts.tsx
-#: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
 #: src/tools/tool-attachments.tsx
@@ -9371,26 +9370,11 @@ msgid "Zoonk doesn’t teach anything that could hurt you or others, gambling or
 msgstr "Zoonk는 자신이나 다른 사람을 해칠 수 있는 내용이나 도박, 부정행위 방법은 가르치지 않아요. 그 밖에 배우고 싶은 게 있나요?"
 
 #: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "8UAauA"
-msgid "You’re on the list. We’ll let you know when lessons for playing are ready."
-msgstr "대기 명단에 등록됐어요. 연주 레슨이 준비되면 알려 드릴게요."
-
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "nOrf4S"
-msgid "Create an account so we can let you know."
-msgstr "소식을 받으려면 계정을 만드세요."
-
-#: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "M-fPW2"
 msgid "Instruments"
 msgstr "악기"
 
-#: src/onboarding/entry/goal-outcomes.tsx
-msgctxt "iZKwrf"
-msgid "Join waitlist"
-msgstr "대기자 명단 등록하기"
-
-#. {instrument} names what the learner wants to play, or singing, like "guitar".
+#. {instrument} names the instrument the learner wants to play, like "drums".
 #: src/onboarding/entry/goal-outcomes.tsx
 msgctxt "DzH97q"
 msgid "We can’t teach {instrument} yet"

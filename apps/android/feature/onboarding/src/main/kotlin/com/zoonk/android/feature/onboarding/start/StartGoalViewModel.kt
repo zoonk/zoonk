@@ -101,8 +101,6 @@ data class StartFlowState(
     val attemptId: String? = null,
 )
 
-enum class WaitlistOutcome { Joined, SignInRequired, Failed }
-
 private val ANSWERED_DRAFT = setOf(PathOnboardingDraft.Status.UNDERSTANDING, PathOnboardingDraft.Status.UNDERSTOOD)
 
 /**
@@ -247,12 +245,6 @@ class StartGoalViewModel(
         private set
 
     val creationError get() = creationFailure.value
-
-    var waitlist by mutableStateOf<WaitlistOutcome?>(null)
-        private set
-
-    var isJoining by mutableStateOf(false)
-        private set
 
     /** The paperclip's menu opens once with the screen, for a paperclip pressed outside it. */
     val opensAttach = attach
@@ -755,7 +747,6 @@ class StartGoalViewModel(
             entryError = null
             creationFailure.clear()
             draftLimit = null
-            waitlist = null
         }
     }
 
@@ -934,37 +925,6 @@ class StartGoalViewModel(
         }
     }
 
-    fun joinWaitlist(
-        instrument: String,
-        language: String,
-    ) {
-        if (isJoining) return
-        isJoining = true
-        creationFailure.clear()
-        viewModelScope.launch {
-            waitlist =
-                when (val outcome = store.joinWaitlist(instrument, language)) {
-                    is WriteOutcome.Done -> {
-                        WaitlistOutcome.Joined
-                    }
-
-                    is WriteOutcome.Refused -> {
-                        WaitlistOutcome.SignInRequired.takeIf { outcome.refusal == Refusal.SignUpRequired }
-                            ?: WaitlistOutcome.Failed
-                    }
-
-                    WriteOutcome.Failed -> {
-                        WaitlistOutcome.Failed
-                    }
-
-                    WriteOutcome.Obsolete -> {
-                        null
-                    }
-                }
-            isJoining = false
-        }
-    }
-
     /**
      * A goal this process sent from a tap that turns out to be a question opens its explanation at once, or, sent with
      * material, is asked about that material; coming back to it later waits for "Explain it".
@@ -1009,7 +969,6 @@ class StartGoalViewModel(
         isCreating = true
         creatingStart = opens
         creationFailure.clear()
-        if (waitlist != WaitlistOutcome.Joined) waitlist = null
         val asked = visit.number
         val card =
             draftId
@@ -1086,7 +1045,6 @@ class StartGoalViewModel(
         if (submittedMaterial) unsent?.complete()
         readFailed = false
         draftLimit = null
-        waitlist = null
         editing = null
         editCard(false)
         update { it.copy(screen = StartScreen.Draft(draft.id.toString())) }
@@ -1101,7 +1059,6 @@ class StartGoalViewModel(
         followed = null
         readFailed = false
         draftLimit = null
-        waitlist = null
         editing = null
         creationFailure.clear()
         entryError = error

@@ -49,7 +49,6 @@ import { goalNextPaths } from "./paths/goal-next";
 import { goalPaths } from "./paths/goals";
 import { guestPaths } from "./paths/guests";
 import { howYouLearnPaths } from "./paths/how-you-learn";
-import { instrumentWaitlistPaths } from "./paths/instrument-waitlist";
 import { languagePaths } from "./paths/language";
 import { languageConversationPaths } from "./paths/language-conversations";
 import { languageGoalPaths } from "./paths/language-goal";
@@ -174,7 +173,6 @@ const paths = withOperationDefaultsForPaths({
   ...examPaths,
   ...tagPaths("Workflows", generationPaths),
   ...tagPaths("Sessions", guestPaths),
-  ...tagPaths("Onboarding", instrumentWaitlistPaths),
   ...tagPaths("Language", languagePaths),
   ...tagPaths("Language", languageGoalPaths),
   ...tagPaths("Language", languageConversationPaths),

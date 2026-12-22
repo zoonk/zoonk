@@ -97,7 +97,6 @@
     "e2e/goals-plans.test.ts": 13.7,
     "e2e/guest-rate-limit.test.ts": 0.2,
     "e2e/guests.test.ts": 0.4,
-    "e2e/instrument-waitlist.test.ts": 0,
     "e2e/language-goal.test.ts": 16.3,
     "e2e/language-test-out-preparation.test.ts": 0.7,
     "e2e/language.test.ts": 2.1,

@@ -4327,65 +4327,6 @@
         }
       }
     },
-    "Create an account so we can let you know." : {
-      "comment" : "A guest or visitor tried to join the waitlist",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leg ein Konto an, damit wir dir Bescheid sagen können."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea una cuenta para que podamos avisarte."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crée un compte pour que nous puissions te prévenir."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea un account così potremo avvisarti."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "お知らせを受け取るには、アカウントを作成してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "소식을 받으려면 계정을 만드세요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Załóż konto, żebyśmy mogli dać ci znać."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crie uma conta para a gente poder te avisar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sana haber verebilmemiz için hesap oluştur."
-          }
-        }
-      }
-    },
     "Create an account to add your own material." : {
       "comment" : "Only accounts add material",
       "localizations" : {
@@ -8156,65 +8097,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hâlâ hazırlanıyor olabilir."
-          }
-        }
-      }
-    },
-    "Join waitlist" : {
-      "comment" : "Joins the waitlist for lessons that teach playing an instrument",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Warteliste eintragen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unirte a la lista de espera"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rejoindre la liste d’attente"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Iscriviti alla lista d’attesa"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "待機リストに登録"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대기자 명단 등록하기"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dołącz do listy oczekujących"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entrar na lista de espera"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bekleme listesine katıl"
           }
         }
       }
@@ -19469,7 +19351,7 @@
       }
     },
     "We can’t teach %@ yet" : {
-      "comment" : "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'guitar'",
+      "comment" : "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'drums'",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22126,7 +22008,7 @@
       }
     },
     "You can start with the basics of music today: reading notes, rhythm and training your ear." : {
-      "comment" : "Why playing an instrument is a waitlist for now",
+      "comment" : "What a learner can start when we can’t teach their instrument yet",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -22533,65 +22415,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Peş peşe soru soruyorsun. Birkaç dakika sonra tekrar dene."
-          }
-        }
-      }
-    },
-    "You’re on the list. We’ll let you know when lessons for playing are ready." : {
-      "comment" : "After joining the instrument waitlist",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du stehst auf der Liste. Wir sagen dir Bescheid, sobald die Lektionen zum Spielen bereit sind."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya estás en la lista. Te avisaremos cuando estén listas las lecciones para aprender a tocar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu es sur la liste. Nous te préviendrons quand les leçons pour apprendre à jouer seront prêtes."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sei in lista. Ti avviseremo quando saranno pronte le lezioni per imparare a suonare."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "登録が完了しました。演奏レッスンの準備ができたらお知らせします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대기 명단에 등록됐어요. 연주 레슨이 준비되면 알려 드릴게요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jesteś na liście. Damy ci znać, gdy lekcje gry będą gotowe."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você está na lista. A gente avisa quando as aulas para tocar estiverem prontas."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listeye eklendin. Enstrüman çalma dersleri hazır olduğunda sana haber vereceğiz."
           }
         }
       }

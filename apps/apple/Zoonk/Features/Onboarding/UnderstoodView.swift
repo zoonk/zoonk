@@ -1182,7 +1182,7 @@ private struct ExplainOutcome: View {
   }
 }
 
-/// One we don't teach yet: a waitlist, the ones to start instead, and the basics of music.
+/// One we don't teach yet: the ones to start instead, and the basics of music.
 private struct InstrumentOutcome: View {
   let goal: String
   let instrument: String
@@ -1191,11 +1191,6 @@ private struct InstrumentOutcome: View {
   let error: GoalError?
   let onPick: (InstrumentChoice) -> Void
   let onStartMusicianship: () -> Void
-
-  @Environment(OnboardingStore.self) private var onboarding
-  @State private var waitlist: WaitlistOutcome?
-  @State private var isJoining = false
-  @State private var joinFailed = false
 
   var body: some View {
     ZoonkList {
@@ -1207,34 +1202,17 @@ private struct InstrumentOutcome: View {
         title: Text(
           "We can’t teach \(instrument) yet", tableName: "Onboarding",
           comment:
-            "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'guitar'"
+            "Title when the learner wants to play an instrument; the argument is the instrument in the learner's words, without an article, like 'drums'"
         ),
         description: Text(
           "You can start with the basics of music today: reading notes, rhythm and training your ear.",
-          tableName: "Onboarding", comment: "Why playing an instrument is a waitlist for now"))
+          tableName: "Onboarding",
+          comment: "What a learner can start when we can’t teach their instrument yet"))
 
       if !choices.isEmpty {
         InstrumentPicks(choices: choices, pick: onPick)
           .disabled(isStarting)
           .listRowSeparator(.hidden)
-      }
-
-      Section {
-        switch waitlist {
-        case .joined:
-          Text(Self.note(.joined))
-            .foregroundStyle(.successText)
-        case .signInRequired:
-          Text(Self.note(.signInRequired))
-          CreateAccountButton()
-        case nil:
-          if joinFailed {
-            FailureLine(
-              message: LocalizedStringResource(
-                "That didn’t save. Try again.", table: "Onboarding",
-                comment: "A change couldn't be saved"))
-          }
-        }
       }
 
       if let error {
@@ -1244,46 +1222,12 @@ private struct InstrumentOutcome: View {
     .bottomBar {
       if error?.needsAccount != true {
         StepButtons(
-          canSkip: waitlist != .joined,
           continueLabel: Text(
             "Start", tableName: "Onboarding", comment: "[start-button] Starts a musicianship goal"),
-          skipLabel: Text(
-            "Join waitlist", tableName: "Onboarding",
-            comment: "Joins the waitlist for lessons that teach playing an instrument"),
-          skipIcon: .notify,
           onContinue: onStartMusicianship
-        ) {
-          Task { await join() }
-        }
-        .environment(\.isSavingAnswer, isStarting || isJoining)
+        )
+        .environment(\.isSavingAnswer, isStarting)
       }
-    }
-    .announcesStatus(waitlist.map(Self.note))
-  }
-
-  private static func note(_ outcome: WaitlistOutcome) -> String {
-    switch outcome {
-    case .joined:
-      String(
-        localized: "You’re on the list. We’ll let you know when lessons for playing are ready.",
-        table: "Onboarding", comment: "After joining the instrument waitlist")
-    case .signInRequired:
-      String(
-        localized: "Create an account so we can let you know.", table: "Onboarding",
-        comment: "A guest or visitor tried to join the waitlist")
-    }
-  }
-
-  private func join() async {
-    isJoining = true
-    joinFailed = false
-    defer { isJoining = false }
-
-    do {
-      waitlist = try await onboarding.joinInstrumentWaitlist(instrument: instrument)
-    } catch is CancellationError {
-    } catch {
-      joinFailed = true
     }
   }
 }

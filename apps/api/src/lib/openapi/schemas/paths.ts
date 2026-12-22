@@ -96,10 +96,6 @@ export const mistakePathParamsSchema = z
   .object({ mistakeId: uuidSchema().meta({ description: "Mistake ID" }) })
   .meta({ id: "MistakePathParams" });
 
-export const instrumentWaitlistEntryPathParamsSchema = z
-  .object({ entryId: uuidSchema().meta({ description: "Instrument waitlist entry ID" }) })
-  .meta({ id: "InstrumentWaitlistEntryPathParams" });
-
 export const sayingPathParamsSchema = z
   .object({ sayingId: uuidSchema().meta({ description: "Saying ID" }) })
   .meta({ id: "SayingPathParams" });

@@ -45,9 +45,7 @@ import com.zoonk.android.feature.onboarding.setup.PageActions
 import com.zoonk.android.feature.onboarding.setup.SetupColumn
 import com.zoonk.android.feature.onboarding.setup.StepForm
 import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.Eyebrow
-import com.zoonk.android.ui.components.LinkButton
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.StackedTaskActions
@@ -296,12 +294,9 @@ internal fun ColumnScope.InstrumentGoal(
     instrument: String,
     isStarting: Boolean,
     error: GoalError?,
-    waitlist: WaitlistOutcome?,
-    isJoining: Boolean,
     choices: List<InstrumentChoice>,
     onPick: (InstrumentChoice) -> Unit,
     onStartMusicianship: () -> Unit,
-    onJoinWaitlist: () -> Unit,
     onCreateAccount: () -> Unit,
     onOpenPlan: () -> Unit,
     onSubscribe: () -> Unit,
@@ -314,48 +309,8 @@ internal fun ColumnScope.InstrumentGoal(
     )
     InstrumentPicks(choices.take(OFFERED_INSTRUMENTS), enabled = !isStarting, onPick)
 
-    val status = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-    when (waitlist) {
-        WaitlistOutcome.Joined -> {
-            Text(
-                stringResource(R.string.onboarding_waitlist_joined),
-                modifier = status,
-                color = MaterialTheme.colorScheme.onTertiaryContainer,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-
-        WaitlistOutcome.SignInRequired -> {
-            Column(status) {
-                Text(
-                    stringResource(R.string.onboarding_waitlist_sign_in),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                LinkButton(stringResource(R.string.onboarding_create_account), onClick = onCreateAccount)
-            }
-        }
-
-        WaitlistOutcome.Failed -> {
-            Text(
-                stringResource(R.string.onboarding_save_failed),
-                modifier = status,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-
-        null -> {}
-    }
-
     GoalFooter(error, onCreateAccount, onOpenPlan, onSubscribe) {
         TaskActions { main ->
-            QuietAction(
-                busy = isJoining,
-                onClick = onJoinWaitlist,
-                enabled = waitlist != WaitlistOutcome.Joined,
-                leadingIcon = { ButtonIcon(R.drawable.ic_notifications) },
-            ) { Text(stringResource(R.string.onboarding_join_waitlist)) }
             Button(busy = isStarting, onClick = onStartMusicianship, modifier = main) {
                 Text(stringResource(R.string.onboarding_start_musicianship))
             }
