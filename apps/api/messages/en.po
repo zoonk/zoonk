@@ -122,6 +122,23 @@ msgctxt "acrOoz"
 msgid "Continue"
 msgstr "Continue"
 
+#. Title when logging in broke on our side, after the person did their part.
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "a5f73J"
+msgid "We couldn’t log you in"
+msgstr "We couldn’t log you in"
+
+#. Under “We couldn’t log you in”. What the person did before logging in, such as their plan, is still there.
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "Br0wvT"
+msgid "Something went wrong on our side. Nothing you did is lost."
+msgstr "Something went wrong on our side. Nothing you did is lost."
+
+#: src/app/auth/[locale]/login/failed/page.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Try again"
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
