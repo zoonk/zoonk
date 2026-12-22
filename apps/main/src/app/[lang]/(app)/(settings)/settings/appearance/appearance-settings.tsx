@@ -1,12 +1,12 @@
 "use client";
 
-import { switchLanguage } from "@/i18n/switch-language";
 import {
   type AppearanceActions,
   AppearanceScreen,
   type AppearanceView,
 } from "@zoonk/learn/appearance/appearance-screen";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { switchLanguage } from "@zoonk/learner-web/i18n/switch-language";
 import {
   saveBuddyAction,
   setHomeCountryAction,

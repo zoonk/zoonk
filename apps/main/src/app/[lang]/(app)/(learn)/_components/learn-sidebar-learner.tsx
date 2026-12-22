@@ -1,20 +1,23 @@
 "use client";
 
-import { useStatsPages } from "@/app/[lang]/(app)/(stats)/_components/stats-pages";
-import { LearnerAvatar, PendingAccountAvatar } from "@/components/account/user-avatar";
-import { UserDropdownMenu } from "@/components/account/user-dropdown-menu";
-import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { VisitorLook } from "@/components/learner/visitor-look";
-import { useBeltLabel } from "@/lib/belt-label";
-import { useListedPlaces } from "@/lib/saved-lessons/saved-lessons-place";
 import {
   type LearnerSummary,
   type LearnerSummaryPlaces,
 } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BeltLevel } from "@zoonk/learn/shell/level-link";
+import {
+  LearnerAvatar,
+  PendingAccountAvatar,
+} from "@zoonk/learner-web/components/account/user-avatar";
+import { UserDropdownMenu } from "@zoonk/learner-web/components/account/user-dropdown-menu";
 import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
+import { useFrameLearner } from "@zoonk/learner-web/components/learner/learner-seed-provider";
+import { VisitorLook } from "@zoonk/learner-web/components/learner/visitor-look";
+import { useStatsPages } from "@zoonk/learner-web/frame/stats-pages";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { useBeltLabel } from "@zoonk/learner-web/lib/belt-label";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { useListedPlaces } from "@zoonk/learner-web/lib/saved-lessons/saved-lessons-place";
 import { Belt } from "@zoonk/ui/components/belt";
 import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";

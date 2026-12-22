@@ -1,7 +1,7 @@
 "use client";
 
-import { requestCodeRun } from "@/lib/code-runs/code-run-request";
-import { getSayItRequests } from "@/lib/session/say-it-request";
+import { requestCodeRun } from "@zoonk/learner-web/lib/code-runs/code-run-request";
+import { getSayItRequests } from "@zoonk/learner-web/lib/session/say-it-request";
 import { SayItStep } from "@zoonk/player/lesson/say-it-step";
 import { type ComponentProps } from "react";
 

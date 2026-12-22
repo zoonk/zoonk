@@ -1,7 +1,7 @@
 "use client";
 
-import { LearnerHomeLink } from "@/components/learn/learner-home-link";
-import { VisitorLook } from "@/components/learner/visitor-look";
+import { LearnerHomeLink } from "@zoonk/learner-web/components/learn/learner-home-link";
+import { VisitorLook } from "@zoonk/learner-web/components/learner/visitor-look";
 import { cn } from "@zoonk/ui/lib/utils";
 
 type Placement = "bar" | "sidebar";

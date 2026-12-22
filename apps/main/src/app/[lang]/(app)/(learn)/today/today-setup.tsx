@@ -1,13 +1,13 @@
-import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
-import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "@zoonk/core/cache/tags";
 import { getSession } from "@zoonk/core/users/get-session";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
 import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
+import { getGoalSetupHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { readRevealedPlan } from "@zoonk/learner-web/lib/goals/revealed-plan";
 import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { readReadyLessons } from "@zoonk/learner-web/lib/ready-lessons/read-ready-lessons";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";

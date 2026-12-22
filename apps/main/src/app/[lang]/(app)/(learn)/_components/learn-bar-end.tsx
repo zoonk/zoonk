@@ -1,13 +1,13 @@
 "use client";
 
-import { PendingAccountAvatar } from "@/components/account/user-avatar";
-import { UserAvatarMenu } from "@/components/account/user-avatar-menu";
-import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { VisitorLook } from "@/components/learner/visitor-look";
-import { useBeltLabel } from "@/lib/belt-label";
 import { LearnLevelLink, PendingLevel } from "@zoonk/learn/shell/level-link";
+import { PendingAccountAvatar } from "@zoonk/learner-web/components/account/user-avatar";
+import { UserAvatarMenu } from "@zoonk/learner-web/components/account/user-avatar-menu";
 import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
+import { useFrameLearner } from "@zoonk/learner-web/components/learner/learner-seed-provider";
+import { VisitorLook } from "@zoonk/learner-web/components/learner/visitor-look";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { useBeltLabel } from "@zoonk/learner-web/lib/belt-label";
 import { type BeltColor } from "@zoonk/utils/belt-level";
 import { Suspense } from "react";
 

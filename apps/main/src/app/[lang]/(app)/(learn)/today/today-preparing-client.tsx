@@ -1,16 +1,16 @@
 "use client";
 
-import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
-import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
-import { ReadyLessons } from "@/components/learn/ready-lessons";
-import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
-import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import { getGoalLessonHref } from "@/lib/lessons/lesson-origin";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { TodayPreparing } from "@zoonk/learn/today/today-preparing";
+import { ReadyLessons } from "@zoonk/learner-web/components/learn/ready-lessons";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getGoalSetupHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { readGoalGenerationId } from "@zoonk/learner-web/lib/goals/read-goal-generation-id";
+import { getGoalLessonHref } from "@zoonk/learner-web/lib/lessons/lesson-origin";
 import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
+import { readFirstLessonAction } from "@zoonk/learner-web/onboarding/first-lesson-action";
+import { retryGenerationAction } from "@zoonk/learner-web/onboarding/onboarding-actions";
 import { type ComponentProps, useState } from "react";
 
 /**

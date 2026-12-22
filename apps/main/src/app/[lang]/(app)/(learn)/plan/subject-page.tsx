@@ -1,7 +1,7 @@
-import { DetailSkeleton } from "@/components/learn/detail-skeleton";
-import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getSession } from "@zoonk/core/users/get-session";
+import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
+import { JourneyPageBar } from "@zoonk/learner-web/components/learn/journey-page-bar";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { LearnNoGoal } from "../_components/learn-no-goal";

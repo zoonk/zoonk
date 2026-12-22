@@ -1,6 +1,6 @@
-import { SectionPageHeader } from "@/components/learn/section-page";
 import { getSession } from "@zoonk/core/users/get-session";
 import { Page } from "@zoonk/learn/_components/page";
+import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";

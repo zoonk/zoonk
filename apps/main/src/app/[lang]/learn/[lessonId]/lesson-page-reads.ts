@@ -1,15 +1,15 @@
 import "server-only";
-import { type LessonOrigin } from "@/lib/lessons/lesson-origin";
-import {
-  NO_READY_LESSONS,
-  readFirstLessonReadyLessons,
-} from "@/lib/ready-lessons/read-ready-lessons";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { type PlayableLibraryLessonResult } from "@zoonk/core/lesson-player/get-playable-library-lesson";
 import { type PlayableLibraryLesson } from "@zoonk/core/lesson-player/playable-lesson";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { type getSession } from "@zoonk/core/users/get-session";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
+import { type LessonOrigin } from "@zoonk/learner-web/lib/lessons/lesson-origin";
+import {
+  NO_READY_LESSONS,
+  readFirstLessonReadyLessons,
+} from "@zoonk/learner-web/lib/ready-lessons/read-ready-lessons";
 import { type LessonRouting } from "./lesson-player-client";
 import { getLessonRouting } from "./lesson-routing";
 import { type WaitingGoal } from "./wait-lesson-player";

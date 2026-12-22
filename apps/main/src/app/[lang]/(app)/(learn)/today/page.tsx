@@ -2,10 +2,8 @@ import {
   LazyStartClient,
   LazyStartClientOnRead,
 } from "@/app/[lang]/(app)/(onboarding)/start/lazy-start-client";
-import { DRAFT_PARAM } from "@/app/[lang]/(app)/(onboarding)/start/start-params";
 import { loadStartView } from "@/app/[lang]/(app)/(onboarding)/start/start-view";
 import { LessonPlayerPreload } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
-import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
 import { getLearnerSummary } from "@zoonk/core/learner/summary/get-learner-summary";
@@ -25,6 +23,8 @@ import { TodayPageHeader, TodayPractice } from "@zoonk/learn/today/today-at-rest
 import { TodayShell } from "@zoonk/learn/today/today-shell";
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { readReadyLessons } from "@zoonk/learner-web/lib/ready-lessons/read-ready-lessons";
+import { DRAFT_PARAM } from "@zoonk/learner-web/onboarding/start-params";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
 import { type Metadata } from "next";

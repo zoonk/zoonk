@@ -1,9 +1,5 @@
 "use client";
 
-import { useFrameLearner } from "@/components/learner/learner-seed-provider";
-import { VisitorLook } from "@/components/learner/visitor-look";
-import { getActiveTab, getPhoneTab } from "@/lib/learn/active-tab";
-import { useTabMissions } from "@/lib/learn/tab-missions-provider";
 import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { useGoalSwitchPending } from "@zoonk/learn/shell/goal-switcher";
 import { markAppEntry } from "@zoonk/learn/shell/learn-bar";
@@ -14,7 +10,11 @@ import {
   type LearnTabMissions,
 } from "@zoonk/learn/shell/learn-navigation";
 import { LearnShellMain } from "@zoonk/learn/shell/learn-shell";
+import { useFrameLearner } from "@zoonk/learner-web/components/learner/learner-seed-provider";
+import { VisitorLook } from "@zoonk/learner-web/components/learner/visitor-look";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
+import { getActiveTab, getPhoneTab } from "@zoonk/learner-web/lib/learn/active-tab";
+import { useTabMissions } from "@zoonk/learner-web/lib/learn/tab-missions-provider";
 import { type LearnerSummaryState } from "@zoonk/learner-web/lib/learner/learner-snapshot";
 import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { cn } from "@zoonk/ui/lib/utils";

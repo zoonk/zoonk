@@ -1,24 +1,24 @@
 "use client";
 
-import { ReadyLessons } from "@/components/learn/ready-lessons";
-import { TAILOR_PARAM } from "@/lib/goals/goal-opens-href";
-import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import { RebuildFollower } from "@/lib/goals/rebuild-follower";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type PathOnboardingView } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { GenerationFollowerProvider } from "@zoonk/learn/generation/generation-follower";
 import { type InitialTest, type RevealedPlan } from "@zoonk/learn/onboarding/onboarding-actions";
 import { StepsFlow } from "@zoonk/learn/onboarding/steps-flow";
+import { ReadyLessons } from "@zoonk/learner-web/components/learn/ready-lessons";
+import { TAILOR_PARAM } from "@zoonk/learner-web/lib/goals/goal-opens-href";
+import { readGoalGenerationId } from "@zoonk/learner-web/lib/goals/read-goal-generation-id";
+import { RebuildFollower } from "@zoonk/learner-web/lib/goals/rebuild-follower";
 import { readLearnerSummaryAgain } from "@zoonk/learner-web/lib/learner/learner-store";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
 import { useOpenStop } from "@zoonk/learner-web/lib/session/use-stop-taps";
 import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
 import { WorkflowRunFollower } from "@zoonk/learner-web/lib/workflow/workflow-run-follower";
+import { retryGenerationAction } from "@zoonk/learner-web/onboarding/onboarding-actions";
+import { REVIEW_PARAM } from "@zoonk/learner-web/onboarding/start-params";
+import { useOnboardingNavigation } from "@zoonk/learner-web/onboarding/use-onboarding-navigation";
 import { useSyncExternalStore } from "react";
-import { retryGenerationAction } from "../onboarding-actions";
 import { WEB_ONBOARDING_ACTIONS, useWebOnboardingRoutes } from "../onboarding-client-actions";
-import { REVIEW_PARAM } from "../start-params";
-import { useOnboardingNavigation } from "../use-onboarding-navigation";
 
 function subscribeToHistory(change: () => void) {
   globalThis.addEventListener("popstate", change);

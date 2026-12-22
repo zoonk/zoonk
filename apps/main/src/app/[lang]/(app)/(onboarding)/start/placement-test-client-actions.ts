@@ -1,12 +1,12 @@
 import { type PlacementTestActions } from "@zoonk/learn/placement-test/placement-test-actions";
-import { decidePlanChangeAction } from "@zoonk/learner-web/plan/journey-actions";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import {
   answerPlacementAction,
   finishPlacementTestAction,
   getPlacementAction,
   startPlacementSittingAction,
-} from "./onboarding-actions";
+} from "@zoonk/learner-web/onboarding/onboarding-actions";
+import { decidePlanChangeAction } from "@zoonk/learner-web/plan/journey-actions";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 export function getPlacementTestActions(goalId: string): PlacementTestActions {
   return {

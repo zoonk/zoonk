@@ -1,10 +1,10 @@
 "use client";
 
-import { START_FAILURE_SLOT } from "@/components/course-start/start-failure-slot";
-import { CurrentPageLoginLink } from "@/components/current-page-login-link";
-import { withOrigin } from "@/lib/lessons/lesson-origin";
+import { START_FAILURE_SLOT } from "@zoonk/learner-web/components/course-start/start-failure-slot";
+import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page-login-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
+import { withOrigin } from "@zoonk/learner-web/lib/lessons/lesson-origin";
 import { getLessonWritingHref } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
 import { askToWriteLesson } from "@zoonk/learner-web/lib/lessons/lesson-writing-request";
 import { answerHere, openingAsGuest } from "@zoonk/learner-web/lib/session/tap-answer";

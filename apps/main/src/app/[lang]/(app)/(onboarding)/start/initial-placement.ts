@@ -3,8 +3,8 @@ import { getGoalsCacheTag, getLearnerModelCacheTag } from "@zoonk/core/cache/tag
 import { getGoalPlacement } from "@zoonk/core/learner/placement/get-goal-placement";
 import { getSession } from "@zoonk/core/users/get-session";
 import { type PlacementOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { toPlacementOutcome } from "@zoonk/learner-web/onboarding/placement-outcome";
 import { cacheTag } from "next/cache";
-import { toPlacementOutcome } from "./placement-outcome";
 
 export async function readInitialPlacement(goalId: string): Promise<PlacementOutcome | null> {
   "use cache: private";

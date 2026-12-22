@@ -1,4 +1,3 @@
-import { setGoalStatusAction } from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
 import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
@@ -11,6 +10,7 @@ import {
   TodayPageHeader,
   TodayPractice,
 } from "@zoonk/learn/today/today-at-rest";
+import { setGoalStatusAction } from "@zoonk/learner-web/frame/goal-status-action";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { getMenu } from "@zoonk/learner-web/lib/menu";

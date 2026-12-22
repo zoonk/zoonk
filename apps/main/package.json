@@ -26,7 +26,6 @@
   "dependencies": {
     "@sentry/nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
-    "@vercel/blob": "3.0.0",
     "@zoonk/auth": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
@@ -36,7 +35,6 @@
     "@zoonk/ui": "workspace:*",
     "@zoonk/utils": "workspace:*",
     "botid": "1.5.16",
-    "eventsource-parser": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "next-intl": "catalog:",

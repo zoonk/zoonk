@@ -1,4 +1,3 @@
-import { UserAvatar } from "@/components/account/user-avatar";
 import { getCurrentUserMemory } from "@zoonk/core/memory/get-current-user-memory";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
@@ -12,6 +11,7 @@ import {
 } from "@zoonk/learn/_components/list-group";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "@zoonk/learn/_components/page";
 import { countAboutYouAnswers } from "@zoonk/learn/profile-questions/about-you-order";
+import { UserAvatar } from "@zoonk/learner-web/components/account/user-avatar";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { getMenu } from "@zoonk/learner-web/lib/menu";

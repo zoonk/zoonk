@@ -1,4 +1,4 @@
-import { DetailSkeleton } from "@/components/learn/detail-skeleton";
+import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
 import { type Metadata } from "next";
 import { Suspense } from "react";
 import { SubjectData } from "../subject-data";

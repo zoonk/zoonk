@@ -1,7 +1,7 @@
 "use client";
 
-import { type getCourseStartHref } from "@/lib/goals/goal-start-hrefs";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { type getCourseStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";

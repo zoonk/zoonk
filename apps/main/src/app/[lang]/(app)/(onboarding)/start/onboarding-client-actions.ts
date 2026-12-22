@@ -1,16 +1,3 @@
-import { switchLanguage } from "@/i18n/switch-language";
-import { getGoalFocusTestHref } from "@/lib/focus-test/focus-test-href";
-import { answerOnboarding } from "@/lib/goals/answer-onboarding";
-import { askMaterialQuestion } from "@/lib/goals/goal-material-questions";
-import { REVEAL_PARAM } from "@/lib/goals/goal-opens-href";
-import {
-  attachGoalFile,
-  attachGoalLink,
-  attachGoalText,
-  readUploadStatus,
-} from "@/lib/goals/goal-uploads";
-import { saveOnboardingBuddy } from "@/lib/goals/save-onboarding-buddy";
-import { getGoalLessonHref } from "@/lib/lessons/lesson-origin";
 import {
   type ConfirmedCard,
   type CreateGoalsOutcome,
@@ -18,14 +5,22 @@ import {
   type OnboardingRoutes,
 } from "@zoonk/learn/onboarding/onboarding-actions";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { switchLanguage } from "@zoonk/learner-web/i18n/switch-language";
+import { getGoalFocusTestHref } from "@zoonk/learner-web/lib/focus-test/focus-test-href";
+import { answerOnboarding } from "@zoonk/learner-web/lib/goals/answer-onboarding";
+import { askMaterialQuestion } from "@zoonk/learner-web/lib/goals/goal-material-questions";
+import { REVEAL_PARAM } from "@zoonk/learner-web/lib/goals/goal-opens-href";
+import {
+  attachGoalFile,
+  attachGoalLink,
+  attachGoalText,
+  readUploadStatus,
+} from "@zoonk/learner-web/lib/goals/goal-uploads";
+import { saveOnboardingBuddy } from "@zoonk/learner-web/lib/goals/save-onboarding-buddy";
 import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 import { readLearnerSummaryAgain } from "@zoonk/learner-web/lib/learner/learner-store";
-import { isValidLocale } from "@zoonk/utils/locale";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { useMemo, useRef, useState } from "react";
-import { readFirstLessonAction } from "./first-lesson-action";
-import { getFocusTestActions } from "./focus-test-client-actions";
-import { getLanguagePlanTestActions } from "./language-plan-test-client-actions";
+import { getGoalLessonHref } from "@zoonk/learner-web/lib/lessons/lesson-origin";
+import { readFirstLessonAction } from "@zoonk/learner-web/onboarding/first-lesson-action";
 import {
   createOnboardingGoalsAction,
   finishPlacementAction,
@@ -33,11 +28,16 @@ import {
   joinWaitlistAction,
   releaseSetupAction,
   startOverAction,
-} from "./onboarding-actions";
+} from "@zoonk/learner-web/onboarding/onboarding-actions";
+import { WEB_UNDERSTANDING_ACTIONS } from "@zoonk/learner-web/onboarding/understanding-client-actions";
+import { isValidLocale } from "@zoonk/utils/locale";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
+import { useMemo, useRef, useState } from "react";
+import { getFocusTestActions } from "./focus-test-client-actions";
+import { getLanguagePlanTestActions } from "./language-plan-test-client-actions";
 import { getPlacementTestActions } from "./placement-test-client-actions";
 import { createGoalsFromPlanLinkAction } from "./plan-link-actions";
 import { markPlanRevealedAction } from "./plan-reveal-action";
-import { WEB_UNDERSTANDING_ACTIONS } from "./understanding-client-actions";
 
 async function createAsGuest(
   create: () => Promise<CreateGoalsOutcome>,

@@ -11,6 +11,72 @@ msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "Sfida"
 
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/login-bar-link.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Accedi"
+
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "Crea un account gratuito"
+
+#: src/components/account/account-dropdown-item.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "Esci"
+
+#: src/components/account/search-dropdown-item.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr "Cerca o chiedi…"
+
+#: src/components/account/user-avatar-menu.tsx
+msgctxt "6b2CRH"
+msgid "User menu"
+msgstr "Menu utente"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "Prezzi"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "R_6nsx"
+msgid "Subscription"
+msgstr "Abbonamento"
+
+#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "subscriberPlanName"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "H3eDAS"
+msgid "Statistics"
+msgstr "Statistiche"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "lX2csU"
+msgid "Certificates"
+msgstr "Certificati"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "Impostazioni"
+
+#. [support] The help area for contacting Zoonk.
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "SENRqu"
+msgid "Help"
+msgstr "Aiuto"
+
 #. Under the title, for a guest: what they had before keeps going once they create an account.
 #: src/components/auth-gate.tsx
 msgctxt "df7Wr-"
@@ -40,19 +106,54 @@ msgid "Log in to continue"
 msgstr "Accedi per continuare"
 
 #: src/components/auth-gate.tsx
-msgctxt "d82w2J"
-msgid "Create a free account"
-msgstr "Crea un account gratuito"
-
-#: src/components/auth-gate.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Accedi"
-
-#: src/components/auth-gate.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Crea il mio piano"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "Vedi il piano"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "Abbonati"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "Riprova"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "ndvSzU"
+msgid "We couldn’t start this course."
+msgstr "Non siamo riusciti ad avviare questo corso."
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "Controlla la connessione e riprova."
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.moTYVb"
+msgid "This page didn’t load"
+msgstr "Questa pagina non si è caricata"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.FazwRl"
+msgid "Try again"
+msgstr "Riprova"
+
+#: src/components/learn/detail-skeleton.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "Caricamento"
+
+#: src/components/learn/journey-page-bar.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Piano"
 
 #: src/components/learn/not-found-words.tsx
 msgctxt "EdX_cR"
@@ -74,6 +175,72 @@ msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Oggi"
 
+#: src/components/learn/upload-request-client.tsx
+msgctxt "Hv1OVQ"
+msgid "Your plan needs a document"
+msgstr "Serve un documento per il tuo piano"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "CDfuUW"
+msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
+msgstr "Grazie. Lo stiamo leggendo e il tuo piano si aggiornerà tra pochi minuti."
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "p4N05H"
+msgid "Upload"
+msgstr "Carica"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.zNLs8L"
+msgid "Usage data"
+msgstr "Dati di utilizzo"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.9LGL8u"
+msgid "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>"
+msgstr "Possiamo usare i cookie per capire come usi Zoonk e migliorarlo? <link>Privacy</link>"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.pvtgR2"
+msgid "Decline"
+msgstr "Rifiuta"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.sjzLbX"
+msgid "Accept"
+msgstr "Accetta"
+
+#: src/frame/stats-pages.ts
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "Livello"
+
+#: src/frame/stats-pages.ts
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "Energia"
+
+#: src/frame/stats-pages.ts
+msgctxt "ZmlNQ3"
+msgid "Activity"
+msgstr "Attività"
+
+#. [accuracy-rate] The share of answers that were correct.
+#: src/frame/stats-pages.ts
+msgctxt "yQlMuI"
+msgid "Right answers"
+msgstr "Risposte corrette"
+
+#: src/frame/stats-pages.ts
+msgctxt "BCauSf"
+msgid "Patterns"
+msgstr "Tendenze"
+
+#: src/lib/belt-label.ts
+msgctxt "_6Vlf7"
+msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
+msgstr "{color, select, white {Cintura bianca} yellow {Cintura gialla} orange {Cintura arancione} green {Cintura verde} blue {Cintura blu} purple {Cintura viola} brown {Cintura marrone} red {Cintura rossa} gray {Cintura grigia} black {Cintura nera} other {Cintura}}"
+
 #. A short notice after the learner skipped a lesson, beside an Undo button.
 #: src/lib/session/use-stop-taps.ts
 msgctxt "e25CXp"
@@ -84,3 +251,9 @@ msgstr "Lezione saltata"
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Annulla"
+
+#. The learner opened a test to skip lessons, but their plan already skips all of them.
+#: src/lib/test-out/use-start-test-out.ts
+msgctxt "EptiEN"
+msgid "Nothing to skip: your plan already skips these lessons."
+msgstr "Niente da saltare: il tuo piano ha già saltato queste lezioni."

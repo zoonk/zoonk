@@ -1,9 +1,9 @@
 "use client";
 
-import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { type MockView } from "@zoonk/core/exams/mocks/mock-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { type MockActions, MockScreen } from "@zoonk/learn/mock/mock-screen";
+import { MainAskTutor, type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { getFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
 import { noteAppWrite, noteSettledAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";

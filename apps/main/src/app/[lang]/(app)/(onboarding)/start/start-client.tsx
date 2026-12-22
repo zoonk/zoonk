@@ -1,8 +1,5 @@
 "use client";
 
-import { ReadyLessons } from "@/components/learn/ready-lessons";
-import { readHeldGoals } from "@/lib/goals/held-goals";
-import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
 import { type Allowance } from "@zoonk/core/entitlements/contract";
 import {
@@ -16,16 +13,19 @@ import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { OnboardingEmbedded } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartFlow } from "@zoonk/learn/onboarding/start-flow";
 import { HeldGoalsProvider } from "@zoonk/learn/shell/goal-slots";
+import { ReadyLessons } from "@zoonk/learner-web/components/learn/ready-lessons";
 import { sendFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { readHeldGoals } from "@zoonk/learner-web/lib/goals/held-goals";
 import { type LearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { type LearnerSummaryState } from "@zoonk/learner-web/lib/learner/learner-snapshot";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
+import { useResetWhenDone } from "@zoonk/learner-web/lib/use-reset-when-done";
 import { WorkflowRunFollower } from "@zoonk/learner-web/lib/workflow/workflow-run-follower";
+import { useOnboardingNavigation } from "@zoonk/learner-web/onboarding/use-onboarding-navigation";
 import { getString } from "@zoonk/utils/json";
 import { useRef } from "react";
 import { useMenuStartsGoal } from "../../(learn)/_components/switcher-goals";
 import { useStartActions, useWebOnboardingRoutes } from "./onboarding-client-actions";
-import { useOnboardingNavigation } from "./use-onboarding-navigation";
 
 /**
  * The goal menu's own "New goal" shows in a phone's bar and in the open sidebar; the page says

@@ -1,11 +1,11 @@
 "use client";
 
-import { CourseStartFailureNote } from "@/components/course-start/course-start-failure";
-import { useCourseStart } from "@/components/course-start/use-course-start";
-import { getGoalStartHref } from "@/lib/goals/goal-start-hrefs";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { CourseStartFailureNote } from "@zoonk/learner-web/components/course-start/course-start-failure";
+import { useCourseStart } from "@zoonk/learner-web/components/course-start/use-course-start";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";

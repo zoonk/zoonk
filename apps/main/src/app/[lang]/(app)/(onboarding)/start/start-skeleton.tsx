@@ -11,8 +11,8 @@ import {
   StartWaitSkeleton,
 } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { DRAFT_PARAM } from "@zoonk/learner-web/onboarding/start-params";
 import { useSearchParams } from "next/navigation";
-import { DRAFT_PARAM } from "./start-params";
 
 export function StartSkeleton() {
   const router = useRouter();

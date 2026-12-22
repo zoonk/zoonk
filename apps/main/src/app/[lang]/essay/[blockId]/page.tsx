@@ -1,4 +1,3 @@
-import { getAnswersHref } from "@/lib/essays/answers-href";
 import { getEssay } from "@zoonk/core/exams/essays/get-essay";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getOwnStudyBlock } from "@zoonk/core/sessions/get-study-block";
@@ -8,6 +7,7 @@ import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@zoonk/learner-web/components/session/task-study-block-skip";
+import { getAnswersHref } from "@zoonk/learner-web/lib/essays/answers-href";
 import { readBlockSkip } from "@zoonk/learner-web/lib/session/read-stop-skip";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";

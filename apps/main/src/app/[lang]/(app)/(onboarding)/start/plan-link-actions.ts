@@ -1,11 +1,11 @@
 "use server";
 
-import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
 import { pathGoalCreateInputSchema } from "@zoonk/core/goals/goal-path-contract";
 import { type CreateGoalsOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import { startPlanLinkGoal } from "@zoonk/learner-web/lib/goals/start-plan-link-goal";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
+import { readFirstLessonAction } from "@zoonk/learner-web/onboarding/first-lesson-action";
 import { isUuid } from "@zoonk/utils/uuid";
-import { readFirstLessonAction } from "./first-lesson-action";
 
 export async function createGoalsFromPlanLinkAction(
   planId: string,

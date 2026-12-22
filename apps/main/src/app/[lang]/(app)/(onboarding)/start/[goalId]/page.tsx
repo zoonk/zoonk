@@ -1,13 +1,3 @@
-import { LoginBarLink } from "@/components/login-bar-link";
-import {
-  OVERVIEW_PARAM,
-  REVEAL_PARAM,
-  TAILOR_PARAM,
-  getTailorHref,
-} from "@/lib/goals/goal-opens-href";
-import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
-import { readRevealedPlan } from "@/lib/goals/revealed-plan";
-import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import {
   getGoalsCacheTag,
   getLearnerModelCacheTag,
@@ -29,7 +19,18 @@ import {
 } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StepsSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
 import { AuthGate } from "@zoonk/learner-web/components/auth-gate";
+import { LoginBarLink } from "@zoonk/learner-web/components/login-bar-link";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import {
+  OVERVIEW_PARAM,
+  REVEAL_PARAM,
+  TAILOR_PARAM,
+  getTailorHref,
+} from "@zoonk/learner-web/lib/goals/goal-opens-href";
+import { getGoalSetupHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { readRevealedPlan } from "@zoonk/learner-web/lib/goals/revealed-plan";
+import { readReadyLessons } from "@zoonk/learner-web/lib/ready-lessons/read-ready-lessons";
+import { toPlacementOutcome } from "@zoonk/learner-web/onboarding/placement-outcome";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
@@ -37,7 +38,6 @@ import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { OnboardingNotFound } from "../../_components/onboarding-not-found";
-import { toPlacementOutcome } from "../placement-outcome";
 import { StepsClient } from "./steps-client";
 
 type Props = PageProps<"/[lang]/start/[goalId]">;

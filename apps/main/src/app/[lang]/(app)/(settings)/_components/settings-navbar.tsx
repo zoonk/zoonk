@@ -1,4 +1,4 @@
-import { SectionNavSkeleton } from "@/components/learn/section-nav";
+import { SectionNavSkeleton } from "@zoonk/learner-web/components/learn/section-nav";
 import { SettingsNavLinks } from "./settings-links";
 import { getSettingsPagesShown } from "./settings-pages-shown";
 

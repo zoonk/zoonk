@@ -11,6 +11,72 @@ msgctxt "9MidH4"
 msgid "Challenge"
 msgstr "챌린지"
 
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/login-bar-link.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "로그인"
+
+#: src/components/account/account-dropdown-item.tsx
+#: src/components/auth-gate.tsx
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "d82w2J"
+msgid "Create a free account"
+msgstr "무료 계정 만들기"
+
+#: src/components/account/account-dropdown-item.tsx
+msgctxt "PlBReU"
+msgid "Log out"
+msgstr "로그아웃"
+
+#: src/components/account/search-dropdown-item.tsx
+msgctxt "qpMObd"
+msgid "Search or ask…"
+msgstr "검색하거나 물어보기…"
+
+#: src/components/account/user-avatar-menu.tsx
+msgctxt "6b2CRH"
+msgid "User menu"
+msgstr "사용자 메뉴"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "5Wwopw"
+msgid "Pricing"
+msgstr "요금제"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "R_6nsx"
+msgid "Subscription"
+msgstr "구독"
+
+#. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "subscriberPlanName"
+msgid "Plus"
+msgstr "Plus"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "H3eDAS"
+msgid "Statistics"
+msgstr "통계"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "lX2csU"
+msgid "Certificates"
+msgstr "인증서"
+
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "D3idYv"
+msgid "Settings"
+msgstr "설정"
+
+#. [support] The help area for contacting Zoonk.
+#: src/components/account/user-dropdown-menu.tsx
+msgctxt "SENRqu"
+msgid "Help"
+msgstr "도움 요청"
+
 #. Under the title, for a guest: what they had before keeps going once they create an account.
 #: src/components/auth-gate.tsx
 msgctxt "df7Wr-"
@@ -40,19 +106,54 @@ msgid "Log in to continue"
 msgstr "계속하려면 로그인하세요"
 
 #: src/components/auth-gate.tsx
-msgctxt "d82w2J"
-msgid "Create a free account"
-msgstr "무료 계정 만들기"
-
-#: src/components/auth-gate.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "로그인"
-
-#: src/components/auth-gate.tsx
 msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "내 계획 만들기"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "nF8bKj"
+msgid "See plan"
+msgstr "계획 보기"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "gczcC5"
+msgid "Subscribe"
+msgstr "구독하기"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
+#: src/components/course-start/course-start-failure.tsx
+msgctxt "ndvSzU"
+msgid "We couldn’t start this course."
+msgstr "이 코스를 시작하지 못했어요."
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.xUnZ3u"
+msgid "Check your connection and try again."
+msgstr "인터넷 연결을 확인하고 다시 시도해 보세요."
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.moTYVb"
+msgid "This page didn’t load"
+msgstr "페이지를 불러오지 못했어요"
+
+#: src/components/errors/page-error-message.tsx
+msgctxt "shell.FazwRl"
+msgid "Try again"
+msgstr "다시 시도"
+
+#: src/components/learn/detail-skeleton.tsx
+msgctxt "iFsDVR"
+msgid "Loading"
+msgstr "불러오는 중"
+
+#: src/components/learn/journey-page-bar.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "계획"
 
 #: src/components/learn/not-found-words.tsx
 msgctxt "EdX_cR"
@@ -74,6 +175,72 @@ msgctxt "zWgbGg"
 msgid "Today"
 msgstr "오늘"
 
+#: src/components/learn/upload-request-client.tsx
+msgctxt "Hv1OVQ"
+msgid "Your plan needs a document"
+msgstr "계획에 문서가 필요해요"
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "CDfuUW"
+msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
+msgstr "고마워요. 지금 문서를 읽고 있어요. 몇 분 후에 계획이 업데이트돼요."
+
+#: src/components/learn/upload-request-client.tsx
+msgctxt "p4N05H"
+msgid "Upload"
+msgstr "업로드"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.zNLs8L"
+msgid "Usage data"
+msgstr "이용 데이터"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.9LGL8u"
+msgid "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>"
+msgstr "Zoonk를 더 좋게 만들 수 있도록 쿠키로 이용 현황을 확인해도 될까요? <link>개인정보 보호</link>"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.pvtgR2"
+msgid "Decline"
+msgstr "거부"
+
+#: src/components/usage-data/usage-data-notice.tsx
+msgctxt "publicFrame.sjzLbX"
+msgid "Accept"
+msgstr "동의"
+
+#: src/frame/stats-pages.ts
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "레벨"
+
+#: src/frame/stats-pages.ts
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "에너지"
+
+#: src/frame/stats-pages.ts
+msgctxt "ZmlNQ3"
+msgid "Activity"
+msgstr "활동"
+
+#. [accuracy-rate] The share of answers that were correct.
+#: src/frame/stats-pages.ts
+msgctxt "yQlMuI"
+msgid "Right answers"
+msgstr "정답"
+
+#: src/frame/stats-pages.ts
+msgctxt "BCauSf"
+msgid "Patterns"
+msgstr "학습 패턴"
+
+#: src/lib/belt-label.ts
+msgctxt "_6Vlf7"
+msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
+msgstr "{color, select, white {흰띠} yellow {노란띠} orange {주황띠} green {초록띠} blue {파란띠} purple {보라띠} brown {갈색띠} red {빨간띠} gray {회색띠} black {검은띠} other {띠}}"
+
 #. A short notice after the learner skipped a lesson, beside an Undo button.
 #: src/lib/session/use-stop-taps.ts
 msgctxt "e25CXp"
@@ -84,3 +251,9 @@ msgstr "레슨을 건너뛰었어요"
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "실행 취소"
+
+#. The learner opened a test to skip lessons, but their plan already skips all of them.
+#: src/lib/test-out/use-start-test-out.ts
+msgctxt "EptiEN"
+msgid "Nothing to skip: your plan already skips these lessons."
+msgstr "건너뛸 레슨이 없어요. 계획에서 이 레슨은 이미 모두 건너뛰기로 되어 있어요."

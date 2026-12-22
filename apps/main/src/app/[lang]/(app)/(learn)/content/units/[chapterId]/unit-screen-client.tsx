@@ -1,13 +1,13 @@
 "use client";
 
-import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { callHref } from "@/lib/language/call-href";
-import { changeChapterLessonsAction } from "@/lib/learn/change-chapter-lessons-action";
-import { useAreaPractice } from "@/lib/practice/use-area-practice";
-import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type LanguageUnitView } from "@zoonk/core/view-models/language/language-view-contract";
 import { LanguageUnitScreen } from "@zoonk/learn/language/unit/language-unit-screen";
 import { RichTextBlocks } from "@zoonk/learn/rich-text/rich-text-blocks";
+import { MainAskTutor, type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
+import { callHref } from "@zoonk/learner-web/lib/language/call-href";
+import { changeChapterLessonsAction } from "@zoonk/learner-web/lib/learn/change-chapter-lessons-action";
+import { useAreaPractice } from "@zoonk/learner-web/lib/practice/use-area-practice";
+import { useStartTestOut } from "@zoonk/learner-web/lib/test-out/use-start-test-out";
 import { useMemo } from "react";
 
 export function UnitScreenClient({

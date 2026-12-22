@@ -1,12 +1,3 @@
-import { isStartBlocked } from "@/components/course-start/course-start-remedy";
-import { type CourseStartFailure } from "@/components/course-start/use-course-start";
-import { LoginBarLink } from "@/components/login-bar-link";
-import { getGoalLimit } from "@/lib/goals/goal-limit-reason";
-import {
-  CHAPTER_PARAM,
-  COURSE_START_ERROR_PARAM,
-  getCourseStartHref,
-} from "@/lib/goals/goal-start-hrefs";
 import {
   COURSE_LIST_CACHE_TAG,
   getAllowanceCacheTag,
@@ -27,7 +18,16 @@ import {
   OnboardingHeading,
   OnboardingPage,
 } from "@zoonk/learn/onboarding/onboarding-frame";
+import { isStartBlocked } from "@zoonk/learner-web/components/course-start/course-start-remedy";
+import { type CourseStartFailure } from "@zoonk/learner-web/components/course-start/use-course-start";
+import { LoginBarLink } from "@zoonk/learner-web/components/login-bar-link";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { getGoalLimit } from "@zoonk/learner-web/lib/goals/goal-limit-reason";
+import {
+  CHAPTER_PARAM,
+  COURSE_START_ERROR_PARAM,
+  getCourseStartHref,
+} from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLanguageNameInSentence } from "@zoonk/utils/languages";
 import { isUuid } from "@zoonk/utils/uuid";

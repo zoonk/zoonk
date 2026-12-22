@@ -1,11 +1,11 @@
 import { type FocusTestActions } from "@zoonk/learn/focus-test/focus-test-actions";
-import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import {
   answerPlacementAction,
   finishPlacementAction,
   getPlacementAction,
   startPlacementSittingAction,
-} from "./onboarding-actions";
+} from "@zoonk/learner-web/onboarding/onboarding-actions";
+import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 
 export function getFocusTestActions(goalId: string): FocusTestActions {
   return {

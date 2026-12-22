@@ -12711,7 +12711,7 @@ msgid "New goal"
 msgstr "New goal"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "s-Ncqj"
+msgctxt "goalSwitcher.s-Ncqj"
 msgid "Explore courses"
 msgstr "Explore courses"
 

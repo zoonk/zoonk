@@ -1,9 +1,3 @@
-import { ReadyLessons } from "@/components/learn/ready-lessons";
-import { StoryHostView } from "@/components/session/story-host-view";
-import {
-  NO_READY_LESSONS,
-  readFirstLessonReadyLessons,
-} from "@/lib/ready-lessons/read-ready-lessons";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getLessonWaitingState } from "@zoonk/core/lookahead/get-lesson-waiting-state";
 import { getStudyBlock } from "@zoonk/core/sessions/get-study-block";
@@ -17,12 +11,18 @@ import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { canStartStop, findSetStop, getNextStops, getUpNext } from "@zoonk/learn/session/set-stops";
 import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { ReadyLessons } from "@zoonk/learner-web/components/learn/ready-lessons";
+import { StoryHostView } from "@zoonk/learner-web/components/session/story-host-view";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { getQuestionTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
 import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
 import { readLessonWritingRequest } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
+import {
+  NO_READY_LESSONS,
+  readFirstLessonReadyLessons,
+} from "@zoonk/learner-web/lib/ready-lessons/read-ready-lessons";
 import {
   LESSON_LIMIT_PARAM,
   readLessonLimitParam,

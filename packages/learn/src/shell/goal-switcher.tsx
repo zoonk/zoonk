@@ -167,7 +167,7 @@ function ActiveGoalsMenu({
 }
 
 function ExploreItem({ href }: { href?: string }) {
-  const t = useExtracted();
+  const t = useExtracted("goalSwitcher");
 
   return (
     href && (

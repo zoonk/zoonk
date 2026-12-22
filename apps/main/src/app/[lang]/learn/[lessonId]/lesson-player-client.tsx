@@ -1,24 +1,24 @@
 "use client";
 
-import { LESSON_FEEDBACK_SLOTS } from "@/components/feedback/lesson-feedback-slots";
-import { type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { useLessonStorySlots } from "@/components/session/use-lesson-session-slots";
-import { getTailorHref } from "@/lib/goals/goal-opens-href";
-import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
-import { useTutorConfig } from "@/lib/learn/tutor-config";
-import { useTutorCards } from "@/lib/learn/use-tutor-cards";
-import { takeStudyNavigation } from "@/lib/lessons/wait-for-user-activation";
-import { getLevelCheckHref } from "@/lib/placement-test/level-check-href";
-import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { trackEvent } from "@zoonk/core/analytics/client";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { MissionDoneProvider } from "@zoonk/learn/missions/mission-done-layer";
+import { LESSON_FEEDBACK_SLOTS } from "@zoonk/learner-web/components/feedback/lesson-feedback-slots";
 import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { LearningLink } from "@zoonk/learner-web/components/learn/learning-link";
+import { type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { useSignUpHref } from "@zoonk/learner-web/components/learn/use-sign-up-href";
+import { useLessonStorySlots } from "@zoonk/learner-web/components/session/use-lesson-session-slots";
 import { redirect, useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getTailorHref } from "@zoonk/learner-web/lib/goals/goal-opens-href";
+import { getGoalSetupHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { useTutorConfig } from "@zoonk/learner-web/lib/learn/tutor-config";
+import { useTutorCards } from "@zoonk/learner-web/lib/learn/use-tutor-cards";
 import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
+import { takeStudyNavigation } from "@zoonk/learner-web/lib/lessons/wait-for-user-activation";
+import { getLevelCheckHref } from "@zoonk/learner-web/lib/placement-test/level-check-href";
+import { type LessonOpening } from "@zoonk/learner-web/lib/session/lesson-opening";
 import { SESSION_BLOCK_PARAM } from "@zoonk/learner-web/lib/session/session-block-param";
 import { useLessonPlayerConfig } from "@zoonk/player/lesson/lesson-player-context";
 import {

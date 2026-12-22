@@ -1,10 +1,5 @@
 "use client";
 
-import { readFirstLessonAction } from "@/app/[lang]/(app)/(onboarding)/start/first-lesson-action";
-import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
-import { getGoalSetupHref } from "@/lib/goals/goal-start-hrefs";
-import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import { type GoalPlace, getGoalLessonHref, getGoalPlaceHref } from "@/lib/lessons/lesson-origin";
 import { type GoalPathView } from "@zoonk/core/goals/goal-contract";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
@@ -15,7 +10,16 @@ import { NO_PLAN, getSetupWait } from "@zoonk/learn/onboarding/steps/setup-wait"
 import { getRunStop } from "@zoonk/learn/onboarding/steps/wait-run";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { getGoalSetupHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { readGoalGenerationId } from "@zoonk/learner-web/lib/goals/read-goal-generation-id";
+import {
+  type GoalPlace,
+  getGoalLessonHref,
+  getGoalPlaceHref,
+} from "@zoonk/learner-web/lib/lessons/lesson-origin";
 import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
+import { readFirstLessonAction } from "@zoonk/learner-web/onboarding/first-lesson-action";
+import { retryGenerationAction } from "@zoonk/learner-web/onboarding/onboarding-actions";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { useExtracted } from "next-intl";
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react";

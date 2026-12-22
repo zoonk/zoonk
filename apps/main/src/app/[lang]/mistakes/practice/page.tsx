@@ -1,4 +1,3 @@
-import { StoryHostView } from "@/components/session/story-host-view";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { mistakePracticeInputSchema } from "@zoonk/core/mistakes/contract";
 import { getMistakePractice } from "@zoonk/core/mistakes/get-mistake-practice";
@@ -7,6 +6,7 @@ import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { StoryHostView } from "@zoonk/learner-web/components/session/story-host-view";
 import { getQuestionTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { type Metadata } from "next";

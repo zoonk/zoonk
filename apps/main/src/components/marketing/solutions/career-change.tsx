@@ -1,7 +1,7 @@
 import { getMorePlans } from "@/components/demo/demo-plans-story";
-import { getGoalStartHref } from "@/lib/goals/goal-start-hrefs";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type PropName, type Tone } from "@/lib/public/tones";
+import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { PosterRail } from "@zoonk/ui/components/poster-rail";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";

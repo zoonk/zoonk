@@ -1,20 +1,20 @@
-import { requestCodeRun } from "@/lib/code-runs/code-run-request";
-import { setReadingScriptAction } from "@/lib/language/reading-script-action";
-import { sendLessonClock } from "@/lib/lessons/lesson-clock-request";
+import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
+import { requestCodeRun } from "@zoonk/learner-web/lib/code-runs/code-run-request";
+import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
+import { setReadingScriptAction } from "@zoonk/learner-web/lib/language/reading-script-action";
+import { sendLessonClock } from "@zoonk/learner-web/lib/lessons/lesson-clock-request";
 import {
   getExampleLine,
   requestActivityHint,
   requestAnswerExplanation,
   requestExampleLine,
-} from "@/lib/lessons/lesson-help-requests";
-import { checkLessonStep } from "@/lib/lessons/lesson-step-check";
-import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
-import { type LessonOpening } from "@/lib/session/lesson-opening";
-import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
-import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
-import { type LessonPlaceOutcome } from "@zoonk/core/lesson-player/update-lesson-place";
-import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
+} from "@zoonk/learner-web/lib/lessons/lesson-help-requests";
 import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
+import { checkLessonStep } from "@zoonk/learner-web/lib/lessons/lesson-step-check";
+import { saveLessonIn } from "@zoonk/learner-web/lib/saved-lessons/save-lesson";
+import { type LessonOpening } from "@zoonk/learner-web/lib/session/lesson-opening";
+import { requestSpokenGrade } from "@zoonk/learner-web/lib/speech/spoken-answer-request";
+import { SPOKEN_TAKE_REQUESTS } from "@zoonk/learner-web/lib/speech/spoken-take-requests";
 import { setSoundsEnabledAction } from "@zoonk/learner-web/settings/appearance-actions";
 import { type LessonPlayerAdapters } from "@zoonk/player/lesson/lesson-player-types";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
@@ -109,7 +109,7 @@ export function createAdapters({
         path: `/api/library/lessons/${encodeURIComponent(lessonId)}/place`,
       }),
     uploadSketch: async (file) => {
-      const { uploadSketch } = await import("@/lib/goals/goal-uploads");
+      const { uploadSketch } = await import("@zoonk/learner-web/lib/goals/goal-uploads");
       return uploadSketch(file);
     },
   };

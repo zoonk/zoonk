@@ -1,8 +1,8 @@
 "use server";
 
-import { type CourseStartFailure } from "@/components/course-start/use-course-start";
-import { startPlanLinkGoal } from "@/lib/goals/start-plan-link-goal";
 import { pathLinkStartInputSchema } from "@zoonk/core/plans/plan-link-contract";
+import { type CourseStartFailure } from "@zoonk/learner-web/components/course-start/use-course-start";
+import { startPlanLinkGoal } from "@zoonk/learner-web/lib/goals/start-plan-link-goal";
 import { logRefusedInput } from "@zoonk/learner-web/lib/refused-input";
 import { isUuid } from "@zoonk/utils/uuid";
 

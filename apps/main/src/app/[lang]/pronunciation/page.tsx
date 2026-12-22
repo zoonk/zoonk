@@ -1,4 +1,3 @@
-import { StoryHostView } from "@/components/session/story-host-view";
 import { getPronunciationReviews } from "@zoonk/core/language/pronunciation/get-pronunciation-reviews";
 import { TaskHeaderTitle } from "@zoonk/learn/_components/task-header";
 import { PronunciationRoundEnd } from "@zoonk/learn/language/pronunciation/pronunciation-round-end";
@@ -6,6 +5,7 @@ import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { StoryHostView } from "@zoonk/learner-web/components/session/story-host-view";
 import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { isUuid } from "@zoonk/utils/uuid";

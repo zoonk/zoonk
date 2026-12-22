@@ -1,4 +1,4 @@
-import { LoginBarLink } from "@/components/login-bar-link";
+import { LoginBarLink } from "@zoonk/learner-web/components/login-bar-link";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CoursesBarLink, PricingBarLink } from "./public-nav-links";
 

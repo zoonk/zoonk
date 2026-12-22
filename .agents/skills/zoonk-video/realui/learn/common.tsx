@@ -1,4 +1,3 @@
-import { useBeltLabel } from "@repo/apps/main/src/lib/belt-label.ts";
 // The frames Main composes around the learn routes on a phone, with no-op learn adapters
 // (apps/main/src/app/[lang]/(app)/(learn)/_components/learn-frame.tsx, learn-goal-menu.tsx, learn-bar-end.tsx).
 import { type LearnBuddy } from "@repo/packages/learn/src/buddies/use-buddy-name.ts";
@@ -21,6 +20,7 @@ import {
 } from "@repo/packages/learn/src/shell/learn-shell.tsx";
 import { LearnLevelLink } from "@repo/packages/learn/src/shell/level-link.tsx";
 import { LearnTabRootBar } from "@repo/packages/learn/src/shell/tab-root-bar.tsx";
+import { useBeltLabel } from "@repo/packages/learner-web/src/lib/belt-label.ts";
 import { Avatar, AvatarFallback } from "@repo/packages/ui/src/components/avatar.tsx";
 import { type BeltColor } from "@repo/packages/utils/src/belt-level.ts";
 import { User } from "lucide-react";

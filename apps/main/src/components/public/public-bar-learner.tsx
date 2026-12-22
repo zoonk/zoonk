@@ -11,7 +11,9 @@ import { type ReactNode, Suspense, useEffect } from "react";
 /** Public pages are mostly read by visitors, so a learner's menu and what it runs load only for a learner. */
 const goalMenu = createOnDemand(() => import("./public-bar-goal-menu"));
 
-const avatarMenu = createOnDemand(() => import("@/components/account/user-avatar-menu"));
+const avatarMenu = createOnDemand(
+  () => import("@zoonk/learner-web/components/account/user-avatar-menu"),
+);
 
 export function PublicBarStart({ visitor }: { visitor: ReactNode }) {
   const learner = useLearnerSummary();

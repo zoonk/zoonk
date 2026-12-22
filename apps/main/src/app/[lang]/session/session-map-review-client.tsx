@@ -1,11 +1,11 @@
 "use client";
 
-import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
 import { type MindMapPlace } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
 import { type SavedMapTarget } from "@zoonk/learn/mind-maps/use-mind-map-saves";
 import { type StudyBlock } from "@zoonk/learn/session/session-types";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { useMindMapActions } from "@zoonk/learner-web/lib/mind-maps/use-mind-map-actions";
 import { finishStudyBlockAction } from "@zoonk/learner-web/lib/session/study-session-actions";
 import { answerHere, stayingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { useContinueStudy } from "@zoonk/learner-web/lib/session/use-study-navigation";

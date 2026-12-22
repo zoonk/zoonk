@@ -31,7 +31,6 @@ msgstr "Ziel starten"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/account/user-dropdown-menu.tsx
 #: src/components/pricing/pricing-words.ts
 #: src/components/public/public-footer.tsx
 #: src/components/public/public-nav-links.tsx
@@ -44,8 +43,6 @@ msgstr "Preise"
 #: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
 #: src/app/[lang]/device/page.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
-#: src/components/account/account-dropdown-item.tsx
-#: src/components/login-bar-link.tsx
 #: src/components/public/public-header.tsx
 #: src/components/public/public-visitor-actions.tsx
 #: src/components/public/start-lesson-button.tsx
@@ -94,7 +91,6 @@ msgstr "Blog"
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/support/page.tsx
 #: src/app/[lang]/(app)/(settings)/support/support-content.tsx
-#: src/components/account/user-dropdown-menu.tsx
 #: src/components/public/public-footer.tsx
 msgctxt "SENRqu"
 msgid "Help"
@@ -213,7 +209,6 @@ msgstr "Heute"
 #: src/app/[lang]/(app)/(learn)/plan/plan-skeleton.tsx
 #: src/app/[lang]/(app)/(learn)/plan/subject-data.tsx
 #: src/app/[lang]/(app)/(learn)/plan/subject-page.tsx
-#: src/components/learn/journey-page-bar.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
 msgstr "Plan"
@@ -250,7 +245,6 @@ msgstr "Fehlerheft"
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(learn)/certificates/page.tsx
 #: src/app/[lang]/c/[code]/certificate-view.tsx
-#: src/components/account/user-dropdown-menu.tsx
 msgctxt "lX2csU"
 msgid "Certificates"
 msgstr "Zertifikate"
@@ -289,7 +283,6 @@ msgstr "Wochenrückblick"
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
-#: src/components/account/user-dropdown-menu.tsx
 msgctxt "H3eDAS"
 msgid "Statistics"
 msgstr "Statistik"
@@ -319,7 +312,6 @@ msgstr "Kurze Erklärungen"
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
 #: src/app/[lang]/(app)/(settings)/layout.tsx
 #: src/app/[lang]/(app)/(settings)/settings/page.tsx
-#: src/components/account/user-dropdown-menu.tsx
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Einstellungen"
@@ -353,7 +345,6 @@ msgstr "Gedächtnis"
 #: src/app/[lang]/(app)/(settings)/subscription/current-plan.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/stripe-checkout-confirming.tsx
 #: src/app/[lang]/(app)/(settings)/subscription/subscription-plans.tsx
-#: src/components/account/user-dropdown-menu.tsx
 msgctxt "R_6nsx"
 msgid "Subscription"
 msgstr "Abo"
@@ -417,7 +408,6 @@ msgstr "Abbrechen"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette.tsx
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-links.tsx
-#: src/components/account/search-dropdown-item.tsx
 #: src/components/public/not-found-search.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
@@ -486,7 +476,6 @@ msgid "{belt}, level {level}"
 msgstr "{belt}, Level {level}"
 
 #: src/app/[lang]/(app)/(learn)/_components/learn-sidebar-learner.tsx
-#: src/components/account/user-avatar-menu.tsx
 msgctxt "6b2CRH"
 msgid "User menu"
 msgstr "Nutzermenü"
@@ -816,8 +805,6 @@ msgid "{count, plural, one {# place} other {# places}}"
 msgstr "{count, plural, one {# Profil} other {# Profile}}"
 
 #: src/app/[lang]/(app)/(settings)/_components/settings-account-button.tsx
-#: src/components/account/account-dropdown-item.tsx
-#: src/components/course-start/course-start-failure.tsx
 #: src/components/pricing/free-plan.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
@@ -845,7 +832,6 @@ msgid "Privacy"
 msgstr "Datenschutz"
 
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/components/account/account-dropdown-item.tsx
 msgctxt "PlBReU"
 msgid "Log out"
 msgstr "Abmelden"
@@ -869,7 +855,6 @@ msgstr "{count, plural, other {# gespeichert}}"
 
 #. The plan's name beside Subscription in a menu, shown only to subscribers: the plan they have.
 #: src/app/[lang]/(app)/(settings)/_components/settings-links.tsx
-#: src/components/account/user-dropdown-menu.tsx
 msgctxt "subscriberPlanName"
 msgid "Plus"
 msgstr "Plus"
@@ -1394,40 +1379,6 @@ msgctxt "QbGIBZ"
 msgid "Your stats"
 msgstr "Deine Statistiken"
 
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/level/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "y1Qr81"
-msgid "Level"
-msgstr "Level"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/energy/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "cVpmV7"
-msgid "Energy"
-msgstr "Energie"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/activity/page.tsx
-msgctxt "ZmlNQ3"
-msgid "Activity"
-msgstr "Aktivität"
-
-#. [accuracy-rate] The share of answers that were correct.
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/score/page.tsx
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "yQlMuI"
-msgid "Right answers"
-msgstr "Richtige Antworten"
-
-#: src/app/[lang]/(app)/(stats)/_components/stats-pages.ts
-#: src/app/[lang]/(app)/(stats)/patterns/page.tsx
-msgctxt "BCauSf"
-msgid "Patterns"
-msgstr "Muster"
-
 #: src/app/[lang]/(app)/(stats)/activity/activity-chart.tsx
 msgctxt "eos-eP"
 msgid "No study"
@@ -1481,6 +1432,11 @@ msgctxt "HvTZOc"
 msgid "The days you studied, lessons finished and time spent learning."
 msgstr "Die Tage, an denen du gelernt hast, abgeschlossene Lektionen und deine Lernzeit."
 
+#: src/app/[lang]/(app)/(stats)/activity/page.tsx
+msgctxt "ZmlNQ3"
+msgid "Activity"
+msgstr "Aktivität"
+
 #. A chart day's value, shown in a small tooltip under the day's date, for a day without an Energy value.
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "VmQeBl"
@@ -1519,6 +1475,12 @@ msgstr "{percentage} heute"
 msgctxt "hxaZeg"
 msgid "Your Energy now and over the past 30 days."
 msgstr "Deine Energie jetzt und in den letzten 30 Tagen."
+
+#: src/app/[lang]/(app)/(stats)/energy/page.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "cVpmV7"
+msgid "Energy"
+msgstr "Energie"
 
 #: src/app/[lang]/(app)/(stats)/level/belt-rack.tsx
 msgctxt "CIQa5T"
@@ -1575,10 +1537,21 @@ msgctxt "Wzw2i9"
 msgid "Your belt, level and Brain Power."
 msgstr "Dein Gürtel, dein Level und deine Brain Power."
 
+#: src/app/[lang]/(app)/(stats)/level/page.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "y1Qr81"
+msgid "Level"
+msgstr "Level"
+
 #: src/app/[lang]/(app)/(stats)/patterns/page.tsx
 msgctxt "eBJm5e"
 msgid "See when you perform best over the past 90 days."
 msgstr "Sieh, wann du in den letzten 90 Tagen am besten abgeschnitten hast."
+
+#: src/app/[lang]/(app)/(stats)/patterns/page.tsx
+msgctxt "BCauSf"
+msgid "Patterns"
+msgstr "Muster"
 
 #: src/app/[lang]/(app)/(stats)/patterns/pattern-chart.tsx
 msgctxt "yJxUpG"
@@ -1662,6 +1635,13 @@ msgstr "Beste Uhrzeit"
 msgctxt "-JqpHp"
 msgid "See your answer accuracy and weekly trend over the past 90 days."
 msgstr "Sieh dir deine Trefferquote und ihre wöchentliche Entwicklung in den letzten 90 Tagen an."
+
+#. [accuracy-rate] The share of answers that were correct.
+#: src/app/[lang]/(app)/(stats)/score/page.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "yQlMuI"
+msgid "Right answers"
+msgstr "Richtige Antworten"
 
 #: src/app/[lang]/(app)/(stats)/score/score-chart-figure.tsx
 msgctxt "33eat_"
@@ -2183,7 +2163,6 @@ msgstr "Etwas anderes lernen"
 #: src/app/[lang]/learn/[lessonId]/lesson-guest-gate.tsx
 #: src/app/[lang]/learn/[lessonId]/lesson-wait-note.tsx
 #: src/app/auth/callback/route.ts
-#: src/components/course-start/course-start-failure.tsx
 #: src/components/tools/map-maker.tsx
 msgctxt "FazwRl"
 msgid "Try again"
@@ -2266,7 +2245,6 @@ msgid "Writing lesson 1"
 msgstr "Wir erstellen Lektion 1"
 
 #: src/app/[lang]/learn/[lessonId]/see-plan-press.tsx
-#: src/components/course-start/course-start-failure.tsx
 msgctxt "nF8bKj"
 msgid "See plan"
 msgstr "Plan ansehen"
@@ -2348,7 +2326,6 @@ msgid "This plan"
 msgstr "Dieser Plan"
 
 #: src/app/[lang]/plan-link/[planId]/shared-plan-at-limit.tsx
-#: src/components/course-start/course-start-failure.tsx
 #: src/components/pricing/plus-plan.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
@@ -2464,26 +2441,6 @@ msgstr "Dieses Kapitel"
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
 msgstr "{language} {level}"
-
-#: src/app/[lang]/usage-data-notice.tsx
-msgctxt "publicFrame.zNLs8L"
-msgid "Usage data"
-msgstr "Nutzungsdaten"
-
-#: src/app/[lang]/usage-data-notice.tsx
-msgctxt "publicFrame.9LGL8u"
-msgid "Can we use cookies to see how you use Zoonk, so we can improve it? <link>Privacy</link>"
-msgstr "Dürfen wir Cookies verwenden, um zu sehen, wie du Zoonk nutzt, damit wir es verbessern können? <link>Datenschutz</link>"
-
-#: src/app/[lang]/usage-data-notice.tsx
-msgctxt "publicFrame.pvtgR2"
-msgid "Decline"
-msgstr "Ablehnen"
-
-#: src/app/[lang]/usage-data-notice.tsx
-msgctxt "publicFrame.sjzLbX"
-msgid "Accept"
-msgstr "Akzeptieren"
 
 #: src/app/auth/apple/route.ts
 msgctxt "5JUHBB"
@@ -2877,11 +2834,6 @@ msgstr "Lektion fortsetzen"
 msgctxt "iFl5p_"
 msgid "You’ve started this lesson. It picks up where you left off."
 msgstr "Du hast diese Lektion schon begonnen. Du machst dort weiter, wo du aufgehört hast."
-
-#: src/components/course-start/course-start-failure.tsx
-msgctxt "ndvSzU"
-msgid "We couldn’t start this course."
-msgstr "Wir konnten diesen Kurs nicht starten."
 
 #. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/demo/demo-plans-more-story.ts
@@ -3308,41 +3260,6 @@ msgstr "Lineare Algebra – Vorlesungsnotizen.pdf"
 msgctxt "marketing.X5XXVF"
 msgid "Linear algebra"
 msgstr "Lineare Algebra"
-
-#: src/components/errors/page-error-message.tsx
-msgctxt "shell.xUnZ3u"
-msgid "Check your connection and try again."
-msgstr "Prüf deine Verbindung und versuch es noch einmal."
-
-#: src/components/errors/page-error-message.tsx
-msgctxt "shell.moTYVb"
-msgid "This page didn’t load"
-msgstr "Diese Seite konnte nicht geladen werden"
-
-#: src/components/errors/page-error-message.tsx
-msgctxt "shell.FazwRl"
-msgid "Try again"
-msgstr "Noch einmal versuchen"
-
-#: src/components/learn/detail-skeleton.tsx
-msgctxt "iFsDVR"
-msgid "Loading"
-msgstr "Wird geladen"
-
-#: src/components/learn/upload-request-client.tsx
-msgctxt "Hv1OVQ"
-msgid "Your plan needs a document"
-msgstr "Dein Plan braucht ein Dokument"
-
-#: src/components/learn/upload-request-client.tsx
-msgctxt "CDfuUW"
-msgid "Thanks. We’re reading it now, and your plan will update in a few minutes."
-msgstr "Danke. Wir lesen es gerade und aktualisieren deinen Plan in ein paar Minuten."
-
-#: src/components/learn/upload-request-client.tsx
-msgctxt "p4N05H"
-msgid "Upload"
-msgstr "Hochladen"
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
@@ -7009,7 +6926,6 @@ msgid "{count, plural, =0 {No characters left} one {# character left} other {# c
 msgstr "{count, plural, =0 {Keine Zeichen mehr übrig} one {Noch # Zeichen frei} other {Noch # Zeichen übrig}}"
 
 #: src/lib/belt-colors.ts
-#: src/lib/belt-label.ts
 msgctxt "_6Vlf7"
 msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
 msgstr "{color, select, white {Weißer Gürtel} yellow {Gelber Gürtel} orange {Oranger Gürtel} green {Grüner Gürtel} blue {Blauer Gürtel} purple {Violetter Gürtel} brown {Brauner Gürtel} red {Roter Gürtel} gray {Grauer Gürtel} black {Schwarzer Gürtel} other {Gürtel}}"
@@ -7220,9 +7136,3 @@ msgstr "Anfänger"
 msgctxt "o5_DJA"
 msgid "Intermediate"
 msgstr "Mittelstufe"
-
-#. The learner opened a test to skip lessons, but their plan already skips all of them.
-#: src/lib/test-out/use-start-test-out.ts
-msgctxt "EptiEN"
-msgid "Nothing to skip: your plan already skips these lessons."
-msgstr "Nichts zu überspringen: Dein Plan überspringt diese Lektionen bereits."

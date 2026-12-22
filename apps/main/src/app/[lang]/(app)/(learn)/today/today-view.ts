@@ -1,5 +1,4 @@
 import "server-only";
-import { getReadAt } from "@/lib/learn/read-at";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
@@ -12,6 +11,7 @@ import {
   getToday,
 } from "@zoonk/core/view-models/today/get-today";
 import { type LearnerBuddy, getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { getReadAt } from "@zoonk/learner-web/lib/learn/read-at";
 import { getStudyTimeZone } from "@zoonk/learner-web/lib/learner/learner-clock";
 
 export type TodayScreenData = {

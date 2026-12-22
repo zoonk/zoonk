@@ -1,19 +1,6 @@
 "use client";
 
-import {
-  renameGoalAction,
-  setGoalStatusAction,
-} from "@/app/[lang]/(app)/(learn)/_components/goal-status-action";
 import { LearnGoalMenu } from "@/app/[lang]/(app)/(learn)/_components/learn-goal-menu";
-import { retryGenerationAction } from "@/app/[lang]/(app)/(onboarding)/start/onboarding-actions";
-import { recordCertificateClaimArrival } from "@/components/learn/certificate-claim-arrival";
-import { getPlanFocusTestHref } from "@/lib/focus-test/focus-test-href";
-import { readGoalGenerationId } from "@/lib/goals/read-goal-generation-id";
-import { RebuildFollower } from "@/lib/goals/rebuild-follower";
-import { callHref } from "@/lib/language/call-href";
-import { useRefreshOnPlanChange } from "@/lib/learn/use-refresh-on-plan-change";
-import { useTutorPlanDecision } from "@/lib/learn/use-tutor-plan-decision";
-import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
 import { type LanguageProgressView } from "@zoonk/core/view-models/language/language-view-contract";
 import { type FieldMapView } from "@zoonk/core/view-models/map/map-contract";
 import { JourneyBuilding, JourneySetup } from "@zoonk/learn/journey/journey-planless";
@@ -28,10 +15,20 @@ import {
 } from "@zoonk/learn/journey/journey-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
 import { claimCourseCertificateAction } from "@zoonk/learner-web/components/learn/certificate-actions";
+import { recordCertificateClaimArrival } from "@zoonk/learner-web/components/learn/certificate-claim-arrival";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
+import { renameGoalAction, setGoalStatusAction } from "@zoonk/learner-web/frame/goal-status-action";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getPlanFocusTestHref } from "@zoonk/learner-web/lib/focus-test/focus-test-href";
+import { readGoalGenerationId } from "@zoonk/learner-web/lib/goals/read-goal-generation-id";
+import { RebuildFollower } from "@zoonk/learner-web/lib/goals/rebuild-follower";
+import { callHref } from "@zoonk/learner-web/lib/language/call-href";
+import { useRefreshOnPlanChange } from "@zoonk/learner-web/lib/learn/use-refresh-on-plan-change";
+import { useTutorPlanDecision } from "@zoonk/learner-web/lib/learn/use-tutor-plan-decision";
 import { answerHere, openingHere, stayingHere } from "@zoonk/learner-web/lib/session/tap-answer";
+import { useTopicOutlineActions } from "@zoonk/learner-web/lib/topic-outlines/use-topic-outline-actions";
 import { useWorkflowRun } from "@zoonk/learner-web/lib/workflow/use-workflow-run";
+import { retryGenerationAction } from "@zoonk/learner-web/onboarding/onboarding-actions";
 import { useBrowserValue } from "@zoonk/ui/hooks/use-browser-value";
 import { getCertificatePath } from "@zoonk/utils/certificate-links";
 import { currentVisit } from "@zoonk/utils/page-visit";

@@ -1,7 +1,3 @@
-import { UsageDataNotice } from "@/app/[lang]/usage-data-notice";
-import { MainMissionDone } from "@/components/learn/main-mission-done";
-import { LearnerSeedChannel } from "@/components/learner/learner-seed-provider";
-import { TabMissionsProvider } from "@/lib/learn/tab-missions-provider";
 import {
   FRAME_COLUMN_CLASS,
   LearnShell,
@@ -10,6 +6,10 @@ import {
 } from "@zoonk/learn/shell/learn-shell";
 import { LearnTabRootBar } from "@zoonk/learn/shell/tab-root-bar";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
+import { MainMissionDone } from "@zoonk/learner-web/components/learn/main-mission-done";
+import { LearnerSeedChannel } from "@zoonk/learner-web/components/learner/learner-seed-provider";
+import { UsageDataNotice } from "@zoonk/learner-web/components/usage-data/usage-data-notice";
+import { TabMissionsProvider } from "@zoonk/learner-web/lib/learn/tab-missions-provider";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getExtracted } from "next-intl/server";
 import { LearnBarEnd } from "./learn-bar-end";

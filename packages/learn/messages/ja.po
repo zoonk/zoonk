@@ -12711,9 +12711,9 @@ msgid "New goal"
 msgstr "新しい目標"
 
 #: src/shell/goal-switcher.tsx
-msgctxt "s-Ncqj"
+msgctxt "goalSwitcher.s-Ncqj"
 msgid "Explore courses"
-msgstr ""
+msgstr "コースを探す"
 
 #: src/shell/goal-switcher.tsx
 #: src/shell/make-room-sheet.tsx

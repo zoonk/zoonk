@@ -1,5 +1,3 @@
-import { DetailSkeleton } from "@/components/learn/detail-skeleton";
-import { type TutorViewer } from "@/components/learn/main-ask-tutor";
 import { getAllowance } from "@zoonk/core/entitlements/get-allowance";
 import { getChapterMindMap } from "@zoonk/core/mind-maps/get-chapter-mind-map";
 import { getChapterView } from "@zoonk/core/view-models/chapter/get-chapter-view";
@@ -8,6 +6,8 @@ import { getLanguageUnitsView } from "@zoonk/core/view-models/language/get-langu
 import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import { getPathSyllabusView } from "@zoonk/core/view-models/syllabus/get-syllabus-view";
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
+import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
+import { type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
 import { getTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

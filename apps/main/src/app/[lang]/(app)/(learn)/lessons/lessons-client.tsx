@@ -1,13 +1,13 @@
 "use client";
 
-import { getLessonAgainHref } from "@/lib/lessons/lesson-origin";
-import { saveLessonIn } from "@/lib/saved-lessons/save-lesson";
 import { type SavedLesson } from "@zoonk/core/saved-lessons/contract";
 import {
   type LessonsHrefs,
   LessonsScreen,
   readLessonsTab,
 } from "@zoonk/learn/lessons/lessons-screen";
+import { getLessonAgainHref } from "@zoonk/learner-web/lib/lessons/lesson-origin";
+import { saveLessonIn } from "@zoonk/learner-web/lib/saved-lessons/save-lesson";
 import { useSearchParams } from "next/navigation";
 import { type LessonPage, useCompletedLessons } from "./use-completed-lessons";
 

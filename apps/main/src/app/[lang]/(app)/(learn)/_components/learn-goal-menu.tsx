@@ -1,23 +1,23 @@
 "use client";
 
-import { useFrameLearner } from "@/components/learner/learner-seed-provider";
 import { getActiveGoalLimit } from "@zoonk/core/entitlements/limits";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { getGoalRoom } from "@zoonk/learn/shell/goal-room";
 import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
+import { useFrameLearner } from "@zoonk/learner-web/components/learner/learner-seed-provider";
+import { switchGoal } from "@zoonk/learner-web/frame/switch-goal";
 import { usePathname } from "@zoonk/learner-web/i18n/navigation";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
+import { createOnboardingGoalsAction } from "@zoonk/learner-web/onboarding/onboarding-actions";
+import { useOnboardingNavigation } from "@zoonk/learner-web/onboarding/use-onboarding-navigation";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { Suspense } from "react";
-import { createOnboardingGoalsAction } from "../../(onboarding)/start/onboarding-actions";
-import { useOnboardingNavigation } from "../../(onboarding)/start/use-onboarding-navigation";
 import { pauseGoal } from "./pause-goal";
 import { type GoalMenuProps, PendingGoalMenu, getVisitorStart } from "./pending-goal-menu";
 import { PrivateShellPlaceholder } from "./private-shell-placeholder";
-import { switchGoal } from "./switch-goal";
 import { toSwitcherGoals, toSwitcherWaitingGoals, useMenuStartsGoal } from "./switcher-goals";
 
 /** The pages whose own goal box starts a goal, so a phone's bar doesn't offer "New goal" again. */

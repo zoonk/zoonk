@@ -1,10 +1,15 @@
-import { LoginBarLink } from "@/components/login-bar-link";
-import { GOAL_PARAM, PLAN_PARAM } from "@/lib/goals/goal-start-hrefs";
-import { readReadyLessons } from "@/lib/ready-lessons/read-ready-lessons";
 import { getPathOnboarding } from "@zoonk/core/view-models/onboarding/get-onboarding";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { StartEntrySkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { LoginBarLink } from "@zoonk/learner-web/components/login-bar-link";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { GOAL_PARAM, PLAN_PARAM } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { readReadyLessons } from "@zoonk/learner-web/lib/ready-lessons/read-ready-lessons";
+import {
+  DRAFT_PARAM,
+  REVIEW_PARAM,
+  START_AGAIN_PARAM,
+} from "@zoonk/learner-web/onboarding/start-params";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -12,7 +17,6 @@ import { lang } from "next/root-params";
 import { Suspense } from "react";
 import { LazyStartClientOnRead } from "./lazy-start-client";
 import { StartClient } from "./start-client";
-import { DRAFT_PARAM, REVIEW_PARAM, START_AGAIN_PARAM } from "./start-params";
 import { StartSkeleton } from "./start-skeleton";
 import { loadStartView } from "./start-view";
 

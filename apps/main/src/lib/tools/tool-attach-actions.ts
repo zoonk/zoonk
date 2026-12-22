@@ -5,13 +5,13 @@ import {
   type AttachOutcome,
   type GoalAttachActions,
 } from "@zoonk/learn/onboarding/onboarding-actions";
-import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 import {
   attachGoalFile,
   attachGoalLink,
   attachGoalText,
   readUploadStatus,
-} from "../goals/goal-uploads";
+} from "@zoonk/learner-web/lib/goals/goal-uploads";
+import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
 
 /** A visitor becomes a guest at their first file, so the file is theirs and moves to their account. */
 async function asGuest(attach: () => Promise<AttachOutcome>): Promise<AttachOutcome> {

@@ -1,7 +1,5 @@
 "use client";
 
-import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
-import { useLessonPlayerHref } from "@/lib/lessons/use-lesson-player-href";
 import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
 import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
@@ -10,11 +8,16 @@ import { QuestionBlock } from "@zoonk/learn/session/question-block/question-bloc
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { GoalStory } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
+import {
+  type QuestionTutorViewer,
+  useQuestionTutor,
+} from "@zoonk/learner-web/components/learn/use-question-tutor";
 import { GoalUpNext } from "@zoonk/learner-web/components/session/goal-up-next";
 import { TaskStudyBlockSkip } from "@zoonk/learner-web/components/session/task-study-block-skip";
 import { redirect, useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { type LearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
+import { useLessonPlayerHref } from "@zoonk/learner-web/lib/lessons/use-lesson-player-href";
 import { type ShownStop } from "@zoonk/learner-web/lib/session/read-stop-skip";
 import { forgetHandedStory, readHandedStory } from "@zoonk/learner-web/lib/session/story-handoff";
 import { sendStudyAnswer } from "@zoonk/learner-web/lib/session/study-answer-request";

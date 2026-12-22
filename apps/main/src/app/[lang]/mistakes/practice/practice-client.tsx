@@ -1,18 +1,21 @@
 "use client";
 
-import { type QuestionTutorViewer, useQuestionTutor } from "@/components/learn/use-question-tutor";
-import { requestCodeRun } from "@/lib/code-runs/code-run-request";
-import { useLessonPlayerHref } from "@/lib/lessons/use-lesson-player-href";
-import { requestSpokenGrade } from "@/lib/speech/spoken-answer-request";
-import { SPOKEN_TAKE_REQUESTS } from "@/lib/speech/spoken-take-requests";
 import {
   type MistakePracticeFeedback,
   MistakePracticeRun,
   type PracticeBatch,
 } from "@zoonk/learn/mistakes/mistake-practice-run";
+import {
+  type QuestionTutorViewer,
+  useQuestionTutor,
+} from "@zoonk/learner-web/components/learn/use-question-tutor";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { requestCodeRun } from "@zoonk/learner-web/lib/code-runs/code-run-request";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { postToApp } from "@zoonk/learner-web/lib/http/post-to-app";
+import { useLessonPlayerHref } from "@zoonk/learner-web/lib/lessons/use-lesson-player-href";
+import { requestSpokenGrade } from "@zoonk/learner-web/lib/speech/spoken-answer-request";
+import { SPOKEN_TAKE_REQUESTS } from "@zoonk/learner-web/lib/speech/spoken-take-requests";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import dynamic from "next/dynamic";
 import { type ComponentProps, useEffect } from "react";

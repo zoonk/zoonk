@@ -1,4 +1,3 @@
-import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getNoticedPattern } from "@zoonk/core/language/patterns/get-noticed-pattern";
 import { mistakeListInputSchema } from "@zoonk/core/mistakes/contract";
@@ -6,6 +5,7 @@ import { listCurrentUserMistakes } from "@zoonk/core/mistakes/list-current-user-
 import { MistakesNotebookBar } from "@zoonk/learn/mistakes/mistakes-notebook";
 import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
+import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

@@ -1,5 +1,5 @@
-import { JourneyPageBar } from "@/components/learn/journey-page-bar";
-import { PageNotFound } from "@/components/learn/page-not-found";
+import { JourneyPageBar } from "@zoonk/learner-web/components/learn/journey-page-bar";
+import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 
 const PLAN_PAGE_BAR = <JourneyPageBar />;
 

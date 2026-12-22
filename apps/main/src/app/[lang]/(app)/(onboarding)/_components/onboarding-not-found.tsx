@@ -1,5 +1,5 @@
-import { PageNotFound } from "@/components/learn/page-not-found";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
+import { PageNotFound } from "@zoonk/learner-web/components/learn/page-not-found";
 
 export function OnboardingNotFound() {
   return (

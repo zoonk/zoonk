@@ -1,4 +1,3 @@
-import { DRAFT_PARAM } from "@/app/[lang]/(app)/(onboarding)/start/start-params";
 import {
   NoticeCard,
   NoticeCardActions,
@@ -7,6 +6,7 @@ import {
   NoticeCardTitle,
 } from "@zoonk/learn/_components/notice-card";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { DRAFT_PARAM } from "@zoonk/learner-web/onboarding/start-params";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PenLineIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";

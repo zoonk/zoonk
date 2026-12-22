@@ -1,7 +1,5 @@
 "use client";
 
-import { MainTutorScope, type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { useTopicOutlineActions } from "@/lib/topic-outlines/use-topic-outline-actions";
 import { type PathLearnerOperation } from "@zoonk/core/plans/path-plan-contract";
 import { findSubjectPage } from "@zoonk/core/view-models/syllabus/written-subject-page";
 import { buildSubjectMindMapsHref } from "@zoonk/learn/mind-maps/_utils/mind-map-urls";
@@ -9,8 +7,13 @@ import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { namesModules } from "@zoonk/learn/syllabus/names-modules";
 import { SubjectScreen, type SubjectSyllabus } from "@zoonk/learn/syllabus/subject-screen";
 import { TopicOutlineProvider } from "@zoonk/learn/topic-outline/topic-outline-actions";
+import {
+  MainTutorScope,
+  type TutorViewer,
+} from "@zoonk/learner-web/components/learn/main-ask-tutor";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useWriteNow } from "@zoonk/learner-web/lib/essays/use-write-now";
+import { useTopicOutlineActions } from "@zoonk/learner-web/lib/topic-outlines/use-topic-outline-actions";
 import { changePlanAction } from "@zoonk/learner-web/plan/journey-actions";
 import { AskTutorEntry } from "@zoonk/player/questions/ask-tutor";
 import { useParams } from "next/navigation";

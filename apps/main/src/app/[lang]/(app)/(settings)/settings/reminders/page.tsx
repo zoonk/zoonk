@@ -1,7 +1,7 @@
-import { SectionPageHeader } from "@/components/learn/section-page";
 import { getNewsletter } from "@zoonk/core/newsletter/get-newsletter";
 import { getStudyReminder } from "@zoonk/core/reminders/get-study-reminder";
 import { Page } from "@zoonk/learn/_components/page";
+import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

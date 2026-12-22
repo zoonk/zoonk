@@ -1,9 +1,9 @@
-import { DetailSkeleton } from "@/components/learn/detail-skeleton";
-import { JourneyPageBar } from "@/components/learn/journey-page-bar";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { getExamView } from "@zoonk/core/exams/view/get-exam-view";
 import { ExamOptionsMenu } from "@zoonk/learn/exam/exam-screen";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
+import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
+import { JourneyPageBar } from "@zoonk/learner-web/components/learn/journey-page-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

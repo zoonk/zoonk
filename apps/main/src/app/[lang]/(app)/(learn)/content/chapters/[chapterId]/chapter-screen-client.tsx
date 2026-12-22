@@ -1,14 +1,14 @@
 "use client";
 
-import { MainAskTutor, type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { changeChapterLessonsAction } from "@/lib/learn/change-chapter-lessons-action";
-import { useMindMapActions } from "@/lib/mind-maps/use-mind-map-actions";
-import { useAreaPractice } from "@/lib/practice/use-area-practice";
-import { useStartTestOut } from "@/lib/test-out/use-start-test-out";
 import { type ChapterMindMapView } from "@zoonk/core/mind-maps/mind-map-contract";
 import { type ChapterView } from "@zoonk/core/view-models/chapter/chapter-contract";
 import { type ChapterHrefs, ChapterScreen } from "@zoonk/learn/chapter/chapter-screen";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { MainAskTutor, type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
+import { changeChapterLessonsAction } from "@zoonk/learner-web/lib/learn/change-chapter-lessons-action";
+import { useMindMapActions } from "@zoonk/learner-web/lib/mind-maps/use-mind-map-actions";
+import { useAreaPractice } from "@zoonk/learner-web/lib/practice/use-area-practice";
+import { useStartTestOut } from "@zoonk/learner-web/lib/test-out/use-start-test-out";
 import { useMemo } from "react";
 
 const CHAPTER_HREFS: ChapterHrefs = {

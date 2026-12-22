@@ -1,7 +1,7 @@
-import { SectionPageHeader } from "@/components/learn/section-page";
 import { getProfileQuestions } from "@zoonk/core/profile/questions/get-profile-questions";
 import { Page } from "@zoonk/learn/_components/page";
 import { firstOpenAboutYouQuestion } from "@zoonk/learn/profile-questions/about-you-order";
+import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getExtracted } from "next-intl/server";

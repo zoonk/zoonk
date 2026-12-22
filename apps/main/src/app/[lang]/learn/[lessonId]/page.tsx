@@ -1,13 +1,5 @@
 import { LazyLessonPlayer } from "@/app/[lang]/explain/[goalId]/lazy-lesson-player";
 import { getNotFoundMetadata } from "@/components/errors/not-found-page";
-import {
-  FIRST_ANSWER_PARAM,
-  LESSON_GOAL_PARAM,
-  type LessonOrigin,
-  ORIGIN_PARAM,
-  readLessonOrigin,
-} from "@/lib/lessons/lesson-origin";
-import { readLessonOpening } from "@/lib/session/lesson-opening";
 import { getActiveGoalId } from "@zoonk/core/goals/get-active-goal-id";
 import { getFinishedLessonStudyBlock } from "@zoonk/core/lesson-player/get-finished-study-block";
 import { getLessonVisit } from "@zoonk/core/lesson-player/get-lesson-progress";
@@ -26,9 +18,17 @@ import { DrawnMath } from "@zoonk/learn/rich-text/drawn-math";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
 import { TaskStudyBlockSkip } from "@zoonk/learner-web/components/session/task-study-block-skip";
 import { getTutorViewer } from "@zoonk/learner-web/lib/learn/tutor-viewer";
+import {
+  FIRST_ANSWER_PARAM,
+  LESSON_GOAL_PARAM,
+  type LessonOrigin,
+  ORIGIN_PARAM,
+  readLessonOrigin,
+} from "@zoonk/learner-web/lib/lessons/lesson-origin";
 import { STUDY_SESSION_PARAM } from "@zoonk/learner-web/lib/lessons/lesson-player-params";
 import { readLessonWritingRequest } from "@zoonk/learner-web/lib/lessons/lesson-writing-href";
 import { type LessonRequest } from "@zoonk/learner-web/lib/lessons/use-lesson-writing";
+import { readLessonOpening } from "@zoonk/learner-web/lib/session/lesson-opening";
 import { readStopSkip } from "@zoonk/learner-web/lib/session/read-stop-skip";
 import { wordLessonTutor } from "@zoonk/player/questions/tutor-suggestion-words";
 import { Skeleton } from "@zoonk/ui/components/skeleton";

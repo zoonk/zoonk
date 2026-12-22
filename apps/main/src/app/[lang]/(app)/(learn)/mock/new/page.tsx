@@ -1,7 +1,7 @@
 import { MockChooserClient } from "@/app/[lang]/mock/mock-chooser-client";
-import { DetailSkeleton } from "@/components/learn/detail-skeleton";
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
+import { DetailSkeleton } from "@zoonk/learner-web/components/learn/detail-skeleton";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";

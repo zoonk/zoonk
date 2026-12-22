@@ -1,10 +1,10 @@
-import { SectionPageHeader } from "@/components/learn/section-page";
 import { getHowYouLearn } from "@zoonk/core/profile/sayings/get-how-you-learn";
 import { Page } from "@zoonk/learn/_components/page";
 import {
   type HowYouLearnActions,
   HowYouLearnScreen,
 } from "@zoonk/learn/how-you-learn/how-you-learn-screen";
+import { SectionPageHeader } from "@zoonk/learner-web/components/learn/section-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

@@ -1,18 +1,5 @@
 "use client";
 
-import { startCourseFormAction } from "@/app/[lang]/(app)/(onboarding)/start/course-start-actions";
-import {
-  CourseStartBlockedAction,
-  CourseStartFailureNote,
-} from "@/components/course-start/course-start-failure";
-import { isStartBlocked } from "@/components/course-start/course-start-remedy";
-import {
-  type CourseStartFailure,
-  useCourseStart,
-} from "@/components/course-start/use-course-start";
-import { hasAccount } from "@/lib/auth/has-account";
-import { CHAPTER_PARAM, LOCALE_FIELD } from "@/lib/goals/goal-start-hrefs";
-import { readHeldGoals } from "@/lib/goals/held-goals";
 import { type LimitWords, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useGoalLimitGateWords } from "@zoonk/learn/onboarding/goal-errors";
@@ -33,7 +20,20 @@ import {
   toLevelAnswer,
 } from "@zoonk/learn/onboarding/steps/level-choices";
 import { GoalSlots } from "@zoonk/learn/shell/goal-slots";
+import {
+  CourseStartBlockedAction,
+  CourseStartFailureNote,
+} from "@zoonk/learner-web/components/course-start/course-start-failure";
+import { isStartBlocked } from "@zoonk/learner-web/components/course-start/course-start-remedy";
+import {
+  type CourseStartFailure,
+  useCourseStart,
+} from "@zoonk/learner-web/components/course-start/use-course-start";
+import { hasAccount } from "@zoonk/learner-web/lib/auth/has-account";
+import { CHAPTER_PARAM, LOCALE_FIELD } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { readHeldGoals } from "@zoonk/learner-web/lib/goals/held-goals";
 import { useLearnerSummary } from "@zoonk/learner-web/lib/learner/use-learner-summary";
+import { startCourseFormAction } from "@zoonk/learner-web/onboarding/course-start-actions";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";

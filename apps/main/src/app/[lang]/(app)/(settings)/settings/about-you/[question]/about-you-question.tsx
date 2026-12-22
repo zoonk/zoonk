@@ -1,7 +1,5 @@
 "use client";
 
-import { getPageLanguage } from "@/i18n/page-language";
-import { ORIGIN_PARAM, TODAY_PATH } from "@/lib/lessons/lesson-origin";
 import {
   type ProfileAnswerInput,
   type ProfileQuestionView,
@@ -9,6 +7,8 @@ import {
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
 import { AboutYouQuestionScreen } from "@zoonk/learn/profile-questions/about-you-question-screen";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getPageLanguage } from "@zoonk/learner-web/i18n/page-language";
+import { ORIGIN_PARAM, TODAY_PATH } from "@zoonk/learner-web/lib/lessons/lesson-origin";
 import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { useSearchParams } from "next/navigation";
 import { useFocusQuestionThatReplaced } from "../about-you-split";

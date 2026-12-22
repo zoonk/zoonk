@@ -1,8 +1,8 @@
-import { StoryHostView } from "@/components/session/story-host-view";
 import { getMistakePattern } from "@zoonk/core/language/patterns/get-mistake-pattern";
 import { AuthGateScreen } from "@zoonk/learner-web/components/auth-gate";
 import { MainLearnProvider } from "@zoonk/learner-web/components/learn/main-learn-provider";
 import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
+import { StoryHostView } from "@zoonk/learner-web/components/session/story-host-view";
 import { getLearnerBuddy } from "@zoonk/learner-web/lib/learn/learner-buddy";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";

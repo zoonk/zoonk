@@ -1,14 +1,14 @@
 import { LearnNoGoal } from "@/app/[lang]/(app)/(learn)/_components/learn-no-goal";
-import { JourneyPageBar } from "@/components/learn/journey-page-bar";
-import { TEST_GOAL_PARAM } from "@/lib/focus-test/focus-test-href";
-import { LEVEL_TEST_OUT_PARAM } from "@/lib/placement-test/level-check-href";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "@zoonk/core/cache/tags";
 import { getTestGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getGoalPath } from "@zoonk/core/plans/get-goal-plan";
 import { getSession } from "@zoonk/core/users/get-session";
 import { OnboardingPage } from "@zoonk/learn/onboarding/onboarding-frame";
 import { FocusTestSkeleton } from "@zoonk/learn/onboarding/onboarding-skeletons";
+import { JourneyPageBar } from "@zoonk/learner-web/components/learn/journey-page-bar";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
+import { TEST_GOAL_PARAM } from "@zoonk/learner-web/lib/focus-test/focus-test-href";
+import { LEVEL_TEST_OUT_PARAM } from "@zoonk/learner-web/lib/placement-test/level-check-href";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";

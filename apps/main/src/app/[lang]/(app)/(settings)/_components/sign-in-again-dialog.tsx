@@ -1,6 +1,6 @@
 "use client";
 
-import { CurrentPageLoginAnchor } from "@/components/current-page-login-link";
+import { CurrentPageLoginAnchor } from "@zoonk/learner-web/components/current-page-login-link";
 import {
   AlertDialog,
   AlertDialogCancel,

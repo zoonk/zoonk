@@ -1,11 +1,11 @@
 "use client";
 
-import { callHref } from "@/lib/language/call-href";
 import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { type ExamView } from "@zoonk/core/exams/view/exam-view-contract";
 import { type ExamActions, type ExamHrefs, ExamScreen } from "@zoonk/learn/exam/exam-screen";
 import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { MockEntryButton, getMockEntryTarget } from "@zoonk/learn/mock/mock-entry";
+import { callHref } from "@zoonk/learner-web/lib/language/call-href";
 import { MOCK_ENTRY_HREFS } from "@zoonk/learner-web/lib/mocks/mock-entry-hrefs";
 import { changePlanAction } from "@zoonk/learner-web/plan/journey-actions";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";

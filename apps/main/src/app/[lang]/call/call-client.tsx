@@ -1,15 +1,15 @@
 "use client";
-import { type TutorViewer } from "@/components/learn/main-ask-tutor";
-import { type CallOrigin, callHref } from "@/lib/language/call-href";
-import { runWhenIdle } from "@/lib/run-when-idle";
 import { type CallSource } from "@zoonk/core/language/conversations/call-page-contract";
 import { type LanguageConversationIntro } from "@zoonk/core/language/conversations/checkpoint-call-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { CallPreview, type Preview } from "@zoonk/learn/language/conversation/call-preview";
 import { type TappedCallAudio } from "@zoonk/learn/language/conversation/conversation-screen";
 import { useCallLeave } from "@zoonk/learn/language/conversation/use-call-leave";
+import { type TutorViewer } from "@zoonk/learner-web/components/learn/main-ask-tutor";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { type CallOrigin, callHref } from "@zoonk/learner-web/lib/language/call-href";
+import { runWhenIdle } from "@zoonk/learner-web/lib/run-when-idle";
 import { answerHere, stayingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type ConversationClient } from "../conversation/[conversationId]/conversation-client";

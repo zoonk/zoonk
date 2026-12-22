@@ -1,7 +1,7 @@
-import { waitForUserActivation } from "@/lib/lessons/wait-for-user-activation";
-import { type LessonOpening } from "@/lib/session/lesson-opening";
 import { libraryLessonRunSchema } from "@zoonk/core/lesson-player/contract";
 import { ensureGuestSession } from "@zoonk/learner-web/lib/guest/ensure-guest-session";
+import { waitForUserActivation } from "@zoonk/learner-web/lib/lessons/wait-for-user-activation";
+import { type LessonOpening } from "@zoonk/learner-web/lib/session/lesson-opening";
 import { stayingHere } from "@zoonk/learner-web/lib/session/tap-answer";
 import { type LessonStartOutcome } from "@zoonk/player/lesson/lesson-player-types";
 import { safeAsync } from "@zoonk/utils/error";

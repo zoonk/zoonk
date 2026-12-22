@@ -1,9 +1,5 @@
 "use client";
 
-import { useReportTabMissions } from "@/lib/learn/tab-missions-provider";
-import { useTutorConfig } from "@/lib/learn/tutor-config";
-import { useTutorAppLinks } from "@/lib/learn/use-tutor-app-links";
-import { useTutorCardActions } from "@/lib/learn/use-tutor-cards";
 import {
   type BuddyConversations,
   type LessonQuestionResource,
@@ -16,6 +12,10 @@ import {
   useBuddyTutor,
 } from "@zoonk/learn/buddies/buddy-screen";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { useReportTabMissions } from "@zoonk/learner-web/lib/learn/tab-missions-provider";
+import { useTutorConfig } from "@zoonk/learner-web/lib/learn/tutor-config";
+import { useTutorAppLinks } from "@zoonk/learner-web/lib/learn/use-tutor-app-links";
+import { useTutorCardActions } from "@zoonk/learner-web/lib/learn/use-tutor-cards";
 import { saveBuddyAction } from "@zoonk/learner-web/settings/appearance-actions";
 import { TutorConversation } from "@zoonk/player/questions/tutor-conversation";
 import { useSearchParams } from "next/navigation";

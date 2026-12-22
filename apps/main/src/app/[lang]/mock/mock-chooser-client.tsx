@@ -1,6 +1,5 @@
 "use client";
 
-import { useResetWhenDone } from "@/lib/use-reset-when-done";
 import { type MockOptionView, type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import {
   MockChooserScreen,
@@ -11,6 +10,7 @@ import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { MOCK_ENTRY_HREFS } from "@zoonk/learner-web/lib/mocks/mock-entry-hrefs";
 import { readMockWriting } from "@zoonk/learner-web/lib/mocks/read-mock-writing";
 import { answerHere, openingHere } from "@zoonk/learner-web/lib/session/tap-answer";
+import { useResetWhenDone } from "@zoonk/learner-web/lib/use-reset-when-done";
 import { safeAsync } from "@zoonk/utils/error";
 import { useState, useTransition } from "react";
 import { startAnytimeMockAction } from "./mock-start-actions";

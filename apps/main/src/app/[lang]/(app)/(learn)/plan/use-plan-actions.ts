@@ -1,9 +1,9 @@
 "use client";
 
-import { getGoalBasesAdvice } from "@/lib/goals/goal-bases-advice";
 import { type PlanActions } from "@zoonk/learn/journey/journey-screen";
 import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { getGoalBasesAdvice } from "@zoonk/learner-web/lib/goals/goal-bases-advice";
 import {
   addBackToPlanAction,
   changePlanAction,
