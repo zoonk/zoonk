@@ -1,17 +1,30 @@
 import SwiftUI
 
+extension [PlayDrawing.OpenString] {
+  /// How thick to draw each string, wide enough apart to tell from across a table. A lower string
+  /// is a thicker one, wherever it lies: a ukulele's thickest is its third.
+  var widths: [Double] {
+    let highest = map(\.midi).max() ?? 0
+    let span = Swift.max(1, highest - (map(\.midi).min() ?? 0))
+    return map { 2 + Double(highest - $0.midi) / Double(span) * 10 }
+  }
+}
+
 struct NeckDrawing: View {
   private struct Barre {
     let finger: Int
     let fret: Int
     let low: Int
     let high: Int
+    let isLit: Bool
   }
+
+  private static let barreWidth = 38.0
 
   let strings: [PlayDrawing.OpenString]
   let hasFrets: Bool
   let isFlipped: Bool
-  let hint: Int?
+  let hint: PlayHint?
   let position: PlayPosition
   /// Everything the part plays.
   let positions: [PlayPosition]
@@ -20,12 +33,27 @@ struct NeckDrawing: View {
     let layout = NeckLayout(
       strings: strings.count, hasFrets: hasFrets, isFlipped: isFlipped, positions: positions)
     let presses = NeckLayout.presses(of: position, strings: strings.count)
+    let widths = strings.widths
+    let barres = barres(presses)
 
-    InstrumentDrawing(height: layout.height) { pen in
+    InstrumentDrawing(height: layout.height, isLit: hint != nil) { pen in
       board(layout, &pen)
-      drawStrings(layout, presses, &pen)
-      drawFingers(layout, presses, &pen)
+      drawLight(layout, presses, barres, widths, pen)
+      drawStrings(layout, presses, widths, &pen)
+      drawFingers(layout, presses, barres, &pen)
     }
+  }
+
+  private func isLit(_ press: PlayPosition.StringPress?) -> Bool {
+    press.map { hint?.points(at: $0.midi) == true } ?? false
+  }
+
+  private static func isChord(_ presses: [PlayPosition.StringPress?]) -> Bool {
+    presses.count { $0 != nil } > 1
+  }
+
+  private static func openRing(isChord: Bool) -> (radius: Double, width: Double) {
+    isChord ? (11, 3) : (15, 6)
   }
 
   private func board(_ layout: NeckLayout, _ pen: inout InstrumentPen) {
@@ -50,24 +78,54 @@ struct NeckDrawing: View {
     }
   }
 
-  /// Low strings are the thick ones, which says which way round the neck is drawn.
-  private static func thickness(_ midi: Int) -> Double {
-    let share = Double(76 - midi) / Double(76 - 28)
-    return 1.25 + min(max(share, 0), 1) * (4.5 - 1.25)
+  /// What help lights up: each place to press or leave open, a barre whole, and for a lone note its
+  /// string too.
+  private func drawLight(
+    _ layout: NeckLayout, _ presses: [PlayPosition.StringPress?], _ barres: [Barre],
+    _ widths: [Double], _ pen: InstrumentPen
+  ) {
+    let isChord = Self.isChord(presses)
+
+    for barre in barres where barre.isLit {
+      pen.light(around: bar(barre, on: layout))
+    }
+
+    for (index, press) in presses.enumerated() {
+      guard let press, isLit(press) else { continue }
+      let y = layout.y(index)
+
+      if !isChord {
+        let height = widths[index] + InstrumentPen.lightRoom
+        pen.light(
+          Path(
+            CGRect(
+              x: min(layout.nutX, layout.endX), y: y - height / 2,
+              width: abs(layout.endX - layout.nutX), height: height)))
+      }
+
+      if press.fret == 0 {
+        pen.light(
+          at: CGPoint(x: layout.openX, y: y), radius: Self.openRing(isChord: isChord).radius)
+      } else if !barres.contains(where: { $0.finger == press.finger }) {
+        pen.light(at: CGPoint(x: layout.x(press.fret), y: y))
+      }
+    }
   }
 
   private func drawStrings(
-    _ layout: NeckLayout, _ presses: [PlayPosition.StringPress?], _ pen: inout InstrumentPen
+    _ layout: NeckLayout, _ presses: [PlayPosition.StringPress?], _ widths: [Double],
+    _ pen: inout InstrumentPen
   ) {
-    let isChord = presses.count { $0 != nil } > 1
+    let isChord = Self.isChord(presses)
 
     for (index, string) in strings.enumerated() {
       let press = presses[index]
       let y = layout.y(index)
       pen.line(
         from: CGPoint(x: layout.nutX, y: y), to: CGPoint(x: layout.endX, y: y),
-        width: Self.thickness(string.midi),
-        color: press != nil && !isChord ? InstrumentPen.ink : .mutedForeground.opacity(0.6))
+        width: widths[index],
+        color: press != nil && !isChord
+          ? InstrumentPen.ink(isLit: isLit(press)) : .mutedForeground.opacity(0.6))
       pen.text(
         MusicLabels.stringName(string.written), at: CGPoint(x: layout.labelX, y: y), size: 16,
         color: press == nil ? .mutedForeground : InstrumentPen.ink)
@@ -81,11 +139,10 @@ struct NeckDrawing: View {
   ) {
     if let press {
       guard press.fret == 0 else { return }
-      let radius = isChord ? 11.0 : 15
+      let ring = Self.openRing(isChord: isChord)
       pen.context.stroke(
-        pen.circle(point, radius: radius), with: .color(InstrumentPen.ink),
-        lineWidth: isChord ? 3 : 6)
-      if press.midi == hint { pen.hint(at: point, radius: radius) }
+        pen.circle(point, radius: ring.radius),
+        with: .color(InstrumentPen.ink(isLit: isLit(press))), lineWidth: ring.width)
     } else if isChord {
       for direction in [-6.0, 6] {
         pen.line(
@@ -97,38 +154,46 @@ struct NeckDrawing: View {
   }
 
   /// One finger across several strings.
-  private static func barres(_ presses: [PlayPosition.StringPress?]) -> [Barre] {
+  private func barres(_ presses: [PlayPosition.StringPress?]) -> [Barre] {
     Set(presses.compactMap { $0?.finger }).compactMap { finger in
       let under = presses.indices.filter { presses[$0]?.finger == finger }
       guard under.count > 1, let low = under.first, let high = under.last,
         let fret = presses[low]?.fret
       else { return nil }
-      return Barre(finger: finger, fret: fret, low: low, high: high)
+      return Barre(
+        finger: finger, fret: fret, low: low, high: high,
+        isLit: under.contains { isLit(presses[$0]) })
     }
   }
 
-  private func drawFingers(
-    _ layout: NeckLayout, _ presses: [PlayPosition.StringPress?], _ pen: inout InstrumentPen
-  ) {
-    let barres = Self.barres(presses)
+  private func bar(_ barre: Barre, on layout: NeckLayout) -> CGRect {
+    let x = layout.x(barre.fret)
+    let (low, high) = (layout.y(barre.low), layout.y(barre.high))
+    return CGRect(x: x, y: high, width: 0, height: low - high)
+      .insetBy(dx: -Self.barreWidth / 2, dy: -Self.barreWidth / 2)
+  }
 
+  private func drawFingers(
+    _ layout: NeckLayout, _ presses: [PlayPosition.StringPress?], _ barres: [Barre],
+    _ pen: inout InstrumentPen
+  ) {
     for barre in barres {
-      let x = layout.x(barre.fret)
-      let low = layout.y(barre.low)
-      let high = layout.y(barre.high)
-      pen.line(from: CGPoint(x: x, y: low), to: CGPoint(x: x, y: high), width: 38, cap: .round)
-      pen.finger(barre.finger, at: CGPoint(x: x, y: (low + high) / 2))
+      let bar = bar(barre, on: layout)
+      let ink = InstrumentPen.ink(isLit: barre.isLit)
+      pen.context.fill(
+        Path(roundedRect: bar, cornerRadius: Self.barreWidth / 2), with: .color(ink))
+      pen.finger(
+        barre.finger, at: CGPoint(x: bar.midX, y: bar.midY), ink: ink,
+        paper: InstrumentPen.paper(isLit: barre.isLit))
     }
 
     for (index, press) in presses.enumerated() {
-      guard let press, press.fret > 0 else { continue }
-      let point = CGPoint(x: layout.x(press.fret), y: layout.y(index))
-
-      if !barres.contains(where: { $0.finger == press.finger }) {
-        pen.finger(press.finger, at: point, isHinted: press.midi == hint)
-      } else if press.midi == hint {
-        pen.hint(at: point, radius: 19)
-      }
+      guard let press, press.fret > 0, !barres.contains(where: { $0.finger == press.finger })
+      else { continue }
+      let isLit = isLit(press)
+      pen.finger(
+        press.finger, at: CGPoint(x: layout.x(press.fret), y: layout.y(index)),
+        ink: InstrumentPen.ink(isLit: isLit), paper: InstrumentPen.paper(isLit: isLit))
     }
   }
 }

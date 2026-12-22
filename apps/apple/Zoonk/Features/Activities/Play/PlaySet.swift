@@ -15,7 +15,6 @@ final class PlaySet {
   let score: PlayScore
   private(set) var session: PlaySession
   private(set) var isOpening = false
-  private(set) var problem: MicrophoneProblem?
   /// How loud the instrument has been, from 0 to 1, the latest last.
   private(set) var levels: [Double] = []
 
@@ -71,7 +70,6 @@ final class PlaySet {
     sound.audio.close()
     isOpening = true
     isReported = false
-    problem = nil
 
     if again {
       session = Self.session(score, nil, sound)
@@ -85,10 +83,6 @@ final class PlaySet {
       }
 
       guard !Task.isCancelled, let self else { return }
-
-      if case .failedToStart(let problem) = microphone.status {
-        self.problem = problem
-      }
 
       if microphone.status == .listening {
         ListenedOnDevice.keep()

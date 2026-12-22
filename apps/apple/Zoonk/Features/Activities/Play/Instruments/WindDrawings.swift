@@ -5,16 +5,17 @@ extension InstrumentPen {
   private static let rungs = [8, 6, 5, 4, 3, 2]
 
   /// How high the lips buzz: the same valves or slide give another note one rung up.
-  func lipLadder(partial: Int, y: Double) {
+  func lipLadder(partial: Int, y: Double, isLit: Bool) {
     for (index, rung) in Self.rungs.enumerated() {
       let isPlayed = rung == partial
       let width = isPlayed ? 46.0 : 22
       let step = CGRect(
         x: InstrumentDrawing.width - 23 - width / 2, y: y + Double(index) * 30, width: width,
         height: 10)
+      if isPlayed, isLit { light(around: step, room: 10) }
       context.fill(
         Path(roundedRect: step, cornerRadius: 5),
-        with: .color(Self.ink.opacity(isPlayed ? 1 : 0.15)))
+        with: .color(isPlayed ? Self.ink(isLit: isLit) : Self.ink.opacity(0.15)))
     }
   }
 }
@@ -23,45 +24,55 @@ struct ValvesDrawing: View {
   let valves: Int
   let pressed: [Int]
   let partial: Int
+  let isLit: Bool
 
   var body: some View {
-    InstrumentDrawing(height: 204) { pen in
+    InstrumentDrawing(height: 204, isLit: isLit) { pen in
       let gap = (InstrumentDrawing.width - 60) / Double(valves)
+      let places = (1...max(valves, 1)).map { (valve: $0, x: (Double($0) - 0.5) * gap) }
 
-      for valve in 1...max(valves, 1) {
-        draw(valve, x: (Double(valve) - 0.5) * gap, &pen)
+      for (valve, x) in places { drawBody(valve, x: x, pen) }
+      if isLit {
+        for (valve, x) in places where pressed.contains(valve) {
+          pen.light(around: CGRect(x: x - 38, y: top(valve), width: 76, height: 44))
+        }
       }
+      for (valve, x) in places { drawCap(valve, x: x, pen) }
 
-      pen.lipLadder(partial: partial, y: 22)
+      pen.lipLadder(partial: partial, y: 22, isLit: isLit)
     }
   }
 
-  private func draw(_ valve: Int, x: Double, _ pen: inout InstrumentPen) {
-    let isDown = pressed.contains(valve)
-    let top = isDown ? 52.0 : 4
+  private func top(_ valve: Int) -> Double { pressed.contains(valve) ? 52 : 4 }
+
+  private func drawBody(_ valve: Int, x: Double, _ pen: InstrumentPen) {
     let faint = InstrumentPen.ink.opacity(0.25)
 
     pen.context.stroke(
       Path(roundedRect: CGRect(x: x - 30, y: 96, width: 60, height: 104), cornerRadius: 10),
       with: .color(faint), lineWidth: 3)
 
-    if !isDown {
+    if !pressed.contains(valve) {
       pen.line(
-        from: CGPoint(x: x, y: top + 44), to: CGPoint(x: x, y: 96), width: 8, color: faint)
+        from: CGPoint(x: x, y: top(valve) + 44), to: CGPoint(x: x, y: 96), width: 8, color: faint)
     }
+  }
 
+  private func drawCap(_ valve: Int, x: Double, _ pen: InstrumentPen) {
+    let isDown = pressed.contains(valve)
+    let top = top(valve)
     let cap = Path(
       roundedRect: CGRect(x: x - 38, y: top + 1.5, width: 76, height: 41), cornerRadius: 12)
 
     if isDown {
-      pen.context.fill(cap, with: .color(InstrumentPen.ink))
+      pen.context.fill(cap, with: .color(InstrumentPen.ink(isLit: isLit)))
     } else {
       pen.context.stroke(cap, with: .color(InstrumentPen.ink.opacity(0.4)), lineWidth: 3)
     }
 
     pen.text(
       String(valve), at: CGPoint(x: x, y: top + 22), size: 24, weight: .semibold,
-      color: isDown ? Color(.background) : .mutedForeground)
+      color: isDown ? InstrumentPen.paper(isLit: isLit) : .mutedForeground)
   }
 }
 
@@ -71,10 +82,12 @@ struct SlideDrawing: View {
   let positions: Int
   let position: Int
   let partial: Int
+  let isLit: Bool
 
   var body: some View {
     SlideCanvas(
-      positions: positions, position: position, partial: partial, reach: Double(position)
+      positions: positions, position: position, partial: partial, isLit: isLit,
+      reach: Double(position)
     )
     .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: position)
   }
@@ -87,6 +100,7 @@ private struct SlideCanvas: View, @MainActor Animatable {
   let positions: Int
   let position: Int
   let partial: Int
+  let isLit: Bool
   /// Where the slide is on its way to `position`.
   var reach: Double
 
@@ -100,7 +114,7 @@ private struct SlideCanvas: View, @MainActor Animatable {
   }
 
   var body: some View {
-    InstrumentDrawing(height: 200) { pen in
+    InstrumentDrawing(height: 200, isLit: isLit) { pen in
       for y in [Self.top, Self.bottom] {
         pen.line(
           from: CGPoint(x: 0, y: y), to: CGPoint(x: 50, y: y), width: 16,
@@ -119,17 +133,22 @@ private struct SlideCanvas: View, @MainActor Animatable {
       pen.context.stroke(
         slide, with: .color(InstrumentPen.ink), style: StrokeStyle(lineWidth: 8, lineCap: .round))
 
+      // Less room than elsewhere: the next place is close.
+      if isLit { pen.light(at: CGPoint(x: x(Double(position)), y: 172), room: 9) }
+
       for place in 1...max(positions, 1) {
         let point = CGPoint(x: x(Double(place)), y: 172)
 
         if place == position {
-          pen.finger(place, at: point)
+          pen.finger(
+            place, at: point, ink: InstrumentPen.ink(isLit: isLit),
+            paper: InstrumentPen.paper(isLit: isLit))
         } else {
           pen.text(String(place), at: point, size: 16, color: .mutedForeground)
         }
       }
 
-      pen.lipLadder(partial: partial, y: 16)
+      pen.lipLadder(partial: partial, y: 16, isLit: isLit)
     }
   }
 }
@@ -143,29 +162,51 @@ struct HolesDrawing: View {
 
   let holes: [PlayDrawing.Hole]
   let closed: [String]
+  let isLit: Bool
 
   var body: some View {
     let side = max(holes.map { abs($0.x) }.max() ?? 0, Self.tube) + Self.room
     let top = (holes.map(\.y).min() ?? 0) - Self.room
     let height = ((holes.map(\.y).max() ?? 0) + Self.room - top) * Self.unit
 
-    InstrumentDrawing(width: side * 2 * Self.unit, height: height) { pen in
+    InstrumentDrawing(width: side * 2 * Self.unit, height: height, isLit: isLit) { pen in
       let tube = CGRect(
         x: (side - Self.tube) * Self.unit, y: 0, width: Self.tube * 2 * Self.unit, height: height)
       pen.context.fill(
         Path(roundedRect: tube, cornerRadius: Self.tube * Self.unit),
         with: .color(InstrumentPen.ink.opacity(0.05)))
 
+      let center = { (hole: PlayDrawing.Hole) in
+        CGPoint(x: (hole.x + side) * Self.unit, y: (hole.y - top) * Self.unit)
+      }
+
+      // A note with no finger down lights up the instrument itself.
+      if isLit, closed.isEmpty {
+        pen.light(Path(roundedRect: tube, cornerRadius: Self.tube * Self.unit))
+      } else if isLit {
+        for hole in holes where closed.contains(hole.id) {
+          pen.light(at: center(hole), radius: Self.radius)
+        }
+      }
+
       // Half a hole goes over the whole one it belongs to.
       for hole in holes.filter({ $0.shape != .half }) + holes.filter({ $0.shape == .half }) {
-        let center = CGPoint(x: (hole.x + side) * Self.unit, y: (hole.y - top) * Self.unit)
-        draw(hole, at: center, &pen)
+        draw(hole, at: center(hole), &pen)
       }
     }
   }
 
+  /// An open hole in the dark would look closed there: one under a half that's down, and every one
+  /// on a tube lit whole.
+  private func liesOnLight(_ hole: PlayDrawing.Hole) -> Bool {
+    closed.isEmpty
+      ? abs(hole.x) < Self.tube
+      : holes.contains { closed.contains($0.id) && $0.x == hole.x && $0.y == hole.y }
+  }
+
   private func draw(_ hole: PlayDrawing.Hole, at center: CGPoint, _ pen: inout InstrumentPen) {
     let isClosed = closed.contains(hole.id)
+    let isOnLight = isLit && (isClosed || liesOnLight(hole))
     let shape: Path
 
     switch hole.shape {
@@ -187,8 +228,9 @@ struct HolesDrawing: View {
       }
     }
 
-    pen.context.fill(shape, with: .color(isClosed ? InstrumentPen.ink : Color(.background)))
-    pen.context.stroke(
-      shape, with: .color(InstrumentPen.ink.opacity(isClosed ? 1 : 0.35)), lineWidth: 3)
+    let ink = InstrumentPen.ink(isLit: isOnLight).opacity(isClosed ? 1 : 0.35)
+    pen.context.fill(
+      shape, with: .color(isClosed ? ink : InstrumentPen.paper(isLit: isOnLight)))
+    pen.context.stroke(shape, with: .color(ink), lineWidth: 3)
   }
 }

@@ -6,8 +6,6 @@ struct PlayTrack<Strip: View>: View {
   let moment: PlayMoment
   let layout: PlayStripLayout
   let width: Double
-  /// Counts in over written music, whose clef sits where the count would run.
-  var countsOver = false
   @ViewBuilder let strip: (_ offset: Double) -> Strip
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -43,22 +41,13 @@ struct PlayTrack<Strip: View>: View {
     let pulse = 1 - (beat - beat.rounded(.down))
 
     return ZStack(alignment: .topLeading) {
+      strip(offset)
+
       Capsule()
         .fill(Color(.foreground))
         .frame(width: 4 * (reduceMotion ? 1 : 1 + 0.6 * pulse))
         .frame(width: 8)
         .offset(x: line - 4)
-
-      strip(offset)
-
-      ForEach(timeline.clicks, id: \.self) { click in
-        let x = layout.place(of: timeline.beat(at: click, beats: layout.beats), from: timeline.from)
-        Circle()
-          .fill(Color(.foreground))
-          .frame(width: 16, height: 16)
-          .frame(maxHeight: .infinity, alignment: countsOver ? .top : .center)
-          .offset(x: x + offset - 8, y: countsOver ? 4 : 0)
-      }
     }
   }
 }
@@ -87,9 +76,10 @@ private struct PlayTrackPlace<Content: View>: View, @MainActor Animatable {
 }
 
 /// How a step's mark reads over written music: a check for each note heard, an open ring for each
-/// one that wasn't, a dot for now.
+/// one that wasn't, a dot for the one it waits for. On the beat, the line that runs over the notes
+/// marks now.
 extension GraphicsContext {
-  func playMark(_ state: PlayStepState, at x: Double) {
+  func playMark(_ state: PlayStepState, isWaiting: Bool, at x: Double) {
     switch state {
     case .played(.heard):
       var check = Path()
@@ -99,7 +89,7 @@ extension GraphicsContext {
       stroke(
         check, with: .color(.successText),
         style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-    case .now:
+    case .now where isWaiting:
       fill(
         Path(ellipseIn: CGRect(x: x - 7, y: 4, width: 14, height: 14)),
         with: .color(Color(.foreground)))
@@ -108,7 +98,7 @@ extension GraphicsContext {
         Path(ellipseIn: CGRect(x: x - 7, y: 4, width: 14, height: 14)),
         with: .color(.mutedForeground.opacity(0.6)),
         style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
-    case .played, .ahead, .hidden:
+    case .played, .now, .ahead, .hidden:
       break
     }
   }
@@ -210,7 +200,7 @@ struct TabTrack: View {
         && (beats[$0] + start).truncatingRemainder(dividingBy: Double(part.beatsPerBar)) == 0
     }
 
-    PlayTrack(moment: moment, layout: layout, width: width, countsOver: true) { offset in
+    PlayTrack(moment: moment, layout: layout, width: width) { offset in
       Canvas { context, size in
         let faint = GraphicsContext.Shading.color(Color(.foreground).opacity(0.2))
 
@@ -232,7 +222,7 @@ struct TabTrack: View {
         for (index, step) in steps.enumerated() where states[index] != .hidden {
           let x = layout.xs[index] + Self.inset
           guard x + offset > -40, x + offset < size.width + 40 else { continue }
-          context.playMark(states[index], at: x)
+          context.playMark(states[index], isWaiting: moment.timeline == nil, at: x)
 
           if case .frets(let presses) = step.position {
             for (string, press) in presses.enumerated() {
@@ -297,14 +287,14 @@ struct StaffTrack: View {
     // The staff with a ledger line or two on each side.
     let above = Self.markRoom + space * 3.5
 
-    PlayTrack(moment: moment, layout: layout, width: width, countsOver: true) { offset in
+    PlayTrack(moment: moment, layout: layout, width: width) { offset in
       Canvas { context, size in
         context.translateBy(x: offset, y: 0)
         let shown = CGRect(
           x: -offset - 60, y: -1000, width: size.width + 120, height: 2000)
 
         for (index, state) in states.enumerated() where layout.xs.indices.contains(index) {
-          context.playMark(state, at: layout.xs[index])
+          context.playMark(state, isWaiting: moment.timeline == nil, at: layout.xs[index])
         }
 
         context.translateBy(x: 0, y: above)
@@ -372,6 +362,8 @@ struct SungTrack: View {
   private static let room = 3
 
   let moment: PlayMoment
+  /// Help lights up the note to sing.
+  let isLit: Bool
   /// The learner's steady pitch now.
   let pitch: () -> Double?
   let size: CGSize
@@ -398,7 +390,7 @@ struct SungTrack: View {
       PlayTrack(moment: moment, layout: layout, width: size.width) { offset in
         ZStack(alignment: .topLeading) {
           ForEach(chips) { chip in
-            StepChip(name: chip.name, state: chip.state)
+            StepChip(name: chip.name, state: chip.state, isLit: isLit && chip.state == .now)
               .typeStyle(isWide ? .pageTitle : .stepHeading.weight(.semibold))
               .frame(width: chip.width - 4, height: 40 * scale)
               .offset(x: chip.x + 2, y: height(Double(chip.midi ?? lowest)) - 20 * scale)

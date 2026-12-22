@@ -22,6 +22,66 @@ struct PlayStepName: View {
   }
 }
 
+/// The step's name, pale until its first note is due, with a light under it for each click of the
+/// count: away from the notes that come.
+private struct CountedStepName: View {
+  private static let dot = 16.0
+
+  let name: String
+  let size: CGSize
+  let timeline: PlayTimeline?
+
+  /// How many clicks of a timeline's count have sounded; none once its first note is due.
+  @State private var last: (clicks: Int?, timeline: PlayTimeline)?
+
+  private var counted: Int? {
+    guard let timeline else { return nil }
+    guard let last, last.timeline == timeline else { return 0 }
+    return last.clicks
+  }
+
+  var body: some View {
+    let counted = counted
+
+    PlayStepName(name: name, size: size)
+      .opacity(counted == nil ? 1 : 0.3)
+      .animation(.easeOut(duration: 0.15), value: counted == nil)
+      .overlay(alignment: .bottom) {
+        if let counted, let timeline {
+          HStack(spacing: 10) {
+            ForEach(timeline.clicks.indices, id: \.self) { click in
+              Circle()
+                .fill(Color(.foreground).opacity(click < counted ? 1 : 0.15))
+                .frame(width: Self.dot, height: Self.dot)
+            }
+          }
+          .fixedSize()
+          .offset(y: Self.dot + 4)
+          .accessibilityHidden(true)
+        }
+      }
+      .environment(\.layoutDirection, .leftToRight)
+      // The set skips its own ticks while the app sounds the count, so the lights keep the time.
+      .task(id: timeline) {
+        guard let timeline else { return }
+
+        for (index, click) in timeline.clicks.enumerated() {
+          guard await reach(click) else { return }
+          last = (index + 1, timeline)
+        }
+
+        guard await reach(timeline.starts[timeline.from]) else { return }
+        last = (nil, timeline)
+      }
+  }
+
+  /// False once the count was cut short.
+  private func reach(_ time: Double) async -> Bool {
+    try? await Task.sleep(for: .seconds(max(time - CACurrentMediaTime(), 0)))
+    return !Task.isCancelled
+  }
+}
+
 /// The set under way, hands-free: tuning, humming, or the step to play with what comes next. It
 /// never scrolls while both hands are busy.
 struct PlayStage: View {
@@ -97,8 +157,6 @@ private struct PlayStepStage: View {
   let set: PlaySet
   let shows: Pages
 
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
   var body: some View {
     if let shown = moment.shown, let position = shown.position {
       GeometryReader { proxy in
@@ -112,9 +170,10 @@ private struct PlayStepStage: View {
 
             if isBeside {
               HStack(spacing: gap) {
-                PlayStepName(
+                CountedStepName(
                   name: shown.name,
-                  size: CGSize(width: size.width * 0.45, height: nameSize.height)
+                  size: CGSize(width: size.width * 0.45, height: nameSize.height),
+                  timeline: moment.timeline
                 )
                 .frame(maxWidth: .infinity)
                 drawing(position)
@@ -123,7 +182,7 @@ private struct PlayStepStage: View {
               .frame(maxHeight: .infinity)
             } else {
               VStack(spacing: gap) {
-                PlayStepName(name: shown.name, size: nameSize)
+                CountedStepName(name: shown.name, size: nameSize, timeline: moment.timeline)
                 drawing(position)
               }
               .frame(maxHeight: .infinity)
@@ -131,9 +190,10 @@ private struct PlayStepStage: View {
 
             strip(width: size.width)
           case .words:
-            PlayStepName(
+            CountedStepName(
               name: shown.name,
-              size: CGSize(width: size.width, height: size.height * 0.38)
+              size: CGSize(width: size.width, height: size.height * 0.38),
+              timeline: moment.timeline
             )
             .frame(maxHeight: .infinity)
             strip(width: size.width)
@@ -158,14 +218,14 @@ private struct PlayStepStage: View {
 
     if drawing == .height {
       GeometryReader { proxy in
-        SungTrack(moment: moment, pitch: { set.pitch }, size: proxy.size)
+        SungTrack(
+          moment: moment, isLit: set.session.hint != nil, pitch: { set.pitch }, size: proxy.size)
       }
     } else {
       InstrumentPosition(
         drawing: drawing, position: position, positions: moment.steps.compactMap(\.position),
-        hint: set.session.hint?.midi
+        hint: set.session.hint
       )
-      .modifier(Pulsing(isOn: set.session.hint != nil && !reduceMotion))
     }
   }
 
@@ -184,28 +244,31 @@ private struct PlayStepStage: View {
   }
 }
 
-private struct Pulsing: ViewModifier {
-  let isOn: Bool
-
-  func body(content: Content) -> some View {
-    if isOn {
-      content.phaseAnimator([1.0, 0.5]) { view, opacity in
-        view.opacity(opacity)
-      } animation: { _ in
-        .easeInOut(duration: 1)
-      }
-    } else {
-      content
-    }
-  }
-}
-
 /// One string at a time: which to pluck, which way its sound must go, and how near it is.
 private struct TunerStage: View {
+  /// What to do with the peg, once the string has settled enough to say.
+  private enum Turn {
+    case done, tighten, loosen
+
+    init?(_ tuning: PlayTuning) {
+      switch tuning.direction {
+      case _ where tuning.isInTune: self = .done
+      case .higher: self = .tighten
+      case .lower: self = .loosen
+      case nil: return nil
+      }
+    }
+
+    var symbol: String {
+      switch self {
+      case .done: "checkmark"
+      case .tighten: "arrow.up"
+      case .loosen: "arrow.down"
+      }
+    }
+  }
+
   private static let widest = 120.0
-  private static let line = LocalizedStringResource(
-    "Tune each string", table: "ActivitiesPlay",
-    comment: "Over the tuner, before playing an instrument with strings.")
 
   let tuning: PlayTuning
   let strings: [PlayDrawing.OpenString]
@@ -217,20 +280,21 @@ private struct TunerStage: View {
     GeometryReader { proxy in
       let size = proxy.size
       let half = size.width / 2
+      let turn = Turn(tuning)
 
       VStack(spacing: 24) {
-        Text(Self.line)
+        Text(title(turn))
           .typeStyle(.pageTitle)
           .multilineTextAlignment(.center)
 
         HStack(spacing: 0) {
           PlayStepName(
             name: MusicLabels.stringName(strings[tuning.current].written),
-            size: CGSize(width: half * 0.95, height: size.height * 0.24)
+            size: CGSize(width: half - 24, height: size.height * 0.24)
           )
           .frame(maxWidth: .infinity)
 
-          direction(size: min(half * 0.6, size.height * 0.24, 200))
+          mark(turn, size: min(size.width * 0.44, size.height * 0.4, 320))
             .frame(maxWidth: .infinity)
         }
         .frame(maxHeight: .infinity)
@@ -243,35 +307,63 @@ private struct TunerStage: View {
     .accessibilityHidden(true)
   }
 
-  /// Which way the sound must go: higher, lower, or nowhere.
-  @ViewBuilder
-  private func direction(size: Double) -> some View {
-    let symbol =
-      tuning.cents.map { tuning.isInTune ? "checkmark" : $0 < 0 ? "arrow.up" : "arrow.down" }
+  private func title(_ turn: Turn?) -> LocalizedStringResource {
+    switch turn {
+    case .tighten:
+      LocalizedStringResource(
+        "Tighten the string", table: "ActivitiesPlay",
+        comment: "The title while a string sounds too low: turn its peg to make it tighter.")
+    case .loosen:
+      LocalizedStringResource(
+        "Loosen the string", table: "ActivitiesPlay",
+        comment: "The title while a string sounds too high: turn its peg to make it looser.")
+    case .done, nil:
+      LocalizedStringResource(
+        "Tune each string", table: "ActivitiesPlay",
+        comment: "Over the tuner, before playing an instrument with strings.")
+    }
+  }
 
-    if let symbol {
-      Image(systemName: symbol)
+  @ViewBuilder
+  private func mark(_ turn: Turn?, size: Double) -> some View {
+    if let turn {
+      Image(systemName: turn.symbol)
         .resizable()
         .scaledToFit()
         .fontWeight(.semibold)
-        .foregroundStyle(tuning.isInTune ? .successText : Color(.foreground))
-        .frame(width: size * 0.8, height: size * 0.8)
+        .foregroundStyle(turn == .done ? .successText : Color(.foreground))
+        .frame(width: size * 0.7, height: size * 0.7)
+        .frame(width: size, height: size)
     } else {
       stringToPluck
         .frame(width: size, height: size)
     }
   }
 
-  /// The strings as they lie on the neck, thinnest on top, the one to pluck standing out.
+  /// The strings as they lie on the neck, with an open ring on the one to pluck.
   private var stringToPluck: some View {
-    VStack(spacing: 0) {
-      ForEach(strings.indices.reversed(), id: \.self) { index in
+    let box = 160.0
+    let widths = strings.widths
+    let gap = box / Double(strings.count)
+
+    return InstrumentDrawing(width: box, height: box) { pen in
+      for (index, string) in strings.enumerated() {
+        let y = box - gap * (Double(index) + 0.5)
         let isCurrent = index == tuning.current
 
-        Capsule()
-          .fill(Color(.foreground).opacity(isCurrent ? 1 : 0.25))
-          .frame(height: isCurrent ? 10 : 3)
-          .frame(maxHeight: .infinity)
+        pen.text(
+          MusicLabels.stringName(string.written), at: CGPoint(x: 16, y: y), size: 18,
+          weight: isCurrent ? .semibold : .regular,
+          color: isCurrent ? InstrumentPen.ink : .mutedForeground)
+        pen.line(
+          from: CGPoint(x: 58, y: y), to: CGPoint(x: 156, y: y), width: widths[index],
+          color: InstrumentPen.ink.opacity(isCurrent ? 1 : 0.25))
+
+        if isCurrent {
+          pen.context.stroke(
+            pen.circle(CGPoint(x: 46, y: y), radius: 8), with: .color(InstrumentPen.ink),
+            lineWidth: 4)
+        }
       }
     }
   }
