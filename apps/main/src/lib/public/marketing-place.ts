@@ -2,12 +2,16 @@ import { type MarketingSlug, isFeatureSlug, isSolutionSlug } from "./marketing-p
 
 type MarketingPlace = {
   current?: MarketingSlug;
-  section?: "courses" | "features" | "pricing" | "solutions";
+  section?: "brands" | "courses" | "features" | "pricing" | "solutions";
 };
 
 export function getMarketingPlace(pathname?: string): MarketingPlace {
   if (pathname === "/pricing") {
     return { section: "pricing" };
+  }
+
+  if (pathname === "/brands" || /^\/b\/[^/]+$/u.test(pathname ?? "")) {
+    return { section: "brands" };
   }
 
   if (pathname?.startsWith("/courses") || pathname?.startsWith("/b/")) {

@@ -5,8 +5,8 @@ import { type ReadingScript, isReadingScriptOf } from "@zoonk/utils/reading-scri
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearningProfileCacheTag } from "../../cache/tags";
 import { type GoalDraft } from "../../goals/goal-contract";
+import { getLearnerScope } from "../../learner/_utils/learner-scope";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { getSession } from "../../users/get-session";
 import { type LearnerReadingScript, type ReadingScriptInput } from "./reading-script-contract";
 
 export type SetReadingScriptResult =
@@ -53,9 +53,9 @@ export async function setReadingScript({
   input: ReadingScriptInput;
   language: string;
 }): Promise<SetReadingScriptResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
@@ -66,7 +66,7 @@ export async function setReadingScript({
     return { status: "notOffered" };
   }
 
-  const userId = session.user.id;
+  const { userId } = learner;
 
   const changed = await writeLearnerChange({ planInputs: true, userId }, async (tx) => {
     const saved = await tx.learnerLanguage.findUnique({

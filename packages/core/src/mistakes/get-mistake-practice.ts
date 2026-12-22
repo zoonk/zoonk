@@ -3,6 +3,7 @@ import { type Mistake, type MistakePracticeRound, prisma } from "@zoonk/db";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { io } from "next/cache";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
+import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { showStepOptions } from "../lesson-player/_utils/shown-step-options";
 import { type ActivityAnswer } from "../library/activities/activity-answer-schema";
 import { type TrueFalseLabels, getTrueFalseLabels } from "../library/exams/true-false-labels";
@@ -10,7 +11,6 @@ import { type ItemSetView } from "../library/items/item-set-view";
 import { type SessionQuestion } from "../sessions/_utils/session-items";
 import { getUnservedMistakeIds, readBlockPayload } from "../sessions/block-payload";
 import { QUESTION_CAP } from "../sessions/question-cap";
-import { getSession } from "../users/get-session";
 import { narrowToSkill, readMistakeStructure } from "./_utils/mistake-scope";
 import { getMistakeLanguage, mistakeLearnerText } from "./_utils/mistake-script";
 import { findPracticeMock } from "./_utils/mock-practice";
@@ -69,14 +69,14 @@ export type MistakePracticeResult =
 export async function getMistakePractice(
   input: MistakePracticeInput,
 ): Promise<MistakePracticeResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const userId = session.user.id;
-  const scope = await resolveRunScope(input, userId);
+  const { userId } = learner;
+  const scope = await resolveRunScope(input, learner);
 
   if (!scope) {
     return { status: "notFound" };
@@ -203,7 +203,7 @@ export async function getMistakePractice(
   };
 }
 
-async function resolveRunScope(input: MistakePracticeInput, userId: string) {
+async function resolveRunScope(input: MistakePracticeInput, learner: LearnerScope) {
   const { blockId, goalId, mockId, skillId } = input;
 
   if ((blockId && mockId) || ((blockId || mockId) && skillId)) {
@@ -211,16 +211,16 @@ async function resolveRunScope(input: MistakePracticeInput, userId: string) {
   }
 
   if (blockId) {
-    const block = await findPracticeBlock({ blockId, userId });
+    const block = await findPracticeBlock({ blockId, learner });
     return block && { block, goal: block.session.goal, mockId: undefined, skillIds: null };
   }
 
   if (mockId) {
-    const mock = await findPracticeMock({ mockId, userId });
+    const mock = await findPracticeMock({ learner, mockId });
     return mock && { block: null, goal: mock.goal, mockId, skillIds: null };
   }
 
-  const scope = await resolvePracticeScope({ goalId });
+  const scope = await resolvePracticeScope({ goalId, learner });
   return scope && { ...scope, block: null, mockId: undefined };
 }
 
@@ -265,8 +265,8 @@ async function loadRunMistakes({
     includeAllFormats: input.includeAllFormats,
     mistakeIds: pending,
     mockId,
+    owner: scope.goal ?? { userId },
     skillIds,
-    userId,
   });
 
   if (pending) {

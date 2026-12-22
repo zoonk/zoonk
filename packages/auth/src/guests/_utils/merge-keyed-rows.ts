@@ -273,13 +273,14 @@ async function moveBrandPeople({ guestUserId, transaction, userId }: GuestLinkCo
       WHERE user_id = ${guestUserId}::uuid
       RETURNING *
     )
-    INSERT INTO brand_people (organization_id, user_id, consented_at, followed_at, current_goal_id, created_at, updated_at)
-    SELECT organization_id, ${userId}::uuid, consented_at, followed_at, current_goal_id, created_at, now()
+    INSERT INTO brand_people (organization_id, user_id, consented_at, followed_at, news_seen_at, current_goal_id, created_at, updated_at)
+    SELECT organization_id, ${userId}::uuid, consented_at, followed_at, news_seen_at, current_goal_id, created_at, now()
     FROM guest_rows
     ORDER BY organization_id
     ON CONFLICT (organization_id, user_id) DO UPDATE SET
       consented_at = COALESCE(brand_people.consented_at, EXCLUDED.consented_at),
       followed_at = COALESCE(brand_people.followed_at, EXCLUDED.followed_at),
+      news_seen_at = GREATEST(brand_people.news_seen_at, EXCLUDED.news_seen_at),
       current_goal_id = COALESCE(EXCLUDED.current_goal_id, brand_people.current_goal_id),
       updated_at = now()
   `;

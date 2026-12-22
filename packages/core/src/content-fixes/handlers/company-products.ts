@@ -1,5 +1,6 @@
 import { type TransactionClient, sql } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
+import { webUrlSchema } from "@zoonk/utils/web-url";
 import { z } from "zod";
 import { toNameKey, whereProductNamed } from "../../library/products/product-keys";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
@@ -34,10 +35,11 @@ export async function productNameProblem(
 }
 
 /**
- * Research takes a product for the one a learner named when its site is that product's, so a
- * company can point only at the domain it proved is its own, or the one research found it on.
+ * A company's addresses stay on the domain it proved is its own, so nobody clicks through to another
+ * company's site, and research, which takes a product for the one a learner named when its site is
+ * that product's, never mistakes it for another's. `current` is where research found it.
  */
-export async function productWebsiteProblem(
+export async function companyWebsiteProblem(
   db: TransactionClient,
   {
     current,
@@ -53,9 +55,7 @@ export async function productWebsiteProblem(
   const own = [domain, current && toRegistrableDomain(current)].filter(Boolean);
   const asked = toRegistrableDomain(website);
 
-  return asked && website.startsWith("https://") && own.includes(asked)
-    ? null
-    : `website must be an https page on ${own.join(" or ")}.`;
+  return asked && own.includes(asked) ? null : `website must be a page on ${own.join(" or ")}.`;
 }
 
 export const productArchive = archiveHandlers({
@@ -75,7 +75,7 @@ export const productArchive = archiveHandlers({
 const productFields = z.strictObject({
   description: z.string().trim().min(1).max(MAX_DESCRIPTION),
   name: z.string().trim().min(1).max(MAX_NAME),
-  website: z.url({ protocol: /^https$/u }).meta({ description: "The product's own page" }),
+  website: webUrlSchema.meta({ description: "The product's own page" }),
 });
 
 export const productCreate = createHandler({
@@ -89,7 +89,7 @@ export const productCreate = createHandler({
   prepare: async (db, { fields, organizationId }) => {
     const problem =
       (await productNameProblem(db, { name: fields.name, organizationId })) ??
-      (await productWebsiteProblem(db, { organizationId, website: fields.website }));
+      (await companyWebsiteProblem(db, { organizationId, website: fields.website }));
 
     return problem ? { problem } : { row: fields };
   },

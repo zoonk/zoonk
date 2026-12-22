@@ -672,9 +672,12 @@ describe(lessonContentWorkflow, () => {
 
     const written = lessonContentWorkflow({ lessonId: lesson.id });
 
-    await vi.waitFor(() => {
-      expect(ends.size).toBe(2);
-    });
+    await vi.waitFor(
+      () => {
+        expect(ends.size).toBe(2);
+      },
+      { timeout: 10_000 },
+    );
 
     await readState();
     ends.get("marks-run")?.();

@@ -3,6 +3,7 @@ import { SPEAKING_EXAM_LANGUAGES } from "@zoonk/ai/tasks/language/exam-speaking-
 import { type LanguageConversation, prisma } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { findRunningMockId } from "../../../exams/mocks/_utils/running-mock";
+import { type LearnerScope } from "../../../learner/_utils/learner-scope";
 import {
   type ExamTaskSnapshot,
   type SpeakingSectionView,
@@ -43,16 +44,21 @@ function isTyped(row: SectionRow): boolean {
 }
 
 export async function loadSpeakingSection({
+  learner: { organizationId, userId },
   sectionId,
-  userId,
 }: {
+  learner: LearnerScope;
   sectionId: string;
-  userId: string;
 }): Promise<SpeakingSectionView | null> {
   const [rows, runningMockId] = await Promise.all([
     prisma.languageConversation.findMany({
       select: { feedback: true, id: true, scenario: true, spokenSeconds: true, status: true },
-      where: { kind: "examSpeaking", sectionId, userId },
+      where: {
+        ...(organizationId && { goal: { organizationId } }),
+        kind: "examSpeaking",
+        sectionId,
+        userId,
+      },
     }),
     findRunningMockId({ match: { speakingSectionId: sectionId }, userId }),
   ]);

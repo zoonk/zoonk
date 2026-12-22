@@ -17,8 +17,10 @@ import {
 } from "../../_test-utils/company-learner";
 import { mockSession } from "../../_test-utils/mock-session";
 import { logAiCall } from "../../ai-calls/ai-call-log";
+import { countActiveGoals } from "../../entitlements/_utils/active-goals-left";
 import { readGuestSpentMicros } from "../../entitlements/_utils/guest-spend-budget";
 import { claimUsageFor } from "../../entitlements/claim-usage";
+import { findActiveGoalLimit } from "../../goals/_utils/goal-status";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { startLibraryLesson } from "../../lesson-player/start-library-lesson";
 import { requestLessonGenerationFor } from "../../lookahead/request-lesson-generation";
@@ -368,6 +370,22 @@ describe("what a company pays for", () => {
 
   it("fails the caller when a company's call can't be saved", async () => {
     await expect(logAiCall(call({ holdId: randomUUID() }))).rejects.toThrow();
+  });
+
+  it("keeps a company's goal out of the learner's own three, and resumes it past them", async () => {
+    const { organizationId } = await payingCompany();
+    const { goal, user } = await companyLearner({ lessonIds: [], organizationId });
+    const targetId = goal.id;
+
+    await expect(
+      claimUsageFor({ kind: "goal", subject: { goalId: targetId }, targetId, userId: user.id }),
+    ).resolves.toMatchObject({ holdId: expect.any(String), status: "allowed" });
+
+    await expect(countActiveGoals({ userId: user.id })).resolves.toBe(0);
+
+    await Promise.all([1, 2, 3].map(() => goalFixture({ userId: user.id })));
+
+    await expect(findActiveGoalLimit({ goalId: targetId, userId: user.id })).resolves.toBeNull();
   });
 
   it("spends a company's guests from that company's day, a small one until it's claimed", async () => {

@@ -1,11 +1,26 @@
 import { vi } from "vitest";
-import { getSession } from "../users/get-session";
+import { getLearnerSession, getSession } from "../users/get-session";
 
 export function mockSession(userId: string | null): void {
   vi.mocked(getSession).mockResolvedValue(
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Business tests only read the trusted identity field and should not duplicate Better Auth's complete session fixture.
     userId ? ({ user: { id: userId } } as Awaited<ReturnType<typeof getSession>>) : null,
   );
+}
+
+/** Signs the learner in on a company's own site. */
+export function mockSiteSession({
+  organizationId,
+  userId,
+}: {
+  organizationId: string;
+  userId: string;
+}): void {
+  vi.mocked(getLearnerSession).mockResolvedValue({
+    session: { createdAt: new Date(), expiresAt: new Date("2099-01-01"), id: crypto.randomUUID() },
+    site: { custom: false, hostname: "class.zoonk.app", organizationId },
+    user: { email: "ana@example.test", id: userId, isAnonymous: false, name: "Ana" },
+  });
 }
 
 export function mockAdminSession(userId: string): void {
