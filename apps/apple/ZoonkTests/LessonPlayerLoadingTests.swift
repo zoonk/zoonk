@@ -630,6 +630,44 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(after.count, 1)
   }
 
+  func testASetSendsItsLatestSoundAsItStopsWithoutARequestForEachOne() async throws {
+    let step = try JSONDecoder().decode(LessonStep.self, from: Data(setStep.utf8))
+    guard case .activity(let content) = step.content else { return XCTFail("No set") }
+    let score = try XCTUnwrap(content.score)
+    let lesson = PlayableLesson(
+      id: "lesson", title: "Three notes", language: "en", targetLanguage: nil, chapterTitle: nil,
+      steps: [step], summary: nil, tutorSuggestions: [])
+    let transport = OpeningStartTransport(holds: false)
+    let store = openingPlayer(lesson, transport: transport)
+    await store.load()
+    store.continueLesson()
+
+    var now = 0.0
+    let speaker = SilentSpeaker()
+    let set = PlaySession(score: score, work: PlayWork(score), speaker: speaker, now: { now })
+    set.start(ear: nil)
+    store.keepSet(set.work, for: step.id, isMidPart: false)
+    try await waitForTestCondition { await transport.places.last?.place.draft != nil }
+    let before = await transport.places.count
+
+    for _ in 0..<400 where set.marks.count < 5 {
+      now += 0.05
+      set.tick()
+      store.keepSet(set.work, for: step.id, isMidPart: true)
+      await Task.yield()
+    }
+
+    let during = await transport.places.count
+    XCTAssertEqual(during, before)
+
+    set.pause()
+    store.keepSet(set.work, for: step.id, isMidPart: false)
+    try await waitForTestCondition { await transport.places.count == before + 1 }
+    let sent = await transport.places.last?.place.draft?.work[PlayWork.draftKey]
+    XCTAssertEqual(
+      try JSONDecoder().decode(PlayWork.self, from: Data(try XCTUnwrap(sent).utf8)), set.work)
+  }
+
   func testADeviceGradedCheckShowsItsVerdictWhileTheRunStartsAndIsSavedInIt() async throws {
     let transport = OpeningStartTransport(holds: true)
     let store = try openingPlayer(checkLesson(["one", "two"]), transport: transport)
@@ -2369,6 +2407,34 @@ private let sessionLessonCompletion = #"""
           {"date": "2026-10-04", "studied": false}]}]},
      "topHyperdrive": 0, "total": 1}}
   """#
+
+/// Core's `play-sets.json` "voice" set, played four times over.
+private let setStep = #"""
+  {"id":"set","position":0,"kind":"activity","content":{"template":"play",
+   "prompt":"Play what you see.","check":{"kind":"explore","explanation":"Slow and steady."},
+   "practice":{"bridge":{"title":"Put the phone where you can see it","text":"Take your time."},"hints":[]},
+   "fields":{"instrument":"voice","parts":[{"beatsPerBar":4,"key":"three-notes/down","pace":"free",
+     "tempo":60,"times":4,"tonality":"C","view":"blocks","steps":[
+       {"beats":1,"sound":{"kind":"note","note":"E4"}},{"beats":1,"sound":{"kind":"note","note":"D4"}},
+       {"beats":2,"sound":{"kind":"note","note":"C4"}}]}]}},
+   "score":{"instrument":{"id":"voice","program":52,"drawing":{"kind":"height"}},
+    "limits":{"anyOctave":true,"earlyMs":200,"inTuneCents":8,"help":{"hintAfterTries":3,
+     "passAfterTries":6,"pauseAfterMs":120000,"playAfterMs":8000,"switchAfterPassed":2}},
+    "parts":[{"beatsPerBar":4,"key":"three-notes/down","pace":"free","tempo":60,"times":4,
+     "view":"blocks","abc":null,"tonicMidi":60,"steps":[
+      {"beats":1,"kind":"note","midi":64,"written":"E4",
+       "position":{"degree":3,"kind":"height","semitones":4}},
+      {"beats":1,"kind":"note","midi":62,"written":"D4",
+       "position":{"degree":2,"kind":"height","semitones":2}},
+      {"beats":2,"kind":"note","midi":60,"written":"C4",
+       "position":{"degree":1,"kind":"height","semitones":0}}]}]}}
+  """#
+
+private final class SilentSpeaker: PlaySpeaker {
+  func click(at times: [Double]) {}
+  func play(_ notes: [PlayNote]) {}
+  func stop() {}
+}
 
 private actor OpeningStartTransport: ClientTransport {
   struct ClockInput: Decodable {

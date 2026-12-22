@@ -53,7 +53,7 @@ struct PlayBlock: View {
     .followsLeftHanded()
     .onAppear {
       let draft = PlayBlockDraft(blockID: detail.block.id)
-      set.onWork = { draft.keep($0) }
+      set.onWork = { work, _ in draft.keep(work) }
       set.onDone = { _ in shown = .result }
     }
     .onDisappear {

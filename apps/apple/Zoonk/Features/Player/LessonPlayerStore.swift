@@ -196,6 +196,7 @@ final class LessonPlayerStore {
   private var heldOnDevice: HeldLessonAnswers?
   private var placeSaves: LessonPlaceSaves?
   private var localPlace: LessonPlace?
+  private var isMidPart = false
   private var originalPractice: LessonPlayerState?
   private var replayRound = 0
   private var sendFailed = false
@@ -1201,8 +1202,17 @@ final class LessonPlayerStore {
     originalPractice?.keepRetry(from: place)
     localPlace = place
     if let runId = state.runId {
-      placeSaves?.keep(place, runId: runId)
+      placeSaves?.keep(place, runId: runId, waits: isMidPart)
     }
+  }
+
+  /// A running set keeps its place on every sound. Mid-part the server can have it a little later;
+  /// once a part ends or the set stops, it gets the latest at once.
+  func keepSet(_ set: PlayWork, for stepId: String, isMidPart: Bool) {
+    self.isMidPart = isMidPart
+    work(for: stepId, round: state?.rounds[stepId] ?? 0).set(set, for: PlayWork.draftKey)
+    self.isMidPart = false
+    if !isMidPart { placeSaves?.send() }
   }
 
   func continueLesson() {
