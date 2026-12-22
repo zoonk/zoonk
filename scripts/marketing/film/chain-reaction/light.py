@@ -15,7 +15,7 @@ SUN = (-50, 34)
 SHUTTER = 0.3
 # The window whose sun lands behind the funnel.
 BOWL = 2
-BACK, RIM = 5.0, 4.5
+BACK, RIM = 5.0, 3.2
 
 
 def pane(name, center, turn, size, gap, clear=False):
@@ -129,7 +129,7 @@ def up(scene, chosen):
         thing.visible_diffuse = thing.visible_camera = thing.visible_transmission = False
     # Sun from behind and over the funnel, off a high window we never see. One light warms the table under the glass.
     # The other is a thin strip that only reflections see: it draws the bowl's rim and curve, and tops the ball.
-    for name, deep, bright in (("back", 11, BACK), ("rim", 2.2, RIM)):
+    for name, deep, bright in (("back", 11, BACK), ("rim", 1.8, RIM)):
         back = bpy.data.lights.new(name, "AREA")
         back.shape, back.size, back.size_y = "ELLIPSE", 74, deep
         back.energy, back.color, back.spread = bright * np.pi * 74 * deep, (1.0, 0.9, 0.76), np.radians(76)

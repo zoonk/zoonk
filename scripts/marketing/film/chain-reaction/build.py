@@ -106,8 +106,11 @@ def main():
             continue
         began = time.time()
         scene.frame_set(frame)
-        render.filepath = str(out / f"{frame:05d}")
+        # Written under another name first, so a render that's stopped never leaves half a frame behind.
+        half = out / f"half-{frame:05d}.png"
+        render.filepath = str(half.with_suffix(""))
         bpy.ops.render.render(write_still=True)
+        half.replace(done)
         print(f"frame {frame}: {time.time() - began:.2f} s", flush=True)
 
 

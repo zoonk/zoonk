@@ -18,7 +18,9 @@ def join(names):
     picture = Image.open(machine).convert("RGB")
     # Added in light, not in stored values, so a blurred edge has no bright rim.
     if light.max() > 0:
-        total = np.minimum(CURVE[np.asarray(picture)] + light * WHITE, 1)
+        # A lit screen drowns most of what its glass mirrors. Left whole, a thin reflection looks like a scratch.
+        room = CURVE[np.asarray(picture)] * (1 - 0.7 * light.max(2, keepdims=True))
+        total = np.minimum(room + light * WHITE, 1)
         shown = np.where(total <= 0.0031308, total * 12.92, 1.055 * total ** (1 / 2.4) - 0.055)
         picture = Image.fromarray((shown * 255 + 0.5).astype(np.uint8))
     picture.save(out, compress_level=1)

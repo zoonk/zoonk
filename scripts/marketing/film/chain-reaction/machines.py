@@ -343,7 +343,7 @@ def paddles(run):
     key(wheel, "rotation_euler", -run.paddles(TIMES, x, reach), 1)
     for i in range(5):
         blade = empty("blade", turn=(0, i * 2 * np.pi / 5, 0), parent=wheel)
-        box("blade arm", (0.3, 0.5, 4.6), "brass", 0.08, shift=(0, 0, -2.6), parent=blade)
+        box("blade arm", (0.3, 0.5, 3.2), "brass", 0.08, shift=(0, 0, -1.95), parent=blade)
         plate("blade plate", slab(1.9, 2.0, 0.35), 0.16, "cobalt" if i % 2 == 0 else "brass", 0.05, axis="x", parent=blade, at=(0.05, 0, -reach + 1.0))
     lathe("wheel hub", [(0, -0.8), (1.15, -0.8), (1.15, 0.8), (0, 0.8)], "brass", 64, 0.12, axis="y", parent=wheel)
     rod("wheel axle", (x, y - 1.2, axle), (x, y + 5.4, axle), 0.26, "steel")

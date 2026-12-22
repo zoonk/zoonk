@@ -56,7 +56,7 @@ type Word = {
 /** One word per machine, there while the ball is. */
 const NAMES: readonly Word[] = [
   { from: 8.25, to: 12.5, word: "history" },
-  { from: 13.5, low: true, to: 20, word: "gravity" },
+  { from: 13.5, low: true, to: 19.25, word: "gravity" },
   { from: 21, to: 27, word: "algebra" },
   { from: 28, to: 33.25, word: "music" },
   { from: 35.75, low: true, to: 42.5, word: "speak" },
