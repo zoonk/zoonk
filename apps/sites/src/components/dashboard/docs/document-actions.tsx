@@ -103,7 +103,7 @@ function RemoveDocument({ document, lessons }: { document: DocumentSummary; less
     startTransition(async () => {
       const { data } = await safeAsync(() => removeDocumentAction(document.id));
 
-      if (data?.status === "published") {
+      if (data?.status === "removed") {
         router.replace("/dashboard/docs");
       } else {
         showErrorToast(t("That didn’t go through. Try again."));

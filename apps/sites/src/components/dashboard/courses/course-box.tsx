@@ -13,7 +13,7 @@ import { showErrorToast } from "@zoonk/ui/components/toast";
 import { Toggle } from "@zoonk/ui/components/toggle";
 import { LockIcon, PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { PickMaterial } from "../docs/pick-material";
 import { useReadableFiles } from "../docs/use-readable-files";
 import { useCourseMaterial } from "./use-course-material";
@@ -25,12 +25,16 @@ export function CourseBox() {
   const language = useAppLocale();
   const { starting, write } = useWriteCourse();
   const [teamOnly, setTeamOnly] = useState(false);
+  // The form resets to these as it sends, so words that don't go stay in the box.
+  const [heldWords, setHeldWords] = useState<string>();
   const [picking, setPicking] = useState(false);
   const material = useCourseMaterial();
   const readFiles = useReadableFiles();
 
   const goal = useGoalFieldAction({
     onSend: (words) => {
+      startTransition(() => setHeldWords(words));
+
       if (words.length > MAX_COURSE_WORDS) {
         showErrorToast(t("Say it in one short line."));
       } else {
@@ -44,6 +48,7 @@ export function CourseBox() {
       <ComposerBox
         autoFocusOnPointer
         classNames={COMPANY_BOX_CLASSES}
+        defaultValue={heldWords}
         example={t({
           description:
             "The empty box's example on a company's New course page, after “People will be able to”. It fits any product.",

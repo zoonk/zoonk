@@ -1077,6 +1077,15 @@ msgctxt "3hIC51"
 msgid "New order saved"
 msgstr "New order saved"
 
+#: src/components/dashboard/courses/use-course-material.ts
+#: src/components/dashboard/docs/document-actions.tsx
+#: src/components/dashboard/docs/use-add-document.ts
+#: src/components/dashboard/jobs/jobs-page-form.tsx
+#: src/components/dashboard/jobs/jobs-page-settings.tsx
+msgctxt "qmok0Y"
+msgid "That didn’t go through. Try again."
+msgstr "That didn’t go through. Try again."
+
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
 msgid "Your monthly limit is full. Raise it to write a new course."
@@ -1172,14 +1181,6 @@ msgstr "Who is it for?"
 msgctxt "fr30KR"
 msgid "Add document"
 msgstr "Add document"
-
-#: src/components/dashboard/docs/document-actions.tsx
-#: src/components/dashboard/docs/use-add-document.ts
-#: src/components/dashboard/jobs/jobs-page-form.tsx
-#: src/components/dashboard/jobs/jobs-page-settings.tsx
-msgctxt "qmok0Y"
-msgid "That didn’t go through. Try again."
-msgstr "That didn’t go through. Try again."
 
 #: src/components/dashboard/docs/document-actions.tsx
 #: src/components/dashboard/docs/use-readable-files.ts
