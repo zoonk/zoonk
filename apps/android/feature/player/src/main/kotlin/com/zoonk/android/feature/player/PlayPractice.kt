@@ -5,7 +5,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.play.MicrophoneNote
 import com.zoonk.android.feature.activities.play.PlayBar
@@ -74,11 +77,19 @@ internal fun PlayPractice(
 
     LaunchedEffect(kept) { kept?.let(model::restore) }
 
-    LaunchedEffect(work, view) {
-        if (view == PlayView.Set && work.isStarted) {
-            viewModel.dispatch(LessonAction.PracticeEdit(step.id, PlayWork.KEY, work.encode()))
-        }
+    val isRunning = model.snapshot.stage.isRunning
+    val keptPart = remember { mutableStateOf<Int?>(null) }
+
+    // The last sound ends the set, so it's kept with the result on screen too. A set only opened again keeps nothing: that
+    // would count as work, and keep out newer notes on their way.
+    LaunchedEffect(work, view, isRunning) {
+        if (model.snapshot.stage == PlayStage.Idle || state.phase != LessonPhase.Playing || !work.isStarted) return@LaunchedEffect
+        val isMidPart = isRunning && work.part == keptPart.value
+        keptPart.value = work.part
+        viewModel.dispatch(LessonAction.PracticeEdit(step.id, PlayWork.KEY, work.encode(), waits = isMidPart))
+        if (!isRunning) viewModel.sendPlace()
     }
+    LifecycleStartEffect(viewModel) { onStopOrDispose { viewModel.sendPlace() } }
 
     LaunchedEffect(isDone, state.phase, view) {
         if (isDone && view == PlayView.Result && state.phase == LessonPhase.Playing && !state.checkFailed) {
@@ -149,7 +160,10 @@ internal fun PlayPractice(
                                 modifier = main,
                                 busy = !isChecked && !state.checkFailed,
                                 trailingIcon = enterHint(),
-                            ) { Text(stringResource(R.string.activities_play_continue)) }
+                            ) {
+                                val label = if (state.checkFailed) R.string.load_failed_try_again else R.string.activities_play_continue
+                                Text(stringResource(label))
+                            }
                         }
                     }
                 }

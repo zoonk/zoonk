@@ -16,10 +16,12 @@ sealed interface LessonAction {
         val answer: LessonAnswer?,
     ) : LessonAction
 
+    /** [waits]: more edits follow in a row, so the server can get the latest a little later. */
     data class PracticeEdit(
         val stepId: String,
         val key: String,
         val value: String,
+        val waits: Boolean = false,
     ) : LessonAction
 
     data class PracticeHint(

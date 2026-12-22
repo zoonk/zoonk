@@ -13,7 +13,6 @@
   "session_block_questions": "fb864b360560886c0cc384e58bb75d6bb0e2718adb3506160cf2727427dc3bb7",
   "session_block_rematch": "5fc0576ee22a445630120ea2b63033062502932a737735e7f323ec5ce6aa6236",
   "session_block_review": "c2705b7cac22c9e8c4aa845119260ec0f90399251aeea69c3b9ea406d84135a0",
-  "session_block_what_you_know": "352c5bca9b3a0fa52154d3586a5f4a387e00d73f722343fce811a76d2ed1dc14",
   "session_day_done_caption": "57d46b3c58e753fd8d6db5f5366eac3ebafa6b07b216948d99b73fd4fe81d64a",
   "session_defer_dated_mock": "fcc23f4b3d2e185447e28e9e1d797adb0b2d3cb4af8c05e7267d04e25c3e51b4",
   "session_defer_mock": "b93a16f3f9dc609d612a9540c95ce969f2df2ca2c2aa4136b8a99256feaf7d00",
@@ -52,7 +51,6 @@
     <!-- The name of a study step: the week's live voice call in the language being learned. -->
     <string name="session_block_conversation">Gespräch</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
-    <string name="session_block_what_you_know">Was du schon weißt</string>
     <string name="session_block_new_lesson">Neue Lektion</string>
     <string name="session_block_practice_mistakes">Fehler üben</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->

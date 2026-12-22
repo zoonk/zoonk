@@ -19,14 +19,15 @@ final class PlaySet {
   /// How loud the instrument has been, from 0 to 1, the latest last.
   private(set) var levels: [Double] = []
 
-  @ObservationIgnored var onWork: ((PlayWork) -> Void)?
+  /// Mid-part, the next sound brings the next work in a moment.
+  @ObservationIgnored var onWork: ((_ work: PlayWork, _ isMidPart: Bool) -> Void)?
   @ObservationIgnored var onDone: ((PlayWork) -> Void)?
 
   @ObservationIgnored private let microphone = InstrumentMicrophone()
   @ObservationIgnored private let sound: InstrumentSound
   @ObservationIgnored private var opening: Task<Void, Never>?
   @ObservationIgnored private var clock: Task<Void, Never>?
-  @ObservationIgnored private var saved: PlayWork?
+  @ObservationIgnored private var saved: (work: PlayWork, isMidPart: Bool)?
   @ObservationIgnored private var isReported = false
 
   init(score: PlayScore, work: PlayWork?) {
@@ -34,6 +35,14 @@ final class PlaySet {
     self.score = score
     self.sound = sound
     session = Self.session(score, work.flatMap { $0.fits(score) ? $0 : nil }, sound)
+  }
+
+  /// Takes newer work that came after the set was opened, unless the learner already started.
+  func restore(_ work: PlayWork?) -> Bool {
+    guard session.stage == .idle, !isOpening, let work, work.fits(score), work != session.work
+    else { return false }
+    session = Self.session(score, work, sound)
+    return true
   }
 
   private static func session(_ score: PlayScore, _ work: PlayWork?, _ sound: InstrumentSound)
@@ -182,9 +191,14 @@ final class PlaySet {
       microphone.close()
     }
 
-    if session.work.hasStarted, session.work != saved {
-      saved = session.work
-      onWork?(session.work)
+    // A set only opened again keeps nothing: that would count as work, and keep out newer notes.
+    if stage != .idle, session.work.hasStarted {
+      let isMidPart = isRunning && session.work.part == saved?.work.part
+
+      if session.work != saved?.work || (saved?.isMidPart == true && !isMidPart) {
+        saved = (session.work, isMidPart)
+        onWork?(session.work, isMidPart)
+      }
     }
 
     if !isRunning {

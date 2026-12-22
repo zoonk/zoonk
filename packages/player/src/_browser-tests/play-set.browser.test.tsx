@@ -3,6 +3,7 @@ import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-conten
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import { readPlayWork } from "../activities/play/play-progress";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { buildLesson } from "../preview/preview-lesson";
 import { activityStep } from "../preview/preview-steps";
@@ -205,5 +206,44 @@ describe("a set on a real instrument", () => {
 
     await expect.element(page.getByRole("heading", { name: "You played along" })).toBeVisible();
     await expect.element(page.getByRole("button", { exact: true, name: "Again" })).toBeEnabled();
+  });
+
+  it("sends a learner's latest sound as they leave, without a request for each one", async () => {
+    vi.spyOn(navigator.mediaDevices, "getUserMedia").mockRejectedValue(
+      new DOMException("Refused", "NotAllowedError"),
+    );
+
+    const part = oneNote.fields.parts[0]!;
+    const steps = Array.from({ length: 40 }).flatMap(() => part.steps);
+    const fields = { ...oneNote.fields, parts: [{ ...part, steps }] };
+    const long = buildLesson([activityStep({ content: { ...oneNote, fields } })]);
+
+    const update = vi.fn((_input: LessonPlaceInput) =>
+      Promise.resolve({ status: "updated" as const }),
+    );
+
+    const screen = renderLessonPlayer({
+      adapters: buildAdapters(long, { updateLessonPlace: update }),
+      children: <LessonPlayerShell />,
+      lesson: long,
+    });
+
+    const played = () =>
+      readPlayWork(update.mock.lastCall?.[0].place.draft?.work)?.marks[0]?.length ?? 0;
+
+    await press("Start");
+
+    await expect.poll(() => localStorage.length, { timeout: 5000 }).toBeGreaterThan(0);
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 3000);
+    });
+
+    expect(played()).toBeLessThan(3);
+
+    screen.unmount();
+
+    await expect.poll(played).toBeGreaterThan(5);
+    expect(update.mock.calls.length).toBeLessThan(5);
   });
 });

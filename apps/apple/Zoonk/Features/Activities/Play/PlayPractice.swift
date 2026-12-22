@@ -39,8 +39,12 @@ struct PlayPractice: View {
     .followsLeftHanded()
     .onAppear {
       store.isSpread = false
-      set.onWork = keep
+      set.onWork = { store.keepSet($0, for: step.id, isMidPart: $1) }
       set.onDone = send
+      sendUnsent()
+    }
+    .onChange(of: state.drafts[step.id]) {
+      if set.restore(work.value(PlayWork.draftKey)) { sendUnsent() }
     }
     .onDisappear { set.leave() }
     .onChange(of: scenePhase) { _, phase in
@@ -52,15 +56,17 @@ struct PlayPractice: View {
     store.work(for: step.id, round: store.state?.rounds[step.id] ?? 0)
   }
 
-  private func keep(_ next: PlayWork) {
-    work.set(next, for: PlayWork.draftKey)
-  }
-
   private func send(_ done: PlayWork) {
-    keep(done)
     guard let answer = try? ActivityAnswer.played(done.played(score)) else { return }
     store.select(.activity(answer))
     check()
+  }
+
+  /// A set that ended before its result was saved opens on it, and sends it again.
+  private func sendUnsent() {
+    if set.session.stage == .done, state.practiceView == .exercise, state.phase == .playing {
+      send(set.session.work)
+    }
   }
 
   private func check() {
@@ -142,7 +148,10 @@ struct PlayPractice: View {
       BusyButton(isBusy: state.phase == .checking) {
         if isChecked { store.continueLesson() } else { check() }
       } label: {
-        TaskActionLabel(title: LocalizedStringResource("Continue", table: "Player"))
+        TaskActionLabel(
+          title: state.checkFailed
+            ? LocalizedStringResource("Try again", table: "Player")
+            : LocalizedStringResource("Continue", table: "Player"))
       }
       .keyboardShortcut(.defaultAction)
       .buttonStyle(.mainAction)

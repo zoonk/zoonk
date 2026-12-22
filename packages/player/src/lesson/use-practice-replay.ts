@@ -128,9 +128,16 @@ export function usePracticeReplay({
           });
         });
     },
-    editPractice: (_, key, value) => {
+    editPractice: (_, key, value, waits) => {
       if (!checking) {
-        dispatch({ answer, edit: { key, value }, shown: count, stepId, type: "retryEdited" });
+        dispatch({
+          answer,
+          edit: { key, value },
+          shown: count,
+          stepId,
+          type: "retryEdited",
+          waits,
+        });
       }
     },
     goBack: () => {

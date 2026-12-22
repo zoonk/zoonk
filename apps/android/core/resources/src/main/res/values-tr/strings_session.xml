@@ -13,7 +13,6 @@
   "session_block_questions": "5e6e40a7b318dbddd4629890da4baa6ecfdbe565509edb62acd2a5ab711a3169",
   "session_block_rematch": "d186ec0e0805bf56fc3a3f06a3c6d8f43351f436188ed05ff2ecb5eec9b7df20",
   "session_block_review": "ad44a6d66274e63b8c3695b8521cf6384f6ed44390d247b904cb9f478b27dbb9",
-  "session_block_what_you_know": "478cf5bc9fc6ae3f9206edfb9e2d3dfbc6cd0b8839af307725548103307dfe98",
   "session_day_done_caption": "0b66d1a4bab44b12a4f603f39caf2018559470486c9f57b7a970464d037c642c",
   "session_defer_dated_mock": "2de65055dc3fe2600c2b813083a6c638d9a4d79fb1b92f1acbad49e22e02df82",
   "session_defer_mock": "2e739819e1a15e702dbbfa6f61931bea0a362c17b95cda1d7bb558978bfdb729",
@@ -52,7 +51,6 @@
     <!-- The name of a study step: the week's live voice call in the language being learned. -->
     <string name="session_block_conversation">Sohbet</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
-    <string name="session_block_what_you_know">Zaten bildiklerin</string>
     <string name="session_block_new_lesson">Yeni ders</string>
     <string name="session_block_practice_mistakes">Yanlışlarına çalış</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->

@@ -13,7 +13,6 @@
   "session_block_questions": "fc51249ac76a3ab09ec7680f68facf9f50fc68117d61e8189912ea3638079bba",
   "session_block_rematch": "e48e26bc4c21ee12252e182e66a478f031c088f21453891f6360f7f60c5ddf11",
   "session_block_review": "afd863ddd1c62ca758a71c1097e539cc65ed2cc653f3482a4e33f5d273ef9dbd",
-  "session_block_what_you_know": "29d769ef1d128879ac05973a5a2fbe6fbd656be928a1040aa77421b7776b19cc",
   "session_day_done_caption": "315447dd045326d37b9f9e46f35bcbba773a18973784538b6112aef31b0449a6",
   "session_defer_dated_mock": "3f383618e2648c19dd98edccaaf47281b7acc117060eafeb629f3f6020cc65cc",
   "session_defer_mock": "b8430aa21588fc15f2f8d63d8f91124435edefe9fe2d23dbbad38d2c6ef92ca5",
@@ -52,7 +51,6 @@
     <!-- The name of a study step: the week's live voice call in the language being learned. -->
     <string name="session_block_conversation">Conversation</string>
     <!-- The first week's warm-up: only placement's questions, which check rather than review. -->
-    <string name="session_block_what_you_know">Ce que tu sais déjà</string>
     <string name="session_block_new_lesson">Nouvelle leçon</string>
     <string name="session_block_practice_mistakes">Corriger tes erreurs</string>
     <!-- [noun] A block of the day's practice questions, when it's the day's only one -->

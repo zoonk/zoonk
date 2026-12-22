@@ -10,6 +10,7 @@ import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.feature.activities.ActivityFixtures
+import com.zoonk.android.feature.activities.play.PlaySets
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonNotice
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -45,6 +47,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import kotlin.time.Duration.Companion.seconds
 
 @org.junit.runner.RunWith(androidx.test.ext.junit.runners.AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -152,6 +155,62 @@ class LessonStartTest {
             advanceUntilIdle()
             assertEquals(listOf(listOf(ONE)), api.skippedWriting)
             assertTrue(api.checks.isEmpty())
+        }
+
+    @Test fun aRunningSetSendsItsLatestNoteEveryFewSecondsAndAtOnceWhenItStops() =
+        runTest(dispatcher) {
+            val set = PlaySets.step("guitar")
+            lesson = playable(listOf(set, summaryStep(LAST)))
+            api.load = LessonLoad.Ready(lesson)
+            val vm = player(tapped = true)
+            vm.open(lesson)
+            advanceUntilIdle()
+            vm.dispatch(LessonAction.Continue)
+            runCurrent()
+            val opened = api.places.size
+            val play = { notes: IntRange ->
+                notes.forEach { vm.dispatch(LessonAction.PracticeEdit(set.id, "set", "$it", waits = it > 0)) }
+                runCurrent()
+            }
+            val sent = {
+                api.places.drop(opened).map {
+                    it.place.draft
+                        ?.work
+                        ?.get("set")
+                }
+            }
+
+            play(0..5)
+            assertEquals(listOf("0"), sent())
+            advanceTimeBy(11.seconds)
+            assertEquals(listOf("0", "5"), sent())
+
+            play(6..9)
+            vm.sendPlace()
+            runCurrent()
+            assertEquals(listOf("0", "5", "9"), sent())
+        }
+
+    @Test fun aLinkOpensASetOnTheNotesOnlyThisDeviceHas() =
+        runTest(dispatcher) {
+            val set = PlaySets.step("guitar")
+            lesson = playable(listOf(set, summaryStep(LAST)))
+            api.load = LessonLoad.Ready(lesson)
+            val drafts = DraftStore(folder.newFolder(), backgroundScope, dispatcher)
+            val offline = player(tapped = true, draftStore = drafts)
+            offline.open(lesson)
+            advanceUntilIdle()
+            offline.dispatch(LessonAction.Continue)
+            runCurrent()
+            val stored = lesson.copy(place = api.places.last().place)
+            api.placeResponse = { throw ApiException(ApiError.Network) }
+            offline.dispatch(LessonAction.PracticeEdit(set.id, "set", "notes"))
+            runCurrent()
+
+            val opened = player(tapped = false, draftStore = drafts)
+            opened.open(stored)
+            runCurrent()
+            assertEquals("notes", opened.state.value!!.practiceWork["set"])
         }
 
     @Test fun reconnectSendsTheOriginalRunOnlyForTheLearnerWhoLeftIt() =
