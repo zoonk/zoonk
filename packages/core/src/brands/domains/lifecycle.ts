@@ -1,5 +1,10 @@
 import "server-only";
-import { type BrandDomain, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
+import {
+  type BrandDomain,
+  type TransactionClient,
+  isPrismaUniqueConstraintError,
+  prisma,
+} from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_WEEK } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
@@ -22,6 +27,24 @@ export function domainProof(row: BrandDomain) {
     type: "TXT",
     value: `zoonk-verification=${row.challenge}`,
   };
+}
+
+/** In the write that takes a page from its company. `finishDomain` then lets go of the address. */
+export async function oweDomain(
+  tx: TransactionClient,
+  organizationId: string,
+): Promise<BrandDomain | null> {
+  const [row] = await tx.brandDomain.updateManyAndReturn({
+    data: { removeOwedAt: new Date(), verifiedAt: null },
+    where: { organizationId },
+  });
+
+  return row ?? null;
+}
+
+export async function finishDomain(row: BrandDomain): Promise<void> {
+  expireDomain(row);
+  await tryRemoval(row.id);
 }
 
 export function expireDomain(row: BrandDomain) {

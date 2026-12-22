@@ -15,7 +15,7 @@ export async function ensureCompanyCustomer({
   organizationId: string;
 }): Promise<string> {
   const organization = await prisma.organization.findUniqueOrThrow({
-    select: { name: true, stripeCustomerId: true },
+    select: { brandSite: { select: { claimedAt: true } }, name: true, stripeCustomerId: true },
     where: { id: organizationId },
   });
 
@@ -23,18 +23,21 @@ export async function ensureCompanyCustomer({
     return organization.stripeCustomerId;
   }
 
+  // Each owner of the page has their own, so an owner's late request never becomes the next one's.
+  const claimedAt = organization.brandSite?.claimedAt ?? null;
+
   const customer = await stripeClient.customers.create(
     {
       email,
       metadata: { customerType: "organization", kind: COMPANY_KIND, organizationId },
       name: organization.name,
     },
-    { idempotencyKey: `company-customer-${organizationId}` },
+    { idempotencyKey: `company-customer-${organizationId}-${claimedAt?.getTime() ?? "unclaimed"}` },
   );
 
   await prisma.organization.updateMany({
     data: { stripeCustomerId: customer.id },
-    where: { id: organizationId, stripeCustomerId: null },
+    where: { brandSite: { claimedAt }, id: organizationId, stripeCustomerId: null },
   });
 
   const saved = await prisma.organization.findUniqueOrThrow({

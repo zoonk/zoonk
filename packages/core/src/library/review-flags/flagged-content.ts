@@ -147,7 +147,11 @@ async function toDrillGroups({
 
 /** A company's lessons wait while its limit is full, and leave this run's places to the others. */
 async function listFlaggedLessons(openFlags: ContentReviewFlagWhereInput) {
-  const flagged = { contentStatus: "completed" as const, reviewFlags: { some: openFlags } };
+  const flagged = {
+    NOT: { organization: { hiddenFrom: { isNot: null } } },
+    contentStatus: "completed" as const,
+    reviewFlags: { some: openFlags },
+  };
 
   const owners = await prisma.lesson.findMany({
     distinct: ["organizationId"],

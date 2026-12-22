@@ -1701,6 +1701,11 @@ msgid "Invite an owner?"
 msgstr "Invite an owner?"
 
 #: src/app/[lang]/approve/[requestId]/action-words.tsx
+msgctxt "fDk6x6"
+msgid "Open your card and invoices?"
+msgstr "Open your card and invoices?"
+
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "8qaepB"
 msgid "They lose access to your dashboard right away."
 msgstr "They lose access to your dashboard right away."

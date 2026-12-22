@@ -85,6 +85,7 @@ async function getWordsByKind(): Promise<WordsByKind> {
         owner: t("Invite an owner?"),
       }[role],
     }),
+    openBillingPortal: () => ({ title: t("Open your card and invoices?") }),
     removeMember: ({ email, name }) => ({
       after: t("They lose access to your dashboard right away."),
       subject: email,

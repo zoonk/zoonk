@@ -1,6 +1,6 @@
 "use client";
 
-import { openPortalAction, requestProtectedAction } from "@/lib/dashboard/settings-actions";
+import { requestProtectedAction } from "@/lib/dashboard/settings-actions";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -10,31 +10,18 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { showErrorToast } from "@zoonk/ui/components/toast";
-import { safeAsync } from "@zoonk/utils/error";
 import { CircleXIcon, CreditCardIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useTransition } from "react";
 import { useProtectedAction } from "../use-protected-action";
 
-/** Stripe's own page for the card, the billing details and past invoices. */
+/** Stripe's own page for the card, the billing details and past invoices, once a passkey approves it. */
 function usePortal() {
-  const t = useExtracted();
-  const [pending, startTransition] = useTransition();
+  const { ask, pending } = useProtectedAction();
 
-  function open() {
-    startTransition(async () => {
-      const { data } = await safeAsync(openPortalAction);
-
-      if (data?.status === "ready") {
-        globalThis.location.assign(data.url);
-      } else {
-        showErrorToast(t("That didn’t work. Try again."));
-      }
-    });
-  }
-
-  return { open, pending };
+  return {
+    open: () => ask(() => requestProtectedAction({ input: {}, kind: "openBillingPortal" })),
+    pending,
+  };
 }
 
 export function SubscribeBar() {
@@ -70,7 +57,7 @@ export function UpdatePaymentBar() {
   );
 }
 
-/** Canceling keeps the paid month, and asks for the owner's passkey first. */
+/** Both ask for the owner's passkey first. Canceling keeps the paid month. */
 export function ManagePlan({ canCancel }: { canCancel: boolean }) {
   const t = useExtracted();
   const portal = usePortal();
