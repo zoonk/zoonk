@@ -277,6 +277,20 @@ describe("a problem brought to a company", () => {
 
   it("is the one already there when the reading recognizes it, even said with private details", async () => {
     const [brand, first, second] = await Promise.all([company(), userFixture(), userFixture()]);
+    const { organizationId } = brand;
+
+    await prisma.brandProblem.create({
+      data: {
+        answerable: true,
+        identityKey: "run a calmer business",
+        language: "en",
+        organizationId,
+        starterPosition: 0,
+        summary: "I want to run a calmer business",
+        title: "I want to run a calmer business",
+      },
+    });
+
     mockNeed();
     const problemId = await readRequestInSteps(await ask({ ...brand, user: first }));
 
@@ -303,7 +317,7 @@ describe("a problem brought to a company", () => {
     await expect(
       prisma.brandProblem.findMany({
         include: { products: true },
-        where: { organizationId: brand.organizationId },
+        where: { organizationId, starterPosition: null },
       }),
     ).resolves.toMatchObject([{ id: problemId, products: [] }]);
 
