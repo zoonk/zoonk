@@ -140,11 +140,11 @@ class QuestionBlockStore(
     private val timeZone: () -> String,
 ) {
     val blocks =
-        cache.keyed<BlockKey, StudyBlockDetail>(Audience.SignedIn, setOf(DataDomain.UserSession)) { session, key ->
-            session?.let {
-                api.block(it, key).also { read -> requireAskable(read.questions, read.trueFalseLabels) }
-            }
-        }
+        cache.keyed<BlockKey, StudyBlockDetail>(
+            Audience.SignedIn,
+            setOf(DataDomain.UserSession),
+            needs = { requireAskable(it.questions, it.trueFalseLabels) },
+        ) { session, key -> session?.let { api.block(it, key) } }
 
     suspend fun answer(
         key: BlockKey,

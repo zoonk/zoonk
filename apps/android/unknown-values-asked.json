@@ -328,7 +328,7 @@
     "WrittenPractice.cadence",
     "WrittenPractice.subjects.writeActions.availability"
   ],
-  "A question's format, material or key: a new value stops the practice, test or mock it's in, or asks without its material.": [
+  "A question's format, material or key: a new value stops the practice, test or mock it's in until the learner updates.": [
     "BaseMapGeometry.labels.kind",
     "BaseMapGeometry.legend.tone",
     "BaseMapGeometry.regions.tone",

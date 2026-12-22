@@ -19,15 +19,20 @@ class AppCache(
     private val resources = mutableListOf<WeakReference<Resource<*>>>()
     private val keyedReads = mutableListOf<WeakReference<KeyedResources<*, *>>>()
 
-    /** A fetch returning null shows [LoadState.Empty], as a value matching [isEmpty] does. */
+    /**
+     * A fetch returning null shows [LoadState.Empty], as a value matching [isEmpty] does. [needs] reads what its page can't go on
+     * without and throws where a value is newer than this build: the page then says to update ([ApiError.UpdateNeeded]), whether
+     * the value came from the fetch or from a write's answer.
+     */
     fun <T : Any> resource(
         audience: Audience,
         domains: Set<DataDomain> = emptySet(),
         maxAge: Duration = DEFAULT_MAX_AGE,
         isEmpty: (T) -> Boolean = { false },
+        needs: (T) -> Unit = {},
         fetch: suspend (AuthenticatedSession?) -> T?,
     ): Resource<T> {
-        val resource = Resource(audience, domains, maxAge, session, scope, timeSource, isEmpty, fetch)
+        val resource = Resource(audience, domains, maxAge, session, scope, timeSource, isEmpty, needs, fetch)
         resources.removeAll { it.get() == null }
         resources += WeakReference(resource)
         return resource
@@ -43,11 +48,12 @@ class AppCache(
         maxAge: Duration = DEFAULT_MAX_AGE,
         recentLimit: Int = 8,
         isEmpty: (T) -> Boolean = { false },
+        needs: (T) -> Unit = {},
         fetch: suspend (AuthenticatedSession?, K) -> T?,
     ): KeyedResources<K, T> {
         val keyed =
             KeyedResources<K, T>(recentLimit) { key ->
-                resource(audience, domains, maxAge, isEmpty) { session -> fetch(session, key) }
+                resource(audience, domains, maxAge, isEmpty, needs) { session -> fetch(session, key) }
             }
         keyedReads.removeAll { it.get() == null }
         keyedReads += WeakReference(keyed)

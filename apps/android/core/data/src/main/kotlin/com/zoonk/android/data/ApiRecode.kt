@@ -13,10 +13,10 @@ import kotlinx.serialization.json.encodeToJsonElement
  */
 inline fun <reified From, reified To> From.recode(): To = ApiJson.decodeFromJsonElement(ApiJson.encodeToJsonElement(this))
 
-/** [read] what a screen can't do without: a value this build doesn't know there is [ApiError.UpdateNeeded], not a failed request. */
-inline fun needsKnown(read: () -> Unit) =
+/** The same for a detail the screen goes on without: null where it holds a value newer than this build. */
+inline fun <reified From, reified To> From.recodeOrNull(): To? =
     try {
-        read()
-    } catch (e: SerializationException) {
-        throw ApiException(ApiError.UpdateNeeded, cause = e)
+        recode<From, To>()
+    } catch (_: SerializationException) {
+        null
     }

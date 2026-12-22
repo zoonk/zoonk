@@ -88,14 +88,22 @@ class CheckpointViewModelTest {
     private val CheckpointViewModel.state get() = requireNotNull(duel.value).state
 
     @Test
-    fun aQuestionThisBuildCannotAskSaysToUpdateInsteadOfClosingTheApp() =
+    fun aQuestionThisBuildCannotAskSaysToUpdateInsteadOfClosingTheAppOrAskingWithoutItsChart() =
         runTest(dispatcher) {
-            read = checkpoint(duelQuestion(Q1), JsonObject(duelQuestion(Q2) + ("format" to JsonPrimitive("aNewFormat"))))
-            val checkpoint = store().checkpoints[read.blockId]
-            checkpoint.load()
-            advanceUntilIdle()
+            val newer =
+                mapOf(
+                    "format" to JsonPrimitive("aNewFormat"),
+                    "visual" to JsonObject(mapOf("kind" to JsonPrimitive("aNewChart"))),
+                )
 
-            assertEquals(LoadState.Failed(ApiError.UpdateNeeded), checkpoint.state.value)
+            newer.forEach { (field, value) ->
+                read = checkpoint(duelQuestion(Q1), JsonObject(duelQuestion(Q2) + (field to value)))
+                val checkpoint = store().checkpoints[read.blockId]
+                checkpoint.load()
+                advanceUntilIdle()
+
+                assertEquals(field, LoadState.Failed(ApiError.UpdateNeeded), checkpoint.state.value)
+            }
         }
 
     @Test

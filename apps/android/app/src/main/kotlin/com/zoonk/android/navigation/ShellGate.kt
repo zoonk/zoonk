@@ -13,6 +13,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.WithPageReads
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
@@ -31,7 +32,9 @@ fun gatedEntries(
 ): (NavKey) -> NavEntry<NavKey> =
     { key ->
         val entry = entryProvider(key)
-        NavEntry(entry) { route: NavKey -> ShellGate(route as AppRoute, access.value, app, navigator) { entry.Content() } }
+        NavEntry(entry) { route: NavKey ->
+            ShellGate(route as AppRoute, access.value, app, navigator) { WithPageReads { entry.Content() } }
+        }
     }
 
 @Composable
