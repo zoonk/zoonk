@@ -1,20 +1,18 @@
 import { sendBillNotice } from "@/lib/brands/bill-notice-email";
 import { claimBillNotices, returnBillNotice } from "@zoonk/core/brands/billing/bill-notices";
-import {
-  listBilledCompanies,
-  reconcileCompanyBill,
-} from "@zoonk/core/brands/billing/handle-company-event";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
 
 export async function listBilledCompaniesStep(): Promise<string[]> {
   "use step";
 
+  const { listBilledCompanies } = await import("@zoonk/core/brands/billing/handle-company-event");
   return listBilledCompanies();
 }
 
 export async function reconcileCompanyBillStep(organizationId: string) {
   "use step";
 
+  const { reconcileCompanyBill } = await import("@zoonk/core/brands/billing/handle-company-event");
   return collectCourseContentTags(() => reconcileCompanyBill(organizationId));
 }
 
