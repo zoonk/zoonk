@@ -12,6 +12,13 @@ const brandKindSchema = z
 export const brandSummarySchema = z
   .object({
     color: z.string().nullable().meta({ description: "The company's own color, as `#rrggbb`" }),
+    domain: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+      }),
     id: uuidSchema(),
     kind: brandKindSchema,
     line: z

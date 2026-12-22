@@ -38,7 +38,7 @@ async function News() {
           <PageTitle>{t("What’s new")}</PageTitle>
         </PageHeaderContent>
         <FollowButton
-          brand={{ ...toCompany(site), id: site.organizationId }}
+          brand={{ ...toCompany(site), domain: site.website, id: site.organizationId }}
           isFollowing={tie?.following}
           needsAgreement={tie?.needsAgreement}
         />

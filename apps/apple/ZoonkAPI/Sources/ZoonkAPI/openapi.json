@@ -67370,6 +67370,11 @@
             "description": "The company's own color, as `#rrggbb`",
             "type": "string"
           },
+          "domain": {
+            "nullable": true,
+            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -67397,6 +67402,7 @@
         },
         "required": [
           "color",
+          "domain",
           "id",
           "kind",
           "line",
@@ -67420,6 +67426,11 @@
           "color": {
             "nullable": true,
             "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "domain": {
+            "nullable": true,
+            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
             "type": "string"
           },
           "id": {
@@ -67530,6 +67541,7 @@
         },
         "required": [
           "color",
+          "domain",
           "id",
           "kind",
           "line",
@@ -67640,6 +67652,11 @@
             "description": "The company's own color, as `#rrggbb`",
             "type": "string"
           },
+          "domain": {
+            "nullable": true,
+            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -67680,6 +67697,7 @@
         },
         "required": [
           "color",
+          "domain",
           "id",
           "kind",
           "line",
@@ -67728,6 +67746,11 @@
             "description": "The company's own color, as `#rrggbb`",
             "type": "string"
           },
+          "domain": {
+            "nullable": true,
+            "description": "The website the company proved is its own, such as `acme.com`, unlike its name, which it writes itself. Null for a `zoonk` brand.",
+            "type": "string"
+          },
           "id": {
             "type": "string",
             "format": "uuid",
@@ -67759,6 +67782,7 @@
         },
         "required": [
           "color",
+          "domain",
           "id",
           "kind",
           "line",

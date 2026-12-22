@@ -19,7 +19,7 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { sendFollow, sendUnfollow } from "./follow-request";
 
-type Brand = Pick<BrandSummary, "color" | "id" | "logo" | "name">;
+type Brand = Pick<BrandSummary, "color" | "domain" | "id" | "logo" | "name">;
 
 /** Shown once per company, before the first follow: the only thing it changes is what they see. */
 function FollowAgreement({
@@ -48,9 +48,10 @@ function FollowAgreement({
         <AlertDialogHeader className="gap-3">
           <div className="flex items-center gap-3">
             <CompanyMark color={brand.color} logo={brand.logo} name={brand.name} />
-            <AlertDialogTitle className="min-w-0 wrap-anywhere">
-              {t("Follow {brand}?", { brand: brand.name })}
-            </AlertDialogTitle>
+            <div className="min-w-0 wrap-anywhere">
+              <AlertDialogTitle>{t("Follow {brand}?", { brand: brand.name })}</AlertDialogTitle>
+              {brand.domain && <p className="text-muted-foreground text-sm">{brand.domain}</p>}
+            </div>
           </div>
           <AlertDialogDescription>
             {t({

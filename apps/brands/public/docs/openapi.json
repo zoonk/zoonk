@@ -3108,7 +3108,8 @@
                               "mindMap",
                               "brandPage",
                               "brandDocument",
-                              "brandOpening"
+                              "brandOpening",
+                              "brandProblem"
                             ]
                           }
                         },
@@ -3499,7 +3500,8 @@
                                     "mindMap",
                                     "brandPage",
                                     "brandDocument",
-                                    "brandOpening"
+                                    "brandOpening",
+                                    "brandProblem"
                                   ]
                                 }
                               },
@@ -3723,7 +3725,8 @@
                               "mindMap",
                               "brandPage",
                               "brandDocument",
-                              "brandOpening"
+                              "brandOpening",
+                              "brandProblem"
                             ]
                           }
                         },
