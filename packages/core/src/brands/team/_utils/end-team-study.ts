@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { lockPlanSourceWrite } from "../../../library/_utils/plan-input-write";
 
 /** A course only a company's team may study. */
 export const TEAM_COURSE = { userId: null, visibility: "private" } as const;
@@ -70,6 +71,11 @@ async function forgetTeamWords(
     mistakeIds: missed.map((mistake) => mistake.id),
     userIds,
   });
+
+  // A lesson of their own can be in a plan of their own, whatever it was written from.
+  if (lessonIds.length > 0) {
+    await lockPlanSourceWrite(tx, { lessonIds, skillIds: mistakeIds });
+  }
 
   await tx.lessonQuestionThread.deleteMany({
     where: {

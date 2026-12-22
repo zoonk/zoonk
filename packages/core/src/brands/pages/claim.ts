@@ -7,7 +7,6 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { siteHostTag, sitePageTags } from "../sites/get-site";
 import { siteUrl } from "../sites/site-url";
-import { deleteTeamFiles } from "../team/_utils/delete-team-content";
 import { checkName, lockNames } from "./address";
 import { giveBrandPage, openClaimDispute, tellAboutClaim } from "./claim-disputes";
 import { type Claim, type Context, checkProof, claimContext, saveProof } from "./claim-proof";
@@ -97,12 +96,12 @@ async function settleClaimed({
 
   if (row.organization.members.length > 0) {
     await tx.brandSite.update({ data: { claimProof: method }, where: { organizationId } });
-    return { before: [], files: [], job: null, slug, status: "claimed" as const };
+    return { before: [], job: null, slug, status: "claimed" as const };
   }
 
   if (row.claimProof === "email" && (await isFreeToTake(tx, organizationId))) {
-    const given = await giveBrandPage({ organizationId, proof: method, tx, userId });
-    return { ...given, job: null, slug, status: "claimed" as const };
+    const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
+    return { before, job: null, slug, status: "claimed" as const };
   }
 
   await openClaimDispute({ organizationId, proof: method, tx, userId });
@@ -151,7 +150,7 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
 
     const needsPage = fresh.state === "needsProof";
     await tx.organization.update({ data: { slug }, where: { id: organizationId } });
-    const given = await giveBrandPage({ organizationId, proof: method, tx, userId });
+    const before = await giveBrandPage({ organizationId, proof: method, tx, userId });
 
     await tx.brandSite.update({
       data: { state: needsPage ? "reading" : fresh.state },
@@ -159,7 +158,7 @@ async function takePage(context: Context, { id, method, organizationId }: Claim 
     });
 
     return {
-      ...given,
+      before,
       job: needsPage ? { language: fresh.languages[0] ?? "en", organizationId } : null,
       slug,
       status: "claimed" as const,
@@ -201,7 +200,7 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
     return result;
   }
 
-  const { before, files, job, slug } = result;
+  const { before, job, slug } = result;
 
   revalidateCourseContent([
     ...sitePageTags(organizationId),
@@ -221,7 +220,6 @@ export async function finishBrandClaim(input: Claim & { id: string; token: strin
     method === "email" &&
       tellAboutClaim({ ...news, news: "claimed", to: [`postmaster@${domain}`] }),
     tellAboutClaim({ ...news, news: "lost", to: before }),
-    deleteTeamFiles(files),
     // The page is theirs now. The screen that waits for its words starts a lost run again.
     job &&
       startPages([job]).catch((error: unknown) => {

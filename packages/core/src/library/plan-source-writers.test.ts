@@ -20,6 +20,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { listeningSetFixture } from "@zoonk/testing/fixtures/listening";
+import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import {
   itemFixture,
   itemSetFixture,
@@ -37,6 +38,7 @@ import { waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor } from "../_test-utils/staff-approval";
 import { openLessonRewrite, restoreEarlierLesson } from "../brands/changes/approved-rewrites";
+import { endTeamStudy } from "../brands/team/_utils/end-team-study";
 import { appliedFixFixture } from "../content-fixes/_test-utils/applied-fix";
 import {
   applyFixChanges,
@@ -182,6 +184,29 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "excluded",
       why: "generation claims",
       writes: ["chapter.updateMany"],
+    },
+  ],
+  "brands/team/_utils/end-team-study.ts": [
+    {
+      verdict: "marks",
+      why: "a lesson written for one person from a question their old team owns",
+      writes: ["lesson.deleteMany", "skill.deleteMany"],
+    },
+  ],
+  "brands/team/team-content.ts": [
+    {
+      verdict: "covered",
+      why: "a team's content is read only by plans of its own courses, which move with it or are deleted before it",
+      writes: [
+        "chapter.deleteMany",
+        "item.deleteMany",
+        "item.updateMany",
+        "lesson.deleteMany",
+        "raw:library_chapters",
+        "raw:library_lessons",
+        "raw:skills",
+        "skill.deleteMany",
+      ],
     },
   ],
   "content-fixes/_utils/apply-content-fix.ts": [
@@ -2447,6 +2472,41 @@ async function approvedRewriteCase(write: "open" | "restore"): Promise<WriterCas
   };
 }
 
+async function leaverCase(): Promise<WriterCase> {
+  const [organization, user] = await Promise.all([organizationFixture(), userFixture()]);
+  const userId = user.id;
+  const own = { ownerId: userId, visibility: "private" } as const;
+
+  const taught = await skillFixture({ organizationId: organization.id, visibility: "private" });
+
+  const mistake = await prisma.mistake.create({
+    data: { skillId: taught.id, snapshot: {}, userId },
+  });
+
+  const [skill, lesson, goal] = await Promise.all([
+    skillFixture({ ...own, id: mistake.id }),
+    libraryLessonFixture(own),
+    goalFixture({ userId }),
+  ]);
+
+  const plan = await planFixture({ goalId: goal.id });
+
+  await Promise.all([
+    lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id }),
+    planItemFixture({ lessonId: lesson.id, planId: plan.id }),
+  ]);
+
+  return {
+    expectWritten: () => expect(prisma.lesson.count({ where: { id: lesson.id } })).resolves.toBe(0),
+    plan,
+    root: lessonRoot(lesson.id),
+    write: () =>
+      prisma.$transaction((tx) =>
+        endTeamStudy(tx, { organizationId: organization.id, userIds: [userId] }),
+      ),
+  };
+}
+
 async function graphFixCase(): Promise<WriterCase> {
   const blueprint = await examBlueprintFixture();
   const skill = await skillFixture({ language: blueprint.language });
@@ -2497,6 +2557,7 @@ const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = 
     "open an approved lesson": () => approvedRewriteCase("open"),
     "put the earlier lesson back": () => approvedRewriteCase("restore"),
   },
+  "brands/team/_utils/end-team-study.ts": { "leave a team": leaverCase },
   "content-fixes/handlers/company-content-archive.ts": {
     "archive a chapter": () => companyFixCase("Chapter archive"),
     "archive a lesson": () => companyFixCase("Lesson archive"),
