@@ -13,7 +13,7 @@ export type Refusal =
   | Exclude<Awaited<ReturnType<typeof finishClaimAction>>["status"], "claimed" | "disputed">
   | "failed";
 
-export function useRefusalText() {
+export function useRefusalText(website: string) {
   const t = useExtracted();
 
   return function refusalText(refusal: Refusal): string {
@@ -26,6 +26,21 @@ export function useRefusalText() {
         });
       case "reserved":
         return t("This address can’t be used. Try another.");
+      case "unrelated":
+        return t({
+          description:
+            "When someone taking over a company's page asks for an address its website doesn't have, such as famous.zoonk.app for the website acme.com.",
+          message: "This address doesn’t match {website}. Write to hello@zoonk.com to ask for it.",
+          values: { website },
+        });
+      case "mailLimited":
+        return t({
+          description:
+            "When too many codes were emailed to people at a company today, so only its website can show whose it is.",
+          message:
+            "We’ve sent too many codes to {website} today. Show it’s yours one of these ways.",
+          values: { website },
+        });
       case "limited":
         return t("Too many tries. Try again in a while.");
       case "expired":

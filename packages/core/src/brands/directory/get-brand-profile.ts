@@ -68,6 +68,7 @@ export async function getBrandProfile({
     return {
       ...shared,
       color: brandSite.color,
+      domain: brand.domain,
       example: page?.example ?? null,
       kind: "company",
       line: getPageLine(page),
@@ -82,6 +83,7 @@ export async function getBrandProfile({
     ? {
         ...shared,
         color: null,
+        domain: null,
         example: null,
         kind: "zoonk",
         line: null,

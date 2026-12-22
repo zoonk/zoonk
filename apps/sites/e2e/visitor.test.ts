@@ -96,7 +96,7 @@ test("a page nobody has claimed exists only for whoever has its link", async ({
 
   await page.getByRole("link", { name: "Make it yours" }).click();
 
-  await expect(page.getByLabel("Your page’s address")).toHaveValue(company.slug);
+  await expect(page.getByRole("radio", { name: company.host })).toBeChecked();
 });
 
 test("a claimed page is found at the company's own address, in the languages it offers", async ({

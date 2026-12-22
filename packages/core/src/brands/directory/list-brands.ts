@@ -76,6 +76,7 @@ export async function listBrands({ language }: { language: string }): Promise<Li
       .filter(({ id }) => subscribed.has(id))
       .map((company) => ({
         color: company.brandSite?.color ?? null,
+        domain: company.domain,
         id: company.id,
         kind: "company" as const,
         line: getPageLine(company.brandPages[0]),
@@ -86,6 +87,7 @@ export async function listBrands({ language }: { language: string }): Promise<Li
       })),
     ...zoonkBrands.map((brand) => ({
       color: null,
+      domain: null,
       id: brand.id,
       kind: "zoonk" as const,
       line: null,
