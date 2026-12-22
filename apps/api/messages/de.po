@@ -150,25 +150,15 @@ msgctxt "ChATeO"
 msgid "Change email"
 msgstr "E-Mail-Adresse ändern"
 
-#: src/app/auth/[locale]/otp/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Gib den Code ein, den wir an <address>{email}</address> gesendet haben."
 
-#: src/app/auth/[locale]/otp/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
 msgstr "Schau in dein E-Mail-Postfach"
-
-#: src/app/auth/[locale]/setup/page.tsx
-msgctxt "CjpGzJ"
-msgid "Create your profile"
-msgstr "Erstelle dein Profil"
-
-#: src/app/auth/[locale]/setup/page.tsx
-msgctxt "SmuYUd"
-msgid "What should we call you?"
-msgstr "Wie sollen wir dich nennen?"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -185,6 +175,16 @@ msgstr "Name"
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
 msgstr "Gib höchstens 150 Zeichen ein."
+
+#: src/app/auth/[locale]/setup/setup-screen.tsx
+msgctxt "SmuYUd"
+msgid "What should we call you?"
+msgstr "Wie sollen wir dich nennen?"
+
+#: src/app/auth/[locale]/setup/setup-screen.tsx
+msgctxt "CjpGzJ"
+msgid "Create your profile"
+msgstr "Erstelle dein Profil"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"

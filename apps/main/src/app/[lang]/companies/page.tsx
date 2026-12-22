@@ -1,6 +1,7 @@
 import "@/app/utilities.css";
 import { getMyCompanies } from "@zoonk/core/brands/sites/companies";
-import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
+import { Avatar, AvatarFallback } from "@zoonk/ui/components/avatar";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -14,10 +15,12 @@ function dashboard(hostname: string) {
 }
 
 function CompanyLink({
+  color,
   company,
   hostname,
   logo,
 }: {
+  color: string | null;
   company: string;
   hostname: string;
   logo: string | null;
@@ -27,10 +30,7 @@ function CompanyLink({
       className="hover:bg-muted flex items-center gap-3 rounded-2xl border p-4 text-sm font-medium wrap-anywhere"
       href={dashboard(hostname)}
     >
-      <Avatar className="rounded-lg after:rounded-lg">
-        <AvatarImage alt="" className="rounded-lg" src={logo ?? undefined} />
-        <AvatarFallback className="rounded-lg">{company[0]}</AvatarFallback>
-      </Avatar>
+      <CompanyMark className="size-8" color={color} logo={logo} name={company} />
       {company}
       <ChevronRightIcon aria-hidden className="text-muted-foreground ms-auto size-4 shrink-0" />
     </a>
@@ -66,9 +66,9 @@ async function Companies() {
       <main className="mx-auto my-auto flex w-full max-w-sm flex-col gap-7 py-10">
         <h1 className="text-title text-balance">{t("Which company?")}</h1>
         <ul className="flex flex-col gap-2">
-          {companies.map(({ hostname, id, logo, name: company }) => (
+          {companies.map(({ color, hostname, id, logo, name: company }) => (
             <li key={id}>
-              <CompanyLink company={company} hostname={hostname} logo={logo} />
+              <CompanyLink color={color} company={company} hostname={hostname} logo={logo} />
             </li>
           ))}
         </ul>

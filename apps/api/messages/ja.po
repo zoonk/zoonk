@@ -150,25 +150,15 @@ msgctxt "ChATeO"
 msgid "Change email"
 msgstr "メールアドレスを変更する"
 
-#: src/app/auth/[locale]/otp/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address>に送信したコードを入力してください。"
 
-#: src/app/auth/[locale]/otp/page.tsx
+#: src/app/auth/[locale]/otp/otp-screen.tsx
 msgctxt "zx7CKB"
 msgid "Check your email"
 msgstr "メールを確認してください"
-
-#: src/app/auth/[locale]/setup/page.tsx
-msgctxt "CjpGzJ"
-msgid "Create your profile"
-msgstr "プロフィールを作成する"
-
-#: src/app/auth/[locale]/setup/page.tsx
-msgctxt "SmuYUd"
-msgid "What should we call you?"
-msgstr "何とお呼びすればいいですか？"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -185,6 +175,16 @@ msgstr "名前"
 msgctxt "D4cYHr"
 msgid "Use 150 characters or fewer."
 msgstr "150文字以内で入力してください。"
+
+#: src/app/auth/[locale]/setup/setup-screen.tsx
+msgctxt "SmuYUd"
+msgid "What should we call you?"
+msgstr "何とお呼びすればいいですか？"
+
+#: src/app/auth/[locale]/setup/setup-screen.tsx
+msgctxt "CjpGzJ"
+msgid "Create your profile"
+msgstr "プロフィールを作成する"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"
