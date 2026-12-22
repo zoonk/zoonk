@@ -29,8 +29,8 @@ def balls(run):
         rolling(sphere, spots)
 
 
-def rail(name, roll, first=0.0, last=None, every=15.0, posts=True, low=None):
-    """Two steel bars a ball rolls on, held up by brass posts."""
+def rail(name, roll, first=0.0, last=None, every=15.0, hung=False):
+    """Two steel bars a ball rolls on, held up by brass posts. A `hung` one rests its far end on what comes next."""
     path = roll.path()
     size = roll.s
     keep = (size >= first) & (size <= (size[-1] if last is None else last))
@@ -41,13 +41,11 @@ def rail(name, roll, first=0.0, last=None, every=15.0, posts=True, low=None):
     path = path - (0, 0, physics.SEAT)
     for hand in (-1, 1):
         sweep(f"{name} bar", path + side * physics.GAUGE * hand, physics.RAIL, "steel", 16)
-    if not posts:
-        return
     length = len(path)
     count = max(2, int(round(length * 0.4 / every)) + 1)
-    for i in np.linspace(3, length - 4, count).astype(int):
+    for i in np.linspace(3, length - 4, count).astype(int)[: -1 if hung else None]:
         x, y, z = path[i]
-        floor = ground(x, y) if low is None else low
+        floor = ground(x, y)
         across = side[i] * 1.0
         rod(f"{name} saddle", path[i] - across - (0, 0, 0.36), path[i] + across - (0, 0, 0.36), 0.2, "brass")
         lathe(f"{name} post", [(0, 0), (1.05, 0), (1.05, 0.35), (0.34, 0.42), (0.34, z - floor - 0.45), (0, z - floor - 0.45)], "brass", 48, at=(x, y, floor))
@@ -57,7 +55,7 @@ def table():
     box("table", (404, 76, 3.6), "birch", 0.12, at=(160, -2, -1.8))
     for x in (-6, 326):
         for y in (-30, 26):
-            box("leg", (5, 5, 74), "panel", 0.2, at=(x, y, -40.6))
+            box("leg", (5, 5, 74), "stile", 0.2, at=(x, y, -40.6))
         box("brace", (4, 58, 5), "panel", 0.2, at=(x, -2, -30))
     box("wall", (1800, 3, 700), "wall", 0, at=(0, 48, 240))
     box("floor", (1800, 900, 2), "floor", 0, at=(0, -380, -78.6))
@@ -182,7 +180,7 @@ def dominoes(run):
     last = line.spots[-1]
     face = 1.8 * np.tan(line.rest())
     box("last stop", (0.7, 2.4, 1.8), "cork", 0.1, at=(last[0] + face + 0.38, last[1], P + 0.9))
-    rail("second rail", run.two, every=9)
+    rail("second rail", run.two, every=9, hung=True)
 
 
 def funnel(run):
@@ -202,9 +200,7 @@ def funnel(run):
     outer = inner + np.column_stack([-way[:, 1], way[:, 0]]) * -0.24
     lathe("funnel glass", [*inner, *outer[::-1]], "glass", 192, 0, True, at=(x, y, 0))
     edge = (inner[0] + outer[0]) / 2
-    a = np.linspace(0, 2 * np.pi, 241)
-    lip = np.column_stack([(edge[0] + 0.12) * np.cos(a), (edge[0] + 0.12) * np.sin(a), np.zeros(241)])
-    sweep("funnel lip", lip, 0.27, "lip", 24, at=(x, y, edge[1]))
+    lathe("funnel lip", circle(0.27, (edge[0] + 0.12, edge[1]), 24), "lip", 240, 0, True, at=(x, y, 0))
     size = run.chute[1]
     a = np.linspace(0, np.pi / 2, 40)
     bend = np.column_stack([x + size * (1 - np.cos(a)), np.full(40, y), low - size * np.sin(a)])
@@ -285,9 +281,9 @@ def piano(run):
     left, right = run.keys[0] - 4.5, run.keys[-1] + 4.5
     middle, wide = (left + right) / 2, right - left
     for x in (left, right):
-        box("piano side", (2.2, 11, 46), "panel", 0.15, at=(x, 12.5, 23))
+        box("piano side", (2.2, 11, 46), "stile", 0.15, at=(x, 12.5, 23))
     box("piano top", (wide + 5, 12, 2.2), "panel", 0.15, at=(middle, 12.5, 47.1))
-    box("sound board", (wide, 0.8, 44), "maple", 0.05, at=(middle, 16.8, 23))
+    box("sound board", (wide, 0.8, 44), "stile", 0.05, at=(middle, 16.8, 23))
     box("pin block", (wide - 2.2, 3.0, 5.0), "brass", 0.2, at=(middle, 14.6, 42.6))
     box("piano bridge", (wide - 2.4, 2.4, 1.6), "maple", 0.2, at=(middle, 14.6, 8.5))
     box("piano foot", (wide, 5, 3.4), "brass", 0.2, at=(middle, 14.4, 2.4))
@@ -309,12 +305,17 @@ def piano(run):
         rod("shank", (0, 0, 0), (0, 0, 10.8), 0.27, "maple", 0.03, parent=hammer)
         box("butt", (0.9, 1.5, 1.6), "maple", 0.15, parent=hammer, at=(0, 0, 0.3))
         lathe("butt pin", [(0, -0.62), (0.2, -0.62), (0.2, 0.62), (0, 0.62)], "brass", 24, axis="x", parent=hammer)
-        # A felt head: a rounded wedge around a wooden core, with cobalt under-felt.
-        a = np.linspace(-np.pi / 2, np.pi / 2, 20)
-        shape = [(-1.05, 9.35), *[(1.5 + 1.35 * np.cos(q), 10.6 + 1.35 * np.sin(q)) for q in a], (-1.05, 11.85), (-0.7, 10.6)]
-        plate("felt", [(px, pz) for px, pz in shape], 1.15, "felt", 0.14, axis="x", parent=hammer)
-        core = [(-1.3, 9.9), *[(0.75 + 0.7 * np.cos(q), 10.6 + 0.7 * np.sin(q)) for q in a], (-1.3, 11.3)]
-        plate("under felt", core, 1.2, "cobalt", 0.05, axis="x", parent=hammer)
+        # A maple core, a thin cobalt under-felt around it and the thick felt that meets the strings.
+        a = np.linspace(-np.pi / 2, np.pi / 2, 24)
+
+        def wedge(back, front, half, tip):
+            """A hammer head from the side: straight at the shank, egg-shaped where it strikes."""
+            nose = [(front - tip + tip * np.cos(q), 10.6 + half * np.sin(q) * (0.86 + 0.14 * np.cos(q) ** 0.5)) for q in a]
+            return [(back, 10.6 - half * 0.86), *nose, (back, 10.6 + half * 0.86)]
+
+        plate("felt", wedge(-0.75, 2.85, 1.62, 2.3), 1.12, "felt", 0.16, axis="x", parent=hammer)
+        plate("under felt", wedge(-0.95, 1.5, 0.98, 1.7), 1.2, "cobalt", 0.05, axis="x", parent=hammer)
+        plate("hammer core", wedge(-1.5, 1.2, 0.74, 1.6), 1.28, "maple", 0.08, axis="x", parent=hammer)
         for side in (-0.28, 0.28):
             string = empty("string", at=(x + side, foot[1] + 2.98, 0))
             u = TIMES - run.strike(i)

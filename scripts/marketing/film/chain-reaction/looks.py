@@ -8,7 +8,8 @@ from pathlib import Path
 import bpy
 
 PLAIN = {
-    "birch": (0.62, 0.6, 0.57), "panel": (0.62, 0.6, 0.57), "wall": (0.7, 0.68, 0.65), "floor": (0.3, 0.3, 0.3),
+    "birch": (0.62, 0.6, 0.57), "panel": (0.62, 0.6, 0.57), "stile": (0.6, 0.57, 0.53),
+    "wall": (0.7, 0.68, 0.65), "floor": (0.3, 0.3, 0.3),
     "brass": (0.5, 0.48, 0.44), "steel": (0.42, 0.43, 0.45), "ball": (0.12, 0.12, 0.13),
     "glass": (0.72, 0.78, 0.8), "cobalt": (0.02, 0.09, 0.62), "black": (0.04, 0.04, 0.045),
     "ivory": (0.86, 0.85, 0.82), "ink": (0.03, 0.03, 0.03), "cork": (0.45, 0.36, 0.28),
@@ -234,6 +235,7 @@ def real(folder):
     """Gives every material its real surface."""
     wood("birch", folder, 62, (0, 0, QUARTER), 1.0, 1.0, 0.5, 0.32, 0.6, True)
     wood("panel", folder, 62, (0, 0, QUARTER), 0.98, 1.0, 0.5, 0.36, 0.62)
+    wood("stile", folder, 70, (0, QUARTER, 0), 0.92, 1.05, 0.5, 0.34, 0.6)
     wood("wall", folder, 150, (0, QUARTER, 0), 0.95, 1.0, 0.5, 0.5, 0.75)
     wood("maple", folder, 30, (0, QUARTER, 0), 0.98, 1.1, 0.49, 0.3, 0.5)
     Paint("floor", folder).set(Base_Color=(0.05, 0.04, 0.034, 1), Roughness=0.6)
@@ -255,7 +257,9 @@ def real(folder):
     cork.color(cork.grade(cork.picture("Cork004/Cork004_2K-JPG_Color.jpg", where, False), 0.49, 0.85, 0.9))
     cork.bump(cork.picture("Cork004/Cork004_2K-JPG_Displacement.jpg", where), 0.8, 0.05)
     felt = Paint("felt", folder).set(Base_Color=(0.74, 0.66, 0.53, 1), Roughness=0.95, Sheen_Weight=0.5, Sheen_Roughness=0.4)
-    felt.bump(felt.picture("Fabric034/Fabric034_2K-JPG_Displacement.jpg", felt.spot(3.2)), 0.7, 0.03)
+    # Pressed wool: a soft lumpy surface under short fibers.
+    fibers = felt.math("ADD", felt.picture("Fabric034/Fabric034_2K-JPG_Displacement.jpg", felt.spot(2.2)), felt.math("MULTIPLY", felt.noise(felt.spot(0.05), 1.0, 6.0), 0.6))
+    felt.bump(fibers, 1.0, 0.05)
     tape = Paint("tape", folder).set(Base_Color=(0.035, 0.016, 0.009, 1))
     tape.rough(tape.scale(tape.noise(tape.spot(0.3), 1.0, 3.0), 0.2, 0.42))
     rubber = Paint("rubber", folder).set(Base_Color=(0.014, 0.013, 0.012, 1), Roughness=0.55)
