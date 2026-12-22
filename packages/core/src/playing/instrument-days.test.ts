@@ -70,7 +70,7 @@ async function playLessons({ goalId, heard }: { goalId: string; heard: readonly 
   }
 }
 
-/** Every lesson of the path finished, the last `played` of them with their sets played along. */
+/** Finishes every lesson of the path, with something played only in the last `played` of them. */
 async function passLessons({ goalId, played }: { goalId: string; played: number }) {
   const items = await listPathLessons(goalId);
   const lessons = items.flatMap((item) => (item.kind === "lesson" && item.lessonId) || []);

@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { getSetupProgress } from "./setup-progress";
 
 describe(getSetupProgress, () => {
-  it("has no dashes for one question, whatever follows it", () => {
+  it("has no dashes for one question, whatever follows it or was settled before", () => {
     expect(
       getSetupProgress({
         current: "level",
-        history: [],
+        history: ["contentCountry"],
         queue: { given: [] },
         view: { goal: { kind: "learn" }, steps: ["level", "work", "tools", "placement", "plan"] },
       }),
@@ -63,16 +63,5 @@ describe(getSetupProgress, () => {
         view: { steps: ["targetDate", "level", "plan"] },
       }),
     ).toStrictEqual({ current: 1, total: 3 });
-  });
-
-  it("leaves out a country settled before the learner opened setup, as the card does", () => {
-    expect(
-      getSetupProgress({
-        current: "level",
-        history: ["contentCountry"],
-        queue: { given: [] },
-        view: { goal: { kind: "learn" }, steps: ["level", "work", "plan"] },
-      }),
-    ).toBeNull();
   });
 });
