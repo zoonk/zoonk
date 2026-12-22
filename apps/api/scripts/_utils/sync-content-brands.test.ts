@@ -61,6 +61,9 @@ describe(upsertOrganizations, () => {
     const catalog = await upsertOrganizations({
       catalog: {
         courses: { columns: ["organization_id"], rows: [] },
+        items: { columns: ["organization_id"], rows: [] },
+        library_chapters: { columns: ["organization_id"], rows: [] },
+        library_lessons: { columns: ["organization_id"], rows: [] },
         organizations: { columns: COLUMNS, rows: brands },
         products,
       } as never,

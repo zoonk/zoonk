@@ -22,7 +22,7 @@ export type MockTile = {
 };
 
 const TILE_CLASS = cn(
-  "bg-muted/60 hover:bg-muted press has-focus-visible:ring-ring/50 has-data-checked:inset-ring-foreground relative flex min-h-20 cursor-pointer flex-col items-stretch justify-between gap-3 rounded-xl p-3 leading-normal font-normal [--press-scale:0.99] has-focus-visible:ring-[3px] has-data-checked:inset-ring-2",
+  "bg-muted/60 hover:bg-muted press has-focus-visible:ring-ring/50 has-data-checked:inset-ring-foreground picked:forced-fill relative flex min-h-20 cursor-pointer flex-col items-stretch justify-between gap-3 rounded-xl p-3 leading-normal font-normal [--press-scale:0.99] has-focus-visible:ring-[3px] has-data-checked:inset-ring-2",
   CHOICE_CARD_PICKED_CLASS,
 );
 
@@ -100,9 +100,13 @@ export function MockTiles({
             </span>
 
             {tile.scored && (
-              <Meter as="span">
+              <Meter as="span" className="forced-colors:bg-surface-3!">
                 {tile.lastPercent !== undefined && (
-                  <MeterFill as="span" className="bg-success" share={tile.lastPercent / PERCENT} />
+                  <MeterFill
+                    as="span"
+                    className="bg-success forced-colors:bg-success!"
+                    share={tile.lastPercent / PERCENT}
+                  />
                 )}
               </Meter>
             )}

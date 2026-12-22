@@ -169,7 +169,7 @@ async function resolveItemRestore(
   { id, retires }: { id: string; retires: string },
 ): Promise<Resolution<RestoreStored>> {
   const items = await db.item.findMany({
-    select: { id: true, retiredAt: true, skill: { select: { visibility: true } } },
+    select: { id: true, retiredAt: true, skill: { select: { visibility: true } }, teamOnly: true },
     where: { id: { in: [id, retires] } },
   });
 
@@ -180,7 +180,7 @@ async function resolveItemRestore(
     return refuse(`No Item with id ${original ? retires : id}.`);
   }
 
-  if (original.skill.visibility === "private") {
+  if (original.teamOnly || original.skill.visibility === "private") {
     return refuse(PRIVATE_CONTENT);
   }
 
@@ -251,12 +251,14 @@ export const itemReplace = defineFixHandler({
         language: original.language,
         mediaAssetId: original.mediaAssetId,
         model: "content-fix",
+        organizationId: original.organizationId,
         promptVersion: "content-fix",
         runId: fixId,
         skillId: original.skillId,
         sourceCitation: original.sourceCitation,
         sourceHash: original.sourceHash,
         sourceId: original.sourceId,
+        teamOnly: original.teamOnly,
       },
     });
 

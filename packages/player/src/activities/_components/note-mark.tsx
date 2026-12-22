@@ -5,12 +5,14 @@ export type NoteMarkKind = "correct" | "heard" | "kept" | "missed" | "new" | "re
 
 const OPEN = "bg-background";
 
+const FILLED = "forced-fill";
+
 const MARK_CLASSES: Record<NoteMarkKind, string> = {
-  correct: ACTIVITY_COLOR.right.solid,
-  heard: ACTIVITY_COLOR.data.solid,
-  kept: ACTIVITY_COLOR.placed.solid,
+  correct: cn(ACTIVITY_COLOR.right.solid, FILLED),
+  heard: cn(ACTIVITY_COLOR.data.solid, FILLED),
+  kept: cn(ACTIVITY_COLOR.placed.solid, FILLED),
   missed: cn(ACTIVITY_COLOR.missed.box, ACTIVITY_COLOR.missed.text, OPEN),
-  new: ACTIVITY_COLOR.data.solid,
+  new: cn(ACTIVITY_COLOR.data.solid, FILLED),
   removed: cn(ACTIVITY_COLOR.guess.box, ACTIVITY_COLOR.guess.text, OPEN),
   wrong: cn("border-destructive border-2", ACTIVITY_COLOR.wrong.text, OPEN),
 };

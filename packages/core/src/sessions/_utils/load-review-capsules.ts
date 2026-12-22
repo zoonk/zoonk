@@ -8,6 +8,7 @@ import { getSkillRetrievability } from "../../learner/fsrs-scheduler";
 import { selectDueReviews } from "../../learner/review-load";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { type ItemSetPick, listItemSetsForSkills } from "../../library/items/item-sets";
+import { type QuestionBank, getBankLessonFilter } from "../../library/items/question-bank";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
 import { type BlockCapsule } from "../block-payload";
 import {
@@ -111,9 +112,11 @@ export type PlanLesson = Pick<PlanItem, "skillId" | "status" | "titleSnapshot"> 
 
 /** Prefer a finished teaching lesson over a later unstarted lesson that happens to share the skill. */
 export async function loadCapsuleSources({
+  bank,
   planLessons,
   skillIds,
 }: {
+  bank: QuestionBank;
   planLessons: readonly PlanLesson[];
   skillIds: readonly string[];
 }): Promise<DueSkill[]> {
@@ -125,7 +128,11 @@ export async function loadCapsuleSources({
     prisma.lessonSkill.findMany({
       include: { lesson: { select: { id: true, title: true } } },
       orderBy: { createdAt: "asc" },
-      where: { lesson: { NOT: SECOND_TAKE_KEY_WHERE }, skillId: { in: [...skillIds] } },
+      where: {
+        AND: getBankLessonFilter(bank),
+        lesson: { NOT: SECOND_TAKE_KEY_WHERE },
+        skillId: { in: [...skillIds] },
+      },
     }),
   ]);
 
@@ -182,6 +189,7 @@ export function pickCapsuleRecordings({
 
 /** At most the daily review cap; listening skills require whole voiced recordings and unaskable capsules remain sealed. */
 export async function loadReviewCapsules({
+  bank,
   cap,
   confirmSkillIds = [],
   examBlueprintId,
@@ -197,6 +205,7 @@ export async function loadReviewCapsules({
   userId,
   weakest = false,
 }: {
+  bank: QuestionBank;
   /** How many skills to review at most. */
   cap: number;
   /** Priority confirmations remain within skillIds and the normal daily cap. */
@@ -230,18 +239,19 @@ export async function loadReviewCapsules({
   const dueListeningIds = dueSkillIds.filter((skillId) => listeningSkillIds.has(skillId));
 
   const [sources, items, sets] = await Promise.all([
-    loadCapsuleSources({ planLessons, skillIds: dueSkillIds }),
+    loadCapsuleSources({ bank, planLessons, skillIds: dueSkillIds }),
     prisma.item.findMany({
       orderBy: { id: "asc" },
       select: { content: true, field: true, format: true, id: true, skillId: true },
       where: {
         format: { in: [...SESSION_ITEM_FORMATS] },
         skillId: { in: dueSkillIds.filter((skillId) => !listeningSkillIds.has(skillId)) },
-        ...getItemAudienceFilter({ examBlueprintId, field, picks, userId }),
+        ...getItemAudienceFilter({ bank, examBlueprintId, field, picks, userId }),
       },
     }),
     dueListeningIds.length > 0
       ? listItemSetsForSkills({
+          bank,
           examBlueprintId,
           practice: {
             picks,

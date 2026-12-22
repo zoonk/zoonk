@@ -9,6 +9,7 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
+import { LIBRARY_BANK } from "../items/question-bank";
 import { loadChapterTaughtLessons } from "./chapter-taught-lessons";
 
 function sortIds(ids: readonly string[]): string[] {
@@ -43,7 +44,12 @@ async function tagInOrder({
 }
 
 function loadTaught(skillId: string) {
-  return loadChapterTaughtLessons({ skillIds: [skillId], userId: null, withToolChapters: true });
+  return loadChapterTaughtLessons({
+    bank: LIBRARY_BANK,
+    skillIds: [skillId],
+    userId: null,
+    withToolChapters: true,
+  });
 }
 
 describe(loadChapterTaughtLessons, () => {

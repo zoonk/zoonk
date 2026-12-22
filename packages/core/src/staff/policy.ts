@@ -19,6 +19,10 @@ const excludedModels = [
 const strippedFields: Readonly<Record<string, readonly string[]>> = {
   Account: ["accessToken", "refreshToken", "idToken", "password"],
   AnonymousMockAnswer: ["mockKey", "learnerKey"],
+  // The record a company publishes to prove an address is its own.
+  BrandDomain: ["challenge"],
+  // Opens a page nobody claimed yet for anyone who holds it.
+  BrandSite: ["previewKey"],
   Goal: ["audienceClaimId", "audienceEvidenceHash"],
   // A private map's share link opens it for anyone who holds the code.
   MindMap: ["shareCode"],
@@ -38,8 +42,13 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
     "outputTokens",
     "reasoningTokens",
   ],
+  BrandCharge: ["sourceKey"],
+  BrandHold: ["workKey"],
+  BrandOpening: ["sourceHash"],
+  BrandProblem: ["identityKey"],
   Certificate: ["key", "code"],
   Chapter: ["identityKey"],
+  ContentFix: ["requestKey"],
   Course: ["uncomparableNotesHash"],
   DataTable: ["requestKey", "sourceHash"],
   EvaluationRun: ["inputHash"],

@@ -127,7 +127,7 @@ async function loadSummaryGoals({
 }) {
   const [nextFacts, courseStarts, scripts, countries] = await Promise.all([
     loadPlanNextFacts({ userId }),
-    getCourseGoalIds(prisma, userId),
+    getCourseGoalIds(prisma, { organizationId: null, userId }),
     readReadingScripts(userId),
     loadGoalCountryViews({ goals, profile, readRecentCountries }),
   ]);

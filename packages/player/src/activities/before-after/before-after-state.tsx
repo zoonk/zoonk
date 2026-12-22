@@ -67,7 +67,10 @@ function FactRow({
 
       <div
         aria-hidden="true"
-        className={cn("h-1.5 overflow-hidden rounded-full", isAfter ? "bg-background" : "bg-muted")}
+        className={cn(
+          "h-1.5 overflow-hidden rounded-full forced-color-adjust-none",
+          isAfter ? "bg-background" : "bg-muted",
+        )}
       >
         <div
           className={cn(

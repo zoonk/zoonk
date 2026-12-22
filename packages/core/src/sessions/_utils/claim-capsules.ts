@@ -5,6 +5,7 @@ import { loadLastAnswers } from "../../learner/_utils/answer-per-item";
 import { isLowGuessTap } from "../../learner/_utils/placement-guess-rate";
 import { getItemAudienceFilter } from "../../library/items/item-field";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
+import { type QuestionBank } from "../../library/items/question-bank";
 import { type BlockCapsule } from "../block-payload";
 import { type CapsuleItemCandidate } from "../capsules";
 import { type PlanLesson, loadCapsuleSources, pickCapsuleRecordings } from "./load-review-capsules";
@@ -28,6 +29,7 @@ function byClaimOrder(a: CapsuleItemCandidate, b: CapsuleItemCandidate): number 
  * claim with nothing to ask yet has no capsule: it waits for its questions to be written.
  */
 export async function loadClaimCapsules({
+  bank,
   claimSkillIds,
   examBlueprintId,
   field,
@@ -38,6 +40,7 @@ export async function loadClaimCapsules({
   reserved = new Set(),
   userId,
 }: {
+  bank: QuestionBank;
   claimSkillIds: readonly string[];
   examBlueprintId: string | null;
   field: string | null;
@@ -55,7 +58,7 @@ export async function loadClaimCapsules({
   const listening = claimSkillIds.filter((skillId) => listeningSkillIds.has(skillId));
 
   const [sources, items, sets] = await Promise.all([
-    loadCapsuleSources({ planLessons, skillIds: claimSkillIds }),
+    loadCapsuleSources({ bank, planLessons, skillIds: claimSkillIds }),
     prisma.item.findMany({
       orderBy: { id: "asc" },
       select: { content: true, field: true, format: true, id: true, skillId: true },
@@ -63,11 +66,12 @@ export async function loadClaimCapsules({
         format: { in: [...CLAIM_ITEM_FORMATS] },
         id: { notIn: [...reserved] },
         skillId: { in: claimSkillIds.filter((skillId) => !listeningSkillIds.has(skillId)) },
-        ...getItemAudienceFilter({ examBlueprintId, field, picks, userId }),
+        ...getItemAudienceFilter({ bank, examBlueprintId, field, picks, userId }),
       },
     }),
     listening.length > 0
       ? listItemSetsForSkills({
+          bank,
           examBlueprintId,
           practice: { picks, recordingReview },
           skillIds: listening,

@@ -12,6 +12,7 @@ import { trackLearnerEvents } from "../../analytics/track-learner-event";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getGoalsCacheTag } from "../../cache/tags";
 import { levelTestOutLevelSchema } from "../../language/level-test/level-test-contract";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { toListeningContent } from "../../library/listening/listening-content";
 import { getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
@@ -53,7 +54,9 @@ export async function readTestOutListening(testOutId: string) {
   });
 
   const [bank, sharedTopics] = await Promise.all([
-    pickLevelQuestions({ skillIds, tx: prisma, userId }),
+    loadQuestionBank({ goal }).then((questions) =>
+      pickLevelQuestions({ bank: questions, skillIds, tx: prisma, userId }),
+    ),
     prisma.skill.findMany({
       select: { description: true, id: true, name: true },
       where: { id: { in: skillIds }, ownerId: null, visibility: "public" },

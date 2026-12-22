@@ -29,7 +29,7 @@ const PRESSABLE_ROW_CLASS =
 
 const TILE_CLASS = cn(
   "group/stop relative isolate flex flex-col gap-2 border-b py-3.5 last:border-b-0",
-  "before:-inset-x-bleed before:bg-surface-3 before:pointer-events-none before:absolute before:inset-y-0.5 before:-z-10 before:rounded-xl",
+  "before:-inset-x-bleed before:bg-surface-3 before:forced-bar before:pointer-events-none before:absolute before:inset-y-0.5 before:-z-10 before:rounded-xl forced-colors:before:rounded-none",
 );
 
 /** Its `::after` covers the whole row, so the row is one target with its focus ring there. */
@@ -308,7 +308,11 @@ export function StopRow({ current, ...line }: StopLineProps & { current?: "row" 
   return (
     <li
       aria-current={current ? "step" : undefined}
-      className={cn(ROW_CLASS, open && PRESSABLE_ROW_CLASS, current && "before:bg-muted")}
+      className={cn(
+        ROW_CLASS,
+        open && PRESSABLE_ROW_CLASS,
+        current && "before:bg-muted before:forced-bar",
+      )}
       data-current={current}
       data-slot="stop-row"
       data-status={stop.status}

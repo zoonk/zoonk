@@ -20,6 +20,7 @@ const outlineLessonSelect = {
   id: true,
   identityKey: true,
   level: true,
+  organizationId: true,
   ownerId: true,
   slug: true,
   targetLanguage: true,

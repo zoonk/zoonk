@@ -14,6 +14,7 @@ import { levelTestBankSchema } from "../language/level-test/level-test-contract"
 import { startLanguageLevelTest } from "../language/level-test/start-language-level-test";
 import { loadGoalSkillIds } from "../learner/_utils/goal-skill-graph";
 import { loadPlacementItems } from "../learner/placement/_utils/placement-bank-items";
+import { LIBRARY_BANK } from "../library/items/question-bank";
 import { pickPlacementItemSkills } from "../lookahead/placement-item-skills";
 import { seedPathPersonaCopy } from "./seed";
 
@@ -50,7 +51,7 @@ describe("placement on a seeded plan", () => {
 
     const [picks, items] = await Promise.all([
       pickPlacementItemSkills({ forPlacement: true, goalId, skillIds }),
-      loadPlacementItems({ examBlueprintId: null, skillIds }),
+      loadPlacementItems({ bank: LIBRARY_BANK, examBlueprintId: null, skillIds }),
     ]);
 
     expect(listMissing(picks)).toStrictEqual([]);

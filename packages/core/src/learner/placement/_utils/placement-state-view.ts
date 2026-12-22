@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
 import { ITEM_IMAGE_INCLUDE } from "../../../library/items/item-image";
+import { itemsReadableBy } from "../../../library/items/question-bank";
 import { type PlacementStatus } from "../placement-contract";
 import {
   type PlacementQuestionView,
@@ -12,16 +13,22 @@ export async function loadQuestion({
   itemId,
   sortsOptions,
   tx,
+  viewerId,
 }: {
   itemId: string | undefined;
   sortsOptions: boolean;
   tx: TransactionClient;
+  viewerId: string | null;
 }): Promise<PlacementQuestionView | null> {
   if (!itemId) {
     return null;
   }
 
-  const item = await tx.item.findUnique({ include: ITEM_IMAGE_INCLUDE, where: { id: itemId } });
+  const item = await tx.item.findUnique({
+    include: ITEM_IMAGE_INCLUDE,
+    where: { ...itemsReadableBy(viewerId), id: itemId },
+  });
+
   const parsed = item ? parsePlacementItem(item) : null;
 
   return parsed ? toPlacementQuestionView({ item: parsed, sortsOptions }) : null;

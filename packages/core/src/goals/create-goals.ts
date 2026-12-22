@@ -14,7 +14,7 @@ import { getEntitlementViewer } from "../entitlements/_utils/entitlement-viewer"
 import { type RefusedUsage, isRefusedUsage } from "../entitlements/contract";
 import { getAnswerTimeZone } from "../learner/_utils/owned-goal";
 import { settleExamBackgroundPlacement } from "../learner/placement/background-placement";
-import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
+import { ownedRowsVisibleTo } from "../library/_utils/library-visibility";
 import { readTestedLanguage } from "../library/exams/blueprint-language";
 import { type OnboardingMissionsView } from "../onboarding-missions/onboarding-missions-contract";
 import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
@@ -64,7 +64,7 @@ async function hasValidReferences({ goals, userId }: { goals: GoalDraft[]; userI
 
   const [blueprints, courses] = await Promise.all([
     prisma.examBlueprint.count({
-      where: { ...libraryRowsVisibleTo(userId), id: { in: blueprintIds } },
+      where: { ...ownedRowsVisibleTo(userId), id: { in: blueprintIds } },
     }),
     prisma.course.count({
       where: { OR: [{ visibility: "public" }, { userId }], id: { in: courseIds } },

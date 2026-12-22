@@ -6,6 +6,13 @@ import { normalizeString } from "@zoonk/utils/string";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
+import {
+  CHAPTER_ORGANIZATION_SELECT,
+  COURSE_ORGANIZATION_SELECT,
+  type ContentOwner,
+  getContentOwner,
+  getCourseContentOwner,
+} from "../_utils/content-organization";
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { lockPlanSourceWrite, writePlanInputs } from "../_utils/plan-input-write";
 import { getChapterCacheTags, getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
@@ -23,6 +30,7 @@ class SpecClaimLostError extends Error {
 
 type SplitContext = {
   analytics?: CurriculumAnalytics;
+  contentOwner: ContentOwner;
   course: IdentityCourse | null;
   homeChapterId: string | null;
   level: CourseLevel;
@@ -147,13 +155,26 @@ export async function planLessonSplits({
   scope,
   specs,
   workflowRunId,
-}: Omit<SplitContext, "course" | "level"> & { lessonId: string; specs: readonly LessonSpec[] }) {
+}: Omit<SplitContext, "contentOwner" | "course" | "level"> & {
+  lessonId: string;
+  specs: readonly LessonSpec[];
+}) {
   const [first, ...splits] = specs;
 
   const lesson = await prisma.lesson.findUnique({
     select: {
-      homeChapter: { select: { homeCourse: { select: { id: true, title: true } } } },
+      homeChapter: {
+        select: {
+          ...CHAPTER_ORGANIZATION_SELECT,
+          homeCourse: {
+            select: { ...COURSE_ORGANIZATION_SELECT, id: true, title: true, visibility: true },
+          },
+        },
+      },
       level: true,
+      organizationId: true,
+      ownerId: true,
+      visibility: true,
     },
     where: { id: lessonId },
   });
@@ -162,9 +183,14 @@ export async function planLessonSplits({
     return null;
   }
 
+  const course = lesson.homeChapter?.homeCourse;
+
   const context = {
     analytics,
-    course: lesson.homeChapter?.homeCourse ?? null,
+    contentOwner: getContentOwner(lesson),
+    course: course
+      ? { contentOwner: getCourseContentOwner(course), id: course.id, title: course.title }
+      : null,
     homeChapterId,
     level: lesson.level,
     provenance,

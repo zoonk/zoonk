@@ -6,6 +6,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { pickListeningSets } from "../../exams/listening/pick-listening-sets";
 import { listItemSetsForSkills } from "../../library/items/item-sets";
+import { LIBRARY_BANK } from "../../library/items/question-bank";
 import {
   approve,
   proposeFix,
@@ -70,6 +71,7 @@ describe("listening set corrections", () => {
     });
 
     const listed = await listItemSetsForSkills({
+      bank: LIBRARY_BANK,
       examBlueprintId: blueprint.id,
       skillIds: [skill.id],
       userId: user.id,

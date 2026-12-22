@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { getSession } from "../../users/get-session";
+import { canViewLibraryRow } from "../_utils/library-visibility";
 import { withSourceReadStatus } from "./source-read-status";
 
 /** An upload merged into a shared copy reads as that copy, for its owner only. */
@@ -34,11 +35,5 @@ export async function getSource({ sourceId }: { sourceId: string }) {
     return findMergedSource(sourceId);
   }
 
-  if (source.visibility === "public") {
-    return withSourceReadStatus(source);
-  }
-
-  const session = await getSession();
-
-  return session?.user.id === source.ownerId ? withSourceReadStatus(source) : null;
+  return (await canViewLibraryRow(source)) ? withSourceReadStatus(source) : null;
 }

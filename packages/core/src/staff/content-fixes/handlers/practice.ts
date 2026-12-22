@@ -46,7 +46,9 @@ async function resolveExplanation(
   const row = await db.answerExplanation.findUnique({
     select: {
       explanation: true,
-      item: { select: { retiredAt: true, skill: { select: { visibility: true } } } },
+      item: {
+        select: { retiredAt: true, skill: { select: { visibility: true } }, teamOnly: true },
+      },
       itemId: true,
       step: {
         select: {
@@ -91,7 +93,7 @@ async function resolveExplanation(
     );
   }
 
-  return row.item.skill.visibility === "private"
+  return row.item.teamOnly || row.item.skill.visibility === "private"
     ? refuse(PRIVATE_CONTENT)
     : { effects: [], ok: true, stored, unit: { id: row.itemId, kind: "item" } };
 }
@@ -122,7 +124,7 @@ async function resolveItemRestore(
   id: string,
 ): Promise<Resolution<RetirementStored<"unretire">>> {
   const item = await db.item.findUnique({
-    select: { retiredAt: true, skill: { select: { visibility: true } } },
+    select: { retiredAt: true, skill: { select: { visibility: true } }, teamOnly: true },
     where: { id },
   });
 
@@ -130,7 +132,7 @@ async function resolveItemRestore(
     return refuse(`No Item with id ${id}.`);
   }
 
-  if (item.skill.visibility === "private") {
+  if (item.teamOnly || item.skill.visibility === "private") {
     return refuse(PRIVATE_CONTENT);
   }
 

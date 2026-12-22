@@ -153,7 +153,7 @@ function DropdownMenuSwitchItem({
 
       <span
         aria-hidden="true"
-        className="group-data-checked/dropdown-menu-switch:bg-primary bg-foreground/15 contrast-more:bg-foreground/50 contrast-more:group-data-checked/dropdown-menu-switch:bg-primary ms-auto flex h-[18.4px] w-8 shrink-0 items-center rounded-full border border-transparent transition-colors forced-colors:group-data-checked/dropdown-menu-switch:bg-[Highlight]"
+        className="group-data-checked/dropdown-menu-switch:bg-selected bg-foreground/15 contrast-more:bg-foreground/50 contrast-more:group-data-checked/dropdown-menu-switch:bg-selected ms-auto flex h-[18.4px] w-8 shrink-0 items-center rounded-full border border-transparent transition-colors"
         data-slot="dropdown-menu-switch"
       >
         <span className="bg-background dark:bg-muted-foreground dark:group-data-checked/dropdown-menu-switch:bg-background block size-4 rounded-full shadow-xs transition-transform group-data-checked/dropdown-menu-switch:translate-x-[calc(100%-2px)] dark:shadow-none forced-colors:bg-[ButtonText]" />

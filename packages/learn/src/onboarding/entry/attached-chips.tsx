@@ -117,8 +117,29 @@ function useChipState(item: StartAttachment): string | null {
 const CHIP_FOCUS_CLASS =
   "focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]";
 
-/** A pasted text opens to be read or put back; the other kinds only show what they are. */
-/** In the box a name is capped so chips share a row; shown alone it takes the room it has. */
+/**
+ * What a guest's material is past goes beside its name while 4rem of the name still fits, and under
+ * it once it doesn't, as at large text sizes. The dot sits in a gutter before each part, which is
+ * clipped at the start of a line.
+ */
+function RefusedWords({ name, reason }: { name: React.ReactNode; reason: string }) {
+  return (
+    <span className="min-w-0 overflow-x-clip">
+      <span className="-ms-3.25 flex flex-wrap">
+        <span className="max-w-max min-w-0 grow basis-19.25 ps-3.25">{name}</span>
+        <span className="relative ps-3.25 font-medium before:absolute before:inset-s-1 before:font-normal before:content-['·'/'']">
+          <span className="sr-only">{", "}</span>
+          {reason}
+        </span>
+      </span>
+    </span>
+  );
+}
+
+/**
+ * A pasted text opens to be read or put back; the other kinds only show what they are. In the box a
+ * name is capped so chips share a row; shown alone it takes the room it has.
+ */
 function ChipName({
   capped,
   item,
@@ -130,17 +151,20 @@ function ChipName({
   onOpen?: (id: string) => void;
   title: string;
 }) {
+  const overBound = useOverBoundState(item);
+  const name = <span className={cn("block truncate", capped && "max-w-56")}>{title}</span>;
+
   const body = (
     <>
       <ChipMark item={item} />
-      <span className={cn("truncate", capped && "max-w-56")}>{title}</span>
+      {overBound ? <RefusedWords name={name} reason={overBound} /> : name}
     </>
   );
 
   if (item.text && onOpen) {
     return (
       <button
-        className={cn("flex h-7 min-w-0 items-center gap-1.5 text-left", CHIP_FOCUS_CLASS)}
+        className={cn("flex min-h-7 min-w-0 items-center gap-1.5 text-left", CHIP_FOCUS_CLASS)}
         onClick={() => onOpen(item.id)}
         type="button"
       >
@@ -165,24 +189,17 @@ function AttachedChip({
   const title = item.title || t("Your text");
   const unreadable = isUnreadable(item);
   const state = useChipState(item);
-  const overBound = useOverBoundState(item);
 
   return (
     <li
       className={cn(
-        "flex h-9 max-w-full items-center gap-1 rounded-md pl-3 text-sm",
+        "flex min-h-9 max-w-full items-center gap-1 rounded-md py-1 pl-3 text-sm",
         onRemove ? "pr-1" : "pr-3",
         unreadable ? "bg-destructive/10 text-destructive-text dark:bg-destructive/20" : "bg-muted",
       )}
     >
       <ChipName capped={Boolean(onRemove)} item={item} onOpen={onOpen} title={title} />
       {state && <span className="sr-only">{`, ${state}`}</span>}
-      {overBound && (
-        <span className="shrink-0 font-medium whitespace-nowrap before:me-1.5 before:font-normal before:content-['·'/'']">
-          <span className="sr-only">{", "}</span>
-          {overBound}
-        </span>
-      )}
 
       {onRemove && (
         <Button

@@ -2,8 +2,13 @@ import "server-only";
 import { type LibraryIdentityCandidate } from "@zoonk/ai/tasks/identity/library-identity-subject";
 import { prisma, sql } from "@zoonk/db";
 import { buildChapterIdentityKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
+import {
+  CHAPTER_ORGANIZATION_SELECT,
+  getContentOrganizationId,
+  toChapterOwnedBySql,
+} from "../../_utils/content-organization";
 import { listChapterCourses } from "../_utils/candidate-courses";
-import { isInRequestScope } from "../_utils/exact-match-scope";
+import { isInRequestScope, toSharedRowsSql } from "../_utils/exact-match-scope";
 import { type ChapterIdentityRequest, type IdentityKindSearch } from "../_utils/identity-requests";
 import { CHAPTER_DOCUMENT } from "../_utils/search-documents";
 import { type TextSearch, findRankedIds } from "../_utils/text-search-sql";
@@ -16,6 +21,7 @@ async function findExactChapter({
   request: ChapterIdentityRequest;
 }): Promise<string | null> {
   const chapter = await prisma.chapter.findUnique({
+    select: { ...CHAPTER_ORGANIZATION_SELECT, id: true, ownerId: true, visibility: true },
     where: {
       languageIdentity: { identityKey, language: request.language },
       ...(request.audience
@@ -24,7 +30,12 @@ async function findExactChapter({
     },
   });
 
-  return chapter && isInRequestScope({ ownerId: request.ownerId, row: chapter })
+  return chapter &&
+    isInRequestScope({
+      contentOwner: request.course.contentOwner,
+      ownerId: request.ownerId,
+      row: { ...chapter, organizationId: getContentOrganizationId(chapter) },
+    })
     ? chapter.id
     : null;
 }
@@ -40,6 +51,8 @@ async function findChapterCandidateIds({
   request: ChapterIdentityRequest;
   search: TextSearch;
 }): Promise<string[]> {
+  const { contentOwner } = request.course;
+
   return findRankedIds({
     document: CHAPTER_DOCUMENT,
     filters: sql`c.language = ${request.language}
@@ -48,7 +61,8 @@ async function findChapterCandidateIds({
       AND (SELECT home.audience FROM courses home WHERE home.id = c.home_course_id)
         IS NOT DISTINCT FROM ${request.audience ?? null}::"ContentAudience"
       AND c.level = ${request.level}::"CourseLevel"
-      AND c.visibility = 'public'
+      AND ${toSharedRowsSql({ contentOwner, row: sql`c` })}
+      AND ${toChapterOwnedBySql(contentOwner.organizationId)}
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
       AND NOT EXISTS (
         SELECT 1 FROM course_chapters cc

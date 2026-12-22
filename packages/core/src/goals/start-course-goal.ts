@@ -95,7 +95,8 @@ async function findCourseStart(
     return null;
   }
 
-  const goals = await getCourseGoalIds(prisma, session.user.id);
+  const goals = await getCourseGoalIds(prisma, { organizationId: null, userId: session.user.id });
+
   const goalId = goals.get(courseId);
 
   if (!goalId) {

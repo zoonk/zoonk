@@ -16,7 +16,7 @@ async function findExactSource({
   request: SourceIdentityRequest;
 }): Promise<string | null> {
   const source = await prisma.source.findUnique({
-    select: { id: true, ownerId: true, visibility: true },
+    select: { id: true, organizationId: true, ownerId: true, visibility: true },
     where: { languageIdentity: { identityKey, language: request.language } },
   });
 

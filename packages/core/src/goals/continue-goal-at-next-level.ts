@@ -127,6 +127,7 @@ export async function continueGoalAtNextLevel(goalId: string): Promise<NextLevel
         id: nextId,
         input: { timeZone: goal.timezone ?? undefined },
         keptReading: { breadth, subjectIsDiscipline: goal.subjectIsDiscipline },
+        organizationId: goal.organizationId,
         planShown: true,
         replacesGoal: goal,
         testedLanguage: null,

@@ -3,9 +3,14 @@ import { type Chapter, type CourseLevel, prisma } from "@zoonk/db";
 import { assertIdentityKeyScope } from "@zoonk/utils/identity-key";
 import { normalizeString, pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import {
+  COURSE_ORGANIZATION_SELECT,
+  LIBRARY_OWNER,
+  getCourseContentOwner,
+} from "../_utils/content-organization";
+import {
   type LibraryProvenance,
   createOrFindByIdentity,
-  toLibraryVisibility,
+  toLibraryAccess,
   toProvenanceData,
 } from "../_utils/library-rows";
 import { assertHomeVisibility } from "../_utils/placement-visibility";
@@ -30,17 +35,33 @@ async function findChapterByIdentity({
   return prisma.chapter.findUnique({ where: { languageIdentity: { identityKey, language } } });
 }
 
-async function assertChapterHome(input: CreateLibraryChapterInput): Promise<void> {
-  if (!input.homeCourseId) {
-    return;
+/** A chapter is whoever's its home course is. */
+async function getChapterAccess({
+  homeCourseId,
+  ownerId,
+}: Pick<CreateLibraryChapterInput, "homeCourseId" | "ownerId">) {
+  if (!homeCourseId) {
+    return toLibraryAccess({ contentOwner: LIBRARY_OWNER, ownerId });
   }
 
-  const course = await prisma.course.findUniqueOrThrow({ where: { id: input.homeCourseId } });
+  const course = await prisma.course.findUniqueOrThrow({
+    select: { ...COURSE_ORGANIZATION_SELECT, userId: true, visibility: true },
+    where: { id: homeCourseId },
+  });
+
+  const contentOwner = getCourseContentOwner(course);
+  const access = toLibraryAccess({ contentOwner, ownerId });
 
   assertHomeVisibility({
-    child: toLibraryVisibility(input.ownerId),
-    home: { ownerId: course.userId, visibility: course.visibility },
+    child: access,
+    home: {
+      organizationId: contentOwner.organizationId,
+      ownerId: course.userId,
+      visibility: course.visibility,
+    },
   });
+
+  return access;
 }
 
 async function getAvailableChapterSlug(input: CreateLibraryChapterInput): Promise<string> {
@@ -57,7 +78,10 @@ async function getAvailableChapterSlug(input: CreateLibraryChapterInput): Promis
   });
 }
 
-async function insertChapter(input: CreateLibraryChapterInput): Promise<Chapter> {
+async function insertChapter(
+  input: CreateLibraryChapterInput,
+  access: Awaited<ReturnType<typeof getChapterAccess>>,
+): Promise<Chapter> {
   return prisma.chapter.create({
     data: {
       description: input.description,
@@ -70,7 +94,7 @@ async function insertChapter(input: CreateLibraryChapterInput): Promise<Chapter>
       slug: await getAvailableChapterSlug(input),
       targetLanguage: input.targetLanguage,
       title: input.title,
-      ...toLibraryVisibility(input.ownerId),
+      ...access,
       ...toProvenanceData(input.provenance),
     },
   });
@@ -81,10 +105,10 @@ export async function createLibraryChapter(
   input: CreateLibraryChapterInput,
 ): Promise<{ chapter: Chapter; created: boolean }> {
   assertIdentityKeyScope({ key: input.identityKey, ownerId: input.ownerId });
-  await assertChapterHome(input);
+  const access = await getChapterAccess(input);
 
   const { created, row } = await createOrFindByIdentity({
-    create: () => insertChapter(input),
+    create: () => insertChapter(input, access),
     findExisting: () => findChapterByIdentity(input),
   });
 
