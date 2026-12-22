@@ -1,5 +1,7 @@
 import { countAsks } from "@/components/dashboard/asked-count";
+import { WriteCourseBar } from "@/components/dashboard/courses/write-course-button";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
+import { ProblemCourse } from "@/components/dashboard/problem-course";
 import { ProblemReadout } from "@/components/dashboard/problem-readout";
 import { ProblemWordsList } from "@/components/dashboard/problem-words";
 import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
@@ -26,10 +28,12 @@ async function Problem({ params, searchParams }: Props) {
   return (
     <DashboardChildPage
       back={{ href: "/dashboard/problems", label: t("Problems") }}
+      bar={subscribed && !problem.course && <WriteCourseBar problemId={problem.id} />}
       measure="column"
       title={problem.title}
     >
       {countAsks(problem) > 0 && <ProblemReadout problem={problem} />}
+      {problem.course && <ProblemCourse course={problem.course} />}
       {subscribed ? (
         <ProblemWordsList page={page} pages={pages} problemId={problem.id} words={words} />
       ) : (
