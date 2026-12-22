@@ -18,7 +18,7 @@ export const STOP = {
 
 export const WINDOW = {
   // On the vertical cut the circle runs out of three sides of the frame, like a planet under the line.
-  tall: { eye: { x: 0, y: 1090 }, from: -90, radius: 1600, x: 540, y: 925 },
+  tall: { eye: { x: 0, y: 1052 }, from: -90, radius: 1600, x: 540, y: 963 },
   wide: { eye: { x: 0, y: 0 }, from: 180, radius: 800, x: 1330, y: 540 },
 } as const;
 
