@@ -2,9 +2,9 @@
 
 import { type PathProgressView } from "@zoonk/core/view-models/progress/get-progress-view";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
+import { Meter, MeterFill, MeterTick } from "@zoonk/ui/components/meter";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
-import { useExtracted } from "next-intl";
+import { useExtracted, useFormatter } from "next-intl";
 import { KindDot, KindMark } from "../../_components/kind-tile";
 import { QuietDisclosure } from "../../_components/quiet-disclosure";
 import { SectionLabel } from "../../_components/section-label";
@@ -108,13 +108,18 @@ function useMeasureNote({ forExam, preparation }: { forExam: boolean; preparatio
       );
 }
 
+/** Core keeps an exam's study progress under this share until its first mock exam or full review. */
+const UNTESTED_LIMIT = 0.75;
+
 function Readout({
   forExam,
+  limit,
   scoreFirst,
   share,
   value,
 }: {
   forExam: boolean;
+  limit: number | null;
   scoreFirst: boolean;
   share: number;
   value: string;
@@ -127,9 +132,12 @@ function Readout({
       <BigQuantity className={scoreFirst ? "text-xl leading-tight" : undefined}>
         {value}
       </BigQuantity>
-      <Meter>
-        <MeterFill className="bg-success" share={share} />
-      </Meter>
+      <div className="relative">
+        <Meter>
+          <MeterFill className="bg-success" share={share} />
+        </Meter>
+        {limit !== null && <MeterTick share={limit} />}
+      </div>
     </div>
   );
 }
@@ -168,13 +176,12 @@ function PreparationParts({
 }
 
 function StillNeededRow({ examHref, item }: { examHref: string | null; item: StillNeededItem }) {
+  const format = useFormatter();
+
   const content = (
     <>
       <KindMark kind={item.kind} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-medium">{item.label}</span>
-        {item.detail && <span className="text-muted-foreground text-xs">{item.detail}</span>}
-      </span>
+      <span className="min-w-0 flex-1 text-sm font-medium">{item.label}</span>
     </>
   );
 
@@ -191,26 +198,26 @@ function StillNeededRow({ examHref, item }: { examHref: string | null; item: Sti
   }
 
   return (
-    <div className="flex flex-col gap-0.5">
-      <p className="text-sm">{item.label}</p>
-      {item.detail && <p className="text-muted-foreground text-xs">{item.detail}</p>}
-    </div>
+    <p className="flex items-baseline justify-between gap-4 text-sm">
+      {item.label}
+      {item.count !== null && (
+        <span className="font-mono tabular-nums">{format.number(item.count)}</span>
+      )}
+    </p>
   );
 }
 
 function StillNeeded({
   examHref,
-  forExam,
   preparation,
   stillNeeded,
 }: {
   examHref: string | null;
-  forExam: boolean;
   preparation: Preparation;
   stillNeeded: PathProgressView["stillNeeded"];
 }) {
   const t = useExtracted();
-  const items = useStillNeeded({ forExam, preparation, stillNeeded });
+  const items = useStillNeeded({ preparation, stillNeeded });
 
   if (items.length === 0) {
     return null;
@@ -266,12 +273,21 @@ export function PreparationDetails({
       projection?.objective ||
       projection?.parts.some((part) => part.range));
 
+  const { mocks } = preparation.components;
+  const untested = forExam && mocks.kind !== "weeklyChallenges" && mocks.taken === 0;
+
   const estimate = <EstimatedScore preparation={preparation} />;
 
   return (
     <div className="flex flex-col gap-6">
       {leadWithScore && estimate}
-      <Readout forExam={forExam} scoreFirst={Boolean(leadWithScore)} share={share} value={value} />
+      <Readout
+        forExam={forExam}
+        limit={untested ? UNTESTED_LIMIT : null}
+        scoreFirst={Boolean(leadWithScore)}
+        share={share}
+        value={value}
+      />
       {!leadWithScore && estimate}
       <PreparationParts
         forExam={forExam}
@@ -279,12 +295,7 @@ export function PreparationDetails({
         preparation={preparation}
         topics={topics}
       />
-      <StillNeeded
-        examHref={examHref}
-        forExam={forExam}
-        preparation={preparation}
-        stillNeeded={stillNeeded}
-      />
+      <StillNeeded examHref={examHref} preparation={preparation} stillNeeded={stillNeeded} />
       <QuietDisclosure label={t("How it’s calculated")}>
         <p className="text-muted-foreground text-compact pt-2 leading-normal">{note}</p>
       </QuietDisclosure>

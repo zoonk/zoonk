@@ -4,6 +4,9 @@ import SwiftUI
 struct PlanStandingSheet: View {
   @Environment(PlanStore.self) private var store
 
+  /// Core keeps an exam's study progress under this share until its first mock exam or full review.
+  private static let untestedLimit = 0.75
+
   let context: PlanContext
 
   private var forExam: Bool { context.goal.kind == .exam }
@@ -24,7 +27,8 @@ struct PlanStandingSheet: View {
           share: preparation.value,
           text: preparation.value.formatted(
             .percent.precision(.fractionLength(0)).locale(.appLanguage)),
-          scoreFirst: scoreFirst)
+          scoreFirst: scoreFirst,
+          limit: preparation.components.mocks.holdsBackPreparation ? Self.untestedLimit : nil)
       }
 
       if forExam, !scoreFirst, let preparation { estimates(preparation) }
@@ -123,7 +127,9 @@ struct PlanStandingSheet: View {
     return Text("Based on your last \(score.mocks) mock exams", tableName: "Plan")
   }
 
-  private func readout(share: Double, text: String, scoreFirst: Bool = false) -> some View {
+  private func readout(
+    share: Double, text: String, scoreFirst: Bool = false, limit: Double? = nil
+  ) -> some View {
     Section {
       VStack(alignment: .leading, spacing: 8) {
         if forExam {
@@ -133,6 +139,9 @@ struct PlanStandingSheet: View {
         BigQuantity(text, style: scoreFirst ? .section : .momentReadout)
 
         Meter(value: share, fill: .success)
+          .overlay {
+            if let limit { MeterTick(share: limit) }
+          }
           .accessibilityHidden(true)
       }
       .padding(.vertical, 4)
@@ -251,7 +260,7 @@ private struct PreparationParts: View {
 private struct NextSteps: View {
   private struct Step {
     let title: Text
-    var detail: Text?
+    var count: Int?
     var opensExam = false
   }
 
@@ -270,13 +279,19 @@ private struct NextSteps: View {
         ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
           if step.opensExam {
             PlanRouteLink(route: .exam()) {
-              ListRow(step.title, description: step.detail) {
+              ListRow(step.title) {
                 KindMark(kind: .mock)
               }
             }
           } else {
-            ListRow(step.title, description: step.detail)
-              .accessibilityElement(children: .combine)
+            ListRow(step.title) {
+              EmptyView()
+            } trailing: {
+              if let count = step.count {
+                Text(count, format: .number).foregroundStyle(Color(.foreground))
+              }
+            }
+            .accessibilityElement(children: .combine)
           }
         }
       } header: {
@@ -307,7 +322,7 @@ private struct NextSteps: View {
       steps.append(
         Step(
           title: Text("Review what you’re starting to forget", tableName: "Plan"),
-          detail: Text("\(fading) topics, in your next reviews", tableName: "Plan")))
+          count: fading))
     }
 
     if tests.taken == 0, let test {
@@ -318,20 +333,12 @@ private struct NextSteps: View {
   }
 
   private var test: Step? {
-    let detail =
-      forExam
-      ? Text(
-        "Needed to go past 75% preparation", tableName: "Plan",
-        comment: "Under a next step toward an exam, such as \"Take your first mock exam\".")
-      : nil
-
-    return switch tests.kind {
+    switch tests.kind {
     case "fullReviews":
-      Step(title: Text("Review every topic once", tableName: "Plan"), detail: detail)
+      Step(title: Text("Review every topic once", tableName: "Plan"))
     case "mockExams":
       Step(
-        title: Text("Take your first mock exam", tableName: "Plan"), detail: detail,
-        opensExam: forExam)
+        title: Text("Take your first mock exam", tableName: "Plan"), opensExam: forExam)
     case "weeklyChallenges":
       Step(title: Text("Face the Trickster", tableName: "Plan"))
     default: nil

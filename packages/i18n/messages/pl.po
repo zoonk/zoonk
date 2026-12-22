@@ -860,11 +860,6 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "Lekcje wróciły do twojego planu."
 
-#. Under a next step toward an exam, such as "Take your first mock exam". %1$s is a share, such as "75%".
-msgctxt "CU9X6J"
-msgid "Needed to go past {arg1} preparation"
-msgstr "Potrzebne, by przekroczyć {arg1} przygotowania"
-
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "W egzaminach próbnych: {arg1} z {arg2} poprawnych odpowiedzi, gdy masz pewność, i {arg3} z {arg4} poprawnych, gdy wybierasz „Niepewne”."

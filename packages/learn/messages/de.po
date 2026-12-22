@@ -5038,19 +5038,9 @@ msgid "Keep going with your lessons"
 msgstr "Mit deinen Lektionen weitermachen"
 
 #: src/journey/preparation/use-still-needed.ts
-msgctxt "fEvUvT"
-msgid "{count, plural, one {# topic, in your next reviews} other {# topics, in your next reviews}}"
-msgstr "{count, plural, one {# Thema in deinen nächsten Wiederholungen} other {# Themen in deinen nächsten Wiederholungen}}"
-
-#: src/journey/preparation/use-still-needed.ts
 msgctxt "b0dj76"
 msgid "Review what you’re starting to forget"
 msgstr "Wiederholen, was du langsam vergisst"
-
-#: src/journey/preparation/use-still-needed.ts
-msgctxt "vn_iV0"
-msgid "Needed to go past 75% preparation"
-msgstr "Erforderlich, um über 75 % Vorbereitung zu kommen"
 
 #: src/journey/preparation/use-still-needed.ts
 msgctxt "v5t0w3"

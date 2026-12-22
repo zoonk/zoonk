@@ -921,6 +921,9 @@ struct GoalStanding: Decodable, Equatable, Sendable {
       struct Mocks: Decodable, Equatable, Sendable {
         let kind: String
         let taken: Int
+
+        /// An exam's first mock exam, or first review of every topic, is still to come.
+        var holdsBackPreparation: Bool { kind != "weeklyChallenges" && taken == 0 }
       }
 
       struct Retention: Decodable, Equatable, Sendable {

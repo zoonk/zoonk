@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.plan
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -34,12 +35,12 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.MeterTick
 import com.zoonk.android.ui.components.ModalBottomSheet
 import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.Readout
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatPercent
@@ -140,11 +141,17 @@ internal fun PreparationDetails(
             if (forExam) formatPercent(share, locale) else formatProgressShare(share, locale),
             style = if (scoreFirst) MaterialTheme.typography.titleLarge else MaterialTheme.typography.displayMedium,
         )
-        Meter(share.toFloat())
+        val mocks = preparation.components.mocks
+        Box {
+            Meter(share.toFloat())
+            if (forExam && mocks.kind != PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES && mocks.taken == 0L) {
+                MeterTick(TEST_THRESHOLD.toFloat(), Modifier.matchParentSize())
+            }
+        }
     }
     if (forExam && !scoreFirst) EstimatedScoreBlock(preparation, links.writeNow)
     PreparationParts(standing, preparation)
-    NextSteps(preparation, progress.stillNeeded, forExam, links)
+    NextSteps(preparation, progress.stillNeeded, links)
     QuietDisclosure(stringResource(R.string.plan_how_calculated)) {
         MetaLine(measureNote(preparation, forExam))
     }
@@ -333,7 +340,7 @@ private fun measureNote(
 
 private data class NextStep(
     val label: String,
-    val detail: String?,
+    val count: Int? = null,
     val opensExam: Boolean = false,
 )
 
@@ -342,9 +349,9 @@ private data class NextStep(
 private fun NextSteps(
     preparation: GoalPreparation,
     stillNeeded: GoalProgressStillNeeded,
-    forExam: Boolean,
     links: PlanLinks,
 ) {
+    val locale = currentLocale()
     val mocks = preparation.components.mocks
     val fading = preparation.skills.fading.toInt()
     val skills =
@@ -356,19 +363,12 @@ private fun NextSteps(
                     R.string.plan_next_keep_going
                 },
             ),
-            detail = null,
         ).takeIf { stillNeeded.left > 0 }
     val memory =
         NextStep(
             stringResource(R.string.plan_next_review_forgetting),
-            pluralStringResource(R.plurals.plan_next_topics_in_reviews, fading, fading),
+            count = fading,
         ).takeIf { fading > 0 }
-    val testDetail =
-        if (forExam && mocks.kind != PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES) {
-            stringResource(R.string.plan_next_past_share, formatPercent(TEST_THRESHOLD, currentLocale()))
-        } else {
-            null
-        }
     val test =
         when (mocks.kind) {
             PreparationComponentsMocks.Kind.UNKNOWN_DEFAULT_OPEN_API -> {
@@ -376,15 +376,15 @@ private fun NextSteps(
             }
 
             PreparationComponentsMocks.Kind.FULL_REVIEWS -> {
-                NextStep(stringResource(R.string.plan_next_review_every_topic), testDetail)
+                NextStep(stringResource(R.string.plan_next_review_every_topic))
             }
 
             PreparationComponentsMocks.Kind.MOCK_EXAMS -> {
-                NextStep(stringResource(R.string.plan_still_first_mock), testDetail, opensExam = true)
+                NextStep(stringResource(R.string.plan_still_first_mock), opensExam = true)
             }
 
             PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
-                NextStep(stringResource(R.string.plan_still_trickster), testDetail)
+                NextStep(stringResource(R.string.plan_still_trickster))
             }
         }.takeIf { mocks.taken == 0L }
     val steps = listOfNotNull(skills, memory, test).take(MAX_STEPS_SHOWN)
@@ -399,7 +399,7 @@ private fun NextSteps(
                     headline = { Text(step.label) },
                     onClick = if (opensExam) links::exam else null,
                     leading = if (opensExam) ({ KindMark(LearnKind.Mock) }) else null,
-                    supporting = listRowDescription(step.detail),
+                    meta = step.count?.let { count -> { Text(formatNumber(count.toDouble(), locale)) } },
                 )
             }
         }
