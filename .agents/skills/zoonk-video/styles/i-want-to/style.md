@@ -26,7 +26,7 @@ An exam in bubbles, a language in the flip, and any course as a word that can be
 
 ## Watch out
 
-- **Show only goals Zoonk teaches:** what you learn by reading, answering, speaking or solving on a phone, such as a language, an exam, code, data or reading music. Leave out what lives in the hands or the body, such as playing an instrument, singing, cooking, drawing or repairs. The app turns some of them away ([`understand-goal`](../../../../../packages/ai/src/tasks/goals/understand-goal.prompt.md)), so check a new goal there first.
+- **Show only goals Zoonk teaches** ([story](../../references/story.md#write-it)). A fast list is where the wrong ones slip in.
 - **Say what the film is about on the first frame.** With only "I want to", viewers had no idea for twelve seconds. "What do you want to learn?" above it, small, is enough. The app itself arrives at about ten seconds.
 - **Never squeeze or stretch a letter to fill a frame** unless the stretching is the joke. On the vertical cut, set each line as wide as the frame takes it, so short words come out huge.
 - **The music never drops out to make a point.** Two viewers took slowed drums, and then hits over silence, for a broken file. Keep the groove going quietly and space clean hits over it.

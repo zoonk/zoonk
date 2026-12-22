@@ -11,7 +11,7 @@ A film is drawn in a browser, frame by frame, by [`scripts/marketing/film/`](../
 | `films/<film>/screens.mts`                      | the app's pieces it shows                                                           |
 | `films/<film>/sound.json`, `sound-sources.json` | the music's bars and every cue, and the prompts that made the clips                 |
 
-`films/zoonk-2/` is the 2.0 launch film. Copy its shape for the next one.
+The 2.0 launch has one film in each style: `films/zoonk-2/` in cutouts, the others named after their style. Start the next one from the film in its style.
 
 ## Steps
 
@@ -29,7 +29,7 @@ Run the `pnpm --filter studio` commands with absolute paths: they run from the s
 5. **Watch a draft:** the same command with `--draft --audio <mix.wav> --out <file.mp4>`, and `--from` and `--to` for part of it. Then sample it six times a second and look at every frame: a still can't show a beat with nothing on it, or a shot that has stopped moving.
 6. **Get it watched.** You can't watch or listen, so show the draft to a model that can: `pnpm --filter studio film:watch <draft.mp4> "<question>"`. Ask, with timestamps, what the product is, how childish it looks, what drags, what's too fast to read and what sounds wrong, and for the Portuguese one, which lines sound translated. Ask two models: act on what both say or what you can confirm in the frames.
 7. **Render** without `--draft`. The wide cut is 4K.
-8. **Check the files** against [formats](formats.md), then open full-size frames from every shot of every file.
+8. **Check the files** against [formats](formats.md), then open full-size frames from every shot of every file. For a 4K file, `python scripts/marketing/film/tiles.py <4k.mp4> <draft.mp4>` finds a frame where Chrome left a piece out, which sampled frames miss.
 
 ## Staging
 

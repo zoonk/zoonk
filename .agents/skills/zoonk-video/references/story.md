@@ -2,7 +2,7 @@
 
 ## The shape
 
-The launch film is 96 beats at 120 BPM, 48 seconds, in both shapes:
+Each style's guide has the shape its film found. The cutouts one is 96 beats at 120 BPM, 48 seconds, in both shapes:
 
 1. **A joke with a face,** on the first frame. Socrates talks: "Socrates had questions. So do you."
 2. **What do you want to learn?** Four very different goals in the real goal box, a second and a half each.
