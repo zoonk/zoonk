@@ -63,7 +63,26 @@ function lendMicrophone() {
 const press = (name: string) => page.getByRole("button", { exact: true, name }).click();
 
 describe("a set on a real instrument", () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
+
+  it("says nothing is recorded until a set has listened on this device", async () => {
+    const note = page.getByText("Nothing is recorded");
+    lendMicrophone();
+    const first = openSet();
+
+    await expect.element(note).toBeVisible();
+
+    await press("Start");
+    await press("Pause");
+    first.unmount();
+    openSet();
+
+    await expect.element(page.getByRole("button", { exact: true, name: "Start" })).toBeVisible();
+    expect(note.elements()).toHaveLength(0);
+  });
 
   it("lets go of the microphone on a pause and on leaving", async () => {
     const { readTracks } = lendMicrophone();
