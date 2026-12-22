@@ -13,11 +13,13 @@ export async function payLesson<
   const { analytics, lessonId, planGoalId } = asked;
   const holdId = await holdLessonWritingStep({ analytics, goalId: planGoalId, lessonId });
 
+  if (!holdId) {
+    return write({ ...asked, analytics: analytics && { ...analytics, holdId: undefined } });
+  }
+
   try {
-    return await write({ ...asked, analytics: { ...analytics, holdId: holdId ?? undefined } });
+    return await write({ ...asked, analytics: { ...analytics, holdId } });
   } finally {
-    if (holdId) {
-      await settleHoldStep(holdId);
-    }
+    await settleHoldStep(holdId);
   }
 }

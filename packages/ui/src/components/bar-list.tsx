@@ -1,5 +1,5 @@
-import { Meter, MeterFill } from "@zoonk/ui/components/meter";
 import { cn } from "@zoonk/ui/lib/utils";
+import { Meter, MeterFill } from "./meter";
 
 export type BarListRow = {
   /** What the value reads as: "$1.25", "4 lessons". */

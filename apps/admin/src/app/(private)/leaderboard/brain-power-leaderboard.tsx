@@ -4,7 +4,6 @@ import {
   AdminTableColumnsSkeleton,
 } from "@/components/admin-table-columns";
 import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
-import { AdminUserAvatar } from "@/components/admin-user-avatar";
 import { AdminPagination } from "@/components/pagination";
 import {
   type BrainPowerLeader,
@@ -17,6 +16,7 @@ import { getLearnerLabel } from "@/lib/learner-label";
 import { loadAdminPage } from "@/lib/load-admin-page";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { getRollingDateWindowStarts } from "@/lib/rolling-date-windows";
+import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { TableCell } from "@zoonk/ui/components/table";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import {
@@ -117,7 +117,7 @@ function LeaderRow({ leader }: { leader: BrainPowerLeader }) {
           <span className="text-muted-foreground text-compact w-6 shrink-0 font-mono tabular-nums">
             {leader.rank.toLocaleString("en")}
           </span>
-          <AdminUserAvatar user={leader.user} />
+          <PersonAvatar person={leader.user} />
           <span className="truncate font-medium">{getLearnerLabel(leader.user)}</span>
         </AdminTableRowLink>
       </TableCell>
