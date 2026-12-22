@@ -277,6 +277,20 @@ describe("a problem brought to a company", () => {
 
   it("is the one already there when the reading recognizes it, even said with private details", async () => {
     const [brand, first, second] = await Promise.all([company(), userFixture(), userFixture()]);
+    const { organizationId } = brand;
+
+    await prisma.brandProblem.create({
+      data: {
+        answerable: true,
+        identityKey: "run a calmer business",
+        language: "en",
+        organizationId,
+        starterPosition: 0,
+        summary: "I want to run a calmer business",
+        title: "I want to run a calmer business",
+      },
+    });
+
     mockNeed();
     const problemId = await readRequestInSteps(await ask({ ...brand, user: first }));
 
@@ -303,7 +317,7 @@ describe("a problem brought to a company", () => {
     await expect(
       prisma.brandProblem.findMany({
         include: { products: true },
-        where: { organizationId: brand.organizationId },
+        where: { organizationId, starterPosition: null },
       }),
     ).resolves.toMatchObject([{ id: problemId, products: [] }]);
 
@@ -611,11 +625,38 @@ describe("the plan it leads to", () => {
 
     const items = await prisma.planItem.findMany({
       orderBy: { position: "asc" },
-      select: { lessonId: true, status: true },
-      where: { kind: "lesson", plan: { goalId } },
+      select: { kind: true, lessonId: true, stage: true, status: true },
+      where: { plan: { goalId } },
     });
 
-    expect(items).toStrictEqual(lessonIds.map((lessonId) => ({ lessonId, status: "done" })));
+    expect(
+      items.flatMap(({ kind, lessonId, status }) =>
+        kind === "lesson" ? [{ lessonId, status }] : [],
+      ),
+    ).toStrictEqual(lessonIds.map((lessonId) => ({ lessonId, status: "done" })));
+
+    // One stage, with its challenge once, at the end.
+    expect(new Set(items.map((item) => item.stage)).size).toBe(1);
+    expect(items.findIndex((item) => item.kind === "boss")).toBe(items.length - 1);
+  });
+
+  it("is one stage with one fight, even when its opening comes after lesson 1 was studied", async () => {
+    const { answer, brand, goalId, user } = await planned();
+    const [first = ""] = answer.lessonIds;
+    await writeLesson(first);
+    mockVisitor({ organizationId: brand.organizationId, user });
+    await study({ goalId, lessonId: first });
+    await writeFirstStopInSteps(goalId);
+
+    const items = await prisma.planItem.findMany({
+      orderBy: { position: "asc" },
+      select: { kind: true, stage: true },
+      where: { plan: { goalId } },
+    });
+
+    expect(items.filter((item) => item.kind === "lesson")).toHaveLength(5);
+    expect(new Set(items.map((item) => item.stage)).size).toBe(1);
+    expect(items.map((item) => item.kind).indexOf("boss")).toBe(items.length - 1);
   });
 
   it("writes only the lesson after the one being studied", async () => {
