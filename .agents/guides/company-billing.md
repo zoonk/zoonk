@@ -9,4 +9,6 @@ Read this before starting AI work, a lesson or a plan that a company's learner c
 - **What isn't billed:** failed calls, a call whose cost is unknown, guests, repeats, reviews and second takes, work that outlived the company's last bill, and whatever goes over its limit.
 - **A company's money changes only under `lockBill`,** taken after any learner lock and before no other.
 - **Stripe is read, never believed from an event.** `syncCompanySubscription` brings everything up to date from Stripe's present state, so events, the hourly run and a repeat all end in the same place. A subscription counts as a company's only on the customer we made for it: metadata is a claim.
+- **A page that was taken down pays nothing more.** `syncCompanySubscription` ends its plan at once, sends the last invoice and gives back anything paid after the takedown, so a Stripe failure is finished by the hourly run. A page put back needs a new checkout.
+- **The bill outlives people and never names them.** A `BrandCharge` holds no person: a finish is keyed by its hold. Deleting an account clears the person from `BrandHold`, its `workKey` included (`anonymizeLearnerRecords`), so a new table or key that holds someone's id is cleared there too.
 - Amounts reach a screen as finished cents, never as a rate.
