@@ -15,7 +15,7 @@ import {
   useMainActionVariant,
 } from "../_components/suggestion";
 import { ExamChecklist } from "../exam/exam-checklist";
-import { ExamMomentBody, ExamMomentDay, useExamMomentCopy } from "../exam/exam-moment";
+import { ExamMomentDay, useExamMomentCopy } from "../exam/exam-moment";
 import { useTodayScreen } from "./today-context";
 
 /** The card's one action, which also names the folded line's opener on a phone. */
@@ -37,10 +37,6 @@ function ExamMomentSuggestion({ href, moment }: { href: string; moment: ExamMome
   const copy = useExamMomentCopy(moment);
   const actionLabel = useExamMomentActionLabel(moment);
 
-  if (!copy) {
-    return null;
-  }
-
   const Icon = copy.icon;
 
   return (
@@ -53,11 +49,7 @@ function ExamMomentSuggestion({ href, moment }: { href: string; moment: ExamMome
       <SuggestionContent>
         <SuggestionHeader>{copy.title}</SuggestionHeader>
         <ExamMomentDay moment={moment} />
-        {copy.body && (
-          <SuggestionDescription>
-            <ExamMomentBody copy={copy} />
-          </SuggestionDescription>
-        )}
+        {copy.body && <SuggestionDescription>{copy.body}</SuggestionDescription>}
         <ExamChecklist items={moment.checklist} tools={moment.tools} />
         <SuggestionActions>
           <ExamMomentAction href={href} label={actionLabel} />

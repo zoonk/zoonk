@@ -1915,15 +1915,17 @@ msgctxt "V55xlZ"
 msgid "Round"
 msgstr "Redondos"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "0Ys5Rm"
-msgid "Win your first challenge"
-msgstr "Gana tu primer desafío"
+msgctxt "eiZ-5p"
+msgid "Beat your first stage"
+msgstr "Supera tu primera fase"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "3Ri6aF"
-msgid "Finish your first Trickster fight"
-msgstr "Termina tu primera pelea contra el Tramposo"
+msgctxt "ZztT1h"
+msgid "Beat 5 stages"
+msgstr "Supera 5 fases"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -1935,10 +1937,11 @@ msgctxt "ncAUD0"
 msgid "Finish 50 reviews"
 msgstr "Completa 50 repasos"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "0nroJ9"
-msgid "Win your plan’s last challenge"
-msgstr "Gana el último desafío de tu plan"
+msgctxt "giD5Wt"
+msgid "Beat your plan’s last stage"
+msgstr "Supera la última fase de tu plan"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
@@ -2056,20 +2059,22 @@ msgctxt "buddyNames.vPjK_E"
 msgid "Zu"
 msgstr "Zu"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "I8-K2k"
-msgid "For winning your first challenge."
-msgstr "Por ganar tu primer desafío."
+msgctxt "xVWJJI"
+msgid "For beating your first stage."
+msgstr "Por superar tu primera fase."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "XV5HMz"
 msgid "Star glasses!"
 msgstr "¡Lentes de estrella!"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "7_Ey3Z"
-msgid "For finishing your first Trickster fight."
-msgstr "Por terminar tu primera pelea contra el Tramposo."
+msgctxt "8xaHLE"
+msgid "For beating 5 stages."
+msgstr "Por superar 5 fases."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2096,10 +2101,11 @@ msgctxt "Pocdew"
 msgid "Retro glasses!"
 msgstr "¡Lentes retro!"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "dELXeq"
-msgid "For winning your plan’s last challenge."
-msgstr "Por ganar el último desafío de tu plan."
+msgctxt "jpoMkf"
+msgid "For beating your plan’s last stage."
+msgstr "Por superar la última fase de tu plan."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "9I_V3n"
@@ -2987,6 +2993,12 @@ msgstr "Línea {number}: {code}"
 msgctxt "W3ZnQw"
 msgid "Indented {indent}: {code}"
 msgstr "Con sangría de {indent}: {code}"
+
+#. A button on the learner's collection that opens Today, where their next lesson is.
+#: src/collection/collection-labels.tsx
+msgctxt "UjFkPB"
+msgid "Continue your lessons"
+msgstr "Continuar tus lecciones"
 
 #: src/collection/collection-labels.tsx
 msgctxt "pffWht"

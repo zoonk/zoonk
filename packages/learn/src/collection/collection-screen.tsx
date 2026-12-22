@@ -192,7 +192,7 @@ function NextRow({
         />
       </ListRowLeading>
       <ListRowContent>
-        <ListRowTitle>{label(pair.glasses)}</ListRowTitle>
+        <ListRowTitle>{label(pair)}</ListRowTitle>
       </ListRowContent>
     </>
   );

@@ -59,8 +59,7 @@ export async function listCurrentUserMilestones(): Promise<MilestoneListResult> 
       return [];
     }
 
-    const meter =
-      key === "catEye" || key === "retro" ? progress.find((item) => item.glasses === key) : null;
+    const meter = progress.find(({ glasses: pair, target }) => pair === key && target > 1);
 
     return [
       {

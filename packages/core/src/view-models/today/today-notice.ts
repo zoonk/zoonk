@@ -14,7 +14,7 @@ type TodayNoticeKind = (typeof TODAY_NOTICE_KINDS)[number];
 export type GoalTodayNoticeKind = TodayNoticeKind;
 
 type GoalTodayNotices = {
-  exam: { stage: string } | null;
+  exam: unknown;
   examChoice: unknown;
   focusTest: unknown;
   insight: unknown;

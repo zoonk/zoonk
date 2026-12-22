@@ -226,7 +226,7 @@ describe("checkpoint match order", () => {
         skillId: skill.id,
       });
 
-      const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
+      const session = await studySessionFixture({ userId: user.id });
 
       const originalOrder = (id: string) =>
         getShownOrder({ count: pairs.length, seed: `${id}:${item.id}` });

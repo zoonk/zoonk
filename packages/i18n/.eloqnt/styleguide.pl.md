@@ -78,6 +78,7 @@
 - “the Trickster”: “Spryciarz”
 - “Broken” / “Held” (shield): “Rozbita” / “Wytrzymała”
 - “Stage” (the plan’s numbered part, “Stage 2”): “etap” (“Etap 2”)
+- “Beat” a stage of the plan, as in a game: “zaliczyć” (“Zalicz 5 etapów”), never “ukończyć”: a stage can end without being beaten
 - “Mock exam”, including speaking mocks: “egzamin próbny”
 - “Logbook”: “Dziennik nauki”
 - “Fading” (needs review): “Do powtórki”

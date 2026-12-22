@@ -18,9 +18,7 @@ describe(pickGoalTodayNotice, () => {
   });
 
   it("puts an exam in session ahead of a source change", () => {
-    expect(pickGoalTodayNotice({ ...empty, exam: { stage: "examDay" }, sourceChange: {} })).toBe(
-      "exam",
-    );
+    expect(pickGoalTodayNotice({ ...empty, exam: {}, sourceChange: {} })).toBe("exam");
   });
 
   it("offers practice before a focus test", () => {

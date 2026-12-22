@@ -6,7 +6,7 @@ import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getExamDocument } from "../../exams/exam-document";
 import { type ExamMomentView } from "../../exams/view/exam-view-contract";
-import { loadExamMoment } from "../../exams/view/load-exam-moment";
+import { loadTodayExam } from "../../exams/view/load-today-exam";
 import { loadGoalRebuild } from "../../goals/_utils/goal-country-views";
 import {
   getGoalContentLanguage,
@@ -47,7 +47,7 @@ type TodayFields = z.infer<typeof todayViewSchema>;
 /** Today, read from what comes next in the goal. */
 export type GoalTodayView = Omit<TodayFields, "notice"> & {
   allowance: Allowance | null;
-  /** The exam's eve, its day and what follows it; null on every other day. */
+  /** The exam's card: its eve, its day, then "How did it go?" until the result is in. */
   exam: ExamMomentView | null;
   insight: MemoryInsightView | null;
   /** The one notice Today shows, the most pressing first; null when nothing needs saying. */
@@ -131,12 +131,8 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
     ],
   );
 
-  const [exam, insight] = await Promise.all([
-    loadExamMoment({
-      goal,
-
-      today,
-    }),
+  const [{ exam, examOver }, insight] = await Promise.all([
+    loadTodayExam({ goal, today }),
     getCurrentMemoryInsight({ goalId: goal.id }),
   ]);
 
@@ -144,6 +140,7 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
     allowance,
     exam,
     examChoice,
+    examOver,
     insight: insight.status === "ready" ? insight.insight : null,
     practice,
     rebuild,

@@ -23,7 +23,6 @@ async function setup(pendingMission = false) {
       ],
       version: 1,
     },
-    startedAt: new Date(),
     userId: user.id,
   });
 
