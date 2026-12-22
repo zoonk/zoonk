@@ -29,7 +29,9 @@ async function loadAllMessages(locale: string): Promise<Messages> {
 }
 
 const CLIENT_NAMESPACES = {
+  approve: ["approve", "passkeys"],
   goal: ["publicGoal", "goalField", "homePlay"],
+  join: ["join"],
   marketing: ["publicGoal", "goalField", "homePlay", "mindMapMaker", "askBox"],
   notFound: ["publicFrame"],
   pricing: ["pricing", "publicGoal", "goalField"],

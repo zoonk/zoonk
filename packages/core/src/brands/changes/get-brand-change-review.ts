@@ -9,11 +9,12 @@ import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
 import { createdTitle } from "./_utils/created-title";
-import { type ReviewItem, toReviewItems } from "./_utils/review-items";
+import { type ReviewItem } from "./_utils/review-item";
+import { toReviewItems } from "./_utils/review-items";
 import { loadReviewNames } from "./_utils/review-names";
 import { digestReview } from "./decide-brand-changes";
 
-export type { ReviewItem, ReviewPart } from "./_utils/review-items";
+export type { ReviewItem, ReviewPart } from "./_utils/review-item";
 export type { ReviewPicture } from "./_utils/review-names";
 export type { ReviewLine } from "./_utils/screen-lines";
 
@@ -39,6 +40,7 @@ export type BrandChangeReview = {
   organizationId: string;
   proposer: { image: string | null; name: string } | null;
   reason: string;
+  /** This review in the company's own dashboard. */
   returnTo: string;
   /** Names what this review shows, so a passkey approves that and nothing newer. */
   reviewed: string;
@@ -133,7 +135,7 @@ export async function getBrandChangeReview({
     organizationId,
     proposer: first.proposer,
     reason: first.reason,
-    returnTo: siteUrl({ path: DASHBOARD_PATHS.changes, slug: actor.slug }),
+    returnTo: siteUrl({ path: `${DASHBOARD_PATHS.changes}/${batchId}`, slug: actor.slug }),
     reviewed: digestReview(actor, waiting),
     status: "ready",
     via: client?.name ?? null,
