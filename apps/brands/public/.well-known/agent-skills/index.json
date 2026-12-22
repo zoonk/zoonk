@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "description": "Read and suggest changes to a company's Zoonk learning page. Use when someone asks what their customers struggle with, how many people are learning, or to add, change or remove a course, lesson, product, document, job opening or text on their Zoonk page (zoonk.app or their own domain).",
+      "digest": "sha256:df87eb3306d67c8cbe7c926ddf072be4c5644fbf5250123ca77336d534303f4d",
+      "name": "zoonk-brands",
+      "type": "skill-md",
+      "url": "/.well-known/agent-skills/zoonk-brands/SKILL.md"
+    }
+  ]
+}

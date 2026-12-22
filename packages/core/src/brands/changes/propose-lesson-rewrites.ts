@@ -61,7 +61,7 @@ async function listRewritable({
   organizationId: string;
   source: Source;
 }): Promise<ProposedFix["changes"][]> {
-  const scope = { kind: "company" as const, organizationId };
+  const scope = { kind: "company" as const, organizationId, seesTeam: true };
 
   const checked = await Promise.all(
     lessons.map(async ({ id, why }) => {
@@ -87,7 +87,7 @@ async function propose({
   proposals: ProposedFix[];
   source: Source;
 }): Promise<Proposed> {
-  const scope = { kind: "company" as const, organizationId };
+  const scope = { kind: "company" as const, organizationId, seesTeam: true };
 
   if (proposals.length === 0 || !(await findBrandSubscription({ organizationId }))) {
     return { status: "nothing" };
@@ -186,7 +186,7 @@ export async function proposeCourseRelease({
     source,
   });
 
-  const scope = { kind: "company" as const, organizationId };
+  const scope = { kind: "company" as const, organizationId, seesTeam: true };
 
   return propose({
     courseId,

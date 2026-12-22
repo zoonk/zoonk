@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { type PlanGraph } from "../../plans/path/plan-state";
+import { toCourseReaders } from "../private-to";
 import { type PlanCourse } from "./plan-courses";
 
 /** The courses a learn goal's plan teaches in, in the plan's order, for a rebuild to keep. */
@@ -30,6 +31,7 @@ export async function loadPlanCourses({
       audience: true,
       country: true,
       id: true,
+      organizationId: true,
       title: true,
       userId: true,
       visibility: true,
@@ -49,8 +51,8 @@ export async function loadPlanCourses({
       audience: course.audience,
       country: course.country,
       id: course.id,
-      ownerId: course.visibility === "private" ? course.userId : null,
       skills: [...new Set((byCourse.get(course.id) ?? []).map((entry) => entry.name))],
       title: course.title,
+      ...toCourseReaders(course),
     }));
 }

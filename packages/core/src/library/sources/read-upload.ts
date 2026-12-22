@@ -120,7 +120,7 @@ async function readLinkedPage(url: string): Promise<ReadContent> {
   };
 }
 
-async function readUploadedFile(pathname: string): Promise<ReadContent> {
+export async function readUploadedFile(pathname: string): Promise<ReadContent> {
   const blob = await readUploadedBlob(pathname);
 
   if (!blob) {

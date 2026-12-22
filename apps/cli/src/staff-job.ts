@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { isJsonObject } from "../../../packages/utils/src/json.ts";
-import { type ApiRequest } from "./args.ts";
 import { CliError } from "./errors.ts";
+import { type ApiRequest } from "./http.ts";
 
 const STAFF_JOB_POLL_MS = 5000;
 const CHECKS_PER_RESUME = 12;

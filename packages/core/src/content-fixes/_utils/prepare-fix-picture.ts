@@ -58,7 +58,7 @@ export async function drawFixPicture({
   }
 
   return {
-    file: await uploadImageFile({ image: drawn.image, ownerId: null }),
+    file: await uploadImageFile({ image: drawn.image, readers: { ownerId: null } }),
     palette: palette.key,
     provenance: drawn.provenance,
   };

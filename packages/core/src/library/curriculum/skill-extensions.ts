@@ -7,9 +7,10 @@ import { joinOptionSkills } from "../../plans/path/option-skills";
 import { type PlanGraphSkill, parsePlanGraph } from "../../plans/path/plan-state";
 import { getStandInLessons } from "../../plans/path/plan-units";
 import { CHAPTER_LESSONS } from "../../plans/path/stand-in-size";
-import { libraryRowsVisibleTo } from "../_utils/library-visibility";
+import { libraryRowsFor } from "../_utils/library-visibility";
 import { needsTool } from "../chapters/chapter-tools";
 import { toLearnerExamGoal } from "../exams/words/learner-exam";
+import { type PrivateTo } from "../private-to";
 import {
   type CourseBandNeed,
   type CourseOutlineNeed,
@@ -34,14 +35,14 @@ type WantedExtension = Pick<SkillExtension, "lessons" | "skill"> & { afterChapte
 
 function loadSkillPlacements({
   courseId,
-  ownerId,
+  readers,
   skillIds,
 }: {
   courseId: string;
-  ownerId: string | null;
+  readers: PrivateTo;
   skillIds: readonly string[];
 }) {
-  const visible = libraryRowsVisibleTo(ownerId);
+  const visible = libraryRowsFor(readers);
   const inSkills = { skillId: { in: [...skillIds] } };
 
   return prisma.courseChapter.findMany({
@@ -137,12 +138,12 @@ function planExtension({
 export async function planSkillExtensions({
   courseId,
   extensions,
-  ownerId,
+  readers,
   withToolChapters = true,
 }: {
   courseId: string;
   extensions: readonly WantedExtension[];
-  ownerId: string | null;
+  readers: PrivateTo;
   withToolChapters?: boolean;
 }): Promise<ExtensionPlan[]> {
   if (extensions.length === 0) {
@@ -151,7 +152,7 @@ export async function planSkillExtensions({
 
   const placements = await loadSkillPlacements({
     courseId,
-    ownerId,
+    readers,
     skillIds: extensions.map((extension) => extension.skill.id),
   });
 
@@ -179,7 +180,7 @@ async function loadSoonStandInSkillIds(input: { goalId: string; skillIds: readon
 
 type ExtensionCourse = Pick<
   Course,
-  "audience" | "id" | "language" | "targetLanguage" | "userId" | "visibility"
+  "audience" | "id" | "language" | "organizationId" | "targetLanguage" | "userId" | "visibility"
 >;
 
 function groupByBand({
@@ -225,7 +226,7 @@ async function toCourseRequest({
   const plans = await planSkillExtensions({
     courseId: course.id,
     extensions,
-    ownerId: scope.ownerId,
+    readers: scope,
     withToolChapters,
   });
 

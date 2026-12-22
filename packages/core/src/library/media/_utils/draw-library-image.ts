@@ -6,6 +6,7 @@ import { prisma } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { buildImageReuseKey, scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { reportFailure } from "@zoonk/utils/logger";
+import { type PrivateTo, getPrivateReaderId } from "../../private-to";
 import { resolvePicture } from "../resolve-picture";
 import { drawImage } from "./draw-image";
 import { canStorePicture } from "./picture-store";
@@ -14,7 +15,7 @@ import { saveImageAsset } from "./save-image-asset";
 
 export type ImageAnalytics = ImageSceneParams["analytics"];
 
-export type LibraryImageRequest = {
+export type LibraryImageRequest = PrivateTo & {
   request: string;
   alt?: string | null;
   canvas?: ImageCanvas;
@@ -25,7 +26,6 @@ export type LibraryImageRequest = {
   category: string | null;
   textAllowed: boolean;
   numberedParts?: readonly string[] | null;
-  ownerId: string | null;
   analytics?: ImageAnalytics;
 };
 
@@ -42,9 +42,12 @@ export async function prepareLibraryImage({
   request,
   redraw,
   screenText,
+  teamId,
   textAllowed,
 }: LibraryImageRequest) {
-  if (!canStorePicture(ownerId)) {
+  const readerId = getPrivateReaderId({ ownerId, teamId });
+
+  if (!canStorePicture(readerId)) {
     return null;
   }
 
@@ -80,9 +83,10 @@ export async function prepareLibraryImage({
         language: labelLanguage,
         prompt: redraw ? JSON.stringify([redraw, prompt]) : prompt,
       }),
-      ownerId,
+      ownerId: readerId,
     }),
     scene,
+    teamId,
   };
 }
 
@@ -98,7 +102,7 @@ export async function prepareLibraryImage({
 export async function renderLibraryImage({
   alt,
   category,
-  plan: { analytics, canvas, labelLanguage, language, ownerId, prompt, reuseKey, scene },
+  plan: { analytics, canvas, labelLanguage, language, ownerId, prompt, reuseKey, scene, teamId },
   corrections,
 }: Pick<LibraryImageRequest, "alt" | "category"> & {
   plan: NonNullable<Awaited<ReturnType<typeof prepareLibraryImage>>>;
@@ -132,6 +136,7 @@ export async function renderLibraryImage({
       provenance: drawn.provenance,
       reuseKey,
       scene,
+      teamId,
     }),
   );
 

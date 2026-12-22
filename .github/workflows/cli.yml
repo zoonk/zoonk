@@ -1,0 +1,51 @@
+name: Command Line Release
+
+# Publishes `zoonk`, the companies' command line, at the version in apps/cli/package.json.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: cli-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # npm trusts this repository, this file and this environment, so no token is stored anywhere.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      # setup-node gives this job Node 26 already, so pnpm skips downloading devEngines' runtime.
+      PNPM_CONFIG_RUNTIME: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          registry-url: https://registry.npmjs.org
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: false
+          cache: false
+          install: false
+      - name: Install the command line's own packages
+        run: pnpm install --frozen-lockfile --filter @zoonk/cli...
+      - name: Test it
+        run: pnpm --filter @zoonk/cli test
+      - name: Bundle it
+        run: pnpm --filter @zoonk/cli build
+      - name: Run the bundle outside the repository, as people will
+        run: |
+          cp -R apps/cli/dist "$RUNNER_TEMP/zoonk"
+          cd "$RUNNER_TEMP/zoonk"
+          node zoonk.js help > /dev/null
+      - name: Publish
+        working-directory: apps/cli/dist
+        run: npm publish --access public --provenance

@@ -14,11 +14,12 @@ export function readToolAddresses({
   uri,
 }: {
   clientId: string;
-  redirectUri: string;
+  /** Where this sign-in's answer goes. The others a tool lists are only claims. */
+  redirectUri?: string;
   uri: string | null;
 }): string[] {
-  const target = hostOf(redirectUri);
-  const isLocal = target === null || target === "" || LOCAL_HOSTS.has(target);
+  const target = redirectUri ? hostOf(redirectUri) : null;
+  const isLocal = !target || LOCAL_HOSTS.has(target);
   const isPublished = clientId.startsWith("https://");
   const publisher = isPublished ? hostOf(clientId) : uri && hostOf(uri);
 

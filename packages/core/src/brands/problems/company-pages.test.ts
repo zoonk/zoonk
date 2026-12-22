@@ -1,0 +1,85 @@
+import { prisma } from "@zoonk/db";
+import { type BrandDocumentAudience, type BrandDocumentTopic } from "@zoonk/db/enums";
+import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { sourceFixture } from "@zoonk/testing/fixtures/sources";
+import { describe, expect, it } from "vitest";
+import { getAnswerChapterKey } from "./answer-chapter";
+import { findAnsweringCompany, selectCompanyPages } from "./company-pages";
+
+const PRODUCT = "Tighten the rack with a 5 mm key.";
+const CULTURE = "Everyone rides the first hour of the week.";
+const TEAM = "Loaner bikes over 900 euros need two initials.";
+
+async function document({
+  audience = "public",
+  organizationId,
+  text,
+  topic = "product",
+}: {
+  audience?: BrandDocumentAudience;
+  organizationId: string;
+  text: string;
+  topic?: BrandDocumentTopic;
+}) {
+  const isTeam = audience === "team";
+
+  const source = await sourceFixture({
+    extractedText: text,
+    organizationId,
+    visibility: isTeam ? "private" : "public",
+  });
+
+  await prisma.brandDocument.create({
+    data: {
+      audience,
+      organizationId,
+      origin: "upload",
+      sources: { create: { sourceId: source.id } },
+      title: text,
+      topic,
+    },
+  });
+}
+
+async function readFor(courseId: string): Promise<string[]> {
+  const reading = await findAnsweringCompany(courseId);
+
+  const pages = reading
+    ? await selectCompanyPages({ ...reading, maxCharacters: 10_000, query: "rack" })
+    : [];
+
+  return pages.map((page) => page.text).toSorted();
+}
+
+describe(findAnsweringCompany, () => {
+  it("lets each course read the documents meant for whoever studies it, and none a team's", async () => {
+    const { answer, organization } = await brandSiteFixture();
+    const organizationId = organization.id;
+
+    const [culture, opening] = await Promise.all([
+      companyCourseFixture({ organizationId, title: "How we work" }),
+      companyCourseFixture({ organizationId, title: "Mechanic" }),
+      document({ organizationId, text: PRODUCT }),
+      document({ organizationId, text: CULTURE, topic: "culture" }),
+      document({ audience: "team", organizationId, text: TEAM }),
+    ]);
+
+    await Promise.all(
+      [
+        { course: culture.course, kind: "culture" as const },
+        { course: opening.course, kind: "opening" as const },
+      ].map(({ course, kind }) =>
+        libraryChapterFixture({
+          homeCourseId: course.id,
+          identityKey: getAnswerChapterKey({ id: course.id, kind, language: "en" }),
+          organizationId,
+        }),
+      ),
+    );
+
+    await expect(readFor(answer.course.id)).resolves.toStrictEqual([PRODUCT]);
+    await expect(readFor(culture.course.id)).resolves.toStrictEqual([CULTURE]);
+    await expect(readFor(opening.course.id)).resolves.toStrictEqual([CULTURE, PRODUCT]);
+  });
+});
