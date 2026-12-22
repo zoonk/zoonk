@@ -10,7 +10,7 @@ import { useExtracted } from "next-intl";
 import { useWriteCourse } from "./use-write-course";
 
 /** The box customers use, from the company's side: what people will be able to do. */
-export function CourseBox({ example }: { example: string }) {
+export function CourseBox() {
   const t = useExtracted();
   const language = useAppLocale();
   const { starting, write } = useWriteCourse();
@@ -32,7 +32,11 @@ export function CourseBox({ example }: { example: string }) {
         ...COMPANY_BOX_CLASSES,
         controls: `${COMPANY_BOX_CLASSES.controls} justify-end`,
       }}
-      example={`${example}…`}
+      example={t({
+        description:
+          "The empty box's example on a company's New course page, after “People will be able to”. It fits any product.",
+        message: "set it up in five minutes…",
+      })}
       goal={goal}
       label={t("People will be able to")}
       readOnly={starting}

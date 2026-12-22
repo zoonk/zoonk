@@ -30,7 +30,7 @@ export function OutlineState({
     return (
       <p className="flex items-center gap-2.5" role="status">
         <Spinner aria-hidden="true" />
-        {t("Planning the lessons. It takes about a minute.")}
+        {t("Planning the lessons…")}
       </p>
     );
   }
