@@ -102,9 +102,11 @@ class TestOutStore(
     private val timeZone: () -> String,
 ) {
     val testOuts =
-        cache.keyed<TestOutKey, TestOut>(Audience.SignedIn, READ_DOMAINS) { session, key ->
-            session?.let { api.testOut(it, key).also { read -> requireAskable(read.questions, read.trueFalseLabels) } }
-        }
+        cache.keyed<TestOutKey, TestOut>(
+            Audience.SignedIn,
+            READ_DOMAINS,
+            needs = { requireAskable(it.questions, it.trueFalseLabels) },
+        ) { session, key -> session?.let { api.testOut(it, key) } }
 
     /** From the learner's tap only: a chapter's start counts as AI help, and either may write questions. */
     suspend fun start(

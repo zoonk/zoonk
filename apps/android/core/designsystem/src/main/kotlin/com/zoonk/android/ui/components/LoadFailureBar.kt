@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
 import com.zoonk.android.app.openStoreListing
+import com.zoonk.android.data.LocalPageReads
 
 /**
  * What a page's status puts in its bottom bar: the update a page this build can't show needs, else a failed load's retries,
@@ -94,18 +95,23 @@ private fun inStatusAction(
     return true
 }
 
+/** "Try again", or "Update" where only a newer build can show the page. */
 @Composable
 fun LoadFailureRetry(
     onRetry: () -> Unit,
     inBar: Boolean = true,
 ) {
+    if (LocalPageReads.current?.needUpdate == true) {
+        LoadFailureUpdate(inBar)
+        return
+    }
     if (!inStatusAction(onRetry, { retries }, allowed = inBar)) {
         OutlinedButton(onClick = onRetry, modifier = Modifier.loadFailed()) { Text(stringResource(R.string.load_failed_try_again)) }
     }
 }
 
 @Composable
-internal fun LoadFailureUpdate(inBar: Boolean) {
+private fun LoadFailureUpdate(inBar: Boolean) {
     val context = LocalContext.current
     val update = { openStoreListing(context) }
     if (!inStatusAction(update, { updates }, allowed = inBar)) {

@@ -1,7 +1,9 @@
 package com.zoonk.android.feature.player.model
 
+import com.zoonk.android.data.FUTURE_VALUE
 import com.zoonk.android.data.UnknownAnswer
 import com.zoonk.android.data.recode
+import com.zoonk.android.data.unknownAnswer
 import com.zoonk.android.data.unknownValuesInside
 import com.zoonk.android.ui.components.LessonVisual
 import com.zoonk.api.ApiJson
@@ -45,6 +47,13 @@ class LessonUnknownValuesTest {
         val wrong = drawings.filterNot { lessonDrawing(it.known) != null && lessonDrawing(it.unknown) == null }
 
         assertEquals(emptyList<String>(), wrong.map(UnknownAnswer::field))
+    }
+
+    @Test
+    fun aQuestionsMapIsReadFromTheApiByTheNameItSent() {
+        val visual = ApiJson.decodeFromJsonElement(LessonVisual.serializer(), unknownAnswer("LessonVisualMap.baseMapId"))
+
+        assertEquals(FUTURE_VALUE, (visual as LessonVisual.Map).baseMapId)
     }
 
     private fun JsonElement.asStep(content: JsonElement?): LessonStep {

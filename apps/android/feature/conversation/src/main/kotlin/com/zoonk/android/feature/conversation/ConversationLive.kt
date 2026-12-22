@@ -233,7 +233,7 @@ internal fun ConversationLive(
         item(key = "character") {
             val detail =
                 if (examTask != null) {
-                    taskRoleNoun(examTask.task.role == SpeakingTask.Role.PARTNER)
+                    taskRoleNoun(examTask.task.role)
                 } else {
                     stringResource(R.string.conversation_character_detail, character.role, character.place)
                 }

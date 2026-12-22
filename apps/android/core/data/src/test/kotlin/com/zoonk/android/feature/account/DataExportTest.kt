@@ -4,6 +4,7 @@ import com.zoonk.android.data.ApiClients
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.apiHttpClient
 import com.zoonk.android.data.startOnLoopback
+import com.zoonk.android.data.unknownAnswer
 import com.zoonk.android.data.unknownValuesInside
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -29,7 +30,7 @@ class DataExportTest {
             val api = LiveAccountApi(ApiClients(server.url("/v1/"), apiHttpClient()))
             val ana = AuthenticatedSession("ana", "token-a", "local-a")
 
-            for (data in unknownValuesInside("AccountDataExport").map { it.unknown }) {
+            for (data in unknownValuesInside("AccountDataExport").map { it.unknown } + unknownAnswer("MemoryExport.insights.kind")) {
                 server.enqueue(
                     MockResponse
                         .Builder()

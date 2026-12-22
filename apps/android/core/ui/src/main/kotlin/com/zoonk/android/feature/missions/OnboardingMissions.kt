@@ -191,7 +191,7 @@ private fun stepIcon(key: String): Int =
 
 /** Why a step can't be done now, in a few words. */
 @Composable
-private fun blockedLine(
+internal fun blockedLine(
     step: OnboardingStep,
     mission: String,
 ): String? =
@@ -224,6 +224,9 @@ class MissionTarget(
     val route: AppRoute,
     val requiresActiveGoal: UUID? = null,
 )
+
+/** Where a step still to do leads; nowhere while something holds it, a reason newer than the build included. */
+internal fun OnboardingStep.opensNow(): MissionTarget? = opens?.target()?.takeIf { state == OnboardingStep.State.OPEN && blockedBy == null }
 
 internal fun OnboardingStepOpens.target(): MissionTarget? =
     when (this) {
@@ -492,7 +495,7 @@ private fun ColumnScope.MissionSteps(
         val key = step.key.value
         val done = step.state == OnboardingStep.State.DONE
         val skipped = step.state == OnboardingStep.State.SKIPPED
-        val target = step.opens?.target()?.takeUnless { done || skipped }
+        val target = step.opensNow()
         val blocked = if (done || skipped) null else blockedLine(step, mission.key.value)
         val skippable = pickingStep && !done && !skipped
         val tinted = key == next && !pickingStep

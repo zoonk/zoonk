@@ -614,7 +614,7 @@ class PlanStore(
     private suspend fun read(
         session: AuthenticatedSession,
         goalId: UUID,
-    ): PlanRead = PlanRead(api.plan(session, goalId), now() - CLOCK_MARGIN, writes[goalId] ?: 0)
+    ): PlanRead = PlanRead(api.plan(session, goalId).known(), now() - CLOCK_MARGIN, writes[goalId] ?: 0)
 
     companion object {
         val PLAN_DOMAINS = setOf(DataDomain.Goals, DataDomain.LearnerModel, DataDomain.UserProgress, DataDomain.UserSubscription)

@@ -7,6 +7,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.perform
 import com.zoonk.api.models.LanguageUnit
+import com.zoonk.api.models.LanguageUnitMistakesInner
 import java.util.UUID
 
 fun interface LanguageUnitApi {
@@ -43,7 +44,10 @@ class LanguageUnitStore(
                 DataDomain.UserSubscription,
             ),
         ) { session, chapterId ->
-            api.unit(session, chapterId)
+            api.unit(session, chapterId).let { unit ->
+                // A mistake in a skill this build has no name for.
+                unit.copy(mistakes = unit.mistakes.filter { it.skill != LanguageUnitMistakesInner.Skill.UNKNOWN_DEFAULT_OPEN_API })
+            }
         }
 
     fun unit(chapterId: UUID) = units[chapterId]

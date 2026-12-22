@@ -75,9 +75,11 @@ class CheckpointStore(
     private val timeZone: () -> String,
 ) {
     val checkpoints =
-        cache.keyed<UUID, Checkpoint>(Audience.SignedIn, setOf(DataDomain.UserSession)) { session, blockId ->
-            session?.let { api.checkpoint(it, blockId).also { read -> requireAskable(read.questions, read.trueFalseLabels) } }
-        }
+        cache.keyed<UUID, Checkpoint>(
+            Audience.SignedIn,
+            setOf(DataDomain.UserSession),
+            needs = { requireAskable(it.questions, it.trueFalseLabels) },
+        ) { session, blockId -> session?.let { api.checkpoint(it, blockId) } }
 
     suspend fun answer(
         checkpoint: Checkpoint,

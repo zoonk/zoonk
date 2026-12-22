@@ -27,6 +27,10 @@ const val FUTURE_VALUE = "aValueFromTheFuture"
  */
 inline fun <reified T> unknownValue(field: String): T = ApiJson.decodeFromJsonElement(serializer<T>(), unknownAnswer(field))
 
+/** The same answer with the first value the contract has there, for a screen that shows any value alike. */
+inline fun <reified T> knownValue(field: String): T =
+    ApiJson.decodeFromJsonElement(serializer<T>(), ApiContract.withKnown(field.substringBefore('.'), field))
+
 /** The same before it's decoded, for a test whose API answers with it. */
 fun unknownAnswer(field: String): JsonElement = ApiContract.withUnknown(field.substringBefore('.'), field)
 
@@ -57,13 +61,20 @@ object ApiContract {
     fun withUnknown(
         schema: String,
         field: String,
-    ): JsonElement {
-        val place = places(schema).firstOrNull { it.field == field } ?: error("The contract has no enum or union $field")
-        return written(reference(schema), place.route, ::unknown)
-    }
+    ): JsonElement = written(reference(schema), place(schema, field).route, ::unknown)
+
+    fun withKnown(
+        schema: String,
+        field: String,
+    ): JsonElement = written(reference(schema), place(schema, field).route, ::value)
+
+    private fun place(
+        schema: String,
+        field: String,
+    ) = places(schema).firstOrNull { it.field == field } ?: error("The contract has no enum or union $field")
 
     fun withEachUnknown(schema: String): List<UnknownAnswer> =
-        places(schema).map { place ->
+        places(schema).filter { it.isChoice }.map { place ->
             UnknownAnswer(
                 place.field,
                 unknown = written(reference(schema), place.route, ::unknown),
@@ -91,9 +102,11 @@ object ApiContract {
     private class Place(
         val field: String,
         val route: List<Hop>,
+        /** False for an enum with one value so far, which only a test that names it feeds. */
+        val isChoice: Boolean = true,
     )
 
-    /** Every enum with a choice and every tagged union under [schema], each by the first way to it. */
+    /** Every enum and every tagged union under [schema], each by the first way to it. */
     private fun places(schema: String): List<Place> {
         val found = mutableListOf<Place>()
         val seen = mutableSetOf<String>()
@@ -109,13 +122,13 @@ object ApiContract {
             if (target != null) {
                 val resolved = schemas.getValue(target).jsonObject
                 when {
-                    resolved.isChoice -> found += Place(name, route)
+                    resolved.isEnum -> found += Place(name, route, resolved.isChoice)
                     seen.add(target) -> walk(resolved, target, emptyList(), route)
                 }
                 return
             }
             value["allOf"]?.jsonArray?.forEach { walk(it.jsonObject, owner, path, route) }
-            if (value.isChoice) found += Place(name, route)
+            if (value.isEnum) found += Place(name, route, value.isChoice)
             value.variants?.let { variants ->
                 if (variants.any { it.resolved().isFallback }) found += Place(name, route)
                 variants.forEachIndexed { index, variant ->
@@ -242,6 +255,10 @@ object ApiContract {
 
     private val JsonObject.isChoice: Boolean
         get() = get("enum")?.jsonArray.orEmpty().count { it !is JsonNull } > 1
+
+    /** Words the API can add to: the tag of a union's variant is closed, since a new one is a new variant. */
+    private val JsonObject.isEnum: Boolean
+        get() = isChoice || (get("enum")?.jsonArray?.any { it.jsonPrimitive.isString } == true && get("x-zoonk-closed-enum") == null)
 
     /** The variant the generators fall back to for a tag newer than the build, which the API never sends. */
     private val JsonObject.isFallback: Boolean

@@ -70,7 +70,7 @@ internal fun PracticeChooser(
     val refusal = viewModel.refusal.collectAsStateWithLifecycle().value
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     // Every mock exam is the real paper, so half of one isn't offered.
-    val options = view.options.filterNot { it.kind == MockOption.Kind.UNKNOWN_DEFAULT_OPEN_API || it.kind == MockOption.Kind.HALF }
+    val options = view.options.filterNot { it.kind == MockOption.Kind.HALF }
     var picked by rememberSaveable(view.goalId) { mutableStateOf<String?>(null) }
     val option = options.firstOrNull { it.key == picked }
     val severalDays = options.count { it.kind == MockOption.Kind.FULL } > 1

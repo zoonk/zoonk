@@ -105,7 +105,7 @@ fun MockScreen(
                     TaskScaffold(onClose = { navigator.closeTask() }) { padding ->
                         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                             if (current is LoadState.Failed) {
-                                LoadFailedMessage(onRetry = { scope.launch { opening.mock.refresh() } }, error = current.error)
+                                LoadFailedMessage(onRetry = { scope.launch { opening.mock.refresh() } })
                             } else {
                                 PageLoading()
                             }

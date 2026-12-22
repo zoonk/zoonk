@@ -5,9 +5,15 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
+import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.knownValue
+import com.zoonk.android.data.unknownValue
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.api.models.GoalMindMaps
+import com.zoonk.api.models.SavedMindMap
+import com.zoonk.api.models.SavedMindMapKind
+import com.zoonk.api.models.SavedMindMapState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -101,6 +107,25 @@ class MindMapOfferWriteTest {
         assertEquals(2, reads.size)
         return store
     }
+
+    @Test
+    fun aSavedMapOfANewKindIsNotListedAndASaveAnsweredWithOneIsStillSaved() =
+        runTest(dispatcher) {
+            val known = knownValue<SavedMindMap>("SavedMindMap.kind")
+            api.mindMaps = { goalMindMaps().copy(saved = listOf(unknownValue<SavedMindMap>("SavedMindMap.kind"), known)) }
+            api.save = { _, _ -> unknownValue<SavedMindMapState>("SavedMindMapState.kind").copy(saved = true) }
+            val store = store()
+            store.list[goalId].refresh()
+
+            assertEquals(
+                listOf(known),
+                store.list[goalId]
+                    .state.value.value
+                    ?.saved,
+            )
+            val saved = store.save(goalId, MindMapTarget(SavedMindMapKind.CHAPTER, UUID.fromString(mapChapter(1))), saved = true)
+            assertEquals(true, (saved as MutationResult.Done).value.saved)
+        }
 
     @Test
     fun theStopShowsWhileTheReadAfterItIsOnItsWay() =

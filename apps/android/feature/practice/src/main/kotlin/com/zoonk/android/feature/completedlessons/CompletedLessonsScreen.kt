@@ -262,7 +262,7 @@ private fun GroupDot(tone: Color?) {
 }
 
 /** The plan's own word for its groups, as its Plan page titles them. */
-private val CompletedLessonFilter.Kind.title: Int?
+internal val CompletedLessonFilter.Kind.title: Int?
     get() =
         when (this) {
             CompletedLessonFilter.Kind.UNKNOWN_DEFAULT_OPEN_API -> null

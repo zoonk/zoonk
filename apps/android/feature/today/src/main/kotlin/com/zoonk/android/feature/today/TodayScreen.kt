@@ -241,7 +241,6 @@ private fun TodayRead(
             LoadFailedMessage(
                 onRetry = { scope.launch { app.today.today.refresh() } },
                 modifier = Modifier.padding(padding),
-                error = (shown as? LoadState.Failed)?.error,
             )
         }
 

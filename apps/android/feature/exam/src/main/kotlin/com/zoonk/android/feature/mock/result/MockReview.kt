@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.em
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.recode
+import com.zoonk.android.data.recodeOrNull
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.mockQuestionPlace
@@ -452,7 +453,7 @@ private fun ReviewEntry(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 // A row opens on its own, so a passage shared with the question before it shows whole.
-                entry.set?.let { ItemSetText(it.recode<_, ItemSet>(), continued = false) }
+                entry.set?.recodeOrNull<_, ItemSet>()?.let { ItemSetText(it, continued = false) }
                 ItemSupport(
                     context = entry.context,
                     image = entry.image?.recode(),

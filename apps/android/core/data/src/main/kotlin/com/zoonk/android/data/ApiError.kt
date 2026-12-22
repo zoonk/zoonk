@@ -36,10 +36,15 @@ class ApiException(
     cause: Throwable? = null,
 ) : Exception(code ?: error.name, cause)
 
+/**
+ * [perform] already told an answer that breaks the contract apart, so a value that doesn't read after it ([recode]) is one the
+ * API added since this build.
+ */
 fun Throwable.toApiError(): ApiError =
     when (this) {
         is ApiException -> error
         is IOException -> ApiError.Network
+        is SerializationException -> ApiError.UpdateNeeded
         else -> ApiError.Unavailable
     }
 
