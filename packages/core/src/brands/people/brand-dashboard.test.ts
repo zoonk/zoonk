@@ -13,7 +13,11 @@ import {
   signInAs,
   signInWithPasskey,
 } from "../../_test-utils/brand-member";
+import { connectTool } from "../../_test-utils/brand-tool";
 import { approveBrandAction } from "../approvals/brand-action-approval";
+import { getPerson, listPeople as listNamed } from "../capabilities/reads/people";
+import { runBrandCapability } from "../capabilities/run-capability";
+import { stopSharingWithCompany } from "../following/company-sharing";
 import { getBrandHome } from "../numbers/get-brand-home";
 import { getBrandLanguages } from "../pages/get-brand-languages";
 import { getBrandProblem } from "../problems/get-brand-problem";
@@ -310,5 +314,60 @@ describe("what a company reads about its learners", () => {
     await expect(openPeopleFile({ file, organizationId })).resolves.toStrictEqual({
       status: "notFound",
     });
+  });
+
+  it("stops naming someone everywhere once they stop sharing, an approved download included", async () => {
+    const company = await companyFixture();
+    const organizationId = company.organization.id;
+    const problemId = company.problem.id;
+
+    const [ana, ben] = await Promise.all([
+      askerFixture({ company, words: "Nobody pays me" }),
+      askerFixture({ company, words: "Three weeks late" }),
+    ]);
+
+    const key = await signInWithPasskey(company.owner);
+
+    const requestId = await openBrandAction({
+      action: { input: {}, kind: "exportPeople" },
+      organizationId,
+    });
+
+    const approved = await approveBrandAction(await signBrandAction({ key, requestId }));
+    const url = new URL("returnTo" in approved ? approved.returnTo : "");
+    const file = url.searchParams.get("file") ?? "";
+
+    await signInAs(ana.user);
+    await stopSharingWithCompany({ brandId: organizationId });
+    await signInAs(company.owner);
+
+    const personId = ana.user.id;
+
+    const [people, person, problem, opened] = await Promise.all([
+      listBrandPeople({ organizationId }),
+      getBrandPerson({ organizationId, personId }),
+      getBrandProblem({ organizationId, problemId }),
+      openPeopleFile({ file, organizationId }),
+    ]);
+
+    const downloaded = "people" in opened ? await Array.fromAsync(opened.people) : [];
+
+    await connectTool({ organizationId, user: company.owner });
+
+    const [listed, told] = await Promise.all([
+      runBrandCapability({ capability: listNamed, input: {} }),
+      runBrandCapability({ capability: getPerson, input: { personId } }),
+    ]);
+
+    expect(person.status).toBe("notFound");
+    expect(told.status).toBe("notFound");
+    expect(downloaded.map(({ email }) => email)).toStrictEqual([ben.user.email]);
+    expect(people).toMatchObject({ counts: { everyone: 1 }, unnamed: 1 });
+
+    const shown = JSON.stringify([people, problem, listed]);
+
+    expect(shown).toContain(ben.user.email);
+    expect(shown).not.toContain(ana.user.email);
+    expect(shown).not.toContain("Nobody pays me");
   });
 });

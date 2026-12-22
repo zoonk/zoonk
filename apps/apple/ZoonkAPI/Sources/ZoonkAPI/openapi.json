@@ -25618,6 +25618,66 @@
         }
       }
     },
+    "/me/brands/sharing": {
+      "get": {
+        "description": "Companies the person agreed to share their details with, on a company's site or by following it. A company that stopped paying is included, since it sees them again once it pays. Not available on a company's site.",
+        "operationId": "listSharedCompanies",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List companies the person shares with",
+        "tags": [
+          "Brands"
+        ],
+        "responses": {
+          "200": {
+            "description": "The companies",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedCompanyList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/brands/{brandId}/follow": {
       "delete": {
         "description": "Stops following. A company that saw the person only as a follower no longer sees them.",
@@ -25942,6 +26002,73 @@
           },
           "404": {
             "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/{brandId}/sharing": {
+      "delete": {
+        "description": "Takes back everything the person agreed to with this company: it stops seeing them at once, they stop following it, and they're logged out of its own address. Their plans stay. Safe to repeat. Not available on a company's site.",
+        "operationId": "stopSharingWithCompany",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Stop sharing with a company",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No longer shared"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
             "content": {
               "application/json": {
                 "schema": {
@@ -67604,6 +67731,50 @@
         "required": [
           "brand"
         ]
+      },
+      "SharedCompanyList": {
+        "type": "object",
+        "properties": {
+          "companies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedCompany"
+            },
+            "description": "By name"
+          }
+        },
+        "required": [
+          "companies"
+        ]
+      },
+      "SharedCompany": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "id",
+          "name",
+          "logo"
+        ],
+        "description": "A company the person shares their details with"
       },
       "BrandFollow": {
         "type": "object",
