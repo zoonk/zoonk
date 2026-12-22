@@ -15,6 +15,7 @@ export type ReviewPart =
   | "language"
   | "name"
   | "origin"
+  | "paysJobPrep"
   | "place"
   | "product"
   | "question"
@@ -47,6 +48,8 @@ export type ReviewItem =
   /** The lesson's map of ideas, or the words and sentences it teaches. */
   | { hasUnseen: boolean; kind: "lesson"; lines: ReviewLine[]; of: "ideas" | "words" }
   | { change: "archived" | "created" | "removed" | "restored"; kind: "presence" }
+  /** Something changes that no other line shows, so nobody approves it without knowing. */
+  | { kind: "unseen" }
   /** The course starts teaching a release, with the chapter it adds about what's new. */
   | { chapter: { title: string; topics: string[] } | null; kind: "release"; name: string }
   /** The whole lesson is written again; `why` is what changes for it. */

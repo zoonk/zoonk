@@ -13,6 +13,11 @@ export function readChangedWords(
   return changes
     .flatMap((change) => toReviewItems(change, names))
     .flatMap((item) => {
+      // A switch has no words of its own; the review says what each side means.
+      if (item.kind === "field" && item.part === "paysJobPrep") {
+        return [];
+      }
+
       if (item.kind === "field") {
         return [{ after: item.after, before: item.before }];
       }

@@ -266,8 +266,27 @@ describe(proposeBrandChanges, () => {
 
     const { id } = await prisma.brandSite.findUniqueOrThrow({ where: { organizationId } });
 
+    const input = toInput({ id, model: "BrandSite", set: { color: "#1a5fb4", paysJobPrep: true } });
+
+    const proposed = await proposeBrandChanges({ input, organizationId });
+
+    const review = await getBrandChangeReview({
+      batchId: "batchId" in proposed ? proposed.batchId : "",
+    });
+
+    // Whoever approves it reads who pays, also beside a change of color.
+    expect(review).toMatchObject({
+      changes: [
+        {
+          items: expect.arrayContaining([
+            { after: "true", before: "false", kind: "field", part: "paysJobPrep" },
+          ]),
+        },
+      ],
+    });
+
     const published = await publishBrandChanges({
-      input: toInput({ id, model: "BrandSite", set: { paysJobPrep: true } }),
+      input: { ...input, requestKey: randomUUID() },
       organizationId,
     });
 
