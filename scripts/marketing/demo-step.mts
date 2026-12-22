@@ -11,7 +11,11 @@ export const DEMO_SETTLE_MS = 800;
 export async function pressThrough(page: Page) {
   const marker = page.locator("[data-still-enter]").first();
   const marked = (await marker.count()) > 0;
-  const presses = marked ? Number(await marker.evaluate((node) => node.dataset.stillEnter)) : 0;
+  // Read at once: the first press can take the marker away.
+  const { stillEnter, stillUntil } = marked
+    ? await marker.evaluate((node) => ({ ...node.dataset }))
+    : {};
+  const presses = Number(stillEnter ?? 0);
 
   for (let press = 0; press < presses; press += 1) {
     // oxlint-disable-next-line no-await-in-loop -- Each press waits for the step it opens.
@@ -20,10 +24,8 @@ export async function pressThrough(page: Page) {
     await page.waitForTimeout(DEMO_SETTLE_MS);
   }
 
-  const until = marked ? await marker.evaluate((node) => node.dataset.stillUntil) : undefined;
-
-  if (until) {
-    await page.locator(until).waitFor();
+  if (stillUntil) {
+    await page.locator(stillUntil).waitFor();
     await page.waitForTimeout(DEMO_SETTLE_MS);
   }
 }
