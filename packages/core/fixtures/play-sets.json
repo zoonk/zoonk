@@ -6,24 +6,37 @@
         "listened": true,
         "parts": [
           {
-            "heard": 1,
-            "helped": 0,
             "key": "three-notes/down",
-            "switched": false,
+            "marks": [
+              "heard",
+              "heard",
+              "heard",
+              "heard",
+              "heard",
+              "heard"
+            ],
             "tempo": 60
           },
           {
-            "heard": 1,
-            "helped": 0,
             "key": "em/alone",
-            "switched": false,
+            "marks": [
+              "heard",
+              "heard"
+            ],
             "tempo": 60
           },
           {
-            "heard": 0.75,
-            "helped": 2,
             "key": "em-d/change",
-            "switched": false,
+            "marks": [
+              "heard",
+              "heard",
+              "heard",
+              "helped",
+              "helped",
+              "heard",
+              "heard",
+              "heard"
+            ],
             "tempo": 60
           }
         ]
@@ -36,24 +49,37 @@
         "listened": false,
         "parts": [
           {
-            "heard": 0,
-            "helped": 0,
             "key": "three-notes/down",
-            "switched": false,
+            "marks": [
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along"
+            ],
             "tempo": 60
           },
           {
-            "heard": 0,
-            "helped": 0,
             "key": "em/alone",
-            "switched": false,
+            "marks": [
+              "along",
+              "along"
+            ],
             "tempo": 60
           },
           {
-            "heard": 0,
-            "helped": 0,
             "key": "em-d/change",
-            "switched": false,
+            "marks": [
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along"
+            ],
             "tempo": 60
           }
         ]
@@ -66,379 +92,42 @@
         "listened": true,
         "parts": [
           {
-            "heard": 1,
-            "helped": 0,
             "key": "three-notes/down",
-            "switched": false,
+            "marks": [
+              "heard",
+              "heard",
+              "heard",
+              "heard",
+              "heard",
+              "heard"
+            ],
             "tempo": 60
           },
           {
-            "heard": 0,
-            "helped": 2,
             "key": "em/alone",
-            "switched": true,
+            "marks": [
+              "helped",
+              "helped"
+            ],
             "tempo": 60
           },
           {
-            "heard": 0,
-            "helped": 0,
             "key": "em-d/change",
-            "switched": true,
+            "marks": [
+              "helped",
+              "helped",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along",
+              "along"
+            ],
             "tempo": 60
           }
         ]
       },
       "kind": "activity"
-    }
-  },
-  "block": {
-    "played": {
-      "listened": true,
-      "parts": [
-        {
-          "heard": 1,
-          "helped": 0,
-          "key": "three-notes/down",
-          "switched": false,
-          "tempo": 60
-        },
-        {
-          "heard": 1,
-          "helped": 0,
-          "key": "em/alone",
-          "switched": false,
-          "tempo": 60
-        },
-        {
-          "heard": 0.75,
-          "helped": 2,
-          "key": "em-d/change",
-          "switched": false,
-          "tempo": 60
-        }
-      ]
-    },
-    "score": {
-      "instrument": {
-        "drawing": {
-          "kind": "frets",
-          "strings": [
-            {
-              "midi": 40,
-              "written": "E3"
-            },
-            {
-              "midi": 45,
-              "written": "A3"
-            },
-            {
-              "midi": 50,
-              "written": "D4"
-            },
-            {
-              "midi": 55,
-              "written": "G4"
-            },
-            {
-              "midi": 59,
-              "written": "B4"
-            },
-            {
-              "midi": 64,
-              "written": "E5"
-            }
-          ]
-        },
-        "id": "guitar",
-        "program": 24
-      },
-      "limits": {
-        "anyOctave": true,
-        "earlyMs": 200,
-        "help": {
-          "hintAfterTries": 3,
-          "passAfterTries": 6,
-          "pauseAfterMs": 120000,
-          "playAfterMs": 8000,
-          "switchAfterPassed": 2
-        },
-        "inTuneCents": 8
-      },
-      "parts": [
-        {
-          "beatsPerBar": 4,
-          "key": "three-notes/down",
-          "pace": "free",
-          "tempo": 60,
-          "times": 2,
-          "abc": null,
-          "steps": [
-            {
-              "beats": 1,
-              "kind": "note",
-              "midi": 59,
-              "position": {
-                "kind": "frets",
-                "strings": [
-                  null,
-                  null,
-                  null,
-                  null,
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 59
-                  },
-                  null
-                ]
-              },
-              "written": "B4"
-            },
-            {
-              "beats": 1,
-              "kind": "note",
-              "midi": 57,
-              "position": {
-                "kind": "frets",
-                "strings": [
-                  null,
-                  null,
-                  null,
-                  {
-                    "finger": 2,
-                    "fret": 2,
-                    "midi": 57
-                  },
-                  null,
-                  null
-                ]
-              },
-              "written": "A4"
-            },
-            {
-              "beats": 1,
-              "kind": "note",
-              "midi": 55,
-              "position": {
-                "kind": "frets",
-                "strings": [
-                  null,
-                  null,
-                  null,
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 55
-                  },
-                  null,
-                  null
-                ]
-              },
-              "written": "G4"
-            }
-          ],
-          "tonicMidi": 55,
-          "view": "blocks"
-        },
-        {
-          "beatsPerBar": 4,
-          "key": "em/alone",
-          "pace": "free",
-          "tempo": 60,
-          "times": 2,
-          "abc": null,
-          "steps": [
-            {
-              "beats": 4,
-              "kind": "chord",
-              "midis": [
-                40,
-                47,
-                52,
-                55,
-                59,
-                64
-              ],
-              "pitchClasses": [
-                4,
-                7,
-                11
-              ],
-              "position": {
-                "kind": "frets",
-                "strings": [
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 40
-                  },
-                  {
-                    "finger": 1,
-                    "fret": 2,
-                    "midi": 47
-                  },
-                  {
-                    "finger": 2,
-                    "fret": 2,
-                    "midi": 52
-                  },
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 55
-                  },
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 59
-                  },
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 64
-                  }
-                ]
-              },
-              "quality": "minor",
-              "root": "E",
-              "written": [
-                "E3",
-                "B3",
-                "E4",
-                "G4",
-                "B4",
-                "E5"
-              ]
-            }
-          ],
-          "tonicMidi": 52,
-          "view": "blocks"
-        },
-        {
-          "beatsPerBar": 4,
-          "key": "em-d/change",
-          "pace": "free",
-          "tempo": 60,
-          "times": 4,
-          "abc": null,
-          "steps": [
-            {
-              "beats": 4,
-              "kind": "chord",
-              "midis": [
-                40,
-                47,
-                52,
-                55,
-                59,
-                64
-              ],
-              "pitchClasses": [
-                4,
-                7,
-                11
-              ],
-              "position": {
-                "kind": "frets",
-                "strings": [
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 40
-                  },
-                  {
-                    "finger": 1,
-                    "fret": 2,
-                    "midi": 47
-                  },
-                  {
-                    "finger": 2,
-                    "fret": 2,
-                    "midi": 52
-                  },
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 55
-                  },
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 59
-                  },
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 64
-                  }
-                ]
-              },
-              "quality": "minor",
-              "root": "E",
-              "written": [
-                "E3",
-                "B3",
-                "E4",
-                "G4",
-                "B4",
-                "E5"
-              ]
-            },
-            {
-              "beats": 4,
-              "kind": "chord",
-              "midis": [
-                50,
-                57,
-                62,
-                66
-              ],
-              "pitchClasses": [
-                2,
-                6,
-                9
-              ],
-              "position": {
-                "kind": "frets",
-                "strings": [
-                  null,
-                  null,
-                  {
-                    "finger": null,
-                    "fret": 0,
-                    "midi": 50
-                  },
-                  {
-                    "finger": 1,
-                    "fret": 2,
-                    "midi": 57
-                  },
-                  {
-                    "finger": 3,
-                    "fret": 3,
-                    "midi": 62
-                  },
-                  {
-                    "finger": 2,
-                    "fret": 2,
-                    "midi": 66
-                  }
-                ]
-              },
-              "quality": "major",
-              "root": "D",
-              "written": [
-                "D4",
-                "A4",
-                "D5",
-                "F#5"
-              ]
-            }
-          ],
-          "tonicMidi": 50,
-          "view": "blocks"
-        }
-      ]
     }
   },
   "explanation": {

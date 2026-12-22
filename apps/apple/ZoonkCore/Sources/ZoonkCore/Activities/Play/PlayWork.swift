@@ -3,18 +3,13 @@ import Foundation
 /// What an unfinished set keeps, to open again where it was. The web keeps the same fields in a
 /// practice's draft, so a set left there goes on here.
 public struct PlayWork: Codable, Hashable, Sendable {
-  /// How a step went. `helped`: only help got through it. `missed`: the beat went on without it.
-  public enum Mark: String, Codable, Hashable, Sendable {
-    case along, heard, helped, missed, rest
-  }
-
   /// Where a practice's draft keeps the set.
   public static let draftKey = "set"
 
   public internal(set) var isAlong = false
   /// The set was listened to at some point, so Play along took over from it.
   public internal(set) var listened = false
-  public internal(set) var marks: [[Mark]]
+  public internal(set) var marks: [[PlayMark]]
   public internal(set) var part = 0
   /// Semitones from the written key to the one the learner hummed; nil until they do.
   public internal(set) var transpose: Int?
@@ -50,13 +45,7 @@ public struct PlayWork: Codable, Hashable, Sendable {
     PlayedSet(
       listened: listened,
       parts: zip(score.parts, marks).map { part, marks in
-        let played = marks.count { $0 != .rest }
-        let heard = marks.count { $0 == .heard }
-
-        return PlayedSet.Part(
-          key: part.key, heard: played == 0 ? 0 : Double(heard) / Double(played),
-          helped: marks.count { $0 == .helped }, switched: listened && marks.contains(.along),
-          tempo: part.tempo)
+        PlayedSet.Part(key: part.key, marks: marks, tempo: part.tempo)
       })
   }
 }

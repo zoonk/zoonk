@@ -1,8 +1,9 @@
+import { type PlayMark } from "@zoonk/core/library/instruments/play-contract";
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { type Listener, type ListenerEvent } from "../../listening/listener";
 import { type PlayHint } from "./play-help";
 import { type PlayTimeline } from "./play-timeline";
-import { type PlayMark, type PlayWork, isPlayedOut } from "./play-work";
+import { type PlayWork, isPlayedOut } from "./play-work";
 import { type TuningView } from "./tuning";
 
 const TARGET_MS = 1200;

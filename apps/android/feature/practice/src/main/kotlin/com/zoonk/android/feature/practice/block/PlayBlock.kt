@@ -193,7 +193,7 @@ private fun PlayBlockSet(
             }
 
             isDone -> {
-                PlayedPages(set, work, title = {
+                PlayedPages(set, work.toPlayedSet(set), title = {
                     StepTitle(
                         stringResource(if (work.listened) set.says.played else set.says.playedAlong),
                     )

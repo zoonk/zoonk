@@ -2,6 +2,7 @@ package com.zoonk.android.feature.activities.play
 
 import com.zoonk.android.feature.activities.listening.ListenTarget
 import com.zoonk.android.feature.activities.listening.ListenerEvent
+import com.zoonk.api.models.PlayMark
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -50,12 +51,12 @@ internal class WaitingPhase(
     private fun outcomeOf(heard: HeardEvent): PlayMark? {
         val isMatch = heard.event.isMatch(context.limits) ?: return null
         if (heard.at < notBefore) return null
-        if (isMatch) return PlayMark.Heard
+        if (isMatch) return PlayMark.HEARD
         if (heard.at - since < SETTLE_MS) return null
 
         tries += 1
         missing += (heard.event as? ListenerEvent.Chord)?.check?.missing.orEmpty()
-        return PlayMark.Helped.takeIf { tries >= context.limits.help.passAfterTries }
+        return PlayMark.HELPED.takeIf { tries >= context.limits.help.passAfterTries }
     }
 
     override fun tick(at: Double) {
@@ -171,10 +172,10 @@ internal class TimedPhase(
 
     private fun markOf(index: Int): PlayMark =
         when {
-            steps[index] is PlayStep.Rest -> PlayMark.Rest
-            isAlong -> PlayMark.Along
-            index in heard -> PlayMark.Heard
-            else -> PlayMark.Missed
+            steps[index] is PlayStep.Rest -> PlayMark.REST
+            isAlong -> PlayMark.ALONG
+            index in heard -> PlayMark.HEARD
+            else -> PlayMark.MISSED
         }
 
     private companion object {

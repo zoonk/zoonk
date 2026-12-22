@@ -105,7 +105,7 @@ struct PlayBlock: View {
   }
 
   private var result: some View {
-    let work = set.session.work
+    let played = set.session.work.played(score)
     let hasFailed = if case .failed = finishing.outcome { true } else { false }
 
     return PracticeTaskLayout(
@@ -113,10 +113,10 @@ struct PlayBlock: View {
         ? BarNote(LocalizedStringResource("Something went wrong. Try again.", table: "Player"))
         : nil
     ) {
-      Text(PlayWords(score).done(listened: work.listened))
+      Text(PlayWords(score).done(listened: played.listened))
         .typeStyle(.pageTitle)
         .accessibilityAddTraits(.isHeader)
-      PlayedStrips(score: score, marks: work.marks)
+      PlayedStrips(score: score, played: played)
     } actions: {
       PracticeActionRow {
         PracticeSecondaryButton(
@@ -128,7 +128,7 @@ struct PlayBlock: View {
           title: LocalizedStringResource("Continue", table: "Player"),
           isBusy: finishing.isRunning
         ) {
-          send(work.played(score))
+          send(played)
         }
       }
     }

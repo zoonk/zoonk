@@ -3,8 +3,7 @@ import SwiftUI
 /// The learner's own set at a glance: a line for each time through a part.
 struct PlayedStrips: View {
   let score: PlayScore
-  /// Nil where nothing kept how each step went, such as a lesson opened again another day.
-  let marks: [[PlayWork.Mark]]?
+  let played: PlayedSet
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
@@ -15,9 +14,8 @@ struct PlayedStrips: View {
           }
 
           ForEach(parts, id: \.self) { index in
-            lines(
-              score.parts[index],
-              marks: marks.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? [])
+            let part = score.parts[index]
+            lines(part, marks: played.parts.first { $0.key == part.key }?.marks ?? [])
           }
         }
       }
@@ -35,30 +33,26 @@ struct PlayedStrips: View {
     }
   }
 
-  private func lines(_ part: PlayScore.Part, marks: [PlayWork.Mark]) -> some View {
-    let sequence = part.sequence
+  private func lines(_ part: PlayScore.Part, marks: [PlayMark]) -> some View {
+    let played = Array(zip(part.sequence, marks))
     // One sound played again stays on its line.
-    let count = part.steps.count == 1 ? sequence.count : part.steps.count
+    let count = part.steps.count == 1 ? played.count : part.steps.count
 
     return VStack(spacing: 4) {
-      ForEach(Array(stride(from: 0, to: sequence.count, by: max(count, 1))), id: \.self) { from in
+      ForEach(Array(stride(from: 0, to: played.count, by: max(count, 1))), id: \.self) { from in
         MeterParts(
-          parts: sequence.indices[from..<min(from + count, sequence.count)].map { index in
-            MeterParts.Part(
-              weight: sequence[index].beats,
-              fill: fill(
-                sequence[index].isRest
-                  ? .rest : marks.indices.contains(index) ? marks[index] : .along))
+          parts: played[from..<min(from + count, played.count)].map { step, mark in
+            MeterParts.Part(weight: step.beats, fill: fill(mark))
           },
           height: 20, gap: 3, gapsShare: 0.15, minimumWidth: 0)
       }
     }
     .environment(\.layoutDirection, .leftToRight)
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(label(sequence.filter { !$0.isRest }, marks: marks))
+    .accessibilityLabel(label(part.sequence.filter { !$0.isRest }, marks: marks))
   }
 
-  private func fill(_ mark: PlayWork.Mark) -> MeterParts.Part.Fill {
+  private func fill(_ mark: PlayMark) -> MeterParts.Part.Fill {
     switch mark {
     case .heard: .color(.success)
     case .helped, .missed: .open
@@ -67,7 +61,7 @@ struct PlayedStrips: View {
     }
   }
 
-  private func label(_ played: [PlayStep], marks: [PlayWork.Mark]) -> Text {
+  private func label(_ played: [PlayStep], marks: [PlayMark]) -> Text {
     // Play along listens to nothing.
     guard marks.contains(where: { $0 != .along && $0 != .rest }) else {
       return Text(played.map(\.spokenName), format: .list(type: .and))

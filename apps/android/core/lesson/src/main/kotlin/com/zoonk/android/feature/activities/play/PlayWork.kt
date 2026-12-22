@@ -1,30 +1,11 @@
 package com.zoonk.android.feature.activities.play
 
+import com.zoonk.api.models.PlayMark
 import com.zoonk.api.models.PlayedPart
 import com.zoonk.api.models.PlayedSet
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-
-/** How a step went. [Helped]: only help got through it. [Missed]: the beat went on without it. */
-@Serializable
-enum class PlayMark {
-    @SerialName("along")
-    Along,
-
-    @SerialName("heard")
-    Heard,
-
-    @SerialName("helped")
-    Helped,
-
-    @SerialName("missed")
-    Missed,
-
-    @SerialName("rest")
-    Rest,
-}
 
 /** What an unfinished set keeps, to open again where it was, here or in the learner's web and iPhone lessons. */
 @Serializable
@@ -71,23 +52,8 @@ fun PlayWork.fits(set: PlaySet): Boolean =
 /** The set was played to its end, whether or not its answer was sent. */
 internal fun PlayWork.isFinished(set: PlaySet): Boolean = marks.indices.all { marks[it].size == set.parts[it].sequence.size }
 
-private fun heardShare(marks: List<PlayMark>): Double {
-    val played = marks.filter { it != PlayMark.Rest }
-    return if (played.isEmpty()) 0.0 else played.count { it == PlayMark.Heard }.toDouble() / played.size
-}
-
 fun PlayWork.toPlayedSet(set: PlaySet): PlayedSet =
     PlayedSet(
         listened = listened,
-        parts =
-            set.parts.mapIndexed { index, part ->
-                val own = marks[index]
-                PlayedPart(
-                    heard = heardShare(own),
-                    helped = own.count { it == PlayMark.Helped }.toLong(),
-                    key = part.key,
-                    switched = listened && PlayMark.Along in own,
-                    tempo = part.tempo.toLong(),
-                )
-            },
+        parts = set.parts.mapIndexed { index, part -> PlayedPart(key = part.key, marks = marks[index], tempo = part.tempo.toLong()) },
     )

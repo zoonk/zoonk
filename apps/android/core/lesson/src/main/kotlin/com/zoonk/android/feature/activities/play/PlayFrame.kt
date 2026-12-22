@@ -31,6 +31,7 @@ import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.components.taskColumn
 import com.zoonk.android.ui.scaffold.ResultPages
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.api.models.PlayedSet
 
 /** The task a set is played in, in a lesson or a block of its own. While it plays, its tune names the screen. */
 @Composable
@@ -97,7 +98,7 @@ fun PlayBridgePages(
 @Composable
 fun PlayedPages(
     set: PlaySet,
-    work: PlayWork?,
+    played: PlayedSet,
     title: @Composable ColumnScope.() -> Unit,
     explanation: @Composable ColumnScope.() -> Unit = {},
 ) = ResultPages(
@@ -105,7 +106,7 @@ fun PlayedPages(
     columnModifier = Modifier.taskColumn(),
     done = title,
     next = {
-        PlayedStrips(set, work)
+        PlayedStrips(set, played)
         explanation()
     },
 )

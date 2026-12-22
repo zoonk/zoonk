@@ -114,18 +114,22 @@ struct PlayPractice: View {
     set.start(along: along)
   }
 
-  private var played: PlayedSet? {
-    if case .activity(let answer) = state.answers[step.id] { answer.played } else { nil }
+  /// The set's own work until its answer is there.
+  private var played: PlayedSet {
+    if case .activity(let answer) = state.answers[step.id], let played = answer.played {
+      played
+    } else {
+      set.session.work.played(score)
+    }
   }
 
   private var result: some View {
-    let kept: PlayWork? = work.value(PlayWork.draftKey)
-    let listened = played?.listened ?? kept?.listened ?? true
+    let played = played
     let isChecked = state.practiceView == .debrief
 
     return LessonPage(store: store) {
-      QuestionTitle(text: String(localized: PlayWords(score).done(listened: listened)))
-      PlayedStrips(score: score, marks: kept.flatMap { $0.fits(score) ? $0.marks : nil })
+      QuestionTitle(text: String(localized: PlayWords(score).done(listened: played.listened)))
+      PlayedStrips(score: score, played: played)
 
       if isChecked, let explanation = content.check.explanation {
         LessonRichText(explanation).typeStyle(.lessonText)

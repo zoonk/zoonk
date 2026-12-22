@@ -17,15 +17,13 @@ export const playTemplate = defineActivityTemplate({
       return null;
     }
 
-    const played = answer.parts.map((part) => part.key);
-    const isOwn = played.every((key) => parts.some((part) => part.key === key));
-    const valid = isOwn && new Set(played).size === played.length;
+    const isOwn = answer.parts.every(({ key, marks }) =>
+      parts.some((part) => part.key === key && marks.length === part.steps.length * part.times),
+    );
 
-    return {
-      complete: valid && played.length === parts.length,
-      readings: { kind: "play" as const, listened: answer.listened, parts: answer.parts },
-      valid,
-    };
+    const valid = isOwn && new Set(answer.parts.map(({ key }) => key)).size === answer.parts.length;
+
+    return { complete: valid && answer.parts.length === parts.length, valid };
   },
   requiresPractice: true,
   writtenBy: "code",

@@ -23,6 +23,7 @@ import com.zoonk.android.ui.testing.captureRender
 import com.zoonk.android.ui.testing.writeRender
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.PlayMark
 import com.zoonk.api.models.PlayScore
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -80,7 +81,7 @@ class PlayScreenshots {
         transpose: Int? = null,
     ): @Composable () -> Unit =
         {
-            val marks = set.parts.mapIndexed { index, _ -> if (index == part) List(heard) { PlayMark.Heard } else emptyList() }
+            val marks = set.parts.mapIndexed { index, _ -> if (index == part) List(heard) { PlayMark.HEARD } else emptyList() }
             val work = PlayWork(listened = true, marks = marks, part = part, transpose = transpose)
             val snapshot = PlaySnapshot(work, PlayStage.Playing, step = heard, hint = hint)
             StepView(set, snapshot, rememberPlayWords(set), isLeftHanded = false, pitch = { 60.8 })
@@ -113,11 +114,11 @@ class PlayScreenshots {
             val marks =
                 List(passed) {
                     if (isAlong) {
-                        PlayMark.Along
+                        PlayMark.ALONG
                     } else if (it % 4 == 2) {
-                        PlayMark.Missed
+                        PlayMark.MISSED
                     } else {
-                        PlayMark.Heard
+                        PlayMark.HEARD
                     }
                 }
             val work = PlayWork(isAlong, true, set.parts.mapIndexed { index, _ -> if (index == part) marks else emptyList() }, part)
@@ -154,7 +155,7 @@ class PlayScreenshots {
     ): @Composable () -> Unit =
         {
             val marks = set.parts.mapIndexed { part, own -> own.sequence.indices.map { mark(part, it) } }
-            PlayedStrips(set, PlayWork(listened = true, marks = marks), Modifier.padding(16.dp))
+            PlayedStrips(set, PlayWork(listened = true, marks = marks).toPlayedSet(set), Modifier.padding(16.dp))
         }
 
     private fun new(set: PlaySet): @Composable () -> Unit = { Box(Modifier.padding(16.dp)) { NewThing(set) } }
@@ -181,11 +182,11 @@ class PlayScreenshots {
                     if (part ==
                         1
                     ) {
-                        PlayMark.Along
+                        PlayMark.ALONG
                     } else if (index % 5 == 3) {
-                        PlayMark.Helped
+                        PlayMark.HELPED
                     } else {
-                        PlayMark.Heard
+                        PlayMark.HEARD
                     }
                 },
             )
@@ -196,9 +197,9 @@ class PlayScreenshots {
                         if (index % 7 ==
                             4
                         ) {
-                            PlayMark.Missed
+                            PlayMark.MISSED
                         } else {
-                            PlayMark.Heard
+                            PlayMark.HEARD
                         }
                     },
                 )
@@ -210,9 +211,9 @@ class PlayScreenshots {
                         if (index % 7 ==
                             4
                         ) {
-                            PlayMark.Missed
+                            PlayMark.MISSED
                         } else {
-                            PlayMark.Heard
+                            PlayMark.HEARD
                         }
                     },
                 )

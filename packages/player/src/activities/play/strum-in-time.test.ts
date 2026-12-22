@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { readListeningFixture } from "../../_test-utils/read-listening-fixture";
 import { createListener } from "../../listening/listener";
 import { createPlaySession } from "./play-session";
-import { newPlayWork, toPlayedSet } from "./play-work";
+import { newPlayWork } from "./play-work";
 
 const { sampleRate, samples: chord } = readListeningFixture("guitar-c-chord-48khz");
 /** Where the recorded C chord is struck. */
@@ -66,7 +66,9 @@ function hearStrums({ asked, offsets }: { asked: object; offsets: readonly numbe
     session.tick();
   }
 
-  return toPlayedSet({ parts: score.parts, work: session.read() }).parts[0]?.heard;
+  const [marks = []] = session.read().marks;
+  const sounds = marks.filter((mark) => mark !== "rest");
+  return sounds.filter((mark) => mark === "heard").length / sounds.length;
 }
 
 describe("strumming in time", () => {

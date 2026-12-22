@@ -2,11 +2,11 @@ package com.zoonk.android.feature.activities.play
 
 import android.Manifest
 import android.app.Application
-import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.activities.listening.ListeningFixtures
 import com.zoonk.android.feature.activities.music.ChordQuality
+import com.zoonk.api.models.PlayMark
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,7 +66,7 @@ class PlaySetModelTest {
 
     private fun open(set: PlaySet): PlaySetModel {
         TunedOnDevice(context).keepTuned(set.instrument)
-        return PlaySetModel(context, set, work = null, SavedStateHandle())
+        return PlaySetModel(context, set, work = null)
     }
 
     private fun waitFor(isTrue: () -> Boolean) {
@@ -92,7 +92,7 @@ class PlaySetModelTest {
         model.start()
         waitFor { model.snapshot.stage == PlayStage.Done }
 
-        assertEquals(listOf(listOf(PlayMark.Heard)), model.played?.marks)
+        assertEquals(listOf(listOf(PlayMark.HEARD)), model.snapshot.work.marks)
         waitFor { !isMicrophoneOpen() }
     }
 

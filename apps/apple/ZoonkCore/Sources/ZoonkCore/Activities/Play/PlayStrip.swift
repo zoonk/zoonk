@@ -2,7 +2,7 @@ import Foundation
 
 /// What a step of the strip shows: how it went, that it's next, or that it's still to come.
 public enum PlayStepState: Hashable, Sendable {
-  case played(PlayWork.Mark)
+  case played(PlayMark)
   case now, ahead
   /// The count comes in over what was played before Play along took over.
   case hidden

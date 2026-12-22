@@ -1,8 +1,14 @@
 import { type LessonPlaceInput } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityAnswerSchema } from "@zoonk/core/library/activities/activity-answer-schema";
+import { activityContentFixtures, playedAnswers } from "@zoonk/testing/fixtures/activity-contents";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { buildAdapters, renderLessonPlayer } from "../_test-utils/render-lesson-player";
+import {
+  buildAdapters,
+  renderLessonPlayer,
+  runAnswer,
+  startedRun,
+} from "../_test-utils/render-lesson-player";
 import { readPlayWork } from "../activities/play/play-progress";
 import { LessonPlayerShell } from "../lesson/lesson-player-shell";
 import { buildLesson } from "../preview/preview-lesson";
@@ -206,6 +212,42 @@ describe("a set on a real instrument", () => {
 
     await expect.element(page.getByRole("heading", { name: "You played along" })).toBeVisible();
     await expect.element(page.getByRole("button", { exact: true, name: "Again" })).toBeEnabled();
+  });
+
+  it("shows the notes it heard when the lesson is opened again on another device", async () => {
+    const step = activityStep({ content: play });
+
+    const place: LessonPlaceInput["place"] = {
+      atMap: false,
+      examples: [],
+      guesses: [],
+      missing: [],
+      round: 0,
+      samples: [],
+      stepId: step.id,
+      view: "debrief",
+    };
+
+    const saved = runAnswer({
+      answer: { answer: activityAnswerSchema.parse(playedAnswers.byEar), kind: "activity" },
+      isCorrect: false,
+      stepId: step.id,
+    });
+
+    const played = buildLesson([step]);
+
+    renderLessonPlayer({
+      adapters: buildAdapters(played, {
+        startLesson: () => Promise.resolve({ ...startedRun({ answers: [saved] }), place }),
+      }),
+      lesson: played,
+      place,
+      resume: [saved],
+    });
+
+    await expect.element(page.getByRole("heading", { name: "What you played" })).toBeVisible();
+    await expect.element(page.getByText("6 of 6 heard")).toBeInTheDocument();
+    await expect.element(page.getByText("6 of 8 heard")).toBeInTheDocument();
   });
 
   it("sends a learner's latest sound as they leave, without a request for each one", async () => {

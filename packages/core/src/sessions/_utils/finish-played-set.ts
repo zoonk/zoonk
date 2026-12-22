@@ -55,17 +55,15 @@ async function settlePlayedSet(
   tx: TransactionClient,
   {
     block,
+    fields,
     language,
-    play,
+    played,
     session,
     timeZone,
     userId,
-  }: Omit<PlayedBlock, "played"> & {
-    language: string;
-    play: { fields: PlayFields; played: PlayedSet };
-  },
+  }: PlayedBlock & { fields: PlayFields; language: string; played: PlayedSet },
 ): Promise<Settled> {
-  const payload = { ...readBlockPayload(block), play };
+  const payload = readBlockPayload(block);
   const lock = await getCompletionEnergyContext({ timeZone, transaction: tx, userId });
   const now = lock.completedAt;
   const timing = pausedBlockTiming({ block, now });
@@ -76,15 +74,15 @@ async function settlePlayedSet(
   });
 
   await tx.studySessionBlock.update({
-    data: { completedAt: now, payload, status: "completed" },
+    data: { completedAt: now, status: "completed" },
     where: { id: block.id },
   });
 
   await recordPlayedParts(tx, {
     answeredAt: now,
-    instrument: play.fields.instrument,
+    instrument: fields.instrument,
     language,
-    played: play.played,
+    played,
     timeZone,
     userId,
   });
@@ -95,7 +93,7 @@ async function settlePlayedSet(
   const [event] = getBlockEvents({
     answers: [],
     block,
-    brainPower: play.fields.parts.length * BRAIN_POWER_BONUS.capsuleOpened,
+    brainPower: fields.parts.length * BRAIN_POWER_BONUS.capsuleOpened,
     payload,
     points: [],
     seconds,
@@ -213,7 +211,7 @@ async function passOverSet(input: PlayedBlock): Promise<FinishStudyBlockResult> 
 /** The set's first finish counts; the same one sent again, or beside it, gets that finish back. */
 export async function finishPlayedSet(input: PlayedBlock): Promise<FinishStudyBlockResult> {
   const { block, played, session, timeZone, userId } = input;
-  const fields = readBlockPayload(block).play?.fields;
+  const fields = readBlockPayload(block).play;
 
   if (fields && !played && block.status !== "completed") {
     return passOverSet(input);
@@ -229,7 +227,7 @@ export async function finishPlayedSet(input: PlayedBlock): Promise<FinishStudyBl
 
   const first =
     played && session.goal
-      ? await settleOnce({ ...input, language: session.goal.language, play: { fields, played } })
+      ? await settleOnce({ ...input, fields, language: session.goal.language, played })
       : null;
 
   if (first) {

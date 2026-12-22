@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { playedSetSchema } from "../instruments/play-contract";
 import { idSchema } from "../steps/contract/content-schemas";
 import { namedValueSchema } from "./activity-schemas";
 import { sceneReadings } from "./scene-contract";
@@ -53,7 +52,6 @@ export const activityReadingsSchema = z
       missed: z.array(idSchema),
       wrong: z.array(idSchema),
     }),
-    z.strictObject({ kind: z.literal("play"), ...playedSetSchema.shape }),
     z.strictObject({
       amounts: z.array(namedValueSchema),
       derived: z.array(z.strictObject({ label: z.string(), value: z.number() })),

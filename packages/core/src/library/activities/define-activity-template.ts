@@ -63,7 +63,10 @@ type NumericReading = {
   value: number;
 };
 
-type Exploration<T> = { answerText?: string; readings: T; valid: boolean; complete: boolean };
+/** `readings`: what the result draws that the answer doesn't already hold. */
+type AnswerState<T> = { answerText?: string; complete: boolean; readings?: T; valid: boolean };
+
+type Exploration<T> = AnswerState<T> & { readings: T };
 
 type PracticeCues<TFields> = { fields: TFields; lines: string[]; locale: string; prompt: string };
 
@@ -83,7 +86,7 @@ type ActivityTemplateHooks<TFields, T> = {
   };
   retry?: (fields: TFields, answer: ActivityAnswer) => ActivityAnswer | null;
   verifyCheck?: (content: CheckContent<TFields>) => ActivityIssue[];
-  readAnswer?: (fields: TFields, answer: ActivityAnswer) => Exploration<T> | null | undefined;
+  readAnswer?: (fields: TFields, answer: ActivityAnswer) => AnswerState<T> | null | undefined;
   read?: (fields: TFields, inputs: Readonly<Record<string, number>>) => Exploration<T> | null;
   expected?: (fields: TFields, submitted?: ActivityAnswer) => ActivityExpectedAnswer | null;
   formulas?: (fields: TFields) => ActivityFormula[];
@@ -290,7 +293,7 @@ export function defineActivityTemplate<const TId extends string, TFields extends
     readAnswer: (
       input: unknown,
       answer: ActivityAnswer,
-    ): Exploration<ReadingsFor<TId>> | null | undefined => {
+    ): AnswerState<ReadingsFor<TId>> | null | undefined => {
       if (!read && !readAnswer) {
         return;
       }

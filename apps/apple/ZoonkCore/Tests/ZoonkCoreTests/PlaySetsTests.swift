@@ -6,7 +6,6 @@ import XCTest
 final class PlaySetsTests: XCTestCase {
   private struct Fixtures: Decodable {
     let answers: [String: LessonAnswer]
-    let block: PlaySetView
     let explanation: LessonStep
     let steps: [String: LessonStep]
   }
@@ -44,8 +43,6 @@ final class PlaySetsTests: XCTestCase {
       XCTAssertEqual(
         try JSONValue(encoding: content.score), sent["steps"]?[name]?["score"], name)
     }
-
-    XCTAssertEqual(try JSONValue(encoding: fixtures.block), sent["block"])
 
     guard case .explanation(let explanation) = fixtures.explanation.content else {
       return XCTFail("The new thing isn't shown")
@@ -88,7 +85,7 @@ final class PlaySetsTests: XCTestCase {
     let half = PlayedSet(
       listened: true,
       parts: [
-        .init(key: "three-notes/down", heard: 1, helped: 0, switched: false, tempo: 60)
+        .init(key: "three-notes/down", marks: Array(repeating: .heard, count: 6), tempo: 60)
       ])
     XCTAssertFalse(tool.complete(try .played(half)))
   }

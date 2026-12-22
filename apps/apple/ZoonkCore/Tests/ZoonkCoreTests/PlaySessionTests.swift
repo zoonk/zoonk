@@ -111,7 +111,8 @@ final class PlaySessionTests: XCTestCase {
     XCTAssertEqual(set.session.stage, .done)
     XCTAssertEqual(set.speaker.shown, [])
     XCTAssertTrue(set.played.listened)
-    XCTAssertEqual(set.played.parts.map(\.heard), [1, 1, 1])
+    XCTAssertEqual(
+      set.played.parts.flatMap(\.marks), Array(repeating: .heard, count: Self.guitarSteps))
   }
 
   func testAHeldNoteIsNotTheSameNoteAgain() throws {
@@ -173,8 +174,9 @@ final class PlaySessionTests: XCTestCase {
     set.hear(.miss)
     set.hear(.right, times: Self.guitarSteps - 1)
     XCTAssertEqual(set.session.stage, .done)
-    XCTAssertEqual(set.played.parts[0].helped, 1)
-    XCTAssertFalse(set.played.parts[0].switched)
+    XCTAssertEqual(
+      set.played.parts[0].marks,
+      [.helped] + Array(repeating: .heard, count: Self.guitarNotes - 1))
   }
 
   func testTwoPassedInARowArePlayedOnlyToTheEndOfThePart() throws {
@@ -189,9 +191,10 @@ final class PlaySessionTests: XCTestCase {
 
     set.hear(.right, times: Self.guitarSteps - Self.guitarNotes)
     XCTAssertEqual(set.session.stage, .done)
-    XCTAssertEqual(set.played.parts.map(\.switched), [true, false, false])
-    XCTAssertEqual(set.played.parts[0].helped, 2)
-    XCTAssertEqual(set.played.parts.dropFirst().map(\.heard), [1, 1])
+    XCTAssertEqual(
+      set.played.parts[0].marks,
+      [.helped, .helped] + Array(repeating: .along, count: Self.guitarNotes - 2))
+    XCTAssertEqual(Set(set.played.parts.dropFirst().flatMap(\.marks)), [.heard])
   }
 
   func testPlaysAlongWithoutAMicrophone() throws {
@@ -224,8 +227,7 @@ final class PlaySessionTests: XCTestCase {
 
     set.wait(20)
     XCTAssertEqual(set.session.stage, .done)
-    XCTAssertEqual(set.played.parts[0].heard, 0)
-    XCTAssertEqual(set.played.parts[0].helped, 0)
+    XCTAssertEqual(Set(set.played.parts[0].marks), [.missed])
   }
 
   func testATimedPartHearsANoteStruckAgainAndNotTalking() throws {

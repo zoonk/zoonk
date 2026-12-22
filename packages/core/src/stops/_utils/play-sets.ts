@@ -170,5 +170,5 @@ export async function planPlayStop({
 }
 
 export function toPlayPayload({ fields, skillIds }: BuiltPlaySet): BlockPayload {
-  return toBlockPayload({ play: { fields, played: null }, skillIds });
+  return toBlockPayload({ play: fields, skillIds });
 }

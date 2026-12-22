@@ -2,8 +2,7 @@ import { lessonStepAnswerSchema } from "@zoonk/core/lesson-player/contract";
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { getActivityAnswerRules } from "@zoonk/core/library/activities/activity-answers";
 import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
-import { playFieldsSchema, playedSetSchema } from "@zoonk/core/library/instruments/play-contract";
-import { playSetViewSchema } from "@zoonk/core/library/instruments/play-score-contract";
+import { playFieldsSchema } from "@zoonk/core/library/instruments/play-contract";
 import { scorePlay } from "@zoonk/core/library/instruments/score-play";
 import { stepContentSchemas } from "@zoonk/core/library/steps/contract/step-contract";
 import {
@@ -66,14 +65,12 @@ async function toWire(step: PlayableLibraryStep) {
 
 /** After an intended change to `play`, run this file with `-u` to write the native apps' fixtures again. */
 describe("play sets as the native apps read them", () => {
-  it("sends every family's set, a new thing, a block and every answer", async () => {
+  it("sends every family's set, a new thing and every answer", async () => {
     const steps = await Promise.all(
       Object.entries(sets).map(
         async ([name, fixture]) => [name, await toWire(setStep(fixture))] as const,
       ),
     );
-
-    const { kind: _kind, ...played } = playedAnswers.byEar;
 
     const fixtures = {
       answers: Object.fromEntries(
@@ -82,10 +79,6 @@ describe("play sets as the native apps read them", () => {
           lessonStepAnswerSchema.parse({ answer, kind: "activity" }),
         ]),
       ),
-      block: playSetViewSchema.parse({
-        played: playedSetSchema.parse(played),
-        score: scoreOf(sets.guitar.fields),
-      }),
       explanation: await toWire(newThing(sets.flute.fields)),
       steps: Object.fromEntries(steps),
     };

@@ -22,6 +22,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.PlayMark
 
 /** What a step of the strip shows: how it went, that it's the one to play, or that it's still to come. */
 internal enum class StepState {
@@ -35,10 +36,10 @@ internal enum class StepState {
 
 internal fun PlayMark.toState(): StepState =
     when (this) {
-        PlayMark.Along -> StepState.Along
-        PlayMark.Heard -> StepState.Heard
-        PlayMark.Helped, PlayMark.Missed -> StepState.Open
-        PlayMark.Rest -> StepState.Hidden
+        PlayMark.ALONG -> StepState.Along
+        PlayMark.HEARD -> StepState.Heard
+        PlayMark.HELPED, PlayMark.MISSED -> StepState.Open
+        PlayMark.REST, PlayMark.UNKNOWN_DEFAULT_OPEN_API -> StepState.Hidden
     }
 
 /** Every step of the part being played. The one marked now is always the one named large. */

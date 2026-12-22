@@ -71,7 +71,8 @@ struct StrumInTimeTests {
       session.tick()
     }
 
-    return session.work.played(score).parts[0].heard
+    let sounds = session.work.marks[0].filter { $0 != .rest }
+    return Double(sounds.count { $0 == .heard }) / Double(sounds.count)
   }
 
   @Test(arguments: [[0], [-0.04], [0.15], [-0.09, 0.11, -0.03, 0.14, 0.06]])

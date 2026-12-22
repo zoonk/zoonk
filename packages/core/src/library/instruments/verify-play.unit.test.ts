@@ -234,6 +234,10 @@ describe("a played set", () => {
     expect(read({ ...byEar, parts: [first] })).toMatchObject({ complete: false, valid: true });
     expect(read({ ...byEar, parts: [first, first] })).toMatchObject({ valid: false });
 
+    expect(
+      read({ ...byEar, parts: [{ ...first, marks: ["heard"] }, ...byEar.parts.slice(1)] }),
+    ).toMatchObject({ complete: false, valid: false });
+
     expect(read({ ...byEar, parts: [first, { ...second, key: "other/part" }] })).toMatchObject({
       valid: false,
     });

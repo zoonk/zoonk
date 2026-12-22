@@ -61,6 +61,9 @@ export function SessionBlockClient({
   const finish = (played?: PlayedSet) =>
     noteAppWrite(finishStudyBlockAction({ ...ids, played, timeZone: getLocalTimeZone() }));
 
+  // A practice is named by what it asks about, as on every platform.
+  const title = stop && stop.kind !== "practice" ? stopTitle(stop) : null;
+
   if (detail.play) {
     return (
       <TaskStudyBlockSkip offer={offer}>
@@ -73,8 +76,8 @@ export function SessionBlockClient({
           key={detail.block.id}
           leftHanded={leftHanded}
           saveLeftHanded={setLeftHandedAction}
-          score={detail.play.score}
-          title={stop ? stopTitle(stop) : blockTitle(detail.block)}
+          score={detail.play}
+          title={title ?? blockTitle(detail.block)}
         />
       </TaskStudyBlockSkip>
     );
@@ -100,8 +103,7 @@ export function SessionBlockClient({
             ? (props) => <LazySessionSayIt {...props} {...ids} refresh={() => router.refresh()} />
             : undefined
         }
-        // A practice is named by what it asks about, as on every platform.
-        title={stop && stop.kind !== "practice" ? stopTitle(stop) : null}
+        title={title}
         tutor={questionTutor}
       />
     </TaskStudyBlockSkip>

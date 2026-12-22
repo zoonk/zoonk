@@ -18,38 +18,51 @@ import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.api.models.PlayMark
+import com.zoonk.api.models.PlayedSet
 
-/**
- * The learner's own set as it was played, a block for each sound: filled when it was heard, open when it wasn't. [work] is null
- * for a set played on another device.
- */
+private class Played(
+    val part: PlayPart,
+    val marks: List<PlayMark>,
+)
+
+/** The learner's own set as it was played, a block for each sound: filled when it was heard, open when it wasn't. */
 @Composable
 fun PlayedStrips(
     set: PlaySet,
-    work: PlayWork?,
+    played: PlayedSet,
     modifier: Modifier = Modifier,
 ) {
-    val played = set.parts.mapIndexed { index, part -> part to work?.marks?.get(index).orEmpty() }
+    val parts =
+        set.parts.map { part ->
+            Played(
+                part,
+                played.parts
+                    .find { it.key == part.key }
+                    ?.marks
+                    .orEmpty(),
+            )
+        }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-        byTune(played).forEach { parts ->
+        byTune(parts).forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                parts
+                group
                     .first()
-                    .first.title
+                    .part.title
                     ?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-                parts.forEach { (part, marks) -> PlayedPart(part, marks) }
+                group.forEach { PlayedPart(it) }
             }
         }
     }
 }
 
 /** Parts of one tune played one after another share its name. */
-private fun byTune(parts: List<Pair<PlayPart, List<PlayMark>>>): List<List<Pair<PlayPart, List<PlayMark>>>> =
+private fun byTune(parts: List<Played>): List<List<Played>> =
     parts.fold(emptyList()) { groups, played ->
         val last = groups.lastOrNull()
-        val title = played.first.title
-        if (last != null && title != null && last.first().first.title == title) {
+        val title = played.part.title
+        if (last != null && title != null && last.first().part.title == title) {
             groups.dropLast(1).plusElement(last + played)
         } else {
             groups.plusElement(listOf(played))
@@ -58,32 +71,30 @@ private fun byTune(parts: List<Pair<PlayPart, List<PlayMark>>>): List<List<Pair<
 
 /** A line for each time the part is played; one sound played again stays on its line. */
 @Composable
-private fun PlayedPart(
-    part: PlayPart,
-    marks: List<PlayMark>,
-) {
+private fun PlayedPart(played: Played) {
+    val marks = played.marks
+    val beats = played.part.steps.map { it.beats.toFloat() }
     val locale = currentLocale()
-    val heard = formatNumber(marks.count { it == PlayMark.Heard }.toDouble(), locale)
-    val played = formatNumber(part.sequence.count { it is PlayStep.Sounded }.toDouble(), locale)
-    val said = stringResource(R.string.activities_play_heard, heard, played)
+    val heard = formatNumber(marks.count { it == PlayMark.HEARD }.toDouble(), locale)
+    val sounds = formatNumber(marks.count { it != PlayMark.REST }.toDouble(), locale)
+    val said = stringResource(R.string.activities_play_heard, heard, sounds)
 
-    // Play along listens to nothing, and a set opened again elsewhere no longer knows each note.
-    val wasListenedTo = marks.any { it != PlayMark.Along && it != PlayMark.Rest }
-    val perLine = if (part.steps.size == 1) part.sequence.size else part.steps.size
+    // Play along listens to nothing.
+    val wasListenedTo = marks.any { it != PlayMark.ALONG && it != PlayMark.REST }
 
     Column(
         Modifier.clearAndSetSemantics { if (wasListenedTo) contentDescription = said },
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        part.sequence.chunked(perLine).forEachIndexed { line, steps -> PlayedLine(steps, marks.drop(line * perLine)) }
+        marks.chunked(if (beats.size == 1) marks.size.coerceAtLeast(1) else beats.size).forEach { PlayedLine(it, beats) }
     }
 }
 
 /** Each block is as wide as its note is long. */
 @Composable
 private fun PlayedLine(
-    steps: List<PlayStep>,
     marks: List<PlayMark>,
+    beats: List<Float>,
 ) = BoxWithConstraints {
     val heard = MeterPart.Fill.Solid(MaterialTheme.colorScheme.tertiary)
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
@@ -91,17 +102,18 @@ private fun PlayedLine(
     val along = MeterPart.Fill.Solid(quiet.copy(alpha = 0.35f))
 
     MeterParts(
-        steps.mapIndexed { index, step ->
+        marks.mapIndexed { index, mark ->
             val fill =
-                when (marks.getOrNull(index)) {
-                    PlayMark.Heard -> heard
-                    PlayMark.Helped, PlayMark.Missed -> open
-                    PlayMark.Along, PlayMark.Rest, null -> along
+                when (mark) {
+                    PlayMark.HEARD -> heard
+                    PlayMark.HELPED, PlayMark.MISSED -> open
+                    PlayMark.ALONG -> along
+                    PlayMark.REST, PlayMark.UNKNOWN_DEFAULT_OPEN_API -> MeterPart.Fill.Space
                 }
-            MeterPart(if (step is PlayStep.Rest) MeterPart.Fill.Space else fill, weight = step.beats.toFloat())
+            MeterPart(fill, weight = beats[index % beats.size])
         },
         height = 20.dp,
-        gap = min(3.dp, maxWidth * GAPS_SHARE / steps.size),
+        gap = min(3.dp, maxWidth * GAPS_SHARE / marks.size),
         radius = 3.dp,
     )
 }

@@ -2,14 +2,13 @@ import { spellChord } from "../activities/templates/_utils/music";
 import { type ChordName, type Instrument } from "./contract";
 import { findInstrument } from "./find-instrument";
 import { crossesBar, partToAbc } from "./part-to-abc";
-import { type PlayFields, type PlayPart, type PlayedSet } from "./play-contract";
+import { type PlayFields, type PlayPart } from "./play-contract";
 import { type PlayDrawing, SLIDE_POSITIONS } from "./play-position-contract";
 import {
   type PlayLimits,
   type PlayScore,
   type PlayScorePart,
   type PlayScoreStep,
-  type PlaySetView,
 } from "./play-score-contract";
 import {
   chordMidis,
@@ -313,12 +312,4 @@ export function scorePlayOn(
 export function scorePlay(fields: PlayFields): PlayScore | null {
   const instrument = findInstrument(fields.instrument);
   return instrument ? scorePlayOn(instrument, fields).value : null;
-}
-
-/** A block's saved set as the learner opens it; null for a block without one. */
-export function viewPlaySet(
-  set: { fields: PlayFields; played: PlayedSet | null } | undefined,
-): PlaySetView | null {
-  const score = set ? scorePlay(set.fields) : null;
-  return set && score ? { played: set.played, score } : null;
 }
