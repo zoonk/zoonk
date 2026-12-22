@@ -28,8 +28,20 @@ test("someone on a company's site opens a job, and only an open one offers a pla
   await expect(page.getByRole("heading", { name: "Workshop Mechanic" })).toBeVisible();
   await expect(page.getByText("Repair brakes")).toBeVisible();
 
+  // Three goals at once is the most without a subscription, and only a pause makes room.
+  await page.getByRole("button", { name: "Prepare for it" }).click();
+
+  await expect(page.getByText("That’s all the goals you can study at once")).toBeVisible();
+
+  await prisma.goal.updateMany({
+    data: { status: "paused" },
+    where: { id: { in: account.outside } },
+  });
+
   await page.getByRole("button", { name: "Prepare for it" }).click();
   await page.waitForURL(`${origin}/today`);
+
+  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
 
   const goal = await prisma.goal.findFirst({
     where: { brandOpening: { slug: "mechanic" }, organizationId },

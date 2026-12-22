@@ -87,7 +87,7 @@ export async function startCompanyPlanAction(requestId: string): Promise<PlanOut
   }
 
   if (await isBotGuest()) {
-    return { status: "signUpRequired" };
+    return { reason: "signUpRequired", status: "limitReached" };
   }
 
   return readPlanOutcome(await postAsLearner({ path: `/v1/brand-requests/${requestId}/goals` }));
