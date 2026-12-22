@@ -3,6 +3,7 @@ import { type Goal, type LessonQuestionThread, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { HANDED_IN } from "../../exams/mocks/_utils/handed-in-mock";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
+import { itemsReadableBy } from "../../library/items/question-bank";
 import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload";
 import { type PathSyllabusView } from "../../view-models/syllabus/syllabus-contract";
 import { type TutorTarget } from "../contract";
@@ -127,7 +128,7 @@ async function findItemSubject({ itemId, userId }: { itemId: string; userId: str
   const [item, runningMockId, onRunningCheckpoint] = await Promise.all([
     prisma.item.findFirst({
       select: { id: true, language: true },
-      where: { id: itemId, skill: libraryRowsVisibleTo(userId) },
+      where: { ...itemsReadableBy(userId), id: itemId, skill: libraryRowsVisibleTo(userId) },
     }),
     findRunningMockId({ match: { itemId }, userId }),
     isOnRunningCheckpoint({ itemId, userId }),

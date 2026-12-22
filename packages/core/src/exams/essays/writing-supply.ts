@@ -141,6 +141,7 @@ export async function loadUnseenWritingPrompts({
       field: null,
       format: "essay",
       language: goal.language,
+      organizationId: null,
       retiredAt: null,
       setId: null,
       skill: { ownerId: blueprint.ownerId, visibility: blueprint.visibility },

@@ -1,5 +1,5 @@
 import { StateMark } from "@/components/state-mark";
-import { applyMarkedQuotes } from "@zoonk/core/staff/content-fixes/media-schema";
+import { applyMarkedQuotes } from "@zoonk/core/content-fixes/media-schema";
 import { type MediaItem } from "./content-fix-media-item";
 import { type ScreenContext } from "./content-fix-screen-row";
 import { type SnapshotScreen, ideaIndexOf, quotesOf } from "./screen-list";

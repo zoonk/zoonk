@@ -4,6 +4,7 @@ import { type SkillCourses, pickSkillPlaces } from "../../plans/_utils/skill-cou
 import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { needsTool } from "../chapters/chapter-tools";
+import { type QuestionBank, getBankChapterFilter } from "../items/question-bank";
 
 const LEVEL_RANK = new Map(Object.values(CourseLevel).map((level, index) => [level, index]));
 
@@ -31,12 +32,14 @@ export type CourseOrderedLesson = PlannerLesson & { order: CourseOrder };
 type ChapterTaughtLesson = CourseOrderedLesson & { chapterId: string };
 
 export async function loadChapterTaughtLessons({
+  bank,
   db = prisma,
   skillCourses = new Map(),
   skillIds,
   userId,
   withToolChapters,
 }: {
+  bank: QuestionBank;
   db?: TransactionClient;
   skillCourses?: SkillCourses;
   skillIds: readonly string[];
@@ -67,7 +70,7 @@ export async function loadChapterTaughtLessons({
       },
       skillId: true,
     },
-    where: { chapter: visible, skillId: { in: [...skillIds] } },
+    where: { AND: getBankChapterFilter(bank), chapter: visible, skillId: { in: [...skillIds] } },
   });
 
   const planned = withToolChapters ? rows : rows.filter((row) => !needsTool(row.chapter.tools));

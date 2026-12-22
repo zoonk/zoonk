@@ -17,11 +17,13 @@ import { saveMetadataInTransaction } from "../../../goals/_utils/goal-metadata";
 
 export async function releaseInWrite(
   tx: TransactionClient,
-  { userId, tier }: EntitlementViewer,
+  { userId, tier, organizationId }: EntitlementViewer,
   { draftId, goalIds }: { draftId: string; goalIds: string[] },
   operation: "release" | "rewrite",
 ): Promise<UsageDecision | { status: "conflict" } | { status: "replayed" }> {
-  const draft = await tx.onboardingDraft.findFirst({ where: { id: draftId, userId } });
+  const draft = await tx.onboardingDraft.findFirst({
+    where: { id: draftId, organizationId, userId },
+  });
 
   if (!draft || !isJsonObject(draft.understanding)) {
     return { status: "conflict" };
@@ -30,6 +32,7 @@ export async function releaseInWrite(
   const goals = await tx.goal.findMany({
     where: {
       details: { equals: draftId, path: ["onboardingId"] },
+      organizationId,
       status: { not: "archived" },
       userId,
     },
@@ -87,7 +90,7 @@ export async function releaseInWrite(
 
   await tx.onboardingDraft.update({
     data: { understanding: { ...draft.understanding, releasedGoalIds } },
-    where: { id: draftId, userId },
+    where: { id: draftId, organizationId, userId },
   });
 
   return decision;

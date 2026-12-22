@@ -59,14 +59,17 @@ type LearnerApp = Parameters<typeof getBuildCatalogs>[0]["app"] & ("main" | "sit
 
 /**
  * What a Next.js app needs to serve the learner's screens, for it to extend with what's its own.
- * `routeBase` is what its routes start with before the language, such as `/:host`.
+ * `apiOnOwnOrigin` sends the browser's API calls to the app's own `/v1`, for one that serves domains
+ * the API doesn't take requests from. `routeBase` is what its routes start with before the language, such as `/:host`.
  *
  * @public
  */
 export function createLearnerNextConfig({
+  apiOnOwnOrigin = false,
   app,
   routeBase = "",
 }: {
+  apiOnOwnOrigin?: boolean;
   app: LearnerApp;
   routeBase?: string;
 }) {
@@ -75,6 +78,7 @@ export function createLearnerNextConfig({
   const nextConfig = {
     cacheComponents: true,
     distDir: isE2E ? ".next-e2e" : ".next",
+    env: { API_ON_OWN_ORIGIN: String(apiOnOwnOrigin), ZOONK_APP: app },
     experimental: {
       agentFeedback: true,
       // Dependency upgrades go through the weekly update, so `next dev` adds no upgrade reminders to AGENTS.md.

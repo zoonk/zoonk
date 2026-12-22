@@ -174,8 +174,10 @@ export function OptionMarker({
           className={cn(
             verdict && "invisible",
             showsPick &&
-              "in-data-held:bg-selected in-data-held:text-selected-foreground in-data-[held=unchecked]:bg-foreground/4! in-data-[held=unchecked]:text-muted-foreground! in-data-held:ring-0 in-data-[held=unchecked]:ring-1!",
-            showsPick && picked && "bg-selected text-selected-foreground ring-0",
+              "in-data-held:bg-selected in-data-held:text-selected-foreground in-data-[held=checked]:forced-fill in-data-[held=unchecked]:bg-foreground/4! in-data-[held=unchecked]:text-muted-foreground! in-data-held:ring-0 in-data-[held=unchecked]:ring-1!",
+            showsPick &&
+              picked &&
+              "bg-selected text-selected-foreground not-in-data-[held=unchecked]:forced-fill ring-0",
           )}
         >
           {marker}

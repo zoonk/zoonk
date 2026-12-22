@@ -2,7 +2,11 @@ import { createLearnerNextConfig } from "@zoonk/learner-web/next-config";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
 import { type NextConfig } from "next";
 
-const learner = createLearnerNextConfig({ app: "sites", routeBase: "/:host" });
+const learner = createLearnerNextConfig({
+  apiOnOwnOrigin: true,
+  app: "sites",
+  routeBase: "/:host",
+});
 
 const nextConfig: NextConfig = {
   ...learner.nextConfig,

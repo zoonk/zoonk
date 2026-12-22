@@ -2,6 +2,7 @@ import { type LearningEvent, prisma } from "@zoonk/db";
 import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type UsageDecision } from "../entitlements/contract";
+import { findActiveGoalId } from "../goals/_utils/goal-view";
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
 import {
   getReaderScript,
@@ -9,7 +10,7 @@ import {
 } from "../language/reading-script/_utils/reader-script";
 import { saveDayBeforeActivity } from "../sessions/save-day-before-activity";
 import { countHeldTakes } from "../spoken-takes/_utils/count-held-takes";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { trackLessonStarted } from "./_utils/lesson-events";
 import { findLessonStudySessionId, getRunHyperdrive } from "./_utils/lesson-hyperdrive";
 import {
@@ -152,6 +153,39 @@ function countLessonTakes({ lessonId, userId }: { lessonId: string; userId: stri
   return countHeldTakes({ userId, where: { lessonId, surface: "lesson" } });
 }
 
+async function findStartGoal({
+  input,
+  organizationId,
+  userId,
+}: {
+  input: LibraryLessonStartInput;
+  organizationId: string;
+  userId: string;
+}) {
+  const siteGoalId = organizationId
+    ? await findActiveGoalId(userId, undefined, prisma, organizationId)
+    : null;
+
+  if (
+    organizationId &&
+    (!siteGoalId ||
+      (input.goalId &&
+        !(await prisma.goal.findFirst({
+          select: { id: true },
+          where: { id: input.goalId, organizationId, userId },
+        }))) ||
+      (input.studySessionId &&
+        !(await prisma.studySession.findFirst({
+          select: { id: true },
+          where: { goal: { organizationId }, id: input.studySessionId, userId },
+        }))))
+  ) {
+    return null;
+  }
+
+  return siteGoalId;
+}
+
 /** Requires a learner or guest session; retries within half an hour resume the run and restarts do not consume lesson allowance again. */
 export async function startLibraryLesson({
   input,
@@ -160,7 +194,7 @@ export async function startLibraryLesson({
   input: LibraryLessonStartInput;
   lessonId: string;
 }): Promise<LibraryLessonStartOutcome> {
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -174,7 +208,20 @@ export async function startLibraryLesson({
 
   // Continuing an admitted run does not repeat new-start admission when limits or the local day change.
   if (input.runId) {
-    return resumeLessonRun({ lessonId, runId: input.runId, userId });
+    return resumeLessonRun({
+      lessonId,
+      organizationId: session.site?.organizationId,
+      runId: input.runId,
+      userId,
+    });
+  }
+
+  const siteGoalId = session.site
+    ? await findStartGoal({ input, organizationId: session.site.organizationId, userId })
+    : null;
+
+  if (session.site && !siteGoalId) {
+    return { status: "notFound" };
   }
 
   const now = new Date();
@@ -186,7 +233,12 @@ export async function startLibraryLesson({
 
   await countLessonTakes({ lessonId, userId });
 
-  await saveDayBeforeActivity({ now, timeZone: input.timeZone, userId });
+  await saveDayBeforeActivity({
+    goalId: siteGoalId ?? undefined,
+    now,
+    timeZone: input.timeZone,
+    userId,
+  });
 
   const studySessionId = await findLessonStudySessionId({
     lessonId: lesson.id,
@@ -210,7 +262,7 @@ export async function startLibraryLesson({
 
   const opened = await openLessonRun({
     askedRedoBlockId: askedRedo ? askedRedo.id : null,
-    goalId: input.goalId,
+    goalId: input.goalId ?? siteGoalId ?? undefined,
     lesson,
     now,
     studySessionId,
@@ -238,15 +290,17 @@ export async function startLibraryLesson({
 }
 
 async function resumeLessonRun({
+  organizationId,
   lessonId,
   runId,
   userId,
 }: {
   lessonId: string;
   runId: string;
+  organizationId?: string;
   userId: string;
 }): Promise<LibraryLessonStartOutcome> {
-  const requested = await findLessonRun({ lessonId, runId, userId });
+  const requested = await findLessonRun({ lessonId, organizationId, runId, userId });
 
   if (!requested || requested.endedAt) {
     return { status: "notFound" };

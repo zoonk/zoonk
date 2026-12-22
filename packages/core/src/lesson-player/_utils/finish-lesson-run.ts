@@ -38,6 +38,7 @@ import {
   lockRunBlock,
 } from "./lesson-study-block";
 import { type loadLessonAttempts, reviewLessonPlanSkills } from "./plan-skill-review";
+import { readGoalOrganizationId } from "./resumable-run";
 import { getLessonCompletionSeconds } from "./session-lesson-duration";
 
 /** A lesson ends its stop in every goal that holds it; its story tells the goal it was studied in. */
@@ -175,6 +176,7 @@ export async function finishLessonRun({
       return unchanged(null);
     }
 
+    const runOrganizationId = await readGoalOrganizationId(tx, currentRun.goalId);
     const block = await lockRunBlock({ lessonId, run: currentRun, tx, userId });
 
     const secondTakeSkillId = getSecondTakeSkillId(identityKey);
@@ -241,7 +243,12 @@ export async function finishLessonRun({
     const { certificateCodes, languageGoals, planItemIds, wasTodoIds }: CompletedLessonItems =
       secondTakeSkillId || isOutsidePlanReplay({ block, isReplay, run })
         ? { certificateCodes: [], languageGoals: [], planItemIds: [], wasTodoIds: [] }
-        : await completeLessonPlanItems(tx, { lessonId, now: completedAt, userId });
+        : await completeLessonPlanItems(tx, {
+            lessonId,
+            now: completedAt,
+            runOrganizationId,
+            userId,
+          });
 
     if (currentRun.goalId && wasTodoIds.length > 0) {
       await oweLessonFigures({ goalId: currentRun.goalId, tx, userId });
@@ -265,7 +272,11 @@ export async function finishLessonRun({
       userId,
     });
 
-    const explanationsFinished = await finishExplanations(tx, { lessonId, userId });
+    const explanationsFinished = await finishExplanations(tx, {
+      lessonId,
+      runOrganizationId,
+      userId,
+    });
 
     // A finished block settles its onboarding steps with the block; a lesson outside one, here.
     const onboarding = blockDone ? null : await settleOnboardingMissions(tx, { userId });

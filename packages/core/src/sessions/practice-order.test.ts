@@ -2,6 +2,7 @@ import { learnerSkillFixture, mistakeFixture } from "@zoonk/testing/fixtures/lea
 import { itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { LIBRARY_BANK } from "../library/items/question-bank";
 import { type AreaShare } from "../plans/_utils/exam-subject-shares";
 import { loadPracticeItems } from "./_utils/load-practice";
 
@@ -53,6 +54,7 @@ function loadPractice({
   userId: string;
 }) {
   return loadPracticeItems({
+    bank: LIBRARY_BANK,
     difficultyBias: "standard",
     examBlueprintId: null,
     excludeItemIds: new Set(),

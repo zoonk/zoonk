@@ -19,6 +19,7 @@ import { passkeyFixture } from "../../../../auth/src/passkeys/_test-utils/passke
 import { mockAdminSession } from "../../_test-utils/mock-session";
 import { withApproval } from "../../_test-utils/staff-approval";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
+import { LIBRARY_BANK } from "../items/question-bank";
 import { mergeSkillForAdmin } from "../skills/merge-skill";
 import { findExamLibrary } from "./exam-library-skills";
 
@@ -242,6 +243,7 @@ describe("sizes count the lessons chapters teach an exam goal", () => {
         language: "pt",
       }),
       loadSkillLessons({
+        bank: LIBRARY_BANK,
         goal: { examBlueprintId: blueprint.id, kind: "exam", language: "en" },
         skillCourses: new Map([[foundation.id, [mathematics.id]]]),
         skillIds: [foundation.id],

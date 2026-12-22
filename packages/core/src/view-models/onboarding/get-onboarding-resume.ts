@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { io } from "next/cache";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { type ResumeDraft, findResumeDraft } from "./_utils/resume-draft";
 import { type OnboardingResumeView } from "./onboarding-contract";
 import { isPlanRevealOwed } from "./onboarding-steps";
@@ -36,7 +36,7 @@ function toResume({
 /** Resolves the session's continuation fresh at request time; callers may cache the complete display view. */
 export async function getOnboardingResume(): Promise<OnboardingResumeResult> {
   await io();
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -45,11 +45,11 @@ export async function getOnboardingResume(): Promise<OnboardingResumeResult> {
   const userId = session.user.id;
 
   const [draft, goals] = await Promise.all([
-    findResumeDraft(userId),
+    findResumeDraft(userId, session.site?.organizationId),
     prisma.goal.findMany({
       orderBy: { createdAt: "desc" },
       select: { id: true, kind: true, planRevealedAt: true, status: true, title: true },
-      where: { userId },
+      where: { organizationId: session.site?.organizationId, userId },
     }),
   ]);
 

@@ -112,7 +112,10 @@ export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResu
     revalidateCacheTags([getGoalsCacheTag(owned.userId)]);
   }
 
-  if ((await findActiveGoalId(owned.userId)) !== goalId) {
+  if (
+    (await findActiveGoalId(owned.userId, undefined, undefined, owned.goal.organizationId)) !==
+    goalId
+  ) {
     await updateLearningProfile({ activeGoalId: goalId });
   }
 

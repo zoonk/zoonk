@@ -11,6 +11,7 @@ import {
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { LIBRARY_BANK } from "../../library/items/question-bank";
 import { loadSkillLessons } from "./planner-lessons";
 
 const LEARN_GOAL = { examBlueprintId: null, kind: "learn", language: "en" } as const;
@@ -64,6 +65,7 @@ describe(loadSkillLessons, () => {
     await linkInOrder({ lessonIds: byId.toReversed(), skillId: skill.id });
 
     const planned = await loadSkillLessons({
+      bank: LIBRARY_BANK,
       goal: LEARN_GOAL,
       skillIds: [skill.id],
       userId: null,
@@ -96,6 +98,7 @@ describe(loadSkillLessons, () => {
     await linkInOrder({ lessonIds: [second ?? "", first ?? ""], skillId: skill.id });
 
     const planned = await loadSkillLessons({
+      bank: LIBRARY_BANK,
       goal: LEARN_GOAL,
       skillIds: [skill.id],
       userId: null,
@@ -127,6 +130,7 @@ describe(loadSkillLessons, () => {
     ]);
 
     const planned = await loadSkillLessons({
+      bank: LIBRARY_BANK,
       goal: LEARN_GOAL,
       skillIds: [skill.id],
       userId: null,

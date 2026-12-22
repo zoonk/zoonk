@@ -748,9 +748,12 @@ function listCourseKeys(userId: string) {
 async function finishWithItem(userId: string, item: Pick<PlanItem, "id" | "lessonId">) {
   await writeLearnerChange({ userId }, (tx) =>
     item.lessonId
-      ? completeLessonPlanItems(tx, { lessonId: item.lessonId, now: new Date(), userId }).then(
-          () => null,
-        )
+      ? completeLessonPlanItems(tx, {
+          lessonId: item.lessonId,
+          now: new Date(),
+          runOrganizationId: null,
+          userId,
+        }).then(() => null)
       : completePlanItem(tx, { now: new Date(), planItemId: item.id, userId }),
   );
 }

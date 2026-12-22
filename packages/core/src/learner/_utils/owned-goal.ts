@@ -2,7 +2,7 @@ import "server-only";
 import { type Goal, prisma } from "@zoonk/db";
 import { isValidTimeZone } from "@zoonk/utils/time-zone";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 
 export type OwnedGoal =
   | { goal: Goal; status: "ready"; userId: string }
@@ -12,13 +12,15 @@ export type OwnedGoal =
 /** Internal: `userId` must come from a session or a learner's own write, never from a client. */
 export async function findGoalFor({
   goalId,
+  organizationId,
   userId,
 }: {
   goalId: string;
+  organizationId?: string;
   userId: string;
 }): Promise<Exclude<OwnedGoal, { status: "unauthorized" }>> {
   const goal = isUuid(goalId)
-    ? await prisma.goal.findFirst({ where: { id: goalId, userId } })
+    ? await prisma.goal.findFirst({ where: { id: goalId, organizationId, userId } })
     : null;
 
   return goal ? { goal, status: "ready", userId } : { status: "notFound" };
@@ -26,8 +28,11 @@ export async function findGoalFor({
 
 /** Requires a session; another learner's goal returns notFound to hide its existence. */
 export async function findOwnedGoal(goalId: string): Promise<OwnedGoal> {
-  const session = await getSession();
-  return session ? findGoalFor({ goalId, userId: session.user.id }) : { status: "unauthorized" };
+  const session = await getLearnerSession();
+
+  return session
+    ? findGoalFor({ goalId, organizationId: session.site?.organizationId, userId: session.user.id })
+    : { status: "unauthorized" };
 }
 
 const DEFAULT_TIME_ZONE = "UTC";

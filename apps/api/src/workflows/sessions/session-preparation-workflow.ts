@@ -56,7 +56,9 @@ async function preparePersonalLayer({
   const context = { analytics, workflowRunId };
   const field = await readGoalField({ ...context, goalId });
 
-  const fieldItems = field ? await listLessonFieldItemTargetsStep({ field, lessonIds }) : [];
+  const fieldItems = field
+    ? await listLessonFieldItemTargetsStep({ field, goalId, lessonIds })
+    : [];
 
   await settle("personalLayer", [
     ...fieldItems.map((target) => prepareSkillFieldItems({ ...context, target })),

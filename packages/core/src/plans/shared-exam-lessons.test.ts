@@ -2,6 +2,7 @@ import { prisma } from "@zoonk/db";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { catalogCourseFixture } from "@zoonk/testing/fixtures/library-courses";
 import { chapterLessonFixture, lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -116,14 +117,16 @@ describe("shared exams follow saved lessons", () => {
   it.each([false, true])(
     "bases unscoped graphs on saved lessons (same lesson: %s)",
     async (sameLesson) => {
+      const library = await aiOrganizationFixture();
+
       const { lesson, skill, user } = await setupPlayableLesson({
         steps: ["explanation", "summary"],
       });
 
       const [second, firstCourse, secondCourse] = await Promise.all([
         playableLessonFixture({ steps: ["explanation", "summary"] }),
-        catalogCourseFixture({ lessonCounts: [0] }),
-        catalogCourseFixture({ lessonCounts: [0] }),
+        catalogCourseFixture({ lessonCounts: [0], organizationId: library.id }),
+        catalogCourseFixture({ lessonCounts: [0], organizationId: library.id }),
       ]);
 
       await Promise.all([

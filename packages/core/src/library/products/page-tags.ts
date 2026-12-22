@@ -19,6 +19,10 @@ export type PageTags = {
   namedLinks: { name: string; url: string }[];
   iconUrl: string | null;
   imageUrl: string | null;
+  /** The name the site gives itself in its share tags (`og:site_name`). */
+  siteName: string | null;
+  /** The color the site gives a browser's bar (`theme-color`), as written. */
+  themeColor: string | null;
   /** Characters of body text a reader sees, up to 2,000; a script-drawn shell has almost none. */
   textLength: number;
 };
@@ -215,9 +219,13 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
   const base = toAbsoluteUrl({ base: url, href: baseHref }) ?? url;
   const resolve = (href: string | undefined) => toAbsoluteUrl({ base, href });
 
-  const shareImage = byName("meta").find(
-    (meta) => readAttribute(meta, "property")?.toLowerCase() === "og:image",
-  );
+  const readMeta = (attribute: "name" | "property", value: string) => {
+    const tag = byName("meta").find(
+      (meta) => readAttribute(meta, attribute)?.toLowerCase() === value,
+    );
+
+    return tag ? readAttribute(tag, "content")?.trim() : undefined;
+  };
 
   const links = byName("a").flatMap((anchor) => resolve(readAttribute(anchor, "href")) ?? []);
   const icon = pickIcon(byName("link"));
@@ -225,12 +233,14 @@ export function readPageTags({ html, url }: { html: string; url: string }): Page
   return {
     heading: readHeading(elements),
     iconUrl: icon ? resolve(readAttribute(icon, "href")) : null,
-    imageUrl: shareImage ? resolve(readAttribute(shareImage, "content")) : null,
+    imageUrl: resolve(readMeta("property", "og:image")),
     links: [...new Set(links)],
     namedLinks: nameLinks({ elements, resolve }),
+    siteName: readMeta("property", "og:site_name")?.slice(0, MAX_FIELD_LENGTH) || null,
     textLength: readText(
       elements.find((element) => element.tagName === "body"),
       { limit: MAX_BODY_TEXT, maxNodes: Number.POSITIVE_INFINITY },
     ).length,
+    themeColor: readMeta("name", "theme-color") || null,
   };
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { type TransactionClient } from "@zoonk/db";
+import { type QuestionBank } from "../../library/items/question-bank";
 import { getFightQuestionSkills } from "../checkpoint-minutes";
 import { FIGHT_QUESTIONS, selectCheckpointItems } from "../checkpoint-rules";
 import { loadBossRecordingItems } from "./boss-recordings";
@@ -10,12 +11,14 @@ import { loadCheckpointCandidates } from "./checkpoint-candidates";
  * recordings, so it can hold fewer or more.
  */
 export async function loadFightQuestions({
+  bank,
   examBlueprintId,
   listeningSkillIds,
   skillIds,
   tx,
   userId,
 }: {
+  bank: QuestionBank;
   examBlueprintId: string | null;
   listeningSkillIds: ReadonlySet<string>;
   skillIds: readonly string[];
@@ -23,7 +26,7 @@ export async function loadFightQuestions({
   userId: string;
 }): Promise<{ itemIds: string[]; recordings: boolean }> {
   const asked = getFightQuestionSkills({ listeningSkillIds, skillIds });
-  const input = { examBlueprintId, skillIds: asked.skillIds, tx, userId };
+  const input = { bank, examBlueprintId, skillIds: asked.skillIds, tx, userId };
 
   if (asked.recordings) {
     return { itemIds: await loadBossRecordingItems(input), recordings: true };

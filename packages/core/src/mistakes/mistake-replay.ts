@@ -170,6 +170,46 @@ function originalItemReplay({
   return matchesMistakeSource({ replay, snapshot }) ? replay : null;
 }
 
+/** A team's questions and lessons the learner can no longer open, since a mistake keeps its own copy. */
+async function loadHiddenSources({
+  itemIds,
+  lessonIds,
+  tx,
+  userId,
+}: {
+  itemIds: readonly string[];
+  lessonIds: readonly string[];
+  tx: TransactionClient;
+  userId: string;
+}): Promise<Set<string>> {
+  const left = { organization: { members: { none: { userId } } } };
+
+  const [items, lessons] = await readDatabaseFacts(
+    tx,
+    () =>
+      itemIds.length > 0
+        ? tx.item.findMany({
+            select: { id: true },
+            where: { ...left, id: { in: [...new Set(itemIds)] }, teamOnly: true },
+          })
+        : [],
+    () =>
+      lessonIds.length > 0
+        ? tx.lesson.findMany({
+            select: { id: true },
+            where: {
+              ...left,
+              id: { in: [...new Set(lessonIds)] },
+              ownerId: null,
+              visibility: "private",
+            },
+          })
+        : [],
+  );
+
+  return new Set([...items, ...lessons].map((row) => row.id));
+}
+
 export async function loadMistakeReplays<TMistake extends ReplaySource & { id: string }>({
   mistakes,
   tx = prisma,
@@ -205,7 +245,7 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
     !saved.get(mistake.id) && mistake.itemId && mistake.attemptId ? [mistake.attemptId] : [],
   );
 
-  const [items, rows, parents, attempts] = await readDatabaseFacts(
+  const [items, rows, parents, hidden, attempts] = await readDatabaseFacts(
     tx,
     () =>
       itemIds.length > 0
@@ -222,6 +262,7 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
             where: { id: { in: [...new Set(lessonIds)] }, ...libraryRowsVisibleTo(userId) },
           })
         : [],
+    () => loadHiddenSources({ itemIds, lessonIds, tx, userId }),
     () =>
       attemptIds.length > 0
         ? tx.attempt.findMany({
@@ -246,6 +287,15 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
   return new Map(
     mistakes.map((mistake): [string, LoadedReplay | null] => {
       const preserved = saved.get(mistake.id);
+
+      const sourceId =
+        preserved?.kind === "lesson"
+          ? preserved.lesson.lessonId
+          : (preserved?.item.id ?? mistake.itemId);
+
+      if (sourceId && hidden.has(sourceId)) {
+        return [mistake.id, null];
+      }
 
       if (preserved?.kind === "lesson") {
         return [

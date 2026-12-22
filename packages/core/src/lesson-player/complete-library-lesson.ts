@@ -10,7 +10,7 @@ import { type OnboardingMissionKey } from "../onboarding-missions/catalog";
 import { loadOnboardingMissionsView } from "../onboarding-missions/onboarding-missions-view";
 import { scoreLessonAnswers } from "../sessions/score-lesson-answers";
 import { countLessonTakesMovedPast } from "../spoken-takes/_utils/count-held-takes";
-import { getSession } from "../users/get-session";
+import { getLearnerSession } from "../users/get-session";
 import { findOptionalStepIds, loadCompletionSteps } from "./_utils/completion-steps";
 import { announceFinishedRun, finishLessonRun } from "./_utils/finish-lesson-run";
 import { isOwnExplanation } from "./_utils/lesson-rows";
@@ -177,7 +177,7 @@ export async function completeLibraryLesson({
 }): Promise<LibraryLessonCompletionOutcome> {
   // Capture arrival before authentication can reorder it against spoken takes said meanwhile.
   const receivedAt = new Date();
-  const session = await getSession();
+  const session = await getLearnerSession();
 
   if (!session) {
     return { status: "unauthorized" };
@@ -189,7 +189,12 @@ export async function completeLibraryLesson({
 
   const userId = session.user.id;
 
-  const run = await findLessonRun({ lessonId, runId: input.runId, userId });
+  const run = await findLessonRun({
+    lessonId,
+    organizationId: session.site?.organizationId,
+    runId: input.runId,
+    userId,
+  });
 
   if (!run) {
     return { status: "notFound" };

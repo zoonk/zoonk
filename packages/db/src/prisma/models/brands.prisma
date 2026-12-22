@@ -1,0 +1,331 @@
+enum BrandSiteState {
+  reading
+  ready
+  unreadable
+  needsProof
+  refused
+}
+
+enum BrandClaimProof {
+  email
+  tag
+  file
+  dns
+}
+
+/// A company's page before and after someone claims it. A taken-down page keeps its row, so typing
+/// the same address never makes it again.
+model BrandSite {
+  id                 String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId     String           @unique @map("organization_id") @db.Uuid
+  organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  state              BrandSiteState   @default(reading)
+  siteKind           String?          @map("site_kind")
+  runId              String?          @map("run_id")
+  /// `#rrggbb`.
+  color              String?          @db.VarChar(7)
+  /// The first is the main one.
+  languages          String[]
+  /// Opens an unclaimed page for anyone who holds it.
+  previewKey         String           @unique @map("preview_key")
+  claimedAt          DateTime?        @map("claimed_at")
+  claimProof         BrandClaimProof? @map("claim_proof")
+  removedAt          DateTime?        @map("removed_at")
+  /// The company pays what people preparing for its openings use.
+  paysJobPrep        Boolean          @default(false) @map("pays_job_prep")
+  /// The whole monthly bill, the subscription included. Null when the company set no limit.
+  monthlyLimitMicros BigInt?          @map("monthly_limit_micros")
+  firstOpenedAt      DateTime?        @map("first_opened_at")
+  /// When staff made the page ahead of time for a company that hadn't asked for it.
+  prospectedAt       DateTime?        @map("prospected_at")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at")
+
+  @@map("brand_sites")
+}
+
+/// `explorer` holds only the stops, bars and words. Core draws the activity on read. `productLines` is
+/// `[{ productId, line }]`, in the page's order.
+model BrandPage {
+  id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  language       String       @db.VarChar(10)
+  question       String
+  example        String
+  explorer       Json?
+  productLines   Json         @default("[]") @map("product_lines")
+  /// Set by the company's own edit, which nothing Zoonk writes later replaces.
+  editedAt       DateTime?    @map("edited_at")
+  model          String?
+  promptVersion  String?      @map("prompt_version")
+  runId          String?      @map("run_id")
+  generatedAt    DateTime?    @map("generated_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([organizationId, language], name: "organizationLanguage")
+  @@map("brand_pages")
+}
+
+/// Only a verified address is exclusive, so asking for one nobody proved never blocks its owner.
+model BrandDomain {
+  id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String       @unique @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Lowercase, without a port.
+  hostname       String
+  /// The value of the TXT record that proves the address is the company's.
+  challenge      String
+  /// The company proved this exact name. Reserve it through provider setup and detachment.
+  provedAt       DateTime?    @map("proved_at")
+  /// Live now, only while the address routes to this site.
+  verifiedAt     DateTime?    @map("verified_at")
+  removeOwedAt   DateTime?    @map("remove_owed_at")
+  checkedAt      DateTime?    @map("checked_at")
+  failingSince   DateTime?    @map("failing_since")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([hostname], map: "brand_domains_verified_hostname_key", where: raw("verified_at IS NOT NULL"))
+  @@unique([hostname], map: "brand_domains_proved_hostname_key", where: raw("proved_at IS NOT NULL"))
+  @@map("brand_domains")
+}
+
+/// A guest has one too, with no `consentedAt`, for the goal they're on at that company's site.
+model BrandPerson {
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String       @map("user_id") @db.Uuid
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// When they accepted that the company sees their name, email and progress. The company sees
+  /// nothing that names them before it.
+  consentedAt    DateTime?    @map("consented_at")
+  followedAt     DateTime?    @map("followed_at")
+  currentGoalId  String?      @map("current_goal_id") @db.Uuid
+  currentGoal    Goal?        @relation(fields: [currentGoalId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at")
+
+  @@id([organizationId, userId], name: "organizationUser")
+  @@index([userId])
+  @@index([currentGoalId])
+  @@map("brand_people")
+}
+
+/// A need in general words, never one person's. Its answer is an ordinary course of the company.
+model BrandProblem {
+  id               String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId   String                @map("organization_id") @db.Uuid
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  language         String                @db.VarChar(10)
+  identityKey      String                @map("identity_key")
+  title            String
+  summary          String
+  /// False when none of the company's products solves it; it still counts as asked.
+  answerable       Boolean
+  courseId         String?               @map("course_id") @db.Uuid
+  course           Course?               @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  /// Its place among the page's suggestions; null outside them.
+  starterPosition  Int?                  @map("starter_position") @db.SmallInt
+  /// Support tickets the company imported about it.
+  ticketCount      Int                   @default(0) @map("ticket_count")
+  model            String?
+  promptVersion    String?               @map("prompt_version")
+  runId            String?               @map("run_id")
+  generatedAt      DateTime?             @map("generated_at")
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @default(now()) @updatedAt @map("updated_at")
+  products         BrandProblemProduct[]
+  goals            Goal[]
+  onboardingDrafts OnboardingDraft[]
+
+  @@unique([organizationId, language, identityKey], name: "organizationLanguageIdentity")
+  @@index([courseId])
+  @@map("brand_problems")
+}
+
+model BrandProblemProduct {
+  problemId String       @map("problem_id") @db.Uuid
+  problem   BrandProblem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  productId String       @map("product_id") @db.Uuid
+  product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// Why it helps.
+  line      String
+  /// From 0, the product that helps most first.
+  position  Int          @db.SmallInt
+
+  @@id([problemId, productId])
+  @@index([productId])
+  @@map("brand_problem_products")
+}
+
+enum BrandOpeningStatus {
+  open
+  closed
+}
+
+/// A closed opening keeps the plans people started from it.
+model BrandOpening {
+  id             String             @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  slug           String
+  title          String
+  place          String?
+  team           String?
+  applyUrl       String             @map("apply_url")
+  /// What the posting asks for, read from the text `sourceHash` names.
+  asks           Json               @default("[]")
+  /// The posting's own text.
+  sourceId       String?            @map("source_id") @db.Uuid
+  source         Source?            @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  sourceHash     String?            @map("source_hash")
+  status         BrandOpeningStatus @default(open)
+  courseId       String?            @map("course_id") @db.Uuid
+  course         Course?            @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  model          String?
+  promptVersion  String?            @map("prompt_version")
+  runId          String?            @map("run_id")
+  generatedAt    DateTime?          @map("generated_at")
+  createdAt      DateTime           @default(now()) @map("created_at")
+  updatedAt      DateTime           @default(now()) @updatedAt @map("updated_at")
+  goals          Goal[]
+
+  @@unique([organizationId, slug], name: "organizationSlug")
+  @@index([sourceId])
+  @@index([courseId])
+  @@map("brand_openings")
+}
+
+enum BrandDocumentOrigin {
+  site
+  upload
+  github
+}
+
+enum BrandDocumentAudience {
+  public
+  team
+}
+
+enum BrandDocumentTopic {
+  product
+  culture
+}
+
+/// One row of a company's Docs: a file, or an address or folder with many pages.
+model BrandDocument {
+  id             String                @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  origin         BrandDocumentOrigin
+  audience       BrandDocumentAudience @default(public)
+  topic          BrandDocumentTopic    @default(product)
+  title          String
+  /// Where its pages are read from; null for an upload.
+  url            String?
+  readAt         DateTime?             @map("read_at")
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @default(now()) @updatedAt @map("updated_at")
+  sources        BrandDocumentSource[]
+
+  @@index([organizationId])
+  @@map("brand_documents")
+}
+
+model BrandDocumentSource {
+  documentId String        @map("document_id") @db.Uuid
+  document   BrandDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  sourceId   String        @map("source_id") @db.Uuid
+  source     Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now()) @map("created_at")
+
+  @@id([documentId, sourceId])
+  @@index([sourceId])
+  @@map("brand_document_sources")
+}
+
+/// `reservedMicros` holds what admitted work may still cost, and `settledMicros` what finished work
+/// cost. A company with a bill can't be deleted.
+model BrandPeriod {
+  id                  String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId      String        @map("organization_id") @db.Uuid
+  organization        Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  startsAt            DateTime      @map("starts_at")
+  endsAt              DateTime      @map("ends_at")
+  reservedMicros      BigInt        @default(0) @map("reserved_micros")
+  settledMicros       BigInt        @default(0) @map("settled_micros")
+  stripeInvoiceId     String?       @map("stripe_invoice_id")
+  aiInvoiceItemId     String?       @map("ai_invoice_item_id")
+  lessonInvoiceItemId String?       @map("lesson_invoice_item_id")
+  closedAt            DateTime?     @map("closed_at")
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @default(now()) @updatedAt @map("updated_at")
+  charges             BrandCharge[]
+  holds               BrandHold[]
+
+  @@unique([organizationId, startsAt], name: "organizationStart")
+  @@index([closedAt, endsAt])
+  @@map("brand_periods")
+}
+
+/// Admitted work a company pays for, made before the work starts. The person, goal and lesson are
+/// plain ids, so the bill outlives them.
+model BrandHold {
+  id             String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// Names the piece of work, so a retry finds its hold instead of holding twice.
+  workKey        String      @unique @map("work_key")
+  organizationId String      @map("organization_id") @db.Uuid
+  periodId       String      @map("period_id") @db.Uuid
+  period         BrandPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  userId         String?     @map("user_id") @db.Uuid
+  goalId         String?     @map("goal_id") @db.Uuid
+  lessonId       String?     @map("lesson_id") @db.Uuid
+  heldMicros     Int         @map("held_micros")
+  /// Null while the work runs.
+  settledMicros  Int?        @map("settled_micros")
+  settledAt      DateTime?   @map("settled_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  @@index([periodId, settledAt])
+  @@index([settledAt, createdAt])
+  @@map("brand_holds")
+}
+
+enum BrandChargeKind {
+  ai
+  lesson
+}
+
+/// One line of a company's bill, never changed once written. `sourceKey` is the AI call's run, or
+/// the person and lesson of a first finish. Its ids are plain, so the bill outlives them.
+model BrandCharge {
+  id             String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
+  kind           BrandChargeKind
+  sourceKey      String          @map("source_key")
+  periodId       String          @map("period_id") @db.Uuid
+  period         BrandPeriod     @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  amountMicros   Int             @map("amount_micros")
+  userId         String?         @map("user_id") @db.Uuid
+  goalId         String?         @map("goal_id") @db.Uuid
+  lessonId       String?         @map("lesson_id") @db.Uuid
+  occurredAt     DateTime        @map("occurred_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  @@unique([organizationId, kind, sourceKey], name: "organizationKindSource")
+  @@index([periodId, kind])
+  @@map("brand_charges")
+}
+
+/// What guests' AI on one company's site cost Zoonk that day.
+model BrandGuestSpendDay {
+  organizationId String       @map("organization_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  day            DateTime     @db.Date
+  spentMicros    Int          @default(0) @map("spent_micros")
+
+  @@id([organizationId, day], name: "organizationDay")
+  @@map("brand_guest_spend_days")
+}

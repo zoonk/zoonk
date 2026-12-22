@@ -29,6 +29,15 @@ export const PROJECTS = [
     productionDomain: "admin.zoonk.com",
     stagingDomain: "admin.zoonk.dev",
   },
+  {
+    app: "sites",
+    get id() {
+      return requiredEnv("VERCEL_PROJECT_ID_SITES");
+    },
+    name: "zoonk-sites",
+    productionDomain: "sites.zoonk.app",
+    stagingDomain: "sites.zoonk.dev",
+  },
 ] as const;
 
 export function requiredEnv(name: string): string {

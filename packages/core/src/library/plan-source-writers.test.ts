@@ -34,6 +34,14 @@ import { passkeyFixture } from "../../../auth/src/passkeys/_test-utils/passkey-a
 import { waitForBlockedStatement } from "../_test-utils/learner-lock";
 import { mockAdminSession } from "../_test-utils/mock-session";
 import { approvalFor } from "../_test-utils/staff-approval";
+import { appliedFixFixture } from "../content-fixes/_test-utils/applied-fix";
+import {
+  applyFixChanges,
+  lockFixPlans,
+  lockFixRows,
+} from "../content-fixes/_utils/apply-content-fix";
+import { type StoredChange, contentFixChangesSchema } from "../content-fixes/contract";
+import { prepareProposedChange } from "../content-fixes/handlers/registry";
 import {
   ENGLISH,
   LANGUAGES,
@@ -47,14 +55,6 @@ import { loadPlanContext } from "../plans/_utils/plan-context";
 import { resolvePlanInputDependents } from "../plans/_utils/plan-input-dependencies";
 import { computePath } from "../plans/path/compute-path";
 import { parsePlanGraph } from "../plans/path/plan-state";
-import { appliedFixFixture } from "../staff/content-fixes/_test-utils/applied-fix";
-import {
-  applyFixChanges,
-  lockFixPlans,
-  lockFixRows,
-} from "../staff/content-fixes/_utils/apply-content-fix";
-import { type StoredChange, contentFixChangesSchema } from "../staff/content-fixes/contract";
-import { prepareProposedChange } from "../staff/content-fixes/handlers/registry";
 import { writePlanInputs } from "./_utils/plan-input-write";
 import { attachChapterToCourse } from "./chapters/attach-course-chapter";
 import { addCoveredExamSkills } from "./curriculum/_test-utils/covered-exam-skills";
@@ -160,6 +160,119 @@ type Registration =
     };
 
 const REGISTRY: Record<string, Registration[]> = {
+  "content-fixes/_utils/apply-content-fix.ts": [
+    {
+      fields: ["updatedAt"],
+      verdict: "excluded",
+      why: "screen-only fixes bump the player version without changing plan inputs",
+      writes: ["lesson.update"],
+    },
+  ],
+  "content-fixes/_utils/vocabulary-unit.ts": [
+    {
+      fields: ["sentenceOrdersAttempts"],
+      verdict: "excluded",
+      why: "a word or sentence fix owes word orders again",
+      writes: ["lesson.updateMany"],
+    },
+  ],
+  "content-fixes/handlers/exam-facts.ts": [
+    {
+      verdict: "marks",
+      why: "blueprint facts change plan inputs under the content-fix plan lock",
+      writes: ["examBlueprint.update"],
+    },
+  ],
+  "content-fixes/handlers/item-content.ts": [
+    {
+      verdict: "marks",
+      why: "replacing or restoring a question changes which questions skill and exam plans pick",
+      writes: ["item.create", "item.update"],
+    },
+  ],
+  "content-fixes/handlers/item-set.ts": [
+    {
+      verdict: "marks",
+      why: "whole-set replacement changes bank picks under the content-fix plan lock",
+      writes: ["itemSet.create", "item.createMany", "item.updateMany"],
+    },
+  ],
+  "content-fixes/handlers/lesson-plan.ts": [
+    {
+      verdict: "marks",
+      why: "changing the lesson estimate changes plans that schedule it",
+      writes: ["lesson.update"],
+    },
+  ],
+  "content-fixes/handlers/lesson-screens/apply.ts": [
+    {
+      verdict: "marks",
+      why: "adds and restores bank items under the content-fix plan lock",
+      writes: ["item.createMany", "item.updateMany"],
+    },
+    {
+      fields: ["summary"],
+      readElsewhere: { "plans/_utils/replan.ts": "a plan's posted summary" },
+      verdict: "excluded",
+      why: "updates the lesson map",
+      writes: ["lesson.update"],
+    },
+  ],
+  "content-fixes/handlers/practice.ts": [
+    {
+      verdict: "marks",
+      why: "retiring or restoring bank items changes skill and exam plans",
+      writes: ["item.update"],
+    },
+  ],
+  "content-fixes/handlers/shared-text.ts": [
+    {
+      verdict: "marks",
+      why: "skill text changes plan inputs under the content-fix plan lock",
+      writes: ["skill.update"],
+    },
+  ],
+  "content-fixes/handlers/structure-graphs.ts": [
+    {
+      verdict: "marks",
+      why: "a shared exam graph change marks plans built from its blueprint",
+      writes: ["examSkillGraph.update"],
+    },
+  ],
+  "content-fixes/handlers/structure-placements.ts": [
+    {
+      verdict: "marks",
+      why: "whole collection edits resolve old and new dependents before deletion",
+      writes: ["courseChapter.deleteMany", "raw:course_chapters"],
+    },
+  ],
+  "content-fixes/handlers/structure-skills.ts": [
+    {
+      verdict: "marks",
+      why: "skill memberships resolve old and new dependents before deletion",
+      writes: [
+        "chapterSkill.deleteMany",
+        "chapterSkill.createMany",
+        "lessonSkill.deleteMany",
+        "lessonSkill.createMany",
+      ],
+    },
+  ],
+  "content-fixes/handlers/text-rows.ts": [
+    {
+      verdict: "marks",
+      why: "chapter and lesson text and maps are plan inputs",
+      writes: ["chapter.update", "lesson.update"],
+    },
+  ],
+  "content-fixes/update-lessons-showing.ts": [
+    {
+      fields: ["updatedAt"],
+      verdict: "excluded",
+      why: "a word or sentence fix bumps the player version of every lesson showing it",
+      writes: ["lesson.updateMany"],
+    },
+  ],
   "library/chapters/attach-course-chapter.ts": [
     {
       verdict: "marks",
@@ -576,119 +689,6 @@ const REGISTRY: Record<string, Registration[]> = {
       verdict: "covered",
       why: "seed tooling: a persona copy's own exam blueprint, created before the copy's plan links to it, so no plan read it earlier",
       writes: ["examBlueprint.create"],
-    },
-  ],
-  "staff/content-fixes/_utils/apply-content-fix.ts": [
-    {
-      fields: ["updatedAt"],
-      verdict: "excluded",
-      why: "screen-only fixes bump the player version without changing plan inputs",
-      writes: ["lesson.update"],
-    },
-  ],
-  "staff/content-fixes/_utils/vocabulary-unit.ts": [
-    {
-      fields: ["sentenceOrdersAttempts"],
-      verdict: "excluded",
-      why: "a word or sentence fix owes word orders again",
-      writes: ["lesson.updateMany"],
-    },
-  ],
-  "staff/content-fixes/handlers/exam-facts.ts": [
-    {
-      verdict: "marks",
-      why: "blueprint facts change plan inputs under the content-fix plan lock",
-      writes: ["examBlueprint.update"],
-    },
-  ],
-  "staff/content-fixes/handlers/item-content.ts": [
-    {
-      verdict: "marks",
-      why: "replacing or restoring a question changes which questions skill and exam plans pick",
-      writes: ["item.create", "item.update"],
-    },
-  ],
-  "staff/content-fixes/handlers/item-set.ts": [
-    {
-      verdict: "marks",
-      why: "whole-set replacement changes bank picks under the content-fix plan lock",
-      writes: ["itemSet.create", "item.createMany", "item.updateMany"],
-    },
-  ],
-  "staff/content-fixes/handlers/lesson-plan.ts": [
-    {
-      verdict: "marks",
-      why: "changing the lesson estimate changes plans that schedule it",
-      writes: ["lesson.update"],
-    },
-  ],
-  "staff/content-fixes/handlers/lesson-screens/apply.ts": [
-    {
-      verdict: "marks",
-      why: "adds and restores bank items under the content-fix plan lock",
-      writes: ["item.createMany", "item.updateMany"],
-    },
-    {
-      fields: ["summary"],
-      readElsewhere: { "plans/_utils/replan.ts": "a plan's posted summary" },
-      verdict: "excluded",
-      why: "updates the lesson map",
-      writes: ["lesson.update"],
-    },
-  ],
-  "staff/content-fixes/handlers/practice.ts": [
-    {
-      verdict: "marks",
-      why: "retiring or restoring bank items changes skill and exam plans",
-      writes: ["item.update"],
-    },
-  ],
-  "staff/content-fixes/handlers/shared-text.ts": [
-    {
-      verdict: "marks",
-      why: "skill text changes plan inputs under the content-fix plan lock",
-      writes: ["skill.update"],
-    },
-  ],
-  "staff/content-fixes/handlers/structure-graphs.ts": [
-    {
-      verdict: "marks",
-      why: "a shared exam graph change marks plans built from its blueprint",
-      writes: ["examSkillGraph.update"],
-    },
-  ],
-  "staff/content-fixes/handlers/structure-placements.ts": [
-    {
-      verdict: "marks",
-      why: "whole collection edits resolve old and new dependents before deletion",
-      writes: ["courseChapter.deleteMany", "raw:course_chapters"],
-    },
-  ],
-  "staff/content-fixes/handlers/structure-skills.ts": [
-    {
-      verdict: "marks",
-      why: "skill memberships resolve old and new dependents before deletion",
-      writes: [
-        "chapterSkill.deleteMany",
-        "chapterSkill.createMany",
-        "lessonSkill.deleteMany",
-        "lessonSkill.createMany",
-      ],
-    },
-  ],
-  "staff/content-fixes/handlers/text-rows.ts": [
-    {
-      verdict: "marks",
-      why: "chapter and lesson text and maps are plan inputs",
-      writes: ["chapter.update", "lesson.update"],
-    },
-  ],
-  "staff/content-fixes/update-lessons-showing.ts": [
-    {
-      fields: ["updatedAt"],
-      verdict: "excluded",
-      why: "a word or sentence fix bumps the player version of every lesson showing it",
-      writes: ["lesson.updateMany"],
     },
   ],
 };
@@ -2367,6 +2367,32 @@ async function graphFixCase(): Promise<WriterCase> {
 }
 
 const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = {
+  "content-fixes/handlers/exam-facts.ts": { blueprintSet: () => sharedFixCase("ExamBlueprint") },
+  "content-fixes/handlers/item-content.ts": {
+    "replace item": () => itemContentCase("replace"),
+    "restore replaced item": () => itemContentCase("restore"),
+  },
+  "content-fixes/handlers/item-set.ts": { itemSetReplace: () => sharedFixCase("ItemSet") },
+  "content-fixes/handlers/lesson-plan.ts": { estimate: lessonEstimateFixCase },
+  "content-fixes/handlers/lesson-screens/apply.ts": { numeric: lessonScreenItemFixCase },
+  "content-fixes/handlers/practice.ts": {
+    "restore item": () => itemFixCase("unretire"),
+    "retire item": () => itemFixCase("retire"),
+  },
+  "content-fixes/handlers/shared-text.ts": { skillSet: () => sharedFixCase("Skill") },
+  "content-fixes/handlers/structure-graphs.ts": { examGraph: graphFixCase },
+  "content-fixes/handlers/structure-placements.ts": {
+    chapters: () => structureFixCase("setChapters"),
+    lessons: () => structureFixCase("setLessons"),
+  },
+  "content-fixes/handlers/structure-skills.ts": {
+    memberships: () => structureFixCase("setSkills"),
+    prerequisites: () => structureFixCase("setPrerequisites"),
+  },
+  "content-fixes/handlers/text-rows.ts": {
+    "chapter title": () => textFixCase("chapter", "title"),
+    "lesson title": () => textFixCase("lesson", "title"),
+  },
   "library/chapters/attach-course-chapter.ts": { attachChapterToCourse: attachCase },
   "library/curriculum/early-outline-chapter.ts": { findEarlyOutlineChapter: earlyOutlineCase },
   "library/curriculum/exam-graph-repair.ts": { saveReconciledExamGraph: graphRepairCase },
@@ -2400,34 +2426,6 @@ const WRITER_CASES: Record<string, Record<string, () => Promise<WriterCase>>> = 
   "library/quality/set-aside-published-lesson.ts": { setAsidePublishedLesson: setAsideCase },
   "library/review-flags/flagged-items.ts": { retireRewrittenItems: retireRewrittenCase },
   "library/review-flags/rewrite-flagged-drills.ts": { replaceFlaggedDrills: drillsCase },
-  "staff/content-fixes/handlers/exam-facts.ts": {
-    blueprintSet: () => sharedFixCase("ExamBlueprint"),
-  },
-  "staff/content-fixes/handlers/item-content.ts": {
-    "replace item": () => itemContentCase("replace"),
-    "restore replaced item": () => itemContentCase("restore"),
-  },
-  "staff/content-fixes/handlers/item-set.ts": { itemSetReplace: () => sharedFixCase("ItemSet") },
-  "staff/content-fixes/handlers/lesson-plan.ts": { estimate: lessonEstimateFixCase },
-  "staff/content-fixes/handlers/lesson-screens/apply.ts": { numeric: lessonScreenItemFixCase },
-  "staff/content-fixes/handlers/practice.ts": {
-    "restore item": () => itemFixCase("unretire"),
-    "retire item": () => itemFixCase("retire"),
-  },
-  "staff/content-fixes/handlers/shared-text.ts": { skillSet: () => sharedFixCase("Skill") },
-  "staff/content-fixes/handlers/structure-graphs.ts": { examGraph: graphFixCase },
-  "staff/content-fixes/handlers/structure-placements.ts": {
-    chapters: () => structureFixCase("setChapters"),
-    lessons: () => structureFixCase("setLessons"),
-  },
-  "staff/content-fixes/handlers/structure-skills.ts": {
-    memberships: () => structureFixCase("setSkills"),
-    prerequisites: () => structureFixCase("setPrerequisites"),
-  },
-  "staff/content-fixes/handlers/text-rows.ts": {
-    "chapter title": () => textFixCase("chapter", "title"),
-    "lesson title": () => textFixCase("lesson", "title"),
-  },
 };
 
 const CASES = Object.entries(WRITER_CASES).flatMap(([file, cases]) =>

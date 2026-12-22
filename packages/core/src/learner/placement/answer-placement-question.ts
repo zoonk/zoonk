@@ -7,6 +7,7 @@ import { getGoalsCacheTag } from "../../cache/tags";
 import { libraryRowsVisibleTo } from "../../library/_utils/library-visibility";
 import { getAskedItemFilter } from "../../library/items/item-field";
 import { ITEM_IMAGE_INCLUDE } from "../../library/items/item-image";
+import { loadQuestionBank } from "../../library/items/load-question-bank";
 import { createLearnerAttempt } from "../_utils/create-learner-attempt";
 import { findOwnedGoal, getAnswerTimeZone } from "../_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../_utils/write-learner-change";
@@ -36,20 +37,20 @@ export type PlacementAnswerResult =
 
 /** A question already asked stays answerable after re-planning removes its skill, provided it remains visible and exam-eligible. */
 async function findGoalItem({
-  examBlueprintId,
+  goal,
   itemId,
-  userId,
 }: {
-  examBlueprintId: string | null;
+  goal: Goal;
   itemId: string;
-  userId: string;
 }): Promise<(PlacementItem & { difficulty: number | null }) | null> {
+  const bank = await loadQuestionBank({ goal });
+
   const item = await prisma.item.findFirst({
     include: ITEM_IMAGE_INCLUDE,
     where: {
       id: itemId,
-      skill: libraryRowsVisibleTo(userId),
-      ...getAskedItemFilter({ examBlueprintId }),
+      skill: libraryRowsVisibleTo(goal.userId),
+      ...getAskedItemFilter({ bank, examBlueprintId: goal.examBlueprintId }),
     },
   });
 
@@ -284,11 +285,7 @@ export async function answerPlacementQuestion({
   const previous = readPlacementAttempt(owned.goal).attempt;
 
   const [item, written] = await Promise.all([
-    findGoalItem({
-      examBlueprintId: owned.goal.examBlueprintId,
-      itemId: input.itemId,
-      userId: owned.userId,
-    }),
+    findGoalItem({ goal: owned.goal, itemId: input.itemId }),
     previous ? new Set<string>() : loadWritingSkillIds(goalId),
   ]);
 

@@ -15,6 +15,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { describe, expect, it } from "vitest";
 import { loadSkillLessons } from "../../plans/_utils/planner-lessons";
+import { LIBRARY_BANK } from "../items/question-bank";
 import { findExamLibrary } from "./exam-library-skills";
 
 async function placedChapterFixture({ courseId, lessons }: { courseId: string; lessons: number }) {
@@ -62,6 +63,7 @@ describe("a foundation the frame's own course teaches", () => {
         language: "pt",
       }),
       loadSkillLessons({
+        bank: LIBRARY_BANK,
         goal: { examBlueprintId: blueprint.id, kind: "exam", language: "en" },
         skillCourses: new Map([[foundation.id, [physics.id]]]),
         skillIds: [foundation.id],

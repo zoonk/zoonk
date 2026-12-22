@@ -1,7 +1,7 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
-import { readActiveGoal } from "../../../learner/facts/learning-profile";
+import { readAdmittedActiveGoal } from "../../../learner/facts/learning-profile";
 import { libraryRowsVisibleTo } from "../../../library/_utils/library-visibility";
 import { findLearnerLanguageGoal } from "../../_utils/language-goal";
 import { type CallSource } from "../call-page-contract";
@@ -92,7 +92,7 @@ export async function practiceSource({
   const { targetLanguage } = chapter;
 
   const goal = await findLearnerLanguageGoal({
-    activeGoal: reading ? await readActiveGoal(userId) : undefined,
+    activeGoal: reading ? await readAdmittedActiveGoal(userId) : undefined,
     goalId,
     targetLanguage,
     userId,

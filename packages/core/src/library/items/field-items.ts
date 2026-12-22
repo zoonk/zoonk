@@ -1,7 +1,10 @@
 import "server-only";
 import { type Skill, prisma } from "@zoonk/db";
 import { parsePlanGraph } from "../../plans/path/plan-state";
+import { type ContentOwner } from "../_utils/content-organization";
 import { ITEM_WRITING_SKILL_SELECT, type ItemWritingSkill } from "./item-writing-skill";
+import { loadQuestionBank } from "./load-question-bank";
+import { type QuestionBank, getBankFilter, getQuestionOwner } from "./question-bank";
 import { loadUsedSituations } from "./used-situations";
 
 export const FIELD_ITEMS_PER_SKILL = 4;
@@ -10,12 +13,19 @@ const MAX_FIELD_SKILLS = 8;
 
 type FieldItemSkill = Omit<ItemWritingSkill, "targetLanguage"> & Pick<Skill, "example">;
 
-export type FieldItemTarget = { field: string; skill: FieldItemSkill; usedSituations: string[] };
+export type FieldItemTarget = {
+  contentOwner: ContentOwner;
+  field: string;
+  skill: FieldItemSkill;
+  usedSituations: string[];
+};
 
 async function findSkillsWithoutFieldItems({
+  bank,
   field,
   skillIds,
 }: {
+  bank: QuestionBank;
   field: string;
   skillIds: readonly string[];
 }): Promise<FieldItemTarget[]> {
@@ -29,7 +39,7 @@ async function findSkillsWithoutFieldItems({
     prisma.item.groupBy({
       _count: { id: true },
       by: ["skillId"],
-      where: { field, skillId: { in: uniqueSkillIds } },
+      where: { ...getBankFilter(bank), field, skillId: { in: uniqueSkillIds } },
     }),
   ]);
 
@@ -43,12 +53,14 @@ async function findSkillsWithoutFieldItems({
     .slice(0, MAX_FIELD_SKILLS);
 
   const usedSituations = await loadUsedSituations({
+    bank,
     field,
     includeMockReserve: true,
     skillIds: targets.map((skill) => skill.id),
   });
 
   return targets.map(({ targetLanguage: _targetLanguage, ...skill }) => ({
+    contentOwner: getQuestionOwner(bank, skill.id),
     field,
     skill,
     usedSituations: usedSituations.get(skill.id) ?? [],
@@ -63,11 +75,17 @@ export async function listGoalFieldItemTargets({
   field: string;
   goalId: string;
 }): Promise<FieldItemTarget[]> {
-  const plan = await prisma.plan.findUnique({ select: { graph: true }, where: { goalId } });
-  const { skills } = parsePlanGraph(plan?.graph);
+  const goal = await prisma.goal.findUniqueOrThrow({
+    select: { id: true, plan: { select: { graph: true } }, primaryCourseId: true, userId: true },
+    where: { id: goalId },
+  });
+
+  const graph = parsePlanGraph(goal.plan?.graph);
+  const { skills } = graph;
   const firstRound = Math.min(...skills.map((skill) => skill.round));
 
   return findSkillsWithoutFieldItems({
+    bank: await loadQuestionBank({ goal, graph }),
     field,
     skillIds: skills.filter((skill) => skill.round === firstRound).map((skill) => skill.skillId),
   });
@@ -75,11 +93,18 @@ export async function listGoalFieldItemTargets({
 
 export async function listLessonFieldItemTargets({
   field,
+  goalId,
   lessonIds,
 }: {
   field: string;
+  goalId: string;
   lessonIds: readonly string[];
 }): Promise<FieldItemTarget[]> {
+  const goal = await prisma.goal.findUniqueOrThrow({
+    select: { id: true, primaryCourseId: true, userId: true },
+    where: { id: goalId },
+  });
+
   const lessonSkills = await prisma.lessonSkill.findMany({
     orderBy: { createdAt: "asc" },
     select: { lessonId: true, skillId: true },
@@ -90,5 +115,5 @@ export async function listLessonFieldItemTargets({
     lessonSkills.filter((row) => row.lessonId === lessonId).map((row) => row.skillId),
   );
 
-  return findSkillsWithoutFieldItems({ field, skillIds });
+  return findSkillsWithoutFieldItems({ bank: await loadQuestionBank({ goal }), field, skillIds });
 }

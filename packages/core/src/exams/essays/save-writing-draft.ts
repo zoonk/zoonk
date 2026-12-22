@@ -4,7 +4,7 @@ import { isUuid } from "@zoonk/utils/uuid";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import { markLearnerChanged } from "../../learner/_utils/mark-learner-changed";
 import { readBlockPayload } from "../../sessions/block-payload";
-import { getSession } from "../../users/get-session";
+import { getLearnerSession } from "../../users/get-session";
 import { getWritingAttemptId } from "./_utils/writing-attempt-id";
 import { type WritingDraft } from "./writing-contract";
 
@@ -15,7 +15,7 @@ export async function saveWritingDraft({
   blockId: string;
   input: WritingDraft;
 }) {
-  const actor = await getSession();
+  const actor = await getLearnerSession();
 
   if (!actor) {
     return { status: "unauthorized" as const };
@@ -32,7 +32,14 @@ export async function saveWritingDraft({
     await lockUsageForViewer({ transaction: tx, userId });
 
     const block = await tx.studySessionBlock.findFirst({
-      where: { id: blockId, kind: "produce", session: { userId } },
+      where: {
+        id: blockId,
+        kind: "produce",
+        session: {
+          userId,
+          ...(actor.site && { goal: { organizationId: actor.site.organizationId } }),
+        },
+      },
     });
 
     if (!block || block.status === "skipped") {

@@ -9,6 +9,7 @@ import {
   readLearnerExamContent,
   toLearnerExamGoal,
 } from "../../../library/exams/words/learner-exam";
+import { loadQuestionBank } from "../../../library/items/load-question-bank";
 import { getAreaShares } from "../../../plans/_utils/exam-subject-shares";
 import {
   type PlanGraph,
@@ -54,6 +55,7 @@ export async function loadGoalExam(goalId: string, tx: TransactionClient) {
   return {
     answeredOnly: isOwnMaterialTest(blueprint),
     areaShares: getChosenAreaShares({ graph, settings, structure }),
+    bank: await loadQuestionBank({ goal, graph, tx }),
     examBlueprintId: blueprint?.id ?? null,
     focusAreas: settings.focusAreas,
     goalCreatedAt: goal?.createdAt ?? null,

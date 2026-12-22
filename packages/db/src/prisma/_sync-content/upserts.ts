@@ -134,7 +134,14 @@ export async function upsertOrganizations({
   const remap = (data: TableRows) =>
     mapColumn({ column: "organization_id", data, map: (id) => organizationIds.get(id) ?? null });
 
-  return { ...catalog, courses: remap(catalog.courses), products: remap(catalog.products) };
+  return {
+    ...catalog,
+    courses: remap(catalog.courses),
+    items: remap(catalog.items),
+    library_chapters: remap(catalog.library_chapters),
+    library_lessons: remap(catalog.library_lessons),
+    products: remap(catalog.products),
+  };
 }
 
 /**
