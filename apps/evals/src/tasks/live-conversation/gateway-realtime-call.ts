@@ -4,20 +4,18 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { type Experimental_RealtimeServerEvent as RealtimeServerEvent } from "ai";
 import { getGeminiLiveVoice } from "./gemini-live-call";
 import {
+  CHUNK_MS,
   type LiveCall,
   type LiveCallCue,
   type LiveCallScript,
   type LiveCallUsage,
   NodeWebSocket,
+  REPLY_TIMEOUT_MS,
+  SAMPLE_RATE,
+  SILENCE,
+  START_TIMEOUT_MS,
   waitFor,
 } from "./live-call";
-
-const SAMPLE_RATE = 24_000;
-const CHUNK_MS = 100;
-const BYTES_PER_SAMPLE = 2;
-const SILENCE = Buffer.alloc((SAMPLE_RATE * BYTES_PER_SAMPLE * CHUNK_MS) / MS_PER_SECOND);
-const START_TIMEOUT_MS = 20_000;
-const REPLY_TIMEOUT_MS = 20_000;
 
 /**
  * What an audio token costs against a text token, from AI Gateway's list (21 Dec 2026). The eval
