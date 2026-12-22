@@ -16,13 +16,19 @@ const SOURCES = {
   iOS: [":(glob)apps/apple/Zoonk/**/*.swift", ":(glob)apps/apple/ZoonkCore/Sources/**/*.swift"],
 };
 
+/** What someone read the builds to handle (`stage=dayAfter`), in which operations, and why it's safe there. */
+const handledSchema = z.strictObject({
+  change: z.string(),
+  operations: z.array(z.string()),
+  why: z.string().trim().min(1),
+});
+
 /** The builds that count, under the release both were built from. */
 const buildsSchema = z.array(
   z.strictObject({
     Android: z.string().optional(),
     contract: z.string(),
-    /** Each question the check asked (`stage=dayAfter`) and the operations where these builds were read to handle it. */
-    handled: z.record(z.string(), z.array(z.string())),
+    handled: z.array(handledSchema),
     iOS: z.string().optional(),
     release: z.string(),
   }),
@@ -51,6 +57,11 @@ const READABLE =
 
 /** Changes oasdiff calls harmless: iOS fails on a success status it doesn't know, and a renamed optional field just vanishes. */
 const HARMFUL = new Set(["response-optional-property-removed", "response-success-status-added"]);
+
+const REMOVED = "operation removed";
+
+/** A field typed only `null`, named so a change to it can be told from a change to a real type. */
+const ALWAYS_NULL = "always-null";
 
 type Schema = Record<string, unknown>;
 
@@ -122,6 +133,10 @@ function comparable(contract: string): string {
         return value;
       }
 
+      if (Array.isArray(value.enum) && value.enum.every((item) => item === null)) {
+        return { nullable: true, type: ALWAYS_NULL };
+      }
+
       const { anyOf, oneOf, ...schema } = value;
       const union = oneOf ?? anyOf;
       return Array.isArray(union) ? { ...schema, ...titled(union) } : value;
@@ -131,6 +146,34 @@ function comparable(contract: string): string {
 
 function matters({ id, level }: ContractChange) {
   return HARMFUL.has(id) || (level === BREAKING && !READABLE.test(id));
+}
+
+/** Where in an answer a change is. */
+function place({ operation: method, path, text }: ContractChange) {
+  const status = /`(?<status>\d{3})`/u.exec(text)?.groups?.status;
+  const property = text.split("`").find((_, index) => index % 2 === 1) ?? "";
+  return { answer: `${method} ${path} ${status}`, property };
+}
+
+/** A field that's now always `null` can't break an app that already read `null` there; `became-nullable` tells when it didn't. */
+function withoutEmptied(changes: ContractChange[]) {
+  const emptied = changes
+    .filter(
+      ({ id, text }) =>
+        id === "response-property-type-changed" && text.includes(`to \`${ALWAYS_NULL}\``),
+    )
+    .map((change) => place(change));
+
+  return changes.filter((change) => {
+    const { answer, property } = place(change);
+
+    return (
+      change.id === "response-property-became-nullable" ||
+      !emptied.some(
+        (empty) => empty.answer === answer && `${property}/`.startsWith(`${empty.property}/`),
+      )
+    );
+  });
 }
 
 export function contractChanges({ current, released }: { current: string; released: string }) {
@@ -151,7 +194,9 @@ export function contractChanges({ current, released }: { current: string; releas
       { encoding: "utf8", maxBuffer: OUTPUT_LIMIT },
     );
 
-    return changesSchema.parse(JSON.parse(output)).filter((change) => matters(change));
+    return withoutEmptied(
+      changesSchema.parse(JSON.parse(output)).filter((change) => matters(change)),
+    );
   } finally {
     rmSync(folder, { force: true, recursive: true });
   }
@@ -181,7 +226,7 @@ function field(path: string) {
  * What to look up in the release's code when the contract alone can't say what a change does there, or null when it breaks
  * the app. An iOS model with no fallback for a new value loses everything it's part of, up to the whole page.
  */
-export function question(change: ContractChange, words: Set<string>): string | null {
+export function question(change: ContractChange): string | null {
   const { id, text } = change;
   const [, first = "", , second = ""] = text.split("`");
 
@@ -201,9 +246,7 @@ export function question(change: ContractChange, words: Set<string>): string | n
     return `${field(first)} removed`;
   }
 
-  return /^api-(?:path-)?removed/u.test(id) && !callsByName(words, change)
-    ? "operation removed"
-    : null;
+  return /^api-(?:path-)?removed/u.test(id) ? REMOVED : null;
 }
 
 function git(...args: string[]) {
@@ -244,23 +287,29 @@ function problems(builds: StoreBuilds, current: string) {
     git("grep", "-h", "", release, "--", ...apps(builds).flatMap((app) => SOURCES[app])),
   );
 
-  const changes = contractChanges({ current, released: git("show", `${release}:${contract}`) })
+  const open = contractChanges({ current, released: git("show", `${release}:${contract}`) })
     .filter((change) => calls(words, change))
-    .map((change) => ({
-      asked: question(change, words),
-      line: `${operation(change)}: ${change.text}`,
-      operation: operation(change),
-    }));
+    .map((change) => ({ asked: question(change), change, operation: operation(change) }))
+    .filter(
+      ({ asked, operation: name }) =>
+        !handled.some((entry) => entry.change === asked && entry.operations.includes(name)),
+    );
 
-  const open = changes.filter(
-    ({ asked, operation: name }) => asked && !handled[asked]?.includes(name),
+  const [broken = [], asking = []] = [true, false].map((breaks) =>
+    open.filter(
+      ({ asked, change }) =>
+        breaks === (!asked || (asked === REMOVED && callsByName(words, change))),
+    ),
   );
 
   return {
-    broken: changes.filter(({ asked }) => !asked).map(({ line }) => line),
-    questions: [...Map.groupBy(open, ({ asked }) => asked)].map(
-      ([asked, uses]) =>
-        `${JSON.stringify(asked)}: ${JSON.stringify([...new Set(uses.map((use) => use.operation))])}`,
+    broken: broken.map(({ change, operation: name }) => `${name}: ${change.text}`),
+    questions: [...Map.groupBy(asking, ({ asked }) => asked)].map(([change, uses]) =>
+      JSON.stringify({
+        change,
+        operations: [...new Set(uses.map((use) => use.operation))],
+        why: "",
+      }),
     ),
   };
 }
@@ -279,12 +328,12 @@ function report(builds: StoreBuilds, current: string): string {
     section(
       `error: ${name} can't work with this API contract:`,
       broken,
-      'Learners have these apps installed and we can\'t make them update. Keep every operation, field and value they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Add no mapping layer and no version switch.',
+      `Learners have these apps installed and we can't make them update. Keep every operation, field and value they use. For a feature you removed, answer "nothing" in the shape they know: null or an empty list. Add no mapping layer and no version switch. An operation may go once nothing in those builds leads to it, such as one behind a card for an answer that is now always null: record it under "handled" in ${BUILDS} as {"change": "${REMOVED}", "operations": ["GET /example"], "why": "what no longer leads there"}.`,
     ),
     section(
       `error: ${name} may lose something with this API contract:`,
       questions,
-      `Read how that release's iOS and Android code handles each one (git grep <type> ${builds.release} -- apps/apple apps/android). An iOS model with no fallback for a new value fails its whole screen. Keep what they can't handle as it was. When both show something sensible, copy the line into "handled" in ${BUILDS}.`,
+      `Read how that release's iOS and Android code handles each one (git grep <type> ${builds.release} -- apps/apple apps/android). An iOS model with no fallback for a new value fails its whole screen. Keep what they can't handle as it was. When both show something sensible, copy the line into "handled" in ${BUILDS} and say why.`,
     ),
   ].join("");
 }

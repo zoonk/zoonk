@@ -58,7 +58,7 @@ const released = {
   Unknown: unknown,
 };
 
-const CALLED = sourceWords("api.getToday() api.startToday()");
+const ALWAYS_NULL = { enum: [null], nullable: true, type: "string" };
 
 function content(name: string) {
   return { "application/json": { schema: { $ref: `#/components/schemas/${name}` } } };
@@ -139,6 +139,11 @@ describe("An app in a store loses a screen or an action", () => {
       }),
       "option",
     ],
+    [
+      "a field that was never null always is",
+      { Exam: { ...exam, properties: { ...exam.properties, day: ALWAYS_NULL } } },
+      "exam/day",
+    ],
     ["the API refuses a field it sends", { Start: { ...released.Start, properties: {} } }, "note"],
     [
       "the API asks for a field it doesn't send",
@@ -149,7 +154,7 @@ describe("An app in a store loses a screen or an action", () => {
     const found = changes(schemas);
 
     expect(found.map(({ text }) => text).join("\n")).toContain(field);
-    expect(found.map((change) => question(change, CALLED)).filter(Boolean)).toStrictEqual([]);
+    expect(found.map((change) => question(change)).filter(Boolean)).toStrictEqual([]);
   });
 
   it("when an operation it calls is gone, or succeeds with a status it doesn't know", () => {
@@ -161,10 +166,8 @@ describe("An app in a store loses a screen or an action", () => {
       { "/today": { get: { operationId: "getToday", responses: { "200": today, "202": today } } } },
     ).find(({ operation }) => operation === "GET");
 
-    for (const change of [gone, status]) {
-      expect(change).toMatchObject({ operationId: "getToday" });
-      expect(change && question(change, CALLED)).toBeNull();
-    }
+    expect(gone).toMatchObject({ operationId: "getToday" });
+    expect(status && question(status)).toBeNull();
   });
 });
 
@@ -182,6 +185,15 @@ describe("An app in a store keeps working", () => {
       },
     ],
     ["a variant's schema is renamed", renamedChoice(choice)],
+    [
+      "a field that could be null always is",
+      {
+        Today: {
+          ...released.Today,
+          properties: { ...released.Today.properties, exam: ALWAYS_NULL },
+        },
+      },
+    ],
   ])("when %s", (_name, schemas) => {
     expect(changes(schemas)).toStrictEqual([]);
   });
@@ -252,7 +264,7 @@ describe("Someone reads the release's code", () => {
       "place removed",
     ],
   ])("when %s", (_name, schemas, asked) => {
-    expect(changes(schemas).map((change) => question(change, CALLED))).toStrictEqual([asked]);
+    expect(changes(schemas).map((change) => question(change))).toStrictEqual([asked]);
   });
 });
 
@@ -273,7 +285,7 @@ describe("An operation counts", () => {
 
     expect(calls(sourceWords("api.client().exportMock(id)"), change)).toBe(true);
     expect(calls(pieces, change)).toBe(true);
-    expect(question(change, pieces)).toBe("operation removed");
+    expect(question(change)).toBe("operation removed");
     expect(calls(sourceWords("api.client().getMock(id)"), change)).toBe(false);
   });
 });
