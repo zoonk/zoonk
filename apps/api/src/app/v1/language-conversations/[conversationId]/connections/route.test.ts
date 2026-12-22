@@ -8,6 +8,7 @@ import {
 import {
   createGptLiveSession,
   hangUpGptLiveSession,
+  recordGptLiveUsage,
 } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-session";
 import { prisma } from "@zoonk/db";
 import { LIVE_CALL_SDP_OFFER } from "@zoonk/testing/fixtures/language";
@@ -123,6 +124,7 @@ describe("the calls of the v2.13.0 store apps", () => {
   beforeEach(() => {
     vi.mocked(createGeminiLiveSession).mockReset();
     vi.mocked(hangUpGptLiveSession).mockReset().mockResolvedValue("hungUp");
+    vi.mocked(recordGptLiveUsage).mockReset();
 
     vi.mocked(createGptLiveSession)
       .mockReset()
@@ -284,7 +286,7 @@ describe("the calls of the v2.13.0 store apps", () => {
     });
   });
 
-  it("counts what OpenAI bills for a call ended while it was being created", async () => {
+  it("hangs up a call ended while it was being created, records what OpenAI bills for it and charges the learner nothing", async () => {
     const { conversationId } = await authenticatedCallFixture();
     const { json } = await connect(conversationId);
     const creation = Promise.withResolvers<{ sdp: string; sessionId: string }>();
@@ -298,10 +300,11 @@ describe("the calls of the v2.13.0 store apps", () => {
     await expect(offered).resolves.toMatchObject({ status: 409 });
     expect(hangUpGptLiveSession).toHaveBeenCalledExactlyOnceWith("late");
 
-    // Fifteen seconds at GPT-Live's price and the call's checks, and none of the learner's minutes.
     await expect(
       prisma.usageRecord.findFirstOrThrow({ where: { targetId: json.connectionId } }),
-    ).resolves.toMatchObject({ costMicros: 22_500, seconds: 0 });
+    ).resolves.toMatchObject({ costMicros: 0, seconds: 0 });
+
+    expect(recordGptLiveUsage).toHaveBeenCalledOnce();
   });
 
   it("ends a call whose hangup OpenAI didn't confirm, so the next one can start", async () => {
