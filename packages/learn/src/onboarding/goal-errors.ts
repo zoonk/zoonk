@@ -14,6 +14,7 @@ import {
   type GoalLimit,
   type StartUnderstandingOutcome,
   type UsageCap,
+  needsAccountFor,
 } from "./onboarding-actions";
 
 /**
@@ -121,6 +122,16 @@ export function useStartError() {
           : t("We couldn’t read your goal. Try again in a moment."),
       needsAccount: false,
     };
+  };
+}
+
+/** A goal refused at its start by a limit, with the way on it needs. */
+export function useGoalLimitError() {
+  const words = useGoalLimitWords();
+
+  return ({ availableAt, reason }: GoalLimit): GoalError => {
+    const limit = received({ availableAt, reason });
+    return { limit, message: words(limit), needsAccount: needsAccountFor(reason) };
   };
 }
 

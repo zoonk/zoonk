@@ -26,7 +26,7 @@ export async function prepareForJobAction({
   }
 
   if (await isBotGuest()) {
-    return { status: "signUpRequired" };
+    return { reason: "signUpRequired", status: "limitReached" };
   }
 
   const response = await postAsLearner({
@@ -46,6 +46,6 @@ export async function prepareForJobAction({
 
   // Someone without a session yet needs an account, like a guest.
   return response.status === UNAUTHORIZED
-    ? { status: "signUpRequired" }
+    ? { reason: "signUpRequired", status: "limitReached" }
     : readPlanOutcome(response);
 }

@@ -35,6 +35,8 @@ export type LearnAnalytics = { track: TrackEvent };
 
 type LearnRoutes = Record<LearnTab, LearnRoute> & {
   signUp: LearnRoute;
+  /** Where a learner pauses any of their goals, when this host shows only some of them. */
+  allGoals?: string;
   /** Where a learner past a limit subscribes. A host that sells nothing leaves it out, and no screen mentions subscribing. */
   upgrade?: LearnRoute;
 };

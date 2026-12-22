@@ -1,19 +1,25 @@
 import "server-only";
 import { getGoalsCacheTag } from "@zoonk/core/cache/tags";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
-import { type StartUnderstandingOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
+import {
+  type GoalLimit,
+  type StartUnderstandingOutcome,
+} from "@zoonk/learn/onboarding/onboarding-actions";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { updateTag } from "next/cache";
 import { type LearnerApiResponse } from "../lib/api/learner-api";
 import { readRefusedLimit } from "../lib/api/refused-limit";
+import { toGoalStartFailure } from "../lib/goals/goal-limit-reason";
 
 export type Refusal = Exclude<
   StartUnderstandingOutcome,
   { status: "materialUnavailable" | "started" | "startFailed" }
 >;
 
+/** A goal limit keeps its reason, so the screen says what would make room for the plan. */
 export type PlanOutcome =
-  | Refusal
+  | ({ status: "limitReached" } & GoalLimit)
+  | { status: "failed" }
   | { companySlug: string; status: "consentNeeded" }
   | { goalId: string; status: "started" };
 
@@ -59,5 +65,6 @@ export async function readPlanOutcome(response: LearnerApiResponse): Promise<Pla
 
   const { code, details } = readErrorDetails(response.json);
   const companySlug = code === "CONSENT_NEEDED" ? getString(details, "brandSlug") : null;
-  return companySlug ? { companySlug, status: "consentNeeded" } : toRefusal(response);
+
+  return companySlug ? { companySlug, status: "consentNeeded" } : toGoalStartFailure(response.json);
 }
