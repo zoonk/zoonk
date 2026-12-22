@@ -148,6 +148,11 @@ async function capture(browser: Browser, lang: Lang, screen: Screen) {
 
     if (screen.circle) {
       const circle = await measure(page, screen.circle, screen.share);
+
+      await page.addStyleTag({
+        content: "[data-slot=call-turn] > :not(:first-child) { opacity: 0 }",
+      });
+
       const close = await closeUp(page, circle, join(out, lang, `${screen.name}-close.png`));
       circles[`${lang}/${screen.name}`] = { ...circle, close };
     }

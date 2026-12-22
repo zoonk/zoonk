@@ -21,25 +21,25 @@
       "id": "renta",
       "voice": "Puck",
       "text": "Sí. ¿Cuánto es de renta?",
-      "instructions": "A friendly young person practicing Spanish on a phone call, relaxed and a little proud of getting it right. Natural speed, one breath. Clear Mexican Spanish with a slight American accent."
+      "instructions": "A real person in their twenties on a phone call, casual and quick, smiling, a tiny breath first, a curious rise on the question. Not an announcer. Mexican Spanish with a light American accent."
     },
     {
       "id": "ocho",
       "voice": "Kore",
       "text": "Son ocho mil pesos al mes.",
-      "instructions": "A warm, brisk landlady in Mexico City on the phone. Native Mexican Spanish, natural speed."
+      "instructions": "A real landlady in Mexico City answering a call while doing something else, warm, brisk, matter of fact. Not an announcer. Native Mexican Spanish."
     },
     {
       "id": "rent",
       "voice": "Puck",
       "text": "Yes. How much is the rent?",
-      "instructions": "A friendly young Brazilian practicing English on a phone call, relaxed and a little proud of getting it right. Natural speed, one breath. Clear English with a slight Brazilian accent."
+      "instructions": "A real Brazilian in their twenties on a phone call, casual and quick, smiling, a tiny breath first, a curious rise on the question. Not an announcer. English with a light Brazilian accent."
     },
     {
       "id": "nine",
       "voice": "Kore",
       "text": "It's nine hundred pounds a month.",
-      "instructions": "A warm, brisk landlady in London on the phone. Native British English, natural speed."
+      "instructions": "A real landlady in London answering a call while doing something else, warm, brisk, matter of fact. Not an announcer. Native British English."
     }
   ],
   "fx": [

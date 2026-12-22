@@ -92,7 +92,7 @@ const pairs: Shot[] = [
     screens: [[0, "chord"]],
     table: "wood",
     word: "chord",
-    wordAt: 2,
+    wordAt: 2.4,
   }),
   quarter,
   app({
@@ -109,12 +109,12 @@ const pairs: Shot[] = [
     word: "exam",
     wordAt: 2.5,
   }),
-  object("coffee", 2, "cup", "coffee2"),
+  object("coin", 2, "cents", "coin2"),
   app({
     // What each one says shows up as it's said.
     arrive: [
       [186, 240, 3.75],
-      [240, 280, 4.5],
+      [240, 280, 4.25],
       [280, 330, 7.5],
     ],
     beats: 8,
@@ -130,7 +130,7 @@ const pairs: Shot[] = [
 ];
 
 const burst: Shot[] = (
-  ["petri", "moon", "dome", "coin", "eye", "record", "wheel", "orange"] as const
+  ["petri", "moon", "dome", "eye", "plate", "record", "latte", "orange"] as const
 ).map((name, index) => object(name, HALF, "anything", `burst${index}`));
 
 /** @lintignore The renderer imports the film it's asked for. */

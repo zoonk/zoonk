@@ -39,7 +39,7 @@ function clockHand(now: Moment): Layer {
 /** Light sliding once across metal or glaze. */
 function glint(now: Moment, reach: number): Layer {
   const { x, y } = center(now);
-  const at = -60 + 220 * now.beat;
+  const at = -60 + 220 * (now.beat % 1);
 
   return {
     clip: `circle(${RADIUS * reach}px at ${RADIUS}px ${RADIUS}px)`,
