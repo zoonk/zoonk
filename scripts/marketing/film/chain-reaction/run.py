@@ -104,8 +104,8 @@ PRESS = 3.0
 LOOSE = 5.0
 TOPPLE = 8.0
 TOPPLED = 12.0
-PAN = 23.0
-TRIP = 24.0
+PAN = 22.0
+TRIP = 23.0
 NOTES = 28.0
 TALK = 36.0
 GATE = 44.0
@@ -265,11 +265,11 @@ class Run:
         pace = 40.0
         self.two = Roll(plan, PLINTH + 2.9, 22.0, [(0, kick), (None, kick + size / pace)])
         into = self.two.at(self.two.end)
-        self.pan_x, self.pan_y = 125.0, well[1]
+        self.pan_x, self.pan_y = 131.0, well[1]
         drop = 0.07
         # The chute under the funnel, then a short rail to the balance.
         self.fall, self.elbow = 0.09, 0.17
-        ride = 0.62
+        ride = 0.8
         leave = PAN * t - drop - ride - self.elbow - self.fall
         self.funnel = Funnel(self.two.end, leave, self.two.speeds[-1], into[2])
         bottom = self.funnel.height(Funnel.throat)

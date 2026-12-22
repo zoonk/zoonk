@@ -107,6 +107,16 @@ def up(scene, chosen):
         for size, at in (((15, 6, 260), side * 32), ((64, 6, 400), Vector((0, 0, 263)))):
             wall = kit.box("window wall", size, "floor", 0, at=spot + at, turn=face)
             wall.visible_camera = wall.visible_glossy = wall.visible_diffuse = False
+    # Tall panes of plain light that only reflections see, so glass and brass get the long highlights a window gives.
+    for x, y, z, wide in ((44, -64, 96, 22), (128, -84, 96, 12), (250, -90, 90, 18)):
+        glow = bpy.data.lights.new("glow", "AREA")
+        glow.shape, glow.size, glow.size_y = "RECTANGLE", wide, 60
+        glow.energy, glow.color = 6.0 * np.pi * wide * 60, (0.9, 0.96, 1.0)
+        thing = bpy.data.objects.new("glow", glow)
+        scene.collection.objects.link(thing)
+        thing.location = (x, y, z)
+        thing.rotation_euler = (Vector((x, y, z)) - Vector((x + 14, 2, 20))).to_track_quat("Z", "Y").to_euler()
+        thing.visible_diffuse = thing.visible_camera = thing.visible_transmission = False
     for x in (20, 190, 400):
         leaves(Vector((x, 0, 52)) + way * 420, face, 130)
 

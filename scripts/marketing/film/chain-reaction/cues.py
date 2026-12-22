@@ -19,7 +19,7 @@ FILM = Path(__file__).resolve().parents[1] / "films/chain-reaction"
 RATE = 48000
 BEAT = physics.BEAT
 # The film's shots, as beats. The picture never cuts: they only give words and sounds a place to start from.
-SHOTS = {"press": 0, "history": 8, "gravity": 13, "algebra": 22, "music": 28, "speak": 34, "exam": 43, "end": 52}
+SHOTS = {"press": 0, "history": 8, "gravity": 13, "algebra": 21, "music": 28, "speak": 34, "exam": 43, "end": 52}
 
 
 def load(path):
