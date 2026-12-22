@@ -1,6 +1,7 @@
 "use client";
 
 import { COLUMN_CONTENT_CLASS } from "@/components/public/column-screen";
+import { type CliLoginAccess } from "@zoonk/core/staff/decide-cli-login";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
 import { QuestionSecondAction } from "@zoonk/learn/_components/question-actions";
@@ -13,16 +14,23 @@ import { CircleCheckIcon, CircleXIcon, ShieldAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { Grant } from "./cli-login-grant";
+import { CompaniesGrant, StaffGrant } from "./cli-login-grant";
 import {
   type CliLoginFailure,
   type CliLoginOutcome,
   type CliLoginState,
   decideCliLogin,
 } from "./decide-cli-login";
-import { LOGIN_COMMAND } from "./login-command";
+import { LOGIN_COMMANDS } from "./login-command";
 
 type FormState = { outcome: CliLoginOutcome } | { failure: CliLoginFailure } | null;
+
+type Access = { access: CliLoginAccess };
+
+/** The same code on the page that says what this login really gets, to decide there. */
+function getAccessPath({ access, userCode }: Access & { userCode: string }) {
+  return `?${new URLSearchParams({ access, user_code: userCode }).toString()}`;
+}
 
 /** The code the terminal shows, large, to hold against it; the form sends it as it is. */
 function CodeReadout({ userCode }: { userCode: string }) {
@@ -127,9 +135,9 @@ function DecisionButtons({ approveId, hasCode }: { approveId: string; hasCode: b
   );
 }
 
-function FailureNote({ failure, id }: { failure: CliLoginFailure; id: string }) {
+function FailureNote({ access, failure, id }: Access & { failure: CliLoginFailure; id: string }) {
   const t = useExtracted("deviceLogin");
-  const values = { command: LOGIN_COMMAND };
+  const values = { command: LOGIN_COMMANDS[access] };
 
   const messages: Record<CliLoginFailure, string> = {
     expired: t("This code has expired. Run {command} again for a new one.", values),
@@ -168,7 +176,7 @@ function Outcome({ email, outcome }: { email: string; outcome: CliLoginOutcome }
     needsStaff: {
       body: t(
         "The CLI got no access, because {email} isn’t a staff account. Log in with your staff account, then run {command} again.",
-        { command: LOGIN_COMMAND, email },
+        { command: LOGIN_COMMANDS.staff, email },
       ),
       title: t("This login needs a Zoonk staff account"),
     },
@@ -190,7 +198,11 @@ function Outcome({ email, outcome }: { email: string; outcome: CliLoginOutcome }
   );
 }
 
-export function CliLoginForm({ email, userCode }: { email: string; userCode?: string }) {
+export function CliLoginForm({
+  access,
+  email,
+  userCode,
+}: Access & { email: string; userCode?: string }) {
   const t = useExtracted("deviceLogin");
 
   const errorId = useId();
@@ -203,11 +215,20 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
       const submittedCode = formData.get("userCode");
       const typedCode = typeof submittedCode === "string" ? submittedCode.trim() : "";
 
-      const result = await untilNavigation(decideCliLogin({ decision, userCode: typedCode })).catch(
-        (): CliLoginState => ({ failure: "failed" }),
-      );
+      const result = await untilNavigation(
+        decideCliLogin({ decision, shown: access, userCode: typedCode }),
+      ).catch((): CliLoginState => ({ failure: "failed" }));
 
-      return result === LEFT ? null : result;
+      if (result === LEFT) {
+        return null;
+      }
+
+      if (result && "access" in result) {
+        globalThis.location.replace(getAccessPath({ access: result.access, userCode: typedCode }));
+        return null;
+      }
+
+      return result;
     },
     null,
   );
@@ -232,7 +253,7 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
           />
         )}
 
-        <Grant email={email} />
+        {access === "staff" ? <StaffGrant email={email} /> : <CompaniesGrant />}
 
         <p className="bg-warning/12 mt-auto flex items-center gap-3 rounded-xl px-4 py-3 text-sm">
           <ShieldAlertIcon aria-hidden="true" className="text-warning-text size-4 shrink-0" />
@@ -244,7 +265,9 @@ export function CliLoginForm({ email, userCode }: { email: string; userCode?: st
         </p>
       </Page>
 
-      <BottomBar note={failed && <FailureNote failure={failed.failure} id={errorId} />}>
+      <BottomBar
+        note={failed && <FailureNote access={access} failure={failed.failure} id={errorId} />}
+      >
         <DecisionButtons approveId={approveId} hasCode={Boolean(code.trim())} />
       </BottomBar>
     </form>
