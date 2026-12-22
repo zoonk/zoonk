@@ -38,7 +38,7 @@ async function settle({
 }: {
   connection: LiveCallConnection;
   reason: LiveCallEndReason;
-}): Promise<number | null> {
+}): Promise<{ costMicros: number | null } | "moved"> {
   return prisma.$transaction(async (transaction) => {
     await lockUsageForViewer({ transaction, userId: connection.userId ?? connection.id });
 
@@ -46,8 +46,11 @@ async function settle({
       where: { id: connection.id },
     });
 
-    const now = new Date();
+    if (current.providerSessionId !== connection.providerSessionId) {
+      return "moved";
+    }
 
+    const now = new Date();
     const liveUntil = getLiveUntil({ connection: current, now, reason });
     const charge = getEndingCharge({ connection: current, liveUntil, now });
 
@@ -59,7 +62,7 @@ async function settle({
       transaction,
     });
 
-    return settled && current.startedAt ? charge.costMicros : null;
+    return { costMicros: settled && current.startedAt ? charge.costMicros : null };
   });
 }
 
@@ -96,7 +99,14 @@ export async function endLiveCall({
     return { status: "held" };
   }
 
-  const costMicros = await settle({ connection, reason });
+  const settled = await settle({ connection, reason });
+
+  // Google was given the call meanwhile, so what it said before, or wasn't asked, no longer holds.
+  if (settled === "moved") {
+    return endLiveCall({ connectionId, reason });
+  }
+
+  const { costMicros } = settled;
 
   if (costMicros !== null) {
     await recordLiveConversationUsage({

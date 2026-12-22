@@ -7,7 +7,6 @@ import {
 import {
   LIVE_CONVERSATION_MODEL,
   type LiveConversationVoice,
-  getLiveConversationVoice,
 } from "@zoonk/ai/tasks/language/live-conversation-models";
 import { type LiveCallConnection } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
@@ -132,14 +131,14 @@ async function prepareCreation({
       where: { id: connection.id },
     });
 
-    const { instructions, pace } = buildCall(starting.continuesCall);
+    const { instructions, pace, voice } = buildCall(starting.continuesCall);
 
     return {
       connection: { ...starting, userId },
       instructions,
       pace,
       status: "prepared" as const,
-      voice: getLiveConversationVoice(conversation),
+      voice,
     };
   });
 }

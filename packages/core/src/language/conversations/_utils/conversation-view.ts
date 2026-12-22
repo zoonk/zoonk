@@ -1,9 +1,14 @@
 import "server-only";
+import { SPEAKING_EXAM_REGIONS } from "@zoonk/ai/tasks/language/exam-speaking-exams";
 import {
   buildLiveConversationInstructions,
   getLiveConversationLanguageName,
   hasLiveCallVariety,
 } from "@zoonk/ai/tasks/language/live-conversation-instructions";
+import {
+  type LiveConversationVoice,
+  getLiveConversationVoice,
+} from "@zoonk/ai/tasks/language/live-conversation-models";
 import { type Chapter, type LanguageConversation } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
@@ -167,7 +172,20 @@ function toResult({
   };
 }
 
-type LiveCall = { instructions: string; pace: "conversation" | "exam"; script: LiveCallScript };
+type LiveCall = {
+  instructions: string;
+  pace: "conversation" | "exam";
+  script: LiveCallScript;
+  voice: LiveConversationVoice;
+};
+
+function getExam(role: NonNullable<ReturnType<typeof toLiveRole>>) {
+  if (role.kind === "examTask") {
+    return role.examTask.exam;
+  }
+
+  return role.kind === "speakingMock" ? role.exam : null;
+}
 
 /** Null when the conversation can't be called; otherwise builds its call, new or continued. */
 export function getLiveCallBuilder({
@@ -207,6 +225,13 @@ export function getLiveCallBuilder({
   const examiner =
     role.kind === "examTask" ? role.examTask.task.role === "examiner" : role.kind !== "unit";
 
+  const exam = getExam(role);
+
+  const voice = getLiveConversationVoice({
+    targetLanguage: row.targetLanguage,
+    targetRegion: exam ? SPEAKING_EXAM_REGIONS[exam] : row.targetRegion,
+  });
+
   return (continuesCall) => ({
     instructions: buildLiveConversationInstructions({ ...params, continuesCall }),
     pace: examiner ? "exam" : "conversation",
@@ -218,6 +243,7 @@ export function getLiveCallBuilder({
       openingLine: data.openingLine,
       variety: hasLiveCallVariety(params),
     }),
+    voice,
   });
 }
 

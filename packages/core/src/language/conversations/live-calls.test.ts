@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import {
   closeLiveCallSession,
@@ -12,6 +13,7 @@ import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
 import { mockSession } from "../../_test-utils/mock-session";
+import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import {
   LIVE_CALL_WRAP_UP_SECONDS,
   getCallMonthlyBudgetMicros,
@@ -257,6 +259,19 @@ describe("live calls", () => {
     await live(conversation.id);
 
     expect(lastCreation()?.pace).toBe(call.pace);
+  });
+
+  it("gives an examiner the exam's own accent, not the country the learner studies for", async () => {
+    const { conversation } = await learner({ kind: "examSpeaking", plus: true });
+
+    await prisma.languageConversation.update({
+      data: { targetRegion: "MX" },
+      where: { id: conversation.id },
+    });
+
+    await live(conversation.id);
+
+    expect(lastCreation()?.voice.language).toBe("es-ES");
   });
 
   it("[1] refuses a free learner a practice length that comes with Plus, without a session", async () => {
@@ -733,6 +748,31 @@ describe("live calls", () => {
       ).resolves.toMatchObject({ costMicros: 0, seconds: 0 });
     },
   );
+
+  it("[2] ends the session a start saved while an End was already settling it", async () => {
+    const { conversation, user } = await learner();
+    const setup = await reserved(conversation.id);
+    const saved = Promise.withResolvers<null>();
+
+    const starting = prisma.$transaction(async (transaction) => {
+      await lockUsageForViewer({ transaction, userId: user.id });
+
+      await transaction.liveCallConnection.update({
+        data: { providerSessionId: "session-saved", state: "starting" },
+        where: { id: setup.connectionId },
+      });
+
+      await saved.promise;
+    });
+
+    const ending = hangUp(setup, conversation.id);
+    await delay(200);
+    saved.resolve(null);
+    await Promise.all([starting, ending]);
+
+    expect(closeLiveCallSession).toHaveBeenCalledExactlyOnceWith("session-saved");
+    await expect(connection(setup.connectionId)).resolves.toMatchObject({ state: "ended" });
+  });
 
   it("[2] keeps Google's answer from a call that was ended while it connected", async () => {
     const { conversation } = await learner();
