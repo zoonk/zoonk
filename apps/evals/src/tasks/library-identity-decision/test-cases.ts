@@ -145,6 +145,22 @@ const PROBLEM_CASES: LibraryIdentityDecisionTestCase[] = [
   }),
   pairCase({
     candidate: {
+      description: "I want a clearer picture of what customers need.",
+      title: "I want a clearer picture of what customers need.",
+    },
+    id: "en-problem-wider-calls",
+    reuse: false,
+    subject: {
+      item: {
+        description: "After many customer calls, everyone on the team remembers them differently.",
+        title: "Keep customer call notes consistent",
+      },
+      kind: "problem",
+      language: "en",
+    },
+  }),
+  pairCase({
+    candidate: {
       description: "The site goes down when a TV mention sends a crowd.",
       title: "Survive a sudden rush of visitors",
     },

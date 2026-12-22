@@ -109,6 +109,23 @@ describe(approvedRewritesWorkflow, () => {
     expect(listWritings()).toHaveLength(1);
   });
 
+  it("never writes once the company canceled, and leaves the lesson as it was", async () => {
+    const { batchId, lessonId, organizationId } = await approved({ limit: 49 });
+
+    await prisma.subscription.updateMany({
+      data: { endedAt: new Date(), status: "canceled" },
+      where: { referenceId: organizationId },
+    });
+
+    await approvedRewritesWorkflow({ batchId });
+
+    expect(listWritings()).toStrictEqual([]);
+
+    await expect(
+      prisma.lesson.findUniqueOrThrow({ where: { id: lessonId } }),
+    ).resolves.toMatchObject({ contentStatus: "completed" });
+  });
+
   it("writes nothing for a batch nobody approved", async () => {
     const { batchId } = await approved();
     await prisma.contentFix.updateMany({ data: { status: "proposed" }, where: { batchId } });

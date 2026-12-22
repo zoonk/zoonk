@@ -15,6 +15,7 @@ import { listCoursesBehind } from "../../library/products/course-release";
 import { prepareFlaggedContent } from "../../library/review-flags/flagged-content";
 import { MICROS_PER_DOLLAR } from "./_utils/bill-amounts";
 import { getCompanyBill } from "./get-company-bill";
+import { holdApprovedRewrite } from "./hold-approved-rewrite";
 import { holdBoundedCompanyWork } from "./hold-company-work";
 import { holdFixMedia } from "./hold-fix-media";
 import { holdLessonUpkeep } from "./hold-lesson-upkeep";
@@ -77,6 +78,25 @@ function changeWithPicture({ organizationId, owner }: Company) {
   });
 }
 
+function approvedRewrite({ organizationId, owner }: Company, lessonId: string) {
+  return prisma.contentFix.create({
+    data: {
+      batchId: randomUUID(),
+      changes: [{ id: lessonId, op: "rewrite" }],
+      decidedAt: new Date(),
+      deciderId: owner.id,
+      effects: {},
+      media: [],
+      organizationId,
+      proposerClientId: "dashboard",
+      reason: "",
+      status: "applied",
+      unit: "lesson",
+      unitId: lessonId,
+    },
+  });
+}
+
 describe("a company's own work at a full limit", () => {
   beforeEach(() => {
     setAiPrice();
@@ -112,6 +132,50 @@ describe("a company's own work at a full limit", () => {
       holdId: expect.any(String),
       status: "ready",
     });
+  });
+
+  it("keeps an approved rewrite waiting, counts it for the owner, and holds it once there's room", async () => {
+    const company = await payingCompany({ limit: FULL });
+    const { organizationId, owner } = company;
+    const lesson = await companyLesson({ organizationId });
+    const fix = await approvedRewrite(company, lesson.id);
+    const rewrite = { fixId: fix.id, lessonId: lesson.id };
+
+    await expect(holdApprovedRewrite(rewrite)).resolves.toStrictEqual({ status: "waiting" });
+
+    await signInAs(owner);
+
+    await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
+      month: { limitReached: true, waiting: { changes: 0, lessons: 1 } },
+    });
+
+    await changeLimit(company, 6000);
+
+    const started = await holdApprovedRewrite(rewrite);
+
+    expect(started).toStrictEqual({ holdId: expect.any(String), status: "ready" });
+    await expect(holdApprovedRewrite(rewrite)).resolves.toStrictEqual(started);
+
+    await changeLimit(company, FULL);
+
+    await expect(getCompanyBill({ organizationId })).resolves.toMatchObject({
+      month: { limitReached: true, waiting: { changes: 0, lessons: 0 } },
+    });
+  });
+
+  it("never writes an approved rewrite for free after the company cancels", async () => {
+    const company = await payingCompany({ limit: FULL });
+    const lesson = await companyLesson({ organizationId: company.organizationId });
+    const fix = await approvedRewrite(company, lesson.id);
+
+    await prisma.subscription.update({
+      data: { endedAt: new Date(), status: "canceled" },
+      where: { id: company.subscription.id },
+    });
+
+    await expect(
+      holdApprovedRewrite({ fixId: fix.id, lessonId: lesson.id }),
+    ).resolves.toStrictEqual({ status: "waiting" });
   });
 
   it("starts a release's update once there's room", async () => {
