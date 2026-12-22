@@ -1,3 +1,4 @@
+import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
 import { tailwindRules } from "@zoonk/ui/turbopack";
 import { appCatalogCacheLife } from "@zoonk/utils/catalog-cache-life";
@@ -22,6 +23,7 @@ const nextConfig: NextConfig = {
     typedEnv: true,
     ...localNextBuildExperimental(),
   },
+  headers: getPublicAppSecurityHeaders,
   pageExtensions: ["ts", "tsx"],
   partialPrefetching: true,
   reactCompiler: true,
