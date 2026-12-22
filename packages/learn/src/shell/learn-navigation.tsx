@@ -269,7 +269,7 @@ const BOTTOM_TAB_SLOT_CLASS = "row-span-4 grid min-w-0 grid-cols-1 grid-rows-sub
 export function LearnBottomNavigation({
   onSearch,
   ...props
-}: LearnNavigationProps & { onSearch: () => void }) {
+}: LearnNavigationProps & { onSearch?: () => void }) {
   return (
     <NavigationRoot
       className={cn(
@@ -285,9 +285,11 @@ export function LearnBottomNavigation({
             <BottomTab {...props} tab={tab} />
           </li>
         ))}
-        <li className={BOTTOM_TAB_SLOT_CLASS}>
-          <TabBarSearch onSearch={onSearch} />
-        </li>
+        {onSearch && (
+          <li className={BOTTOM_TAB_SLOT_CLASS}>
+            <TabBarSearch onSearch={onSearch} />
+          </li>
+        )}
       </ul>
     </NavigationRoot>
   );

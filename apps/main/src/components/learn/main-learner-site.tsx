@@ -6,6 +6,7 @@ import {
 } from "@zoonk/learner-web/components/learn/learner-site";
 import { MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
+import { openCommandPalette } from "@zoonk/ui/lib/command-palette-event";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import dynamic from "next/dynamic";
 
@@ -18,6 +19,7 @@ const MAIN_SITE: LearnerSite = {
   logo: SiteLogo,
   name: BRAND_NAME,
   notFoundSearch: NotFoundSearch,
+  openSearch: openCommandPalette,
   places: {
     aboutYou: MENU_URLS.aboutYou,
     activity: MENU_URLS.activity,
