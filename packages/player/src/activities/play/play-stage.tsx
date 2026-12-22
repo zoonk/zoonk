@@ -5,8 +5,8 @@ export function PlayStageFrame({ className, ...props }: React.ComponentProps<"di
   return (
     <div
       className={cn(
-        "@container-size mx-auto flex min-h-96 w-full max-w-4xl flex-1 flex-col gap-[clamp(0.75rem,4cqb,2rem)] px-4 py-6",
-        "[--step-name:20cqb] [@media(height<32em)]:min-h-56 [@media(height<32em)]:py-3 [@media(height<32em)]:[--step-name:38cqb]",
+        "@container-size mx-auto flex min-h-[360px] w-full max-w-4xl flex-1 flex-col gap-[clamp(0.75rem,4cqb,2rem)] px-4 py-6",
+        "[--step-name:20cqb] [@media(height<32em)]:min-h-[200px] [@media(height<32em)]:py-3 [@media(height<32em)]:[--step-name:38cqb]",
         className,
       )}
       data-slot="play-stage"

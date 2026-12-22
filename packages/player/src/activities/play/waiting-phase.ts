@@ -12,11 +12,14 @@ const SETTLE_MS = 600;
 /** A step that waits to be played. A miss is never shown: enough of them bring help, then let it pass. */
 export function createWaitingPhase({
   context,
+  notBefore,
   onDone,
   onPause,
   step,
 }: {
   context: PlayContext;
+  /** Set when the last step asked for this same sound: one that began before this is still that one. */
+  notBefore: number;
   /** `helped`: only help got through it. */
   onDone: (outcome: "heard" | "helped") => void;
   onPause: () => void;
@@ -40,7 +43,7 @@ export function createWaitingPhase({
   const quiet = createQuietWait({ help: limits.help, since });
 
   function outcomeOf(event: ListenerEvent): "heard" | "helped" | null {
-    if (event.kind === "start") {
+    if (event.kind === "start" || event.at < notBefore) {
       return null;
     }
 

@@ -15,6 +15,19 @@ const { play: playModes } = engineModeFixtures;
 
 type Heard = "miss" | "octave" | "right" | "start" | { missing: number[] };
 
+const [firstPart] = playModes.violin.fields.parts;
+
+const heldNotes = {
+  instrument: "violin",
+  parts: [
+    {
+      ...firstPart,
+      pickup: undefined,
+      steps: Array.from({ length: 3 }, () => ({ beats: 4, sound: { kind: "note", note: "A4" } })),
+    },
+  ],
+};
+
 const TICK_MS = 50;
 const SECOND = 1000;
 
@@ -109,6 +122,11 @@ function openSet({
     session,
     shown,
     start,
+    /** The listener names the note again, from a start `ms` ago. */
+    swell: (ms: number) => {
+      const event = toEvent("right");
+      send([{ ...event, at: event.at - (ms + SECOND) / SECOND }]);
+    },
     wait,
   };
 }
@@ -132,6 +150,20 @@ describe("a hands-free set", () => {
       listened: true,
       parts: [{ heard: 1 }, { heard: 1 }, { heard: 1 }],
     });
+  });
+
+  it("asks for a repeated note to be played again, however the held one swells", () => {
+    const set = openSet({ fields: heldNotes });
+    set.hear("right");
+
+    set.wait(SECOND);
+    set.swell(SECOND);
+
+    expect(set.read().step).toBe(1);
+
+    set.hear("right");
+
+    expect(set.read().step).toBe(2);
   });
 
   it("counts a note in another octave", () => {

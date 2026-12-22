@@ -1,10 +1,14 @@
-import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
+import {
+  type PlayScore,
+  type PlayScoreStep,
+} from "@zoonk/core/library/instruments/play-score-contract";
 import { type ListenerEvent } from "../../listening/listener";
 import { createHummingPhase } from "./humming-phase";
 import { createMicClock } from "./mic-clock";
 import { type PlayEar, type PlayPhase, type PlaySound, createPlayContext } from "./play-context";
 import { partSequence } from "./play-sequence";
 import { type PlayWork } from "./play-work";
+import { createRepeatGuard } from "./repeat-guard";
 import { createTimedPhase } from "./timed-phase";
 import { createTuningPhase } from "./tuning-phase";
 import { createWaitingPhase } from "./waiting-phase";
@@ -34,6 +38,7 @@ export function createPlaySession({
   const strings = "strings" in drawing ? drawing.strings.map((string) => string.midi) : null;
   let clock = createMicClock();
   let isListening = false;
+  const repeats = createRepeatGuard();
   let passedInRow = 0;
   let phase: PlayPhase | null = null;
 
@@ -87,7 +92,13 @@ export function createPlaySession({
       context.setMarks([...context.marks(), "rest"]);
       goOn();
     } else {
-      phase = createWaitingPhase({ context, onDone: finishStep, onPause: pause, step });
+      phase = createWaitingPhase({
+        context,
+        notBefore: repeats.notBefore(step),
+        onDone: (outcome) => finishStep(step, outcome),
+        onPause: pause,
+        step,
+      });
     }
   }
 
@@ -97,7 +108,8 @@ export function createPlaySession({
     goOn();
   }
 
-  function finishStep(outcome: "heard" | "helped") {
+  function finishStep(step: PlayScoreStep, outcome: "heard" | "helped") {
+    repeats.finish({ at: now(), outcome, step });
     passedInRow = outcome === "helped" ? passedInRow + 1 : 0;
     context.setMarks([...context.marks(), outcome]);
 
@@ -122,15 +134,7 @@ export function createPlaySession({
 
   function hum() {
     stop();
-
-    phase = createHummingPhase({
-      context,
-      onHummed: (transpose) => {
-        context.set({ transpose });
-        goOn();
-      },
-      onPause: pause,
-    });
+    phase = createHummingPhase({ context, onHummed: goOn, onPause: pause });
   }
 
   return {

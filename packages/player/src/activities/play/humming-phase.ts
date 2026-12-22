@@ -10,7 +10,7 @@ export function createHummingPhase({
   onPause,
 }: {
   context: PlayContext;
-  onHummed: (transpose: number) => void;
+  onHummed: () => void;
   onPause: () => void;
 }): PlayPhase {
   const quiet = createQuietWait({ help: context.limits.help, since: context.now() });
@@ -35,7 +35,8 @@ export function createHummingPhase({
       since ??= at;
 
       if (at - since >= HOLD_MS) {
-        onHummed(Math.round(midi) - (context.part()?.tonicMidi ?? 0));
+        context.set({ transpose: Math.round(midi) - (context.part()?.tonicMidi ?? 0) });
+        onHummed();
       } else {
         context.set({ hummed: (at - since) / HOLD_MS });
       }

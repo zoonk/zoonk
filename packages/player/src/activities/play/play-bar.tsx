@@ -62,7 +62,7 @@ export function PlayBar({ set }: { set: PlaySet }) {
 
   return (
     <TaskActionBar>
-      <div className="flex w-full items-center gap-3">
+      <TaskActions className="gap-3">
         <SoundState set={set} />
         {stage === "tuning" && (
           <QuestionSecondAction
@@ -81,7 +81,7 @@ export function PlayBar({ set }: { set: PlaySet }) {
           <PauseIcon aria-hidden="true" />
           <span className="sr-only">{t("Pause")}</span>
         </Button>
-      </div>
+      </TaskActions>
     </TaskActionBar>
   );
 }
