@@ -240,7 +240,12 @@ private fun ExamChoiceNotice(
         SuggestionHeader(question)
         ExamChoiceDescription(choice)
         if (choice.take > 1) {
-            ExamChoicePicks(choice, saving, onSave = choose, picks = state.ticks?.examChoice ?: rememberExamChoicePicks(choice)) { save, enabled ->
+            ExamChoicePicks(
+                choice,
+                saving,
+                onSave = choose,
+                picks = state.ticks?.examChoice ?: rememberExamChoicePicks(choice),
+            ) { save, enabled ->
                 SuggestionMainAction(stringResource(R.string.plan_save), save, enabled, busy = saving)
             }
         } else {
