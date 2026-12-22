@@ -19,7 +19,7 @@
     ["press", 3.3, "app/mission", -13],
     ["press", 4.2, "fx/stop", -15, -6],
     ["press", 4.9, "fx/latch", -9],
-    ["press", 5.507, "fx/run-first", -14],
+    ["press", 5.507, "fx/run-first", -10],
     ["history", 0.022, "fx/run-dominoes", -12],
     ["history", 4.225, "fx/run-second", -16],
     ["gravity", 0.172, "fx/run-funnel", -14],

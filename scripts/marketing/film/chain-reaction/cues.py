@@ -133,7 +133,7 @@ def main(audio):
     # The cradle settles back, a breath before it lets the ball go.
     add(physics.PRESS + 1.2, "fx/stop", -15, -6)
     add(physics.LOOSE - 0.1, "fx/latch", -9)
-    made(physics.LOOSE, "run-first", -14, rolling(rail, run.ball_one, run.one.start, run.one.end))
+    made(physics.LOOSE, "run-first", -10, rolling(rail, run.ball_one, run.one.start, run.one.end))
 
     # Seventy hits in two seconds blur into a buzz, so a real line of dominoes plays under a few clear ones.
     line = run.dominoes
