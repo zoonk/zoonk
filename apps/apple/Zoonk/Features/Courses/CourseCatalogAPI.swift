@@ -223,6 +223,9 @@ private func makeCourse(
     },
     examplePlan: payload.examplePlan.map { makeCoursePlanExample($0.value1) },
     isExam: payload.format == .exam,
+    instrument: payload.instrument.map {
+      CourseInstrument(id: $0.value1.id.rawValue, isSung: $0.value1.family == .voice)
+    },
     generationStatus: makeCatalogGenerationStatus(payload.generationStatus),
     id: payload.id,
     imageURL: payload.imageUrl.flatMap(URL.init(string:)),

@@ -12,6 +12,8 @@ struct MeterParts: View {
       /// A part with nothing behind it yet, such as a phase the time left can't cover: an outline
       /// of dashes.
       case dashed
+      /// Asked for and not there, such as a note nobody heard: an outline with nothing in it.
+      case open
     }
 
     var weight = 1.0
@@ -24,6 +26,8 @@ struct MeterParts: View {
   let parts: [Part]
   var height = 6.0
   var gap = 2.0
+  /// The most of the bar its gaps take together, from 0 to 1.
+  var gapsShare = 0.5
   /// The narrowest a part gets, however little it weighs.
   var minimumWidth = 4.0
 
@@ -33,7 +37,7 @@ struct MeterParts: View {
   private func spans(width: Double) -> [(x: Double, width: Double)] {
     let totalWeight = parts.reduce(0) { $0 + max($1.weight, 0) }
     let count = Double(parts.count)
-    let gap = min(gap, width / max(count * 2, 1))
+    let gap = min(gap, width * gapsShare / max(count, 1))
     let available = width - max(count - 1, 0) * gap
     let minimum = min(minimumWidth, available / max(count, 1))
     let sharedWidth = available - count * minimum
@@ -70,6 +74,10 @@ struct MeterParts: View {
             Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: radius),
             with: .color(Color(.foreground).opacity(0.35)),
             style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+        case .open:
+          context.stroke(
+            Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: radius),
+            with: .color(.mutedForeground.opacity(0.6)), lineWidth: 1)
         }
 
         if part.ringed {

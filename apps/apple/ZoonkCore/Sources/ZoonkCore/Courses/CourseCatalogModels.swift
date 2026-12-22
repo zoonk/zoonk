@@ -122,6 +122,8 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   public let examplePlan: CoursePlanExample?
   /// An exam's course: its page gets the learner ready for that exam.
   public var isExam = false
+  /// Set when it teaches to play an instrument, or to sing.
+  public var instrument: CourseInstrument? = nil
   public let generationStatus: CatalogGenerationStatus
   public let id: String
   public let imageURL: URL?
@@ -152,6 +154,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     editions: [CourseEdition],
     examplePlan: CoursePlanExample?,
     isExam: Bool = false,
+    instrument: CourseInstrument? = nil,
     generationStatus: CatalogGenerationStatus,
     id: String,
     imageURL: URL?,
@@ -175,6 +178,7 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
     self.editions = editions
     self.examplePlan = examplePlan
     self.isExam = isExam
+    self.instrument = instrument
     self.generationStatus = generationStatus
     self.id = id
     self.imageURL = imageURL
@@ -192,6 +196,17 @@ public struct Course: Codable, Equatable, Identifiable, Sendable {
   }
 
   public var subject: CourseCategory? { categories.first }
+}
+
+/// How an instrument is played, which decides what its learner is asked.
+public struct CourseInstrument: Codable, Equatable, Sendable {
+  public let id: String
+  public let isSung: Bool
+
+  public init(id: String, isSung: Bool) {
+    self.id = id
+    self.isSung = isSung
+  }
 }
 
 public struct CourseEdition: Codable, Equatable, Identifiable, Sendable {

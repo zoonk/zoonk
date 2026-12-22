@@ -189,6 +189,32 @@ public enum MusicNotes {
     }
     return "\(syllable ?? letter)\(signs)\(rest.dropFirst(accidental.count))"
   }
+
+  /// "Em", as songbooks print it: chords go by letter even where notes are sung as syllables.
+  public static func chordSymbol(root: String, quality: ChordQuality, languageCode: String)
+    -> String
+  {
+    let isGerman = languageCode.hasPrefix("de") || languageCode.hasPrefix("pl")
+    let suffix =
+      switch quality {
+      case .augmented: "aug"
+      case .diminished: "dim"
+      case .dominant7: "7"
+      case .major: ""
+      case .major7: "maj7"
+      case .minor: "m"
+      case .minor7: "m7"
+      }
+    return displayName(root, languageCode: isGerman ? languageCode : "en") + suffix
+  }
+
+  /// What a singer sings: syllables in every language, since the key is the singer's own.
+  public static func sungName(_ note: String, languageCode: String) -> String {
+    let own = solfege[String(languageCode.prefix(2))] != nil
+    let syllable = displayName(withoutOctave(note), languageCode: own ? languageCode : "it")
+    return languageCode.hasPrefix("en")
+      ? syllable.replacingOccurrences(of: "Si", with: "Ti") : syllable
+  }
 }
 
 /// A chord's quality, in core's order (`CHORD_QUALITIES`), which decides the name a set of notes

@@ -11,6 +11,14 @@ enum MusicLabels {
     MusicNotes.displayName(MusicNotes.withoutOctave(name), languageCode: languageCode)
   }
 
+  static func chordSymbol(root: String, quality: ChordQuality) -> String {
+    MusicNotes.chordSymbol(root: root, quality: quality, languageCode: languageCode)
+  }
+
+  static func sung(_ note: String) -> String {
+    MusicNotes.sungName(note, languageCode: languageCode)
+  }
+
   static func spoken(_ name: String) -> String {
     let shown = display(name)
     let letter = String(shown.prefix { $0 != "♯" && $0 != "♭" })
