@@ -2,6 +2,7 @@ import "server-only";
 import { type BrandDomain, isPrismaUniqueConstraintError, prisma } from "@zoonk/db";
 import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_WEEK } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { hasTxt } from "../pages/proofs";
 import { siteHostTag, siteTag } from "../sites/get-site";
@@ -26,7 +27,7 @@ export function expireDomain(row: BrandDomain) {
   revalidateCourseContent([siteTag(row.organizationId), siteHostTag(row.hostname)]);
 }
 
-export async function removeDomain(row: BrandDomain) {
+async function removeDomain(row: BrandDomain) {
   const removed = await prisma.brandDomain.updateMany({
     data: { removeOwedAt: new Date(), verifiedAt: null },
     where: { id: row.id, removeOwedAt: null },
@@ -39,7 +40,7 @@ export async function removeDomain(row: BrandDomain) {
   await finishRemoval(row.id);
 }
 
-export async function finishRemoval(id: string) {
+async function finishRemoval(id: string) {
   await prisma.$transaction(
     async (tx) => {
       await tx.$queryRaw`SELECT id FROM brand_domains WHERE id=${id}::uuid FOR UPDATE`;
@@ -57,6 +58,18 @@ export async function finishRemoval(id: string) {
     },
     { timeout: PROVIDER_TIMEOUT },
   );
+}
+
+/**
+ * For a person who just took the address down: it already stopped opening the site, so a provider
+ * that doesn't answer leaves the rest to their next check or the daily sweep.
+ */
+export async function tryRemoval(id: string) {
+  const { error } = await safeAsync(() => finishRemoval(id));
+
+  if (error) {
+    logWarning("A company's own address couldn't be detached yet:", error);
+  }
 }
 
 async function checkAddress(row: BrandDomain, now: Date) {

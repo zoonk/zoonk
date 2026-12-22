@@ -25024,6 +25024,669 @@
         }
       }
     },
+    "/brands": {
+      "get": {
+        "description": "Companies that subscribe, then brands with a public course Zoonk wrote about their products, each group by name.",
+        "operationId": "listBrands",
+        "security": [],
+        "summary": "List brands",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Pagination cursor",
+              "type": "string"
+            },
+            "description": "Pagination cursor"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "description": "Results per page",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "description": "Results per page"
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "schema": {
+              "description": "Words in a brand's name or one of its products' names",
+              "type": "string",
+              "maxLength": 200
+            },
+            "description": "Words in a brand's name or one of its products' names"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of brands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/brands/{brandSlug}": {
+      "get": {
+        "description": "A brand's public profile. One whose page nobody has claimed is found only when Zoonk has a public course about its products in this language, and a page taken down never is.",
+        "operationId": "getBrand",
+        "security": [],
+        "summary": "Get a brand",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandSlug",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The company's name in its address"
+            },
+            "required": true,
+            "description": "The company's name in its address"
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The brand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands": {
+      "get": {
+        "description": "The brands the person follows, newest news first, and the others they could.",
+        "operationId": "listFollowedBrands",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List followed brands",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's brands",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedBrandList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/news": {
+      "get": {
+        "description": "One new thing from a followed brand, until it's opened or a week old.",
+        "operationId": "getFollowedBrandNews",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get what's new from followed brands",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 10,
+              "description": "The person's app language",
+              "example": "en"
+            },
+            "required": true,
+            "description": "The person's app language"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The newest news, or null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedBrandNews"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/{brandId}/follow": {
+      "delete": {
+        "description": "Stops following. A company that saw the person only as a follower no longer sees them.",
+        "operationId": "unfollowBrand",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Unfollow a brand",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Not followed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "description": "Whether the person follows this brand.",
+        "operationId": "getBrandFollow",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get a brand follow",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's follow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollowState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Follows a brand. A company that subscribes sees the name and email of an account that follows it, so without `agreed` the first follow answers 409 and saves nothing. Guests share neither and never need it.",
+        "operationId": "followBrand",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Follow a brand",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowBrandInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Followed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandFollow"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`AGREEMENT_NEEDED`: send `agreed` once the person accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/brands/{brandId}/news-views": {
+      "post": {
+        "description": "Records that the person opened what's new from a brand they follow.",
+        "operationId": "createBrandNewsView",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Mark a brand's news as opened",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "brandId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Brand ID"
+            },
+            "required": true,
+            "description": "Brand ID"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recorded"
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/brand-requests/{requestId}": {
       "get": {
         "description": "What a person brought to a company's page, as it stands. Only they can read it, and on a company's own site only the requests made to that company exist.",
@@ -32018,6 +32681,16 @@
           "revision",
           "sourceIds"
         ],
+        "additionalProperties": false
+      },
+      "FollowBrandInput": {
+        "type": "object",
+        "properties": {
+          "agreed": {
+            "description": "The person accepted that the company sees their name and email",
+            "type": "boolean"
+          }
+        },
         "additionalProperties": false
       },
       "BrandRequestInput": {
@@ -66614,6 +67287,420 @@
         "required": [
           "revision",
           "sources"
+        ],
+        "additionalProperties": false
+      },
+      "BrandList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ],
+        "additionalProperties": false
+      },
+      "BrandSummary": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BrandKind"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null for a `zoonk` brand",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "id",
+          "kind",
+          "line",
+          "logo",
+          "name",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "BrandKind": {
+        "type": "string",
+        "enum": [
+          "company",
+          "zoonk"
+        ],
+        "description": "`company` when the brand runs its own page, `zoonk` when Zoonk wrote courses about its products and the brand has no part in them"
+      },
+      "BrandProfile": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BrandKind"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null for a `zoonk` brand",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "courses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Courses about its products in the language asked for, newest first"
+          },
+          "example": {
+            "nullable": true,
+            "description": "Something its customers want to get done, in the words they'd type",
+            "type": "string"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What the company's page suggests. Its `id` is the `problemId` POST /brands/{brandSlug}/requests takes"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "question": {
+            "nullable": true,
+            "description": "The question the company's page opens with. Null for a `zoonk` brand, and when the page isn't in the language asked for",
+            "type": "string"
+          },
+          "url": {
+            "nullable": true,
+            "description": "The company's own page, or null for a `zoonk` brand",
+            "type": "string"
+          }
+        },
+        "required": [
+          "color",
+          "id",
+          "kind",
+          "line",
+          "logo",
+          "name",
+          "slug",
+          "courses",
+          "example",
+          "problems",
+          "products",
+          "question",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedBrandList": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowedBrand"
+            }
+          },
+          "more": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowableBrand"
+            },
+            "description": "Brands the person doesn't follow, companies that subscribe first"
+          }
+        },
+        "required": [
+          "following",
+          "more"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedBrand": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BrandKind"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null for a `zoonk` brand",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "isNew": {
+            "type": "boolean",
+            "description": "`news` came out after the person followed the brand, and they haven't opened it"
+          },
+          "news": {
+            "nullable": true,
+            "description": "The brand's newest course or release",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandNews"
+              }
+            ]
+          }
+        },
+        "required": [
+          "color",
+          "id",
+          "kind",
+          "line",
+          "logo",
+          "name",
+          "slug",
+          "isNew",
+          "news"
+        ],
+        "additionalProperties": false
+      },
+      "BrandNews": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "nullable": true,
+            "description": "The course that teaches it, or null for a release no course teaches yet",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "courseSlug": {
+            "nullable": true,
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "courseId",
+          "courseSlug",
+          "publishedAt",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "FollowableBrand": {
+        "type": "object",
+        "properties": {
+          "color": {
+            "nullable": true,
+            "description": "The company's own color, as `#rrggbb`",
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/BrandKind"
+          },
+          "line": {
+            "nullable": true,
+            "description": "What the company offers, in the language asked for. Null for a `zoonk` brand.",
+            "type": "string"
+          },
+          "logo": {
+            "nullable": true,
+            "description": "Null for a `zoonk` brand",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "needsAgreement": {
+            "type": "boolean",
+            "description": "Following it shares the person's name and email with the company, which they haven't accepted yet. Following then needs `agreed`"
+          }
+        },
+        "required": [
+          "color",
+          "id",
+          "kind",
+          "line",
+          "logo",
+          "name",
+          "slug",
+          "needsAgreement"
+        ],
+        "additionalProperties": false
+      },
+      "FollowedBrandNews": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "nullable": true,
+            "description": "The followed brand with the newest thing of the last week they haven't opened",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FollowedBrand"
+              }
+            ]
+          }
+        },
+        "required": [
+          "brand"
+        ],
+        "additionalProperties": false
+      },
+      "BrandFollow": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "following"
+        ],
+        "additionalProperties": false
+      },
+      "BrandFollowState": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean"
+          },
+          "needsAgreement": {
+            "type": "boolean",
+            "description": "Following shares the person's name and email with the company, which they haven't accepted yet. Following then needs `agreed`"
+          }
+        },
+        "required": [
+          "following",
+          "needsAgreement"
         ],
         "additionalProperties": false
       },

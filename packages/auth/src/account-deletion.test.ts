@@ -63,6 +63,36 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
     ).resolves.toStrictEqual({ ...call, userId: null });
   });
 
+  it("removes the learner's ties to companies, and only theirs", async () => {
+    const [user, other, company] = await Promise.all([
+      createTestUser(),
+      createTestUser(),
+      prisma.organization.create({ data: { name: "Harbor", slug: `test-${randomUUID()}` } }),
+    ]);
+
+    const now = new Date();
+
+    await prisma.brandPerson.createMany({
+      data: [user, other].map(({ id }) => ({
+        consentedAt: now,
+        followAgreedAt: now,
+        followedAt: now,
+        organizationId: company.id,
+        userId: id,
+      })),
+    });
+
+    await deleteUserDependenciesBeforeAuthDelete(user);
+    await prisma.user.delete({ where: { id: user.id } });
+
+    await expect(
+      prisma.brandPerson.findMany({
+        select: { userId: true },
+        where: { organizationId: company.id },
+      }),
+    ).resolves.toStrictEqual([{ userId: other.id }]);
+  });
+
   it("clears the email on feedback the learner sent signed out, and only theirs", async () => {
     const id = randomUUID();
 

@@ -24,6 +24,7 @@ export function getActiveTab(pathname: string): LearnTab | null {
 const PHONE_TAB_BY_PATH: Record<string, LearnTab> = {
   ...TAB_BY_PATH,
   exam: "journey",
+  following: "journey",
   "mind-maps": "journey",
   mock: "journey",
 };

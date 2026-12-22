@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { type TransactionClient, prisma } from "@zoonk/db";
+import { safeAsync } from "@zoonk/utils/error";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { toRegistrableDomain } from "../../library/products/registrable-domain";
@@ -10,7 +11,7 @@ import { customHostname } from "../pages/address";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { findBrandSubscription } from "../sites/subscription";
 import { withTeamLocked } from "../team/lock-team";
-import { domainProof, expireDomain, finishRemoval, refreshDomain } from "./lifecycle";
+import { domainProof, expireDomain, refreshDomain, tryRemoval } from "./lifecycle";
 import { inspectDomain } from "./vercel";
 
 const TOKEN_BYTES = 32;
@@ -95,7 +96,7 @@ export const disconnectDomain = defineBrandAction({
     }
 
     expireDomain(row);
-    await finishRemoval(id);
+    await tryRemoval(id);
     return { status: "done" };
   },
 });
@@ -123,7 +124,10 @@ export async function getBrandDomain(organizationId?: string) {
     return { hostname, id, status: "removing" as const };
   }
 
-  const provider = row.provedAt ? await inspectDomain(hostname, "show") : null;
+  const { data: provider } = row.provedAt
+    ? await safeAsync(() => inspectDomain(hostname, "show"))
+    : { data: null };
+
   const records: DomainRecord[] = [domainProof(row), ...(provider?.records ?? [])];
 
   return {
@@ -133,6 +137,7 @@ export async function getBrandDomain(organizationId?: string) {
     /** Where its records are added: the domain the address is part of. */
     managedAt: toRegistrableDomain(hostname) ?? hostname,
     records,
+    recordsMissing: row.provedAt !== null && !provider,
     status: "ready" as const,
     verifiedAt: row.verifiedAt,
   };

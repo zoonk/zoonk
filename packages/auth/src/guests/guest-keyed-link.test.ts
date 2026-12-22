@@ -464,14 +464,20 @@ describe("guest company linking", () => {
       data: [
         { consentedAt: OLDER, organizationId: shared.id, userId: accountId },
         { currentGoalId: goal.id, organizationId: shared.id, userId: guestId },
-        { followedAt: OLDER, organizationId: onlyGuest.id, userId: guestId },
+        { followedAt: OLDER, newsSeenAt: OLDER, organizationId: onlyGuest.id, userId: guestId },
       ],
     });
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     const people = await prisma.brandPerson.findMany({
-      select: { consentedAt: true, currentGoalId: true, followedAt: true, organizationId: true },
+      select: {
+        consentedAt: true,
+        currentGoalId: true,
+        followedAt: true,
+        newsSeenAt: true,
+        organizationId: true,
+      },
       where: { userId: accountId },
     });
 
@@ -483,6 +489,7 @@ describe("guest company linking", () => {
             consentedAt: OLDER,
             currentGoalId: goal.id,
             followedAt: null,
+            newsSeenAt: null,
             organizationId: shared.id,
           },
         ],
@@ -492,6 +499,7 @@ describe("guest company linking", () => {
             consentedAt: null,
             currentGoalId: null,
             followedAt: OLDER,
+            newsSeenAt: OLDER,
             organizationId: onlyGuest.id,
           },
         ],
