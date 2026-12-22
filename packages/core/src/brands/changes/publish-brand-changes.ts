@@ -1,0 +1,139 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
+import { isUuid } from "@zoonk/utils/uuid";
+import { applyApprovedBatch } from "../../content-fixes/_utils/apply-approved-batch";
+import { type ContentFixOutcome } from "../../content-fixes/_utils/decision";
+import { ofScope } from "../../content-fixes/_utils/fix-scope";
+import {
+  type BrandActor,
+  type BrandRefusal,
+  DASHBOARD_CLIENT,
+  getBrandEditor,
+} from "../_utils/brand-actor";
+import { logBrandChange } from "./_utils/log-change";
+import {
+  type Submission,
+  type SubmitRefusal,
+  companyScope,
+  readChanges,
+  readUndo,
+  submitChanges,
+} from "./_utils/submit-changes";
+
+type Refusal = BrandRefusal | SubmitRefusal | { status: "subscriptionNeeded" };
+
+type PublishResult =
+  | Refusal
+  | { batchId: string; fixes: ContentFixOutcome[]; status: "published" }
+  /** New pictures are still being drawn; `publishPreparedChanges` finishes once they're ready. */
+  | { batchId: string; status: "preparing" };
+
+/** Only a person publishes without a passkey: what an AI proposed, even for them, needs one. */
+async function getPublisher(organizationId?: string) {
+  const actor = await getBrandEditor({ organizationId, role: "member" });
+
+  return actor.status === "ready" && actor.clientId !== DASHBOARD_CLIENT
+    ? { status: "forbidden" as const }
+    : actor;
+}
+
+/** Publishes what this same person changed by hand, and nothing anyone or anything else proposed. */
+async function publishOwn(actor: BrandActor, batchId: string): Promise<PublishResult> {
+  const scope = companyScope(actor);
+
+  const own = {
+    ...ofScope(scope),
+    batchId,
+    proposerClientId: DASHBOARD_CLIENT,
+    proposerId: actor.userId,
+  };
+
+  const fixes = await prisma.contentFix.findMany({ where: own });
+
+  if (fixes.length === 0) {
+    return { message: `No changes of yours in ${batchId}.`, status: "notFound" };
+  }
+
+  if (fixes.some((fix) => fix.status === "proposed" && fix.mediaOwedAt)) {
+    return { batchId, status: "preparing" };
+  }
+
+  await prisma.contentFix.updateMany({
+    data: { deciderId: actor.userId, status: "approved" },
+    where: { ...own, mediaOwedAt: null, status: "proposed" },
+  });
+
+  const decided = await applyApprovedBatch({ batchId, deciderId: actor.userId, scope });
+  return { batchId, fixes: decided.fixes, status: "published" };
+}
+
+async function publish(
+  { action, organizationId }: { action: "publish" | "undo"; organizationId?: string },
+  read: (actor: BrandActor) => Promise<SubmitRefusal | Submission> | SubmitRefusal | Submission,
+): Promise<PublishResult> {
+  const actor = await getPublisher(organizationId);
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const submission = await read(actor);
+  const stored = "status" in submission ? submission : await submitChanges(actor, submission);
+  const result = stored.status === "stored" ? await publishOwn(actor, stored.batchId) : stored;
+
+  logBrandChange({
+    action,
+    actor,
+    batchId: stored.status === "stored" ? stored.batchId : null,
+    outcome: result.status,
+  });
+
+  return result;
+}
+
+/**
+ * Publishes a member's own edit from the dashboard. It's recorded like any change and can be
+ * undone, so it needs no passkey.
+ */
+export function publishBrandChanges({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<PublishResult> {
+  return publish({ action: "publish", organizationId }, (actor) => readChanges(actor, input));
+}
+
+/** Puts back what a change replaced, as a new change. One made since stays, and the undo ends stale. */
+export function undoBrandChanges({
+  input,
+  organizationId,
+}: {
+  input: unknown;
+  organizationId?: string;
+}): Promise<PublishResult> {
+  return publish({ action: "undo", organizationId }, (actor) => readUndo(actor, input));
+}
+
+/** Finishes a person's own edit that waited for its pictures, or that a crash cut short. */
+export async function publishPreparedChanges({
+  batchId,
+  organizationId,
+}: {
+  batchId: string;
+  organizationId?: string;
+}): Promise<PublishResult> {
+  const actor = await getPublisher(organizationId);
+
+  if (actor.status !== "ready") {
+    return actor;
+  }
+
+  const result = isUuid(batchId)
+    ? await publishOwn(actor, batchId)
+    : { message: "No such changes.", status: "notFound" as const };
+
+  logBrandChange({ action: "publish", actor, batchId, outcome: result.status });
+  return result;
+}

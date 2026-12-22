@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type ContentFix, prisma } from "@zoonk/db";
+import { type ContentFix, type TransactionClient, prisma } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { type ContentFixMedia, withoutMarks } from "../media-schema";
 import { type FixScope, ofScope } from "./fix-scope";
@@ -122,23 +122,32 @@ function toMedia(fix: PreparedFix, skipsMarks: boolean): ContentFixMedia {
  * Stores a prepared batch for review and owes the media it needs. `skipsMarks` leaves an edited
  * screen without a new example box, so a person's own edit never waits for a model.
  */
-export async function storeBatch({
+export async function storeBatch<Refused = never>({
+  admit,
   batch,
   proposer,
   requestKey,
   scope,
   skipsMarks = false,
 }: {
+  /** Runs first in the same transaction; anything it returns is answered instead of storing. */
+  admit?: (tx: TransactionClient) => Promise<Refused | null>;
   batch: readonly PreparedProposal[];
   proposer: FixProposer;
   requestKey?: string;
   scope: FixScope;
   skipsMarks?: boolean;
-}): Promise<{ batchId: string; fixes: ContentFix[] }> {
+}): Promise<Refused | { batchId: string; fixes: ContentFix[] }> {
   const batchId = randomUUID();
   const now = new Date();
 
-  const fixes = await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
+    const refused = await admit?.(tx);
+
+    if (refused) {
+      return refused;
+    }
+
     const created = await tx.contentFix.createManyAndReturn({
       data: batch.map(({ fix, proposal }, index) => {
         const media = toMedia(fix, skipsMarks);
@@ -172,10 +181,8 @@ export async function storeBatch({
       userId: proposer.userId,
     });
 
-    return created;
+    return { batchId, fixes: created };
   });
-
-  return { batchId, fixes };
 }
 
 type RevertTarget = { batchId?: string; fixId?: string };

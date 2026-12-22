@@ -3,6 +3,12 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { type FixScope } from "../_utils/fix-scope";
 import { type Resolution, refuse } from "../_utils/resolved-change";
 import { organizationSet, productReleaseSet, productSet } from "./brand-rows";
+import { chapterArchive, courseArchive, lessonArchive } from "./company-content-archive";
+import { documentArchive, documentCreate, documentSet } from "./company-documents";
+import { openingCreate, openingSet } from "./company-openings";
+import { chapterCreate, courseCreate, lessonCreate } from "./company-outline";
+import { brandPageSet, brandSiteSet } from "./company-page";
+import { productArchive, productCreate } from "./company-products";
 import { courseCategories } from "./course-categories";
 import { courseEditions, unlinkEdition } from "./course-editions";
 import { blueprintSet, cutoffSet, weightsSet } from "./exam-facts";
@@ -104,6 +110,26 @@ export const FIX_HANDLERS = [
   productSet,
   productReleaseSet,
   organizationSet,
+  brandPageSet,
+  brandSiteSet,
+  productCreate,
+  productArchive.archive,
+  productArchive.restore,
+  courseCreate,
+  courseArchive.archive,
+  courseArchive.restore,
+  chapterCreate,
+  chapterArchive.archive,
+  chapterArchive.restore,
+  lessonCreate,
+  lessonArchive.archive,
+  lessonArchive.restore,
+  documentCreate,
+  documentSet,
+  documentArchive.archive,
+  documentArchive.restore,
+  openingCreate,
+  openingSet,
 ] as const;
 
 type FixableModels = ReadonlyMap<

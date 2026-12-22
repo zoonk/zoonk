@@ -173,6 +173,9 @@ async function deletedExplanationProblem(
     : null;
 }
 
+/** Each decides whether its row exists at all, so nothing else changes that row in the same fix. */
+const STANDALONE_OPS: ReadonlySet<string> = new Set(["archive", "create", "restore"]);
+
 async function unitProblem(
   db: TransactionClient,
   { changes, scope, unit }: { changes: readonly StoredChange[]; scope: FixScope; unit: FixUnit },
@@ -181,7 +184,7 @@ async function unitProblem(
     return deletedExplanationProblem(db, changes);
   }
 
-  if (unit.kind !== "lesson") {
+  if (unit.kind !== "lesson" || changes.some((change) => STANDALONE_OPS.has(change.op))) {
     return null;
   }
 
@@ -238,6 +241,10 @@ export async function resolveContentFix(
 
   if (stored.length > 1 && stored.some((change) => change.op === "mergeInto")) {
     return refuse("A vocabulary merge must be the only change in its fix.");
+  }
+
+  if (stored.length > 1 && stored.some((change) => STANDALONE_OPS.has(change.op))) {
+    return refuse("Adding or archiving something must be the only change in its fix.");
   }
 
   const problem =

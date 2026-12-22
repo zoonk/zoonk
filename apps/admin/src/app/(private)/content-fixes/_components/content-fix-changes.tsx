@@ -16,6 +16,10 @@ type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
 const MODEL_LABELS: Record<StoredChange["model"], string> = {
   AnswerExplanation: "Answer explanation",
+  BrandDocument: "Document",
+  BrandOpening: "Job opening",
+  BrandPage: "Brand page",
+  BrandSite: "Brand page settings",
   Chapter: "Chapter",
   ChapterMindMap: "Chapter mind map",
   ConversationScenario: "Conversation scenario",
@@ -151,9 +155,15 @@ function OperationChange({
     case "restore":
       return (
         <p className="text-sm">
-          Puts this question back in new practice and retires the corrected copy that replaced it.
+          {change.model === "Item"
+            ? "Puts this question back in new practice and retires the corrected copy that replaced it."
+            : "Puts this back where the company had it."}
         </p>
       );
+    case "archive":
+      return <p className="text-sm">Takes this out of the company’s page and lists.</p>;
+    case "create":
+      return <AdminJson label="Added" value={change.row} />;
     case "retire":
       return <p className="text-sm">Takes this question out of new practice.</p>;
     case "unretire":

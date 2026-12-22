@@ -1,4 +1,4 @@
-import { sql } from "@zoonk/db";
+import { type TransactionClient, sql } from "@zoonk/db";
 import { CourseLevel } from "@zoonk/db/enums";
 import { z } from "zod";
 import {
@@ -37,6 +37,37 @@ const chaptersSchema = z
     }),
   )
   .min(1);
+
+export type CourseChapterPlace = z.infer<typeof chaptersSchema>[number];
+
+/** Makes `chapters` the course's chapters, in this order within each level. */
+export async function writeCourseChapters(
+  tx: TransactionClient,
+  { chapters, courseId }: { chapters: readonly CourseChapterPlace[]; courseId: string },
+): Promise<void> {
+  await tx.courseChapter.deleteMany({
+    where: { chapterId: { notIn: chapters.map((chapter) => chapter.chapterId) }, courseId },
+  });
+
+  await tx.$executeRaw`
+      WITH temporary AS (
+        SELECT chapter_id,
+          (LEAST(MIN(position) OVER (), 0) - ROW_NUMBER() OVER (ORDER BY chapter_id))::int AS position
+        FROM course_chapters WHERE course_id = ${courseId}::uuid
+      )
+      UPDATE course_chapters AS placement SET position = temporary.position
+      FROM temporary WHERE placement.course_id = ${courseId}::uuid AND placement.chapter_id = temporary.chapter_id
+    `;
+
+  const positions = new Map<string, number>();
+
+  for (const chapter of chapters) {
+    const position = positions.get(chapter.level) ?? 0;
+    // oxlint-disable-next-line no-await-in-loop -- Each attach shares the approval's interactive transaction, which runs one statement at a time.
+    await attachChapterToCourseInTransaction(tx, { ...chapter, courseId, position });
+    positions.set(chapter.level, position + 1);
+  }
+}
 
 export const courseChapters = collectionHandler({
   audience: "everyone",
@@ -87,32 +118,8 @@ export const courseChapters = collectionHandler({
   rules: `setChapters: [{ chapterId, level, area }], the course's final chapters in order. ${rules}`,
   schema: chaptersSchema,
   table: sql`courses`,
-  write: async (tx, id, value) => {
-    const chapters = chaptersSchema.parse(value);
-
-    await tx.courseChapter.deleteMany({
-      where: { chapterId: { notIn: chapters.map((chapter) => chapter.chapterId) }, courseId: id },
-    });
-
-    await tx.$executeRaw`
-      WITH temporary AS (
-        SELECT chapter_id,
-          (LEAST(MIN(position) OVER (), 0) - ROW_NUMBER() OVER (ORDER BY chapter_id))::int AS position
-        FROM course_chapters WHERE course_id = ${id}::uuid
-      )
-      UPDATE course_chapters AS placement SET position = temporary.position
-      FROM temporary WHERE placement.course_id = ${id}::uuid AND placement.chapter_id = temporary.chapter_id
-    `;
-
-    const positions = new Map<string, number>();
-
-    for (const chapter of chapters) {
-      const position = positions.get(chapter.level) ?? 0;
-      // oxlint-disable-next-line no-await-in-loop -- Each attach shares the approval's interactive transaction, which runs one statement at a time.
-      await attachChapterToCourseInTransaction(tx, { ...chapter, courseId: id, position });
-      positions.set(chapter.level, position + 1);
-    }
-  },
+  write: (tx, id, value) =>
+    writeCourseChapters(tx, { chapters: chaptersSchema.parse(value), courseId: id }),
 });
 
 export const chapterLessons = collectionHandler({

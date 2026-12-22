@@ -1,17 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import {
-  createPasskeyApprovalOptions,
-  verifyPasskeyApproval,
-} from "@zoonk/auth/passkeys/passkey-approval";
-import {
-  type PasskeyApprovalOptions,
-  type PasskeyAssertion,
-} from "@zoonk/auth/passkeys/passkey-approval-contract";
+import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { PASSKEY_REGISTRATION_ORIGIN } from "@zoonk/auth/passkeys/relying-party";
-import { storeSingleUseValue, takeSingleUseValue } from "@zoonk/auth/passkeys/single-use-values";
 import { prisma } from "@zoonk/db";
 import { logInfo } from "@zoonk/utils/logger";
+import { type PasskeyHold, passPasskeyGate } from "../../approvals/passkey-gate";
 import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { siteUrl } from "../sites/site-url";
 import { bindBrandAction, moveRequest, readRequest, runClaimed } from "./_utils/stored-request";
@@ -107,10 +100,6 @@ export async function getBrandActionRequest(requestId: string): Promise<
   };
 }
 
-function challengeIdentifier(requestId: string, reviewed: string): string {
-  return `brand-approval:${requestId}:${reviewed}`;
-}
-
 /**
  * Approves a request on zoonk.com and runs it. Without `approval` it returns what the person's own
  * passkey has to sign: a single-use challenge for this request and for what the page showed
@@ -125,11 +114,7 @@ export async function approveBrandAction({
   approval?: PasskeyAssertion;
   requestId: string;
   reviewed: string;
-}): Promise<
-  | Ended
-  | { options: PasskeyApprovalOptions; status: "approvalNeeded" }
-  | { status: "approvalRefused" | "changed" | "needsPasskey" }
-> {
+}): Promise<Ended | PasskeyHold | { status: "changed" }> {
   const opened = await openRequest(requestId);
 
   if (opened.status !== "ready") {
@@ -141,32 +126,16 @@ export async function approveBrandAction({
   }
 
   const { actor, bound, returnTo, review, stored } = opened;
-  const identifier = challengeIdentifier(requestId, reviewed);
 
-  if (!approval) {
-    const options = await createPasskeyApprovalOptions(actor.userId);
+  const gate = await passPasskeyGate({
+    approval,
+    identifier: `brand-action-approval:${requestId}:${reviewed}`,
+    origin: PASSKEY_REGISTRATION_ORIGIN,
+    userId: actor.userId,
+  });
 
-    if (!options) {
-      return { status: "needsPasskey" };
-    }
-
-    await storeSingleUseValue({ identifier, ttlMs: options.timeout, value: options.challenge });
-    return { options, status: "approvalNeeded" };
-  }
-
-  const expectedChallenge = await takeSingleUseValue(identifier);
-
-  const verified =
-    expectedChallenge !== null &&
-    (await verifyPasskeyApproval({
-      assertion: approval,
-      expectedChallenge,
-      origin: PASSKEY_REGISTRATION_ORIGIN,
-      userId: actor.userId,
-    }));
-
-  if (!verified) {
-    return { status: "approvalRefused" };
+  if (gate.status !== "approved") {
+    return gate;
   }
 
   const claimed = await moveRequest(stored, { status: "running" });

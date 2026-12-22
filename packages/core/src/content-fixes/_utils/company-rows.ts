@@ -1,18 +1,10 @@
 import { type TransactionClient, sql } from "@zoonk/db";
-import { isJsonObject } from "@zoonk/utils/json";
+import { collectJsonStrings } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { toLessonOwnedBySql } from "../../library/_utils/content-organization";
 
 function idsIn(value: unknown): string[] {
-  if (typeof value === "string") {
-    return isUuid(value) ? [value.toLowerCase()] : [];
-  }
-
-  if (Array.isArray(value)) {
-    return value.flatMap((entry) => idsIn(entry));
-  }
-
-  return isJsonObject(value) ? Object.values(value).flatMap((entry) => idsIn(entry)) : [];
+  return collectJsonStrings(value).flatMap((text) => (isUuid(text) ? [text.toLowerCase()] : []));
 }
 
 /** The company's own rows among `ids`, and the shared ones its own content already uses. */
@@ -37,6 +29,7 @@ async function findCompanyIds(
       OR EXISTS (SELECT 1 FROM answer_explanations row
         LEFT JOIN library_steps step ON step.id = row.step_id LEFT JOIN items item ON item.id = row.item_id
         WHERE row.id = asked.id AND (item.organization_id = ${organizationId}::uuid OR step.lesson_id IN (SELECT id FROM own_lessons)))
+      OR EXISTS (SELECT 1 FROM brand_sites row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_pages row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_documents row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)
       OR EXISTS (SELECT 1 FROM brand_openings row WHERE row.id = asked.id AND row.organization_id = ${organizationId}::uuid)

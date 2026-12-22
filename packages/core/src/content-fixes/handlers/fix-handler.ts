@@ -128,7 +128,7 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
 
   async function reachProblem(
     db: TransactionClient,
-    proposed: Proposed,
+    named: unknown,
     scope: FixScope,
   ): Promise<string | null> {
     if (scope.kind === "staff") {
@@ -141,12 +141,11 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
       return `${spec.model} can't change this way.`;
     }
 
-    const named = spec.named ? spec.named(proposed) : proposed;
     return companyRowProblem(db, { named, organizationId: scope.organizationId });
   }
 
   async function resolveInScope(db: TransactionClient, proposed: Proposed, scope: FixScope) {
-    const problem = await reachProblem(db, proposed, scope);
+    const problem = await reachProblem(db, spec.named ? spec.named(proposed) : proposed, scope);
     return problem ? refuse(problem) : spec.resolve(db, proposed, scope);
   }
 
@@ -182,7 +181,7 @@ export function defineFixHandler<Model extends string, Proposed, Stored extends 
     reprepare: (db, stored, scope) => resolveInScope(db, spec.toProposed(read(stored)), scope),
     revert: async (db, stored, context, scope) => {
       const change = read(stored);
-      const problem = await reachProblem(db, spec.toProposed(change), scope);
+      const problem = await reachProblem(db, change.id, scope);
       return problem ? refuse(problem) : spec.revert(db, change, context, scope);
     },
     stored: spec.stored,

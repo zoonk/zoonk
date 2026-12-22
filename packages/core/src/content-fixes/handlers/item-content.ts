@@ -23,6 +23,7 @@ import {
   toSetProposal,
 } from "./fix-handler";
 import { checkItemContent } from "./item-content-rules";
+import { newRowId } from "./new-row-ids";
 import { findAskingScreen, resolveScreenItemSet } from "./numeric-screen";
 
 const ITEMS = sql`items`;
@@ -94,17 +95,6 @@ async function resolveItemSet(
   };
 }
 
-/** Ids come from the database, as its own rows' do, so they sort by when they were made. */
-async function newItemId(db: TransactionClient): Promise<string> {
-  const [row] = await db.$queryRaw<{ id: string }[]>`SELECT uuidv7()::text AS id`;
-
-  if (!row) {
-    throw new Error("The database made no id");
-  }
-
-  return row.id;
-}
-
 async function replacementProblem(
   db: TransactionClient,
   replacementId: string | undefined,
@@ -145,7 +135,7 @@ async function resolveItemReplace(
     return refuse(taken);
   }
 
-  const newId = replacementId ?? (await newItemId(db));
+  const newId = replacementId ?? (await newRowId(db));
 
   return {
     effects: [{ itemId: id, kind: "itemReplaced", replacementId: newId }],
