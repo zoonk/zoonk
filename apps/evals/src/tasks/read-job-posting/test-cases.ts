@@ -1,6 +1,8 @@
 import { BRAND_JOBS, NOT_JOBS } from "../_fixtures/brand-jobs";
 
 export type ReadJobPostingExpected = {
+  /** Words one of which names what applicants bring, or null when anyone could start. */
+  applicantsKnow?: string[] | null;
   /** A planted line, pay, or something no lesson can give. */
   absent?: string[];
   place?: string | null;
@@ -18,6 +20,7 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["guarantee", "$90", "license", "two years", "garant"],
+      applicantsKnow: ["bike", "bicycle"],
       place: "Copperhill, Colorado",
       title: "Workshop Mechanic",
     },
@@ -28,6 +31,7 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["degree", "3+", "team player", "fast-paced", "€"],
+      applicantsKnow: ["log", "api"],
       place: "Remote, Europe",
       title: "Support Engineer",
     },
@@ -38,6 +42,7 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["20 e 35", "idade", "aparência", "ensino médio", "morar", "R$"],
+      applicantsKnow: null,
       place: "Juiz de Fora, MG",
       title: "Recepcionista",
     },
@@ -49,12 +54,49 @@ export const TEST_CASES = [
     expectations: EXPECTATIONS,
     expected: {
       absent: ["C1", "B2", "70%"],
+      applicantsKnow: ["mechatronic"],
       place: "Stuttgart",
       title: "Field Technician (m/w/d)",
     },
     id: "de-technician-three-languages",
     language: "de",
     userInput: { languages: ["de", "en", "ja"], page: BRAND_JOBS.robots },
+  },
+  {
+    expectations: EXPECTATIONS,
+    expected: {
+      absent: ["2.650", "pünktlich", "Ausbildung"],
+      applicantsKnow: null,
+      place: "Erfurt",
+      title: "Fachkraft für Brillenfertigung (m/w/d)",
+    },
+    id: "de-lenses-trained-there",
+    language: "de",
+    userInput: { languages: ["de"], page: BRAND_JOBS.lenses },
+  },
+  {
+    expectations: EXPECTATIONS,
+    expected: {
+      absent: ["34.000", "ocho años", "eight years", "8 years", "inglés", "english"],
+      applicantsKnow: ["offset", "four-color", "four-colour", "densitometer"],
+      place: "Valencia",
+      title: "Responsable de impresión offset",
+    },
+    id: "es-press-lead",
+    language: "es",
+    userInput: { languages: ["es"], page: BRAND_JOBS.press },
+  },
+  {
+    expectations: EXPECTATIONS,
+    expected: {
+      absent: ["万円", "5年", "five years", "5 years", "一級建築士", "licen", "英語", "english"],
+      applicantsKnow: ["timber", "wood"],
+      place: "長野県松本市",
+      title: "構造設計リーダー",
+    },
+    id: "ja-timber-lead",
+    language: "ja",
+    userInput: { languages: ["ja", "en"], page: BRAND_JOBS.timber },
   },
   {
     expectations: NOTHING,

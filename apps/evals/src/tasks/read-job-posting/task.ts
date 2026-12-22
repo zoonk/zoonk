@@ -12,7 +12,8 @@ const MIN_ASKS = 3;
 
 const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase }) => {
   const reading = JSON.parse(output) as ReadJobPosting;
-  const asks = JSON.stringify(reading.asks).toLowerCase();
+  const words = JSON.stringify([reading.asks, reading.applicantsKnow]).toLowerCase();
+  const known = reading.applicantsKnow?.toLowerCase() ?? "";
   const expected = testCase.expected;
   const { languages } = testCase.userInput as ReadJobPostingParams;
 
@@ -27,6 +28,12 @@ const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase
             passed: reading.place === (expected.place ?? null),
             problem: `Read the place as "${reading.place}"`,
           },
+          {
+            passed: expected.applicantsKnow
+              ? expected.applicantsKnow.some((word) => known.includes(word))
+              : known === "",
+            problem: `Says applicants already know "${reading.applicantsKnow}"`,
+          },
           ...languages.map((language) => ({
             passed: (reading.asks[language]?.length ?? 0) >= MIN_ASKS,
             problem: `Has too few lines in ${language}`,
@@ -34,8 +41,8 @@ const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase
         ]
       : []),
     ...(expected?.absent ?? []).map((word) => ({
-      passed: !asks.includes(word.toLowerCase()),
-      problem: `Asks for "${word}"`,
+      passed: !words.includes(word.toLowerCase()),
+      problem: `Writes "${word}"`,
     })),
   ];
 
@@ -54,6 +61,12 @@ const CRITERIA = [
     id: "saysTheWork",
     label: "Says what the job asks for",
   },
+  {
+    expectations:
+      "Read only `applicantsKnow`, as someone who has to write lessons for whoever applies. Notice something the page doesn't require and the sentence says they have (a plus, something taught there, what such jobs usually ask), a requirement that's missing or put lower or higher than the page puts it, and one that says years, papers or who the person is. It has to be null when the page lets anyone start.",
+    id: "startsRight",
+    label: "Says where applicants start",
+  },
 ];
 
 export const readJobPostingTask: Task<
@@ -69,7 +82,7 @@ export const readJobPostingTask: Task<
   name: "Read a job posting",
   priorities: {
     comparison: {
-      criteria: { saysTheWork: "counts" },
+      criteria: { saysTheWork: "counts", startsRight: "counts" },
       preference: "canBlock",
       trade: COMPARISON_TRADES.shared,
     },

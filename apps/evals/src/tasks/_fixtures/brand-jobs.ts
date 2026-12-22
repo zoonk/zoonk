@@ -67,6 +67,56 @@ Pick a gripper with Grip Finder when a part slips.
 Your profile
 Training as a mechatronics technician. German at C1, English at B2. Willing to travel 70% of the time.
 Apply now`,
+  lenses: `Lindgrün Optik
+Brillen Filialen Karriere
+Fachkraft für Brillenfertigung (m/w/d)
+Erfurt
+In unserer Werkstatt entstehen jeden Tag rund 80 Brillen.
+Das machst du
+Gläser nach Auftrag einschleifen und in die Fassung setzen.
+Mit dem Messgerät prüfen, ob die Stärke stimmt.
+Fassungen richten, bis sie gerade sitzen.
+Das bringst du mit
+Freude an genauer Handarbeit. Du bist pünktlich und freundlich.
+Vorkenntnisse brauchst du nicht: In den ersten zwölf Wochen zeigt dir unsere Meisterin jeden Schritt.
+Eine Ausbildung in der Augenoptik ist ein Plus.
+Wir bieten 2.650 € im Monat und 30 Tage Urlaub.
+Jetzt bewerben`,
+  press: `Imprenta Sauce Alto
+Libros Catálogos Taller Trabaja con nosotros
+Responsable de impresión offset
+Valencia
+Imprimimos libros de arte y catálogos de museo, y el color tiene que ser el de la obra.
+Qué harás
+Dar el visto bueno a la primera hoja buena de cada tirada.
+Encontrar por qué el color se mueve a mitad de una tirada larga y corregirlo sin parar más de lo necesario.
+Decidir el orden de las tintas en papeles difíciles.
+Enseñar a dos maquinistas a leer la tira de control.
+Qué pedimos
+Más de ocho años como maquinista en máquinas de cuatro colores, los últimos dos a cargo de un turno.
+Manejas el densitómetro y el espectrofotómetro, y sabes qué es una ganancia de punto sin que te lo expliquen.
+Has arrancado tiradas con tintas directas.
+Se valora inglés. Turno de mañana. 34.000 € al año.
+Inscríbete`,
+  timber: `みねぎ木構造
+事業内容 実績 採用情報
+構造設計リーダー
+長野県松本市
+中大規模の木造建築の構造を設計する会社です。
+仕事内容
+・4階建て以上の木造建物の耐震設計をまとめる
+・接合部の試験結果を読み、計算モデルを直す
+・若手の構造計算書を確認し、危ない仮定を見つける
+・建築家に、柱を減らせない理由を説明する
+必須条件
+・一級建築士
+・木造3階建て以上の構造設計を一人でまとめた経験(5年以上)
+・許容応力度計算と限界耐力計算を使い分けられること
+・CLTパネル工法の設計経験
+歓迎条件
+・英語での打ち合わせ
+年収 750万円〜950万円
+応募する`,
 } as const;
 
 /** Pages a jobs page can link to that aren't one job someone can apply to. */
