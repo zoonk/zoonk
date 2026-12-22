@@ -75,11 +75,18 @@ msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/[lessonId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/[courseId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "R85gsW"
 msgid "Courses"
+msgstr ""
+
+#: src/app/[host]/[lang]/dashboard/courses/new/page.tsx
+#: src/app/[host]/[lang]/dashboard/courses/page.tsx
+msgctxt "m826WB"
+msgid "New course"
 msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/courses/page.tsx
@@ -216,6 +223,7 @@ msgid "This page didn’t load"
 msgstr "Bu sayfa yüklenemedi"
 
 #: src/app/[host]/[lang]/error.tsx
+#: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Tekrar dene"
@@ -224,12 +232,6 @@ msgstr "Tekrar dene"
 #: src/app/[host]/[lang]/page.tsx
 msgctxt "eh54Fj"
 msgid "Say what you want to do and {company} gives you a short plan, with a first lesson you can start now."
-msgstr ""
-
-#. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
-#: src/app/[host]/[lang]/paused/page.tsx
-msgctxt "i5kB6Z"
-msgid "Lessons from {company} are back on {date}"
 msgstr ""
 
 #. Over what someone uses until a company pays for their lessons again: “Your own Zoonk plan”.
@@ -495,6 +497,7 @@ msgstr ""
 
 #: src/components/dashboard/billing/billing-actions.tsx
 #: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/use-protected-action.ts
 msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
@@ -743,6 +746,28 @@ msgctxt "xAI1X7"
 msgid "What they need help with"
 msgstr ""
 
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "eX75I9"
+msgid "Say it in one short line."
+msgstr ""
+
+#. The empty box's example on a company's New course page, after “People will be able to”. It fits any product.
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "wFUsNK"
+msgid "set it up in five minutes…"
+msgstr ""
+
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "rWYmbM"
+msgid "People will be able to"
+msgstr ""
+
+#. Starts writing a new course.
+#: src/components/dashboard/courses/course-box.tsx
+msgctxt "p1ih7d"
+msgid "Write it"
+msgstr ""
+
 #: src/components/dashboard/courses/course-list.tsx
 msgctxt "wrUVr5"
 msgid "A change is waiting"
@@ -779,11 +804,6 @@ msgctxt "RBCObb"
 msgid "Order of the lessons"
 msgstr ""
 
-#: src/components/dashboard/courses/course-screen.tsx
-msgctxt "Rq4UCM"
-msgid "Its chapters are being written."
-msgstr ""
-
 #. The heading of a small interactive piece.
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/your-page/piece-form.tsx
@@ -802,6 +822,16 @@ msgctxt "jvo0vs"
 msgid "Save"
 msgstr ""
 
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "xCoWC6"
+msgid "Planning the lessons…"
+msgstr ""
+
+#: src/components/dashboard/courses/outline-state.tsx
+msgctxt "a6aZVO"
+msgid "We couldn’t plan these lessons."
+msgstr ""
+
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
@@ -813,6 +843,11 @@ msgctxt "hrgo-E"
 msgid "Archive"
 msgstr ""
 
+#: src/components/dashboard/courses/people-ask-for.tsx
+msgctxt "H5wdcr"
+msgid "People keep asking about"
+msgstr ""
+
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "Yg0L8-"
 msgid "Renamed"
@@ -821,6 +856,16 @@ msgstr ""
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "3hIC51"
 msgid "New order saved"
+msgstr ""
+
+#: src/components/dashboard/courses/use-write-course.ts
+msgctxt "W9ZMyB"
+msgid "Your monthly limit is full. Raise it to write a new course."
+msgstr ""
+
+#: src/components/dashboard/courses/write-course-button.tsx
+msgctxt "r-HwFl"
+msgid "Write a course"
 msgstr ""
 
 #: src/components/dashboard/dashboard-account.tsx
@@ -1090,6 +1135,12 @@ msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr ""
 
+#: src/components/dashboard/problem-course.tsx
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr ""
+
 #: src/components/dashboard/problem-group.tsx
 msgctxt "oce4E5"
 msgid "Pages of “{title}”"
@@ -1134,11 +1185,6 @@ msgstr ""
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "EFTSMc"
 msgid "Main"
-msgstr ""
-
-#: src/components/dashboard/settings/language-switches.tsx
-msgctxt "4essyn"
-msgid "Being written"
 msgstr ""
 
 #: src/components/dashboard/settings/language-switches.tsx
