@@ -11,7 +11,8 @@ import { type ToolBoxState } from "../tools/use-tool-box";
 
 /** Its controls keep a line of their own under the words, since the box is the page's one question. */
 const BOX_CLASSES = {
-  controls: "@xl:col-span-2 @xl:col-start-1 @xl:row-start-3 justify-between pt-3",
+  controls:
+    "@xl:col-span-2 @xl:col-start-1 @xl:row-start-3 justify-between pt-3 [&>:first-child]:-ms-3",
   form: "rounded-2xl p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)] sm:p-5",
   label: "sm:text-xl",
   say: "@xl:col-span-2 min-h-16 content-start sm:[&_:is(textarea,[data-slot=goal-example])]:text-xl",
@@ -74,6 +75,7 @@ export function ProblemBox({ box, example }: { box: ToolBoxState; example: strin
             full={box.material.left <= 0}
             onAsk={box.material.askAccount}
             onFiles={box.material.addFiles}
+            size="lg"
           >
             <span className="text-muted-foreground flex items-center gap-1.5">
               <PaperclipIcon aria-hidden="true" className="size-4 shrink-0" />

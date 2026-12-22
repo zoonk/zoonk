@@ -15,6 +15,7 @@ import { useRouter } from "../i18n/navigation";
 import { GUEST_ATTACH_ACTIONS } from "../lib/goals/guest-attach-actions";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { type RequestOutcome, sendCompanyRequest } from "./company-request";
+import { handOffRequest } from "./sent-request";
 
 type Ask = { problemId?: string; sourceIds?: string[]; words?: string };
 
@@ -36,24 +37,27 @@ export function useSendProblem({
   const startError = useStartError();
   const [error, setError] = useState<GoalError | null>(null);
 
-  const show = (outcome: RequestOutcome) => {
+  const show = (outcome: RequestOutcome): boolean => {
     if (outcome.status === "sent") {
+      handOffRequest(outcome.request);
       router.push(`/ask/${outcome.request.id}`);
-      return;
+      return true;
     }
 
     if (outcome.status === "materialUnavailable") {
       onMissing?.(outcome.sourceIds);
-      return;
+    } else {
+      setError(startError(outcome));
     }
 
-    setError(startError(outcome));
+    return false;
   };
 
+  /** Resolves to whether it was sent. */
   const send = async (ask: Ask) => {
     setError(null);
 
-    show(
+    return show(
       await noteAppWrite(
         sendCompanyRequest({
           companySlug,
@@ -104,7 +108,9 @@ export function ProblemStart({
     defaultValue: sent?.words,
     language,
     onFailed: problem.fail,
-    onSend: ({ sourceIds, words }) => problem.send({ sourceIds, words: words || undefined }),
+    onSend: async ({ sourceIds, words }) => {
+      await problem.send({ sourceIds, words: words || undefined });
+    },
   });
 
   return (

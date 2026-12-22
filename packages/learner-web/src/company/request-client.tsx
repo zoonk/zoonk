@@ -1,26 +1,40 @@
 "use client";
 
 import { type BrandRequestView } from "@zoonk/core/brands/problems/brand-request-contract";
-import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { RequestFacts, RequestProducts } from "@zoonk/learn/company/request-facts";
 import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { FollowedRun } from "@zoonk/learn/generation/generation-follower";
+import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
-import { GoalErrorAlert } from "@zoonk/learn/onboarding/entry/goal-error";
+import { GoalErrorAlert, GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import { type GoalError, useStartError } from "@zoonk/learn/onboarding/goal-errors";
-import { Button } from "@zoonk/ui/components/button";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
-import { useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
-import { useRouter } from "../i18n/navigation";
-import { getGoalStartHref } from "../lib/goals/goal-start-hrefs";
+import { usePathname, useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { CompanyHomeLink } from "./company-home-link";
 import { readCompanyRequest, retryCompanyRequest, startCompanyPlan } from "./company-request";
 import { ProblemStart } from "./problem-start";
+import { RequestActions } from "./request-actions";
+import { findSentRequest } from "./sent-request";
+
+/** A request opened from its address, before anything of it is known. */
+const UNREAD_REQUEST: BrandRequestView = {
+  answer: null,
+  fileLine: null,
+  files: [],
+  generationId: null,
+  goalId: null,
+  id: "",
+  language: "en",
+  need: null,
+  products: [],
+  status: "reading",
+  words: "",
+};
 
 function useRequestTitle(request: BrandRequestView): string {
   const t = useExtracted();
@@ -67,13 +81,35 @@ function useRequestTitle(request: BrandRequestView): string {
   }
 }
 
-/** Follows the reading without drawing it: the screen itself fills in. Only a stopped one shows here. */
+function useMarkFailed({ failed, onFailed }: { failed: boolean; onFailed: () => void }) {
+  const markFailed = useEffectEvent(onFailed);
+
+  useEffect(() => {
+    if (failed) {
+      markFailed();
+    }
+  }, [failed]);
+}
+
+/** A lost connection says so, since the reading may still finish; one that stopped ends the wait. */
+function ReadingFailure({
+  failure,
+  onStopped,
+  retry,
+}: Pick<GenerationRun, "failure" | "retry"> & { onStopped: () => void }) {
+  useMarkFailed({ failed: failure !== null && failure !== "connection", onFailed: onStopped });
+  return failure === "connection" && <GenerationFailureNotice failure={failure} retry={retry} />;
+}
+
+/** Follows the reading without drawing it: the screen itself fills in. */
 function FollowReading({
   onRead,
+  onStopped,
   request,
   retry,
 }: {
   onRead: () => void;
+  onStopped: () => void;
   request: BrandRequestView;
   retry: () => Promise<unknown>;
 }) {
@@ -82,14 +118,25 @@ function FollowReading({
       generationId={request.generationId}
       key={request.generationId}
       kind="understanding"
-      onInterrupted={onRead}
       onReady={onRead}
       restart={retry}
     >
-      {({ failure, retry: again }) =>
-        failure && <GenerationFailureNotice failure={failure} retry={again} />
-      }
+      {(run) => <ReadingFailure failure={run.failure} onStopped={onStopped} retry={run.retry} />}
     </FollowedRun>
+  );
+}
+
+/** The page of a request a press just sent, drawn from what it sent until the page itself arrives. */
+export function RequestArriving() {
+  const [requestId = ""] = usePathname().split("/").slice(-1);
+  const request = findSentRequest(requestId);
+  const reading = useRequestTitle(request ?? UNREAD_REQUEST);
+
+  return (
+    <StepScreen aria-busy mark={<CompanyHomeLink />} title={reading}>
+      <RequestFacts request={request ?? UNREAD_REQUEST} />
+      <RequestProducts request={request ?? UNREAD_REQUEST} />
+    </StepScreen>
   );
 }
 
@@ -155,7 +202,11 @@ export function RequestClient({
         return;
       }
 
-      setError(startError(outcome));
+      setError(
+        outcome.status === "failed"
+          ? { message: t("We couldn’t start your plan. Try again."), needsAccount: false }
+          : startError(outcome),
+      );
     });
 
   const mark = <CompanyHomeLink />;
@@ -179,79 +230,40 @@ export function RequestClient({
     );
   }
 
-  const change = (label: string) => (
-    <Button
-      className="grow lg:grow-0"
-      onClick={() => setChanging(true)}
-      size="lg"
-      variant="outline"
-    >
-      {label}
-    </Button>
+  const actions = !error?.needsAccount && request.status !== "reading" && (
+    <RequestActions
+      busy={busy}
+      onChange={() => setChanging(true)}
+      onRetry={() =>
+        startTransition(async () => {
+          await safeAsync(readAgain);
+        })
+      }
+      onStart={startPlan}
+      request={request}
+      zoonkUrl={zoonkUrl}
+    />
   );
-
-  const actions = {
-    beyond: (
-      <>
-        {change(t("Change it"))}
-        <EnterLink
-          className="grow lg:grow-0"
-          href={`${zoonkUrl}${getGoalStartHref(request.words || (request.need ?? ""))}`}
-          link={DocumentLink}
-          size="lg"
-        >
-          {t("Learn it on Zoonk")}
-        </EnterLink>
-      </>
-    ),
-    failed: (
-      <>
-        {change(t("Change it"))}
-        <EnterButton
-          busy={busy}
-          className="grow lg:grow-0"
-          onClick={() =>
-            startTransition(async () => {
-              await safeAsync(readAgain);
-            })
-          }
-          size="lg"
-        >
-          {t("Try again")}
-        </EnterButton>
-      </>
-    ),
-    helps: error?.needsAccount ? null : (
-      <>
-        {change(
-          t({
-            description:
-              "The button beside “Build my plan”, for a person to correct what we understood of what they want.",
-            message: "Fix something",
-          }),
-        )}
-        <EnterButton busy={busy} className="grow lg:grow-0" onClick={startPlan} size="lg">
-          {t("Build my plan")}
-        </EnterButton>
-      </>
-    ),
-    reading: null,
-    unsafe: change(t("Change it")),
-  }[request.status];
 
   return (
     <StepScreen
       actions={actions}
       aria-busy={request.status === "reading"}
       mark={mark}
+      note={actions && error && <GoalErrorMessage error={error} />}
       title={title}
     >
       {request.status !== "unsafe" && <RequestFacts request={request} />}
       <RequestProducts request={request} />
       {request.status === "reading" && (
-        <FollowReading onRead={read} request={request} retry={readAgain} />
+        <FollowReading
+          onRead={read}
+          onStopped={() => setRequest({ ...request, status: "failed" })}
+          request={request}
+          retry={readAgain}
+        />
       )}
-      <GoalErrorAlert error={error} signUpHref={signUpHref} />
+      {!actions && <GoalErrorAlert error={error} signUpHref={signUpHref} />}
     </StepScreen>
   );
 }
