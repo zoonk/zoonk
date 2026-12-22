@@ -31,7 +31,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # The companies' site (brands.zoonk.com)
 
-A company types its website here and gets its page. Two static pages, Home and Pricing, in every app language, English at the root. It has no database, no session and no `core`.
+A company types its website here and gets its page. Home and Pricing are static, in every app language, English at the root. It has no database, no session and no `core`.
 
 - **Drawn with the public site's kit** ([public site](../../.agents/skills/zoonk-design/references/public-site.md)). A piece both sites draw goes in `@zoonk/ui`; `brands.css` holds only what this site alone has.
 - **No real company appears** before it agrees to. The examples are the made-up ones in `src/lib/stand-ins.ts`.
@@ -40,3 +40,4 @@ A company types its website here and gets its page. Two static pages, Home and P
 - **To try the box without the API,** run `BRAND_PAGES_SECRET=local node e2e/fake-api.mts` here, and `BRAND_PAGES_SECRET=local NEXT_PUBLIC_API_URL=http://localhost:4391 pnpm dev:direct` beside it. `down.example` fails and `refused.example` is refused.
 - **Pictures** are the studio's `brand-*` screens, listed in `src/lib/pieces.ts`. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:brand-stills --base http://127.0.0.1:5199`. A language with no picture yet shows the English one.
 - **Tests:** `pnpm turbo run e2e --filter brands` builds the site against the stand-in API and drives the box.
+- **The guide for a company's own AI** (`/docs`) is the Markdown in `public/docs`, in English only: a page renders the file, and the same file is what an AI gets at `/docs/*.md` or by asking for Markdown. A new page goes in `src/docs/slugs.ts` and `public/llms.txt`. `tools.md` and `openapi.json` are written by `pnpm openapi:generate`, from core's capabilities. After changing the skill in `public/.well-known/agent-skills`, update its `digest` in `index.json` (`shasum -a 256`); `docs.test.ts` checks it.

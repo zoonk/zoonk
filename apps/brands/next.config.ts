@@ -9,6 +9,10 @@ writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV ===
 
 const isE2E = process.env.E2E_TESTING === "true";
 
+const ASKS_FOR_MARKDOWN = [
+  { key: "accept", type: "header" as const, value: "(.*)text/markdown(.*)" },
+];
+
 const nextConfig: NextConfig = {
   distDir: isE2E ? ".next-e2e" : ".next",
   // The build writes the API's address into the code, so tests build with their stand-in's.
@@ -31,6 +35,19 @@ const nextConfig: NextConfig = {
     },
   ],
   reactCompiler: true,
+  // An AI that asks for Markdown gets the page's own file. The proxy named the language first.
+  rewrites: async () => ({
+    afterFiles: [],
+    beforeFiles: [
+      { destination: "/docs/index.md", has: ASKS_FOR_MARKDOWN, source: "/:lang/docs" },
+      {
+        destination: "/docs/:page.md",
+        has: ASKS_FOR_MARKDOWN,
+        source: "/:lang/docs/:page([a-z-]+)",
+      },
+    ],
+    fallback: [],
+  }),
   turbopack: { rules: { ...tailwindRules } },
   typedRoutes: true,
 };

@@ -141,3 +141,242 @@
     margin-right: calc(-50 * var(--u));
   }
 }
+
+/* The guide: one column to read, on paper. */
+.brands-doc-page {
+  padding-block: 40px 96px;
+}
+
+.brands-doc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 680px;
+  margin-inline: calc((100% - min(100%, 680px)) / 2);
+  color: var(--st-muted);
+  font-size: 15px;
+  font-weight: 500;
+
+  & svg {
+    width: 16px;
+    height: 16px;
+    margin-inline-start: -4px;
+  }
+}
+
+.brands-doc {
+  max-width: 680px;
+  margin-inline: auto;
+  color: var(--st-ink);
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+
+  & h1 {
+    margin-block: 24px 16px;
+    font-size: clamp(34px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  & h2 {
+    margin-block: 48px 12px;
+    font-size: 24px;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  & p,
+  & ul,
+  & ol,
+  & blockquote,
+  & table {
+    margin-block: 16px;
+  }
+
+  & ul,
+  & ol {
+    padding-inline-start: 24px;
+  }
+
+  & ul {
+    list-style: disc;
+  }
+
+  & ol {
+    list-style: decimal;
+  }
+
+  & li {
+    margin-block: 8px;
+    padding-inline-start: 4px;
+
+    &::marker {
+      color: var(--st-muted);
+    }
+  }
+
+  & a {
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--st-faint);
+    text-underline-offset: 3px;
+
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  & strong {
+    font-weight: 600;
+  }
+
+  & blockquote {
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: var(--st-fill);
+  }
+
+  & blockquote p {
+    margin: 0;
+  }
+
+  & :not(pre) > code {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--st-fill);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+
+  & table {
+    display: block;
+    overflow-x: auto;
+    font-size: 15px;
+  }
+
+  & th,
+  & td {
+    padding: 10px 20px 10px 0;
+    border-bottom: 1px solid var(--st-line);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  & th {
+    font-weight: 600;
+  }
+
+  & td code {
+    white-space: nowrap;
+  }
+
+  & td:first-child {
+    min-width: 180px;
+  }
+}
+
+.brands-code {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block: 16px;
+  padding: 14px 10px 14px 20px;
+  border-radius: 16px;
+  background: var(--st-fill);
+
+  & pre {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  & button {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-block: -4px;
+    border-radius: 8px;
+    color: var(--st-muted);
+    outline: none;
+
+    &:hover {
+      color: var(--st-ink);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--st-accent);
+    }
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* A chat with the company's own AI, drawn in the design's pixels like the pieces around it. */
+.brands-chat {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+  padding: calc(28 * var(--u));
+  border-radius: calc(32 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  font-size: calc(17 * var(--u));
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.brands-chat-ask {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: calc(14 * var(--u)) calc(18 * var(--u));
+  border-radius: calc(22 * var(--u)) calc(22 * var(--u)) calc(6 * var(--u));
+  background: var(--st-fill);
+}
+
+.brands-chat-change {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
+  border: 1px solid var(--st-line);
+  border-radius: calc(18 * var(--u));
+
+  & del {
+    color: var(--st-muted);
+  }
+
+  & ins {
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+.brands-chat-approve {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  height: calc(52 * var(--u));
+  border-radius: calc(16 * var(--u));
+  background: var(--st-go);
+  color: var(--st-go-ink);
+  font-weight: 600;
+
+  & svg {
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
+  }
+}

@@ -1,3 +1,4 @@
+import { Link } from "@/i18n/navigation";
 import { useAppLocale } from "@/i18n/use-app-locale";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { SITE_URL } from "@zoonk/utils/url";
@@ -18,6 +19,13 @@ export function SiteFooter() {
         <div className="st-legal">
           <p>{t("© {year} Zoonk", { year: COPYRIGHT_YEAR })}</p>
           <nav aria-label={t("Footer")}>
+            <Link href="/docs">
+              {t({
+                description:
+                  "A footer link to the guide on running a company's page from its own AI.",
+                message: "Docs",
+              })}
+            </Link>
             <a href={`${zoonk}/privacy`}>
               {t({
                 description: "[policy-link] A public footer link to Zoonk’s privacy policy.",

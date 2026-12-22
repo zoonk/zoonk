@@ -1,3 +1,4 @@
+import { AIIdea } from "@/components/ai-idea";
 import { HomeExamples } from "@/components/home-examples";
 import {
   DocsIdea,
@@ -74,6 +75,7 @@ export default async function HomePage() {
         <StuckIdea />
         <PeopleIdea />
         <HiringIdea />
+        <AIIdea />
       </div>
       <HomeExamples />
       <Prices />
