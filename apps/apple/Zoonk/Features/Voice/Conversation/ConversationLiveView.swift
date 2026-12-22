@@ -242,17 +242,15 @@ private struct CallTranscript: View {
   private var lines: some View {
     VStack(alignment: .leading, spacing: 12) {
       ForEach(Array(call.turns.enumerated()), id: \.offset) { _, turn in
-        let text = turn.text.trimmingCharacters(in: .whitespacesAndNewlines)
-
         if turn.speaker == .learner {
           LearnerBubble(
-            words: text,
+            words: turn.text,
             spokenLabel: Text(
-              "You: \(text)", tableName: "Voice", comment: "VoiceOver: the learner's words"))
+              "You: \(turn.text)", tableName: "Voice", comment: "VoiceOver: the learner's words"))
         } else {
-          Text(text)
+          Text(turn.text)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(Text(verbatim: "\(conversation.character.name): \(text)"))
+            .accessibilityLabel(Text(verbatim: "\(conversation.character.name): \(turn.text)"))
         }
       }
     }

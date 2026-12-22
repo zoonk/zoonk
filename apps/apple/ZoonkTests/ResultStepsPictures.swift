@@ -235,7 +235,8 @@ final class ResultStepsPictures: XCTestCase {
           transport.onEvent?(.connected)
           transport.exchange(character: "¡Hola! ¿Qué te pongo?")
           transport.onEvent?(
-            .words(id: "tr_1", speaker: .learner, text: "Quiero un café con leche."))
+            .words(
+              id: "tr_1", speaker: .learner, startMs: nil, text: "Quiero un café con leche."))
         }
         try await capture(live ? "live" : "ringing", size: size, walk: [], returns: false) {
           ConversationLiveView(

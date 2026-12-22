@@ -165,14 +165,15 @@ struct LiveCallAPI: Sendable {
     }
   }
 
-  /// Our server creates the session with its own model, instructions and voice.
+  /// Our server creates the session with the model it picks, its instructions and voice, and says
+  /// which one took the call.
   func redeemSdp(
     conversationId: String,
     connectionId: String,
     offer: String,
     turns: [ConversationTurn],
     token: String
-  ) async throws -> String {
+  ) async throws -> LiveCallAnswer {
     try await clients.perform(token: token) { client in
       let output = try await client.answerConversationCall(
         path: .init(conversationId: conversationId, connectionId: connectionId),
@@ -180,7 +181,7 @@ struct LiveCallAPI: Sendable {
 
       switch output {
       case .created(let response):
-        return try response.body.json.sdp
+        return try response.body.json
       case .unauthorized:
         throw APIError.unauthorized
       case .code402, .conflict, .notFound, .unprocessableContent, .badRequest,

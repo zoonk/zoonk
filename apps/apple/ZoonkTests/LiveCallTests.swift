@@ -8,78 +8,11 @@ final class LiveCallTests: XCTestCase {
   /// Nov 22, 2026, 09:30 UTC: the day of the monthly cap in this file's refusals.
   private let opens = Date(timeIntervalSince1970: 1_795_339_800)
 
-  /// Google's events for one exchange, as recorded on a call.
-  private static let exchange = [
-    #"{"event_type":"interaction.connected"}"#,
-    #"{"event_type":"interaction.status_update","status":"in_progress"}"#,
-    #"{"event_type":"output.transcript.start","source":"user","transcript_id":"tr_1"}"#,
-    #"{"event_type":"output.transcript.delta","text":"Is it still free?","transcript_id":"tr_1","transcription_type":"final"}"#,
-    #"{"event_type":"output.transcript.stop","transcript_id":"tr_1"}"#,
-    #"{"event_type":"output.audio.start","stream_id":"out_1"}"#,
-    #"{"event_type":"output.transcript.start","source":"model","transcript_id":"tr_2"}"#,
-    #"{"event_type":"output.transcript.delta","text":"Yes, it","transcript_id":"tr_2","transcription_type":"interim"}"#,
-    #"{"event_type":"output.transcript.delta","text":"Yes, it is ","transcript_id":"tr_2","transcription_type":"final"}"#,
-    #"{"event_type":"output.transcript.delta","text":"still available.","transcript_id":"tr_2","transcription_type":"final"}"#,
-    #"{"event_type":"interaction.status_update","status":"idle"}"#,
-  ]
-
-  func testReadsWhoSpokeWhatTheySaidAndWhenTheTurnIsOverOneEventAMessageOrMany() {
-    let expected: [LiveCallEvent] = [
-      .connected, .turnStarted,
-      .words(id: "tr_1", speaker: .learner, text: "Is it still free?"),
-      .words(id: "tr_2", speaker: .character, text: "Yes, it is "),
-      .words(id: "tr_2", speaker: .character, text: "still available."),
-      .turnEnded,
-    ]
-    var many = LiveCallEventReader()
-    var single = LiveCallEventReader()
-
-    XCTAssertEqual(
-      many.read(Data(#"{"events":[\#(Self.exchange.joined(separator: ","))]}"#.utf8)), expected)
-    XCTAssertEqual(Self.exchange.flatMap { single.read(Data($0.utf8)) }, expected)
-    XCTAssertEqual(
-      single.read(Data(#"{"event_type":"interaction.completed"}"#.utf8)), [.closed])
-    XCTAssertEqual(single.read(Data("not json".utf8)), [])
-  }
-
-  func testWritesTextAsGoogleReadsIt() throws {
-    let message = try JSONEncoder().encode(LiveCallInput(text: "Say hello."))
-
-    XCTAssertEqual(
-      try JSONSerialization.jsonObject(with: message) as? NSDictionary,
-      ["event_type": "input", "content": [["type": "text", "text": "Say hello."]]])
-  }
-
   func testATypedReplyIsQuotedAsData() {
     let script = Components.Schemas.LanguageConversationSetup.fixture(connectionId: "c").script
 
     XCTAssertEqual(
       script.typedReplyCue(#"Say "hi" / bye"#), #"They typed: "Say \"hi\" / bye""#)
-  }
-
-  func testBuildsTurnsFromTranscriptsAndTypedReplies() {
-    let turns = [TranscriptTurn]()
-      .adding("Hi! ", speaker: .character, id: "tr_1")
-      .adding("How are you?", speaker: .character, id: "tr_1")
-      .addingTypedReply("Hello?")
-      .adding("Are you there?", speaker: .learner, id: "tr_2")
-      .adding("I can wait.", speaker: .learner, id: "tr_3")
-
-    XCTAssertEqual(
-      turns.conversationTurns,
-      [
-        .init(speaker: .character, text: "Hi! How are you?"),
-        .init(speaker: .learner, text: "Hello?"),
-        .init(speaker: .learner, text: "Are you there? I can wait."),
-      ])
-  }
-
-  func testALongCallKeepsItsNewestTurns() {
-    let turns = (0...300).reduce([TranscriptTurn]()) { turns, index in
-      turns.addingTypedReply("\(index)")
-    }
-
-    XCTAssertEqual(turns.conversationTurns.map(\.text), (1...300).map { "\($0)" })
   }
 
   func testReadsCallRefusalsInTheLearnersTerms() {
@@ -127,7 +60,7 @@ final class LiveCallTests: XCTestCase {
     XCTAssertTrue(refusal(422, "MISSED_START").isMissedStart)
   }
 
-  func testACallGoesLiveOpensAndEndsWhenGoogleClosesIt() async {
+  func testACallGoesLiveOpensAndEndsWhenTheModelClosesIt() async {
     let setup = Components.Schemas.LanguageConversationSetup.fixture(connectionId: "connection-1")
     let transport = FakeTransport()
     let server = FakeServer()
@@ -146,7 +79,7 @@ final class LiveCallTests: XCTestCase {
     call.toggleMute()
     XCTAssertTrue(transport.isMuted)
 
-    transport.onEvent?(.words(id: "tr_1", speaker: .learner, text: "Hi"))
+    transport.onEvent?(.words(id: "tr_1", speaker: .learner, startMs: nil, text: "Hi"))
     transport.onEvent?(.closed)
     XCTAssertEqual(call.phase, .ended)
     XCTAssertTrue(transport.isClosed)
@@ -163,7 +96,7 @@ final class LiveCallTests: XCTestCase {
 
     await call.start()
     call.sendText("  I'm here ")
-    XCTAssertEqual(call.turns.conversationTurns, [.init(speaker: .learner, text: "I'm here")])
+    XCTAssertEqual(call.turns, [.init(speaker: .learner, text: "I'm here")])
     XCTAssertTrue(transport.sent.isEmpty)
 
     transport.onEvent?(.connected)
@@ -321,7 +254,7 @@ final class LiveCallTests: XCTestCase {
     let transport = FakeTransport()
     let server = FakeServer(talkSeconds: 90, continuesCall: true)
     let call = LiveCall(conversation: .fixture(), client: server.client(transport), soFar: soFar)
-    XCTAssertEqual(call.turns.conversationTurns, earlier)
+    XCTAssertEqual(call.turns, earlier)
 
     await call.start()
     XCTAssertEqual(server.redeemedTurns, [earlier])
@@ -767,9 +700,13 @@ final class FakeTransport: LiveCallTransport {
     return "offer"
   }
 
-  func accept(answer: String) async throws {}
+  func accept(_ answer: LiveCallAnswer) async throws {}
 
-  func sendText(_ text: String) -> Bool {
+  func say(_ text: String) {
+    sent.append(text)
+  }
+
+  func instruct(_ text: String) -> Bool {
     sent.append(text)
     return true
   }
@@ -787,10 +724,10 @@ final class FakeTransport: LiveCallTransport {
     onEvent?(.turnStarted)
 
     if let learner {
-      onEvent?(.words(id: UUID().uuidString, speaker: .learner, text: learner))
+      onEvent?(.words(id: UUID().uuidString, speaker: .learner, startMs: nil, text: learner))
     }
 
-    onEvent?(.words(id: UUID().uuidString, speaker: .character, text: character))
+    onEvent?(.words(id: UUID().uuidString, speaker: .character, startMs: nil, text: character))
     onEvent?(.turnEnded)
   }
 
@@ -867,7 +804,7 @@ final class FakeServer {
       redeem: { connectionId, _, turns in
         self.redeemed.append(connectionId)
         self.redeemedTurns.append(turns)
-        return "answer"
+        return .init(_protocol: .geminiLive, sdp: "answer")
       },
       end: { connectionId in
         self.ended.append(connectionId)

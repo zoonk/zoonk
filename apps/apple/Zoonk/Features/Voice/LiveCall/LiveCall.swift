@@ -7,7 +7,7 @@ struct LiveCallClient {
   /// `turns`: the call so far, which the character carries on from when the connection continues it.
   let redeem:
     @MainActor (_ connectionId: String, _ offer: String, _ turns: [ConversationTurn]) async throws
-      -> String
+      -> LiveCallAnswer
   /// Tells the server the learner left the call, which settles it. Best effort: a call the server
   /// didn't hear about settles at the next one or its deadline.
   let end: @MainActor (_ connectionId: String) async -> Void
@@ -24,7 +24,7 @@ struct LiveCallClient {
 /// `connectionId` is what completion must name, the latest connection the screen saw: a new call
 /// has none.
 struct CallSoFar {
-  var turns: [TranscriptTurn] = []
+  var turns: [ConversationTurn] = []
   var metLabels: [String]
   var examCuesSent = 0
   var spokenTime: TimeInterval = 0
@@ -36,8 +36,8 @@ struct CallSoFar {
 }
 
 /// Mirrors main's `useLiveCall`. The microphone is asked for before anything is reserved, so a
-/// learner who says no can choose to type instead. Closing the connection is what ends the call for
-/// Google: our server is told after, and settles it.
+/// learner who says no can choose to type instead. Closing the connection is what ends the call: our
+/// server is told after, and settles it.
 @MainActor
 @Observable
 final class LiveCall {
@@ -75,8 +75,8 @@ final class LiveCall {
     var wrapUp: LiveCallEnding.Reason?
   }
 
-  /// Google takes the call in after two to five seconds, and our server tries a failed one again.
-  static let connectTimeout = Duration.seconds(25)
+  /// A call takes two to seven seconds to connect, and one that falls back to another model longer.
+  static let connectTimeout = Duration.seconds(30)
   /// How often the microphone is read and the ending rules run.
   static let tick = Duration.milliseconds(200)
   /// A voice dips between words; below the speech level this long and the learner stopped.
@@ -97,7 +97,7 @@ final class LiveCall {
   private var clockStart: Date?
   private(set) var signals = Signals()
   /// Earlier connections' turns: this connection's words never join them.
-  private var earlierTurns: [TranscriptTurn] = []
+  private var earlierTurns: [ConversationTurn] = []
   private var connectionTurns: [TranscriptTurn] = []
   /// The dropped call's connection this one continues, which completion names if it never goes
   /// live: nil for a new call.
@@ -136,8 +136,8 @@ final class LiveCall {
     carry(soFar ?? .newCall(conversation))
   }
 
-  var turns: [TranscriptTurn] {
-    earlierTurns + connectionTurns
+  var turns: [ConversationTurn] {
+    (earlierTurns + connectionTurns.conversationTurns).newest
   }
 
   /// There's a dropped call to save, whatever happens to this reconnect.
@@ -275,9 +275,9 @@ final class LiveCall {
       let offer = try await transport.makeOffer()
       guard attempt == mine else { return }
       let answer = try await client.redeem(
-        setup.connectionId, offer, earlierTurns.conversationTurns)
+        setup.connectionId, offer, earlierTurns)
       guard attempt == mine else { return }
-      try await transport.accept(answer: answer)
+      try await transport.accept(answer)
     } catch {
       if attempt == mine, phase == .connecting {
         fail(.connect)
@@ -365,7 +365,7 @@ final class LiveCall {
       return
     }
 
-    transport?.sendText(script.typedReplyCue(trimmed))
+    transport?.say(script.typedReplyCue(trimmed))
     advance(.sent)
   }
 
@@ -402,7 +402,7 @@ final class LiveCall {
       connectionId: connectionId,
       spokenSeconds: min(Int(soFar.spokenTime.rounded()), 1260),
       timeZone: TimeZone.current.identifier,
-      turns: soFar.turns.conversationTurns)
+      turns: soFar.turns)
   }
 
   private func release() async {
@@ -474,8 +474,8 @@ final class LiveCall {
       end(.hardStop)
     case .turnStarted:
       advance(.turnStarted)
-    case .words(let id, let speaker, let text):
-      connectionTurns = connectionTurns.adding(text, speaker: speaker, id: id)
+    case .words(let id, let speaker, let startMs, let text):
+      connectionTurns = connectionTurns.adding(text, speaker: speaker, id: id, startMs: startMs)
 
       if speaker == .learner {
         spokenTime.wordsCameBack()
@@ -507,7 +507,7 @@ final class LiveCall {
     sendCue(script.cues.opening)
 
     for reply in waitingReplies {
-      transport?.sendText(script.typedReplyCue(reply))
+      transport?.say(script.typedReplyCue(reply))
     }
 
     waitingReplies = []
@@ -566,11 +566,12 @@ final class LiveCall {
       ending.hasGreeted, ending.reason == nil, ending.canSendCue(at: now.milliseconds),
       let due = Self.examCueDue(
         at: elapsed(at: now), times: cues.map(\.atSeconds), sent: examCuesSent),
-      sendCue(cues[due].say)
+      transport?.instruct(cues[due].say) == true
     else {
       return
     }
 
+    replyGaps.cueSent()
     examCuesSent = due + 1
   }
 
@@ -611,10 +612,9 @@ final class LiveCall {
   }
 
   /// The character's next words answer the cue, not only the learner: they aren't a reply gap.
-  @discardableResult
-  private func sendCue(_ text: String) -> Bool {
+  private func sendCue(_ text: String) {
     replyGaps.cueSent()
-    return transport?.sendText(text) ?? false
+    transport?.say(text)
   }
 
   /// Checks an exchange once the character answered it, one check at a time, the latest last. An
@@ -645,7 +645,7 @@ final class LiveCall {
     isCheckDue = false
 
     guard let connectionId,
-      let check = await client.checkObjectives(connectionId, turns.conversationTurns),
+      let check = await client.checkObjectives(connectionId, turns),
       phase == .live
     else {
       return
@@ -704,13 +704,14 @@ final class LiveCall {
         .init(
           conversationKind: conversation.kind,
           durationSeconds: liveSince.map { Int(Date.now.timeIntervalSince($0).rounded()) } ?? 0,
-          learnerTurns: connectionTurns.filter { $0.speaker == .learner }.count, reason: reason,
+          learnerTurns: connectionTurns.conversationTurns.filter { $0.speaker == .learner }.count,
+          reason: reason,
           replyGapMaxMs: replyGaps.maxMs, replyGapMedianMs: replyGaps.medianMs,
           slowReplies: replyGaps.slowReplies, talkSeconds: talkSeconds,
           unansweredTurns: replyGaps.unansweredTurns)))
   }
 
-  /// Closing the connection ends the call for Google and stops both sides' audio at once.
+  /// Closing the connection ends the call and stops both sides' audio at once.
   private func hangUpConnection() {
     for timer in timers {
       timer.cancel()
@@ -730,12 +731,6 @@ final class LiveCall {
     examCuesSent = soFar.examCuesSent
     earlierSpokenTime = soFar.spokenTime
     droppedConnectionId = soFar.connectionId
-  }
-}
-
-extension Date {
-  fileprivate var milliseconds: Int {
-    Int((timeIntervalSince1970 * 1000).rounded())
   }
 }
 
@@ -803,11 +798,11 @@ extension LiveCallClient {
             token: identity.bearerToken)
         }
 
-        guard case .done(let sdp) = answer else {
+        guard case .done(let answered) = answer else {
           throw APIError.unavailable
         }
 
-        return sdp
+        return answered
       },
       end: { connectionId in
         // Hanging up is cleanup: it goes out under the learner who reserved the call, even if the

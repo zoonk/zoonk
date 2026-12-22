@@ -7,20 +7,21 @@ protocol LiveCallTransport: AnyObject {
   var onEvent: ((LiveCallEvent) -> Void)? { get set }
   var onLost: (() -> Void)? { get set }
   func makeOffer() async throws -> String
-  func accept(answer: String) async throws
-  /// The character answers it aloud. False when the connection no longer takes it.
-  @discardableResult
-  func sendText(_ text: String) -> Bool
+  func accept(_ answer: LiveCallAnswer) async throws
+  /// Has the character say something now: a cue, or its answer to a typed reply.
+  func say(_ text: String)
+  /// An exam's timed instruction. False when the connection no longer takes it.
+  func instruct(_ text: String) -> Bool
   func setMuted(_ muted: Bool)
   /// Whether the learner's microphone heard speech since the last time it was asked.
   func hearsSpeech() async -> Bool
-  /// Stops both sides' audio at once and, for Google, ends the call.
+  /// Stops both sides' audio at once and ends the call.
   func close()
 }
 
-/// The app offers a data channel, and Google opens one of its own with the same label, which
-/// carries every event and takes the app's messages. The peer is created per call and released when
-/// it closes.
+/// GPT-Live talks on the data channel the app offers. Google opens one of its own with the same
+/// label, which then carries every event and takes the app's messages. The peer is created per call
+/// and released when it closes.
 @MainActor
 final class WebRTCLiveCallTransport: LiveCallTransport {
   var onEvent: ((LiveCallEvent) -> Void)?
@@ -32,6 +33,7 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
   }()
 
   fileprivate nonisolated static let eventsChannel = "events"
+  private static let tick = Duration.milliseconds(250)
   /// A disconnected peer gets this long to come back before the call counts as lost.
   private static let disconnectGrace = Duration.seconds(5)
   /// The microphone's level (linear RMS after echo cancellation) that counts as speech: above a
@@ -44,9 +46,10 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
   private var bridge: PeerBridge?
   private var gathered: CheckedContinuation<Void, Never>?
   private var disconnectTimer: Task<Void, Never>?
+  private var ticking: Task<Void, Never>?
   private var isClosed = false
   private var heard = MicrophoneEnergy()
-  private var reader = LiveCallEventReader()
+  private var wire: (any LiveCallWire)?
 
   init() {
     configureAudioSession()
@@ -76,6 +79,7 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
 
     channel = connection.dataChannel(
       forLabel: Self.eventsChannel, configuration: RTCDataChannelConfiguration())
+    channel?.delegate = bridge
 
     let offer = try await connection.offer(for: constraints)
     try await connection.setLocalDescription(offer)
@@ -92,22 +96,26 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
     return sdp
   }
 
-  func accept(answer: String) async throws {
+  func accept(_ answer: LiveCallAnswer) async throws {
     guard let connection, !isClosed else {
       throw CancellationError()
     }
 
-    try await connection.setRemoteDescription(RTCSessionDescription(type: .answer, sdp: answer))
+    // The model speaks only once the app has its answer, so the wire is there before its first
+    // message.
+    wire = try answer.makeWire()
+    startTicking()
+    try await connection.setRemoteDescription(RTCSessionDescription(type: .answer, sdp: answer.sdp))
   }
 
-  func sendText(_ text: String) -> Bool {
-    guard let channel, channel.readyState == .open,
-      let message = try? JSONEncoder().encode(LiveCallInput(text: text))
-    else {
-      return false
+  func say(_ text: String) {
+    if let message = wire?.say(text) {
+      send(message)
     }
+  }
 
-    return channel.sendData(RTCDataBuffer(data: message, isBinary: false))
+  func instruct(_ text: String) -> Bool {
+    wire.map { send($0.instruct(text)) } ?? false
   }
 
   func setMuted(_ muted: Bool) {
@@ -137,6 +145,7 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
 
     isClosed = true
     disconnectTimer?.cancel()
+    ticking?.cancel()
     gathered?.resume()
     gathered = nil
     channel?.delegate = nil
@@ -146,6 +155,7 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
     connection = nil
     audioTrack = nil
     bridge = nil
+    wire = nil
     onEvent = nil
     onLost = nil
   }
@@ -185,16 +195,55 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
     }
   }
 
-  fileprivate func channelChanged(_ state: RTCDataChannelState) {
-    if state == .closed {
+  /// Only the latest open channel is the call's: once Google opened its own, the offered one may
+  /// close.
+  fileprivate func channelClosed(_ closed: RTCDataChannel) {
+    if channel === closed {
       lose()
     }
   }
 
   fileprivate func received(_ message: Data) {
-    for event in reader.read(message) {
+    if let step = wire?.read(message, at: Date.now.milliseconds) {
+      run(step)
+    }
+  }
+
+  private func startTicking() {
+    ticking = Task { [weak self] in
+      while true {
+        try? await Task.sleep(for: Self.tick)
+
+        guard !Task.isCancelled, let self else {
+          return
+        }
+
+        if let step = self.wire?.tick(at: Date.now.milliseconds) {
+          self.run(step)
+        }
+      }
+    }
+  }
+
+  /// Closing drops `onEvent`, so a call that ends on one of these events hears none after it.
+  private func run(_ step: LiveCallWireStep) {
+    for reply in step.replies {
+      send(reply)
+    }
+
+    for event in step.events {
       onEvent?(event)
     }
+  }
+
+  /// False when the connection no longer takes it, as when it was just lost.
+  @discardableResult
+  private func send(_ message: Data) -> Bool {
+    guard let channel, channel.readyState == .open else {
+      return false
+    }
+
+    return channel.sendData(RTCDataBuffer(data: message, isBinary: false))
   }
 
   private func lose() {
@@ -211,26 +260,6 @@ final class WebRTCLiveCallTransport: LiveCallTransport {
     configuration.mode = AVAudioSession.Mode.voiceChat.rawValue
     configuration.categoryOptions = [.defaultToSpeaker, .allowBluetoothHFP]
     RTCAudioSessionConfiguration.setWebRTC(configuration)
-  }
-}
-
-/// A message to the character, as Google reads it.
-struct LiveCallInput: Encodable {
-  struct Content: Encodable {
-    let type = "text"
-    let text: String
-  }
-
-  private enum CodingKeys: String, CodingKey {
-    case eventType = "event_type"
-    case content
-  }
-
-  let eventType = "input"
-  let content: [Content]
-
-  init(text: String) {
-    content = [.init(text: text)]
   }
 }
 
@@ -294,8 +323,12 @@ private final class PeerBridge: NSObject, RTCPeerConnectionDelegate, RTCDataChan
   }
 
   func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
-    let state = dataChannel.readyState
-    Task { @MainActor [owner] in owner?.channelChanged(state) }
+    guard dataChannel.readyState == .closed else {
+      return
+    }
+
+    nonisolated(unsafe) let closed = dataChannel
+    Task { @MainActor [owner] in owner?.channelClosed(closed) }
   }
 
   func dataChannel(_ dataChannel: RTCDataChannel, didReceiveMessageWith buffer: RTCDataBuffer) {
