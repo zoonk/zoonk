@@ -32,7 +32,7 @@ describe(getSession, () => {
     expect(cacheTag).toHaveBeenCalledExactlyOnceWith(getUserSessionCacheTag("user-id"));
   });
 
-  it.each(["www.zoonk.com", "api.zoonk.com", "localhost:3000"])(
+  it.each(["www.zoonk.com", "api.zoonk.com", "localhost:3000", "branch.main.my-clone.localhost"])(
     "keeps the account on %s without selecting a company",
     async (host) => {
       vi.mocked(headers).mockResolvedValue(new Headers({ host }));
