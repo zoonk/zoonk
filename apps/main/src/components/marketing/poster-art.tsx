@@ -76,14 +76,24 @@ export function Poster({
   );
 }
 
-/** "I want to" and a goal, as the two halves of a headline. */
+const LAST_TWO_WORDS = /\S+\s+\S+$/u;
+
+/**
+ * "I want to" and a goal, as the two halves of a headline. The goal's last two words wrap as one
+ * piece, so a line never leaves the last one alone, and still break between them where they don't
+ * fit together.
+ */
 export async function GoalWords({ goal }: { goal: string }) {
   const t = await getExtracted("publicGoal");
+  const [end] = LAST_TWO_WORDS.exec(goal) ?? [goal];
 
   return (
     <>
       <span className="st-want">{t("I want to")}</span>
-      <em>{goal}</em>
+      <em>
+        {goal.slice(0, -end.length)}
+        <span className="inline-block">{end}</span>
+      </em>
     </>
   );
 }

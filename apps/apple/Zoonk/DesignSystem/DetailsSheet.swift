@@ -85,23 +85,17 @@ private struct DetailsFooter<Footer: View>: ViewModifier {
 }
 
 /// Main's `SheetRow`: a row that opens a sheet titled as the row, with how much the sheet holds at
-/// the row's end (`trailing`) and its one action (`footer`) in the sheet's bar. `isOpen` is kept
-/// by the screen, above anything a resize draws again. What the sheet's rows open over the screen
-/// waits for `onDismiss`, once the sheet is gone.
-struct SheetRow<Leading: View, Trailing: View, Content: View, Footer: View>: View {
+/// the row's end (`trailing`). The screen presents the sheet from above its panes: a resize or a
+/// fold draws the rows again, and a sheet one of them presented closes with it.
+struct SheetRow<Leading: View, Trailing: View>: View {
   let title: Text
-  @Binding var isOpen: Bool
-  var onDismiss: (() -> Void)?
   var valuePart = RowValuePart.inferred
+  let open: () -> Void
   @ViewBuilder let leading: Leading
   @ViewBuilder let trailing: Trailing
-  @ViewBuilder let content: Content
-  @ViewBuilder var footer: Footer
 
   var body: some View {
-    Button {
-      isOpen = true
-    } label: {
+    Button(action: open) {
       ListRow(title, valuePart: valuePart) {
         leading
       } trailing: {
@@ -112,29 +106,6 @@ struct SheetRow<Leading: View, Trailing: View, Content: View, Footer: View>: Vie
     }
     .tint(.primary)
     .padsItselfAsDividedRow()
-    .sheet(isPresented: $isOpen, onDismiss: onDismiss) {
-      DetailsSheet(title: title) {
-        content
-      } footer: {
-        footer
-      }
-    }
-  }
-}
-
-extension SheetRow where Footer == EmptyView {
-  init(
-    title: Text, isOpen: Binding<Bool>, onDismiss: (() -> Void)? = nil,
-    valuePart: RowValuePart = .inferred,
-    @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing,
-    @ViewBuilder content: () -> Content
-  ) {
-    self.init(
-      title: title, isOpen: isOpen, onDismiss: onDismiss, valuePart: valuePart,
-      leading: leading, trailing: trailing, content: content
-    ) {
-      EmptyView()
-    }
   }
 }
 

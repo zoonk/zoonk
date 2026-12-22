@@ -5366,8 +5366,8 @@ msgstr "Um plano dividido em fases numeradas: a primeira concluída, a segunda a
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing._yeOu6"
-msgid "Skip what <em>you already know.</em>"
+msgctxt "marketing.HhroAi"
+msgid "Skip what you <em>already know.</em>"
 msgstr "Pule o que <em>você já sabe.</em>"
 
 #: src/components/marketing/pages/study-plan.tsx

@@ -1935,15 +1935,17 @@ msgctxt "V55xlZ"
 msgid "Round"
 msgstr "Rund"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "0Ys5Rm"
-msgid "Win your first challenge"
-msgstr "Deine erste Herausforderung gewinnen"
+msgctxt "eiZ-5p"
+msgid "Beat your first stage"
+msgstr "Meistere deine erste Phase"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "3Ri6aF"
-msgid "Finish your first Trickster fight"
-msgstr "Schließe deinen ersten Kampf gegen den Trickser ab"
+msgctxt "ZztT1h"
+msgid "Beat 5 stages"
+msgstr "Meistere 5 Phasen"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -1955,10 +1957,11 @@ msgctxt "ncAUD0"
 msgid "Finish 50 reviews"
 msgstr "50 Wiederholungen abschließen"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "0nroJ9"
-msgid "Win your plan’s last challenge"
-msgstr "Die letzte Herausforderung deines Plans gewinnen"
+msgctxt "giD5Wt"
+msgid "Beat your plan’s last stage"
+msgstr "Meistere die letzte Phase deines Plans"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
@@ -2076,20 +2079,22 @@ msgctxt "buddyNames.vPjK_E"
 msgid "Zu"
 msgstr "Zu"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "I8-K2k"
-msgid "For winning your first challenge."
-msgstr "Für den Sieg bei deiner ersten Herausforderung."
+msgctxt "xVWJJI"
+msgid "For beating your first stage."
+msgstr "Für das Meistern deiner ersten Phase."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "XV5HMz"
 msgid "Star glasses!"
 msgstr "Sternbrille!"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "7_Ey3Z"
-msgid "For finishing your first Trickster fight."
-msgstr "Für deinen ersten abgeschlossenen Kampf gegen den Trickser."
+msgctxt "8xaHLE"
+msgid "For beating 5 stages."
+msgstr "Für das Meistern von 5 Phasen."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2116,10 +2121,11 @@ msgctxt "Pocdew"
 msgid "Retro glasses!"
 msgstr "Retrobrille!"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "dELXeq"
-msgid "For winning your plan’s last challenge."
-msgstr "Für den Sieg bei der letzten Herausforderung deines Plans."
+msgctxt "jpoMkf"
+msgid "For beating your plan’s last stage."
+msgstr "Für das Meistern der letzten Phase deines Plans."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "9I_V3n"
@@ -3007,6 +3013,12 @@ msgstr "Zeile {number}: {code}"
 msgctxt "W3ZnQw"
 msgid "Indented {indent}: {code}"
 msgstr "Einzug {indent}: {code}"
+
+#. A button on the learner's collection that opens Today, where their next lesson is.
+#: src/collection/collection-labels.tsx
+msgctxt "UjFkPB"
+msgid "Continue your lessons"
+msgstr "Lektionen fortsetzen"
 
 #: src/collection/collection-labels.tsx
 msgctxt "pffWht"
@@ -4921,11 +4933,6 @@ msgid "Your path"
 msgstr "Dein Weg"
 
 #: src/journey/journey-planless.tsx
-msgctxt "sb_yWP"
-msgid "Your lessons show here once your plan is ready."
-msgstr "Deine Lektionen erscheinen hier, sobald dein Plan bereit ist."
-
-#: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
 msgstr "Einrichtung fortsetzen"
@@ -5723,11 +5730,6 @@ msgid "A short voice call with an AI character, about this unit."
 msgstr "Ein kurzes Gespräch mit einer KI-Figur über diese Einheit."
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "ll0AMp"
-msgid "It ended when you started another call."
-msgstr "Es wurde beendet, als du ein anderes Gespräch gestartet hast."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
 msgid "This happens sometimes. Try again in a moment."
 msgstr "Das passiert manchmal. Versuch es gleich noch einmal."
@@ -5758,19 +5760,14 @@ msgid "Writing your feedback…"
 msgstr "Wir erstellen dein Feedback…"
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "uywYO7"
-msgid "The call is still closing. Try again in a moment."
-msgstr "Das Gespräch wird noch beendet. Versuch es gleich noch einmal."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "MwxQTf"
 msgid "We couldn’t save the call."
 msgstr "Wir konnten das Gespräch nicht speichern."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "M52hjU"
-msgid "That call is open in another tab or on another device. Starting this one ends it without feedback."
-msgstr "Das andere Gespräch ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Wenn du hier ein Gespräch startest, endet das andere ohne Rückmeldung."
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "Es ist in einem anderen Tab oder auf einem anderen Gerät geöffnet. Beende es zuerst dort."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"
@@ -5797,12 +5794,6 @@ msgstr "Starte ein neues Gespräch, um weiter zu üben."
 msgctxt "ZXosfu"
 msgid "This call has ended"
 msgstr "Dieses Gespräch ist beendet"
-
-#. Starts this call on this device and ends it in the other tab or device.
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "callTakeover"
-msgid "Start here"
-msgstr "Hier starten"
 
 #: src/language/conversation/call-reply.tsx
 msgctxt "pEugDB"
@@ -13330,9 +13321,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam} in {days, plural, one {# Tag} other {# Tagen}}"
 
 #: src/today/today-heading.tsx
-msgctxt "o0jPow"
-msgid "Your exam is over. Keep studying, or archive this goal?"
-msgstr "Deine Prüfung ist vorbei. Weiterlernen oder dieses Ziel archivieren?"
+msgctxt "J-LOc5"
+msgid "Your exam is over."
+msgstr "Deine Prüfung ist vorbei."
 
 #: src/today/today-insight.tsx
 msgctxt "HEEfpS"

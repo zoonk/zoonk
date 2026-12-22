@@ -145,9 +145,9 @@ export async function openGatewayRealtimeCall({
     // Muse closes the session on a text message and takes text only as a developer's note.
     sendEvent(
       modelId.startsWith("meta/")
-        ? { content: cue.text, delegationId: null, type: "context-append" }
+        ? { content: cue, delegationId: null, type: "context-append" }
         : {
-            item: { role: "user", text: cue.text, type: "text-message" },
+            item: { role: "user", text: cue, type: "text-message" },
             type: "conversation-item-create",
           },
     );

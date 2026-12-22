@@ -2588,7 +2588,7 @@ msgstr "このコースに沿った学習計画"
 #: src/components/catalog-site/course-intro.tsx
 msgctxt "marketing.EmwXRU"
 msgid "Get ready for the <em>{exam}</em>"
-msgstr "<em>{exam}</em>に向けて準備する"
+msgstr "試験対策：<em>{exam}</em>"
 
 #. On a course's page, over what the learner can do after it. <em> marks the part on its own line.
 #: src/components/catalog-site/course-intro.tsx
@@ -3559,7 +3559,7 @@ msgstr "数レッスンごとに勝負するライバル"
 #: src/components/marketing/home-posters.tsx
 msgctxt "marketing.8T2ElB"
 msgid "Beat the <em>Trickster</em>"
-msgstr "<em>トリックスター</em>に勝つ"
+msgstr "めざせ、打倒<em>トリックスター</em>"
 
 #. The home page, over a mind map: any topic drawn on one page. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -3818,7 +3818,7 @@ msgstr "学校・大学"
 #: src/lib/metadata/page-opengraph-image.tsx
 msgctxt "marketing.bCZ8zl"
 msgid "Every goal starts with <em>one sentence.</em>"
-msgstr "どんな目標も<em>一文</em>から始まります。"
+msgstr "どんな目標も<em>一文から始まります。</em>"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.wxncZC"
@@ -5090,7 +5090,7 @@ msgstr "質問したり、ページの写真を送ったりできます。短い
 #: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.jMdBv5"
 msgid "A lesson you’ll <em>actually finish.</em>"
-msgstr "最後まで<em>学びきれる</em>レッスン。"
+msgstr "最後まで<em>学びきれるレッスン。</em>"
 
 #. On the Ask a question page: each question gets a short lesson of its own. <em> marks the part on its own line.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -5366,8 +5366,8 @@ msgstr "番号付きのフェーズで進む学習計画。最初のフェーズ
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing._yeOu6"
-msgid "Skip what <em>you already know.</em>"
+msgctxt "marketing.HhroAi"
+msgid "Skip what you <em>already know.</em>"
 msgstr "すでに知っていることは<em>スキップ。</em>"
 
 #: src/components/marketing/pages/study-plan.tsx
@@ -5885,7 +5885,7 @@ msgstr "プロジェクトマネージャーになる"
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cx1Dtp"
 msgid "Get ready for <em>your next job.</em>"
-msgstr "<em>次の仕事</em>に向けて準備しよう。"
+msgstr "<em>次の仕事に</em>備えよう。"
 
 #. On the Career change page, over example jobs. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx

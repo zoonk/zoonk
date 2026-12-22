@@ -117,7 +117,7 @@ async function writeEarlierPlan({
   const past = utcDay(-1);
 
   const [session] = await Promise.all([
-    studySessionFixture({ goalId, localDate: past, startedAt: past, userId }),
+    studySessionFixture({ goalId, localDate: past, userId }),
     prisma.lesson.update({ data: { setAsideAt: past }, where: { id: withdrawn.lessonId } }),
     ...rows.map((row, position) => planItemFixture({ ...row, planId, position, stage: null })),
     planItemFixture({

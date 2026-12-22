@@ -1935,15 +1935,17 @@ msgctxt "V55xlZ"
 msgid "Round"
 msgstr "Round"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "0Ys5Rm"
-msgid "Win your first challenge"
-msgstr "Win your first challenge"
+msgctxt "eiZ-5p"
+msgid "Beat your first stage"
+msgstr "Beat your first stage"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "3Ri6aF"
-msgid "Finish your first Trickster fight"
-msgstr "Finish your first Trickster fight"
+msgctxt "ZztT1h"
+msgid "Beat 5 stages"
+msgstr "Beat 5 stages"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -1955,10 +1957,11 @@ msgctxt "ncAUD0"
 msgid "Finish 50 reviews"
 msgstr "Finish 50 reviews"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "0nroJ9"
-msgid "Win your plan’s last challenge"
-msgstr "Win your plan’s last challenge"
+msgctxt "giD5Wt"
+msgid "Beat your plan’s last stage"
+msgstr "Beat your plan’s last stage"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
@@ -2076,20 +2079,22 @@ msgctxt "buddyNames.vPjK_E"
 msgid "Zu"
 msgstr "Zu"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "I8-K2k"
-msgid "For winning your first challenge."
-msgstr "For winning your first challenge."
+msgctxt "xVWJJI"
+msgid "For beating your first stage."
+msgstr "For beating your first stage."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "XV5HMz"
 msgid "Star glasses!"
 msgstr "Star glasses!"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "7_Ey3Z"
-msgid "For finishing your first Trickster fight."
-msgstr "For finishing your first Trickster fight."
+msgctxt "8xaHLE"
+msgid "For beating 5 stages."
+msgstr "For beating 5 stages."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2116,10 +2121,11 @@ msgctxt "Pocdew"
 msgid "Retro glasses!"
 msgstr "Retro glasses!"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "dELXeq"
-msgid "For winning your plan’s last challenge."
-msgstr "For winning your plan’s last challenge."
+msgctxt "jpoMkf"
+msgid "For beating your plan’s last stage."
+msgstr "For beating your plan’s last stage."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "9I_V3n"
@@ -3007,6 +3013,12 @@ msgstr "Line {number}: {code}"
 msgctxt "W3ZnQw"
 msgid "Indented {indent}: {code}"
 msgstr "Indented {indent}: {code}"
+
+#. A button on the learner's collection that opens Today, where their next lesson is.
+#: src/collection/collection-labels.tsx
+msgctxt "UjFkPB"
+msgid "Continue your lessons"
+msgstr "Continue your lessons"
 
 #: src/collection/collection-labels.tsx
 msgctxt "pffWht"
@@ -4921,11 +4933,6 @@ msgid "Your path"
 msgstr "Your path"
 
 #: src/journey/journey-planless.tsx
-msgctxt "sb_yWP"
-msgid "Your lessons show here once your plan is ready."
-msgstr "Your lessons show here once your plan is ready."
-
-#: src/journey/journey-planless.tsx
 msgctxt "LrtR4w"
 msgid "Continue setup"
 msgstr "Continue setup"
@@ -5723,11 +5730,6 @@ msgid "A short voice call with an AI character, about this unit."
 msgstr "A short voice call with an AI character, about this unit."
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "ll0AMp"
-msgid "It ended when you started another call."
-msgstr "It ended when you started another call."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "OheLSd"
 msgid "This happens sometimes. Try again in a moment."
 msgstr "This happens sometimes. Try again in a moment."
@@ -5758,19 +5760,14 @@ msgid "Writing your feedback…"
 msgstr "Writing your feedback…"
 
 #: src/language/conversation/call-problem.tsx
-msgctxt "uywYO7"
-msgid "The call is still closing. Try again in a moment."
-msgstr "The call is still closing. Try again in a moment."
-
-#: src/language/conversation/call-problem.tsx
 msgctxt "MwxQTf"
 msgid "We couldn’t save the call."
 msgstr "We couldn’t save the call."
 
 #: src/language/conversation/call-refusal-copy.ts
-msgctxt "M52hjU"
-msgid "That call is open in another tab or on another device. Starting this one ends it without feedback."
-msgstr "That call is open in another tab or on another device. Starting this one ends it without feedback."
+msgctxt "yAly4X"
+msgid "It’s open in another tab or on another device. End it there first."
+msgstr "It’s open in another tab or on another device. End it there first."
 
 #: src/language/conversation/call-refusal-copy.ts
 msgctxt "7yTNWI"
@@ -5797,12 +5794,6 @@ msgstr "Start a new call to keep practicing."
 msgctxt "ZXosfu"
 msgid "This call has ended"
 msgstr "This call has ended"
-
-#. Starts this call on this device and ends it in the other tab or device.
-#: src/language/conversation/call-refusal-copy.ts
-msgctxt "callTakeover"
-msgid "Start here"
-msgstr "Start here"
 
 #: src/language/conversation/call-reply.tsx
 msgctxt "pEugDB"
@@ -13330,9 +13321,9 @@ msgid "{exam} in {days, plural, one {# day} other {# days}}"
 msgstr "{exam} in {days, plural, one {# day} other {# days}}"
 
 #: src/today/today-heading.tsx
-msgctxt "o0jPow"
-msgid "Your exam is over. Keep studying, or archive this goal?"
-msgstr "Your exam is over. Keep studying, or archive this goal?"
+msgctxt "J-LOc5"
+msgid "Your exam is over."
+msgstr "Your exam is over."
 
 #: src/today/today-insight.tsx
 msgctxt "HEEfpS"

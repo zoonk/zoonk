@@ -3,7 +3,6 @@ import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { writeConversationFeedback } from "@zoonk/ai/tasks/language/conversation-feedback";
 import { checkConversationObjectives } from "@zoonk/ai/tasks/language/conversation-objectives";
 import { generateConversationScenario } from "@zoonk/ai/tasks/language/conversation-scenario";
-import { createLiveCallSession } from "@zoonk/ai/tasks/language/live-call-session";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO, languageGoalFixture } from "@zoonk/testing/fixtures/language";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
@@ -27,6 +26,7 @@ import { reviewRunsInline } from "../../_test-utils/review-runs";
 import { getUsageCounts, loadUsageTotals } from "../../entitlements/_utils/usage-counts";
 import { getDailySpendBudgetMicros, getEstimatedCostMicros } from "../../entitlements/limits";
 import { pick } from "../../stops/_test-utils/path-goal";
+import { startedLiveCalls } from "./_test-utils/started-live-calls";
 import { writeTestCall } from "./_test-utils/write-test-call";
 import { checkLanguageConversationObjectives } from "./check-language-conversation-objectives";
 import { completeLanguageConversation } from "./complete-language-conversation";
@@ -662,7 +662,7 @@ describe("language conversations", () => {
       runs: reviewRunsInline,
     });
 
-    const sessions = vi.mocked(createLiveCallSession).mock.calls.map(([session]) => session);
+    const sessions = startedLiveCalls();
 
     expect(sessions).toHaveLength(2);
 
@@ -671,7 +671,7 @@ describe("language conversations", () => {
       expect.stringContaining("Speak only English (United Kingdom)"),
     ]);
 
-    expect(sessions[0]?.greeting).toContain("as a native speaker of English (United Kingdom)");
+    expect(setup.script.cues.opening).toContain("as a native speaker of English (United Kingdom)");
 
     expect(checkConversationObjectives).not.toHaveBeenCalled();
 
@@ -705,7 +705,7 @@ describe("language conversations", () => {
       status: "limitReached",
     });
 
-    expect(createLiveCallSession).not.toHaveBeenCalled();
+    expect(startedLiveCalls()).toStrictEqual([]);
   });
 
   it("reads each turn once: a transcript sent again or at once asks no model, a longer one only its new turns", async () => {

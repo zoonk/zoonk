@@ -41,7 +41,7 @@ describe("a checkpoint's saved option order", () => {
       const sorted = ["About $30,000", "About $40,000", "About $60,000", "About $80,000"];
       const expected = order === "sorted" ? sorted : prices;
       const displayed = order === "shuffled" ? shuffled(blockId) : expected;
-      const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
+      const session = await studySessionFixture({ userId: user.id });
 
       const block = await studySessionBlockFixture({
         id: blockId,

@@ -3,7 +3,7 @@ package com.zoonk.android.feature.conversation
 import android.os.Looper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.feature.livecall.CallReservation
-import com.zoonk.android.feature.livecall.LiveServerEvent
+import com.zoonk.android.feature.livecall.LiveCallEvent
 import com.zoonk.android.feature.livecall.learnerSays
 import com.zoonk.android.feature.livecall.setup
 import com.zoonk.api.models.LanguageConversationSetup
@@ -38,8 +38,8 @@ class ConversationViewModelTest {
             )
         model.start(conversation, microphone = true)
         idle()
-        harness.transport.onEvent(LiveServerEvent.Started)
-        harness.transport.onEvent(learnerSays("Un café", 0.0, 1000.0))
+        harness.transport.onEvent(LiveCallEvent.Connected)
+        harness.transport.onEvent(learnerSays("Un café"))
         harness.transport.onLost()
         idle()
         model.start(conversation, microphone = true)
@@ -58,7 +58,7 @@ class ConversationViewModelTest {
         gate.complete(Unit)
         idle()
 
-        assertEquals("Call again waited, then didn't start once the call was ended", 2, client.connects.size)
+        assertEquals("Call again waited, then didn't start once the call was ended", 2, client.connects)
         assertEquals(
             SECOND,
             harness.api.completions

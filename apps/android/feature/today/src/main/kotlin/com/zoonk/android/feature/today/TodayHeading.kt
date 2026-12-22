@@ -46,7 +46,7 @@ internal fun TodayPageHeader(
     }
 }
 
-/** The title alone, and in an exam's last 30 days the one line it ever has under it. */
+/** The title alone, and in an exam's last 30 days or once it's over the one line it ever has under it. */
 @Composable
 internal fun TodayHeading(
     model: TodayModel,
@@ -54,15 +54,23 @@ internal fun TodayHeading(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PageTitleRow(stringResource(R.string.today_title))
-        model.read.next.exam?.takeIf { it.daysLeft >= FIRST_COUNTED_DAY }?.let { exam ->
-            val words = if (exam.estimated) R.plurals.today_exam_in_days_estimate else R.plurals.today_exam_in_days
+        examLine(model)?.let { line ->
             Text(
-                pluralStringResource(words, exam.daysLeft, exam.name, exam.daysLeft),
+                line,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
+}
+
+@Composable
+private fun examLine(model: TodayModel): String? {
+    if (model.today.examOver) return stringResource(R.string.today_exam_over)
+    val exam = model.read.next.exam ?: return null
+    if (exam.daysLeft < FIRST_COUNTED_DAY) return null
+    val words = if (exam.estimated) R.plurals.today_exam_in_days_estimate else R.plurals.today_exam_in_days
+    return pluralStringResource(words, exam.daysLeft, exam.name, exam.daysLeft)
 }
 
 /** The exam's eve and its day have a notice of their own, which says the day. */

@@ -28,7 +28,7 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.learnGoalOf
 import com.zoonk.android.feature.onboarding.learnPlanOf
 import com.zoonk.android.feature.onboarding.setup.RevealDoors
-import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
+import com.zoonk.android.feature.onboarding.setup.TabPlanReveal
 import com.zoonk.android.feature.onboarding.setup.rememberReveal
 import com.zoonk.android.feature.plan.FakePlanApi
 import com.zoonk.android.feature.plan.PlanStore
@@ -125,7 +125,7 @@ class TodayRestScreenshots {
             GoalStopStore(FakeGoalStopApi(), cache, TodayStore(FakeTodayApi(emptyList()), cache, scope, timeZone = { "UTC" })) { "UTC" }
         render(name) {
             val navigator = rememberAppNavigator()
-            TodayPlanReveal(
+            TabPlanReveal(
                 plans,
                 stops,
                 rememberReveal(store, RevealDoors(stops = stops), navigator),

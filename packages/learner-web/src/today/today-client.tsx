@@ -278,7 +278,6 @@ export function TodayClient({
           </>
         }
         buddy={data.buddy}
-        examOver={data.examOver}
         lessons={data.lessons}
         mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
         news={news}

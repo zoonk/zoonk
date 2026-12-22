@@ -6,7 +6,7 @@ import { type Allowance } from "../../entitlements/contract";
 import { getAllowance } from "../../entitlements/get-allowance";
 import { getExamDocument } from "../../exams/exam-document";
 import { type ExamMomentView } from "../../exams/view/exam-view-contract";
-import { loadExamMoment } from "../../exams/view/load-exam-moment";
+import { loadTodayExam } from "../../exams/view/load-today-exam";
 import { loadGoalRebuild } from "../../goals/_utils/goal-country-views";
 import {
   getGoalContentLanguage,
@@ -132,12 +132,8 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
     ],
   );
 
-  const [exam, insight] = await Promise.all([
-    loadExamMoment({
-      goal,
-
-      today,
-    }),
+  const [{ exam, examOver }, insight] = await Promise.all([
+    loadTodayExam({ goal, today }),
     getCurrentMemoryInsight({ goalId: goal.id }),
   ]);
 
@@ -145,6 +141,7 @@ async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
     allowance,
     exam,
     examChoice,
+    examOver,
     insight: insight.status === "ready" ? insight.insight : null,
     practice,
     rebuild,
@@ -195,6 +192,7 @@ async function readAdmittedToday({
       ...shown,
       dailyMissionsTomorrow,
       dayEndsAt: getNextMidnight({ localDate: today, timeZone: zone }).getTime(),
+      examOver: notices.examOver && next.status !== "finished",
       focusTest,
       goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },
       lessonStatus,

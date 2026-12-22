@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { type Page } from "@playwright/test";
 import { prisma } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
@@ -8,9 +9,11 @@ import {
 import { expect, test } from "./fixtures";
 import { type StreamEvent } from "./generation-run";
 import { createLanguageLearner } from "./language-learner";
+import { answerLiveCalls } from "./live-peer";
 import { openAs } from "./study-flow";
 
 const B1_SCORE = 2;
+const CONNECT_MS = 2500;
 
 async function createB1Learner() {
   const learner = await createLanguageLearner({ withSubscription: true });
@@ -107,11 +110,19 @@ async function playCallRuns(page: Page) {
 }
 
 test.describe("Language calls written ahead", () => {
-  test("a private situation stays out of the address and waits for Call after writing", async ({
+  test("a private situation stays out of the address, waits for Call after writing, then connects on the first tap", async ({
     browser,
   }) => {
     const { user } = await createLanguageLearner();
     const page = await openAs(browser, user);
+    await answerLiveCalls(page, "answers");
+
+    // As slow as a real connection, so whatever else the page loads arrives while it rings.
+    await page.route("**/live-session/**", async (route) => {
+      await delay(CONNECT_MS);
+      await route.continue();
+    });
+
     const run = await playCallRuns(page);
     run.failing = false;
 
@@ -147,6 +158,19 @@ test.describe("Language calls written ahead", () => {
     await expect(prisma.languageConversation.count({ where: { userId: user.id } })).resolves.toBe(
       0,
     );
+
+    await page.getByRole("button", { name: "Call Linda" }).click();
+
+    await expect(
+      page.getByRole("log", { name: "Conversation" }).getByText(RENTING_SCENARIO.openingLine),
+    ).toBeVisible();
+
+    await expect(page).toHaveURL(/\/conversation\//u);
+
+    // The first tap's own connection: reading the page again under the call would have ended it.
+    await expect(
+      prisma.liveCallConnection.findMany({ where: { userId: user.id } }),
+    ).resolves.toMatchObject([{ state: "live" }]);
 
     await page.context().close();
   });

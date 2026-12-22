@@ -1,4 +1,5 @@
 import { prisma } from "@zoonk/db";
+import { planFixture } from "@zoonk/testing/fixtures/goals";
 import { SITE_URL } from "@zoonk/utils/url";
 import { siteAccount } from "./site-account";
 import { expect, test } from "./test";
@@ -70,6 +71,32 @@ test("a company that pays gives anyone the plan for its open job, on its own sit
   await page.getByRole("link", { name: "See open jobs" }).click();
 
   await expect(page.getByRole("link", { name: "Workshop Mechanic" })).toBeVisible();
+});
+
+test("a job's finished plan can be started from the Plan tab, not only from Today", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookies, ids, organizationId, subdomain } = await applicant({ paysJobPrep: true });
+  const origin = await visitSite({ cookie: cookies, host: subdomain });
+  await page.goto(`${origin}/jobs/mechanic`);
+  await page.getByRole("button", { name: "Prepare for it" }).click();
+  await page.waitForURL(`${origin}/today`);
+
+  const goal = await prisma.goal.findFirstOrThrow({
+    where: { brandOpening: { slug: "mechanic" }, organizationId },
+  });
+
+  await planFixture({
+    generatedAt: new Date(),
+    goalId: goal.id,
+    items: [{ chapterId: ids.chapterId, kind: "lesson", lessonId: ids.lessonId }],
+  });
+
+  await page.goto(`${origin}/plan`);
+
+  await expect(page.getByRole("heading", { name: "Your plan is ready" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Continue setup" })).toHaveCount(0);
 });
 
 test("once the company's month is full, someone with three goals reads what makes room", async ({

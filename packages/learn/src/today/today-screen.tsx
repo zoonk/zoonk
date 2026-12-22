@@ -153,7 +153,6 @@ export function TodayScreen({
   actions,
   banner = null,
   buddy,
-  examOver = false,
   lessons = false,
   mockEntry = null,
   news = null,
@@ -167,7 +166,6 @@ export function TodayScreen({
   /** Above the block, for what the host needs to say first, such as a reminder's other goal. */
   banner?: React.ReactNode;
   buddy: LearnBuddy | null;
-  examOver?: boolean;
   lessons?: boolean;
   mockEntry?: React.ReactNode;
   /** Under the block: something new from outside the plan, which is never next. */
@@ -192,7 +190,7 @@ export function TodayScreen({
   const preparing = useNextLessonsPreparing({ actions, next: today.next, readAt });
 
   return (
-    <TodayScreenProvider value={{ actions, buddy, examOver, notices, preparing, today }}>
+    <TodayScreenProvider value={{ actions, buddy, notices, preparing, today }}>
       <TodayPage
         aside={
           <>

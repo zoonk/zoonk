@@ -164,11 +164,18 @@ private fun EstimatedScoreBlock(
     val score = preparation.estimatedScore
     val mocks = preparation.components.mocks
     preparation.writtenProjection?.let { projection ->
-        WrittenProjectionScore(projection, score?.mocks?.toInt(), score?.let { estimateSource(it, mocks) }, writeNow)
+        WrittenProjectionScore(
+            projection,
+            preparation.estimatesScore != false,
+            score?.mocks?.toInt(),
+            score?.let { estimateSource(it, mocks) },
+            writeNow,
+        )
         return
     }
     if (score == null) {
-        if (mocks.kind == PreparationComponentsMocks.Kind.MOCK_EXAMS && mocks.taken > 0) {
+        val waits = preparation.estimatesScore != false && mocks.kind == PreparationComponentsMocks.Kind.MOCK_EXAMS
+        if (waits && mocks.taken > 0) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 KindMark(LearnKind.Mock)
                 MetaLine(stringResource(R.string.plan_estimate_waits))
@@ -374,7 +381,7 @@ private fun NextSteps(
             }
 
             PreparationComponentsMocks.Kind.WEEKLY_CHALLENGES -> {
-                NextStep(LearnKind.Challenge, stringResource(R.string.plan_still_first_challenge), testDetail)
+                NextStep(LearnKind.Challenge, stringResource(R.string.plan_still_trickster), testDetail)
             }
         }.takeIf { mocks.taken == 0L }
     val steps = listOfNotNull(skills, memory, test).take(MAX_STEPS_SHOWN)

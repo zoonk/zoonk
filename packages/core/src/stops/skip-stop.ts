@@ -1,9 +1,10 @@
 import "server-only";
-import { type Goal, type TransactionClient } from "@zoonk/db";
+import { type Goal, type Milestone, type TransactionClient } from "@zoonk/db";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
+import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
 import { isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
@@ -35,8 +36,9 @@ type Skip = {
 type PathTarget = Extract<StopTarget, { kind: "path" }>;
 
 type SkipOutcome =
-  /** `ended` is what a skipped path stop left behind it, with the stop's id. */
-  { ended?: { facts: FinishFacts; itemId: string }; status: "skipped" } | { status: "changed" };
+  /** `ended` is what a skipped path stop left behind it, with the stop's id and the glasses it earned. */
+  | { ended?: { earned: Milestone[]; facts: FinishFacts; itemId: string }; status: "skipped" }
+  | { status: "changed" };
 
 async function skipBlock(tx: TransactionClient, { blockId, now }: { blockId: string; now: Date }) {
   const block = await tx.studySessionBlock.findUnique({ where: { id: blockId } });
@@ -201,7 +203,10 @@ async function skipPathStop(
     await owePreparation(tx, { facts: after, goal, now });
   }
 
-  return { ended: { facts, itemId: item.id }, status: "skipped" };
+  // A language's stage has no fight to win, so skipping its last stop can complete it.
+  const earned = await awardMilestonesIn(tx, { brainPower: null, userId: goal.userId });
+
+  return { ended: { earned, facts, itemId: item.id }, status: "skipped" };
 }
 
 async function skipTarget(tx: TransactionClient, skip: Skip): Promise<SkipOutcome> {
@@ -297,6 +302,10 @@ async function skipOwnedStop({
   }
 
   revalidateCacheTags([getGoalsCacheTag(goal.userId), getLearnerModelCacheTag(goal.userId)]);
+
+  if (outcome.status === "skipped") {
+    trackAwardedMilestones(goal.userId, outcome.ended?.earned ?? []);
+  }
 
   const next = await loadGoalNext({ goal, now: new Date(), timeZone });
 

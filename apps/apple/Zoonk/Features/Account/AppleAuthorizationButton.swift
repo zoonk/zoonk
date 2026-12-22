@@ -8,7 +8,8 @@ struct AppleAuthorizationButton: View {
   let isDisabled: Bool
   let requestsProfile: Bool
   let onCredentials: (AppleSignInCredentials) -> Void
-  let onFailure: () -> Void
+  var onStart: () -> Void = {}
+  let onFailure: (AppleAuthorizationFailure) -> Void
 
   var body: some View {
     SignInWithAppleButton(
@@ -24,6 +25,8 @@ struct AppleAuthorizationButton: View {
 
   /// Apple supplies personal details at most once, so only the initial sign-in asks for them.
   private func prepareRequest(_ request: ASAuthorizationAppleIDRequest) {
+    onStart()
+
     do {
       let nonce = try AuthenticationNonce.make()
       self.nonce = nonce
@@ -31,7 +34,7 @@ struct AppleAuthorizationButton: View {
       request.requestedScopes = requestsProfile ? [.email, .fullName] : []
     } catch {
       nonce = nil
-      onFailure()
+      onFailure(.failed(error))
     }
   }
 
@@ -46,7 +49,7 @@ struct AppleAuthorizationButton: View {
         let identityToken = String(data: tokenData, encoding: .utf8),
         let nonce
       else {
-        onFailure()
+        onFailure(.failed(AppleCredentialError.incomplete))
         return
       }
 
@@ -60,13 +63,25 @@ struct AppleAuthorizationButton: View {
           nonce: nonce))
 
     case .failure(let error):
-      if let authorizationError = error as? ASAuthorizationError,
-        authorizationError.code == .canceled
-      {
+      switch (error as? ASAuthorizationError)?.code {
+      case .canceled:
         return
+      case .unknown:
+        onFailure(.noAppleAccount)
+      default:
+        onFailure(.failed(error))
       }
-
-      onFailure()
     }
   }
+}
+
+enum AppleAuthorizationFailure {
+  /// What Apple answers once a learner closes its "Sign in to your Apple Account" prompt, or opens
+  /// Settings from it.
+  case noAppleAccount
+  case failed(any Error)
+}
+
+private enum AppleCredentialError: Error {
+  case incomplete
 }

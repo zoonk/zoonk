@@ -32,7 +32,7 @@ const SECONDS_PER_MINUTE = 60;
 const PERCENT = 100;
 const NO_BREAK_SPACE = "\u00A0";
 
-export type CallEnding = { onRetry: () => void; state: "closing" | "failed" | "saving" };
+export type CallEnding = { onRetry: () => void; state: "failed" | "saving" };
 
 function Transcript({
   call,

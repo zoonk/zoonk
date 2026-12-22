@@ -6,13 +6,11 @@ struct TodayScreen: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(SessionStore.self) private var session
   @Environment(TodayStore.self) private var store
-  @State private var revealStart = VisitRequest<RevealStartFailure>()
 
   var body: some View {
     content
       .pageGoalSwitch()
-      .environment(\.revealStart, revealStart)
-      .onVisitEnd { revealStart.leave() }
+      .hostsRevealStart()
       .barTitleAfterHero(String(localized: title))
   }
 
@@ -238,7 +236,7 @@ private struct TodayPreparing: View {
     // are left. It stays while its start ends the reveal and opens the step.
     let revealLeft =
       setup.value.map { $0.planReadiness.ready && !$0.planRevealed } == true
-      || revealStart?.isRunning == true
+      || revealStart?.keepsReveal == true
 
     Group {
       if let view = setup.value, !view.required.isEmpty {

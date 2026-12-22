@@ -24,10 +24,9 @@ XCODEBUILD := ZOONK_API_CLIENT_READY=1 $(if $(CI),,node ../../scripts/dev/queue.
 export ZOONK_WARNINGS_AS_ERRORS := YES
 WARNINGS_AS_ERRORS := ZOONK_WARNINGS_AS_ERRORS=YES
 BUILD_FLAGS := -configuration "$(CONFIGURATION)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS)
-# A lease boots its simulator before the build, to hold it on a Mac that agents share. CI's runner
-# is its own machine with 3 cores, where a booted simulator makes the compile about three times
-# slower, so there xcodebuild boots the simulator itself once the tests start.
-TEST_ON_DESTINATION := $(if $(and $(CI),$(TEST_DESTINATION)),$(XCODEBUILD_COMMAND) -destination "$(TEST_DESTINATION)",node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND))
+# A unit test still running after 3 minutes is stuck: Xcode stops it, fails it by name and runs the
+# rest. One that needs longer sets its own `executionTimeAllowance`.
+UNIT_TEST_LIMITS := -test-timeouts-enabled YES -default-test-execution-time-allowance 180
 
 .PHONY: build build-ios api-client test test-core test-mac build-mac-tests ui-test format format-check strings-check formatting-check check
 
@@ -41,10 +40,11 @@ build-ios: api-client
 
 test: SCHEME := $(UNIT_TEST_SCHEME)
 test: ONLY_TESTING ?= ZoonkTests
+test: TEST_LIMITS := $(UNIT_TEST_LIMITS)
 ui-test: SCHEME := $(APP_SCHEME)
 ui-test: ONLY_TESTING ?= ZoonkUITests
 test ui-test: api-client
-	$(TEST_ON_DESTINATION) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
+	node scripts/with-simulator.mts $(if $(TEST_DESTINATION),--destination "$(TEST_DESTINATION)") $(XCODEBUILD_COMMAND) -scheme "$(SCHEME)" CODE_SIGNING_ALLOWED=NO $(WARNINGS_AS_ERRORS) $(TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" test
 
 test-core:
 	$(if $(CI),,node ../../scripts/dev/queue.mts )swift test $(if $(CI),,-j "$$(node -e 'import("./scripts/xcodebuild-args.mts").then(({computeXcodeJobs})=>process.stdout.write(String(computeXcodeJobs())))')" )--package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
@@ -55,7 +55,7 @@ test-mac build-mac-tests: ONLY_TESTING ?= ZoonkTests
 test-mac build-mac-tests: api-client
 	$(XCODEBUILD) -scheme "$(UNIT_TEST_SCHEME)" -destination "platform=macOS,variant=Mac Catalyst" \
 		CODE_SIGN_IDENTITY=- CODE_SIGN_ENTITLEMENTS= DEVELOPMENT_TEAM= MACOSX_DEPLOYMENT_TARGET=26.0 $(WARNINGS_AS_ERRORS) \
-		-parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" $(MAC_TEST_ACTION)
+		$(UNIT_TEST_LIMITS) -parallel-testing-enabled NO -only-testing:"$(ONLY_TESTING)" $(MAC_TEST_ACTION)
 
 format:
 	xcrun swift-format format --recursive --in-place $(SWIFT_SOURCES)

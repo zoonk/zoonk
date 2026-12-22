@@ -1,0 +1,20 @@
+[
+  {
+    "contract": "apps/android/api/openapi.json",
+    "release": "v2.13.0",
+    "Android": "0.1.0 (3748)",
+    "iOS": "1.0 (4)",
+    "handled": [
+      {
+        "change": "goodbyeDone removed",
+        "operations": ["POST /language-conversations/{conversationId}/connections"],
+        "why": "Optional: both apps say `goodbye` instead (LiveCall.swift 643, LiveCall.kt 514)."
+      },
+      {
+        "change": "progress removed",
+        "operations": ["POST /language-conversations/{conversationId}/objective-checks"],
+        "why": "Optional: without it both apps send the examiner no note, and the parts still get ticked (LiveCall.swift 755, LiveCall.kt 580)."
+      }
+    ]
+  }
+]

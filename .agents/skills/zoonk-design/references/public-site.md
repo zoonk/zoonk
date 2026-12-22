@@ -6,7 +6,7 @@ The homepage, Features and Solutions with their pages, Pricing, the course catal
 
 - **A page is a stack of color fields** (`Field`): each slides over the one before with round shoulders, and what lies on one may hang over the next one's edge, never over its words.
 - **Five colors, one job each** (`poster-field.tsx`): blue for goals, plans and exams, mint for talking (the tutor, languages), violet for a challenge and for work, peach for exploring (maps, courses), sky for doing (lessons, review), with paper between them. A feature, a solution and a subject keep their color everywhere: their page, their poster, their tile in the menus and their share card. Two fields of one color never touch.
-- **Two short lines, very large** (`Headline`): the second, in the field's accent, answers the first. A few words each, so a visitor reads the page by its headlines alone. One lead under it at most.
+- **Two short lines, very large** (`Headline`): one, usually the second, takes the field's accent and answers the other. A few words each, so a visitor reads the page by its headlines alone. One lead under it at most.
 - **The product is the decoration.** Real screens lie on the field as cards (`Piece`), tilted 2 to 9 degrees and cropped by the page's edge, one straight or nearly so where it's meant to be read. What a visitor reads closely (prices, a form, an outline) is never tilted. Nothing abstract fills a space: no blobs, glows or stock pictures.
 - **A cast, not a mascot** (`Cast`): Zu reacts to what lies beside him, the other buddies come where a learner picks one, and the Trickster where there's something to beat. A character looks at the content, never covers words or a control, and appears once in a view.
 - **Things to touch.** Lessons are something you do, so the home page has lesson tools that work, light enough for a page (`playables/`). A tool page's own box does the same.
@@ -30,7 +30,7 @@ Whatever is composed (headlines, scenes, cards, the room around them) is sized i
 
 ## Headlines
 
-The message marks the second line in `<em>`, which always closes the sentence, in every language ([translators' style guide](../../../../packages/i18n/.eloqnt/styleguide.md)): it takes a line of its own, so a phrase marked in the middle would break the sentence. Keep each half to two to four words: German and French need about a third more room, and a longer line only makes the type smaller. A headline that ends on one word alone is fixed by rewording it. `pnpm verify:widths` reads a reworded one in every language, at every width a window can have.
+The message marks one line in `<em>`: the second, or the first in a language that puts those words there ([translators' style guide](../../../../packages/i18n/.eloqnt/styleguide.md)). It takes a line of its own, so a phrase marked in the middle would break the sentence. Keep each half to two to four words: German and French need about a third more room, and a longer line only makes the type smaller. A headline that ends on one word alone is fixed by rewording it. `pnpm verify:widths` reads a reworded one in every language, at every width a window can have.
 
 ## Shared parts
 

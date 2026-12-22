@@ -12,6 +12,8 @@ type GoalPreparation = {
   areas: Omit<AreaPreparation, "weekGain">[];
   components: PreparationComponents;
   estimatedScore: EstimatedScore | null;
+  /** False when the goal prepares only part of its exam, so no number of mocks brings an estimate. */
+  estimatesScore?: boolean;
   writtenProjection?: WrittenProjection;
   goalId: string;
   sections: SectionPreparation[];

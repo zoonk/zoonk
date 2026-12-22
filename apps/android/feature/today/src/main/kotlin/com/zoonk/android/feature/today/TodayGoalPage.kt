@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -37,10 +38,12 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.brands.FollowedBrandRow
+import com.zoonk.android.feature.exam.rememberExamChecklist
 import com.zoonk.android.feature.missions.MissionTarget
 import com.zoonk.android.feature.missions.OnboardingMissionActions
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
+import com.zoonk.android.feature.plan.rememberExamChoicePicks
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.PathStop
@@ -78,8 +81,6 @@ import kotlin.time.Duration.Companion.seconds
 /** What Today shows of a goal, worked out once per read. */
 internal class TodayModel(
     val read: TodayRead.Day,
-    /** The exam's day passed and the learner hasn't said whether they go on; null until that's read. */
-    val examOver: Boolean? = false,
     /** A connection failure lets the learner ask again. */
     waitEnded: Boolean = false,
 ) {
@@ -137,7 +138,6 @@ fun TodayGoalPage(
     refreshIfChanged: suspend () -> Boolean,
     refreshIfLessonsMoved: suspend (Set<UUID>) -> Unit,
     openStep: (MissionTarget) -> Unit,
-    examOver: Boolean? = false,
     practice: @Composable () -> Unit = {},
     language: LoadState<LanguageToday>? = null,
     onboarding: OnboardingStore? = null,
@@ -155,7 +155,7 @@ fun TodayGoalPage(
             context = read.today.goal.id to read.week.today,
             poll = refreshIfChanged,
         )
-    val model = remember(read, examOver, poll.stalled) { TodayModel(read, examOver, poll.stalled) }
+    val model = remember(read, poll.stalled) { TodayModel(read, poll.stalled) }
     if (!switching && !navigator.isTaskOpen) {
         LaunchedEffect(model.writtenLessons) {
             model.writtenLessons.forEach { id -> launch { loadLesson(id) } }
@@ -184,6 +184,18 @@ fun TodayGoalPage(
     val scope = rememberCoroutineScope()
     var pulled by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
+    val sheets = rememberTodaySheets(model)
+    val ticks =
+        key(model.goalId) {
+            TodayNoticeTicks(
+                rememberExamChoicePicks(read.today.examChoice),
+                rememberExamChecklist(
+                    read.today.exam
+                        ?.checklist
+                        .orEmpty(),
+                ),
+            )
+        }
     val actions =
         remember(viewModel, skips, navigator, model, switching) {
             val idle = { !switching && !skips.busy }
@@ -236,12 +248,14 @@ fun TodayGoalPage(
                             navigator::open,
                             language?.value,
                             onboarding,
+                            ticks,
                         ),
                         layout,
                         onDismissed = onDismissed,
                     )
                     if (onboarding != null) UnfinishedGoal(onboarding, navigator::open)
                 },
+                sheets = sheets,
                 canStart = actions.canStart,
                 onMission = actions.openMission,
                 pending = { viewModel.pending },
@@ -255,6 +269,8 @@ fun TodayGoalPage(
                         busy = switching || viewModel.changingMissions,
                     ),
             )
+
+        TodayOnboardingMissionsSheet(model, aside)
 
         // While a switch is on its way the page still shows the previous goal; a tap would open its lesson.
         PageWithSupportingPane(

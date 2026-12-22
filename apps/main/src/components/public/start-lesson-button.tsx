@@ -1,5 +1,6 @@
 "use client";
 
+import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
 import { START_FAILURE_SLOT } from "@zoonk/learner-web/components/course-start/start-failure-slot";
 import { CurrentPageLoginLink } from "@zoonk/learner-web/components/current-page-login-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
@@ -62,6 +63,8 @@ function useLessonStart({ lessonId, origin }: { lessonId: string; origin: string
 /** The start button above is the way to try again, so the failure only offers logging in. */
 function StartFailure() {
   const t = useExtracted();
+
+  useReportShownFailure("a lesson that didn't open");
 
   return (
     <div

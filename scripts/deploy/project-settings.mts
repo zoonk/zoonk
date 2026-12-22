@@ -31,6 +31,8 @@ const SETTINGS: { apps: readonly App[]; names: readonly string[]; onlyProduction
       "AZURE_SPEECH_KEY",
       "AZURE_SPEECH_REGION",
       "BRAND_DOMAINS_TOKEN",
+      // Without it an app says live calls are paused.
+      "GOOGLE_GENERATIVE_AI_API_KEY",
       "VERCEL_ORG_ID",
       "VERCEL_PROJECT_ID_SITES",
     ],

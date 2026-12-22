@@ -4,7 +4,6 @@ import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
 import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
 import { getLanguageTodayView } from "@zoonk/core/view-models/language/get-language-today-view";
 import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
-import { getPlanTabPathView } from "@zoonk/core/view-models/plan/get-plan-view";
 import {
   type GoalTodayResult,
   type GoalTodayView,
@@ -16,7 +15,6 @@ import { getStudyTimeZone } from "../lib/learner/learner-clock";
 
 export type TodayScreenData = {
   buddy: LearnerBuddy;
-  examOver: boolean;
   language: LanguageTodayView | null;
   lessons: boolean;
   mocks: MockOptionsView | null;
@@ -50,16 +48,6 @@ async function loadTodayMocks(goal: Goal) {
   return view && (view.running || view.options.length > 0) ? view : null;
 }
 
-/** After the exam's day Today asks whether the learner goes on, until they say they do. */
-async function loadExamOver({ exam, goal }: GoalTodayView): Promise<boolean> {
-  if (exam?.stage !== "afterExam") {
-    return false;
-  }
-
-  const result = await getPlanTabPathView({ goalId: goal.id });
-  return result.status === "ready" && !result.view.plan.keepsStudying;
-}
-
 /** Only reads: a set that isn't open yet is shown as it will open, and opening it is the learner's own tap. */
 export async function loadTodayScreen(): Promise<TodayScreenResult> {
   const result = await getToday({ timeZone: await getStudyTimeZone() });
@@ -70,18 +58,13 @@ export async function loadTodayScreen(): Promise<TodayScreenResult> {
 
   const { today } = result;
 
-  const [buddy, readAt, mocks, practice, language, examOver] = await Promise.all([
+  const [buddy, readAt, mocks, practice, language] = await Promise.all([
     getLearnerBuddy(),
     getReadAt(),
     loadTodayMocks(today.goal),
     getActiveGoalPractice(today.goal.id),
     loadLanguageToday(today.goal),
-    loadExamOver(today),
   ]);
 
-  return {
-    data: { buddy, ...practice, examOver, language, mocks, today },
-    readAt,
-    status: "ready",
-  };
+  return { data: { buddy, ...practice, language, mocks, today }, readAt, status: "ready" };
 }

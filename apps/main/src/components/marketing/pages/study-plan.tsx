@@ -173,7 +173,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
         headline: t.rich({
           description:
             "On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.",
-          message: "Skip what <em>you already know.</em>",
+          message: "Skip what you <em>already know.</em>",
           values: { em },
         }),
         id: "skip",

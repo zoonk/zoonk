@@ -14,6 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -26,16 +27,18 @@ import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * Main's `SheetRow`: a row that opens a sheet titled [title], as Today's limit, missions and week rows do. [row] draws
- * the row with the tap it's given; [footer] is the sheet's one action, pinned under what scrolls.
+ * the row with the tap it's given; [footer] is the sheet's one action, pinned under what scrolls. A row that unfolding
+ * moves to another pane takes its [opened] from above the panes, so its sheet stays open.
  */
 @Composable
 fun SheetRow(
     title: String,
     row: @Composable (open: () -> Unit) -> Unit,
+    opened: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
     footer: (@Composable (close: () -> Unit) -> Unit)? = null,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
-    var open by rememberSaveable { mutableStateOf(false) }
+    var open by opened
     row { open = true }
 
     if (open) {
@@ -49,6 +52,7 @@ fun SheetRow(
     @DrawableRes icon: Int,
     title: String,
     modifier: Modifier = Modifier,
+    opened: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
     trailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -63,6 +67,7 @@ fun SheetRow(
                 meta = trailing,
             )
         },
+        opened = opened,
     ) { content() }
 }
 

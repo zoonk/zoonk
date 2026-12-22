@@ -913,6 +913,8 @@ struct GoalStanding: Decodable, Equatable, Sendable {
 
     let components: Parts
     let estimatedScore: Estimate?
+    /// `false` when the goal prepares only part of its exam, so no mock brings an estimate.
+    var estimatesScore: Bool? = nil
     let writtenProjection: WrittenProjection?
     let value: Double
   }

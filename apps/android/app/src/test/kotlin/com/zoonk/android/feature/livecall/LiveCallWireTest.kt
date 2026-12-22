@@ -1,0 +1,277 @@
+package com.zoonk.android.feature.livecall
+
+import com.zoonk.api.models.LanguageConversationTurn.Speaker
+import com.zoonk.api.models.LiveCallSdpResponse.Protocol
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** The timelines and results of main's `live-call-wire.test.ts`. */
+class LiveCallWireTest {
+    /** Google's events for one exchange, as recorded on a call. */
+    private val exchange =
+        listOf(
+            """{"event_type":"interaction.connected"}""",
+            """{"event_type":"interaction.status_update","status":"in_progress"}""",
+            """{"event_type":"output.transcript.start","source":"user","transcript_id":"tr_1"}""",
+            """{"event_type":"output.transcript.delta","text":"Is it still free?","transcript_id":"tr_1","transcription_type":"final"}""",
+            """{"event_type":"output.transcript.stop","transcript_id":"tr_1"}""",
+            """{"event_type":"output.audio.start","stream_id":"out_1"}""",
+            """{"event_type":"output.transcript.start","source":"model","transcript_id":"tr_2"}""",
+            """{"event_type":"output.transcript.delta","text":"Yes, it","transcript_id":"tr_2","transcription_type":"interim"}""",
+            """{"event_type":"output.transcript.delta","text":"Yes, it is ","transcript_id":"tr_2","transcription_type":"final"}""",
+            """{"event_type":"output.transcript.delta","text":"still available.","transcript_id":"tr_2","transcription_type":"final"}""",
+            """{"event_type":"interaction.status_update","status":"idle"}""",
+        )
+
+    private val heard =
+        listOf(
+            LiveCallEvent.Connected,
+            LiveCallEvent.TurnStarted,
+            LiveCallEvent.Words("tr_1", Speaker.LEARNER, "Is it still free?", startMs = null),
+            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "Yes, it is ", startMs = null),
+            LiveCallEvent.Words("tr_2", Speaker.CHARACTER, "still available.", startMs = null),
+            LiveCallEvent.TurnEnded,
+        )
+
+    @Test
+    fun geminiLiveIsReadOneEventAMessageOrMany() {
+        val wire = liveCallWire(Protocol.GEMINI_LIVE)
+
+        assertEquals(heard, wire.read("""{"events":[${exchange.joinToString(",")}]}""", 0).events)
+        assertEquals(heard, exchange.flatMap { wire.read(it, 0).events })
+    }
+
+    @Test
+    fun geminiLiveSaysWhenItEnds() {
+        val wire = liveCallWire(Protocol.GEMINI_LIVE)
+
+        assertEquals(listOf(LiveCallEvent.Closed), wire.read("""{"event_type":"interaction.completed"}""", 0).events)
+        assertEquals(listOf(LiveCallEvent.Closed), wire.read("""{"event_type":"interaction.cancelled"}""", 0).events)
+    }
+
+    @Test
+    fun geminiLiveTakesEveryTextAsTheLearnersInput() {
+        val wire = liveCallWire(Protocol.GEMINI_LIVE)
+        val input = Json.parseToJsonElement("""{"event_type":"input","content":[{"type":"text","text":"Say \"hi\""}]}""")
+
+        assertEquals(input, Json.parseToJsonElement(wire.say("Say \"hi\"")))
+        assertEquals(input, Json.parseToJsonElement(wire.instruct("Say \"hi\"")))
+    }
+
+    @Test
+    fun unknownAndBrokenMessagesAreIgnored() {
+        listOf(Protocol.GEMINI_LIVE, Protocol.GPT_LIVE).forEach { protocol ->
+            val wire = liveCallWire(protocol)
+            listOf("""{"type":"new"}""", """{"events":[1,null]}""", "not json").forEach {
+                assertEquals("$protocol: $it", WireStep(), wire.read(it, 0))
+            }
+        }
+    }
+
+    /** What each side of a GPT-Live call does, at its time on the clock. */
+    private class Step(
+        val at: Long,
+        val message: String? = null,
+        val say: String? = null,
+    )
+
+    /** Runs a call on the clock, ticking as the transport does, and lists what came out and when. */
+    private fun runGptLive(
+        vararg steps: Step,
+        until: Long,
+    ): List<String> {
+        val wire = liveCallWire(Protocol.GPT_LIVE)
+        return (0..until step 100).flatMap { at ->
+            val now = steps.filter { it.at == at }
+            now.flatMap { step ->
+                listOfNotNull(step.say?.let { "$at sent ${line(wire.say(it))}" }) +
+                    step.message?.let { lines(at, wire.read(it, at)) }.orEmpty()
+            } + lines(at, wire.tick(at))
+        }
+    }
+
+    private fun line(message: String): String {
+        val body = Json.parseToJsonElement(message).jsonObject
+        return listOf("type", "event_id", "delegation_id", "content")
+            .mapNotNull { body[it]?.jsonPrimitive?.contentOrNull }
+            .joinToString(" | ")
+    }
+
+    private fun lines(
+        at: Long,
+        step: WireStep,
+    ) = step.replies.map { "$at sent ${line(it)}" } +
+        step.events.map { if (it is LiveCallEvent.Words) "$at ${it.transcriptId}: ${it.text}" else "$at $it" }
+
+    private fun words(
+        side: String,
+        at: Long,
+        startMs: Long,
+        text: String,
+    ) = Step(at, """{"type":"session.${side}_transcript.delta","delta":"$text","start_ms":$startMs,"end_ms":${startMs + 200}}""")
+
+    private fun character(
+        at: Long,
+        startMs: Long,
+        text: String,
+    ) = words("output", at, startMs, text)
+
+    private fun learner(
+        at: Long,
+        startMs: Long,
+        text: String,
+    ) = words("input", at, startMs, text)
+
+    private fun acknowledged(
+        at: Long,
+        id: String,
+    ) = Step(at, """{"type":"session.commentary.appended","client_event_id":"$id","start_ms":$at}""")
+
+    private val List<String>.turnEnds get() = filter { it.endsWith("TurnEnded") }
+
+    @Test
+    fun gptLiveEndsTheCharactersTurnOnceItsWordsStoppedForTwoSeconds() {
+        assertEquals(
+            listOf(
+                "0 Connected",
+                "1000 TurnStarted",
+                "1000 character-0: Hi!",
+                "1300 character-0:  How are you?",
+                "3300 TurnEnded",
+                "9000 Closed",
+            ),
+            runGptLive(
+                Step(0, """{"type":"session.started","session":{"id":"live_1"}}"""),
+                character(1000, 800, "Hi!"),
+                character(1300, 1100, " How are you?"),
+                Step(9000, """{"type":"session.closed","reason":"client"}"""),
+                until = 9000,
+            ),
+        )
+    }
+
+    @Test
+    fun gptLiveKeepsTheTurnOpenForTheLearnersWordsThatComeBackAfterTheAnswerBegan() {
+        assertEquals(
+            listOf("2500 TurnEnded", "9700 TurnEnded"),
+            runGptLive(
+                character(500, 500, "Hello."),
+                learner(5500, 4200, "Is it"),
+                character(6100, 6000, "It is."),
+                learner(7700, 5900, " free?"),
+                until = 12_000,
+            ).turnEnds,
+        )
+    }
+
+    @Test
+    fun theLearnersNextWordsDontHoldTheCharactersTurn() {
+        assertEquals(
+            listOf("3000 TurnEnded"),
+            runGptLive(
+                character(1000, 1000, "Yes?"),
+                learner(2500, 1900, "I"),
+                learner(2900, 2300, " am"),
+                until = 6000,
+            ).turnEnds,
+        )
+    }
+
+    @Test
+    fun aPauseStartsANewStretchWhoseWordsComeWithoutASpace() {
+        assertEquals(
+            listOf("1000 learner-0: I will", "1300 learner-0:  stay", "3000 learner-1: for two years"),
+            runGptLive(
+                learner(1000, 0, "I will"),
+                learner(1300, 300, " stay"),
+                learner(3000, 1500, "for two years"),
+                until = 3000,
+            ),
+        )
+    }
+
+    @Test
+    fun anOpeningHeardButNeverSaidIsAskedForOnceMoreThenTheCallGoesOn() {
+        assertEquals(
+            listOf(
+                "0 sent session.commentary.append | opening-1 | Greet the caller.",
+                "6000 sent session.commentary.append | opening-2 | Greet the caller.",
+                "12000 TurnEnded",
+            ),
+            runGptLive(
+                Step(0, say = "Greet the caller."),
+                acknowledged(1000, "opening-1"),
+                acknowledged(7000, "opening-2"),
+                until = 20_000,
+            ),
+        )
+    }
+
+    @Test
+    fun theOpeningIsNeverAskedForAgainOnceTheCharacterSpoke() {
+        assertEquals(
+            listOf(
+                "0 sent session.commentary.append | opening-1 | Greet the caller.",
+                "800 TurnStarted",
+                "800 character-0: Hi!",
+                "2800 TurnEnded",
+                "5000 sent session.commentary.append | Ask whether they're still there.",
+            ),
+            runGptLive(
+                Step(0, say = "Greet the caller."),
+                character(800, 700, "Hi!"),
+                acknowledged(1000, "opening-1"),
+                Step(5000, say = "Ask whether they're still there."),
+                acknowledged(5500, ""),
+                until = 15_000,
+            ),
+        )
+    }
+
+    @Test
+    fun theOpeningIsDroppedOnceTheLearnerSpeaksOrWritesFirstSoTheCharacterDoesntGreetOverThem() {
+        val opening = arrayOf(Step(0, say = "Greet the caller."), acknowledged(100, "opening-1"))
+
+        assertEquals(
+            listOf("5000 learner-0: Hello?", "10000 TurnEnded"),
+            runGptLive(*opening, learner(5000, 3500, "Hello?"), until = 12_000).drop(1),
+        )
+        assertEquals(
+            listOf("200 sent session.commentary.append | They typed: hello", "5200 TurnEnded"),
+            runGptLive(*opening, Step(200, say = "They typed: hello"), until = 12_000).drop(1),
+        )
+    }
+
+    @Test
+    fun anAnswerToALearnerWhoWentFirstIsOneTurn() {
+        assertEquals(
+            listOf("1500 TurnStarted", "1500 character-0: Hi!", "3500 TurnEnded"),
+            runGptLive(
+                Step(0, say = "Greet the caller."),
+                Step(200, say = "They typed: hello"),
+                character(1500, 1300, "Hi!"),
+                until = 12_000,
+            ).drop(2),
+        )
+    }
+
+    @Test
+    fun aLookupIsAnsweredByItselfSoTheCharacterDoesntWaitInSilence() {
+        assertEquals(
+            listOf("0 sent session.thinking.append | item_1 | Nothing to look up: answer from your role and your notes."),
+            runGptLive(Step(0, """{"type":"session.delegation.created","delegation":{"id":"item_1"}}"""), until = 0),
+        )
+    }
+
+    @Test
+    fun gptLiveTakesAnExamsInstructionOnItsOwnChannel() {
+        assertEquals(
+            Json.parseToJsonElement("""{"type":"session.instructions.append","content":"Move on to part two.","delegation_id":null}"""),
+            Json.parseToJsonElement(liveCallWire(Protocol.GPT_LIVE).instruct("Move on to part two.")),
+        )
+    }
+}

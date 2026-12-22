@@ -72,12 +72,16 @@ struct MilestoneCopy {
     switch milestone.key {
     case "star":
       String(
-        localized: "For winning your first challenge.", table: "Session",
-        comment: "What earned the glasses")
+        localized: "For beating your first stage.", table: "Session",
+        comment:
+          "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+      )
     case "aviator":
       String(
-        localized: "For finishing your first Trickster fight.", table: "Session",
-        comment: "What earned the glasses")
+        localized: "For beating 5 stages.", table: "Session",
+        comment:
+          "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+      )
     case "catEye":
       String(
         localized: "For studying on 7 different days.", table: "Session",
@@ -88,8 +92,10 @@ struct MilestoneCopy {
         comment: "What earned the glasses")
     case "monocle":
       String(
-        localized: "For winning your plan’s last challenge.", table: "Session",
-        comment: "What earned the glasses")
+        localized: "For beating your plan’s last stage.", table: "Session",
+        comment:
+          "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
+      )
     case "diamond":
       String(
         localized: "For asking your first question.", table: "Session",

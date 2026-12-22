@@ -1,5 +1,4 @@
 import "server-only";
-import { isLiveCallAvailable } from "@zoonk/ai/tasks/language/live-call-session";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getLearnerModelCacheTag } from "../../cache/tags";
 import { claimUsageInTransaction } from "../../entitlements/_utils/claim-usage-in-transaction";
@@ -14,6 +13,7 @@ import { getExamPrepAccess } from "../../entitlements/limits";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { findCallStartLimit } from "../exam-speaking/_utils/exam-speaking-setup";
 import { getSpeakingLevel } from "./_utils/conversation-goal";
+import { areLiveCallsAvailable } from "./_utils/live-call-providers";
 import { personalGoal } from "./_utils/practice-source";
 import { resolveCallPage } from "./_utils/resolve-call-page";
 import { scopeCall } from "./_utils/site-call";
@@ -107,7 +107,7 @@ export async function prepareCall(source: CallPreparation): Promise<Preparation>
     return { status: "notFound" };
   }
 
-  if (!isLiveCallAvailable()) {
+  if (!areLiveCallsAvailable()) {
     return { status: "callsPaused" };
   }
 

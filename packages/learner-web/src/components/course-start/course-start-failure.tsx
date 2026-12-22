@@ -2,6 +2,7 @@
 
 import { SignUpMainLink, SubscribeMainLink } from "@zoonk/learn/_components/subscribe-gate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
 import { useGoalLimitText } from "@zoonk/learn/onboarding/goal-errors";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { BusyContent, buttonVariants } from "@zoonk/ui/components/button";
@@ -89,6 +90,8 @@ export function CourseStartFailureNote({
 }) {
   const t = useExtracted();
   const limitText = useGoalLimitText(failure?.status === "limitReached" ? failure : null);
+
+  useReportShownFailure(failure?.status === "failed" ? "a course that didn't start" : null);
 
   if (!failure) {
     return null;

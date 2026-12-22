@@ -4,6 +4,7 @@
     "allowance": null,
     "exam": null,
     "examChoice": null,
+    "examOver": false,
     "focusTest": null,
     "goal": {
       "displayName": "Living on dividends",
@@ -214,6 +215,7 @@
     "allowance": null,
     "exam": null,
     "examChoice": null,
+    "examOver": false,
     "focusTest": null,
     "goal": {
       "displayName": "Living on dividends",
@@ -375,6 +377,7 @@
     "allowance": null,
     "exam": null,
     "examChoice": null,
+    "examOver": false,
     "focusTest": null,
     "goal": {
       "displayName": "CGU: Auditor Federal",
@@ -475,6 +478,7 @@
     "allowance": null,
     "exam": null,
     "examChoice": null,
+    "examOver": false,
     "focusTest": null,
     "goal": {
       "displayName": "Living on dividends",
@@ -530,6 +534,7 @@
     "allowance": null,
     "exam": null,
     "examChoice": null,
+    "examOver": false,
     "focusTest": null,
     "goal": {
       "displayName": "Living on dividends",

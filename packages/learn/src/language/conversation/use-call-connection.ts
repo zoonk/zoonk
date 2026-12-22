@@ -29,93 +29,57 @@ export type ConversationConnection =
     };
 
 export type CallConnectionActions = {
-  /** Reserves the call; `takeover` ends the learner's other open call first. */
-  connect: (input: { takeover: boolean }) => Promise<ConversationConnection>;
-  end: (
-    connectionId: string,
-  ) => Promise<
-    | { endedAtDeadline: boolean; status: "closed" }
-    | { status: "failed" | "previousConnectionClosing" }
-  >;
+  connect: () => Promise<ConversationConnection>;
+  /** Tells the server the learner left the call, which settles it. False when it didn't hear. */
+  end: (connectionId: string) => Promise<boolean>;
 };
 
 const FAILED = { status: "failed" } as const;
 
-/**
- * `end` resolves true once the server confirmed, which stays true, and false while it hasn't, so
- * asking again sends a new request.
- */
 export function useCallConnection(actions: CallConnectionActions) {
   const [reconnecting, setReconnecting] = useState(false);
   const actionsRef = useRef(actions);
   const connectionId = useRef<string | null>(null);
   const sessionUrl = useRef<string | null>(null);
-  const confirmed = useRef(false);
-  const endedAtDeadline = useRef(false);
-  const ending = useRef<Promise<boolean> | null>(null);
+  const ending = useRef<Promise<void> | null>(null);
+  const told = useRef(false);
 
   useEffect(() => {
     actionsRef.current = actions;
   }, [actions]);
 
-  const end = useCallback((): Promise<boolean> => {
+  /** Best effort, once: a call the server didn't hear about settles at the next one or its deadline. */
+  const end = useCallback(async () => {
     const id = connectionId.current;
 
-    if (!id || confirmed.current) {
-      return Promise.resolve(true);
+    if (id) {
+      ending.current ??= actionsRef.current
+        .end(id)
+        .catch(() => false)
+        .then((heard) => {
+          told.current ||= heard;
+          ending.current = heard ? ending.current : null;
+        });
+
+      await ending.current;
     }
-
-    ending.current ??= actionsRef.current
-      .end(id)
-      .then(
-        (result) => {
-          confirmed.current ||= result.status === "closed";
-          endedAtDeadline.current = result.status === "closed" && result.endedAtDeadline;
-          return confirmed.current;
-        },
-        () => false,
-      )
-      .finally(() => {
-        ending.current = null;
-      });
-
-    return ending.current;
   }, []);
 
   // A tab can close with End still queued behind a Server Action. Send the keepalive once even then.
   const endOnHide = () => {
     const url = sessionUrl.current;
 
-    if (!url || confirmed.current) {
-      return;
+    if (url && !told.current) {
+      told.current = true;
+      void fetch(url, { keepalive: true, method: "DELETE" }).catch(() => null);
     }
-
-    sessionUrl.current = null;
-
-    const sent = fetch(url, { keepalive: true, method: "DELETE" }).then(
-      (response) => {
-        confirmed.current ||= response.ok;
-        return confirmed.current;
-      },
-      () => false,
-    );
-
-    ending.current ??= sent.finally(() => {
-      ending.current = null;
-    });
   };
 
   const reserving = useRef<Promise<unknown>>(Promise.resolve());
 
   const reserveOnce = useCallback(
-    async ({
-      isCurrent,
-      takeover,
-    }: {
-      isCurrent: () => boolean;
-      takeover: boolean;
-    }): Promise<ConversationConnection | null> => {
-      const connect = () => actionsRef.current.connect({ takeover }).catch(() => FAILED);
+    async ({ isCurrent }: { isCurrent: () => boolean }): Promise<ConversationConnection | null> => {
+      const connect = () => actionsRef.current.connect().catch(() => FAILED);
 
       const retry = async () => {
         setReconnecting(true);
@@ -163,7 +127,5 @@ export function useCallConnection(actions: CallConnectionActions) {
   /** Resolves once a reservation still on its way has answered, so its connection is known. */
   const settle = useCallback(() => reserving.current, []);
 
-  const endedByServer = useCallback(async () => (await end()) && endedAtDeadline.current, [end]);
-
-  return { end, endOnHide, endedByServer, getConnectionId, reconnecting, reserve, settle };
+  return { end, endOnHide, getConnectionId, reconnecting, reserve, settle };
 }

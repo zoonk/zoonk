@@ -92,6 +92,7 @@ async function loadOwnedGoalPreparation({
       mocks: { ...components.mocks, activity: PREPARATION_ACTIVITY[components.mocks.kind] },
     },
     estimatedScore,
+    estimatesScore: inputs.testKind !== "weeklyChallenges" && !inputs.examPart,
     goalId,
     sections,
     skills: countSkillStates(inputs.skills),

@@ -23,7 +23,7 @@ const POOLS = {
   },
 } as const;
 
-export type GuestPool = keyof typeof POOLS;
+type GuestPool = keyof typeof POOLS;
 
 type SharedSpend = {
   costMicros: number;

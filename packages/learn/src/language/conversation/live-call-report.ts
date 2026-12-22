@@ -12,7 +12,6 @@ const OVERLAP_MS = 400;
 export type ReplyGaps = {
   /** An app cue went out the character hasn't answered yet: its next words answer the cue. */
   cued: boolean;
-  delegations: number;
   gaps: number[];
   unanswered: number;
   /** When the microphone last heard the learner, until the character answers it. */
@@ -21,18 +20,9 @@ export type ReplyGaps = {
 
 export type ReplyGapEvent =
   /** A microphone sample that heard the learner. */
-  | { at: number; type: "voice" }
-  | { at: number; type: "character" }
-  | { type: "cue" }
-  | { type: "delegation" };
+  { at: number; type: "voice" } | { at: number; type: "character" } | { type: "cue" };
 
-export const NO_REPLY_GAPS: ReplyGaps = {
-  cued: false,
-  delegations: 0,
-  gaps: [],
-  unanswered: 0,
-  voicedAt: null,
-};
+export const NO_REPLY_GAPS: ReplyGaps = { cued: false, gaps: [], unanswered: 0, voicedAt: null };
 
 function hearVoice(gaps: ReplyGaps, at: number): ReplyGaps {
   const unanswered = gaps.voicedAt !== null && at - gaps.voicedAt > SLOW_REPLY_MS;
@@ -56,10 +46,6 @@ export function recordReplyGap(gaps: ReplyGaps, event: ReplyGapEvent): ReplyGaps
     return hearVoice(gaps, event.at);
   }
 
-  if (event.type === "delegation") {
-    return { ...gaps, delegations: gaps.delegations + 1 };
-  }
-
   if (event.type === "cue") {
     return { ...gaps, cued: true };
   }
@@ -78,7 +64,6 @@ export function summarizeReplyGaps(gaps: ReplyGaps) {
       : (sorted[middle] ?? 0);
 
   return {
-    delegations: gaps.delegations,
     reply_gap_max_ms: sorted.at(-1) ?? null,
     reply_gap_median_ms: sorted.length > 0 ? Math.round(median) : null,
     slow_replies: sorted.filter((gap) => gap > SLOW_REPLY_MS).length,

@@ -5,7 +5,7 @@
   "buddy_glasses_aviator": "b9387f699e2a05a35e94e332e4413c18e9b38523a9b098b561ae30ddcda8a179",
   "buddy_glasses_cat_eye": "dab04692a4615d8f4826655cd6bd832bd95cfc1b08bb0de2d07950cb788ec834",
   "buddy_glasses_diamond": "0e67d0c10335c4959c4a07a4c319388dd6ab71f6ddf72627256efc6a8836dbed",
-  "buddy_glasses_earn_aviator": "bd370f788558e40ccd7974c8496242b939a36be6b6d466b3e995140bc5446f8e",
+  "buddy_glasses_earn_aviator": "bb7d89406c6f6bf9ecc8ecbafa321a7a2accc69fc4e51d16fa6a08656158addd",
   "buddy_glasses_earn_cat_eye": "f99971a72c9d2ff3b4677a1182c6f698f0180a9e57935d97b5e43da761a1fc03",
   "buddy_glasses_earn_diamond": "b122e68db7cf9d417ee5a6552979b5a8b95783603d092a2247bf06bc0238f31a",
   "buddy_glasses_earn_flip_up": "b39d1ca51242bc6da28760c5d171daba318a1bfce35c76f1b6e58a053be964d3",
@@ -13,11 +13,11 @@
   "buddy_glasses_earn_half_moon": "44c37b965b54dd01adb044fecd219e9b4d70306694100bc8a1ae41c927c3439b",
   "buddy_glasses_earn_heart": "d6c1af06d58681c9dcd2cec1a2ff346edb7a3b49247259098795c9f14cc0e4f5",
   "buddy_glasses_earn_hexagon": "99df975eb11425b5a8426d9dcece8309502a79f1cefcde07a5fa68a8b20c6e06",
-  "buddy_glasses_earn_monocle": "81fc530fa82658227dae94d8aff061167a389a0dd0a1d596280efea65449493e",
+  "buddy_glasses_earn_monocle": "15c38f3da8b56c59dd99b50111952786d4d347021205400cb9e371333ebe512d",
   "buddy_glasses_earn_retro": "90671bcf0147e426b70d9deebdf4550b09a004eace52cca9a162f351df7cf246",
   "buddy_glasses_earn_round": "0aa02dce81f120227d2960aa1b5eff3e4df83b4a3ce5ebe2a80480b1f4340397",
   "buddy_glasses_earn_shutter": "c14870a1286860a30468bc720483510741820810f370418a031e7067a7c334fe",
-  "buddy_glasses_earn_star": "175caf5286f10f6ea4c0209513a8748ea69a4d76c9adbaa0c7a5994627adf29c",
+  "buddy_glasses_earn_star": "b2ca9a4495f185dff75317e29080b33bd401796437e5327bf39d848857cfbe24",
   "buddy_glasses_flip_up": "cd8ecdc51b4d0efcc2f68e0bb1f004a770a0365c0ccc0c14005d48bab1a83ad9",
   "buddy_glasses_goggles": "5b8f9a095cdd0561dfd5696d5450ae0fca02effeb2090176047e457d3f9b3cad",
   "buddy_glasses_half_moon": "be81d2b5c823e76d7bfb4986237492358110a273832dd0fa782f31a43cd64153",
@@ -75,11 +75,14 @@
     <string name="buddy_glasses_worn_hexagon">Sześciokątne okulary</string>
     <string name="buddy_glasses_worn_flip_up">Okulary z podnoszonymi szkłami</string>
     <string name="buddy_glasses_earn_round">Dostajesz je razem z kumplem</string>
-    <string name="buddy_glasses_earn_star">Wygraj pierwsze wyzwanie</string>
-    <string name="buddy_glasses_earn_aviator">Ukończ pierwszą walkę ze Spryciarzem</string>
+    <!-- How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="buddy_glasses_earn_star">Zalicz pierwszy etap</string>
+    <!-- How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="buddy_glasses_earn_aviator">Zalicz 5 etapów</string>
     <string name="buddy_glasses_earn_cat_eye">Ucz się przez 7 różnych dni</string>
     <string name="buddy_glasses_earn_retro">Ukończ 50 powtórek</string>
-    <string name="buddy_glasses_earn_monocle">Wygraj ostatnie wyzwanie w swoim planie</string>
+    <!-- How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages. -->
+    <string name="buddy_glasses_earn_monocle">Zalicz ostatni etap planu</string>
     <!-- How the diamond glasses are earned. %1$s is the buddy's name. -->
     <string name="buddy_glasses_earn_diamond">Zadaj pierwsze pytanie. Odpowie %1$s</string>
     <string name="buddy_glasses_earn_heart">Ukończ pierwszą rozmowę</string>

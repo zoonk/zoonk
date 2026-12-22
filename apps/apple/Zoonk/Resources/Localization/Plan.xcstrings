@@ -30120,65 +30120,6 @@
         }
       }
     },
-    "Your lessons show here once your plan is ready." : {
-      "comment" : "On the Plan of a goal still in setup, under the goal's name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Lektionen erscheinen hier, sobald dein Plan bereit ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus lecciones aparecerán aquí cuando tu plan esté listo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes leçons s’afficheront ici quand ton plan sera prêt."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le tue lezioni compariranno qui quando il piano sarà pronto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "学習計画の準備ができると、ここにレッスンが表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "계획이 준비되면 여기에 레슨이 표시돼요."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lekcje pojawią się tutaj, gdy plan będzie gotowy."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suas aulas vão aparecer aqui quando seu plano estiver pronto."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planın hazır olduğunda derslerin burada görünür."
-          }
-        }
-      }
-    },
     "Your level shows here once you practice." : {
       "comment" : "Before the first skill estimate",
       "localizations" : {

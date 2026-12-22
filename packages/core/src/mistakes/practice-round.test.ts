@@ -222,7 +222,7 @@ describe("mistake practice round", () => {
   it("continues a Today block with one question left after another retired", async () => {
     const { user } = await prepare();
     const notebook = await read();
-    const session = await studySessionFixture({ startedAt: new Date(), userId: user.id });
+    const session = await studySessionFixture({ userId: user.id });
 
     const block = await studySessionBlockFixture({
       kind: "review",

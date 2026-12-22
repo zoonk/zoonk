@@ -1,0 +1,132 @@
+{
+  "models": {
+    "music": "elevenlabs/music-v2.5",
+    "vo": "google/gemini-3.8-flash-tts",
+    "fx": "elevenlabs/sound-effects-v2"
+  },
+  "music": [
+    {
+      "id": "tape",
+      "seconds": 40,
+      "text": "Instrumental, exactly 120 BPM, 4/4, no vocals, no fade in, full groove from the first beat, no fade out. A minor. Modern warm hip-hop soul: chopped vinyl piano loop, deep sub bass, crisp dry break, small percussion made of ceramic, wood and metal taps, swelling strings in the second half. Confident, sunlit and grown-up. Never cute: no whistling, no ukulele, no glockenspiel, no hand claps on every beat, no corporate stock music."
+    },
+    {
+      "id": "arc",
+      "seconds": 38,
+      "text": "Instrumental, exactly 120 BPM, 4/4, A minor. Warm soulful hip-hop with a clear arc over 34 seconds. Bars 1 to 2: only a dry crisp drum break with taps of ceramic, wood and metal. Bars 3 to 4: deep sub bass joins and a rising string swell leads to a drop. Bar 5 at 8 seconds: the full groove drops in, chopped vinyl piano chords, bass, drums, off-beat guitar. Bars 9 to 14: tight, funky groove with playful fills every second bar. Bars 15 to 16 at 28 seconds: brass and strings lift to the biggest moment. Bar 17: one huge final chord that rings out. Confident, sunlit and grown-up. Never cute: no vocals, no whistling, no ukulele, no glockenspiel, no corporate stock music, no fade in, no fade out."
+    }
+  ],
+  "vo": [
+    {
+      "id": "renta",
+      "voice": "Puck",
+      "text": "Sí. ¿Cuánto es de renta?",
+      "instructions": "A real person in their twenties on a phone call, casual and quick, smiling, a tiny breath first, a curious rise on the question. Not an announcer. Mexican Spanish with a light American accent."
+    },
+    {
+      "id": "ocho",
+      "voice": "Kore",
+      "text": "Son ocho mil pesos al mes.",
+      "instructions": "A real landlady in Mexico City answering a call while doing something else. Says it fast and brisk, in one quick breath. Not an announcer. Native Mexican Spanish."
+    },
+    {
+      "id": "rent",
+      "voice": "Puck",
+      "text": "Yes. How much is the rent?",
+      "instructions": "A real Brazilian in their twenties on a phone call, smiling, curious. Says it fast, in one quick breath, with no pause after Yes. Not an announcer. English with a light Brazilian accent."
+    },
+    {
+      "id": "nine",
+      "voice": "Kore",
+      "text": "It's nine hundred pounds a month.",
+      "instructions": "A real landlady in London answering a call while doing something else. Says it fast and brisk, in one quick breath. Not an announcer. Native British English."
+    }
+  ],
+  "fx": [
+    {
+      "id": "cup",
+      "seconds": 1,
+      "text": "A heavy ceramic coffee cup set down once on a wooden table, close and dry"
+    },
+    {
+      "id": "needle",
+      "seconds": 1.5,
+      "text": "Turntable needle dropping onto a vinyl record with a warm crackle, close"
+    },
+    { "id": "scratch", "seconds": 0.7, "text": "One short vinyl record scratch, dry and tight" },
+    {
+      "id": "shutter",
+      "seconds": 0.6,
+      "text": "One mechanical film camera shutter click, close, dry"
+    },
+    {
+      "id": "crunch",
+      "seconds": 0.8,
+      "text": "One slice through a crisp pizza crust with a wheel cutter, close, dry"
+    },
+    { "id": "tick", "seconds": 0.5, "text": "One loud mechanical clock tick, dry, close" },
+    {
+      "id": "coin",
+      "seconds": 1,
+      "text": "One gold coin flicked by a thumb, a single clear soft ting that rings warmly and fades, no rattle, no spin"
+    },
+    {
+      "id": "juice",
+      "seconds": 0.7,
+      "text": "One quick knife cut through a juicy orange, wet and crisp, close"
+    },
+    {
+      "id": "jet",
+      "seconds": 1.5,
+      "text": "A jet airplane passing quickly far above, short low whoosh"
+    },
+    {
+      "id": "wheel",
+      "seconds": 1.2,
+      "text": "Wooden ship wheel turning with one short creak and ratchet"
+    },
+    {
+      "id": "glass",
+      "seconds": 1,
+      "text": "Fingernail tapping a drinking glass once, bright clear ring, loud and close"
+    },
+    {
+      "id": "air",
+      "seconds": 1,
+      "text": "Soft deep airy whoosh, short, smooth, low, cinematic, no hiss"
+    },
+    {
+      "id": "pad",
+      "seconds": 1,
+      "text": "Smartphone dropped flat onto a wooden desk, one solid thud, loud and close"
+    },
+    {
+      "id": "type",
+      "seconds": 1.5,
+      "text": "Fast soft typing on a phone screen keyboard, close, gentle taps"
+    },
+    {
+      "id": "rise",
+      "seconds": 2,
+      "text": "Short warm cinematic riser: reversed cymbal and air swelling for two seconds into a sudden stop, no melody"
+    },
+    {
+      "id": "boom",
+      "seconds": 1.5,
+      "text": "One deep warm soft bass drum hit with a wooden thump, cinematic, clean, short tail"
+    },
+    {
+      "id": "page",
+      "seconds": 0.8,
+      "text": "One thick old parchment page turned quickly, crisp, close"
+    },
+    {
+      "id": "spin",
+      "seconds": 0.9,
+      "text": "A small desk globe spun once by hand, soft wooden whirr, close"
+    },
+    { "id": "bubble", "seconds": 0.6, "text": "One small water bubble pop, round and dry, close" },
+    { "id": "fire", "seconds": 0.8, "text": "A short deep whoosh of fire igniting, warm and full" },
+    { "id": "lock", "seconds": 0.6, "text": "One solid metal latch snapping shut, close and dry" }
+  ]
+}

@@ -363,6 +363,9 @@ importers:
       '@next/playwright':
         specifier: 'catalog:'
         version: 16.5.3(@playwright/test@1.66.1)
+      '@oasdiff/oasdiff':
+        specifier: 1.46.0
+        version: 1.46.0
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
@@ -1717,9 +1720,6 @@ importers:
 
   packages/learn:
     dependencies:
-      '@ai-sdk/openai':
-        specifier: 4.0.141
-        version: 4.0.141(zod@4.6.7)
       '@dnd-kit/core':
         specifier: 'catalog:'
         version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1741,9 +1741,6 @@ importers:
       '@zoonk/utils':
         specifier: workspace:*
         version: link:../utils
-      ai:
-        specifier: 'catalog:'
-        version: 7.1.15(zod@4.6.7)
       katex:
         specifier: 0.19.1
         version: 0.19.1
@@ -3652,6 +3649,36 @@ packages:
 
   '@nodable/entities@3.1.0':
     resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
+
+  '@oasdiff/oasdiff-darwin@1.46.0':
+    resolution: {integrity: sha512-7E6D/lKnTQuDJ+w3SLLDdPzkqW7sA3RJ5OSrJSEb+66XFV17vzxzR3ocMG9OTLKf5WAu2HEjJjkVaKQnelXBfQ==}
+    cpu: [arm64, x64]
+    os: [darwin]
+
+  '@oasdiff/oasdiff-linux-arm64@1.46.0':
+    resolution: {integrity: sha512-x9iltIvsH7jIH6TFoD4sCnIAbI9eWpx7mg9nnlfM7HJsT/8wvtfs0uJnu1S8NrdiWYKWt3mkqH7YnCls6eMhKQ==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@oasdiff/oasdiff-linux-x64@1.46.0':
+    resolution: {integrity: sha512-jA/4qzZO3F7/4dIYhiEisGugR6tS+fpW1bJyFlwvtFBo0y/sgZWBttzV8rQi2gtVMmag7Il/N/DfK91B50C0+g==}
+    cpu: [x64]
+    os: [linux]
+
+  '@oasdiff/oasdiff-win32-arm64@1.46.0':
+    resolution: {integrity: sha512-KPeGCdSkYJ8IrEpmy5dKjzIjSnnhoyqXXYm1KL286iuxlgAseMDBuuKTFAS//FUmHYVSFPYrGG3IuYIivvYTWg==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@oasdiff/oasdiff-win32-x64@1.46.0':
+    resolution: {integrity: sha512-9v6SL5e9N0zFvZkT9S/ql8zW1Xmmx6yfhMAx1UwxHc6pDK6HtOPj+FlHGd8Fibwacz2CGnlwxfgzn+yqzQYI5Q==}
+    cpu: [x64]
+    os: [win32]
+
+  '@oasdiff/oasdiff@1.46.0':
+    resolution: {integrity: sha512-ONckdsZSE8j+LGjdX2BUkZyr9opEocXdtu/cl5vgyn1l9Hb7rHF0UgIJN7/IPORRSUTSAreHNWKZQTuJ2+gI/A==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   '@oclif/core@4.11.4':
     resolution: {integrity: sha512-URwiQ5ALx/sJ2iH4vzXEd+H4K6NAI7LRs6Jag3hrgKEpGmaE6alfRC8qjO4GIgb6A3ACaJumqP9twi/M9ywdHQ==}
@@ -11176,6 +11203,29 @@ snapshots:
   '@noble/hashes@2.5.1': {}
 
   '@nodable/entities@3.1.0': {}
+
+  '@oasdiff/oasdiff-darwin@1.46.0':
+    optional: true
+
+  '@oasdiff/oasdiff-linux-arm64@1.46.0':
+    optional: true
+
+  '@oasdiff/oasdiff-linux-x64@1.46.0':
+    optional: true
+
+  '@oasdiff/oasdiff-win32-arm64@1.46.0':
+    optional: true
+
+  '@oasdiff/oasdiff-win32-x64@1.46.0':
+    optional: true
+
+  '@oasdiff/oasdiff@1.46.0':
+    optionalDependencies:
+      '@oasdiff/oasdiff-darwin': 1.46.0
+      '@oasdiff/oasdiff-linux-arm64': 1.46.0
+      '@oasdiff/oasdiff-linux-x64': 1.46.0
+      '@oasdiff/oasdiff-win32-arm64': 1.46.0
+      '@oasdiff/oasdiff-win32-x64': 1.46.0
 
   '@oclif/core@4.11.4':
     dependencies:

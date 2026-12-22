@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -60,15 +59,14 @@ import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.left
 import com.zoonk.android.feature.onboarding.setup.RevealFrame
 import com.zoonk.android.feature.onboarding.setup.RevealViewModel
-import com.zoonk.android.feature.onboarding.setup.TodayPlanReveal
-import com.zoonk.android.feature.onboarding.setup.rememberTodayReveal
+import com.zoonk.android.feature.onboarding.setup.TabPlanReveal
+import com.zoonk.android.feature.onboarding.setup.rememberTabReveal
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.PaperclipButton
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
 import com.zoonk.android.feature.onboarding.start.SignUpPrompt
 import com.zoonk.android.feature.plan.ActiveGoalsMenu
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.plan.ResumeFailure
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.session.StopKind
@@ -126,14 +124,12 @@ import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PageWithSupportingPane
 import com.zoonk.android.ui.scaffold.TabRootScaffold
 import com.zoonk.android.ui.scaffold.barNoteViewport
-import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
-import com.zoonk.api.models.ExamMoment
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearnerSummaryPlaces
@@ -155,7 +151,7 @@ fun TodayScreen(
     val welcome = viewModel(key = "visitor-welcome") { GoalSenderViewModel(app.onboarding, app.analytics) }
     val welcomeWords = rememberTextFieldState()
     // A ready plan's Start: Today drops its reveal as soon as the plan is marked seen, so Start leads on from here.
-    val reveal = rememberTodayReveal(app, navigator)
+    val reveal = rememberTabReveal(app, navigator)
     SentGoalOpens(welcome, welcomeWords, navigator)
     val shownAccess = if (welcome.isSending || welcome.error != null) LearnerAccess.Visitor else access
     val language = currentLocale().language
@@ -303,7 +299,6 @@ private fun TodayRead(
                         },
                         refreshIfChanged = app.today::refreshIfChanged,
                         refreshIfLessonsMoved = app.today::refreshIfLessonsMoved,
-                        examOver = examOver(app.plans, read),
                         language = language,
                         onboarding = app.onboarding,
                         company =
@@ -335,24 +330,6 @@ private fun TodayRead(
                 }
             }
         }
-    }
-}
-
-/**
- * Whether Today asks if the learner goes on after their exam: its day passed and they haven't said. Only the plan knows, so it's
- * read only then; null while it is.
- */
-@Composable
-private fun examOver(
-    plans: PlanStore,
-    read: TodayRead.Day,
-): Boolean? {
-    if (read.today.exam?.stage != ExamMoment.Stage.AFTER_EXAM) return false
-    val plan by plans.plan[read.today.goal.id].collectShown()
-    return when (val shown = plan) {
-        is LoadState.Loaded -> shown.value.plan.keepsStudying != true
-        LoadState.Idle, LoadState.Loading -> null
-        is LoadState.Failed, LoadState.Empty -> false
     }
 }
 
@@ -669,7 +646,7 @@ private fun Preparing(
     val preparing: @Composable () -> Unit = { onboarding?.let { TodayPreparing(app, navigator, it, padding) } }
     if (onboarding != null && left != null) {
         if (left == OnboardingLeft.Reveal) {
-            TodayPlanReveal(
+            TabPlanReveal(
                 app,
                 navigator,
                 reveal,

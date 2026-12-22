@@ -84,6 +84,8 @@ const OWNERS: Record<string, string> = {
     "The draft's visit (DraftCreation): leaving it is the end its create waits for.",
   "Features/Onboarding/PlacementStep.swift: tasks":
     "Placement is the onboarding aside's PaneBeside content, which keeps its identity.",
+  "Features/Onboarding/PlanRevealParts.swift: revealStart":
+    "Today or Plan itself, above its states: the reveal's start ends the reveal, which swaps it for the tab's own page before the step opens.",
   "Features/Onboarding/PlanStep.swift: starting":
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
   "Features/Onboarding/UnderstoodView.swift: saving":
@@ -156,8 +158,6 @@ const OWNERS: Record<string, string> = {
   "Features/Today/TodayScreen.swift: composer":
     "Today with no goal, which holds its PaneBeside, above the goal box's pane and rows.",
   "Features/Today/TodayScreen.swift: goalSwitch, resuming": "A paused goal's Today has no split.",
-  "Features/Today/TodayScreen.swift: revealStart":
-    "Today itself, above its states: the reveal's start ends the reveal, which swaps Today's reveal for the day before the step opens.",
   "Features/Tutor/TutorThreadView.swift: decisions":
     "The conversation holds what its cards' answers are waiting for above its lazy turns.",
   "Features/Tutor/TutorThreadView.swift: pendingAsk":

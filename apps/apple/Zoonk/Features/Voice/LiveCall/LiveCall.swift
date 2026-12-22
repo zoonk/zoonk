@@ -3,14 +3,14 @@ import Foundation
 import Observation
 
 struct LiveCallClient {
-  /// Reserves the call; `takeover` ends the learner's other open call first.
-  let connect: @MainActor (_ takeover: Bool) async -> CallReservation
+  let connect: @MainActor () async -> CallReservation
   /// `turns`: the call so far, which the character carries on from when the connection continues it.
   let redeem:
     @MainActor (_ connectionId: String, _ offer: String, _ turns: [ConversationTurn]) async throws
-      -> String
-  /// Has the server hang up: whether it already had at the call's deadline, nil if unconfirmed.
-  let end: @MainActor (_ connectionId: String) async -> Bool?
+      -> LiveCallAnswer
+  /// Tells the server the learner left the call, which settles it. Best effort: a call the server
+  /// didn't hear about settles at the next one or its deadline.
+  let end: @MainActor (_ connectionId: String) async -> Void
   /// Nil when the check didn't run.
   let checkObjectives:
     @MainActor (_ connectionId: String, _ turns: [ConversationTurn]) async -> ObjectiveCheck?
@@ -24,9 +24,10 @@ struct LiveCallClient {
 /// `connectionId` is what completion must name, the latest connection the screen saw: a new call
 /// has none.
 struct CallSoFar {
-  var turns: [TranscriptTurn] = []
+  var turns: [ConversationTurn] = []
   var metLabels: [String]
   var examCuesSent = 0
+  var spokenTime: TimeInterval = 0
   var connectionId: String?
 
   static func newCall(_ conversation: LanguageConversation) -> Self {
@@ -35,8 +36,8 @@ struct CallSoFar {
 }
 
 /// Mirrors main's `useLiveCall`. The microphone is asked for before anything is reserved, so a
-/// learner who says no can choose to type instead. Ending a call silences it at once; the server
-/// then hangs it up and confirms before the peer goes and before anything is saved.
+/// learner who says no can choose to type instead. Closing the connection is what ends the call: our
+/// server is told after, and settles it.
 @MainActor
 @Observable
 final class LiveCall {
@@ -64,6 +65,9 @@ final class LiveCall {
 
   /// What the turn row and the wrap-up line show, as the call's clock runs.
   struct Signals: Equatable {
+    var hasGreeted = false
+    /// The learner has said something out loud: until then the turn row tells them to.
+    var hasLearnerSpoken = false
     var isCharacterTalking = false
     var isLearnerSpeaking = false
     var isQuietLong = false
@@ -71,10 +75,12 @@ final class LiveCall {
     var wrapUp: LiveCallEnding.Reason?
   }
 
-  /// A session that hasn't started after this isn't going to.
-  static let connectTimeout = Duration.seconds(15)
+  /// A call takes two to seven seconds to connect, and one that falls back to another model longer.
+  static let connectTimeout = Duration.seconds(30)
   /// How often the microphone is read and the ending rules run.
   static let tick = Duration.milliseconds(200)
+  /// A voice dips between words; below the speech level this long and the learner stopped.
+  private static let micHangover: TimeInterval = 1
 
   private(set) var phase = Phase.idle
   private(set) var failure: Failure?
@@ -90,8 +96,8 @@ final class LiveCall {
   /// earlier connections used.
   private var clockStart: Date?
   private(set) var signals = Signals()
-  /// Earlier connections' turns: this connection's fragments never join them.
-  private var earlierTurns: [TranscriptTurn] = []
+  /// Earlier connections' turns: this connection's words never join them.
+  private var earlierTurns: [ConversationTurn] = []
   private var connectionTurns: [TranscriptTurn] = []
   /// The dropped call's connection this one continues, which completion names if it never goes
   /// live: nil for a new call.
@@ -104,45 +110,34 @@ final class LiveCall {
   /// This connection's talk time, after which the character says goodbye.
   @ObservationIgnored private var talkSeconds: Int
   @ObservationIgnored private var attempt = 0
-  /// The learner chose to end their call that's open elsewhere.
-  @ObservationIgnored private var takesOver = false
-  @ObservationIgnored private var closeConfirmed = false
-  @ObservationIgnored private var endedAtDeadline = false
-  @ObservationIgnored private var closing: Task<Bool, Never>?
+  /// The server was told the call ended, once.
+  @ObservationIgnored private var toldServer = false
   @ObservationIgnored private var script: LiveCallScript?
   @ObservationIgnored private var talkEndsAt: Date?
   @ObservationIgnored private var hardStopAt: Date?
   @ObservationIgnored private var ending: LiveCallEnding?
   @ObservationIgnored private(set) var replyGaps = LiveCallReplyGaps()
-  @ObservationIgnored private var delegations = 0
+  @ObservationIgnored private var earlierSpokenTime: TimeInterval = 0
+  @ObservationIgnored private var spokenTime = SpokenTime()
+  @ObservationIgnored private var voicedAt: Date?
   @ObservationIgnored private var tracked = false
   @ObservationIgnored private var waitingReplies: [String] = []
   @ObservationIgnored private var timers: [Task<Void, Never>] = []
-  @ObservationIgnored private var settle: Task<Void, Never>?
-  @ObservationIgnored private var openingCues = 0
-  @ObservationIgnored private var goodbyeCues = 0
   @ObservationIgnored private var examCuesSent = 0
-  @ObservationIgnored private var checkTiming = ObjectiveCheckTiming()
-  @ObservationIgnored private let checkSettle: Duration
-  /// Its own task, so words that arrive while it runs don't cancel it and lose its answer.
+  @ObservationIgnored private var hasUnreadLearnerWords = false
+  @ObservationIgnored private var isCheckDue = false
   @ObservationIgnored private var runningCheck: Task<Void, Never>?
-  /// The latest check's note for the character, until the ending sends it.
-  @ObservationIgnored private var progressNote: LiveCallCue?
   @ObservationIgnored private var reserving: Task<CallReservation?, Never>?
 
-  init(
-    conversation: LanguageConversation, client: LiveCallClient, soFar: CallSoFar? = nil,
-    checkSettle: Duration = ObjectiveCheckTiming.settle
-  ) {
+  init(conversation: LanguageConversation, client: LiveCallClient, soFar: CallSoFar? = nil) {
     self.conversation = conversation
     self.client = client
-    self.checkSettle = checkSettle
     talkSeconds = conversation.minutes * 60
     carry(soFar ?? .newCall(conversation))
   }
 
-  var turns: [TranscriptTurn] {
-    earlierTurns + connectionTurns
+  var turns: [ConversationTurn] {
+    (earlierTurns + connectionTurns.conversationTurns).newest
   }
 
   /// There's a dropped call to save, whatever happens to this reconnect.
@@ -159,6 +154,7 @@ final class LiveCall {
 
     return .init(
       turns: turns, metLabels: metLabels, examCuesSent: examCuesSent,
+      spokenTime: earlierSpokenTime + spokenTime.total,
       connectionId: connectionId ?? droppedConnectionId)
   }
 
@@ -179,16 +175,6 @@ final class LiveCall {
     return max(0, (endedAt ?? date).timeIntervalSince(clockStart))
   }
 
-  /// On this connection: earlier connections' words don't count.
-  private var hasCharacterSpoken: Bool {
-    connectionTurns.contains { $0.speaker == .character }
-  }
-
-  /// The learner has said something out loud: until then the turn row tells them to.
-  var hasLearnerSpoken: Bool {
-    turns.contains { $0.speaker == .learner && $0.startMs != nil }
-  }
-
   /// Whose turn the row shows, the first that applies. Until the character's first words the call
   /// still reads as calling: the intro said the character answers first.
   var turn: Turn {
@@ -196,11 +182,11 @@ final class LiveCall {
       return .reconnecting
     }
 
-    if phase != .live || !hasCharacterSpoken {
+    if phase != .live || !signals.hasGreeted {
       return .calling
     }
 
-    if signals.isSayingGoodbye, !signals.isLearnerSpeaking {
+    if signals.isSayingGoodbye {
       return .goodbye
     }
 
@@ -220,13 +206,11 @@ final class LiveCall {
   }
 
   /// Leaving the screen or starting again cancels a start still on its way. A learner who said no
-  /// to the microphone stays on the intro, with nothing reserved; choosing to type then still ends
-  /// the other call they chose to end.
-  func start(takeover: Bool = false) async {
+  /// to the microphone stays on the intro, with nothing reserved.
+  func start() async {
     attempt += 1
     let mine = attempt
     failure = nil
-    takesOver = takesOver || takeover
 
     if !micBlocked {
       let granted = await client.requestMicrophone()
@@ -243,8 +227,7 @@ final class LiveCall {
 
     phase = .connecting
 
-    let takeover = takesOver
-    let reserving = Task { await reserve(takeover: takeover, isCurrent: { self.attempt == mine }) }
+    let reserving = Task { await reserve(isCurrent: { self.attempt == mine }) }
     self.reserving = reserving
     let reservation = await reserving.value
 
@@ -292,9 +275,9 @@ final class LiveCall {
       let offer = try await transport.makeOffer()
       guard attempt == mine else { return }
       let answer = try await client.redeem(
-        setup.connectionId, offer, earlierTurns.conversationTurns)
+        setup.connectionId, offer, earlierTurns)
       guard attempt == mine else { return }
-      try await transport.accept(answer: answer)
+      try await transport.accept(answer)
     } catch {
       if attempt == mine, phase == .connecting {
         fail(.connect)
@@ -351,7 +334,7 @@ final class LiveCall {
     leave()
   }
 
-  /// A call still going shows as dropped, and the server hangs it up.
+  /// A call still going shows as dropped.
   func leave() {
     attempt += 1
 
@@ -361,7 +344,7 @@ final class LiveCall {
     case .live:
       fail(.dropped)
     default:
-      Task { _ = await release() }
+      Task { await release() }
     }
   }
 
@@ -374,26 +357,21 @@ final class LiveCall {
     }
 
     connectionTurns = connectionTurns.addingTypedReply(trimmed)
-    heard(.learner, startMs: nil)
+    hasUnreadLearnerWords = true
+    replyGaps.cueSent()
 
     guard phase == .live, let script else {
       waitingReplies.append(trimmed)
       return
     }
 
-    send(script.cues.typedReply.quoting(trimmed))
-    ending?.learnerSent(at: .now)
-    advance()
+    transport?.say(script.typedReplyCue(trimmed))
+    advance(.sent)
   }
 
   /// A key typed in the reply field: the learner is answering.
   func typing() {
-    guard phase == .live else {
-      return
-    }
-
-    ending?.learnerTyped(at: .now)
-    advance()
+    advance(.typing)
   }
 
   func toggleMute() {
@@ -402,7 +380,7 @@ final class LiveCall {
     }
 
     muted.toggle()
-    transport?.send(.mute(muted))
+    transport?.setMuted(muted)
   }
 
   /// Once a reservation still on its way has answered, so its connection is known.
@@ -410,62 +388,42 @@ final class LiveCall {
     _ = await reserving?.value
   }
 
-  /// Returns what it saves whether or not the hangup went through: completing hangs it up too before
-  /// anything is reviewed. Nil when no connection went live, as there's no call to save.
+  /// What the call saves. Nil when no connection went live, as there's no call to save.
   func finish() async -> Components.Schemas.LanguageConversationCompletionInput? {
     await settled()
 
-    guard let connectionId = soFar?.connectionId else {
+    guard let soFar, let connectionId = soFar.connectionId else {
       return nil
     }
 
-    _ = await release()
+    await release()
 
     return .init(
       connectionId: connectionId,
-      spokenSeconds: min(turns.spokenSeconds, 1260),
+      spokenSeconds: min(Int(soFar.spokenTime.rounded()), 1260),
       timeZone: TimeZone.current.identifier,
-      turns: turns.conversationTurns)
+      turns: soFar.turns)
   }
 
-  /// True once the server confirmed the hangup. The connection's ID stays, so asking again after a
-  /// failure sends a new request, and nothing is saved until the server confirms.
-  func release() async -> Bool {
-    silence()
-    closeTransport()
+  private func release() async {
+    hangUpConnection()
 
-    guard let connectionId, !closeConfirmed else {
-      return true
+    guard let connectionId, !toldServer else {
+      return
     }
 
-    if let closing {
-      return await closing.value
-    }
-
-    let task = Task { [client] in
-      let atDeadline = await client.end(connectionId)
-
-      if let atDeadline {
-        self.closeConfirmed = true
-        self.endedAtDeadline = atDeadline
-      }
-
-      self.closing = nil
-      return atDeadline != nil
-    }
-
-    closing = task
-    return await task.value
+    toldServer = true
+    await client.end(connectionId)
   }
 
-  private func reserve(takeover: Bool, isCurrent: () -> Bool) async -> CallReservation? {
-    let first = await client.connect(takeover)
+  private func reserve(isCurrent: () -> Bool) async -> CallReservation? {
+    let first = await client.connect()
     var answer = first
 
     // This call's last connection is still closing: ask once more.
     if first == .previousConnectionClosing, isCurrent() {
       reconnecting = true
-      answer = await client.connect(takeover)
+      answer = await client.connect()
     }
 
     guard case .ready(let setup) = answer else {
@@ -474,12 +432,11 @@ final class LiveCall {
 
     // Kept even when the start was cancelled meanwhile: completion must name the latest connection.
     connectionId = setup.connectionId
-    closeConfirmed = false
-    endedAtDeadline = false
+    toldServer = false
 
     // A start cancelled meanwhile never connects: its reservation is ended at once.
     guard isCurrent() else {
-      Task { _ = await release() }
+      Task { await release() }
       return nil
     }
 
@@ -497,60 +454,41 @@ final class LiveCall {
     }
   }
 
-  private func handle(_ event: LiveServerEvent, run: Int) {
+  private func handle(_ event: LiveCallEvent, run: Int) {
     guard run == attempt else {
       return
     }
 
-    // Before the call is live, only its start, or the server closing it early, means anything.
-    if phase == .connecting {
-      switch event {
-      case .started:
-        goLive()
-      case .closed:
-        fail(.connect)
-      default:
-        break
-      }
-
-      return
+    if event == .connected, phase == .connecting {
+      goLive()
     }
 
-    guard phase == .live, let script else {
+    guard phase == .live else {
       return
     }
-
-    let now = Date.now
 
     switch event {
-    case .started:
+    case .connected:
       break
     case .closed:
       end(.hardStop)
-    case .transcript(let speaker, let delta, let startMs, let endMs):
-      connectionTurns = connectionTurns.adding(
-        delta, speaker: speaker, startMs: startMs, endMs: endMs)
+    case .turnStarted:
+      advance(.turnStarted)
+    case .words(let id, let speaker, let startMs, let text):
+      connectionTurns = connectionTurns.adding(text, speaker: speaker, id: id, startMs: startMs)
 
       if speaker == .learner {
-        ending?.learnerHeard(at: now)
+        spokenTime.wordsCameBack()
+        hasUnreadLearnerWords = true
+        advance(.learnerHeard)
       } else {
-        ending?.characterSpoke(at: now, startMs: startMs)
-        replyGaps.characterSpoke(at: now)
+        replyGaps.characterSpoke(at: .now)
+        advance(.characterSpoke)
       }
-
-      heard(speaker, startMs: startMs)
-    case .delegation(let id):
-      delegations += 1
-      send(script.cues.noBackend, delegationId: id)
-    case .acknowledged(let id, let startMs):
-      if id.hasPrefix(Self.openingEventPrefix) {
-        ending?.openingAcknowledged(at: now)
-      } else if id.hasPrefix(Self.goodbyeEventPrefix) {
-        ending?.goodbyeAcknowledged(startMs: startMs)
-      }
+    case .turnEnded:
+      advance(.turnEnded)
+      checkExchange()
     }
-
-    advance(now)
   }
 
   private func goLive() {
@@ -564,12 +502,12 @@ final class LiveCall {
     phase = .live
     reconnecting = false
     ending = LiveCallEnding(
-      timing: script.timing, liveAt: now, talkEndsAt: talkEndsAt, hardStopAt: hardStopAt)
-    sendOpening(script.cues.opening)
+      timing: script.timing, liveAt: now.milliseconds, talkEndsAt: talkEndsAt.milliseconds,
+      hardStopAt: hardStopAt.milliseconds)
+    sendCue(script.cues.opening)
 
     for reply in waitingReplies {
-      send(script.cues.typedReply.quoting(reply))
-      ending?.learnerSent(at: now)
+      transport?.say(script.typedReplyCue(reply))
     }
 
     waitingReplies = []
@@ -587,38 +525,53 @@ final class LiveCall {
           }
 
           await self.listen()
-          self.sendExamCues()
-          self.advance()
+          self.advance(.tick)
+          self.sendExamCue()
         }
       })
   }
 
   /// Muted or typing, the microphone never counts as speech.
   private func listen() async {
-    guard let transport, !muted, !micBlocked, await transport.hearsSpeech(),
-      phase == .live, !muted
-    else {
+    guard let transport, !micBlocked else {
+      return
+    }
+
+    let hearsSpeech = await transport.hearsSpeech()
+
+    guard phase == .live else {
       return
     }
 
     let now = Date.now
-    ending?.learnerSpoke(at: now)
-    replyGaps.learnerSpoke(at: now)
+    let voiced = hearsSpeech && !muted
+
+    if voiced {
+      voicedAt = now
+      replyGaps.learnerSpoke(at: now)
+    }
+
+    let speaking =
+      !muted && (voicedAt.map { now.timeIntervalSince($0) < Self.micHangover } ?? false)
+    spokenTime.hear(voiced: voiced, speaking: speaking, at: now)
+    advance(.speech(speaking: speaking))
   }
 
-  /// An exam's own prompts, at their times on the call's clock, until the ending starts or the
-  /// connection is lost: a cue a drop held back goes out after "Call again", once the character's
-  /// first words there (its resume line) did.
-  private func sendExamCues() {
-    guard let cues = conversation.speakingTask?.cues, let ending, ending.armed == nil,
-      hasCharacterSpoken,
+  /// An exam's own prompts, at their times on the call's clock, until the ending starts. The cue
+  /// starts the character talking, so it waits for a gap, and stays due until then.
+  private func sendExamCue() {
+    let now = Date.now
+
+    guard phase == .live, let cues = conversation.speakingTask?.cues, let ending,
+      ending.hasGreeted, ending.reason == nil, ending.canSendCue(at: now.milliseconds),
       let due = Self.examCueDue(
-        at: elapsed(at: .now), times: cues.map(\.atSeconds), sent: examCuesSent)
+        at: elapsed(at: now), times: cues.map(\.atSeconds), sent: examCuesSent),
+      transport?.instruct(cues[due].say) == true
     else {
       return
     }
 
-    send(LiveCallCue(channel: .instructions, text: cues[due].say))
+    replyGaps.cueSent()
     examCuesSent = due + 1
   }
 
@@ -627,166 +580,94 @@ final class LiveCall {
     times.indices.last { $0 >= sent && elapsed >= TimeInterval(times[$0]) }
   }
 
-  private func advance(_ now: Date = .now) {
-    guard phase == .live, let script else {
+  private func advance(_ event: LiveCallEnding.Event) {
+    guard phase == .live, let script, var ending else {
       return
     }
 
-    for action in ending?.advance(to: now) ?? [] {
-      switch action {
-      case .send(.opening, _):
-        sendOpening(script.cues.opening)
-      case .send(.checkIn, _):
-        send(script.cues.checkIn)
-      case .send(.goodbye, let whileLearnerSpeaks):
-        sendGoodbye(script.cues.goodbye, whileLearnerSpeaks: whileLearnerSpeaks)
-      case .send(.goodbyeDone, let whileLearnerSpeaks):
-        sendGoodbye(
-          script.cues.goodbyeDone?.value1 ?? script.cues.goodbye,
-          whileLearnerSpeaks: whileLearnerSpeaks)
-      case .send(.progress, _):
-        if let progressNote {
-          send(progressNote)
-          self.progressNote = nil
-        }
-      case .hangUp(let reason):
-        end(reason.map { EndReason($0) } ?? .hardStop)
-        return
-      }
-    }
-
-    guard let ending else {
-      return
-    }
+    let now = Date.now.milliseconds
+    let commands = ending.step(event, at: now)
+    self.ending = ending
 
     let next = Signals(
-      isCharacterTalking: ending.isCharacterSpeaking(at: now),
-      isLearnerSpeaking: ending.isLearnerSpeaking(at: now),
-      isQuietLong: ending.isQuietLong(at: now),
-      isSayingGoodbye: ending.isGoodbyeSaid,
-      wrapUp: ending.armed)
+      hasGreeted: ending.hasGreeted, hasLearnerSpoken: ending.hasSpokenOutLoud,
+      isCharacterTalking: ending.isCharacterSpeaking, isLearnerSpeaking: ending.isLearnerSpeaking,
+      isQuietLong: ending.isQuietLong(at: now), isSayingGoodbye: ending.isGoodbyeSaid,
+      wrapUp: ending.reason)
 
     if next != signals {
       signals = next
     }
-  }
 
-  private static let openingEventPrefix = "opening-"
-  private static let goodbyeEventPrefix = "goodbye-"
-
-  /// Its acknowledgment says GPT-Live took it in, so a slow start isn't greeted twice.
-  private func sendOpening(_ cue: LiveCallCue) {
-    openingCues += 1
-    send(cue, eventId: "\(Self.openingEventPrefix)\(openingCues)")
-  }
-
-  /// Its acknowledgment says where on the session's timeline the goodbye starts.
-  private func sendGoodbye(_ cue: LiveCallCue, whileLearnerSpeaks: Bool) {
-    goodbyeCues += 1
-    let channel = whileLearnerSpeaks ? .thinking : cue.channel
-    send(
-      LiveCallCue(channel: channel, text: cue.text),
-      eventId: "\(Self.goodbyeEventPrefix)\(goodbyeCues)")
-  }
-
-  /// The character's next words answer the cue, on any channel, not only the learner: they aren't
-  /// a reply gap. A delegation's answer only lets the character go on answering.
-  private func send(_ cue: LiveCallCue, delegationId: String? = nil, eventId: String? = nil) {
-    transport?.send(.append(cue, delegationId: delegationId, eventId: eventId))
-
-    if delegationId == nil {
-      replyGaps.cueSent()
+    for command in commands {
+      switch command {
+      case .send(.checkIn):
+        sendCue(script.cues.checkIn)
+      case .send(.goodbye):
+        sendCue(script.cues.goodbye)
+      case .hangUp(let reason):
+        end(reason.map { EndReason($0) } ?? .hardStop)
+      }
     }
   }
 
-  /// Every transcript fragment waits for the transcript to settle again. An exam task's one goal
-  /// is the task itself, graded when the call ends.
-  private func heard(_ speaker: ConversationSpeaker, startMs: Double?) {
-    guard conversation.speakingTask == nil else {
+  /// The character's next words answer the cue, not only the learner: they aren't a reply gap.
+  private func sendCue(_ text: String) {
+    replyGaps.cueSent()
+    transport?.say(text)
+  }
+
+  /// Checks an exchange once the character answered it, one check at a time, the latest last. An
+  /// exam task's one goal is the task itself, graded when the call ends.
+  private func checkExchange() {
+    guard conversation.speakingTask == nil, phase == .live else {
       return
     }
 
-    checkTiming.hear(speaker, startMs: startMs)
-    checkOnceSettled()
-  }
+    isCheckDue = hasUnreadLearnerWords
 
-  /// A check still running holds the next until it's done.
-  private func checkOnceSettled() {
-    settle?.cancel()
-    settle = Task { [weak self, delay = checkSettle] in
-      try? await Task.sleep(for: delay)
+    guard isCheckDue, runningCheck == nil else {
+      return
+    }
 
-      guard !Task.isCancelled, let self else {
-        return
+    runningCheck = Task { [weak self] in
+      while let self, self.isCheckDue, !Task.isCancelled {
+        await self.checkObjectives()
       }
 
-      if self.runningCheck != nil {
-        self.checkOnceSettled()
-      } else if self.phase == .live, self.checkTiming.isDue {
-        self.runningCheck = Task { [weak self] in
-          await self?.checkObjectives()
-          self?.runningCheck = nil
-        }
-      }
+      self?.runningCheck = nil
     }
   }
 
   private func checkObjectives() async {
-    guard let connectionId else {
+    let snapshotAt = Date.now.milliseconds
+    hasUnreadLearnerWords = false
+    isCheckDue = false
+
+    guard let connectionId,
+      let check = await client.checkObjectives(connectionId, turns),
+      phase == .live
+    else {
       return
     }
 
-    let sentAt = Date.now
-    checkTiming.read()
-    let found = await client.checkObjectives(connectionId, turns.conversationTurns)
-
-    guard phase == .live, let check = found else {
-      return
-    }
-
-    let parts = conversation.objectives
-    if parts != nil, let met = check.objectivesMet, met.count > metLabels.count {
+    if let met = check.objectivesMet, met.count > metLabels.count {
       metLabels = met
     }
 
-    let now = Date.now
-    let allGoalsMet =
-      parts.map { !$0.isEmpty && $0.allSatisfy { metLabels.contains($0.label) } } ?? false
-    let note = parts == nil ? nil : check.progress?.value1
-    progressNote = note ?? progressNote
-
-    ending?.checked(
-      at: now, snapshotAt: sentAt, goodbye: check.goodbye, allGoalsMet: allGoalsMet,
-      hasNote: note != nil)
-
-    advance(now)
+    let labels = conversation.objectives?.map(\.label) ?? []
+    let allMet =
+      check.objectivesMet != nil && !labels.isEmpty && labels.allSatisfy(metLabels.contains)
+    advance(.checked(goodbye: check.goodbye, allMet: allMet, snapshotAt: snapshotAt))
   }
 
-  /// The connection went away without GPT-Live saying the session closed: our server hanging it up
-  /// at its deadline closes the channel that way, and that call ended normally; anything else
-  /// lost it.
+  /// The server never hangs up a call, so a connection that goes is always a drop.
   private func lost(run: Int) {
     guard run == attempt, phase == .connecting || phase == .live else {
       return
     }
 
-    let wasLive = phase == .live
-    // Nothing a pending objective check answers can end it normally anymore.
-    ending = nil
-
-    Task {
-      let closed = await release()
-
-      guard run == attempt, phase == .connecting || phase == .live else {
-        return
-      }
-
-      if closed && endedAtDeadline {
-        end(.hardStop)
-      } else {
-        fail(wasLive ? .dropped : .connect)
-      }
-    }
+    fail(phase == .live ? .dropped : .connect)
   }
 
   private func end(_ reason: EndReason) {
@@ -794,7 +675,7 @@ final class LiveCall {
       return
     }
 
-    silence()
+    hangUpConnection()
     endedAt = .now
     phase = .ended
     track(reason)
@@ -806,7 +687,7 @@ final class LiveCall {
     phase = .failed
     reconnecting = false
     track(failure == .dropped ? .dropped : .failed)
-    Task { _ = await release() }
+    Task { await release() }
   }
 
   /// Once per reserved connection, however it ended.
@@ -821,37 +702,35 @@ final class LiveCall {
     UsageAnalytics.track(
       .callEnded(
         .init(
-          conversationKind: conversation.kind, delegations: delegations,
+          conversationKind: conversation.kind,
           durationSeconds: liveSince.map { Int(Date.now.timeIntervalSince($0).rounded()) } ?? 0,
-          learnerTurns: connectionTurns.filter { $0.speaker == .learner }.count, reason: reason,
+          learnerTurns: connectionTurns.conversationTurns.filter { $0.speaker == .learner }.count,
+          reason: reason,
           replyGapMaxMs: replyGaps.maxMs, replyGapMedianMs: replyGaps.medianMs,
           slowReplies: replyGaps.slowReplies, talkSeconds: talkSeconds,
           unansweredTurns: replyGaps.unansweredTurns)))
   }
 
-  private func silence() {
+  /// Closing the connection ends the call and stops both sides' audio at once.
+  private func hangUpConnection() {
     for timer in timers {
       timer.cancel()
     }
 
     timers = []
-    settle?.cancel()
     runningCheck?.cancel()
     // The bar stays full once the ending started.
     signals = Signals(wrapUp: signals.wrapUp)
-    transport?.silence()
+    transport?.close()
+    transport = nil
   }
 
   private func carry(_ soFar: CallSoFar) {
     earlierTurns = soFar.turns
     metLabels = soFar.metLabels
     examCuesSent = soFar.examCuesSent
+    earlierSpokenTime = soFar.spokenTime
     droppedConnectionId = soFar.connectionId
-  }
-
-  private func closeTransport() {
-    transport?.close()
-    transport = nil
   }
 }
 
@@ -891,12 +770,12 @@ extension LiveCallClient {
     let owner = voice.cache.session.authenticatedSession
 
     return LiveCallClient(
-      connect: { takeover in
+      connect: {
         // The call holds the plan's call time from its reservation.
         let reservation = await voice.cache.mutate(invalidating: [.allowance]) { identity in
           guard owner == identity else { return CallReservation.failed }
           let answer = try await api.connect(
-            conversationId: conversationId, takeover: takeover, token: identity.bearerToken)
+            conversationId: conversationId, token: identity.bearerToken)
           if case .ready(let setup) = answer, voice.cache.session.authenticatedSession != identity {
             _ = try? await api.end(
               conversationId: conversationId, connectionId: setup.connectionId,
@@ -919,27 +798,29 @@ extension LiveCallClient {
             token: identity.bearerToken)
         }
 
-        guard case .done(let sdp) = answer else {
+        guard case .done(let answered) = answer else {
           throw APIError.unavailable
         }
 
-        return sdp
+        return answered
       },
       end: { connectionId in
         // Hanging up is cleanup: it goes out under the learner who reserved the call, even if the
         // session changed since, so the server stops the call's time.
         guard let identity = owner else {
-          return nil
+          return
         }
 
-        let ended = try? await api.end(
-          conversationId: conversationId, connectionId: connectionId, token: identity.bearerToken)
+        do {
+          try await api.end(
+            conversationId: conversationId, connectionId: connectionId, token: identity.bearerToken)
+        } catch {
+          return
+        }
 
-        if ended != nil, owner == voice.cache.session.authenticatedSession {
+        if owner == voice.cache.session.authenticatedSession {
           voice.cache.invalidate([.allowance])
         }
-
-        return ended ?? nil
       },
       checkObjectives: { connectionId, turns in
         let check = await voice.cache.mutate { identity in

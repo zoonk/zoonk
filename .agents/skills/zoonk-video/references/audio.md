@@ -1,57 +1,27 @@
-# Audio
+# Sound
 
-You can't listen. An audio-capable model judges, transcription checks the words, and loudness meters check the levels. Report the result as checked by those, not heard.
+There is no narrator. The music sets the grid, a few voices belong to people on screen, and every move has a sound made by its material. You can't listen: a model judges the mix (`film:watch`) and meters check the levels, so report it as checked by those, not heard.
 
-## AI Gateway from a Mac
-
-- **Auth:** run every script from a Vercel-linked app folder, such as `cd apps/api`. The AI SDK then authenticates through the Vercel login (OIDC); no key goes in a file or the chat.
-- **Models:** fetch the live list (`curl -fsSL https://ai-gateway.vercel.sh/v1/models`, filter `type: "speech"`) before choosing; models change.
-- **Training opt-out:** ElevenLabs on the gateway rejects the app's `disallowPromptTraining`. Video scripts are public marketing copy, so `gen-audio.mjs` doesn't send it. Never send learner data through it.
-- **Cost:** pennies. Narration for both cuts in both languages, music and the judging together cost well under $5.
-
-## Narration
-
-1. **Script.** Write the film's `narration.py` (see `example/zoonk-2/narration.py`): the model, the voice, per-language instructions, and per cut `(id, start s, scene end s, en, pt)` rows. A line may run past its scene's end into the next scene, never into the next line.
-   - In a narrated 16:9 film the voice carries each product scene on its own. In the vertical it complements the supers instead of reading them.
-   - Spell out what TTS mangles: "Zoonk two point oh", "zoonk dot com", "dois ponto zero", "zoonk ponto com".
-   - A line that needs another register, such as a villain, gets its own direction in `TONE`, appended to the language's instructions. A slower delivery runs long, so give its scene room, generate a few takes, keep one that fits its window, and have the judge confirm the tone.
-2. **Voice.** Gemini TTS `google/gemini-3.8-flash-tts` with the voice `Charon` won blind rankings in both languages, so one narrator covers both channels.
-   - Pass `instructions`: warm, calm, confident, unhurried, never salesy.
-   - Add pronunciation rules:
-     - "Zoonk" is "zoo" + "nk" (IPA zuːŋk), never "zoom" or "zoot".
-     - In pt, "zunk" with no vowel at the end, and "Zu" said "zú" without nasalizing.
-     - Questions are read as questions.
-3. **Generate.** `python3 scripts/narration.py <film> spec <spec.json>` lists every line and sample word. Then `cd <repo>/apps/api && node <studio>/scripts/gen-audio.mjs <spec.json> <film>/audio/vo [ids]`. It skips existing files unless ids are passed.
-4. **Fit.** `python3 scripts/narration.py <film> fit` measures each clip's speech against its window, which ends 0.15 s before the next line starts. Shorten the copy or move starts until no line runs into the next one.
-5. **Check the words.** `transcribe.mjs <spec.json> <film>/audio/vo` (`openai/gpt-4o-transcribe`) prints what each clip says next to the script.
-   - Made-up names come back misspelled ("Zunk", "Zoom"). Confirm those with the judge instead (`judge-audio.mjs` with a "how is the brand pronounced, give IPA" prompt).
-   - Real misreads need new wording, not retries: "by your day" for "by your date", "Vá tirar" (an order) for "Vai tirar" (a question), "Yuzu" for "E o Zu".
-6. **Pick voices fairly.** `rank-audio.mjs` has a strong position bias: the first clip tends to win. Run four shuffled orders and average the ranks.
+- **Make the clips:** `pnpm --filter studio film:sound <film> <work>/audio` generates what the film's `sound-sources.json` describes through AI Gateway, signed in with the Vercel login. It costs cents. Never send learner data. Check the [current catalog](https://ai-gateway.vercel.sh/v1/models) before changing a model.
+- **Mix:** `python scripts/marketing/film/sound.py <film> <en|pt> <work>/audio <out.wav>`.
+- **Keep the clips.** The same prompt never makes the same recording twice, and `score` and the voices' timing fit the ones that were chosen. Deliver `<work>/audio` with the film as `sound/`. For a new cut or language, start from that folder and ask the user for it when it's missing: `film:sound` only makes what isn't there.
 
 ## Music
 
-- **Bed:** ElevenLabs `elevenlabs/music-v2.5` through the gateway, with `musicLengthMs` and `forceInstrumental` (see `example/zoonk-2/music.json`, run with `gen-audio.mjs` like the narration).
-  - Describe the cue's structure in the prompt with timestamps: a quiet open, the lift at the logo, a steady understated bed, a soft end.
-  - Output lengths vary (one 150 s request came back as 54 s), so check the duration and regenerate.
-- **Choose:**
-  - Measure the short-term loudness every 6 s with ffmpeg's `ebur128`. Reject beds that swing more than about 4 LU.
-  - Have the judge rate whether it fits under narration and how annoying it is.
-- **Avoid busy loops.** Looped "upbeat chillwave" from Apple Loops felt annoying to the owner.
-- **One level.** Never dip the music by section; it reads as a glitch. `mix.py`:
-  - auto-levels the bed (3 s window, at most ±4 dB)
-  - ducks it 7 dB only under the voice
-  - lowers it 3 dB under the last 16 s for the CTA
+- Ask for an exact tempo and "instrumental", and name what it must not be ("never cute, no whistling, no ukulele"). Without that, "playful" comes back as a toy commercial.
+- Generate three, play them to a model back to back in two different orders, and take the one that wins both. One order alone favors a position.
+- Set each track's `phase`: the seconds before its first beat. Lay the bars you want in `score`, in any order: cuts on a bar line in one key don't show.
+- `gaps` are silences in beats, and something has to sound inside one, such as a ticking clock. With nothing in it, people hear a broken file. Check the bars too: a drum break has rests of its own.
+- `"drums"` strips a bar to its beat, for a shot that speaks or plays its own notes. The last beat of every section rings into the next.
+- End on a full hit from the same track, then let it ring.
 
-## UI sounds
+## Cues
 
-- Use the app's own sounds, the files in `packages/ui/src/sounds` (`check` is `right`, `chime` is `done`, `wrong` is `miss`); `/design/sounds` in the playground lists them all.
-- Keep keys, taps and swipes about 20 dB under the voice.
-- Sample words in a language beat (for example "quedarse", "stay") come from Gemini TTS with a native accent, leveled with the narration minus 5 dB.
+- A cue belongs to a shot and a beat, so it moves with its shot. `"end"` finishes on the beat, for a riser. Each clip starts at its first sound, so a hit lands where it's written.
+- Use the app's own sounds where the app would play them (`app/right`).
+- Vary pitch when a sound repeats, and keep repeated ones quiet: the same whoosh on every cut is the first thing viewers call annoying.
+- **Lines with words** need the speech model: direct who is speaking and how fast. Time the shot to the finished clip, since a line often takes twice as long as planned. **A person on screen says real words,** never a grunt or a mutter: the sound-effects model makes those, and they come out like an animal. Record short words one at a time, so each lands on its beat and the jaw follows it.
 
-## Mix and deliver
+## Levels
 
-- `node scripts/cues.mjs <film>/<cut>.html <w> <h> <film>/audio/cues-<cut>-<lang>.json lang=<lang>` writes the page's sound cues.
-- `python3 scripts/mix.py <film> <cut> <lang> <music> <out.wav>` places the lines, levels the voice (2:1 above −30 dB), applies the music and the UI cues (`scripts/sfx.py`), and runs two-pass loudnorm to −14 LUFS / −1.5 dBTP.
-- Judge the final mix (`judge-audio.mjs` with a mixer prompt) for balance, level jumps, crammed lines and artifacts, then fix what holds up.
-- `python3 scripts/narration.py <film> srt <cut> <lang> <out.srt>` writes the captions from the same timings.
-- **Remux** when only the audio changed: `ffmpeg -i video.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k`. No re-render is needed.
+One gain and a limiter to −14 LUFS and −1.5 dBTP. Encoding adds to the peaks, so meter the finished `.mp4` too (`ffmpeg -i <file> -af ebur128=peak=true -f null -`). When it peaks over −1 dBTP, lower `ceiling` in the film's `sound.json` (−1.7 dB by default) by as much, and mix again. Music steps back under a voice (`duck`). When a mix sounds harsh, lower the biggest hits before the music: a quieter band only pushes the hits into the limiter.

@@ -1,6 +1,7 @@
 "use client";
 
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
+import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
 import { ONBOARDING_ACTION_LINK_CLASS } from "@zoonk/learn/onboarding/onboarding-frame";
 import { Button } from "@zoonk/ui/components/button";
 import { Spinner } from "@zoonk/ui/components/spinner";
@@ -61,6 +62,8 @@ export function LessonGuestGate({
 }) {
   const t = useExtracted();
   const { failed, retry } = useOpenAsGuest();
+
+  useReportShownFailure(failed ? "a lesson that didn't open" : null);
 
   return (
     <LessonRouteFrame

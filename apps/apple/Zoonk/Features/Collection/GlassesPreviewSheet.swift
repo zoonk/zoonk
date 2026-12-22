@@ -34,7 +34,7 @@ struct GlassesPreviewSheet: View {
             .accessibilityHidden(true)
             .layoutBlock(.graphic)
 
-          if pair.isCounted, let current = item.current, let target = item.target, target > 0 {
+          if let current = item.current, let target = item.target, target > 0 {
             let progress = pair.count(current: current, target: target)
 
             VStack(spacing: 8) {
@@ -59,7 +59,7 @@ struct GlassesPreviewSheet: View {
         Button {
           start(opens)
         } label: {
-          pair.action(buddy: buddy)
+          pair.action(buddy: buddy, opens: opens)
         }
         .buttonStyle(.mainAction)
         .controlSize(.large)

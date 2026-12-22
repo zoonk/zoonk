@@ -3,7 +3,6 @@ import { type LanguageConversation, prisma } from "@zoonk/db";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { getLearnerSession } from "../../users/get-session";
 import { readSavedScenario } from "./_utils/conversation-view";
-import { getObjectivesProgressCue } from "./_utils/live-call-script";
 import { NOTHING_FOUND, type ObjectiveCheck, runObjectiveCheck } from "./_utils/objective-check";
 import {
   type LanguageConversationObjectiveCheck,
@@ -152,19 +151,5 @@ export async function checkLanguageConversationObjectives({
 
   const objectivesMet = getMetObjectives({ labels, objectives: scenario.objectives });
 
-  const open = scenario.objectives
-    .map((objective) => objective.label)
-    .filter((label) => !objectivesMet.includes(label));
-
-  return {
-    check: {
-      goodbye: found.goodbye,
-      objectivesMet,
-      progress:
-        !found.goodbye && labels.length > row.objectivesMet.length
-          ? getObjectivesProgressCue({ met: objectivesMet, open })
-          : null,
-    },
-    status: "ready",
-  };
+  return { check: { goodbye: found.goodbye, objectivesMet }, status: "ready" };
 }

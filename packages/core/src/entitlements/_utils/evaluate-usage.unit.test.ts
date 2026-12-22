@@ -3,9 +3,11 @@ import { SANDBOX_LANGUAGE_IDS } from "../../library/activities/programs/program-
 import { sandboxCostMicros } from "../../library/activities/programs/sandbox-languages";
 import {
   USAGE_WINDOW_MS,
+  getCallMonthlyBudgetMicros,
   getDailySpendBudgetMicros,
   getEstimatedCostMicros,
-  getLiveCallCostMicros,
+  getGeminiLiveCostMicros,
+  getGptLiveCostMicros,
   getUsageRule,
 } from "../limits";
 import { evaluateUsage, getCallTimeLeft } from "./evaluate-usage";
@@ -238,12 +240,21 @@ describe("the plan's call time", () => {
     ]);
   });
 
-  it("keeps the talk in a month of Plus's call minutes within $6 even if every call is a minute long", () => {
-    const rolling30Days = getUsageRule({ kind: "conversation", tier: "plus" }).rolling30Days ?? 0;
+  // About what a goodbye adds. Whichever model is the default, minutes run out before money.
+  const GOODBYE_SECONDS = 10;
 
-    const oneMinuteCall = getLiveCallCostMicros(70);
+  it.each(
+    [60, 5 * 60, 20 * 60].flatMap((seconds) => [
+      { cost: getGeminiLiveCostMicros, model: "Gemini Live", seconds },
+      { cost: getGptLiveCostMicros, model: "GPT-Live", seconds },
+    ]),
+  )(
+    "keeps a month of Plus's call minutes, spent on $model in calls of $seconds seconds, within its call budget",
+    ({ cost, seconds }) => {
+      const { rolling30Days = 0 } = getUsageRule({ kind: "conversation", tier: "plus" });
+      const spent = (rolling30Days / seconds) * cost(seconds + GOODBYE_SECONDS);
 
-    expect((rolling30Days / 60) * oneMinuteCall).toBeLessThanOrEqual(6_000_000);
-    expect((rolling30Days / 60 + 1) * oneMinuteCall).toBeGreaterThan(6_000_000);
-  });
+      expect(spent).toBeLessThanOrEqual(getCallMonthlyBudgetMicros("plus"));
+    },
+  );
 });

@@ -51,7 +51,7 @@
     "knip": "knip --include-subpath-exports && knip --production",
     "lint": "node scripts/dev/typegen.mts && oxlint --type-check --deny-warnings --report-unused-disable-directives",
     "lint:fix": "node scripts/dev/typegen.mts && oxlint --type-check --fix --deny-warnings --report-unused-disable-directives",
-    "openapi:check": "pnpm --filter api openapi:check",
+    "openapi:check": "pnpm --filter api openapi:check && node scripts/deploy/store-contract.mts",
     "openapi:generate": "pnpm --filter api openapi:generate",
     "palette": "pnpm --filter android --filter apple palette",
     "perf:build-metrics": "node scripts/perf/check-build-metrics.mts",
@@ -88,6 +88,7 @@
   "devDependencies": {
     "@eloqnt/cli": "catalog:",
     "@next/playwright": "catalog:",
+    "@oasdiff/oasdiff": "1.46.0",
     "@playwright/test": "catalog:",
     "@tailwindcss/cli": "catalog:",
     "@types/mdast": "4.0.4",
