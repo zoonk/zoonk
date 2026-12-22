@@ -14,7 +14,7 @@ export function NoPlanMore() {
         brands: places.brands ?? null,
         exam: null,
         lessons: null,
-        mindMaps: "/mind-maps",
+        mindMaps: places.mindMaps ?? null,
         mocks: null,
       }}
     />

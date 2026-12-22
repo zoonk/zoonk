@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { type ContentFixStatus, type ContentFixUnit, prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
 import { contentFixChangesSchema } from "../../content-fixes/contract";
@@ -6,6 +7,7 @@ import { readContentFixMedia } from "../../content-fixes/media-schema";
 import { getMemberSession, getSession } from "../../users/get-session";
 import { type BrandRefusal, DASHBOARD_CLIENT, getBrandActor } from "../_utils/brand-actor";
 import { LESSON_HOLD_MICROS, toCents } from "../billing/_utils/bill-amounts";
+import { isCompanyFull } from "../billing/full-bills";
 import { DASHBOARD_PATHS } from "../sites/dashboard-paths";
 import { siteUrl } from "../sites/site-url";
 import { holdsRole } from "../team/roles";
@@ -37,6 +39,8 @@ export type BrandChangeReview = {
   company: { color: string | null; logo: string | null; name: string };
   /** What writing its lessons again is expected to add to the bill; 0 when it writes none. */
   costCents: number;
+  /** Changes whose pictures aren't drawn yet wait for room under the company's limit. */
+  limitReached: boolean;
   /** This person approved some that a crash left unapplied. */
   finishing: boolean;
   hasPasskey: boolean;
@@ -90,7 +94,11 @@ export async function getBrandChangeReview({
     return findRefusal();
   }
 
-  const actor = await getBrandActor({ organizationId, role: "member" });
+  const actor = await getBrandActor({
+    organizationId,
+    role: "member",
+    toolScope: BRAND_READ_SCOPE,
+  });
 
   if (actor.status !== "ready") {
     return actor;
@@ -137,6 +145,7 @@ export async function getBrandChangeReview({
     costCents: toCents(BigInt(rewrites.length) * BigInt(LESSON_HOLD_MICROS)),
     finishing: fixes.some((fix) => fix.status === "approved" && fix.deciderId === actor.userId),
     hasPasskey: passkeys > 0,
+    limitReached: await isCompanyFull(organizationId),
     organizationId,
     proposer: first.proposer,
     reason: first.reason,

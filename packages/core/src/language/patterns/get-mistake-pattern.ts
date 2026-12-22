@@ -1,38 +1,46 @@
 import "server-only";
 import { prisma } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
-import { getSession } from "../../users/get-session";
+import { type LearnerScope, getLearnerScope } from "../../learner/_utils/learner-scope";
 import { type MistakePatternView, mistakePatternContentSchema } from "./pattern-contract";
 
 export type MistakePatternResult =
   | { pattern: MistakePatternView; status: "ready" }
   | { status: "notFound" | "unauthorized" };
 
+/** A company's site shows only what one of its goals noticed. */
+export function patternsOf({ organizationId, userId }: LearnerScope) {
+  return { ...(organizationId && { goal: { organizationId } }), userId };
+}
+
 export async function findOwnedPattern({
+  learner,
   patternId,
-  userId,
 }: {
+  learner: LearnerScope;
   patternId: string;
-  userId: string;
 }) {
   if (!isUuid(patternId)) {
     return null;
   }
 
-  const row = await prisma.mistakePattern.findFirst({ where: { id: patternId, userId } });
+  const row = await prisma.mistakePattern.findFirst({
+    where: { id: patternId, ...patternsOf(learner) },
+  });
+
   const content = mistakePatternContentSchema.safeParse(row?.content);
 
   return row && content.success ? { content: content.data, row } : null;
 }
 
 export async function getMistakePattern(patternId: string): Promise<MistakePatternResult> {
-  const session = await getSession();
+  const learner = await getLearnerScope();
 
-  if (!session) {
+  if (!learner) {
     return { status: "unauthorized" };
   }
 
-  const owned = await findOwnedPattern({ patternId, userId: session.user.id });
+  const owned = await findOwnedPattern({ learner, patternId });
 
   if (!owned) {
     return { status: "notFound" };

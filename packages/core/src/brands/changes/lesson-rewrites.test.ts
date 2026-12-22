@@ -169,7 +169,6 @@ describe(proposeLessonRewrites, () => {
 
     await expect(loadApprovedRewrites(batchId)).resolves.toMatchObject({
       lessons: [{ lessonId: world.lessonId }],
-      organizationId: world.organizationId,
       release: null,
     });
   });

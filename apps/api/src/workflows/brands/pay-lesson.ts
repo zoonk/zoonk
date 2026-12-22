@@ -9,19 +9,16 @@ import { holdLessonWritingStep, settleHoldStep } from "./steps/hold-steps";
 export async function payLesson<
   Input extends {
     analytics?: ContentAnalytics;
-    holdId?: string;
     lessonId: string;
     planGoalId?: string;
+    upkeepHoldId?: string;
   },
   Result,
 >(asked: Input, write: (input: Input) => Promise<Result>): Promise<Result> {
-  const { analytics, lessonId, planGoalId } = asked;
+  const { analytics, lessonId, planGoalId, upkeepHoldId } = asked;
 
-  if (asked.holdId) {
-    return write({ ...asked, analytics: { ...analytics, holdId: asked.holdId } });
-  }
-
-  const holdId = await holdLessonWritingStep({ analytics, goalId: planGoalId, lessonId });
+  const holdId =
+    upkeepHoldId ?? (await holdLessonWritingStep({ analytics, goalId: planGoalId, lessonId }));
 
   if (!holdId) {
     // Another piece of work's hold, such as the map this lesson is for, never pays for a lesson.

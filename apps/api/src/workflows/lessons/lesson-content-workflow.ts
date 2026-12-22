@@ -52,11 +52,11 @@ export type LessonContentInput = {
   planManifest?: PlanGenerationManifest | null;
   analytics?: ContentAnalytics;
   forExam?: boolean;
-  /** What a company already set aside for this writing, which the run that set it aside settles. */
-  holdId?: string;
   remedial?: boolean;
   /** Set by a staff approval to write a set-aside lesson again: the run releases it first. */
   releaseSetAside?: boolean;
+  /** What a company set aside to have its own lesson written again. */
+  upkeepHoldId?: string;
   wait?: CallWait;
 };
 

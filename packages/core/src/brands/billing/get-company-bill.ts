@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND_READ_SCOPE } from "@zoonk/auth/brand-access-contract";
 import { stripeClient } from "@zoonk/auth/stripe/client";
 import { isUnpaid } from "@zoonk/auth/stripe/stop-web-plus";
 import { type BrandPeriod, type Subscription, prisma } from "@zoonk/db";
@@ -7,6 +8,7 @@ import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { toCents, toWorkKey } from "./_utils/bill-amounts";
 import { COMPANY_PLAN, PAYMENT_GRACE_DAYS, SUBSCRIPTION_CENTS } from "./_utils/company-plan";
 import { type CompanyInvoice, type CompanyMonth, type CompanyPlanStatus } from "./bill-contract";
+import { isCompanyFull } from "./full-bills";
 import type Stripe from "stripe";
 
 const INVOICES_SHOWN = 24;
@@ -32,8 +34,28 @@ function toPlanStatus(subscription: Subscription | null): CompanyPlanStatus {
     : { status: "active" };
 }
 
+/** Edits whose pictures or audio wait, and lessons whose rewrite does. */
+async function countWaiting(organizationId: string): Promise<CompanyMonth["waiting"]> {
+  const [changes, lessons] = await Promise.all([
+    prisma.contentFix.count({
+      where: { mediaOwedAt: { not: null }, organizationId, status: "proposed" },
+    }),
+    prisma.lesson.count({
+      where: {
+        contentStatus: "completed",
+        organizationId,
+        reviewFlags: { some: { status: "open" } },
+      },
+    }),
+  ]);
+
+  return { changes, lessons };
+}
+
 async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise<CompanyMonth> {
-  const [sums, newLessons, limitNotice] = await Promise.all([
+  const { organizationId } = period;
+
+  const [sums, newLessons, limitReached] = await Promise.all([
     prisma.brandCharge.groupBy({
       _count: { id: true },
       _sum: { amountMicros: true },
@@ -47,7 +69,7 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
         workKey: { startsWith: toWorkKey("lesson", "") },
       },
     }),
-    prisma.brandBillNotice.count({ where: { kind: "limitReached", periodId: period.id } }),
+    isCompanyFull(organizationId),
   ]);
 
   const ai = sums.find(({ kind }) => kind === "ai");
@@ -61,11 +83,12 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
     finishedLessons: lesson?._count.id ?? 0,
     lessonCents,
     limitCents: limitMicros === null ? null : toCents(limitMicros),
-    limitReached: limitMicros !== null && limitNotice > 0,
+    limitReached,
     newLessons,
     startsAt: period.startsAt.toISOString(),
     subscriptionCents: SUBSCRIPTION_CENTS,
     totalCents: SUBSCRIPTION_CENTS + aiCents + lessonCents,
+    waiting: limitReached ? await countWaiting(organizationId) : { changes: 0, lessons: 0 },
   };
 }
 
@@ -73,7 +96,7 @@ async function toMonth(period: BrandPeriod, limitMicros: bigint | null): Promise
 export async function getCompanyBill({ organizationId }: { organizationId?: string } = {}): Promise<
   BrandRefusal | { month: CompanyMonth | null; plan: CompanyPlanStatus; status: "ready" }
 > {
-  const actor = await getBrandActor({ organizationId, role: "owner" });
+  const actor = await getBrandActor({ organizationId, role: "owner", toolScope: BRAND_READ_SCOPE });
 
   if (actor.status !== "ready") {
     return actor;

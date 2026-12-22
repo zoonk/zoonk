@@ -29,7 +29,7 @@ writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV ===
 
 const catalogs = getBuildCatalogs({ app: "api", e2e: isE2E });
 
-const AUTH_PAGE = "/auth/:page(login|otp|setup|untrusted-origin)";
+const AUTH_PAGE = "/auth/:page(connect|login|otp|setup|untrusted-origin)";
 const LOCALE = `(?<locale>${SUPPORTED_LOCALES.join("|")})`;
 const LOCALIZED_AUTH_PAGE = "/auth/:locale/:page";
 const LOCALE_QUERY = { key: "locale", type: "query", value: LOCALE } as const;
@@ -71,6 +71,27 @@ const expiredLoginRewrites = [
   { has: [EXPIRED_QUERY], source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/login` },
 ].map((rule) => ({ ...rule, destination: "/auth/:locale/login/expired" }));
 
+/**
+ * What sign-in goes back to names a company's site, or zoonk.com's step that leads to one, so the
+ * company's own screen is there from the first paint.
+ */
+const COMPANY_QUERY = {
+  key: "redirectTo",
+  type: "query" as const,
+  value: String.raw`(?:https?://[a-z0-9-]+\.(?:zoonk\.app|localhost)[:/].*|.*api(?:/|%2[Ff])site-login.*)`,
+};
+
+const COMPANY_AUTH_PAGE = "/auth/:page(login|otp|setup)";
+
+const companyAuthRewrites = [
+  { has: [LOCALE_QUERY, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
+  { has: [LOCALE_COOKIE_MATCH, COMPANY_QUERY], source: COMPANY_AUTH_PAGE },
+  {
+    has: [COMPANY_QUERY],
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|setup)`,
+  },
+].map((rule) => ({ ...rule, destination: "/auth/:locale/:page/company" }));
+
 const REMEMBER_LOCALE = [
   { key: "Set-Cookie", value: `${LOCALE_COOKIE}=:locale; Path=/; SameSite=Lax` },
 ];
@@ -83,7 +104,7 @@ const authLocaleCookies = [
   { has: [LOCALE_QUERY], headers: REMEMBER_LOCALE, source: AUTH_PAGE },
   {
     headers: REMEMBER_LOCALE,
-    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(login|otp|setup|untrusted-origin)`,
+    source: `/auth/:locale(${SUPPORTED_LOCALES.join("|")})/:page(connect|login|otp|setup|untrusted-origin)`,
   },
 ];
 
@@ -150,6 +171,7 @@ const nextConfig: NextConfig = {
     afterFiles: [],
     beforeFiles: [
       ...signedInRewrites,
+      ...companyAuthRewrites,
       ...expiredLoginRewrites,
       ...authPageRewrites,
       { destination: OPEN_AUTH_PAGE, source: AUTH_PAGE },

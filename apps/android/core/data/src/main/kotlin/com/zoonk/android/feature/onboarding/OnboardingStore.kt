@@ -160,6 +160,7 @@ val UPLOAD_CONTENT_TYPES =
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         "text/plain",
         "text/markdown",
+        "text/csv",
         "image/jpeg",
         "image/png",
         "image/webp",

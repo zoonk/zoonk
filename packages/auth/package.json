@@ -9,7 +9,9 @@
     "./active-subscription": "./src/active-subscription.ts",
     "./auth-events": "./src/auth-events.ts",
     "./auth-secret": "./src/auth-secret.ts",
+    "./authorization-server-metadata": "./src/authorization-server-metadata.ts",
     "./available-username": "./src/available-username.ts",
+    "./brand-access-contract": "./src/brand-access-contract.ts",
     "./brand-claim-emails": "./src/brand-claim-emails.ts",
     "./certificate-issuance": "./src/certificate-issuance.ts",
     "./cli-login-contract": "./src/cli-login-contract.ts",
@@ -19,6 +21,8 @@
     "./client/guest": "./src/client/guest.ts",
     "./client/subscription": "./src/client/subscription.ts",
     "./client/username": "./src/client/username.ts",
+    "./connect-company": "./src/connect-company.ts",
+    "./connect-query": "./src/connect-query.ts",
     "./cookies": "./src/cookies.ts",
     "./email-deletion-contract": "./src/email-deletion-contract.ts",
     "./email-signup-contract": "./src/email-signup-contract.ts",
@@ -61,6 +65,7 @@
     "typecheck": "tsrs --noEmit"
   },
   "dependencies": {
+    "@better-auth/cimd": "1.7.31",
     "@better-auth/oauth-provider": "1.7.31",
     "@better-auth/passkey": "1.7.29",
     "@better-auth/prisma-adapter": "1.7.31",

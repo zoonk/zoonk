@@ -6,7 +6,7 @@ import { claimUsageFor } from "../entitlements/claim-usage";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
 import { getPlacementQuickFormat } from "../learner/placement/placement-quick-format";
 import { loadQuestionBank } from "../library/items/load-question-bank";
-import { openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
+import { mistakesOf, openVisibleMistakeWhere } from "../mistakes/_utils/visible-mistake";
 import { type PathItem } from "../plans/path/path-item";
 import { type PlanGraph, type PlanSettings } from "../plans/path/plan-state";
 import { loadExamStructure } from "../sessions/_utils/exam-structure";
@@ -84,7 +84,7 @@ export async function loadFightSkillIds({
     prisma.mistake.findMany({
       distinct: ["skillId"],
       select: { skillId: true },
-      where: { ...openVisibleMistakeWhere, skillId: { in: skillIds }, userId: goal.userId },
+      where: { ...openVisibleMistakeWhere, ...mistakesOf(goal), skillId: { in: skillIds } },
     }),
     prisma.attempt.groupBy({
       by: ["skillId"],

@@ -153,6 +153,11 @@ async function Review({ params }: Props) {
           {t("About {price} of AI usage, on your company’s bill.", {
             price: formatPrice(costCents, "usd", locale),
           })}
+          {review.limitReached && (
+            <span className="block">
+              {t("Your monthly limit is full, so they wait until there’s room.")}
+            </span>
+          )}
         </p>
       )}
     </>

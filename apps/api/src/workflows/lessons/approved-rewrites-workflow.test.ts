@@ -49,7 +49,7 @@ async function approved({ limit }: { limit?: number } = {}) {
 function listWritings() {
   return getStartMock()
     .mock.calls.filter(([workflow]) => workflow === lessonContentWorkflow)
-    .map(([, args]) => (args as [{ holdId: string; lessonId: string }])[0]);
+    .map(([, args]) => (args as [{ lessonId: string; upkeepHoldId: string }])[0]);
 }
 
 function setLimit(organizationId: string, dollars: number) {
@@ -77,7 +77,7 @@ describe(approvedRewritesWorkflow, () => {
 
     const hold = await prisma.brandHold.findFirstOrThrow({ where: { organizationId } });
 
-    expect(listWritings()).toMatchObject([{ holdId: hold.id, lessonId }]);
+    expect(listWritings()).toMatchObject([{ lessonId, upkeepHoldId: hold.id }]);
     expect(hold.settledAt).not.toBeNull();
 
     await expect(getBillPeriod(organizationId)).resolves.toMatchObject({ reservedMicros: 0n });

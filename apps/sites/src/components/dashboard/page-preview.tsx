@@ -1,5 +1,6 @@
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
+import { WantLabel } from "@zoonk/learn/company/want-label";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -39,8 +40,7 @@ export function PagePreview({
       </span>
       <span className="border-input flex w-full max-w-md flex-col gap-8 rounded-2xl border p-4 text-base shadow-sm">
         <span className="line-clamp-2">
-          {t("I want to")}{" "}
-          <span className="text-muted-foreground wrap-anywhere">{`${example}…`}</span>
+          <WantLabel /> <span className="text-muted-foreground wrap-anywhere">{example}</span>
         </span>
         <span className="flex items-center justify-between gap-3">
           <span className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm">

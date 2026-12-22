@@ -1824,6 +1824,7 @@ msgid "Hi! I’m {name}, your AI study buddy. Tell me what you want to learn, an
 msgstr "Salut ! Moi, c’est {name}, ton binôme d’étude IA. Dis-moi ce que tu veux apprendre et je préparerai ton plan."
 
 #: src/buddies/buddy-goal-start.tsx
+#: src/company/problem-box.tsx
 #: src/conversation/tutor-feature-offers.tsx
 #: src/onboarding/entry/goal-entry-submit.tsx
 msgctxt "UTU-oM"
@@ -3094,6 +3095,45 @@ msgstr "Afficher les victoires précédentes"
 msgctxt "IYHV78"
 msgid "Challenge wins"
 msgstr "Victoires contre le Farceur"
+
+#: src/company/problem-box.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr ""
+
+#. The name of a line saying what we saw in the photo a person sent.
+#: src/company/request-facts.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr ""
+
+#: src/company/request-facts.tsx
+msgctxt "aLfvFu"
+msgid "Your files"
+msgstr ""
+
+#: src/company/request-facts.tsx
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr ""
+
+#. The name of a line with what a person wants to get done, on a company's page.
+#: src/company/request-facts.tsx
+msgctxt "BUxbAO"
+msgid "Your goal"
+msgstr ""
+
+#. The title over a company's products that help with what a person wants to get done.
+#: src/company/request-facts.tsx
+msgctxt "aUDDkG"
+msgid "What will help"
+msgstr ""
+
+#: src/company/want-label.tsx
+#: src/onboarding/entry/goal-box.tsx
+msgctxt "lnZvgd"
+msgid "I want to"
+msgstr "Je veux"
 
 #: src/completed-lessons/completed-lessons-view.tsx
 #: src/focus-test/focus-test-subjects.tsx
@@ -4973,6 +5013,11 @@ msgstr "Cartes mentales"
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Ton examen"
+
+#: src/journey/plan-sections.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr ""
 
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
@@ -9312,11 +9357,6 @@ msgctxt "YCuHYq"
 msgid "get ready for the SAT, speak Spanish…"
 msgstr "préparer le bac, parler anglais…"
 
-#: src/onboarding/entry/goal-box.tsx
-msgctxt "lnZvgd"
-msgid "I want to"
-msgstr "Je veux"
-
 #: src/onboarding/entry/goal-entry.tsx
 msgctxt "ng8fsM"
 msgid "Start a goal"
@@ -12694,6 +12734,11 @@ msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "Tes objectifs"
 
+#: src/shell/goal-switcher-trigger.tsx
+msgctxt "goalSwitcher.GuLJJS"
+msgid ", current goal. Switch goal"
+msgstr ", objectif actuel. Changer d’objectif"
+
 #: src/shell/goal-switcher.tsx
 msgctxt "goalSwitcher.EQpfkS"
 msgid "Finished"
@@ -12725,11 +12770,6 @@ msgstr "Impossible de démarrer cet objectif. Réessaie."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "Explications rapides"
-
-#: src/shell/goal-switcher.tsx
-msgctxt "goalSwitcher.GuLJJS"
-msgid ", current goal. Switch goal"
-msgstr ", objectif actuel. Changer d’objectif"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

@@ -1,5 +1,7 @@
 import "server-only";
 import { type OnboardingDraft, type TransactionClient, prisma } from "@zoonk/db";
+import { getLocaleFromRequest } from "@zoonk/utils/locale-request";
+import { headers } from "next/headers";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag, getOnboardingDraftsCacheTag } from "../../cache/tags";
 import {
@@ -14,6 +16,7 @@ import { findOwnSources } from "../../library/sources/own-sources";
 import { type LearnerSession, getLearnerSession } from "../../users/get-session";
 import { ANSWERED_PROBLEM, OFFERED_PRODUCT } from "./_utils/answered-problem";
 import { type OpenBrandSite, findOpenBrandSite, pickSiteLanguage } from "./_utils/open-brand-site";
+import { pickReaderLanguage } from "./_utils/reader-language";
 import { toBrandRequestView } from "./_utils/request-view";
 import {
   type BrandRequestInput,
@@ -36,6 +39,7 @@ type RequestData = {
   language: string;
   organizationId: string;
   prompt: string;
+  readerLanguage: string;
   sourceIds: string[];
   timeZone: string;
   userId: string;
@@ -195,10 +199,12 @@ async function startWithWords({
 }
 
 function toRequestData({
+  browserLanguage,
   input,
   session,
   site,
 }: {
+  browserLanguage: string;
   input: BrandRequestInput;
   session: LearnerSession;
   site: OpenBrandSite;
@@ -207,6 +213,11 @@ function toRequestData({
     language: pickSiteLanguage({ language: input.language, languages: site.languages }),
     organizationId: site.organizationId,
     prompt: input.words ?? "",
+    readerLanguage: pickReaderLanguage({
+      asked: input.language,
+      browser: browserLanguage,
+      offered: site.languages,
+    }),
     sourceIds: input.sourceIds ?? [],
     timeZone: input.timeZone ?? "UTC",
     userId: session.user.id,
@@ -237,7 +248,11 @@ export async function startBrandRequest({
     return { status: "notFound" };
   }
 
-  const data = toRequestData({ input, session, site });
+  const request = await headers();
+
+  const browserLanguage = getLocaleFromRequest({ acceptLanguage: request.get("accept-language") });
+
+  const data = toRequestData({ browserLanguage, input, session, site });
   const { problemId, replacing } = input;
 
   const problem = problemId ? await findSuggestedProblem({ data, problemId }) : null;

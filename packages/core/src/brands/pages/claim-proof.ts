@@ -87,7 +87,11 @@ export async function claimContext(input: Claim) {
 
   const row = await prisma.brandSite.findUnique({
     include: { organization: { include: { members: { where: { role: "owner", userId } } } } },
-    where: { organizationId, removedAt: null, state: { in: ["ready", "needsProof"] } },
+    where: {
+      organizationId,
+      removedAt: null,
+      state: { in: ["ready", "needsProof", "unreadable"] },
+    },
   });
 
   const domain = row?.organization.domain;
@@ -112,7 +116,7 @@ export async function claimContext(input: Claim) {
 
   const email = byEmail ? (input.email?.trim().toLowerCase() ?? "") : "";
 
-  if (byEmail && (row.state === "needsProof" || !eligibleAddress({ domain, email }))) {
+  if (byEmail && (row.state !== "ready" || !eligibleAddress({ domain, email }))) {
     return { status: "address" } as const;
   }
 

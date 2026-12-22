@@ -129,3 +129,18 @@ export async function signBrandAction({
     reviewed,
   };
 }
+
+/** The owner reads an action on zoonk.com and approves it with a passkey. */
+export async function approveOnZoonk({
+  action,
+  organizationId,
+  owner,
+}: {
+  action: BrandActionInput;
+  organizationId: string;
+  owner: User;
+}) {
+  const key = await signInWithPasskey(owner);
+  const requestId = await openBrandAction({ action, organizationId });
+  return approveBrandAction(await signBrandAction({ key, requestId }));
+}

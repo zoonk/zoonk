@@ -11,7 +11,6 @@ type ReleaseMove = Extract<StoredChange, { op: "moveToRelease" }>;
 
 export type ApprovedRewrites = {
   lessons: { fixId: string; lessonId: string }[];
-  organizationId: string;
   release: {
     comparison: ReleaseComparisonResult;
     courseId: string;
@@ -44,9 +43,7 @@ export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRew
     where: { batchId, organizationId: { not: null }, status: "applied" },
   });
 
-  const organizationId = fixes[0]?.organizationId;
-
-  if (!organizationId) {
+  if (fixes.length === 0) {
     return null;
   }
 
@@ -62,7 +59,6 @@ export async function loadApprovedRewrites(batchId: string): Promise<ApprovedRew
     lessons: changes.flatMap(({ change, fixId }) =>
       change.op === "rewrite" ? [{ fixId, lessonId: change.id }] : [],
     ),
-    organizationId,
     release: move
       ? {
           comparison: await keepWrittenLessons(move),

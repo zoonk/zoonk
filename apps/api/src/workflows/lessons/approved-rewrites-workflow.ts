@@ -4,7 +4,7 @@ import { deliverCourseContent } from "../_shared/course-content-notification";
 import { repeatUntil } from "../_shared/repeat-until";
 import { startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
-import { holdCompanyWorkStep, settleHoldStep } from "../brands/steps/hold-steps";
+import { holdLessonUpkeepStep, settleHoldStep } from "../brands/steps/hold-steps";
 import { moveCourse } from "../products/move-course";
 import { getLessonContentHookToken } from "./lesson-content-result";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
@@ -14,25 +14,17 @@ import {
   restoreEarlierLessonStep,
 } from "./steps/approved-rewrite-steps";
 
-/** What writing a lesson again with its pictures and audio is expected to cost us. */
-const LESSON_COST_MICROS = 250_000;
 /** A new month opens a full bill again, and a company raises its limit sooner than that. */
 const ROOM_WAIT = "6h";
 const MAX_ROOM_WAITS = 140;
 
-type Rewrite = ApprovedRewrites["lessons"][number] & { organizationId: string };
+type Rewrite = ApprovedRewrites["lessons"][number];
 
-/** Null when the company's bill had no room for it in over a month. */
-function waitForRoom({ fixId, lessonId, organizationId }: Rewrite): Promise<string | null> {
-  return repeatUntil<string | null>({
-    done: (holdId) => holdId !== null,
-    run: () =>
-      holdCompanyWorkStep({
-        costMicros: LESSON_COST_MICROS,
-        id: `rewrite:${fixId}`,
-        lessonId,
-        organizationId,
-      }),
+/** Still `waiting` when the company's bill had no room for it in over a month. */
+function waitForRoom({ fixId, lessonId }: Rewrite) {
+  return repeatUntil({
+    done: (payer) => payer.status === "ready",
+    run: () => holdLessonUpkeepStep({ lessonId, runId: fixId }),
     times: MAX_ROOM_WAITS,
     wait: () => sleep(ROOM_WAIT),
   });
@@ -41,11 +33,13 @@ function waitForRoom({ fixId, lessonId, organizationId }: Rewrite): Promise<stri
 /** The lesson keeps serving what it has until there's room to write it again. */
 async function rewriteLesson(rewrite: Rewrite): Promise<void> {
   const { fixId, lessonId } = rewrite;
-  const holdId = await waitForRoom(rewrite);
+  const payer = await waitForRoom(rewrite);
 
-  if (!holdId) {
+  if (payer.status === "waiting") {
     return;
   }
+
+  const { holdId } = payer;
 
   try {
     const earlier = await deliverCourseContent(openLessonRewriteStep({ fixId, lessonId }));
@@ -58,7 +52,7 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
       await waitForRun(
         await startOnce(
           lessonContentWorkflow,
-          [{ holdId, lessonId, wait: "later" }],
+          [{ lessonId, wait: "later", ...(holdId && { upkeepHoldId: holdId }) }],
           getLessonContentHookToken(lessonId),
         ),
       );
@@ -66,7 +60,9 @@ async function rewriteLesson(rewrite: Rewrite): Promise<void> {
       await deliverCourseContent(restoreEarlierLessonStep({ earlier, lessonId }));
     }
   } finally {
-    await settleHoldStep(holdId);
+    if (holdId) {
+      await settleHoldStep(holdId);
+    }
   }
 }
 
@@ -85,7 +81,7 @@ export async function approvedRewritesWorkflow({ batchId }: { batchId: string })
     return;
   }
 
-  const { lessons, organizationId, release } = approved;
+  const { lessons, release } = approved;
 
   if (release) {
     const { comparison, courseId, ...state } = release;
@@ -94,6 +90,6 @@ export async function approvedRewritesWorkflow({ batchId }: { batchId: string })
 
   await settle(
     "approvedRewrites",
-    lessons.map((lesson) => rewriteLesson({ ...lesson, organizationId })),
+    lessons.map((lesson) => rewriteLesson(lesson)),
   );
 }

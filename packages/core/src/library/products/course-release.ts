@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { logWarning } from "@zoonk/utils/logger";
+import { findFullCompanies } from "../../brands/billing/full-bills";
 import { findReleaseDecisions } from "../../brands/changes/release-decisions";
 import { refreshWebSource } from "../sources/web-sources";
 import { type DatedRelease, isNewer, isReleased, pickCurrentRelease } from "./current-release";
@@ -97,7 +98,7 @@ function findNextRelease({ course, now }: { course: MainCourse; now: Date }) {
 /**
  * Internal workflow bridge for the release check, the daily sweep and a new goal's courses: the
  * main courses, of one product or among `courseIds`, that don't teach their product's current
- * release yet and that a learner follows.
+ * release yet and that a learner follows. One whose company's limit is full waits for room.
  */
 export async function listCoursesBehind({
   courseIds,
@@ -109,7 +110,9 @@ export async function listCoursesBehind({
     ...(productId ? { productId } : {}),
   });
 
-  const behind = courses.filter((course) => findNextRelease({ course, now }));
+  const outdated = courses.filter((course) => findNextRelease({ course, now }));
+  const full = await findFullCompanies(outdated.flatMap((course) => course.organizationId ?? []));
+  const behind = outdated.filter((course) => !full.has(course.organizationId ?? ""));
 
   const followed = await Promise.all(
     behind.map(async (course) => ((await hasFollower(course.id)) ? [course.id] : [])),

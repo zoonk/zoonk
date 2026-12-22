@@ -1,4 +1,4 @@
-import { CompanyMark } from "@zoonk/learn/company/company-mark";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 
 export type ApprovalCompany = { color: string | null; logo: string | null; name: string };

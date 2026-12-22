@@ -16,26 +16,6 @@ import { withTeamLocked } from "../team/lock-team";
 import { STAFF_VIEW_PARAM } from "./preview";
 import { startPages } from "./start-pages";
 
-const details = {
-  claimProof: true,
-  claimedAt: true,
-  firstOpenedAt: true,
-  languages: true,
-  organization: {
-    select: {
-      brandPages: { select: { editedAt: true, language: true } },
-      domain: true,
-      name: true,
-      slug: true,
-    },
-  },
-  organizationId: true,
-  prospectedAt: true,
-  removedAt: true,
-  siteKind: true,
-  state: true,
-} as const;
-
 /** Every company's page, the ones staff asked for last first. */
 export async function listBrandPages({
   limit,
@@ -142,21 +122,6 @@ export async function getStaffPageLink(organizationId: string) {
   const url = new URL(link);
   url.searchParams.set(STAFF_VIEW_PARAM, "");
   return url.toString();
-}
-
-export async function getBrandPageSettings(organizationId?: string) {
-  const actor = await getBrandActor({ organizationId, role: "member" });
-
-  if (actor.status !== "ready") {
-    return actor;
-  }
-
-  const page = await prisma.brandSite.findUnique({
-    select: details,
-    where: { organizationId: actor.organizationId, removedAt: null },
-  });
-
-  return page ? { page, status: "ready" as const } : { status: "notFound" as const };
 }
 
 export async function setBrandLanguages({

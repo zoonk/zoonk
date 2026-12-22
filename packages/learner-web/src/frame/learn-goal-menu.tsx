@@ -7,10 +7,12 @@ import { GoalSwitcher } from "@zoonk/learn/shell/goal-switcher";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { Suspense } from "react";
+import { CompanyHomeLink, CompanyName } from "../company/company-home-link";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { usePathname } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
+import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
 import { answerHere, openingHere } from "../lib/session/tap-answer";
 import { createOnboardingGoalsAction } from "../onboarding/onboarding-actions";
 import { useOnboardingNavigation } from "../onboarding/use-onboarding-navigation";
@@ -39,6 +41,14 @@ function PendingAppGoalMenu(props: GoalMenuProps) {
   );
 }
 
+/** On a company's site its name is the menu only for someone with a plan to change to. */
+function hasSeveralPlans(learner: LearnerSummaryState): boolean {
+  return (
+    learner.status === "ready" &&
+    toSwitcherGoals(learner.summary.goals).filter((goal) => goal.kind !== "explain").length > 1
+  );
+}
+
 type MenuProps = GoalMenuProps & { activeOnly?: boolean };
 
 function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
@@ -46,8 +56,12 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
   const navigation = useOnboardingNavigation();
   const playMissionDone = usePlayMissionDone();
   const pathname = usePathname();
-  const { places } = useLearnerSite();
+  const { company, homeHref, places } = useLearnerSite();
   const startsGoal = useMenuStartsGoal();
+
+  if (company && !hasSeveralPlans(learner)) {
+    return <CompanyHomeLink className={placement === "sidebar" ? "px-2" : undefined} />;
+  }
 
   if (placement !== "sidebar" && startsGoal && GOAL_BOX_PATHS.has(pathname)) {
     return null;
@@ -120,10 +134,11 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
       goalRoom={goalRoom}
       goals={toSwitcherGoals(goals)}
       hasAccount={!learner.summary.identity.isAnonymous}
-      newGoalHref="/start"
+      newGoalHref={company ? homeHref : "/start"}
       onSelect={switchGoal}
       onStartWaiting={startWaiting}
       placement={placement}
+      title={company && <CompanyName company={company} />}
       waitingGoals={toSwitcherWaitingGoals(waitingGoals)}
     />
   );
@@ -131,8 +146,16 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
 
 /** An explanation read to the end leaves the switcher: search finds it again. */
 export function LearnGoalMenu(props: MenuProps) {
+  const { company } = useLearnerSite();
+
+  const pending = company ? (
+    <CompanyHomeLink className={props.placement === "sidebar" ? "px-2" : undefined} />
+  ) : (
+    <PendingAppGoalMenu {...props} />
+  );
+
   return (
-    <Suspense fallback={<PendingAppGoalMenu {...props} />}>
+    <Suspense fallback={pending}>
       <GoalMenu {...props} />
     </Suspense>
   );

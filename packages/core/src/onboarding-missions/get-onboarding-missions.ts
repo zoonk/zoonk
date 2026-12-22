@@ -11,12 +11,19 @@ export type OnboardingMissionsResult =
   | { onboardingMissions: OnboardingMissionsView | null; status: "ready" }
   | { status: "unauthorized" };
 
-/** Internal: `userId` comes from the session. The projection with the learner's current goal. */
+/**
+ * Internal: `userId` comes from the session. The projection with the learner's current goal. The
+ * missions teach Zoonk's own app across every goal, so a company's site has none.
+ */
 export async function readOnboardingMissions(
   userId: string,
   organizationId?: string,
 ): Promise<OnboardingMissionsView | null> {
-  const goalId = await findActiveGoalId(userId, undefined, undefined, organizationId);
+  if (organizationId) {
+    return null;
+  }
+
+  const goalId = await findActiveGoalId(userId);
   const current = goalId ? await readAdmittedGoal(userId, goalId) : null;
   const active = current?.status === "active" ? current : null;
 

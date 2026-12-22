@@ -57,7 +57,7 @@ export async function companyWorld() {
     subscribe(organizationId),
     prisma.brandPage.create({
       data: {
-        example: "Meus clientes atrasam",
+        example: "receber dos clientes em dia",
         language: "pt",
         organizationId,
         question: "O que atrasa suas faturas?",
