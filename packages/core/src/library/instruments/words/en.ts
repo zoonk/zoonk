@@ -60,6 +60,10 @@ export const en: LanguageWords = {
             text: "Draw the bow slowly and keep it level. Its own weight makes the sound.",
             title: "One straight line",
           },
+          newThing: {
+            text: "The numbers are your fingers, counted from the index.",
+            title: "A second note",
+          },
         },
         "third-note": {
           body: {
@@ -156,7 +160,7 @@ export const en: LanguageWords = {
             title: "Rest it on your leg",
           },
           newThing: {
-            text: "The thickest line is your thickest string. An open ring means no finger.",
+            text: "The thickest line is your thickest string, and an open ring means no finger. The numbers are your fingers, counted from the index.",
             title: "Three notes",
           },
         },

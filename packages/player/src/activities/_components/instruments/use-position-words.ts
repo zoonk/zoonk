@@ -94,14 +94,16 @@ export function usePositionWords(drawing: PlayDrawing): (step: SoundedStep) => s
             });
       case "slide":
         return t("Slide position {position}", { position: String(position.position) });
-      case "holes":
-        return drawing.kind === "holes"
-          ? format.list(
-              drawing.holes
-                .filter((hole) => position.closed.includes(hole.id))
-                .map((hole) => holeWords(hole)),
-            )
-          : "";
+      case "holes": {
+        const closed =
+          drawing.kind === "holes"
+            ? drawing.holes.filter((hole) => position.closed.includes(hole.id))
+            : [];
+
+        return closed.length === 0
+          ? t("No fingers")
+          : format.list(closed.map((hole) => holeWords(hole)));
+      }
       case "height":
         return "";
       default:

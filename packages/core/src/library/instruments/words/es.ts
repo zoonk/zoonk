@@ -66,6 +66,10 @@ export const es: LanguageWords = {
             text: "Pasa el arco lento y nivelado. Su propio peso hace el sonido.",
             title: "Una línea recta",
           },
+          newThing: {
+            text: "Los números son tus dedos, contados desde el índice.",
+            title: "Una segunda nota",
+          },
         },
         "third-note": {
           body: {
@@ -162,7 +166,7 @@ export const es: LanguageWords = {
             title: "Apóyalo en la pierna",
           },
           newThing: {
-            text: "La línea más gruesa es tu cuerda más gruesa. Un círculo vacío quiere decir que no pones ningún dedo.",
+            text: "La línea más gruesa es tu cuerda más gruesa y un círculo vacío quiere decir ningún dedo. Los números son tus dedos, contados desde el índice.",
             title: "Tres notas",
           },
         },

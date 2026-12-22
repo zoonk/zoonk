@@ -8,7 +8,7 @@ const CHIP_CLASS: Record<StepState, string> = {
   heard: "bg-success/15 text-success-text",
   helped: "border-muted-foreground/60 text-muted-foreground border-2 border-dashed",
   missed: "border-muted-foreground/60 text-muted-foreground border-2 border-dashed",
-  now: "bg-selected-tint ring-foreground text-foreground ring-2 ring-inset",
+  now: "bg-selected-tint ring-foreground text-foreground forced-fill ring-2 ring-inset",
   rest: "",
 };
 

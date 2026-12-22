@@ -3,7 +3,7 @@ import {
   type PositionOf,
 } from "@zoonk/core/library/instruments/play-position-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { DARK_INK_CLASS, HintBar, HintGlow, InstrumentDrawing } from "./drawing";
+import { DARK_INK_CLASS, HINT_CLASS, HintBar, HintGlow, InstrumentDrawing } from "./drawing";
 import { DRAWING_WIDTH } from "./drawing-size";
 
 const LADDER = { gap: 30, height: 10, highest: 8, room: 60, short: 22, wide: 46 } as const;
@@ -235,9 +235,19 @@ export function HolesDrawing({
 }) {
   const wholeHoles = holes.filter((hole) => hole.shape !== "half");
 
-  const halfHoles = holes.filter(
-    (hole) => hole.shape === "half" && position.closed.includes(hole.id),
-  );
+  const closed = holes.filter((hole) => position.closed.includes(hole.id));
+  const halfHoles = closed.filter((hole) => hole.shape === "half");
+
+  const isTubeLit = isHinted && closed.length === 0;
+
+  /** A half-closed hole is two holes in one place, and both sit on its light. */
+  const inkAt = ({ x, y }: InstrumentHole) => {
+    const isOnLight = isTubeLit
+      ? Math.abs(x) < HOLE.tube
+      : isHinted && closed.some((hole) => hole.x === x && hole.y === y);
+
+    return isOnLight ? DARK_INK_CLASS : undefined;
+  };
 
   const xs = holes.map((hole) => hole.x);
   const ys = holes.map((hole) => hole.y);
@@ -250,7 +260,7 @@ export function HolesDrawing({
   return (
     <InstrumentDrawing height={height * HOLE.unit} width={side * 2 * HOLE.unit}>
       <rect
-        className="fill-foreground/5"
+        className={isTubeLit ? HINT_CLASS : "fill-foreground/5"}
         height={height * HOLE.unit}
         rx={HOLE.tube * HOLE.unit}
         width={HOLE.tube * 2 * HOLE.unit}
@@ -259,23 +269,17 @@ export function HolesDrawing({
       />
 
       {isHinted &&
-        holes
-          .filter((hole) => position.closed.includes(hole.id))
-          .map((hole) => (
-            <HintGlow
-              key={hole.id}
-              radius={HOLE.inset * HOLE.unit}
-              x={toX(hole.x)}
-              y={toY(hole.y)}
-            />
-          ))}
+        closed.map((hole) => (
+          <HintGlow key={hole.id} radius={HOLE.inset * HOLE.unit} x={toX(hole.x)} y={toY(hole.y)} />
+        ))}
 
       {wholeHoles.map((hole) => {
-        const isClosed = position.closed.includes(hole.id);
-
-        const style = isClosed
-          ? cn("fill-foreground stroke-foreground", isHinted && DARK_INK_CLASS)
-          : "fill-background stroke-foreground/35";
+        const style = cn(
+          closed.includes(hole)
+            ? "fill-foreground stroke-foreground"
+            : "fill-background stroke-foreground/35",
+          inkAt(hole),
+        );
 
         return hole.shape === "hole" ? (
           <circle
@@ -301,7 +305,9 @@ export function HolesDrawing({
       })}
 
       {halfHoles.map((hole) => (
-        <HalfHole key={hole.id} radius={HOLE.inset * HOLE.unit} x={toX(hole.x)} y={toY(hole.y)} />
+        <g className={inkAt(hole)} key={hole.id}>
+          <HalfHole radius={HOLE.inset * HOLE.unit} x={toX(hole.x)} y={toY(hole.y)} />
+        </g>
       ))}
     </InstrumentDrawing>
   );

@@ -51,6 +51,7 @@ export const ko: LanguageWords = {
             text: "활을 천천히 수평으로 그으세요. 활의 무게가 소리를 내요.",
             title: "곧은 선 하나",
           },
+          newThing: { text: "숫자는 검지부터 센 손가락 번호예요.", title: "두 번째 음" },
         },
         "third-note": {
           body: { text: "작은 망치처럼 내려놓고 힘을 빼세요.", title: "손가락을 떨어뜨리세요" },
@@ -137,7 +138,7 @@ export const ko: LanguageWords = {
             title: "다리 위에 올리세요",
           },
           newThing: {
-            text: "가장 굵은 선이 가장 굵은 줄이에요. 빈 동그라미는 손가락으로 누르지 않는다는 뜻이에요.",
+            text: "가장 굵은 선이 가장 굵은 줄이고, 빈 동그라미는 누르지 않는다는 뜻이에요. 숫자는 검지부터 센 손가락 번호예요.",
             title: "세 음",
           },
         },

@@ -54,6 +54,10 @@ export const tr: LanguageWords = {
             text: "Yayı yavaşça ve düz çek. Sesi kendi ağırlığı çıkarır.",
             title: "Düz bir çizgi",
           },
+          newThing: {
+            text: "Sayılar parmakların, işaret parmağından başlayarak.",
+            title: "İkinci bir nota",
+          },
         },
         "third-note": {
           body: {
@@ -135,7 +139,7 @@ export const tr: LanguageWords = {
             title: "Bacağına yasla",
           },
           newThing: {
-            text: "En kalın çizgi en kalın telin. Boş halka, parmak yok demek.",
+            text: "En kalın çizgi en kalın telin, boş halka ise parmak yok demek. Sayılar parmakların, işaret parmağından başlayarak.",
             title: "Üç nota",
           },
         },

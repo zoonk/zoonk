@@ -22,7 +22,7 @@ const FRET_CLASS: Record<StepState, string> = {
   heard: "text-success-text",
   helped: "text-muted-foreground",
   missed: "text-muted-foreground",
-  now: "bg-foreground text-background",
+  now: "bg-foreground text-background forced-fill",
   rest: "",
 };
 

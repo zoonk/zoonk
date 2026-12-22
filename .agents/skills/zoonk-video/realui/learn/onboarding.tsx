@@ -1,10 +1,8 @@
 // Onboarding screens after the goal box: understood card, placement question, plan reveal.
 import { type GoalView } from "@repo/packages/core/src/goals/goal-contract.ts";
 import { type OnboardingStep } from "@repo/packages/core/src/view-models/onboarding/onboarding-contract.ts";
-import { StepDots } from "@repo/packages/learn/src/_components/step-dots.tsx";
-import { getSetupProgress } from "@repo/packages/learn/src/onboarding/_utils/setup-progress.ts";
 import { type OnboardingActions } from "@repo/packages/learn/src/onboarding/onboarding-actions.ts";
-import { BAR_MIDDLE_CLASS } from "@repo/packages/learn/src/onboarding/onboarding-bar.tsx";
+import { stepBarProgress } from "@repo/packages/learn/src/onboarding/onboarding-bar.tsx";
 import { OnboardingFrame } from "@repo/packages/learn/src/onboarding/onboarding-frame.tsx";
 import { OnboardingRailProvider } from "@repo/packages/learn/src/onboarding/onboarding-rail.tsx";
 import { PlanReceipt } from "@repo/packages/learn/src/onboarding/plan-receipt.tsx";
@@ -74,8 +72,6 @@ function StepsBar({
   history: OnboardingStep[];
   steps: OnboardingStep[];
 }) {
-  const progress = getSetupProgress({ current, history, view: { steps } });
-
   return (
     <OnboardingRailProvider rail={<PlanReceipt goal={goal} />}>
       <OnboardingFrame
@@ -90,13 +86,12 @@ function StepsBar({
               profile={false}
             />
           ),
-          middle: progress && (
-            <StepDots
-              className={BAR_MIDDLE_CLASS}
-              current={progress.current}
-              total={progress.total}
-            />
-          ),
+          middle: stepBarProgress({
+            current,
+            history,
+            queue: { given: history.map((question) => ({ question })) },
+            view: { steps },
+          }),
           onBack: history.length > 0 ? noop : undefined,
         }}
       >
