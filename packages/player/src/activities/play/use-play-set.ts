@@ -55,6 +55,7 @@ export function usePlaySet({
   /** Counts starts, so a microphone that opens after the learner left is closed at once. */
   const starts = useRef(0);
   const { listened, marks, part, stage, transpose } = snapshot;
+
   const isAlongToTheEnd = snapshot.isAlong && !snapshot.listensNext;
   const isRunning = useRunningSet({ onHide: () => pause(), session, stage });
 
@@ -119,8 +120,11 @@ export function usePlaySet({
   const letGo = useEffectEvent(() => pause());
   const closeEar = useEffectEvent(close);
 
+  const hasStarted = stage !== "idle";
+
+  // A set only opened again saves nothing: that would count as work, and keep out newer notes on their way.
   useEffect(() => {
-    if (listened || isAlongToTheEnd) {
+    if (hasStarted && (listened || isAlongToTheEnd)) {
       saveWork({
         isAlong: isAlongToTheEnd,
         listened,
@@ -129,7 +133,7 @@ export function usePlaySet({
         transpose,
       });
     }
-  }, [isAlongToTheEnd, listened, marks, part, transpose]);
+  }, [hasStarted, isAlongToTheEnd, listened, marks, part, transpose]);
 
   useEffect(() => {
     if (isAlongToTheEnd || stage === "done" || stage === "paused") {

@@ -1,6 +1,7 @@
 import { type PlayedSet } from "@zoonk/core/library/instruments/play-contract";
 import { type PlayScore } from "@zoonk/core/library/instruments/play-score-contract";
 import { z } from "zod";
+import { partSequence } from "./play-sequence";
 
 const playMarkSchema = z.enum(["along", "heard", "helped", "missed", "rest"]);
 
@@ -22,6 +23,14 @@ export type PlayWork = z.infer<typeof playWorkSchema>;
 
 export function newPlayWork({ parts }: Pick<PlayScore, "parts">): PlayWork {
   return { isAlong: false, listened: false, marks: parts.map(() => []), part: 0, transpose: null };
+}
+
+/** The set was played to its end, whether or not its answer was sent. */
+export function isPlayedOut({
+  parts,
+  work: { marks },
+}: Pick<PlayScore, "parts"> & { work: PlayWork }): boolean {
+  return parts.every((part, index) => marks[index]?.length === partSequence(part).length);
 }
 
 function heardShare(marks: readonly PlayMark[]): number {

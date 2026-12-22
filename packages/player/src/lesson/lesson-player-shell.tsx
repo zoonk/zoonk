@@ -116,7 +116,7 @@ function LessonContent() {
   if (playing) {
     return (
       <Suspense fallback={<ActivityCanvasSkeleton />}>
-        <PlayedLessonScreen key={playing.stepId} {...playing} />
+        <PlayedLessonScreen key={shown?.key} {...playing} />
       </Suspense>
     );
   }

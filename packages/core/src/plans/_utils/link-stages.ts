@@ -1,3 +1,5 @@
+import "server-only";
+import { prisma } from "@zoonk/db";
 import { cutLevel } from "../path/cut-path-stages";
 import { type CutPathStage } from "../path/keep-stages";
 import { runsOf } from "../path/lesson-blocks";
@@ -6,6 +8,8 @@ import { type PlanGraph } from "../path/plan-state";
 type LinkTopic = { lessons: number; name: string };
 
 export type LinkStage = { lessons: number; topics: LinkTopic[] };
+
+type LinkSource = { id: string; lessons: number; name: string; round: number };
 
 type TopicLesson = {
   chapterId: null;
@@ -32,17 +36,49 @@ function toLinkStage(stage: CutPathStage<TopicLesson>): LinkStage {
 }
 
 /**
+ * What a newcomer's plan is cut from: its topics, or an instrument's chapters, whose lessons each
+ * teach a skill of their own.
+ */
+async function listLinkSources({ courseOutline, skills }: PlanGraph): Promise<LinkSource[]> {
+  if (!courseOutline?.instrument) {
+    return skills.map(({ lessons, name, round, skillId }) => ({
+      id: skillId,
+      lessons,
+      name,
+      round,
+    }));
+  }
+
+  const chapters = await prisma.courseChapter.findMany({
+    orderBy: [{ level: "asc" }, { position: "asc" }],
+    select: {
+      chapter: { select: { _count: { select: { lessons: true } }, id: true, title: true } },
+    },
+    where: { courseId: courseOutline.courseId },
+  });
+
+  return chapters.map(({ chapter }) => ({
+    id: chapter.id,
+    lessons: chapter._count.lessons,
+    name: chapter.title,
+    round: 0,
+  }));
+}
+
+/**
  * A shared plan's public topics cut into the stages a newcomer's plan starts with: blocks of up to
  * four lessons of one topic, three blocks a stage, as the plan's own path is cut.
  */
-export function cutLinkStages(skills: PlanGraph["skills"]): LinkStage[] {
-  const items = skills.map((skill): TopicLesson => ({
+export async function cutLinkStages(graph: PlanGraph): Promise<LinkStage[]> {
+  const sources = await listLinkSources(graph);
+
+  const items = sources.map(({ id, lessons, name, round }): TopicLesson => ({
     chapterId: null,
-    key: `skill:${skill.skillId}`,
-    lessons: skill.lessons,
-    name: skill.name,
-    round: skill.round,
-    skillId: skill.skillId,
+    key: `skill:${id}`,
+    lessons,
+    name,
+    round,
+    skillId: id,
     status: "todo",
   }));
 

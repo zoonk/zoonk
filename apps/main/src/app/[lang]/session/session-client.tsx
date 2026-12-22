@@ -57,6 +57,7 @@ export function SessionBlockClient({
   const firstUnanswered = detail.questions.find((question) => question.answered === null)?.itemId;
   const canSayIt = useCanSayIt();
 
+  // Expiring the router's pages would draw the screen again over the moment, so it's noted for later.
   const finish = (played?: PlayedSet) =>
     noteAppWrite(finishStudyBlockAction({ ...ids, played, timeZone: getLocalTimeZone() }));
 
@@ -86,7 +87,6 @@ export function SessionBlockClient({
         actions={{
           answer: (input) => sendStudyAnswer({ ...ids, ...input }),
           continueSession: continueStudy,
-          // Expiring the router's pages would draw the screen again over the moment, so it's noted for later.
           finish: () => finish(),
           refresh: () => router.refresh(),
         }}
