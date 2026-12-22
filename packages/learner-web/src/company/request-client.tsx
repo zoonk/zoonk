@@ -7,6 +7,7 @@ import { StepScreen } from "@zoonk/learn/company/step-screen";
 import { FollowedRun } from "@zoonk/learn/generation/generation-follower";
 import { type GenerationRun } from "@zoonk/learn/generation/generation-run";
 import { GenerationFailureNotice } from "@zoonk/learn/generation/generation-wait";
+import { useRefreshUntilShown } from "@zoonk/learn/generation/use-refresh-until-shown";
 import { GoalErrorAlert, GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
 import {
   type GoalError,
@@ -26,6 +27,9 @@ import { getConsentPath } from "./consent-path";
 import { ProblemStart } from "./problem-start";
 import { RequestActions } from "./request-actions";
 import { findSentRequest } from "./sent-request";
+
+/** How long a finished reading may take to show before the wait ends. */
+const SHOWS_WITHIN_MS = 60_000;
 
 /** A request opened from its address, before anything of it is known. */
 const UNREAD_REQUEST: BrandRequestView = {
@@ -98,14 +102,36 @@ function useMarkFailed({ failed, onFailed }: { failed: boolean; onFailed: () => 
   }, [failed]);
 }
 
-/** A lost connection says so, since the reading may still finish; one that stopped ends the wait. */
-function ReadingFailure({
-  failure,
+/**
+ * A lost connection says so, since the reading may still finish; one that stopped ends the wait. A
+ * finished one is asked for until it shows, and when it can't be, trying again only asks once more.
+ */
+function ReadingProgress({
+  onRead,
   onStopped,
-  retry,
-}: Pick<GenerationRun, "failure" | "retry"> & { onStopped: () => void }) {
+  run: { failure, retry, status },
+}: {
+  onRead: () => Promise<void>;
+  onStopped: () => void;
+  run: GenerationRun;
+}) {
   useMarkFailed({ failed: failure !== null && failure !== "connection", onFailed: onStopped });
-  return failure === "connection" && <GenerationFailureNotice failure={failure} retry={retry} />;
+  const shown = useRefreshUntilShown({ readyForMs: SHOWS_WITHIN_MS, refresh: onRead, status });
+
+  if (failure === "connection") {
+    return <GenerationFailureNotice failure={failure} retry={retry} />;
+  }
+
+  const canStop = status === "ready" && (shown.status === "failed" || shown.status === "timedOut");
+
+  return (
+    canStop && (
+      <GenerationFailureNotice
+        failure={shown.status === "failed" ? "connection" : "generation"}
+        retry={shown.restart}
+      />
+    )
+  );
 }
 
 /** Follows the reading without drawing it: the screen itself fills in. */
@@ -115,7 +141,7 @@ function FollowReading({
   request,
   retry,
 }: {
-  onRead: () => void;
+  onRead: () => Promise<void>;
   onStopped: () => void;
   request: BrandRequestView;
   retry: () => Promise<unknown>;
@@ -125,10 +151,10 @@ function FollowReading({
       generationId={request.generationId}
       key={request.generationId}
       kind="understanding"
-      onReady={onRead}
+      onReady={() => void safeAsync(onRead)}
       restart={retry}
     >
-      {(run) => <ReadingFailure failure={run.failure} onStopped={onStopped} retry={run.retry} />}
+      {(run) => <ReadingProgress onRead={onRead} onStopped={onStopped} run={run} />}
     </FollowedRun>
   );
 }
@@ -175,14 +201,15 @@ export function RequestClient({
   const [busy, startTransition] = useTransition();
   const title = useRequestTitle(request);
 
-  const read = () =>
-    startTransition(async () => {
-      const { data: latest } = await safeAsync(() => readCompanyRequest(request.id));
+  const read = async () => {
+    const latest = await readCompanyRequest(request.id);
 
-      if (latest) {
-        setRequest(latest);
-      }
-    });
+    if (latest) {
+      setRequest(latest);
+    } else {
+      router.refresh();
+    }
+  };
 
   const readAgain = async () => {
     setError(null);
@@ -193,7 +220,10 @@ export function RequestClient({
       return outcome.request.generationId;
     }
 
-    if (outcome.status !== "materialUnavailable") {
+    // The box shows which file is gone, with the rest of what they sent.
+    if (outcome.status === "materialUnavailable") {
+      setChanging(true);
+    } else {
       setError(startError(outcome));
     }
 
