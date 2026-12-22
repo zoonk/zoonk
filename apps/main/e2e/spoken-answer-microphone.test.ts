@@ -142,7 +142,15 @@ test.describe("A spoken answer", () => {
       await page.goto(`/learn/${lesson.id}`);
       await sayIt(page);
 
-      await page.getByRole("button", { name: "I said it right" }).click();
+      const saidRight = page.getByRole("button", { name: "I said it right" });
+
+      // The bar grows for 200ms as the verdict opens, and a press sent then can miss the button.
+      await saidRight.evaluate(async (button) => {
+        const band = button.closest("[data-slot=bottom-bar-band]");
+        await Promise.all(band?.getAnimations().map((rise) => rise.finished) ?? []);
+      });
+
+      await saidRight.click();
 
       await expect(page.getByText("Not counted", { exact: true })).toBeVisible();
       await expect(page.getByText("What we heard")).toBeHidden();
