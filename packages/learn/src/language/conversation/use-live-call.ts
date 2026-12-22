@@ -81,11 +81,17 @@ function useLearnerInput({
   const onTyping = useCallback(() => dispatch({ at: Date.now(), type: "typing" }), [dispatch]);
   const getSpokenMs = useCallback(() => spoken.current.spokenMs, []);
 
-  return { getSpokenMs, hear, onSent, onTyping, onWords };
+  /** What the microphone heard while the call rang wasn't said on it. */
+  const onLive = useCallback(() => {
+    spoken.current = NO_SPOKEN_TIME;
+  }, []);
+
+  return { getSpokenMs, hear, onLive, onSent, onTyping, onWords };
 }
 
 function useLiveCallEvents({
   begin,
+  onLive,
   onTurnEnded,
   report,
   ...events
@@ -98,9 +104,10 @@ function useLiveCallEvents({
     begin: useCallback(
       (created: LiveCallSession, length: CallLength) => {
         report.live();
+        onLive();
         begin(created, length);
       },
-      [begin, report],
+      [begin, onLive, report],
     ),
     onCharacterWords: useCallback(
       (at: number) => report.record({ at, type: "character" }),
@@ -205,6 +212,7 @@ export function useLiveCall({
     dispatch: ending.dispatch,
     hangUp: endAtDeadline,
     onLearnerWords: input.onWords,
+    onLive: input.onLive,
     onTurnEnded: objectives.onTurnEnded,
     phaseRef,
     report,
